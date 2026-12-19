@@ -10,9 +10,9 @@ import org.junit.Test
 /** Transit & government-services chrome dictionary: complete, clean English, same count as the web mirror. */
 class TransitServicesChromeTest {
     @Test fun dictionaryIsCompleteAndClean() {
-        // 1538 -> 1549: main's parity work and the night's own additions landed after this pin was set; the
-        // count stays pinned so a silent shrink or a copy-paste storm still fails here.
-        assertEquals(1549, TransitServicesChrome.en.size)
+        // 1538 -> 1550: main's parity work, the night's additions and the paper page's «افتح صفحة الجهة» landed
+        // after this pin was set; the count stays pinned so a silent shrink or a copy-paste storm still fails here.
+        assertEquals(1550, TransitServicesChrome.en.size)
         val arabic = Regex("[\\u0600-\\u06FF]")
         for ((ar, en) in TransitServicesChrome.en) {
             assertTrue("Arabic leaked into English value for: $ar", !arabic.containsMatchIn(en))
@@ -34,9 +34,12 @@ class TransitServicesChromeTest {
             assertEquals("Ain Helwan", TransitServicesChrome.tr("عين حلوان"))
             assertEquals("Grand Egyptian Museum", TransitServicesChrome.tr("المتحف المصري الكبير"))
             assertEquals("Sun Capital", TransitServicesChrome.tr("صن كابيتال"))
-            assertEquals("Ain Helwan", SearchAliases.latinName("عين حلوان"))
-            assertEquals("Grand Egyptian Museum", SearchAliases.latinName("المتحف المصري الكبير"))
-            assertEquals("Sun Capital", SearchAliases.latinName("صن كابيتال"))
+            // latinName feeds search keys, not the screen: it now carries the dictionary's label AND the
+            // documented spelling, so a query in either spelling finds the row ("Grand Egyptian Museum" vs
+            // the table's "The Grand Egyptian Museum"). The label has to be present, not alone.
+            assertTrue(SearchAliases.latinName("عين حلوان").contains("Ain Helwan"))
+            assertTrue(SearchAliases.latinName("المتحف المصري الكبير").contains("Grand Egyptian Museum"))
+            assertTrue(SearchAliases.latinName("صن كابيتال").contains("Sun Capital"))
             Strings.lang = "ar"
             assertEquals("المترو", TransitServicesChrome.tr("المترو"))
             assertEquals("عين حلوان", TransitServicesChrome.tr("عين حلوان"))
