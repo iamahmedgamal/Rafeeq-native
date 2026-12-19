@@ -84,3 +84,8 @@ app/src/main/java/eg/rafeeq/trains/TrainsWiring.kt  # مسار شبكة أسعا
 app/src/test/java/eg/rafeeq/app/transit/TransportPriceBatchTest.kt  # مسار شبكة أسعار النقل (باتش transport-published-snapshot b6169079): الأسعار والمواعيد من الموقع بدل الـassets
 app/src/test/java/eg/rafeeq/app/transit/TransportPriceDiskTest.kt  # مسار شبكة أسعار النقل (باتش transport-published-snapshot b6169079): الأسعار والمواعيد من الموقع بدل الـassets
 app/src/test/java/eg/rafeeq/app/transit/TransportPriceStoreTest.kt  # مسار شبكة أسعار النقل (باتش transport-published-snapshot b6169079): الأسعار والمواعيد من الموقع بدل الـassets
+app/src/main/assets/data/terminals.json  # مواقف الجمهورية (باتش terminals-governorates 62aefc5b): ٣٣٨ موقف من GTFS المنشور
+app/src/main/java/eg/rafeeq/app/i18n/VaultChrome.kt  # سطر مرآة الخزنة «بسترجع مستنداتك من السحابة…» (باتش vault-restoring-mirror b2d34395) — لازم مع باتش الويب
+app/src/main/java/eg/rafeeq/app/transit/GovernorateTerminals.kt  # مواقف الجمهورية (باتش 62aefc5b) — ميوز مالهاش نسخة
+app/src/main/java/eg/rafeeq/app/transit/ui/TransitCatalogScreens.kt  # المواقف دخلت شاشة كتالوج النقل (باتش 62aefc5b)
+app/src/test/java/eg/rafeeq/app/transit/GovernorateTerminalsTest.kt  # تستات المواقف (٨) من باتش 62aefc5b
