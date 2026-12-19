@@ -42,6 +42,7 @@ import eg.rafeeq.app.ui.theme.mutedText
  * A service whose office list the app does not hold (civil registry, notary, civil status) shows no section at all:
  * those are a documented gap, and a section that cannot be filled is worse than no section.
  */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun ServiceOfficeSection(services: AppServices, serviceId: String, serviceName: String) {
     val context = LocalContext.current
