@@ -217,6 +217,8 @@ object TransitServicesChrome {
         "تأمينات" to "Social insurance",
         "صحة" to "Health",
         "تعليم" to "Education",
+        "مرافق وتموين" to "Utilities and supply",
+        "عمل وشركات" to "Work and companies",
         "المكاتب" to "Offices",
         "{count} مكتب" to "{count} offices",
         "افتح في الخرائط" to "Open in maps",
