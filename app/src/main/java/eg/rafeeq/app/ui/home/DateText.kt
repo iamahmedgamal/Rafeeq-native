@@ -9,7 +9,7 @@ import java.util.Date
 
 /** Port of utils/dateFormat.js: weekdayAr, dmyTime(time=false), hijriWords. Cairo time, Latin digits. */
 object DateText {
-    val HIJRI_MONTHS = listOf("محرم", "صفر", "ربيع الأول", "ربيع الآخر", "جمادى الأولى", "جمادى الآخرة", "رجب", "شعبان", "رمضان", "شوال", "ذو القعدة", "ذو الحجة")
+    val HIJRI_MONTHS = eg.rafeeq.app.i18n.HijriMonths.ARABIC
     private val WEEKDAYS = listOf("الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت")
     private const val CAIRO = "Africa/Cairo"
 

@@ -14,10 +14,7 @@ object WorshipDateFormat {
     private val DMY = Regex("^(\\d{1,2})[/.\\-](\\d{1,2})[/.\\-](\\d{4})$")
     private val HIJRI_API = Regex("^(\\d{1,2})-(\\d{1,2})-(\\d{4})$")
 
-    val HIJRI_MONTHS_AR get() = listOf(
-        WorshipChrome.tr("محرم"), WorshipChrome.tr("صفر"), WorshipChrome.tr("ربيع الأول"), WorshipChrome.tr("ربيع الآخر"), WorshipChrome.tr("جمادى الأولى"), WorshipChrome.tr("جمادى الآخرة"),
-        WorshipChrome.tr("رجب"), WorshipChrome.tr("شعبان"), WorshipChrome.tr("رمضان"), WorshipChrome.tr("شوال"), WorshipChrome.tr("ذو القعدة"), WorshipChrome.tr("ذو الحجة")
-    )
+    val HIJRI_MONTHS_AR get() = eg.rafeeq.app.i18n.HijriMonths.ARABIC.map { WorshipChrome.tr(it) }
 
     fun dmy(value: String?): String? {
         if (value == null) return null

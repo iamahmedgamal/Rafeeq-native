@@ -3,7 +3,11 @@ import eg.rafeeq.app.i18n.CommunityChrome
 
 /** Rank ids and labels from legacy RankInsignia.jsx RANK_VISUALS (rendering never awards a rank). */
 object RankVisuals {
-    val ALL = listOf(Triple("new", "عضو جديد", 0), Triple("active", "مشارك", 25), Triple("guide", "مساهم", 75), Triple("expert", "مرشد", 200), Triple("ambassador", "قدوة", 500))
+    /**
+     * Id, label and threshold come from [CommunityData.TIERS] — the list the app awards against. Written out
+     * again here, a rank added there would have no insignia and a threshold changed there would not move here.
+     */
+    val ALL: List<Triple<String, String, Int>> = CommunityData.TIERS.map { Triple(it.id, it.label, it.min) }
     fun key(id: String?) = if (ALL.any { it.first == id }) id!! else "new"
     fun label(id: String?) = CommunityChrome.tr(ALL.first { it.first == key(id) }.second)
 }
