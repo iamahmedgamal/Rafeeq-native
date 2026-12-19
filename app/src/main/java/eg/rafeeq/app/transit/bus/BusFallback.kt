@@ -22,9 +22,9 @@ import eg.rafeeq.app.transit.TransportPrices
  *   index at runtime; they are never hard-coded here.
  * - 77 bus origins; rows carry operator, origin/destination (+Ar),
  *   serviceClass, durationMinutes, startFrom, priceTravelDate,
- *   priceFetchedAt — and NO departure time anywhere. A fallback trip
- *   therefore has `departAt == null` and the card says so; no time is
- *   ever invented for it.
+ *   priceFetchedAt, and `earliestDeparture` ("HH:MM", on all 1,272 rows of the published 2026-12-19 bus set),
+ *   which becomes the trip's `departAt` on that row's travel date. A row that publishes no time keeps
+ *   `departAt == null` and the card says the time is not stated; no time is ever invented.
  * - `startFrom` is the LOWEST price seen for that route+class on the
  *   sample day, excluding extra services — a starting price, never a
  *   fixed fare. The card renders the [RoutePrice] wording for it.
@@ -102,7 +102,9 @@ object BusFallback {
         return BusTrip(
             id = "snapshot:${jsText(row["id"]).ifEmpty { "row" }}",
             operator = operatorId,
-            departAt = null, // the snapshot carries no departure times — the card says so
+            // The row's own published time ("HH:MM") on its travel date. Rows without one keep null, and the
+            // card then says the time is not stated - a blank is never paired with a date to look like a time.
+            departAt = snapshotDepartAt(row["earliestDeparture"], travelDate),
             arriveAt = null,
             durationMin = (row["durationMinutes"] as? Double)?.toInt()?.takeIf { it > 0 },
             className = jsText(row["serviceClass"]).takeIf { it.isNotEmpty() },

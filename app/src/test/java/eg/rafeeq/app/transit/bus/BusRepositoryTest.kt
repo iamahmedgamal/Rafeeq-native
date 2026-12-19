@@ -81,10 +81,41 @@ class BusRepositoryTest {
         "startFrom" to 400.0,
     )
 
-    private fun snapshotSource() = FakePriceSource(
-        origins = listOf(TransportPrices.Origin("اسيوط المعلمين", "bus-04.json", 15, listOf("الغردقة"))),
-        rowsByFile = mapOf("bus-04.json" to listOf(snapshotRow)),
+    /** The same row as the 2026-12-20 set: it publishes a departure time, so the trip must carry it. */
+    private val snapshotRowWithTime: JMap = linkedMapOf(
+        "id" to "gobus-36-1-Super Go D-2026-12-20T07:15",
+        "operator" to "Go Bus",
+        "origin" to "Assiut ElMoalemin",
+        "destination" to "Hurghada",
+        "originAr" to "اسيوط المعلمين",
+        "destinationAr" to "الغردقة",
+        "serviceClass" to "Super Go D",
+        "durationMinutes" to 300.0,
+        "priceTravelDate" to "2026-12-20",
+        "priceFetchedAt" to "2026-12-19",
+        "startFrom" to 400.0,
+        "earliestDeparture" to "07:15",
     )
+
+    private fun snapshotSource(rows: List<JMap> = listOf(snapshotRow)) = FakePriceSource(
+        origins = listOf(TransportPrices.Origin("اسيوط المعلمين", "bus-04.json", 15, listOf("الغردقة"))),
+        rowsByFile = mapOf("bus-04.json" to rows),
+    )
+
+    @Test fun board_snapshotRowWithAPublishedTimeCarriesIt() = runBlocking {
+        val repo = DefaultBusRepository(BusApi(FakeBusHttp(emptyMap())), snapshotSource(listOf(snapshotRowWithTime)))
+        val state = repo.board(
+            "gobus",
+            goBusPlace("36", "اسيوط المعلمين"),
+            goBusPlace("1", "الغردقة"),
+            LocalDate.parse("2026-12-20"),
+        )
+        assertTrue(state is BusBoardState.Snapshot)
+        val trip = (state as BusBoardState.Snapshot).trips.single()
+        // The row's own time on the row's own travel date - the shape the card prints.
+        assertEquals("2026-12-20T07:15", trip.departAt)
+        assertEquals("07:15", trip.departHhMm())
+    }
 
     @Test fun board_liveGoBus() = runBlocking {
         val repo = DefaultBusRepository(BusApi(FakeBusHttp(mapOf("getTrips" to BusHttpResponse(200, goBusTripsBody)))), null)
@@ -151,7 +182,7 @@ class BusRepositoryTest {
         assertEquals("2026-11-30", snap.fetchedAt)
         val trip = snap.trips.single()
         assertEquals(400.0, trip.fareEgp)
-        assertEquals(null, trip.departAt) // the snapshot carries no departure times
+        assertEquals(null, trip.departAt) // this fixture row publishes no time, so the card says "not stated"
         assertEquals(BusAvailability.Uncertain("no seat count in the answer"), trip.availability())
         assertTrue(trip.priceNoteAr?.contains("400") == true)
     }

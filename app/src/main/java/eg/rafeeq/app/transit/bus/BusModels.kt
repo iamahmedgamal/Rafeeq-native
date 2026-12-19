@@ -107,7 +107,7 @@ data class BusTrip(
     val tripDataId: Long? = null,
     val tripSubDataId: Long? = null,
     val routeId: Long? = null,      // High Jet route, when the operator carries one
-    /** "yyyy-MM-ddTHH:mm:ss" wall clock. Null for snapshot rows: the snapshot carries no departure times. */
+    /** "yyyy-MM-ddTHH:mm" wall clock. Null when the row publishes no departure time (see [snapshotDepartAt]). */
     val departAt: String? = null,
     val arriveAt: String? = null,
     val durationMin: Int? = null,
@@ -145,7 +145,7 @@ data class BusTrip(
     val fromAddress: String? = null,
     val toAddress: String? = null,
 ) {
-    /** "HH:mm" departure, or null when the trip carries no departure time (snapshot rows). */
+    /** "HH:mm" departure, or null when the row published no departure time. */
     fun departHhMm(): String? = departAt?.takeIf { it.length >= 16 }?.substring(11, 16)
     /** "HH:mm" arrival, or null. */
     fun arriveHhMm(): String? = arriveAt?.takeIf { it.length >= 16 }?.substring(11, 16)
@@ -197,6 +197,21 @@ fun BusAvailability.labelAr(): String = when (this) {
 private val ISO_DATE_REGEX = Regex("^\\d{4}-\\d{2}-\\d{2}$")
 private val STATION_CODE_REGEX = Regex("^\\d{1,6}$")
 private val TRIP_ID_REGEX = Regex("^\\d{1,12}$")
+
+private val HHMM_REGEX = Regex("^([01]\\d|2[0-3]):[0-5]\\d$")
+
+/**
+ * A snapshot row's own departure time, placed on that row's travel date: `earliestDeparture` ("HH:MM") becomes
+ * `yyyy-MM-ddTHH:MM`, the shape [BusTrip.departHhMm] reads. Null when the row publishes no time, when the time is
+ * not a real clock time, or when the travel date is not a real date — a row without a time keeps `departAt == null`
+ * and the card says the time is not stated. A time is never invented and a date is never paired with a blank time.
+ */
+fun snapshotDepartAt(earliestDeparture: Any?, travelDate: String?): String? {
+    val time = (earliestDeparture as? String)?.trim() ?: return null
+    if (!HHMM_REGEX.matches(time)) return null
+    if (!isIsoDate(travelDate)) return null
+    return travelDate + "T" + time
+}
 
 /** Strict ISO date (real calendar date, not just the shape). */
 fun isIsoDate(value: String?): Boolean {
