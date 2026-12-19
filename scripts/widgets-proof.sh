@@ -704,6 +704,10 @@ adb shell run-as "$PKG" rm -f files/mushaf/ayahinfo/ayahinfo_1280.db
 adb shell run-as "$PKG" chmod 500 files/mushaf/ayahinfo
 sleep 1
 open_reader wproof-nodb-banner
+# الشريط بيظهر بس والكروم مفتوح، والكروم بيبدأ مقفول عشان الصفحة تاخد الشاشة كلها (قرار ١٦ ديسمبر).
+# رن 50536283102 شاف «banner: 0» وهو مش عطل: الصفحة كانت مفتوحة بالكامل من غير كروم. ضغطة واحدة على
+# نص الصفحة بتفتح الكروم (detectTapGestures(onTap) بتبدّل chromeVisible)، وبعدها الشريط بيتقري.
+adb shell input tap 364 800 >/dev/null 2>&1; sleep 2; dump
 shot wproof-nodb-banner; keep wproof-nodb-banner; texts > "$OUT/wproof-nodb-banner-text.txt"
 log "no-db banner: $(grep -c 'محتاج بيانات الآيات' /tmp/ui.xml || true) | button: $(grep -c 'نزّلها' /tmp/ui.xml || true) | db: $(db_size)"
 
@@ -747,7 +751,10 @@ adb shell input tap 585 2291 >/dev/null 2>&1; sleep 3
 clear_overlays || true
 probe 40-transit 'مخطط رحلة' || true
 if tap "القطارات"; then
-  sleep 3; probe 41-trains-top 'يوم السفر' || true
+  # «يوم السفر» جوه كارت الرحلة، والكارت بيتحمّل بعد التاب بشوية: رن 50536283102 صوّر الشرايح بس
+  # لأن الـdump اتاخد قبل ما المحتوى يترسم (والبروب من غير مهلة بيسيب الشاشة على طول). مهلة 20
+  # وحاجز التاب، زي باقي البروبات.
+  sleep 3; probe 41-trains-top 'يوم السفر' 20 'مواصلات|Transit' || true
   adb shell input swipe 585 1700 585 700 400; sleep 2
   probe 41b-trains-scrolled 'يوم السفر' || true
   # الزرار اسمه «اعرض القطارات» بالظبط، وبيبان بعد الطية — بنضغطه بالاسم الكامل ونستنى 12 ثانية
@@ -853,7 +860,7 @@ sleep 4; dump
 probe 45-lrt-tab 'حاسبة رحلات' || true
 tap "عدلي منصور" >/dev/null 2>&1 || true; sleep 3; dump
 tap "مدينة الفنون والثقافة" >/dev/null 2>&1 || true; sleep 4; dump
-probe 45-lrt-route 'المونوريل|جنيه' || true
+probe 45-lrt-route 'المونوريل|جنيه' 12 'مواصلات|Transit' || true
 
 # آخر الشاشة: المساحة السفلية في ScreenScaffold (164dp = 84+48+32) المفروض تخلي الملحوظة تطلع
 # كاملة فوق زر «اسأل رفيق» لما نوصل لآخر السكرول، والزر نفسه بيختفي مع النزول (AskFabRule).
@@ -885,12 +892,14 @@ adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
 clear_overlays || true
 adb shell input tap 115 2291 >/dev/null 2>&1; sleep 4
 clear_overlays || true
-probe 50-account 'حسابي|الاشتراك' || true
+# من غير مهلة كان بيسيب الشاشة على طول لما التطبيق لسه بيرجع من الخلفية، والرن 50536283102 صوّر
+# درج التطبيقات (Search/Gallery/Home) وسمّاه حسابي. مهلة 20 بتستنى رجوع التطبيق للمقدمة.
+probe 50-account 'حسابي|الاشتراك' 20 || true
 if tap "رفيق Pro" "Pro" "الباقات" "اشترك" "ترقية"; then
   sleep 4; clear_overlays || true
-  probe 51-subscription 'الباقات|رفيق Pro|اشترك' || true
+  probe 51-subscription 'الباقات|رفيق Pro|اشترك' 12 || true
   adb shell input swipe 585 1700 585 900 400; sleep 2
-  probe 51b-subscription-scrolled 'الباقات|رفيق Pro|اشترك' || true
+  probe 51b-subscription-scrolled 'الباقات|رفيق Pro|اشترك' 12 || true
 else
   log "NOT FOUND: the Pro row on the account screen"
 fi
