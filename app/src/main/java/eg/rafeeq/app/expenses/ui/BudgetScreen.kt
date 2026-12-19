@@ -78,9 +78,12 @@ fun BudgetPanel(
     var alertOn by remember { mutableStateOf(kv.get(ALERT_KEY) == "1") }
     var visibleEntries by rememberSaveable { mutableStateOf(8) }
     var smartText by rememberSaveable { mutableStateOf("") }
-    var voiceBusy by rememberSaveable { mutableStateOf(false) }
+    // Not saveable: a restored "true" after process death left the button stuck
+    // on «جاري الاستماع...» with the guard refusing every retry.
+    var voiceBusy by remember { mutableStateOf(false) }
     var voiceMsg by rememberSaveable { mutableStateOf("") }
     val scope = rememberCoroutineScope()
+    var confirmDeleteId by remember { mutableStateOf("") }
 
     // Honest voice state: no microphone is wired in this build, so the copy
     // must not promise dictation the button (hidden below) cannot deliver.
@@ -94,24 +97,35 @@ fun BudgetPanel(
                 else ExpensesChrome.tr("اكتب المبلغ والسبب (مثال: 150 جنيه بنزين أو الصق رسالة البنك)")
             return
         }
-        val createdAt = services.clock().toEpochMilli()
-        onAdd(
-            ExpensesLog.Expense(
-                id = "exp_$createdAt",
-                amount = parsed.amount,
-                category = ExpensesLog.storeCategoryFor(parsed.category),
-                note = parsed.note,
-                date = ExpensesLog.cairoDateKey(services.clock()),
-                createdAt = createdAt,
-                categoryLabel = parsed.categoryLabel
-            )
+        // Through makeExpense, not a hand-built row: the hand-built id collided on
+        // two adds in the same millisecond and skipped the amount cap entirely.
+        val made = ExpensesLog.makeExpense(
+            parsed.amount, ExpensesLog.storeCategoryFor(parsed.category), parsed.note,
+            ExpensesLog.cairoDateKey(services.clock()), services.clock()
         )
+        val entry = made.entry
+        if (!made.ok || entry == null) {
+            voiceMsg = if (made.error == "amount_too_large") ExpensesChrome.tr("المبلغ كبير قوي. راجعه تاني.")
+                else ExpensesChrome.tr("اكتب المبلغ بالأرقام (مثال: 150).")
+            return
+        }
+        onAdd(entry.copy(categoryLabel = parsed.categoryLabel))
+        // «تم تسجيل» only when the row is really in the store: the parent's save
+        // can refuse (unreadable log, full device) and this card must not claim
+        // a recording that never landed.
+        val landed = runCatching {
+            ExpensesLog.loadExpenses(kv, services.clock()).any { it.id == entry.id }
+        }.getOrDefault(false)
+        if (!landed) {
+            voiceMsg = ExpensesChrome.tr("مقدرتش أحفظ على الجهاز. تأكد إن فيه مساحة فاضية.")
+            return
+        }
         smartText = ""
         voiceMsg = ExpensesChrome.tr("تم تسجيل {amount} ج.م في ({label}) ✓", mapOf("amount" to ltr(ExpensesLog.fmtMoney(parsed.amount)), "label" to ExpensesChrome.tr(parsed.categoryLabel)))
     }
     // BudgetTotals.parseAmount, not toDoubleOrNull: the field accepts Arabic-Indic digits (Char.isDigit is true
     // for ٠-٩), which toDoubleOrNull reads as null, so a typed ١٢٣ used to wipe the limit instead of setting it.
-    val limit = BudgetTotals.parseAmount(limitText).let { if (it.isNaN()) null else it }
+    val limit = BudgetTotals.parseAmount(limitText).let { if (it.isNaN() || it <= 0) null else it }
 
     val trips = Json.asArray(
         runCatching { Json.parse(kv.get(TRIPS_KEY) ?: kv.get(TRIPS_FALLBACK_KEY) ?: "[]") }.getOrNull()
@@ -146,7 +160,9 @@ fun BudgetPanel(
                             scope.launch {
                                 voiceBusy = true
                                 voiceMsg = ExpensesChrome.tr("اتكلم دلوقتي (مثال: دفعت 200 جنيه سوبرماركت)...")
-                                val heard = runCatching { services.voice.listen() }.getOrNull()
+                                val heard = try { services.voice.listen() }
+                                    catch (e: kotlinx.coroutines.CancellationException) { voiceBusy = false; throw e }
+                                    catch (e: Exception) { null }
                                 voiceBusy = false
                                 if (heard.isNullOrBlank()) {
                                     voiceMsg = ExpensesChrome.tr("تعذر التقاط الصوت — جرّب مرة تانية أو اكتب المبلغ.")
@@ -252,9 +268,11 @@ fun BudgetPanel(
     val lastBills = Json.asObject(
         runCatching { Json.parse(kv.get(BILLS_LAST_KEY) ?: "{}") }.getOrNull()
     ) ?: emptyMap()
-    val elec = (lastBills["elec"] as? Number)?.toDouble() ?: 0.0
-    val water = (lastBills["water"] as? Number)?.toDouble() ?: 0.0
-    val gas = (lastBills["gas"] as? Number)?.toDouble() ?: 0.0
+    fun billAmount(key: String): Double =
+        ((lastBills[key] as? Number)?.toDouble() ?: 0.0).let { if (it.isFinite() && it > 0) it else 0.0 }
+    val elec = billAmount("elec")
+    val water = billAmount("water")
+    val gas = billAmount("gas")
     var netText by remember { mutableStateOf((kv.get(NET_KEY) ?: "").trim('"')) }
     var mobText by remember { mutableStateOf((kv.get(MOB_KEY) ?: "").trim('"')) }
     var history by remember {
@@ -346,7 +364,7 @@ fun BudgetPanel(
         for (item in history.mapNotNull { Json.asObject(it) }) {
             Spacer(Modifier.height(RafeeqSpacing.xs))
             val total = (item["total"] as? Number)?.toDouble() ?: 0.0
-            MutedText((item["month"] as? String ?: "") + " · " + ltr(ExpensesChrome.tr("{amount} ج.م", mapOf("amount" to Math.round(total)))))
+            MutedText("${item["month"] as? String ?: ""} · ${ltr(ExpensesChrome.tr("{amount} ج.م", mapOf("amount" to Math.round(total))))}")
         }
     }
 
@@ -378,12 +396,24 @@ fun BudgetPanel(
                         color = p.onCardText
                     )
                     Spacer(Modifier.width(RafeeqSpacing.sm))
-                    Icon(
-                        painterResource(R.drawable.lucide_x),
-                        contentDescription = ExpensesChrome.tr("حذف الحركة"),
-                        modifier = Modifier.size(15.dp).clickable { (row["id"] as? String)?.let(onDelete) },
-                        tint = p.dangerSoft
-                    )
+                    val rowId = row["id"] as? String
+                    val askingDelete = rowId != null && confirmDeleteId == rowId
+                    Box(
+                        Modifier.size(48.dp).clickable {
+                            if (rowId != null) {
+                                if (askingDelete) { confirmDeleteId = ""; onDelete(rowId) }
+                                else confirmDeleteId = rowId
+                            }
+                        }.semantics(mergeDescendants = true) { contentDescription = ExpensesChrome.tr(if (askingDelete) "اضغط تاني للحذف" else "حذف الحركة") },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            painterResource(R.drawable.lucide_x),
+                            contentDescription = null,
+                            modifier = Modifier.size(15.dp),
+                            tint = p.dangerSoft
+                        )
+                    }
                 }
             }
             if (budget.rows.size > visibleEntries) {

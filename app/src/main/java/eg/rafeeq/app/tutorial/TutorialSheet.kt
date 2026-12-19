@@ -1,6 +1,9 @@
 package eg.rafeeq.app.tutorial
 
 import eg.rafeeq.app.i18n.ExpensesChrome
+import eg.rafeeq.app.i18n.HomeProfileChrome
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -51,11 +54,13 @@ fun TutorialPanel(t: Tutorial, onDismiss: () -> Unit, modifier: Modifier = Modif
             Box(Modifier.align(Alignment.CenterHorizontally).padding(bottom = 16.dp).size(width = 40.dp, height = 4.dp).clip(RoundedCornerShape(50)).background(if (dark) p.nightLine else p.line))
             Row(Modifier.fillMaxWidth().padding(bottom = 16.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.Top) {
                 Column(Modifier.weight(1f)) {
-                    Text(t.title, fontSize = RafeeqType.heading, lineHeight = RafeeqType.lineHeight(RafeeqType.heading), fontWeight = FontWeight.Bold, color = ink)
-                    Text(t.subtitle, Modifier.padding(top = 4.dp), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), color = sub)
+                    Text(HomeProfileChrome.tr(t.title), fontSize = RafeeqType.heading, lineHeight = RafeeqType.lineHeight(RafeeqType.heading), fontWeight = FontWeight.Bold, color = ink)
+                    Text(HomeProfileChrome.tr(t.subtitle), Modifier.padding(top = 4.dp), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), color = sub)
                 }
-                Box(Modifier.size(40.dp).clip(CircleShape).background(if (dark) p.night else p.paper).clickable(onClick = onDismiss), contentAlignment = Alignment.Center) {
-                    Icon(painterResource(R.drawable.lucide_x), "إغلاق", Modifier.size(16.dp), tint = p.mutedText)
+                Box(Modifier.size(48.dp).clickable(onClick = onDismiss).semantics(mergeDescendants = true) { contentDescription = HomeProfileChrome.tr("إغلاق") }, contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(40.dp).clip(CircleShape).background(if (dark) p.night else p.paper), contentAlignment = Alignment.Center) {
+                        Icon(painterResource(R.drawable.lucide_x), null, Modifier.size(16.dp), tint = p.mutedText)
+                    }
                 }
             }
             Column(Modifier.heightIn(max = 320.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -64,7 +69,7 @@ fun TutorialPanel(t: Tutorial, onDismiss: () -> Unit, modifier: Modifier = Modif
                         Box(Modifier.padding(top = 2.dp).size(24.dp).clip(CircleShape).background(if (dark) p.brand.copy(alpha = 0.2f) else p.mintWash), contentAlignment = Alignment.Center) {
                             Text("${i + 1}", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = if (dark) p.mint else p.brand)
                         }
-                        Text(step, Modifier.weight(1f), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), color = p.onCardText)
+                        Text(HomeProfileChrome.tr(step), Modifier.weight(1f), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), color = p.onCardText)
                     }
                 }
             }

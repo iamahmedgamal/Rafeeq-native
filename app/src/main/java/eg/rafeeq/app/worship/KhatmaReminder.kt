@@ -30,6 +30,9 @@ object KhatmaReminder {
         val t = parse(time) ?: return null
         val today = now.atZone(zone).toLocalDate()
         var at = ZonedDateTime.of(today, t, zone)
+        // At exactly the reminder's own minute the occurrence counts as passed: the notifier fires on the
+        // minute, so an occurrence that is not strictly after now has already happened (KhatmaReminderTest
+        // names this case exactlyNowCountsAsPassed).
         if (!at.toInstant().isAfter(now)) at = ZonedDateTime.of(today.plusDays(1), t, zone)
         return at.toInstant()
     }

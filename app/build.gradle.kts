@@ -66,7 +66,10 @@ android {
   productFlavors {
     create("website") {
       dimension = "channel"
-      versionCode = playVersionCode
+      // 458: the site APK has to install over 457, which is what is on the phone today. playVersionCode stays at
+      // 453, so the Play flavour is still 454 and the "Play one ahead" rule needs a playVersionCode bump before
+      // the next Play upload (parent's call, 19 Dec).
+      versionCode = 458
       buildConfigField("boolean", "PLAY_BUILD", "false")
     }
     create("play") {
@@ -204,7 +207,13 @@ dependencies {
   implementation("androidx.camera:camera-view:1.3.4")
   implementation("com.google.zxing:core:3.5.3")
   implementation("com.google.guava:guava:32.1.3-android")
-  implementation("com.android.billingclient:billing-ktx:7.1.1")
+  // Play Billing Library 8.3.0, the Java artifact: Google requires 8.0.0 or newer for updates, and this
+  // module compiles with Kotlin 1.9.24 while billing-ktx 8.3.0 ships Kotlin 2.2 metadata, which this
+  // compiler refuses. The plain artifact carries the same API with no Kotlin metadata, so the language
+  // version stays where the rest of the tree is. The 8 API breaks are migrated in PlayBilling.kt
+  // (enablePendingPurchases now takes PendingPurchasesParams, and queryProductDetailsAsync answers with
+  // QueryProductDetailsResult).
+  implementation("com.android.billingclient:billing:8.3.0")
 }
 
 // google-services.json is not in the tree (it carries the project's client config). Applying the plugin without

@@ -116,8 +116,16 @@ class MainActivity : ComponentActivity() {
       auth = try {
         if (com.google.firebase.FirebaseApp.getApps(this).isNotEmpty()) com.google.firebase.auth.FirebaseAuth.getInstance() else null
       } catch (e: Exception) { null },
-      vaultDocs = eg.rafeeq.app.vault.FileVaultDocuments(java.io.File(applicationContext.filesDir, "vault_docs.json"))
+      vaultDocs = eg.rafeeq.app.vault.FileVaultDocuments(
+        java.io.File(applicationContext.filesDir, "vault_docs.json"),
+        eg.rafeeq.app.storage.seal.LocalSealProvider.of(applicationContext)
+      )
     )
+    // The seal (local encryption, 19 Dec): everything the app kept on this device in plain text -
+    // preferences, the vault's document list, crash reports - is sealed under a Keystore-wrapped key.
+    // The sweep that seals what was already there runs once, on its own thread, so launch never waits
+    // for it; a value written by this build is sealed by the store itself.
+    eg.rafeeq.app.storage.seal.SealMigration.start(applicationContext)
     // The alarm window is seven days long, and it used to be rebuilt only on a reboot or a settings change. A launch
     // is the moment that reliably happens, so a user who never reboots still hears the next prayer after day seven.
     // Off the main thread: it reads the store, parses the cached calendar and sets up to thirty-five alarms.
@@ -143,6 +151,11 @@ class MainActivity : ComponentActivity() {
         @Suppress("DEPRECATION") packageManager.getPackageInfo(packageName, 0).versionCode
       }.getOrDefault(0)
     )
+    // Transport prices (2026-12-19): the dated snapshot the site publishes — one small index plus one chunk per
+    // origin — is fetched here, verified, and kept on disk, so a dashboard/site publish reaches a phone without a
+    // new APK. Same shape as the packs above: off the main thread, throttled to six hours, never per screen, and
+    // the copy inside the APK stays the floor when there is no network or the published batch does not verify.
+    eg.rafeeq.app.transit.TransportPriceStore.refreshAsync(applicationContext)
     // Mushaf pack: not in the APK, and NOT started here / not downloaded at
     // app launch (Muse review 2026-12-14) — the 604 pages start on first
     // opening the Mushaf itself (the Mushaf section / reader host call

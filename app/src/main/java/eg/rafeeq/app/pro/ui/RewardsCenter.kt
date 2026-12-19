@@ -59,6 +59,17 @@ interface RewardsApi {
     suspend fun redeem(rewardId: String, requestId: String): RewardsResult<Unit>
 }
 
+/** runCatching would swallow CancellationException and let a stale period's
+ *  error paint over the new one; cancellation always propagates here. */
+private suspend fun <T> rewardsCall(error: String, block: suspend () -> RewardsResult<T>): RewardsResult<T> =
+    try { block() }
+    catch (e: kotlinx.coroutines.CancellationException) { throw e }
+    catch (e: Exception) { RewardsResult.Err(error) }
+
+/** Server title in the reader's language: titleEn was carried and never shown. */
+private fun rewardTitle(row: Reward): String =
+    if (eg.rafeeq.app.i18n.Strings.lang == "en" && row.titleEn.isNotBlank()) row.titleEn else row.title
+
 object NoRewardsApi : RewardsApi {
     private val FAIL: String get() = ProTravelChrome.tr("تعذر تحميل رصيدك والمكافآت. الرصيد غير مؤكد. أعد التحميل قبل أي استبدال.")
     override suspend fun store(): RewardsResult<RewardsStore> = RewardsResult.Err(FAIL)
@@ -103,38 +114,43 @@ fun RewardsCenter(
     LaunchedEffect(opened, authorized, storeAttempt) {
         if (!opened || !authorized) return@LaunchedEffect
         data = null; storeError = false
-        when (val r = runCatching { api.store() }.getOrElse { RewardsResult.Err(ProTravelChrome.tr("تعذر تحميل رصيدك والمكافآت.")) }) {
+        when (val r = rewardsCall(ProTravelChrome.tr("تعذر تحميل رصيدك والمكافآت.")) { api.store() }) {
             is RewardsResult.Ok -> data = r.value
             is RewardsResult.Err -> storeError = true
         }
     }
     LaunchedEffect(opened, authorized, view, period) {
         if (!opened || !authorized || view != "board") return@LaunchedEffect
-        when (val r = runCatching { api.board(period) }.getOrElse { RewardsResult.Err(ProTravelChrome.tr("تعذر تحميل الترتيب.")) }) {
+        when (val r = rewardsCall(ProTravelChrome.tr("تعذر تحميل الترتيب.")) { api.board(period) }) {
             is RewardsResult.Ok -> board = r.value
             is RewardsResult.Err -> message = r.message
         }
     }
 
+    val submitGuard = remember { java.util.concurrent.atomic.AtomicBoolean(false) }
     fun submit(f: suspend () -> RewardsResult<Unit>, refresh: Boolean = true) {
-        if (busy) return
+        if (busy || !submitGuard.compareAndSet(false, true)) return
         busy = true; message = ""
         scope.launch {
-            val out = runCatching { f() }.getOrElse { RewardsResult.Err(ProTravelChrome.tr("تعذر إتمام العملية. جرّب تاني.")) }
+          try {
+            val out = rewardsCall(ProTravelChrome.tr("تعذر إتمام العملية. جرّب تاني.")) { f() }
             if (out is RewardsResult.Ok && refresh) {
-                when (val latest = runCatching { api.store() }.getOrElse { RewardsResult.Err(ProTravelChrome.tr("تعذر تحميل رصيدك والمكافآت.")) }) {
+                when (val latest = rewardsCall(ProTravelChrome.tr("تعذر تحميل رصيدك والمكافآت.")) { api.store() }) {
                     is RewardsResult.Ok -> { data = latest.value; storeError = false; if (latest.value.rewards.isEmpty()) view = "board" }
                     is RewardsResult.Err -> { data = null; storeError = true }
                 }
             }
             message = if (out is RewardsResult.Ok) ProTravelChrome.tr("تم الحفظ.") else (out as RewardsResult.Err).message
+          } finally {
             busy = false
+            submitGuard.set(false)
+          }
         }
     }
 
     Surface(modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), color = eg.rafeeq.app.ui.theme.rafeeqCard(), border = BorderStroke(1.dp, line)) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Row(Modifier.fillMaxWidth().heightIn(min = 44.dp).clickable { opened = !opened }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { opened = !opened }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Box(Modifier.size(36.dp).clip(RoundedCornerShape(12.dp)).background(if (dark) p.brand.copy(alpha = 0.15f) else p.mintWash), contentAlignment = Alignment.Center) {
                     Icon(painterResource(R.drawable.lucide_trophy), null, Modifier.size(17.dp), tint = brand)
                 }
@@ -153,7 +169,7 @@ fun RewardsCenter(
                             fallbackCatalog.forEach { row ->
                                 Surface(shape = RoundedCornerShape(12.dp), color = paper) {
                                     Column(Modifier.fillMaxWidth().padding(12.dp)) {
-                                        Text(row.title, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = ink)
+                                        Text(rewardTitle(row), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = ink)
                                         Text(ProTravelChrome.tr("{days} يوم · {cost} نقطة", mapOf("days" to row.days, "cost" to row.cost)), fontSize = 12.sp, color = muted)
                                     }
                                 }
@@ -185,7 +201,7 @@ fun RewardsCenter(
                             Surface(shape = RoundedCornerShape(12.dp), color = paper) {
                                 Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                                     Column(Modifier.weight(1f)) {
-                                        Text(row.title, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = ink)
+                                        Text(rewardTitle(row), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = ink)
                                         Text(ProTravelChrome.tr("{days} يوم · {cost} نقطة", mapOf("days" to row.days, "cost" to row.cost)), fontSize = 12.sp, color = muted)
                                     }
                                     val can = storeData.balance >= row.cost && storeData.xp >= row.minXp && !busy
@@ -223,7 +239,7 @@ fun RewardsCenter(
                 }
                 confirmRedeem?.let { row ->
                     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(paper).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(ProTravelChrome.tr("تأكد استبدال {cost} نقطة بـ«{title}»؟", mapOf("cost" to row.cost, "title" to row.title)) + (data?.let { " " + ProTravelChrome.tr("رصيدك بعدها {points} نقطة.", mapOf("points" to it.balance - row.cost)) } ?: ""), fontSize = 14.sp, lineHeight = 22.sp, color = ink)
+                        Text(ProTravelChrome.tr("تأكد استبدال {cost} نقطة بـ«{title}»؟", mapOf("cost" to row.cost, "title" to rewardTitle(row))) + (data?.let { " " + ProTravelChrome.tr("رصيدك بعدها {points} نقطة.", mapOf("points" to it.balance - row.cost)) } ?: ""), fontSize = 14.sp, lineHeight = 22.sp, color = ink)
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Btn(ProTravelChrome.tr("استبدال"), brand, ink, true, enabled = !busy) {
                                 val requestId = "redeem-" + row.id + "-" + System.currentTimeMillis()
@@ -254,7 +270,7 @@ private fun Btn(label: String, brand: Color, ink: Color, selected: Boolean, enab
     val bg = if (selected) brand else Color.Transparent
     val fg = if (selected) (if (dark) Color(0xFF06201C) else Color.White) else brand
     Surface(shape = RoundedCornerShape(12.dp), color = bg, border = BorderStroke(1.dp, if (selected) brand else brand.copy(alpha = 0.4f)),
-        modifier = Modifier.heightIn(min = 44.dp).clickable(enabled = enabled, onClick = onClick)) {
+        modifier = Modifier.heightIn(min = 48.dp).clickable(enabled = enabled, onClick = onClick)) {
         Text(label, Modifier.padding(horizontal = 12.dp, vertical = 8.dp), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = if (enabled) fg else ink.copy(alpha = 0.4f))
     }
 }

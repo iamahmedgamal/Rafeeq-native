@@ -3,7 +3,7 @@ package eg.rafeeq.app.i18n
 /** Home + profile English dictionary (Ahmed, 17 Dec 2026), keyed by the Arabic source string;
  * templates use {name} placeholders filled by [tr] after lookup. An untranslated string stays
  * visibly Arabic and fails the coverage test. Web mirror: src/utils/homeProfileI18n.js.
- * Entries: 585. */
+ * Entries: 728. */
 object HomeProfileChrome {
     val en: Map<String, String> = mapOf(
         // 17 Dec 2026: the home weather line. WMO code to label, shown beside the temperature and the city.
@@ -60,6 +60,7 @@ object HomeProfileChrome {
         "مصحف أوفلاين بعد أول تحميل، مواقيت، وأذكار" to "Offline Mushaf after the first download, prayer times and adhkar",
         "فاتورتك بكام؟" to "How much is your bill?",
         "حاسبة شرائح الكهرباء والمياه" to "Electricity and water tier calculator",
+        "في داتا محلية مش قادرة تتفتح على الجهاز ده" to "Some local data on this device can't be opened",
         "الخزنة" to "The Vault",
         "مستنداتك بقفل" to "Your documents, locked",
         "مدارس ولادك" to "Your kids' schools",
@@ -86,7 +87,7 @@ object HomeProfileChrome {
         "موقعك الحالي" to "Your current location",
         "GPS|موقعك الحالي" to "GPS|Your current location",
         "حسب موقع الجهاز" to "Based on your device location",
-        "غداً" to "Tomorrow",
+        "غدًا" to "Tomorrow",
         "صيام {title_replace}" to "Fasting {title_replace}",
         ")} · سُنة مستحبة" to ")} · a recommended Sunnah",
         "{title} · سُنة مستحبة" to "{title} · a recommended Sunnah",
@@ -679,6 +680,74 @@ object HomeProfileChrome {
         "تعذر تأكيد توافر اسم المستخدم. مفيش تغيير اتحفظ." to "Couldn't confirm the username is available. Nothing was saved.",
         "تعذر تأكيد حجز الاسم السابق. مفيش تغيير اتحفظ." to "Couldn't confirm your previous username claim. Nothing was saved.",
         "الاسم أو بيانات الحساب اتغيرت أثناء الحفظ. مفيش تغيير جزئي اتحفظ، حاول تاني." to "Your name or account details changed while saving. Nothing partial was saved; try again.",
+        // 18 Dec 2026: staging keys merged over remote (union; remote values kept for shared keys).
+        "تواصل معانا" to "Contact us",
+        "اقتراح، مشكلة، أو سؤال؟ ابعت وهنرد عليك هنا في المحادثة." to "A suggestion, a problem, or a question? Send it and we will reply here in the conversation.",
+        "رسالة جديدة" to "New message",
+        "أنت" to "You",
+        "اكتب رسالتك..." to "Write your message...",
+        "اسمك" to "Your name",
+        "البريد الإلكتروني" to "Email",
+        "بنبعت…" to "Sending…",
+        "تذاكرك" to "Your tickets",
+        "جاري تحميل سجل المحادثات…" to "Loading your conversation history…",
+        "لسه مفيش محادثات." to "No conversations yet.",
+        "اضغط «رسالة جديدة» وابعتلنا أي حاجة على بالك." to "Tap «New message» and send us anything on your mind.",
+        "محفوظة على الجهاز" to "Saved on this device",
+        "قيد المراجعة" to "Under review",
+        "تم الرد" to "Answered",
+        "اقتراح خدمة" to "Suggest a service",
+        "معلومة غلط" to "Wrong information",
+        "اكتب الاسم والإيميل والرسالة عشان نقدر نرد عليك" to "Write your name, email and message so we can reply to you",
+        "تم إغلاق هذه التذكرة مع حفظ سجل المحادثة بالكامل." to "This ticket was closed, with the full conversation history kept.",
+        "تم الإرسال، شكراً ليك. هتلاقي الرد في قسم تواصل معانا." to "Sent, thank you. You will find the reply in the Contact us section.",
+        "اتحفظت على جهازك. الإرسال لفريق رفيق مش متوصل من النسخة دي لسه." to "Saved on your device. Sending to the Rafeeq team is not connected in this version yet.",
+        "سجّل دخولك بحساب Google الأول عشان تقدر تواصل مع فريق رفيق." to "Sign in with your Google account first so you can contact the Rafeeq team.",
+        "مفيش نت دلوقتي. الأساسيات شغالة من المحفوظ على موبايلك." to "No internet right now. The essentials work from what is saved on your phone.",
+        "إيه اللي شغال أوفلاين؟" to "What works offline?",
+        "شغال دلوقتي" to "Working now",
+        "بيستنى رجوع النت" to "Waiting for the internet to return",
+        "مواقيت الصلاة من آخر جدول محفوظ" to "Prayer times from the last saved schedule",
+        "صفحات المصحف اللي نزّلتها قبل كده" to "Mushaf pages you downloaded before",
+        "الأذكار والمسبحة" to "Adhkar and the tasbih",
+        "المواصلات: مترو وقطارات ومواقف وخطوط" to "Transport: metro, trains, stands and lines",
+        "أدلة المصالح الحكومية والرسوم" to "Government office guides and fees",
+        "أسعار العملات والدهب الحية" to "Live currency and gold prices",
+        "تحديث المواقيت والطقس والبيانات الجديدة" to "Updating times, weather and new data",
+        "بياناتك على الموبايل: مصروفاتك والخزنة" to "Your data on the phone: your expenses and the vault",
+        "بلاغ: {service}" to "Report: {service}",
+        // 18 Dec 2026: coverage keys the merged Support/Offline screens look up in this dictionary
+        // (missing from both remote and staging HomeProfileChrome; «إرسال» = Send as in ProductsSearchAssistantChrome).
+        "إرسال" to "Send",
+        "حاسبة الفواتير" to "Bills calculator",
+        // 19 Dec 2026: the section guides (TutorialPanel) now translate their three rendered
+        // strings at the render site, so an English app no longer opens a guide in Arabic.
+        "مصروفاتك" to "Your expenses",
+        "سجّل مصروفك" to "Log an expense",
+        "اضغط إضافة، اكتب المبلغ واختار التصنيف." to "Tap Add, type the amount and pick a category.",
+        "اكتب اسم المنتج أو امسح الباركود، وهتشوف البدائل لو موجودة." to "Type the product name or scan the barcode, and you will see alternatives if any.",
+        "الأوراق والرسوم قبل ما تنزل" to "Papers and fees before you go",
+        "ابحث عن الخدمة واختار حالتك، وهتظهر الأوراق المطلوبة." to "Find the service and pick your case; the required papers appear.",
+        "المواصلات" to "Transit",
+        "مترو وقطارات وسوبر جيت" to "Metro, trains and Superjet",
+        "اختار منين لفين، وهتشوف السعر والمواعيد." to "Pick where from and where to; you will see the price and the times.",
+        "المواقيت والمصحف والأذكار" to "Prayer times, the mushaf and remembrances",
+        "المصحف بيتحمّل أول مرة وبعدها يشتغل أوفلاين." to "The mushaf downloads once, then works offline.",
+        "اسأل ناس جرّبت قبلك" to "Ask people who tried it before you",
+        "اختار الغرفة واكتب سؤالك." to "Pick the room and write your question.",
+        "عملات ودهب" to "Currencies and gold",
+        "تابع سعر الصرف وحوّل من الحاسبة." to "Follow the exchange rate and convert with the calculator.",
+        "المدارس" to "Schools",
+        "ابحث بالمحافظة والمنطقة" to "Search by governorate and area",
+        "فلتر بالمحافظة والنوع، واضغط أي مدرسة لتفاصيلها." to "Filter by governorate and type, then tap any school for its details.",
+        "مستنداتك على جهازك بس" to "Your documents on your device only",
+        "احفظ صور مستنداتك برقم سري أو بصمة." to "Save your document images behind a PIN or fingerprint.",
+        "كهرباء ومياه" to "Electricity and water",
+        "ادخل الاستهلاك وهتعرف التكلفة التقديرية." to "Enter the consumption and you will get the estimated cost.",
+        "أرقام الطوارئ" to "Emergency numbers",
+        "اضغط الرقم للاتصال" to "Tap the number to call",
+        "اضغط على الرقم للاتصال." to "Tap the number to call.",
+        "أرقام ساخنة" to "Hotlines",
     )
 
     fun tr(ar: String, values: Map<String, Any?> = emptyMap()): String {

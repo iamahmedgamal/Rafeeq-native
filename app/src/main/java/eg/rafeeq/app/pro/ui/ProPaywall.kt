@@ -6,6 +6,7 @@ import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -25,7 +27,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import eg.rafeeq.app.pro.billing.BillingGateway
@@ -40,12 +41,15 @@ import eg.rafeeq.app.ui.kit.LoadingState
 import eg.rafeeq.app.ui.kit.MutedText
 import eg.rafeeq.app.ui.kit.RfButton
 import eg.rafeeq.app.ui.kit.RfButtonSecondary
-import eg.rafeeq.app.ui.kit.RfCard
+import eg.rafeeq.app.ui.fusion.FusionPanel
+import eg.rafeeq.app.ui.fusion.FusionTokens
 import eg.rafeeq.app.ui.kit.ScreenScaffold
 import eg.rafeeq.app.ui.kit.SectionTitle
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.RafeeqSpacing
 import eg.rafeeq.app.ui.theme.RafeeqType
+import eg.rafeeq.app.ui.theme.brandText
+import eg.rafeeq.app.ui.theme.onCardText
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
@@ -85,6 +89,10 @@ object ProPaywallCopy {
         is PurchaseOutcome.Success ->
             if (nowPro) ProTravelChrome.tr("تمام، Pro بقى شغال على حسابك.")
             else ProTravelChrome.tr("الشراء تم، ولسه بنأكد التفعيل — دوس «استرجاع المشتريات» لو ما ظهرش.")
+        // Money not landed yet: say activation is still being confirmed,
+        // never that Pro is on.
+        PurchaseOutcome.Pending ->
+            ProTravelChrome.tr("الشراء تم، ولسه بنأكد التفعيل — دوس «استرجاع المشتريات» لو ما ظهرش.")
         PurchaseOutcome.UserCancelled -> null
         is PurchaseOutcome.Failed ->
             ProTravelChrome.tr("الشراء ما كملش. اتأكد من وسيلة الدفع في جوجل بلاي وجرّب تاني.")
@@ -120,6 +128,7 @@ class ProPaywallController(
         PaywallModel.state(store.state.value, gateway.availability.value, _products.value)
 
     suspend fun load() {
+        if (_busy.value) return
         _busy.value = true
         try {
             gateway.connect()
@@ -141,7 +150,16 @@ class ProPaywallController(
         _busy.value = true
         try {
             val outcome = launch(productId)
-            if (outcome is PurchaseOutcome.Success) store.refresh()
+            // Success, pending, or already-owned (7): re-read entitlement. A
+            // refresh failure after money moved must not turn the message into
+            // "purchase failed" — the outcome message below says what happened.
+            if (outcome is PurchaseOutcome.Success || outcome is PurchaseOutcome.Pending ||
+                (outcome is PurchaseOutcome.Failed && outcome.responseCode == 7)
+            ) {
+                try { store.refresh() }
+                catch (e: kotlinx.coroutines.CancellationException) { throw e }
+                catch (e: Exception) { /* message below still reports the purchase */ }
+            }
             _messageAr.value =
                 ProPaywallCopy.outcomeMessageAr(outcome, store.state.value.isPro)
         } catch (e: Exception) {
@@ -198,17 +216,28 @@ fun ProPaywallScreen(
 
     val state = PaywallModel.state(entitlement, availability, products)
 
-    ScreenScaffold(title = ProTravelChrome.tr("رفيق Pro"), onBack = onBack) {
-        // Designed band, old identity: Nile -> teal.
+    ScreenScaffold(title = ProTravelChrome.tr("رفيق Pro"), onBack = onBack, bottomClearance = false) {
+        // Designed band, old identity: teal -> Nile, physical left to
+        // right, so the dark Nile end sits at the Arabic start (right)
+        // and the visible teal end at the left edge. The old order put
+        // Nile at the left, where it melts into the night background
+        // and the card read as faded/clipped on that side (screenshots
+        // 85-90). The 1dp brand border defines the edge in both themes;
+        // the colour pair is unchanged, so the paper-text contrast
+        // measured below still holds at both ends.
         Box(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
-                .background(Brush.horizontalGradient(listOf(p.nile, p.brand)))
-                .padding(RafeeqSpacing.md),
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(FusionTokens.panelRadius))
+                .background(Brush.horizontalGradient(listOf(p.brand, p.nile)))
+                .border(1.dp, p.brand.copy(alpha = 0.55f), RoundedCornerShape(FusionTokens.panelRadius))
+                .padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.md),
         ) {
             Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
                 Text(
                     ProTravelChrome.tr("الاشتراك بيتم وبيتجدد من جوجل بلاي، وتقدر تلغيه في أي وقت من حسابك هناك."),
-                    color = p.mint,
+                    // paper, not mint: mint on the gradient's brand end
+                    // measures 4.01:1 (classic) for this 12sp line, under
+                    // 4.5:1; paper is 5.08:1 there and higher on the nile end.
+                    color = p.paper,
                     fontSize = RafeeqType.caption,
                     lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
                 )
@@ -218,9 +247,8 @@ fun ProPaywallScreen(
         when (state) {
             PaywallState.Loading -> LoadingState(ProTravelChrome.tr("بنجيب الأسعار من جوجل بلاي…"))
 
-            PaywallState.AlreadyPro -> RfCard {
+            PaywallState.AlreadyPro -> FusionPanel {
                 SectionTitle(ProTravelChrome.tr("Pro شغال على حسابك"))
-                Spacer(Modifier.height(RafeeqSpacing.sm))
                 entitlement.sources.forEach { source ->
                     MutedText(ProPaywallCopy.sourceLabelAr(source), size = 13)
                 }
@@ -228,7 +256,7 @@ fun ProPaywallScreen(
 
             is PaywallState.Products -> {
                 state.products.forEach { product ->
-                    RfCard {
+                    FusionPanel {
                         Row(Modifier.fillMaxWidth()) {
                             Column(Modifier.weight(1f)) {
                                 Text(
@@ -236,7 +264,7 @@ fun ProPaywallScreen(
                                     fontWeight = FontWeight.ExtraBold,
                                     fontSize = RafeeqType.body,
                                     lineHeight = RafeeqType.lineHeight(RafeeqType.body),
-                                    color = p.nile,
+                                    color = p.onCardText,
                                 )
                                 ProPaywallCopy.periodLabelAr(product.billingPeriodIso)?.let { period ->
                                     MutedText(period)
@@ -249,14 +277,13 @@ fun ProPaywallScreen(
                                 fontWeight = FontWeight.ExtraBold,
                                 fontSize = RafeeqType.title,
                                 lineHeight = RafeeqType.lineHeight(RafeeqType.title),
-                                color = p.brand,
+                                color = p.brandText,
                             )
                         }
-                        Spacer(Modifier.height(RafeeqSpacing.sm))
                         RfButton(
                             text = ProTravelChrome.tr("اشترك"),
                             enabled = !busy,
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier.fillMaxWidth().heightIn(min = FusionTokens.actionHeight),
                             onClick = {
                                 val activity = context.findActivity()
                                 if (activity == null) {
@@ -274,22 +301,20 @@ fun ProPaywallScreen(
                 }
             }
 
-            is PaywallState.Unavailable -> RfCard {
+            is PaywallState.Unavailable -> FusionPanel {
                 // Muse's copy (17 Dec), verbatim: the store path says what to check and where
                 // restore lives, instead of a dead end. Two buttons only - retry and restore.
                 SectionTitle(ProTravelChrome.tr("مش قادرين نوصل لجوجل بلاي دلوقتي"))
-                Spacer(Modifier.height(RafeeqSpacing.sm))
                 MutedText(
                     // One literal, not three: the dictionary is keyed by the whole sentence, and a lookup on the
                     // fragments found nothing.
                     ProTravelChrome.tr("الاشتراك في النسخة دي بيتم من جوجل بلاي. اتأكد إن النت شغال وإن حساب جوجل مسجل على الجهاز، وبعدين جرّب تاني. لو اشتركت قبل كده، استرجع مشترياتك من الزرار اللي تحت."),
                     size = 13
                 )
-                Spacer(Modifier.height(RafeeqSpacing.sm))
                 RfButtonSecondary(
                     text = ProTravelChrome.tr("جرّب تاني"),
                     enabled = !busy,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = FusionTokens.actionHeight),
                     onClick = { scope.launch { controller.load() } },
                 )
             }
@@ -305,10 +330,14 @@ fun ProPaywallScreen(
             RfButtonSecondary(
                 text = ProTravelChrome.tr("استرجاع المشتريات"),
                 enabled = !busy,
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().heightIn(min = FusionTokens.actionHeight),
                 onClick = { scope.launch { controller.restore() } },
             )
         }
-        Spacer(Modifier.height(96.dp)) // clear of the floating R button
+        // Full width (scaffold 16dp both sides), no side lane: the one
+        // FAB clearance is this spacer inside the scroll (84dp + the
+        // scaffold column's 12dp gap = the unified 96dp total), with the
+        // scaffold's own bottom clearance off so they never stack.
+        Spacer(Modifier.height(84.dp))
     }
 }

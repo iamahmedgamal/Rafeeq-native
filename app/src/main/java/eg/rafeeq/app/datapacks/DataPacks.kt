@@ -40,6 +40,11 @@ object DataPacks {
         // Dashboard daily cards (cardTemplates: templates cap 200 + daily pin):
         // no bundled asset — the bundled deck is the floor.
         Pack("cardTemplates", null),
+        // Dashboard studio assets (avatars, frames, backgrounds) and the custom avatar list: the two settings
+        // documents the web reads, delivered as packs. No bundled copy — an empty catalog draws what the app
+        // always drew, and the sheet's studio sections stay hidden until a publish arrives.
+        Pack("profileAssets", null),
+        Pack("customAvatars", null),
         // Dashboard-editable rows (Ahmed rule): bus lines/fares, train fares
         // and products update as pack diffs, never a new build. Bundled
         // assets are the floor; loaders read through readText (PackLoaders).
@@ -59,7 +64,7 @@ object DataPacks {
      * The restriction lives here, not only in the updater's loop, so no
      * future caller can cross the two pointer schemes.
      */
-    val DOCUMENT_PACK_IDS: Set<String> = setOf("prayerCard", "cardTemplates")
+    val DOCUMENT_PACK_IDS: Set<String> = setOf("prayerCard", "cardTemplates", "profileAssets", "customAvatars")
 
     // Server contract (server/_packs.js VERSION): 16–64 hex chars; published
     // hashes are 32. Anything else is not a version this device will fetch,

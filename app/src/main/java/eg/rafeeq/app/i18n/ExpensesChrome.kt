@@ -8,7 +8,7 @@ package eg.rafeeq.app.i18n
  * Stored category names stay Arabic keys — only their display translates through this
  * dictionary; user notes/custom categories are never looked up as chrome. Currency ج.م
  * shows as EGP. Templates use {name} placeholders filled by [tr] after lookup.
- * Entries: 288 (254 generated from one source for both surfaces; 34 bills-calculator
+ * Entries: 290 (254 generated from one source for both surfaces; 34 bills-calculator
  * entries added native-side 17 Dec 2026 — web mirror owed).
  * Web mirror: src/utils/expensesI18n.js.
  */
@@ -89,6 +89,16 @@ object ExpensesChrome {
         "تقرير المصروفات الشهري" to "Monthly expenses report",
         "تقرير المصروفات الشهري PDF" to "Monthly expenses report (PDF)",
         "تصدير CSV وتقرير PDF شهري متاحين للمشتركين." to "CSV export and the monthly PDF report are available to subscribers.",
+        "جاري تجهيز الملف..." to "Preparing the file…",
+        "تقرير مصروفاتي" to "My expenses report",
+        "الفترة: {start} إلى {end} (النهاية غير شاملة)" to "Period: {start} to {end} (end not included)",
+        "عدد المصروفات: {count} · الإجمالي: {total} جنيه" to "Expenses: {count} · Total: {total} EGP",
+        "أعلى من الفترة السابقة بـ {diff} جنيه (السابقة: {prev})" to "Higher than the previous period by {diff} EGP (previous: {prev})",
+        "أقل من الفترة السابقة بـ {diff} جنيه (السابقة: {prev})" to "Lower than the previous period by {diff} EGP (previous: {prev})",
+        "مفيش مصروفات مسجلة في الفترة السابقة للمقارنة" to "No expenses logged in the previous period to compare",
+        "حسب الفئة" to "By category",
+        "أكبر المصروفات" to "Biggest expenses",
+        "البيانات من موبايلك بس. التقرير اتجهز على جهازك ومفيش حاجة اترفعت." to "The data is from your phone only. The report was prepared on your device and nothing was uploaded.",
         "المصروفات محفوظة على موبايلك بس. مفيش حاجة بتترفع على النت." to "Your expenses are stored on your phone only. Nothing is uploaded.",
         "مقدرتش أحفظ على الجهاز. تأكد إن فيه مساحة فاضية." to "Couldn't save on this device. Make sure there's free space.",
         "مقدرتش أجهز الملف." to "Couldn't prepare the file.",
@@ -307,6 +317,8 @@ object ExpensesChrome {
         "الخصم أكبر من قيمة الاستهلاك والرسوم" to "The discount is more than the usage and charges",
         // 18 Dec 2026: the goals delete confirmation, the due date and the tour sheet button.
         "فهمت" to "Got it",
+        // 18 Dec 2026: local review keys missing from remote, merged over remote base.
+        "التصنيف ده موجود قبل كده أو وصلت لآخر عدد من التصنيفات." to "This category already exists or you've reached the maximum number of categories.",
     )
 
     /** Arabic source in, display text out: English only when the chosen language is English. */

@@ -27,6 +27,8 @@ import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.core.AppServices
 import eg.rafeeq.app.nav.Nav
 import eg.rafeeq.app.ui.kit.*
+import eg.rafeeq.app.ui.fusion.FusionPanel
+import eg.rafeeq.app.ui.fusion.FusionTokens
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.RafeeqType
@@ -176,7 +178,7 @@ fun VaultScreen(
 
     ScreenScaffold(VaultChrome.tr("الخزنة"), nav) {
         if (docsUnreadable) {
-            RfCard {
+            FusionPanel {
                 SectionTitle(VaultChrome.tr("ملف مستندات الخزنة مش قابل للقراءة"))
                 MutedText(
                     VaultChrome.tr(VaultChrome.tr("الملف المحفوظ على الجهاز تالف أو مش بالشكل المتوقع، فمش هنعتبر الخزنة فاضية. مفيش حاجة اتمسحت ومفيش حاجة اتكتبت فوق الملف. احتفظ بنسختك الاحتياطية أو نسخة درايف، ومتحاولش تضيف أو تستورد مستندات لحد ما الملف يتراجع."))
@@ -213,7 +215,7 @@ fun VaultScreen(
                         Text(error, fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = onAccent())
                     }
                     Spacer(Modifier.height(8.dp))
-                    RfButton(VaultChrome.tr("فعّل القفل"), onClick = {
+                    RfButton(VaultChrome.tr("فعّل القفل"), enabled = pin.length >= 6, modifier = Modifier.fillMaxWidth(), onClick = {
                         if (!Regex("^\\d{6,}$").matches(pin)) {
                             error = VaultChrome.tr("اختر رقم سري من 6 أرقام على الأقل")
                         } else {
@@ -314,7 +316,7 @@ fun VaultScreen(
             }
 
             if (adding) {
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(FusionTokens.gap))
                 RfCard {
                     SectionTitle(if (editId.isEmpty()) VaultChrome.tr("مستند جديد") else VaultChrome.tr("تعديل المستند"))
                     // The legacy category control is a select (Vault.jsx:617). Rendered inline rather than as a
@@ -323,7 +325,7 @@ fun VaultScreen(
                     if (catOpen) {
                         for (c in VAULT_CATS) {
                             Row(
-                                Modifier.fillMaxWidth().clickable {
+                                Modifier.fillMaxWidth().heightIn(min = FusionTokens.minTarget).clickable {
                                     cat = c
                                     catOpen = false
                                 }.padding(vertical = 8.dp),
@@ -416,7 +418,7 @@ fun VaultScreen(
             }
 
             if (drive != null) {
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(FusionTokens.gap))
                 RfCard {
                     SectionTitle(VaultChrome.tr("النسخة في درايفك"))
                     val at = eg.rafeeq.app.vault.drive.VaultDriveBackup.lastBackupAt(services.store)
@@ -479,7 +481,7 @@ fun VaultScreen(
                 }
             }
 
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(FusionTokens.gap))
             RfCard {
                 SectionTitle(VaultChrome.tr("النسخة الاحتياطية"))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -602,7 +604,7 @@ fun VaultScreen(
                     Text(notice, fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = onAccent())
                 }
                 if (proWall) {
-                    Spacer(Modifier.height(10.dp))
+                    Spacer(Modifier.height(FusionTokens.gap))
                     eg.rafeeq.app.pro.ui.ProWall(
                         services,
                         VaultChrome.tr("استيراد نسخة أكبر"),
@@ -613,7 +615,7 @@ fun VaultScreen(
 
             val open = viewDoc
             if (open != null) {
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(FusionTokens.gap))
                 RfCard {
                     // The legacy viewer panel (Vault.jsx, aria-label «عرض المستند»).
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -656,10 +658,10 @@ fun VaultScreen(
                 }
             }
 
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(FusionTokens.gap))
             if (shownDocs.isEmpty()) {
                 // Vault.jsx:665 - one centred card, with no «مستنداتك» title above it.
-                RfCard {
+                FusionPanel {
                     Text(
                         VaultChrome.tr("الخزنة فاضية"),
                         fontSize = RafeeqType.body,
@@ -693,14 +695,14 @@ fun VaultScreen(
                                 fontSize = RafeeqType.caption,
                                 fontWeight = FontWeight.Bold,
                                 color = onAccent(),
-                                modifier = Modifier.clickable { viewDoc = row }.padding(horizontal = 8.dp, vertical = 6.dp)
+                                modifier = Modifier.widthIn(min = FusionTokens.minTarget).heightIn(min = FusionTokens.minTarget).clickable { viewDoc = row }.padding(horizontal = 8.dp, vertical = 6.dp).wrapContentHeight(Alignment.CenterVertically)
                             )
                             Text(
                                 VaultChrome.tr("تعديل"),
                                 fontSize = RafeeqType.caption,
                                 fontWeight = FontWeight.Bold,
                                 color = onAccent(),
-                                modifier = Modifier.clickable {
+                                modifier = Modifier.widthIn(min = FusionTokens.minTarget).heightIn(min = FusionTokens.minTarget).clickable {
                                     editId = (row["id"] as? String).orEmpty()
                                     editCreated = (row["createdAt"] as? Number)?.toLong()
                                     cat = (row["cat"] as? String)?.takeIf { it in VAULT_CATS } ?: VAULT_CATS.last()
@@ -708,10 +710,10 @@ fun VaultScreen(
                                     expiry = (row["expiry"] as? String)?.let { WorshipDateFormat.isoToDmy(it) }.orEmpty()
                                     images = Json.asArray(row["images"]).orEmpty().mapNotNull { it as? String }
                                     adding = true; error = ""
-                                }.padding(horizontal = 8.dp, vertical = 6.dp)
+                                }.padding(horizontal = 8.dp, vertical = 6.dp).wrapContentHeight(Alignment.CenterVertically)
                             )
                             val asking = confirmDelete == (row["id"] as? String)
-                            MutedText(if (asking) VaultChrome.tr("حذف المستند من الجهاز؟ اضغط تاني للحذف") else VaultChrome.tr("حذف"), Modifier.clickable {
+                            MutedText(if (asking) VaultChrome.tr("حذف المستند من الجهاز؟ اضغط تاني للحذف") else VaultChrome.tr("حذف"), Modifier.widthIn(min = FusionTokens.minTarget).heightIn(min = FusionTokens.minTarget).clickable {
                                 val id = row["id"] as? String
                                 if (id != null) {
                                     if (confirmDelete == id) {
@@ -725,15 +727,16 @@ fun VaultScreen(
                                         confirmDelete = ""
                                     } else confirmDelete = id
                                 }
-                            }.padding(horizontal = 8.dp, vertical = 6.dp))
-                            if (asking) MutedText(VaultChrome.tr("إلغاء"), Modifier.clickable { confirmDelete = "" }.padding(horizontal = 8.dp, vertical = 6.dp))
+                            }.padding(horizontal = 8.dp, vertical = 6.dp).wrapContentHeight(Alignment.CenterVertically))
+                            if (asking) MutedText(VaultChrome.tr("إلغاء"), Modifier.widthIn(min = FusionTokens.minTarget).heightIn(min = FusionTokens.minTarget).clickable { confirmDelete = "" }.padding(horizontal = 8.dp, vertical = 6.dp).wrapContentHeight(Alignment.CenterVertically))
                         }
                         Spacer(Modifier.height(8.dp))
                     }
                 }
             }
         }
-        Spacer(Modifier.height(96.dp)) // clear of the floating R button
+        // No bottom spacer: ScreenScaffold's bottom padding is the one
+        // FAB clearance; stacking 96dp on it left a ~198dp void.
     }
 }
 

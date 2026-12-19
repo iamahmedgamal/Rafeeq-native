@@ -31,7 +31,7 @@ object DataPackUpdater {
     }
 
     suspend fun check(context: Context, http: Http, appVersionCode: Int): Int {
-        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val prefs = eg.rafeeq.app.storage.SealedPrefs.of(context, PREFS)
         val now = System.currentTimeMillis()
         if (!DataPackLogic.shouldCheck(prefs.getLong(KEY_LAST_CHECK, 0L), now)) return 0
         // The live pack API first (Muse, 16 Dec): the dashboard publishes there, and the
@@ -59,7 +59,7 @@ object DataPackUpdater {
             }
             // Stamp only when nothing failed: a failed pack retries next start
             // instead of waiting out the whole check interval.
-            if (failedApi == 0) prefs.edit().putLong(KEY_LAST_CHECK, now).apply()
+            if (failedApi == 0) prefs.putLong(KEY_LAST_CHECK, now)
             if (installedApi > 0) {
                 try { eg.rafeeq.app.widget.PrayerCardBackground.sync(context) } catch (_: Exception) { }
             }
@@ -68,7 +68,7 @@ object DataPackUpdater {
         val manifestJson = http.getJson(MANIFEST_PATH) ?: return 0
         val manifest = parseManifest(manifestJson) ?: return 0
         // Stamp only after a manifest actually arrived: a failed check retries next start.
-        prefs.edit().putLong(KEY_LAST_CHECK, now).apply()
+        prefs.putLong(KEY_LAST_CHECK, now)
         val updates = DataPackLogic.updatesFor(
             manifest = manifest,
             installedVersions = DataPacks.installedVersions(context),

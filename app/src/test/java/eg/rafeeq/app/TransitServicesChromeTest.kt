@@ -2,6 +2,7 @@ package eg.rafeeq.app
 
 import eg.rafeeq.app.i18n.Strings
 import eg.rafeeq.app.i18n.TransitServicesChrome
+import eg.rafeeq.app.search.SearchAliases
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -9,7 +10,11 @@ import org.junit.Test
 /** Transit & government-services chrome dictionary: complete, clean English, same count as the web mirror. */
 class TransitServicesChromeTest {
     @Test fun dictionaryIsCompleteAndClean() {
-        assertTrue("entries ${TransitServicesChrome.en.size}", TransitServicesChrome.en.size >= 1037)
+        // 1538 -> 1550: main's parity work, the night's additions and the paper page's «افتح صفحة الجهة» landed
+        // after this pin was set; the count stays pinned so a silent shrink or a copy-paste storm still fails here.
+        // 1550 -> 1551: the fee-state wording («مش متحقق») arrived after the last pin; «مش منشورة» was already
+        // in the dictionary, so its second copy was folded away rather than counted twice.
+        assertEquals(1551, TransitServicesChrome.en.size)
         val arabic = Regex("[\\u0600-\\u06FF]")
         for ((ar, en) in TransitServicesChrome.en) {
             assertTrue("Arabic leaked into English value for: $ar", !arabic.containsMatchIn(en))
@@ -26,8 +31,21 @@ class TransitServicesChromeTest {
             Strings.lang = "en"
             assertEquals("Metro", TransitServicesChrome.tr("المترو"))
             assertEquals("Unofficial", TransitServicesChrome.tr("غير رسمي"))
+            // Latin search names (18 Dec 2026): the dictionary is latinName's
+            // first source, so tr() and search keywords must agree.
+            assertEquals("Ain Helwan", TransitServicesChrome.tr("عين حلوان"))
+            assertEquals("Grand Egyptian Museum", TransitServicesChrome.tr("المتحف المصري الكبير"))
+            assertEquals("Sun Capital", TransitServicesChrome.tr("صن كابيتال"))
+            // latinName feeds search keys, not the screen: it now carries the dictionary's label AND the
+            // documented spelling, so a query in either spelling finds the row ("Grand Egyptian Museum" vs
+            // the table's "The Grand Egyptian Museum"). The label has to be present, not alone.
+            assertTrue(SearchAliases.latinName("عين حلوان").contains("Ain Helwan"))
+            assertTrue(SearchAliases.latinName("المتحف المصري الكبير").contains("Grand Egyptian Museum"))
+            assertTrue(SearchAliases.latinName("صن كابيتال").contains("Sun Capital"))
             Strings.lang = "ar"
             assertEquals("المترو", TransitServicesChrome.tr("المترو"))
+            assertEquals("عين حلوان", TransitServicesChrome.tr("عين حلوان"))
+            assertEquals("Ain Helwan", SearchAliases.latinName("عين حلوان"))
         } finally {
             Strings.lang = before
         }

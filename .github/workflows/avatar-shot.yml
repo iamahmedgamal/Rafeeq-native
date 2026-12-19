@@ -31,7 +31,7 @@ jobs:
       # record, not verify: a missing golden is recorded, not compared, so no earlier golden has to exist.
       # Only this one class runs; the rest of the shot set stays out of the run.
       - name: record the header shot
-        run: gradle :app:recordPaparazziWebsiteDebug -Ppaparazzi=true --tests '*ProfileHeaderStudioShotTest*' --stacktrace
+        run: gradle :app:recordPaparazziWebsiteDebug -Ppaparazzi=true --tests '*ProfileShotTest*' --stacktrace
 
       # Paparazzi names a golden <package>_<Class>_<snapshot>.png, so the glob carries the class name.
       - name: upload the shot

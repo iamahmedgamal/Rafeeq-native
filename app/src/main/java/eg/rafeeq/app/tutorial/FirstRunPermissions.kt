@@ -1,5 +1,6 @@
 package eg.rafeeq.app.tutorial
 
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -13,6 +14,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -128,13 +130,21 @@ fun FirstRunPermissions(
     var step by remember { mutableStateOf(if (showWelcome) 0 else 1) }
     val hasStep2 = batteryOk != null || exactOk != null
     Column(
-        Modifier.fillMaxSize().background(scheme.background).padding(16.dp),
-        verticalArrangement = Arrangement.Center
+        Modifier.fillMaxSize().background(scheme.background).padding(horizontal = 20.dp, vertical = 24.dp)
     ) {
+        // Equal spacers, and the card centred horizontally with a width cap
+        // (Muse, 2026-12-19, item 4: «فراغ ميت وغير سيمتري»). The old pair was
+        // 1f above and 1.2f below, so the sheet sat off-centre by a fifth of
+        // the free space on every phone, and on a tablet the card stretched
+        // edge to edge under a 20dp inset.
+        Spacer(Modifier.weight(1f))
         Column(
-            Modifier.fillMaxWidth().background(scheme.surface, RoundedCornerShape(20.dp)).padding(16.dp)
+            Modifier.fillMaxWidth().widthIn(max = 480.dp).align(Alignment.CenterHorizontally)
+                .background(scheme.surface, RoundedCornerShape(20.dp)).padding(16.dp)
         ) {
             if (step == 0) {
+                Image(painterResource(R.drawable.ic_rafeeq_logo), null, Modifier.size(64.dp).clip(RoundedCornerShape(16.dp)))
+                Spacer(Modifier.height(16.dp))
                 Text(HomeProfileChrome.tr(PermsCopy.welcomeTitle), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = scheme.onSurface)
                 Text(
                     HomeProfileChrome.tr(PermsCopy.welcomeValue), fontSize = 15.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold,
@@ -200,6 +210,7 @@ fun FirstRunPermissions(
                 else RfButton(HomeProfileChrome.tr(PermsCopy.start), onClose)
             }
         }
+        Spacer(Modifier.weight(1f))
     }
 }
 private fun Modifier.clickableNoRipple(onClick: () -> Unit): Modifier = this.clickable(onClick = onClick)

@@ -22,8 +22,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import eg.rafeeq.app.ui.theme.calmCard
-import eg.rafeeq.app.ui.theme.calmCardAccent
 import androidx.compose.ui.graphics.Color
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -45,6 +43,8 @@ import eg.rafeeq.app.products.ProductReporter
 import eg.rafeeq.app.products.ProductSheetLogic
 import eg.rafeeq.app.ui.kit.MutedText
 import eg.rafeeq.app.ui.kit.RfCard
+import eg.rafeeq.app.ui.kit.SourceEntry
+import eg.rafeeq.app.ui.kit.SourcesIconButton
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.RafeeqSpacing
 import eg.rafeeq.app.ui.theme.RafeeqType
@@ -76,9 +76,14 @@ fun ProductSheetContent(
 ) {
     Column(
         Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
+            // No horizontal padding here: the sheet's only host is
+            // ProductsScreen's ScreenScaffold, which already insets its
+            // content 16dp on both sides. Adding lg again made the sheet
+            // 32dp each side — narrower than the directory it opened from
+            // (Ahmed, 2026-12-18: full width, 16dp both sides, no shift).
             .padding(
-                start = RafeeqSpacing.lg, top = RafeeqSpacing.md,
-                end = RafeeqSpacing.lg, bottom = 96.dp, // clear of the floating R button
+                top = RafeeqSpacing.md,
+                bottom = eg.rafeeq.app.ui.EdgeClearance.contentBottomClearanceDp(0f, 96f).dp,
             ),
         verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md),
     ) {
@@ -88,7 +93,8 @@ fun ProductSheetContent(
         ShareResultButton(ProductsSearchAssistantChrome.tr("شارك بطاقة المنتج"), kind = "product") {
             ShareCards.product(
                 name = ProductLogic.displayName(product.name),
-                verdict = ProductSheetLogic.verdictLabel(product, Strings.lang == "en"),
+                // No settled verdict -> blank, and ShareCards omits the verdict row.
+                verdict = ProductSheetLogic.verdictLabel(product, Strings.lang == "en") ?: "",
                 category = ProductsSearchAssistantChrome.tr(ProductLogic.categoryLabel(product.category)),
                 origin = product.origin ?: "",
                 alternatives = product.alternatives.map { it.name },
@@ -98,9 +104,25 @@ fun ProductSheetContent(
         FactRows(product)
         ProductSheetLogic.campaignBlock(product)?.let { CampaignCard(it) }
         AlternativesCards(product)
-        // Ahmed 2026-12-14: product source + licence in «حسابي» > «مصادر المعلومات», not on the sheet.
+        // Muse 2026-12-18: sources behind one icon in the header (SourcesSheet),
+        // never a link beside every row; licence stays in «حسابي» > «مصادر المعلومات».
         RightsCard()
         ReportCard(product, reporter)
+    }
+}
+
+/** Every source behind this sheet, labelled for the sources sheet. */
+private fun productSources(product: Product): List<SourceEntry> = buildList {
+    ProductSheetLogic.sourceUrl(product)?.let {
+        add(SourceEntry(ProductsSearchAssistantChrome.tr("المصدر"), it))
+    }
+    ProductSheetLogic.httpsUrl(product.campaignSource)?.let {
+        add(SourceEntry(ProductsSearchAssistantChrome.tr("سبب التصنيف"), it))
+    }
+    product.alternatives.forEach { alternative ->
+        ProductSheetLogic.httpsUrl(alternative.source)?.let {
+            add(SourceEntry(alternative.name, it))
+        }
     }
 }
 
@@ -117,12 +139,19 @@ private fun SheetHeader(product: Product) {
                 fontWeight = FontWeight.ExtraBold, modifier = Modifier.weight(1f),
                 lineHeight = RafeeqType.lineHeight(RafeeqType.title),
             )
+            // One icon for every source behind this sheet (product, campaign,
+            // alternatives) — seven sourced alternatives are one tap, not
+            // seven external links down the page.
+            SourcesIconButton(
+                title = ProductLogic.displayName(product.name),
+                sources = productSources(product),
+            )
         }
         product.nameEn?.takeIf { it.isNotBlank() && it != product.name }
             ?.let { MutedText(it) }
         ProductVerdictBadge(product)
         MutedText(ProductsSearchAssistantChrome.tr(ProductLogic.categoryLabel(product.category)))
-        MutedText(ProductSheetLogic.verdictNote(product, Strings.lang == "en"))
+        ProductSheetLogic.verdictNote(product, Strings.lang == "en")?.let { MutedText(it) }
         if (ProductSheetLogic.isBrandLevelRecord(product)) {
             MutedText(ProductsSearchAssistantChrome.tr(ProductSheetLogic.BRAND_LEVEL_NOTE))
         }
@@ -131,23 +160,20 @@ private fun SheetHeader(product: Product) {
 
 @Composable
 internal fun ProductVerdictBadge(product: Product) {
-    val p = LocalRafeeq.current
+    // Ahmed (relayed 2026-12-19): yes/no with source only. No settled
+    // verdict -> no badge at all, and no empty row left behind (the
+    // parents' spacedBy arrangement simply has one child fewer).
+    val label = ProductSheetLogic.verdictLabel(product, Strings.lang == "en") ?: return
     val listed = ProductSheetLogic.isListed(product)
-    val reviewed = product.classification == ProductLogic.CLASS_REVIEWED && product.verdict == "no"
-    val fill = when {
-        listed -> Color(0xFFB42318)
-        reviewed -> Color(0xFF11643E)
-        else -> p.calmCard
-    }
     Box(
         Modifier.clip(RoundedCornerShape(10.dp))
-            .background(fill)
+            .background(if (listed) Color(0xFFB42318) else Color(0xFF11643E))
             .padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.xs),
     ) {
         Text(
-            ProductSheetLogic.verdictLabel(product, Strings.lang == "en"),
+            label,
             fontSize = RafeeqType.caption, fontWeight = FontWeight.ExtraBold,
-            color = if (listed || reviewed) Color.White else p.calmCardAccent,
+            color = Color.White,
             lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
         )
     }
@@ -209,15 +235,12 @@ private fun AlternativesCards(product: Product) {
             // are research source text, Arabic verbatim + EN source label.
             SourceNoteLabel(layer.items.flatMap { listOf(it.name, it.reason) })
             layer.items.forEach { alternative ->
-                val url = ProductSheetLogic.httpsUrl(alternative.source)
-                if (url != null) {
-                    SheetLink(alternative.name, url)
-                } else {
-                    Text(
-                        alternative.name, fontSize = RafeeqType.body,
-                        fontWeight = FontWeight.Bold,
-                    )
-                }
+                // The alternative's source lives behind the header icon's
+                // sheet, labelled with this name — not as a link on the row.
+                Text(
+                    alternative.name, fontSize = RafeeqType.body,
+                    fontWeight = FontWeight.Bold,
+                )
                 ProductSheetLogic.cleanReason(alternative.reason)
                     ?.let { MutedText(it) }
             }

@@ -18,6 +18,13 @@ object PackValidators {
         "remote-config" -> remoteConfig(json) != null
         "prayerCard" -> eg.rafeeq.app.widget.PrayerCardBackground.isValidPack(json)
         "cardTemplates" -> eg.rafeeq.app.cards.PublishedDailyCards.isValidPack(json)
+        // The studio document is rejected whole when one asset is wrong, exactly as the web and the publish
+        // endpoint decide it, so a bad publish never replaces the last good one on a device.
+        "profileAssets" -> eg.rafeeq.app.profile.ProfileAssetsLogic.studio(documentOf(json)) != null
+        "customAvatars" -> true
         else -> true
     }
+
+    /** The API may store a document inside its {document: …} envelope; the validators judge the document. */
+    private fun documentOf(json: JSONObject): JSONObject = json.optJSONObject("document") ?: json
 }

@@ -1,5 +1,6 @@
 package eg.rafeeq.app.weather
 
+import kotlinx.coroutines.CancellationException
 import eg.rafeeq.app.i18n.HomeProfileChrome
 import org.json.JSONObject
 import java.util.Locale
@@ -16,8 +17,11 @@ object Weather {
     // The label is shown on the home weather line, so it is chrome: the Arabic source is the dictionary key and the
     // English build reads English (Ahmed, 17 Dec 2026). The function keeps its name so callers do not move.
     fun wmoToArabic(code: Int) = HomeProfileChrome.tr(when {
+        // A negative code is the "no data" sentinel; Muse's weather copy renders it as the neutral
+        // «غائم جزئياً» (WeatherSourceTest.wmo pins that pair).
+        code < 0 -> "غائم جزئياً"
         code == 0 -> "سماء صافية"
-        code <= 3 -> "غائم جزئياً"
+        code in 1..3 -> "غائم جزئياً"
         code <= 48 -> "شبورة / ضباب"
         code <= 67 -> "أمطار خفيفة"
         code <= 77 -> "ثلج"
@@ -32,7 +36,8 @@ object Weather {
     private fun n(d: Double) = if (d == Math.floor(d)) d.toLong().toString() else d.toString()
 
     suspend fun fetchLocal(lat0: Double?, lng0: Double?, coordsCity: String?, nowMs: Long, http: WeatherHttp, cache: WeatherCache, resolver: CityResolver): WeatherPayload? {
-        val hasCoords = lat0 != null && lng0 != null && lat0.isFinite() && lng0.isFinite()
+        val hasCoords = lat0 != null && lng0 != null && lat0.isFinite() && lng0.isFinite() &&
+            lat0 in -90.0..90.0 && lng0 in -180.0..180.0
         val lat = if (hasCoords) lat0!! else 30.0444
         val lng = if (hasCoords) lng0!! else 31.2357
         val tag = coordTag(lat, lng)
@@ -49,14 +54,18 @@ object Weather {
             val tempRaw = cur?.takeIf { it.has("temperature_2m") && !it.isNull("temperature_2m") }
                 ?.optDouble("temperature_2m")?.takeIf { it.isFinite() }
                 ?: throw IllegalStateException("weather_no_temp")
+            if (tempRaw !in -90.0..60.0) throw IllegalStateException("weather_temp_range")
             val temp = Math.floor(tempRaw + 0.5).toInt()
             val code = cur?.takeIf { it.has("weather_code") && !it.isNull("weather_code") }
-                ?.optDouble("weather_code")?.takeIf { it.isFinite() }?.toInt()
+                ?.optDouble("weather_code")
+                ?.takeIf { it.isFinite() && it % 1.0 == 0.0 && it in 0.0..99.0 }?.toInt()
                 ?: throw IllegalStateException("weather_no_code")
             var city = if (hasCoords) (coordsCity?.takeIf { it.isNotEmpty() } ?: if (cached?.coordTag == tag) cached.city else "") else "القاهرة"
             if (hasCoords && city.isEmpty()) city = resolver.resolve(lat, lng)
             if (city.isEmpty()) city = if (hasCoords) "موقعك الحالي" else "القاهرة"
             WeatherPayload(temp, wmoToArabic(code), city, tag, hasCoords, nowMs).also { cache.write(it) }
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             if (same) cached!!.copy(fromCache = true, stale = true) else null
         }

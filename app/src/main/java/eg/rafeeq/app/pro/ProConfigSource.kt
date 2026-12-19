@@ -30,7 +30,9 @@ class FirestoreProConfigSource(
 
     override suspend fun load(): ManualProConfig {
         val cached = cachedConfig()
-        if (cached != null && cachedAt() + TTL_MS > clock()) return cached
+        // A cache stamp from the future (clock moved back) is not fresh forever.
+        val at = cachedAt()
+        if (cached != null && at <= clock() + FUTURE_SKEW_MS && at + TTL_MS > clock()) return cached
         return try {
             val snap = firestore.collection(COLLECTION).document(DOC).get().await()
             val raw = snap.data?.let { JSONObject(it) }
@@ -38,21 +40,32 @@ class FirestoreProConfigSource(
             // owner writes through the API. settings/pro keeps the links, the labels and the note.
             val pricing = try {
                 firestore.collection(COLLECTION).document(PRICING_DOC).get().await().data?.let { JSONObject(it) }
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
             } catch (e: Exception) {
-                null
+                // The last pricing the device was told beats reverting to code
+                // defaults just because this one read failed.
+                cachedPricing()
             }
             val cfg = ManualPro.withPricingAmounts(ManualPro.configFrom(raw), pricing)
             // Only a document that actually arrived is cached: a failed read must not overwrite the last good copy.
+            // A cache-write failure must not throw away the fresh config either.
             if (raw != null) {
-                store.set(KEY_JSON, raw.toString())
-                store.set(KEY_AT, clock().toString())
+                runCatching { store.set(KEY_JSON, raw.toString()) }
+                runCatching { store.set(KEY_AT, clock().toString()) }
             }
-            if (pricing != null) store.set(KEY_PRICING_JSON, pricing.toString())
+            if (pricing != null) runCatching { store.set(KEY_PRICING_JSON, pricing.toString()) }
             cfg
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
         } catch (e: Exception) {
             cached ?: ManualPro.defaults()
         }
     }
+
+    private fun cachedPricing(): JSONObject? = try {
+        store.get(KEY_PRICING_JSON)?.takeIf { it.isNotBlank() }?.let { JSONObject(it) }
+    } catch (e: Exception) { null }
 
     private fun cachedConfig(): ManualProConfig? {
         val text = store.get(KEY_JSON)
@@ -73,5 +86,6 @@ class FirestoreProConfigSource(
         const val KEY_PRICING_JSON = "rfq_pro_pricing"
         const val KEY_AT = "rfq_pro_config_at"
         const val TTL_MS = 6 * 60 * 60 * 1000L
+        const val FUTURE_SKEW_MS = 5 * 60 * 1000L
     }
 }

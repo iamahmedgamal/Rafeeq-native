@@ -18,7 +18,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
@@ -28,8 +27,11 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import eg.rafeeq.app.transit.*
 import eg.rafeeq.app.transit.bus.BusBoardHost
@@ -52,7 +54,8 @@ private fun httpsOk(u: String) = u.startsWith("https://")
 @Composable fun IntercityTab(repo: TransitRepo, todayCairoIso: String = java.time.LocalDate.now(java.time.ZoneId.of("Africa/Cairo")).toString()) {
     val all = repo.intercity
     val opts = remember(all) { TransitModel.intercityOptions(all) }
-    var company by remember { mutableStateOf("الكل") }; var from by remember { mutableStateOf("الكل") }; var to by remember { mutableStateOf("الكل") }; var q by remember { mutableStateOf("") }
+    var company by rememberSaveable { mutableStateOf("الكل") }; var from by rememberSaveable { mutableStateOf("الكل") }; var to by rememberSaveable { mutableStateOf("الكل") }; var q by rememberSaveable { mutableStateOf("") }
+    var catalogueOpen by rememberSaveable { mutableStateOf(false) }
     val idx = TransitModel.filterIntercity(all, company, from, to, q)
     val uri = LocalUriHandler.current
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -60,18 +63,35 @@ private fun httpsOk(u: String) = u.startsWith("https://")
         // station fields and «اعرض الرحلات» are on screen together when the tab opens, instead of
         // the start-station field sitting above the fold behind the catalogue card.
         BusBoardHost()
-        RfCard { Column(Modifier.fillMaxWidth()) { Bold(TransitServicesChrome.tr("سوبر جيت"), 14); Muted(TransitServicesChrome.tr("اختر من وإلى أو ابحث بالشركة")) }
+        // ONE form on screen: the live board above is the form. The
+        // catalogue search used to stack a second from/to/company form
+        // directly under it; it now sits behind one 52dp disclosure row.
+        RfCard {
+            val p = LocalRafeeq.current
+            Row(
+                Modifier.fillMaxWidth().height(52.dp).clip(RoundedCornerShape(14.dp))
+                    .clickable { catalogueOpen = !catalogueOpen }
+                    .padding(horizontal = RafeeqSpacing.sm),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(TransitServicesChrome.tr("ابحث في كتالوج الشركات"), fontWeight = FontWeight.Bold, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), modifier = Modifier.weight(1f))
+                Text(if (catalogueOpen) "▴" else "▾", color = p.selectedText, fontWeight = FontWeight.Bold, fontSize = RafeeqType.body)
+            }
+            if (catalogueOpen) {
+            Column(Modifier.fillMaxWidth()) { Bold(TransitServicesChrome.tr("سوبر جيت"), 14); Muted(TransitServicesChrome.tr("اختر من وإلى أو ابحث بالشركة")) }
             SelectField(opts.froms, from, { from = it }, { if (it == "الكل") TransitServicesChrome.tr("من: الكل") else TransitServicesChrome.tr("من: {from}", mapOf("from" to (it))) })
             SelectField(opts.tos, to, { to = it }, { if (it == "الكل") TransitServicesChrome.tr("إلى: الكل") else TransitServicesChrome.tr("إلى: {to}", mapOf("to" to (it))) })
             SelectField(opts.companies, company, { company = it }, { if (it == "الكل") TransitServicesChrome.tr("الشركة: الكل") else it })
             SearchField(q, { q = it }, TransitServicesChrome.tr("ابحث باسم مدينة أو شركة..."))
+            }
         }
         // The live board now leads the tab (above); the catalogue card, the directory and the
         // dated price panel stay below it as they were.
         // The 22/11 Super Jet sample is gone: a dated sample of one day, printed as if it were the line today, was
         // the emptiest thing on this screen. The live board above it is the real answer.
-        idx.forEach { i -> val it = all[i]
-            RfCard { Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) { Bold(it.s("company"), 14, modifier = Modifier.weight(1f), maxLines = 2); Spacer(Modifier.width(6.dp)); SoftPill(it.s("badge")) }
+        if (catalogueOpen && idx.isEmpty()) RfCard { Muted(TransitServicesChrome.tr("مفيش شركة مطابقة للبحث ده. جرّب مدينة أو شركة تانية.")) }
+        if (catalogueOpen) idx.forEach { i -> val it = all[i]
+            RfCard { Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) { Bold(it.s("company"), 14, modifier = Modifier.weight(1f), maxLines = 2); Spacer(Modifier.width(6.dp)); if (it.s("badge").isNotEmpty()) SoftPill(TransitServicesChrome.tr(it.s("badge"))) }
                 Body(it.s("route"), 12, bold = true)
                 val manualEdit = (it["contentEdit"] as? JMap)?.get("verification") == "unconfirmed"
                 if (manualEdit) ManualEntryNote(it, TransitServicesChrome.tr("اتعدّلت يدويًا ولسه ما اتأكدتش"), TransitServicesChrome.tr(" مش تأكيد سعر أو مقاعد أو جدول دائم."))
@@ -139,18 +159,27 @@ private fun httpsOk(u: String) = u.startsWith("https://")
 @Composable private fun PlaceField(label: String, value: String, onClick: () -> Unit) {
     val p = LocalRafeeq.current
     val chosen = value.isNotEmpty()
-    Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+    // One row, the same anatomy as TransitUi.SelectField (item 7): the label
+    // and the value sat stacked in a 12dp box while every other picker on the
+    // screen was a single 48dp row with a chevron, so this one read as a
+    // different control. Same 48dp floor, same 12dp radius, same chevron slot.
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp))
             .background(if (chosen) p.selectedFill else paperBg())
             .border(1.dp, if (chosen) p.selectedBorder else lineColor(), RoundedCornerShape(12.dp))
-            .clickable(onClick = onClick).padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.md),
-        verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs),
+            .clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text(label, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
-            color = if (chosen) p.selectedText else mutedColor())
-        Text(value.ifEmpty { TransitServicesChrome.tr("اختار مكان") }, fontSize = RafeeqType.body,
-            lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold,
-            color = if (chosen) p.selectedText else tx(), maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+        Text(label, fontSize = 12.sp, lineHeight = 18.sp,
+            color = if (chosen) p.selectedText else mutedColor(), maxLines = 1)
+        Text(value.ifEmpty { TransitServicesChrome.tr("اختار مكان") }, fontSize = 12.sp,
+            lineHeight = 18.sp, fontWeight = FontWeight.Bold,
+            // Two lines, as before the reshape: a long place name wrapped rather
+            // than ellipsised, and the row's 48dp floor only grows when it must.
+            color = if (chosen) p.selectedText else tx(), maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f))
+        Text("▾", color = if (chosen) p.selectedText else mutedColor(), fontWeight = FontWeight.Bold, fontSize = 12.sp)
     }
 }
 
@@ -170,8 +199,9 @@ private fun httpsOk(u: String) = u.startsWith("https://")
                 if (shown.isEmpty()) Muted(TransitServicesChrome.tr("مفيش مكان بالاسم ده في خطوط النقل العام المسجلة."))
                 LazyColumn(Modifier.heightIn(max = 360.dp), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
                     items(shown.take(200)) { place ->
-                        Text(place, Modifier.fillMaxWidth().clip(RoundedCornerShape(10.dp))
-                            .clickable { onPick(place) }.padding(RafeeqSpacing.sm),
+                        Text(place, Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(10.dp))
+                            .clickable { onPick(place) }.padding(RafeeqSpacing.sm)
+                            .wrapContentHeight(Alignment.CenterVertically),
                             fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body),
                             fontWeight = FontWeight.Bold, color = tx())
                     }
@@ -210,12 +240,15 @@ private fun httpsOk(u: String) = u.startsWith("https://")
             Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
                 TransitBand(TransitServicesChrome.tr("النقل العام"), TransitServicesChrome.tr("ميني باص وأتوبيسات بأرقام خطوطها."))
                 PlaceField(TransitServicesChrome.tr("هتركب من"), from) { picker = "from" }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    TextButton(onClick = { val t = from; from = to; to = t }, modifier = Modifier.height(48.dp)) {
-                        PublicSwapGlyph(color = p.brand)
-                        Spacer(Modifier.size(RafeeqSpacing.sm))
-                        Text(TransitServicesChrome.tr("بدّل المكانين"), fontWeight = FontWeight.Bold, fontSize = RafeeqType.body)
-                    }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
+                    Box(
+                        Modifier.size(48.dp).clip(RoundedCornerShape(999.dp))
+                            .background(p.selectedFill)
+                            .border(1.dp, p.selectedBorder, RoundedCornerShape(999.dp))
+                            .clickable { val t = from; from = to; to = t }
+                            .semantics { contentDescription = TransitServicesChrome.tr("بدّل المكانين") },
+                        contentAlignment = Alignment.Center,
+                    ) { PublicSwapGlyph(color = p.selectedText) }
                 }
                 PlaceField(TransitServicesChrome.tr("هتنزل في"), to) { picker = "to" }
                 // FlowRow, not LazyRow: a lazy row inside this scrolling
@@ -248,7 +281,7 @@ private fun httpsOk(u: String) = u.startsWith("https://")
                     SoftPill(b.s("type").ifEmpty { TransitServicesChrome.tr("نقل جماعي") })
                 }
                 if (b.s("from").isNotEmpty() || b.s("to").isNotEmpty())
-                    Body("${b.s("from")} ← ${b.s("to")}", 12, bold = true)
+                    Body("${b.s("from")} ${routeArrow()} ${b.s("to")}", 12, bold = true)
                 Muted(b.s("route"))
                 // Dated-source fare policy (Instinct 2026-12-11, legacy
                 // fareDisplay): amount prints only with source + date in
@@ -270,6 +303,7 @@ private fun httpsOk(u: String) = u.startsWith("https://")
             }
         }
         if (idx.size > shownCount) SmallButton(TransitServicesChrome.tr("عرض خطوط أكتر ({remaining} باقي)", mapOf("remaining" to (idx.size - shownCount))), { shownCount += 60 })
+        Spacer(Modifier.height(96.dp))
     }
     // Local val copy before the null check: delegated state cannot smart-cast.
     val openPicker = picker
@@ -298,7 +332,18 @@ private fun httpsOk(u: String) = u.startsWith("https://")
     var city by rememberSaveable { mutableStateOf("الكل") }
     var q by rememberSaveable { mutableStateOf("") }
     var expanded by rememberSaveable { mutableStateOf<ArrayList<String>>(arrayListOf()) }
-    val hubs = remember(repo) { repo.microbusHubs.mapIndexed { i, h -> Hubs.normalize(h, i) } }
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    // Cairo's stands come from the bundled catalog; the governorate terminals (Greater Cairo + Alexandria) come from
+    // the published terminal layers, in the same row shape, so one card, one set of city chips and one search serve
+    // both. A row the join could not place simply has no line count (GovernorateTerminals).
+    // Parsed on IO, never on Main: the asset is 338 rows and its parse is not a frame's work.
+    val governorate by produceState(initialValue = emptyList<JMap>(), ctx) {
+        value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { GovernorateTerminals.load(ctx) }
+    }
+    val hubs = remember(repo, governorate) {
+        repo.microbusHubs.mapIndexed { i, h -> Hubs.normalize(h, i) } +
+            governorate.mapIndexed { i, h -> Hubs.normalize(h, 1000 + i) }
+    }
     val cities = remember(hubs) { PublicTransitLogic.standCities(hubs) }
     val f = hubs.filter { Hubs.matchesCity(it, city) && Hubs.matchesSearch(it, q) }
     val yards = repo.gizaYards
@@ -318,7 +363,7 @@ private fun httpsOk(u: String) = u.startsWith("https://")
                 Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs),
                 verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs),
-            ) { cities.forEach { c -> TChip(c, city == c) { city = c } } }
+            ) { cities.forEach { c -> TChip(TransitServicesChrome.tr(c), city == c) { city = c } } }
         }
     }
     if (f.isEmpty()) RfCard { Muted(TransitServicesChrome.tr("مفيش موقف مسجل بالبحث ده.")) }

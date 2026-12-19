@@ -50,8 +50,17 @@ class MushafTafsirRepository(
     private val store: MushafKeyValue,
     private val fetchPageMeta: (page: Int) -> MushafAyahinfo.PageMeta?
 ) {
-    /** One tafsir edition, as listed in React's TAFSIR_EDITIONS. */
-    data class TafsirEdition(val id: String, val nameAr: String, val sourceAr: String)
+    /** One tafsir edition, as listed in React's TAFSIR_EDITIONS. Names are
+     * translated on every read: EDITIONS is built once, so translating in
+     * the constructor would freeze them in the startup language. */
+    data class TafsirEdition(
+        val id: String,
+        private val nameKey: String,
+        private val sourceKey: String,
+    ) {
+        val nameAr: String get() = WorshipChrome.tr(nameKey)
+        val sourceAr: String get() = WorshipChrome.tr(sourceKey)
+    }
 
     /** One ayah's tafsir on a page, merged with its Uthmani text. */
     data class TafsirAyah(
@@ -79,13 +88,13 @@ class MushafTafsirRepository(
         val EDITIONS: List<TafsirEdition> = listOf(
             TafsirEdition(
                 id = "ar.muyassar",
-                nameAr = WorshipChrome.tr("التفسير الميسر"),
-                sourceAr = WorshipChrome.tr("مجمع الملك فهد لطباعة المصحف الشريف")
+                nameKey = "التفسير الميسر",
+                sourceKey = "مجمع الملك فهد لطباعة المصحف الشريف"
             ),
             TafsirEdition(
                 id = "ar.jalalayn",
-                nameAr = WorshipChrome.tr("تفسير الجلالين"),
-                sourceAr = WorshipChrome.tr("تفسير الجلالين — المحلي والسيوطي")
+                nameKey = "تفسير الجلالين",
+                sourceKey = "تفسير الجلالين — المحلي والسيوطي"
             )
         )
 

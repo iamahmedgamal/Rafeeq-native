@@ -14,7 +14,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.room.Room
 import eg.rafeeq.app.R
-import eg.rafeeq.app.transit.TransportPriceAssets
+import eg.rafeeq.app.transit.TransportPriceStore
 import eg.rafeeq.app.transit.bus.BusWiring
 import org.json.JSONArray
 import org.json.JSONObject
@@ -345,21 +345,24 @@ class SystemTrainsNotifier(private val context: Context) : TrainsNotifier {
         post(
             CHANNEL_REMINDERS, ID_WEEKLY,
             "ملخص رحلات الأسبوع",
-            "${summary.tripCount} رحلة هذا الأسبوع" +
-                (summary.mostUsedRouteAr?.let { " — أكثر خط: $it" } ?: ""),
+            TrainNotifCopy.weeklySummaryBody(summary.tripCount, summary.mostUsedRouteAr),
         )
     }
 
     override fun notifyApproaching(stationNameAr: String, distanceMetres: Int, etaMin: Int?) {
         post(
             TrainTrackingService.CHANNEL_TRIP, ID_TRIP,
-            "المحطة التالية: $stationNameAr",
-            "باقي ${distanceMetres}م" + (etaMin?.let { " (حوالي $it د)" } ?: ""),
+            TrainNotifCopy.approachingTitle(stationNameAr),
+            TrainNotifCopy.approachingBody(distanceMetres, etaMin),
         )
     }
 
     override fun notifyArrived(stationNameAr: String) {
-        post(TrainTrackingService.CHANNEL_TRIP, ID_TRIP, "وصلت $stationNameAr", "انتهت الرحلة — بالسلامة.")
+        post(TrainTrackingService.CHANNEL_TRIP, ID_TRIP, TrainNotifCopy.arrivedTitle(stationNameAr), TrainNotifCopy.ARRIVED_BODY)
+    }
+
+    override fun notifyTripEnded(destinationAr: String) {
+        post(TrainTrackingService.CHANNEL_TRIP, ID_TRIP, TrainNotifCopy.tripEndedTitle(destinationAr), TrainNotifCopy.ARRIVED_BODY)
     }
 
     private fun post(channel: String, id: Int, title: String, body: String) {
@@ -429,7 +432,7 @@ object TrainsGraph {
             repository(context),
             fareBands(context),
             BusWiring.repository(context),
-            TransportPriceAssets.load(context),
+            TransportPriceStore.load(context),
         )
 }
 

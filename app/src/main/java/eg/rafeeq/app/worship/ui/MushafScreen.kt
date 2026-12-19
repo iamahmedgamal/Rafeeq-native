@@ -195,7 +195,7 @@ fun MushafScreen(
         val page = r?.page ?: 1
         // Worship.jsx:1130 - with nothing read yet the card still names الفاتحة · صفحة 1; it never shows an
         // empty state, so neither do we.
-        Text(WorshipChrome.tr("{surah} · صفحة {page}", mapOf("surah" to (r?.surahName?.takeIf { it.isNotBlank() } ?: r?.surahNum?.takeIf { it in 1..114 }?.let { WorshipData.SURAHS.getOrNull(it - 1)?.name } ?: "الفاتحة"), "page" to eg.rafeeq.app.core.ArabicDigits.of(page))), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = p.onCardText)
+        Text(WorshipChrome.tr("{surah} · صفحة {page}", mapOf("surah" to (r?.surahName?.takeIf { it.isNotBlank() } ?: r?.surahNum?.takeIf { it in 1..114 }?.let { WorshipData.SURAHS.getOrNull(it - 1)?.name } ?: WorshipChrome.tr("الفاتحة")), "page" to eg.rafeeq.app.core.ArabicDigits.of(page))), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = p.onCardText)
         Spacer(Modifier.height(RafeeqSpacing.xs))
         MutedText(if (effectiveCached > 0) WorshipChrome.tr("{n} صفحة محفوظة أوفلاين", mapOf("n" to (eg.rafeeq.app.core.ArabicDigits.of(effectiveCached)))) else WorshipChrome.tr("حمّل جزءاً للقراءة بدون إنترنت"))
         Spacer(Modifier.height(RafeeqSpacing.sm))

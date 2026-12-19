@@ -52,7 +52,7 @@ object HomeModel {
         "card_offices_t" to HomeProfileChrome.tr("دليل المكاتب"), "card_offices_d" to HomeProfileChrome.tr("عناوين وتليفونات وأقرب مكتب"),
         "card_abroad_t" to HomeProfileChrome.tr("سفر وفلوس"), "card_abroad_d" to HomeProfileChrome.tr("عملات ودهب وتأشيرات وسفارات"),
         "card_goals_t" to HomeProfileChrome.tr("أهدافك"), "card_goals_d" to HomeProfileChrome.tr("وفّر لهدفك وتابع تقدّمك"),
-        "card_emergency_t" to HomeProfileChrome.tr("النجدة"), "card_emergency_d" to HomeProfileChrome.tr("أرقام ساخنة سريعة"),
+        "card_emergency_t" to HomeProfileChrome.tr("الطوارئ"), "card_emergency_d" to HomeProfileChrome.tr("أرقام ساخنة سريعة"),
     )
 
     /** One default order for the home (Instinct item 6): the two lists disagreed, so the order a user saw
@@ -91,6 +91,9 @@ object HomeModel {
         val base = homeCardsBase(health)
         val tx = i18n(health)
         fun title(b: Base, liveTitle: String?): String {
+            // «الطوارئ» is the settled tile name; a remote/dashboard label
+            // («النجدة») must not rename it back.
+            if (b.id == "emergency") return HomeProfileChrome.tr("الطوارئ")
             val c = when (b.id) {
                 "cards", "products" -> b.t
                 else -> remoteLabels[b.id]?.trim()?.takeIf { it.isNotEmpty() && !it.isBannedLabel() } ?: tx["card_${b.id}_t"]?.takeIf { it.isNotEmpty() } ?: b.t
@@ -116,7 +119,7 @@ object HomeModel {
         val baseItems = (if (hasLive) liveItems else DEFAULT_ORDER.mapNotNull { id -> byId[id]?.let { card(it, null, null) } })
             .filter { it.id == "emergency" || it.id !in disabledTabs }
         val grp: Pair<String, List<HomeCard>> = when {
-            userOrder != null -> HomeProfileChrome.tr("ترتيبي") to (userOrder.mapNotNull { id -> baseItems.find { it.id == id } } + baseItems.filter { it.id !in userOrder })
+            userOrder != null -> HomeProfileChrome.tr("ترتيبي") to (userOrder.distinct().mapNotNull { id -> baseItems.find { it.id == id } } + baseItems.filter { it.id !in userOrder })
             hasLive -> HomeProfileChrome.tr("أقسام رفيق") to liveItems
             else -> "" to DEFAULT_ORDER.mapNotNull { id -> byId[id]?.let { card(it, null, null) } }
         }

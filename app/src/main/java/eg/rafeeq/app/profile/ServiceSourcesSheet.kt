@@ -7,16 +7,23 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import eg.rafeeq.app.R
 import eg.rafeeq.app.services.GovernmentService
 import eg.rafeeq.app.services.ServiceCatalog
 import eg.rafeeq.app.services.ServiceFee
@@ -67,6 +74,27 @@ private val FEE_STATES get() = mapOf(
 private fun feeState(fee: ServiceFee): Pair<String, String>? {
     val state = FEE_STATES[fee.state] ?: return null
     return if (fee.verdictText.isNotBlank()) state.first to fee.verdictText else state
+}
+
+
+/** Bidi-isolate a Latin host/URL inside Arabic text so punctuation never jumps sides. */
+private fun isolate(text: String): String = "\u2066" + text + "\u2069"
+
+@Composable
+private fun SourceLink(text: String, url: String, color: androidx.compose.ui.graphics.Color, openUrl: (String) -> Unit) {
+    Row(
+        Modifier.clickable { openUrl(url) }.padding(vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        Text(
+            isolate(text), Modifier.weight(1f, fill = false),
+            fontSize = 12.sp, lineHeight = 24.sp, fontWeight = FontWeight.Bold,
+            color = color, textDecoration = TextDecoration.Underline,
+            style = TextStyle(textDirection = TextDirection.ContentOrLtr)
+        )
+        Icon(painterResource(R.drawable.lucide_external_link), null, Modifier.size(13.dp), tint = color)
+    }
 }
 
 @Composable
@@ -134,8 +162,8 @@ fun AllSourcesSheetBody(onClose: () -> Unit, openUrl: (String) -> Unit) {
                             Text(row.service.name, Modifier.weight(1f).padding(end = 8.dp), fontSize = 12.sp, lineHeight = 24.sp, fontWeight = FontWeight.Bold, color = ink)
                             Column(horizontalAlignment = androidx.compose.ui.Alignment.End) {
                                 Text(
-                                    row.page?.let { ServiceSourceMap.hostOf(it.url) } ?: HomeProfileChrome.tr("مفيش صفحة"),
-                                    fontSize = 12.sp, color = muted
+                                    row.page?.let { isolate(ServiceSourceMap.hostOf(it.url)) } ?: HomeProfileChrome.tr("مفيش صفحة"),
+                                    fontSize = 12.sp, color = muted, style = TextStyle(textDirection = TextDirection.ContentOrLtr)
                                 )
                                 row.page?.let { page ->
                                     Text(
@@ -144,20 +172,20 @@ fun AllSourcesSheetBody(onClose: () -> Unit, openUrl: (String) -> Unit) {
                                     )
                                 }
                             }
+                            Icon(
+                                painterResource(if (expanded) R.drawable.lucide_chevron_up else R.drawable.lucide_chevron_down),
+                                null, Modifier.size(16.dp), tint = muted
+                            )
                         }
                         if (expanded) {
+                            HorizontalDivider(color = pfLine())
                             val page = row.page
                             if (page != null) {
                                 val host = ServiceSourceMap.hostOf(page.url)
                                 val catalogue = ServiceSourceMap.catalogueName(host)
+                                SourceLink(page.title.ifBlank { host }, page.url, link, openUrl)
                                 Text(
-                                    page.title.ifBlank { host },
-                                    Modifier.clickable { openUrl(page.url) }.padding(vertical = 4.dp),
-                                    fontSize = 12.sp, lineHeight = 24.sp, fontWeight = FontWeight.Bold,
-                                    color = link, textDecoration = TextDecoration.Underline
-                                )
-                                Text(
-                                    (if (catalogue.isNotEmpty()) "$catalogue ($host)" else host) + " · " +
+                                    (if (catalogue.isNotEmpty()) "$catalogue (${isolate(host)})" else isolate(host)) + " · " +
                                         if (ServiceSourceMap.isDate(page.readDate)) HomeProfileChrome.tr("اتقرأت ") + ServiceSourceMap.arDate(page.readDate) else HomeProfileChrome.tr("مفيش تاريخ قراءة"),
                                     fontSize = 12.sp, color = muted
                                 )
@@ -171,20 +199,17 @@ fun AllSourcesSheetBody(onClose: () -> Unit, openUrl: (String) -> Unit) {
                             if (row.note.isNotBlank()) Text(row.note, fontSize = 12.sp, lineHeight = 24.sp, color = muted)
                             if (row.lines.isNotEmpty()) {
                                 Text(HomeProfileChrome.tr("سطور الأوراق والصفحة اللي بتنشرها ({row_lines_size})", mapOf("row_lines_size" to (row.lines.size))), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink)
-                                row.lines.forEach { line ->
+                                row.lines.forEachIndexed { lineIndex, line ->
                                     Column(
                                         Modifier.fillMaxWidth()
                                             .background(if (dark) p.night else p.paper, RoundedCornerShape(8.dp))
                                             .padding(8.dp)
                                     ) {
+                                        if (lineIndex > 0) HorizontalDivider(color = pfLine(), modifier = Modifier.padding(bottom = 8.dp))
                                         Text(line.text, fontSize = 12.sp, lineHeight = 24.sp, color = ink)
                                         if (line.sources.isNotEmpty()) {
                                             line.sources.forEach { src ->
-                                                Text(
-                                                    ServiceSourceMap.hostOf(src.url),
-                                                    Modifier.clickable { openUrl(src.url) }.padding(vertical = 4.dp),
-                                                    fontSize = 12.sp, color = link, textDecoration = TextDecoration.Underline
-                                                )
+                                                SourceLink(ServiceSourceMap.hostOf(src.url), src.url, link, openUrl)
                                             }
                                         } else {
                                             Text(HomeProfileChrome.tr("مفيش صفحة مسجلة للسطر ده"), fontSize = 12.sp, color = muted)
@@ -197,18 +222,15 @@ fun AllSourcesSheetBody(onClose: () -> Unit, openUrl: (String) -> Unit) {
                                 Text(HomeProfileChrome.tr("الرسوم ومنين اتقرأت ({fees_size})", mapOf("fees_size" to (fees.size))), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink)
                                 // One page, one sentence: a repeated state explanation prints once (web feeSources).
                                 val said = mutableSetOf<String>()
-                                fees.forEach { fee ->
+                                fees.forEachIndexed { feeIndex, fee ->
                                     val state = feeState(fee)?.takeIf { (badge, line) ->
                                         said.add(listOf(fee.sourceUrl, badge, line).joinToString("|"))
                                     }
                                     Column {
-                                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                        if (feeIndex > 0) HorizontalDivider(color = pfLine(), modifier = Modifier.padding(vertical = 4.dp))
+                                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                                             Text(fee.label.ifBlank { HomeProfileChrome.tr("رسم") }, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink)
-                                            if (fee.sourceUrl.isNotBlank()) Text(
-                                                ServiceSourceMap.hostOf(fee.sourceUrl),
-                                                Modifier.clickable { openUrl(fee.sourceUrl) }.padding(vertical = 2.dp),
-                                                fontSize = 12.sp, color = link, textDecoration = TextDecoration.Underline
-                                            ) else Text(HomeProfileChrome.tr("مفيش صفحة"), fontSize = 12.sp, color = muted)
+                                            if (fee.sourceUrl.isNotBlank()) SourceLink(ServiceSourceMap.hostOf(fee.sourceUrl), fee.sourceUrl, link, openUrl) else Text(HomeProfileChrome.tr("مفيش صفحة"), fontSize = 12.sp, color = muted)
                                             Text(
                                                 fee.sourceDate?.takeIf { ServiceSourceMap.isDate(it) }
                                                     ?.let { HomeProfileChrome.tr("مُراجع ") + ServiceSourceMap.arDate(it) } ?: HomeProfileChrome.tr("مفيش تاريخ"),

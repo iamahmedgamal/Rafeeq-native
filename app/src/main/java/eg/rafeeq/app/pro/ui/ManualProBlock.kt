@@ -5,7 +5,10 @@ import eg.rafeeq.app.i18n.ProTravelChrome
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
@@ -70,6 +73,7 @@ fun ManualProBlock(
     var methodId by remember(config) { mutableStateOf("") }
     var shot by remember { mutableStateOf<ScreenshotPick.Ok?>(null) }
     var shotMsg by remember { mutableStateOf("") }
+    var picking by remember { mutableStateOf(false) }
 
     val plans = config?.plans.orEmpty()
     val routes = config?.routes.orEmpty()
@@ -114,10 +118,43 @@ fun ManualProBlock(
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
-                        Modifier.fillMaxWidth().clickable(enabled = !busy) { planId = pl.id }.padding(horizontal = 12.dp, vertical = 10.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically
+                        Modifier.fillMaxWidth()
+                            .selectable(selected = selected, enabled = !busy, role = Role.RadioButton) { planId = pl.id }
+                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(ProTravelChrome.tr(pl.label), Modifier.weight(1f).padding(end = 8.dp), fontSize = 13.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, color = mpInk())
+                        RadioMark(selected)
+                        Spacer(Modifier.width(10.dp))
+                        Column(Modifier.weight(1f).padding(end = 8.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Text(ProTravelChrome.tr(pl.label), fontSize = 13.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, color = mpInk())
+                                // Savings badge only when the arithmetic is
+                                // true against the monthly plan, same
+                                // currency — prices themselves never change.
+                                val monthly = plans.firstOrNull { it.months == 1 && it.currency == pl.currency }
+                                val saving = if (monthly != null && pl.months > 1 && monthly.amount > 0) {
+                                    ((monthly.amount * pl.months - pl.amount) / (monthly.amount * pl.months) * 100).toInt()
+                                } else 0
+                                if (saving > 0) {
+                                    Surface(shape = RoundedCornerShape(8.dp), color = p.brand.copy(alpha = if (dark) 0.28f else 0.14f)) {
+                                        Text(
+                                            ProTravelChrome.tr("أوفر {percent}٪", mapOf("percent" to saving)),
+                                            Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                                            fontSize = 11.sp, fontWeight = FontWeight.Bold, color = p.brandText,
+                                        )
+                                    }
+                                }
+                            }
+                            if (pl.months > 1) {
+                                Text(
+                                    ProTravelChrome.tr(
+                                        "يعادل {amount} ج.م شهريًا",
+                                        mapOf("amount" to String.format(java.util.Locale.US, "%.2f", pl.amount / pl.months)),
+                                    ),
+                                    fontSize = 11.sp, color = mpMuted(),
+                                )
+                            }
+                        }
                         // brandText, not brand: brand on the selected wash measured 2.69:1 in the
                         // classic dark theme (2.28–2.92 across all 13). brandText is mint on dark
                         // (10.63–12.01:1 on that wash) and brand on light (4.76–6.70:1) — every
@@ -127,7 +164,10 @@ fun ManualProBlock(
                 }
             }
 
-            if (routes.isEmpty()) {
+            if (config == null) {
+                // Still loading: «الدفع مش متاح» here was a false alarm on every open.
+                Text(ProTravelChrome.tr("جاري تحميل الباقات..."), fontSize = 12.sp, lineHeight = 20.sp, color = mpMuted())
+            } else if (routes.isEmpty()) {
                 // No links from the dashboard yet: say that, and show no button that goes nowhere.
                 Text(ProTravelChrome.tr(ManualPro.ROUTES_MISSING), fontSize = 12.sp, lineHeight = 20.sp, color = p.warning)
             } else {
@@ -141,9 +181,13 @@ fun ManualProBlock(
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Row(
-                            Modifier.fillMaxWidth().clickable(enabled = !busy) { methodId = r.id }.padding(horizontal = 12.dp, vertical = 10.dp),
-                            horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically
+                            Modifier.fillMaxWidth()
+                                .selectable(selected = selected, enabled = !busy, role = Role.RadioButton) { methodId = r.id }
+                                .padding(horizontal = 12.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
+                            RadioMark(selected)
+                            Spacer(Modifier.width(10.dp))
                             // Both routes sit on the same white plate. The plate carries the card
                             // line as its border: on the light theme a borderless white plate on a
                             // white card is invisible, so PayPal (a transparent vector) looked
@@ -172,21 +216,36 @@ fun ManualProBlock(
                             // address before they pay, and choosing the row is what the request records.
                             // brandText for the same reason as the price: this link sits on the
                             // selected wash, where brand alone is under 4.5:1 in every dark theme.
-                            Text(ProTravelChrome.tr("افتح الرابط ↗"), Modifier.clickable { onOpen(r.url) }.padding(horizontal = 6.dp, vertical = 6.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.brandText)
+                            // The link belongs to the chosen route only:
+                            // two identical links invited opening the
+                            // wrong one; selecting a row reveals its link.
+                            if (selected) {
+                                // 48dp touch floor: at 6dp vertical padding
+                                // this link was a ~30dp target nested in the
+                                // selectable row, the easiest tap to miss in
+                                // the whole flow.
+                                Text(ProTravelChrome.tr("افتح الرابط ↗"), Modifier.heightIn(min = 48.dp).clickable { onOpen(r.url) }.padding(horizontal = 6.dp).wrapContentHeight(Alignment.CenterVertically), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.brandText)
+                            }
                         }
                     }
                 }
             }
 
-            Text(ProTravelChrome.tr("3 · ارفع صورة التحويل"), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = mpInk())
+            // A label, not a third instruction (Muse, 2026-12-19, item 6: the
+            // upload instruction appeared in three phrasings). The one instruction
+            // is on the control itself; the error line repeats it only on failure.
+            Text(ProTravelChrome.tr("3 · صورة التحويل"), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = mpInk())
             // The screenshot. One image, the transfer itself.
             Surface(
                 shape = RoundedCornerShape(12.dp), color = mpPaper(), border = BorderStroke(1.dp, mpLine()),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(
-                    Modifier.fillMaxWidth().clickable(enabled = !busy) {
+                    Modifier.fillMaxWidth().clickable(enabled = !busy && !picking) {
+                        if (picking) return@clickable
+                        picking = true
                         scope.launch {
+                          try {
                             when (val picked = picker.pick()) {
                                 is ScreenshotPick.Ok -> { shot = picked; shotMsg = "" }
                                 // A cancelled or unreadable pick never throws away
@@ -194,17 +253,25 @@ fun ManualProBlock(
                                 ScreenshotPick.TooBig -> if (shot == null) shotMsg = ProTravelChrome.tr(ManualPro.TOO_BIG)
                                 ScreenshotPick.Failed -> if (shot == null) shotMsg = ProTravelChrome.tr(ManualPro.PICK_FAILED)
                             }
+                          } finally { picking = false }
                         }
-                    }.padding(horizontal = 12.dp, vertical = 10.dp),
+                    }.heightIn(min = 64.dp).padding(horizontal = 14.dp, vertical = 10.dp),
                     horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically
                 ) {
-                    // The step title above already says «3 · ارفع صورة التحويل», so the card
-                    // itself carries only the action (or the ready state) — the same sentence
-                    // printed three times (intro, step, card) read as filler in the screenshot.
+                    // One instruction, on the control: «ارفع صورة التحويل». The tile
+                    // carries an icon and a 64dp floor so its content fills it — a
+                    // single 12sp line in a full-width row left ~70% of the button
+                    // empty (Muse, 2026-12-19, item 6).
+                    Icon(
+                        painterResource(R.drawable.lucide_upload), contentDescription = null,
+                        tint = if (shot == null) p.brandText else mpMuted(),
+                        modifier = Modifier.size(20.dp),
+                    )
+                    Spacer(Modifier.width(10.dp))
                     Text(
-                        shot?.let { ProTravelChrome.tr("الصورة جاهزة · {size}", mapOf("size" to ManualPaymentRules.bytesLabel(it.bytes))) } ?: ProTravelChrome.tr("اختار صورة ↑"),
+                        shot?.let { ProTravelChrome.tr("الصورة جاهزة · {size}", mapOf("size" to ManualPaymentRules.bytesLabel(it.bytes))) } ?: ProTravelChrome.tr("ارفع صورة التحويل"),
                         Modifier.weight(1f).padding(end = 8.dp),
-                        fontSize = 12.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, color = if (shot == null) p.brandText else mpInk()
+                        fontSize = 13.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, color = if (shot == null) p.brandText else mpInk()
                     )
                     if (shot != null) {
                         Text(ProTravelChrome.tr("غيّر"), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.brandText)
@@ -236,12 +303,12 @@ fun ManualProBlock(
                 // below it (measured x=48–929 against cards at 48–1121 in the screenshot).
                 // FAB clearance belongs to the scroll container's bottom padding — the
                 // dedicated screen already ends with a 96dp spacer — not to this button.
-                modifier = Modifier.fillMaxWidth().heightIn(min = 44.dp),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp), // 48dp touch floor, like every other action
                 shape = RoundedCornerShape(12.dp), contentPadding = PaddingValues(0.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent, disabledContainerColor = Color.Transparent)
             ) {
                 Box(
-                    Modifier.fillMaxWidth().heightIn(min = 44.dp)
+                    Modifier.fillMaxWidth().heightIn(min = 48.dp)
                         .background(
                             if (ready) Brush.linearGradient(listOf(p.nile, p.brand))
                             else Brush.linearGradient(listOf(mpLine(), mpLine())),
@@ -275,7 +342,11 @@ fun ManualProScreen(request: ProRequest, onBack: () -> Unit) {
     LaunchedEffect(Unit) { request.load() }
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState())
-            .padding(eg.rafeeq.app.ui.theme.RafeeqSpacing.lg),
+            // Full width, 16dp both sides, no side lane; bottom is 0 here
+            // because the spacer at the end of this scroll column is the
+            // one FAB clearance (84dp + this column's 12dp gap = the
+            // unified 96dp total; the old all-round padding stacked on it).
+            .padding(start = eg.rafeeq.app.ui.theme.RafeeqSpacing.lg, end = eg.rafeeq.app.ui.theme.RafeeqSpacing.lg, top = eg.rafeeq.app.ui.theme.RafeeqSpacing.lg),
         verticalArrangement = Arrangement.spacedBy(eg.rafeeq.app.ui.theme.RafeeqSpacing.md),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -284,7 +355,9 @@ fun ManualProScreen(request: ProRequest, onBack: () -> Unit) {
                 fontSize = 13.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = LocalRafeeq.current.brandText,
-                modifier = Modifier.clickable { onBack() }.padding(horizontal = 8.dp, vertical = 10.dp),
+                // 48dp touch floor: 10dp vertical padding around 13sp
+                // text was a ~38dp target for the only way back.
+                modifier = Modifier.heightIn(min = 48.dp).clickable { onBack() }.padding(horizontal = 8.dp).wrapContentHeight(Alignment.CenterVertically),
             )
             // No weighted spacer: it squeezed the title into half the row
             // and broke «Pro» onto its own line (sweep #26). The title
@@ -303,6 +376,20 @@ fun ManualProScreen(request: ProRequest, onBack: () -> Unit) {
             // repeating it printed «الاشتراك في رفيق Pro» twice.
             showTitle = false,
         )
-        Spacer(Modifier.height(96.dp)) // clear of the floating R button
+        Spacer(Modifier.height(84.dp)) // + the 12dp gap above = 96dp clear of the floating R button
+    }
+}
+
+/** Radio mark for plan/route rows: ring always, filled centre + check when chosen. */
+@Composable
+private fun RadioMark(selected: Boolean) {
+    val p = LocalRafeeq.current
+    Box(
+        Modifier.size(22.dp)
+            .background(if (selected) p.brand else Color.Transparent, androidx.compose.foundation.shape.CircleShape)
+            .border(2.dp, if (selected) p.brand else Color(0xFF8AA5A0), androidx.compose.foundation.shape.CircleShape),
+        contentAlignment = Alignment.Center,
+    ) {
+        if (selected) Text("✓", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White)
     }
 }

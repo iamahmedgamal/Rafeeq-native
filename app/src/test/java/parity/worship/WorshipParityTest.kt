@@ -14,6 +14,13 @@ import java.util.TimeZone
  * One deliberate divergence (Ahmed video, 2026-12-14): prayerMethodLabel#0 is
  * «الطريقة المصرية», shortened from the legacy «الهيئة المصرية العامة للمساحة»
  * which clipped in the worship header; the fixture carries the new label.
+ *
+ * Second deliberate divergence (Ahmed, 2026-12-19): the legacy spells «غداً» with the
+ * tanween on the alef in the ashura and white-days titles, which is the wrong seat for it.
+ * The native port prints «غدًا» — the same spelling the sunnah title already carries in this
+ * fixture — and the fixture follows, so the gate compares behaviour rather than a typo.
+ * The vendored legacy source still has the old spelling; whoever regenerates these fixtures
+ * has to carry this change over, or this note is what the mismatch will point at.
  */
 class WorshipParityTest {
 

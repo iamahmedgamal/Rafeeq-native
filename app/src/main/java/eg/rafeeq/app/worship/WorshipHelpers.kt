@@ -21,6 +21,9 @@ object WorshipHelpers {
     data class Qibla(val degrees: Int, val dirLabel: String)
 
     fun calcQiblaAngle(lat: Double, lng: Double): Qibla {
+        if (!lat.isFinite() || !lng.isFinite() || lat !in -90.0..90.0 || lng !in -180.0..180.0) {
+            return Qibla(0, DIRS[0])
+        }
         val rad = Math.PI / 180.0
         val deg = 180.0 / Math.PI
         val dLng = rad * (KAABA.second - lng)
@@ -28,7 +31,7 @@ object WorshipHelpers {
         val phi2 = rad * KAABA.first
         val y = Math.sin(dLng) * Math.cos(phi2)
         val x = Math.cos(phi1) * Math.sin(phi2) - Math.sin(phi1) * Math.cos(phi2) * Math.cos(dLng)
-        val bearing = ((Math.atan2(y, x) * deg + 360.0) % 360.0).roundToInt()
+        val bearing = ((Math.atan2(y, x) * deg + 360.0) % 360.0).roundToInt() % 360
         val dirLabel = DIRS[(bearing / 45.0).roundToInt() % 8]
         return Qibla(bearing, dirLabel)
     }
@@ -38,7 +41,7 @@ object WorshipHelpers {
     /**
      * [afterMaghrib]: today's fast has ended at sunset, so a reminder naming
      * today's fast («صيام الخميس» on Thursday evening) must not show. Eve
-     * reminders for tomorrow («غداً الاثنين/الخميس», white-days eve) stay, and
+     * reminders for tomorrow («صيام غدًا الاثنين/الخميس», white-days eve) stay, and
      * a white day rolls to tomorrow's Hijri day number, which is what the
      * Hijri date already reads after Maghrib. Callers that cannot know the
      * Maghrib time leave it false and keep the old all-day behaviour.
@@ -63,7 +66,7 @@ object WorshipHelpers {
         if (hMonth == 1 && hDay == 10 && !afterMaghrib) return FastingReminder("ashura", WorshipChrome.tr("صيام يوم عاشوراء"), WorshipChrome.tr("يكفّر السنة الماضية، ويُستحب صيام تاسوعاء أو الحادي عشر معه."))
         // After Maghrib on Tasua the fast named first has ended; dropping it
         // lets the home line name tomorrow's Ashura instead.
-        if (hMonth == 1 && hDay == 9 && !afterMaghrib) return FastingReminder("ashura", WorshipChrome.tr("تاسوعاء (وغداً عاشوراء)"), WorshipChrome.tr("فرصة لصيام يومي تاسوعاء وعاشوراء."))
+        if (hMonth == 1 && hDay == 9 && !afterMaghrib) return FastingReminder("ashura", WorshipChrome.tr("تاسوعاء (وغدًا عاشوراء)"), WorshipChrome.tr("فرصة لصيام يومي تاسوعاء وعاشوراء."))
         if (hDay == 13 || hDay == 14 || hDay == 15) {
             // 13/14 evening: tomorrow is still a white day and the Hijri date
             // has already rolled, so name tomorrow's day. 15 evening: the
@@ -73,12 +76,12 @@ object WorshipHelpers {
                 return FastingReminder("white", WorshipChrome.tr("الأيام البيض ({day} هجرياً)", mapOf("day" to (shownDay))), WorshipChrome.tr("من صيام ثلاثة أيام من كل شهر، كصيام الدهر."))
             }
         }
-        if (hDay == 12) return FastingReminder("white", WorshipChrome.tr("غداً بداية الأيام البيض (13 هجرياً)"), WorshipChrome.tr("ذكّر نفسك بصيام 13 و14 و15 من الشهر الهجري."))
+        if (hDay == 12) return FastingReminder("white", WorshipChrome.tr("غدًا بداية الأيام البيض (13 هجرياً)"), WorshipChrome.tr("ذكّر نفسك بصيام 13 و14 و15 من الشهر الهجري."))
         if ((wd == 1 || wd == 4) && !afterMaghrib) {
             return FastingReminder("sunnah", if (wd == 1) WorshipChrome.tr("صيام الاثنين") else WorshipChrome.tr("صيام الخميس"), WorshipChrome.tr("تُعرض الأعمال يومي الاثنين والخميس."))
         }
         if (wd == 0 || wd == 3) {
-            return FastingReminder("sunnah", if (wd == 0) WorshipChrome.tr("غداً الاثنين") else WorshipChrome.tr("غداً الخميس"), WorshipChrome.tr("سُنة مستحبة — انوِ الصيام قبل الفجر."))
+            return FastingReminder("sunnah", if (wd == 0) WorshipChrome.tr("غدًا الاثنين") else WorshipChrome.tr("غدًا الخميس"), WorshipChrome.tr("سُنة مستحبة — انوِ الصيام قبل الفجر."))
         }
         return null
     }

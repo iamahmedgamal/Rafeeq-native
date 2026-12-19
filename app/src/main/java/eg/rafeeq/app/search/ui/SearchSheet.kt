@@ -12,6 +12,10 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -54,13 +58,14 @@ import eg.rafeeq.app.ui.theme.brandText
  *
  * Tapping a result opens the lane it belongs to through [onOpen] and closes the sheet.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun SearchSheet(context: Context, onOpen: (String) -> Unit, onClose: () -> Unit, disabled: Set<String> = emptySet()) {
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
     val ink = if (dark) Color.White else p.ink
     val sub = if (dark) Color(0xFFC4D6D2) else Color(0xFF2E4449)
-    var q by remember { mutableStateOf("") }
+    var q by rememberSaveable { mutableStateOf("") } // rotation/process death must not eat the typed query
     var items by remember(context, disabled) { mutableStateOf<List<SearchItem>?>(null) }
     LaunchedEffect(context, disabled) {
         items = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
@@ -106,7 +111,7 @@ fun SearchSheet(context: Context, onOpen: (String) -> Unit, onClose: () -> Unit,
                         )
                         // A blank box with one instruction line is a wall for a first-time user:
                         // three real starting points, each a query the index actually answers.
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             listOf("بطاقة", "ميكروباص", "طوارئ", "سورة الكهف").forEach { chip ->
                                 TextButton(onClick = { q = chip }) {
                                     Text(ProductsSearchAssistantChrome.tr(chip), color = p.brandText, fontSize = 13.sp, fontWeight = FontWeight.Bold)
@@ -150,7 +155,7 @@ fun SearchSheet(context: Context, onOpen: (String) -> Unit, onClose: () -> Unit,
 @Composable
 private fun SearchRow(hit: SearchItem, ink: Color, sub: Color, onOpen: (String) -> Unit, onClose: () -> Unit) {
     Column(
-        Modifier.fillMaxWidth()
+        Modifier.fillMaxWidth().heightIn(min = 48.dp)
             .clickable { onClose(); onOpen(hit.target) }
             .background(Color.Transparent, RoundedCornerShape(12.dp))
             .padding(horizontal = 6.dp, vertical = 12.dp)

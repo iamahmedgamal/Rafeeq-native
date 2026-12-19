@@ -1,0 +1,194 @@
+# ملفات بنختلف فيها عن ميوز بقرار مكتوب. كل سطر: المسار + سبب.
+app/src/main/java/eg/rafeeq/app/assistant/ui/AskRafeeqSheet.kt  # إصلاح نص مكسور: ltr(...) كان جوه علامات تنصيص
+app/src/main/java/eg/rafeeq/app/i18n/HomeProfileChrome.kt  # تنوين غدًا / مفتاح محمي في القاموس
+app/src/main/java/eg/rafeeq/app/i18n/WorshipChrome.kt  # تنوين غدًا / مفتاح محمي في القاموس
+app/src/main/java/eg/rafeeq/app/inbox/Inbox.kt  # سهم forward بدل chevron_left (إصلاح الإنجليزي)
+app/src/main/java/eg/rafeeq/app/lanes/ProfileSaveErrors.kt  # اتنقل لـ profile/ProfileSaveErrors.kt في 1c220233
+app/src/main/java/eg/rafeeq/app/mushaf/MushafPlayback.kt  # import ناقص اتصلح (كان بيكسر الكومبايل)
+app/src/main/java/eg/rafeeq/app/notif/AdviceDays.kt  # import ناقص اتصلح (كان بيكسر الكومبايل)
+app/src/main/java/eg/rafeeq/app/products/BarcodeLogic.kt  # import ناقص اتصلح (كان بيكسر الكومبايل)
+app/src/main/java/eg/rafeeq/app/products/ui/ProductsScreen.kt  # import ناقص اتصلح (كان بيكسر الكومبايل)
+app/src/main/java/eg/rafeeq/app/profile/ProfileScreen.kt  # لون الكود brand + ممر FAB (محمي)
+app/src/main/java/eg/rafeeq/app/schools/ui/SchoolsScreen.kt  # FlowRow بدل horizontalScroll — حارس حد الإطار
+app/src/main/java/eg/rafeeq/app/search/SearchAliases.kt  # SearchNorm: withOrderVariants (قرار أحمد)
+app/src/main/java/eg/rafeeq/app/support/TicketRules.kt  # import ناقص اتصلح (كان بيكسر الكومبايل)
+app/src/main/java/eg/rafeeq/app/transit/MetroFare.kt  # import ناقص اتصلح (كان بيكسر الكومبايل)
+app/src/main/java/eg/rafeeq/app/transit/SuperJetText.kt  # when بأسماء حالات — نفس النصوص
+app/src/main/java/eg/rafeeq/app/ui/home/HomeTime.kt  # import ناقص اتصلح (كان بيكسر الكومبايل)
+app/src/main/java/eg/rafeeq/app/weather/WeatherSource.kt  # أكواد سالبة/مجهولة تفضل القراءة المحايدة
+app/src/main/java/eg/rafeeq/app/widget/PrayerWidgetLogic.kt  # import ناقص اتصلح (كان بيكسر الكومبايل)
+app/src/main/java/eg/rafeeq/app/widget/PrayerWidgetProvider.kt  # onAppWidgetOptionsChanged محمي
+app/src/main/java/eg/rafeeq/app/worship/KhatmaReminder.kt  # حد زمني: !isAfter بدل isBefore
+app/src/main/java/eg/rafeeq/app/worship/WorshipHelpers.kt  # تنوين غدًا
+app/src/main/java/eg/rafeeq/app/worship/ui/WorshipScreen.kt  # ممر FAB + بطاقة المشاركة الإنجليزية (محمي)
+app/src/main/java/eg/rafeeq/trains/TrainsScreens.kt  # import ناقص اتصلح (كان بيكسر الكومبايل)
+app/src/main/res/drawable/lucide_chevron_forward.xml  # شغلنا المقصود
+app/src/test/java/eg/rafeeq/app/SweepDefectsGuardTest.kt  # شغلنا المقصود
+app/src/test/java/eg/rafeeq/app/i18n/ServicesArabicSourceChromeTest.kt  # تنوين غدًا / مفتاح محمي في القاموس
+app/src/test/java/eg/rafeeq/app/mushaf/MushafReaderColorsTest.kt  # شغلنا المقصود
+app/src/test/java/eg/rafeeq/app/profile/PrivacyCopyGuardTest.kt  # شغلنا المقصود
+app/src/test/java/eg/rafeeq/app/widget/PrayerCountdownTest.kt  # شغلنا المقصود
+app/src/test/java/eg/rafeeq/app/widget/PrayerWidgetLogicTest.kt  # شغلنا المقصود
+app/src/test/java/parity/expenses/SmartExpenseParityTest.kt  # شغلنا المقصود
+app/src/test/resources/expenses/smart-cases.json  # شغلنا المقصود
+app/src/test/resources/worship/js.json  # شغلنا المقصود
+app/src/test/java/eg/rafeeq/app/widget/PrayerWidgetResizeTest.kt  # muse renamed the hook parameter to widgetId in 4e28f689 but left the assertion on appWidgetId; the guard now checks the render call without the name
+app/src/test/java/eg/rafeeq/app/TransitServicesChromeTest.kt  # f739a70d added 3 tr() keys (Goals, Mushaf, tutorial close): 1511 -> 1514, measured by the test itself
+app/src/main/java/eg/rafeeq/app/products/ProductSheetLogic.kt  # قرار أحمد (١٩ ديسمبر): بلا حكم = ليبل فاضي بدل «التصنيف غير مؤكد»
+app/src/main/java/eg/rafeeq/app/products/ui/ProductSheet.kt  # نفس القرار: البادج مش بيترسم لما الليبل فاضي
+app/src/test/java/eg/rafeeq/app/products/ProductSheetLogicTest.kt  # التستات بتاعتنا اتحدّثت على نفس القرار
+app/src/main/java/eg/rafeeq/app/tutorial/PermsGate.kt  # إصلاح شريط الحالة: الأونبوردنغ ما بيرجّعش لون الجهاز الفاتح (c0d1bf12، متحقّق بالقياس 12,32,35)
+app/src/main/java/eg/rafeeq/app/services/ServiceChecklist.kt  # جديد: منطق شاشة التشيك ليست الواحدة (طلب أحمد ١٩ ديسمبر) — ميوز مالهاش نسخة منه
+app/src/main/java/eg/rafeeq/app/services/ui/ServiceChecklistScreen.kt  # جديد: الشاشة بشكل ميوز (بحث + تصنيفات + كارت مطوي بعدّاد) على نفس مخزن علامات شاشة الخدمة
+app/src/main/java/eg/rafeeq/app/services/ui/ServicesScreen.kt  # كارت «تشيك ليست» فوق القائمة + مسار checklist، والـdocKey/loadDocHave/saveDocHave بقوا internal عشان الشاشة التانية تشترك في نفس العلامات
+app/src/main/java/eg/rafeeq/app/i18n/TransitServicesChrome.kt  # ٧ مفاتيح إنجليزية للشاشة الجديدة (تشيك ليست، عدّاد جهّزت، بحث، مرجع، إلخ)
+app/src/test/java/eg/rafeeq/app/services/ServiceChecklistTest.kt  # جديد: تستات الحساب (النسبة، مفتاح التخزين، العدّاد، «ورقها كامل»)
+app/src/main/java/eg/rafeeq/app/tutorial/TutorialSheet.kt  # الترجمة (١٩ ديسمبر): الشرح بيترجم عنوانه وعنوانه الفرعي وخطواته وقت الرسم، فالإنجليزي ما بيفتحش شرح عربي
+app/src/test/java/eg/rafeeq/app/HomeProfileChromeTest.kt  # مثبّت عدد قاموس الرئيسية اتحرك ٧٠١ → ٧٢٧ بسبب ٢٦ نص واجهة للشرح، بتعليق مكتوب
+app/src/main/java/eg/rafeeq/app/community/FirestoreCommunityRepository.kt  # الترجمة (١٩ ديسمبر): ١٦ رسالة خطأ/تأكيد كانت بترجع عربي، بقت عبر CommunityChrome.tr
+app/src/main/java/eg/rafeeq/app/i18n/CommunityChrome.kt  # ١٤ مفتاح إنجليزي لرسائل المجتمع (٢ كانوا موجودين)
+app/src/main/java/eg/rafeeq/app/notif/NotifReceiver.kt  # الإشعارات بتتترجم وقت الإرسال من اللغة المخزنة، مش وقت الجدولة
+app/src/main/java/eg/rafeeq/app/assistant/ui/AskRafeeqSheet.kt  # إصلاح بناء: ميوز عندها سطر مكسور (نص الكود جوّه string) في 51aceafc — نسختنا الصح اللي عدّت البيلد
+app/src/main/java/eg/rafeeq/app/transit/SuperJetText.kt  # إصلاح بناء: when بلا شروط عندها (اتشالت شروط الفروع) — نسختنا فيها "quote"/"empty"/"catalog"/else
+app/src/main/java/eg/rafeeq/app/services/ServiceCaseFlows.kt  # نقل حالات الخدمات من الويب (باتش db063233، ١٨ خدمة و٥٩ حالة) — ميوز مالهاش نسخة منها
+app/src/main/java/eg/rafeeq/app/pro/billing/PlayBilling.kt  # Play Billing 8.3.0 (باتش fff3c096): 7.1.1 مرفوض عند الرفع للمتجر من ١ نوفمبر ٢٠٢٦
+app/src/main/java/eg/rafeeq/app/MainActivity.kt  # تشفير الداتا المحلية (باتش rafeeq-local-seal b5602d8c، هيد 455ea9e) — ميوز مالهاش نسخة منه؛ وملفين الودجت فيهم ٣ استبدالات ميكانيكية بس
+app/src/main/java/eg/rafeeq/app/core/AndroidDailyNotifier.kt  # تشفير الداتا المحلية (باتش rafeeq-local-seal b5602d8c، هيد 455ea9e) — ميوز مالهاش نسخة منه؛ وملفين الودجت فيهم ٣ استبدالات ميكانيكية بس
+app/src/main/java/eg/rafeeq/app/core/CrashBanner.kt  # تشفير الداتا المحلية (باتش rafeeq-local-seal b5602d8c، هيد 455ea9e) — ميوز مالهاش نسخة منه؛ وملفين الودجت فيهم ٣ استبدالات ميكانيكية بس
+app/src/main/java/eg/rafeeq/app/core/CrashReports.kt  # تشفير الداتا المحلية (باتش rafeeq-local-seal b5602d8c، هيد 455ea9e) — ميوز مالهاش نسخة منه؛ وملفين الودجت فيهم ٣ استبدالات ميكانيكية بس
+app/src/main/java/eg/rafeeq/app/lanes/VaultLane.kt  # تشفير الداتا المحلية (باتش rafeeq-local-seal b5602d8c، هيد 455ea9e) — ميوز مالهاش نسخة منه؛ وملفين الودجت فيهم ٣ استبدالات ميكانيكية بس
+app/src/main/java/eg/rafeeq/app/products/ProductReport.kt  # تشفير الداتا المحلية (باتش rafeeq-local-seal b5602d8c، هيد 455ea9e) — ميوز مالهاش نسخة منه؛ وملفين الودجت فيهم ٣ استبدالات ميكانيكية بس
+app/src/main/java/eg/rafeeq/app/storage/PrefsStore.kt  # تشفير الداتا المحلية (باتش rafeeq-local-seal b5602d8c، هيد 455ea9e) — ميوز مالهاش نسخة منه؛ وملفين الودجت فيهم ٣ استبدالات ميكانيكية بس
+app/src/main/java/eg/rafeeq/app/storage/SealedPrefs.kt  # تشفير الداتا المحلية (باتش rafeeq-local-seal b5602d8c، هيد 455ea9e) — ميوز مالهاش نسخة منه؛ وملفين الودجت فيهم ٣ استبدالات ميكانيكية بس
+app/src/main/java/eg/rafeeq/app/storage/seal/KeystoreKeyWrapper.kt  # تشفير الداتا المحلية (باتش rafeeq-local-seal b5602d8c، هيد 455ea9e) — ميوز مالهاش نسخة منه؛ وملفين الودجت فيهم ٣ استبدالات ميكانيكية بس
+app/src/main/java/eg/rafeeq/app/storage/seal/LocalSeal.kt  # تشفير الداتا المحلية (باتش rafeeq-local-seal b5602d8c، هيد 455ea9e) — ميوز مالهاش نسخة منه؛ وملفين الودجت فيهم ٣ استبدالات ميكانيكية بس
+app/src/main/java/eg/rafeeq/app/storage/seal/SealMigration.kt  # تشفير الداتا المحلية (باتش rafeeq-local-seal b5602d8c، هيد 455ea9e) — ميوز مالهاش نسخة منه؛ وملفين الودجت فيهم ٣ استبدالات ميكانيكية بس
+app/src/main/java/eg/rafeeq/app/storage/seal/SealSweep.kt  # تشفير الداتا المحلية (باتش rafeeq-local-seal b5602d8c، هيد 455ea9e) — ميوز مالهاش نسخة منه؛ وملفين الودجت فيهم ٣ استبدالات ميكانيكية بس
+app/src/main/java/eg/rafeeq/app/storage/seal/SealedKeyValueStore.kt  # تشفير الداتا المحلية (باتش rafeeq-local-seal b5602d8c، هيد 455ea9e) — ميوز مالهاش نسخة منه؛ وملفين الودجت فيهم ٣ استبدالات ميكانيكية بس
+app/src/main/java/eg/rafeeq/app/vault/FileVaultDocuments.kt  # تشفير الداتا المحلية (باتش rafeeq-local-seal b5602d8c، هيد 455ea9e) — ميوز مالهاش نسخة منه؛ وملفين الودجت فيهم ٣ استبدالات ميكانيكية بس
+app/src/main/java/eg/rafeeq/app/widget/PrayerCardBackground.kt  # تشفير الداتا المحلية (باتش rafeeq-local-seal b5602d8c، هيد 455ea9e) — ميوز مالهاش نسخة منه؛ وملفين الودجت فيهم ٣ استبدالات ميكانيكية بس
+app/src/main/java/eg/rafeeq/app/widget/PrayerWidgetPush.kt  # تشفير الداتا المحلية (باتش rafeeq-local-seal b5602d8c، هيد 455ea9e) — ميوز مالهاش نسخة منه؛ وملفين الودجت فيهم ٣ استبدالات ميكانيكية بس
+app/src/test/java/eg/rafeeq/app/FileVaultDocumentsSealTest.kt  # تشفير الداتا المحلية (باتش rafeeq-local-seal b5602d8c، هيد 455ea9e) — ميوز مالهاش نسخة منه؛ وملفين الودجت فيهم ٣ استبدالات ميكانيكية بس
+app/src/test/java/eg/rafeeq/app/storage/seal/LocalSealTest.kt  # تشفير الداتا المحلية (باتش rafeeq-local-seal b5602d8c، هيد 455ea9e) — ميوز مالهاش نسخة منه؛ وملفين الودجت فيهم ٣ استبدالات ميكانيكية بس
+app/src/test/java/eg/rafeeq/app/storage/seal/SealSweepTest.kt  # تشفير الداتا المحلية (باتش rafeeq-local-seal b5602d8c، هيد 455ea9e) — ميوز مالهاش نسخة منه؛ وملفين الودجت فيهم ٣ استبدالات ميكانيكية بس
+app/src/test/java/eg/rafeeq/app/storage/seal/SealedKeyValueStoreTest.kt  # تشفير الداتا المحلية (باتش rafeeq-local-seal b5602d8c، هيد 455ea9e) — ميوز مالهاش نسخة منه؛ وملفين الودجت فيهم ٣ استبدالات ميكانيكية بس
+app/src/main/java/eg/rafeeq/app/MainActivity.kt  # مسار شبكة أسعار النقل (باتش transport-published-snapshot b6169079): الأسعار والمواعيد من الموقع بدل الـassets
+app/src/main/java/eg/rafeeq/app/transit/TransportPriceBatch.kt  # مسار شبكة أسعار النقل (باتش transport-published-snapshot b6169079): الأسعار والمواعيد من الموقع بدل الـassets
+app/src/main/java/eg/rafeeq/app/transit/TransportPriceDisk.kt  # مسار شبكة أسعار النقل (باتش transport-published-snapshot b6169079): الأسعار والمواعيد من الموقع بدل الـassets
+app/src/main/java/eg/rafeeq/app/transit/TransportPriceSource.kt  # مسار شبكة أسعار النقل (باتش transport-published-snapshot b6169079): الأسعار والمواعيد من الموقع بدل الـassets
+app/src/main/java/eg/rafeeq/app/transit/TransportPriceStore.kt  # مسار شبكة أسعار النقل (باتش transport-published-snapshot b6169079): الأسعار والمواعيد من الموقع بدل الـassets
+app/src/main/java/eg/rafeeq/app/transit/TransportPrices.kt  # مسار شبكة أسعار النقل (باتش transport-published-snapshot b6169079): الأسعار والمواعيد من الموقع بدل الـassets
+app/src/main/java/eg/rafeeq/app/transit/bus/BusWiring.kt  # مسار شبكة أسعار النقل (باتش transport-published-snapshot b6169079): الأسعار والمواعيد من الموقع بدل الـassets
+app/src/main/java/eg/rafeeq/app/transit/ui/TransportPricesPanel.kt  # مسار شبكة أسعار النقل (باتش transport-published-snapshot b6169079): الأسعار والمواعيد من الموقع بدل الـassets
+app/src/main/java/eg/rafeeq/trains/TrainsWiring.kt  # مسار شبكة أسعار النقل (باتش transport-published-snapshot b6169079): الأسعار والمواعيد من الموقع بدل الـassets
+app/src/test/java/eg/rafeeq/app/transit/TransportPriceBatchTest.kt  # مسار شبكة أسعار النقل (باتش transport-published-snapshot b6169079): الأسعار والمواعيد من الموقع بدل الـassets
+app/src/test/java/eg/rafeeq/app/transit/TransportPriceDiskTest.kt  # مسار شبكة أسعار النقل (باتش transport-published-snapshot b6169079): الأسعار والمواعيد من الموقع بدل الـassets
+app/src/test/java/eg/rafeeq/app/transit/TransportPriceStoreTest.kt  # مسار شبكة أسعار النقل (باتش transport-published-snapshot b6169079): الأسعار والمواعيد من الموقع بدل الـassets
+app/src/main/assets/data/terminals.json  # مواقف الجمهورية (باتش terminals-governorates 62aefc5b): ٣٣٨ موقف من GTFS المنشور
+app/src/main/java/eg/rafeeq/app/i18n/VaultChrome.kt  # سطر مرآة الخزنة «بسترجع مستنداتك من السحابة…» (باتش vault-restoring-mirror b2d34395) — لازم مع باتش الويب
+app/src/main/java/eg/rafeeq/app/transit/GovernorateTerminals.kt  # مواقف الجمهورية (باتش 62aefc5b) — ميوز مالهاش نسخة
+app/src/main/java/eg/rafeeq/app/transit/ui/TransitCatalogScreens.kt  # المواقف دخلت شاشة كتالوج النقل (باتش 62aefc5b)
+app/src/test/java/eg/rafeeq/app/transit/GovernorateTerminalsTest.kt  # تستات المواقف (٨) من باتش 62aefc5b
+app/src/main/java/eg/rafeeq/app/services/PaperGuide.kt  # شاشة الورقة (باتش papers-native 15b1124f) — ميوز مالهاش نسخة
+app/src/main/java/eg/rafeeq/app/services/ui/PaperScreen.kt  # شاشة الورقة: نفس أشكال ServiceDetail بالحرف (باتش 15b1124f)
+app/src/test/java/eg/rafeeq/app/PaperGuideTest.kt  # تستات جدول الورقة ← الخدمة (باتش 15b1124f)
+app/src/main/AndroidManifest.xml  # ودجت الإذاعة (فرع instinct/radio-widget-20261219 b2a08ca9): تسجيل الودجت والخدمة
+app/src/main/java/eg/rafeeq/app/widget/RadioWidgetLogic.kt  # منطق ودجت الإذاعة (b2a08ca9)
+app/src/main/java/eg/rafeeq/app/widget/RadioWidgetProvider.kt  # ودجت الإذاعة (b2a08ca9) — أول دوسة تشغّل اللايف
+app/src/main/java/eg/rafeeq/app/worship/ui/ListenPlaybackService.kt  # اللايف من نفس RADIO_FALLBACKS بترتيب شاشة الاستماع (b2a08ca9)
+app/src/main/java/eg/rafeeq/app/worship/ui/MediaListenPlayer.kt  # نفس المسار (b2a08ca9)
+app/src/main/res/layout/rafeeq_widget_radio.xml  # تخطيط ودجت الإذاعة
+app/src/main/res/values/strings_widget.xml  # نصوص الودجت
+app/src/main/res/xml/rafeeq_widget_radio_info.xml  # بيانات ودجت الإذاعة
+app/src/test/java/eg/rafeeq/app/widget/RadioWidgetTest.kt  # ١٤ تست للودجت
+app/src/main/java/eg/rafeeq/app/expenses/ExpensesExport.kt  # تصدير المصروفات CSV/PDF (باتش export-csv-pdf 6f735eec) — ميوز مالهاش نسخة
+app/src/main/java/eg/rafeeq/app/expenses/ExpensesPdf.kt  # نفس الباتش: PdfDocument بنفس أسلوب VaultPdf
+app/src/main/java/eg/rafeeq/app/expenses/ui/ExpensesExportCard.kt  # نفس الباتش: الكارت بنفس بوابة الويب (Pro + فيه سجل)
+app/src/main/java/eg/rafeeq/app/expenses/ui/ExpensesScreen.kt  # نفس الباتش: سطر واحد بيدخل الكارت
+app/src/main/java/eg/rafeeq/app/i18n/ExpensesChrome.kt  # نفس الباتش: ١٠ نصوص إنجليزية
+app/src/main/java/eg/rafeeq/app/datapacks/DataPackUpdater.kt  # تشفير الداتا (النسخة النهائية d45d32a9): كل مسارات الكتابة بقت sealed
+app/src/main/java/eg/rafeeq/app/mushaf/MushafPackDownloader.kt  # نفس الباتش: كتابة رقم النسخة sealed (هيچ كتبت خام قبل كده)
+app/src/main/java/eg/rafeeq/app/storage/seal/SealHealth.kt  # حالة locked-out + عدّاد القيم المفقودة (d45d32a9)
+app/src/main/java/eg/rafeeq/app/storage/seal/SealPresence.kt  # كشف وجود داتا مشفرة بدون مفتاح (d45d32a9)
+app/src/main/java/eg/rafeeq/app/worship/HijriMonthsSync.kt  # كان بيكتب نص خام — بقى sealed (d45d32a9)
+app/src/main/java/eg/rafeeq/trains/TrainsAutomations.kt  # مسار كتابة بقى sealed (d45d32a9)
+app/src/test/java/parity/export/ExpensesExportTest.kt  # ٦ تستات منطق التصدير (d0c49f73)
+app/src/main/java/eg/rafeeq/app/lanes/ProfileLane.kt  # إصلاح بناء (١٩ ديسمبر): import لـProfileSaveErrors — التحويل لـtr() ساب الاستيراد ناقص
+app/src/main/java/eg/rafeeq/app/worship/ui/MushafScreen.kt  # wiring الفاتحة (١٩ ديسمبر): الاسم الاحتياطي بقى جوه WorshipChrome.tr بدل literal
+app/src/main/java/eg/rafeeq/app/products/ProductCatalog.kt  # إصلاحات بصرية + منطق تصنيف المنتجات (باتش visual-fixes-batch2 cd0b72c7)
+app/src/main/java/eg/rafeeq/app/profile/ProfileParts.kt  # إصلاحات بصرية + منطق تصنيف المنتجات (باتش visual-fixes-batch2 cd0b72c7)
+app/src/main/java/eg/rafeeq/app/share/ShareCardSpec.kt  # إصلاحات بصرية + منطق تصنيف المنتجات (باتش visual-fixes-batch2 cd0b72c7)
+app/src/main/java/eg/rafeeq/app/transit/ui/EnrDatedSamples.kt  # إصلاحات بصرية + منطق تصنيف المنتجات (باتش visual-fixes-batch2 cd0b72c7)
+app/src/main/java/eg/rafeeq/app/transit/ui/TrainsTab.kt  # إصلاحات بصرية + منطق تصنيف المنتجات (باتش visual-fixes-batch2 cd0b72c7)
+app/src/main/java/eg/rafeeq/app/transit/ui/TransitUi.kt  # إصلاحات بصرية + منطق تصنيف المنتجات (باتش visual-fixes-batch2 cd0b72c7)
+app/src/main/java/eg/rafeeq/app/products/ui/ProductsScreen.kt  # إصلاحات بصرية + منطق تصنيف المنتجات (باتش visual-fixes-batch2 cd0b72c7)
+app/src/main/java/eg/rafeeq/app/i18n/ProductsSearchAssistantChrome.kt  # بند ١٢: نص الرخصة بلا علامات تنصيص + مفتاحه الإنجليزي (نفس عدد المفاتيح)
+app/src/main/java/eg/rafeeq/app/products/ProductSheetLogic.kt  # بند ١٢: نص الرخصة من المصدر، مش وسم
+app/src/main/java/eg/rafeeq/app/products/ui/ProductSheet.kt  # بند ٩: حجز ١٦٤dp تحت الزرار العايم عبر EdgeClearance
+app/src/main/java/eg/rafeeq/app/services/ui/ServicesScreen.kt  # بند ٩: نفس حجز الـEdgeClearance في ٣ مواضع
+app/src/main/java/eg/rafeeq/app/ui/home/HomeTime.kt  # بند ٣: عدّاد الثواني اتشال من وقت الصلاة
+app/src/main/java/eg/rafeeq/app/ui/home/PrayerHero.kt  # بند ٣: مركز انتباه واحد + اليوم والتاريخ الهجري دايمًا ظاهرين
+app/src/main/java/eg/rafeeq/app/profile/ProfileAssets.kt  # الأفاتار المخصص: نقل قواعد profileAssets.js وcosmetics.js
+app/src/main/java/eg/rafeeq/app/profile/ProfileCatalog.kt  # الأفاتار المخصص: قراءة حزم profileAssets/customAvatars وفك تشفير الصور
+app/src/main/java/eg/rafeeq/app/profile/EditProfile.kt  # الأفاتار المخصص: ترتيب ميوز (أصل مقفول → Pro، أصل اتشال → الافتراضي، صورة مش بتحمل → بلاطة)
+app/src/main/java/eg/rafeeq/app/profile/ProfileHost.kt  # الأفاتار المخصص: backgroundId بيتبعت حقيقي
+app/src/main/java/eg/rafeeq/app/profile/ProfileLogic.kt  # الأفاتار المخصص: دمج users/{uid} في هيدر الحساب + اسم احتياطي كبيانات
+app/src/main/java/eg/rafeeq/app/profile/ProfileScreen.kt  # الأفاتار المخصص: الهيدر بيرسم الأصل والخلفية
+app/src/main/java/eg/rafeeq/app/community/ui/AvatarView.kt  # الأفاتار المخصص: بيرسم الصورة المخصصة
+app/src/main/java/eg/rafeeq/app/datapacks/DataPacks.kt  # الأفاتار المخصص: profileAssets و customAvatars في DOCUMENT_PACK_IDS
+app/src/main/java/eg/rafeeq/app/datapacks/PackValidators.kt  # الأفاتار المخصص: تحقق الحزمتين
+app/src/main/java/eg/rafeeq/app/lanes/ProfileLane.kt  # الأفاتار المخصص: قراءة users/{uid} من FirestoreCommunityRepository وإعادة القراءة بعد الحفظ
+app/src/main/java/eg/rafeeq/app/ui/theme/Theme.kt  # الأفاتار المخصص: ألوان/إطارات الاستوديو
+app/src/test/java/parity/profile/ProfileAssetsTest.kt  # الأفاتار المخصص: ٨ تستات قواعد الأصول
+app/src/test/java/parity/profile/ProfileUserMergeTest.kt  # الأفاتار المخصص: ٥ تستات دمج users/{uid}
+app/src/screenshotTest/kotlin/eg/rafeeq/app/ProfileHeaderStudioShotTest.kt  # لقطة هيدر بخلفية وأفاتار استوديو (إثبات إن الاختيار بيظهر)
+app/src/main/java/eg/rafeeq/app/support/TicketRules.kt  # import ناقص لـHomeProfileChrome (كان بيكسر الكومبايل)
+app/src/main/java/eg/rafeeq/app/transit/MetroFare.kt  # import ناقص لـTransitServicesChrome (كان بيكسر الكومبايل)
+app/src/test/java/parity/worship/WorshipParityTest.kt  # توثيق التباعد المتعمد التاني (إملاء غدًا) في هيدر الحارس
+app/src/main/java/eg/rafeeq/app/i18n/ProTravelChrome.kt  # نص بند الدفع بصيغة أحمد: Pay the way that suits you
+app/src/main/java/eg/rafeeq/app/search/SearchIndex.kt  # دخل بالدمج من main (بحث لاتيني بيستخدم arabicForLatin)
+app/src/main/java/eg/rafeeq/app/search/SearchItems.kt  # دخل بالدمج من main
+app/src/main/java/eg/rafeeq/app/search/StationLatinNames.kt  # دمج main + رجّعنا arabicForLatin اللي SearchIndex بينادي عليها
+app/src/main/java/eg/rafeeq/app/worship/WirdResume.kt  # قرار أحمد: قالبين + شيل «سورة » + قاموس العبادة
+app/src/test/java/eg/rafeeq/app/SearchNormTest.kt  # تست شبرا بتاعنا (main مسحه)
+app/src/test/java/parity/worship/WorshipParityFamiliesTest.kt  # تستات عائلات parity من main
+app/src/main/java/eg/rafeeq/app/schools/ui/SchoolsScreen.kt  # edge-gate: allow مسار شرائح المناطق (نفس سبب OfficesScreen)
+app/src/main/java/eg/rafeeq/app/ui/home/PrayerHero.kt  # 16dp→12dp في زرار «حاول تاني» عشان حارس الـ20dp
+app/src/test/java/eg/rafeeq/app/datapacks/DataPacksDocumentGuardTest.kt  # حزم الأفاتار اتضافت بقرار مكتوب
+app/src/test/java/eg/rafeeq/app/ui/home/HomeTimeTest.kt  # عنوان ليلة الصيام بصيغة ميوز (غدًا بدون «صيام»)
+app/src/test/java/eg/rafeeq/app/TransitServicesChromeTest.kt  # pin 1538→1549 بسبب شغل main والليل
+app/src/main/java/eg/rafeeq/app/worship/KhatmaReminder.kt  # التذكير في نفس الدقيقة بيعدّى (exactlyNowCountsAsPassed)
+app/src/main/java/eg/rafeeq/app/transit/TransportPriceStore.kt  # mainThread() مايعدّش JVM تست رئيسي (سبب ٣ تستات حمر)
+app/src/main/java/eg/rafeeq/app/weather/WeatherSource.kt  # كود WMO سالب = «غائم جزئياً» زي ما التست بيقيس
+app/src/test/resources/expenses/smart-cases.json  # صف «تحويل» بقى other بقرار أحمد (متنوعات وتحويلات)
+app/src/test/java/parity/expenses/SmartExpenseParityTest.kt  # توثيق التصحيح المتزامن في هيدر الحارس
+app/src/main/java/eg/rafeeq/app/services/PaperGuide.kt  # باتش الأوراق: ٣٧ قاعدة و١٠٥ صف جهة و١٩ «مش منشور»
+app/src/main/java/eg/rafeeq/app/services/ui/PaperScreen.kt  # صفحة الورقة: منين/إزاي/بكام + تاريخ عربي
+app/src/main/java/eg/rafeeq/app/i18n/TransitServicesChrome.kt  # مفتاح «افتح صفحة الجهة»
+app/src/main/java/eg/rafeeq/app/services/PaperGuide.kt  # جدول الرسوم FEES: ٣٦ صف · ١٨ خدمة · ٨ فاضية بقصد
+app/src/main/java/eg/rafeeq/app/services/ui/ServicesScreen.kt  # حالة الرسم: «مش متحقق» مش «مش منشورة» (ادعاء مش مثبت)
+app/src/main/java/eg/rafeeq/app/storage/seal/SealedKeyValueStore.kt  # «Nothing is written over»: محاولة فتح دايمًا قبل الكتابة
+app/src/screenshotTest/kotlin/eg/rafeeq/app/AccountReviewShotTest.kt  # onSave بالاسم (اللامبدا كانت بتربط على onOpenPro)
+app/src/screenshotTest/kotlin/eg/rafeeq/app/MushafReaderShotTest.kt  # import ناقص لـMushafReaderScreen (الشاشة موجودة)
+
+# 19 Dec — the reader shot tests were written against MushafReaderScreen's removed signature (AppServices /
+# startPage / pages). They cannot compile on this branch, so the reader shots are deleted tonight by the
+# parent's decision and ProfileShotTest gains the required onSave argument. Test sources only.
+app/src/screenshotTest/kotlin/eg/rafeeq/app/ProfileShotTest.kt  # onSave param added
+app/src/screenshotTest/kotlin/eg/rafeeq/app/ReaderReviewShotTest.kt  # deleted: calls removed MushafReaderScreen
+app/src/screenshotTest/kotlin/eg/rafeeq/app/WorshipReviewShotTest.kt  # reader shots deleted, rest untouched
+
+# 19 Dec — Muse's cumulative visual patch (base 1ba287bf, head ad46f15d, 10 commits) applied whole. These four
+# are files her patch changes; our tree now carries her version verbatim, and the guard's upstream/muse ref is
+# still behind ad46f15d, so they read as differences.
+app/src/main/java/eg/rafeeq/app/pro/ui/ManualProBlock.kt  # her patch: Pro block copy
+app/src/main/java/eg/rafeeq/app/products/ui/ProductImage.kt  # her patch: product image sizing
+app/src/main/java/eg/rafeeq/app/tutorial/FirstRunPermissions.kt  # her patch: permission step copy
+app/src/main/res/layout/rafeeq_widget_prayer_2x2.xml  # her patch: widget 2x2 layout
+
+# 19 Dec — Muse's notification copy list, Kotlin side. These are her strings applied to our files.
+app/src/main/java/eg/rafeeq/app/notif/SmartTemplates.kt  # fasting timing, Friday salawat, sleep/services copy
+app/src/main/java/eg/rafeeq/app/services/ServiceReminders.kt  # service_reminder title and body
+app/src/main/java/eg/rafeeq/trains/TrainNotifCopy.kt  # new: the arrival/approaching/weekly copy, composed once
+app/src/main/java/eg/rafeeq/trains/TrainTrackingService.kt  # no longer prefixes the arrival word itself
+app/src/test/java/eg/rafeeq/trains/TrainNotifCopyTest.kt  # new test guarding the copy

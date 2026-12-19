@@ -12,6 +12,7 @@ import android.os.Build
 import android.os.IBinder
 import eg.rafeeq.app.R
 import eg.rafeeq.app.i18n.WorshipChrome
+import eg.rafeeq.app.widget.RadioWidgetProvider
 
 /**
  * Background playback for the radio and the surah player (audit, 16 Dec).
@@ -60,6 +61,9 @@ class ListenPlaybackService : Service() {
                 ListenPlayback.clear()
                 stopForeground(STOP_FOREGROUND_REMOVE)
                 stopSelf()
+                // The Quran widget shows the same player: a stop from the notification or the
+                // screen must reach it, or the card keeps claiming audio that has ended.
+                RadioWidgetProvider.refreshAll(this)
             }
             else -> {
                 ensureChannel()
@@ -71,6 +75,7 @@ class ListenPlaybackService : Service() {
                 } else {
                     startForeground(FGS_ID, notification)
                 }
+                RadioWidgetProvider.refreshAll(this)
             }
         }
         return START_NOT_STICKY

@@ -74,7 +74,7 @@ object DailyCardShareImage {
         var y = top
         y += drawCentered(canvas, DailyCardLabel.kindLabel(card), 40f, MINT, typeface, bold = true, width = textWidth, y = y)
         y += 36f
-        y += drawCentered(canvas, card.title, 62f, INK, typeface, bold = true, width = textWidth, y = y)
+        y += drawCenteredFitted(canvas, card.title, 62f, 186f, INK, typeface, textWidth, y)
         y += 44f
 
         // Body at the largest size that fits the space the attribution + footer leave.
@@ -143,15 +143,39 @@ object DailyCardShareImage {
         return l.height.toFloat()
     }
 
+    /** Draws [text] centred, shrinking it until its block fits [maxHeight]. */
+    private fun drawCenteredFitted(
+        canvas: Canvas, text: String, startSize: Float, maxHeight: Float,
+        color: Int, typeface: Typeface, width: Int, y: Float,
+    ): Float {
+        var size = startSize
+        var l = layout(text, size, typeface, color, width, bold = true)
+        while (l.height > maxHeight && size > 24f) {
+            size -= 2f
+            l = layout(text, size, typeface, color, width, bold = true)
+        }
+        canvas.save()
+        canvas.translate(MARGIN, y)
+        l.draw(canvas)
+        canvas.restore()
+        return l.height.toFloat()
+    }
+
     /** Largest body size whose wrapped block fits [area]; long duas shrink, never truncate. */
     private fun bodyLayout(text: String, typeface: Typeface, width: Int, area: Float): StaticLayout {
         var size = 72f
-        while (size > 30f) {
+        while (size > 18f) {
             val l = layout(text, size, typeface, INK, width, bold = true)
             if (l.height <= area) return l
             size -= 2f
         }
-        return layout(text, 30f, typeface, INK, width, bold = true)
+        val smallest = layout(text, 18f, typeface, INK, width, bold = true)
+        if (smallest.height <= area) return smallest
+        // A published body can be 700 chars: at the old 30f floor it overflowed
+        // into the attribution. Scale by the measured overflow so the whole
+        // text stays inside its area instead of overlapping what follows.
+        val fitted = (18f * area / smallest.height).coerceIn(10f, 18f)
+        return layout(text, fitted, typeface, INK, width, bold = true)
     }
 
     /**

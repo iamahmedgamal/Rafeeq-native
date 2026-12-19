@@ -23,6 +23,7 @@ object CustomCategories {
     fun read(text: String?): List<Item> {
         val parsed = runCatching { Json.asArray(Json.parse(text ?: "[]")) }.getOrNull() ?: return emptyList()
         val out = mutableListOf<Item>()
+        val usedIds = mutableSetOf<String>()
         for ((index, raw) in parsed.withIndex()) {
             val label = when (raw) {
                 is String -> raw
@@ -30,7 +31,12 @@ object CustomCategories {
                 else -> null
             }?.trim()?.take(LABEL_CAP) ?: continue
             if (label.isEmpty()) continue
-            val id = (raw as? Map<*, *>)?.let { Json.string(it["id"]) }?.takeIf { it.isNotBlank() } ?: "custom_${index + 1}"
+            // Position-based ids can collide with a stored id (row 0 holds custom_2,
+            // the bare row 1 would mint custom_2 again) and two categories sharing an
+            // id file expenses under whichever label is looked up first. Mint unique.
+            var id = (raw as? Map<*, *>)?.let { Json.string(it["id"]) }?.takeIf { it.isNotBlank() } ?: "custom_${index + 1}"
+            if (id in usedIds) id = nextId(out)
+            usedIds.add(id)
             out.add(Item(id, label))
         }
         return out.take(MAX)

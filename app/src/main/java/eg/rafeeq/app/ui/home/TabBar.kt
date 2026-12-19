@@ -3,6 +3,8 @@ package eg.rafeeq.app.ui.home
 import eg.rafeeq.app.i18n.HomeProfileChrome
 import eg.rafeeq.app.i18n.Strings
 
+import eg.rafeeq.app.ui.fusion.FusionTokens
+import eg.rafeeq.app.ui.theme.selectedFill
 import eg.rafeeq.app.ui.theme.selectedText
 import eg.rafeeq.app.ui.theme.mutedText
 
@@ -13,6 +15,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.Modifier
 import androidx.annotation.DrawableRes
@@ -47,7 +50,7 @@ fun legacyTabs(disabledIds: Set<String> = emptySet()) = buildList {
     add(Tab("profile", if (en) "Account" else HomeProfileChrome.tr("حسابي"), R.drawable.lucide_user))
 }.filter { it.id !in disabledIds }
 
-/** Same structure as the legacy nav: equal-width tabs, 3dp top indicator on the active one, border-top hairline. */
+/** Fusion nav: equal-width tabs, the active one on a selectedFill tint at radius 12 (no top indicator — one signal, not two), border-top hairline. */
 @Composable
 fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit = {}) {
     // A tab is a place you are, not a thing you press: the active item takes the selected colour, not the action
@@ -65,10 +68,20 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
                     // Role + selected state for TalkBack: without them the
                     // five tabs read as plain text and nothing announced
                     // which section the person was standing in.
-                    Column(Modifier.weight(1f).clickable { onSelect(t.id) }
-                        .semantics { role = Role.Tab; this.selected = active }, horizontalAlignment = Alignment.CenterHorizontally) {
-                        Box(Modifier.width(28.dp).height(3.dp).background(if (active) primary else androidx.compose.ui.graphics.Color.Transparent, RoundedCornerShape(bottomStart = 3.dp, bottomEnd = 3.dp)))
-                        Spacer(Modifier.height(8.dp))
+                    // Tint inset 2dp sides / 4dp top-bottom inside the full
+                    // clickable cell; spacers shrink by the same 8dp and the
+                    // 22dp icon replaces the 3dp indicator, so the bar's
+                    // total height is unchanged. 2dp, not 4dp, sides: at
+                    // 320dp each tab is 64dp and «Paperwork»/«خلّص ورقك»
+                    // must not ellipsize for the tint's sake — the label's own 2dp
+                    // side padding moves to the column, so its width is unchanged.
+                    Column(Modifier.weight(1f).heightIn(min = FusionTokens.minTarget).clickable { onSelect(t.id) }
+                        .semantics(mergeDescendants = true) { role = Role.Tab; this.selected = active }
+                        .padding(horizontal = 2.dp, vertical = 4.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(if (active) pal.selectedFill else Color.Transparent),
+                        horizontalAlignment = Alignment.CenterHorizontally) {
+                        Spacer(Modifier.height(4.dp))
                         val paths = when (t.icon) {
                             R.drawable.lucide_home -> LucidePaths.home
                             R.drawable.lucide_landmark -> LucidePaths.landmark
@@ -81,11 +94,11 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
                             LucideStroke.icon(paths, LucideStroke.strokeFor(active), tint),
                             null,
                             tint = Color.Unspecified,
-                            modifier = Modifier.size(19.dp)
+                            modifier = Modifier.size(22.dp)
                         )
                         Spacer(Modifier.height(4.dp))
-                        Text(t.label, color = tint, fontSize = 12.sp, fontWeight = if (active) FontWeight.Bold else FontWeight.Medium, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 2.dp))
-                        Spacer(Modifier.height(8.dp))
+                        Text(t.label, color = tint, fontSize = 12.sp, fontWeight = if (active) FontWeight.Bold else FontWeight.Medium, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                        Spacer(Modifier.height(4.dp))
                     }
                 }
             }

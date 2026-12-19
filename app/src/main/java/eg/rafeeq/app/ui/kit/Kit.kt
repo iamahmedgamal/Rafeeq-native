@@ -25,7 +25,9 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.style.TextAlign
@@ -33,9 +35,12 @@ import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.unit.dp
 import eg.rafeeq.app.R
+import eg.rafeeq.app.i18n.HomeProfileChrome
 import eg.rafeeq.app.nav.Nav
+import eg.rafeeq.app.ui.fusion.FusionTokens
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.rafeeqCard
 import eg.rafeeq.app.ui.theme.LocalRafeeq
@@ -56,7 +61,7 @@ import eg.rafeeq.app.i18n.LanesChrome
 
 @Composable fun RfCard(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
-    val shape = RoundedCornerShape(18.dp)
+    val shape = RoundedCornerShape(FusionTokens.panelRadius)
     // The caller's modifier belongs to the card itself (its outside spacing,
     // its weight in a row/column), never to the content inside it: applying
     // it to the inner column padded the content instead of the card and
@@ -66,7 +71,7 @@ import eg.rafeeq.app.i18n.LanesChrome
     val border = BorderStroke(1.dp, if (dark) p.nightLine else p.line)
     val body: @Composable () -> Unit = {
         Column(
-            Modifier.fillMaxWidth().padding(RafeeqSpacing.md),
+            Modifier.fillMaxWidth().padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.md),
             verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
             content = content,
         )
@@ -95,9 +100,9 @@ import eg.rafeeq.app.i18n.LanesChrome
     Text(text, modifier = modifier, fontSize = scaled, lineHeight = RafeeqType.lineHeight(scaled), color = LocalRafeeq.current.mutedText)
 }
 
-/** Primary button: bg-brand, white text, min 44dp (rf-tap). */
+/** Primary button: bg-brand, white text, Fusion action 50dp at radius 13. */
 @Composable fun RfButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, contentPadding: androidx.compose.foundation.layout.PaddingValues = ButtonDefaults.ContentPadding) {
-    Button(onClick = onClick, enabled = enabled, contentPadding = contentPadding, modifier = modifier.heightIn(min = 44.dp), shape = RoundedCornerShape(12.dp), colors = ButtonDefaults.buttonColors(containerColor = LocalRafeeq.current.brand, contentColor = LocalRafeeq.current.paper, disabledContainerColor = LocalRafeeq.current.selectedFill, disabledContentColor = LocalRafeeq.current.mutedText)) { Text(text, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis) }
+    Button(onClick = onClick, enabled = enabled, contentPadding = contentPadding, modifier = modifier.heightIn(min = FusionTokens.actionHeight), shape = RoundedCornerShape(FusionTokens.actionRadius), colors = ButtonDefaults.buttonColors(containerColor = LocalRafeeq.current.brand, contentColor = LocalRafeeq.current.paper, disabledContainerColor = LocalRafeeq.current.selectedFill, disabledContentColor = LocalRafeeq.current.mutedText)) { Text(text, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis) }
 }
 /**
  * Secondary action: same height as [RfButton] but quiet - a line and the ink, no fill. Legacy uses this for the
@@ -110,8 +115,8 @@ import eg.rafeeq.app.i18n.LanesChrome
         onClick = onClick,
         enabled = enabled,
         contentPadding = contentPadding,
-        modifier = modifier.heightIn(min = 44.dp),
-        shape = RoundedCornerShape(12.dp),
+        modifier = modifier.heightIn(min = FusionTokens.actionHeight),
+        shape = RoundedCornerShape(FusionTokens.actionRadius),
         border = BorderStroke(1.dp, p.line),
         colors = ButtonDefaults.outlinedButtonColors(contentColor = ink)
     ) { Text(text, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis) }
@@ -127,7 +132,7 @@ import eg.rafeeq.app.i18n.LanesChrome
     val edge = if (selected) p.selectedBorder else (if (dark) p.nightLine else p.line)
     val label = if (selected) p.selectedText else (if (dark) p.paper else p.nile)
     val animatedFill by animateColorAsState(fill, tween(150), label = "rfchip-fill")
-    Surface(onClick = onClick, shape = RoundedCornerShape(50), color = animatedFill, border = BorderStroke(if (selected) 1.5.dp else 1.dp, edge)) {
+    Surface(onClick = onClick, modifier = Modifier.heightIn(min = 48.dp).semantics(mergeDescendants = true) { this.selected = selected }, shape = RoundedCornerShape(50), color = animatedFill, border = BorderStroke(if (selected) 1.5.dp else 1.dp, edge)) {
         // One line, never wrapped: a chip that wraps inside a tight row turns into a circle and clips in RTL.
         // 16dp sides / 10dp top-bottom (38dp tall): at 12/6 the label sat
         // against the tile edge — the squeezed-tile complaint.
@@ -145,9 +150,9 @@ import eg.rafeeq.app.i18n.LanesChrome
     Column(Modifier.fillMaxWidth().padding(RafeeqSpacing.lg), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
         Row(
             Modifier.fillMaxWidth()
-                .background(rafeeqCard(), RoundedCornerShape(24.dp))
-                .border(1.dp, if (dark) p.nightLine else p.line, RoundedCornerShape(24.dp))
-                .padding(20.dp),
+                .background(rafeeqCard(), RoundedCornerShape(FusionTokens.panelRadius))
+                .border(1.dp, if (dark) p.nightLine else p.line, RoundedCornerShape(FusionTokens.panelRadius))
+                .padding(16.dp),
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically
         ) {
@@ -155,7 +160,7 @@ import eg.rafeeq.app.i18n.LanesChrome
             // thing to photograph, and on the phone the spinner is the same icon turning
             Icon(painterResource(R.drawable.lucide_loader_2), null, tint = p.brand, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(RafeeqSpacing.sm))
-            Text(label ?: "جاري التحميل...", fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = p.subtleText)
+            Text(label ?: eg.rafeeq.app.i18n.HomeProfileChrome.tr("جاري التحميل..."), fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = p.subtleText)
         }
         if (skeletons) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
@@ -175,7 +180,7 @@ import eg.rafeeq.app.i18n.LanesChrome
             Brush.horizontalGradient(
                 0f to p.nile.copy(alpha = 0.06f), 0.5f to p.brand.copy(alpha = 0.12f), 1f to p.nile.copy(alpha = 0.06f)
             ),
-            RoundedCornerShape(24.dp)
+            RoundedCornerShape(FusionTokens.panelRadius)
         )
     )
 }
@@ -185,13 +190,13 @@ import eg.rafeeq.app.i18n.LanesChrome
     val dark = LocalIsDark.current
     Column(
         Modifier.fillMaxWidth().padding(RafeeqSpacing.lg)
-            .background(rafeeqCard(), RoundedCornerShape(24.dp))
-            .border(1.dp, if (dark) p.nightLine else p.line, RoundedCornerShape(24.dp))
+            .background(rafeeqCard(), RoundedCornerShape(FusionTokens.panelRadius))
+            .border(1.dp, if (dark) p.nightLine else p.line, RoundedCornerShape(FusionTokens.panelRadius))
             .padding(RafeeqSpacing.xl),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)
     ) {
-        Box(Modifier.size(56.dp).clip(androidx.compose.foundation.shape.CircleShape).background(p.selectedFill), contentAlignment = Alignment.Center) { Icon(painterResource(R.drawable.lucide_inbox), null, tint = p.selectedText, modifier = Modifier.size(26.dp)) }
+        Box(Modifier.size(44.dp).clip(androidx.compose.foundation.shape.CircleShape).background(p.selectedFill), contentAlignment = Alignment.Center) { Icon(painterResource(R.drawable.lucide_inbox), null, tint = p.selectedText, modifier = Modifier.size(22.dp)) }
         Text(title, fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, color = p.onCardText)
         if (hint != null) Text(
             hint, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), textAlign = TextAlign.Center,
@@ -230,8 +235,8 @@ import eg.rafeeq.app.i18n.LanesChrome
     val coral = p.failure
     Column(
         Modifier.fillMaxWidth().padding(RafeeqSpacing.lg)
-            .background(rafeeqCard(), RoundedCornerShape(24.dp))
-            .border(1.dp, coral.copy(alpha = if (dark) 0.3f else 0.4f), RoundedCornerShape(24.dp))
+            .background(rafeeqCard(), RoundedCornerShape(FusionTokens.panelRadius))
+            .border(1.dp, coral.copy(alpha = if (dark) 0.3f else 0.4f), RoundedCornerShape(FusionTokens.panelRadius))
             .padding(RafeeqSpacing.xl),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)
@@ -257,42 +262,37 @@ import eg.rafeeq.app.i18n.LanesChrome
  * same frame with no back arrow at all — only the title and the home logo. Existing callers passing a
  * non-null Nav are unaffected.
  */
-/**
- * The lane the content keeps clear of the Ask FAB — 64dp at the start (the physical right in RTL).
- * Muse (2026-12-17): the FAB keeps one place on every screen; the content moves, never the button.
- * A DEBUG build can pin the lane to 0 through the store (`rfq_corridor`) so one hash can be
- * photographed before and after (Ahmed's 9 Dec rule); release is always 64dp.
- */
-@Composable fun fabLaneDp(): Int {
-    if (!eg.rafeeq.app.BuildConfig.DEBUG) return 64
-    val prefs = androidx.compose.ui.platform.LocalContext.current
-        .getSharedPreferences("rafeeq_local", android.content.Context.MODE_PRIVATE)
-    return prefs.getInt("rfq_corridor", 64).coerceIn(0, 120)
-}
-
-/**
- * The lane beside the floating R. The R is pinned to the physical bottom-right in both languages
- * (AskFab forces LTR), so the lane has to be physical right too: `start` was right in Arabic and
- * put the lane on the left in English, under the button (Muse, 17 Dec 2026).
- *
- * A debug build can also photograph the old side (rfq_lane_start=1) so a design change is shown as
- * before/after on one hash instead of asking anyone to trust a sentence (Ahmed's 9 Dec rule).
- */
-@Composable fun fabLanePadding(): PaddingValues {
-    val dp = fabLaneDp().dp
-    if (!eg.rafeeq.app.BuildConfig.DEBUG) return PaddingValues.Absolute(right = dp)
-    val old = androidx.compose.ui.platform.LocalContext.current
-        .getSharedPreferences("rafeeq_local", android.content.Context.MODE_PRIVATE)
-        .getInt("rfq_lane_start", 0) == 1
-    return if (old) PaddingValues.Absolute(left = dp) else PaddingValues.Absolute(right = dp)
-}
-
 @Composable fun ScreenScaffold(title: String, nav: Nav? = null, onBack: (() -> Unit)? = null, scroll: Boolean = true, bottomClearance: Boolean = true, content: @Composable ColumnScope.() -> Unit) {
-    // The screen owns its scroll; the shell's Ask FAB reads it through FabScroll.
+    // The screen owns its scroll; the shell's Ask FAB reads it through
+    // FabScroll. Only a plain scrolling column publishes a range: with
+    // scroll = false the content is a LazyColumn that owns its own
+    // scrolling, and this column's zero range would falsely claim the
+    // screen fits, showing the FAB over its first card on arrival.
     val scaffoldScroll = rememberScrollState()
-    androidx.compose.runtime.LaunchedEffect(scaffoldScroll) {
-        androidx.compose.runtime.snapshotFlow { scaffoldScroll.value }
-            .collect { eg.rafeeq.app.ui.home.FabScroll.px.value = it }
+    androidx.compose.runtime.LaunchedEffect(scaffoldScroll, scroll) {
+        if (!scroll) {
+            eg.rafeeq.app.ui.home.FabScroll.known.value = false
+        } else {
+            androidx.compose.runtime.snapshotFlow { scaffoldScroll.value to scaffoldScroll.maxValue }
+                .collect { (value, max) ->
+                    eg.rafeeq.app.ui.home.FabScroll.px.value = value
+                    // maxValue is Int.MAX_VALUE until first layout; only a
+                    // measured range may claim the screen fits.
+                    if (max != Int.MAX_VALUE) {
+                        eg.rafeeq.app.ui.home.FabScroll.maxPx.value = max
+                        eg.rafeeq.app.ui.home.FabScroll.owner.value = scaffoldScroll
+                        eg.rafeeq.app.ui.home.FabScroll.known.value = true
+                    }
+                }
+        }
+    }
+    androidx.compose.runtime.DisposableEffect(scroll) {
+        onDispose {
+            if (eg.rafeeq.app.ui.home.FabScroll.owner.value === scaffoldScroll) {
+                eg.rafeeq.app.ui.home.FabScroll.known.value = false
+                eg.rafeeq.app.ui.home.FabScroll.owner.value = null
+            }
+        }
     }
     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background, contentColor = MaterialTheme.colorScheme.onBackground) {
     Column(Modifier.fillMaxSize()) {
@@ -301,22 +301,35 @@ import eg.rafeeq.app.i18n.LanesChrome
         // hosted standalone still clears the status bar. Counted once either way.
         Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.sm), verticalAlignment = Alignment.CenterVertically) {
             val goBack: (() -> Unit)? = if (nav?.canGoBack == true) ({ nav.back() }) else onBack
-            if (goBack != null) IconButton(onClick = goBack) { Icon(painterResource(R.drawable.lucide_chevron_right), contentDescription = "رجوع") }
+            // Back points toward the start edge: right in Arabic, left in
+            // English — never a fixed chevron_right, which pointed forward
+            // (into the screen) on the English UI.
+            if (goBack != null) IconButton(onClick = goBack) {
+                Icon(
+                    painterResource(if (LocalLayoutDirection.current == LayoutDirection.Rtl) R.drawable.lucide_chevron_right else R.drawable.lucide_chevron_left),
+                    contentDescription = HomeProfileChrome.tr("رجوع"),
+                )
+            }
             // Item 19: the logo sat at the far END of this header, which is the LEFT in RTL - so it jumped from the
             // right on the home screen to the left on every other one. It is at the start here too now: the right
             // edge in Arabic, in the same place on every screen, and it still returns home.
             val dark = LocalIsDark.current; val p = LocalRafeeq.current
-            // 44dp touch target (accessibility audit 16 Dec): the badge stays 34dp visually,
-            // the tappable box around it meets the 44dp floor.
+            // Fusion header: 48dp touch target, 36dp logo badge inside it.
+            // With no Nav there is nowhere for the logo to go: it is a
+            // plain badge then, not a dead button TalkBack can land on.
             Box(
-                Modifier.size(44.dp).clickable { nav?.open("home") }
-                    .semantics { contentDescription = "الرئيسية" },
+                Modifier.size(FusionTokens.logoSize)
+                    .then(
+                        if (nav != null) Modifier.clickable { nav.open("home") }
+                            .semantics(mergeDescendants = true) { contentDescription = HomeProfileChrome.tr("الرئيسية") }
+                        else Modifier
+                    ),
                 contentAlignment = Alignment.Center,
             ) {
                 Image(
                     painterResource(R.drawable.ic_rafeeq_logo),
                     contentDescription = null,
-                    modifier = Modifier.size(34.dp).clip(RoundedCornerShape(28)).border(1.dp, if (dark) p.nightLine else p.line, RoundedCornerShape(28))
+                    modifier = Modifier.size(36.dp).clip(RoundedCornerShape(28)).border(1.dp, if (dark) p.nightLine else p.line, RoundedCornerShape(28))
                 )
             }
             // The title takes the space that is left and ellipsizes in it: a
@@ -361,8 +374,11 @@ import eg.rafeeq.app.i18n.LanesChrome
                     // the list ended 102dp early, a card cut mid-line above a
                     // blank band that swallows the scroll gesture (sweep
                     // 02-vault, services still not scrolling).
-                    bottom = if (bottomClearance) eg.rafeeq.app.ui.EdgeClearance
-                        .contentBottomClearanceDp(eg.rafeeq.app.ui.EdgeClearance.TAB_BAR_HEIGHT_DP, RafeeqSpacing.lg.value)
+                    // At least the unified 96dp inside the scroll, so the
+                    // last row can always scroll clear of the FAB even if
+                    // the EdgeClearance formula ever shrinks.
+                    bottom = if (bottomClearance) maxOf(96f, eg.rafeeq.app.ui.EdgeClearance
+                        .contentBottomClearanceDp(eg.rafeeq.app.ui.EdgeClearance.TAB_BAR_HEIGHT_DP, RafeeqSpacing.lg.value))
                         .dp else 0.dp,
                 ),
             verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md), content = content
@@ -378,7 +394,15 @@ import eg.rafeeq.app.i18n.LanesChrome
  * gold meaning elapsed on one screen and remaining on the other (sweep
  * 01-home vs 04-worship). Weights are floored so neither segment
  * collapses to a dot at the ends of the interval. */
-@Composable fun PrayerProgressBar(elapsedFraction: Float, modifier: Modifier = Modifier, description: String? = null) {
+@Composable fun PrayerProgressBar(elapsedFraction: Float, modifier: Modifier = Modifier, description: String? = null, onPhoto: Boolean = false) {
+    val p = LocalRafeeq.current
+    val dark = LocalIsDark.current
+    // On the photograph and on night cards the bright Sun/Mint pair reads;
+    // on light paper it measured ~1.6:1 / ~1.3:1 and the bar vanished, so
+    // the light card takes the deeper twins of the same hues (goldDeep for
+    // elapsed, brand for remaining). Meaning never changes with the theme.
+    val elapsedColor = if (onPhoto || dark) Color(0xFFF4B942) else p.goldText
+    val remainingColor = if (onPhoto || dark) Color(0xFFBDE5D9) else p.brand
     val elapsed = elapsedFraction.coerceIn(0f, 1f)
     val elapsedWeight = elapsed.coerceIn(0.03f, 0.97f)
     Row(
@@ -389,8 +413,8 @@ import eg.rafeeq.app.i18n.LanesChrome
             },
         horizontalArrangement = Arrangement.spacedBy(3.dp),
     ) {
-        Box(Modifier.weight(elapsedWeight).fillMaxHeight().clip(RoundedCornerShape(50)).background(Color(0xFFF4B942)))
-        Box(Modifier.weight(1f - elapsedWeight).fillMaxHeight().clip(RoundedCornerShape(50)).background(Color(0xFFBDE5D9)))
+        Box(Modifier.weight(elapsedWeight).fillMaxHeight().clip(RoundedCornerShape(50)).background(elapsedColor))
+        Box(Modifier.weight(1f - elapsedWeight).fillMaxHeight().clip(RoundedCornerShape(50)).background(remainingColor))
     }
 }
 
@@ -434,7 +458,7 @@ import eg.rafeeq.app.i18n.LanesChrome
     val open = openState.value
     Column(Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
         Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).clickable { openState.value = !openState.value }.padding(vertical = 6.dp),
+            Modifier.fillMaxWidth().heightIn(min = FusionTokens.minTarget).clip(RoundedCornerShape(8.dp)).clickable { openState.value = !openState.value }.padding(vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(title, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = if (LocalIsDark.current) LocalRafeeq.current.paper else LocalRafeeq.current.nile, modifier = Modifier.weight(1f))
@@ -452,9 +476,9 @@ import eg.rafeeq.app.i18n.LanesChrome
 @Composable fun RfAmberNote(message: String, actionLabel: String? = null, onAction: (() -> Unit)? = null) {
     val p = LocalRafeeq.current
     Column(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(FusionTokens.actionRadius))
             .background(p.goldSurface)
-            .padding(horizontal = RafeeqSpacing.md, vertical = 10.dp),
+            .padding(horizontal = RafeeqSpacing.lg, vertical = 10.dp),
         verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)
     ) {
         Text(message, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.goldText)

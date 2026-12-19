@@ -10,6 +10,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -34,8 +37,8 @@ fun ConfirmPanel(title: String, message: String, onConfirm: () -> Unit, onCancel
             extra?.invoke()
             if (error.isNotEmpty()) Text(error, Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(if (dark) Color(0x66881337) else Color(0xFFFFF1F2)).padding(8.dp), fontSize = 12.sp, lineHeight = 24.sp, color = if (dark) Color(0xFFFFE4E6) else Color(0xFF881337))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Box(Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).background(if (danger) Color(0xFFE11D48) else p.brand).clickable(onClick = onConfirm).padding(horizontal = 12.dp, vertical = 10.dp), contentAlignment = Alignment.Center) { Text(confirmText, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White) }
-                Box(Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).background(if (dark) p.night else Color(0xFFEFF4F2)).clickable(onClick = onCancel).padding(horizontal = 12.dp, vertical = 10.dp), contentAlignment = Alignment.Center) { Text(cancelText, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (dark) Color(0xFFDFE9E6) else Color(0xFF2E434A)) }
+                Box(Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).background(if (danger) Color(0xFFE11D48) else p.brand).heightIn(min = 48.dp).semantics { role = Role.Button }.clickable(onClick = onConfirm).padding(horizontal = 12.dp, vertical = 10.dp), contentAlignment = Alignment.Center) { Text(confirmText, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White) }
+                Box(Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).background(if (dark) p.night else Color(0xFFEFF4F2)).heightIn(min = 48.dp).semantics { role = Role.Button }.clickable(onClick = onCancel).padding(horizontal = 12.dp, vertical = 10.dp), contentAlignment = Alignment.Center) { Text(cancelText, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (dark) Color(0xFFDFE9E6) else Color(0xFF2E434A)) }
             }
         }
     }

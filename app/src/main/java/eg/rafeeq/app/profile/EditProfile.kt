@@ -43,13 +43,24 @@ val PRO_NAME_COLORS = listOf(
 )
 
 /** The fields the save call posts (action update_profile). */
-data class ProfileDraft(val displayName: String, val username: String, val avatarId: String, val frameId: String, val gender: String, val nameColor: String)
+data class ProfileDraft(val displayName: String, val username: String, val avatarId: String, val frameId: String, val gender: String, val nameColor: String, val backgroundId: String = "")
+
+/** One pickable tile: the avatar tile's frame and dimming, shared by built-in, custom and studio avatars. */
+@Composable private fun pickTile(selected: Boolean, locked: Boolean = false, onClick: () -> Unit, content: @Composable () -> Unit) {
+    val p = LocalRafeeq.current; val dark = LocalIsDark.current
+    Box(Modifier.clip(RoundedCornerShape(12.dp)).let { if (selected) it.background(if (dark) p.brand.copy(alpha = 0.15f) else p.mintWash).border(2.dp, p.brand, RoundedCornerShape(12.dp)) else it }
+        .clickable(onClick = onClick).padding(4.dp).let { if (locked) it.alpha(0.4f) else it }) { content() }
+}
+
+@Composable private fun studioName(text: String, pro: Boolean) {
+    Text(text + if (pro) " ★" else "", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = pfMuted(), maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 64.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+}
 
 @Composable private fun fieldLabel(t: String) = Text(t, Modifier.padding(bottom = 4.dp), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = pfMuted())
 
 @Composable private fun chip(text: String, sel: Boolean, locked: Boolean = false, color: Color? = null, onClick: () -> Unit) {
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
-    Box(Modifier.clip(RoundedCornerShape(12.dp)).background(if (sel) p.brand else if (dark) p.night else p.paper).heightIn(min = 44.dp).clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 6.dp).let { if (locked) it.alpha(0.4f) else it }) {
+    Box(Modifier.clip(RoundedCornerShape(12.dp)).background(if (sel) p.brand else if (dark) p.night else p.paper).heightIn(min = 48.dp).clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 6.dp).let { if (locked) it.alpha(0.4f) else it }) {
         Text(text, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (sel) Color.White else color ?: if (dark) Color(0xFFC4D6D2) else Color(0xFF40565B), maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
     }
 }
@@ -69,21 +80,39 @@ fun EditProfileBody(
     initial: ProfileDraft, isPro: Boolean, busy: Boolean, message: String,
     ownedAvatars: Set<String> = emptySet(), ownedFrames: Set<String> = emptySet(),
     onSave: (ProfileDraft) -> Unit,
+    /** A locked studio asset opens the Pro card, the way the web's openProUpsell() does. */
+    onOpenPro: () -> Unit = {},
 ) {
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
+    val catalog = LocalProfileCatalog.current
     var name by remember { mutableStateOf(initial.displayName) }
     var user by remember { mutableStateOf(initial.username) }
     var gen by remember { mutableStateOf(initial.gender) }
     var av by remember { mutableStateOf(initial.avatarId) }
     var frame by remember { mutableStateOf(initial.frameId) }
     var color by remember { mutableStateOf(initial.nameColor) }
+    var background by remember { mutableStateOf(initial.backgroundId) }
     var prevAv by remember { mutableStateOf("") }
     var prevFrame by remember { mutableStateOf("") }
     var localMsg by remember { mutableStateOf("") }
     val avDef = CommunityData.AVATARS.find { it.id == av }
     val frDef = CommunityData.FRAMES.find { it.id == frame }
-    val shownAv = if (EditProfileLogic.allowed(avDef?.proOnly == true, avDef?.vipOnly == true, av in ownedAvatars, isPro)) av else "av_1"
-    val shownFrame = if (EditProfileLogic.allowed(frDef?.proOnly == true, frDef?.vipOnly == true, frame in ownedFrames, isPro)) frame else "default"
+    // An asset that was withdrawn from publication falls back to the default, the same rule the built-in
+    // cosmetics follow: a profile never renders a value the server would refuse to save.
+    val studioAv = catalog.visible(av, "avatar", isPro)
+    val studioFrame = catalog.visible(frame, "frame", isPro)
+    val shownAv = when {
+        ProfileAssetsLogic.kindOf(av) == "custom" -> av
+        ProfileAssetsLogic.kindOf(av) == "studio" -> if (studioAv != null) av else "av_1"
+        EditProfileLogic.allowed(avDef?.proOnly == true, avDef?.vipOnly == true, av in ownedAvatars, isPro) -> av
+        else -> "av_1"
+    }
+    val shownFrame = when {
+        ProfileAssetsLogic.kindOf(frame) == "studio" -> if (studioFrame != null) frame else "default"
+        EditProfileLogic.allowed(frDef?.proOnly == true, frDef?.vipOnly == true, frame in ownedFrames, isPro) -> frame
+        else -> "default"
+    }
+    val shownBackground = if (catalog.visible(background, "background", isPro) != null) background else ""
     val previewing = prevAv.isNotEmpty() || prevFrame.isNotEmpty()
 
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -91,7 +120,7 @@ fun EditProfileBody(
             AvatarView(prevAv.ifEmpty { shownAv }, prevFrame.ifEmpty { shownFrame }, isPro = isPro || previewing, size = "md")
             if (previewing) Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(HomeProfileChrome.tr("معاينة بس. متاحة للمشتركين."), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (dark) p.brass else Color(0xFF8A6A2B))
-                Text(HomeProfileChrome.tr("إلغاء المعاينة"), Modifier.clickable { prevAv = ""; prevFrame = "" }, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (dark) p.brass else Color(0xFF8A6A2B), textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline)
+                Text(HomeProfileChrome.tr("إلغاء المعاينة"), Modifier.heightIn(min = 48.dp).clickable { prevAv = ""; prevFrame = "" }.padding(horizontal = 8.dp, vertical = 12.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (dark) p.brass else Color(0xFF8A6A2B), textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline)
             }
         }
         Column { fieldLabel(HomeProfileChrome.tr("الاسم الظاهر للناس")); input(name, { name = it }) }
@@ -103,13 +132,22 @@ fun EditProfileBody(
         Column {
             fieldLabel(HomeProfileChrome.tr("الصورة الرمزية"))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp), maxItemsInEachRow = 5) {
-                CommunityData.AVATARS.filter { !it.vipOnly || it.id == av || it.id in ownedAvatars }.forEach { a ->
-                    val lk = !EditProfileLogic.allowed(a.proOnly, a.vipOnly, a.id in ownedAvatars, isPro)
-                    Box(Modifier.clip(RoundedCornerShape(12.dp)).let { if (av == a.id) it.background(if (dark) p.brand.copy(alpha = 0.15f) else p.mintWash).border(2.dp, p.brand, RoundedCornerShape(12.dp)) else it }
-                        .clickable { if (lk) prevAv = a.id else { prevAv = ""; av = a.id } }.padding(4.dp).let { if (lk) it.alpha(0.4f) else it }) {
-                        AvatarView(a.id, frame, isPro = a.proOnly, size = "sm")
-                    }
+                // The web's order (App.jsx:1068): the free avatars, then the dashboard's custom avatars, then the
+                // pro and vip ones. A custom avatar is the published image this member may carry, plus their own.
+                CommunityData.AVATARS.filter { !it.proOnly && !it.vipOnly }.forEach { a ->
+                    pickTile(selected = av == a.id, onClick = { prevAv = ""; av = a.id }) { AvatarView(a.id, frame, isPro = a.proOnly, size = "sm") }
                 }
+                catalog.customAvatarsFor(av).forEach { ca ->
+                    pickTile(selected = av == ca.url, onClick = { prevAv = ""; av = ca.url }) { AvatarView(ca.url, frame, size = "sm") }
+                }
+                CommunityData.AVATARS.filter { it.proOnly || it.vipOnly }
+                    .filter { !it.vipOnly || it.id == av || it.id in ownedAvatars }
+                    .forEach { a ->
+                        val lk = !EditProfileLogic.allowed(a.proOnly, a.vipOnly, a.id in ownedAvatars, isPro)
+                        pickTile(selected = av == a.id, locked = lk, onClick = { if (lk) prevAv = a.id else { prevAv = ""; av = a.id } }) {
+                            AvatarView(a.id, frame, isPro = a.proOnly, size = "sm")
+                        }
+                    }
             }
         }
         Column {
@@ -121,6 +159,56 @@ fun EditProfileBody(
                 }
             }
         }
+        // Studio assets, the dashboard's own art: avatars, frames and backgrounds, each section only when the
+        // publish actually carries that kind. A pro asset for a member without the subscription opens the Pro
+        // card (Muse's call, the web's behaviour), it does not enter a preview.
+        val studioAvatars = catalog.ofKind("avatar")
+        if (studioAvatars.isNotEmpty()) Column {
+            fieldLabel(HomeProfileChrome.tr("صور الاستوديو"))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp), maxItemsInEachRow = 5) {
+                studioAvatars.forEach { a ->
+                    pickTile(selected = av == a.id, locked = a.proOnly && !isPro, onClick = {
+                        if (a.proOnly && !isPro) onOpenPro() else { prevAv = ""; av = a.id }
+                    }) { Column(horizontalAlignment = Alignment.CenterHorizontally) { AvatarView(a.id, frame, size = "sm"); studioName(a.name, a.proOnly) } }
+                }
+            }
+        }
+        val studioFrames = catalog.ofKind("frame")
+        if (studioFrames.isNotEmpty()) Column {
+            fieldLabel(HomeProfileChrome.tr("إطارات الاستوديو"))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp), maxItemsInEachRow = 5) {
+                studioFrames.forEach { a ->
+                    pickTile(selected = frame == a.id, locked = a.proOnly && !isPro, onClick = {
+                        if (a.proOnly && !isPro) onOpenPro() else { prevFrame = ""; frame = a.id }
+                    }) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            AvatarView("av_1", a.id, size = "sm")
+                            studioName(a.name, a.proOnly)
+                        }
+                    }
+                }
+            }
+        }
+        val studioBackgrounds = catalog.ofKind("background")
+        if (studioBackgrounds.isNotEmpty()) Column {
+            fieldLabel(HomeProfileChrome.tr("الخلفيات"))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                chip(HomeProfileChrome.tr("الافتراضية"), background.isEmpty()) { background = "" }
+                studioBackgrounds.forEach { a ->
+                    val lk = a.proOnly && !isPro
+                    Box(Modifier.clip(RoundedCornerShape(12.dp)).let { if (background == a.id) it.border(2.dp, p.brand, RoundedCornerShape(12.dp)) else it }
+                        .clickable { if (lk) onOpenPro() else background = a.id }.padding(4.dp).let { if (lk) it.alpha(0.4f) else it }) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            val img = catalog.image(a.id, "background")
+                            Box(Modifier.width(96.dp).height(32.dp).clip(RoundedCornerShape(8.dp)).background(p.paper)) {
+                                if (img != null) androidx.compose.foundation.Image(img, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+                            }
+                            studioName(a.name, a.proOnly)
+                        }
+                    }
+                }
+            }
+        }
         if (isPro) Column {
             fieldLabel(HomeProfileChrome.tr("لون الاسم المتوهج"))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -129,7 +217,7 @@ fun EditProfileBody(
         }
         if (localMsg.isNotEmpty()) Text(localMsg, fontSize = 12.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, color = p.danger)
         if (message.isNotEmpty()) Text(message, fontSize = 12.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, color = p.brand)
-        Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(p.brand).let { if (busy) it.alpha(0.6f) else it.clickable { if (name.isBlank()) localMsg = HomeProfileChrome.tr("اكتب الاسم الظاهر الأول.") else { localMsg = ""; onSave(ProfileDraft(name.trim(), user, shownAv, shownFrame, gen, if (isPro) color else "")) } } }.padding(vertical = 12.dp), contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(p.brand).let { if (busy) it.alpha(0.6f) else it.clickable { if (name.isBlank()) localMsg = HomeProfileChrome.tr("اكتب الاسم الظاهر الأول.") else { localMsg = ""; onSave(ProfileDraft(name.trim(), user, shownAv, shownFrame, gen, if (isPro) color else "", shownBackground)) } } }.padding(vertical = 12.dp), contentAlignment = Alignment.Center) {
             Text(if (busy) HomeProfileChrome.tr("جاري الحفظ...") else HomeProfileChrome.tr("حفظ"), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color.White)
         }
     }

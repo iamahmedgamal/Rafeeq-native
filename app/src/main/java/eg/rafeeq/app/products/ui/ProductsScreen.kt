@@ -2,26 +2,34 @@
 package eg.rafeeq.app.products.ui
 
 import eg.rafeeq.app.i18n.ProductsSearchAssistantChrome
+import eg.rafeeq.app.ui.theme.mutedText
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
@@ -61,6 +69,8 @@ import eg.rafeeq.app.ui.kit.MutedText
 import eg.rafeeq.app.ui.kit.RfCard
 import eg.rafeeq.app.ui.kit.RfButton
 import eg.rafeeq.app.ui.kit.RfChip
+import eg.rafeeq.app.ui.fusion.FusionPanel
+import eg.rafeeq.app.ui.fusion.FusionTokens
 import eg.rafeeq.app.ui.kit.ScreenScaffold
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.RafeeqSpacing
@@ -112,6 +122,10 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
     var selectedKey by rememberSaveable { mutableStateOf<String?>(null) }
     var scanning by rememberSaveable { mutableStateOf(false) }
     var manualCode by rememberSaveable { mutableStateOf("") }
+    // Manual barcode entry starts collapsed behind its labelled chip in
+    // the filter row (see the header below); a restored half-typed code
+    // reopens it so the typed digits are never hidden from their owner.
+    var manualOpen by rememberSaveable { mutableStateOf(manualCode.isNotEmpty()) }
     var lookupNote by rememberSaveable { mutableStateOf<String?>(null) }
     var unknownCode by rememberSaveable { mutableStateOf<String?>(null) }
     val selected = remember(products, selectedKey) {
@@ -153,22 +167,27 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
         scanning = false
     }
 
+    // One call, one predicate: the list, the chips and their numbers all come
+    // from ProductLogic.matchesClassification (item 13). The old branch filtered
+    // the remainder by hand here, so the chip could count a different set than
+    // the list showed.
     val results = remember(products, query, classification, category) {
-        if (classification == CLASS_UNCLASSIFIED) {
-            ProductLogic.filter(products, query, ProductLogic.CLASS_ALL, category)
-                .filter {
-                    it.classification != ProductLogic.CLASS_LISTED &&
-                        it.classification != ProductLogic.CLASS_REVIEWED
-                }
-        } else {
-            ProductLogic.filter(products, query, classification, category)
-        }
+        ProductLogic.filter(products, query, classification, category)
     }
-    val categoryListState = rememberLazyListState()
+    // The number beside a filter is the size of the set that filter selects
+    // under the current search and category (item 14: «الكل» printed the whole
+    // catalogue while the search showed fewer). With no search this is the
+    // catalogue: 211 + 164 + 6189 = 6564.
+    val countBase = remember(products, query, category) {
+        ProductLogic.filter(products, query, ProductLogic.CLASS_ALL, category)
+    }
+    val filterListState = rememberLazyListState()
     val counts = remember(products) { ProductLogic.categoryCounts(products) }
-    val verdictCounts = remember(products) { ProductLogic.classificationCounts(products) }
 
-    ScreenScaffold(ProductsSearchAssistantChrome.tr("دليل المنتجات"), nav, scroll = false) {
+    // bottomClearance = false: the LazyColumn's own 96dp contentPadding
+    // below is the one FAB clearance. With the scaffold's ~102dp stacked
+    // on it the list ended in a ~198dp void.
+    ScreenScaffold(ProductsSearchAssistantChrome.tr("دليل المنتجات"), nav, scroll = false, bottomClearance = false) {
         if (productsState == null) {
             LoadingState(ProductsSearchAssistantChrome.tr("بنجهّز المنتجات…"))
             return@ScreenScaffold
@@ -185,113 +204,114 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
             // side — visibly narrower than the rest of the app (screenshot
             // 95-directory-en, measured 96px margins vs 48px elsewhere).
             contentPadding = PaddingValues(
-                top = RafeeqSpacing.md,
-                bottom = 96.dp, // clear of the floating R button
+                top = RafeeqSpacing.sm,
+                // 96dp was 68dp short of the FAB: EdgeClearance needs offset 84 +
+                // touch 48 + gap 32 = 164 (Muse, 2026-12-19, item 9: «زرار عايم
+                // فوق نص»). Same formula the rest of the app uses, not a new number.
+                bottom = eg.rafeeq.app.ui.EdgeClearance.contentBottomClearanceDp(0f, 96f).dp,
             ),
-            verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md),
+            // Fusion gap between list items.
+            verticalArrangement = Arrangement.spacedBy(FusionTokens.gap),
         ) {
             item {
-                OutlinedTextField(
-                    value = query, onValueChange = { query = it },
-                    modifier = Modifier.fillMaxWidth(), singleLine = true,
-                    label = { Text(ProductsSearchAssistantChrome.tr("اسم المنتج أو العلامة أو الباركود")) },
-                    leadingIcon = {
-                        Icon(painterResource(R.drawable.lucide_search), contentDescription = null)
-                    },
-                    shape = RoundedCornerShape(12.dp),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
-                )
-            }
-            item {
+                // Compact header (screenshot review 2026-12-18: the first
+                // product sat at the fold even after scan moved beside
+                // search). Search + scan share one row, the counter is
+                // ONE line, and the verdict chips and category chips
+                // share ONE scrolling row (ChipScrollRow: fade + chevron
+                // at the end edge while more chips are off-screen, so a
+                // chip cut mid-word is never the only scroll cue). The
+                // verdict counts ride on the chips themselves
+                // (listed + reviewed + remainder = the «الكل» chip), so
+                // the counts still add up in the open. The remainder
+                // chip is «باقي المنتجات» — a plain remainder, never an
+                // uncertain verdict and never a clean bill (Ahmed,
+                // relayed 2026-12-19); those products stay visible and
+                // searchable under «الكل» exactly as before. Manual barcode entry is its labelled chip in
+                // the same row: tapping it expands the same field +
+                // button under the row, so no function is removed — it
+                // just stops costing ~64dp before the first product for
+                // everyone who never types a code (search itself
+                // already matches barcode digits).
+                // Every number below is ProductLogic.countFor over the same
+                // base the list is drawn from, so chip == filter == number.
+                val allCount = countBase.size
+                val listedCount = ProductLogic.countFor(countBase, ProductLogic.CLASS_LISTED)
+                val reviewedCount = ProductLogic.countFor(countBase, ProductLogic.CLASS_REVIEWED)
+                val remainderCount = ProductLogic.countFor(countBase, CLASS_UNCLASSIFIED)
                 Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
+                    ) {
+                        OutlinedTextField(
+                            value = query, onValueChange = { query = it },
+                            modifier = Modifier.weight(1f), singleLine = true,
+                            placeholder = { Text(ProductsSearchAssistantChrome.tr("اسم المنتج أو العلامة أو الباركود"), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) },
+                            leadingIcon = {
+                                Icon(painterResource(R.drawable.lucide_search), contentDescription = null)
+                            },
+                            shape = RoundedCornerShape(12.dp),
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
+                        )
+                        if (!scanning) {
+                            RfChip(ProductsSearchAssistantChrome.tr(BarcodeLogic.SCAN_BUTTON), selected = false) {
+                                scanning = true
+                            }
+                        }
+                    }
                     if (scanning) {
                         BarcodeScanner(
                             onCode = { code -> handleCode(code) },
                             onClose = { scanning = false },
                         )
-                    } else {
-                        RfChip(ProductsSearchAssistantChrome.tr(BarcodeLogic.SCAN_BUTTON), selected = false) {
-                            scanning = true
+                    }
+                    // The one counter line: results only, one line, never
+                    // wrapped — the verdict totals are on the chips below.
+                    Text(
+                        ProductsSearchAssistantChrome.tr("{n} نتيجة", mapOf("n" to results.size)),
+                        fontSize = RafeeqType.caption,
+                        lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                        color = LocalRafeeq.current.mutedText,
+                        maxLines = 1,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    )
+                    ChipScrollRow(filterListState) {
+                        item {
+                            RfChip(
+                                ProductsSearchAssistantChrome.tr("الكل {count}", mapOf("count" to allCount)),
+                                classification == ProductLogic.CLASS_ALL,
+                            ) { classification = ProductLogic.CLASS_ALL }
                         }
-                    }
-                    // Field and button share one 56dp height: the field's
-                    // natural height next to a 38dp chip read as two
-                    // mismatched controls (screenshot 95-directory-en).
-                    Row(
-                        modifier = Modifier.height(56.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
-                    ) {
-                        OutlinedTextField(
-                            value = manualCode,
-                            onValueChange = { manualCode = it },
-                            modifier = Modifier.weight(1f).fillMaxHeight(), singleLine = true,
-                            label = { Text(ProductsSearchAssistantChrome.tr(BarcodeLogic.MANUAL_LABEL)) },
-                            shape = RoundedCornerShape(12.dp),
-                            keyboardOptions = KeyboardOptions(
-                                keyboardType = KeyboardType.Number,
-                            ),
-                        )
-                        RfButton(
-                            text = ProductsSearchAssistantChrome.tr(BarcodeLogic.MANUAL_BUTTON),
-                            modifier = Modifier.fillMaxHeight(),
-                            onClick = { handleCode(manualCode) },
-                        )
-                    }
-                    lookupNote?.let { note -> MutedText(ProductsSearchAssistantChrome.tr(note)) }
-                    unknownCode?.let { code ->
-                        UnknownBarcodeCard(code, reporter)
-                    }
-                }
-            }
-            item {
-                // «اقترح منتج أو تصحيح» — same queue as the web: pending in
-                // Radar for team review, never a direct edit or auto-publish.
-                ProductSuggestCard(services)
-            }
-            item {
-                // All three verdict states are chips in the same visual
-                // language, so the counts add up in the open:
-                // listed + reviewed + remainder = total (211 + 164 + 6189
-                // = 6564 in the 2026-12-17 screenshot). The remainder used
-                // to be a muted text line under the chips, which read as a
-                // footnote instead of the third state it is. Its wording
-                // must never sound like a clean bill: not on the list is
-                // not the same as not boycotted.
-                val unclassified = (products.size - verdictCounts.first - verdictCounts.second).coerceAtLeast(0)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
-                    RfChip(ProductsSearchAssistantChrome.tr("الكل {count}", mapOf("count" to products.size)), classification == ProductLogic.CLASS_ALL) {
-                        classification = ProductLogic.CLASS_ALL
-                    }
-                    RfChip(ProductsSearchAssistantChrome.tr("مقاطعة {count}", mapOf("count" to verdictCounts.first)), classification == ProductLogic.CLASS_LISTED) {
-                        classification = ProductLogic.CLASS_LISTED
-                    }
-                    RfChip(ProductsSearchAssistantChrome.tr("مش مقاطعة {count}", mapOf("count" to verdictCounts.second)), classification == ProductLogic.CLASS_REVIEWED) {
-                        classification = ProductLogic.CLASS_REVIEWED
-                    }
-                    RfChip(
-                        ProductsSearchAssistantChrome.tr(
-                            "مش في قائمة المقاطعة — غير مؤكد {count}",
-                            mapOf("count" to unclassified),
-                        ),
-                        classification == CLASS_UNCLASSIFIED,
-                    ) {
-                        classification = CLASS_UNCLASSIFIED
-                    }
-                }
-            }
-            item {
-                // End padding lets the last chip scroll fully into view
-                // with a margin instead of stopping flush against the edge,
-                // and while more chips are off-screen a fade + chevron at
-                // the end edge says so — a chip cut mid-word («Drinks 8…»,
-                // count invisible) is the only scroll cue otherwise.
-                Box {
-                    LazyRow(
-                        state = categoryListState,
-                        contentPadding = PaddingValues(end = RafeeqSpacing.xl),
-                        horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
-                    ) {
+                        item {
+                            RfChip(
+                                ProductsSearchAssistantChrome.tr("مقاطعة {count}", mapOf("count" to listedCount)),
+                                classification == ProductLogic.CLASS_LISTED,
+                            ) { classification = ProductLogic.CLASS_LISTED }
+                        }
+                        item {
+                            RfChip(
+                                ProductsSearchAssistantChrome.tr("مش مقاطعة {count}", mapOf("count" to reviewedCount)),
+                                classification == ProductLogic.CLASS_REVIEWED,
+                            ) { classification = ProductLogic.CLASS_REVIEWED }
+                        }
+                        item {
+                            RfChip(
+                                ProductsSearchAssistantChrome.tr(
+                                    "باقي المنتجات {count}",
+                                    mapOf("count" to remainderCount),
+                                ),
+                                classification == CLASS_UNCLASSIFIED,
+                            ) { classification = CLASS_UNCLASSIFIED }
+                        }
+                        item { ChipDivider() }
+                        item {
+                            RfChip(
+                                ProductsSearchAssistantChrome.tr(BarcodeLogic.MANUAL_LABEL),
+                                selected = manualOpen,
+                            ) { manualOpen = !manualOpen }
+                        }
+                        item { ChipDivider() }
                         item {
                             RfChip(ProductsSearchAssistantChrome.tr("كل التصنيفات"), category == ProductLogic.CATEGORY_ALL) {
                                 category = ProductLogic.CATEGORY_ALL
@@ -299,53 +319,42 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
                         }
                         items(counts, key = { it.first }) { (key, count) ->
                             RfChip(
-                                "${ProductsSearchAssistantChrome.tr(ProductLogic.categoryLabel(key))} $count",
+                                ProductsSearchAssistantChrome.tr(ProductLogic.categoryLabel(key)),
                                 category == key,
                             ) { category = key }
                         }
                     }
-                    if (categoryListState.canScrollForward) {
-                        val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-                        val fade = MaterialTheme.colorScheme.background
-                        Box(
-                            // Fixed height, not fillMaxHeight: inside a
-                            // LazyColumn item the height constraint is the
-                            // whole viewport, so filling it would blow the
-                            // item up to screen height. 44dp covers the chip.
-                            Modifier.align(Alignment.CenterEnd)
-                                .width(40.dp).height(44.dp)
-                                .background(
-                                    Brush.horizontalGradient(
-                                        if (rtl) listOf(fade, fade.copy(alpha = 0f))
-                                        else listOf(fade.copy(alpha = 0f), fade),
-                                    ),
-                                ),
-                            contentAlignment = Alignment.CenterEnd,
+                    if (manualOpen) {
+                        // Field and button share one height, at least the
+                        // field's natural 56dp (IntrinsicSize.Min lets the
+                        // taller child set the row, both fill it), exactly
+                        // as when this row was always visible.
+                        Row(
+                            modifier = Modifier.heightIn(min = 56.dp).height(IntrinsicSize.Min),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
                         ) {
-                            Icon(
-                                painterResource(
-                                    if (rtl) R.drawable.lucide_chevron_left
-                                    else R.drawable.lucide_chevron_right,
+                            OutlinedTextField(
+                                value = manualCode,
+                                onValueChange = { manualCode = it },
+                                modifier = Modifier.weight(1f).fillMaxHeight(), singleLine = true,
+                                label = { Text(ProductsSearchAssistantChrome.tr(BarcodeLogic.MANUAL_LABEL)) },
+                                shape = RoundedCornerShape(12.dp),
+                                keyboardOptions = KeyboardOptions(
+                                    keyboardType = KeyboardType.Number,
                                 ),
-                                contentDescription = null,
-                                tint = LocalRafeeq.current.brandText,
-                                modifier = Modifier.size(20.dp),
+                            )
+                            RfButton(
+                                text = ProductsSearchAssistantChrome.tr(BarcodeLogic.MANUAL_BUTTON),
+                                modifier = Modifier.fillMaxHeight(),
+                                onClick = { handleCode(manualCode) },
                             )
                         }
                     }
-                }
-            }
-            item {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        ProductsSearchAssistantChrome.tr("النتائج"), fontSize = RafeeqType.title,
-                        fontWeight = FontWeight.ExtraBold,
-                    )
-                    Spacer(Modifier.weight(1f))
-                    Text(
-                        results.size.toString(), fontSize = RafeeqType.caption,
-                        color = LocalRafeeq.current.brandText, fontWeight = FontWeight.Bold,
-                    )
+                    lookupNote?.let { note -> MutedText(ProductsSearchAssistantChrome.tr(note)) }
+                    unknownCode?.let { code ->
+                        UnknownBarcodeCard(code, reporter)
+                    }
                 }
             }
             if (products.isEmpty()) {
@@ -372,11 +381,12 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
                             Text(
                                 ProductsSearchAssistantChrome.tr(ProductLogic.categoryLabel(key)),
                                 fontSize = RafeeqType.body,
+                                lineHeight = RafeeqType.lineHeight(RafeeqType.body),
                                 fontWeight = FontWeight.ExtraBold,
                                 color = LocalRafeeq.current.brandText,
+                                maxLines = 1,
+                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                             )
-                            Spacer(Modifier.width(RafeeqSpacing.sm))
-                            MutedText(group.size.toString())
                         }
                     }
                     itemsIndexed(
@@ -394,10 +404,106 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
                     ProductCard(product) { selectedKey = productKey(product) }
                 }
             }
+            item {
+                // «اقترح منتج أو تصحيح» — same queue as the web: pending in
+                // Radar for team review, never a direct edit or auto-publish.
+                // It sits AFTER the products (screenshot 62: it was one of
+                // the controls stacked before the first product); the
+                // LazyColumn's 96dp bottom contentPadding above keeps this
+                // and the last product clear of the floating R button, so
+                // the FAB never covers a product logo at rest. Content
+                // stays full-width — bottom clearance only, no side lane.
+                ProductSuggestCard(services)
+            }
             // No source footer here: sources live only in «حسابي» > «مصادر المعلومات».
         }
     }
 
+}
+
+/** Hairline between chip groups inside [ChipScrollRow]. */
+@Composable
+private fun ChipDivider() {
+    Box(
+        Modifier.width(1.dp).height(24.dp)
+            .background(LocalRafeeq.current.mutedText.copy(alpha = 0.4f)),
+    )
+}
+
+/**
+ * One scrolling chip row that says so: while more chips are off-screen
+ * at the end edge, a fade into the page background plus a chevron in
+ * its own opaque circle sit at that edge; once scrolled, a plain fade
+ * marks the start edge too. The chevron used to be drawn bare over the
+ * cut chip's own letters («سناكس» with an arrow through it, screenshot
+ * review 2026-12-18) — the opaque circle hides the letters behind it
+ * and the gradient fades the chip out before it, so the arrow reads as
+ * "more this way", never as part of the word. End padding lets the
+ * last chip scroll fully into view with a margin instead of stopping
+ * flush against the edge. Fixed 48dp overlay height, not
+ * fillMaxHeight: inside a LazyColumn item the height constraint is the
+ * whole viewport, so filling it would blow the item up to screen
+ * height; 48dp matches the chip's own minimum height.
+ */
+@Composable
+private fun ChipScrollRow(state: LazyListState, content: LazyListScope.() -> Unit) {
+    Box {
+        LazyRow(
+            state = state,
+            contentPadding = PaddingValues(end = RafeeqSpacing.xl),
+            horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
+            verticalAlignment = Alignment.CenterVertically,
+            content = content,
+        )
+        val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+        val fade = MaterialTheme.colorScheme.background
+        if (state.canScrollBackward) {
+            Box(
+                Modifier.align(Alignment.CenterStart)
+                    .width(32.dp).height(48.dp)
+                    .background(
+                        Brush.horizontalGradient(
+                            if (rtl) listOf(fade.copy(alpha = 0f), fade)
+                            else listOf(fade, fade.copy(alpha = 0f)),
+                        ),
+                    ),
+            )
+        }
+        if (state.canScrollForward) {
+            Box(
+                Modifier.align(Alignment.CenterEnd)
+                    .width(48.dp).height(48.dp)
+                    .background(
+                        Brush.horizontalGradient(
+                            if (rtl) listOf(fade, fade.copy(alpha = 0f))
+                            else listOf(fade.copy(alpha = 0f), fade),
+                        ),
+                    ),
+                contentAlignment = Alignment.CenterEnd,
+            ) {
+                Box(
+                    Modifier.size(28.dp)
+                        .background(fade, CircleShape)
+                        .border(
+                            1.dp,
+                            LocalRafeeq.current.mutedText.copy(alpha = 0.4f),
+                            CircleShape,
+                        ),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        painterResource(
+                            if (rtl) R.drawable.lucide_chevron_left
+                            else R.drawable.lucide_chevron_right,
+                        ),
+                        contentDescription = null,
+                        tint = LocalRafeeq.current.brandText,
+                        modifier = Modifier.size(18.dp),
+                    )
+                }
+            }
+        }
+    }
 }
 
 /** Stable selection key across rotation/process death. */
@@ -407,17 +513,29 @@ private fun productKey(product: Product): String =
 
 /**
  * One product, clearly: its own image (or the clean placeholder), name, one meta
- * line, and the verdict badge under the name — «مقاطعة» in solid red, or the calm
- * «مش في قائمة المقاطعة». The barcode lives on the sheet, not cluttering every card.
+ * line, and — only when a settled verdict exists — the verdict badge under the
+ * name: «مقاطعة» in solid red, or «مش في قائمة المقاطعة» in green. A product
+ * with no settled verdict shows NO badge (Ahmed, relayed 2026-12-19: yes/no
+ * with source, «غير مؤكد» forbidden) and stays in the list and search as-is.
+ * The barcode lives on the sheet, not cluttering every card.
+ *
+ * Fusion measurements: FusionPanel surface (radius 18, 16dp sides), the
+ * 48dp / radius-12 logo slot, a >=65dp row, 12dp gaps — and the verdict
+ * badge stays under the name instead of squeezing the name column as a
+ * trailing pill would at 320dp in English. [ProductImage]'s own tile
+ * already switches to dark Nile for light artwork, so no second white slot.
  */
 @Composable
 private fun ProductCard(product: Product, onClick: () -> Unit) {
-    RfCard(onClick = onClick) {
+    FusionPanel(onClick = onClick) {
         Row(
-            Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+            Modifier.fillMaxWidth().heightIn(min = FusionTokens.rowMinHeight),
+            verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.md),
         ) {
-            ProductImage(product, size = 56.dp)
+            // 64dp, not the 48dp logo slot: at 48 the photo was a stamp in a
+            // row that is 65dp tall, so the card read as half empty (item 8).
+            ProductImage(product, size = 64.dp)
             Column(
                 Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs),
@@ -452,7 +570,10 @@ private fun EmptyProducts(title: String, body: String) {
     ) {
         Icon(
             painterResource(R.drawable.lucide_search), contentDescription = null,
-            tint = LocalRafeeq.current.brand, modifier = Modifier.size(28.dp),
+            // brandText, not brand: brand is a palette field (no import
+            // needed), but on the night background it measures ~3.2:1;
+            // brandText is the same hue at readable strength both themes.
+            tint = LocalRafeeq.current.brandText, modifier = Modifier.size(28.dp),
         )
         Text(title, fontWeight = FontWeight.Bold, fontSize = RafeeqType.body)
         MutedText(body)
@@ -535,7 +656,15 @@ private fun ProductSuggestCard(services: AppServices) {
         eg.rafeeq.app.products.HttpProductSuggester(services.http, services.auth)
     }
     Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
-        RfChip(ProductsSearchAssistantChrome.tr("اقترح منتج أو تصحيح"), selected = open) { open = !open }
+        Text(
+            ProductsSearchAssistantChrome.tr("اقترح منتج أو تصحيح"),
+            fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold,
+            color = LocalRafeeq.current.brandText,
+            modifier = Modifier
+                .widthIn(min = FusionTokens.minTarget).heightIn(min = FusionTokens.minTarget)
+                .clickable { open = !open }
+                .padding(vertical = 4.dp).wrapContentHeight(Alignment.CenterVertically),
+        )
         if (open) {
             RfCard {
                 Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {

@@ -7,7 +7,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
-import eg.rafeeq.app.transit.TransportPriceAssets
+import eg.rafeeq.app.transit.TransportPriceStore
 import eg.rafeeq.app.transit.ui.BusBoardScreen
 
 /**
@@ -16,9 +16,11 @@ import eg.rafeeq.app.transit.ui.BusBoardScreen
  *
  * What lives here (and only here):
  * - [BusGraph]: the process-wide singleton graph (API + repository).
- *   The repository's snapshot fallback reads the bundled transport
- *   prices through [TransportPriceAssets] (the same source the
- *   TransportPricesPanel renders — no second copy of the data).
+ *   The repository's snapshot fallback reads the transport prices
+ *   through [TransportPriceStore] (the same source the
+ *   TransportPricesPanel renders — no second copy of the data: the
+ *   site's published snapshot when this device has installed it, and
+ *   the bundled copy underneath it when it has not).
  * - [BusBoardHost]: mounts [BusBoardScreen] with a [BusViewModel]
  *   built from the graph. The intercity tab calls this one function;
  *   it needs nothing else passed in.
@@ -36,7 +38,7 @@ object BusWiring {
     fun repository(context: Context): BusRepository = cachedRepository ?: synchronized(this) {
         cachedRepository ?: DefaultBusRepository(
             api = BusApi(),
-            priceSource = TransportPriceAssets.load(context),
+            priceSource = TransportPriceStore.load(context),
         ).also { cachedRepository = it }
     }
 }

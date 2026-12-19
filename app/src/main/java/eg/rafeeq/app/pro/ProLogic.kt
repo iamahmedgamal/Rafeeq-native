@@ -24,7 +24,8 @@ data class SubscriptionStatus(
 /** Port of utils/proLogic.js computeSubscriptionStatus. */
 object ProLogic {
     private val ISO = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'").withZone(ZoneOffset.UTC)
-    private fun iso(ms: Long) = ISO.format(Instant.ofEpochMilli(ms))
+    // A corrupt far-future expiry must not crash the status read.
+    private fun iso(ms: Long): String? = runCatching { ISO.format(Instant.ofEpochMilli(ms)) }.getOrNull()
 
     /** Display only: a stored package name may still carry the Arabic spelling; the stored value is never rewritten. */
     fun displayPackageName(name: String?): String =
@@ -36,12 +37,16 @@ object ProLogic {
         }
         val paidEnd = sub.expiresAtMs
         val graceEnd = sub.graceUntilMs
+        // 72h is the entitlement ceiling (renewalGraceHours bounds [0,72], default 48 in
+        // ProPolicy/entitlements.js): the server grants the configured hours, this accepts
+        // up to the max it may ever grant — parity with web proLogic.js, not a second policy.
         val granted = paidEnd != null && graceEnd != null && sub.graceForExpiryMs == paidEnd && graceEnd > paidEnd && graceEnd <= paidEnd + 72 * 3_600_000L
         val expMs = if (granted) graceEnd else paidEnd
         if (expMs == null || expMs <= nowMs) {
             return SubscriptionStatus(false, "expired", 0, false, sub.startsAt?.takeIf { it.isNotEmpty() }, expMs?.let(::iso), displayPackageName(sub.packageName).takeIf { sub.packageName?.isNotEmpty() == true } ?: "Pro")
         }
-        val days = maxOf(1L, Math.ceil((expMs - nowMs) / 86_400_000.0).toLong()).toInt()
+        val days = maxOf(1L, Math.ceil((expMs - nowMs) / 86_400_000.0).toLong())
+            .coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
         val pkg = displayPackageName(if (sub.packageName == "Admin Grant") null else sub.packageName)
         return SubscriptionStatus(true, "pro", days, days <= 7, sub.startsAt?.takeIf { it.isNotEmpty() }, iso(expMs), pkg, granted && paidEnd != null && nowMs >= paidEnd, sub.lastCode ?: "")
     }

@@ -14,7 +14,10 @@ import org.junit.Test
 class DataPacksDocumentGuardTest {
 
     @Test fun documentPacksAreExactlyTheTwoUnbundledOnes() {
-        assertEquals(setOf("prayerCard", "cardTemplates"), DataPacks.DOCUMENT_PACK_IDS)
+        // 19 Dec: the avatar studio ships its two packs the same way prayerCard and cardTemplates ship — from
+        // the server, never bundled — so the set is four. The rule this test exists for is unchanged: no hash
+        // pointer may land on a pack that is baked into the APK.
+        assertEquals(setOf("prayerCard", "cardTemplates", "profileAssets", "customAvatars"), DataPacks.DOCUMENT_PACK_IDS)
         for (id in DataPacks.DOCUMENT_PACK_IDS) {
             val pack = DataPacks.pack(id)
             assertTrue("$id must be registered", pack != null)

@@ -53,6 +53,14 @@ object ExpensesLog {
 
     fun catOf(id: String?): Category = EXPENSE_CATS.firstOrNull { it.id == id } ?: EXPENSE_CATS.last()
 
+    /** A user-made category id (`custom_<n>`, or a legacy `custom_<uuid>`). It must survive
+     *  make/update/summarize as itself: folding it into "other" silently re-filed every
+     *  expense the person had put in their own category. */
+    private val CUSTOM_CAT_RE = Regex("^custom_[A-Za-z0-9][A-Za-z0-9_-]{0,63}$")
+    fun isCustomCategory(id: String?): Boolean = id != null && CUSTOM_CAT_RE.matches(id)
+    private fun storedCategory(category: String?): String =
+        if (category != null && (category in CAT_IDS || isCustomCategory(category))) category else "other"
+
     /** Legacy billCalc category id → stored category id. Same table the migration uses. */
     fun storeCategoryFor(legacyId: String?): String {
         val id = legacyId ?: return "other"
@@ -106,8 +114,8 @@ object ExpensesLog {
         val mo = m.groupValues[2].toInt()
         val d = m.groupValues[3].toInt()
         return try {
-            val date = LocalDate.of(y, mo, d)
-            date.year == y && date.monthValue == mo && date.dayOfMonth == d
+                val date = LocalDate.of(y, mo, d)
+                date.year == y && date.monthValue == mo && date.dayOfMonth == d
         } catch (e: Exception) {
             false
         }
@@ -160,10 +168,13 @@ object ExpensesLog {
         note: String?,
         date: String?,
         now: Instant,
-        idFactory: (Long) -> String = { millis -> "ex_" + millis.toString(36) + Random.nextInt(1296, 1679616).toString(36).padStart(4, '0').take(4) }
+        idFactory: (Long) -> String = { millis -> "ex_" + millis.toString(36) + Random.nextInt(1296, 1679616).toString(36).padStart(4, '0').take(4) },
+        categoryLabel: String? = null
     ): MakeResult {
         val value = BudgetTotals.parseAmount(if (amount is String) amount else (amount as? Number)?.toDouble() ?: Double.NaN)
-        if (value.isNaN() || value <= 0) return MakeResult(false, error = "amount")
+        // 0.004 is > 0 but cent-rounds to 0.00, and clean() drops 0 rows on the next
+        // load: the expense would be accepted, shown, then vanish. Refuse it up front.
+        if (value.isNaN() || value <= 0 || cents(value) <= 0) return MakeResult(false, error = "amount")
         if (value > MAX_AMOUNT) return MakeResult(false, error = "amount_too_large")
         val day = if (!date.isNullOrEmpty() && isDateKey(date)) date else cairoDateKey(now)
         if (day.isEmpty()) return MakeResult(false, error = "date")
@@ -172,10 +183,11 @@ object ExpensesLog {
             Expense(
                 id = idFactory(now.toEpochMilli()),
                 amount = cents(value),
-                category = if (category != null && category in CAT_IDS) category else "other",
+                category = storedCategory(category),
                 note = (note ?: "").trim().take(80),
                 date = day,
-                createdAt = now.toEpochMilli()
+                createdAt = now.toEpochMilli(),
+                categoryLabel = if (isCustomCategory(category)) categoryLabel?.trim()?.take(40)?.ifEmpty { null } else null
             )
         )
     }
@@ -192,21 +204,30 @@ object ExpensesLog {
         amount: Any?,
         category: String?,
         note: String?,
-        date: String?
+        date: String?,
+        categoryLabel: String? = null
     ): UpdateResult {
         val list = clean(rows)
         val index = list.indexOfFirst { it.id == id }
         if (index < 0) return UpdateResult(false, error = "missing")
         val value = BudgetTotals.parseAmount(if (amount is String) amount else (amount as? Number)?.toDouble() ?: Double.NaN)
-        if (value.isNaN() || value <= 0) return UpdateResult(false, error = "amount")
+        if (value.isNaN() || value <= 0 || cents(value) <= 0) return UpdateResult(false, error = "amount")
         if (value > MAX_AMOUNT) return UpdateResult(false, error = "amount_too_large")
         val day = if (!date.isNullOrEmpty() && isDateKey(date)) date else list[index].date
         val next = list.toMutableList()
+        val newCategory = storedCategory(category)
         next[index] = list[index].copy(
             amount = cents(value),
-            category = if (category != null && category in CAT_IDS) category else "other",
+            category = newCategory,
             note = (note ?: "").trim().take(80),
-            date = day
+            date = day,
+            // A label from the old category must not ride along onto a different one.
+            categoryLabel = when {
+                !isCustomCategory(newCategory) -> null
+                categoryLabel != null -> categoryLabel.trim().take(40).ifEmpty { null }
+                newCategory == list[index].category -> list[index].categoryLabel
+                else -> null
+            }
         )
         return UpdateResult(true, next.toList())
     }
@@ -215,43 +236,48 @@ object ExpensesLog {
     fun migrateLegacyExpenses(store: ExpensesKeyValue?, now: Instant): Int {
         if (store == null) return 0
         return try {
-            if (!store.get(LEGACY_MIGRATED_KEY).isNullOrEmpty()) return 0
-            val legacy = Json.asArray(Json.parse(store.get(LEGACY_EXPENSES_KEY) ?: "[]")) ?: emptyList()
-            val current = runCatching {
-                clean((Json.asArray(Json.parse(store.get(EXPENSES_KEY) ?: "[]")) ?: emptyList())
-                    .mapNotNull { Json.asObject(it)?.let(::fromJson) })
-            }.getOrElse { emptyList() }
-            val seen = current.map { it.id }.toMutableSet()
-            val added = ArrayList<Expense>()
-            for (raw in legacy) {
-                val old = Json.asObject(raw) ?: continue
-                val amount = BudgetTotals.parseAmount(old["amount"])
-                if (amount.isNaN() || amount <= 0 || amount > MAX_AMOUNT) continue
-                val oldId = Json.string(old["id"]) ?: ""
-                val stamp = Regex("^exp_(\\d{10,})").find(oldId)?.groupValues?.get(1)?.toLongOrNull()
-                    ?: Json.number(old["createdAt"])?.toLong() ?: 0L
-                val oldDate = Json.string(old["date"])
-                val date = if (isDateKey(oldDate)) oldDate!! else if (stamp > 0) cairoDateKey(Instant.ofEpochMilli(stamp)) else ""
-                if (date.isEmpty()) continue
-                val id = "lg_" + (oldId.ifEmpty { if (stamp > 0) stamp.toString() else added.size.toString() })
-                if (id in seen) continue
-                seen.add(id)
-                added.add(
-                    Expense(
-                        id = id,
-                        amount = cents(amount),
-                        category = LEGACY_CATS[Json.string(old["category"])] ?: "other",
-                        note = (Json.string(old["note"]) ?: "").trim().take(80),
-                        date = date,
-                        createdAt = if (stamp > 0) stamp else now.toEpochMilli(),
-                        kind = if (Json.string(old["kind"]) == "income") "income" else null,
-                        categoryLabel = Json.string(old["categoryLabel"])?.take(40)
+                if (!store.get(LEGACY_MIGRATED_KEY).isNullOrEmpty()) return 0
+                val legacy = Json.asArray(Json.parse(store.get(LEGACY_EXPENSES_KEY) ?: "[]")) ?: emptyList()
+                // A current log that will not parse is not an empty log: overwriting it with
+                // only the legacy rows would destroy whatever recovery was still possible,
+                // and the migrated flag would seal it. Leave both keys untouched.
+                val currentRaw = store.get(EXPENSES_KEY)
+                val currentParsed = if (currentRaw.isNullOrBlank()) emptyList()
+                    else Json.asArray(Json.parse(currentRaw)) ?: return 0
+                val current = clean(currentParsed.mapNotNull { Json.asObject(it)?.let(::fromJson) })
+                val seen = current.map { it.id }.toMutableSet()
+                val added = ArrayList<Expense>()
+                for (raw in legacy) {
+                    val old = Json.asObject(raw) ?: continue
+                    val amount = BudgetTotals.parseAmount(old["amount"])
+                    if (amount.isNaN() || amount <= 0 || cents(amount) <= 0 || amount > MAX_AMOUNT) continue
+                    val oldId = Json.string(old["id"]) ?: ""
+                    val stamp = Regex("^exp_(\\d{10,})").find(oldId)?.groupValues?.get(1)?.toLongOrNull()
+                        ?: Json.number(old["createdAt"])?.toLong() ?: 0L
+                    val oldDate = Json.string(old["date"])
+                    // A corrupt stamp outside Instant's range must skip this row, not abort the whole merge.
+                    val date = if (isDateKey(oldDate)) oldDate!!
+                        else if (stamp > 0) runCatching { cairoDateKey(Instant.ofEpochMilli(stamp)) }.getOrDefault("") else ""
+                    if (date.isEmpty()) continue
+                    val id = "lg_" + (oldId.ifEmpty { if (stamp > 0) stamp.toString() else added.size.toString() })
+                    if (id in seen) continue
+                    seen.add(id)
+                    added.add(
+                        Expense(
+                            id = id,
+                            amount = cents(amount),
+                            category = LEGACY_CATS[Json.string(old["category"])] ?: "other",
+                            note = (Json.string(old["note"]) ?: "").trim().take(80),
+                            date = date,
+                            createdAt = if (stamp > 0) stamp else now.toEpochMilli(),
+                            kind = if (Json.string(old["kind"]) == "income") "income" else null,
+                            categoryLabel = Json.string(old["categoryLabel"])?.take(40)
+                        )
                     )
-                )
-            }
-            store.set(EXPENSES_KEY, Json.write((current + added).map { it.toJson() }))
-            store.set(LEGACY_MIGRATED_KEY, "1")
-            added.size
+                }
+                store.set(EXPENSES_KEY, Json.write((current + added).map { it.toJson() }))
+                store.set(LEGACY_MIGRATED_KEY, "1")
+                added.size
         } catch (e: Exception) {
             0
         }
@@ -263,12 +289,19 @@ object ExpensesLog {
         rows.mapNotNull { Json.asObject(it) }
             .mapNotNull { row -> Json.string(row["id"])?.takeIf { it.isNotEmpty() }
                 ?.let { it to (Json.number(row["deletedAt"])?.toLong() ?: 0L) } }
-            .toMap()
+            // Duplicate ids (a synced merge can produce them): the newest stamp wins,
+            // not whichever copy happens to sit last in the array.
+            .fold(mutableMapOf<String, Long>()) { acc, (id, at) -> acc[id] = maxOf(acc[id] ?: 0L, at); acc }
     } catch (e: Exception) { emptyMap() }
 
     /** Records [id] as deleted at [nowMillis] in the synced sidecar. Keeps the newest stamp per id. */
     fun recordDeletion(store: ExpensesKeyValue?, id: String, nowMillis: Long) {
         if (store == null || id.isEmpty()) return
+        // An unreadable sidecar still holds other deletions; replacing it with only
+        // this one would resurrect every row it was keeping deleted.
+        val rawSidecar = try { store.get(EXPENSES_DELETED_KEY) } catch (e: Exception) { return }
+        if (!rawSidecar.isNullOrBlank() &&
+            runCatching { Json.asArray(Json.parse(rawSidecar)) }.getOrNull() == null) return
         val next = tombstones(store).toMutableMap()
         next[id] = maxOf(next[id] ?: 0L, nowMillis)
         store.set(EXPENSES_DELETED_KEY, Json.write(
@@ -298,12 +331,15 @@ object ExpensesLog {
     fun loadExpenses(store: ExpensesKeyValue?, now: Instant): List<Expense> =
         eg.rafeeq.app.storage.StoredRead.valueOrEmpty(loadExpensesState(store, now))
 
-    fun saveExpenses(rows: List<Expense>?, store: ExpensesKeyValue?): Boolean = try {
-        val deleted = tombstones(store)
-        store?.set(EXPENSES_KEY, Json.write(clean(rows).filter { it.id !in deleted }.map { it.toJson() }))
-        true
-    } catch (e: Exception) {
-        false
+    fun saveExpenses(rows: List<Expense>?, store: ExpensesKeyValue?): Boolean {
+        return try {
+            if (store == null) return false
+            val deleted = tombstones(store)
+            store.set(EXPENSES_KEY, Json.write(clean(rows).filter { it.id !in deleted }.map { it.toJson() }))
+            true
+        } catch (e: Exception) {
+            false
+        }
     }
 
     fun loadStartDay(store: ExpensesKeyValue?): Int = try {
@@ -313,11 +349,14 @@ object ExpensesLog {
         1
     }
 
-    fun saveStartDay(day: Any?, store: ExpensesKeyValue?): Boolean = try {
-        store?.set(EXPENSES_SETTINGS_KEY, Json.write(mapOf("startDay" to clampStartDay(day))))
-        true
-    } catch (e: Exception) {
-        false
+    fun saveStartDay(day: Any?, store: ExpensesKeyValue?): Boolean {
+        return try {
+            if (store == null) return false
+            store.set(EXPENSES_SETTINGS_KEY, Json.write(mapOf("startDay" to clampStartDay(day))))
+            true
+        } catch (e: Exception) {
+            false
+        }
     }
 
     /** Newest first: by date, then by time added. */
@@ -342,7 +381,7 @@ object ExpensesLog {
         for (r in list) {
             spent = cents(spent + r.amount)
             if (r.date == todayKey) today = cents(today + r.amount)
-            val id = if (r.category in CAT_IDS) r.category else "other"
+            val id = storedCategory(r.category)
             byCat[id] = cents((byCat[id] ?: 0.0) + r.amount)
         }
         val cats = byCat.entries.map { CategoryTotal(it.key, it.value) }.sortedByDescending { it.total }

@@ -20,7 +20,6 @@ import androidx.compose.material3.Text
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -43,20 +42,86 @@ import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 
 /**
- * Ahmed's FAB rule: 44dp, physical right, low; SHOW at the top, hide on
- * scroll DOWN, show on scroll UP (not merely on stop). Pure state machine
- * below so the rule is unit-tested, not eyeballed.
+ * Ahmed's FAB rule: 44dp, physical right, low; hide on scroll DOWN, show on
+ * scroll UP, and show again on RETURNING to the top. It does NOT show merely
+ * for arriving at the top: on first display it sat over unread text on home
+ * (the reorder hint), subscription, transit, account and products
+ * (4bba0ded screenshot review), and no side lane may be carved for it
+ * (Ahmed, 2026-12-18: full width, bottom clearance only). So a screen starts
+ * with the button hidden; the first scroll up — or coming back to the top
+ * after having scrolled — brings it in. A screen whose content fits without
+ * scrolling shows it at once: the 96dp bottom clearance then guarantees it
+ * floats in the void under the last row, over nothing.
+ *
+ * Deltas ACCUMULATE toward the threshold. The old per-event rule compared
+ * each event's delta alone, so a slow scroll (many small events) never
+ * crossed it and the button never hid; the shell additionally auto-returned
+ * it 600ms after any stop, re-covering the text the user had stopped to
+ * read. Both are gone: no timed return, ever.
+ * Pure state machine below so the rule is unit-tested, not eyeballed.
  */
 object AskFabRule {
     const val NEAR_TOP_DP = 24f
-    const val DELTA_DP = 8f
+    const val DELTA_DP = 24f
 
-    /** Next visibility given previous state, current scroll offset and the delta since last event. */
-    fun nextVisible(previous: Boolean, scrollDp: Float, deltaDp: Float): Boolean = when {
-        scrollDp <= NEAR_TOP_DP -> true
-        deltaDp > DELTA_DP -> false
-        deltaDp < -DELTA_DP -> true
-        else -> previous
+    class State {
+        var visible: Boolean = false
+            private set
+        private var accumulatedDp = 0f
+        private var hasScrolled = false
+
+        /** A new screen: hidden until the user scrolls up or returns to the top. */
+        fun reset() {
+            visible = false
+            accumulatedDp = 0f
+            hasScrolled = false
+        }
+
+        /**
+         * One scroll observation. [deltaDp] is positive when the offset grew
+         * (scrolling down through the content), negative scrolling back up.
+         * [scrollable] false means the content fits the viewport.
+         */
+        fun onScroll(scrollDp: Float, deltaDp: Float, scrollable: Boolean = true): Boolean {
+            if (!scrollable) {
+                visible = true
+                accumulatedDp = 0f
+                return visible
+            }
+            if (scrollDp > NEAR_TOP_DP) hasScrolled = true
+            if (scrollDp <= NEAR_TOP_DP) {
+                accumulatedDp = 0f
+                if (hasScrolled) visible = true
+                return visible
+            }
+            return onDelta(deltaDp)
+        }
+
+        /**
+         * Delta-only observation for the shell, which sees nested-scroll
+         * deltas from screens that own a LazyColumn and publish no offset.
+         * [atTop] is only trusted when the screen publishes its offset
+         * (FabScroll.known); otherwise scrolling up past the accumulated
+         * threshold is what brings the button back, before the top.
+         */
+        fun onDelta(deltaDp: Float, atTop: Boolean = false): Boolean {
+            if (deltaDp > 0f) hasScrolled = true
+            if (atTop) {
+                accumulatedDp = 0f
+                if (hasScrolled) visible = true
+                return visible
+            }
+            accumulatedDp = when {
+                accumulatedDp > 0f && deltaDp < 0f -> deltaDp
+                accumulatedDp < 0f && deltaDp > 0f -> deltaDp
+                else -> accumulatedDp + deltaDp
+            }
+            when {
+                accumulatedDp >= DELTA_DP -> { visible = false; accumulatedDp = 0f }
+                accumulatedDp <= -DELTA_DP -> { visible = true; accumulatedDp = 0f }
+            }
+            return visible
+        }
     }
 }
 
@@ -67,21 +132,20 @@ object AskFabRule {
  * «اسأل رفيق». Bottom clearance reserves offset+48+gap = 164.
  */
 @Composable
-fun AskFab(scrollPx: Int, onClick: () -> Unit = {}, forceVisible: Boolean? = null) {
+fun AskFab(scrollPx: Int, onClick: () -> Unit = {}, forceVisible: Boolean? = null, scrollable: Boolean = true) {
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
     val density = LocalDensity.current
-    var visible by rememberSaveable { mutableStateOf(true) }
-    var lastScrollPx by rememberSaveable { mutableStateOf(scrollPx) }
-    LaunchedEffect(scrollPx) {
+    // Hidden on arrival (see AskFabRule): the first viewport is read
+    // uncovered; scroll up or a return to the top brings the button in.
+    val rule = remember { AskFabRule.State() }
+    var visible by remember { mutableStateOf(false) }
+    var lastScrollPx by remember { mutableStateOf(scrollPx) }
+    LaunchedEffect(scrollPx, scrollable) {
         val deltaDp = (scrollPx - lastScrollPx) / density.density
-        visible = AskFabRule.nextVisible(visible, scrollPx / density.density, deltaDp)
+        visible = rule.onScroll(scrollPx / density.density, deltaDp, scrollable)
         lastScrollPx = scrollPx
-        // Ahmed 17 Dec: hide while scrolling down, come back when the
-        // scroll stops (or at the top) — no permanent pulse to find it by,
-        // the label itself says what it is.
-        kotlinx.coroutines.delay(600)
-        visible = true
+        // No timed auto-return: it re-covered text/buttons in the 73651db3 sweep.
     }
     val shown = forceVisible ?: visible
     val t by animateFloatAsState(if (shown) 0f else 1f, tween(200), label = "askfab")
@@ -90,7 +154,7 @@ fun AskFab(scrollPx: Int, onClick: () -> Unit = {}, forceVisible: Boolean? = nul
         // and the gap over the tab bar live in EdgeClearance, unit-tested.
         Box(
             Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.navigationBars)
-                .padding(bottom = eg.rafeeq.app.ui.EdgeClearance.FAB_BOTTOM_OFFSET_DP.dp, end = 12.dp),
+                .padding(bottom = eg.rafeeq.app.ui.EdgeClearance.FAB_BOTTOM_OFFSET_DP.dp, end = 16.dp),
             contentAlignment = Alignment.BottomEnd,
         ) {
             // 48dp touch target; the 44dp visual circle is centred in it.
@@ -130,7 +194,23 @@ fun AskFab(scrollPx: Int, onClick: () -> Unit = {}, forceVisible: Boolean? = nul
  * screen resets it to 0 when it mounts, so the button shows at the top as Ahmed's
  * rule says.
  */
-object FabScroll { val px = androidx.compose.runtime.mutableStateOf(0) }
+object FabScroll {
+    val px = androidx.compose.runtime.mutableStateOf(0)
+    /** Scroll range of the publishing screen; meaningful only while [known]. */
+    val maxPx = androidx.compose.runtime.mutableStateOf(0)
+    /**
+     * True only while a screen that owns a plain scroll column (ScreenScaffold
+     * with scroll = true) is composed and has published a measured range.
+     * LazyColumn screens (products, services, trains) publish no range, so
+     * the shell must not read a stale max from the previous screen and show
+     * the button over their first card.
+     */
+    val known = androidx.compose.runtime.mutableStateOf(false)
+    /** Identity of the publishing scroll state, so a leaving screen's
+     *  dispose cannot clear the range its successor just published
+     *  (tab Crossfade composes both briefly). */
+    val owner = androidx.compose.runtime.mutableStateOf<Any?>(null)
+}
 
 
 /**
@@ -139,7 +219,7 @@ object FabScroll { val px = androidx.compose.runtime.mutableStateOf(0) }
  * screen with the keyboard open, and the first-run permissions intro.
  */
 @Composable
-fun AskFabHost(services: eg.rafeeq.app.core.AppServices, hidden: Boolean, scrollVisible: Boolean = true) {
+fun AskFabHost(services: eg.rafeeq.app.core.AppServices, hidden: Boolean, scrollVisible: Boolean = false) {
     var askOpen by remember { mutableStateOf(false) }
     val imeBottom = WindowInsets.ime.getBottom(LocalDensity.current)
     if (!hidden && !askOpen && imeBottom == 0) {

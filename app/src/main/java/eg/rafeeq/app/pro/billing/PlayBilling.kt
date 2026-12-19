@@ -7,7 +7,10 @@ import com.android.billingclient.api.BillingClient
 import com.android.billingclient.api.BillingClientStateListener
 import com.android.billingclient.api.BillingFlowParams
 import com.android.billingclient.api.BillingResult
+import com.android.billingclient.api.PendingPurchasesParams
 import com.android.billingclient.api.ProductDetails
+import com.android.billingclient.api.ProductDetailsResponseListener
+import com.android.billingclient.api.QueryProductDetailsResult
 import com.android.billingclient.api.Purchase
 import com.android.billingclient.api.PurchasesUpdatedListener
 import com.android.billingclient.api.QueryProductDetailsParams
@@ -73,6 +76,9 @@ object SubscriptionUpgrade {
 
 sealed interface PurchaseOutcome {
     data class Success(val purchase: OwnedPurchase) : PurchaseOutcome
+    /** Play accepted the order but the money has not landed (pending/cash payment):
+     *  not a grant, and never announced as one. */
+    data object Pending : PurchaseOutcome
     data object UserCancelled : PurchaseOutcome
     data class Failed(val responseCode: Int, val message: String) : PurchaseOutcome
 }
@@ -102,8 +108,20 @@ class PlayBillingGateway(context: Context) : BillingGateway {
         val callback = pendingPurchase
         pendingPurchase = null
         when {
-            result.responseCode == BillingClient.BillingResponseCode.OK && !purchases.isNullOrEmpty() ->
-                callback?.invoke(PurchaseOutcome.Success(purchases.first().toOwned()))
+            result.responseCode == BillingClient.BillingResponseCode.OK && !purchases.isNullOrEmpty() -> {
+                // enablePendingPurchases means OK can carry a PENDING purchase
+                // (cash payment not yet made). Granting on that gave Pro away
+                // before any money moved; only PURCHASED is a success.
+                val bought = purchases.firstOrNull { it.purchaseState == Purchase.PurchaseState.PURCHASED }
+                val pending = purchases.any { it.purchaseState == Purchase.PurchaseState.PENDING }
+                callback?.invoke(
+                    when {
+                        bought != null -> PurchaseOutcome.Success(bought.toOwned())
+                        pending -> PurchaseOutcome.Pending
+                        else -> PurchaseOutcome.Failed(result.responseCode, result.debugMessage)
+                    }
+                )
+            }
             result.responseCode == BillingClient.BillingResponseCode.USER_CANCELED ->
                 callback?.invoke(PurchaseOutcome.UserCancelled)
             else ->
@@ -111,9 +129,13 @@ class PlayBillingGateway(context: Context) : BillingGateway {
         }
     }
 
+    // Play Billing Library 8 removed the no-argument enablePendingPurchases(). Pro is a subscription, so
+    // the one-time-product flag is what that call used to mean (Google documents the two as equivalent);
+    // prepaid plans are not sold here, so that flag stays off. Pending purchases stay enabled, which is
+    // what the PENDING branch in purchasesListener above relies on.
     private val client: BillingClient = BillingClient.newBuilder(context.applicationContext)
         .setListener(purchasesListener)
-        .enablePendingPurchases()
+        .enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().build())
         .build()
 
     override suspend fun connect() {
@@ -156,30 +178,53 @@ class PlayBillingGateway(context: Context) : BillingGateway {
                 }
             ).build()
         return suspendCancellableCoroutine { cont ->
-            client.queryProductDetailsAsync(params) { result, details ->
-                if (result.responseCode != BillingClient.BillingResponseCode.OK) {
-                    if (cont.isActive) cont.resume(emptyList())
-                    return@queryProductDetailsAsync
+            // The listener is written out rather than passed as a lambda: this module compiles with Kotlin
+            // 1.9 and the billing artifact is the Java one on purpose, so nothing here depends on Kotlin
+            // metadata the library was built with.
+            client.queryProductDetailsAsync(
+                params,
+                object : ProductDetailsResponseListener {
+                    override fun onProductDetailsResponse(
+                        result: BillingResult,
+                        queried: QueryProductDetailsResult,
+                    ) {
+                        if (result.responseCode != BillingClient.BillingResponseCode.OK) {
+                            if (cont.isActive) cont.resume(emptyList())
+                            return
+                        }
+                        // PBL 8 answers with QueryProductDetailsResult instead of a bare list: the products
+                        // Play replied for are productDetailsList, and one it could not fetch is reported
+                        // beside them (unfetchedProductList) rather than failing the whole call. Prices
+                        // still come only from here, never from code.
+                        val details = queried.productDetailsList
+                        productDetailsById = details.associateBy { it.productId }
+                        val products = details.map { d ->
+                            val offer = d.subscriptionOfferDetails?.firstOrNull()
+                            val phase = offer?.pricingPhases?.pricingPhaseList?.lastOrNull()
+                            BillingProduct(
+                                productId = d.productId,
+                                title = d.title,
+                                formattedPrice = phase?.formattedPrice ?: "",
+                                billingPeriodIso = phase?.billingPeriod,
+                            )
+                        }.filter { it.formattedPrice.isNotBlank() }
+                        if (cont.isActive) cont.resume(products)
+                    }
                 }
-                productDetailsById = details.associateBy { it.productId }
-                val products = details.map { d ->
-                    val offer = d.subscriptionOfferDetails?.firstOrNull()
-                    val phase = offer?.pricingPhases?.pricingPhaseList?.lastOrNull()
-                    BillingProduct(
-                        productId = d.productId,
-                        title = d.title,
-                        formattedPrice = phase?.formattedPrice ?: "",
-                        billingPeriodIso = phase?.billingPeriod,
-                    )
-                }.filter { it.formattedPrice.isNotBlank() }
-                if (cont.isActive) cont.resume(products)
-            }
+            )
         }
     }
 
     override suspend fun launchPurchase(activity: Activity, productId: String): PurchaseOutcome {
         if (!PlayBillingConfig.isConfigured)
             return PurchaseOutcome.Failed(-1, "Play Billing not configured")
+        // A second flow would overwrite pendingPurchase and leave the first
+        // caller suspended forever.
+        if (pendingPurchase != null)
+            return PurchaseOutcome.Failed(-2, "A purchase is already in progress")
+        connect()
+        if (_availability.value != BillingAvailability.READY)
+            return PurchaseOutcome.Failed(-3, "Play Billing unavailable")
         val details = productDetailsById[productId]
             ?: run { queryProducts(); productDetailsById[productId] }
             ?: return PurchaseOutcome.Failed(-1, "Product not found: $productId")
@@ -190,6 +235,7 @@ class PlayBillingGateway(context: Context) : BillingGateway {
         val oldToken = SubscriptionUpgrade.oldTokenToReplace(queryOwnedPurchases(), productId)
         return suspendCancellableCoroutine { cont ->
             pendingPurchase = { outcome -> if (cont.isActive) cont.resume(outcome) }
+            cont.invokeOnCancellation { pendingPurchase = null }
             val builder = BillingFlowParams.newBuilder()
                 .setProductDetailsParamsList(
                     listOf(

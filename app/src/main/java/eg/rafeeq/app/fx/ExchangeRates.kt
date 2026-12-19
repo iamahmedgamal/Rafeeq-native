@@ -20,7 +20,11 @@ object ExchangeRates {
         val rates = v.optJSONObject("rates"); val eff = v.optJSONObject("effectiveAt")
         if (!CODES.all { positive(rates?.opt(it)) && validTime(eff?.opt(it), now) }) return false
         val br = v.opt("bankRates")
-        if (br != null && br != JSONObject.NULL && br != false && br != 0 && br != "") {
+        // JSON 0 can arrive as Integer, Long or Double depending on the parser;
+        // `br != 0` alone let 0.0 through to the cast and rejected a valid snapshot.
+        val brEmpty = br == null || br == JSONObject.NULL || br == false || br == "" ||
+            (br is Number && br.toDouble() == 0.0)
+        if (!brEmpty) {
             val b = br as? JSONObject
             if (b == null) return false
             if (!CODES.all { c ->
@@ -70,6 +74,8 @@ object FxLoader {
             val payload = ExchangeRates.normalizeResponse(backend.get(backend.token()), now) ?: throw IllegalStateException("fx_invalid_or_old_source")
             cache.write(JSONObject(payload.toString()).put("ts", now))
             FxResult(payload, false, payload.opt("stale") == true)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
         } catch (e: Exception) {
             cached?.let { FxResult(it.snapshot, true, true) }
         }

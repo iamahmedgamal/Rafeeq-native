@@ -139,6 +139,9 @@ object EnrStations {
         .replace(Regex("[أإآٱ]"), "ا")
         .replace("ى", "ي")
         .replace("ة", "ه")
+        .replace("ؤ", "و")
+        .replace("ئ", "ي")
+        .replace("ء", "")
         .replace(Regex("[٠-٩۰-۹]")) { (it.value[0].code - if (it.value[0] < '۰') 0x660 else 0x6f0).toString() }
         .replace(Regex("\\s+"), " ")
         .trim()
@@ -176,6 +179,29 @@ object EnrStations {
     }
 
     fun findById(id: String): EnrStation? = ALL.firstOrNull { it.id == id }
+
+    /**
+     * Space-insensitive search key: «أبو تشت» and the catalogue's «ابوتشت»
+     * must meet, so spaces are dropped after [normalise] has folded hamzas,
+     * ة/ه and ي/ى. Lower-cased so the English names compare the same way.
+     */
+    fun searchKey(value: String): String = normalise(value).replace(" ", "").lowercase()
+
+    /**
+     * Station-picker search over the bookable stations only (service points
+     * are classified out, never offered). An exact [findByName] hit leads,
+     * then normalised contains on the Arabic and English names — so
+     * «أبو تشت», «إدفو» and «إسنا» all find ابوتشت / ادفو / اسنا.
+     */
+    fun search(query: String): List<EnrStation> {
+        val bookable = ALL.filterNot { isEnrServicePoint(it) }
+        if (query.isBlank()) return bookable
+        val key = searchKey(query)
+        val contains = bookable.filter {
+            searchKey(it.ar).contains(key) || searchKey(it.en).contains(key)
+        }
+        return (listOfNotNull(findByName(query)) + contains).distinct()
+    }
 
     // Mirror of web isEnrServicePoint: ticket/subscription/collecting offices are
     // classified, never deleted, and never offered as a boarding station.

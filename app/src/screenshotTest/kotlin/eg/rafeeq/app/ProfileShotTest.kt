@@ -38,8 +38,8 @@ class ProfileShotTest {
     @Test fun notifTop() = notif("notif_top")
     @Test fun notifMid() = notif("notif_mid", 700)
     @Test fun notifBottom() = notif("notif_bottom", 1400, msg = NotifCopy.PREPARING)
-    @Test fun editTop() = both("edit_top") { eg.rafeeq.app.profile.PfSheetPanel("تعديل البروفايل", {}, scrollable = false) { EditProfileBody(ProfileDraft("اسم تجريبي", "sample_user", "av_1", "default", "unspecified", ""), false, false, "") {} } }
-    @Test fun editPro() = both("edit_pro", 500) { eg.rafeeq.app.profile.PfSheetPanel("تعديل البروفايل", {}, scrollable = false) { EditProfileBody(ProfileDraft("اسم تجريبي", "sample_user", "av_1", "default", "male", "#0D9488"), true, false, "تعذر الحفظ") {} } }
+    @Test fun editTop() = both("edit_top") { eg.rafeeq.app.profile.PfSheetPanel("تعديل البروفايل", {}, scrollable = false) { EditProfileBody(ProfileDraft("اسم تجريبي", "sample_user", "av_1", "default", "unspecified", ""), false, false, "", onSave = {}) {} } }
+    @Test fun editPro() = both("edit_pro", 500) { eg.rafeeq.app.profile.PfSheetPanel("تعديل البروفايل", {}, scrollable = false) { EditProfileBody(ProfileDraft("اسم تجريبي", "sample_user", "av_1", "default", "male", "#0D9488"), true, false, "تعذر الحفظ", onSave = {}) {} } }
     private fun proScreen() = both0 {
         ProfileScreen(u, "dark", {}, "medium", {}, "كلاسيك", 5, false, "3.0.0-native-dev", "1", unreadSupport = 0,
             accountTools = {

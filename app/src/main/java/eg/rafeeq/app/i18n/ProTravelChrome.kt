@@ -7,12 +7,11 @@ package eg.rafeeq.app.i18n
  * (ticket kind, request body) and never the HamzaFix normalisation word list.
  * Keyed by the Arabic source string; an untranslated string stays visibly Arabic
  * and fails the coverage test. Templates use {name} placeholders filled by [tr].
- * Entries: 269 (web mirror: src/utils/proTravelI18n.js, generated from the same source).
+ * Entries: 277 (web mirror: src/utils/proTravelI18n.js, generated from the same source).
  */
 object ProTravelChrome {
     val en: Map<String, String> = mapOf(
         // 17 Dec 2026: the Play-only subscription note, keyed by the whole sentence.
-        "الاشتراك في النسخة دي بيتم من جوجل بلاي. اتأكد إن النت شغال وإن حساب جوجل مسجل على الجهاز، وبعدين جرّب تاني. لو اشتركت قبل كده، استرجع مشترياتك من الزرار اللي تحت." to "This build subscribes through Google Play. Check that the internet works and that the Google account is signed in on this device, then try again. If you subscribed before, restore your purchases from the button below.",
         "ما قدرناش نوصل بالسيرفر. اتأكد من النت وجرّب تاني — مفيش حاجة اتسجلت." to "We could not reach the server. Check your connection and try again — nothing was saved.",
         "حصل خطأ والطلب ما اتسجلش. جرّب تاني." to "Something went wrong and nothing was saved. Try again.",
         "العملية ما تمتش. جرّب تاني." to "It did not go through. Try again.",
@@ -46,8 +45,8 @@ object ProTravelChrome {
         "الطلب ما اتبعتش. جرّب تاني." to "The request was not sent. Try again.",
         "الدفع مش متاح دلوقتي، جرّب بعد شوية." to "Payment is not available right now; try again in a little while.",
         "الاشتراك اليدوي في رفيق Pro" to "Manual Rafeeq Pro subscription",
-        "اختار الباقة، حوّل المبلغ على إنستاباي أو باي بال، وارفع صورة التحويل. بنفعّل حسابك بعد ما نتأكد." to "Choose a plan, transfer the amount via InstaPay or PayPal, and upload the transfer screenshot. We activate your account after we verify it.",
-        "حوّل المبلغ بالظبط زي ما هو مكتوب، وبعدها ارفع صورة التحويل." to "Transfer the exact amount shown, then upload the transfer screenshot.",
+        "اختار الباقة وحوّل المبلغ على إنستاباي أو باي بال. بنفعّل حسابك بعد ما نتأكد من التحويل." to "Choose a plan and transfer the amount via InstaPay or PayPal. We activate your account after we verify the transfer.",
+        "حوّل المبلغ بالظبط زي ما هو مكتوب." to "Transfer the exact amount shown.",
         "شهري" to "Monthly",
         "تلات شهور" to "3 months",
         "سنوي" to "Annual",
@@ -71,8 +70,9 @@ object ProTravelChrome {
         "مش قادرين نوصل لجوجل بلاي دلوقتي" to "We can't reach Google Play right now",
         "الاشتراك في النسخة دي بيتم من جوجل بلاي. اتأكد إن النت شغال وإن حساب جوجل مسجل على الجهاز، وبعدين جرّب تاني. لو اشتركت قبل كده، استرجع مشترياتك من الزرار اللي تحت." to "Subscriptions in this version go through Google Play. Make sure you're online and signed in to your Google account on this device, then try again. If you subscribed before, restore your purchases with the button below.",
         "1 · اختر الباقة" to "1 · Choose a plan",
-        "2 · ادفع بالطريقة اللي تناسبك" to "2 · Pay your way",
+        "2 · ادفع بالطريقة اللي تناسبك" to "2 · Pay the way that suits you",
         "3 · ارفع صورة التحويل" to "3 · Upload the transfer screenshot",
+        "3 · صورة التحويل" to "3 · Transfer screenshot",
         "مختارة" to "Selected",
         "اضغط للاختيار" to "Tap to select",
         "حوّلت على إيه؟" to "Where did you transfer?",
@@ -288,6 +288,11 @@ object ProTravelChrome {
         "صورة التحويل {v}" to "Transfer screenshot {v}",
         "{v} ك.ب" to "{v} KB",
         "صورة التحويل {v} ({kb} ك.ب)" to "Transfer screenshot {v} ({kb} KB)",
+        // 18 Dec 2026: staging keys merged over remote (union; remote values kept for shared keys).
+        "أوفر {percent}٪" to "Save {percent}%",
+        "يعادل {amount} ج.م شهريًا" to "≈ {amount} EGP/month",
+        // 18 Dec 2026: local review keys missing from remote, merged over remote base.
+        "جاري تحميل الباقات..." to "Loading plans...",
     )
 
     /** Arabic source in, display text out: English only when the chosen language is English. */

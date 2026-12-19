@@ -2,14 +2,28 @@ package eg.rafeeq.app.transit.ui
 
 import eg.rafeeq.app.i18n.TransitServicesChrome
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Text
 import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.platform.LocalContext
 import android.widget.Toast
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import eg.rafeeq.app.transit.MetroFare
@@ -18,9 +32,19 @@ import eg.rafeeq.app.transit.liveseats.LiveSeatsResult
 import eg.rafeeq.app.transit.liveseats.LiveTrip
 import eg.rafeeq.app.transit.liveseats.SeatsState
 import eg.rafeeq.app.transit.trainfares.TrainFareLookup
+import eg.rafeeq.app.ui.fusion.FusionPanel
+import eg.rafeeq.app.ui.fusion.FusionTokens
+import eg.rafeeq.app.ui.fusion.FusionTripCard
 import eg.rafeeq.app.ui.kit.MutedText
 import eg.rafeeq.app.ui.kit.RfButtonSecondary
-import eg.rafeeq.app.ui.kit.RfCard
+import eg.rafeeq.app.ui.theme.LocalRafeeq
+import eg.rafeeq.app.ui.theme.RafeeqSpacing
+import eg.rafeeq.app.ui.theme.RafeeqType
+import eg.rafeeq.app.ui.theme.goldSurface
+import eg.rafeeq.app.ui.theme.goldText
+import eg.rafeeq.app.ui.theme.statusBadgeBorder
+import eg.rafeeq.app.ui.theme.statusBadgeFill
+import eg.rafeeq.app.ui.theme.statusBadgeText
 import java.time.Instant
 
 /**
@@ -45,7 +69,17 @@ internal fun rememberBookingAction(handler: UriHandler): (String) -> Unit {
 
 internal fun boardSeatsLine(trip: LiveTrip, freshness: LiveFreshness): String =
     if (freshness == LiveFreshness.LIVE) seatsLineAr(trip)
-    else "المقاعد غير مؤكدة — اتأكد وقت الحجز"
+    else TransitServicesChrome.tr("المقاعد غير مؤكدة — اتأكد وقت الحجز")
+
+/**
+ * The board's chip label at display time: a count only while the read
+ * is still inside its live window. An aged board — labelled stale at
+ * fetch, or fetched live and left open past the window — shows no
+ * count at all; the row falls back to [boardSeatsLine]'s honest
+ * «غير مؤكدة» instead of an old number dressed as live.
+ */
+internal fun boardChipLabel(trip: LiveTrip, result: LiveSeatsResult, now: Instant): String? =
+    if (result.effectiveFreshness(now) == LiveFreshness.LIVE) seatsChipLabel(trip.seatsLeft) else null
 
 /** Arabic seats line for one live trip; Western digits. */
 fun seatsLineAr(trip: LiveTrip): String = when (trip.seatsState) {
@@ -54,11 +88,74 @@ fun seatsLineAr(trip: LiveTrip): String = when (trip.seatsState) {
     SeatsState.KNOWN -> TransitServicesChrome.tr("متبقي {n} مقعد", mapOf("n" to (trip.seatsLeft)))
 }
 
-/** Departure clock "HH:mm" from an ISO wall-clock string, or null. */
-fun departClockAr(departAt: String?): String? {
-    val t = departAt?.substringAfter('T', "")?.take(5) ?: return null
-    return t.takeIf { it.length == 5 && it[2] == ':' && it.all { c -> c.isDigit() || c == ':' } }
+/**
+ * Seat-count chip label beside the price (Muse, 2026-12-18): the count
+ * itself at 10+, «آخر مقاعد» under 10, «مفيش مقاعد» at a real 0, and
+ * null — chip hidden — when the source carried no count. Missing is
+ * never dressed as zero.
+ */
+fun seatsChipLabel(seats: Int?): String? = when {
+    seats == null || seats < 0 -> null
+    seats == 0 -> TransitServicesChrome.tr("مفيش مقاعد")
+    seats < 10 -> TransitServicesChrome.tr("آخر مقاعد · {n} مقعد", mapOf("n" to seats))
+    else -> TransitServicesChrome.tr("متبقي {n} مقعد", mapOf("n" to seats))
 }
+
+/** The chip itself; renders nothing when [seats] is null. */
+@Composable
+fun SeatsChip(seats: Int?) {
+    val label = seatsChipLabel(seats) ?: return
+    val p = LocalRafeeq.current
+    val low = (seats ?: 0) < 10
+    Box(
+        Modifier.clip(RoundedCornerShape(999.dp))
+            .background(if (low) p.goldSurface else p.statusBadgeFill)
+            .border(1.dp, if (low) p.goldText else p.statusBadgeBorder, RoundedCornerShape(999.dp))
+            .padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.xs),
+    ) {
+        Text(
+            label,
+            fontSize = RafeeqType.caption,
+            lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+            fontWeight = FontWeight.Bold,
+            color = if (low) p.goldText else p.statusBadgeText,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
+/**
+ * Trip clock from an ISO wall-clock string, 12-hour with no leading zero
+ * and the app's meridiem («8:00 ص», «12:30 ظهرًا», «7:45 م»; AM/PM in
+ * English) — never the source's raw 24h «08:00» / «19:45». When
+ * [referenceIso] (the departure) falls on an earlier date than this
+ * clock, «(اليوم التالي)» is appended so an overnight arrival never
+ * reads as earlier than its departure. Null when the source carried no
+ * parseable clock.
+ */
+fun tripClockAr(iso: String?, referenceIso: String? = null): String? {
+    val raw = iso ?: return null
+    val time = raw.substringAfter('T', "").take(5)
+    if (time.length != 5 || time[2] != ':' || !time.all { c -> c.isDigit() || c == ':' }) return null
+    val hour = time.substring(0, 2).toInt()
+    val minute = time.substring(3, 5).toInt()
+    if (hour > 23 || minute > 59) return null
+    val h12 = if (hour % 12 == 0) 12 else hour % 12
+    val meridiem = when {
+        hour == 12 -> TransitServicesChrome.tr("ظهرًا")
+        hour < 12 -> TransitServicesChrome.tr("ص")
+        else -> TransitServicesChrome.tr("م")
+    }
+    val clock = "$h12:${time.substring(3, 5)} $meridiem"
+    val date = raw.substringBefore('T', "")
+    val refDate = referenceIso?.substringBefore('T', "").orEmpty()
+    val nextDay = date.length == 10 && refDate.length == 10 && date > refDate
+    return if (nextDay) clock + " " + TransitServicesChrome.tr("(اليوم التالي)") else clock
+}
+
+/** Departure clock, 12-hour (see [tripClockAr]), or null. */
+fun departClockAr(departAt: String?): String? = tripClockAr(departAt)
 
 /** The operator's exact fare in EGP, Western digits, no invented decimals (390, not 390.00). Null when absent. */
 fun fareEgpAr(fare: Double?): String? {
@@ -73,6 +170,16 @@ fun fareEgpAr(fare: Double?): String? {
  * stale age label, and the booking link always present. An empty live
  * answer says so plainly — it never claims the route does not run
  * (asymmetric station pairs, past dates).
+ *
+ * Fusion: each trip is a [FusionTripCard] ticket (radius 16, 16dp inside,
+ * 12dp between tickets) instead of a muted line inside one big card.
+ * Every value is the source's own: a missing clock prints «؟», a missing
+ * fare prints «السعر غير مذكور» — never an example price — and the seat
+ * status is [boardSeatsLine], so a count appears only when the source
+ * carried one and a stale board says «غير مؤكدة» instead of dressing an
+ * old number as live. Tapping a ticket opens the same operator booking
+ * link as the explicit button under the board; with no booking link the
+ * ticket is not clickable at all rather than a dead button.
  */
 @Composable
 fun LiveSeatsBoardCard(
@@ -81,41 +188,57 @@ fun LiveSeatsBoardCard(
     now: Instant = Instant.now(),
 ) {
     val openBooking = rememberBookingAction(LocalUriHandler.current)
-    RfCard {
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            MutedText(titleAr, size = 14)
-            result.staleLabelAr(now)?.let { MutedText(it) }
-            when {
-                result.freshness == LiveFreshness.UNAVAILABLE ->
-                    MutedText(TransitServicesChrome.tr("المقاعد الحية مش متاحة دلوقتي — الحجز من موقع المشغل."))
-                result.trips.isEmpty() ->
-                    MutedText(TransitServicesChrome.tr("مفيش رحلات راجعة للخط والتاريخ ده. جرّب محطة تانية أو تاريخ تاني."))
-                else -> result.trips.forEach { trip ->
-                    Column(
-                        Modifier.fillMaxWidth(),
-                        verticalArrangement = Arrangement.spacedBy(3.dp),
-                    ) {
-                        val clock = departClockAr(trip.departAt)
-                        MutedText(
-                            listOfNotNull(clock, trip.className, trip.fromName.takeIf { it.isNotBlank() })
-                                .joinToString(" · ")
-                                .ifEmpty { trip.fromName },
-                            size = 13,
-                        )
-                        // Seats AND the operator's own fare on the same line: a count without the price
-                        // the rider pays is not a usable seat board (Muse, 2026-12-15).
-                        MutedText(
-                            listOfNotNull(boardSeatsLine(trip, result.freshness), fareEgpAr(trip.fareEgp))
-                                .joinToString(" · "),
-                            size = 13,
-                        )
-                    }
-                }
+    val p = LocalRafeeq.current
+    var shownNow by remember(now) { mutableStateOf(now) }
+    LaunchedEffect(now) {
+        while (true) {
+            kotlinx.coroutines.delay(60_000L)
+            shownNow = Instant.now()
+        }
+    }
+    val effective = result.effectiveFreshness(shownNow)
+    Column(
+        Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(FusionTokens.gap),
+    ) {
+        MutedText(titleAr, size = 14)
+        if (effective == LiveFreshness.STALE) {
+            result.staleLabelAr(shownNow)?.let { label ->
+                Text(label, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = p.goldText)
             }
-            val booking = result.bookingUrl
-            if (!booking.isNullOrBlank()) {
-                RfButtonSecondary(TransitServicesChrome.tr("الحجز من موقع المشغل"), onClick = { openBooking(booking) })
+        }
+        when {
+            effective == LiveFreshness.UNAVAILABLE -> FusionPanel {
+                MutedText(TransitServicesChrome.tr("المقاعد الحية مش متاحة دلوقتي — الحجز من موقع المشغل."))
             }
+            result.trips.isEmpty() -> FusionPanel {
+                MutedText(TransitServicesChrome.tr("مفيش رحلات راجعة للخط والتاريخ ده. جرّب محطة تانية أو تاريخ تاني."))
+            }
+            else -> result.trips.forEach { trip ->
+                val booking = trip.bookingUrl?.takeIf { it.isNotBlank() }
+                    ?: result.bookingUrl?.takeIf { it.isNotBlank() }
+                FusionTripCard(
+                    title = trip.className?.takeIf { it.isNotBlank() } ?: titleAr,
+                    startTime = tripClockAr(trip.departAt)
+                        ?: TransitServicesChrome.tr("؟"),
+                    endTime = tripClockAr(trip.arriveAt, referenceIso = trip.departAt)
+                        ?: TransitServicesChrome.tr("؟"),
+                    fromPlace = trip.fromName,
+                    toPlace = trip.toName,
+                    priceLabel = fareEgpAr(trip.fareEgp)
+                        ?: TransitServicesChrome.tr("السعر غير مذكور"),
+                    statusLabel = boardSeatsLine(trip, effective),
+                    onClick = booking?.let { url -> { openBooking(url) } },
+                )
+            }
+        }
+        val booking = result.bookingUrl
+        if (!booking.isNullOrBlank()) {
+            RfButtonSecondary(
+                TransitServicesChrome.tr("الحجز من موقع المشغل"),
+                onClick = { openBooking(booking) },
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
     }
 }
@@ -139,7 +262,7 @@ fun TrainFareLine(lookup: TrainFareLookup?) {
 @Composable
 fun MetroFareTiersLine(legLines: List<String?>) {
     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        MutedText(MetroFare.TIERS_LINE)
+        MutedText(TransitServicesChrome.tr(MetroFare.TIERS_LINE))
         if (MetroFare.needsFareCaution(legLines)) {
             MutedText(TransitServicesChrome.tr("الأجرة دي بالشرائح المنشورة — اتأكد من المحطة قبل الركوب."))
         }

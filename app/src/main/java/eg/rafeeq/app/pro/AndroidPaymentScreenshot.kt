@@ -91,10 +91,10 @@ class AndroidPaymentScreenshot(
 
     /** Power of two, so the decoder throws pixels away instead of the screen carrying them into memory first. */
     private fun sampleSize(width: Int, height: Int): Int {
+        // By the long edge: requiring BOTH edges to stay large decoded a
+        // 30000x1000 image at full size into memory before scaling.
         var sample = 1
-        while (width / (sample * 2) >= ManualPaymentRules.MAX_EDGE_PX &&
-            height / (sample * 2) >= ManualPaymentRules.MAX_EDGE_PX
-        ) sample *= 2
+        while (maxOf(width, height) / (sample * 2) >= ManualPaymentRules.MAX_EDGE_PX) sample *= 2
         return sample
     }
 }
@@ -109,6 +109,9 @@ fun rememberPaymentScreenshotPicker(): PaymentScreenshotPicker {
     }
     return remember(launcher) {
         AndroidPaymentScreenshot(ctx) { answer ->
+            // A second pick while one is open would overwrite `pending` and
+            // leave the first caller suspended forever.
+            if (pending.value != null) { answer.complete(null); return@AndroidPaymentScreenshot }
             pending.value = answer
             launcher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
         }

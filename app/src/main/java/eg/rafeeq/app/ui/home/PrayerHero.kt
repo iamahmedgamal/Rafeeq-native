@@ -22,12 +22,14 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.R
+import eg.rafeeq.app.ui.fusion.FusionTokens
 import eg.rafeeq.app.ui.kit.PrayerProgressBar
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
@@ -36,6 +38,7 @@ import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.ui.theme.brandText
 import eg.rafeeq.app.ui.theme.mutedText
 import eg.rafeeq.app.worship.PrayerCalendar
+import eg.rafeeq.app.worship.RamadanCountdown
 import eg.rafeeq.app.worship.WorshipHelpers
 
 /**
@@ -46,17 +49,26 @@ import eg.rafeeq.app.worship.WorshipHelpers
  * is white with Nile text. The progress bar is two solid segments, never a
  * thin line with a dot: Afternoon Sun #F4B942 fills with the time already gone (it grows from
  * the start edge) and Mint #BDE5D9 is the time still left, split by
- * a 3dp gap so both parts read at a glance over the photograph. Card is
- * 154dp at one live-line: 24 + 52 row + 12 + 6 bar + 12 + 32 live line + 16;
- * a two-line live line grows the card instead of truncating. The top inset
- * is 24, not an exact-fit 20: at the old exact 150dp sum the card's top
- * read as clipped under the header (Ahmed's video, 2026-12-14).
+ * a 3dp gap so both parts read at a glance over the photograph. Content
+ * sums to ~130dp at one live line (16 + 52 row + 8 + 6 bar + 8 + 28 live
+ * line + 12); the 140dp minimum keeps a small breathing margin instead
+ * of the old 154dp floor that left a ~24dp void under the live line. A
+ * two-line live line and the Ramadan line grow the card instead of
+ * truncating. Aspect: the agreed photo crop is 1200x498 (2.41:1), but
+ * the card's height is content-governed, so its ratio varies with width
+ * (~2.58:1 at 361dp wide, taller on narrow screens) — forcing 2.41:1
+ * would either clip the Ramadan line or re-crop the photograph, so the
+ * crop stays BottomCenter and only sky is ever lost.
  */
 @Composable
 fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: String? = null, rows: TodayRows = TodayRows(), showPrayer: Boolean = true, noTimesFailed: Boolean = false, onClick: () -> Unit = {}, onRow: (String) -> Unit = {}, dateLine: String? = null) {
     val p = LocalRafeeq.current
-    val shape = RoundedCornerShape(24.dp)
+    val shape = RoundedCornerShape(FusionTokens.panelRadius)
     val next = state?.next
+    val ramadanLine = RamadanCountdown.labelFor(
+        java.time.LocalDate.now(PrayerCalendar.EGYPT),
+        eg.rafeeq.app.i18n.Strings.lang == "en",
+    )
     if (!showPrayer && !rows.any) return
     Box(Modifier.fillMaxWidth().shadow(1.dp, shape).clip(shape).background(Color(0xFF07131B))) {
       // The dashboard-chosen background, from the same stored choice the widget
@@ -65,17 +77,30 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
       val bgStored = eg.rafeeq.app.widget.PrayerCardBackground.stored(bgContext)
       val bgPreset = eg.rafeeq.app.widget.PrayerCardBackground.presetDrawable(bgStored)
       val bgFile = if (bgStored.startsWith("file:")) bgStored.removePrefix("file:") else ""
-      val bgBitmap = androidx.compose.runtime.remember(bgFile) {
-          if (bgFile.isEmpty()) null else runCatching {
-              android.graphics.BitmapFactory.decodeFile(bgFile)?.asImageBitmap()
-          }.getOrNull()
+      // Decoded on IO, downsampled to card width: decodeFile on the main
+      // thread janked the home scroll, and a full-size dashboard photo
+      // (several megapixels) decoded whole is memory the card never shows.
+      val bgBitmapState = androidx.compose.runtime.produceState<androidx.compose.ui.graphics.ImageBitmap?>(
+          initialValue = null, bgFile,
+      ) {
+          value = if (bgFile.isEmpty()) null else kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+              runCatching {
+                  val bounds = android.graphics.BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                  android.graphics.BitmapFactory.decodeFile(bgFile, bounds)
+                  var sample = 1
+                  while (bounds.outWidth / (sample * 2) >= 1200) sample *= 2
+                  val opts = android.graphics.BitmapFactory.Options().apply { inSampleSize = sample }
+                  android.graphics.BitmapFactory.decodeFile(bgFile, opts)?.asImageBitmap()
+              }.getOrNull()
+          }
       }
+      val bgBitmap = bgBitmapState.value
       if (bgBitmap != null) {
           Image(
               bitmap = bgBitmap,
               contentDescription = null,
-              contentScale = ContentScale.FillHeight,
-              alignment = Alignment.CenterStart,
+              contentScale = ContentScale.Crop,
+              alignment = Alignment.BottomCenter,
               modifier = Modifier.matchParentSize(),
           )
       } else Image(
@@ -83,14 +108,16 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
           contentDescription = null,
           // Muse, 16 Dec: the agreed 1200x498 crop is never re-cropped. Full height, building
           // edge kept; a wider card extends the empty sky, a narrower one loses sky only.
-          contentScale = ContentScale.FillHeight,
-          alignment = Alignment.CenterStart,
+          contentScale = ContentScale.Crop,
+          alignment = Alignment.BottomCenter,
           modifier = Modifier.matchParentSize(),
       )
       Box(
           Modifier.matchParentSize().background(
               Brush.verticalGradient(
                   listOf(
+                      // 20% -> 68%, as documented above: 8% -> 42% left
+                      // the white timer washing out over lit minarets.
                       Color(0xFF123F46).copy(alpha = 0.20f),
                       Color(0xFF123F46).copy(alpha = 0.68f),
                   )
@@ -100,15 +127,20 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
       Column(Modifier.fillMaxWidth()) {
       if (showPrayer) // 20dp horizontal inset (was 16): the live fasting line sat stuck to
         // the card image's edge over the lit minaret (sweep 01-home).
-        Column(Modifier.fillMaxWidth().heightIn(min = 154.dp).clickable(onClick = onClick).padding(horizontal = 20.dp)) {
-        Spacer(Modifier.height(24.dp))
+        // One target only: when the retry button is showing it is the
+        // target, and the whole-card tap steps aside instead of nesting
+        // a second button with the same action inside the first.
+        Column(Modifier.fillMaxWidth().heightIn(min = 140.dp).clickable(enabled = !noTimesFailed, onClick = onClick).padding(horizontal = 20.dp)) {
+        Spacer(Modifier.height(16.dp))
         if (next != null) {
-            val nowMs = homeClock(1000L) { System.currentTimeMillis() }
+            // 20s, not 1s: the timer prints minutes now, so a per-second tick
+            // redrew the whole card for a digit that does not change.
+            val nowMs = homeClock(20_000L) { System.currentTimeMillis() }
             val target = next.at.toEpochMilli()
-            val timer = HomeTime.countdown(nowMs, target)
+            val timer = HomeTime.countdownMinutes(nowMs, target)
             val scale = androidx.compose.ui.platform.LocalDensity.current.fontScale
             BoxWithConstraints(Modifier.fillMaxWidth()) {
-                val stack = maxWidth.value < 330f * scale
+                val stack = maxWidth.value < 300f * scale
                 val title: @Composable () -> Unit = {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(next.label, fontSize = 28.sp, lineHeight = 40.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
@@ -116,10 +148,8 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                         // later than today's row on the worship screen (05:11 vs
                         // 05:10 in the sweep) — say «بكرة» so the two never read
                         // as a disagreement about the same prayer.
-                        val nextTime = PrayerCalendar.formatPrayerTime(next.time).let { raw ->
-                            // Muse, 16 Dec: الظهر reads «ظهرًا», not «ص» — 11:51 is before noon but the
-                            // prayer is named, and «11:51 ص» reads as a different time of day.
-                            val it = if (next.label.contains("ظهر")) raw.replace(" ص", " ظهرًا") else raw
+                        val nextTime = PrayerCalendar.formatPrayerTime(next.time, key = next.key).let { raw ->
+                            val it = raw
                             if (it != "—" && state != null && next.dateKey != state.todayKey) HomeProfileChrome.tr("بكرة {it}", mapOf("it" to (it))) else it
                         }
                         if (nextTime != "—") Text(nextTime, fontSize = 15.sp, fontWeight = FontWeight.Bold,
@@ -128,9 +158,22 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                     }
                 }
                 val clock: @Composable () -> Unit = {
-                    Text(timer, fontSize = 32.sp, lineHeight = 44.sp, fontWeight = FontWeight.ExtraBold, color = Color.White,
-                        style = androidx.compose.ui.text.TextStyle(fontFeatureSettings = "tnum", textDirection = androidx.compose.ui.text.style.TextDirection.Ltr),
-                        modifier = Modifier.semantics { contentDescription = HomeProfileChrome.tr("فاضل على صلاة {next_label} {timer}", mapOf("next_label" to (next.label), "timer" to (timer))) })
+                    // The bare digits read as a clock, not a countdown:
+                    // name what they count down to, above the timer. The
+                    // timer itself never carries a leading zero (HomeTime).
+                    Column(horizontalAlignment = Alignment.End) {
+                        Text(
+                            HomeProfileChrome.tr("متبقي على {next_label}", mapOf("next_label" to (next.label))),
+                            fontSize = 11.sp, lineHeight = 14.sp, fontWeight = FontWeight.Bold,
+                            color = Color(0xFFBDE5D9), maxLines = 1,
+                        )
+                        // 24sp, was 32: the prayer name is the card's one
+                        // headline; a 32sp timer beside it made two equal
+                        // focal points (Muse, 2026-12-19: «٣ مراكز انتباه»).
+                        Text(timer, fontSize = 24.sp, lineHeight = 30.sp, fontWeight = FontWeight.ExtraBold, color = Color.White,
+                            style = androidx.compose.ui.text.TextStyle(fontFeatureSettings = "tnum", textDirection = androidx.compose.ui.text.style.TextDirection.Ltr),
+                            modifier = Modifier.semantics { contentDescription = HomeProfileChrome.tr("فاضل على صلاة {next_label} {timer}", mapOf("next_label" to (next.label), "timer" to (timer))) })
+                    }
                 }
                 if (stack) Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                     title()
@@ -142,19 +185,21 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                 }
             }
             val fraction = HomeTime.remaining(nowMs, state.previousAt?.toEpochMilli(), target)
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(8.dp))
             if (fraction != null) {
                 // The shared bar: gold elapsed, Mint remaining — the same
                 // component and meaning as the worship screen.
                 PrayerProgressBar(
+                    onPhoto = true,
                     elapsedFraction = 1f - fraction,
                     description = HomeProfileChrome.tr("الوقت اللي عدى من الصلاة اللي فاتت لصلاة {next_label}", mapOf("next_label" to (next.label))),
                 )
             } else Spacer(Modifier.height(6.dp))
-            Spacer(Modifier.height(12.dp))
-            Box(Modifier.fillMaxWidth().heightIn(min = 32.dp), contentAlignment = Alignment.CenterStart) {
+            Spacer(Modifier.height(8.dp))
+            Box(Modifier.fillMaxWidth().heightIn(min = 28.dp), contentAlignment = Alignment.CenterStart) {
                 val today = java.time.LocalDate.now(PrayerCalendar.EGYPT).dayOfWeek
-                val line = HomePrayerText.liveLine(fastingTitle, today) ?: dateLine ?: place
+                val liveLine = HomePrayerText.liveLine(fastingTitle, today)
+                val line = liveLine ?: dateLine ?: place
                 if (line != null) {
                     val parts = line.split(" · ", limit = 2)
                     Text(androidx.compose.ui.text.buildAnnotatedString {
@@ -162,16 +207,48 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                         if (parts.size > 1) { append(" · "); pushStyle(androidx.compose.ui.text.SpanStyle(color = Color.White)); append(parts[1]); pop() }
                     }, fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth())
                 }
+                // The day and the Hijri date are on the card even when a
+                // fasting or occasion line takes the live line's place: the
+                // card used to drop them the moment there was another line
+                // (Muse, 2026-12-19: «من غير يوم ولا تاريخ هجري»).
+                if (dateLine != null && liveLine != null) {
+                    Text(
+                        dateLine, fontSize = 11.sp, lineHeight = 15.sp, fontWeight = FontWeight.Bold,
+                        color = Color(0xFFBDE5D9), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
+                    )
+                }
             }
-            Spacer(Modifier.height(16.dp))
+            // Ramadan run-up (Ahmed, 2026-12-18): appears on its own within
+            // 60 days of 1 Ramadan, hides in the month, returns yearly. The
+            // card grows by this one line instead of squeezing the live line.
+            ramadanLine?.let { ramadan ->
+                Text(ramadan, fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold,
+                    color = Color(0xFFBDE5D9), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.fillMaxWidth().padding(top = 2.dp))
+            }
+            Spacer(Modifier.height(12.dp))
         } else {
             // First run, cache still empty: the home is fetching the default place (Cairo unless one was
             // picked) with no location permission, so the card says that instead of asking for a city.
             Text(HomeProfileChrome.tr("مواقيت الصلاة"), fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = Color.White)
             Text(
-                if (noTimesFailed) HomeProfileChrome.tr("المواقيت محتاجة نت أول مرة عشان تنزل، وبعدها هتشتغل من المحفوظ. دوس هنا وحاول تاني.")
+                if (noTimesFailed) HomeProfileChrome.tr("المواقيت محتاجة نت أول مرة، وبعدها من المحفوظ.")
                 else HomeProfileChrome.tr("بنجهّز مواقيت {place}…", mapOf("place" to (place?.takeIf { it.isNotBlank() } ?: HomeProfileChrome.tr("القاهرة")))),
                 color = Color.White, fontSize = 15.sp)
+            // Explicit retry, not a whole-card tap the text has to explain:
+            // a 48dp-minimum button with its own label, separate from the fasting
+            // line below it.
+            if (noTimesFailed) Box(
+                Modifier.padding(top = 10.dp).heightIn(min = FusionTokens.minTarget).clip(RoundedCornerShape(12.dp))
+                    .background(Color.White.copy(alpha = .16f))
+                    .clickable(onClick = onClick)
+                    .semantics(mergeDescendants = true) { role = androidx.compose.ui.semantics.Role.Button }
+                    .padding(horizontal = 12.dp), // the card's own inset is 20dp; SweepDefectsGuardTest keeps 16dp out of this file
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(HomeProfileChrome.tr("حاول تاني"), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+            }
             val today = java.time.LocalDate.now(PrayerCalendar.EGYPT).dayOfWeek
             val line = HomePrayerText.liveLine(fastingTitle, today) ?: dateLine
             if (line != null) {
@@ -181,6 +258,11 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                     if (parts.size > 1) { append(" · "); pushStyle(androidx.compose.ui.text.SpanStyle(color = Color.White)); append(parts[1]); pop() }
                 }, fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.fillMaxWidth().padding(top = 12.dp))
+            }
+            ramadanLine?.let { ramadan ->
+                Text(ramadan, fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold,
+                    color = Color(0xFFBDE5D9), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
             }
             Spacer(Modifier.height(20.dp))
         }
@@ -204,14 +286,14 @@ fun TodayRowsList(rows: TodayRows, onRow: (String) -> Unit, onBand: Boolean = fa
     Column(Modifier.fillMaxWidth().then(if (onBand) Modifier.background(p.nile.copy(alpha = .35f)) else Modifier)) {
         items.forEachIndexed { i, (target, icon, rest) ->
             if (i > 0) Box(Modifier.fillMaxWidth().height(1.dp).background(if (onBand) p.mint.copy(alpha = .25f) else if (dark) p.nightLine else p.line))
-            Row(Modifier.fillMaxWidth().heightIn(min = 44.dp).clickable { onRow(target) }.padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.sm),
+            Row(Modifier.fillMaxWidth().heightIn(min = FusionTokens.minTarget).clickable { onRow(target) }.padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.sm),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Icon(painterResource(icon), null, tint = rest.first, modifier = Modifier.size(14.dp))
                 Text(androidx.compose.ui.text.buildAnnotatedString {
                     append(rest.second.first)
                     rest.second.second?.let { extra -> append(" "); pushStyle(androidx.compose.ui.text.SpanStyle(fontSize = RafeeqType.caption, fontWeight = FontWeight.Normal, color = sub)); append("· $extra"); pop() }
                 }, fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                Icon(painterResource(R.drawable.lucide_chevron_left), null, tint = sub, modifier = Modifier.size(13.dp))
+                Icon(painterResource(if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl) R.drawable.lucide_chevron_left else R.drawable.lucide_chevron_right), null, tint = sub, modifier = Modifier.size(13.dp))
             }
         }
     }

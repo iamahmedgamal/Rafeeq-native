@@ -39,8 +39,8 @@ class FirestoreProductReporter(
     private val auth: AuthState,
 ) : ProductReporter {
 
-    private val prefs =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+    // Sealed: a report is the person's own words. SealedPrefs keeps the interface, so nothing else moves.
+    private val prefs = eg.rafeeq.app.storage.SealedPrefs.of(context, PREFS)
 
     override suspend fun report(
         target: ProductSheetLogic.ReportTarget,
@@ -97,21 +97,21 @@ class FirestoreProductReporter(
     private fun rememberSent(code: String) {
         val next = (sentCodes().filter { it != code } + code)
             .takeLast(MAX_REMEMBERED)
-        prefs.edit().putString(KEY_SENT, JSONArray(next).toString()).apply()
+        prefs.putString(KEY_SENT, JSONArray(next).toString())
     }
 
     private fun capState(): ProductSheetLogic.ReportCapState? = runCatching {
-        val json = JSONObject(prefs.getString(KEY_CAP, "null") ?: "null")
+        val json = JSONObject(prefs.getString(KEY_CAP, "null"))
         ProductSheetLogic.ReportCapState(
             json.optString("day"), json.optInt("n", 0),
         ).takeIf { it.day.isNotEmpty() }
     }.getOrNull()
 
     private fun saveCapState(state: ProductSheetLogic.ReportCapState) {
-        prefs.edit().putString(
+        prefs.putString(
             KEY_CAP,
             JSONObject().put("day", state.day).put("n", state.count).toString(),
-        ).apply()
+        )
     }
 
     private companion object {

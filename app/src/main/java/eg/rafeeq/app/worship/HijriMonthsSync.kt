@@ -38,21 +38,20 @@ object HijriMonthsSync {
     }
 
     suspend fun sync(context: Context, http: Http, nowMs: Long = System.currentTimeMillis()): Boolean {
-        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        // Sealed like the rest of the local stores: no preferences file keeps a string in the clear.
+        val prefs = eg.rafeeq.app.storage.SealedPrefs.of(context, PREFS)
         if (nowMs - prefs.getLong(KEY_LAST_CHECK, 0L) < CHECK_INTERVAL_MS) return false
         val payload = http.getJson(PATH) ?: return false
         val rows = parseRows(payload.optJSONArray("rows")?.toString()) ?: return false
         if (rows.isEmpty()) return false
-        prefs.edit()
-            .putString(KEY_ROWS, payload.optJSONArray("rows").toString())
-            .putLong(KEY_LAST_CHECK, nowMs)
-            .apply()
+        prefs.putString(KEY_ROWS, payload.optJSONArray("rows").toString())
+        prefs.putLong(KEY_LAST_CHECK, nowMs)
         HijriEgypt.setPublished(rows)
         return true
     }
 
     private fun storedJson(context: Context): String? =
-        context.getSharedPreferences(PREFS, Context.MODE_PRIVATE).getString(KEY_ROWS, null)
+        eg.rafeeq.app.storage.SealedPrefs.of(context, PREFS).getStringOrNull(KEY_ROWS)
 
     /** Valid rows only, or null when the payload is not a row list at all. */
     fun parseRows(json: String?): List<HijriEgypt.Start>? {

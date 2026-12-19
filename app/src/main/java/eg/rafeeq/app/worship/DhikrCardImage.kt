@@ -97,14 +97,39 @@ object DhikrCardImage {
         canvas.drawRect(RectF(36f, 36f, WIDTH - 36f, HEIGHT - 36f), frame)
         canvas.drawRect(RectF(47f, 47f, WIDTH - 47f, HEIGHT - 47f), frame)
 
-        // The dhikr itself: centred, cream, sized to fit the space the footer leaves.
-        val body = bodyLayout(spec.text, typeface, INK)
+        // The reference + repeat count under the dhikr (the file doc and
+        // attribution() both promise it; render used to drop it entirely).
+        val attributionText = attribution(spec.ref, spec.count)
+        val attributionLayout = if (attributionText.isEmpty()) null else {
+            val paint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+                color = ACCENT
+                textSize = 30f
+                this.typeface = Typeface.create(typeface, Typeface.NORMAL)
+            }
+            StaticLayout.Builder.obtain(attributionText, 0, attributionText.length, paint, TEXT_WIDTH.toInt())
+                .setAlignment(Layout.Alignment.ALIGN_CENTER)
+                .setLineSpacing(0f, 1.25f)
+                .setIncludePad(false)
+                .build()
+        }
+        val attributionSpace = if (attributionLayout == null) 0f else attributionLayout.height + 28f
+
+        // The dhikr itself: centred, cream, sized to fit the space the
+        // attribution and footer leave.
+        val body = bodyLayout(spec.text, typeface, INK, area = BODY_AREA - attributionSpace)
         val bodyHeight = body.height.toFloat()
-        val top = 88f + maxOf(0f, (BODY_AREA - bodyHeight) / 2f)
+        val top = 88f + maxOf(0f, (BODY_AREA - attributionSpace - bodyHeight) / 2f)
         canvas.save()
         canvas.translate(MARGIN, top)
         body.draw(canvas)
         canvas.restore()
+
+        if (attributionLayout != null) {
+            canvas.save()
+            canvas.translate(MARGIN, top + bodyHeight + 28f)
+            attributionLayout.draw(canvas)
+            canvas.restore()
+        }
 
         // The hairline, then the brand line alone at the right — no domain.
         val rule = Paint(Paint.ANTI_ALIAS_FLAG).apply {
@@ -119,11 +144,15 @@ object DhikrCardImage {
         canvas.drawText(BRAND, WIDTH - MARGIN, HEIGHT - 66f, brand)
 
         val out = ByteArrayOutputStream()
-        bmp.compress(Bitmap.CompressFormat.PNG, 100, out)
-        bmp.recycle()
-        return out.toByteArray()
+        try {
+            check(bmp.compress(Bitmap.CompressFormat.PNG, 100, out)) { "dhikr card PNG encode failed" }
+            return out.toByteArray()
+        } finally {
+            bmp.recycle()
+        }
     }
 
     /** The file name legacy uses, so a card saved from either build sorts together. */
-    fun fileName(id: String): String = "rafeeq-dhikr-$id.png"
+    fun fileName(id: String): String =
+        "rafeeq-dhikr-${id.replace(Regex("[^A-Za-z0-9-]"), "-")}.png"
 }

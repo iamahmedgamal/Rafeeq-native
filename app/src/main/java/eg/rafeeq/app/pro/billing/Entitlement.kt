@@ -98,10 +98,20 @@ class EntitlementStore(
     val state: StateFlow<EntitlementState> = _state
 
     suspend fun refresh() {
-        val owned = gateway.queryOwnedPurchases()
-        owned.filter { !it.acknowledged }
-            .forEach { gateway.acknowledge(it.purchaseToken) }
-        val server = runCatching { serverSubscription() }.getOrNull()
+        // A Play failure must still settle the state (the paywall sat on Loading
+        // forever when refresh threw), and one un-acknowledgeable purchase must
+        // not block the entitlement the rest of the evidence supports.
+        val owned = try { gateway.queryOwnedPurchases() }
+            catch (e: kotlinx.coroutines.CancellationException) { throw e }
+            catch (e: Exception) { emptyList() }
+        owned.filter { !it.acknowledged }.forEach { purchase ->
+            try { gateway.acknowledge(purchase.purchaseToken) }
+            catch (e: kotlinx.coroutines.CancellationException) { throw e }
+            catch (e: Exception) { /* retried on the next refresh */ }
+        }
+        val server = try { serverSubscription() }
+            catch (e: kotlinx.coroutines.CancellationException) { throw e }
+            catch (e: Exception) { null }
         _state.value = EntitlementResolver.resolve(owned, server, now())
     }
 

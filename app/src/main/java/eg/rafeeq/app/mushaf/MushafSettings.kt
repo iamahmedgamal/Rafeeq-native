@@ -116,7 +116,13 @@ class MushafSettings(
      * The ColorMatrix applied to the page bitmap. It ports Worship.jsx's
      * pageImgFilter() (CSS filter) to Android as closely as a matrix can:
      *  - day:   brightness(b/100)
-     *  - night: brightness(0.95·b/100) contrast(1.25) invert(0.92) hue-rotate(180°)
+     *  - night: brightness(0.95·b/100) contrast(1.25) invert(0.92) hue-rotate(180°),
+     *    then a floor lift so printed white lands on the app's dark
+     *    surface #091D20 (scaled by brightness), not pure black #000000.
+     *    Ahmed, 2026-12-17: the night page must read as part of the dark
+     *    screen, not a separate black plate; the reader chrome already
+     *    derives its background from this same matrix applied to white,
+     *    so page and chrome stay identical at every brightness.
      *  - sepia (app-dark in Phase 1): brightness(0.84·b/100) contrast(0.94) sepia(0.18)
      * The brightness slider only dims/restores the page inside the chosen
      * mode; it never replaces the mode. The night/sephia matrices are an
@@ -128,19 +134,7 @@ class MushafSettings(
         val b = (brightnessOverride ?: brightness) / 100f
         return when (mode) {
             ReaderMode.DAY -> brightnessMatrix(b)
-            ReaderMode.NIGHT -> {
-                // invert(0.92) then hue-rotate(180°) then contrast(1.25), all
-                // scaled by 0.95·b. Order follows the CSS filter chain.
-                val m = ColorMatrix()
-                m.set(invertMatrix(0.92f))
-                m.postConcat(hueRotateMatrix(180f))
-                m.postConcat(contrastMatrix(1.25f))
-                m.postConcat(brightnessMatrix(0.95f * b))
-                // Muse (2026-12-17): the night page must sit on the app's dark base
-                // #091D20, not pure black, so the sheet reads as part of the screen.
-                m.postConcat(nightBaseMatrix(m, 9, 29, 32))
-                m
-            }
+            ReaderMode.NIGHT -> ColorMatrix(nightMatrixValues(b))
             ReaderMode.SEPIA -> {
                 val m = ColorMatrix()
                 m.set(sepiaMatrix(0.18f))
@@ -158,29 +152,45 @@ class MushafSettings(
     }
 
     /**
-     * Muse (2026-12-17): the night page sits on the app's dark base #091D20 instead of
-     * pure black, so the page reads as part of the screen rather than a black hole.
-     *
-     * out = c + (1 - c)·in per channel: the page's white paper lands on exactly c, and
-     * the light ink stays light. [chain] is the night matrix this is appended to, and its
-     * own white output is read from the composed values because the chain is never
-     * clamped between steps — white paper leaves it at about -6.18, so a bare +c offset
-     * would give #03181B instead of #091D20.
+     * The night matrix as one explicit 4x5, pre-composed from
+     * floor(brightness) · brightness(0.95) · contrast(1.25) ·
+     * hue-rotate(180°) · invert(0.92), with every colour row scaled by the
+     * brightness slider. It is deliberately NOT built by chaining
+     * ColorMatrix.postConcat at runtime: the 73651db3 screenshot set showed
+     * page 604 as light cyan (measured 159,255,255) with white ink, so the
+     * composed chain cannot be trusted to land where its own arithmetic
+     * says. This single matrix is pinned by test instead: printed white
+     * lands exactly on the app dark surface #091D20 at 100% brightness
+     * (scaled by the slider) and printed black lands near-white, so the
+     * night page can never come out cyan or pure black again.
      */
-    private fun nightBaseMatrix(chain: ColorMatrix, r: Int, g: Int, b: Int): ColorMatrix {
-        val v = chain.array
-        val target = floatArrayOf(r.toFloat(), g.toFloat(), b.toFloat())
-        val scale = FloatArray(3) { i -> 1f - target[i] / 255f }
-        val translate = FloatArray(3) { i ->
-            val o = i * 5
-            val white = (v[o] + v[o + 1] + v[o + 2] + v[o + 3]) * 255f + v[o + 4]
-            target[i] - scale[i] * white
-        }
+    internal fun nightMatrixValues(b: Float): FloatArray = floatArrayOf(
+        0.5523568f * b, -1.3760806f * b, -0.1385704f * b, 0f, 254.385f * b,
+        -0.3766091f * b, -0.3801453f * b, -0.1273045f * b, 0f, 254.435f * b,
+        -0.3716098f * b, -1.2474227f * b, 0.7467089f * b, 0f, 254.4425f * b,
+        0f, 0f, 0f, 1f, 0f
+    )
+
+    /**
+     * Lifts the night floor from pure black to the app dark surface
+     * #091D20 at 100% brightness (scaled with the slider, like the page).
+     * Without it, invert(0.92)+contrast(1.25) sends printed white below
+     * zero, so the whole page ground clamped to #000000 even in the dark
+     * (non-AMOLED) theme — measured on Instinct's 2026-12-17 screenshots.
+     * Per channel: out = in·(1 − target/255) + (target + 6.175·(1 −
+     * target/255))·b. The 6.175 compensates the unclamped chain value
+     * for printed white (invert→20.4, contrast→−6.5, brightness→−6.175·b;
+     * a single matrix has no intermediate clamp), so paper lands exactly
+     * on target·b and ink stays near-white (≈254·b before clamping).
+     */
+    private fun nightFloorMatrix(b: Float): ColorMatrix {
+        val tr = 0x09f; val tg = 0x1Df; val tb = 0x20f
+        val sr = 1f - tr / 255f; val sg = 1f - tg / 255f; val sb = 1f - tb / 255f
         return ColorMatrix(
             floatArrayOf(
-                scale[0], 0f, 0f, 0f, translate[0],
-                0f, scale[1], 0f, 0f, translate[1],
-                0f, 0f, scale[2], 0f, translate[2],
+                sr, 0f, 0f, 0f, (tr + 6.175f * sr) * b,
+                0f, sg, 0f, 0f, (tg + 6.175f * sg) * b,
+                0f, 0f, sb, 0f, (tb + 6.175f * sb) * b,
                 0f, 0f, 0f, 1f, 0f
             )
         )
@@ -409,7 +419,7 @@ class MushafSettings(
             ?.split(",")
             ?.mapNotNull { it.toIntOrNull() }
             ?.filter { it in 1..MushafConfig.TOTAL_PAGES }
-            ?.sorted() ?: emptyList()
+            ?.distinct()?.sorted() ?: emptyList()
         if (raw != null && !raw.trimStart().startsWith("[")) store.set(KEY_BOOKMARKS, jsonArray(parsed))
         return parsed
     }
@@ -427,6 +437,9 @@ class MushafSettings(
             next.add(page)
             true
         }
+        // JSON array, the shape WirdResumeReader (the Mushaf section/home)
+        // reads. A comma list here made a bookmark set through this class
+        // invisible there; bookmarks() above still reads the old shape.
         store.set(KEY_BOOKMARKS, jsonArray(next.sorted()))
         return added
     }

@@ -10,6 +10,17 @@ object HomeTime {
         return "%d:%02d:%02d".format(Locale.US, seconds / 3600, seconds / 60 % 60, seconds % 60)
     }
 
+    /**
+     * Hours and minutes, no seconds. The home card ticked every second and
+     * printed a stopwatch (Muse, 2026-12-19: «عدّاد بالثواني»); a countdown to
+     * a prayer is read in minutes, and a per-second redraw is noise on a card
+     * whose point is calm. Rounds up, so the last minute never reads 0:00.
+     */
+    fun countdownMinutes(now: Long, target: Long): String {
+        val minutes = ((target - now).coerceAtLeast(0L) + 59_999L) / 60_000L
+        return "%d:%02d".format(Locale.US, minutes / 60, minutes % 60)
+    }
+
     fun remaining(now: Long, start: Long?, target: Long): Float? {
         if (start == null || start >= target) return null
         return ((target - now).toDouble() / (target - start)).coerceIn(0.0, 1.0).toFloat()
@@ -72,7 +83,11 @@ object HomeTime {
         // Dar al-Ifta gate (web liveLine.js): an unsettled day never names an occasion.
         if (resolved) occasionOn(hijri)?.let { return it.card }
         nationalOccasions[dateKey]?.let { return HomeProfileChrome.tr("{it} · الإجازة بقرار", mapOf("it" to (it))) }
-        reminder?.takeIf { it.isNotBlank() }?.let { return it }
+        // Defensive, same rule as HomePrayerText.fastingLine: a raw or stale
+        // Monday/Thursday title («غداً الاثنين» from an older build, or the
+        // current «صيام غدًا الاثنين» without its suffix) reads as the one
+        // canonical line; every other reminder passes through as composed.
+        reminder?.takeIf { it.isNotBlank() }?.let { return HomePrayerText.sunnahFastLine(it) ?: it }
         if (tomorrowResolved) occasionOn(tomorrowHijri)?.let { return it.tomorrow }
         if (friday) return HomeProfileChrome.tr("جمعة مباركة · لا تنسَ سورة الكهف")
         return null

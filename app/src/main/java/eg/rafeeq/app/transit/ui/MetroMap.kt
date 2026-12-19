@@ -100,7 +100,10 @@ internal fun MetroMapDialog(
     val results = remember(q, repo) {
         val needle = foldStationName(T.trim(q))
         if (needle.isEmpty()) emptyList()
-        else repo.metroStations.filter { foldStationName(T.strOr(it["name"])).contains(needle) }.take(8)
+        else repo.metroStations.filter {
+            foldStationName(T.strOr(it["name"])).contains(needle) ||
+                eg.rafeeq.app.search.SearchAliases.latinName(T.strOr(it["name"])).lowercase().contains(needle)
+        }.take(8)
     }
     val pal = LocalRafeeq.current
     Dialog(onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
@@ -122,7 +125,7 @@ internal fun MetroMapDialog(
                 if (q.isNotBlank()) {
                     if (results.isEmpty()) Muted(TransitServicesChrome.tr("لا توجد محطة بهذا الاسم."))
                     LazyColumn(Modifier.heightIn(max = 220.dp)) {
-                        items(results) { s ->
+                        items(results, key = { T.strOr(it["name"]) }) { s ->
                             val name = T.strOr(s["name"])
                             // Name on its own row, actions under it: side by
                             // side, the two 44dp buttons squeezed the name

@@ -32,7 +32,9 @@ class NotifReceiver : BroadcastReceiver() {
     }
 
     companion object {
-        const val DEFAULT_BODY = "حافظ على صلاتك في وقتها — رفيق معاك في كل خطوة."
+        // No body on purpose (Muse, 19 Dec): the prayer alert fires five times a day and the slogan added no
+        // information. The title carries the prayer name; the body stays empty.
+        const val DEFAULT_BODY = ""
 
         /**
          * Posts a plain prayer notification — the one path for the notification alarm and for an adhan alarm
@@ -40,7 +42,23 @@ class NotifReceiver : BroadcastReceiver() {
          * a notification that never appeared used to leave nothing at all behind to diagnose. The swallow
          * stays; the reason now survives.
          */
+        /**
+         * A reminder's words are built when it is scheduled, in whatever language the app was in then.
+         * Someone who switched to English must not get an Arabic reminder, so the words are translated
+         * at post time from the language actually stored on the device. English in, English out: tr()
+         * returns an unknown key unchanged, so a body that is already English is left alone.
+         */
+        private fun localized(ctx: Context, text: String): String {
+            val lang = runCatching { eg.rafeeq.app.storage.PrefsStore(ctx).get("rfq_lang") }.getOrNull()
+            if (lang != "en") return text
+            val before = eg.rafeeq.app.i18n.Strings.lang
+            eg.rafeeq.app.i18n.Strings.lang = "en"
+            return try { eg.rafeeq.app.i18n.WorshipChrome.tr(text) } finally { eg.rafeeq.app.i18n.Strings.lang = before }
+        }
+
         fun post(ctx: Context, id: Int, title: String, channel: String, body: String = DEFAULT_BODY) {
+            val title = localized(ctx, title)
+            val body = localized(ctx, body)
             val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
             try {
                 val b = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(ctx, channel) else @Suppress("DEPRECATION") Notification.Builder(ctx)

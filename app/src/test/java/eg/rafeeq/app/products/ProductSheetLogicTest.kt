@@ -10,12 +10,12 @@ class ProductSheetLogicTest {
     @Test fun barcodeDoesNotClearAnUnknownVerdict() {
         val missing = product(classification = "unknown").copy(verdict = "unknown")
         val result = BarcodeLogic.lookup(listOf(missing), "5449000000996") as BarcodeLogic.Lookup.Found
-        assertEquals("التصنيف غير مؤكد", ProductSheetLogic.verdictLabel(result.product))
+        assertNull(ProductSheetLogic.verdictLabel(result.product))
     }
 
     @Test fun reviewedWithoutEvidenceDoesNotTurnGreen() {
         val pending = product(classification = "reviewed").copy(verdict = "unknown")
-        assertEquals("التصنيف غير مؤكد", ProductSheetLogic.verdictLabel(pending))
+        assertNull(ProductSheetLogic.verdictLabel(pending))
     }
 
     @Test fun preserveExplicitVerdictsAfterScan() {
@@ -83,11 +83,11 @@ class ProductSheetLogicTest {
         assertEquals("مقاطعة", ProductSheetLogic.verdictLabel(product()))
         val reviewed = product(classification = "reviewed")
         assertEquals("مش في قائمة المقاطعة", ProductSheetLogic.verdictLabel(reviewed))
-        assertFalse(ProductSheetLogic.verdictNote(product()).contains("مدرج"))
-        assertFalse(ProductSheetLogic.verdictNote(reviewed).contains("مدرج"))
+        assertFalse(ProductSheetLogic.verdictNote(product())?.contains("مدرج") == true)
+        assertFalse(ProductSheetLogic.verdictNote(reviewed)?.contains("مدرج") == true)
         assertTrue(
             ProductSheetLogic.verdictNote(reviewed)
-                .contains("ده مش معناه إنه مش مقاطعة.")
+                ?.contains("ده مش معناه إنه مش مقاطعة.") == true
         )
     }
 
@@ -186,22 +186,21 @@ class ProductSheetLogicTest {
         assertFalse(ProductSheetLogic.isBrandLevelRecord(product()))
     }
 
-    @Test fun verdictLabelEnglishThreeStates() {
-        // Muse decision, 2026-12-17: "Boycotted" / "Not boycotted", and
-        // the unconfirmed state must never read as a clean bill.
+    @Test fun verdictLabelEnglishSettledStatesOnly() {
+        // Ahmed (relayed 2026-12-19): yes/no with source only — a product
+        // with no settled verdict gets NO label in either language.
         assertEquals("Boycotted", ProductSheetLogic.verdictLabel(product(), english = true))
         assertEquals(
             "Not boycotted",
             ProductSheetLogic.verdictLabel(product(classification = "reviewed"), english = true),
         )
-        val unconfirmed = ProductSheetLogic.verdictLabel(
-            product(classification = "unknown").copy(verdict = "unknown"), english = true,
+        assertNull(
+            ProductSheetLogic.verdictLabel(
+                product(classification = "unknown").copy(verdict = "unknown"), english = true,
+            ),
         )
-        assertEquals("Not on the boycott list — not confirmed", unconfirmed)
-        assertFalse(unconfirmed == "Not boycotted")
-        // Reviewed without a settled "no" is unconfirmed, not "Not boycotted".
-        assertEquals(
-            unconfirmed,
+        // Reviewed without a settled "no" is no verdict, not "Not boycotted".
+        assertNull(
             ProductSheetLogic.verdictLabel(
                 product(classification = "reviewed").copy(verdict = "unknown"), english = true,
             ),
@@ -210,16 +209,17 @@ class ProductSheetLogicTest {
 
     @Test fun verdictNoteEnglishKeepsHedge() {
         val listed = ProductSheetLogic.verdictNote(product(), english = true)
-        assertTrue(listed.contains("reported, not a ruling by Rafeeq"))
+        assertTrue(listed?.contains("reported, not a ruling by Rafeeq") == true)
         val reviewed = ProductSheetLogic.verdictNote(
             product(classification = "reviewed"), english = true,
         )
-        assertTrue(reviewed.contains("that doesn't mean it isn't boycotted"))
-        val unconfirmed = ProductSheetLogic.verdictNote(
-            product(classification = "unknown").copy(verdict = "unknown"), english = true,
+        assertTrue(reviewed?.contains("that doesn't mean it isn't boycotted") == true)
+        // No settled verdict: no note either — nothing uncertain is shown.
+        assertNull(
+            ProductSheetLogic.verdictNote(
+                product(classification = "unknown").copy(verdict = "unknown"), english = true,
+            ),
         )
-        assertTrue(unconfirmed.contains("enough data to confirm"))
-        assertTrue(unconfirmed.contains("that doesn't mean it isn't boycotted"))
     }
 
     @Test fun arabicVerdictUnchangedByEnglishFlag() {
@@ -245,10 +245,7 @@ class ProductSheetLogicTest {
             "مش في قائمة المقاطعة",
             ProductSheetLogic.verdictLabel(states[1], english = false),
         )
-        assertEquals(
-            "التصنيف غير مؤكد",
-            ProductSheetLogic.verdictLabel(states[2], english = false),
-        )
+        assertNull(ProductSheetLogic.verdictLabel(states[2], english = false))
         assertEquals(
             "التصنيف منقول، مش حكم من رفيق.",
             ProductSheetLogic.verdictNote(states[0], english = false),
@@ -257,10 +254,7 @@ class ProductSheetLogicTest {
             "مش موجود في قائمة المقاطعة عندنا. ده مش معناه إنه مش مقاطعة.",
             ProductSheetLogic.verdictNote(states[1], english = false),
         )
-        assertEquals(
-            "مفيش بيانات كفاية لتأكيد التصنيف.",
-            ProductSheetLogic.verdictNote(states[2], english = false),
-        )
+        assertNull(ProductSheetLogic.verdictNote(states[2], english = false))
     }
 
     @Test fun sourceLabelEnglishOnlyForArabicSource() {

@@ -17,6 +17,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.R
@@ -25,10 +28,13 @@ import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.rafeeqCard
 import eg.rafeeq.app.ui.theme.selectedBorder
 import eg.rafeeq.app.ui.theme.selectedFill
-import eg.rafeeq.app.ui.theme.selectedText
 import eg.rafeeq.app.ui.theme.brandText
+import eg.rafeeq.app.ui.theme.selectedText
 
 /** Small shared pieces for the transit lane. Colors follow the legacy tokens through the theme palette. */
+/** Route arrow follows layout direction: «from ← to» in Arabic, "from → to" in English. */
+@Composable internal fun routeArrow(): String =
+    if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl) "←" else "→"
 @Composable internal fun tx(): Color = if (LocalIsDark.current) Color.White else LocalRafeeq.current.nile
 @Composable internal fun mutedColor(): Color = if (LocalIsDark.current) Color(0xFF8FA8AC) else Color(0xFF40565B)
 @Composable internal fun amberText(): Color = if (LocalIsDark.current) Color(0xFFFDE68A) else Color(0xFF92400E)
@@ -48,7 +54,8 @@ import eg.rafeeq.app.ui.theme.brandText
 
 /** Rounded inner block (bg-paper, 16dp radius). */
 @Composable internal fun Inner(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
-    val m = modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(paperBg()).let { if (onClick != null) it.clickable(onClick = onClick) else it }
+    val m = modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(paperBg())
+        .let { if (onClick != null) it.heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onClick) else it }
     // 12dp sides: at 8dp the text sat against the tile edge («الخط زنق
     // في البلاطة», Ahmed on the transport tiles).
     Column(m.padding(horizontal = 12.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(4.dp), content = content)
@@ -65,24 +72,29 @@ import eg.rafeeq.app.ui.theme.brandText
 }
 @Composable internal fun SmallButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, filled: Boolean = false, enabled: Boolean = true) {
     val p = LocalRafeeq.current
-    // A real button tile: 14dp sides, 44dp minimum height, centred label
+    // A real button tile: 14dp sides, 48dp minimum height (touch floor), centred label
     // that wraps instead of squeezing («احسب تكلفة مشوارك» family).
     Box(
-        modifier.heightIn(min = 44.dp).widthIn(min = 44.dp).clip(RoundedCornerShape(12.dp))
+        modifier.heightIn(min = 48.dp).widthIn(min = 48.dp).clip(RoundedCornerShape(12.dp))
             .background(if (filled) p.brand else p.brand.copy(alpha = 0.10f))
-            .clickable(enabled = enabled, onClick = onClick)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center
     ) {
         Text(text, fontSize = 12.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold,
-            color = if (filled) Color.White else p.brand, maxLines = 2,
+            color = if (filled) Color.White else p.brandText, maxLines = 2,
             overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }
 }
 
 @Composable internal fun SearchField(value: String, onChange: (String) -> Unit, placeholder: String, modifier: Modifier = Modifier) {
-    OutlinedTextField(value, onChange, modifier.fillMaxWidth(), singleLine = true, textStyle = androidx.compose.ui.text.TextStyle(fontSize = 12.sp, lineHeight = 18.sp),
-        placeholder = { Text(placeholder, fontSize = 12.sp, color = mutedColor()) }, shape = RoundedCornerShape(14.dp),
+    OutlinedTextField(value, onChange, singleLine = true, textStyle = androidx.compose.ui.text.TextStyle(fontSize = 12.sp, lineHeight = 18.sp),
+        placeholder = { Text(placeholder, fontSize = 12.sp, color = mutedColor()) },
+        // One field shape across the transit screens (Muse, 2026-12-19, item 7:
+        // «٣ أشكال لحقل الاختيار»): radius 12 and a 48dp floor, the same as
+        // SelectField. The search box was a 14dp M3 field sitting next to a
+        // 12dp picker, so the two read as different controls.
+        shape = RoundedCornerShape(12.dp), modifier = modifier.fillMaxWidth().heightIn(min = 48.dp),
         colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = LocalRafeeq.current.brand, unfocusedBorderColor = lineColor()))
 }
 
@@ -90,12 +102,16 @@ import eg.rafeeq.app.ui.theme.brandText
 @Composable internal fun SelectField(options: List<String>, selected: String, onSelect: (String) -> Unit, label: (String) -> String, modifier: Modifier = Modifier) {
     var open by remember { mutableStateOf(false) }
     Box(modifier) {
-        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp)).background(paperBg()).clickable { open = true }.padding(horizontal = 12.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp)).background(paperBg()).clickable(role = Role.Button) { open = true }.padding(horizontal = 12.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
             Text(label(selected), fontSize = 12.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold, color = tx(), modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
             Spacer(Modifier.width(6.dp))
             Icon16(R.drawable.lucide_chevron_down, mutedColor(), 14)
         }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }, modifier = Modifier.widthIn(max = 320.dp)) {
+        // The station picker opened as a two-row strip (Muse, 2026-12-19): the popup was only as
+        // tall as the room under the anchor, so a list of every station read as two options. A
+        // floor of five rows (240dp) makes it a list; the ceiling keeps it on one screen and the
+        // popup still flips above the field when the field sits low.
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }, modifier = Modifier.widthIn(min = 220.dp, max = 320.dp).heightIn(min = 240.dp, max = 400.dp)) {
             options.forEach { o -> DropdownMenuItem(text = { Text(label(o), fontSize = 12.sp, lineHeight = 18.sp, maxLines = 2, overflow = TextOverflow.Ellipsis) }, onClick = { onSelect(o); open = false }) }
         }
     }
@@ -121,21 +137,31 @@ internal fun lineColorOf(line: String?): Color = when (line) { "line1" -> Color(
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
     // The tile Ahmed called squeezed («الخط زنق في البلاطة» on «احسب
     // تكلفة مشوارك»): 8dp sides put the label against the pill edge and
-    // the whole chip was 34dp tall. Now 16dp sides, 44dp minimum height,
+    // the whole chip was 34dp tall. Now 16dp sides, 48dp minimum height,
     // label centred; grid callers pass maxLines = 2 so a long section
     // name wraps inside its tile instead of ellipsising.
     // Selected is a state, not a primary action (Roles.kt): wash + border,
     // never a solid brand fill competing with the screen's real button.
-    val fill by animateColorAsState(if (selected) (if (dark) p.night2 else p.selectedFill) else rafeeqCard(), tween(150), label = "tchip-fill")
+    // Selected must out-read unselected (screenshot review 2026-12-17):
+    // both fills were night2 and unselected white text beat selected mint,
+    // so the eye landed on the unchosen chips first. Selected now fills
+    // Nile Night (p.nile, #123F46 classic) with white text; unselected
+    // text steps down to a calmer #D7E3E0 on dark.
+    val fill by animateColorAsState(if (selected) (if (dark) p.nile else p.selectedFill) else rafeeqCard(), tween(150), label = "tchip-fill")
     // COMPACT (Mewiz, 2026-12-15: the transit chips are big and eat the
-    // screen). The sides stay 16dp — Ahmed called the label squeezed at 8dp — and the height is
-    // 48dp, the standard touch target (Muse, 2026-12-17 evening: the code had 44, the expected 48).
-    // The screen is still given back through the inner vertical padding (4dp) and the row spacing.
-    Surface(onClick = onClick, modifier = modifier.heightIn(min = 48.dp), shape = RoundedCornerShape(50), color = fill,
+    // screen). The height is 48dp and the sides 16dp: a guard test
+    // (MushafReaderColorsTest.transportTilesKeepBreathingPadding) holds those
+    // two values because Ahmed had called the label squeezed at 8dp sides and
+    // a 34dp pill. The screen is given back through the inner vertical
+    // padding (4dp, was 7dp) and the row spacing instead.
+    // 14dp corners, not a full pill: the cards/fields around the chips sit
+    // at 12-16dp, and a lone pill row read as a different design language.
+    // 48dp minimum height is the touch floor Ahmed settled on.
+    Surface(onClick = onClick, modifier = modifier.heightIn(min = 48.dp).semantics { this.selected = selected }, shape = RoundedCornerShape(14.dp), color = fill,
         border = BorderStroke(if (selected) 1.5.dp else 1.dp, if (selected) (if (dark) p.mint else p.selectedBorder) else if (dark) p.nightLine else p.line)) {
         Box(contentAlignment = Alignment.Center) {
             Text(text, (if (modifier == Modifier) Modifier else Modifier.fillMaxWidth()).padding(horizontal = if (maxLines > 1) 6.dp else 16.dp, vertical = 4.dp), fontSize = if (maxLines > 1) 11.sp else 12.sp, lineHeight = if (maxLines > 1) 15.sp else 18.sp, fontWeight = FontWeight.Bold, maxLines = maxLines, softWrap = maxLines > 1, overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                color = if (selected) (if (dark) p.mint else p.selectedText) else if (dark) Color.White else p.nile)
+                color = if (selected) (if (dark) Color.White else p.selectedText) else if (dark) Color(0xFFD7E3E0) else p.ink)
         }
     }
 }

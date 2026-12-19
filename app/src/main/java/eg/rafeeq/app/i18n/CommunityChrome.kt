@@ -7,7 +7,7 @@ package eg.rafeeq.app.i18n
  * surfaces — never members' posts or comments, never the sample questions, and never stored values
  * or comparison keys. Keyed by the Arabic source string; an untranslated string stays visibly
  * Arabic and fails the coverage test. Templates use {name} placeholders filled by [tr] after lookup.
- * Entries: 336 (web mirror: src/utils/communityI18n.js, generated from the same source).
+ * Entries: 337 (web mirror: src/utils/communityI18n.js, generated from the same source).
  */
 object CommunityChrome {
     val en: Map<String, String> = mapOf(
@@ -347,6 +347,24 @@ object CommunityChrome {
         "يوم" to "day",
         "يومين" to "two days",
         "↩ رداً على @{username}" to "↩ Replying to @{username}",
+        // 18 Dec 2026: local review keys missing from remote, merged over remote base.
+        "تعذّر نشر المنشور، حاول مرة أخرى." to "Couldn't publish the post, try again.",
+        // 19 Dec 2026: the community repository returned its error and confirmation lines in
+        // Arabic, so an English app answered in Arabic. The call sites now route them through tr().
+        "اكتب عنواناً ونصاً للمنشور أولاً." to "Write a title and text for the post first.",
+        "تعذّر تسجيل الإعجاب، حاول مرة أخرى." to "Could not record the vote. Try again.",
+        "تعذّر حفظ المنشور، حاول مرة أخرى." to "Could not save the post. Try again.",
+        "اكتب تعليقاً أولاً." to "Write a comment first.",
+        "تعذّر إضافة التعليق، حاول مرة أخرى." to "Could not add the comment. Try again.",
+        "تصويت غير صالح." to "Invalid vote.",
+        "تعذّر تسجيل التصويت، حاول مرة أخرى." to "Could not record the vote. Try again.",
+        "تعذّر حذف التعليق، حاول مرة أخرى." to "Could not delete the comment. Try again.",
+        "تعذّر تعديل المنشور، حاول مرة أخرى." to "Could not edit the post. Try again.",
+        "تعذّر حذف المنشور، حاول مرة أخرى." to "Could not delete the post. Try again.",
+        "تعذّر إرسال البلاغ، حاول مرة أخرى." to "Could not send the report. Try again.",
+        "تم إرسال البلاغ، شكراً لك." to "Report sent. Thank you.",
+        "تعذّر اختيار أفضل إجابة، حاول مرة أخرى." to "Could not choose the best answer. Try again.",
+        "المجتمع غير متاح بدون اتصال بالخادم." to "The community is not available without a server connection.",
     )
 
     /** Arabic source in, display text out: English only when the chosen language is English. */

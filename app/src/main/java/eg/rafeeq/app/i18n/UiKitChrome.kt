@@ -9,6 +9,9 @@ object UiKitChrome {
     val en: Map<String, String> = mapOf(
         "تأكيد" to "Confirm",
         "تأكيد الإجراء" to "Confirm the action",
+        "المصادر" to "Sources",
+        "إغلاق" to "Close",
+        "الرابط ما فتحش على الجهاز ده." to "The link could not open on this device.",
     )
 
     fun tr(source: String): String = if (Strings.lang == "en") en[source] ?: source else source

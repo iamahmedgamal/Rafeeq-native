@@ -290,4 +290,16 @@ object StationLatinNames {
     }
 
     private fun Char.isArabicLetter(): Boolean = this in '\u0621'..'\u064A'
+
+    /** Arabic names whose documented Latin spelling contains [latinWord]
+     *  ("shubra" -> شبرا، شبرا الخيمة…), so a Latin query reaches Arabic
+     *  titles that carry no Latin keywords of their own. */
+    fun arabicForLatin(latinWord: String): List<String> {
+        val w = latinWord.lowercase(java.util.Locale.ROOT).trim()
+        if (w.length < 3) return emptyList()
+        return MAP.entries.filter { (_, latin) ->
+            latin.lowercase(java.util.Locale.ROOT).split(Regex("[^a-z0-9]+")).any { it == w || it.startsWith(w) }
+        }.map { it.key }
+    }
+
 }

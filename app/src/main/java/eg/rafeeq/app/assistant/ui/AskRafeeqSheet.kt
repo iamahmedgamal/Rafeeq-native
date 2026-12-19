@@ -154,7 +154,7 @@ fun AskRafeeqSheet(
                 Column(Modifier.weight(1f)) {
                     Row(Modifier.fillMaxWidth().padding(start = RafeeqSpacing.lg, end = RafeeqSpacing.lg, top = RafeeqSpacing.lg, bottom = RafeeqSpacing.xs), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Text(ProductsSearchAssistantChrome.tr("محادثاتك"), Modifier.weight(1f, fill = false), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = if (dark) p.paper else p.nile, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
-                        if (chats.isNotEmpty()) TextButton(onClick = { confirmDelete = true }, Modifier.heightIn(min = 44.dp)) {
+                        if (chats.isNotEmpty()) TextButton(onClick = { confirmDelete = true }, Modifier.heightIn(min = 48.dp)) {
                             Icon(painterResource(R.drawable.lucide_trash_2), null, Modifier.size(13.dp), tint = p.danger); Spacer(Modifier.width(RafeeqSpacing.xs))
                             Text(ProductsSearchAssistantChrome.tr("مسح الكل"), fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = p.danger, maxLines = 1, softWrap = false)
                         }
@@ -219,7 +219,7 @@ fun AskRafeeqSheet(
                     if (busy) item { Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) { RafeeqAvatar(28); Box(Modifier.background(eg.rafeeq.app.ui.theme.rafeeqCard(), RoundedCornerShape(20.dp)).padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.md)) { Text("•••", color = muted, fontSize = RafeeqType.body) } } }
                     if (messages.size <= 1 && !busy) item {
                         FlowRowCompat { AssistantChat.CHIPS.forEach { chip ->
-                            Text(ProductsSearchAssistantChrome.tr(chip), Modifier.clip(RoundedCornerShape(50)).background(eg.rafeeq.app.ui.theme.rafeeqCard()).border(1.dp, line, RoundedCornerShape(50)).clickable { ask(chip) }.padding(horizontal = 14.dp, vertical = RafeeqSpacing.sm), fontSize = RafeeqType.body, fontWeight = FontWeight.SemiBold, color = p.onCardText, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                            Text(ProductsSearchAssistantChrome.tr(chip), Modifier.clip(RoundedCornerShape(50)).background(eg.rafeeq.app.ui.theme.rafeeqCard()).border(1.dp, line, RoundedCornerShape(50)).clickable { ask(chip) }.padding(horizontal = 14.dp, vertical = 14.dp), fontSize = RafeeqType.body, fontWeight = FontWeight.SemiBold, color = p.onCardText, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                         } }
                     }
                 }
@@ -233,8 +233,11 @@ fun AskRafeeqSheet(
                         if (q.isEmpty()) Text(ProductsSearchAssistantChrome.tr("اكتب سؤالك"), fontSize = RafeeqType.body, color = muted)
                     }
                     val can = !busy && q.isNotBlank()
-                    Box(Modifier.size(42.dp).clip(CircleShape).background(p.brand.copy(alpha = if (can) 1f else 0.4f)).clickable(enabled = can) { view = "chat"; ask() }, contentAlignment = Alignment.Center) {
-                        Icon(painterResource(R.drawable.lucide_send), ProductsSearchAssistantChrome.tr("إرسال"), Modifier.size(17.dp).then(Modifier.graphicsMirror()), tint = p.paper)
+                    // 48dp touch target around the 42dp visual circle.
+                    Box(Modifier.size(48.dp).clickable(enabled = can) { view = "chat"; ask() }, contentAlignment = Alignment.Center) {
+                        Box(Modifier.size(42.dp).clip(CircleShape).background(p.brand.copy(alpha = if (can) 1f else 0.4f)), contentAlignment = Alignment.Center) {
+                            Icon(painterResource(R.drawable.lucide_send), ProductsSearchAssistantChrome.tr("إرسال"), Modifier.size(17.dp).then(Modifier.graphicsMirror()), tint = p.paper)
+                        }
                     }
                 }
                 Text(ProductsSearchAssistantChrome.tr("المحادثات بتتحفظ لتحسين رفيق. متكتبش الرقم القومي أو أي بيانات خاصة."), Modifier.fillMaxWidth().padding(top = 6.dp), fontSize = RafeeqType.caption, color = muted, textAlign = TextAlign.Center)
@@ -247,12 +250,12 @@ fun AskRafeeqSheet(
 }
 
 @Composable private fun IconBtn(res: Int, label: String, onClick: () -> Unit) {
-    IconButton(onClick = onClick, Modifier.size(44.dp)) { Icon(painterResource(res), label, Modifier.size(19.dp)) }
+    IconButton(onClick = onClick, Modifier.size(48.dp)) { Icon(painterResource(res), label, Modifier.size(19.dp)) }
 }
 @Composable private fun SmallAction(res: Int, label: String, tint: Color, bold: Boolean = false, onClick: (() -> Unit)? = null) {
     // «اتبلّغ، شكرًا» is the outcome of a report, not a control: with no action behind it the chip is drawn
     // without a touch target, instead of clickable with an empty handler that answers a press with nothing.
-    Row((if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier).heightIn(min = 32.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row((if (onClick != null) Modifier.clickable(onClick = onClick).heightIn(min = 48.dp) else Modifier.heightIn(min = 32.dp)), verticalAlignment = Alignment.CenterVertically) {
         Icon(painterResource(res), null, Modifier.size(12.dp), tint = tint); Spacer(Modifier.width(RafeeqSpacing.xs)); Text(label, fontSize = RafeeqType.caption, color = tint, fontWeight = if (bold) FontWeight.SemiBold else FontWeight.Normal, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
     }
 }

@@ -6,7 +6,7 @@ package eg.rafeeq.app.i18n
  * tasbih and khatma — never the Quran/adhkar/dua text itself, and never surah/reciter/city proper
  * names. Keyed by the Arabic source string; an untranslated string stays visibly Arabic and fails
  * the coverage test. Templates use {name} placeholders filled by [tr] after lookup.
- * Entries: 542 (web mirror: src/utils/worshipI18n.js, generated from the same source).
+ * Entries: 570 (web mirror: src/utils/worshipI18n.js, generated from the same source).
  */
 object WorshipChrome {
     val en: Map<String, String> = mapOf(
@@ -67,7 +67,6 @@ object WorshipChrome {
         "متبقي {n}" to "{n} left",
         "ص" to "AM",
         "م" to "PM",
-        "غداً" to "Tomorrow",
         "غدًا" to "Tomorrow",
         "يوم" to "day",
         "أيام" to "days",
@@ -117,19 +116,19 @@ object WorshipChrome {
         "يكفّر السنة الماضية والباقية بإذن الله." to "It expiates the past year and the coming year, by Allah's permission.",
         "صيام يوم عاشوراء" to "Fasting the Day of Ashura",
         "يكفّر السنة الماضية، ويُستحب صيام تاسوعاء أو الحادي عشر معه." to "It expiates the past year; fasting Tasua or the eleventh day with it is recommended.",
-        "تاسوعاء (وغداً عاشوراء)" to "Tasua (and tomorrow is Ashura)",
+        "تاسوعاء (وغدًا عاشوراء)" to "Tasua (and tomorrow is Ashura)",
         "فرصة لصيام يومي تاسوعاء وعاشوراء." to "A chance to fast Tasua and Ashura.",
         "الأيام البيض ({day} هجرياً)" to "The White Days ({day} AH)",
         "من صيام ثلاثة أيام من كل شهر، كصيام الدهر." to "Fasting three days every month is like fasting all the time.",
-        "غداً بداية الأيام البيض (13 هجرياً)" to "Tomorrow the White Days begin (13 AH)",
+        "غدًا بداية الأيام البيض (13 هجرياً)" to "Tomorrow the White Days begin (13 AH)",
         "ذكّر نفسك بصيام 13 و14 و15 من الشهر الهجري." to "Remind yourself to fast the 13th, 14th and 15th of the Hijri month.",
         "صيام الاثنين" to "Monday fast",
         "صيام الخميس" to "Thursday fast",
         "تُعرض الأعمال يومي الاثنين والخميس." to "Deeds are presented on Mondays and Thursdays.",
         "صيام غدًا الاثنين" to "Fasting tomorrow, Monday",
         "صيام غدًا الخميس" to "Fasting tomorrow, Thursday",
-        "غداً الاثنين" to "Tomorrow is Monday",
-        "غداً الخميس" to "Tomorrow is Thursday",
+        "غدًا الاثنين" to "Tomorrow is Monday",
+        "غدًا الخميس" to "Tomorrow is Thursday",
         "سُنة مستحبة. انوِ الصيام قبل الفجر." to "A recommended Sunnah. Make the intention to fast before Fajr.",
         "سُنة مستحبة — انوِ الصيام قبل الفجر." to "A recommended Sunnah — make the intention to fast before Fajr.",
         "الصلاة في السفر" to "Prayer while travelling",
@@ -436,6 +435,11 @@ object WorshipChrome {
         "جاري التشغيل… قد ياخد لحظات · اضغط للإلغاء" to "Starting… may take a moment · tap to cancel",
         "جاري التشغيل… اضغط للإلغاء" to "Starting… tap to cancel",
         "تشغيل البث المباشر" to "Play live radio",
+        "إذاعة القرآن" to "Quran listening",
+        "اضغط تشغّل البث" to "Tap to play the live radio",
+        "تلاوة" to "Recitation",
+        "تلاوة · بيتشغّل دلوقتي" to "Recitation · playing now",
+        "بث مباشر · اضغط توقف" to "Live · tap to stop",
         "تبديل السيرفر" to "Switch server",
         "السيرفر {n} من {total}" to "Server {n} of {total}",
         "بجرب سيرفر تاني…" to "Trying another server…",
@@ -540,9 +544,9 @@ object WorshipChrome {
         "🌙 أذكار قبل النوم والملك" to "🌙 Adhkar before sleep and Surah Al-Mulk",
         "اختم يومك بأذكار النوم والوضوء قبل المنام." to "End your day with the sleep adhkar and wudu before bed.",
         "🌿 تذكير بصيام غدٍ الاثنين" to "🌿 Reminder to fast tomorrow, Monday",
-        "غداً الاثنين يوم تُعرض فيه الأعمال على الله، هنيئاً للصائمين." to "Tomorrow, Monday, deeds are presented to Allah; glad tidings to those who fast.",
+        "غدًا الاثنين يوم تُعرض فيه الأعمال على الله، هنيئاً للصائمين." to "Tomorrow, Monday, deeds are presented to Allah; glad tidings to those who fast.",
         "🌿 تذكير بصيام غدٍ الخميس" to "🌿 Reminder to fast tomorrow, Thursday",
-        "غداً الخميس سنة نبوية مباركة في الصيام، نذكّرك بنيّة الصيام والسحور." to "Tomorrow, Thursday, is a blessed Prophetic Sunnah of fasting; we remind you of the intention to fast and of suhoor.",
+        "غدًا الخميس سنة نبوية مباركة في الصيام، نذكّرك بنيّة الصيام والسحور." to "Tomorrow, Thursday, is a blessed Prophetic Sunnah of fasting; we remind you of the intention to fast and of suhoor.",
         "من قرأ سورة الكهف يوم الجمعة أضاء له من النور ما بين الجمعتين (اضغط لفتح ص 293)." to "Whoever reads Surah Al-Kahf on Friday will have light between the two Fridays (tap to open p. 293).",
         "حافظ على صلاتك في وقتها — رفيق معاك في كل خطوة." to "Keep your prayers on time — Rafeeq is with you every step.",
         "أذان أحمد العيمادي" to "Adhan by Ahmed Al-Imadi",
@@ -579,8 +583,28 @@ object WorshipChrome {
         "{surah} · صفحة {page}" to "{surah} · page {page}",
         // 18 Dec 2026: the mushaf resume and surah lines.
         "{cached} / {total} محفوظة" to "{cached} / {total} saved",
-        "{name} ({place} · ص {page})" to "{name} ({place} · p. {page})",
-        "{cached} / {total} صفحة محفوظة" to "{cached} / {total} pages saved",
+        // 18 Dec 2026: staging keys merged over remote (union; remote values kept for shared keys).
+        "هيئة المساحة" to "Egyptian Survey Authority",
+        "{h} س " to "{h}h ",
+        "بعد {hours}{minutes} د" to "in {hours}{minutes}m",
+        // 18 Dec 2026: local review keys missing from remote, merged over remote base.
+        "صفحة {page}" to "Page {page}",
+        // 19 Dec 2026: the scheduled reminders carry their words from scheduling time, so an English
+        // app posted Arabic notifications. NotifReceiver.post now translates them at fire time.
+        "ابدأ يومك بذكر الله." to "Start your day with the remembrance of God.",
+        "اختم نهارك بذكر الله." to "Close your day with the remembrance of God.",
+        "أذكار قبل النوم" to "Before sleep",
+        "أذكار النوم والوضوء قبل ما تنام." to "Sleep and ablution remembrances before you sleep.",
+        "تذكير بصيام غدًا الاثنين" to "Fasting tomorrow, Monday",
+        "غدًا الاثنين يوم تُعرض فيه الأعمال على الله." to "Tomorrow is Monday, a day when deeds are presented to God.",
+        "تذكير بصيام غدًا الخميس" to "Fasting tomorrow, Thursday",
+        "جهّز نية الصيام والسحور." to "Make your intention to fast and prepare suhoor.",
+        "جمعة مباركة · سورة الكهف" to "Blessed Friday · Surat Al-Kahf",
+        "من قرأ سورة الكهف يوم الجمعة أضاء له من النور ما بين الجمعتين." to "Whoever reads Surat Al-Kahf on Friday, light shines for him between the two Fridays.",
+        "آخر ساعة من عصر الجمعة" to "The last hour of Friday afternoon",
+        "صلّي على النبي ﷺ وادعي." to "Send blessings on the Prophet and make dua.",
+        "ورقك وفواتيرك" to "Your paperwork and bills",
+        "راجع أوراق أي مصلحة حكومية، أو احسب فاتورة الكهرباء والمياه." to "Review any government office's papers, or calculate the electricity and water bill.",
     )
 
     /** Arabic source in, display text out: English only when the chosen language is English. */

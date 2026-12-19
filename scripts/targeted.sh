@@ -1,0 +1,86 @@
+#!/usr/bin/env bash
+# الجولة المستهدفة: الشاشات الأربع اللي ميوز طلبت إثباتها، عربي وإنجليزي، على هاش واحد.
+# بتاخد كل الدوال من widgets-proof.sh زي ما هي، وبعدين بتنفّذ اللي مطلوب بس.
+set -u
+eval "$(awk '/^# ============ /{exit} {print}' scripts/widgets-proof.sh)"
+
+restart_home() { adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1; adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 8; clear_overlays || true; }
+set_lang() { # set_lang <theme> <lang>
+  adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+  printf '%s' "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><string name=\"rfq_perms_done\">1</string><string name=\"theme\">$1</string><string name=\"rfq_lang\">$2</string></map>" > /tmp/rafeeq_local.xml
+  adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null 2>&1
+  adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml >/dev/null 2>&1
+  adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 8
+  clear_overlays || true
+  log "lang=$2 theme=$1"
+}
+
+# ٤٣ سوبر جيت: صف الشرايح ثم الشريحة ثم عنوان اللوحة.
+shot_superjet() { # shot_superjet <name> <title-regex>
+  restart_home; transit_home || true
+  if chip_tap 'سوبر جيت|SuperJet'; then
+    sleep 5
+    probe "$1" "$2" 20 'مواصلات|Transit' || true
+  else
+    log "PROBE FAILED $1: شريحة سوبر جيت مش ظاهرة"
+  fi
+}
+
+# ٤٤ و٤٤ب: شيت المحطة وبحثها.
+shot_station() { # shot_station <sheet-name> <search-name> <sheet-regex> <result-regex>
+  restart_home; transit_home || true
+  chip_tap 'القطارات|Railways|Trains' || true; sleep 4; dump
+  for _i in 1 2 3; do
+    dump
+    grep -qE "$3" /tmp/ui.xml && break
+    tapx "القاهرة" >/dev/null 2>&1 || tapfirst '^القاهرة$|^Cairo$' >/dev/null 2>&1 || true
+    sleep 3
+  done
+  probe "$1" "$3" 15 || true
+  # رن 50170814569: الخانة فضلت فاضية (الـplaceholder لسه ظاهر) رغم إن type_text قال "typed" —
+  # لأنه بيدوّر على النص في الشجرة، والنص كان في مكان تاني. الشرط بقى إن الـplaceholder يختفي.
+  local typed=0
+  for _t in 1 2 3; do
+    dump
+    tapclass EditText >/dev/null 2>&1 || true; sleep 1
+    adb shell input text "shubra" >/dev/null 2>&1 || true
+    sleep 2; dump
+    if ! grep -qE 'اكتب اسم المحطة|Type a station name' /tmp/ui.xml; then typed=1; break; fi
+    log "$2: الخانة لسه فاضية بعد المحاولة $_t"
+    for _i in 1 2 3 4 5 6 7 8; do adb shell input keyevent KEYCODE_DEL >/dev/null 2>&1 || true; done
+    sleep 1
+  done
+  [ "$typed" = 1 ] && log "$2: الخانة استلمت shubra" || log "$2: الكتابة ما ثبتتش"
+  sleep 3; dump
+  if ! tapfirst 'شبرا|Shubra' 0; then
+    for _i in 1 2 3 4 5 6; do adb shell input keyevent KEYCODE_DEL >/dev/null 2>&1 || true; done
+    sleep 2; dump
+    for _i in 1 2 3 4; do if tapfirst 'شبرا|Shubra' 0; then break; fi; adb shell input swipe 585 1700 585 1000 300 >/dev/null 2>&1; sleep 2; dump; done
+  fi
+  sleep 4
+  probe "$2" "$4" 15 || true
+}
+
+log "targeted run: $(date -u +%H:%M:%SZ)"
+
+# الرئيسية: عربي وإنجليزي (المصروفات + سطر الجو + ممر الفاب).
+set_lang dark ar
+restart_home; sleep 2
+probe 60-home 'الخزنة' 20 'الرئيسية|Home' || true
+fabcheck 60-home
+set_lang dark en
+restart_home; sleep 2
+probe 60b-home-en 'Main sections' 20 'Home' || true
+fabcheck 60b-home-en
+
+# المواصلات: سوبر جيت وشيت المحطة، بالعربي.
+set_lang dark ar
+shot_superjet 43-superjet 'سوبر جيت والشركات'
+shot_station 44-station-sheet 44b-station-search 'اكتب اسم المحطة' 'شبرا'
+
+# ونفس الاتنين بالإنجليزي.
+set_lang dark en
+shot_superjet 43b-superjet-en 'SuperJet and companies'
+shot_station 44c-station-sheet-en 44d-station-search-en 'Type a station name' 'Shubra|شبرا'
+
+log "targeted done: $(date -u +%H:%M:%SZ)"

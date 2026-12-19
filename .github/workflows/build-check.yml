@@ -47,6 +47,18 @@ jobs:
         # The sources are the same in both channels, so the suite runs on one of them rather than twice.
         run: gradle :app:testWebsiteDebugUnitTest --stacktrace ${{ inputs.paparazzi && '-Ppaparazzi=true' || '' }}
 
+      # Gradle prints a failure's class and line but not its message, so a red suite used to be a guessing
+      # game from a 1000-line log. The reports carry expected/actual; they go up whenever the step ran.
+      - name: upload test reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports
+          path: |
+            app/build/reports/tests/**
+            app/build/test-results/**
+          if-no-files-found: ignore
+
       - name: upload debug apk
         if: steps.assemble.outcome == 'success'
         uses: actions/upload-artifact@v4

@@ -44,7 +44,9 @@ object WorshipCache {
             timings = timings,
             hijri = o.optString("hijri"),
             date = o.optString("dateReadable").ifBlank { o.optString("date") },
-            methodId = method?.optInt("id"),
+            methodId = if (method != null && method.has("id") && !method.isNull("id")) {
+                method.optInt("id")
+            } else null,
             methodName = method?.optString("name") ?: "",
             gov = o.optString("gov"),
             highLatitude = o.optString("highLatitude"),
@@ -126,18 +128,27 @@ object WorshipCache {
         return if (mode == "manual" || (mode.isEmpty() && city != "Cairo")) city else ""
     }
 
-    /** One cached day in the legacy snapshot shape, byte for byte what the screen used to write inline. */
+    /** One cached day in the legacy snapshot shape. Built with JSONObject so a
+     * quote, backslash or newline in a provider string cannot break the JSON. */
     private fun dayJson(day: PrayerDay): String {
         // TIMES_LIST, not PRAYER_KEYS: sunrise is cached too, or it vanishes on the next launch.
-        val timingsJson = PrayerCalendar.TIMES_LIST.mapNotNull { (k, _) -> day.timings[k]?.let { "\"$k\":\"$it\"" } }.joinToString(",")
-        val tz = day.timezone?.let { "\"timezone\":\"$it\"," } ?: ""
+        val timings = JSONObject()
+        for ((k, _) in PrayerCalendar.TIMES_LIST) day.timings[k]?.let { timings.put(k, it) }
+        val o = JSONObject()
+        o.put("dateKey", day.dateKey)
+        day.timezone?.let { o.put("timezone", it) }
+        o.put("timings", timings)
+        o.put("hijri", day.hijri)
+        o.put("dateReadable", day.date)
+        o.put("gov", day.gov)
         // parseDay reads method.id and method.name back out, so the writer has to put them in, or the method
         // line goes blank on the first launch after a cache restore.
-        val method = if (day.methodId != null) ",\"method\":{\"id\":${day.methodId},\"name\":\"${day.methodName}\"}" else ""
-        val hl = if (day.highLatitude.isNotBlank()) ",\"highLatitude\":\"${day.highLatitude}\"" else ""
-        val warn = if (day.timeWarning.isNotBlank()) ",\"timeWarning\":\"${day.timeWarning}\"" else ""
-        return "{\"dateKey\":\"${day.dateKey}\",$tz\"timings\":{$timingsJson},\"hijri\":\"${day.hijri}\",\"dateReadable\":\"${day.date}\"," +
-            "\"gov\":\"${day.gov}\"$method$hl$warn}"
+        if (day.methodId != null) {
+            o.put("method", JSONObject().put("id", day.methodId).put("name", day.methodName))
+        }
+        if (day.highLatitude.isNotBlank()) o.put("highLatitude", day.highLatitude)
+        if (day.timeWarning.isNotBlank()) o.put("timeWarning", day.timeWarning)
+        return o.toString()
     }
 
     /**
@@ -154,10 +165,14 @@ object WorshipCache {
     ) {
         if (days.isEmpty()) return
         val sorted = days.sortedBy { it.dateKey }
-        if (snapshot != null) kv.set(SNAPSHOT_KEY, dayJson(snapshot))
+        // Build both payloads before writing either, so a failure cannot
+        // leave a new snapshot beside a stale calendar (or no widget push).
+        val snapshotJson = snapshot?.let { dayJson(it) }
         val array = JSONArray()
         for (day in sorted) array.put(JSONObject(dayJson(day)))
-        kv.set(CALENDAR_KEY, array.toString())
+        val calendarJson = array.toString()
+        if (snapshotJson != null) kv.set(SNAPSHOT_KEY, snapshotJson)
+        kv.set(CALENDAR_KEY, calendarJson)
         push(sorted, snapshot)
     }
 }

@@ -16,6 +16,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -26,7 +27,7 @@ import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.transit.DateFormat
 import eg.rafeeq.app.transit.JMap
 import eg.rafeeq.app.transit.RoutePrice
-import eg.rafeeq.app.transit.TransportPriceAssets
+import eg.rafeeq.app.transit.TransportPriceStore
 import eg.rafeeq.app.transit.TransportPriceSource
 import eg.rafeeq.app.transit.TransportPrices
 import eg.rafeeq.app.ui.kit.ErrorStateCompact
@@ -58,7 +59,7 @@ fun TransportPricesPanel(
     val ctx = LocalContext.current
     // The failure copy already said «جرّب تاني» with nothing to press, so the retry it promises is now real.
     var reload by remember { mutableStateOf(0) }
-    val src = source ?: remember(ctx, reload) { TransportPriceAssets.load(ctx) }
+    val src = source ?: remember(ctx, reload) { TransportPriceStore.load(ctx) }
     // Production (no injected source): the index read/parse runs on IO via
     // produceState, never on Main at first entry. An injected source
     // (screenshot tests / fakes) stays synchronous so a shot renders the
@@ -86,7 +87,7 @@ fun TransportPricesPanel(
     val index = indexResult.getOrNull()
     if (index == null) {
         // No snapshot to date the panel with, so there is no dated summary to show: the failure stands alone, with its retry.
-        RfCard { ErrorStateCompact(TransportPrices.INDEX_FAILED, onRetry = { reload++ }) }
+        RfCard { ErrorStateCompact(TransitServicesChrome.tr(TransportPrices.INDEX_FAILED), onRetry = { reload++ }) }
         return
     }
     Border {
@@ -186,26 +187,26 @@ fun TransportPricesView(
         if (mode == "bus" && busDates.size > 1) {
             SelectField(
                 busDates, busDate.orEmpty(), { onBusDate(it) },
-                { if (it.isEmpty()) TransitServicesChrome.tr("يوم السفر") else DateFormat.ar(it) }, Modifier.fillMaxWidth()
+                { if (it.isEmpty()) TransitServicesChrome.tr("يوم السفر") else DateFormat.dmy(it) }, Modifier.fillMaxWidth()
             )
         }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             SelectField(
                 origins.map { it.origin }, from, onFrom,
-                { if (it.isEmpty()) TransportPrices.FROM else it }, Modifier.weight(1f)
+                { if (it.isEmpty()) TransitServicesChrome.tr(TransportPrices.FROM) else TransitServicesChrome.tr(it) }, Modifier.weight(1f)
             )
             // Legacy renders the destination picker disabled until an origin is picked; a disabled dropdown in this
             // kit would still open, so it appears once there is something to choose from.
             // The new index carries no per-origin destinations, so the list is derived from the loaded rows.
             if (from.isNotEmpty()) SelectField(
                 TransportPrices.destinations(rows), to, onTo,
-                { if (it.isEmpty()) TransportPrices.TO else it }, Modifier.weight(1f)
+                { if (it.isEmpty()) TransitServicesChrome.tr(TransportPrices.TO) else TransitServicesChrome.tr(it) }, Modifier.weight(1f)
             )
         }
-        if (entry != null && rowsFailed) ErrorStateCompact(TransportPrices.ROWS_FAILED, onRetry)
-        if (from.isNotEmpty() && to.isNotEmpty() && rows != null && shown.isEmpty()) Muted(TransportPrices.EMPTY)
+        if (entry != null && rowsFailed) ErrorStateCompact(TransitServicesChrome.tr(TransportPrices.ROWS_FAILED), onRetry)
+        if (from.isNotEmpty() && to.isNotEmpty() && rows != null && shown.isEmpty()) Muted(TransitServicesChrome.tr(TransportPrices.EMPTY))
         shown.take(limit).forEach { r -> TransportPriceRow(mode, r) }
-        if (shown.size > limit) SmallButton(TransportPrices.more(shown.size - limit), onMore)
+        if (shown.size > limit) SmallButton(TransitServicesChrome.tr("اعرض أكتر ({n})", mapOf("n" to (shown.size - limit))), onMore)
     }
 }
 
@@ -225,8 +226,14 @@ private fun TransportPriceRow(mode: String, r: JMap) {
                 }
             }
             val priceLabel = RoutePrice.routePriceLabel(r)
-            if (priceLabel.isNotEmpty()) {
-                Amber(priceLabel)
+            // Seat chip beside the price; hidden when the row carries no
+            // seatsAvailable (null), «آخر مقاعد» under 10, «مفيش مقاعد» at 0.
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                if (priceLabel.isNotEmpty()) Amber(priceLabel, Modifier.weight(1f, fill = false))
+                SeatsChip(TransportPrices.seatsAvailable(r))
             }
         }
     }
