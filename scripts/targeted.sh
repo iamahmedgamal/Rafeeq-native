@@ -43,21 +43,21 @@ shot_station() { # shot_station <sheet-name> <search-name> <sheet-regex> <result
   for _t in 1 2 3; do
     dump
     tapclass EditText >/dev/null 2>&1 || true; sleep 1
-    # «بنها» مش «شبرا»: شبرا مش من الـ٣٩ محطة القابلة للحجز أصلاً، فالقايمة كانت صح وهي فاضية والبروب
-    # هو اللي كان غلط (رن 50495848238). بنها موجودة (BANHA · 5194) وبتثبت نفس الحاجة: لاتيني يطلّع عربي.
-    adb shell input text "banha" >/dev/null 2>&1 || true
+    # «القاهرة» مش «بنها»: بعد شريط المحافظات (19 Dec) قايمة المحطات بقت تفتح على محافظات، و«بنها» ما ظهرتش
+    # في آخر رن فالسطر ده بقى أحمر. القاهرة أول المحطات الـ٣٩ وبتحقق نفس الحاجة: لاتيني يطلّع عربي.
+    adb shell input text "cairo" >/dev/null 2>&1 || true
     sleep 2; dump
     if ! grep -qE 'اكتب اسم المحطة|Type the station name|Type a station name' /tmp/ui.xml; then typed=1; break; fi
     log "$2: الخانة لسه فاضية بعد المحاولة $_t"
     for _i in 1 2 3 4 5 6 7 8; do adb shell input keyevent KEYCODE_DEL >/dev/null 2>&1 || true; done
     sleep 1
   done
-  [ "$typed" = 1 ] && log "$2: الخانة استلمت banha" || log "$2: الكتابة ما ثبتتش"
+  [ "$typed" = 1 ] && log "$2: الخانة استلمت cairo" || log "$2: الكتابة ما ثبتتش"
   sleep 3; dump
-  if ! tapfirst 'بنها|Banha|BANHA' 0; then
+  if ! tapfirst 'القاهرة|Cairo|QAHIRA' 0; then
     for _i in 1 2 3 4 5 6; do adb shell input keyevent KEYCODE_DEL >/dev/null 2>&1 || true; done
     sleep 2; dump
-    for _i in 1 2 3 4; do if tapfirst 'بنها|Banha|BANHA' 0; then break; fi; adb shell input swipe 585 1700 585 1000 300 >/dev/null 2>&1; sleep 2; dump; done
+    for _i in 1 2 3 4; do if tapfirst 'القاهرة|Cairo|QAHIRA' 0; then break; fi; adb shell input swipe 585 1700 585 1000 300 >/dev/null 2>&1; sleep 2; dump; done
   fi
   sleep 4
   probe "$2" "$4" 15 || true
@@ -66,7 +66,9 @@ shot_station() { # shot_station <sheet-name> <search-name> <sheet-regex> <result
 # ٧٠ فورم المصروفات: زرار «أضف» بتاع التصنيف المخصص (عيب «أضف» المقطوع، ١٩ ديسمبر).
 shot_expenses_form() {
   restart_home
-  tapx 'المصروفات|Expenses' >/dev/null 2>&1 || tapfirst 'المصروفات|Expenses' >/dev/null 2>&1 || true
+  # The expenses card is half the width inside the two-card row now, and its label is «مصروفات» (19 Dec): the tap
+  # goes to the card by its accessibility label, and the free-text fallback covers the English build.
+  tapdesc 'المصروفات|Expenses' >/dev/null 2>&1 || tapx 'المصروفات|Expenses' >/dev/null 2>&1 || tapfirst '^مصروفات$|^Expenses$' >/dev/null 2>&1 || true
   sleep 4; dump
   for _i in 1 2 3 4 5 6 7 8; do
     grep -qE 'إضافة تصنيف مخصص|Add a custom category' /tmp/ui.xml && break
@@ -80,8 +82,16 @@ shot_date_picker() {
   restart_home; transit_home || true
   if chip_tap 'سوبر جيت|SuperJet'; then
     sleep 5
-    tapx 'يوم السفر|Travel date' >/dev/null 2>&1 || tapfirst 'يوم السفر|Travel date' >/dev/null 2>&1 || true
+    # The chip's own text is the label, and after 19 Dec that label reads «النهارده» when the day is today. Both are
+    # tried, plus the chip's container, because the tap on the label alone did not open the dialog.
+    tapx 'يوم السفر|Travel date|النهارده|Today' >/dev/null 2>&1 || tapfirst 'يوم السفر|Travel date|النهارده|Today' >/dev/null 2>&1 || true
     sleep 3
+    dump
+    if ! grep -qE 'اختر|تاريخ|Select date|December|ديسمبر' /tmp/ui.xml; then
+      log "71-date-picker: الديالوج مافتحش من أول ضغطة — بنجرب على سطر الشريحة كلها"
+      tapfirst 'يوم السفر|Travel date|النهارده|Today' 900 >/dev/null 2>&1 || true
+      sleep 3
+    fi
     probe 71-date-picker 'تاريخ|ديسمبر|Select date|December' 15 || true
   else
     log "PROBE FAILED 71-date-picker: شريحة سوبر جيت مش ظاهرة"
@@ -103,12 +113,12 @@ fabcheck 60b-home-en
 # المواصلات: سوبر جيت وشيت المحطة، بالعربي.
 set_lang dark ar
 shot_superjet 43-superjet 'سوبر جيت والشركات'
-shot_station 44-station-sheet 44b-station-search 'اكتب اسم المحطة' 'بنها'
+shot_station 44-station-sheet 44b-station-search 'اكتب اسم المحطة' 'القاهرة|Cairo'
 
 # ونفس الاتنين بالإنجليزي.
 set_lang dark en
 shot_superjet 43b-superjet-en 'SuperJet and companies'
-shot_station 44c-station-sheet-en 44d-station-search-en 'Type the station name' 'Banha|بنها'
+shot_station 44c-station-sheet-en 44d-station-search-en 'Type the station name' 'Cairo|القاهرة'
 
 # المصروفات ومنتقي التاريخ — بنود دفعة ١.
 set_lang dark ar

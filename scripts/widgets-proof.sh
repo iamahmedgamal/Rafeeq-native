@@ -129,6 +129,22 @@ type_text() { # type_text <text> [tries] — ASCII only (input text cannot carry
   done
   return 1
 }
+tapdesc() { # tapdesc <regex> — الضغط بالـcontent-desc: الكارت بقى نص عرض وملوش نص حر فريد
+  local xy; xy=$(python3 - /tmp/ui.xml "$1" <<'PYDESC'
+import re, sys, xml.etree.ElementTree as ET
+root = ET.parse(sys.argv[1]).getroot()
+for n in root.iter('node'):
+    d = (n.get('content-desc') or '').strip()
+    if not d or not re.search(sys.argv[2], d):
+        continue
+    m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
+    if not m:
+        continue
+    x1, y1, x2, y2 = map(int, m.groups())
+    print((x1 + x2) // 2, (y1 + y2) // 2)
+    break
+PYDESC
+); [ -n "${xy:-}" ] || return 1; set -- $xy; adb shell input tap "$1" "$2"; }
 tapfirst() { # tapfirst <regex> [min-y]
   local xy; xy=$(python3 - /tmp/ui.xml "$1" "${2:-0}" <<'PYTAPFIRST'
 import re, sys, xml.etree.ElementTree as ET
