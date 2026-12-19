@@ -207,6 +207,12 @@ fun VaultScreen(
                     MutedText(
                         VaultChrome.tr(VaultChrome.tr("المستند بيتحفظ على جهازك مشفّر بالرقم السري ده، ومش بيترفع على سيرفرات رفيق إلا لو فعّلت النسخة السحابية المشفّرة بنفسك. من غير الرقم السري مفيش مستند بيتحفظ في الخزنة."))
                     )
+                    // The two questions the review said the paragraph has to answer (19 Dec): where it is kept (above)
+                    // and what happens if the phone is lost or the PIN is forgotten. No promise the app cannot keep:
+                    // the PIN is not recoverable, and the encrypted backup is the only way back.
+                    MutedText(
+                        VaultChrome.tr(VaultChrome.tr("لو نسيت الرقم السري أو ضاع الموبايل، مفيش طريقة نفتح المستندات: رفيق مش بيحتفظ بالرقم ومش بيقدر يستعيده. الطريق الوحيد للرجوع هو النسخة الاحتياطية المشفّرة لو كنت فعّلتها، وبتتفتح بنفس الرقم السري اللي انت حافظ عليه."))
+                    )
                     MutedText(VaultChrome.tr("عيّن رقم سري للخزنة"))
                     OutlinedTextField(
                         value = pin,
