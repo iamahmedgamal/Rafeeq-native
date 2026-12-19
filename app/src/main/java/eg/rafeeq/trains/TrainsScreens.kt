@@ -155,6 +155,16 @@ private fun timeOf(iso: String): String = runCatching {
     OffsetDateTime.parse(iso).atZoneSameInstant(CAIRO_ZONE).format(TIME_FORMAT)
 }.getOrDefault("—")
 
+/**
+ * «8:00 ص» / «10:30 م»: the clock a person reads on a ticket, not the 24-hour one (Muse, 19 Dec, on the
+ * compact transit mock). The Arabic marker is the app's own: ص before noon, م after it.
+ */
+private fun timeOf12(iso: String): String = runCatching {
+    val t = OffsetDateTime.parse(iso).atZoneSameInstant(CAIRO_ZONE)
+    val h12 = if (t.hour % 12 == 0) 12 else t.hour % 12
+    "%d:%02d %s".format(h12, t.minute, if (t.hour < 12) "ص" else "م")
+}.getOrDefault("—")
+
 private fun isNextDay(train: Train): Boolean {
     val dep = runCatching { OffsetDateTime.parse(train.departIso).toLocalDate() }.getOrNull()
     val arr = runCatching { OffsetDateTime.parse(train.arriveIso).toLocalDate() }.getOrNull()
@@ -843,31 +853,23 @@ fun TrainCard(train: Train, viewModel: TrainsViewModel) {
                 run {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(ltr(timeOf(train.departIso)), fontSize = RafeeqType.display, lineHeight = RafeeqType.lineHeight(RafeeqType.display), fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                            Text(ltr(timeOf12(train.departIso)), fontSize = RafeeqType.display, lineHeight = RafeeqType.lineHeight(RafeeqType.display), fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                             Text(TransitServicesChrome.tr("قيام"), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.mutedText)
                         }
                         Text(if (LocalLayoutDirection.current == LayoutDirection.Rtl) " ← " else " → ", fontSize = RafeeqType.heading, lineHeight = RafeeqType.lineHeight(RafeeqType.heading), color = p.mutedText)
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(ltr(timeOf(train.arriveIso)), fontSize = RafeeqType.display, lineHeight = RafeeqType.lineHeight(RafeeqType.display), fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                            Text(ltr(timeOf12(train.arriveIso)), fontSize = RafeeqType.display, lineHeight = RafeeqType.lineHeight(RafeeqType.display), fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                             Text(TransitServicesChrome.tr("وصول"), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.mutedText)
                         }
                     }
                 }
-                Box(
-                    Modifier.clip(RoundedCornerShape(999.dp))
-                        .background(p.statusBadgeFill)
-                        .border(1.dp, p.statusBadgeBorder, RoundedCornerShape(999.dp))
-                        .padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.xs),
-                ) {
-                    Text(
-                        TransitServicesChrome.tr("قطار {number}", mapOf("number" to ltr(train.number))),
-                        fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = p.statusBadgeText,
-                        maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    )
-                }
             }
+            // One title, the way the results line above it reads (Muse, 19 Dec): «قطار 2025 · القاهرة ←
+            // الإسكندرية». The number used to sit in its own pill and the route on the line under it, so the
+            // card opened with two competing labels for the same train.
             Text(
-                TransitServicesChrome.tr("{from} ← {to}", mapOf("from" to train.from.displayName(), "to" to train.to.displayName())) +
+                TransitServicesChrome.tr("قطار {number}", mapOf("number" to ltr(train.number))) + " · " +
+                    TransitServicesChrome.tr("{from} ← {to}", mapOf("from" to train.from.displayName(), "to" to train.to.displayName())) +
                     (if (isNextDay(train)) TransitServicesChrome.tr(" (وصول اليوم التالي)") else "") +
                     " · ${durationAr(train.durationMin)}",
                 fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold,
@@ -883,23 +885,20 @@ fun TrainCard(train: Train, viewModel: TrainsViewModel) {
             // read as three different tickets for one train. The card says the cheapest fare and names the
             // classes beside it; the class-by-class breakdown stays where a person chooses a class - the
             // seats panel on the booking side - and the card no longer carries a seat bar at all.
+            // «الأولى 500 ج.م · التانية 300 ج.م» (Muse, 19 Dec): the class name comes first and the price
+            // after it, in the same order for every class. The old line put the fare in one column and the
+            // class names in another, and RTL read them as two different tickets.
             run {
-                val fares = train.classes.mapNotNull { it.fareEgp }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        if (fares.isEmpty()) TransitServicesChrome.tr("السعر على الموقع")
-                        else TransitServicesChrome.tr("من {fare} ج.م", mapOf("fare" to ltr(fares.min().toInt().toString()))),
-                        fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body),
-                        fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    )
-                    if (train.classes.isNotEmpty()) {
-                        Text(
-                            train.classes.joinToString(" · ") { TransitServicesChrome.tr(EnrStations.classAr(it.code)) },
-                            fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
-                            color = p.mutedText, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                }
+                val priced = train.classes.filter { it.fareEgp != null }
+                Text(
+                    if (priced.isEmpty()) TransitServicesChrome.tr("السعر على الموقع")
+                    else priced.joinToString(" · ") {
+                        TransitServicesChrome.tr(EnrStations.classAr(it.code)) + " " +
+                            ltr(TransitServicesChrome.tr("{fare} ج.م", mapOf("fare" to it.fareEgp!!.toInt())))
+                    },
+                    fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body),
+                    fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                )
             }
             // Instinct 2026-12-09, answer 4: the SOURCE date under the price,
             // plus our reading date. The live booking API states no fare date,

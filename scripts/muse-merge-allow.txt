@@ -396,3 +396,5 @@ app/src/main/java/eg/rafeeq/app/assistant/DmyTime.kt
 app/src/main/java/eg/rafeeq/app/profile/ProfileSheets.kt
 app/src/main/java/eg/rafeeq/app/pro/SubscriptionLogic.kt
 app/src/test/java/eg/rafeeq/app/SubscriptionLogicTest.kt
+# Train card, Muse's three corrections on the compact mock (19 Dec): 12-hour clock, one title
+# «قطار 2025 · القاهرة ← الإسكندرية», and «الأولى 500 ج.م · التانية 300 ج.م» in one order.
