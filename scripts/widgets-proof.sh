@@ -1735,6 +1735,28 @@ sleep 3; dump
 probe 104-checklist-half-en "You've prepared 5 of 7" 15 'Documents' || true
 log "done"
 }
+# ============ ١١) حالات الخدمات (١٩ ديسمبر) ============
+# ١٨ خدمة و٥٩ حالة اتوصلوا من الويب. اللقطة بتثبت حاجتين: خدمة كانت من غير حالات بقى عندها
+# «اختار حالتك»، وإن اختيار حالة بيكشف أوراقها وخطواتها ورسومها. شهادة الميلاد كانت من غير حالات.
+caseflows_phase() {
+case_one() { # case_one <lang> <name-prefix> <service-name> <picker-text> <docs-text> <label>
+  set_lang dark "$1"
+  restart_home
+  navtab paper
+  sleep 3; clear_overlays || true
+  tapscroll "$3" >/dev/null 2>&1 || true
+  sleep 3; dump
+  tapx "^$3$" >/dev/null 2>&1 || tap "$3" >/dev/null 2>&1 || true
+  sleep 4; clear_overlays || true
+  probe "$2-picker-$1" "$4" 20 "$3" || true
+  tapfirst "^$6" 0 >/dev/null 2>&1 || true
+  sleep 4; dump
+  probe "$2-reveal-$1" "$5" 20 "$6" || true
+}
+case_one ar 110-case "شهادة الميلاد المميكنة" 'اختار حالتك' 'الأوراق المطلوبة' 'مولود جديد'
+case_one en 112-case "شهادة الميلاد المميكنة" 'Choose your situation' 'Required Documents' 'مولود جديد'
+log "done"
+}
 case "${PHASE:-all}" in
   day) day_phase ;;
   mushaf) mushaf_phase ;;
@@ -1747,6 +1769,7 @@ case "${PHASE:-all}" in
   diag) diag_sources_phase ;;
   diag2) diag2_phase ;;
   checklist) checklist_phase ;;
+  caseflows) caseflows_phase ;;
   *) day_phase; mushaf_phase; night_phase; english_phase; sheets_phase ;;
 esac
 # أي لقطة من غير ختم (00-first-run بتيجي من الوركفلو قبل السكربت، وwproof-card-before بتتصوّر في نقطة
