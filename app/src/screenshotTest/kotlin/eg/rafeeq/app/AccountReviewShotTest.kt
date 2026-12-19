@@ -63,7 +63,7 @@ class AccountReviewShotTest {
     @Test fun profileDelete() = both("acct_profile_delete", 1420) { profile()() }
     @Test fun editProfile() = both("acct_edit") {
         PfSheetPanel("تعديل البروفايل", {}, scrollable = false) {
-            EditProfileBody(ProfileDraft("اسم تجريبي", "sample_user", "av_1", "default", "unspecified", ""), false, false, "") {}
+            EditProfileBody(ProfileDraft("اسم تجريبي", "sample_user", "av_1", "default", "unspecified", ""), false, false, "", onSave = {})
         }
     }
     @Test fun proTools() = both("acct_pro", 700) {
