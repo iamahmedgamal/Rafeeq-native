@@ -34,7 +34,7 @@ class LrtCalculatorDataTest {
         val merged = eg.rafeeq.app.datapacks.DataPacks.mergeInstalledText(bundled().toString(), live, "transitData")
         val data = TransitData(eg.rafeeq.app.transit.T.jmap(eg.rafeeq.app.transit.MiniJson.parse(merged)))
         assertTrue("the three networks must survive the live pack", data.lrtAndMonorail.size >= 3)
-        assertTrue("metro lines must survive the live pack", data.metroLines.keys().hasNext())
+        assertTrue("metro lines must survive the live pack", data.metroLines.isNotEmpty())
         val route = data.solveLrtOrMonorailRoute("lrt", "عدلي منصور", "مدينة الفنون والثقافة")
         assertNotNull("the calculator must still solve on the live pack shape", route)
         assertNotNull("with a fare, not just a station count", route?.fare)
@@ -45,7 +45,7 @@ class LrtCalculatorDataTest {
             val merged = eg.rafeeq.app.datapacks.DataPacks.mergeInstalledText(bundled().toString(), bad, "transitData")
             val data = TransitData(eg.rafeeq.app.transit.T.jmap(eg.rafeeq.app.transit.MiniJson.parse(merged)))
             assertTrue("pack '$bad' must not remove the networks", data.lrtAndMonorail.size >= 3)
-            assertTrue("pack '$bad' must not remove the metro", data.metroLines.keys().hasNext())
+            assertTrue("pack '$bad' must not remove the metro", data.metroLines.isNotEmpty())
         }
     }
 
