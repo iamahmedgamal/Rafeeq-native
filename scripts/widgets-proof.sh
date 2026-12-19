@@ -1171,7 +1171,14 @@ longpress() { local xy; xy=$(python3 scripts/tap-label.py /tmp/ui.xml "$@" 2>/de
 # بخطة بديلة مجرّبة في نفس الوركفلو: monkey -p ... LAUNCHER (هي اللي بتفتح 00-first-run).
 # الفتح بـmonkey مش بـam start: نفس الطريقة اللي الوركفلو بيفتح بيها 00-first-run، وبتنجح كل مرة.
 # رن 50347661325 (دلتا): products_sheet رجع بفشل والشاشة كانت اللانشر — التطبيق ما فتحش من am start.
-restart_home() { adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1; adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; sleep 10; clear_overlays || true; }
+restart_home() {
+  adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+  adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1; sleep 10
+  # Which activity is actually resumed after the relaunch — the log has to say whether the app came back or
+  # the launcher did (19 Dec: five phases found the app drawer instead of the app).
+  log "resumed after restart: $(adb shell dumpsys activity activities 2>/dev/null | grep -iE 'mResumedActivity|topResumedActivity' | head -1 | tr -d '\r')"
+  clear_overlays || true
+}
 
 # 81: المصادر — «حسابي» ← «مصادر المعلومات»
 restart_home
@@ -1683,6 +1690,9 @@ PYCHK
 checklist_phase() {
 set_lang dark ar
 restart_home
+# أول شاشة حقيقية بعد ما شيت أول تشغيل يتقفل — عشان يبان إن الهوم بيترسم ولا الشيت فوق شاشة فاضية
+shot 001-home-after-sheet
+keep 001-home-after-sheet
 navtab paper
 sleep 3; clear_overlays || true
 tapscroll "قائمة الأوراق" >/dev/null 2>&1 || true
@@ -1831,6 +1841,9 @@ sleep 3; dump
 tapfirst '^[\u0600-\u06FF][^|]{4,}$' 620 >/dev/null 2>&1 || true
 sleep 3; clear_overlays || true
 probe 142-paper-where-en 'Where it comes from' 18 'How it is issued|How much' || true
+# الكراش قبل أي تفسير: لو التطبيق بيموت، اللوج هو الدليل مش التخمين.
+adb logcat -d -b crash 2>&1 | tail -80 > "$OUT/logcat-crash.txt" || true
+adb logcat -d 2>/dev/null | grep -iE "rafeeq|AndroidRuntime|FATAL" | tail -120 > "$OUT/logcat-app.txt" || true
 log "done"
 }
 case "${PHASE:-all}" in
