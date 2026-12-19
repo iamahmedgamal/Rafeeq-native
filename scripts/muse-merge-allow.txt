@@ -473,3 +473,4 @@ app/src/test/java/eg/rafeeq/app/worship/ArabicNumeralsTest.kt  # تكرار لـ
 app/src/screenshotTest/kotlin/eg/rafeeq/app/LaneDFSurfaceShots2.kt  # import لملف QrCode المحذوف — اتشال
 app/src/test/java/eg/rafeeq/app/core/ArabicDigitsTest.kt  # سطر التكرار اللي كان بينادي ArabicNumerals — اتشال
 app/src/test/java/eg/rafeeq/app/transit/ui/BusSectionsTest.kt  # تست لدوال (busLineRowAr/busStopRowAr) مش مستخدمة في التطبيق — اتحذف مع الملف
+app/src/test/resources/community_fx.json  # نصوص خطأ الفيد بالعربي بدل كود المزوّد (قرار الأب 19 ديسمبر)
