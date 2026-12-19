@@ -12,8 +12,6 @@ import android.view.View
 import android.widget.RemoteViews
 import eg.rafeeq.app.R
 import eg.rafeeq.app.i18n.WorshipChrome
-import eg.rafeeq.app.lanes.KvWorship
-import eg.rafeeq.app.storage.PrefsStore
 import eg.rafeeq.app.worship.WorshipData
 import eg.rafeeq.app.worship.ui.ListenPlayback
 import eg.rafeeq.app.worship.ui.ListenPlaybackService
@@ -76,8 +74,8 @@ class RadioWidgetProvider : AppWidgetProvider() {
         const val PREFS = "rafeeq_widget_radio"
         private const val KEY_PENDING_AT = "pendingAt"
         private const val KEY_FAILED = "failed"
-        private const val KEY_SURAH = "rafeeq_listen_surah"
-        private const val KEY_RECITER = "rafeeq_listen_reciter"
+        /** The stream that last worked, so the next tap starts there instead of at server one. */
+        private const val KEY_SERVER = "server"
 
         private const val ACTION_TOGGLE = "eg.rafeeq.app.widget.RADIO_TOGGLE"
         private const val ACTION_TICK = "eg.rafeeq.app.widget.RADIO_TICK"
@@ -122,7 +120,6 @@ class RadioWidgetProvider : AppWidgetProvider() {
                 liveTitle = ListenPlayback.title,
                 loading = loading,
                 failed = prefs.getString(KEY_FAILED, "").orEmpty(),
-                surahName = selectedSurahName(context),
                 positionMs = if (live && !radio) player?.positionMs ?: 0L else 0L,
                 durationMs = if (live && !radio) player?.durationMs ?: 0L else 0L
             )
@@ -141,10 +138,6 @@ class RadioWidgetProvider : AppWidgetProvider() {
 
             when (frame.indicator) {
                 RadioWidgetIndicator.NONE -> views.setViewVisibility(R.id.widget_radio_progress, View.GONE)
-                RadioWidgetIndicator.LIVE -> {
-                    views.setViewVisibility(R.id.widget_radio_progress, View.VISIBLE)
-                    views.setProgressBar(R.id.widget_radio_progress, RadioWidgetLogic.BAR_MAX, 0, true)
-                }
                 RadioWidgetIndicator.PROGRESS -> {
                     views.setViewVisibility(R.id.widget_radio_progress, View.VISIBLE)
                     views.setProgressBar(R.id.widget_radio_progress, RadioWidgetLogic.BAR_MAX, frame.progress, false)
@@ -181,17 +174,6 @@ class RadioWidgetProvider : AppWidgetProvider() {
             RadioWidgetAction.PLAY -> WorshipChrome.tr("تشغيل")
         }
 
-        /** The surah «الاستماع» has selected, or empty when the store holds nothing usable. */
-        private fun selectedSurahName(context: Context): String {
-            val kv = try {
-                KvWorship(PrefsStore(context.applicationContext))
-            } catch (_: Exception) {
-                return ""
-            }
-            val number = (kv.get(KEY_SURAH)?.toIntOrNull() ?: 1).coerceIn(1, 114)
-            return WorshipData.SURAHS.getOrNull(number - 1)?.name.orEmpty()
-        }
-
         private fun toggle(context: Context) {
             val prefs = prefs(context)
             if (ListenPlayback.playing) {
@@ -213,43 +195,41 @@ class RadioWidgetProvider : AppWidgetProvider() {
         }
 
         /**
-         * Starts the selected surah through the player and service the app itself uses. Every
-         * outcome lands back in the widget: prepared → playing, a reported error → that line,
-         * a finished surah → back to the idle card (the player reports completion as an empty
-         * message, the same way the screen clears itself).
+         * Starts the Cairo live stream through the player and service the app itself uses, and
+         * walks the same server list the screen walks: one dead edge host must not make the card
+         * look broken. Every outcome lands back in the widget — prepared → playing, the last
+         * server's error → that line, a dropped stream → the idle card again.
          */
         private fun play(context: Context) {
+            val server = prefs(context).getInt(KEY_SERVER, 0).coerceIn(0, WorshipData.RADIO_FALLBACKS.size - 1)
+            playRadio(context, server, WorshipData.RADIO_FALLBACKS.size)
+        }
+
+        private fun playRadio(context: Context, server: Int, attemptsLeft: Int) {
             val prefs = prefs(context)
-            val kv = try {
-                KvWorship(PrefsStore(context.applicationContext))
-            } catch (error: Exception) {
-                fail(context, WorshipChrome.tr("تعذر قراءة إعدادات الاستماع"))
-                return
-            }
-            val reciter = kv.get(KEY_RECITER)
-                ?.takeIf { id -> WorshipData.RECITERS.any { it.id == id } }
-                ?: WorshipData.RECITERS.first().id
-            val surah = (kv.get(KEY_SURAH)?.toIntOrNull() ?: 1).coerceIn(1, 114)
-            val name = WorshipData.SURAHS.getOrNull(surah - 1)?.name.orEmpty()
-            val url = WorshipData.surahAudioUrl(reciter, surah)
-            if (url == null) {
-                fail(context, WorshipChrome.tr("التلاوة الكاملة مش متاحة للقارئ ده حالياً. جرّب قارئ تاني."))
-                return
-            }
-            prefs.edit().putLong(KEY_PENDING_AT, SystemClock.elapsedRealtime()).putString(KEY_FAILED, "").apply()
+            val name = WorshipChrome.tr(RadioWidgetLogic.RADIO_NAME)
+            prefs.edit()
+                .putLong(KEY_PENDING_AT, SystemClock.elapsedRealtime())
+                .putString(KEY_FAILED, "")
+                .putInt(KEY_SERVER, server)
+                .apply()
             val player = ListenPlayback.obtain(context)
             player.play(
-                url, name,
+                WorshipData.RADIO_FALLBACKS[server], name,
                 onError = { message ->
-                    prefs.edit()
-                        .putLong(KEY_PENDING_AT, 0L)
-                        .putString(KEY_FAILED, message)
-                        .apply()
-                    refreshAll(context)
+                    if (message.isNotEmpty() && attemptsLeft > 1) {
+                        playRadio(context, (server + 1) % WorshipData.RADIO_FALLBACKS.size, attemptsLeft - 1)
+                    } else {
+                        prefs.edit()
+                            .putLong(KEY_PENDING_AT, 0L)
+                            .putString(KEY_FAILED, message)
+                            .apply()
+                        refreshAll(context)
+                    }
                 },
                 onPrepared = {
                     prefs.edit().putLong(KEY_PENDING_AT, 0L).putString(KEY_FAILED, "").apply()
-                    ListenPlayback.mark(name, radio = false)
+                    ListenPlayback.mark(name, radio = true)
                     ListenPlaybackService.start(context, name)
                     refreshAll(context)
                 }
@@ -262,11 +242,6 @@ class RadioWidgetProvider : AppWidgetProvider() {
             ListenPlayback.player?.stop()
             ListenPlayback.clear()
             ListenPlaybackService.stop(context)
-            refreshAll(context)
-        }
-
-        private fun fail(context: Context, message: String) {
-            prefs(context).edit().putLong(KEY_PENDING_AT, 0L).putString(KEY_FAILED, message).apply()
             refreshAll(context)
         }
 

@@ -8,12 +8,13 @@ import org.junit.Test
 import java.io.File
 
 /**
- * The Quran widget's brain and its wiring, proved here rather than by reading it.
+ * The Quran-radio widget's brain and its wiring, proved here rather than by reading it.
  *
  * The frame tests cover what the card says for every state the player can be in; the wiring
- * tests guard the two defects this line has already shipped once — a widget that existed but
- * was never registered (so it never appeared in the picker), and a card that claimed a state
- * the audio was not in.
+ * tests guard the defects this line has already shipped once — a widget that existed but was
+ * never registered (so it never appeared in the picker), and a card that claimed a state the
+ * audio was not in. The indicator is a recitation's position and is never drawn for the live
+ * stream, which has no position to show.
  */
 class RadioWidgetTest {
 
@@ -29,31 +30,43 @@ class RadioWidgetTest {
         return file!!.readText()
     }
 
-    private fun idle() = RadioWidgetState(surahName = "الكهف")
-
-    @Test fun idleCardOffersTheSelectedSurah() {
-        val frame = RadioWidgetLogic.frame(idle())
-        assertEquals("الكهف", frame.name)
+    @Test fun theIdleCardOffersTheLiveStream() {
+        val frame = RadioWidgetLogic.frame(RadioWidgetState())
+        assertEquals("إذاعة القرآن الكريم من القاهرة", frame.name)
+        assertEquals("اضغط تشغّل البث", frame.sub)
         assertEquals(RadioWidgetAction.PLAY, frame.action)
-        assertEquals(RadioWidgetIndicator.NONE, frame.indicator)
         assertEquals(RadioWidgetLogic.GLYPH_PLAY, frame.glyph)
-        assertTrue(frame.sub.isNotBlank())
+        assertEquals(RadioWidgetIndicator.NONE, frame.indicator)
     }
 
     @Test fun aStartInFlightCanBeCancelled() {
-        val frame = RadioWidgetLogic.frame(RadioWidgetState(loading = true, surahName = "الكهف"))
+        val frame = RadioWidgetLogic.frame(RadioWidgetState(loading = true))
         assertEquals(RadioWidgetAction.CANCEL, frame.action)
         assertEquals(RadioWidgetLogic.GLYPH_CANCEL, frame.glyph)
-        // A sweep, not a position: nothing has been heard yet.
-        assertEquals(RadioWidgetIndicator.LIVE, frame.indicator)
+        assertEquals(RadioWidgetIndicator.NONE, frame.indicator)
         assertEquals(0, frame.progress)
+    }
+
+    @Test fun theLiveStreamNeverShowsAPositionBar() {
+        val frame = RadioWidgetLogic.frame(
+            RadioWidgetState(live = true, radio = true, liveTitle = RadioWidgetLogic.RADIO_NAME)
+        )
+        assertEquals(RadioWidgetLogic.RADIO_NAME, frame.name)
+        assertEquals(RadioWidgetAction.STOP, frame.action)
+        // A stream has no length: a bar here would be a bar that lies.
+        assertEquals(RadioWidgetIndicator.NONE, frame.indicator)
+        assertEquals(0, frame.progress)
+    }
+
+    @Test fun aLiveStreamWithoutATitleStillNamesTheRadio() {
+        val frame = RadioWidgetLogic.frame(RadioWidgetState(live = true, radio = true))
+        assertEquals("إذاعة القرآن الكريم من القاهرة", frame.name)
     }
 
     @Test fun aPlayingSurahShowsItsNameAndPosition() {
         val state = RadioWidgetState(
             live = true,
             liveTitle = "الكهف",
-            surahName = "الكهف",
             positionMs = 60_000,
             durationMs = 240_000
         )
@@ -64,30 +77,22 @@ class RadioWidgetTest {
         assertEquals(250, frame.progress)
     }
 
+    @Test fun aSurahWithNoKnownLengthShowsNoBarYet() {
+        val frame = RadioWidgetLogic.frame(RadioWidgetState(live = true, liveTitle = "الكهف"))
+        assertEquals(RadioWidgetIndicator.NONE, frame.indicator)
+        assertEquals(0, frame.progress)
+    }
+
     @Test fun aPositionPastTheEndNeverOverflowsTheBar() {
         val state = RadioWidgetState(live = true, positionMs = 300_000, durationMs = 240_000)
         assertEquals(RadioWidgetLogic.BAR_MAX, RadioWidgetLogic.progressOf(state))
     }
 
-    @Test fun aLiveStreamSweepsInsteadOfFilling() {
-        val frame = RadioWidgetLogic.frame(
-            RadioWidgetState(live = true, radio = true, liveTitle = RadioWidgetLogic.RADIO_NAME)
-        )
-        assertEquals(RadioWidgetLogic.RADIO_NAME, frame.name)
-        assertEquals(RadioWidgetAction.STOP, frame.action)
-        assertEquals(RadioWidgetIndicator.LIVE, frame.indicator)
-    }
-
-    @Test fun aLiveStreamWithoutATitleStillNamesTheRadio() {
-        val frame = RadioWidgetLogic.frame(RadioWidgetState(live = true, radio = true))
-        assertEquals("إذاعة القرآن الكريم من القاهرة", frame.name)
-    }
-
     @Test fun aFailureSaysWhatThePlayerSaid() {
         val frame = RadioWidgetLogic.frame(
-            RadioWidgetState(failed = "تعذر تشغيل التلاوة. تأكد من الإنترنت.", surahName = "الكهف")
+            RadioWidgetState(failed = "تعذر تشغيل البث حالياً — تأكد من الاتصال بالإنترنت وجرّب بعد شوية.")
         )
-        assertEquals("تعذر تشغيل التلاوة. تأكد من الإنترنت.", frame.sub)
+        assertEquals("تعذر تشغيل البث حالياً — تأكد من الاتصال بالإنترنت وجرّب بعد شوية.", frame.sub)
         assertEquals(RadioWidgetAction.PLAY, frame.action)
         assertEquals(RadioWidgetIndicator.NONE, frame.indicator)
     }
@@ -121,16 +126,15 @@ class RadioWidgetTest {
         assertTrue(layout.contains("@drawable/rafeeq_widget_progress"))
     }
 
-    @Test fun theProviderDrivesTheSamePlayerAndServiceAsTheApp() {
+    @Test fun theButtonStartsTheSameStreamAndPlayerTheAppUses() {
         val provider = read("src/main/java/eg/rafeeq/app/widget/RadioWidgetProvider.kt")
+        assertTrue(provider.contains("WorshipData.RADIO_FALLBACKS"))
         assertTrue(provider.contains("ListenPlayback.obtain"))
-        assertTrue(provider.contains("ListenPlayback.mark"))
+        assertTrue(provider.contains("radio = true"))
         assertTrue(provider.contains("ListenPlaybackService.start"))
         assertTrue(provider.contains("ListenPlaybackService.stop"))
-        assertTrue(provider.contains("WorshipData.surahAudioUrl"))
-        // The surah it plays is the one the screen selected, from the same keys.
-        assertTrue(provider.contains("\"rafeeq_listen_surah\""))
-        assertTrue(provider.contains("\"rafeeq_listen_reciter\""))
+        // The same server walk the screen does: one dead edge host must not look like a dead widget.
+        assertTrue(provider.contains("attemptsLeft"))
     }
 
     @Test fun aStopAnywhereReachesTheCard() {
