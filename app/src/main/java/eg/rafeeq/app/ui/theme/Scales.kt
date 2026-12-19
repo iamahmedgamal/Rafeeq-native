@@ -25,14 +25,29 @@ import androidx.compose.ui.unit.sp
  * corner radii, the 44dp tap target) are NOT spacing and stay literal.
  */
 object RafeeqType {
-    val caption = 12.sp
-    val body = 14.sp
-    val title = 16.sp
-    val heading = 20.sp
-    val display = 28.sp
+    /**
+     * The six steps Muse fixed on 19 Dec, and nothing else: Display 28 / Title 20 / Headline 17 / Body 15 /
+     * Label 13 / Caption 12. The names the screens already use keep their meaning — [heading] is Title and [title]
+     * is Headline — so the scale moves everywhere at once instead of one screen at a time. There is no seventh size:
+     * 11, 14, 16, 18 and 22 are not new sizes, they round to the nearest step for their role.
+     */
+    val caption = 12.sp   // 12/18 · 400 — a date, a source, a note
+    val label = 13.sp     // 13/20 · 600 — a button, a chip, a field label
+    val body = 15.sp      // 15/24 · 400 — body copy, service names
+    val title = 17.sp     // 17/24 · 600 — a card title, a section title
+    val heading = 20.sp   // 20/28 · 800 — a screen title, a departure or arrival time
+    val display = 28.sp   // 28/36 · 800 — the one hero number on a screen
 
-    /** Arabic line height for a size: 1.5x, so descenders and diacritics never collide. */
-    fun lineHeight(size: TextUnit): TextUnit = (size.value * 1.5f).sp
+    /** The line height Muse paired with each step, so Arabic never collides with itself. */
+    fun lineHeight(size: TextUnit): TextUnit = when (size.value) {
+        12f -> 18.sp
+        13f -> 20.sp
+        15f -> 24.sp
+        17f -> 24.sp
+        20f -> 28.sp
+        28f -> 36.sp
+        else -> (size.value * 1.5f).sp
+    }
 }
 
 object RafeeqSpacing {
