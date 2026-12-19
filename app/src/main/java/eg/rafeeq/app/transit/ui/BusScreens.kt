@@ -12,6 +12,7 @@ import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.clickable
@@ -77,8 +78,11 @@ import eg.rafeeq.app.transit.bus.BusTrip
 import eg.rafeeq.app.transit.bus.BusTripOrigin
 import eg.rafeeq.app.transit.bus.BusViewModel
 import eg.rafeeq.app.transit.bus.UnifiedBusPlace
+import eg.rafeeq.app.transit.bus.GovernoratePickData
 import eg.rafeeq.app.transit.bus.availability
+import eg.rafeeq.app.transit.bus.GovernoratePickData
 import eg.rafeeq.app.transit.bus.busPlaceLabel
+import eg.rafeeq.app.transit.bus.buildGovernorateIndex
 import eg.rafeeq.app.transit.bus.filterBusTripsByDepartAfter
 import eg.rafeeq.app.transit.bus.normaliseBusPlaceName
 import eg.rafeeq.app.ui.fusion.FusionPanel
@@ -589,8 +593,24 @@ private fun BusPlacePickerRow(
     val p = LocalRafeeq.current
     var expanded by rememberSaveable { mutableStateOf(false) }
     var query by rememberSaveable { mutableStateOf("") }
-    val matches = remember(query, options) {
-        if (query.isBlank()) options
+    // «محافظة ← مدينة» (Ahmed, 19 Dec): the governorate is a filter above the same list, not a second screen.
+    // The two tables are data with a source per row (see GovernoratePickData); a place no source places in a
+    // governorate stays in the list under «أماكن مش مربوطة» — it is never dropped, because a place that vanishes
+    // is a trip the rider cannot find.
+    val context = LocalContext.current
+    val governorateTables = remember(context) { GovernoratePickData.load(context) }
+    val governorateIndex = remember(options, governorateTables) {
+        buildGovernorateIndex(options, governorateTables.cityTable, governorateTables.highJetStops)
+    }
+    var governorate by rememberSaveable { mutableStateOf<String?>(null) }
+    val inGovernorate = remember(governorateIndex, governorate) {
+        governorate?.let { chosen ->
+            governorateIndex.citiesOf(chosen).flatMap { it.placeKeys }.toSet()
+        }
+    }
+    val unlinkedKeys = remember(governorateIndex) { governorateIndex.unlinked.flatMap { it.placeKeys }.toSet() }
+    val matches = remember(query, options, inGovernorate) {
+        val searched = if (query.isBlank()) options
         else {
             val normalized = normaliseBusPlaceName(query)
             val exact = options.filter { it.key == normalized }
@@ -600,6 +620,7 @@ private fun BusPlacePickerRow(
             }
             (exact + contains).distinctBy { it.key }
         }
+        if (inGovernorate == null) searched else searched.filter { it.key in inGovernorate }
     }
     val shown = matches.take(8)
     // The field is inside the screen's scrolling column, so an opened list is laid out BELOW the field and, for
@@ -668,6 +689,29 @@ private fun BusPlacePickerRow(
         }
         if (expanded) {
             Column(Modifier.padding(top = RafeeqSpacing.xs)) {
+                // Every governorate the operator lists reach, then «كل المحافظات» to clear the filter. The list is
+                // scrolled sideways rather than wrapped so the field and its rows stay on one screen.
+                Row(
+                    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs),
+                ) {
+                    TextButton(onClick = { governorate = null }) {
+                        Text(
+                            TransitServicesChrome.tr("كل المحافظات"),
+                            fontWeight = if (governorate == null) FontWeight.ExtraBold else FontWeight.Bold,
+                            fontSize = RafeeqType.caption,
+                        )
+                    }
+                    governorateIndex.governorates.forEach { group ->
+                        TextButton(onClick = { governorate = group.governorate }) {
+                            Text(
+                                group.governorate,
+                                fontWeight = if (governorate == group.governorate) FontWeight.ExtraBold else FontWeight.Normal,
+                                fontSize = RafeeqType.caption,
+                            )
+                        }
+                    }
+                }
                 OutlinedTextField(
                     value = query,
                     onValueChange = { query = it },
@@ -685,10 +729,15 @@ private fun BusPlacePickerRow(
                         .heightIn(max = 224.dp)
                         .verticalScroll(rememberScrollState()),
                 ) {
+                var unlinkedHeaderDrawn = false
                 shown.forEach { candidate ->
                     // A company's own station is a detail of its city, not a rival row: indented, with the
                     // city named on its caption line. Cities keep the full-width, unindented row.
                     val station = !candidate.isCity
+                    if (!unlinkedHeaderDrawn && governorate == null && candidate.key in unlinkedKeys) {
+                        unlinkedHeaderDrawn = true
+                        BusMuted(TransitServicesChrome.tr("أماكن مش مربوطة بمحافظة — بتظهر هنا عشان تلاقيها، مش مخفية."))
+                    }
                     Column(
                         Modifier.fillMaxWidth()
                             .then(if (station) Modifier.padding(start = RafeeqSpacing.lg) else Modifier)

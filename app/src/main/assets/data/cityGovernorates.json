@@ -1,0 +1,485 @@
+{
+ "meta": {
+  "readAt": "2026-12-19",
+  "method": "Nominatim search + reverse per city name; the governorate is the state OSM returns for that point, not a guess",
+  "licence": "ODbL 1.0 — OpenStreetMap contributors",
+  "rows": 33,
+  "linked": 32,
+  "unlinked": 1
+ },
+ "rows": [
+  {
+   "city": "سيشل امواج",
+   "operators": [
+    "GoBus"
+   ],
+   "governorate": null,
+   "source": null,
+   "osmDisplayName": null,
+   "lat": null,
+   "lon": null,
+   "readAt": "2026-12-19",
+   "licence": null,
+   "caveat": "مفيش مطابقة في OSM بالاسم ده — فاضلة «مش مربوطة» لحد ما يبان مصدر"
+  },
+  {
+   "city": "اسوان",
+   "operators": [
+    "Super Jet"
+   ],
+   "governorate": "أسوان",
+   "source": "https://www.openstreetmap.org/relation/3061757",
+   "osmDisplayName": "أسوان, مصر",
+   "lat": 23.1046213,
+   "lon": 32.4239202,
+   "readAt": "2026-12-19",
+   "licence": "ODbL 1.0 — OpenStreetMap contributors",
+   "caveat": null
+  },
+  {
+   "city": "اسيوط",
+   "operators": [
+    "GoBus",
+    "Super Jet"
+   ],
+   "governorate": "أسيوط",
+   "source": "https://www.openstreetmap.org/way/94168759",
+   "osmDisplayName": "أسيوط, مصر",
+   "lat": 27.1832822,
+   "lon": 31.1853836,
+   "readAt": "2026-12-19",
+   "licence": "ODbL 1.0 — OpenStreetMap contributors",
+   "caveat": null
+  },
+  {
+   "city": "اسنا",
+   "operators": [
+    "Super Jet"
+   ],
+   "governorate": "الأقصر",
+   "source": "https://www.openstreetmap.org/node/332074994",
+   "osmDisplayName": "إسنا, Isna, الأقصر, مصر",
+   "lat": 25.2936689,
+   "lon": 32.5531993,
+   "readAt": "2026-12-19",
+   "licence": "ODbL 1.0 — OpenStreetMap contributors",
+   "caveat": null
+  },
+  {
+   "city": "الاقصر",
+   "operators": [
+    "GoBus",
+    "Super Jet"
+   ],
+   "governorate": "الأقصر",
+   "source": "https://www.openstreetmap.org/node/1667671370",
+   "osmDisplayName": "الأقصر, 85951, مصر",
+   "lat": 25.702096,
+   "lon": 32.647186,
+   "readAt": "2026-12-19",
+   "licence": "ODbL 1.0 — OpenStreetMap contributors",
+   "caveat": null
+  },
+  {
+   "city": "الاسكندرية",
+   "operators": [
+    "GoBus",
+    "Super Jet"
+   ],
+   "governorate": "الإسكندرية",
+   "source": "https://www.openstreetmap.org/node/27565020",
+   "osmDisplayName": "الإسكندرية, 21519, مصر",
+   "lat": 31.1991806,
+   "lon": 29.8951716,
+   "readAt": "2026-12-19",
+   "licence": "ODbL 1.0 — OpenStreetMap contributors",
+   "caveat": null
+  },
+  {
+   "city": "الجونة",
+   "operators": [
+    "GoBus"
+   ],
+   "governorate": "البحر الأحمر",
+   "source": "https://www.openstreetmap.org/node/27133981",
+   "osmDisplayName": "الجونة, البحر الأحمر, 84513, مصر",
+   "lat": 27.3989266,
+   "lon": 33.6741556,
+   "readAt": "2026-12-19",
+   "licence": "ODbL 1.0 — OpenStreetMap contributors",
+   "caveat": null
+  },
+  {
+   "city": "الغردقة",
+   "operators": [
+    "GoBus",
+    "Super Jet"
+   ],
+   "governorate": "البحر الأحمر",
+   "source": "https://www.openstreetmap.org/node/27084072",
+   "osmDisplayName": "الغردقة, البحر الأحمر, 84512, مصر",
+   "lat": 27.222556,
+   "lon": 33.8307062,
+   "readAt": "2026-12-19",
+   "licence": "ODbL 1.0 — OpenStreetMap contributors",
+   "caveat": null
+  },
+  {
+   "city": "القصير",
+   "operators": [
+    "GoBus"
+   ],
+   "governorate": "البحر الأحمر",
+   "source": "https://www.openstreetmap.org/node/27136155",
+   "osmDisplayName": "القصير, البحر الأحمر, 84712, مصر",
+   "lat": 26.104836,
+   "lon": 34.279764,
+   "readAt": "2026-12-19",
+   "licence": "ODbL 1.0 — OpenStreetMap contributors",
+   "caveat": null
+  },
+  {
+   "city": "سفاجا",
+   "operators": [
+    "GoBus",
+    "Super Jet"
+   ],
+   "governorate": "البحر الأحمر",
+   "source": "https://www.openstreetmap.org/node/27136248",
+   "osmDisplayName": "سفاجا, البحر الأحمر, 84711, مصر",
+   "lat": 26.7633325,
+   "lon": 33.9383817,
+   "readAt": "2026-12-19",
+   "licence": "ODbL 1.0 — OpenStreetMap contributors",
+   "caveat": null
+  },
+  {
+   "city": "سهل حشيش",
+   "operators": [
+    "GoBus"
+   ],
+   "governorate": "البحر الأحمر",
+   "source": "https://www.openstreetmap.org/relation/12749034",
+   "osmDisplayName": "فندق اوبروى سهل حشيش, طريق سهل حشيش, Sahl Hasheesh, الغردقة, البحر الأحمر, مصر",
+   "lat": 27.0776498,
+   "lon": 33.8818556,
+   "readAt": "2026-12-19",
+   "licence": "ODbL 1.0 — OpenStreetMap contributors",
+   "caveat": "النقطة اللي رجعت فندق جوّه سهل حشيش، مش مركز المنطقة"
+  },
+  {
+   "city": "سوما باي",
+   "operators": [
+    "GoBus"
+   ],
+   "governorate": "البحر الأحمر",
+   "source": "https://www.openstreetmap.org/node/13456533157",
+   "osmDisplayName": "WYTE Soma Beach Club, طريق الغردقة, سفاجا, Soma Bay, سفاجا, البحر الأحمر, مصر",
+   "lat": 26.8552993,
+   "lon": 33.9776283,
+   "readAt": "2026-12-19",
+   "licence": "ODbL 1.0 — OpenStreetMap contributors",
+   "caveat": "النقطة اللي رجعت نادي شاطئ جوّه سوما باي"
+  },
+  {
+   "city": "مرسى علم",
+   "operators": [
+    "GoBus"
+   ],
+   "governorate": "البحر الأحمر",
+   "source": "https://www.openstreetmap.org/way/756293880",
+   "osmDisplayName": "مدينة مرسى علم, البحر الأحمر, 84721, مصر",
+   "lat": 25.069992,
+   "lon": 34.893817,
+   "readAt": "2026-12-19",
+   "licence": "ODbL 1.0 — OpenStreetMap contributors",
+   "caveat": null
+  },
+  {
+   "city": "مكادي",
+   "operators": [
+    "GoBus"
+   ],
+   "governorate": "البحر الأحمر",
+   "source": "https://www.openstreetmap.org/node/268121490",
+   "osmDisplayName": "خليج مكادى Makadi Bay, البحر الأحمر, 84651, مصر",
+   "lat": 26.9932516,
+   "lon": 33.9054745,
+   "readAt": "2026-12-19",
+   "licence": "ODbL 1.0 — OpenStreetMap contributors",
+   "caveat": null
+  },
+  {
+   "city": "المنصورة",
+   "operators": [
+    "GoBus"
+   ],
+   "governorate": "الدقهلية",
+   "source": "https://www.openstreetmap.org/node/31582434",
+   "osmDisplayName": "المنصورة, الدقهلية, 35517, مصر",
+   "lat": 31.037566,
+   "lon": 31.38649,
+   "readAt": "2026-12-19",
+   "licence": "ODbL 1.0 — OpenStreetMap contributors",
+   "caveat": null
+  },
+  {
+   "city": "السويس",
+   "operators": [
+    "Super Jet"
+   ],
+   "governorate": "السويس",
+   "source": "https://www.openstreetmap.org/node/27564966",
+   "osmDisplayName": "السويس, 43515, مصر",
+   "lat": 29.974498,
+   "lon": 32.537086,
+   "readAt": "2026-12-19",
+   "licence": "ODbL 1.0 — OpenStreetMap contributors",
+   "caveat": null
+  },
+  {
+   "city": "العين السخنة",
+   "operators": [
+    "GoBus"
+   ],
+   "governorate": "السويس",
+   "source": "https://www.openstreetmap.org/node/11489833146",
+   "osmDisplayName": "العين السخنة, السويس, مصر",
+   "lat": 29.6396099,
+   "lon": 32.3057406,
+   "readAt": "2026-12-19",
+   "licence": "ODbL 1.0 — OpenStreetMap contributors",
+   "caveat": null
+  },
+  {
+   "city": "القاهرة",
+   "operators": [
+    "GoBus",
+    "Super Jet"
+   ],
+   "governorate": "القاهرة",
+   "source": "https://www.openstreetmap.org/relation/5466227",
+   "osmDisplayName": "القاهرة, مصر",
+   "lat": 30.0443879,
+   "lon": 31.2357257,
+   "readAt": "2026-12-19",
+   "licence": "ODbL 1.0 — OpenStreetMap contributors",
+   "caveat": null
+  },
+  {
+   "city": "المنيا",
+   "operators": [
+    "GoBus",
+    "Super Jet"
+   ],
+   "governorate": "المنيا",
+   "source": "https://www.openstreetmap.org/relation/3726175",
+   "osmDisplayName": "المنيا, مصر",
+   "lat": 28.2125404,
+   "lon": 30.9123741,
+   "readAt": "2026-12-19",
+   "licence": "ODbL 1.0 — OpenStreetMap contributors",
+   "caveat": null
+  },
+  {
+   "city": "ملوي",
+   "operators": [
+    "GoBus"
+   ],
+   "governorate": "المنيا",
+   "source": "https://www.openstreetmap.org/node/768554401",
+   "osmDisplayName": "ملوى, المنيا, 61633, مصر",
+   "lat": 27.731944,
+   "lon": 30.8411109,
+   "readAt": "2026-12-19",
+   "licence": "ODbL 1.0 — OpenStreetMap contributors",
+   "caveat": null
+  },
+  {
+   "city": "بورسعيد",
+   "operators": [
+    "Super Jet"
+   ],
+   "governorate": "بورسعيد",
+   "source": "https://www.openstreetmap.org/node/27564975",
+   "osmDisplayName": "بورسعيد, 42531, مصر",
+   "lat": 31.263235,
+   "lon": 32.305505,
+   "readAt": "2026-12-19",
+   "licence": "ODbL 1.0 — OpenStreetMap contributors",
+   "caveat": null
+  },
+  {
+   "city": "الطور",
+   "operators": [
+    "Super Jet"
+   ],
+   "governorate": "جنوب سيناء",
+   "source": "https://www.openstreetmap.org/node/768582192",
+   "osmDisplayName": "الطور, جنوب سيناء, 46511, مصر",
+   "lat": 28.241667,
+   "lon": 33.623611,
+   "readAt": "2026-12-19",
+   "licence": "ODbL 1.0 — OpenStreetMap contributors",
+   "caveat": null
+  },
+  {
+   "city": "دهب",
+   "operators": [
+    "GoBus"
+   ],
+   "governorate": "جنوب سيناء",
+   "source": "https://www.openstreetmap.org/node/27043265",
+   "osmDisplayName": "دهب, جنوب سيناء, 55555, مصر",
+   "lat": 28.4963633,
+   "lon": 34.5145652,
+   "readAt": "2026-12-19",
+   "licence": "ODbL 1.0 — OpenStreetMap contributors",
+   "caveat": null
+  },
+  {
+   "city": "راس سدر",
+   "operators": [
+    "GoBus"
+   ],
+   "governorate": "جنوب سيناء",
+   "source": "https://www.openstreetmap.org/node/29555531",
+   "osmDisplayName": "رأس سدر, جنوب سيناء, 46612, مصر",
+   "lat": 29.593487,
+   "lon": 32.718536,
+   "readAt": "2026-12-19",
+   "licence": "ODbL 1.0 — OpenStreetMap contributors",
+   "caveat": null
+  },
+  {
+   "city": "شرم الشيخ",
+   "operators": [
+    "GoBus",
+    "Super Jet"
+   ],
+   "governorate": "جنوب سيناء",
+   "source": "https://www.openstreetmap.org/node/428339450",
+   "osmDisplayName": "شرم الشيخ, رأس أم سد, جنوب سيناء, 25080, مصر",
+   "lat": 27.8644422,
+   "lon": 34.295447,
+   "readAt": "2026-12-19",
+   "licence": "ODbL 1.0 — OpenStreetMap contributors",
+   "caveat": null
+  },
+  {
+   "city": "طابا",
+   "operators": [
+    "GoBus"
+   ],
+   "governorate": "جنوب سيناء",
+   "source": "https://www.openstreetmap.org/node/768798152",
+   "osmDisplayName": "طابا, جنوب سيناء, مصر",
+   "lat": 29.492821,
+   "lon": 34.892366,
+   "readAt": "2026-12-19",
+   "licence": "ODbL 1.0 — OpenStreetMap contributors",
+   "caveat": null
+  },
+  {
+   "city": "نويبع",
+   "operators": [
+    "GoBus"
+   ],
+   "governorate": "جنوب سيناء",
+   "source": "https://www.openstreetmap.org/node/768799947",
+   "osmDisplayName": "نويبع, جنوب سيناء, 46618, مصر",
+   "lat": 29.035,
+   "lon": 34.661667,
+   "readAt": "2026-12-19",
+   "licence": "ODbL 1.0 — OpenStreetMap contributors",
+   "caveat": null
+  },
+  {
+   "city": "دمياط",
+   "operators": [
+    "GoBus"
+   ],
+   "governorate": "دمياط",
+   "source": "https://www.openstreetmap.org/node/295029548",
+   "osmDisplayName": "دمياط, 34511, مصر",
+   "lat": 31.4167427,
+   "lon": 31.8213657,
+   "readAt": "2026-12-19",
+   "licence": "ODbL 1.0 — OpenStreetMap contributors",
+   "caveat": null
+  },
+  {
+   "city": "سوهاج",
+   "operators": [
+    "Super Jet"
+   ],
+   "governorate": "سوهاج",
+   "source": "https://www.openstreetmap.org/relation/3726186",
+   "osmDisplayName": "سوهاج, مصر",
+   "lat": 26.7624629,
+   "lon": 32.0909936,
+   "readAt": "2026-12-19",
+   "licence": "ODbL 1.0 — OpenStreetMap contributors",
+   "caveat": null
+  },
+  {
+   "city": "قنا",
+   "operators": [
+    "GoBus",
+    "Super Jet"
+   ],
+   "governorate": "قنا",
+   "source": "https://www.openstreetmap.org/relation/3726189",
+   "osmDisplayName": "قنا, مصر",
+   "lat": 26.2408267,
+   "lon": 32.9084243,
+   "readAt": "2026-12-19",
+   "licence": "ODbL 1.0 — OpenStreetMap contributors",
+   "caveat": null
+  },
+  {
+   "city": "الساحل الشمالي",
+   "operators": [
+    "GoBus",
+    "Super Jet"
+   ],
+   "governorate": "مطروح",
+   "source": "https://www.openstreetmap.org/way/987692843",
+   "osmDisplayName": "سى فيو الساحل الشمالي, مطروح, مصر",
+   "lat": 31.0861157,
+   "lon": 28.161529,
+   "readAt": "2026-12-19",
+   "licence": "ODbL 1.0 — OpenStreetMap contributors",
+   "caveat": "الشريط الساحلي بين مطروح والإسكندرية؛ النقطة اللي OSM رجّعها (منتجع) جوّه مطروح"
+  },
+  {
+   "city": "الضبعة",
+   "operators": [
+    "GoBus"
+   ],
+   "governorate": "مطروح",
+   "source": "https://www.openstreetmap.org/node/768026319",
+   "osmDisplayName": "الضبعة, مطروح, مصر",
+   "lat": 31.028943,
+   "lon": 28.4443762,
+   "readAt": "2026-12-19",
+   "licence": "ODbL 1.0 — OpenStreetMap contributors",
+   "caveat": null
+  },
+  {
+   "city": "مرسى مطروح",
+   "operators": [
+    "GoBus",
+    "Super Jet"
+   ],
+   "governorate": "مطروح",
+   "source": "https://www.openstreetmap.org/node/299546351",
+   "osmDisplayName": "مرسى مطروح, مطروح, 51511, مصر",
+   "lat": 31.3528567,
+   "lon": 27.2395262,
+   "readAt": "2026-12-19",
+   "licence": "ODbL 1.0 — OpenStreetMap contributors",
+   "caveat": null
+  }
+ ]
+}
