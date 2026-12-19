@@ -994,11 +994,20 @@ private fun ChecklistCard(
                         androidx.compose.runtime.CompositionLocalProvider(
                             androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Rtl,
                         ) {
-                            Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
-                                variant?.note?.takeIf { it.isNotBlank() }?.let { note ->
-                                    Text(note, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption))
+                            Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
+                                // Notes read as points, not as one paragraph (review, 19 Dec): a service note is
+                                // several separate facts — a condition, a fee caveat, a route — and a wall of running
+                                // text hides all of them. Each sentence gets its own line and a dot.
+                                fun points(text: String) {
+                                    for (line in notePoints(text)) {
+                                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
+                                            Text("•", fontSize = RafeeqType.caption, color = p.mutedText)
+                                            Text(line, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), modifier = Modifier.weight(1f))
+                                        }
+                                    }
                                 }
-                                if (service.note.isNotBlank()) Text(service.note, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption))
+                                variant?.note?.takeIf { it.isNotBlank() }?.let { points(it) }
+                                if (service.note.isNotBlank()) points(service.note)
                             }
                         }
                     }
@@ -1122,3 +1131,9 @@ internal fun NoteBullets(text: String) {
         }
     }
 }
+
+/** A note as the points it is made of: sentence ends split it, and a single sentence stays one point. */
+internal fun notePoints(text: String): List<String> =
+    text.split(Regex("(?<=[.؟!])\\s+"))
+        .map { it.trim() }
+        .filter { it.isNotEmpty() }

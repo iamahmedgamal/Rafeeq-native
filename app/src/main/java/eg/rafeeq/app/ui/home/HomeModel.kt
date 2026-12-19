@@ -35,7 +35,7 @@ object HomeModel {
         Base("goals", HomeProfileChrome.tr("أهدافك"), HomeProfileChrome.tr("وفّر وحقّق هدفك"), R.drawable.lucide_target),
         // «سفر وفلوس» was held back until a documented country table existed behind it. It exists now (20 countries,
         // ISO 4217 + CLDR, 19 Dec), so the card goes back on the home screen with the table as its floor.
-        Base("abroad", HomeProfileChrome.tr("سفر وفلوس"), HomeProfileChrome.tr("عملات وتأشيرات وسفارات"), R.drawable.lucide_globe),
+        Base("abroad", HomeProfileChrome.tr("سفر وفلوس"), HomeProfileChrome.tr("عملات وتأشيرات وتشيك ليست سفر"), R.drawable.lucide_globe),
     )
 
     /** i18nData.js ar card_<id>_t / _d, the strings the user actually sees. */
@@ -51,7 +51,7 @@ object HomeModel {
         "card_vault_t" to HomeProfileChrome.tr("الخزنة"), "card_vault_d" to HomeProfileChrome.tr("مستنداتك بأمان على جهازك"),
         "card_schools_t" to HomeProfileChrome.tr("مدارس ولادك"), "card_schools_d" to HomeProfileChrome.tr("بوابات ومواقع المدارس"),
         "card_offices_t" to HomeProfileChrome.tr("دليل المكاتب"), "card_offices_d" to HomeProfileChrome.tr("عناوين وتليفونات وأقرب مكتب"),
-        "card_abroad_t" to HomeProfileChrome.tr("سفر وفلوس"), "card_abroad_d" to HomeProfileChrome.tr("عملات ودهب وتأشيرات وسفارات"),
+        "card_abroad_t" to HomeProfileChrome.tr("سفر وفلوس"), "card_abroad_d" to HomeProfileChrome.tr("عملات وتأشيرات وتشيك ليست سفر"),
         "card_goals_t" to HomeProfileChrome.tr("أهدافك"), "card_goals_d" to HomeProfileChrome.tr("وفّر لهدفك وتابع تقدّمك"),
         "card_emergency_t" to HomeProfileChrome.tr("الطوارئ"), "card_emergency_d" to HomeProfileChrome.tr("أرقام ساخنة سريعة"),
     )
