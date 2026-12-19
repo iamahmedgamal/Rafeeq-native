@@ -98,12 +98,12 @@ private const val RECENT_KEY = "rfq_metro_recent"
                 if (repo.metroStations.isEmpty()) {
                     Muted(TransitServicesChrome.tr("مفيش محطات مترو محفوظة على الجهاز، فمش هنقدر نحسب مسار من هنا. افتح «خريطة المترو» تحت واختار محطتك منها."))
                 } else {
-                TransitPlaceField(TransitServicesChrome.tr("محطة الركوب"), from, TransitServicesChrome.tr("اختر محطة")) { picker = "from" }
+                TransitSelectField(TransitServicesChrome.tr("محطة الركوب"), TransitServicesChrome.tr("اختر محطة"), repo.metroStations.map { T.strOr(it["name"]) }, selected = from, onSelect = { from = it }) { it }
                 // The one swap button (Muse, 2026-12-19), centred between the two fields.
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
                     TransitSwapButton(TransitServicesChrome.tr("بدّل المحطتين")) { val t = from; from = to; to = t }
                 }
-                TransitPlaceField(TransitServicesChrome.tr("محطة النزول"), to, TransitServicesChrome.tr("اختر محطة")) { picker = "to" }
+                TransitSelectField(TransitServicesChrome.tr("محطة النزول"), TransitServicesChrome.tr("اختر محطة"), repo.metroStations.map { T.strOr(it["name"]) }, selected = to, onSelect = { to = it }) { it }
                 }
             }
         }
@@ -269,7 +269,7 @@ private const val RECENT_KEY = "rfq_metro_recent"
                 .padding(horizontal = 6.dp, vertical = 10.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            listOf(TransitServicesChrome.tr("التذكرة المسجلة") to "${ltr("${route.fare} ج.م")}", TransitServicesChrome.tr("مدة تقديرية") to TransitServicesChrome.tr("{minutes} د", mapOf("minutes" to (route.minutes))), TransitServicesChrome.tr("محطات المسار") to "${route.count}").forEach { (l, v) ->
+            listOf(TransitServicesChrome.tr("التذكرة المسجلة") to "${ltr("${route.fare} ج.م")}", TransitServicesChrome.tr("مدة تقديرية") to TransitServicesChrome.tr("{minutes} دقيقة", mapOf("minutes" to (route.minutes))), TransitServicesChrome.tr("محطات المسار") to "${route.count}").forEach { (l, v) ->
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(l, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = mutedColor(), textAlign = TextAlign.Center)
                     Text(v, fontSize = RafeeqType.title, lineHeight = RafeeqType.lineHeight(RafeeqType.title), fontWeight = FontWeight.Bold, color = tx(), textAlign = TextAlign.Center)
@@ -302,7 +302,7 @@ private const val RECENT_KEY = "rfq_metro_recent"
                 to = HamzaFix.fixHamza(route.to) ?: route.to,
                 fare = "${route.fare} ج.م",
                 stations = "${route.count}",
-                minutes = TransitServicesChrome.tr("{minutes} د", mapOf("minutes" to (route.minutes))),
+                minutes = TransitServicesChrome.tr("{minutes} دقيقة", mapOf("minutes" to (route.minutes))),
                 note = if (route.interchanges.isNotEmpty())
                     TransitServicesChrome.tr("تبديل في محطة {stations}", mapOf("stations" to (route.interchanges.joinToString(" ثم ") { it.station })))
                 else TransitServicesChrome.tr("مسار مباشر على نفس الخط بدون تبديل"),
