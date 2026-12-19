@@ -137,14 +137,8 @@ private fun FxRatesCard(services: AppServices) {
     var amount by remember { mutableStateOf("100") }
     LaunchedEffect(Unit) {
         result = eg.rafeeq.app.fx.FxLoader.load(System.currentTimeMillis(),
-            cache = object : eg.rafeeq.app.fx.FxCache {
-                override fun read() = services.store.get("rafeeq_fx_cache_v4_geneh")?.let { runCatching { org.json.JSONObject(it) }.getOrNull() }
-                override fun write(snapshotWithTs: org.json.JSONObject) { services.store.set("rafeeq_fx_cache_v4_geneh", snapshotWithTs.toString()) }
-            },
-            backend = object : eg.rafeeq.app.fx.FxBackend {
-                override suspend fun token() = services.auth.idToken()
-                override suspend fun get(token: String?) = services.http.getJson("/api/ip?action=exchange_rates_geneh_v1", if (token.isNullOrBlank()) emptyMap() else mapOf("Authorization" to "Bearer $token"))
-            }
+            cache = eg.rafeeq.app.fx.FxWiring.cache(services.store),
+            backend = eg.rafeeq.app.fx.FxWiring.backend(services.http, services.auth)
         )
         loaded = true
     }
