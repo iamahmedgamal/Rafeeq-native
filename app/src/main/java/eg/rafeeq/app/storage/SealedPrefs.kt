@@ -31,7 +31,15 @@ class SealedPrefs(
     fun getStringOrNull(key: String): String? = open(key)
 
     private fun open(key: String): String? {
-        val raw = p.getString(key, null) ?: return null
+        // A key written as another type by an older version makes getString throw ClassCastException -
+        // on the main thread, while the screen is being built, which is a crash on open, not a bad value.
+        // Every read here is now a read that can fail without taking the app with it, and the key is
+        // recorded in SealHealth so the shape of the problem is visible without a stack trace.
+        val raw = runCatching { p.getString(key, null) }.getOrElse { t ->
+            SealHealth.note(key)
+            runCatching { android.util.Log.w("SealedPrefs", "unreadable key '$key'", t) }
+            return null
+        } ?: return null
         val seal = sealOf()
         if (seal == null) {
             if (raw.startsWith(LocalSeal.TEXT_PREFIX)) {

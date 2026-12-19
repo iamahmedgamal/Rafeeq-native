@@ -417,3 +417,6 @@ app/src/test/java/eg/rafeeq/app/datapacks/DataPackMergeTest.kt
 # Community review 2 (main, 19 Dec): provider error codes leave the screen for the log, and a post whose
 # date cannot be read stays editable by its author instead of locking with no reason.
 app/src/main/java/eg/rafeeq/app/community/CommunityLogic.kt
+# Crash hardening on «حسابي» (main, 19 Dec): a key stored under another type by an older version made
+# getString throw ClassCastException on the main thread. Reads now fail into SealHealth instead.
+app/src/main/java/eg/rafeeq/app/storage/SealedPrefs.kt
