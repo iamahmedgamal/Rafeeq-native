@@ -1772,6 +1772,22 @@ dump
 log "prices date on screen: $(grep -oE '[0-9]{2}/[0-9]{2}/2026' /tmp/ui.xml | head -1)"
 log "done"
 }
+# ============ ١٣) مواقف الجمهورية (١٩ ديسمبر) ============
+# ٣٣٨ موقف من GTFS المنشور. اللقطة بتفتح قايمة المواقف وتدوس أول موقف، فاللي بيتشوف هو الكارت
+# نفسه: الاسم والمدينة والخطوط والمصدر.
+terminals_phase() {
+set_lang dark ar
+restart_home
+navtab transit
+sleep 3; clear_overlays || true
+tapscroll "المواقف" >/dev/null 2>&1 || tap "المواقف" >/dev/null 2>&1 || true
+sleep 4; clear_overlays || true
+probe 130-terminals-ar 'المواقف والميكروباصات|كل موقف والخطوط' 20 'المواقف' || true
+tapfirst '^[\u0600-\u06FF][^|]{3,}$' 700 >/dev/null 2>&1 || true
+sleep 3; dump
+probe 131-terminal-card-ar 'المصدر|الخطوط|موقف' 15 'الإسكندرية|القاهرة|الجيزة' || true
+log "done"
+}
 case "${PHASE:-all}" in
   day) day_phase ;;
   mushaf) mushaf_phase ;;
@@ -1786,6 +1802,7 @@ case "${PHASE:-all}" in
   checklist) checklist_phase ;;
   caseflows) caseflows_phase ;;
   prices) prices_phase ;;
+  terminals) terminals_phase ;;
   *) day_phase; mushaf_phase; night_phase; english_phase; sheets_phase ;;
 esac
 # أي لقطة من غير ختم (00-first-run بتيجي من الوركفلو قبل السكربت، وwproof-card-before بتتصوّر في نقطة
