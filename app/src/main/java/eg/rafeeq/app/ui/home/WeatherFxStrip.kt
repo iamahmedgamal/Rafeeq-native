@@ -80,7 +80,7 @@ fun WeatherFxStrip(weather: WeatherNow?, usdRate: Double?, abroadActive: Boolean
         val fxLabel = ExchangeDisplay.rateLabel(usdRate)
         Row(Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(8.dp)).clickable(onClick = onFx).padding(horizontal = RafeeqSpacing.xs, vertical = 2.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
-            Text(if (fxLabel.isNotEmpty()) HomeProfileChrome.tr("1 دولار = {fxLabel} جنيه", mapOf("fxLabel" to (fxLabel))) + if (usdStale) HomeProfileChrome.tr(" · آخر سعر") else "" else HomeProfileChrome.tr("1 دولار = … جنيه"),
+            Text(if (fxLabel.isNotEmpty()) HomeProfileChrome.tr("1 دولار = {fxLabel} جنيه", mapOf("fxLabel" to (fxLabel))) + if (usdStale) HomeProfileChrome.tr(" · آخر سعر") else "" else HomeProfileChrome.tr("سعر الدولار مش متاح دلوقتي"),
                 fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = if (fxLabel.isNotEmpty()) fxColor else ink.copy(alpha = 0.55f), maxLines = 1, softWrap = false)
         }
     }

@@ -1,5 +1,6 @@
 package eg.rafeeq.app.transit
 
+import eg.rafeeq.app.i18n.ExpensesChrome
 import eg.rafeeq.app.i18n.TransitServicesChrome
 import java.net.URI
 import java.time.LocalDate
@@ -25,6 +26,18 @@ object DateFormat {
 
     private val AR_MONTHS = eg.rafeeq.app.i18n.GregorianMonths.ARABIC
     private val DMY = Regex("^(\\d{1,2})/(\\d{1,2})/(\\d{4})$")
+
+    /**
+     * «١٩ ديسمبر ٢٠٢٦», or «النهارده، ١٩ ديسمبر ٢٠٢٦» for today. The trains card printed the raw ISO
+     * «2026-12-19» and the SuperJet card printed «19-12-2026», two shapes of the same day on two tabs of one
+     * screen, and neither is how a date is written in Arabic (main, 19 Dec). One function, both cards.
+     */
+    fun travelDay(date: java.time.LocalDate, today: java.time.LocalDate): String {
+        val month = eg.rafeeq.app.i18n.GregorianMonths.of(date.monthValue)?.let { ExpensesChrome.tr(it) }
+            ?: date.monthValue.toString()
+        val stamp = "${eg.rafeeq.app.core.ArabicDigits.of(date.dayOfMonth)} $month ${eg.rafeeq.app.core.ArabicDigits.of(date.year)}"
+        return if (date == today) TransitServicesChrome.tr("النهارده، {date}", mapOf("date" to stamp)) else stamp
+    }
 
     /** dateFormat.js:124 arDate - «24 نوفمبر 2026»: a day in words, because 24/11 reads as April to half the people who see it. */
     fun ar(v: String): String {

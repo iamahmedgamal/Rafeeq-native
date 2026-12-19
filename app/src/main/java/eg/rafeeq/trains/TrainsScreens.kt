@@ -496,7 +496,7 @@ fun TrainsSearchCard(
             ) {
                 TextButton(onClick = { showDatePicker = true }, modifier = Modifier.heightIn(min = 48.dp)) {
                     Text(
-                        TransitServicesChrome.tr("يوم السفر: {date}", mapOf("date" to ltr(date.toString()))) + (if (date == LocalDate.now(CAIRO_ZONE)) TransitServicesChrome.tr(" (النهارده)") else ""),
+                        TransitServicesChrome.tr("يوم السفر: {date}", mapOf("date" to eg.rafeeq.app.transit.DateFormat.travelDay(date, LocalDate.now(CAIRO_ZONE)))),
                         fontWeight = FontWeight.Bold, fontSize = RafeeqType.body,
                     )
                 }

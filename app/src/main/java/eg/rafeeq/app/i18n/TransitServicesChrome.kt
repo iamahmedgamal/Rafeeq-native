@@ -15,6 +15,7 @@ package eg.rafeeq.app.i18n
  */
 object TransitServicesChrome {
     val en: Map<String, String> = mapOf(
+        "النهارده، {date}" to "Today, {date}",
         "{n} رحلة في المسار ده" to "{n} trips on this route",
         "كل الساعات" to "All hours",
         "{hour} · {n}" to "{hour} · {n}",

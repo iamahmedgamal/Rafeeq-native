@@ -398,8 +398,7 @@ fun BusBoardScreen(vm: BusViewModel) {
                                         verticalAlignment = Alignment.CenterVertically,
                                     ) {
                                         Text(
-                                            TransitServicesChrome.tr("يوم السفر: {date}", mapOf("date" to date.toString())) +
-                                                if (date == LocalDate.now(CAIRO_ZONE)) " (" + TransitServicesChrome.tr("النهارده") + ")" else "",
+                                            TransitServicesChrome.tr("يوم السفر: {date}", mapOf("date" to eg.rafeeq.app.transit.DateFormat.travelDay(date, LocalDate.now(CAIRO_ZONE)))),
                                             color = p.actionSoftText,
                                             fontWeight = FontWeight.Bold, fontSize = RafeeqType.caption,
                                             lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
