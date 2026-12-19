@@ -1,7 +1,7 @@
 name: avatar-shot
 
-# One-off, hand-dispatched: record the account-header shot with a studio background and a studio avatar, and
-# upload the two PNGs. This is not a build and not a release — nothing is published, nobody downloads the app.
+# One-off, hand-dispatched: record the studio header, the edit sheet and the expenses export card, and upload
+# every PNG they produce. This is not a build and not a release — nothing is published, nobody downloads the app.
 # Paparazzi's golden set stays out of CI by Ahmed's decision; this file exists because a local Gradle is the one
 # thing no machine on the team has, and the shot is the only proof that the header draws the member's choice.
 on:
@@ -30,13 +30,24 @@ jobs:
 
       # record, not verify: a missing golden is recorded, not compared, so no earlier golden has to exist.
       # Only this one class runs; the rest of the shot set stays out of the run.
-      - name: record the header shot
-        run: gradle :app:recordPaparazziWebsiteDebug -Ppaparazzi=true --tests '*ProfileShotTest*' --stacktrace
+      # The three classes the studio and the export card are proven by. A class that does not exist at this
+      # commit is simply not matched, so the same command also runs on the commit before the change.
+      - name: record the shots
+        run: |
+          gradle :app:recordPaparazziWebsiteDebug -Ppaparazzi=true \
+            --tests '*ProfileHeaderStudioShotTest*' \
+            --tests '*ProfileEditStudioShotTest*' \
+            --tests '*ExpensesExportShotTest*' \
+            --tests '*ProfileShotTest*' --stacktrace
 
       # Paparazzi names a golden <package>_<Class>_<snapshot>.png, so the glob carries the class name.
-      - name: upload the shot
+      - name: upload the shots
         uses: actions/upload-artifact@v4
         with:
-          name: avatar-header-shot-${{ inputs.app_sha }}
-          path: app/src/test/snapshots/images/*pf_header_studio_*.png
+          name: studio-shots-${{ inputs.app_sha }}
+          path: |
+            app/src/test/snapshots/images/*pf_header_studio_*.png
+            app/src/test/snapshots/images/*pf_edit_studio_*.png
+            app/src/test/snapshots/images/*exp_export_*.png
+            app/src/test/snapshots/images/*pf_profile_*.png
           if-no-files-found: error
