@@ -126,7 +126,7 @@ fun PaperGuideScreen(service: GovernmentService, caseId: String?, index: Int, ca
                         if (facts.where.isNotBlank()) " " + TransitServicesChrome.tr(PaperGuide.ORIGINAL_LINE) + facts.where else ""
                     facts.gapWhere && looked != null -> TransitServicesChrome.tr(
                         PaperGuide.LOOKED_LINE,
-                        mapOf("date" to eg.rafeeq.app.transit.TransitLogic.ar(looked.checkedAt), "reason" to looked.reason),
+                        mapOf("date" to eg.rafeeq.app.transit.DateFormat.ar(looked.checkedAt), "reason" to looked.reason),
                     )
                     facts.gapWhere -> TransitServicesChrome.tr(PaperGuide.WHERE_UNKNOWN)
                     else -> facts.where
