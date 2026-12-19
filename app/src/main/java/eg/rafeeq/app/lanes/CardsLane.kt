@@ -54,6 +54,8 @@ object CardsLane : LaneEntry {
         val shown = browseIndex?.let { pool.getOrNull(it) } ?: todayCard
         var busy by remember { mutableStateOf(false) }
         var note by remember { mutableStateOf<String?>(null) }
+        // Set when the picture has been rendered and is waiting to be looked at; the gallery only sees it after that.
+        var pendingSave by remember { mutableStateOf<DailyCard?>(null) }
 
         fun share(card: DailyCard, format: DailyCardShareImage.Format) {
             if (busy) return
@@ -74,6 +76,22 @@ object CardsLane : LaneEntry {
                 }.getOrDefault(false)
                 busy = false
                 if (!ok) note = LanesChrome.tr("المشاركة ما تمتش. جرّب تاني.")
+            }
+        }
+
+        // Ahmed, 19 Dec: «الشكل يظهر قبل الحفظ». Saving used to render the story in the background and drop it in the
+        // gallery, so the first time anyone saw the saved picture was in Photos. The picture is rendered first and
+        // shown here; nothing reaches the gallery until it has been looked at.
+        fun previewSave(card: DailyCard) {
+            if (busy) return
+            busy = true
+            note = null
+            scope.launch {
+                val bytes = withContext(Dispatchers.Default) {
+                    runCatching { DailyCardShareImage.render(card, DailyCardShareImage.Format.STORY) }.getOrNull()
+                }
+                busy = false
+                if (bytes == null) note = LanesChrome.tr("مقدرتش أجهّز الصورة. جرّب تاني.") else pendingSave = card
             }
         }
 
@@ -121,13 +139,39 @@ object CardsLane : LaneEntry {
                     )
                     RfButtonSecondary(
                         LanesChrome.tr("حفظ الصورة"),
-                        onClick = { save(shown) },
+                        onClick = { previewSave(shown) },
                         modifier = Modifier.weight(1f),
                         enabled = !busy,
                         contentPadding = tightPadding,
                     )
                 }
                 note?.let { MutedText(it) }
+                pendingSave?.let { card ->
+                    androidx.compose.ui.window.Dialog(onDismissRequest = { pendingSave = null }) {
+                        RfCard {
+                            Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
+                                Text(LanesChrome.tr("دي الصورة اللي هتتحفظ"), fontWeight = FontWeight.Bold, fontSize = RafeeqType.body)
+                                val bitmap = remember(card.id) {
+                                    runCatching {
+                                        android.graphics.BitmapFactory.decodeByteArray(
+                                            DailyCardShareImage.render(card, DailyCardShareImage.Format.STORY), 0,
+                                            DailyCardShareImage.render(card, DailyCardShareImage.Format.STORY).size,
+                                        ).asImageBitmap()
+                                    }.getOrNull()
+                                }
+                                if (bitmap != null) androidx.compose.foundation.Image(
+                                    bitmap = bitmap, contentDescription = null,
+                                    modifier = Modifier.fillMaxWidth().heightIn(max = 360.dp),
+                                    contentScale = androidx.compose.ui.layout.ContentScale.Fit,
+                                )
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    RfButton(LanesChrome.tr("احفظ في المعرض"), onClick = { pendingSave = null; save(card) }, modifier = Modifier.weight(1f), enabled = !busy)
+                                    RfButtonSecondary(LanesChrome.tr("إلغاء"), onClick = { pendingSave = null }, modifier = Modifier.weight(1f))
+                                }
+                            }
+                        }
+                    }
+                }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     RfButtonSecondary(
                         LanesChrome.tr("البطاقة اللي قبلها"),
