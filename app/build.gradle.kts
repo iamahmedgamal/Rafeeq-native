@@ -204,7 +204,10 @@ dependencies {
   implementation("androidx.camera:camera-view:1.3.4")
   implementation("com.google.zxing:core:3.5.3")
   implementation("com.google.guava:guava:32.1.3-android")
-  implementation("com.android.billingclient:billing-ktx:7.1.1")
+  // Play Billing Library 8.3.0: Google requires 8.0.0 or newer for updates, so 7.1.1 can no longer ship.
+  // The 8 API breaks that reach this app are migrated in pro/billing/PlayBilling.kt (enablePendingPurchases
+  // now takes PendingPurchasesParams, and queryProductDetailsAsync answers with QueryProductDetailsResult).
+  implementation("com.android.billingclient:billing-ktx:8.3.0")
 }
 
 // google-services.json is not in the tree (it carries the project's client config). Applying the plugin without
