@@ -78,6 +78,7 @@ import eg.rafeeq.app.transit.bus.BusTripOrigin
 import eg.rafeeq.app.transit.bus.BusViewModel
 import eg.rafeeq.app.transit.bus.UnifiedBusPlace
 import eg.rafeeq.app.transit.bus.availability
+import eg.rafeeq.app.transit.bus.busPlaceLabel
 import eg.rafeeq.app.transit.bus.filterBusTripsByDepartAfter
 import eg.rafeeq.app.transit.bus.normaliseBusPlaceName
 import eg.rafeeq.app.ui.fusion.FusionPanel
@@ -625,10 +626,7 @@ private fun BusPlacePickerRow(
                 Spacer(Modifier.size(8.dp))
                 Text(
                     place?.let { pl ->
-                        pl.displayName + (if (Strings.lang == "en") pl.nameEn
-                            ?.removeSuffix(" EG")?.trim()
-                            ?.takeIf { it.isNotEmpty() && it != pl.displayName }
-                            ?.let { " ($it)" } else null) ?: ""
+                        busPlaceLabel(pl.displayName, pl.nameEn, Strings.lang)
                     } ?: TransitServicesChrome.tr("اختار محطة"),
                     // The field sits on [actionSoft], which follows the theme: light mint on the light palettes,
                     // #1E4149 on the dark ones. [actionSoftText] is the ink for whichever one is in play — dark
@@ -702,11 +700,7 @@ private fun BusPlacePickerRow(
                             // English name («الإسكندرية (Alexandria EG)»
                             // read as a second place); English mode shows
                             // it without the country-code suffix.
-                            candidate.displayName +
-                                (if (Strings.lang == "en") candidate.nameEn
-                                    ?.removeSuffix(" EG")?.trim()
-                                    ?.takeIf { it.isNotEmpty() && it != candidate.displayName }
-                                    ?.let { " ($it)" } else null) ?: "",
+                            busPlaceLabel(candidate.displayName, candidate.nameEn, Strings.lang),
                             fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold,
                             maxLines = 2, overflow = TextOverflow.Ellipsis,
                         )
