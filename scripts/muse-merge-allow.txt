@@ -302,3 +302,4 @@ app/src/main/java/eg/rafeeq/app/ui/home/HomeModel.kt  # كارت «سفر وفل
 app/src/main/java/eg/rafeeq/app/abroad/Countries.kt  # جدول الدول والعملات (ISO 4217 + CLDR، 20 دولة، بيانات الأب 19 ديسمبر)
 app/src/main/assets/data/countries.json  # جدول الدول والعملات المنشور (بيانات الأب، 19 ديسمبر)
 app/src/main/res/drawable/lucide_bus_front.xml  # أيقونة أتوبيس المدينة المنفصلة عن أتوبيس السفر (Lucide bus-front، ISC)
+app/src/main/java/eg/rafeeq/app/lanes/CardsLane.kt  # معاينة الصورة قبل الحفظ (قرار أحمد، 19 ديسمبر)
