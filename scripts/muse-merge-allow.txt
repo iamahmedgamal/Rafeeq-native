@@ -291,3 +291,4 @@ app/src/main/assets/data/cityGovernorates.json  # خريطة المدينة ← 
 app/src/main/assets/data/highjetStops.json  # مواقف هاي جيت، باتش وكيل النقل (19 ديسمبر)
 app/src/main/java/eg/rafeeq/app/ui/fusion/Fusion.kt  # كارت الرحلة «خط الرحلة»: أوقات كبيرة + المدة على الخط + أيقونة نوع الوسيلة (قرار أحمد، 19 ديسمبر)
 app/src/main/java/eg/rafeeq/app/transit/ui/LiveSeatsCards.kt  # كارت الرحلة: المدة من الأوقات + أيقونة نوع الوسيلة في صف المقاعد (19 ديسمبر)
+app/src/main/java/eg/rafeeq/app/transit/ui/TripPlannerTab.kt  # مخطط الرحلة: الشرائح من جدول المدن المنشور، مفيش مدينة مكتوبة في الكود (باتش وكيل النقل، 19 ديسمبر)
