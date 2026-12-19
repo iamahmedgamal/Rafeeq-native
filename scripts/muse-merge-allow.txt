@@ -326,3 +326,11 @@ app/src/main/java/eg/rafeeq/app/suggestions/ui/SuggestionSheet.kt  # شيت «ا
 app/src/main/java/eg/rafeeq/app/support/SupportScreen.kt  # مدخل الطابور من شاشة الدعم (إضافة بس)
 app/src/test/java/eg/rafeeq/app/suggestions/SuggestionQueueTest.kt  # تست الطابور (بند أحمد، نفس الباتش)
 app/src/test/resources/suggestions_cases.json  # حالات تست الطابور (بند أحمد، نفس الباتش)
+app/src/main/java/eg/rafeeq/app/schools/ui/SchoolsCopy.kt  # قرار الأب 19 ديسمبر: «غير مؤكد» ممنوع في أي نص بيشوفه المستخدم، وكل حالة مش معروفة بتتحول خطوة
+app/src/main/java/eg/rafeeq/app/transit/TransitModel.kt  # قرار الأب 19 ديسمبر: «غير مؤكد» ممنوع في أي نص بيشوفه المستخدم، وكل حالة مش معروفة بتتحول خطوة
+app/src/main/java/eg/rafeeq/app/transit/bus/SuperJetOwnApi.kt  # قرار الأب 19 ديسمبر: «غير مؤكد» ممنوع في أي نص بيشوفه المستخدم، وكل حالة مش معروفة بتتحول خطوة
+app/src/main/java/eg/rafeeq/app/transit/liveseats/EnrLiveSeats.kt  # قرار الأب 19 ديسمبر: «غير مؤكد» ممنوع في أي نص بيشوفه المستخدم، وكل حالة مش معروفة بتتحول خطوة
+app/src/main/java/eg/rafeeq/app/transit/liveseats/LiveSeats.kt  # قرار الأب 19 ديسمبر: «غير مؤكد» ممنوع في أي نص بيشوفه المستخدم، وكل حالة مش معروفة بتتحول خطوة
+app/src/main/java/eg/rafeeq/trains/TrainsModels.kt  # قرار الأب 19 ديسمبر: «غير مؤكد» ممنوع في أي نص بيشوفه المستخدم، وكل حالة مش معروفة بتتحول خطوة
+app/src/test/java/eg/rafeeq/app/transit/bus/SuperJetOwnApiTest.kt  # قرار الأب 19 ديسمبر: «غير مؤكد» ممنوع في أي نص بيشوفه المستخدم، وكل حالة مش معروفة بتتحول خطوة
+app/src/test/java/eg/rafeeq/app/transit/ui/LiveSeatsCardsTest.kt  # قرار الأب 19 ديسمبر: «غير مؤكد» ممنوع في أي نص بيشوفه المستخدم، وكل حالة مش معروفة بتتحول خطوة
