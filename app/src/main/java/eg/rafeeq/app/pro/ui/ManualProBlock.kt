@@ -115,7 +115,7 @@ fun ManualProBlock(
                     shape = RoundedCornerShape(12.dp),
                     color = if (selected) p.brand.copy(alpha = if (dark) 0.18f else 0.08f) else mpPaper(),
                     border = BorderStroke(1.dp, if (selected) p.selectedBorder else mpLine()),
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp)
                 ) {
                     Row(
                         Modifier.fillMaxWidth()
@@ -174,12 +174,18 @@ fun ManualProBlock(
                 Text(ProTravelChrome.tr("2 · ادفع بالطريقة اللي تناسبك"), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = mpInk())
                 routes.forEach { r ->
                     val selected = r.id == methodId
+                    // PayPal is matched by its full name only: contains("باي") also matches
+                    // «إنستاباي» and put the PayPal mark on the InstaPay row.
+                    val isPaypal = r.id.contains("paypal", true) || r.label.contains("PayPal", true) || r.label.contains("باي بال")
+                    // A published route with no label would draw a card of empty text; the mark's own name stands in.
+                    val routeTitle = ProTravelChrome.tr(r.label).ifBlank { if (isPaypal) "PayPal" else r.id }
                     Surface(
                         shape = RoundedCornerShape(12.dp),
                         color = if (selected) p.brand.copy(alpha = if (dark) 0.18f else 0.08f) else mpPaper(),
                         border = BorderStroke(1.dp, if (selected) p.selectedBorder else mpLine()),
                         modifier = Modifier.fillMaxWidth()
                     ) {
+                        Column {
                         Row(
                             Modifier.fillMaxWidth()
                                 .selectable(selected = selected, enabled = !busy, role = Role.RadioButton) { methodId = r.id }
@@ -193,9 +199,6 @@ fun ManualProBlock(
                             // white card is invisible, so PayPal (a transparent vector) looked
                             // plateless and smaller than InstaPay (a white-backed PNG) in the
                             // light screenshot. Same 42dp box, same 6dp inset, both themes.
-                            // PayPal is matched by its full name only: contains("باي") also matches
-                            // «إنستاباي» and put the PayPal mark on the InstaPay row.
-                            val isPaypal = r.id.contains("paypal", true) || r.label.contains("PayPal", true) || r.label.contains("باي بال")
                             Surface(
                                 shape = RoundedCornerShape(10.dp), color = Color.White,
                                 border = BorderStroke(1.dp, mpLine()),
@@ -203,29 +206,28 @@ fun ManualProBlock(
                             ) {
                                 Image(
                                     painterResource(if (isPaypal) R.drawable.paypal_logo else R.drawable.instapay_logo),
-                                    contentDescription = r.label,
+                                    contentDescription = routeTitle,
                                     modifier = Modifier.fillMaxSize().padding(6.dp)
                                 )
                             }
                             Spacer(Modifier.width(10.dp))
                             Column(Modifier.weight(1f).padding(end = 8.dp)) {
-                                Text(ProTravelChrome.tr(r.label), fontSize = 13.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, color = mpInk())
+                                Text(routeTitle, fontSize = 13.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, color = mpInk())
                                 Text(if (selected) ProTravelChrome.tr("مختارة") else ProTravelChrome.tr("اضغط للاختيار"), fontSize = 12.sp, color = mpMuted())
                             }
-                            // Opening the link is separate from choosing the method: a person can look at the
-                            // address before they pay, and choosing the row is what the request records.
-                            // brandText for the same reason as the price: this link sits on the
-                            // selected wash, where brand alone is under 4.5:1 in every dark theme.
-                            // The link belongs to the chosen route only:
-                            // two identical links invited opening the
-                            // wrong one; selecting a row reveals its link.
-                            if (selected) {
-                                // 48dp touch floor: at 6dp vertical padding
-                                // this link was a ~30dp target nested in the
-                                // selectable row, the easiest tap to miss in
-                                // the whole flow.
-                                Text(ProTravelChrome.tr("افتح الرابط ↗"), Modifier.heightIn(min = 48.dp).clickable { onOpen(r.url) }.padding(horizontal = 6.dp).wrapContentHeight(Alignment.CenterVertically), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.brandText)
+                        }
+                        // Opening the link is its own row, never a control nested inside the selectable
+                        // row: a tap meant for the row could land on the link, and the link's 48dp floor
+                        // forced the row taller than the others. It belongs to the chosen route only.
+                        if (selected) {
+                            Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Text(
+                                    ProTravelChrome.tr("افتح الرابط ↗"),
+                                    Modifier.heightIn(min = 48.dp).clickable { onOpen(r.url) }.padding(horizontal = 4.dp).wrapContentHeight(Alignment.CenterVertically),
+                                    fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.brandText
+                                )
                             }
+                        }
                         }
                     }
                 }
@@ -241,7 +243,7 @@ fun ManualProBlock(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(
-                    Modifier.fillMaxWidth().clickable(enabled = !busy && !picking) {
+                    Modifier.fillMaxWidth().heightIn(min = 50.dp).clickable(enabled = !busy && !picking) {
                         if (picking) return@clickable
                         picking = true
                         scope.launch {
@@ -295,6 +297,20 @@ fun ManualProBlock(
                 }
             }
 
+            // What the button would send, in one line above it: a disabled action with no summary made the
+            // person re-read the whole form to know what was still missing.
+            if (!sent) {
+                val summary = listOfNotNull(
+                    plan?.let { ProTravelChrome.tr(it.label) },
+                    route?.let { ProTravelChrome.tr(it.label).ifBlank { it.id } },
+                    if (shot != null) ProTravelChrome.tr("الصورة جاهزة") else ProTravelChrome.tr("من غير صورة"),
+                ).joinToString(" · ")
+                Text(
+                    ProTravelChrome.tr("هتبعت: {summary}", mapOf("summary" to summary)),
+                    fontSize = 12.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, color = mpInk()
+                )
+            }
+
             Button(
                 onClick = { val s = shot; if (ready && plan != null && route != null && s != null) onSubmit(plan, route, s) },
                 enabled = ready,
@@ -303,23 +319,24 @@ fun ManualProBlock(
                 // below it (measured x=48–929 against cards at 48–1121 in the screenshot).
                 // FAB clearance belongs to the scroll container's bottom padding — the
                 // dedicated screen already ends with a 96dp spacer — not to this button.
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp), // 48dp touch floor, like every other action
+                modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp), // 50dp premium action height
                 shape = RoundedCornerShape(12.dp), contentPadding = PaddingValues(0.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent, disabledContainerColor = Color.Transparent)
             ) {
                 Box(
-                    Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                        .background(
-                            if (ready) Brush.linearGradient(listOf(p.nile, p.brand))
-                            else Brush.linearGradient(listOf(mpLine(), mpLine())),
-                            RoundedCornerShape(12.dp)
+                    Modifier.fillMaxWidth().heightIn(min = 50.dp)
+                        .then(
+                            if (ready) Modifier.background(Brush.linearGradient(listOf(p.nile, p.brand)), RoundedCornerShape(12.dp))
+                            // Disabled: a bordered surface at the card's own line, not a grey slab. The label
+                            // stays readable (mpInk on paper) so the action is legible before it opens.
+                            else Modifier.background(mpPaper(), RoundedCornerShape(12.dp)).border(1.dp, mpLine(), RoundedCornerShape(12.dp))
                         ),
                     contentAlignment = Alignment.Center
                 ) {
                     // The Box paints its own background, so the shared button's disabled colours never reach
                     // here: white on the disabled mpLine() was 1.27:1, unreadable in sweep #28. The label
-                    // follows the same state as the background — white on the gradient, muted on the line.
-                    Text(if (busy) ProTravelChrome.tr("بنبعت الطلب...") else ProTravelChrome.tr("إرسال الطلب"), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = if (ready) Color.White else mpMuted())
+                    // follows the same state as the background — white on the gradient, ink on the plate.
+                    Text(if (busy) ProTravelChrome.tr("بنبعت الطلب...") else ProTravelChrome.tr("إرسال الطلب"), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = if (ready) Color.White else mpInk())
                 }
             }
         }
@@ -350,6 +367,12 @@ fun ManualProScreen(request: ProRequest, onBack: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(eg.rafeeq.app.ui.theme.RafeeqSpacing.md),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
+            // The way back carries its own mark: text alone read as a label, not an action.
+            Icon(
+                painterResource(R.drawable.lucide_arrow_right), contentDescription = null,
+                modifier = Modifier.size(16.dp), tint = LocalRafeeq.current.brandText
+            )
+            Spacer(Modifier.width(4.dp))
             Text(
                 ProTravelChrome.tr("رجوع"),
                 fontSize = 13.sp,

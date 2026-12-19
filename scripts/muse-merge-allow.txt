@@ -195,3 +195,5 @@ app/src/test/java/eg/rafeeq/trains/TrainNotifCopyTest.kt  # new test guarding th
 app/src/test/java/eg/rafeeq/app/datapacks/DataPacksHashLaneTest.kt  # new: the data-pack hash lane invariants
 app/src/screenshotTest/kotlin/eg/rafeeq/app/ExpensesExportShotTest.kt  # new: not in Muse's tree; proves the export card's three states
 app/src/screenshotTest/kotlin/eg/rafeeq/app/ProfileEditStudioShotTest.kt  # new: not in Muse's tree; proves the edit sheet with the catalog injected
+app/src/main/java/eg/rafeeq/app/pro/ProManual.kt  # manual subscription patch (5c60c308): plan cards, PayPal, send summary
+app/src/screenshotTest/kotlin/eg/rafeeq/app/ManualProShotTest.kt  # new: not in Muse's tree; proves the manual page with a filled state
