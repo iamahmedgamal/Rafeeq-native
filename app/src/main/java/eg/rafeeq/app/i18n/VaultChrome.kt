@@ -46,6 +46,7 @@ object VaultChrome {
         "ابدأ إعداد الخزنة" to "Set up Vault",
         "بجرّب السحابة…" to "Checking the cloud…",
         "استعيد القفل من السحابة" to "Restore the lock from the cloud",
+        "بسترجع مستنداتك من السحابة…" to "Restoring your documents from the cloud…",
         "احتفظ بالرقم السري والنسخة الاحتياطية المشفّرة في مكانين آمنين. الدعم ما يقدرش يسترجع الرقم أو يفك تشفير ملفاتك." to "Keep your PIN and an encrypted backup in separate safe places. Support cannot recover the PIN or decrypt your files.",
         "الخزنة مقفولة" to "Vault Locked",
         "مستنداتك محفوظة ومشفّرة بخصوصية تامة." to "Your documents are encrypted and stored locally.",
