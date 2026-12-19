@@ -751,6 +751,18 @@ object HomeProfileChrome {
         "اضغط الرقم للاتصال" to "Tap the number to call",
         "اضغط على الرقم للاتصال." to "Tap the number to call.",
         "أرقام ساخنة" to "Hotlines",
+        // 19 Dec 2026: the prayer card's countdown in words (HomeCountdown). Worded as minutes and hours,
+        // never as a clock, so an English app reads the same sentence shape as the Arabic one.
+        "أقل من دقيقة" to "Less than a minute",
+        "دقيقة" to "A minute",
+        "دقيقتين" to "Two minutes",
+        "{n} دقايق" to "{n} minutes",
+        "{n} دقيقة" to "{n} minutes",
+        "ساعة" to "An hour",
+        "ساعتين" to "Two hours",
+        "{h} ساعات" to "{h} hours",
+        "{h} ساعة" to "{h} hours",
+        "{h} و{n}" to "{h} and {n}",
     )
 
     fun tr(ar: String, values: Map<String, Any?> = emptyMap()): String {

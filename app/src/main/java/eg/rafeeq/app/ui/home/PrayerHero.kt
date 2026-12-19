@@ -133,17 +133,17 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
         Column(Modifier.fillMaxWidth().heightIn(min = 140.dp).clickable(enabled = !noTimesFailed, onClick = onClick).padding(horizontal = 20.dp)) {
         Spacer(Modifier.height(16.dp))
         if (next != null) {
-            // 20s, not 1s: the timer prints minutes now, so a per-second tick
-            // redrew the whole card for a digit that does not change.
-            val nowMs = homeClock(20_000L) { System.currentTimeMillis() }
+            val nowMs = homeClock(1000L) { System.currentTimeMillis() }
             val target = next.at.toEpochMilli()
-            val timer = HomeTime.countdownMinutes(nowMs, target)
+            val timer = HomeCountdown.words(nowMs, target)
             val scale = androidx.compose.ui.platform.LocalDensity.current.fontScale
             BoxWithConstraints(Modifier.fillMaxWidth()) {
                 val stack = maxWidth.value < 300f * scale
                 val title: @Composable () -> Unit = {
+                    // One live line (Muse, 2026-12-19): the name, its time and the time left sit on one
+                    // baseline instead of three competing centres of attention.
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(next.label, fontSize = 28.sp, lineHeight = 40.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
+                        Text(next.label, fontSize = 24.sp, lineHeight = 34.sp, fontWeight = FontWeight.ExtraBold, color = Color.White)
                         // After Isha the next prayer is tomorrow's Fajr, a minute
                         // later than today's row on the worship screen (05:11 vs
                         // 05:10 in the sweep) — say «بكرة» so the two never read
@@ -152,36 +152,24 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                             val it = raw
                             if (it != "—" && state != null && next.dateKey != state.todayKey) HomeProfileChrome.tr("بكرة {it}", mapOf("it" to (it))) else it
                         }
-                        if (nextTime != "—") Text(nextTime, fontSize = 15.sp, fontWeight = FontWeight.Bold,
+                        if (nextTime != "—") Text(nextTime, fontSize = 14.sp, fontWeight = FontWeight.Bold,
                             color = Color(0xFF123F46), modifier = Modifier.clip(RoundedCornerShape(16.dp))
-                                .background(Color(0xFFF4B942)).padding(horizontal = 12.dp, vertical = 4.dp))
-                    }
-                }
-                val clock: @Composable () -> Unit = {
-                    // The bare digits read as a clock, not a countdown:
-                    // name what they count down to, above the timer. The
-                    // timer itself never carries a leading zero (HomeTime).
-                    Column(horizontalAlignment = Alignment.End) {
+                                .background(Color(0xFFF4B942)).padding(horizontal = 10.dp, vertical = 3.dp))
                         Text(
-                            HomeProfileChrome.tr("متبقي على {next_label}", mapOf("next_label" to (next.label))),
-                            fontSize = 11.sp, lineHeight = 14.sp, fontWeight = FontWeight.Bold,
-                            color = Color(0xFFBDE5D9), maxLines = 1,
+                            timer,
+                            fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color(0xFFBDE5D9),
+                            maxLines = 1,
+                            modifier = Modifier.semantics {
+                                contentDescription = HomeProfileChrome.tr("فاضل على صلاة {next_label} {timer}", mapOf("next_label" to (next.label), "timer" to (timer)))
+                            },
                         )
-                        // 24sp, was 32: the prayer name is the card's one
-                        // headline; a 32sp timer beside it made two equal
-                        // focal points (Muse, 2026-12-19: «٣ مراكز انتباه»).
-                        Text(timer, fontSize = 24.sp, lineHeight = 30.sp, fontWeight = FontWeight.ExtraBold, color = Color.White,
-                            style = androidx.compose.ui.text.TextStyle(fontFeatureSettings = "tnum", textDirection = androidx.compose.ui.text.style.TextDirection.Ltr),
-                            modifier = Modifier.semantics { contentDescription = HomeProfileChrome.tr("فاضل على صلاة {next_label} {timer}", mapOf("next_label" to (next.label), "timer" to (timer))) })
                     }
                 }
                 if (stack) Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                     title()
-                    clock()
-                } else Row(Modifier.fillMaxWidth().heightIn(min = 52.dp), verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween) {
+                } else Row(Modifier.fillMaxWidth().heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Start) {
                     title()
-                    clock()
                 }
             }
             val fraction = HomeTime.remaining(nowMs, state.previousAt?.toEpochMilli(), target)
@@ -196,10 +184,14 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                 )
             } else Spacer(Modifier.height(6.dp))
             Spacer(Modifier.height(8.dp))
+            val today = java.time.LocalDate.now(PrayerCalendar.EGYPT).dayOfWeek
+            val occasion = HomePrayerText.liveLine(fastingTitle, today)
             Box(Modifier.fillMaxWidth().heightIn(min = 28.dp), contentAlignment = Alignment.CenterStart) {
-                val today = java.time.LocalDate.now(PrayerCalendar.EGYPT).dayOfWeek
-                val liveLine = HomePrayerText.liveLine(fastingTitle, today)
-                val line = liveLine ?: dateLine ?: place
+                // The date keeps its slot (Muse, 2026-12-19: the card named a prayer and a countdown but never
+                // said the weekday or the Hijri day). A fast or occasion line used to replace it here, so on
+                // those days the card showed no date at all; the occasion now sits on the line underneath, at
+                // the size it always had, instead of taking the date's place.
+                val line = dateLine ?: occasion ?: place
                 if (line != null) {
                     val parts = line.split(" · ", limit = 2)
                     Text(androidx.compose.ui.text.buildAnnotatedString {
@@ -207,24 +199,23 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                         if (parts.size > 1) { append(" · "); pushStyle(androidx.compose.ui.text.SpanStyle(color = Color.White)); append(parts[1]); pop() }
                     }, fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth())
                 }
-                // The day and the Hijri date are on the card even when a
-                // fasting or occasion line takes the live line's place: the
-                // card used to drop them the moment there was another line
-                // (Muse, 2026-12-19: «من غير يوم ولا تاريخ هجري»).
-                if (dateLine != null && liveLine != null) {
-                    Text(
-                        dateLine, fontSize = 11.sp, lineHeight = 15.sp, fontWeight = FontWeight.Bold,
-                        color = Color(0xFFBDE5D9), maxLines = 1, overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
-                    )
-                }
+            }
+            if (dateLine != null && occasion != null) {
+                val parts = occasion.split(" · ", limit = 2)
+                Text(androidx.compose.ui.text.buildAnnotatedString {
+                    pushStyle(androidx.compose.ui.text.SpanStyle(color = Color(0xFFF4B942))); append(parts[0]); pop()
+                    if (parts.size > 1) { append(" · "); pushStyle(androidx.compose.ui.text.SpanStyle(color = Color.White)); append(parts[1]); pop() }
+                }, fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.fillMaxWidth().padding(top = 2.dp))
             }
             // Ramadan run-up (Ahmed, 2026-12-18): appears on its own within
             // 60 days of 1 Ramadan, hides in the month, returns yearly. The
             // card grows by this one line instead of squeezing the live line.
             ramadanLine?.let { ramadan ->
-                Text(ramadan, fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold,
-                    color = Color(0xFFBDE5D9), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                // The Ramadan run-up stays (Ahmed approved it) but as a quiet second line: bold 13sp beside a
+                // bold live line read as a second headline competing with it.
+                Text(ramadan, fontSize = 12.sp, lineHeight = 18.sp, fontWeight = FontWeight.Normal,
+                    color = Color(0xFFBDE5D9).copy(alpha = 0.85f), maxLines = 1, overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.fillMaxWidth().padding(top = 2.dp))
             }
             Spacer(Modifier.height(12.dp))
@@ -244,7 +235,7 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                     .background(Color.White.copy(alpha = .16f))
                     .clickable(onClick = onClick)
                     .semantics(mergeDescendants = true) { role = androidx.compose.ui.semantics.Role.Button }
-                    .padding(horizontal = 12.dp), // the card's own inset is 20dp; SweepDefectsGuardTest keeps 16dp out of this file
+                    .padding(horizontal = 16.dp),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(HomeProfileChrome.tr("حاول تاني"), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1)
