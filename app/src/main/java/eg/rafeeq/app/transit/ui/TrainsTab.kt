@@ -16,6 +16,16 @@ import eg.rafeeq.app.share.ShareResultButton
 import eg.rafeeq.app.transit.*
 import eg.rafeeq.app.ui.fusion.FusionPanel
 import eg.rafeeq.app.ui.fusion.FusionTokens
+import eg.rafeeq.app.ui.theme.mutedText
+import eg.rafeeq.app.ui.theme.RafeeqType
+import eg.rafeeq.app.ui.theme.LocalRafeeq
+import androidx.compose.runtime.Composable
+import androidx.compose.material3.Text
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.background
 
 private fun JMap.s(k: String) = T.strOr(this[k])
 
@@ -79,6 +89,16 @@ private fun JMap.s(k: String) = T.strOr(this[k])
             // all, so no seat status is printed here; live seats stay
             // in LiveSeatsBoardSection above, from their own source.
             FusionPanel {
+                // The trip card's head, in the train list too (main, 19 Dec): the departure and the arrival are the
+                // largest things in the row and the travel time sits over the line between them, exactly as in the
+                // ticket a bus gets. The verification flags below stay — they are why this row is a panel and not a
+                // plain ticket, and dropping them would trade an honest row for a pretty one.
+                TrainTimesHeader(
+                    depart = T.strOr(leg.dep).trim(),
+                    arrive = T.strOr(leg.arr).trim(),
+                    fromName = if (from == "all") leg.stops.firstOrNull()?.let { T.strOr(it) } ?: "" else from,
+                    toName = if (to == "all") leg.stops.lastOrNull()?.let { T.strOr(it) } ?: "" else to,
+                )
                 Bold(TransitServicesChrome.tr("قطار {no}", mapOf("no" to t.s("no"))) + " — " + (if (flag == "الدرجة غير مؤكدة") TransitServicesChrome.tr("الدرجة حسب موقع الحجز") else TransitServicesChrome.tr(t.s("type"))), 14)
                 if (flag.isNotEmpty()) SoftPill(TransitServicesChrome.tr(flag))
                 Muted(t.s("line"))
@@ -149,4 +169,54 @@ private fun JMap.s(k: String) = T.strOr(this[k])
         }
         TransportPricesPanel("train")
     }
+}
+
+/**
+ * Departure and arrival as the trip card draws them, for a train row that has to keep its verification notes: the two
+ * times large at the ends, the travel time over a line between them, and the train icon — because the train is the
+ * vehicle a person is choosing (main, 19 Dec). Nulls draw nothing rather than a guess.
+ */
+@Composable
+private fun TrainTimesHeader(depart: String, arrive: String, fromName: String, toName: String) {
+    if (depart.isBlank() && arrive.isBlank()) return
+    val p = LocalRafeeq.current
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Column(Modifier.weight(1f)) {
+                Text(depart.ifBlank { "—" }, fontSize = RafeeqType.heading, lineHeight = RafeeqType.lineHeight(RafeeqType.heading), fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (fromName.isNotBlank()) Text(fromName, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.mutedText, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                val minutes = trainMinutes(depart, arrive)
+                if (minutes != null) Text(
+                    if (minutes >= 60) "${minutes / 60}س ${minutes % 60}د" else "${minutes}د",
+                    fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.mutedText, maxLines = 1,
+                )
+                Row(Modifier.fillMaxWidth().padding(horizontal = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(6.dp).clip(CircleShape).background(p.brand))
+                    Box(Modifier.weight(1f).height(2.dp).background(p.brand))
+                    Box(Modifier.size(6.dp).clip(CircleShape).background(p.brand))
+                }
+            }
+            Column(Modifier.weight(1f)) {
+                Text(arrive.ifBlank { "—" }, fontSize = RafeeqType.heading, lineHeight = RafeeqType.lineHeight(RafeeqType.heading), fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (toName.isNotBlank()) Text(toName, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.mutedText, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+    }
+}
+
+/** Minutes between two «HH:mm» wall-clock times, across midnight when the train lands the next day. */
+private fun trainMinutes(depart: String, arrive: String): Int? {
+    fun parse(v: String): Int? {
+        val m = Regex("^(\\d{1,2}):(\\d{2})$").find(v.trim()) ?: return null
+        val h = m.groupValues[1].toIntOrNull() ?: return null
+        val min = m.groupValues[2].toIntOrNull() ?: return null
+        if (h > 23 || min > 59) return null
+        return h * 60 + min
+    }
+    val a = parse(depart) ?: return null
+    val b = parse(arrive) ?: return null
+    val d = if (b >= a) b - a else b + 24 * 60 - a
+    return d.takeIf { it > 0 }
 }
