@@ -173,21 +173,6 @@ private fun openPlaceDirections(
 
 
 /** Drawn swap glyph (two vertical arrows) — same glyph as trains, no text-as-icon. */
-@Composable
-private fun BusSwapGlyph(color: Color) {
-    Canvas(Modifier.size(20.dp)) {
-        val w = size.width
-        val h = size.height
-        val stroke = 2.dp.toPx()
-        val head = 4.dp.toPx()
-        drawLine(color, Offset(w * 0.68f, h * 0.82f), Offset(w * 0.68f, h * 0.18f), stroke, StrokeCap.Round)
-        drawLine(color, Offset(w * 0.68f, h * 0.14f), Offset(w * 0.68f - head, h * 0.14f + head), stroke, StrokeCap.Round)
-        drawLine(color, Offset(w * 0.68f, h * 0.14f), Offset(w * 0.68f + head, h * 0.14f + head), stroke, StrokeCap.Round)
-        drawLine(color, Offset(w * 0.32f, h * 0.18f), Offset(w * 0.32f, h * 0.82f), stroke, StrokeCap.Round)
-        drawLine(color, Offset(w * 0.32f, h * 0.86f), Offset(w * 0.32f - head, h * 0.86f - head), stroke, StrokeCap.Round)
-        drawLine(color, Offset(w * 0.32f, h * 0.86f), Offset(w * 0.32f + head, h * 0.86f - head), stroke, StrokeCap.Round)
-    }
-}
 
 @Composable
 private fun BusMuted(text: String) {
@@ -374,19 +359,11 @@ fun BusBoardScreen(vm: BusViewModel) {
                                 onPick = { vm.selectFrom(it) },
                                 onDirections = from?.let { f -> { val coords = f.coordinates(); openPlaceDirections(context, f.displayName, coords?.first, coords?.second) } },
                             )
-                            // Swap is its own 48dp round button BETWEEN the
-                            // fields (screenshot review 2026-12-17): inside
-                            // the «من» field a tap near it could open the
-                            // picker instead of swapping, or the reverse.
+                            // The one swap button (Muse, 2026-12-19: «وحّد زر الأتوبيس»): it was left on its own
+                            // glyph on purpose while the other modes were unified; it draws the shared button now,
+                            // between the fields where it has always been.
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-                                Box(
-                                    Modifier.size(48.dp).clip(RoundedCornerShape(999.dp))
-                                        .background(p.actionSoft)
-                                        .border(1.dp, p.dividerLine, RoundedCornerShape(999.dp))
-                                        .clickable { vm.swapPlaces() }
-                                        .semantics { contentDescription = TransitServicesChrome.tr("بدّل المحطتين") },
-                                    contentAlignment = Alignment.Center,
-                                ) { BusSwapGlyph(color = p.brandText) }
+                                TransitSwapButton(TransitServicesChrome.tr("بدّل المحطتين")) { vm.swapPlaces() }
                             }
                             BusPlacePickerRow(
                                 label = TransitServicesChrome.tr("إلى"),
