@@ -615,11 +615,27 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
     // Fusion rows made the panel 390dp+ of mostly air) stack directly,
     // the next-prayer wash carrying the separation.
     if (anyShownTime) FusionPanel(modifier = Modifier.fillMaxWidth(), contentSpacing = 0.dp) {
+        // The table says which day it is (review, 19 Dec): after Isha the next day is the one a person is looking
+        // for, and a table of six times with no day on it cannot be checked against anything.
+        val tableDay = state.today?.dateKey
+        val cairoToday = java.time.LocalDate.now(PrayerCalendar.EGYPT)
+        val dayLabel = tableDay?.let { key ->
+            val date = eg.rafeeq.app.worship.WorshipDateFormat.arabicDate(key) ?: key
+            when (key) {
+                cairoToday.plusDays(1).toString() -> WorshipChrome.tr("بكرة · {d}", mapOf("d" to date))
+                cairoToday.toString() -> WorshipChrome.tr("النهارده · {d}", mapOf("d" to date))
+                else -> date
+            }
+        }
         Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Icon(painterResource(R.drawable.lucide_clock), null, Modifier.size(16.dp), tint = onAccent())
             Text(WorshipChrome.tr("مواقيت الصلاة"), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = onInk())
+            if (!dayLabel.isNullOrBlank()) Text(dayLabel, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = onInk().copy(alpha = 0.7f), modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.End, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         }
-        for ((key, label) in PrayerCalendar.TIMES_LIST) {
+        PrayerCalendar.TIMES_LIST.forEachIndexed { index, (key, label) ->
+            // A hairline between rows (review, 19 Dec): six rows in one panel with nothing between them read as one
+            // block of text, and the eye had no line to follow across to the time.
+            if (index > 0) Box(Modifier.fillMaxWidth().padding(horizontal = 8.dp).height(1.dp).background(if (LocalIsDark.current) p.nightLine else p.line))
             val time = if (timesUsable) state.today?.timings?.get(key) else null
             val isNext = state.next?.key == key
             // A 52dp row, not FusionLineRow's >=65dp: six of those made

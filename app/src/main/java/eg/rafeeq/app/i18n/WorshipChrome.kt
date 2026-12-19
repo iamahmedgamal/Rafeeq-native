@@ -14,6 +14,8 @@ object WorshipChrome {
         "أقسام العبادات" to "Worship sections",
         "المواقيت" to "Prayer times",
         "مواقيت الصلاة" to "Prayer times",
+        "بكرة · {d}" to "Tomorrow · {d}",
+        "النهارده · {d}" to "Today · {d}",
         "المصحف" to "Mushaf",
         "الأذكار" to "Adhkar",
         "الاستماع" to "Listen",
