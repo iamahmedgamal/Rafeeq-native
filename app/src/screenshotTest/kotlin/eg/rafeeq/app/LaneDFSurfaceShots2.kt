@@ -9,7 +9,6 @@ import androidx.compose.ui.unit.dp
 import app.cash.paparazzi.DeviceConfig
 import app.cash.paparazzi.Paparazzi
 import eg.rafeeq.app.nav.NavState
-import eg.rafeeq.app.qr.QrCode
 import eg.rafeeq.app.schools.SchoolsLogic
 import eg.rafeeq.app.schools.ui.SchoolsStateGallery
 import eg.rafeeq.app.schools.ui.SchoolsUi
