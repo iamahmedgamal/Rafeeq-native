@@ -10,10 +10,14 @@ package eg.rafeeq.app.i18n
  * them.
  *
  * The strings here are the untranslated Arabic names, because that is the key every dictionary in this app
- * is written against. A caller translates through its own dictionary (`ExpensesChrome`, `WorshipChrome`),
- * and `GregorianMonthsTest` checks that the dictionary it uses actually has all twelve — a month that is
- * missing from a dictionary would silently print Arabic in the English build, which is the bug this exists
- * to stop.
+ * is written against.
+ *
+ * **One dictionary for the months, on purpose.** [dateAr] translates through `ExpensesChrome` for every
+ * caller — the expenses screens, the transit date, the services-sources date — so a month is spelled the
+ * same way everywhere, and a change to "يناير" in `ExpensesChrome` moves the transit date with it. That is
+ * intended, not an oversight: the alternative is the drift this file exists to end. A screen that needs a
+ * different spelling of a month needs a different month list, not a second copy of this one.
+ * `GregorianMonthsTest` checks that both dictionaries carry all twelve names.
  */
 object GregorianMonths {
 
