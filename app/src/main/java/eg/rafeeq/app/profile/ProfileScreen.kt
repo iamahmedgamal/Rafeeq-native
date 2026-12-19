@@ -91,7 +91,7 @@ fun ProfileScreen(
         }
         // pf-notif
         PfGroup(null) {
-            PfRow(R.drawable.lucide_bell, HomeProfileChrome.tr("تنبيهات الصلاة"), { onOpenSheet("notif") }, hint = HomeProfileChrome.tr("{prayersOn} من 5 صلوات · {mode}", mapOf("prayersOn" to prayersOn, "mode" to HomeProfileChrome.tr(if (silentAdhan) "صامت" else "صوتي"))))
+            PfRow(R.drawable.lucide_bell, HomeProfileChrome.tr("تنبيهات الصلاة"), { onOpenSheet("notif") }, hint = HomeProfileChrome.tr("{prayersOn} من 5 صلوات · {mode}", mapOf("prayersOn" to prayersOn, "mode" to HomeProfileChrome.tr(if (silentAdhan) "صامت" else "تنبيه صوتي باسم الصلاة"))))
             // The row states the real permission, read from the system and re-read on return
             // from settings — it used to claim «مش مفعّلة» even when notifications were on.
             val notifCtx = androidx.compose.ui.platform.LocalContext.current
