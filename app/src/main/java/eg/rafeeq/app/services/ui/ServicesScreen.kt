@@ -167,7 +167,9 @@ private fun ServiceDirectory(catalog: List<GovernmentService>, services: AppServ
             leadingIcon = { Icon(painterResource(R.drawable.lucide_search), contentDescription = TransitServicesChrome.tr("بحث"), modifier = Modifier.size(20.dp)) }
         )
         }
-        item {
+        // The checklist is a way into the directory, not a search result: while a query is typed the list
+        // shows what matched and nothing else (Muse removal list, item 7).
+        if (query.isBlank()) item {
         // «قائمة الأوراق» entry: prominent, right under search, before the
         // recent services — the gathered papers/steps/fees of every service
         // in one checklist (Ahmed via Instinct relay, 2026-12-19).
