@@ -521,6 +521,10 @@ export const VARIANTS = {
  {
   "id": "child",
   "name": "جواز لمن أقل من 15 سنة",
+  // Item 19 (main, 10 Dec): the page publishes no fee for the under-15 passport, so the case says who sets it
+  // instead of borrowing the adult tariff that sits above it.
+  "feeUnpublished": true,
+  "feeNote": "الرسم بيتحدد من مصلحة الجوازات",
   "docs": [
    {"text":"شهادة الميلاد (الرقم القومي المميكنة)","citation":"الداخلية: المستندات اللازمة للحصول على جواز السفر","citationUrl":"https://moi.gov.eg/Passports/home/PassportRequiredPapers"},
    {"text":"شهادة القيد الدراسي للطلبة عن العام الحالي","citation":"الداخلية: المستندات اللازمة للحصول على جواز السفر","citationUrl":"https://moi.gov.eg/Passports/home/PassportRequiredPapers"},
@@ -532,7 +536,7 @@ export const VARIANTS = {
    "خد نموذج 29 المميكن (مجاني) واملا بياناته",
    "قدّم الأوراق واستلم حسب الخدمة المختارة"
   ],
-  "note": "مستندات الولي وحضوره مش مذكورة في الصفحة الرسمية اللي قرأناها، فاسأل الجوازات عنهم. من أتم 15 سنة المطلوب بطاقة الرقم القومي حسب الصفحة."
+  "note": "مستندات الولي وحضوره مش مذكورة في الصفحة الرسمية اللي قرأناها، فاسأل الجوازات عنهم. بين 15 و16 سنة المطلوب بطاقة الرقم القومي حسب الصفحة."
  },
  {
   "id": "renew",
