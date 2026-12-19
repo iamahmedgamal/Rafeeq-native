@@ -583,7 +583,9 @@ fun StationPickerRow(label: String, station: EnrStation?, onPick: (EnrStation) -
     val matches = remember(query) { EnrStations.search(query) }
     val shown = matches.take(8)
     Column {
-        Text(label, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.mutedText)
+        // One row shape with the label inside it, as the metro and LRT pickers draw it (main, 19 Dec): the label
+        // above the field made the trains card a second shape for the same choice. The value and the map action
+        // are unchanged; only the label moved into the row.
         Box(
             Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(RoundedCornerShape(12.dp))
                 .background(p.actionSoft)
@@ -594,6 +596,8 @@ fun StationPickerRow(label: String, station: EnrStation?, onPick: (EnrStation) -
             // takes [actionSoftText] — dark nile on light, paper on dark — instead of a fixed ink that only read
             // on one of them.
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(label, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.mutedText, maxLines = 1)
+                Spacer(Modifier.size(8.dp))
                 Text(station?.displayName() ?: TransitServicesChrome.tr("اختار محطة"), color = p.actionSoftText, fontWeight = FontWeight.Bold, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                 if (onDirections != null) {
                     // Inside the field, not a row of its own: two direction rows pushed
