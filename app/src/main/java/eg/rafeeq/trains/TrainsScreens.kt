@@ -1437,13 +1437,14 @@ fun TimetableOnlyCard(train: Train) {
 @Composable
 fun FareSourcesSection(trains: List<Train>, timetableOnly: List<Train>) {
     val p = LocalRafeeq.current
+    val ctx = LocalContext.current
     val priced = trains.filter { t -> t.classes.any { it.fareEgp != null } }
     val sources = trains.map { it.source }.distinctBy { it.labelAr + "|" + it.readAt }
     if (priced.isEmpty() && sources.isEmpty()) return
     var open by rememberSaveable { mutableStateOf(false) }
 
     // Cheapest fare per class across the whole board, so the section answers "what does AC 2 cost today?".
-    val perClass: List<Pair<String, Double>> = buildMap {
+    val perClass: List<Pair<String, Double>> = buildMap<String, Double> {
         for (t in priced) for (c in t.classes) {
             val fare = c.fareEgp ?: continue
             val seen = this[c.code]
@@ -1516,7 +1517,7 @@ fun FareSourcesSection(trains: List<Train>, timetableOnly: List<Train>) {
                         color = p.mutedText,
                     )
                     src.url?.let { url ->
-                        TextButton(onClick = { openUrl(LocalContext.current, url) }, modifier = Modifier.heightIn(min = 48.dp)) {
+                        TextButton(onClick = { openUrl(ctx, url) }, modifier = Modifier.heightIn(min = 48.dp)) {
                             Text(TransitServicesChrome.tr("افتح المصدر"), fontWeight = FontWeight.Bold, fontSize = RafeeqType.caption)
                         }
                     }

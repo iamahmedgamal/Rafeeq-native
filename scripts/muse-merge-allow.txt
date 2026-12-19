@@ -513,3 +513,6 @@ app/src/main/java/eg/rafeeq/trains/RecentTrainSearches.kt  # بند ٦ (أ): ت�
 app/src/main/java/eg/rafeeq/trains/TrainsViewModel.kt  # بند ٦: fillRoute بيملأ من غير بحث
 app/src/main/java/eg/rafeeq/trains/TrainsScreens.kt  # بند ٦ (آخر مشاويرك) + «الأسبوع» في شيت التاريخ
 app/src/main/java/eg/rafeeq/app/i18n/TransitServicesChrome.kt  # مفاتيح «الأسبوع» و«آخر مشاويرك»
+app/src/main/java/eg/rafeeq/app/ui/home/HomePrayerText.kt  # مراجعة ٢٠ ديسمبر: توضيح إن المخرج بصيغة واحدة «غدًا»
+app/src/main/java/eg/rafeeq/app/transit/ui/LiveSeatsCards.kt  # تعليق بايت: «؟» ← «الوقت مش منشور»
+app/src/main/java/eg/rafeeq/trains/TrainsScreens.kt  # إصلاح كومبايل: buildMap<String,Double> + LocalContext خارج onClick

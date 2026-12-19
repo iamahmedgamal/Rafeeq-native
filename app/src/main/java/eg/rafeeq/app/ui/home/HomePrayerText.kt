@@ -26,8 +26,7 @@ object HomePrayerText {
 
     /**
      * The canonical Monday/Thursday line for every title shape that has ever
-     * named that fast — «غداً الاثنين» (the old eve title), «صيام غدًا الاثنين»
-     * (the current one), either tanwin spelling, with or without the
+     * named that fast — «غدًا الاثنين» (the current eve title), with or without the
      * «· سُنة مستحبة» suffix a composed line already carries — or null when
      * [title] names neither day. One rule, shared by [fastingLine] and by
      * HomeTime.occasion, so a stale or raw reminder can never read
@@ -41,6 +40,10 @@ object HomePrayerText {
             else -> return null
         }
         return when (clean) {
+            // One spelling on the way out (reviewer, 20 Dec): the line this composes says «غدًا» — tanwin on the
+            // alef — and there is no second output form. The bare-alef spellings stay in the match only because
+            // reminders stored by an older build carry them as input; dropping that match would take the line off
+            // a reminder the person already has. Nothing new is ever composed with the bare-alef form.
             "غداً $dayName", "غدًا $dayName", "صيام غداً $dayName", "صيام غدًا $dayName" ->
                 HomeProfileChrome.tr("صيام غدًا {dayName} · سُنة مستحبة", mapOf("dayName" to (HomeProfileChrome.tr(dayName))))
             "صيام $dayName" ->

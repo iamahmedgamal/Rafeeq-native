@@ -197,8 +197,8 @@ fun fareEgpAr(fare: Double?): String? {
  *
  * Fusion: each trip is a [FusionTripCard] ticket (radius 16, 16dp inside,
  * 12dp between tickets) instead of a muted line inside one big card.
- * Every value is the source's own: a missing clock prints «؟», a missing
- * fare prints «السعر غير مذكور» — never an example price — and the seat
+ * Every value is the source's own: a missing clock prints «الوقت مش منشور», a
+ * missing fare prints «السعر غير مذكور» — never an example price — and the seat
  * status is [boardSeatsLine], so a count appears only when the source
  * carried one and a stale board says «غير مؤكدة» instead of dressing an
  * old number as live. Tapping a ticket opens the same operator booking
