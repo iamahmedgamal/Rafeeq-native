@@ -48,7 +48,8 @@ ROLE_PROPS = re.findall(
     r"val RafeeqPalette\.(\w+)",
     (THEME / "Roles.kt").read_text(encoding="utf-8"),
 )
-ROLE_FALSE_FRIENDS = ("intent?.action", "intent.action", "Result.failure", "FailureText.failureText")
+# frame.action = the radio widget's own state field (RadioWidgetProvider), not the palette role.
+ROLE_FALSE_FRIENDS = ("intent?.action", "intent.action", "frame.action", "Result.failure", "FailureText.failureText")
 for path in SRC.rglob("*.kt"):
     if THEME in path.parents:
         continue

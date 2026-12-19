@@ -92,3 +92,12 @@ app/src/test/java/eg/rafeeq/app/transit/GovernorateTerminalsTest.kt  # تستا�
 app/src/main/java/eg/rafeeq/app/services/PaperGuide.kt  # شاشة الورقة (باتش papers-native 15b1124f) — ميوز مالهاش نسخة
 app/src/main/java/eg/rafeeq/app/services/ui/PaperScreen.kt  # شاشة الورقة: نفس أشكال ServiceDetail بالحرف (باتش 15b1124f)
 app/src/test/java/eg/rafeeq/app/PaperGuideTest.kt  # تستات جدول الورقة ← الخدمة (باتش 15b1124f)
+app/src/main/AndroidManifest.xml  # ودجت الإذاعة (فرع instinct/radio-widget-20261219 b2a08ca9): تسجيل الودجت والخدمة
+app/src/main/java/eg/rafeeq/app/widget/RadioWidgetLogic.kt  # منطق ودجت الإذاعة (b2a08ca9)
+app/src/main/java/eg/rafeeq/app/widget/RadioWidgetProvider.kt  # ودجت الإذاعة (b2a08ca9) — أول دوسة تشغّل اللايف
+app/src/main/java/eg/rafeeq/app/worship/ui/ListenPlaybackService.kt  # اللايف من نفس RADIO_FALLBACKS بترتيب شاشة الاستماع (b2a08ca9)
+app/src/main/java/eg/rafeeq/app/worship/ui/MediaListenPlayer.kt  # نفس المسار (b2a08ca9)
+app/src/main/res/layout/rafeeq_widget_radio.xml  # تخطيط ودجت الإذاعة
+app/src/main/res/values/strings_widget.xml  # نصوص الودجت
+app/src/main/res/xml/rafeeq_widget_radio_info.xml  # بيانات ودجت الإذاعة
+app/src/test/java/eg/rafeeq/app/widget/RadioWidgetTest.kt  # ١٤ تست للودجت
