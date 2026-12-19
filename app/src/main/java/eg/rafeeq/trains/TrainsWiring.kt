@@ -1,5 +1,7 @@
 package eg.rafeeq.trains
 
+import eg.rafeeq.app.i18n.NotificationsChrome
+
 import eg.rafeeq.app.i18n.TransitServicesChrome
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -313,10 +315,10 @@ class SystemTrainsNotifier(private val context: Context) : TrainsNotifier {
     init {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             listOf(
-                Triple(CHANNEL_CHANGES, "تغييرات القطارات", NotificationManager.IMPORTANCE_DEFAULT),
-                Triple(CHANNEL_REMINDERS, "تذكير الرحلات", NotificationManager.IMPORTANCE_DEFAULT),
+                Triple(CHANNEL_CHANGES, NotificationsChrome.trIn(context, "تغييرات القطارات"), NotificationManager.IMPORTANCE_DEFAULT),
+                Triple(CHANNEL_REMINDERS, NotificationsChrome.trIn(context, "تذكير الرحلات"), NotificationManager.IMPORTANCE_DEFAULT),
                 // Same channel the tracking service posts its ongoing notification to.
-                Triple(TrainTrackingService.CHANNEL_TRIP, "تتبّع الرحلة", NotificationManager.IMPORTANCE_LOW),
+                Triple(TrainTrackingService.CHANNEL_TRIP, NotificationsChrome.trIn(context, "تتبّع الرحلة"), NotificationManager.IMPORTANCE_LOW),
             ).forEach { (id, name, importance) ->
                 runCatching {
                     manager.createNotificationChannel(NotificationChannel(id, name, importance))
@@ -328,7 +330,7 @@ class SystemTrainsNotifier(private val context: Context) : TrainsNotifier {
     override fun notifyRouteChanged(route: SavedRoute, changes: List<RouteChange>) {
         post(
             CHANNEL_CHANGES, "trains-changed:${route.from.id}|${route.to.id}".hashCode(),
-            "تغيّر في قطارك",
+            NotificationsChrome.trIn(context, "تغيّر في قطارك"),
             "${route.from.displayAr()} ← ${route.to.displayAr()}: " +
                 (changes.firstOrNull()?.detailAr ?: TransitServicesChrome.tr("تغيّر في المواعيد أو الأسعار")),
         )
@@ -337,8 +339,11 @@ class SystemTrainsNotifier(private val context: Context) : TrainsNotifier {
     override fun notifyTripReminder(train: Train, minutesBefore: Long) {
         post(
             CHANNEL_REMINDERS, "trip-reminder:${train.number}:${train.date}".hashCode(),
-            "قطار ${train.number} بعد $minutesBefore دقيقة",
-            "${train.from.displayAr()} ← ${train.to.displayAr()} — جهّز نفسك للسفر.",
+            NotificationsChrome.trIn(context, "قطار {number} بعد {minutes} دقيقة", mapOf("number" to train.number, "minutes" to minutesBefore)),
+            NotificationsChrome.trIn(
+                context, "{from} ← {to} — جهّز نفسك للسفر.",
+                mapOf("from" to train.from.displayAr(), "to" to train.to.displayAr()),
+            ),
         )
     }
 
@@ -346,7 +351,7 @@ class SystemTrainsNotifier(private val context: Context) : TrainsNotifier {
         if (summary.tripCount == 0) return // never send an empty summary
         post(
             CHANNEL_REMINDERS, ID_WEEKLY,
-            "ملخص رحلات الأسبوع",
+            NotificationsChrome.trIn(context, "ملخص رحلات الأسبوع"),
             TrainNotifCopy.weeklySummaryBody(summary.tripCount, summary.mostUsedRouteAr),
         )
     }

@@ -44,7 +44,7 @@ object AdhanScheduler {
     /** Schedules one recorded-adhan alarm. Returns true when the alarm was set exactly. */
     fun scheduleOne(ctx: Context, p: PrayerScheduler.Planned, channel: String, title: String): Boolean {
         val rawName = p.adhanRawName ?: return false
-        val soundLabel = adhanSoundLabel(rawName)
+        val soundLabel = adhanSoundLabel(ctx, rawName)
         val i = Intent(ctx, AdhanAlarmReceiver::class.java)
             .putExtra(AdhanAlarmReceiver.EXTRA_ID, p.id)
             .putExtra(AdhanAlarmReceiver.EXTRA_PRAYER, p.prayer)
@@ -65,8 +65,9 @@ object AdhanScheduler {
     fun adhanAlarmId(prayerAlarmId: Int): Int = BASE_ID + (prayerAlarmId - PrayerScheduler.BASE_ID)
 
     /** The display name of a recording for the playing notification, from the catalogue (no resource lookup). */
-    private fun adhanSoundLabel(rawName: String): String =
-        eg.rafeeq.app.profile.AdhanSounds.SOUNDS.firstOrNull { it.rawName == rawName }?.label ?: eg.rafeeq.app.i18n.WorshipChrome.tr("الأذان")
+    private fun adhanSoundLabel(ctx: Context, rawName: String): String =
+        eg.rafeeq.app.profile.AdhanSounds.SOUNDS.firstOrNull { it.rawName == rawName }?.label
+            ?: eg.rafeeq.app.i18n.NotificationsChrome.trIn(ctx, "الأذان")
 
     fun cancelAll(ctx: Context) {
         val am = ctx.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return

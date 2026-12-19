@@ -1,5 +1,6 @@
 package eg.rafeeq.trains
 
+import eg.rafeeq.app.i18n.NotificationsChrome
 import java.util.Locale
 
 /**
@@ -14,40 +15,47 @@ import java.util.Locale
  */
 object TrainNotifCopy {
     /** «وصلت {station}» — an intermediate stop, or any arrival with no trip end. */
-    fun arrivedTitle(stationAr: String): String = "وصلت $stationAr"
+    fun arrivedTitle(stationAr: String): String =
+        NotificationsChrome.tr("وصلت {station}", mapOf("station" to stationAr))
 
     /** «وصلت {destination} — انتهت الرحلة» — the alighting station of the tracked trip. */
-    fun tripEndedTitle(destinationAr: String): String = "وصلت $destinationAr — انتهت الرحلة"
+    fun tripEndedTitle(destinationAr: String): String =
+        NotificationsChrome.tr("وصلت {destination} — انتهت الرحلة", mapOf("destination" to destinationAr))
 
     /** One body for both: the trip ending is the title's job, not the body's. */
-    const val ARRIVED_BODY = "وصلت بالسلامة."
+    val ARRIVED_BODY: String get() = NotificationsChrome.tr("وصلت بالسلامة.")
 
     /**
      * The approaching title, and what to say when the next stop is not known yet. The old fallback was the
      * placeholder word itself, so the phone printed the placeholder twice in a row
      * (train_approaching.unknown_station_fallback).
      */
-    const val APPROACHING_UNKNOWN = "قربت توصل للمحطة التالية"
+    val APPROACHING_UNKNOWN: String get() = NotificationsChrome.tr("قربت توصل للمحطة التالية")
 
     fun approachingTitle(stationAr: String): String =
-        if (stationAr.isBlank()) APPROACHING_UNKNOWN else "المحطة التالية: $stationAr"
+        if (stationAr.isBlank()) APPROACHING_UNKNOWN
+        else NotificationsChrome.tr("المحطة التالية: {station}", mapOf("station" to stationAr))
 
     /** The body under the approaching title: a readable distance and one eta wording, never «4500 م» or «بعد 2 دقيقة». */
     fun approachingBody(distanceMetres: Int, etaMin: Int?): String =
-        "باقي " + distance(distanceMetres) + (etaMin?.let { " · بعد $it د" } ?: "")
+        NotificationsChrome.tr("باقي {distance}", mapOf("distance" to distance(distanceMetres))) +
+            (etaMin?.let { NotificationsChrome.tr(" · بعد {eta} د", mapOf("eta" to it)) } ?: "")
 
     /** Metres under a kilometre, kilometres with one decimal above it. */
     fun distance(metres: Int): String =
-        if (metres < 1000) "$metres م" else String.format(Locale.US, "%.1f كم", metres / 1000.0)
+        if (metres < 1000) NotificationsChrome.tr("{metres} م", mapOf("metres" to metres))
+        else NotificationsChrome.tr("{km} كم", mapOf("km" to String.format(Locale.US, "%.1f", metres / 1000.0)))
 
     /** «رحلة واحدة» / «رحلتين» / «{n} رحلات» — the forms Arabic actually uses, not «1 رحلة». */
     fun weeklySummaryBody(tripCount: Int, mostUsedRouteAr: String?): String {
         val trips = when {
-            tripCount == 1 -> "رحلة واحدة"
-            tripCount == 2 -> "رحلتين"
-            tripCount in 3..10 -> "$tripCount رحلات"
-            else -> "$tripCount رحلة"
+            tripCount == 1 -> NotificationsChrome.tr("رحلة واحدة هذا الأسبوع")
+            tripCount == 2 -> NotificationsChrome.tr("رحلتين هذا الأسبوع")
+            tripCount in 3..10 -> NotificationsChrome.tr("{n} رحلات هذا الأسبوع", mapOf("n" to tripCount))
+            else -> NotificationsChrome.tr("{n} رحلة هذا الأسبوع", mapOf("n" to tripCount))
         }
-        return "$trips هذا الأسبوع" + (mostUsedRouteAr?.let { " — أكثر خط: $it" } ?: "")
+        return trips + (mostUsedRouteAr?.let {
+            NotificationsChrome.tr(" — أكثر خط: {route}", mapOf("route" to it))
+        } ?: "")
     }
 }
