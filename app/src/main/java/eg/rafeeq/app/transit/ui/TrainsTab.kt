@@ -79,28 +79,23 @@ private fun JMap.s(k: String) = T.strOr(this[k])
         if (rows.isEmpty()) Muted(TransitServicesChrome.tr("مفيش قطارات مطابقة للبحث ده."))
         rows.forEach { (i, leg) -> val t = trains[i]
             val flag = repo.enr.recordFlag(t)
-            // Fusion panel surface (radius 18, 16dp sides) around the
-            // whole detail card. Not the literal FusionTripCard ticket:
-            // a train row carries verification flags, manual-entry and
-            // unconfirmed-data warnings, the stops disclosure, share,
-            // dated price samples and the fare line, and its price is
-            // often honestly undocumented («السعر الحالي غير موثق») —
-            // the ticket's one-line price slot would clip that sentence
-            // or tempt an invented fare. Seats are not in this data at
-            // all, so no seat status is printed here; live seats stay
-            // in LiveSeatsBoardSection above, from their own source.
-            FusionPanel {
-                // The trip card's head, in the train list too (main, 19 Dec): the departure and the arrival are the
-                // largest things in the row and the travel time sits over the line between them, exactly as in the
-                // ticket a bus gets. The verification flags below stay — they are why this row is a panel and not a
-                // plain ticket, and dropping them would trade an honest row for a pretty one.
-                TrainTimesHeader(
-                    depart = T.strOr(leg.dep).trim(),
-                    arrive = T.strOr(leg.arr).trim(),
-                    fromName = if (from == "all") leg.stops.firstOrNull()?.let { T.strOr(it) } ?: "" else from,
-                    toName = if (to == "all") leg.stops.lastOrNull()?.let { T.strOr(it) } ?: "" else to,
+            // The row is the trip card now, not a panel of lines (main, 19 Dec: the card only reached «المقاعد الحية»
+            // and the train list — the first vehicle Ahmed named — was still text). The card carries the two times,
+            // the two stations and the fare; the honest flags keep their own panel underneath, so nothing about this
+            // row's reliability was traded for its shape.
+            Column(Modifier.fillMaxWidth().padding(horizontal = RafeeqSpacing.lg), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
+                eg.rafeeq.app.ui.fusion.FusionTripCard(
+                    title = TransitServicesChrome.tr("قطار {no}", mapOf("no" to t.s("no"))) +
+                        (T.strOr(t.s("line")).trim().takeIf { it.isNotEmpty() }?.let { " · " + it } ?: ""),
+                    startTime = T.strOr(leg.dep).trim().ifEmpty { "—" },
+                    endTime = T.strOr(leg.arr).trim().ifEmpty { "—" },
+                    fromPlace = if (from == "all") leg.stops.firstOrNull()?.let { T.strOr(it) } ?: "" else from,
+                    toPlace = if (to == "all") leg.stops.lastOrNull()?.let { T.strOr(it) } ?: "" else to,
+                    priceLabel = RoutePrice.routePriceLabel(t).ifEmpty { TransitServicesChrome.tr("السعر الحالي غير موثق") },
+                    statusLabel = if (flag == "الدرجة: راجع المحطة") TransitServicesChrome.tr("الدرجة حسب موقع الحجز") else TransitServicesChrome.tr(t.s("type")),
+                    mode = eg.rafeeq.app.ui.fusion.TripMode.TRAIN,
                 )
-                Bold(TransitServicesChrome.tr("قطار {no}", mapOf("no" to t.s("no"))) + " — " + (if (flag == "الدرجة غير مؤكدة") TransitServicesChrome.tr("الدرجة حسب موقع الحجز") else TransitServicesChrome.tr(t.s("type"))), 14)
+                eg.rafeeq.app.ui.fusion.FusionPanel {
                 if (flag.isNotEmpty()) SoftPill(TransitServicesChrome.tr(flag))
                 Muted(t.s("line"))
                 if ((t["contentEdit"] as? JMap)?.get("verification") == "unconfirmed")
@@ -111,7 +106,7 @@ private fun JMap.s(k: String) = T.strOr(this[k])
                 )
                 if (legTimes.isNotEmpty())
                     Body((if (leg.scheduled) TransitServicesChrome.tr("المواعيد المجدولة") else TransitServicesChrome.tr("مواعيد استرشادية من الدليل")) + ": " + legTimes.joinToString(" · "))
-                if (T.truthy(t["unconfirmed"])) Amber(TransitServicesChrome.tr("بيانات القطار غير مؤكدة رسمياً — اتأكد من موقع الحجز الرسمي لتاريخ رحلتك."))
+                if (T.truthy(t["unconfirmed"])) Amber(TransitServicesChrome.tr("بيانات القطار من الدليل — راجع موقع الحجز الرسمي لتاريخ رحلتك."))
                 RoutePrice.routePriceLabel(t).takeIf { it.isNotEmpty() }?.let { Amber(it) }
                 if (T.truthy(t["sampleDate"])) Amber(TransitServicesChrome.tr("عينة مواعيد وأسعار ليوم {date}. المواعيد تتغير حسب اليوم والموسم — اتأكد قبل الحجز.", mapOf("date" to DateFormat.dmy(t.s("sampleDate")))))
                 var open by rememberSaveable(t.s("no"), i) { mutableStateOf(false) }
@@ -160,6 +155,7 @@ private fun JMap.s(k: String) = T.strOr(this[k])
                 else Inner {
                     Bold(TransitServicesChrome.tr("عينة أسعار من موقع الحجز الرسمي"), 12)
                     sample.forEach { l -> Body(TransitServicesChrome.tr("إلى {station}: {hint}", mapOf("station" to (l.to), "hint" to (repo.enr.formatClasses(l.classes)))) + (if (l.dep != null) TransitServicesChrome.tr(" · قيام {departure} حسب الموقع", mapOf("departure" to (l.dep))) else "") + (if (l.depDiffers) TransitServicesChrome.tr(" (موعد الدليل {dep}، راجع الفرق قبل السفر)", mapOf("dep" to t.s("dep"))) else "")) }
+                }
                 }
             }
         }

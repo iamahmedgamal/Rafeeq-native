@@ -952,12 +952,12 @@ fun TrainCard(train: Train, viewModel: TrainsViewModel) {
                         Text(TransitServicesChrome.tr("المقاعد ممكن تتغيّر بعد القراءة، فاتأكد وقت الحجز."), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption))
                     }
                     is SeatAvailability.NotFound -> Text(
-                        TransitServicesChrome.tr("غير مؤكد — القطار ده مش موجود في رد الحجز الرسمي للخط والتاريخ ده، وده مش معناه إن التذاكر نفدت. راجع الحجز الرسمي."),
+                        TransitServicesChrome.tr("راجع المحطة — القطار ده مش في رد الحجز الرسمي للخط والتاريخ ده، وده مش معناه إن التذاكر نفدت."),
                         fontSize = RafeeqType.caption,
                         lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
                     )
                     is SeatAvailability.UnlinkedStation -> Text(
-                        TransitServicesChrome.tr("غير مؤكد — المحطة دي مش من المحطات المربوطة بالحجز الرسمي، فمش بنقدر نسأل عن مقاعد القطار ده."),
+                        TransitServicesChrome.tr("راجع المحطة — المحطة دي مش من المحطات المربوطة بالحجز الرسمي، فمش بنقدر نسأل عن مقاعد القطار ده."),
                         fontSize = RafeeqType.caption,
                         lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
                     )
@@ -966,7 +966,7 @@ fun TrainCard(train: Train, viewModel: TrainsViewModel) {
                         // "bad json") — failureText turns it into the Arabic
                         // sentence the user can act on, or keeps an Arabic
                         // server message as it is.
-                        TransitServicesChrome.tr("غير مؤكد — {reason} مفيش رقم بنعرضه — راجع الحجز الرسمي.", mapOf("reason" to FailureText.failureText(answer.reason, Strings.lang, TransitServicesChrome.tr("معرفناش نقرا التوافر دلوقتي.")))),
+                        TransitServicesChrome.tr("راجع الحجز — {reason} مفيش رقم بنعرضه.", mapOf("reason" to FailureText.failureText(answer.reason, Strings.lang, TransitServicesChrome.tr("معرفناش نقرا التوافر دلوقتي.")))),
                         fontSize = RafeeqType.caption,
                         lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
                     )
@@ -1027,7 +1027,7 @@ fun TimetableOnlyCard(train: Train) {
             // explicit that absence is not sold out. «مش معروض للبيع» is
             // already the badge above — not repeated here.
             Text(
-                TransitServicesChrome.tr("التوافر غير مؤكد — مش معناه إن التذاكر نفدت"),
+                TransitServicesChrome.tr("التوافر من رد الحجز بس — مش معناه إن التذاكر نفدت"),
                 fontSize = RafeeqType.caption, color = p.mutedText,
                 lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
             )
@@ -1096,5 +1096,5 @@ private fun classSeatAr(row: TrainClassAvailability): String = when (row.availab
     ClassAvailability.SOLD_OUT -> TransitServicesChrome.tr("نفدت")
     // Unreachable for a row the API returned (availability() only returns
     // AVAILABLE / SOLD_OUT); kept so the three states stay exhaustive.
-    ClassAvailability.UNCERTAIN -> TransitServicesChrome.tr("غير مؤكد")
+    ClassAvailability.UNCERTAIN -> TransitServicesChrome.tr("راجع المحطة")
 }

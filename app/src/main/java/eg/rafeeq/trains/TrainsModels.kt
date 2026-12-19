@@ -207,7 +207,7 @@ fun SeatAvailability.toAvailabilityState(): AvailabilityState = when (this) {
 fun ClassAvailability.labelAr(): String = when (this) {
     ClassAvailability.AVAILABLE -> "متاح"
     ClassAvailability.SOLD_OUT -> "نفدت"
-    ClassAvailability.UNCERTAIN -> "غير مؤكد"
+    ClassAvailability.UNCERTAIN -> "راجع المحطة"
 }
 
 // ── Intercity buses ───────────────────────────────────────────────────────────

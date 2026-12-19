@@ -213,9 +213,9 @@ class EnrSample(private val fares: List<List<Any?>>, private val conflicts: Map<
     fun recordFlag(train: JMap?): String {
         if (T.truthy(train?.get("sampleDate"))) return ""
         val no = trainNumber(train?.get("no"))
-        if (no == "2032") return "غير مؤكد: الرقم أو الموعد"
-        if (no == "2026" && Regex("^القاهرة").containsMatchIn(T.strOr(train?.get("line")))) return "غير مؤكد: الرقم أو الاتجاه"
-        if (no == "965" && Regex("المنصورة").containsMatchIn(T.strOr(train?.get("line")))) return "الدرجة غير مؤكدة"
+        if (no == "2032") return "راجع المحطة: الرقم أو الموعد"
+        if (no == "2026" && Regex("^القاهرة").containsMatchIn(T.strOr(train?.get("line")))) return "راجع المحطة: الرقم أو الاتجاه"
+        if (no == "965" && Regex("المنصورة").containsMatchIn(T.strOr(train?.get("line")))) return "الدرجة: راجع المحطة"
         return ""
     }
 }

@@ -70,7 +70,7 @@ internal fun rememberBookingAction(handler: UriHandler): (String) -> Unit {
 
 internal fun boardSeatsLine(trip: LiveTrip, freshness: LiveFreshness): String =
     if (freshness == LiveFreshness.LIVE) seatsLineAr(trip)
-    else TransitServicesChrome.tr("المقاعد غير مؤكدة — اتأكد وقت الحجز")
+    else TransitServicesChrome.tr("راجع المحطة — المقاعد تتأكد وقت الحجز")
 
 /**
  * The board's chip label at display time: a count only while the read
@@ -85,7 +85,7 @@ internal fun boardChipLabel(trip: LiveTrip, result: LiveSeatsResult, now: Instan
 /** Arabic seats line for one live trip; Western digits. */
 fun seatsLineAr(trip: LiveTrip): String = when (trip.seatsState) {
     SeatsState.SOLD_OUT -> TransitServicesChrome.tr("نفدت المقاعد")
-    SeatsState.UNCERTAIN -> TransitServicesChrome.tr("المقاعد غير مؤكدة — اتأكد وقت الحجز")
+    SeatsState.UNCERTAIN -> TransitServicesChrome.tr("راجع المحطة — المقاعد تتأكد وقت الحجز")
     SeatsState.KNOWN -> TransitServicesChrome.tr("متبقي {n} مقعد", mapOf("n" to (trip.seatsLeft)))
 }
 
