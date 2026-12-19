@@ -25,11 +25,10 @@ class CommunityGateTest {
     @Test fun signInStateWordingIsTheAgreedLine() {
         assertEquals("سجّل دخولك عشان تشوف مشاركات المجتمع وتشارك", CommunityGate.SIGN_IN_TITLE)
         assertEquals("جارٍ تحميل المشاركات...", CommunityGate.LOADING_POSTS)
-        // Guest screen is not a bare card: the hint says why sign-in and the next step.
-        assertEquals(
-            "المشاركات والتعليقات للأعضاء المسجّلين بس. سجّل دخولك بحساب جوجل، وبعدها اختار غرفة واسأل أو شارك تجربتك.",
-            CommunityGate.SIGN_IN_HINT,
-        )
+        // Guest screen is not a bare card, but it asks for the sign-in once: the title asks and the button does
+        // it, so the hint states who the wall is for and stops there (Muse removal list, item 5 — the previous
+        // line repeated the instruction the button already carries).
+        assertEquals("المشاركات والتعليقات للأعضاء المسجّلين بس.", CommunityGate.SIGN_IN_HINT)
     }
 
     @Test fun internalErrorCodesNeverReachTheScreen() {

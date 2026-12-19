@@ -117,7 +117,7 @@ object CommunityChrome {
         "المشاركات ما اتحمّلتش دلوقتي. حاول تاني بعد شوية." to "Posts could not load right now. Try again in a bit.",
         "المشاركات ما اتحمّلتش." to "Could not load the feed.",
         "المشاركات ما اتحمّلتش. سجّل دخولك بحسابك وحاول تاني." to "Posts could not load. Sign in with your account and try again.",
-        "المشاركات والتعليقات للأعضاء المسجّلين بس. سجّل دخولك بحساب جوجل، وبعدها اختار غرفة واسأل أو شارك تجربتك." to "Posts and comments are for signed-in members only. Sign in with your Google account, then pick a room and ask or share your experience.",
+        "المشاركات والتعليقات للأعضاء المسجّلين بس." to "Posts and comments are for signed-in members only.",
         "المشاركات والتعليقات محتاجة اتصال بخادم رفيق، وهو مش متاح في النسخة دي." to "Posts and comments need a connection to the Rafeeq server, which is not available in this version.",
         "المشاركة اللي جالك إشعار عنها مش متاحة أو اتحذفت." to "The post from your notification is unavailable or was deleted.",
         "المشاركة مش موجودة بالفعل، واتشالت من القائمة." to "The post no longer exists and was removed from the list.",

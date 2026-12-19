@@ -183,7 +183,9 @@ object CommunityGate {
     val SIGN_IN_TITLE get() = CommunityChrome.tr("سجّل دخولك عشان تشوف مشاركات المجتمع وتشارك")
     val SIGN_IN_BUTTON get() = CommunityChrome.tr("سجّل دخولك")
     /** Guest empty state: why sign-in, and the one next step after it. */
-    val SIGN_IN_HINT get() = CommunityChrome.tr("المشاركات والتعليقات للأعضاء المسجّلين بس. سجّل دخولك بحساب جوجل، وبعدها اختار غرفة واسأل أو شارك تجربتك.")
+    // One sign-in sentence on the guest screen, not three: the title asks for it and the button does it, so the
+    // hint says only who the wall is for (Muse removal list, item 5).
+    val SIGN_IN_HINT get() = CommunityChrome.tr("المشاركات والتعليقات للأعضاء المسجّلين بس.")
     val LOADING_POSTS get() = CommunityChrome.tr("جارٍ تحميل المشاركات...")
     val LOADING_SAVED get() = CommunityChrome.tr("جارٍ تحميل المشاركات المحفوظة...")
     val LOADING_COMMENTS get() = CommunityChrome.tr("جارٍ تحميل التعليقات...")
