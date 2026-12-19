@@ -470,3 +470,5 @@ app/src/test/java/parity/export/XlsxTest.kt  # تست الملف الميت — 
 app/src/main/java/eg/rafeeq/app/products/ProductDirectory.kt  # مفيش أي استخدام في التطبيق — اتحذف مع التست بتاعه (قرار الأب 19 ديسمبر)
 app/src/test/java/eg/rafeeq/app/products/ProductDirectoryTest.kt  # تست لدوال مش مستخدمة — اتحذف معاها
 app/src/test/java/eg/rafeeq/app/worship/ArabicNumeralsTest.kt  # تكرار لـArabicDigits — اتحذف
+app/src/screenshotTest/kotlin/eg/rafeeq/app/LaneDFSurfaceShots2.kt  # import لملف QrCode المحذوف — اتشال
+app/src/test/java/eg/rafeeq/app/core/ArabicDigitsTest.kt  # سطر التكرار اللي كان بينادي ArabicNumerals — اتشال
