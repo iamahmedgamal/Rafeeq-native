@@ -186,11 +186,6 @@ jobs:
         run: |
           set -uo pipefail
           LIST=scripts/expected-shots.txt
-          if [ -n "${{ inputs.have }}" ]; then
-            printf '%s\n' ${{ inputs.have }} > /tmp/have.txt
-            grep -vxF -f /tmp/have.txt "$LIST" > /tmp/rem.txt || true
-            LIST=/tmp/rem.txt
-          fi
           case "${{ inputs.shots }}" in
             targeted) LIST=scripts/expected-targeted.txt ;;
             day) LIST=scripts/expected-day.txt ;;
@@ -215,6 +210,15 @@ jobs:
             diag) LIST=scripts/expected-diag.txt ;;
             diag2) LIST=scripts/expected-diag2.txt ;;
           esac
+          # The have filter belongs here, after the phase list is picked: it used to sit above the case, so a
+          # phase run (day/night/sheets/...) threw the filter away and demanded every name in its list even
+          # when the shots were already captured on the hash. Both places read it now, the script skips the
+          # capture and this step stops asking for the file.
+          if [ -n "${{ inputs.have }}" ]; then
+            printf '%s\n' ${{ inputs.have }} > /tmp/have.txt
+            grep -vxF -f /tmp/have.txt "$LIST" > /tmp/rem.txt || true
+            LIST=/tmp/rem.txt
+          fi
           test -f "$LIST" || { echo "::error::$LIST is missing"; exit 1; }
           missing=0
           while read -r name; do

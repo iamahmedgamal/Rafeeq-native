@@ -77,8 +77,17 @@ dismiss_intro() {
 }
 
 # capture NAME EXPECT... — capture only if the hierarchy holds one of the expected strings.
+# have_shot <name> — already captured on this hash (HAVE, space separated). A phase run that has the shot
+# skips it instead of spending an emulator minute on a frame it already owns; the workflow's expected-name
+# check drops the same names, so a skipped shot is not reported missing.
+have_shot() {
+  [ -n "${HAVE:-}" ] || return 1
+  case " ${HAVE} " in *" $1 "*) return 0 ;; esac
+  return 1
+}
 capture() {
   local name=$1; shift
+  if have_shot "$name"; then log "SKIPPED $name (موجودة على الهاش)"; return 0; fi
   dismiss_intro
   dump
   if grep -qF "فهمت" /tmp/ui.xml 2>/dev/null; then
