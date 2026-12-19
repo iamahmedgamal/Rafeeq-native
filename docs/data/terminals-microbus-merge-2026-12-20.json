@@ -12,7 +12,8 @@
    "review": "same name but farther than 150 m, or names still differ within 150 m - kept as a gap with its reason, never merged on a guess",
    "newTerminal": "an unmatched endpoint with 5 or more lines, or whose name says «موقف» - added as a terminal entity with its published coordinates",
    "stopNotTerminal": "an unmatched endpoint with 1 to 4 lines and no terminal name - it stays a stop inside the microbus line, not a terminal",
-   "duplicateNames": "a shared name is never merged: two coordinates are two entities. Each carries duplicateName and sameNameIds with the distance, so the screen can tell them apart by the nearest landmark; one with no landmark to tell it apart stays needsReview"
+   "duplicateNames": "a shared name is never merged: two coordinates are two entities. Each carries duplicateName and sameNameIds with the distance, so the screen can tell them apart by the nearest landmark; one with no landmark to tell it apart stays needsReview",
+   "duplicateNamesDisplay": "the shown name is split by a landmark the data itself carries: the nearest named microbus stop within 600 m that no other terminal of the same name uses, a street/bridge/station word preferred. A terminal with no such point keeps its published name and carries needsReview - no name is invented, and the coordinates are never merged"
   },
   "counts": {
    "microbusEndpoints": 756,
@@ -4220,7 +4221,10 @@
      "id": "mbt-ea7d726a10",
      "distanceM": 54
     }
-   ]
+   ],
+   "displayName": "كوبري ارض خضر للمشاة (شبرا الخيمة)",
+   "needsReview": true,
+   "needsReviewReason": "same published name as another new terminal and no distinct named point in the data within 600 m - kept under its published name rather than inventing one"
   },
   {
    "id": "mbt-b672912236",
@@ -4296,7 +4300,13 @@
      "id": "mbt-b6e4c2b639",
      "distanceM": 15
     }
-   ]
+   ],
+   "displayName": "محطة سكة حديد رمسيس — المستشفى القبطي",
+   "qualifier": {
+    "name": "المستشفى القبطي",
+    "distanceM": 418,
+    "source": "named stop in the microbus feed (TfC GTFS doc 88) within 600 m, unique inside its same-name cluster"
+   }
   },
   {
    "id": "mbt-9439b8d85a",
@@ -4351,7 +4361,13 @@
      "id": "mbt-cceb815c26",
      "distanceM": 1422
     }
-   ]
+   ],
+   "displayName": "موقف السلام (موقف العاشر) — العاشر من رمضان",
+   "qualifier": {
+    "name": "العاشر من رمضان",
+    "distanceM": 242,
+    "source": "named stop in the microbus feed (TfC GTFS doc 88) within 600 m, unique inside its same-name cluster"
+   }
   },
   {
    "id": "mbt-9d7b2d8c53",
@@ -4482,7 +4498,13 @@
      "id": "mbt-2099bf7265",
      "distanceM": 406
     }
-   ]
+   ],
+   "displayName": "إمبابة — كبدة البرنس (أمبابة)",
+   "qualifier": {
+    "name": "كبدة البرنس (أمبابة)",
+    "distanceM": 275,
+    "source": "named stop in the microbus feed (TfC GTFS doc 88) within 600 m, unique inside its same-name cluster"
+   }
   },
   {
    "id": "mbt-7318fa7073",
@@ -4569,7 +4591,10 @@
      "id": "mbt-e54b49020a",
      "distanceM": 54
     }
-   ]
+   ],
+   "displayName": "كوبري ارض خضر للمشاة (شبرا الخيمة)",
+   "needsReview": true,
+   "needsReviewReason": "same published name as another new terminal and no distinct named point in the data within 600 m - kept under its published name rather than inventing one"
   },
   {
    "id": "mbt-2bf2e91baf",
@@ -4596,7 +4621,13 @@
      "id": "mbt-7ea3bdfac1",
      "distanceM": 31
     }
-   ]
+   ],
+   "displayName": "ماجرا العيون (صلاح سالم) — نادي الابطال ( عين الصيرة)",
+   "qualifier": {
+    "name": "نادي الابطال ( عين الصيرة)",
+    "distanceM": 256,
+    "source": "named stop in the microbus feed (TfC GTFS doc 88) within 600 m, unique inside its same-name cluster"
+   }
   },
   {
    "id": "mbt-91d0f3f49b",
@@ -4642,7 +4673,13 @@
      "id": "mbt-40249fd656",
      "distanceM": 406
     }
-   ]
+   ],
+   "displayName": "إمبابة — شارع ترعة الساحل",
+   "qualifier": {
+    "name": "شارع ترعة الساحل",
+    "distanceM": 554,
+    "source": "named stop in the microbus feed (TfC GTFS doc 88) within 600 m, unique inside its same-name cluster"
+   }
   },
   {
    "id": "mbt-890f9e3f79",
@@ -4725,7 +4762,13 @@
      "id": "mbt-2bf2e91baf",
      "distanceM": 31
     }
-   ]
+   ],
+   "displayName": "ماجرا العيون (صلاح سالم) — ادارة المرور (عين الصيرة)",
+   "qualifier": {
+    "name": "ادارة المرور (عين الصيرة)",
+    "distanceM": 578,
+    "source": "named stop in the microbus feed (TfC GTFS doc 88) within 600 m, unique inside its same-name cluster"
+   }
   },
   {
    "id": "mbt-b6e4c2b639",
@@ -4751,7 +4794,13 @@
      "id": "mbt-7d82cdf62a",
      "distanceM": 15
     }
-   ]
+   ],
+   "displayName": "محطة سكة حديد رمسيس — شارع احمد عرابي",
+   "qualifier": {
+    "name": "شارع احمد عرابي",
+    "distanceM": 521,
+    "source": "named stop in the microbus feed (TfC GTFS doc 88) within 600 m, unique inside its same-name cluster"
+   }
   },
   {
    "id": "mbt-84d048e6b2",
@@ -4796,7 +4845,10 @@
      "id": "mbt-933a54a499",
      "distanceM": 17
     }
-   ]
+   ],
+   "displayName": "موقف الوراق",
+   "needsReview": true,
+   "needsReviewReason": "same published name as another new terminal and no distinct named point in the data within 600 m - kept under its published name rather than inventing one"
   },
   {
    "id": "mbt-933a54a499",
@@ -4822,7 +4874,10 @@
      "id": "mbt-eba3ba4c06",
      "distanceM": 17
     }
-   ]
+   ],
+   "displayName": "موقف الوراق",
+   "needsReview": true,
+   "needsReviewReason": "same published name as another new terminal and no distinct named point in the data within 600 m - kept under its published name rather than inventing one"
   },
   {
    "id": "mbt-757c82bb8c",
@@ -4869,7 +4924,13 @@
      "id": "mbt-cceb815c26",
      "distanceM": 1242
     }
-   ]
+   ],
+   "displayName": "موقف السلام (موقف العاشر) — سلام النهضة",
+   "qualifier": {
+    "name": "سلام النهضة",
+    "distanceM": 99,
+    "source": "named stop in the microbus feed (TfC GTFS doc 88) within 600 m, unique inside its same-name cluster"
+   }
   },
   {
    "id": "mbt-6b5b6cb735",
@@ -4894,7 +4955,13 @@
      "id": "mbt-e7acf8032b",
      "distanceM": 12
     }
-   ]
+   ],
+   "displayName": "موقف السلام إسكندرية — شارع طابا مع شارع 6 أكتوبر (السلام)",
+   "qualifier": {
+    "name": "شارع طابا مع شارع 6 أكتوبر (السلام)",
+    "distanceM": 459,
+    "source": "named stop in the microbus feed (TfC GTFS doc 88) within 600 m, unique inside its same-name cluster"
+   }
   },
   {
    "id": "mbt-917b8ad109",
@@ -4985,7 +5052,13 @@
      "id": "mbt-d3100519a6",
      "distanceM": 1422
     }
-   ]
+   ],
+   "displayName": "موقف السلام (موقف العاشر) — محطة العاشر من رمضان القديمة",
+   "qualifier": {
+    "name": "محطة العاشر من رمضان القديمة",
+    "distanceM": 178,
+    "source": "named stop in the microbus feed (TfC GTFS doc 88) within 600 m, unique inside its same-name cluster"
+   }
   },
   {
    "id": "mbt-e7acf8032b",
@@ -5007,7 +5080,10 @@
      "id": "mbt-6b5b6cb735",
      "distanceM": 12
     }
-   ]
+   ],
+   "displayName": "موقف السلام إسكندرية",
+   "needsReview": true,
+   "needsReviewReason": "same published name as another new terminal and no distinct named point in the data within 600 m - kept under its published name rather than inventing one"
   },
   {
    "id": "mbt-a468a058fc",
@@ -5029,7 +5105,13 @@
      "id": "mbt-96f5d60b35",
      "distanceM": 9
     }
-   ]
+   ],
+   "displayName": "موقف سوق العبور — سوق العبور البوابة الجنوبية",
+   "qualifier": {
+    "name": "سوق العبور البوابة الجنوبية",
+    "distanceM": 334,
+    "source": "named stop in the microbus feed (TfC GTFS doc 88) within 600 m, unique inside its same-name cluster"
+   }
   },
   {
    "id": "mbt-96f5d60b35",
@@ -5051,7 +5133,13 @@
      "id": "mbt-a468a058fc",
      "distanceM": 9
     }
-   ]
+   ],
+   "displayName": "موقف سوق العبور — هايكستب",
+   "qualifier": {
+    "name": "هايكستب",
+    "distanceM": 487,
+    "source": "named stop in the microbus feed (TfC GTFS doc 88) within 600 m, unique inside its same-name cluster"
+   }
   }
  ],
  "stopsNotTerminals": [
