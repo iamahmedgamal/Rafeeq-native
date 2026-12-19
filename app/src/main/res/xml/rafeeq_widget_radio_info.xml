@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Wide/rectangular by default (4x2), resizable like the expenses card. No periodic update in the
+     provider info: the widget redraws on every real playback change, and while a surah plays it
+     schedules its own light tick for the position bar. -->
+<appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
+    android:description="@string/widget_radio_description"
+    android:initialLayout="@layout/rafeeq_widget_radio"
+    android:previewLayout="@layout/rafeeq_widget_radio"
+    android:maxResizeWidth="420dp"
+    android:maxResizeHeight="220dp"
+    android:minWidth="250dp"
+    android:minHeight="110dp"
+    android:minResizeWidth="180dp"
+    android:minResizeHeight="80dp"
+    android:resizeMode="horizontal|vertical"
+    android:targetCellWidth="4"
+    android:targetCellHeight="2"
+    android:updatePeriodMillis="0"
+    android:widgetCategory="home_screen" />

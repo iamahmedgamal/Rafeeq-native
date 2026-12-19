@@ -5,4 +5,7 @@
     <string name="widget_expenses_label">مصروفاتك</string>
     <string name="widget_expenses_description">مصروفاتك وإضافة سريعة</string>
     <string name="widget_expenses_add">سجّل مصروف</string>
+    <string name="widget_radio_label">إذاعة القرآن</string>
+    <string name="widget_radio_description">تشغيل وإيقاف التلاوة، واسم السورة، ومؤشر التقدم</string>
+    <string name="widget_radio_play">تشغيل التلاوة</string>
 </resources>
