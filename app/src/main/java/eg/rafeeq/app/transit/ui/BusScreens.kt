@@ -578,7 +578,7 @@ fun BusBoardScreen(vm: BusViewModel) {
  * pattern). Each entry is labelled with the companies serving it, so
  * coverage is stated, never implied.
  */
-@OptIn(ExperimentalFoundationApi::class)
+@OptIn(ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
 @Composable
 private fun BusPlacePickerRow(
     label: String,
@@ -688,12 +688,13 @@ private fun BusPlacePickerRow(
         }
         if (expanded) {
             Column(Modifier.padding(top = RafeeqSpacing.xs)) {
-                // Every governorate the operator lists reach, then «كل المحافظات» to clear the filter. The list is
-                // scrolled sideways rather than wrapped so the field and its rows stay on one screen.
-                Row(
-                    // edge-gate: allow a one-line strip of governorate chips, each a whole word; FlowRow is the follow-up
-                    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                // Every governorate the operator lists reach, then «كل المحافظات» to clear the filter. It wraps
+                // instead of scrolling sideways: a strip that runs off the frame cuts a governorate in half at
+                // 320dp (main, 19 Dec — the allowance it carried for one build is gone with it).
+                FlowRow(
+                    Modifier.fillMaxWidth(),
                     horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs),
+                    verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs),
                 ) {
                     TextButton(onClick = { governorate = null }) {
                         Text(
