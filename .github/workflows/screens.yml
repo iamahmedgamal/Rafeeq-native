@@ -242,6 +242,26 @@ jobs:
             exit 1
           fi
           echo "no two shots share bytes"
+      # A green run that hands over nothing is the same family as continue-on-error (main, 19 Dec): another run in
+      # this repository reported success while shipping four zero-byte files. A PNG under 5 KB is not a screenshot of
+      # anything, and no PNGs at all is a red run, not a warning.
+      - name: every captured frame is a real picture, or the job is red
+        if: always()
+        run: |
+          set -uo pipefail
+          count=$(find shots -name '*.png' | wc -l)
+          echo "png files: $count"
+          if [ "$count" -eq 0 ]; then
+            echo "::error::مفيش أي PNG في shots/ — الرن مش أخضر"
+            exit 1
+          fi
+          small=$(find shots -name '*.png' -size -5k -print)
+          if [ -n "$small" ]; then
+            echo "::error::صور أقل من ٥ كيلو (يعني فاضية):"
+            printf '%s\n' "$small"
+            exit 1
+          fi
+
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -256,4 +276,4 @@ jobs:
           path: |
             app/build/outputs/apk/*/debug/*.apk
             apk-info.txt
-          if-no-files-found: warn
+          if-no-files-found: error
