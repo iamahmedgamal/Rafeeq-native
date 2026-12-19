@@ -63,7 +63,7 @@ class ProfileEditStudioShotTest {
                             EditProfileBody(
                                 ProfileDraft("اسم تجريبي", "sample_user", "studio_face", "studio_frame", "unspecified", "", "studio_night"),
                                 isPro = true, busy = false, message = "",
-                            ) {}
+                            onSave = {})
                         }
                     }
                 }
