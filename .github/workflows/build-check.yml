@@ -39,7 +39,10 @@ jobs:
         continue-on-error: true
         # Two channels, one app: both builds have to compile, because the only thing that differs is what
         # each one offers (the Play channel sells through Play only).
-        run: gradle :app:assembleWebsiteDebug :app:assemblePlayDebug --stacktrace ${{ inputs.paparazzi && '-Ppaparazzi=true' || '' }}
+        # The release variant compiles here too: minify and resource shrink are where a missing proguard rule
+        # turns a screen that worked in debug into a crash, and that is a build fact, not a screenshot one.
+        # No signing is injected, so the APK comes out unsigned and is not uploaded.
+        run: gradle :app:assembleWebsiteDebug :app:assemblePlayDebug :app:assembleWebsiteRelease --stacktrace ${{ inputs.paparazzi && '-Ppaparazzi=true' || '' }}
 
       - name: unit tests
         id: tests
