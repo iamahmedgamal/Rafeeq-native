@@ -1,0 +1,108 @@
+package eg.rafeeq.app.services
+
+import android.content.Context
+import org.json.JSONObject
+
+/**
+ * The offices behind «أقرب مكتب» (19 Dec): 1,145 offices, 747 of them with an official coordinate.
+ *
+ * The rule the data was built on is the rule the screen follows: no office without an official source, and no
+ * invented coordinate. Traffic and insurance offices carry real coordinates, so their button computes the nearest
+ * one; passports and tax offices carry a written address and nothing else, so they get the list and a maps search by
+ * name instead of a button that cannot answer. Civil registry, notary and civil-status offices are a documented gap
+ * and get no section at all.
+ */
+object Offices {
+    data class Office(
+        val id: String,
+        val type: String,
+        val typeAr: String,
+        val officeType: String,
+        val name: String,
+        val governorate: String,
+        val city: String,
+        val address: String,
+        val lat: Double?,
+        val lon: Double?,
+        val sourceUrl: String,
+    ) {
+        val hasCoordinate: Boolean get() = lat != null && lon != null
+    }
+
+    /** The service types that have offices at all, and whether their offices carry a coordinate. */
+    enum class Kind(val key: String, val labelAr: String, val located: Boolean) {
+        TRAFFIC("traffic", "المرور", true),
+        INSURANCE("insurance", "التأمينات", true),
+        PASSPORT("passport", "الجوازات", false),
+        TAX("tax", "الضرائب", false),
+    }
+
+    @Volatile private var cached: List<Office>? = null
+
+    fun all(context: Context): List<Office> {
+        cached?.let { return it }
+        return synchronized(this) {
+            cached ?: runCatching {
+                val text = context.assets.open("data/offices-data.json").bufferedReader().use { it.readText() }
+                val rows = JSONObject(text).optJSONArray("offices") ?: return@runCatching emptyList()
+                buildList {
+                    for (i in 0 until rows.length()) {
+                        val o = rows.optJSONObject(i) ?: continue
+                        val id = o.optString("id").trim()
+                        if (id.isEmpty()) continue
+                        add(
+                            Office(
+                                id = id,
+                                type = o.optString("service_type").trim(),
+                                typeAr = o.optString("service_type_ar").trim(),
+                                officeType = o.optString("office_type").trim(),
+                                name = o.optString("name").trim(),
+                                governorate = o.optString("governorate").trim(),
+                                city = o.optString("city").trim(),
+                                address = o.optString("address").trim(),
+                                lat = o.optDouble("lat").takeIf { !it.isNaN() },
+                                lon = o.optDouble("lon").takeIf { !it.isNaN() },
+                                sourceUrl = o.optString("source_url").trim(),
+                            )
+                        )
+                    }
+                }
+            }.getOrDefault(emptyList()).also { cached = it }
+        }
+    }
+
+    fun of(context: Context, kind: Kind): List<Office> = all(context).filter { it.type == kind.key }
+
+    /**
+     * Which office kind a service points at, or null when the app holds no office list for it. The service catalogue
+     * names its own kind, and the four here are the four the data covers — everything else (civil registry, notary,
+     * civil status) is a documented gap and shows no section.
+     */
+    fun kindFor(serviceId: String, name: String): Kind? {
+        val hay = (serviceId + " " + name).lowercase()
+        return when {
+            hay.contains("passport") || hay.contains("جواز") -> Kind.PASSPORT
+            hay.contains("traffic") || hay.contains("driving") || hay.contains("مرور") || hay.contains("رخصة") -> Kind.TRAFFIC
+            hay.contains("insurance") || hay.contains("تأمين") -> Kind.INSURANCE
+            hay.contains("tax") || hay.contains("ضريب") -> Kind.TAX
+            else -> null
+        }
+    }
+
+    /** The nearest office that actually has a coordinate, with its distance in kilometres. */
+    fun nearest(offices: List<Office>, lat: Double, lon: Double): Pair<Office, Double>? =
+        offices.asSequence()
+            .filter { it.hasCoordinate }
+            .map { it to distanceKm(lat, lon, it.lat!!, it.lon!!) }
+            .minByOrNull { it.second }
+
+    /** Great-circle distance in kilometres; only used to order real coordinates, never to invent one. */
+    fun distanceKm(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Double {
+        val r = 6371.0
+        val dLat = Math.toRadians(lat2 - lat1)
+        val dLon = Math.toRadians(lon2 - lon1)
+        val a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+            Math.cos(Math.toRadians(lat1)) * Math.cos(Math.toRadians(lat2)) * Math.sin(dLon / 2) * Math.sin(dLon / 2)
+        return 2 * r * Math.asin(Math.sqrt(a))
+    }
+}

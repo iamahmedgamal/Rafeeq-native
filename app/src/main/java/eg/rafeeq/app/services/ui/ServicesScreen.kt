@@ -425,11 +425,11 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
                         Text(TransitServicesChrome.tr("مكان التقديم"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brandText)
                         Text(officeText, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption))
                     }
-                    // Nearest office per service, filtered to the service's own office category
-                    // (web officeCats.js): a traffic service's nearest is a traffic unit, never
-                    // whatever office happens to be closest. No category = whole directory.
-                    Spacer(Modifier.height(RafeeqSpacing.sm))
-                    RfButton(TransitServicesChrome.tr("أقرب مكتب"), onClick = { nav.open("offices", eg.rafeeq.app.offices.OfficeCats.routeFor(service.id)) }, modifier = Modifier.fillMaxWidth().heightIn(min = FusionTokens.actionHeight))
+                    // The office part, drawn only where the app can answer (main, 19 Dec): traffic and insurance
+                    // compute the nearest from an official coordinate, passports and tax offices show their list
+                    // with a maps search by name, and a service whose offices the app does not hold shows nothing
+                    // instead of a button that opens an empty directory.
+                    ServiceOfficeSection(services, service.id, service.name)
                     Spacer(Modifier.height(RafeeqSpacing.sm))
                     var reminderArmed by remember(service.id) { mutableStateOf(ServiceReminders.isArmed(services, service.id)) }
                     RfButton(
