@@ -1911,6 +1911,42 @@ avatar_phase() {
   shot 152-avatar-ar
   log "done"
 }
+proof_phase() {
+  # أربع لقطات كان أحمد طلبها: قائمة الأوراق بحالة «جهّزت ٥ من ٧» + الإنجليزي، وقارئ المصحف بالتفسير.
+  # كل خطوة محروسة: لو مسار وقع، اللقطة اللي بعده بتتحاول، واللي ما اتاخدش بيتقال صريح في التقرير.
+  set_lang light ar
+  restart_home
+  navtab paper
+  sleep 3; clear_overlays || true
+  for _i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
+    dump
+    grep -qF 'البطاقة الضريبية' /tmp/ui.xml && break
+    adb shell input swipe 585 1700 585 950 350 >/dev/null 2>&1 || true
+    sleep 1
+  done
+  tap "استخراج البطاقة الضريبية" >/dev/null 2>&1 || tapfirst '^استخراج البطاقة' 500 >/dev/null 2>&1 || true
+  sleep 3; dump
+  for _k in 1 2 3 4 5; do
+    tapcheckable 0 || log "proof: مفيش مربع تعلّم رقم $_k"
+    sleep 1
+  done
+  sleep 2; dump; keep 101-checklist-half-ar; shot 101-checklist-half-ar
+  # الإنجليزي: نفس الشاشة بعد تبديل اللغة
+  set_lang light en
+  restart_home
+  navtab paper
+  sleep 4; clear_overlays || true; dump; keep 103-checklist-en; shot 103-checklist-en
+  # قارئ المصحف: صفحة مفتوحة، وبعدها التفسير
+  set_lang light ar
+  restart_home
+  navtab prayer
+  sleep 3; dump
+  tap "المصحف" >/dev/null 2>&1 || tapx "المصحف" >/dev/null 2>&1 || true
+  sleep 8; dump; keep 160-mushaf-page-ar; shot 160-mushaf-page-ar
+  tap "آيات الصفحة" >/dev/null 2>&1 || tap "التفسير" >/dev/null 2>&1 || tapfirst 'تفسير' 300 >/dev/null 2>&1 || true
+  sleep 4; dump; keep 161-mushaf-tafsir-ar; shot 161-mushaf-tafsir-ar
+  log "proof done"
+}
 case "${PHASE:-all}" in
   day) day_phase ;;
   mushaf) mushaf_phase ;;
@@ -1927,6 +1963,7 @@ case "${PHASE:-all}" in
   prices) prices_phase ;;
   terminals) terminals_phase ;;
   papers) papers_phase ;;
+  proof) proof_phase ;;
   avatar) avatar_phase ;;
   *) day_phase; mushaf_phase; night_phase; english_phase; sheets_phase ;;
 esac
