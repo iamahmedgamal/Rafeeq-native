@@ -153,7 +153,11 @@ fun VaultScreen(
     var viewDoc by remember { mutableStateOf<Map<String, Any?>?>(startViewDoc) }
     var driveMsg by remember { mutableStateOf("") }
     var driveBusy by remember { mutableStateOf(false) }
-    var driveRestoreArmed by remember { mutableStateOf(false) }
+    // A second, informed tap, not a dialog. Held as a time so it cannot outlive the moment: leaving the
+    // screen and coming back must not leave a restore one tap away from replacing the documents.
+    var driveRestoreArmedAt by remember { mutableStateOf(0L) }
+    var driveWipeArmedAt by remember { mutableStateOf(0L) }
+    fun restoreArmed(): Boolean = driveRestoreArmedAt != 0L && nowMs() - driveRestoreArmedAt < 20000L
     val scope = rememberCoroutineScope()
 
     fun nowMs(): Long = services.clock().toEpochMilli()
@@ -451,16 +455,50 @@ fun VaultScreen(
                                 driveBusy = false
                             }
                         }, enabled = !driveBusy)
+                        if (driveWipeArmedAt != 0L) {
+                            // The only path that erases a file the app could not open. Offered only after the
+                            // restore said the local vault is unreadable and the Drive copy is fine, and only
+                            // while that answer is on screen.
+                            RfButton(VaultChrome.tr("مسح الخزنة من الجهاز"), {
+                                if (driveBusy) return@RfButton
+                                if (nowMs() - driveWipeArmedAt > 20000L) {
+                                    driveWipeArmedAt = 0L
+                                    driveMsg = VaultChrome.tr("ضغط «مسح الخزنة من الجهاز» تاني لو لسه عايز تمسحها.")
+                                    return@RfButton
+                                }
+                                driveWipeArmedAt = 0L
+                                scope.launch {
+                                    driveBusy = true
+                                    val wiped = eg.rafeeq.app.vault.VaultRecovery.discardUnreadableVault(services.store, docs)
+                                    if (wiped != eg.rafeeq.app.vault.VaultRecovery.Result.Wiped) {
+                                        driveMsg = VaultChrome.tr("ملف الخزنة مش قابل للمسح. جرّب تاني أو راجع التخزين على الجهاز.")
+                                        driveBusy = false
+                                        return@launch
+                                    }
+                                    docsUnreadable = false
+                                    refreshRows()
+                                    driveMsg = when (val r = eg.rafeeq.app.vault.drive.VaultDriveBackup.restore(drive, services.store, docs)) {
+                                        is eg.rafeeq.app.vault.drive.VaultDriveBackup.Restore.Done -> {
+                                            meta = lock.meta(); refreshRows()
+                                            VaultChrome.tr(VaultChrome.tr("اترجع {count} مستند من درايفك. افتح الخزنة برقمك السري."), mapOf("count" to r.docs))
+                                        }
+                                        eg.rafeeq.app.vault.drive.VaultDriveBackup.Restore.NoBackup -> VaultChrome.tr("مفيش نسخة في حسابك على درايف.")
+                                        else -> VaultChrome.tr("ما قدرناش نقرا النسخة. جرّب تاني.")
+                                    }
+                                    driveBusy = false
+                                }
+                            }, enabled = !driveBusy)
+                        }
                         RfButton(VaultChrome.tr("استرجاع من درايف"), {
                             if (driveBusy) return@RfButton
                             // Restore replaces this vault wholesale; with documents
                             // here it takes a second, informed tap, never one.
-                            if (rows.isNotEmpty() && !driveRestoreArmed) {
-                                driveRestoreArmed = true
+                            if (rows.isNotEmpty() && !restoreArmed()) {
+                                driveRestoreArmedAt = nowMs()
                                 driveMsg = VaultChrome.tr(VaultChrome.tr("الاسترجاع هيستبدل مستندات الخزنة الحالية ({count}) بنسخة درايف. اضغط «استرجاع من درايف» تاني للتأكيد."), mapOf("count" to rows.size))
                                 return@RfButton
                             }
-                            driveRestoreArmed = false
+                            driveRestoreArmedAt = 0L
                             scope.launch {
                                 driveBusy = true; driveMsg = ""
                                 driveMsg = when (val r = eg.rafeeq.app.vault.drive.VaultDriveBackup.restore(drive, services.store, docs)) {
@@ -474,8 +512,14 @@ fun VaultScreen(
                                     }
                                     eg.rafeeq.app.vault.drive.VaultDriveBackup.Restore.NoBackup -> VaultChrome.tr("مفيش نسخة في حسابك على درايف.")
                                     eg.rafeeq.app.vault.drive.VaultDriveBackup.Restore.Failed -> VaultChrome.tr("ما قدرناش نقرا النسخة. جرّب تاني.")
+                                    // Not "try again": the retry cannot work. What can work is dropping the file this
+                                    // device cannot open and letting the Drive copy land - one more tap, which says so.
+                                    eg.rafeeq.app.vault.drive.VaultDriveBackup.Restore.LocalUnreadable -> VaultChrome.tr("الخزنة على الجهاز مش مقروءة. النسخة اللي على درايف سليمة — امسح اللي على الجهاز واستعيد، وهترجع برقمك السري.")
                                 }
                                 driveBusy = false
+                                if (driveMsg == VaultChrome.tr("الخزنة على الجهاز مش مقروءة. النسخة اللي على درايف سليمة — امسح اللي على الجهاز واستعيد، وهترجع برقمك السري.")) {
+                                    driveWipeArmedAt = nowMs()
+                                }
                             }
                         }, enabled = !driveBusy)
                     }

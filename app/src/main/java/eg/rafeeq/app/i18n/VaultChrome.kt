@@ -13,6 +13,9 @@ package eg.rafeeq.app.i18n
  */
 object VaultChrome {
     val en: Map<String, String> = mapOf(
+        "الخزنة على الجهاز مش مقروءة. النسخة اللي على درايف سليمة — امسح اللي على الجهاز واستعيد، وهترجع برقمك السري." to "The vault on this device cannot be read. The copy in your Drive is fine - clear what is on the device and restore, and it comes back with your PIN.",
+        "مسح الخزنة من الجهاز" to "Clear the vault from this device",
+        "نمسح الخزنة اللي على الجهاز؟ مش مقروءة أصلًا، والنسخة اللي على درايف هي اللي هترجّعها." to "Clear the vault on this device? It cannot be read anyway, and the copy in your Drive is what brings it back.",
         "تم استيراد كل مستندات النسخة على الجهاز." to "Backup restored on this device.",
         "السيرفر رفض النسخة السحابية للحساب ده. مستنداتك على التليفون زي ما هي." to "The server refused the cloud copy for this account. Your documents on this phone are untouched.",
         "الحساب ده فيه خزنة بالفعل. استعيد قفلها وافتحها بالرقم السري اللي استخدمته قبل كده — القفل الجديد هنا هيسيب المستندات دي مقفولة للأبد." to "This account already has a vault. Restore its lock and open it with the PIN you used before — a new lock here would leave those documents locked for good.",

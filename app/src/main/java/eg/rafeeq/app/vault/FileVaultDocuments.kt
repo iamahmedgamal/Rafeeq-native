@@ -121,6 +121,15 @@ class FileVaultDocuments(
         val rows = read(); rows.removeAll { idOf(it) == id }; rows.add(0, doc); write(rows)
     }
     @Synchronized override fun delete(id: String) { val rows = read(); rows.removeAll { idOf(it) == id }; write(rows) }
+    /**
+     * The informed delete: the file could not be opened, and the person chose to drop it so a restore can
+     * land. Deliberately does not read first — that is the whole point, and it is why only [VaultRecovery]
+     * calls it, after the person confirmed.
+     */
+    @Synchronized override fun discardUnreadable(): Boolean {
+        return !file.exists() || file.delete()
+    }
+
     @Synchronized override fun clear() {
         // Clear is used by wholesale replace/rollback paths, not as an
         // informed "delete this corrupt file" action. Refuse to erase a

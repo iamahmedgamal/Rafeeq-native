@@ -9,6 +9,16 @@ interface VaultDocuments {
     fun put(doc: Map<String, Any?>)
     fun delete(id: String)
     fun clear()
+
+    /**
+     * Deletes the documents file even though it cannot be read, and answers whether it is gone.
+     *
+     * [clear] refuses an unreadable file on purpose: a wholesale replace must never erase what it could not
+     * read. This is the one action that does erase it, and only the person can ask for it, after being told
+     * that the copy on their Drive is what will bring the vault back. The default refuses, so a store that
+     * cannot delete cannot be asked to.
+     */
+    fun discardUnreadable(): Boolean = false
 }
 
 class MemoryVaultDocuments(initial: List<Map<String, Any?>> = emptyList()) : VaultDocuments {

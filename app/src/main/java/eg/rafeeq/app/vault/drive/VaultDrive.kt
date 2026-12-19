@@ -60,6 +60,12 @@ object VaultDriveBackup {
         /** No backup in the account's Drive: a real answer, not a failure. */
         object NoBackup : Restore()
         object Failed : Restore()
+        /**
+         * The backup is fine; the vault file on this device is what cannot be read, so nothing was written.
+         * A different answer from [Failed] because the person can act on it: the local file has to go before
+         * the Drive copy can land (see [eg.rafeeq.app.vault.VaultRecovery]).
+         */
+        object LocalUnreadable : Restore()
         data class Done(val docs: Int) : Restore()
     }
 
@@ -87,7 +93,11 @@ object VaultDriveBackup {
         val found = drive.findBackup() ?: return Restore.NoBackup
         val payload = drive.download(found.first) ?: return Restore.Failed
         val applied = VaultSync.applyPayload(payload, store, docs)
-        return if (applied.ok) Restore.Done(applied.docs) else Restore.Failed
+        return when {
+            applied.ok -> Restore.Done(applied.docs)
+            applied.error == "local_vault_unreadable" -> Restore.LocalUnreadable
+            else -> Restore.Failed
+        }
     }
 
     /** The person's answer to «أمسح مجلد Rafiq Vault من درايفك؟». Nothing here deletes without it. */
