@@ -4330,9 +4330,7 @@
     "Z2RSwdOqb-nYzFdq9dXUL-1"
    ],
    "source": "Transport for Cairo — [Cairo] GTFS for Public Road-Transport, document 88 (microbus line endpoints)",
-   "basis": "microbus line endpoint with 5 lines and a name that says موقف",
-   "needsReview": true,
-   "needsReviewReason": "same published name as another new terminal and no distinct named point in the data within 600 m - kept under its published name rather than inventing one"
+   "basis": "microbus line endpoint with 5 lines and a name that says موقف"
   },
   {
    "id": "mbt-b672912236",
