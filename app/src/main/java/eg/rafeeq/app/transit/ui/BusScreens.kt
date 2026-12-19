@@ -104,6 +104,7 @@ import eg.rafeeq.app.ui.theme.brandText
 import eg.rafeeq.app.ui.theme.dividerLine
 import eg.rafeeq.trains.BusAvailability
 import eg.rafeeq.trains.CAIRO_ZONE
+import eg.rafeeq.app.transit.DepartAfterText
 import eg.rafeeq.trains.formatMinutesOfDay
 import java.text.DecimalFormat
 import java.text.DecimalFormatSymbols
@@ -434,7 +435,7 @@ fun BusBoardScreen(vm: BusViewModel) {
                                         verticalAlignment = Alignment.CenterVertically,
                                     ) {
                                         Text(
-                                            if (afterMinutes != null) TransitServicesChrome.tr("القيام بعد {time}", mapOf("time" to (formatMinutesOfDay(afterMinutes)))) else TransitServicesChrome.tr("القيام: أي وقت"),
+                                            DepartAfterText.label(afterMinutes) { formatMinutesOfDay(it) },
                                             color = p.actionSoftText,
                                             fontWeight = FontWeight.Bold, fontSize = RafeeqType.caption,
                                             lineHeight = RafeeqType.lineHeight(RafeeqType.caption),

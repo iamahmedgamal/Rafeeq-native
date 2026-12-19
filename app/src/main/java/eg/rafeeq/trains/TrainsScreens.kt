@@ -2,6 +2,7 @@ package eg.rafeeq.trains
 
 import eg.rafeeq.app.i18n.Strings
 import eg.rafeeq.app.i18n.TransitServicesChrome
+import eg.rafeeq.app.transit.DepartAfterText
 import eg.rafeeq.app.ui.ltr
 
 import android.content.Context
@@ -501,7 +502,7 @@ fun TrainsSearchCard(
                 }
                 TextButton(onClick = { showTimePicker = true }, modifier = Modifier.heightIn(min = 48.dp)) {
                     Text(
-                        if (departAfter != null) TransitServicesChrome.tr("القيام بعد {time}", mapOf("time" to ltr(formatMinutesOfDay(departAfter)))) else TransitServicesChrome.tr("القيام: أي وقت"),
+                        DepartAfterText.label(departAfter) { ltr(formatMinutesOfDay(it)) },
                         fontWeight = FontWeight.Bold, fontSize = RafeeqType.body,
                     )
                 }
