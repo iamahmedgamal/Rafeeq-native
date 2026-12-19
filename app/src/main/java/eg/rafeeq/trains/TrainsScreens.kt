@@ -14,6 +14,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -36,6 +37,8 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
@@ -229,6 +232,18 @@ fun TrainsScreen(viewModel: TrainsViewModel) {
     // Departure-time filter (minutes-of-day, Cairo); -1 = any time.
     var departAfter by rememberSaveable { mutableStateOf(-1) }
     val afterMinutes = departAfter.takeIf { it >= 0 }
+    // Item 17 (Muse, 20 Dec): a thin search line in the card itself, not a sheet, so it stays with the
+    // rest of the search. It matches the train number or either station's name on the train's own row.
+    var numberQuery by rememberSaveable { mutableStateOf("") }
+    fun matchesQuery(train: Train): Boolean {
+        val q = numberQuery.trim()
+        if (q.isEmpty()) return true
+        val digits = q.filter { it.isDigit() }
+        val hitNumber = digits.isNotEmpty() && train.number.contains(digits)
+        val hitStation = q.length >= 2 &&
+            (train.from.displayName().contains(q) || train.to.displayName().contains(q))
+        return hitNumber || hitStation
+    }
 
     // The trains list is its own scroller (the transit scaffold hands it the whole area), so it
     // reports its own offset to the Ask FAB — otherwise the button keeps covering the first card's
@@ -261,6 +276,8 @@ fun TrainsScreen(viewModel: TrainsViewModel) {
                 onRouteChange = { f, t, d -> viewModel.setRoute(f, t, d) },
                 onSwap = { viewModel.swapStations() },
                 onDepartAfterChange = { departAfter = it ?: -1 },
+                numberQuery = numberQuery,
+                onNumberQueryChange = { numberQuery = it },
             )
         }
         if (classes.size > 1) {
@@ -289,9 +306,10 @@ fun TrainsScreen(viewModel: TrainsViewModel) {
                 // video, 2026-12-14).
                 val shown = filterByDepartAfter(s.board.onSale, afterMinutes).filter { train ->
                     (selectedClass.isEmpty() || train.classes.any { it.code == selectedClass }) &&
-                        (!availableOnly || train.totalSeats > 0)
+                        (!availableOnly || train.totalSeats > 0) && matchesQuery(train)
                 }
                 val timetableShown = filterByDepartAfter(s.board.timetableOnly, afterMinutes)
+                    .filter { matchesQuery(it) }
                 item {
                     DayBoardHeader(
                         fromName = s.board.from.displayName(),
@@ -443,6 +461,8 @@ fun TrainsSearchCard(
     onRouteChange: (EnrStation?, EnrStation?, LocalDate) -> Unit,
     onSwap: () -> Unit,
     onDepartAfterChange: (Int?) -> Unit,
+    numberQuery: String = "",
+    onNumberQueryChange: (String) -> Unit = {},
 ) {
     val p = LocalRafeeq.current
     val context = LocalContext.current
@@ -494,6 +514,62 @@ fun TrainsSearchCard(
                 }
             }
             StationPickerRow(label = TransitServicesChrome.tr("محطة النزول"), station = to, onPick = { onRouteChange(from, it, date) }, onDirections = to?.let { { openStationDirections(context, it) } })
+            // Item 17 (Muse, 20 Dec): a thin search line right under the two fields. 48dp tall, actionSoft
+            // wash, a 16dp search glyph, and a clear button once there is something to clear. It narrows the
+            // board below to one train number or one station name; it is not a sheet, so it sits with the rest
+            // of the search. Empty means every train, which is the state the tab opens in.
+            Row(
+                Modifier.fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(p.actionSoft)
+                    .padding(horizontal = RafeeqSpacing.sm),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(
+                    painterResource(R.drawable.lucide_search),
+                    contentDescription = null,
+                    tint = p.actionSoftText,
+                    modifier = Modifier.size(16.dp),
+                )
+                Spacer(Modifier.size(RafeeqSpacing.xs))
+                BasicTextField(
+                    value = numberQuery,
+                    onValueChange = onNumberQueryChange,
+                    singleLine = true,
+                    textStyle = androidx.compose.ui.text.TextStyle(
+                        color = p.actionSoftText,
+                        fontSize = RafeeqType.body,
+                        fontWeight = FontWeight.Medium,
+                        textDirection = androidx.compose.ui.text.style.TextDirection.Rtl,
+                    ),
+                    cursorBrush = androidx.compose.ui.graphics.SolidColor(p.actionSoftText),
+                    modifier = Modifier.weight(1f),
+                    decorationBox = { inner ->
+                        if (numberQuery.isEmpty()) {
+                            Text(
+                                TransitServicesChrome.tr("رقم القطار أو اسم المحطة"),
+                                color = p.mutedText,
+                                fontSize = RafeeqType.body,
+                                lineHeight = RafeeqType.lineHeight(RafeeqType.body),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                        inner()
+                    },
+                )
+                if (numberQuery.isNotEmpty()) {
+                    IconButton(onClick = { onNumberQueryChange("") }, modifier = Modifier.size(48.dp)) {
+                        Icon(
+                            painterResource(R.drawable.lucide_x),
+                            contentDescription = TransitServicesChrome.tr("امسح البحث"),
+                            tint = p.actionSoftText,
+                            modifier = Modifier.size(16.dp),
+                        )
+                    }
+                }
+            }
             // The travel date is a real picker, not display-only text:
             // Material 3 DatePickerDialog, past dates rejected (the
             // repository refuses them too, but the picker must never offer

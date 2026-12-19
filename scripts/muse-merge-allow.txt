@@ -488,3 +488,4 @@ app/src/main/java/eg/rafeeq/app/ui/theme/Roles.kt  # بند ١٠ من مواصف
 app/src/main/java/eg/rafeeq/app/ui/home/TabBar.kt  # بند ١٣ من مواصفة ميوز: أسماء الشريط السفلي ١٢dp ثابتة عشان تكتمل عند ١٣٠٪
 app/src/main/java/eg/rafeeq/app/i18n/TransitServicesChrome.kt  # مفتاح «آخر مقاعد · {n}» لبند ٩ (القديم بالكلمة يفضل للأتوبيس)
 app/src/main/java/eg/rafeeq/app/transit/bus/BusFallback.kt  # تعليق بس: نص حالة المقاعد بعد بند ٩
+app/src/main/java/eg/rafeeq/trains/TrainsScreens.kt  # بند ١٧ من مواصفة ميوز (٢٠ ديسمبر): سطر بحث برقم القطار/اسم المحطة جوه كارت البحث

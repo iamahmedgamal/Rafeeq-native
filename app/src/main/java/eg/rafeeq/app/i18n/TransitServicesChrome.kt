@@ -1093,6 +1093,7 @@ object TransitServicesChrome {
         "مفيش مقاعد معروضة" to "No seats on sale",
         "مفيش مقاعد" to "No seats",
         "آخر مقاعد · {n}" to "Last seats · {n}",
+        "رقم القطار أو اسم المحطة" to "Train number or station",
         "آخر مقاعد · {n} مقعد" to "Last seats · {n} seats",
         "مفيش مكان بالاسم ده في خطوط النقل العام المسجلة." to "No place with that name in the recorded public transport routes.",
         "مفيش مواقف مطابقة لبحثك." to "No stops match your search.",
