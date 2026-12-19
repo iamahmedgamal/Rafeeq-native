@@ -65,7 +65,7 @@ fun SearchField(value: String = "", onChange: (String) -> Unit = {}, onOpen: (()
     Row(
         Modifier.fillMaxWidth().shadow(1.dp, shape).clip(shape).background(eg.rafeeq.app.ui.theme.rafeeqCard()).border(BorderStroke(1.dp, if (dark) p.nightLine else p.line), shape).padding(horizontal = 12.dp).defaultMinSize(minHeight = 48.dp)
             // With a search screen behind it the box is a tap target, not a field that swallows typing and does nothing.
-            .then(if (onOpen != null) Modifier.clickable { onOpen() } else Modifier),
+            .then(if (onOpen != null) Modifier.clickable(role = androidx.compose.ui.semantics.Role.Button) { onOpen() } else Modifier),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Icon(painterResource(R.drawable.lucide_search), null, tint = if (dark) p.mint else p.brand, modifier = Modifier.size(18.dp))
@@ -85,9 +85,9 @@ fun SearchField(value: String = "", onChange: (String) -> Unit = {}, onOpen: (()
                 if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl)
                     R.drawable.lucide_chevron_left else R.drawable.lucide_chevron_right
             ),
-            contentDescription = null,
+            contentDescription = HomeProfileChrome.tr("افتح البحث"),
             tint = if (dark) Color(0xFF8FA8AC) else Color(0xFF40565B),
-            modifier = Modifier.size(16.dp),
+            modifier = Modifier.padding(start = 12.dp).size(18.dp),
         )
     }
 }
