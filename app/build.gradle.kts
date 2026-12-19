@@ -8,7 +8,10 @@ plugins { id("com.android.application"); id("org.jetbrains.kotlin.android"); id(
 // whose Google sign-in cannot work.
 // The number already published on Play. The site build carries it, the Play build carries the next one; see the
 // channel note in the android block.
-val playVersionCode = 453
+// The Play build is playVersionCode + 1 and must stay ahead of the site build, or someone who updated from the
+// store runs older code than someone who updated from the site — and neither of them can tell. 453 left Play at
+// 454 while the site was at 459 (main, 19 Dec).
+val playVersionCode = 459
 
 val googleServicesFile = file("google-services.json")
 val webClientId: String = if (googleServicesFile.exists()) {
