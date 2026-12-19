@@ -22,7 +22,7 @@ class DataPacksDocumentGuardTest {
         // away. The rule this test exists for is unchanged: a document pack must be registered, and its loader must
         // read the installed document with a real floor under it.
         assertEquals(
-            setOf("prayerCard", "cardTemplates", "services", "transitData"),
+            setOf("prayerCard", "cardTemplates", "services", "transitData", "officesData"),
             DataPacks.DOCUMENT_PACK_IDS,
         )
         for (id in DataPacks.DOCUMENT_PACK_IDS) {
@@ -34,7 +34,7 @@ class DataPacksDocumentGuardTest {
         for (id in listOf("prayerCard", "cardTemplates")) {
             assertEquals("$id ships no bundled copy", null, DataPacks.pack(id)!!.bundledAsset)
         }
-        for (id in listOf("services", "transitData")) {
+        for (id in listOf("services", "transitData", "officesData")) {
             assertTrue("$id is published by the dashboard", id in DataPacks.DOCUMENT_PACK_IDS)
         }
         // Bundled packs that are not published as documents stay on the int-version scheme.

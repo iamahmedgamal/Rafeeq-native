@@ -27,6 +27,8 @@ object PackValidators {
         "services" -> documentOf(json).optJSONArray("BUILTIN")?.length()?.let { it > 0 } == true
         // transitData is judged by the shape its loader needs; an empty object is a failed publish, not an update.
         "transitData" -> documentOf(json).length() > 0
+        // An offices publish must still carry offices: an empty list would wipe the nearest-office answer.
+        "officesData" -> documentOf(json).optJSONArray("offices")?.length()?.let { it > 0 } == true
         else -> true
     }
 

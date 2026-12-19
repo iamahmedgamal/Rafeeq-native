@@ -54,6 +54,10 @@ object DataPacks {
         // transitData ships in res/raw (a build-specific id, not an asset path), so this row carries no bundled
         // asset: a dashboard publish installs as a document and the loader falls back to res/raw when none has.
         Pack("transitData", null),
+        // The office table (1,145 offices) is the kind of data that changes without an app release, so it is a
+        // document pack too: the loader reads the installed document first and the asset the APK carries as its
+        // floor. Main asked for exactly this on 19 Dec — «ولو المسار بيسمح يتحدّث من غير بناء، ده الأفضل».
+        Pack("officesData", "data/offices-data.json"),
         // transit_data / transit_extra are res/raw today; they join once their
         // loaders read through here (raw ids are build-specific, asset paths are not).
     )
@@ -77,7 +81,7 @@ object DataPacks {
         // profileAssets and customAvatars were named here and are NOT in the live manifest (checked 19 Dec:
         // appContent, prayerCard, brandReference, services, cardTemplates, transitData), so the app was waiting for
         // two publishes that never come while dropping the two that do. They are out of the set.
-        "services", "transitData",
+        "services", "transitData", "officesData",
     )
 
     // Server contract (server/_packs.js VERSION): 16–64 hex chars; published

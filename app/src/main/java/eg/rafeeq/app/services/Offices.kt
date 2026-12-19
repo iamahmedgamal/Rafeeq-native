@@ -43,7 +43,10 @@ object Offices {
         cached?.let { return it }
         return synchronized(this) {
             cached ?: runCatching {
-                val text = context.assets.open("data/offices-data.json").bufferedReader().use { it.readText() }
+                // A dashboard publish first, the asset in the APK as the floor — the same order the services and
+                // transit loaders read in.
+                val text = eg.rafeeq.app.datapacks.DataPacks.readInstalledText(context, "officesData")
+                    ?: context.assets.open("data/offices-data.json").bufferedReader().use { it.readText() }
                 val rows = JSONObject(text).optJSONArray("offices") ?: return@runCatching emptyList()
                 buildList {
                     for (i in 0 until rows.length()) {
