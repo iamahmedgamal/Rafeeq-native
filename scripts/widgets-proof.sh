@@ -1176,8 +1176,14 @@ restart_home() {
   # monkey returned without launching anything on 19 Dec (the logcat never mentioned eg.rafeeq at all and the
   # resumed activity stayed the launcher). The launcher intent is named explicitly now, and the wait is a poll
   # on the resumed activity instead of a fixed sleep.
-  adb shell am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n "$PKG/.MainActivity" >/dev/null 2>&1 \
-    || adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+  # ما بينرميش مخرَج الإطلاق: هو اللي بيقول ليه التطبيق مش بيرجع (19 Dec — ثلاثة رنّات وأحنا بنخمّن).
+  {
+    echo "== pm list packages | grep rafeeq"; adb shell pm list packages 2>&1 | grep -i rafeeq
+    echo "== am start"; adb shell am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n "$PKG/.MainActivity" 2>&1
+    echo "== monkey fallback"; adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 2>&1 | tail -5
+    echo "== logcat after launch"; adb logcat -d 2>/dev/null | tail -40
+    echo "== resumed"; adb shell dumpsys activity activities 2>/dev/null | grep -iE 'mResumedActivity|topResumedActivity' | head -3
+  } > "${OUT:-/tmp}/launch.txt" 2>&1 || true
   local i
   for i in 1 2 3 4 5 6 7 8; do
     sleep 2
