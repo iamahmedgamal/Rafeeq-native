@@ -413,6 +413,9 @@ fun TrainsScreen(viewModel: TrainsViewModel) {
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
+                // Item 18 (Muse, 20 Dec): the collapsed fare + sources section, and the warning line stays
+                // outside it, always on screen, right after.
+                item { FareSourcesSection(trains = shown, timetableOnly = timetableShown) }
             }
             is TrainsUiState.Empty -> item {
                 EmptyState(
@@ -1174,22 +1177,101 @@ fun TimetableOnlyCard(train: Train) {
 }
 
 /** Fare card: band shown, price shown — plus the price-date line (Instinct 2026-12-09, answer 4). Source names/URLs stay in the Sources tab. */
+/**
+ * «الأسعار والمصادر» — collapsed, and only when it has something real to say (Muse, 20 Dec, item 18).
+ *
+ * Everything in it comes from the board in hand: the cheapest fare it returned and which train carries it, one
+ * line per class with the cheapest fare seen for that class, the source each row was read from with the day we
+ * read it, and the count of trains that came back with no fare at all (timetable-only rows) so a missing number
+ * is stated instead of hidden. A board with no priced class and no source draws nothing - an empty box is worse
+ * than no box.
+ */
 @Composable
-fun FareBandCard(network: String, stationCount: Int, bandSet: FareBandSet?) {
+fun FareSourcesSection(trains: List<Train>, timetableOnly: List<Train>) {
     val p = LocalRafeeq.current
+    val priced = trains.filter { t -> t.classes.any { it.fareEgp != null } }
+    val sources = trains.map { it.source }.distinctBy { it.labelAr + "|" + it.readAt }
+    if (priced.isEmpty() && sources.isEmpty()) return
+    var open by rememberSaveable { mutableStateOf(false) }
+
+    // Cheapest fare per class across the whole board, so the section answers "what does AC 2 cost today?".
+    val perClass: Map<String, Double> = buildMap {
+        for (t in priced) for (c in t.classes) {
+            val fare = c.fareEgp ?: continue
+            val seen = this[c.code]
+            if (seen == null || fare < seen) this[c.code] = fare
+        }
+    }.toList().sortedBy { it.second }
+
     RfCard {
         Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
-            Text(TransitServicesChrome.tr("الأجرة"), fontWeight = FontWeight.Bold, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body))
-            val band = bandSet?.bands?.firstOrNull { stationCount <= it.maxStations }
-            when {
-                bandSet == null -> Text(TransitServicesChrome.tr("الأجرة غير متاحة حاليًا."), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption))
-                band == null -> Text(TransitServicesChrome.tr("مفيش تذكرة منشورة لعدد المحطات ده."), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption))
-                else -> {
-                    Text(TransitServicesChrome.tr("{count} {stations} — {fare} ج.م", mapOf("count" to stationCount, "stations" to TransitServicesChrome.tr(eg.rafeeq.app.i18n.ArabicCount.stations(stationCount)), "fare" to ltr(band.priceEgp.toInt().toString()))), fontSize = RafeeqType.title, lineHeight = RafeeqType.lineHeight(RafeeqType.title), fontWeight = FontWeight.Bold)
-                    band.ticketLabelAr?.let { Text(TransitServicesChrome.tr(it), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption)) }
-                    // Instinct 2026-12-09, answer 4: source date + our reading
-                    // date under the price. datasetCheckedAt is the fare page's
-                    // own stated update (e.g. "يونيو 2026"); "غير مذكور" when absent.
+            Row(
+                Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { open = !open },
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    TransitServicesChrome.tr("الأسعار والمصادر"),
+                    modifier = Modifier.weight(1f),
+                    fontWeight = FontWeight.Bold,
+                    fontSize = RafeeqType.body,
+                    lineHeight = RafeeqType.lineHeight(RafeeqType.body),
+                )
+                Icon(
+                    painterResource(if (open) R.drawable.lucide_chevron_up else R.drawable.lucide_chevron_down),
+                    contentDescription = TransitServicesChrome.tr(if (open) "اقفل" else "افتح"),
+                    tint = p.mutedText,
+                    modifier = Modifier.size(18.dp),
+                )
+            }
+            if (open) {
+                val cheapest = priced.minByOrNull { t -> t.classes.mapNotNull { it.fareEgp }.min() }
+                cheapest?.let { t ->
+                    val fare = t.classes.mapNotNull { it.fareEgp }.min()
+                    Text(
+                        TransitServicesChrome.tr(
+                            "أرخص سعر في الصفحة دي: {fare} ج.م على قطار {number}",
+                            mapOf("fare" to ltr(fare.toInt().toString()), "number" to ltr(t.number)),
+                        ),
+                        fontSize = RafeeqType.caption,
+                        lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
+                perClass.forEach { (code, fare) ->
+                    Text(
+                        TransitServicesChrome.tr(EnrStations.classAr(code)) + " — " +
+                            ltr(TransitServicesChrome.tr("من {fare} ج.م", mapOf("fare" to ltr(fare.toInt().toString())))),
+                        fontSize = RafeeqType.caption,
+                        lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                    )
+                }
+                if (timetableOnly.isNotEmpty()) {
+                    Text(
+                        TransitServicesChrome.tr(
+                            "{count} قطار من غير سعر في الصفحة دي — دول مواعيد من جدول اليوم بس، والسعر على موقع الحجز.",
+                            mapOf("count" to ltr(timetableOnly.size.toString())),
+                        ),
+                        fontSize = RafeeqType.caption,
+                        lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                        color = p.mutedText,
+                    )
+                }
+                sources.forEach { src ->
+                    Text(
+                        src.labelAr + " · " + TransitServicesChrome.tr(
+                            "اتقرأ {date}",
+                            mapOf("date" to eg.rafeeq.app.transit.DateFormat.travelDay(
+                                src.readAt.atZone(CAIRO_ZONE).toLocalDate(), LocalDate.now(CAIRO_ZONE))),
+                        ) + (src.datasetCheckedAt?.let { " · " + TransitServicesChrome.tr("آخر تحديث للجدول: {when}", mapOf("when" to it)) } ?: ""),
+                        fontSize = RafeeqType.caption,
+                        lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                        color = p.mutedText,
+                    )
+                    src.url?.let { url ->
+                        TextButton(onClick = { openUrl(LocalContext.current, url) }, modifier = Modifier.heightIn(min = 48.dp)) {
+                            Text(TransitServicesChrome.tr("افتح المصدر"), fontWeight = FontWeight.Bold, fontSize = RafeeqType.caption)
+                        }
+                    }
                 }
             }
         }

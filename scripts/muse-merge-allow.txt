@@ -498,3 +498,5 @@ app/src/main/assets/data/superjet-coverage-2026-12-19.json  # بيانات جد�
 app/src/test/java/eg/rafeeq/app/transit/TransportPricesTest.kt  # التثبيت بيتحرك مع البيانات (تاريخ خامس) — مفيش سلوك اتغيّر
 app/src/main/java/eg/rafeeq/app/ui/kit/Kit.kt  # بند ٣ من مواصفة ميوز: كومبوننت ValueChip (حبة قيمة بشيفرون)
 app/src/main/java/eg/rafeeq/trains/TrainsScreens.kt  # بند ١٦ من مواصفة ميوز: صف الدرجات تحت عدّادات الهيدر وفوق صف الفلاتر
+app/src/main/java/eg/rafeeq/app/i18n/TransitServicesChrome.kt  # مفاتيح قسم «الأسعار والمصادر» (بند ١٨)
+app/src/main/java/eg/rafeeq/trains/TrainsScreens.kt  # بند ١٨: شيل FareBandCard الميت + قسم الأسعار والمصادر المقفول
