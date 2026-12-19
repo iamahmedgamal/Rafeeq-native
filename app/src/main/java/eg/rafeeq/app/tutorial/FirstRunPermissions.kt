@@ -213,4 +213,3 @@ fun FirstRunPermissions(
         Spacer(Modifier.weight(1f))
     }
 }
-private fun Modifier.clickableNoRipple(onClick: () -> Unit): Modifier = this.clickable(onClick = onClick)

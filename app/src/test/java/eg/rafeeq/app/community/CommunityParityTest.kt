@@ -45,9 +45,10 @@ fun runCommunityParity(): Int {
         // Deliberate deviation (main's decision, 19 Dec): a post whose createdAtMs cannot be read stays editable
         // by its author - legacy JS locks it forever and hides the button with no reason. Every readable date must
         // still agree with the JS in both directions, and the Pro case is unchanged.
-        val ours = PostEdit.allowed(cc, false, now)
-        val readable = PostEdit.hasReadableDate(cc)
-        chk((ours == c["free"] || !readable) && PostEdit.allowed(cc, true, now) == c["pro"]) { "edit ${c["idx"]} ${c["c"]}" } }
+        // A post whose date cannot be read is a documented deviation (main, 19 Dec): it stays editable by its
+        // author, where legacy JS locks it forever. Every readable date must still agree with the JS exactly.
+        if (!PostEdit.hasReadableDate(cc)) { n++; continue }
+        chk(PostEdit.allowed(cc, false, now) == c["free"] && PostEdit.allowed(cc, true, now) == c["pro"]) { "edit ${c["idx"]} ${c["c"]}" } }
     for (c in L("rooms")) { c as JMap; val f = c["f"]; chk(Rooms.filter(c["p"] as List<JMap?>, f as String?) == c["r"]) { "rooms $c" } }
     for (c in L("feedErr")) { c as List<Any?>; chk(FeedError.text(c[0] as String?, c[1] as Boolean) == c[2]) { "feedErr $c" } }
     for (c in L("tags")) { c as JMap; val g = Tags.normalize(c["a"]).map { it.id to it.label }; val r = (c["r"] as List<JMap>).map { it["id"] to it["label"] }

@@ -451,3 +451,7 @@ app/src/main/java/eg/rafeeq/app/i18n/LanesChrome.kt
 # CommunityParityTest: the one documented deviation - a post whose date cannot be read stays editable by its
 # author (main's decision, 19 Dec); every readable date still has to agree with the legacy JS.
 app/src/test/java/eg/rafeeq/app/community/CommunityParityTest.kt
+# Dead code removed (main, 19 Dec): transit/ui/TrainsTab.kt had zero call sites (the live trains screen is
+# TrainsScreenHost), and FirstRunPermissions.clickableNoRipple was defined and never used.
+app/src/main/java/eg/rafeeq/app/tutorial/FirstRunPermissions.kt
+app/src/test/resources/i18n/homeprofile-keys.txt
