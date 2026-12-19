@@ -37,6 +37,7 @@ import eg.rafeeq.app.R
 import eg.rafeeq.app.core.AppServices
 import eg.rafeeq.app.nav.Nav
 import eg.rafeeq.app.services.GovernmentService
+import eg.rafeeq.app.services.PaperGuide
 import eg.rafeeq.app.services.ServiceCaseFlows
 import eg.rafeeq.app.services.ServiceCatalog
 import eg.rafeeq.app.services.ServiceFee
@@ -83,6 +84,14 @@ fun ServicesScreen(services: AppServices, nav: Nav, route: String?) {
     }
     val selectedId = route?.takeIf { it.startsWith("service:") }?.removePrefix("service:")
     val selected = remember(catalog, selectedId) { catalog.firstOrNull { it.id == selectedId } }
+    // The paper page (19 Dec 2026): a checklist row pushes its own route, so «تطلعها منين / إزاي / بكام» has a
+    // screen of its own and the back arrow returns to the service the paper belongs to.
+    val paperRoute = PaperGuide.parseRoute(route)
+    val paperService = paperRoute?.let { parsed -> catalog.firstOrNull { it.id == parsed.first } }
+    if (paperRoute != null && paperService != null) {
+        PaperGuideScreen(paperService, paperRoute.second, paperRoute.third, catalog, nav)
+        return
+    }
     // «قائمة الأوراق»: the gathered checklist is a sub-route of this lane,
     // pushed from the directory and popped by the scaffold back arrow.
     if (route == "services-checklist") ServiceChecklistScreen(catalog, services, nav)
@@ -446,27 +455,45 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
                             fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brandText,
                         )
                         ArabicSourceLabel("قائمة الأوراق — المصدر بالعربية")
-                        docs.forEach { doc ->
+                        docs.forEachIndexed { index, doc ->
                             val key = docKey(service.id, caseId, doc)
                             val checked = have[key] == true
                             Row(
-                                Modifier.fillMaxWidth().heightIn(min = FusionTokens.minTarget)
-                                    .toggleable(value = checked, role = Role.Checkbox) {
-                                        have = have + (key to !checked)
-                                        saveDocHave(services, have)
-                                    }
-                                    .padding(vertical = 5.dp),
+                                Modifier.fillMaxWidth().padding(vertical = 5.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                Checkbox(checked = checked, onCheckedChange = null)
-                                Spacer(Modifier.width(RafeeqSpacing.sm))
-                                Text(
-                                    doc, fontSize = RafeeqType.caption,
-                                    lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
-                                    textDecoration = if (checked) TextDecoration.LineThrough else null,
-                                    color = if (checked) p.mutedText else MaterialTheme.colorScheme.onSurface,
-                                    modifier = Modifier.weight(1f),
-                                )
+                                // The tick keeps its own target; the paper's own text opens its page (19 Dec), the
+                                // same two-answer row the web checklist draws.
+                                Box(
+                                    Modifier.size(FusionTokens.minTarget)
+                                        .toggleable(value = checked, role = Role.Checkbox) {
+                                            have = have + (key to !checked)
+                                            saveDocHave(services, have)
+                                        },
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Checkbox(checked = checked, onCheckedChange = null)
+                                }
+                                Spacer(Modifier.width(RafeeqSpacing.xs))
+                                Row(
+                                    Modifier.weight(1f).heightIn(min = FusionTokens.minTarget)
+                                        .clickable(role = Role.Button) { nav.push(PaperGuide.route(service.id, caseId, index)) },
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    Text(
+                                        doc, fontSize = RafeeqType.caption,
+                                        lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                                        textDecoration = if (checked) TextDecoration.LineThrough else null,
+                                        color = if (checked) p.mutedText else MaterialTheme.colorScheme.onSurface,
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                    Spacer(Modifier.width(RafeeqSpacing.xs))
+                                    Icon(
+                                        painterResource(R.drawable.lucide_chevron_left),
+                                        contentDescription = TransitServicesChrome.tr("فتح"),
+                                        modifier = Modifier.size(18.dp), tint = p.mutedText,
+                                    )
+                                }
                             }
                         }
                     }
@@ -824,24 +851,41 @@ private fun ChecklistCard(
                             androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Rtl,
                         ) {
                             Column {
-                                docs.forEach { doc ->
+                                docs.forEachIndexed { index, doc ->
                                     val key = docKey(service.id, caseId, doc)
                                     val checked = have[key] == true
                                     Row(
-                                        Modifier.fillMaxWidth().heightIn(min = FusionTokens.minTarget)
-                                            .toggleable(value = checked, role = Role.Checkbox) { onToggleDoc(key, !checked) }
-                                            .padding(vertical = 5.dp),
+                                        Modifier.fillMaxWidth().padding(vertical = 5.dp),
                                         verticalAlignment = Alignment.CenterVertically,
                                     ) {
-                                        Checkbox(checked = checked, onCheckedChange = null)
-                                        Spacer(Modifier.width(RafeeqSpacing.sm))
-                                        Text(
-                                            doc, fontSize = RafeeqType.caption,
-                                            lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
-                                            textDecoration = if (checked) TextDecoration.LineThrough else null,
-                                            color = if (checked) p.mutedText else MaterialTheme.colorScheme.onSurface,
-                                            modifier = Modifier.weight(1f),
-                                        )
+                                        // Same row as the service page: the tick on its own, the paper opens its page.
+                                        Box(
+                                            Modifier.size(FusionTokens.minTarget)
+                                                .toggleable(value = checked, role = Role.Checkbox) { onToggleDoc(key, !checked) },
+                                            contentAlignment = Alignment.Center,
+                                        ) {
+                                            Checkbox(checked = checked, onCheckedChange = null)
+                                        }
+                                        Spacer(Modifier.width(RafeeqSpacing.xs))
+                                        Row(
+                                            Modifier.weight(1f).heightIn(min = FusionTokens.minTarget)
+                                                .clickable(role = Role.Button) { nav.push(PaperGuide.route(service.id, caseId, index)) },
+                                            verticalAlignment = Alignment.CenterVertically,
+                                        ) {
+                                            Text(
+                                                doc, fontSize = RafeeqType.caption,
+                                                lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                                                textDecoration = if (checked) TextDecoration.LineThrough else null,
+                                                color = if (checked) p.mutedText else MaterialTheme.colorScheme.onSurface,
+                                                modifier = Modifier.weight(1f),
+                                            )
+                                            Spacer(Modifier.width(RafeeqSpacing.xs))
+                                            Icon(
+                                                painterResource(R.drawable.lucide_chevron_left),
+                                                contentDescription = TransitServicesChrome.tr("فتح"),
+                                                modifier = Modifier.size(18.dp), tint = p.mutedText,
+                                            )
+                                        }
                                     }
                                 }
                             }
