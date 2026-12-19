@@ -131,6 +131,19 @@ object MetroPresentation {
     val LINE_COLOR = mapOf("line1" to 0xFF2563EB, "line2" to 0xFFDC2626, "line3" to 0xFF168B78, "line4" to 0xFFB45309)
 }
 
+/**
+ * The metro line ids, written once. Three maps key off them: [MetroPresentation.LINE_LABEL] (what the screen
+ * calls the line), [MetroPresentation.LINE_COLOR] (the dot colour), and [PACE] (how the solver schedules it).
+ * A fifth line added to one map and not the others would draw with no colour, or be scheduled at the fallback
+ * pace, and nothing would say so - MetroLinesTest holds the three maps to this list.
+ */
+object MetroLines {
+    val IDS = listOf("line1", "line2", "line3", "line4")
+
+    /** Minutes per hop, as the legacy solver measured them; line4 keeps the solver's old fallback value. */
+    val PACE = mapOf("line1" to 2.32, "line2" to 2.0, "line3" to 2.15, "line4" to 2.2)
+}
+
 object Catalog {
     fun searchKey(v: Any?): String {
         var s = java.text.Normalizer.normalize(v?.toString() ?: "", java.text.Normalizer.Form.NFKC).lowercase()

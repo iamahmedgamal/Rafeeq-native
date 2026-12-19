@@ -27,7 +27,7 @@ class TransitData(val root: Map<String, Any?>) {
         fun addLine(arr: List<String>, line: String) { for (i in 0 until arr.size - 1) link(arr[i], arr[i + 1], line) }
         addLine(lineStations("line1"), "line1"); addLine(lineStations("line2"), "line2"); addLine(lineStations("line3"), "line3"); addLine(lineBranch("line3"), "line3")
         if (includeLine4) addLine(lineStations("line4"), "line4")
-        val pace = mapOf("line1" to 2.32, "line2" to 2.0, "line3" to 2.15, "line4" to 2.2)
+        val pace = MetroLines.PACE
         val penalty = 3
         val best = HashMap<String, Node>()
         var frontier = ArrayList<Node>(); frontier.add(Node(from, null, 0.0, 0, null))
