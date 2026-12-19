@@ -37,6 +37,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
@@ -77,6 +78,7 @@ import eg.rafeeq.app.ui.kit.RfButton
 import eg.rafeeq.app.ui.kit.RfButtonSecondary
 import eg.rafeeq.app.ui.kit.RfCard
 import eg.rafeeq.app.ui.kit.RfChip
+import eg.rafeeq.app.ui.kit.ValueChip
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.RafeeqSpacing
 import eg.rafeeq.app.ui.theme.RafeeqType
@@ -237,6 +239,11 @@ fun TrainsScreen(viewModel: TrainsViewModel) {
     // Item 17 (Muse, 20 Dec): a thin search line in the card itself, not a sheet, so it stays with the
     // rest of the search. It matches the train number or either station's name on the train's own row.
     var numberQuery by rememberSaveable { mutableStateOf("") }
+    // Items 4 and 15: the order and the part of the day, both chosen from the card's own sheets.
+    var sortName by rememberSaveable { mutableStateOf(TrainSort.NEAREST.name) }
+    val sortMode = runCatching { TrainSort.valueOf(sortName) }.getOrDefault(TrainSort.NEAREST)
+    var dayPartKey by rememberSaveable { mutableStateOf("") }
+    val dayPart = DAY_PARTS.firstOrNull { it.key == dayPartKey }
     fun matchesQuery(train: Train): Boolean {
         val q = numberQuery.trim()
         if (q.isEmpty()) return true
@@ -280,6 +287,10 @@ fun TrainsScreen(viewModel: TrainsViewModel) {
                 onDepartAfterChange = { departAfter = it ?: -1 },
                 numberQuery = numberQuery,
                 onNumberQueryChange = { numberQuery = it },
+                dayPart = dayPart,
+                onDayPartChange = { dayPartKey = it?.key ?: "" },
+                sort = sortMode,
+                onSortChange = { sortName = it.name },
             )
         }
         when (val s = state) {
@@ -298,12 +309,18 @@ fun TrainsScreen(viewModel: TrainsViewModel) {
                 // over the two timetable rows a filter had left visible,
                 // so the numbers matched nothing on screen (Ahmed's
                 // video, 2026-12-14).
-                val shown = filterByDepartAfter(s.board.onSale, afterMinutes).filter { train ->
-                    (selectedClass.isEmpty() || train.classes.any { it.code == selectedClass }) &&
-                        (!availableOnly || train.totalSeats > 0) && matchesQuery(train)
-                }
-                val timetableShown = filterByDepartAfter(s.board.timetableOnly, afterMinutes)
-                    .filter { matchesQuery(it) }
+                val shown = sortTrains(
+                    filterByDayPart(filterByDepartAfter(s.board.onSale, afterMinutes), dayPart).filter { train ->
+                        (selectedClass.isEmpty() || train.classes.any { it.code == selectedClass }) &&
+                            (!availableOnly || train.totalSeats > 0) && matchesQuery(train)
+                    },
+                    sortMode,
+                )
+                val timetableShown = sortTrains(
+                    filterByDayPart(filterByDepartAfter(s.board.timetableOnly, afterMinutes), dayPart)
+                        .filter { matchesQuery(it) },
+                    sortMode,
+                )
                 item {
                     DayBoardHeader(
                         fromName = s.board.from.displayName(),
@@ -471,11 +488,16 @@ fun TrainsSearchCard(
     onDepartAfterChange: (Int?) -> Unit,
     numberQuery: String = "",
     onNumberQueryChange: (String) -> Unit = {},
+    dayPart: DayPart? = null,
+    onDayPartChange: (DayPart?) -> Unit = {},
+    sort: TrainSort = TrainSort.NEAREST,
+    onSortChange: (TrainSort) -> Unit = {},
 ) {
     val p = LocalRafeeq.current
     val context = LocalContext.current
     var showDatePicker by rememberSaveable { mutableStateOf(false) }
     var showTimePicker by rememberSaveable { mutableStateOf(false) }
+    var showSortSheet by rememberSaveable { mutableStateOf(false) }
     RfCard {
         Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
             // Solid Nile band, same as the other transit sections.
@@ -596,42 +618,36 @@ fun TrainsSearchCard(
                     )
                 }
             }
-            FlowRow(
+            // Item 4 (Muse, 20 Dec): three equal value chips - the travel day, the departure, the order - and
+            // each one opens its own sheet. The two date chips that used to sit beside the picker are now the
+            // date sheet's shortcuts, so the card carries one row of values instead of a row of chips plus two
+            // text buttons.
+            Row(
+                Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
-                verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                // Two chips on the real dates, beside the picker and never instead of it (Muse, 19 Dec).
-                // Shot 41b-trains-scrolled on 56476504 printed «اليوم 19 ديسمبر» and «غدًا 20 ديسمبر» while the
-                // rest of the app says «النهارده» and «بكرة» (the prayer table, the «دي رحلات بكرة» line on this
-                // same screen). Two words for today on two screens of one app, and «غدًا» with a tanween Muse
-                // had already flagged. The chips now use the app's own two words; the picker stays for any
-                // other day.
-                run {
-                    val today = LocalDate.now(CAIRO_ZONE)
-                    val tomorrow = today.plusDays(1)
-                    eg.rafeeq.app.ui.kit.RfChip(
-                        TransitServicesChrome.tr("النهارده {d}", mapOf("d" to eg.rafeeq.app.transit.DateFormat.travelDayShort(today))),
-                        selected = date == today,
-                        onClick = { onRouteChange(from, to, today) },
-                    )
-                    eg.rafeeq.app.ui.kit.RfChip(
-                        TransitServicesChrome.tr("بكرة {d}", mapOf("d" to eg.rafeeq.app.transit.DateFormat.travelDayShort(tomorrow))),
-                        selected = date == tomorrow,
-                        onClick = { onRouteChange(from, to, tomorrow) },
-                    )
-                }
-                TextButton(onClick = { showDatePicker = true }, modifier = Modifier.heightIn(min = 48.dp)) {
-                    Text(
-                        TransitServicesChrome.tr("يوم السفر: {date}", mapOf("date" to eg.rafeeq.app.transit.DateFormat.travelDay(date, LocalDate.now(CAIRO_ZONE)))),
-                        fontWeight = FontWeight.Bold, fontSize = RafeeqType.body,
-                    )
-                }
-                TextButton(onClick = { showTimePicker = true }, modifier = Modifier.heightIn(min = 48.dp)) {
-                    Text(
-                        DepartAfterText.label(departAfter) { ltr(formatMinutesOfDay(it)) },
-                        fontWeight = FontWeight.Bold, fontSize = RafeeqType.body,
-                    )
-                }
+                ValueChip(
+                    text = eg.rafeeq.app.transit.DateFormat.travelDay(date, LocalDate.now(CAIRO_ZONE)),
+                    onClick = { showDatePicker = true },
+                    modifier = Modifier.weight(1f),
+                )
+                ValueChip(
+                    text = dayPart?.let { TransitServicesChrome.tr(it.labelAr) }
+                        ?: DepartAfterText.label(departAfter) { ltr(formatMinutesOfDay(it)) },
+                    onClick = { showTimePicker = true },
+                    modifier = Modifier.weight(1f),
+                    muted = dayPart == null && departAfter == null,
+                )
+                ValueChip(
+                    text = when (sort) {
+                        TrainSort.NEAREST -> TransitServicesChrome.tr("الأقرب في المغادرة")
+                        TrainSort.FASTEST -> TransitServicesChrome.tr("الأسرع")
+                        TrainSort.CHEAPEST -> TransitServicesChrome.tr("الأرخص")
+                    },
+                    onClick = { showSortSheet = true },
+                    modifier = Modifier.weight(1f),
+                )
             }
             // Item 5 (Muse, 20 Dec): full card width, 50dp tall, 10dp above it, inside the card.
             RfButton(
@@ -642,59 +658,165 @@ fun TrainsSearchCard(
             )
         }
     }
+    // ── the date sheet (item 4 + item 15) ────────────────────────────────────────────────────────────────
     if (showDatePicker) {
+        val today = LocalDate.now(CAIRO_ZONE)
         val pickerState = rememberDatePickerState(
             initialSelectedDateMillis = date.atStartOfDay(CAIRO_ZONE).toInstant().toEpochMilli(),
             selectableDates = object : SelectableDates {
                 override fun isSelectableDate(utcTimeMillis: Long): Boolean {
                     val d = Instant.ofEpochMilli(utcTimeMillis).atZone(CAIRO_ZONE).toLocalDate()
-                    return !d.isBefore(LocalDate.now(CAIRO_ZONE))
+                    return !d.isBefore(today)
                 }
             },
         )
-        DatePickerDialog(
-            onDismissRequest = { showDatePicker = false },
-            confirmButton = {
-                TextButton(onClick = {
-                    pickerState.selectedDateMillis?.let { ms ->
-                        onRouteChange(from, to, Instant.ofEpochMilli(ms).atZone(CAIRO_ZONE).toLocalDate())
+        ModalBottomSheet(onDismissRequest = { showDatePicker = false }) {
+            Column(
+                Modifier.fillMaxWidth().padding(horizontal = RafeeqSpacing.lg),
+                verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
+            ) {
+                Text(
+                    TransitServicesChrome.tr("يوم السفر"),
+                    fontWeight = FontWeight.Bold, fontSize = RafeeqType.title,
+                    lineHeight = RafeeqType.lineHeight(RafeeqType.title),
+                )
+                // Shortcuts first, then the day part, then the calendar for any other day (item 4).
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
+                    RfChip(
+                        TransitServicesChrome.tr("النهارده {d}", mapOf("d" to eg.rafeeq.app.transit.DateFormat.travelDayShort(today))),
+                        selected = date == today,
+                        onClick = { onRouteChange(from, to, today); showDatePicker = false },
+                    )
+                    RfChip(
+                        TransitServicesChrome.tr("بكرة {d}", mapOf("d" to eg.rafeeq.app.transit.DateFormat.travelDayShort(today.plusDays(1)))),
+                        selected = date == today.plusDays(1),
+                        onClick = { onRouteChange(from, to, today.plusDays(1)); showDatePicker = false },
+                    )
+                }
+                // Item 15: the part of the day lives here, under the date shortcuts, and the chosen part shows on
+                // the departure chip. Muse fixed the edges (4-7 / 7-12 / 12-17 / 17-24).
+                Text(
+                    TransitServicesChrome.tr("وقت اليوم"),
+                    fontSize = RafeeqType.caption, color = LocalRafeeq.current.mutedText,
+                    lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                )
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
+                    RfChip(
+                        TransitServicesChrome.tr("أي وقت"),
+                        selected = dayPart == null,
+                        onClick = { onDayPartChange(null) },
+                    )
+                    DAY_PARTS.forEach { part ->
+                        RfChip(
+                            TransitServicesChrome.tr(part.labelAr),
+                            selected = dayPart?.key == part.key,
+                            onClick = { onDayPartChange(part) },
+                        )
                     }
-                    showDatePicker = false
-                }) { Text(TransitServicesChrome.tr("اختار"), fontWeight = FontWeight.Bold) }
-            },
-            dismissButton = {
-                TextButton(onClick = { showDatePicker = false }) { Text(TransitServicesChrome.tr("إلغاء"), fontWeight = FontWeight.Bold) }
-            },
-        ) { eg.rafeeq.app.ui.kit.ArabicDatePicker(state = pickerState) }
+                }
+                eg.rafeeq.app.ui.kit.ArabicDatePicker(state = pickerState)
+                RfButton(
+                    text = TransitServicesChrome.tr("اختار"),
+                    onClick = {
+                        pickerState.selectedDateMillis?.let { ms ->
+                            onRouteChange(from, to, Instant.ofEpochMilli(ms).atZone(CAIRO_ZONE).toLocalDate())
+                        }
+                        showDatePicker = false
+                    },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp),
+                )
+                Spacer(Modifier.height(RafeeqSpacing.md))
+            }
+        }
     }
+    // ── the departure sheet ──────────────────────────────────────────────────────────────────────────────
     if (showTimePicker) {
         val timeState = rememberTimePickerState(
             initialHour = (departAfter ?: (8 * 60)) / 60,
             initialMinute = (departAfter ?: (8 * 60)) % 60,
             is24Hour = true,
         )
-        AlertDialog(
-            onDismissRequest = { showTimePicker = false },
-            title = { Text(TransitServicesChrome.tr("القيام بعد"), fontWeight = FontWeight.Bold, fontSize = RafeeqType.title) },
-            text = { TimePicker(state = timeState) },
-            confirmButton = {
-                TextButton(onClick = {
-                    onDepartAfterChange(timeState.hour * 60 + timeState.minute)
-                    showTimePicker = false
-                }) { Text(TransitServicesChrome.tr("اختار"), fontWeight = FontWeight.Bold) }
-            },
-            dismissButton = {
-                Row {
-                    TextButton(onClick = {
-                        onDepartAfterChange(null)
-                        showTimePicker = false
-                    }) { Text(TransitServicesChrome.tr("أي وقت"), fontWeight = FontWeight.Bold) }
-                    TextButton(onClick = { showTimePicker = false }) {
-                        Text(TransitServicesChrome.tr("إلغاء"), fontWeight = FontWeight.Bold)
+        ModalBottomSheet(onDismissRequest = { showTimePicker = false }) {
+            Column(
+                Modifier.fillMaxWidth().padding(horizontal = RafeeqSpacing.lg),
+                verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
+            ) {
+                Text(
+                    TransitServicesChrome.tr("القيام بعد"),
+                    fontWeight = FontWeight.Bold, fontSize = RafeeqType.title,
+                    lineHeight = RafeeqType.lineHeight(RafeeqType.title),
+                )
+                // Quick values, then the picker for an exact minute.
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
+                    listOf(6, 8, 12, 16, 20).forEach { hour ->
+                        RfChip(
+                            ltr(formatMinutesOfDay(hour * 60)),
+                            selected = departAfter == hour * 60,
+                            onClick = { onDepartAfterChange(hour * 60); showTimePicker = false },
+                        )
                     }
                 }
-            },
-        )
+                TimePicker(state = timeState)
+                Row(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
+                    RfButton(
+                        text = TransitServicesChrome.tr("اختار"),
+                        onClick = {
+                            onDepartAfterChange(timeState.hour * 60 + timeState.minute)
+                            showTimePicker = false
+                        },
+                        modifier = Modifier.weight(1f).heightIn(min = 50.dp),
+                    )
+                    RfButtonSecondary(
+                        text = TransitServicesChrome.tr("أي وقت"),
+                        onClick = { onDepartAfterChange(null); showTimePicker = false },
+                        modifier = Modifier.weight(1f).heightIn(min = 50.dp),
+                    )
+                }
+                Spacer(Modifier.height(RafeeqSpacing.md))
+            }
+        }
+    }
+    // ── the order sheet ─────────────────────────────────────────────────────────────────────────────────
+    if (showSortSheet) {
+        ModalBottomSheet(onDismissRequest = { showSortSheet = false }) {
+            Column(
+                Modifier.fillMaxWidth().padding(horizontal = RafeeqSpacing.lg),
+                verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
+            ) {
+                Text(
+                    TransitServicesChrome.tr("الترتيب"),
+                    fontWeight = FontWeight.Bold, fontSize = RafeeqType.title,
+                    lineHeight = RafeeqType.lineHeight(RafeeqType.title),
+                )
+                listOf(
+                    TrainSort.NEAREST to TransitServicesChrome.tr("الأقرب في المغادرة"),
+                    TrainSort.FASTEST to TransitServicesChrome.tr("الأسرع"),
+                    TrainSort.CHEAPEST to TransitServicesChrome.tr("الأرخص"),
+                ).forEach { (mode, label) ->
+                    Row(
+                        Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                            .clickable { onSortChange(mode); showSortSheet = false },
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            label,
+                            modifier = Modifier.weight(1f),
+                            fontWeight = if (sort == mode) FontWeight.Bold else FontWeight.Medium,
+                            fontSize = RafeeqType.body,
+                        )
+                        if (sort == mode) {
+                            Icon(
+                                painterResource(R.drawable.lucide_check),
+                                contentDescription = null,
+                                tint = LocalRafeeq.current.brand,
+                                modifier = Modifier.size(18.dp),
+                            )
+                        }
+                    }
+                }
+                Spacer(Modifier.height(RafeeqSpacing.md))
+            }
+        }
     }
 }
 

@@ -500,3 +500,7 @@ app/src/main/java/eg/rafeeq/app/ui/kit/Kit.kt  # بند ٣ من مواصفة م�
 app/src/main/java/eg/rafeeq/trains/TrainsScreens.kt  # بند ١٦ من مواصفة ميوز: صف الدرجات تحت عدّادات الهيدر وفوق صف الفلاتر
 app/src/main/java/eg/rafeeq/app/i18n/TransitServicesChrome.kt  # مفاتيح قسم «الأسعار والمصادر» (بند ١٨)
 app/src/main/java/eg/rafeeq/trains/TrainsScreens.kt  # بند ١٨: شيل FareBandCard الميت + قسم الأسعار والمصادر المقفول
+app/src/main/java/eg/rafeeq/trains/TrainsTimeFilter.kt  # بند ٤+١٥: ترتيب اللوحة (TrainSort) وفترات اليوم بحدود ميوز — منطق خالص
+app/src/test/java/eg/rafeeq/trains/TrainsTimeFilterTest.kt  # تستات للترتيب وفترات اليوم
+app/src/main/java/eg/rafeeq/trains/TrainsScreens.kt  # بند ٤+١٥: ٣ حبات ValueChip وثلاث شيتات + فلتر وقت اليوم
+app/src/main/java/eg/rafeeq/app/i18n/TransitServicesChrome.kt  # مفاتيح الترتيب وفترات اليوم
