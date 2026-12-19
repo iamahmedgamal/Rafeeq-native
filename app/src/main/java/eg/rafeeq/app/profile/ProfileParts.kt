@@ -44,7 +44,7 @@ fun PfGroup(title: String?, modifier: Modifier = Modifier, note: String? = null,
 }
 
 @Composable
-fun PfRow(icon: Int, label: String, onClick: () -> Unit, hint: String? = null, danger: Boolean = false, badge: Int = 0, showChevron: Boolean = true, last: Boolean = false) {
+fun PfRow(icon: Int, label: String, onClick: () -> Unit, hint: String? = null, danger: Boolean = false, badge: Int = 0, showChevron: Boolean = true, last: Boolean = false, trailing: (@Composable () -> Unit)? = null) {
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
     Column {
         Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -56,13 +56,16 @@ fun PfRow(icon: Int, label: String, onClick: () -> Unit, hint: String? = null, d
                 if (!hint.isNullOrEmpty()) Text(hint, fontSize = 12.sp, lineHeight = 18.sp, color = pfMuted(), maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
             if (badge > 0) Text("$badge", Modifier.clip(RoundedCornerShape(50)).background(p.brand).padding(horizontal = 8.dp, vertical = 2.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White)
-            if (showChevron) Icon(
+            // One row template: icon, title, description, then either the row's own control (a switch) or the
+            // chevron that says the row opens something. A row with a switch used to be a different component
+            // with no icon and no description, so it did not line up with the rows above and below it.
+            if (trailing != null) trailing() else if (showChevron) Icon(
                 painterResource(
                     if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl)
                         eg.rafeeq.app.R.drawable.lucide_chevron_left
                     else eg.rafeeq.app.R.drawable.lucide_chevron_right
                 ),
-                null, Modifier.size(17.dp), tint = p.mutedText
+                null, Modifier.size(18.dp), tint = pfInk().copy(alpha = 0.6f)
             )
         }
         if (!last) HorizontalDivider(color = pfLine())

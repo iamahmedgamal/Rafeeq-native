@@ -108,13 +108,17 @@ fun ProfileScreen(
             // screen the switch does. A real switch, not an empty lane where
             // one is expected: Android owns the permission, so flipping it
             // opens the system screen; the state re-reads on return.
-            FusionLineRow(
-                title = if (notifOn) HomeProfileChrome.tr("الإشعارات مفعّلة") else HomeProfileChrome.tr("الإشعارات مش مفعّلة"),
+            // Same row template as its neighbours: icon, title, description, then the control. The state is
+            // written in the description as well as shown by the switch, so it is never colour alone.
+            PfRow(
+                icon = R.drawable.lucide_bell,
+                label = HomeProfileChrome.tr("الإشعارات"),
                 onClick = onOpenPermissions,
+                hint = if (notifOn) HomeProfileChrome.tr("مفعّلة") else HomeProfileChrome.tr("مش مفعّلة"),
+                showChevron = false,
                 trailing = {
-                    // No contentDescription: the row title already says
-                    // the state and the switch announces checked itself —
-                    // a CD here read the same sentence twice.
+                    // No contentDescription: the row's description already says the state and the switch
+                    // announces checked itself — a CD here read the same sentence twice.
                     Switch(
                         checked = notifOn,
                         onCheckedChange = { onOpenPermissions() },
@@ -229,12 +233,14 @@ private fun SocialLinksSection(actions: ProfileActions) {
 private fun SignedOutCard(actions: ProfileActions, busy: Boolean, error: String, message: String) {
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
     Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(FusionTokens.panelRadius), color = pfCard(), border = BorderStroke(1.dp, pfLine())) {
-        Column(Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Box(Modifier.padding(bottom = RafeeqSpacing.md).size(56.dp).clip(RoundedCornerShape(16.dp)).background(if (dark) p.brand.copy(alpha = 0.15f) else p.mintWash), contentAlignment = Alignment.Center) { Icon(painterResource(R.drawable.lucide_user), null, Modifier.size(26.dp), tint = p.brand) }
+        // Compact card: the signed-out state is one action, not a hero. The icon tile, the gap above the
+        // button and the inner padding were sized for a splash screen and left the card mostly empty.
+        Column(Modifier.padding(RafeeqSpacing.lg), horizontalAlignment = Alignment.CenterHorizontally) {
+            Box(Modifier.padding(bottom = RafeeqSpacing.sm).size(40.dp).clip(RoundedCornerShape(12.dp)).background(if (dark) p.brand.copy(alpha = 0.15f) else p.mintWash), contentAlignment = Alignment.Center) { Icon(painterResource(R.drawable.lucide_user), null, Modifier.size(20.dp), tint = p.brand) }
             Text(HomeProfileChrome.tr("سجّل دخولك"), fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = pfInk())
-            Text(HomeProfileChrome.tr("ردودك ورسائلك توصلك على أي جهاز."), Modifier.padding(top = RafeeqSpacing.xs, bottom = RafeeqSpacing.lg).widthIn(max = 320.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), textAlign = TextAlign.Center, color = pfMuted())
-            Surface(Modifier.fillMaxWidth().heightIn(min = FusionTokens.actionHeight).clickable(enabled = !busy) { actions.signInWithGoogle() }, shape = RoundedCornerShape(FusionTokens.actionRadius), color = rafeeqCard(), border = BorderStroke(1.dp, pfLine())) {
-                Row(Modifier.padding(vertical = 14.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+            Text(HomeProfileChrome.tr("ردودك ورسائلك توصلك على أي جهاز."), Modifier.padding(top = RafeeqSpacing.xs, bottom = RafeeqSpacing.md).widthIn(max = 320.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), textAlign = TextAlign.Center, color = pfMuted())
+            Surface(Modifier.fillMaxWidth().heightIn(min = 50.dp).clickable(enabled = !busy) { actions.signInWithGoogle() }, shape = RoundedCornerShape(FusionTokens.actionRadius), color = rafeeqCard(), border = BorderStroke(1.dp, if (busy) pfLine() else p.brand.copy(alpha = 0.45f))) {
+                Row(Modifier.padding(vertical = RafeeqSpacing.md), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                     GoogleG(); Spacer(Modifier.width(RafeeqSpacing.md))
                     Text(if (busy) HomeProfileChrome.tr("جاري الدخول...") else HomeProfileChrome.tr("المتابعة بجوجل"), fontSize = RafeeqType.title, fontWeight = FontWeight.ExtraBold, color = pfInk())
                 }
