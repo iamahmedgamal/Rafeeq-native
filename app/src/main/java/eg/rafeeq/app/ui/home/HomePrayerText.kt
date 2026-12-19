@@ -41,7 +41,7 @@ object HomePrayerText {
             else -> return null
         }
         return when (clean) {
-            "غدًا $dayName", "صيام غدًا $dayName" ->
+            "غداً $dayName", "غدًا $dayName", "صيام غداً $dayName", "صيام غدًا $dayName" ->
                 HomeProfileChrome.tr("صيام غدًا {dayName} · سُنة مستحبة", mapOf("dayName" to (HomeProfileChrome.tr(dayName))))
             "صيام $dayName" ->
                 HomeProfileChrome.tr("صيام {dayName} · سُنة مستحبة", mapOf("dayName" to (HomeProfileChrome.tr(dayName))))

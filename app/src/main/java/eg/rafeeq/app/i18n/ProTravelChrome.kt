@@ -249,7 +249,7 @@ object ProTravelChrome {
         "اكتب حساب إنستا باي أو إيميل باي بال اللي حوّلت منه." to "Enter the InstaPay account or PayPal email you transferred from.",
         "ارفق صورة إيصال أو PDF قبل إرسال الطلب." to "Attach a receipt image or PDF before sending the request.",
         "تعذر تأكيد حفظ طلب الدفع" to "Saving the payment request could not be confirmed",
-        "اتسجل طلب الدفع ({requestId}) للمراجعة. المراجعة يدوية. حالة الطلب بتظهر في «باقات Pro» أول ما تفتح التطبيق." to "Payment request ({requestId}) was recorded for review. Review is manual; the request's status shows in «باقات Pro» as soon as you open the app.",
+        "اتسجل طلب الدفع ({requestId}) للمراجعة. المراجعة يدوية. حالة الطلب بتظهر في «باقات Pro» أول ما تفتح التطبيق." to "Payment request ({requestId}) was recorded for review. Review is manual; the request's status shows in the Pro packages screen as soon as you open the app.",
         "تم تجهيز الإيميل ببيانات التحويل ونسخ عنوان الدعم ({recipients})." to "The email was prepared with the transfer details and the support address was copied ({recipients}).",
         "تم فتح الإيميل ونسخ عنوان الدعم ({recipients}) — لا تنس كتابة حساب إنستا باي المحول منه وإرفاق الإيصال." to "The email was opened and the support address copied ({recipients}) — do not forget to write the InstaPay account you transferred from and attach the receipt.",
         "· حتى" to "· until",

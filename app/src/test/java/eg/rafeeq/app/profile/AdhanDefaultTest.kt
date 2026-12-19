@@ -24,7 +24,7 @@ class AdhanDefaultTest {
 
     @Test fun theStoredChoiceStillWins() {
         // Somebody who picked the short alert keeps it: the default only applies when nothing is stored.
-        val chosen = AdhanSounds.sanitizeAdhanChoice(AdhanSounds.AdhanChoice(sound = AdhanSounds.ADHAN_NONE))
+        val chosen = AdhanSounds.sanitizeAdhanChoice(AdhanSounds.AdhanChoice(sound = AdhanSounds.ADHAN_NONE, perPrayer = emptyMap()))
         assertEquals(AdhanSounds.ADHAN_NONE, chosen.sound)
         assertNull(AdhanSounds.soundForPrayer(chosen, "Fajr"))
     }

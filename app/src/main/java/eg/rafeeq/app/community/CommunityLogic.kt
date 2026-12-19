@@ -159,6 +159,9 @@ object PostEdit {
             else -> Double.NaN
         }
     }
+    /** Whether the post's date can be read at all - the case where the fifteen-minute window is unknowable. */
+    fun hasReadableDate(createdAt: Any?): Boolean = toMs(createdAt).isFinite()
+
     fun allowed(createdAt: Any?, isPro: Boolean, now: Double): Boolean {
         if (isPro) return true
         // An unreadable createdAt used to lock the button for good with no explanation. A post whose date we
