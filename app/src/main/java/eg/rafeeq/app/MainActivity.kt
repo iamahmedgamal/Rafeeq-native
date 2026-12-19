@@ -63,6 +63,9 @@ class MainActivity : ComponentActivity() {
       connectivity = eg.rafeeq.app.core.AndroidConnectivity(applicationContext),
       location = location,
       exportIo = eg.rafeeq.app.core.AndroidFileExportIo(applicationContext),
+      // The expense screen draws its «بالصوت» button only when this answers true; without it the button was
+      // hidden and the restored copy had nothing to drive.
+      voice = eg.rafeeq.app.core.AndroidVoiceInput(applicationContext),
       urlOpener = eg.rafeeq.app.core.AndroidUrlOpener(applicationContext),
       appSettings = eg.rafeeq.app.core.AndroidAppSettings(applicationContext),
       // Android 13+ will not let the app post anything until the system prompt is answered. Without this the seam's
