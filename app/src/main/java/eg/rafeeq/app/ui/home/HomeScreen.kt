@@ -287,8 +287,11 @@ fun ExpensesHomeCard(total: String?, onClick: () -> Unit, onAdd: () -> Unit = on
         .padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.md),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
         Column(Modifier.weight(1f)) {
-            Text(HomeProfileChrome.tr("مصروفات النهارده"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Medium, color = p.mutedText, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-            Text(total?.takeIf { it.isNotBlank() }?.takeUnless { t -> Regex("[0-9]+(?:\\.[0-9]+)?").find(t.map { c -> when { c in '٠'..'٩' -> '0' + (c - '٠'); c == '٫' -> '.'; else -> c } }.joinToString(""))?.value?.toDoubleOrNull() == 0.0 } ?: HomeProfileChrome.tr("لسه مفيش مصروفات"), fontSize = RafeeqType.title, fontWeight = FontWeight.ExtraBold, color = if (dark) Color.White else p.nile, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            // Half the screen is not the width these two labels were written for: «مصروفات النهارده» and «لسه مفيش
+            // مصروفات» were cut mid-word in the two-card row (shot 60-home, 19 Dec). The card says «مصروفات» and the
+            // value wraps to two lines instead of ellipsising, which is the part a person reads.
+            Text(HomeProfileChrome.tr("مصروفات"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Medium, color = p.mutedText, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            Text(total?.takeIf { it.isNotBlank() }?.takeUnless { t -> Regex("[0-9]+(?:\\.[0-9]+)?").find(t.map { c -> when { c in '٠'..'٩' -> '0' + (c - '٠'); c == '٫' -> '.'; else -> c } }.joinToString(""))?.value?.toDoubleOrNull() == 0.0 } ?: HomeProfileChrome.tr("لسه مفيش مصروفات"), fontSize = RafeeqType.title, fontWeight = FontWeight.ExtraBold, color = if (dark) Color.White else p.nile, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         }
         // 44dp visual (radius 14, matching the 40dp icon tiles' family)
         // inside a 48dp touch target with its own accessibility label,
@@ -321,7 +324,7 @@ fun VaultHomeCard(onClick: () -> Unit, modifier: Modifier = Modifier) {
         }
         Column(Modifier.weight(1f)) {
             Text(HomeProfileChrome.tr("الخزنة"), fontSize = RafeeqType.body, fontWeight = FontWeight.ExtraBold, color = if (dark) Color.White else p.nile, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-            Text(HomeProfileChrome.tr("مستنداتك بأمان على جهازك"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Medium, color = p.mutedText, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            Text(HomeProfileChrome.tr("مستنداتك"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Medium, color = p.mutedText, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         }
         ForwardChevron(tint = p.mutedText)
     }

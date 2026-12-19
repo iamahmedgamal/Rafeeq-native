@@ -71,6 +71,8 @@ object HomeProfileChrome {
         "حاسبة شرائح الكهرباء والمياه" to "Electricity and water tier calculator",
         "في داتا محلية مش قادرة تتفتح على الجهاز ده" to "Some local data on this device can't be opened",
         "الخزنة" to "The Vault",
+        "مصروفات" to "Expenses",
+        "مستنداتك" to "Your documents",
         "مستنداتك بقفل" to "Your documents, locked",
         "مدارس ولادك" to "Your kids' schools",
         "بوابات ومواقع" to "Portals and locations",
