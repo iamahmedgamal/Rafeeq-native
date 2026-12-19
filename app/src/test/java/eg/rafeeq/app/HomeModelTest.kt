@@ -59,4 +59,14 @@ class HomeModelTest {
         assertTrue("every remaining tile is still there", ordered.containsAll(ids()))
         assertTrue("سفر وفلوس is back on the home", "abroad" in ids())
     }
+
+    /**
+     * The emergency tile is LAST (Ahmed's order, 27 Nov). It led the grid for a while because the code said so, and a
+     * grid that opens on «الطوارئ» tells every person the app is about emergencies. The important sections come first
+     * and the emergency door stays reachable at the end.
+     */
+    @Test fun emergencyIsTheLastTile() {
+        val ordered = ids()
+        assertEquals("emergency", ordered.last())
+    }
 }

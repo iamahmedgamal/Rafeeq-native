@@ -58,7 +58,7 @@ object HomeModel {
 
     /** One default order for the home (Instinct item 6): the two lists disagreed, so the order a user saw
      * depended on which code path built it. This is the order users actually saw before the merge. */
-    private val DEFAULT_ORDER = listOf("emergency", "services", "worship", "transit", "expenses", "community", "bills", "vault", "products", "schools", "offices", "goals", "abroad")
+    private val DEFAULT_ORDER = listOf("products", "services", "transit", "worship", "bills", "vault", "schools", "offices", "goals", "expenses", "community", "abroad", "emergency")
 
     /** One grid system for the home, view mode and edit mode alike: all 14 tiles EQUAL size,
      * 3 columns, icon + title, no description (Instinct: 2-col with desc = 7 rows of scroll;
