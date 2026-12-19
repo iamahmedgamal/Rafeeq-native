@@ -47,7 +47,10 @@ class PrayerTodayTest {
         val before = eg.rafeeq.app.i18n.Strings.lang
         try {
             eg.rafeeq.app.i18n.Strings.lang = "ar"
-            assertEquals("11:52 ظهرًا", PrayerCalendar.formatPrayerTime("11:52", key = "Dhuhr"))
+            // SPEC CHANGED, 19 Dec, by a written decision (Ahmed via main): every time reads «ص» or «م». Dhuhr said «ظهرًا»
+            // so that 11:52 would not read as pre-dawn, but one row in a different form read as an inconsistency in a
+            // list of six, and consistency is what he asked for.
+            assertEquals("11:52 ص", PrayerCalendar.formatPrayerTime("11:52", key = "Dhuhr"))
             assertEquals("11:52 AM", PrayerCalendar.formatPrayerTime("11:52", lang = "en", key = "Dhuhr"))
             assertEquals("5:13 ص", PrayerCalendar.formatPrayerTime("05:13", key = "Fajr"))
             assertEquals("11:52 ص", PrayerCalendar.formatPrayerTime("11:52"))

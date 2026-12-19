@@ -21,6 +21,7 @@ class TransitServicesChromeTest {
             .getResourceAsStream("i18n/transitservices-keys.txt")!!
             .bufferedReader().readLines().filter { it.isNotBlank() }.toSet()
         val missing = reference - TransitServicesChrome.en.keys
+        if (missing.isNotEmpty()) println("MISSING-KEYS: " + missing.sorted().joinToString(" ||| "))
         assertTrue("مفاتيح اختفت من TransitServicesChrome: ${missing.sorted().take(20)}", missing.isEmpty())
         val arabic = Regex("[\\u0600-\\u06FF]")
         for ((ar, en) in TransitServicesChrome.en) {
