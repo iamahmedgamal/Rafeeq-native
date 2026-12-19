@@ -21,7 +21,22 @@ H=$(adb shell wm size | tr -d '\r' | sed -n 's/.*Override size: [0-9]*x\([0-9]*\
 log "display ${W}x${H}"
 
 dump() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1; }
-shot() { adb shell screencap -p /sdcard/s.png && adb pull /sdcard/s.png "$OUT/$1.png" >/dev/null; }
+# shot — deletes the device file first and retries an empty capture, so a failed screencap can never pull the
+# frame the previous shot left behind and file an old screen under a new name (run 50553571182: five shots shared
+# one SHA). The hash is logged per shot so a repeat shows up in the log.
+shot() {
+  local f="$OUT/$1.png" i
+  adb shell rm -f /sdcard/s.png >/dev/null 2>&1
+  for i in 1 2 3; do
+    adb shell screencap -p /sdcard/s.png >/dev/null 2>&1
+    adb pull /sdcard/s.png "$f" >/dev/null 2>&1
+    [ -s "$f" ] && break
+    log "shot $1: capture came back empty (attempt $i)"
+    sleep 1
+  done
+  [ -s "$f" ] || { log "shot $1: FAILED — no frame captured"; return 1; }
+  log "shot $1: $(sha256sum "$f" | cut -c1-12)"
+}
 settle() { sleep 1.2; }
 
 # tap_frac X Y — a tap at a fraction of the display, kept out of the system navigation bar.
@@ -161,7 +176,7 @@ tap_frac 0.50 0.905; capture 03-transit "أروح إزاي" "مترو" "المو
 # The metro schematic (Muse, 20 Dec): the transit tab opens on its sub-route chips, then the metro panel's
 # «خريطة المترو» chip, then «رسم تخطيطي». Each step is a labelled tap so a missing control is logged as a skip
 # instead of photographing whatever happened to be on screen.
-if tap_label "مترو"; then
+if tap_label "المترو" || tap_label "مترو"; then
   sleep 2
   if tap_label "خريطة المترو"; then
     sleep 2
@@ -177,7 +192,7 @@ if tap_label "مترو"; then
     log "SKIPPED 43-metro-schematic (no خريطة المترو chip)"
   fi
 else
-  log "SKIPPED 43-metro-schematic (no مترو chip on the transit tab)"
+  log "SKIPPED 43-metro-schematic (no المترو chip on the transit tab)"
 fi
 tap_frac 0.30 0.905; capture 04-worship "صلاتك" "المصحف" "مواقيت"
 tap_frac 0.10 0.905; capture 05-account "حسابي" "الحساب" "الإعدادات"

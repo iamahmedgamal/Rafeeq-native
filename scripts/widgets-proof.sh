@@ -58,7 +58,30 @@ stamp() { # stamp <png>
   printf '%s' "$h" > "${f%.png}.hash.txt"
   log "stamp: ImageMagick مش موجود — الهاش مكتوب في ${f%.png}.hash.txt"
 }
-shot() { adb shell screencap -p /sdcard/s.png >/dev/null 2>&1; adb pull /sdcard/s.png "$OUT/$1.png" >/dev/null 2>&1; stamp "$OUT/$1.png"; }
+# shot — screenshot that cannot hand back the previous frame.
+# Five shots in run 50553571182 (4x1/4x2/4x3/77/wproof-home-placed) came out with the same SHA: screencap wrote
+# nothing, the pull copied the file the last shot left on the device, and the harness photographed an older frame
+# under a new name. The device file is deleted first, a capture that produces no new file is retried, and every
+# shot's hash goes in the log so a repeat is visible instead of silent.
+shot() {
+  local f="$OUT/$1.png" i h
+  adb shell rm -f /sdcard/s.png >/dev/null 2>&1
+  for i in 1 2 3; do
+    adb shell screencap -p /sdcard/s.png >/dev/null 2>&1
+    adb pull /sdcard/s.png "$f" >/dev/null 2>&1
+    [ -s "$f" ] && break
+    log "shot $1: capture came back empty (attempt $i)"
+    sleep 1
+  done
+  [ -s "$f" ] || { log "shot $1: FAILED — no frame captured"; return 1; }
+  stamp "$f"
+  h=$(sha256sum "$f" | cut -c1-12)
+  if [ "${h}" = "${LAST_SHOT_HASH:-}" ]; then
+    log "shot $1: نفس فريم اللقطة اللي قبلها ($h) — الفريم مش اتغيّر"
+  fi
+  LAST_SHOT_HASH=$h
+  log "shot $1: $h"
+}
 keep() { cp /tmp/ui.xml "$OUT/$1.xml" 2>/dev/null || true; }
 texts() { python3 - /tmp/ui.xml <<'PY'
 import sys, xml.etree.ElementTree as ET
