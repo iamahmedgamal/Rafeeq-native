@@ -309,3 +309,4 @@ app/src/test/java/eg/rafeeq/app/datapacks/DataPacksDocumentGuardTest.kt  # ال�
 app/src/main/java/eg/rafeeq/app/services/ui/ServiceOffice.kt  # قسم المكاتب في صفحة الخدمة: أقرب مكتب بحساب حقيقي أو قايمة + بحث في الخرائط (19 ديسمبر)
 app/src/main/assets/data/offices-data.json  # ١١٤٥ مكتب رسمي، ٧٤٧ بإحداثي (بيانات الأب، 19 ديسمبر)
 app/src/main/java/eg/rafeeq/app/services/Offices.kt  # قارئ بيانات المكاتب (بيانات الأب، 19 ديسمبر)
+app/src/main/java/eg/rafeeq/app/services/ServiceCategory.kt  # تصنيف الخدمات لثمانية أقسام قصيرة بدل ٨٣ قسم بعناوين توثيق (مراجعة 19 ديسمبر)
