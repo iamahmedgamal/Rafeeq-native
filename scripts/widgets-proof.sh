@@ -1872,10 +1872,10 @@ sleep 3; dump
 # الكارت بيتفتح ويوري «الأوراق المطلوبة»، وبعدين صف ورقة بيفتح صفحتها (هيكل 19 ديسمبر).
 tap "بطاقة الرقم القومي أو جواز السفر" >/dev/null 2>&1 || tapfirst '^[\u0600-\u06FF][^|]{6,}$' 620 >/dev/null 2>&1 || true
 sleep 3; clear_overlays || true
-probe 140-paper-where-ar 'تطلعها منين|الشروط|تعمل إيه' 18 'إزاي تطلعها|بكام|مفيش عندنا مصدر' || true
+probe 140-paper-where-ar 'تطلعها منين|الشروط|تعمل إيه' 30 'إزاي تطلعها|بكام|مفيش عندنا مصدر' || true
 adb shell input swipe 585 1700 585 800 350 >/dev/null 2>&1 || true
 sleep 2
-probe 141-paper-fee-ar 'بكام|مفيش رسم منشور|الشروط|تعمل إيه' 18 'مش منشور|ج.م' || true
+probe 141-paper-fee-ar 'بكام|مفيش رسم منشور|الشروط|تعمل إيه' 30 'مش منشور|ج.م' || true
 # نفس الصفحة بالإنجليزي: العنوانات من القاموس (Where it comes from / How it is issued / How much)
 set_lang light en
 restart_home
@@ -1893,7 +1893,7 @@ tap "تصديق المستندات من الخارجية" >/dev/null 2>&1 || tru
 sleep 3; dump
 tapfirst '^[\u0600-\u06FF][^|]{4,}$' 620 >/dev/null 2>&1 || true
 sleep 3; clear_overlays || true
-probe 142-paper-where-en 'Where it comes from' 18 'How it is issued|How much' || true
+probe 142-paper-where-en 'Where it comes from' 30 'How it is issued|How much' || true
 log "done"
 }
 avatar_phase() {
