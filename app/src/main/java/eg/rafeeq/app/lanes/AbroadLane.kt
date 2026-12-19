@@ -33,6 +33,7 @@ import eg.rafeeq.app.nav.Nav
 import eg.rafeeq.app.ui.kit.MutedText
 import eg.rafeeq.app.ui.kit.RfCard
 import eg.rafeeq.app.ui.kit.SectionTitle
+import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 
@@ -207,7 +208,7 @@ private fun FxRatesCard(services: AppServices) {
                             androidx.compose.material3.FilterChip(
                                 selected = convCode == code,
                                 onClick = { convCode = code },
-                                label = { Text(code, fontSize = 11.sp) },
+                                label = { Text(code, fontSize = RafeeqType.caption) },
                             )
                         }
                     }

@@ -31,6 +31,7 @@ import eg.rafeeq.app.pro.ManualPro
 import eg.rafeeq.app.pro.ManualProConfig
 import eg.rafeeq.app.pro.ScreenshotPick
 import eg.rafeeq.app.pro.rememberPaymentScreenshotPicker
+import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.brandText
@@ -140,7 +141,7 @@ fun ManualProBlock(
                                         Text(
                                             ProTravelChrome.tr("أوفر {percent}٪", mapOf("percent" to saving)),
                                             Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                                            fontSize = 11.sp, fontWeight = FontWeight.Bold, color = p.brandText,
+                                            fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brandText,
                                         )
                                     }
                                 }
@@ -151,7 +152,7 @@ fun ManualProBlock(
                                         "يعادل {amount} ج.م شهريًا",
                                         mapOf("amount" to String.format(java.util.Locale.US, "%.2f", pl.amount / pl.months)),
                                     ),
-                                    fontSize = 11.sp, color = mpMuted(),
+                                    fontSize = RafeeqType.caption, color = mpMuted(),
                                 )
                             }
                         }

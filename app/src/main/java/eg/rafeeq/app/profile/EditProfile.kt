@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.community.CommunityData
 import eg.rafeeq.app.community.ui.AvatarView
+import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 
@@ -54,7 +55,7 @@ data class ProfileDraft(val displayName: String, val username: String, val avata
 }
 
 @Composable private fun studioName(text: String, pro: Boolean) {
-    Text(text + if (pro) " ★" else "", fontSize = 11.sp, fontWeight = FontWeight.SemiBold, color = pfMuted(), maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 64.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+    Text(text + if (pro) " ★" else "", fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = pfMuted(), maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 64.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
 }
 
 @Composable private fun fieldLabel(t: String) = Text(t, Modifier.padding(bottom = 4.dp), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = pfMuted())

@@ -28,6 +28,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.R
+import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.calmCard
 import eg.rafeeq.app.ui.theme.calmCardAccent
@@ -82,7 +83,7 @@ fun DailyCardTile(card: DailyCard, onClick: (() -> Unit)? = null, onShare: (() -
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text(
-                DailyCardLabel.attribution(card), fontSize = 11.sp, lineHeight = 16.sp,
+                DailyCardLabel.attribution(card), fontSize = RafeeqType.caption, lineHeight = 16.sp,
                 fontWeight = FontWeight.Medium, color = p.calmCardMuted,
                 modifier = Modifier.weight(1f),
             )
