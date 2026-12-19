@@ -37,8 +37,8 @@ class TransportPricesTest {
         assertEquals(39, index.trains.size)
         // 12 Dec is the newest complete bus set (56 origins); the default is that set, not the oldest.
         assertEquals(56, index.buses.size)
-        assertEquals("2026-12-09", index.datesFor("train").travelDate)
-        assertEquals("2026-12-08", index.datesFor("train").fetchedAt)
+        assertEquals("2026-12-19", index.datesFor("train").travelDate)
+        assertEquals("2026-12-18", index.datesFor("train").fetchedAt)
         assertEquals(listOf("2026-12-07", "2026-12-08", "2026-12-09", "2026-12-12"), index.busDates())
     }
 
@@ -51,17 +51,17 @@ class TransportPricesTest {
         }
         // 19,833 train rows plus 1,005 rows of the default (newest) bus set: origins(mode) is that one set
         // only, the other bus days live in busSets and are not double-counted here.
-        assertEquals(20838, total)
+        assertEquals(20881, total)
     }
 
     @Test fun theTitleStatesTheSnapshotDay() {
-        assertEquals("أسعار قطارات ليوم 09/12/2026 (عينة)", TransportPrices.title("train", index.datesFor("train").travelDate))
+        assertEquals("أسعار قطارات ليوم 19/12/2026 (عينة)", TransportPrices.title("train", index.datesFor("train").travelDate))
         assertEquals("أسعار أتوبيسات جو باص وسوبر جيت ليوم 07/12/2026 (عينة)", TransportPrices.title("bus", index.datesFor("bus").travelDate))
     }
 
     @Test fun theSampleNoteStatesTheDayAndWhatTheSampleMisses() {
         assertEquals(
-            "أقل سعر ظاهر لرحلات يوم 09/12/2026 فقط. مش سعر ثابت، وأيام تانية ممكن تفرق. " +
+            "أقل سعر ظاهر لرحلات يوم 19/12/2026 فقط. مش سعر ثابت، وأيام تانية ممكن تفرق. " +
                 "التغطية جزئية: القاهرة والإسكندرية لكل المحطات الأونلاين، وباقي الخطوط مش كلها.",
             TransportPrices.sampleNote("train", index.datesFor("train"))
         )
@@ -83,8 +83,8 @@ class TransportPricesTest {
     @Test fun trainRowsAreFilteredToThePickedDestinationAndOrderedByDeparture() {
         val shown = TransportPrices.shown(rows("train", "train-01.json"), "القاهره", "train")
         assertEquals(22, shown.size)
-        assertEquals("enr-187-44311-108-1210059-2026-12-09", T.strOr(shown.first()["id"]))
-        assertEquals("enr-1015-44311-108-1210059-2026-12-09", T.strOr(shown.last()["id"]))
+        assertEquals("enr-187-606535391364776023-606534187276566625-1210059-2026-12-19", T.strOr(shown.first()["id"]))
+        assertEquals("enr-1015-606535391364776023-606534187276566625-1210059-2026-12-19", T.strOr(shown.last()["id"]))
         val times = shown.map { T.strOr(it["departAr"]) }
         assertEquals(times.sorted(), times)
         assertEquals(

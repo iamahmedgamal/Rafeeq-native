@@ -519,3 +519,6 @@ app/src/main/java/eg/rafeeq/trains/TrainsScreens.kt  # إصلاح كومبايل
 app/src/main/java/eg/rafeeq/app/notif/AdhanAudioStore.kt  # عطل: الأذان الجوه الـAPK كان بيتبعت للشبكة والحفظ بيفشل (main، ٢٠ ديسمبر)
 app/src/test/java/eg/rafeeq/app/notif/AdhanAudioStoreTest.kt  # تست للحالة: raw موجود + مفيش نت → مفيش شبكة
 app/src/main/java/eg/rafeeq/app/lanes/ProfileLane.kt  # rawExists بقى AdhanAudioStore.isAvailable الحقيقية + تعليق بيوصف الحاضر
+app/src/main/assets/data/transportPrices.index.json  # قطارات ٢٠٢٦-١٢-١٩: total 19876 + بصمة sha256 لكل chunk
+app/src/main/assets/data/transportPrices/train/*.json  # ٣٩ chunk لقراءة ١٩ ديسمبر (١٩٨٧٦ صف) من وكيل النقل
+app/src/test/java/eg/rafeeq/app/transit/TransportPricesTest.kt  # التثبيتات اتحركت مع البيانات (١٩/١٢، 20881، معرّفات صفوف جديدة)
