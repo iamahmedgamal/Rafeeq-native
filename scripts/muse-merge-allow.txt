@@ -457,3 +457,13 @@ app/src/main/java/eg/rafeeq/app/tutorial/FirstRunPermissions.kt
 app/src/test/resources/i18n/homeprofile-keys.txt
 # Nine dead files deleted (main's decision, 19 Dec). RankInsignia stays: it is called from
 # CommunityFeedScreen.kt:488 and ProfileSheet.kt:56.
+app/src/main/java/eg/rafeeq/app/export/Xlsx.kt  # ملف ميت — اتحذف بقرار الأب 19 ديسمبر
+app/src/main/java/eg/rafeeq/app/products/ProductDirectory.kt  # ملف ميت — اتحذف
+app/src/main/java/eg/rafeeq/app/qr/QrCode.kt  # ملف ميت — اتحذف
+app/src/main/java/eg/rafeeq/app/transit/PackLoaders.kt  # ملف ميت — اتحذف
+app/src/main/java/eg/rafeeq/app/transit/ui/BusSections.kt  # ملف ميت — اتحذف
+app/src/main/java/eg/rafeeq/app/ui/kit/ShieldIcon.kt  # ملف ميت — اتحذف
+app/src/main/java/eg/rafeeq/app/ui/theme/Surfaces.kt  # ملف ميت — اتحذف
+app/src/main/java/eg/rafeeq/app/worship/ArabicNumerals.kt  # ملف ميت — اتحذف
+app/src/main/java/eg/rafeeq/app/worship/PrayerCalendarFetch.kt  # ملف ميت — اتحذف
+app/src/test/java/parity/export/XlsxTest.kt  # تست الملف الميت — اتحذف معاه
