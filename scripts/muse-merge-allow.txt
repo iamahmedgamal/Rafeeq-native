@@ -533,3 +533,6 @@ app/src/main/java/eg/rafeeq/app/i18n/TransitServicesChrome.kt  # مفاتيح ا
 app/src/main/assets/data/transportPrices.index.json  # قطارات متعددة التواريخ: trains.dates + trains.sets[19,20]
 app/src/main/assets/data/transportPrices/train/train-1220-*.json  # ٣٩ chunk لقراءة ٢٠ ديسمبر (٩٩١٩ صف، كلهم بـtrainTypeAr)
 scripts/screens.sh  # لقطة الرسم التخطيطي للمترو (43-metro-schematic) — خطوات بتتخطى بأمان لو الكونترول مش موجود
+app/src/main/assets/data/transportPrices.index.json  # باصات ٢٠/١٢: ٩٣ أصل، ١٢٥٥ صف، الافتراضي ٢٠، total ٥٧٠٢
+app/src/main/assets/data/transportPrices/bus/bus-1220-*.json  # ٩٣ ملف باصات لقراءة ٢٠ ديسمبر
+app/src/test/java/eg/rafeeq/app/transit/TransportPricesTest.kt  # ٧ تثبيتات اتحركت للافتراضي الجديد ٢٠/١٢ (مراجَعة ضد الداتا)

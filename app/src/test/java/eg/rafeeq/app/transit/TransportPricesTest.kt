@@ -32,15 +32,16 @@ class TransportPricesTest {
 
     @Test fun theIndexCarriesTheSnapshotDates() {
         // Multi-set snapshot: the kept scalar pair is the FIRST bus set's; each kind claims its own dates.
-        // The default bus set is the newest complete one (main, 20 Dec), so the kept scalar pair is 12 Dec.
-        assertEquals("2026-12-12", index.travelDate)
-        assertEquals("2026-12-08", index.fetchedAt)
+        // The default bus set is the newest complete one (main, 20 Dec), so the kept scalar pair is 20 Dec.
+        assertEquals("2026-12-20", index.travelDate)
+        assertEquals("2026-12-20", index.fetchedAt)
         assertEquals(39, index.trains.size)
-        // 12 Dec is the newest complete bus set (56 origins); the default is that set, not the oldest.
-        assertEquals(56, index.buses.size)
+        // 20 Dec is the newest complete bus set: 93 origins, one file per operator per origin, because ten origins
+        // are served by both operators. The default is that set, not the oldest.
+        assertEquals(93, index.buses.size)
         assertEquals("2026-12-19", index.datesFor("train").travelDate)
         assertEquals("2026-12-18", index.datesFor("train").fetchedAt)
-        assertEquals(listOf("2026-12-07", "2026-12-08", "2026-12-09", "2026-12-12"), index.busDates())
+        assertEquals(listOf("2026-12-07", "2026-12-08", "2026-12-09", "2026-12-12", "2026-12-20"), index.busDates())
     }
 
     @Test fun everyOriginChunkShipsAndHoldsTheRowCountTheIndexPromises() {
@@ -52,12 +53,12 @@ class TransportPricesTest {
         }
         // 19,833 train rows plus 1,005 rows of the default (newest) bus set: origins(mode) is that one set
         // only, the other bus days live in busSets and are not double-counted here.
-        assertEquals(20881, total)
+        assertEquals(21131, total)
     }
 
     @Test fun theTitleStatesTheSnapshotDay() {
         assertEquals("أسعار قطارات ليوم 19/12/2026 (عينة)", TransportPrices.title("train", index.datesFor("train").travelDate))
-        assertEquals("أسعار أتوبيسات جو باص وسوبر جيت ليوم 12/12/2026 (عينة)", TransportPrices.title("bus", index.datesFor("bus").travelDate))
+        assertEquals("أسعار أتوبيسات جو باص وسوبر جيت ليوم 20/12/2026 (عينة)", TransportPrices.title("bus", index.datesFor("bus").travelDate))
     }
 
     @Test fun theSampleNoteStatesTheDayAndWhatTheSampleMisses() {
@@ -69,7 +70,7 @@ class TransportPricesTest {
         // Read dates are source filler and never print on the screen (Ahmed).
         assertTrue(
             TransportPrices.sampleNote("bus", index.datesFor("bus"))
-                .startsWith("أقل سعر ظاهر لرحلات يوم 12/12/2026 فقط. ")
+                .startsWith("أقل سعر ظاهر لرحلات يوم 20/12/2026 فقط. ")
         )
         assertTrue(
             TransportPrices.sampleNote("bus", index.datesFor("bus"))
