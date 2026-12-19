@@ -29,7 +29,10 @@ class GovernorateTerminalsTest {
         val declared = T.jmap(root["meta"])["counts"] as? JMap
         val count = (declared?.get("terminals") as? Double)?.toInt()
         assertEquals("the meta count must be the rows that survived the read", count, rows.size)
-        assertTrue("the two published layers carry 338 terminals", rows.size == 338)
+        // 338 published rows, minus 15 that sit more than 1 km from any route end (a pin on the map, not a
+        // terminal) = 323. The drop is a decision, not a bug: a terminal with no line anywhere near it is not
+        // something a rider can board at.
+        assertTrue("323 terminals after the 15 beyond-1km drops", rows.size == 323)
     }
 
     @Test fun everyRowIsInsideEgyptAndNamed() {
