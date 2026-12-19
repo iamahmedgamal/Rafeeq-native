@@ -113,3 +113,4 @@ app/src/main/java/eg/rafeeq/app/storage/seal/SealPresence.kt  # كشف وجود 
 app/src/main/java/eg/rafeeq/app/worship/HijriMonthsSync.kt  # كان بيكتب نص خام — بقى sealed (d45d32a9)
 app/src/main/java/eg/rafeeq/trains/TrainsAutomations.kt  # مسار كتابة بقى sealed (d45d32a9)
 app/src/test/java/parity/export/ExpensesExportTest.kt  # ٦ تستات منطق التصدير (d0c49f73)
+app/src/main/java/eg/rafeeq/app/lanes/ProfileLane.kt  # إصلاح بناء (١٩ ديسمبر): import لـProfileSaveErrors — التحويل لـtr() ساب الاستيراد ناقص
