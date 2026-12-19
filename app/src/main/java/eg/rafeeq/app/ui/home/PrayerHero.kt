@@ -32,6 +32,7 @@ import eg.rafeeq.app.R
 import eg.rafeeq.app.ui.fusion.FusionTokens
 import eg.rafeeq.app.ui.kit.PrayerProgressBar
 import eg.rafeeq.app.ui.theme.LocalIsDark
+import eg.rafeeq.app.ui.theme.cardSurface
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.RafeeqSpacing
 import eg.rafeeq.app.ui.theme.RafeeqType
@@ -70,6 +71,10 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
         eg.rafeeq.app.i18n.Strings.lang == "en",
     )
     if (!showPrayer && !rows.any) return
+    // The strip (weather + dollar) is OUTSIDE the prayer card, on its own surface (Ahmed, 7 Dec and again 19 Dec:
+    // «الشريط تحت الكارت مش جواه»). The card keeps the prayer and today's rows; the strip is a separate surface
+    // with a clear gap above and below it, so it never reads as part of the prayer.
+    Column(Modifier.fillMaxWidth()) {
     Box(Modifier.fillMaxWidth().shadow(1.dp, shape).clip(shape).background(Color(0xFF07131B))) {
       // The dashboard-chosen background, from the same stored choice the widget
       // draws (PrayerCardBackground.sync) — card and widget never disagree.
@@ -262,13 +267,17 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
         }
       }
       if (rows.any) TodayRowsList(rows, onRow, onBand = true)
-      // The weather and the dollar are part of this card, not a line floating between two cards (Muse, 19 Dec):
-      // one hairline separates them from the prayer, and no outer gap separates them from the card.
-      if (footer != null) {
-          Box(Modifier.fillMaxWidth().height(1.dp).background(Color.White.copy(alpha = 0.14f)))
-          footer()
       }
-      }
+    }
+    if (footer != null) {
+        Spacer(Modifier.height(RafeeqSpacing.sm))
+        Box(
+            Modifier.fillMaxWidth()
+                .clip(RoundedCornerShape(FusionTokens.panelRadius))
+                .background(if (LocalIsDark.current) p.night else p.cardSurface)
+                .padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.sm),
+        ) { footer() }
+    }
     }
 }
 
