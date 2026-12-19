@@ -511,27 +511,18 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                         }
                     }
                     val remaining = state.nextAtMillis - now
-                    // Inside the last hour the countdown ticks by itself (a Chronometer counts down
-                    // from its base with no alarm and no app process); before that it is a minute
-                    // label, so a placed widget costs one wake-up a minute, not sixty.
-                    if (remaining in 1..3_600_000L) {
-                        views.setViewVisibility(R.id.widget_countdown, View.GONE)
-                        views.setViewVisibility(R.id.widget_countdown_tick, View.VISIBLE)
-                        views.setChronometerCountDown(R.id.widget_countdown_tick, true)
-                        views.setChronometer(
-                            R.id.widget_countdown_tick,
-                            android.os.SystemClock.elapsedRealtime() + remaining,
-                            null,
-                            true
-                        )
-                    } else {
-                        views.setViewVisibility(R.id.widget_countdown_tick, View.GONE)
-                        views.setViewVisibility(R.id.widget_countdown, View.VISIBLE)
-                        views.setTextViewText(
-                            R.id.widget_countdown,
-                            PrayerCountdown.label(remaining)
-                        )
-                    }
+                    // One label, never a Chronometer. Android's count-down Chronometer prefixes the
+                    // remaining time with a minus, so the widget read «- 59:14» in the last hour (Ahmed's
+                    // video, 19 Dec) — a countdown that looks like a negative number. The Chronometer was
+                    // there to avoid a wake-up a minute, but the alarm below already fires on
+                    // PrayerCountdown.nextMinuteBoundary for this very label, so the ticking cost nothing
+                    // to begin with.
+                    views.setViewVisibility(R.id.widget_countdown_tick, View.GONE)
+                    views.setViewVisibility(R.id.widget_countdown, View.VISIBLE)
+                    views.setTextViewText(
+                        R.id.widget_countdown,
+                        PrayerCountdown.label(remaining)
+                    )
                     val fraction = PrayerWidgetLogic.progressFraction(state.previousAtMillis, state.nextAtMillis, now)
                     views.setViewVisibility(R.id.widget_progress, View.VISIBLE)
                     views.setProgressBar(R.id.widget_progress, 1000, (fraction * 1000f).toInt(), false)
