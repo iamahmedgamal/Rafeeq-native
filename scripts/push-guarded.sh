@@ -25,8 +25,52 @@ if ! python3 scripts/muse-merge-guard.py; then
   exit 1
 fi
 
-echo "== push =="
 URL="https://x-access-token:${GH_TOKEN:?GH_TOKEN مش موجود}@github.com/iamahmedgamal/Rafeeq-native.git"
+
+# wait_green <sha> — polls the build-check run for that sha and exits the script on red. Prints nothing on green.
+wait_green() {
+  local sha=$1 run="" st conc
+  for _ in $(seq 1 60); do
+    sleep 15
+    run=$(gh run list -R iamahmedgamal/Rafeeq-native --workflow build-check.yml --limit 8 \
+          --json databaseId,headSha -q ".[] | select(.headSha[0:8]==\"$sha\") | .databaseId" | head -1)
+    [ -n "$run" ] || continue
+    st=$(gh run view "$run" -R iamahmedgamal/Rafeeq-native --json status -q .status)
+    [ "$st" = "completed" ] && break
+  done
+  if [ -z "$run" ]; then echo "BLOCKED: build-check على $sha ما ظهرش خلال ١٥ دقيقة"; exit 1; fi
+  gh run view "$run" --log > /tmp/bc-guard.log 2>/dev/null
+  conc=$(gh run view "$run" -R iamahmedgamal/Rafeeq-native --json conclusion -q .conclusion)
+  echo "build-check $run على $sha: $conc"
+  if [ "$conc" != "success" ]; then
+    echo "RED: أول الأخطاء"
+    grep -o 'e: file://[^ ]* .*' /tmp/bc-guard.log | sed 's|.*/app/src|app/src|' | sort -u | head -10
+    grep -E 'FAILED|expected:|but was:' /tmp/bc-guard.log | sed 's/^[^ ]* //' | head -10
+    echo "BLOCKED: الهيد ده مش أخضر — متبنيش عليه ولا تقول عنه أخضر"
+    exit 1
+  fi
+  echo "GREEN: $sha بيكومبايل وتستاته عدّت (run $run)"
+}
+
+# البناء قبل الدفع (١٩ ديسمبر): كوميت لمس app/src وصل الفرع و`Unresolved reference: heightIn` فيه،
+# والبناء اللي بعده هو اللي مسكه. القاعدة: أي حاجة في app/src أو build.gradle أو *.xml مش متبنية = مش
+# موجودة. فبنبنيها على فرع build-check/** الأول، وبندفع بعد الأخضر. كوميت في docs/scripts/تستات بس
+# ما بيأثرش على assembleDebug، فبيدفع مباشرة — قاعدة بتتلفّ عليها أسوأ من قاعدة مش موجودة.
+# المرجع لازم يكون محدَّث: `origin/<branch>` المحلي ممكن يكون قديم فيحسب كوميتات مدفوعة كإنها جديدة.
+git fetch --quiet "$REMOTE" "$BRANCH" >/dev/null 2>&1 || true
+touches_build=$(git diff --name-only "origin/$BRANCH..HEAD" 2>/dev/null \
+  | grep -E '^(app/src/|build\.gradle|.*\.xml$)' | head -5)
+if [ -n "$touches_build" ]; then
+  echo "== build before push (app/src أو build.gradle أو xml اتلمس) =="
+  echo "$touches_build" | sed 's/^/  /'
+  PRE="build-check/pre-$(git rev-parse --short=8 HEAD)"
+  git push "$URL" "HEAD:refs/heads/$PRE" >/dev/null 2>&1 || { echo "BLOCKED: مقدرتش أدفع فرع البناء المسبق"; exit 1; }
+  gh workflow run build-check.yml -R iamahmedgamal/Rafeeq-native --ref "$PRE" >/dev/null 2>&1 || true
+  sleep 8
+  wait_green "$(git rev-parse --short=8 HEAD)"
+fi
+
+echo "== push =="
 if ! git push "$URL" "HEAD:$BRANCH"; then
   echo "BLOCKED: الدفع نفسه فشل"
   exit 1
