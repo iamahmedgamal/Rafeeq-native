@@ -72,7 +72,7 @@ object DataPacks {
      * install first, then the int diff, then the bundled asset — a corrupt or half-published pack falls back
      * instead of blanking a screen.
      *
-     * The publisher must send these in the bundled shape (the keys of data/*.json), not the flat rows[] shape
+     * The publisher must send these in the bundled shape (the keys of the bundled data files), not the flat rows[] shape
      * the transitData pack carries; [DATA_PACK_SHAPE] is the gate that refuses anything else.
      */
     val HASH_DATA_PACK_IDS: Set<String> = setOf("services", "offices", "schools", "bus-data", "train-fares", "products")
