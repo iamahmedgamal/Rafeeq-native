@@ -240,6 +240,9 @@ fun TrainsScreen(viewModel: TrainsViewModel) {
     // rest of the search. It matches the train number or either station's name on the train's own row.
     var numberQuery by rememberSaveable { mutableStateOf("") }
     // Items 4 and 15: the order and the part of the day, both chosen from the card's own sheets.
+    // Item 7 (Muse, 20 Dec): once a board is on screen the search card folds away and the day summary stays;
+    // «تعديل» reopens the same card in place. One card, never a second copy and never a sheet.
+    var editing by rememberSaveable { mutableStateOf(true) }
     var sortName by rememberSaveable { mutableStateOf(TrainSort.NEAREST.name) }
     val sortMode = runCatching { TrainSort.valueOf(sortName) }.getOrDefault(TrainSort.NEAREST)
     var dayPartKey by rememberSaveable { mutableStateOf("") }
@@ -278,20 +281,30 @@ fun TrainsScreen(viewModel: TrainsViewModel) {
         contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 110.dp),
         verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md),
     ) {
+        // The card is on screen until a board is: the tab opens on the search, and the summary takes over once
+        // there are results. «اعرض القطارات» folds it back; «تعديل» on the route line reopens it.
+        val cardFolded = state is TrainsUiState.Live && !editing
         item {
-            TrainsSearchCard(
-                from = from, to = to, date = date,
-                departAfter = afterMinutes,
-                onRouteChange = { f, t, d -> viewModel.setRoute(f, t, d) },
-                onSwap = { viewModel.swapStations() },
-                onDepartAfterChange = { departAfter = it ?: -1 },
-                numberQuery = numberQuery,
-                onNumberQueryChange = { numberQuery = it },
-                dayPart = dayPart,
-                onDayPartChange = { dayPartKey = it?.key ?: "" },
-                sort = sortMode,
-                onSortChange = { sortName = it.name },
-            )
+            androidx.compose.animation.AnimatedVisibility(
+                visible = !cardFolded,
+                enter = androidx.compose.animation.expandVertically(eg.rafeeq.app.ui.kit.RafeeqMotion.spec(eg.rafeeq.app.ui.kit.RafeeqMotion.FAST)),
+                exit = androidx.compose.animation.shrinkVertically(eg.rafeeq.app.ui.kit.RafeeqMotion.spec(eg.rafeeq.app.ui.kit.RafeeqMotion.PRESS)),
+            ) {
+                TrainsSearchCard(
+                    from = from, to = to, date = date,
+                    departAfter = afterMinutes,
+                    onRouteChange = { f, t, d -> viewModel.setRoute(f, t, d) },
+                    onSwap = { viewModel.swapStations() },
+                    onDepartAfterChange = { departAfter = it ?: -1 },
+                    numberQuery = numberQuery,
+                    onNumberQueryChange = { numberQuery = it },
+                    dayPart = dayPart,
+                    onDayPartChange = { dayPartKey = it?.key ?: "" },
+                    sort = sortMode,
+                    onSortChange = { sortName = it.name },
+                    onSearch = { editing = false },
+                )
+            }
         }
         when (val s = state) {
             // With both stations chosen the search card's own button is the
@@ -330,6 +343,7 @@ fun TrainsScreen(viewModel: TrainsViewModel) {
                         timetableShown = timetableShown.size,
                         hiddenByFilter = (s.board.onSale.size - shown.size) +
                             (s.board.timetableOnly.size - timetableShown.size),
+                        onEdit = { editing = true },
                     )
                 }
                 // Item 16 (Muse, 20 Dec): the class row belongs with the results, not above the header — it now
@@ -492,6 +506,7 @@ fun TrainsSearchCard(
     onDayPartChange: (DayPart?) -> Unit = {},
     sort: TrainSort = TrainSort.NEAREST,
     onSortChange: (TrainSort) -> Unit = {},
+    onSearch: () -> Unit = {},
 ) {
     val p = LocalRafeeq.current
     val context = LocalContext.current
@@ -652,7 +667,7 @@ fun TrainsSearchCard(
             // Item 5 (Muse, 20 Dec): full card width, 50dp tall, 10dp above it, inside the card.
             RfButton(
                 text = TransitServicesChrome.tr("اعرض القطارات"),
-                onClick = { onRouteChange(from, to, date) },
+                onClick = { onRouteChange(from, to, date); onSearch() },
                 enabled = from != null && to != null && from.id != to?.id,
                 modifier = Modifier.fillMaxWidth().padding(top = 10.dp).heightIn(min = 50.dp),
             )
