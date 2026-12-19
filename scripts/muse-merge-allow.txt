@@ -285,3 +285,7 @@ app/src/test/java/eg/rafeeq/app/transit/bus/GovernoratePickTest.kt  # تست م�
 app/src/test/java/eg/rafeeq/app/transit/bus/BusStationExpansionTest.kt  # تست من باتش وكيل النقل: توسيع مدينة سوبر جيت لمحطاتها (19 ديسمبر)
 app/src/main/java/eg/rafeeq/app/transit/bus/GovernoratePick.kt  # منطق المحافظات من باتش وكيل النقل (19 ديسمبر)
 app/src/main/java/eg/rafeeq/app/transit/bus/GovernoratePickData.kt  # بيانات المحافظات من باتش وكيل النقل (19 ديسمبر)
+app/src/main/java/eg/rafeeq/app/transit/bus/BusPlaceLabel.kt  # دالة تسمية المحطة من باتش وكيل النقل (19 ديسمبر)
+app/src/main/java/eg/rafeeq/app/transit/bus/BusStationExpansion.kt  # توسيع مدينة سوبر جيت لمحطاتها، باتش وكيل النقل (19 ديسمبر)
+app/src/main/assets/data/cityGovernorates.json  # خريطة المدينة ← المحافظة، باتش وكيل النقل (19 ديسمبر)
+app/src/main/assets/data/highjetStops.json  # مواقف هاي جيت، باتش وكيل النقل (19 ديسمبر)
