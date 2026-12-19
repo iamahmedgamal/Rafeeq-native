@@ -379,3 +379,8 @@ app/src/test/resources/i18n/transitservices-keys.txt
 # DataPackMergeTest: pins main's decision that an installed pack is overlaid on the bundle, never
 # swapped in whole (shot 45-lrt-tab lost LRT_AND_MONORAIL that way on 19 Dec).
 app/src/test/java/eg/rafeeq/app/datapacks/DataPackMergeTest.kt
+# LrtCalculatorDataTest: proves the LRT calculator's own default pair solves on a thin pack after the
+# merge fix (shot 45-lrt-tab, 19 Dec).
+app/src/test/java/eg/rafeeq/app/transit/LrtCalculatorDataTest.kt
+app/src/main/java/eg/rafeeq/app/ui/home/PrayerHero.kt  # قطع نص العدّاد في كارت الصلاة (لقطة 60-home)
+app/src/main/java/eg/rafeeq/app/ui/home/HomeScreen.kt  # قطع نص كارت المصروفات (لقطة 60-home)
