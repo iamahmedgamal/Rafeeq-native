@@ -30,7 +30,7 @@ class LiveSeatsCardsTest {
         // Inside the 15-minute window: count shows, no age label.
         val inside = fetchedAt.plusSeconds(14 * 60)
         assertEquals(LiveFreshness.LIVE, live.effectiveFreshness(inside))
-        assertEquals("آخر مقاعد · 9 مقعد", boardChipLabel(trip(9), live, inside))
+        assertEquals("آخر مقاعد · 9", boardChipLabel(trip(9), live, inside))
         assertNull(live.staleLabelAr(inside))
         // Left open past the window: the same read is stale, the chip
         // count is gone, and the age label says so above the trips.

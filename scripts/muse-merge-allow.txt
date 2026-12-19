@@ -522,3 +522,5 @@ app/src/main/java/eg/rafeeq/app/lanes/ProfileLane.kt  # rawExists بقى AdhanAu
 app/src/main/assets/data/transportPrices.index.json  # قطارات ٢٠٢٦-١٢-١٩: total 19876 + بصمة sha256 لكل chunk
 app/src/main/assets/data/transportPrices/train/*.json  # ٣٩ chunk لقراءة ١٩ ديسمبر (١٩٨٧٦ صف) من وكيل النقل
 app/src/test/java/eg/rafeeq/app/transit/TransportPricesTest.kt  # التثبيتات اتحركت مع البيانات (١٩/١٢، 20881، معرّفات صفوف جديدة)
+app/src/test/java/eg/rafeeq/app/transit/ui/SeatsChipLabelTest.kt  # قرار ميوز بند ٩: النص بلا كلمة «مقعد»
+app/src/test/java/eg/rafeeq/app/transit/ui/LiveSeatsCardsTest.kt  # نفس القرار

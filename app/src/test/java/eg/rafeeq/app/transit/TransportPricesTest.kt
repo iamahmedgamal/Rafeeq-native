@@ -32,8 +32,9 @@ class TransportPricesTest {
 
     @Test fun theIndexCarriesTheSnapshotDates() {
         // Multi-set snapshot: the kept scalar pair is the FIRST bus set's; each kind claims its own dates.
-        assertEquals("2026-12-07", index.travelDate)
-        assertEquals("2026-12-06", index.fetchedAt)
+        // The default bus set is the newest complete one (main, 20 Dec), so the kept scalar pair is 12 Dec.
+        assertEquals("2026-12-12", index.travelDate)
+        assertEquals("2026-12-08", index.fetchedAt)
         assertEquals(39, index.trains.size)
         // 12 Dec is the newest complete bus set (56 origins); the default is that set, not the oldest.
         assertEquals(56, index.buses.size)
@@ -56,7 +57,7 @@ class TransportPricesTest {
 
     @Test fun theTitleStatesTheSnapshotDay() {
         assertEquals("أسعار قطارات ليوم 19/12/2026 (عينة)", TransportPrices.title("train", index.datesFor("train").travelDate))
-        assertEquals("أسعار أتوبيسات جو باص وسوبر جيت ليوم 07/12/2026 (عينة)", TransportPrices.title("bus", index.datesFor("bus").travelDate))
+        assertEquals("أسعار أتوبيسات جو باص وسوبر جيت ليوم 12/12/2026 (عينة)", TransportPrices.title("bus", index.datesFor("bus").travelDate))
     }
 
     @Test fun theSampleNoteStatesTheDayAndWhatTheSampleMisses() {
