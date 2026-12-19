@@ -242,7 +242,7 @@ internal fun lineColorOf(line: String?): Color = when (line) { "line1" -> Color(
     // so the eye landed on the unchosen chips first. Selected now fills
     // Nile Night (p.nile, #123F46 classic) with white text; unselected
     // text steps down to a calmer #D7E3E0 on dark.
-    val fill by animateColorAsState(if (selected) (if (dark) p.nile else p.selectedFill) else rafeeqCard(), tween(150), label = "tchip-fill")
+    val fill by animateColorAsState(if (selected) (if (dark) p.nile else p.selectedFill) else rafeeqCard(), eg.rafeeq.app.ui.kit.RafeeqMotion.spec<androidx.compose.ui.graphics.Color>(eg.rafeeq.app.ui.kit.RafeeqMotion.FAST), label = "tchip-fill")
     // COMPACT (Mewiz, 2026-12-15: the transit chips are big and eat the
     // screen). The height is 48dp and the sides 16dp: a guard test
     // (MushafReaderColorsTest.transportTilesKeepBreathingPadding) holds those

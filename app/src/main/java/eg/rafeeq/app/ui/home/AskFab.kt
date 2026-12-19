@@ -148,7 +148,7 @@ fun AskFab(scrollPx: Int, onClick: () -> Unit = {}, forceVisible: Boolean? = nul
         // No timed auto-return: it re-covered text/buttons in the 73651db3 sweep.
     }
     val shown = forceVisible ?: visible
-    val t by animateFloatAsState(if (shown) 0f else 1f, tween(200), label = "askfab")
+    val t by animateFloatAsState(if (shown) 0f else 1f, eg.rafeeq.app.ui.kit.RafeeqMotion.spec<Float>(eg.rafeeq.app.ui.kit.RafeeqMotion.BASE), label = "askfab")
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         // Nav inset counted once here (tab bar counts its own); offset math
         // and the gap over the tab bar live in EdgeClearance, unit-tested.

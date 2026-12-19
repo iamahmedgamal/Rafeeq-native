@@ -143,7 +143,7 @@ fun AppHost(services: AppServices, nav: NavState = remember { NavState() }, init
                 // Calm tab transition: a short fade, no slide, no bounce.
                 // Keyed by tab only, so moving inside a section (routes,
                 // sheets, the Mushaf reader) never re-animates or resets.
-                androidx.compose.animation.Crossfade(targetState = cur.tab, animationSpec = androidx.compose.animation.core.tween(180), label = "tab-fade") { tab ->
+                androidx.compose.animation.Crossfade(targetState = cur.tab, animationSpec = eg.rafeeq.app.ui.kit.RafeeqMotion.spec(eg.rafeeq.app.ui.kit.RafeeqMotion.BASE), label = "tab-fade") { tab ->
                     if (!remote.isEnabled(tab, health)) DisabledSectionScreen(remote, tab) { nav.open("home") }
                     else if (tab == "inbox") eg.rafeeq.app.inbox.InboxScreen(services, nav)
                     else Routes.entries[tab]?.Content(services, nav, if (tab == cur.tab) cur.route else null) ?: StubScreen(tab, nav)

@@ -898,8 +898,8 @@ fun TrainCard(train: Train, viewModel: TrainsViewModel) {
             )
             androidx.compose.animation.AnimatedVisibility(
                 visible = stopsOpen,
-                enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(160)),
-                exit = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(100)),
+                enter = androidx.compose.animation.fadeIn(eg.rafeeq.app.ui.kit.RafeeqMotion.spec(eg.rafeeq.app.ui.kit.RafeeqMotion.FAST)),
+                exit = androidx.compose.animation.fadeOut(eg.rafeeq.app.ui.kit.RafeeqMotion.spec(eg.rafeeq.app.ui.kit.RafeeqMotion.PRESS)),
             ) {
                 val stops = stopsMap[key]
                 when {

@@ -81,7 +81,7 @@ import eg.rafeeq.app.i18n.LanesChrome
         // No bounce, no shadow change — premium is quiet.
         val interaction = remember { MutableInteractionSource() }
         val pressed by interaction.collectIsPressedAsState()
-        val scale by animateFloatAsState(if (pressed) 0.985f else 1f, tween(120), label = "rfcard-press")
+        val scale by animateFloatAsState(if (pressed) 0.985f else 1f, RafeeqMotion.spec(RafeeqMotion.PRESS), label = "rfcard-press")
         Surface(onClick = onClick, interactionSource = interaction,
             modifier = modifier.fillMaxWidth().graphicsLayer { scaleX = scale; scaleY = scale },
             color = rafeeqCard(), border = border, shape = shape) { body() }
@@ -131,7 +131,7 @@ import eg.rafeeq.app.i18n.LanesChrome
     val fill = if (selected) p.selectedFill else (rafeeqCard())
     val edge = if (selected) p.selectedBorder else (if (dark) p.nightLine else p.line)
     val label = if (selected) p.selectedText else (if (dark) p.paper else p.nile)
-    val animatedFill by animateColorAsState(fill, tween(150), label = "rfchip-fill")
+    val animatedFill by animateColorAsState(fill, RafeeqMotion.spec(RafeeqMotion.FAST), label = "rfchip-fill")
     Surface(onClick = onClick, modifier = Modifier.heightIn(min = 48.dp).semantics(mergeDescendants = true) { this.selected = selected }, shape = RoundedCornerShape(50), color = animatedFill, border = BorderStroke(if (selected) 1.5.dp else 1.dp, edge)) {
         // One line, never wrapped: a chip that wraps inside a tight row turns into a circle and clips in RTL.
         // 16dp sides / 10dp top-bottom (38dp tall): at 12/6 the label sat
