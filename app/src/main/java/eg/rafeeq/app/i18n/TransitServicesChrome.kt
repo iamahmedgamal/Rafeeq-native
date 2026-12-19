@@ -235,6 +235,8 @@ object TransitServicesChrome {
         "مفيش مقاعد — فيه وقوف ({n})" to "No seats left — standing available ({n})",
         "وقوف متاح · {n}" to "Standing available · {n}",
         "راجع الجهة" to "Check with the office",
+        "اليوم {d}" to "Today {d}",
+        "غدًا {d}" to "Tomorrow {d}",
         ". التوافر يتأكد وقت الحجز، والمواعيد مش مذكورة في العينة." to ". Availability is confirmed at booking, and the sample does not list the times.",
         " · {unknown} يتأكد وقت الحجز" to " · {unknown} confirmed at booking",
         "المقاعد دي لحظة القراءة بس — ممكن تتغير. الأخضر فاضي، والرمادي محجوز، والذهبي يتأكد وقت الحجز." to "These seats are as read and can change. Green is free, grey is taken, and gold is confirmed at booking.",

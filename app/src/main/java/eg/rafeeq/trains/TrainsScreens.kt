@@ -494,6 +494,22 @@ fun TrainsSearchCard(
                 horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
                 verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs),
             ) {
+                // Two chips on the real dates, beside the picker and never instead of it (Muse, 19 Dec): «اليوم
+                // 20 ديسمبر» and «غدًا 21 ديسمبر». The picker stays for any other day.
+                run {
+                    val today = LocalDate.now(CAIRO_ZONE)
+                    val tomorrow = today.plusDays(1)
+                    eg.rafeeq.app.ui.kit.RfChip(
+                        TransitServicesChrome.tr("اليوم {d}", mapOf("d" to eg.rafeeq.app.transit.DateFormat.travelDayShort(today))),
+                        selected = date == today,
+                        onClick = { onRouteChange(from, to, today) },
+                    )
+                    eg.rafeeq.app.ui.kit.RfChip(
+                        TransitServicesChrome.tr("غدًا {d}", mapOf("d" to eg.rafeeq.app.transit.DateFormat.travelDayShort(tomorrow))),
+                        selected = date == tomorrow,
+                        onClick = { onRouteChange(from, to, tomorrow) },
+                    )
+                }
                 TextButton(onClick = { showDatePicker = true }, modifier = Modifier.heightIn(min = 48.dp)) {
                     Text(
                         TransitServicesChrome.tr("يوم السفر: {date}", mapOf("date" to eg.rafeeq.app.transit.DateFormat.travelDay(date, LocalDate.now(CAIRO_ZONE)))),
