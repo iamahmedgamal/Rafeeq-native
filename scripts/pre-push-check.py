@@ -18,6 +18,7 @@ Exit code 0 = clean. Exit code 1 = the tree must not be pushed.
 """
 import pathlib
 import re
+import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -280,6 +281,14 @@ for path in SRC.rglob("*.kt"):
         for callee in COMPOSABLES:
             if callee != m.group(2) and re.search(r'(?<![\w.])' + callee + r'\s*\(', body):
                 problems.append(f"{path.relative_to(ROOT)}:{i+1}: {m.group(2)} بتنادي @Composable {callee} وهي مش composable — ارفع النداء لـval بره")
+
+# 7. A preferences file sealed on one side and read raw on the other. A sealed value read raw is
+#    ciphertext, not data: the parse fails and the screen draws its default over it (the widget
+#    snapshot, 19 Dec 2026). scripts/seal-guard.py resolves every prefs file name on both sides.
+_seal = subprocess.run([sys.executable, str(ROOT / "scripts" / "seal-guard.py")], capture_output=True, text=True)
+for line in _seal.stdout.splitlines():
+    if line.startswith("  "):
+        problems.append("seal-guard: " + line.strip())
 
 print(f"chrome objects: {len(CHROME)} | tr() keys checked: {checked} | "
       f"exempt matching/data literals (not translation debt): {exempt_literals}")
