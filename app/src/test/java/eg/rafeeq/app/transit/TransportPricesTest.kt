@@ -69,7 +69,7 @@ class TransportPricesTest {
         // Read dates are source filler and never print on the screen (Ahmed).
         assertTrue(
             TransportPrices.sampleNote("bus", index.datesFor("bus"))
-                .startsWith("أقل سعر ظاهر لرحلات يوم 07/12/2026 فقط. ")
+                .startsWith("أقل سعر ظاهر لرحلات يوم 12/12/2026 فقط. ")
         )
         assertTrue(
             TransportPrices.sampleNote("bus", index.datesFor("bus"))
