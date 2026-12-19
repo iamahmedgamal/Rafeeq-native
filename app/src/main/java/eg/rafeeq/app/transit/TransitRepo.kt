@@ -39,7 +39,12 @@ class TransitRepo(val root: JMap, val extra: JMap) {
                 // ServiceCatalog reads in. Until the pack was named in DOCUMENT_PACK_IDS the publish was installed
                 // and never read (main, 19 Dec).
                 val installed = eg.rafeeq.app.datapacks.DataPacks.readInstalledText(context, "transitData")
-                val transitText = installed ?: read(R.raw.transit_data)
+                // Merge, never replace (main, 19 Dec): a pack published before a key existed used to wipe
+                // that key out of the running app. Shot 45-lrt-tab on 56476504 lost LRT_AND_MONORAIL this
+                // way and the LRT calculator came up with no line chips and no route.
+                val transitText = eg.rafeeq.app.datapacks.DataPacks.mergeInstalledText(
+                    read(R.raw.transit_data), installed, "transitData",
+                )
                 TransitRepo(T.jmap(MiniJson.parse(transitText)), T.jmap(MiniJson.parse(read(R.raw.transit_extra)))).also { cached = it }
             }
         }

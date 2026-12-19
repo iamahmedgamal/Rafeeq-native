@@ -1,6 +1,7 @@
 package eg.rafeeq.app.datapacks
 
 import android.content.Context
+import android.util.Log
 import org.json.JSONObject
 import java.io.File
 import java.io.FileOutputStream
@@ -232,6 +233,33 @@ object DataPacks {
         }
         val text = runCatching { File(dir(context, id), "$pointerText.json").readText(Charsets.UTF_8) }.getOrNull()
         return text?.takeIf { runCatching { JSONObject(it) }.isSuccess }
+    }
+
+    /**
+     * Overlay an installed pack on the bundled copy instead of replacing it.
+     *
+     * Run 50536283102, shot 45-lrt-tab: the LRT calculator drew no line chips and no route at all. The
+     * screen was not broken - an installed transitData pack did not carry LRT_AND_MONORAIL, and
+     * TransitRepo read the pack INSTEAD of res/raw, so the three networks the APK ships with vanished at
+     * runtime and the two fields kept the defaults typed in the code. A pack that is older than the
+     * build it lands on must never be able to empty a screen.
+     *
+     * Rule (main's decision, 19 Dec): the installed pack wins for every top-level key it carries, and
+     * the bundled copy fills every key it does not. Keys the pack dropped are logged as a warning, so a
+     * thin publish is visible in the log instead of passing silently.
+     */
+    fun mergeInstalledText(bundled: String, installed: String?, id: String = ""): String {
+        if (installed.isNullOrBlank()) return bundled
+        val base = runCatching { JSONObject(bundled) }.getOrNull() ?: return installed
+        val over = runCatching { JSONObject(installed) }.getOrNull() ?: return bundled
+        val missing = base.keys().asSequence().filter { !over.has(it) || over.isNull(it) }.toList()
+        if (missing.isNotEmpty()) {
+            runCatching {
+                Log.w("DataPacks", "pack '$id' is missing top-level keys the bundled copy has, kept from the bundle: $missing")
+            }
+        }
+        over.keys().forEach { k -> base.put(k, over.get(k)) }
+        return base.toString()
     }
 
     /**
