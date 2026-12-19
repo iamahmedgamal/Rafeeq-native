@@ -238,6 +238,7 @@ object TransitServicesChrome {
         "النهارده {d}" to "Today {d}",
         "من {fare} ج.م" to "From EGP {fare}",
         "الوقت مش منشور" to "Time not published",
+        "{reason} آخر قراءة {date}." to "{reason} Last read {date}.",
         "بكرة {d}" to "Tomorrow {d}",
         "بيع نفس اليوم قفل — دي رحلات بكرة" to "Same-day sales have closed — these are tomorrow’s trips",
         ". التوافر يتأكد وقت الحجز، والمواعيد مش مذكورة في العينة." to ". Availability is confirmed at booking, and the sample does not list the times.",

@@ -435,3 +435,8 @@ app/src/main/java/eg/rafeeq/app/notif/AdhanScheduleStatus.kt
 app/src/main/java/eg/rafeeq/app/profile/NotifSheet.kt
 app/src/main/java/eg/rafeeq/app/profile/ProfileHost.kt
 app/src/main/java/eg/rafeeq/app/i18n/WorshipChrome.kt
+# GovernorateTerminals.absenceReason + the line in HubsTab (main, 19 Dec): an empty governorate prints the
+# reason the data carries instead of a bare zero.
+app/src/main/java/eg/rafeeq/app/transit/GovernorateTerminals.kt
+app/src/main/java/eg/rafeeq/app/transit/ui/TransitCatalogScreens.kt
+app/src/test/resources/i18n/transitservices-keys.txt

@@ -24,6 +24,31 @@ object GovernorateTerminals {
     val JOINS = setOf("", "name", "geo150", "name_union", "geo_union")
 
     /**
+     * Why a governorate has no published stands, when the data says so.
+     *
+     * `meta.absentGovernorates` carries the reason beside the data itself: an empty governorate is a fact about
+     * what has been published, not about transport in that place. The card prints this instead of letting a zero
+     * read as «there are no buses there» (main, 19 Dec).
+     */
+    fun absenceReason(root: JMap?, governorate: String): String? {
+        if (root == null || governorate.isBlank()) return null
+        val meta = T.jmap(root["meta"])
+        val absent = T.jmap(meta["absentGovernorates"])
+        val entry = absent[governorate] ?: return null
+        val reason = when (entry) {
+            is String -> entry
+            is Map<*, *> -> T.strOr(entry["reason"])
+            else -> ""
+        }.trim()
+        val readAt = (entry as? Map<*, *>)?.let { T.strOr(it["readAt"]).trim() } ?: ""
+        if (reason.isEmpty()) return null
+        return if (readAt.isEmpty()) reason else eg.rafeeq.app.i18n.TransitServicesChrome.tr(
+            "{reason} آخر قراءة {date}.",
+            mapOf("reason" to reason, "date" to eg.rafeeq.app.transit.DateFormat.ar(readAt)),
+        )
+    }
+
+    /**
      * Rows in the stands card's own shape (hub / city / lat / lng / routes), plus the provenance fields the card
      * prints or ignores. Pure: the asset's parsed JSON in, rows out, so the rules are unit-tested on the JVM.
      */

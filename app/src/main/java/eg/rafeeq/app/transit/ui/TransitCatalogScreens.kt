@@ -315,7 +315,17 @@ private fun httpsOk(u: String) = u.startsWith("https://")
             ) { cities.forEach { c -> TChip(TransitServicesChrome.tr(c), city == c) { city = c } } }
         }
     }
-    if (f.isEmpty()) RfCard { Muted(TransitServicesChrome.tr("مفيش موقف مسجل بالبحث ده.")) }
+    if (f.isEmpty()) RfCard {
+        // An empty governorate is a fact about what has been published, not about transport there. When the
+        // data carries the reason, it is printed beside the emptiness (main, 19 Dec) - «صفر هنا معناه مفيش
+        // مصدر منشور، مش مفيش مواصلات» - instead of leaving a zero to be read as "there are no buses".
+        val absence = if (standsMode) eg.rafeeq.app.transit.GovernorateTerminals.absenceReason(repo.root, city) else null
+        if (absence != null) {
+            Muted(absence)
+        } else {
+            Muted(TransitServicesChrome.tr("مفيش موقف مسجل بالبحث ده."))
+        }
+    }
     f.forEach { h ->
         val routes = PublicTransitLogic.standRoutes(h)
         val key = h.s("uiKey").ifEmpty { h.s("hub") }
