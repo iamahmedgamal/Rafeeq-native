@@ -1404,6 +1404,13 @@ elif [ -n "${xy:-}" ]; then
   fi
   probe "$1" 'حقوقك كمستهلك|Your consumer rights' 20 || true
   badge "$1-badge.txt" "$3"
+  # قرار أحمد (١٩ ديسمبر): «غير مؤكد» مش تصنيف — الدليل هو غيابها من الشيت نفسه، في العربي والإنجليزي.
+  if grep -qE 'غير مؤكد|not confirmed' /tmp/ui.xml; then
+    echo "غير مؤكد: لسه موجودة في الشيت" > "$OUT/$1-noverdict.txt"
+  else
+    echo "غير مؤكد: مش موجودة في الشيت (صح)" > "$OUT/$1-noverdict.txt"
+  fi
+  log "noverdict $1: $(cat "$OUT/$1-noverdict.txt")"
 }
 set_lang dark en
 products_sheet 91-sheet-en-boycotted "coca" 'Boycotted'
@@ -1649,6 +1656,85 @@ adb logcat -b crash -d > "$OUT/diag2-crash-final.log" 2>&1 || true
 adb logcat -d -v threadtime 2>/dev/null | grep -iE "eg\.rafeeq\.app|FATAL|Exception" > "$OUT/diag2-logcat-final.txt" 2>&1 || true
 log "diag2: خلص — crash النهائي=$(grep -cE 'FATAL|Exception' "$OUT/diag2-crash-final.log" 2>/dev/null || echo 0)"
 }
+# ============ ١٠) قائمة الأوراق (التشيك ليست الواحدة، ١٩ ديسمبر) ============
+# أحمد طلب شاشة واحدة تجمع أوراق كل خدمة، وميوز نفّذتها وعلاماتها هي نفس علامات شاشة الخدمة
+# (DOC_HAVE_KEY + docKey). اللقطات بتثبت: فاضي، وبعد تعلّم ٥ من ٧، وإن نفس العلامة ظاهرة على
+# شاشة الخدمة نفسها — في العربي والإنجليزي.
+tapcheckable() { # tapcheckable [n] — nth unchecked checkable node, top-down
+  local idx=${1:-0} xy
+  xy=$(python3 - /tmp/ui.xml "$idx" <<'PYCHK'
+import sys, re, xml.etree.ElementTree as ET
+root = ET.parse(sys.argv[1]).getroot()
+idx = int(sys.argv[2]); cands = []
+for n in root.iter('node'):
+    if (n.get('checkable') or '') != 'true': continue
+    if (n.get('checked') or '') == 'true': continue
+    m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
+    if not m: continue
+    x1, y1, x2, y2 = map(int, m.groups())
+    cands.append(((x1 + x2) // 2, (y1 + y2) // 2))
+cands.sort(key=lambda c: c[1])
+if idx >= len(cands): raise SystemExit(1)
+print(cands[idx][0], cands[idx][1])
+PYCHK
+  ) || return 1
+  adb shell input tap ${xy% *} ${xy#* } >/dev/null 2>&1
+}
+checklist_phase() {
+set_lang dark ar
+restart_home
+navtab paper
+sleep 3; clear_overlays || true
+tapscroll "قائمة الأوراق" >/dev/null 2>&1 || true
+sleep 4; clear_overlays || true
+probe 100-checklist-empty-ar 'علّم على اللي جهّزته|قائمة الأوراق' 20 'جهّزت' || true
+# خدمة بأوراق كتير وملهاش حالات: «تصديق المستندات من الخارجية» (٧ أوراق)
+for _i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16; do
+  dump
+  grep -qF 'تصديق المستندات' /tmp/ui.xml && break
+  adb shell input swipe 585 1700 585 950 350 >/dev/null 2>&1 || true
+  sleep 1
+done
+tap "تصديق المستندات من الخارجية" >/dev/null 2>&1 || true
+sleep 3; dump
+for _k in 1 2 3 4 5; do
+  dump
+  tapcheckable 0 || log "checklist: مفيش مربع تعلّم رقم $_k"
+  sleep 1
+done
+dump
+probe 101-checklist-half-ar 'جهّزت 5 من 7' 15 'الأوراق' || true
+# نفس العلامة على شاشة الخدمة: نرجع للدليل ونفتح نفس الخدمة
+adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1 || true
+sleep 2; clear_overlays || true
+for _i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16; do
+  dump
+  grep -qF 'تصديق المستندات' /tmp/ui.xml && break
+  adb shell input swipe 585 1700 585 950 350 >/dev/null 2>&1 || true
+  sleep 1
+done
+tap "تصديق المستندات من الخارجية" >/dev/null 2>&1 || true
+sleep 4; dump
+probe 102-service-shared-ar 'جهّزت 5 من 7' 20 'الأوراق المطلوبة' || true
+# وبالإنجليزي: نفس القائمة ونفس العلامة
+set_lang dark en
+restart_home
+navtab paper
+sleep 3; clear_overlays || true
+tapscroll "Documents checklist" >/dev/null 2>&1 || true
+sleep 4; clear_overlays || true
+probe 103-checklist-empty-en 'Documents checklist' 20 'prepared' || true
+for _i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16; do
+  dump
+  grep -qF 'تصديق المستندات' /tmp/ui.xml && break
+  adb shell input swipe 585 1700 585 950 350 >/dev/null 2>&1 || true
+  sleep 1
+done
+tap "تصديق المستندات من الخارجية" >/dev/null 2>&1 || true
+sleep 3; dump
+probe 104-checklist-half-en "You've prepared 5 of 7" 15 'Documents' || true
+log "done"
+}
 case "${PHASE:-all}" in
   day) day_phase ;;
   mushaf) mushaf_phase ;;
@@ -1660,6 +1746,7 @@ case "${PHASE:-all}" in
   smoke) smoke_phase ;;
   diag) diag_sources_phase ;;
   diag2) diag2_phase ;;
+  checklist) checklist_phase ;;
   *) day_phase; mushaf_phase; night_phase; english_phase; sheets_phase ;;
 esac
 # أي لقطة من غير ختم (00-first-run بتيجي من الوركفلو قبل السكربت، وwproof-card-before بتتصوّر في نقطة
