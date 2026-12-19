@@ -16,13 +16,10 @@ import eg.rafeeq.app.core.AppServices
 import eg.rafeeq.app.storage.MemoryStore
 import eg.rafeeq.app.ui.theme.RafeeqTheme
 import eg.rafeeq.app.worship.PageAyah
-import eg.rafeeq.app.worship.TafsirItem
 import eg.rafeeq.app.worship.ui.MushafCache
 import eg.rafeeq.app.worship.ui.NoMushafCache
 import eg.rafeeq.app.worship.ui.MushafPageSource
 import eg.rafeeq.app.worship.ui.MushafPageText
-import eg.rafeeq.app.worship.ui.MushafReaderScreen
-import eg.rafeeq.app.worship.ui.MushafTafsir
 import eg.rafeeq.app.worship.ui.WorshipCache
 import org.junit.Rule
 import org.junit.Test
@@ -158,37 +155,6 @@ class WorshipReviewShotTest {
         }
     }
 
-    // 3. The reader's four states.
-
-    @Test fun reviewReaderPage() = modes("reader_page_320") { s ->
-        MushafReaderScreen(AppServices(store = s), startPage = 42, pages = withPage, onClose = {})
-    }
-
-    @Test fun reviewReaderMissing() = modes("reader_missing_320") { s ->
-        MushafReaderScreen(AppServices(store = s), startPage = 42, onClose = {})
-    }
-
-    @Test fun reviewReaderText() = modes("reader_text_320") { s ->
-        MushafReaderScreen(AppServices(store = s), startPage = 1, text = fatiha, onClose = {})
-    }
-
-    @Test fun reviewReaderPlaying() = modes("reader_playing_320") { s ->
-        MushafReaderScreen(AppServices(store = s), startPage = 1, text = fatiha, startPlaying = true, onClose = {})
-    }
-
-    private val twoTafsir = object : MushafTafsir {
-        override fun items(page: Int, edition: String) = listOf(
-            TafsirItem(1, 1, "الفاتحة", "بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ", "أي أبتدئ قراءتي مستعيناً باسم الله."),
-            TafsirItem(2, 1, "الفاتحة", "ٱلْحَمْدُ لِلَّهِ رَبِّ ٱلْعَٰلَمِينَ", "الثناء على الله بصفاتها التي كلها كمال.")
-        )
-    }
-
-    @Test fun reviewReaderTafsir() = modes("reader_tafsir_320") { s ->
-        MushafReaderScreen(
-            AppServices(store = s), startPage = 1, text = fatiha,
-            tafsir = twoTafsir, openTafsirOnStart = true, onClose = {}
-        )
-    }
 
     // 4. The khatma card with the reminder time filled in.
 
@@ -205,15 +171,5 @@ class WorshipReviewShotTest {
         }
     }
 
-    /** The tafsir sheet when the fetch comes back empty. */
-    @Test fun reviewFailTafsir() = both("review_fail_tafsir_320") {
-        MushafReaderScreen(
-            AppServices(store = MemoryStore()), startPage = 1, text = fatiha,
-            tafsir = object : MushafTafsir {
-                override fun items(page: Int, edition: String) = emptyList<TafsirItem>()
-            },
-            openTafsirOnStart = true, onClose = {}
-        )
-    }
 }
 

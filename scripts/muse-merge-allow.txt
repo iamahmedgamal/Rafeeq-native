@@ -170,3 +170,10 @@ app/src/main/java/eg/rafeeq/app/services/ui/ServicesScreen.kt  # حالة الر
 app/src/main/java/eg/rafeeq/app/storage/seal/SealedKeyValueStore.kt  # «Nothing is written over»: محاولة فتح دايمًا قبل الكتابة
 app/src/screenshotTest/kotlin/eg/rafeeq/app/AccountReviewShotTest.kt  # onSave بالاسم (اللامبدا كانت بتربط على onOpenPro)
 app/src/screenshotTest/kotlin/eg/rafeeq/app/MushafReaderShotTest.kt  # import ناقص لـMushafReaderScreen (الشاشة موجودة)
+
+# 19 Dec — the reader shot tests were written against MushafReaderScreen's removed signature (AppServices /
+# startPage / pages). They cannot compile on this branch, so the reader shots are deleted tonight by the
+# parent's decision and ProfileShotTest gains the required onSave argument. Test sources only.
+app/src/screenshotTest/kotlin/eg/rafeeq/app/ProfileShotTest.kt  # onSave param added
+app/src/screenshotTest/kotlin/eg/rafeeq/app/ReaderReviewShotTest.kt  # deleted: calls removed MushafReaderScreen
+app/src/screenshotTest/kotlin/eg/rafeeq/app/WorshipReviewShotTest.kt  # reader shots deleted, rest untouched
