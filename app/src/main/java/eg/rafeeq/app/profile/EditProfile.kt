@@ -45,11 +45,12 @@ val PRO_NAME_COLORS = listOf(
 /** The fields the save call posts (action update_profile). */
 data class ProfileDraft(val displayName: String, val username: String, val avatarId: String, val frameId: String, val gender: String, val nameColor: String, val backgroundId: String = "")
 
-/** One pickable tile: the avatar tile's frame and dimming, shared by built-in, custom and studio avatars. */
+/** One pickable tile: the avatar tile's frame and dimming, shared by built-in, custom and studio avatars.
+ *  48dp square so the tap target clears the grid's minimum even though the avatar inside is 36dp. */
 @Composable private fun pickTile(selected: Boolean, locked: Boolean = false, onClick: () -> Unit, content: @Composable () -> Unit) {
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
-    Box(Modifier.clip(RoundedCornerShape(12.dp)).let { if (selected) it.background(if (dark) p.brand.copy(alpha = 0.15f) else p.mintWash).border(2.dp, p.brand, RoundedCornerShape(12.dp)) else it }
-        .clickable(onClick = onClick).padding(4.dp).let { if (locked) it.alpha(0.4f) else it }) { content() }
+    Box(Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp).clip(RoundedCornerShape(12.dp)).let { if (selected) it.background(if (dark) p.brand.copy(alpha = 0.15f) else p.mintWash).border(2.dp, p.brand, RoundedCornerShape(12.dp)) else it }
+        .clickable(onClick = onClick).padding(4.dp).let { if (locked) it.alpha(0.4f) else it }, contentAlignment = Alignment.Center) { content() }
 }
 
 @Composable private fun studioName(text: String, pro: Boolean) {
@@ -128,10 +129,10 @@ fun EditProfileBody(
             fieldLabel(HomeProfileChrome.tr("اسم المستخدم")); input(user, { user = EditProfileLogic.normalizeUsername(it) }, ltr = true, placeholder = "username")
             Text(HomeProfileChrome.tr("الاسم المخصص من الإدارة هيفضل محفوظ طالما ما غيّرتوش. اختيار اسم جديد يخضع للحدود العادية."), Modifier.padding(top = 4.dp), fontSize = 12.sp, color = pfMuted())
         }
-        Column { fieldLabel(HomeProfileChrome.tr("النوع")); FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) { CommunityData.GENDERS.forEach { g -> chip(g.label, gen == g.id) { gen = g.id } } } }
+        Column { fieldLabel(HomeProfileChrome.tr("النوع")); FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { CommunityData.GENDERS.forEach { g -> chip(g.label, gen == g.id) { gen = g.id } } } }
         Column {
             fieldLabel(HomeProfileChrome.tr("الصورة الرمزية"))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp), maxItemsInEachRow = 5) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp), maxItemsInEachRow = 5) {
                 // The web's order (App.jsx:1068): the free avatars, then the dashboard's custom avatars, then the
                 // pro and vip ones. A custom avatar is the published image this member may carry, plus their own.
                 CommunityData.AVATARS.filter { !it.proOnly && !it.vipOnly }.forEach { a ->
@@ -152,7 +153,7 @@ fun EditProfileBody(
         }
         Column {
             fieldLabel(HomeProfileChrome.tr("الإطار"))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 CommunityData.FRAMES.filter { !it.vipOnly || it.id == frame || it.id in ownedFrames }.forEach { f ->
                     val lk = !EditProfileLogic.allowed(f.proOnly, f.vipOnly, f.id in ownedFrames, isPro)
                     chip(f.label(false) + if (f.proOnly) " ★" else "", frame == f.id, lk) { if (lk) prevFrame = f.id else { prevFrame = ""; frame = f.id } }
@@ -165,7 +166,7 @@ fun EditProfileBody(
         val studioAvatars = catalog.ofKind("avatar")
         if (studioAvatars.isNotEmpty()) Column {
             fieldLabel(HomeProfileChrome.tr("صور الاستوديو"))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp), maxItemsInEachRow = 5) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp), maxItemsInEachRow = 5) {
                 studioAvatars.forEach { a ->
                     pickTile(selected = av == a.id, locked = a.proOnly && !isPro, onClick = {
                         if (a.proOnly && !isPro) onOpenPro() else { prevAv = ""; av = a.id }
@@ -176,7 +177,7 @@ fun EditProfileBody(
         val studioFrames = catalog.ofKind("frame")
         if (studioFrames.isNotEmpty()) Column {
             fieldLabel(HomeProfileChrome.tr("إطارات الاستوديو"))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp), maxItemsInEachRow = 5) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp), maxItemsInEachRow = 5) {
                 studioFrames.forEach { a ->
                     pickTile(selected = frame == a.id, locked = a.proOnly && !isPro, onClick = {
                         if (a.proOnly && !isPro) onOpenPro() else { prevFrame = ""; frame = a.id }
@@ -192,13 +193,13 @@ fun EditProfileBody(
         val studioBackgrounds = catalog.ofKind("background")
         if (studioBackgrounds.isNotEmpty()) Column {
             fieldLabel(HomeProfileChrome.tr("الخلفيات"))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 chip(HomeProfileChrome.tr("الافتراضية"), background.isEmpty()) { background = "" }
                 studioBackgrounds.forEach { a ->
                     val lk = a.proOnly && !isPro
                     Box(Modifier.clip(RoundedCornerShape(12.dp)).let { if (background == a.id) it.border(2.dp, p.brand, RoundedCornerShape(12.dp)) else it }
                         .clickable { if (lk) onOpenPro() else background = a.id }.padding(4.dp).let { if (lk) it.alpha(0.4f) else it }) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             val img = catalog.image(a.id, "background")
                             Box(Modifier.width(96.dp).height(32.dp).clip(RoundedCornerShape(8.dp)).background(p.paper)) {
                                 if (img != null) androidx.compose.foundation.Image(img, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
@@ -211,13 +212,13 @@ fun EditProfileBody(
         }
         if (isPro) Column {
             fieldLabel(HomeProfileChrome.tr("لون الاسم المتوهج"))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 PRO_NAME_COLORS.forEach { nc -> chip(HomeProfileChrome.tr(nc.label), color == nc.hex, color = if (nc.hex.isEmpty()) null else Color(android.graphics.Color.parseColor(nc.hex))) { color = nc.hex } }
             }
         }
         if (localMsg.isNotEmpty()) Text(localMsg, fontSize = 12.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, color = p.danger)
         if (message.isNotEmpty()) Text(message, fontSize = 12.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, color = p.brand)
-        Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(p.brand).let { if (busy) it.alpha(0.6f) else it.clickable { if (name.isBlank()) localMsg = HomeProfileChrome.tr("اكتب الاسم الظاهر الأول.") else { localMsg = ""; onSave(ProfileDraft(name.trim(), user, shownAv, shownFrame, gen, if (isPro) color else "", shownBackground)) } } }.padding(vertical = 12.dp), contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxWidth().heightIn(min = 50.dp).clip(RoundedCornerShape(12.dp)).background(p.brand).let { if (busy) it.alpha(0.6f) else it.clickable { if (name.isBlank()) localMsg = HomeProfileChrome.tr("اكتب الاسم الظاهر الأول.") else { localMsg = ""; onSave(ProfileDraft(name.trim(), user, shownAv, shownFrame, gen, if (isPro) color else "", shownBackground)) } } }.padding(vertical = 12.dp), contentAlignment = Alignment.Center) {
             Text(if (busy) HomeProfileChrome.tr("جاري الحفظ...") else HomeProfileChrome.tr("حفظ"), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color.White)
         }
     }
