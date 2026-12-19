@@ -413,10 +413,7 @@ object ExpensesLog {
     fun fmtMoney(value: Double?): String =
         String.format(Locale.US, "%,.2f", value ?: 0.0)
 
-    private val MONTHS = listOf(
-        "يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
-        "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"
-    )
+    private val MONTHS = eg.rafeeq.app.i18n.GregorianMonths.ARABIC
 
     /** "5 نوفمبر" for a yyyy-mm-dd key. */
     /** "ديسمبر 2026" for a yyyy-mm key. The legacy month control is a native month input, which shows a month name

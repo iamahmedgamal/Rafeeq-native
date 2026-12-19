@@ -19,7 +19,7 @@ object ExpensesStore {
     const val SETTINGS_KEY = "rfq_expenses_settings_v1"
     private val CATS = setOf("food", "transport", "shopping", "home", "health", "kids", "fun", "other")
     private val KEY_RE = Regex("^(\\d{4})-(\\d{2})-(\\d{2})$")
-    private val MONTHS = listOf("يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر")
+    private val MONTHS = eg.rafeeq.app.i18n.GregorianMonths.ARABIC
     private fun cents(n: Double) = Math.floor(n * 100 + 0.5) / 100
     private fun pad(n: Int) = n.toString().padStart(2, '0')
 

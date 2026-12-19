@@ -85,9 +85,9 @@ object ServiceSourceMap {
     /** «9 ديسمبر 2026» from an ISO date; anything else prints as-is rather than inventing a day. */
     fun arDate(iso: String): String {
         if (!isDate(iso)) return iso
-        val months = listOf("يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر")
+        // The same twelve names as everywhere else, through the one formatter that translates them: this line
+        // printed Arabic month names in the English build because its copy never called tr().
         val (y, m, d) = iso.split("-").map { it.toInt() }
-        if (m !in 1..12) return iso
-        return "$d ${months[m - 1]} $y"
+        return eg.rafeeq.app.i18n.GregorianMonths.dateAr(d, m, y) ?: iso
     }
 }

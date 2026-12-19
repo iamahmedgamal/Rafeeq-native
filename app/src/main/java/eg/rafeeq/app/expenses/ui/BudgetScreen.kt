@@ -49,10 +49,7 @@ private const val TRIPS_KEY = "rfq_transit_expense_log"
 private const val TRIPS_FALLBACK_KEY = "rfq_trip_logs"
 
 /** ar-EG long month names with Latin digits, as toLocaleDateString('ar-EG-u-nu-latn') gives. */
-private val AR_MONTHS = listOf(
-    "يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو",
-    "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"
-)
+private val AR_MONTHS = eg.rafeeq.app.i18n.GregorianMonths.ARABIC
 
 /**
  * الميزانية الشهرية والحركات, under مصروفاتك (src/components/BudgetPanel.jsx):

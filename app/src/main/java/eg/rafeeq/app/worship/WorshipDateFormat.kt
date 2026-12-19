@@ -24,10 +24,7 @@ object WorshipDateFormat {
         return ISO_DATE.replace(value) { m -> "${m.groupValues[3]}/${m.groupValues[2]}/${m.groupValues[1]}" }
     }
 
-    val GREGORIAN_MONTHS_AR get() = listOf(
-        WorshipChrome.tr("يناير"), WorshipChrome.tr("فبراير"), WorshipChrome.tr("مارس"), WorshipChrome.tr("أبريل"), WorshipChrome.tr("مايو"), WorshipChrome.tr("يونيو"),
-        WorshipChrome.tr("يوليو"), WorshipChrome.tr("أغسطس"), WorshipChrome.tr("سبتمبر"), WorshipChrome.tr("أكتوبر"), WorshipChrome.tr("نوفمبر"), WorshipChrome.tr("ديسمبر")
-    )
+    val GREGORIAN_MONTHS_AR get() = eg.rafeeq.app.i18n.GregorianMonths.ARABIC.map { WorshipChrome.tr(it) }
     private val MONTHS_EN = mapOf(
         "jan" to 1, "feb" to 2, "mar" to 3, "apr" to 4, "may" to 5, "jun" to 6,
         "jul" to 7, "aug" to 8, "sep" to 9, "oct" to 10, "nov" to 11, "dec" to 12

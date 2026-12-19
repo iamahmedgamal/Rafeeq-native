@@ -23,7 +23,7 @@ object DateFormat {
     private val ISO = Regex("(?<![\\d-])(\\d{4})-(\\d{2})-(\\d{2})(?![\\dT])")
     fun dmy(v: String): String = ISO.replace(v) { "${it.groupValues[3]}/${it.groupValues[2]}/${it.groupValues[1]}" }
 
-    private val AR_MONTHS = listOf("يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر")
+    private val AR_MONTHS = eg.rafeeq.app.i18n.GregorianMonths.ARABIC
     private val DMY = Regex("^(\\d{1,2})/(\\d{1,2})/(\\d{4})$")
 
     /** dateFormat.js:124 arDate - «24 نوفمبر 2026»: a day in words, because 24/11 reads as April to half the people who see it. */
@@ -34,7 +34,9 @@ object DateFormat {
         val typed = DMY.find(v.trim())?.let { Triple(it.groupValues[3].toIntOrNull(), it.groupValues[2].toIntOrNull(), it.groupValues[1].toIntOrNull()) }
         val (y, mo, d) = iso ?: typed ?: return v
         if (y == null || mo == null || d == null || mo !in 1..12) return v
-        return "$d ${AR_MONTHS[mo - 1]} $y"
+        // The copy of this list that lived here had lost the tr() the others had, so the English build printed
+        // «12 يناير 2026» on transit dates. Same dictionary as expenses: it is the one that has the months.
+        return eg.rafeeq.app.i18n.GregorianMonths.dateAr(d, mo, y) ?: v
     }
 }
 
