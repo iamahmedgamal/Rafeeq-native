@@ -13,6 +13,8 @@ package eg.rafeeq.app.i18n
  */
 object VaultChrome {
     val en: Map<String, String> = mapOf(
+        "ضغط «مسح الخزنة من الجهاز» تاني لو لسه عايز تمسحها." to "Tap “Clear the vault from this device” again if you still want it cleared.",
+        "ملف الخزنة مش قابل للمسح. جرّب تاني أو راجع التخزين على الجهاز." to "The vault file can't be deleted. Try again or check storage on the device.",
         "الخزنة على الجهاز مش مقروءة. النسخة اللي على درايف سليمة — امسح اللي على الجهاز واستعيد، وهترجع برقمك السري." to "The vault on this device cannot be read. The copy in your Drive is fine - clear what is on the device and restore, and it comes back with your PIN.",
         "مسح الخزنة من الجهاز" to "Clear the vault from this device",
         "نمسح الخزنة اللي على الجهاز؟ مش مقروءة أصلًا، والنسخة اللي على درايف هي اللي هترجّعها." to "Clear the vault on this device? It cannot be read anyway, and the copy in your Drive is what brings it back.",

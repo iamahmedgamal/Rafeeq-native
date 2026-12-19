@@ -15,6 +15,10 @@ package eg.rafeeq.app.i18n
  */
 object TransitServicesChrome {
     val en: Map<String, String> = mapOf(
+        "{n} رحلة في المسار ده" to "{n} trips on this route",
+        "كل الساعات" to "All hours",
+        "{hour} · {n}" to "{hour} · {n}",
+        "و{count} رحلة من غير وقت قيام في القراءة دي." to "and {count} trips with no departure time in this read.",
         // 17 Dec 2026: the community route-status pills. The status key stays the data value; only the pill label
         // is translated here (Ahmed: a control the user reads must speak the interface language).
         "مؤكد مجتمعياً" to "Community-confirmed",

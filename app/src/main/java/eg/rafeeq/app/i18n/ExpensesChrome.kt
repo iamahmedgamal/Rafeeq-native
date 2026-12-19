@@ -14,6 +14,7 @@ package eg.rafeeq.app.i18n
  */
 object ExpensesChrome {
     val en: Map<String, String> = mapOf(
+        "لسه مفيش مصروفات الشهر ده" to "No expenses this month yet",
         "ج.م" to "EGP",
         "جنيه" to "EGP",
         "يناير" to "January",
