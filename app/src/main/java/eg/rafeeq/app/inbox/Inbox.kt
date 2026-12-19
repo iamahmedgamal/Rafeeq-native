@@ -19,6 +19,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import eg.rafeeq.app.R
 import eg.rafeeq.app.storage.KeyValueStore
+import eg.rafeeq.app.ui.theme.brandText
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.RafeeqType
@@ -152,7 +153,7 @@ fun InboxBody(msgs: List<InboxMsg>, nowSeconds: Long, onOpenMsg: (InboxMsg) -> U
                                 .filter { it.isNotEmpty() }.joinToString(" · ")
                             if (meta.isNotEmpty()) Text(meta, Modifier.padding(top = 2.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = sub)
                         }
-                        if (m.actionable) Icon(painterResource(R.drawable.lucide_chevron_left), null, Modifier.padding(top = 4.dp).size(16.dp), tint = p.brand)
+                        if (m.actionable) Icon(painterResource(R.drawable.lucide_chevron_left), null, Modifier.padding(top = 4.dp).size(16.dp), tint = p.brandText)
                     }
                 }
             } else {

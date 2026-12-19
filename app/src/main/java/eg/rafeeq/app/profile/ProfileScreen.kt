@@ -236,7 +236,7 @@ private fun SignedOutCard(actions: ProfileActions, busy: Boolean, error: String,
         // Compact card: the signed-out state is one action, not a hero. The icon tile, the gap above the
         // button and the inner padding were sized for a splash screen and left the card mostly empty.
         Column(Modifier.padding(RafeeqSpacing.lg), horizontalAlignment = Alignment.CenterHorizontally) {
-            Box(Modifier.padding(bottom = RafeeqSpacing.sm).size(40.dp).clip(RoundedCornerShape(12.dp)).background(if (dark) p.brand.copy(alpha = 0.15f) else p.mintWash), contentAlignment = Alignment.Center) { Icon(painterResource(R.drawable.lucide_user), null, Modifier.size(20.dp), tint = p.brand) }
+            Box(Modifier.padding(bottom = RafeeqSpacing.sm).size(40.dp).clip(RoundedCornerShape(12.dp)).background(if (dark) p.brand.copy(alpha = 0.15f) else p.mintWash), contentAlignment = Alignment.Center) { Icon(painterResource(R.drawable.lucide_user), null, Modifier.size(20.dp), tint = p.brandText) }
             Text(HomeProfileChrome.tr("سجّل دخولك"), fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = pfInk())
             Text(HomeProfileChrome.tr("ردودك ورسائلك توصلك على أي جهاز."), Modifier.padding(top = RafeeqSpacing.xs, bottom = RafeeqSpacing.md).widthIn(max = 320.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), textAlign = TextAlign.Center, color = pfMuted())
             Surface(Modifier.fillMaxWidth().heightIn(min = 50.dp).clickable(enabled = !busy) { actions.signInWithGoogle() }, shape = RoundedCornerShape(FusionTokens.actionRadius), color = rafeeqCard(), border = BorderStroke(1.dp, if (busy) pfLine() else p.brand.copy(alpha = 0.45f))) {
@@ -246,7 +246,7 @@ private fun SignedOutCard(actions: ProfileActions, busy: Boolean, error: String,
                 }
             }
             if (error.isNotEmpty()) Text(error, Modifier.padding(top = RafeeqSpacing.sm), fontSize = RafeeqType.caption, color = p.danger)
-            if (message.isNotEmpty()) Text(message, Modifier.padding(top = RafeeqSpacing.sm), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brand)
+            if (message.isNotEmpty()) Text(message, Modifier.padding(top = RafeeqSpacing.sm), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brandText)
         }
     }
 }
@@ -301,7 +301,7 @@ private fun SignedInCard(u: ProfileUser, points: Int, invitee: Int, inviter: Int
             if (code.isNotEmpty()) Column(Modifier.padding(RafeeqSpacing.lg)) {
                 Surface(shape = RoundedCornerShape(FusionTokens.ticketRadius), color = if (dark) p.brand.copy(alpha = 0.10f) else p.mintWash.copy(alpha = 0.5f), border = BorderStroke(1.dp, p.brand.copy(alpha = 0.4f))) {
                     Row(Modifier.fillMaxWidth().padding(RafeeqSpacing.md), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
-                        Icon(painterResource(R.drawable.lucide_gift), null, Modifier.size(20.dp), tint = p.brand)
+                        Icon(painterResource(R.drawable.lucide_gift), null, Modifier.size(20.dp), tint = p.brandText)
                         Column(Modifier.weight(1f)) {
                             Text(HomeProfileChrome.tr("كود الدعوة بتاعك"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pfInk())
                             // The hint states what each side gets in points; without rewards there is nothing to state.
@@ -312,7 +312,7 @@ private fun SignedInCard(u: ProfileUser, points: Int, invitee: Int, inviter: Int
                         }
                         Row(Modifier.heightIn(min = FusionTokens.minTarget).clip(RoundedCornerShape(FusionTokens.actionRadius)).background(rafeeqCard()).clickable { actions.copy(code) }.padding(horizontal = 10.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text(code, fontSize = RafeeqType.body, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, fontWeight = FontWeight.Bold, color = p.brandText, fontFamily = FontFamily.Monospace, letterSpacing = 1.sp, style = TextStyle(textDirection = TextDirection.Ltr))
-                            Icon(painterResource(R.drawable.lucide_copy), HomeProfileChrome.tr("نسخ كود الدعوة"), Modifier.size(13.dp), tint = p.brand)
+                            Icon(painterResource(R.drawable.lucide_copy), HomeProfileChrome.tr("نسخ كود الدعوة"), Modifier.size(13.dp), tint = p.brandText)
                         }
                     }
                 }

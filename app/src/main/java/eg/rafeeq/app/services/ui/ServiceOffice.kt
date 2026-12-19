@@ -28,6 +28,7 @@ import eg.rafeeq.app.services.Offices
 import eg.rafeeq.app.ui.fusion.FusionTokens
 import eg.rafeeq.app.ui.kit.RfButton
 import eg.rafeeq.app.ui.kit.RfButtonSecondary
+import eg.rafeeq.app.ui.theme.brandText
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.RafeeqSpacing
 import eg.rafeeq.app.ui.theme.RafeeqType
@@ -57,7 +58,7 @@ fun ServiceOfficeSection(services: AppServices, serviceId: String, serviceName: 
     val scope = rememberCoroutineScope()
 
     Spacer(Modifier.height(RafeeqSpacing.sm))
-    Text(TransitServicesChrome.tr("المكاتب"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brand)
+    Text(TransitServicesChrome.tr("المكاتب"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brandText)
     if (offices.isEmpty()) {
         // The kind is known and the list is not (Ahmed, 19 Dec): say it plainly. A hidden block reads as «there are
         // no offices», and a nearest button over an empty list would open a directory with nothing of this kind.
@@ -165,7 +166,7 @@ fun ServiceOfficeSection(services: AppServices, serviceId: String, serviceName: 
                     else "https://www.google.com/maps/search/?api=1&query=" + android.net.Uri.encode(office.name + " " + office.governorate)
                     Text(
                         TransitServicesChrome.tr("افتح في الخرائط"),
-                        fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brand,
+                        fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brandText,
                         modifier = Modifier.heightIn(min = 44.dp).clickable { services.urlOpener.open(maps) },
                     )
                 }

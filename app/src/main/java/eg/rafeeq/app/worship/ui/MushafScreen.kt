@@ -162,7 +162,7 @@ fun MushafScreen(
                 val frac = (downloading.done.toFloat() / downloading.total).coerceIn(0f, 1f)
                 androidx.compose.material3.LinearProgressIndicator(
                     progress = { frac }, modifier = Modifier.fillMaxWidth().height(8.dp),
-                    color = p.brand, trackColor = p.dividerLine, strokeCap = androidx.compose.ui.graphics.StrokeCap.Round
+                    color = p.brandText, trackColor = p.dividerLine, strokeCap = androidx.compose.ui.graphics.StrokeCap.Round
                 )
             } else {
                 MutedText(
@@ -273,7 +273,7 @@ fun MushafScreen(
                 val frac = (done.toFloat() / dlTotal).coerceIn(0f, 1f)
                 androidx.compose.material3.LinearProgressIndicator(
                     progress = { frac }, modifier = Modifier.fillMaxWidth().height(8.dp),
-                    color = p.brand, trackColor = p.dividerLine, strokeCap = androidx.compose.ui.graphics.StrokeCap.Round
+                    color = p.brandText, trackColor = p.dividerLine, strokeCap = androidx.compose.ui.graphics.StrokeCap.Round
                 )
                 Spacer(Modifier.height(RafeeqSpacing.xs))
                 MutedText(WorshipChrome.tr("تم تحميل {done} من {total} صفحة", mapOf("done" to ltr("$done"), "total" to ltr("$dlTotal"))) + if (failed > 0) " " + WorshipChrome.tr("(تعذر {n})", mapOf("n" to ltr("$failed"))) else "")

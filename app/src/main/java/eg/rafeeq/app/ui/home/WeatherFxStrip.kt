@@ -19,6 +19,7 @@ import eg.rafeeq.app.R
 import eg.rafeeq.app.fx.ExchangeDisplay
 import eg.rafeeq.app.i18n.Strings
 import eg.rafeeq.app.weather.WeatherLatin
+import eg.rafeeq.app.ui.theme.brandText
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.RafeeqSpacing
@@ -75,7 +76,7 @@ fun WeatherFxStrip(weather: WeatherNow?, usdRate: Double?, abroadActive: Boolean
         val english = Strings.lang == "en"
         if (shownWeather != null && cityShort != null) Row(Modifier.weight(1f, fill = false).heightIn(min = 48.dp).clip(RoundedCornerShape(8.dp)).clickable(onClick = onPlace).padding(vertical = 2.dp),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            Icon(painterResource(R.drawable.lucide_cloud_sun), null, tint = p.brand, modifier = Modifier.size(14.dp))
+            Icon(painterResource(R.drawable.lucide_cloud_sun), null, tint = p.brandText, modifier = Modifier.size(14.dp))
             Text("${WeatherLatin.display(cityShort, english) { HomeProfileChrome.tr(it) }} ${shownWeather.tempC}° ${WeatherLatin.display(shownWeather.label, english) { HomeProfileChrome.tr(it) }}" + if (shownWeather.stale) HomeProfileChrome.tr(" · آخر قراءة") else "", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
         } else Spacer(Modifier.weight(1f))
         val fxLabel = ExchangeDisplay.rateLabel(usdRate)

@@ -37,6 +37,7 @@ import eg.rafeeq.app.core.AppServices
 import eg.rafeeq.app.goals.GoalsStore
 import eg.rafeeq.app.nav.Nav
 import eg.rafeeq.app.ui.kit.*
+import eg.rafeeq.app.ui.theme.brandText
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.RafeeqType
@@ -170,7 +171,7 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
         // Add form (Goals.jsx:54-62).
         RfCard {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(painterResource(R.drawable.lucide_plus), null, Modifier.size(17.dp), tint = p.brand)
+                Icon(painterResource(R.drawable.lucide_plus), null, Modifier.size(17.dp), tint = p.brandText)
                 Spacer(Modifier.width(6.dp))
                 Text(ExpensesChrome.tr("ضيف هدف جديد"), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = ink)
             }
@@ -209,7 +210,7 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
                     IconButton(
                         onClick = { showDuePicker = true },
                         modifier = Modifier.semantics { contentDescription = ExpensesChrome.tr("اختار الموعد المستهدف من التقويم") },
-                    ) { Icon(painterResource(R.drawable.lucide_calendar), null, Modifier.size(18.dp), tint = p.brand) }
+                    ) { Icon(painterResource(R.drawable.lucide_calendar), null, Modifier.size(18.dp), tint = p.brandText) }
                 }
             )
             if (showDuePicker) {
@@ -324,7 +325,7 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
             if (visible.isEmpty()) {
                 if (items.isNotEmpty() || goalsUnreadable) {
                     Column(Modifier.fillMaxWidth().padding(vertical = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(painterResource(R.drawable.lucide_target), null, Modifier.size(25.dp), tint = p.brand)
+                        Icon(painterResource(R.drawable.lucide_target), null, Modifier.size(25.dp), tint = p.brandText)
                         Spacer(Modifier.height(8.dp))
                         Text(
                             if (items.isNotEmpty()) ExpensesChrome.tr("مفيش أهداف في الفلتر ده")
@@ -384,7 +385,7 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
                                 painterResource(if (goal.done) R.drawable.lucide_check_circle_2 else R.drawable.lucide_circle),
                                 contentDescription = null,
                                 Modifier.size(21.dp),
-                                tint = p.brand
+                                tint = p.brandText
                             )
                         }
                         Spacer(Modifier.width(8.dp))

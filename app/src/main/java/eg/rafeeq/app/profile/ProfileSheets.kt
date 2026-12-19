@@ -28,6 +28,7 @@ import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.R
+import eg.rafeeq.app.ui.theme.brandText
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.trains.SourceEntry
@@ -256,7 +257,7 @@ fun ThemesSheetBody(
                         Row(Modifier.padding(12.dp).let { if (locked) it.alpha(0.6f) else it }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             Box(Modifier.size(28.dp).clip(androidx.compose.foundation.shape.CircleShape).background(androidx.compose.ui.graphics.Brush.linearGradient(th.preview.map { Color(it) }.let { if (it.size == 1) listOf(it[0], it[0]) else it })))
                             Text(HomeProfileChrome.tr(th.label), Modifier.weight(1f), fontSize = 12.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, color = pfInk())
-                            if (sel) Icon(painterResource(R.drawable.lucide_check_circle_2), null, Modifier.size(16.dp), tint = p.brand)
+                            if (sel) Icon(painterResource(R.drawable.lucide_check_circle_2), null, Modifier.size(16.dp), tint = p.brandText)
                         }
                     }
                 }

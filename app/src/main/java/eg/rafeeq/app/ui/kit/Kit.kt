@@ -42,6 +42,7 @@ import eg.rafeeq.app.R
 import eg.rafeeq.app.i18n.HomeProfileChrome
 import eg.rafeeq.app.nav.Nav
 import eg.rafeeq.app.ui.fusion.FusionTokens
+import eg.rafeeq.app.ui.theme.brandText
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.rafeeqCard
 import eg.rafeeq.app.ui.theme.LocalRafeeq
@@ -203,7 +204,7 @@ fun ValueChip(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
         ) {
             // legacy draws Loader2 with a spin animation; a still frame has no animation, so the glyph is the honest
             // thing to photograph, and on the phone the spinner is the same icon turning
-            Icon(painterResource(R.drawable.lucide_loader_2), null, tint = p.brand, modifier = Modifier.size(18.dp))
+            Icon(painterResource(R.drawable.lucide_loader_2), null, tint = p.brandText, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(RafeeqSpacing.sm))
             Text(label ?: eg.rafeeq.app.i18n.HomeProfileChrome.tr("جاري التحميل..."), fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = p.subtleText)
         }

@@ -171,7 +171,7 @@ private fun QiblaEntryCard(onOpenQibla: () -> Unit) {
         leading = {
             Canvas(Modifier.size(44.dp)) {
                 val c = Offset(size.width / 2, size.height / 2)
-                drawCircle(color = p.brand, radius = size.minDimension / 2 - 2.dp.toPx(), style = Stroke(width = 2.dp.toPx()))
+                drawCircle(color = p.brandText, radius = size.minDimension / 2 - 2.dp.toPx(), style = Stroke(width = 2.dp.toPx()))
                 drawLine(p.brand, c, Offset(c.x + size.width * 0.22f, c.y - size.height * 0.30f), strokeWidth = 3.dp.toPx(), cap = StrokeCap.Round)
                 drawLine(p.goldText, c, Offset(c.x - size.width * 0.16f, c.y + size.height * 0.22f), strokeWidth = 3.dp.toPx(), cap = StrokeCap.Round)
                 drawCircle(color = p.nile, radius = 3.dp.toPx(), center = c)

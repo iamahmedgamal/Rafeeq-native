@@ -572,7 +572,7 @@ fun TrainsSearchCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 TextButton(onClick = onSwap, modifier = Modifier.heightIn(min = 48.dp)) {
-                    SwapGlyph(color = p.brand)
+                    SwapGlyph(color = p.brandText)
                     Spacer(Modifier.size(RafeeqSpacing.sm))
                     Text(TransitServicesChrome.tr("بدّل المحطتين"), fontWeight = FontWeight.Bold, fontSize = RafeeqType.body, maxLines = 1)
                 }
