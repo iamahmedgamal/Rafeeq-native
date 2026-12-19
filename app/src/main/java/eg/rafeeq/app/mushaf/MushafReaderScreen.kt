@@ -46,6 +46,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ModalBottomSheet
@@ -395,6 +396,13 @@ fun MushafReaderScreen(
                     )
                 }
             }
+        }
+
+        // Muse, 2026-12-19: the night bar is #091D20 on a page ground that is also #091D20, so it read as a dead
+        // dark band rather than a surface. The app already separates one surface from another with a
+        // HorizontalDivider, so the bar gets that and nothing else changes inside it (رجوع · الصفحة · الوضع).
+        if (effectiveChromeVisible) {
+            HorizontalDivider(color = colors.ink.copy(alpha = 0.14f))
         }
 
         // Muse, 16 Dec: without the coordinate DB, long-press selection cannot work — and it
