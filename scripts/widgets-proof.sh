@@ -1716,13 +1716,11 @@ tapscroll "قائمة الأوراق" >/dev/null 2>&1 || true
 sleep 4; clear_overlays || true
 probe 100-checklist-empty-ar 'علّم على اللي جهّزته|قائمة الأوراق' 20 'جهّزت' || true
 # خدمة بأوراق كتير وملهاش حالات: «تصديق المستندات من الخارجية» (٧ أوراق)
-for _i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16; do
-  dump
-  grep -qF 'تصديق المستندات' /tmp/ui.xml && break
-  adb shell input swipe 585 1700 585 950 350 >/dev/null 2>&1 || true
-  sleep 1
-done
-tap "تصديق المستندات من الخارجية" >/dev/null 2>&1 || true
+# بالبحث مش بالسحب: خانة البحث في قائمة الأوراق بترشّح الخدمة، وبعدين كارت واحد بيتفك.
+tapclass EditText >/dev/null 2>&1 || true; sleep 1
+type_text "البطاقة الضريبية" 1 || true
+sleep 3; clear_overlays || true
+tap "استخراج البطاقة الضريبية" >/dev/null 2>&1 || tapfirst '^استخراج البطاقة' 500 >/dev/null 2>&1 || true
 sleep 3; dump
 for _k in 1 2 3 4 5; do
   dump
@@ -1751,13 +1749,11 @@ sleep 3; clear_overlays || true
 tapscroll "Documents checklist" >/dev/null 2>&1 || true
 sleep 4; clear_overlays || true
 probe 103-checklist-empty-en 'Documents checklist' 20 'prepared' || true
-for _i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16; do
-  dump
-  grep -qF 'تصديق المستندات' /tmp/ui.xml && break
-  adb shell input swipe 585 1700 585 950 350 >/dev/null 2>&1 || true
-  sleep 1
-done
-tap "تصديق المستندات من الخارجية" >/dev/null 2>&1 || true
+# بالبحث مش بالسحب: خانة البحث في قائمة الأوراق بترشّح الخدمة، وبعدين كارت واحد بيتفك.
+tapclass EditText >/dev/null 2>&1 || true; sleep 1
+type_text "البطاقة الضريبية" 1 || true
+sleep 3; clear_overlays || true
+tap "استخراج البطاقة الضريبية" >/dev/null 2>&1 || tapfirst '^استخراج البطاقة' 500 >/dev/null 2>&1 || true
 sleep 3; dump
 probe 104-checklist-half-en "You've prepared 5 of 7" 15 'Documents' || true
 log "done"
@@ -1835,13 +1831,11 @@ navtab paper
 sleep 3; clear_overlays || true
 tapscroll "قائمة الأوراق" >/dev/null 2>&1 || true
 sleep 4; clear_overlays || true
-for _i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16; do
-  dump
-  grep -qF 'تصديق المستندات' /tmp/ui.xml && break
-  adb shell input swipe 585 1700 585 950 350 >/dev/null 2>&1 || true
-  sleep 1
-done
-tap "تصديق المستندات من الخارجية" >/dev/null 2>&1 || true
+# بالبحث مش بالسحب: خانة البحث في قائمة الأوراق بترشّح الخدمة، وبعدين كارت واحد بيتفك.
+tapclass EditText >/dev/null 2>&1 || true; sleep 1
+type_text "البطاقة الضريبية" 1 || true
+sleep 3; clear_overlays || true
+tap "استخراج البطاقة الضريبية" >/dev/null 2>&1 || tapfirst '^استخراج البطاقة' 500 >/dev/null 2>&1 || true
 sleep 3; dump
 # أول صف ورقة في القائمة بيفتح صفحة الورقة نفسها
 # الكارت بيتفتح ويوري «الأوراق المطلوبة»، وبعدين صف ورقة بيفتح صفحتها (هيكل 19 ديسمبر).
