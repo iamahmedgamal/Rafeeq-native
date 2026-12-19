@@ -38,7 +38,13 @@ class TransportPricesTest {
         assertEquals(115, index.buses.size)
         assertEquals("2026-12-09", index.datesFor("train").travelDate)
         assertEquals("2026-12-08", index.datesFor("train").fetchedAt)
-        assertEquals(listOf("2026-12-07", "2026-12-08", "2026-12-09", "2026-12-12"), index.busDates())
+        // 20 Dec 2026: the transport lane shipped a fifth set - the company's own booking API for 2026-12-20
+        // (37 origins, all superjet). The list is what the index ships; this pin moves with the data, not with
+        // the code, and it moves in the same commit as the data so main never carries a red pin.
+        assertEquals(
+            listOf("2026-12-07", "2026-12-08", "2026-12-09", "2026-12-12", "2026-12-20"),
+            index.busDates(),
+        )
     }
 
     @Test fun everyOriginChunkShipsAndHoldsTheRowCountTheIndexPromises() {

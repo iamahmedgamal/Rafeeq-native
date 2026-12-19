@@ -280,9 +280,10 @@
    "2026-12-07",
    "2026-12-08",
    "2026-12-09",
-   "2026-12-12"
+   "2026-12-12",
+   "2026-12-20"
   ],
-  "total": 4447,
+  "total": 4746,
   "sets": {
    "2026-12-07": {
     "travelDate": "2026-12-07",
@@ -1844,6 +1845,540 @@
       "rows": 5
      }
     ]
+   },
+   "2026-12-20": {
+    "travelDate": "2026-12-20",
+    "fetchedAt": "2026-12-19",
+    "total": 299,
+    "origins": [
+     {
+      "origin": "ابو قرقاص",
+      "file": "superjet-own-2026-12-20.json",
+      "rows": 4,
+      "destinations": [
+       "الجيزة",
+       "رمسيس",
+       "عدلي منصور",
+       "نادي السكة"
+      ],
+      "operator": "superjet"
+     },
+     {
+      "origin": "اخميم",
+      "file": "superjet-own-2026-12-20.json",
+      "rows": 9,
+      "destinations": [
+       "الجيزة",
+       "الغردقة",
+       "رمسيس",
+       "عدلي منصور",
+       "نادي السكة"
+      ],
+      "operator": "superjet"
+     },
+     {
+      "origin": "اسوان",
+      "file": "superjet-own-2026-12-20.json",
+      "rows": 4,
+      "destinations": [
+       "الاقــصر",
+       "الجيزة",
+       "رمسيس",
+       "عدلي منصور"
+      ],
+      "operator": "superjet"
+     },
+     {
+      "origin": "اسيوط",
+      "file": "superjet-own-2026-12-20.json",
+      "rows": 5,
+      "destinations": [
+       "الجيزة",
+       "رمسيس",
+       "عدلي منصور",
+       "محرم بك",
+       "نادي السكة"
+      ],
+      "operator": "superjet"
+     },
+     {
+      "origin": "الاقــصر",
+      "file": "superjet-own-2026-12-20.json",
+      "rows": 4,
+      "destinations": [
+       "الجيزة",
+       "رمسيس",
+       "عدلي منصور",
+       "نادي السكة"
+      ],
+      "operator": "superjet"
+     },
+     {
+      "origin": "البلينا",
+      "file": "superjet-own-2026-12-20.json",
+      "rows": 8,
+      "destinations": [
+       "الجيزة",
+       "رمسيس",
+       "عدلي منصور",
+       "نادي السكة"
+      ],
+      "operator": "superjet"
+     },
+     {
+      "origin": "الترجمان",
+      "file": "superjet-own-2026-12-20.json",
+      "rows": 4,
+      "destinations": [
+       "بورسعيد",
+       "محرم بك"
+      ],
+      "operator": "superjet"
+     },
+     {
+      "origin": "الجيزة",
+      "file": "superjet-own-2026-12-20.json",
+      "rows": 24,
+      "destinations": [
+       "ابو قرقاص",
+       "اسوان",
+       "اسيوط",
+       "الاقــصر",
+       "البلينا",
+       "الغردقة",
+       "المنشاه",
+       "المنيا",
+       "برديس",
+       "جرجا",
+       "ساقلته",
+       "سمالوط",
+       "سوهاج",
+       "شرم - الرويسات",
+       "طما",
+       "طهطا",
+       "محرم بك",
+       "مرسي مطروح",
+       "ملوي",
+       "ميامى"
+      ],
+      "operator": "superjet"
+     },
+     {
+      "origin": "الخلوه",
+      "file": "superjet-own-2026-12-20.json",
+      "rows": 8,
+      "destinations": [
+       "الجيزة",
+       "رمسيس",
+       "عدلي منصور",
+       "نادي السكة"
+      ],
+      "operator": "superjet"
+     },
+     {
+      "origin": "الطور",
+      "file": "superjet-own-2026-12-20.json",
+      "rows": 1,
+      "destinations": [
+       "محرم بك"
+      ],
+      "operator": "superjet"
+     },
+     {
+      "origin": "الغردقة",
+      "file": "superjet-own-2026-12-20.json",
+      "rows": 9,
+      "destinations": [
+       "الاقــصر",
+       "الجيزة",
+       "المنيا",
+       "سوهاج",
+       "عبدالمنعم رياض",
+       "عدلي منصور",
+       "قنا",
+       "محرم بك",
+       "نادي السكة"
+      ],
+      "operator": "superjet"
+     },
+     {
+      "origin": "المطار",
+      "file": "superjet-own-2026-12-20.json",
+      "rows": 1,
+      "destinations": [
+       "محرم بك"
+      ],
+      "operator": "superjet"
+     },
+     {
+      "origin": "المنشاه",
+      "file": "superjet-own-2026-12-20.json",
+      "rows": 3,
+      "destinations": [
+       "الجيزة",
+       "رمسيس",
+       "عدلي منصور"
+      ],
+      "operator": "superjet"
+     },
+     {
+      "origin": "المنيا",
+      "file": "superjet-own-2026-12-20.json",
+      "rows": 7,
+      "destinations": [
+       "الجيزة",
+       "الغردقة",
+       "رمسيس",
+       "سفاجا",
+       "عدلي منصور",
+       "محرم بك",
+       "نادي السكة"
+      ],
+      "operator": "superjet"
+     },
+     {
+      "origin": "برديس",
+      "file": "superjet-own-2026-12-20.json",
+      "rows": 8,
+      "destinations": [
+       "الجيزة",
+       "رمسيس",
+       "عدلي منصور",
+       "نادي السكة"
+      ],
+      "operator": "superjet"
+     },
+     {
+      "origin": "بورسعيد",
+      "file": "superjet-own-2026-12-20.json",
+      "rows": 7,
+      "destinations": [
+       "دائري الجديد",
+       "رمسيس",
+       "عدلي منصور",
+       "محرم بك",
+       "نادي السكة"
+      ],
+      "operator": "superjet"
+     },
+     {
+      "origin": "جرجا",
+      "file": "superjet-own-2026-12-20.json",
+      "rows": 8,
+      "destinations": [
+       "الجيزة",
+       "رمسيس",
+       "عدلي منصور",
+       "نادي السكة"
+      ],
+      "operator": "superjet"
+     },
+     {
+      "origin": "جيهنه",
+      "file": "superjet-own-2026-12-20.json",
+      "rows": 4,
+      "destinations": [
+       "الجيزة",
+       "رمسيس",
+       "عدلي منصور",
+       "نادي السكة"
+      ],
+      "operator": "superjet"
+     },
+     {
+      "origin": "دائري الجديد",
+      "file": "superjet-own-2026-12-20.json",
+      "rows": 5,
+      "destinations": [
+       "بورسعيد",
+       "شرم - الرويسات",
+       "محرم بك"
+      ],
+      "operator": "superjet"
+     },
+     {
+      "origin": "رمسيس",
+      "file": "superjet-own-2026-12-20.json",
+      "rows": 18,
+      "destinations": [
+       "ابو قرقاص",
+       "اسيوط",
+       "البلينا",
+       "المنشاه",
+       "المنيا",
+       "برديس",
+       "بورسعيد",
+       "جرجا",
+       "ساقلته",
+       "سمالوط",
+       "سوهاج",
+       "طما",
+       "طهطا",
+       "ملوي"
+      ],
+      "operator": "superjet"
+     },
+     {
+      "origin": "رمسيس محطة مصر",
+      "file": "superjet-own-2026-12-20.json",
+      "rows": 3,
+      "destinations": [
+       "اسوان",
+       "اسيوط",
+       "الاقــصر"
+      ],
+      "operator": "superjet"
+     },
+     {
+      "origin": "ساقلته",
+      "file": "superjet-own-2026-12-20.json",
+      "rows": 4,
+      "destinations": [
+       "الجيزة",
+       "رمسيس",
+       "عدلي منصور",
+       "نادي السكة"
+      ],
+      "operator": "superjet"
+     },
+     {
+      "origin": "سفاجا",
+      "file": "superjet-own-2026-12-20.json",
+      "rows": 1,
+      "destinations": [
+       "محرم بك"
+      ],
+      "operator": "superjet"
+     },
+     {
+      "origin": "سمالوط",
+      "file": "superjet-own-2026-12-20.json",
+      "rows": 4,
+      "destinations": [
+       "الجيزة",
+       "رمسيس",
+       "عدلي منصور",
+       "نادي السكة"
+      ],
+      "operator": "superjet"
+     },
+     {
+      "origin": "سوهاج",
+      "file": "superjet-own-2026-12-20.json",
+      "rows": 13,
+      "destinations": [
+       "الجيزة",
+       "رمسيس",
+       "عدلي منصور",
+       "محرم بك",
+       "نادي السكة"
+      ],
+      "operator": "superjet"
+     },
+     {
+      "origin": "شرم - الرويسات",
+      "file": "superjet-own-2026-12-20.json",
+      "rows": 5,
+      "destinations": [
+       "الطور",
+       "دائري الجديد",
+       "عبدالمنعم رياض",
+       "محرم بك",
+       "نادي السكة"
+      ],
+      "operator": "superjet"
+     },
+     {
+      "origin": "صقر قريش",
+      "file": "superjet-own-2026-12-20.json",
+      "rows": 10,
+      "destinations": [
+       "اسوان",
+       "الاقــصر",
+       "البلينا",
+       "المنشاه",
+       "برديس",
+       "جرجا",
+       "سوهاج"
+      ],
+      "operator": "superjet"
+     },
+     {
+      "origin": "طما",
+      "file": "superjet-own-2026-12-20.json",
+      "rows": 4,
+      "destinations": [
+       "الجيزة",
+       "رمسيس",
+       "عدلي منصور",
+       "نادي السكة"
+      ],
+      "operator": "superjet"
+     },
+     {
+      "origin": "طهطا",
+      "file": "superjet-own-2026-12-20.json",
+      "rows": 4,
+      "destinations": [
+       "الجيزة",
+       "رمسيس",
+       "عدلي منصور",
+       "نادي السكة"
+      ],
+      "operator": "superjet"
+     },
+     {
+      "origin": "عبدالمنعم رياض",
+      "file": "superjet-own-2026-12-20.json",
+      "rows": 24,
+      "destinations": [
+       "ابو قرقاص",
+       "اسوان",
+       "اسيوط",
+       "الاقــصر",
+       "البلينا",
+       "الغردقة",
+       "المنشاه",
+       "المنيا",
+       "برديس",
+       "جرجا",
+       "ساقلته",
+       "سمالوط",
+       "سوهاج",
+       "شرم - الرويسات",
+       "طما",
+       "طهطا",
+       "محرم بك",
+       "مرسي مطروح",
+       "ملوي",
+       "ميامى"
+      ],
+      "operator": "superjet"
+     },
+     {
+      "origin": "عدلي منصور",
+      "file": "superjet-own-2026-12-20.json",
+      "rows": 24,
+      "destinations": [
+       "ابو قرقاص",
+       "اسوان",
+       "اسيوط",
+       "الاقــصر",
+       "البلينا",
+       "الغردقة",
+       "المنشاه",
+       "المنيا",
+       "برديس",
+       "بورسعيد",
+       "جرجا",
+       "جيهنه",
+       "ساقلته",
+       "سمالوط",
+       "سوهاج",
+       "طما",
+       "طهطا",
+       "محرم بك",
+       "مرسي مطروح",
+       "ملوي"
+      ],
+      "operator": "superjet"
+     },
+     {
+      "origin": "قنا",
+      "file": "superjet-own-2026-12-20.json",
+      "rows": 1,
+      "destinations": [
+       "الاقــصر"
+      ],
+      "operator": "superjet"
+     },
+     {
+      "origin": "محرم بك",
+      "file": "superjet-own-2026-12-20.json",
+      "rows": 21,
+      "destinations": [
+       "اسيوط",
+       "الجيزة",
+       "الطور",
+       "الغردقة",
+       "المطار",
+       "المنيا",
+       "بورسعيد",
+       "سفاجا",
+       "سوهاج",
+       "شرم - الرويسات",
+       "عبدالمنعم رياض",
+       "عدلي منصور",
+       "نادي السكة"
+      ],
+      "operator": "superjet"
+     },
+     {
+      "origin": "مرسي مطروح",
+      "file": "superjet-own-2026-12-20.json",
+      "rows": 3,
+      "destinations": [
+       "عبدالمنعم رياض",
+       "عدلي منصور",
+       "نادي السكة"
+      ],
+      "operator": "superjet"
+     },
+     {
+      "origin": "ملوي",
+      "file": "superjet-own-2026-12-20.json",
+      "rows": 4,
+      "destinations": [
+       "الجيزة",
+       "رمسيس",
+       "عدلي منصور",
+       "نادي السكة"
+      ],
+      "operator": "superjet"
+     },
+     {
+      "origin": "ميامى",
+      "file": "superjet-own-2026-12-20.json",
+      "rows": 8,
+      "destinations": [
+       "الجيزة",
+       "عبدالمنعم رياض",
+       "عدلي منصور",
+       "نادي السكة"
+      ],
+      "operator": "superjet"
+     },
+     {
+      "origin": "نادي السكة",
+      "file": "superjet-own-2026-12-20.json",
+      "rows": 25,
+      "destinations": [
+       "ابو قرقاص",
+       "اسوان",
+       "اسيوط",
+       "الاقــصر",
+       "البلينا",
+       "الغردقة",
+       "المنشاه",
+       "المنيا",
+       "برديس",
+       "بورسعيد",
+       "جرجا",
+       "جيهنه",
+       "ساقلته",
+       "سمالوط",
+       "سوهاج",
+       "شرم - الرويسات",
+       "طما",
+       "طهطا",
+       "محرم بك",
+       "مرسي مطروح",
+       "ملوي"
+      ],
+      "operator": "superjet"
+     }
+    ],
+    "note": "سوبر جيت من API الشركة نفسها (superjet-eg.com/api). المرحلة الأولى مكتملة: القاهرة مع (الإسكندرية · بورسعيد · السويس · أسيوط · سوهاج · المنيا · الأقصر · أسوان · الغردقة · شرم الشيخ · مرسى مطروح · الساحل الشمالي) في الاتجاهين، ١٠٠٨ زوج محطة، صفر رفض. كل صف فيه المحطة والدرجة وسعر الشركة ووقت أول رحلة ومصدره."
    }
   },
   "note": "four bus sets, one per travel date. Each set carries its own origins and files; a row never appears under a date it was not read for."

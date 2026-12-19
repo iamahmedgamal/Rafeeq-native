@@ -492,3 +492,7 @@ app/src/main/java/eg/rafeeq/trains/TrainsScreens.kt  # بند ١٧ من مواص
 app/google-services.json  # أمان (main، ٢٠ ديسمبر): الملف كان متتبَّع في ريبو عام وهو المفروض gitignored — اتشال من الفهرس، والوركفلاوز بتكتبه من secret
 .github/workflows/build-check.yml  # نفس السبب: خطوة كتابة الملف من GOOGLE_SERVICES_JSON + -PrequireGoogleServices=true
 .github/workflows/android-release.yml  # نفس السبب: الكتابة من الـsecret بدل «الملف موجود على البرانش» + البوابة
+app/src/main/assets/data/transportPrices.index.json  # بيانات: set جديد 2026-12-20 (٣٧ أصل، سوبر جيت) من وكيل النقل
+app/src/main/assets/data/transportPrices/superjet-own-2026-12-20.json  # بيانات جديدة: ٢٩٩ صف / ٩٨١ رحلة من API الشركة
+app/src/main/assets/data/superjet-coverage-2026-12-19.json  # بيانات جديدة: المدن اللي سوبر جيت بتخدمها واللي لأ
+app/src/test/java/eg/rafeeq/app/transit/TransportPricesTest.kt  # التثبيت بيتحرك مع البيانات (تاريخ خامس) — مفيش سلوك اتغيّر
