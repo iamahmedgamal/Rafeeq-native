@@ -9,17 +9,21 @@ import org.junit.Test
 /**
  * The default adhan.
  *
- * SPEC CHANGED ON PURPOSE (main's decision, 19 Dec): a person who has never chosen starts on the full
- * recording - Ahmed Al-Imadi for the five prayers, Mishary Alafasy for Fajr - because the app now carries
- * those recordings in res/raw. The short voice alert is the fallback the service and the receiver post when
- * a recording cannot play, not the default. The earlier rule ("a recording is opt-in") was written when the
- * APK carried no recording at all; this replaces it.
+ * Ahmed's decision (relayed by main, 20 Dec): a person who has never chosen starts on the short voice alert
+ * named after the prayer. The full recordings are bundled and offered in the prayer settings, but a recording
+ * never switches itself on. A chosen recording that cannot play falls back to that same alert - the service
+ * and the receiver guarantee it - so no prayer ends in silence.
  */
 class AdhanDefaultTest {
-    @Test fun aNewPersonStartsOnTheFullRecording() {
-        assertEquals("ahmed_al_imadi", AdhanSounds.AdhanChoice().sound)
-        assertEquals("mishary_afasy_fajr", AdhanSounds.soundForPrayer(AdhanSounds.AdhanChoice(), "Fajr")?.id)
-        assertEquals("ahmed_al_imadi", AdhanSounds.soundForPrayer(AdhanSounds.AdhanChoice(), "Dhuhr")?.id)
+    @Test fun aNewPersonStartsOnTheShortAlert() {
+        assertEquals(AdhanSounds.ADHAN_NONE, AdhanSounds.AdhanChoice().sound)
+        assertNull(AdhanSounds.soundForPrayer(AdhanSounds.AdhanChoice(), "Fajr"))
+        assertNull(AdhanSounds.soundForPrayer(AdhanSounds.AdhanChoice(), "Dhuhr"))
+    }
+
+    @Test fun theRecordingsAreOfferedButNeverAutoSelected() {
+        // Bundled, so the picker can offer them; still not chosen until the person picks one.
+        assertEquals(listOf("ahmed_al_imadi", "mishary_afasy_fajr", "dua_after_adhan"), AdhanSounds.SOUNDS.map { it.id })
     }
 
     @Test fun theStoredChoiceStillWins() {

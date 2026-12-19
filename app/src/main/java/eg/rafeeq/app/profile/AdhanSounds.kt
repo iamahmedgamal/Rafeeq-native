@@ -35,9 +35,6 @@ object AdhanSounds {
 
     const val ADHAN_NONE = "none"
 
-    /** The default recording, and Fajr's own (main, 19 Dec). */
-    const val DEFAULT_SOUND = "ahmed_al_imadi"
-    val DEFAULT_PER_PRAYER: Map<String, String> = mapOf("Fajr" to "mishary_afasy_fajr")
 
     /** The choice key — its own key on purpose (see the class doc). */
     const val ADHAN_CHOICE_KEY = "rfq_adhan_sound_v1"
@@ -101,14 +98,14 @@ object AdhanSounds {
     /**
      * The choice: one recording for every prayer, plus per-prayer overrides.
      *
-     * Main's decision (19 Dec): a person who has never chosen starts on the full recording — Ahmed Al-Imadi
-     * for the five prayers and Mishary Alafasy for Fajr — because the app now carries those recordings. The
-     * short voice alert is the fallback, not the default: it is what plays when a recording cannot (missing
-     * file, failed playback), which the service and the receiver both guarantee.
+     * The default is the short voice alert named after the prayer, not a recording (Ahmed's decision, relayed
+     * by main 20 Dec: the earlier default of the full recording was rejected). A recording is a choice the
+     * person makes in the prayer settings. What changed around it stays: when a chosen recording cannot play,
+     * the service and the receiver post the short alert's notification instead of silence.
      */
     data class AdhanChoice(
-        val sound: String = DEFAULT_SOUND,
-        val perPrayer: Map<String, String> = DEFAULT_PER_PRAYER,
+        val sound: String = ADHAN_NONE,
+        val perPrayer: Map<String, String> = emptyMap(),
     )
 
     /**

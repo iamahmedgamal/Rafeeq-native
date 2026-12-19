@@ -474,3 +474,7 @@ app/src/screenshotTest/kotlin/eg/rafeeq/app/LaneDFSurfaceShots2.kt  # import ل�
 app/src/test/java/eg/rafeeq/app/core/ArabicDigitsTest.kt  # سطر التكرار اللي كان بينادي ArabicNumerals — اتشال
 app/src/test/java/eg/rafeeq/app/transit/ui/BusSectionsTest.kt  # تست لدوال (busLineRowAr/busStopRowAr) مش مستخدمة في التطبيق — اتحذف مع الملف
 app/src/test/resources/community_fx.json  # نصوص خطأ الفيد بالعربي بدل كود المزوّد (قرار الأب 19 ديسمبر)
+# الأذان الافتراضي رجع للتنبيه الصوتي القصير (قرار أحمد، 20 ديسمبر، عن طريق الأب). التسجيلات التلاتة
+# بتفضل مدمجة ومعروضة كاختيار في إعدادات الصلاة.
+app/src/main/java/eg/rafeeq/app/profile/AdhanSounds.kt
+app/src/test/java/eg/rafeeq/app/profile/AdhanDefaultTest.kt
