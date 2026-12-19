@@ -879,27 +879,25 @@ fun TrainCard(train: Train, viewModel: TrainsViewModel) {
                     fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.mutedText,
                 )
             }
-            Column {
-                train.classes.forEach { row ->
-                    Row(
-                        Modifier.fillMaxWidth().padding(vertical = 6.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                    ) {
-                        Text(TransitServicesChrome.tr(EnrStations.classAr(row.code)), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis)
-                        Spacer(Modifier.size(RafeeqSpacing.sm))
-                        // Price and seats are separate columns, never one
-                        // concatenated string: joined, the fare and the
-                        // seat count read as a single number in RTL.
-                        Column(horizontalAlignment = Alignment.End) {
-                            Text(
-                                if (row.fareEgp != null) ltr(TransitServicesChrome.tr("{fare} ج.م", mapOf("fare" to row.fareEgp.toInt()))) else TransitServicesChrome.tr("السعر على الموقع"),
-                                fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold,
-                                maxLines = 1, overflow = TextOverflow.Ellipsis,
-                            )
-                            // Seat chip beside/under the fare: «آخر مقاعد»
-                            // under 10, «مفيش مقاعد» at 0 (Muse, 2026-12-18).
-                            eg.rafeeq.app.transit.ui.SeatsChip(row.seatsRemaining)
-                        }
+            // One price, not one per class (main, 19 Dec, compact transit design): three fares stacked
+            // read as three different tickets for one train. The card says the cheapest fare and names the
+            // classes beside it; the class-by-class breakdown stays where a person chooses a class - the
+            // seats panel on the booking side - and the card no longer carries a seat bar at all.
+            run {
+                val fares = train.classes.mapNotNull { it.fareEgp }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        if (fares.isEmpty()) TransitServicesChrome.tr("السعر على الموقع")
+                        else TransitServicesChrome.tr("من {fare} ج.م", mapOf("fare" to ltr(fares.min().toInt().toString()))),
+                        fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body),
+                        fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    )
+                    if (train.classes.isNotEmpty()) {
+                        Text(
+                            train.classes.joinToString(" · ") { TransitServicesChrome.tr(EnrStations.classAr(it.code)) },
+                            fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                            color = p.mutedText, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        )
                     }
                 }
             }

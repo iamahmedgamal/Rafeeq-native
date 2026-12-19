@@ -754,14 +754,18 @@ if tap "القطارات"; then
   # «يوم السفر» جوه كارت الرحلة، والكارت بيتحمّل بعد التاب بشوية: رن 50536283102 صوّر الشرايح بس
   # لأن الـdump اتاخد قبل ما المحتوى يترسم (والبروب من غير مهلة بيسيب الشاشة على طول). مهلة 20
   # وحاجز التاب، زي باقي البروبات.
-  sleep 3; probe 41-trains-top 'يوم السفر' 20 'مواصلات|Transit' || true
+  # The chips are «النهارده 19 ديسمبر» / «بكرة 20 ديسمبر» since 19 Dec, and «يوم السفر: …» sits in the
+  # button under them - so the old condition was looking for a word this screen no longer prints. The
+  # station field is on the screen from the first frame, which is what this shot is for.
+  sleep 3; probe 41-trains-top 'محطة القيام' 20 'مواصلات|Transit' || true
   adb shell input swipe 585 1700 585 700 400; sleep 2
   probe 41b-trains-scrolled 'يوم السفر' || true
   # الزرار اسمه «اعرض القطارات» بالظبط، وبيبان بعد الطية — بنضغطه بالاسم الكامل ونستنى 12 ثانية
   if tap "اعرض القطارات" "اعرض"; then
     # بعد العصر مفيش رحلات معروضة للبيع والشاشة بتقول «مفيش رحلات معروضة» — الحالة دي هي نتيجة
     # البحث الصح، وكانت بتتسجّل فشل (رن 50080984861). نفس الحالة اللي 74-night-trains قبلها.
-    sleep 12; probe 42-trains-result 'رحلة معروضة|مقاعد|جنيه|مفيش رحلات معروضة|رحلة متبقية|في الجدول بس' || true
+    # 12s was not enough for the board on 50540452885: the tree still showed the closed-day line. 30s.
+    sleep 12; probe 42-trains-result 'رحلة معروضة|مقاعد|جنيه|مفيش رحلات معروضة|رحلة متبقية|في الجدول بس|قطار [0-9]' 30 || true
     fabcheck 42-trains-result
     if ! grep -qE "قطار [0-9]|رحلة|مقاعد|جنيه" /tmp/ui.xml; then
       log "no trips yet; scrolling and tapping again"

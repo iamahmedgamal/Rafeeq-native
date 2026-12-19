@@ -384,3 +384,6 @@ app/src/test/java/eg/rafeeq/app/datapacks/DataPackMergeTest.kt
 app/src/test/java/eg/rafeeq/app/transit/LrtCalculatorDataTest.kt
 app/src/main/java/eg/rafeeq/app/ui/home/PrayerHero.kt  # قطع نص العدّاد في كارت الصلاة (لقطة 60-home)
 app/src/main/java/eg/rafeeq/app/ui/home/HomeScreen.kt  # قطع نص كارت المصروفات (لقطة 60-home)
+# Compact transit design (main, 19 Dec, from the two mockups): one fare per train card instead of one
+# per class, and the seats bar leaves the card. Chips and search/filter line follow in the same batch.
+app/src/test/resources/i18n/transitservices-keys.txt
