@@ -152,4 +152,15 @@ class UpdateCheckTest {
     @Test fun aManifestThatDoesNotAnswerOffersNothing() = runBlocking {
         assertNull("no manifest, no update", UpdateCheck.newer(FakeHttp(emptyMap()), 450))
     }
+    @Test fun dashboardNotesBelongOnlyToTheMatchingVerifiedRelease() {
+        val candidate = manifest().put("showWhatsNew", true)
+            .put("notesAr", "تحسينات").put("notesEn", "Improvements")
+        val policy = UpdateCheck.parsePolicy(JSONObject().put("updateMode", "optional").put("release", candidate))
+        val matching = UpdateCheck.parse(manifest(), 450)!!
+        assertEquals("Improvements", policy.notes!!.forManifest(matching, true))
+        assertEquals("تحسينات", policy.notes!!.forManifest(matching, false))
+        assertEquals("", policy.notes!!.forManifest(matching.copy(build = 452), true))
+        assertEquals("", policy.notes!!.forManifest(matching.copy(apkSha256 = "b".repeat(64)), true))
+        assertEquals("", policy.notes!!.copy(show = false).forManifest(matching, true))
+    }
 }
