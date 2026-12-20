@@ -5,11 +5,10 @@ import eg.rafeeq.app.i18n.TransitServicesChrome
 /**
  * Microbus fare suggestions (Ahmed fare rule, 2026-12-12).
  *
- * Microbus lines carry NO price in app data or display. The only fare a
- * microbus line may ever show is one a registered user suggested and a
- * reviewer approved, labelled user-suggested with the review date and
- * never presented as official. Pending and rejected suggestions are
- * never shown publicly; the suggester sees their own state.
+ * Microbus lines carry NO price in app data or display, and that now includes a suggested one: the public
+ * label was removed on 20 Dec (main, Ahmed's rule) because a suggested number is still a number on a screen,
+ * and an unused function that formats one is a trap for the next person. What remains is the record: a
+ * suggestion, its review state, and what the suggester sees about their own suggestion.
  *
  * Review queue lives server-side (dashboard moderates); this model is
  * the client contract: submit payload, validation, display labels.
@@ -30,24 +29,6 @@ data class MicrobusFareSuggestion(
     val state: FareReviewState = FareReviewState.PENDING,
     val reviewedAtIso: String? = null,
 ) {
-    /**
-     * Public label: approved only, always user-suggested + review date,
-     * never official. Pending/rejected return null (not shown).
-     */
-    fun publicLabelAr(): String? {
-        if (state != FareReviewState.APPROVED) return null
-        val amount = if (amountEgp % 1.0 == 0.0) amountEgp.toInt().toString() else amountEgp.toString()
-        val parts = mutableListOf(
-            TransitServicesChrome.tr("{amount} جنيه", mapOf("amount" to amount)),
-            TransitServicesChrome.tr("أجرة مقترحة من مستخدم"),
-            TransitServicesChrome.tr("مش رسمية"),
-        )
-        reviewedAtIso?.take(10)?.takeIf { it.isNotBlank() }?.let {
-            parts += TransitServicesChrome.tr("اتراجعت بتاريخ {date}", mapOf("date" to it))
-        }
-        return parts.joinToString(" · ")
-    }
-
     /** What the suggester sees about their own suggestion. */
     fun ownStateLabelAr(): String = when (state) {
         FareReviewState.PENDING -> TransitServicesChrome.tr("اقتراحك قيد المراجعة")
