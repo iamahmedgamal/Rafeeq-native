@@ -73,12 +73,12 @@ fun ManualProBlock(
     var planId by remember(config) { mutableStateOf("") }
     var methodId by remember(config) { mutableStateOf("") }
     var shot by remember { mutableStateOf<ScreenshotPick.Ok?>(null) }
+    var shotMsg by remember { mutableStateOf("") }
     // A receipt is proof of ONE transfer, to ONE address, for ONE amount. Carrying it across a method or plan change
     // sent an InstaPay receipt with a PayPal request (main, 21 Dec), so a change clears it and asks for the right one.
     androidx.compose.runtime.LaunchedEffect(methodId, planId) {
         if (shot != null) { shot = null; shotMsg = ProTravelChrome.tr("اخترت وسيلة أو باقة تانية — ارفع صورة التحويل بتاعتها.") }
     }
-    var shotMsg by remember { mutableStateOf("") }
     var picking by remember { mutableStateOf(false) }
 
     val plans = config?.plans.orEmpty()
