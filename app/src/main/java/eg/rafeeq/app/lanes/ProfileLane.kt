@@ -31,6 +31,8 @@ object ProfileLane : LaneEntry {
         var au by remember { mutableStateOf(services.auth.user) }
         var gBusy by rememberSaveable { mutableStateOf(false) }
         var gErr by rememberSaveable { mutableStateOf("") }
+        // Set when a sign-out found changes the account never received; the screen then offers "leave anyway".
+        var signOutWarn by rememberSaveable { mutableStateOf(false) }
         // The account header shows the community profile — avatar, frame, background, name — not just the
         // sign-in. Without this read the sheet saved an appearance the header never showed: it kept av_1 and
         // the default frame whatever the member picked, because ProfileUser was built from the auth alone.
@@ -158,6 +160,16 @@ object ProfileLane : LaneEntry {
             delState = req?.optString("state") ?: ""
             delScheduled = req?.optString("scheduledFor")?.take(10) ?: ""
         }
+        val finishSignOut: suspend () -> Unit = {
+            services.auth.signOut()
+            // The session's data goes with the session: assistant conversations, tickets, family records, expenses,
+            // goals, budget. The vault stays, because its documents are sealed with a PIN only their owner knows and
+            // cannot be recovered if the meta is deleted.
+            eg.rafeeq.app.core.SessionWipe.signOut(services.store)
+            au = services.auth.user
+            signOutWarn = false
+            gErr = ""
+        }
         val profileActions = object : ProfileActions {
             override fun openUrl(url: String) { urlOpener.open(url) }
             // Google sign-in: the picker hands back an ID token, the auth state trades it for a session. Backing out
@@ -196,26 +208,30 @@ object ProfileLane : LaneEntry {
             override fun signOut() {
                 scope.launch {
                     // Up before out. Everything this phone holds is deleted by the wipe below, and once the session is
-                    // gone the account's copy is out of reach - so a pass that did not finish takes the only copy with
-                    // it. The pass runs first; a document that could not be written stops the sign-out and says so,
-                    // and the data stays where it is.
+                    // gone the account's copy is out of reach - so a pass that did not finish would take the only copy
+                    // with it. The pass runs first. What it finds decides between leaving straight away and one line
+                    // that says what will be lost, with a second button for leaving anyway: signing out is the
+                    // person's decision, never ours to refuse.
                     val engine = eg.rafeeq.app.sync.SyncBootstrap.current()
-                    if (engine != null) {
+                    val answer = if (engine == null) {
+                        eg.rafeeq.app.sync.SignOutGate.Answer.PROCEED
+                    } else {
                         val report = try { engine.syncNow() } catch (e: Exception) { null }
-                        if (!eg.rafeeq.app.sync.SignOutGate.allowed(report)) {
-                            gErr = LanesChrome.tr("مقدرناش نرفع اللي على الموبايل لحسابك. جرّب تاني، وبياناتك زي ما هي.")
-                            return@launch
-                        }
+                        eg.rafeeq.app.sync.SignOutGate.answer(report)
                     }
-                    services.auth.signOut()
-                    // The session's data goes with the session: assistant conversations, tickets, family records,
-                    // expenses, goals, budget. The vault stays, because its documents are sealed with a PIN only
-                    // their owner knows and cannot be recovered if the meta is deleted.
-                    eg.rafeeq.app.core.SessionWipe.signOut(services.store)
-                    au = services.auth.user
-                    gErr = ""
+                    if (answer == eg.rafeeq.app.sync.SignOutGate.Answer.WARN) {
+                        signOutWarn = true
+                        gErr = LanesChrome.tr("فيه تعديلات على الموبايل لسه ما اترفعتش لحسابك. لو خرجت دلوقتي هتتمسح.")
+                        return@launch
+                    }
+                    finishSignOut()
                 }
             }
+            override fun signOutAnyway() {
+                scope.launch { finishSignOut() }
+            }
+            override val signOutWarning: Boolean
+                get() = signOutWarn
         }
         // Firestore when the app has a Firebase config (google-services.json is gitignored and may be absent on
         // a machine that is not building for Play); otherwise the device, which says plainly that it does not send.

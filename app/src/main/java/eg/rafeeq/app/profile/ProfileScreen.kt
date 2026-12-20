@@ -49,6 +49,10 @@ import eg.rafeeq.app.ui.theme.premium
 interface ProfileActions {
     fun signInWithGoogle() {}
     fun signOut() {}
+    /** The second press, after [signOutWarning] said what would be lost. */
+    fun signOutAnyway() { signOut() }
+    /** True when the last sign-out attempt found unsynced changes: the screen shows the second button. */
+    val signOutWarning: Boolean get() = false
     fun copy(text: String) {}
     fun share(text: String, url: String) {}
     fun openUrl(url: String) {}
@@ -169,6 +173,18 @@ fun ProfileScreen(
         }
         if (user != null) PfGroup(HomeProfileChrome.tr("الحساب")) {
             PfRow(R.drawable.lucide_log_out, HomeProfileChrome.tr("تسجيل خروج"), { actions.signOut() }, showChevron = false)
+            // Only after a sign-out attempt that found changes the account never received: the person is told what will
+            // be deleted, and leaving is still their call. Nothing here can stop them signing out.
+            if (actions.signOutWarning) {
+                PfRow(
+                    R.drawable.lucide_log_out,
+                    HomeProfileChrome.tr("اخرج على أي حال"),
+                    { actions.signOutAnyway() },
+                    hint = HomeProfileChrome.tr("التعديلات اللي ما اترفعتش هتتمسح"),
+                    danger = true,
+                    showChevron = false
+                )
+            }
             PfRow(R.drawable.lucide_trash_2, HomeProfileChrome.tr("حذف حسابي وبياناتي"), onDeleteAccount, hint = HomeProfileChrome.tr("نهائي ومش بيرجع"), danger = true, showChevron = false, last = true)
         }
         // A system state, not a design element: the device key could not open some of the data this app

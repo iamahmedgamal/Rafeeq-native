@@ -67,23 +67,31 @@ class SyncSafetyTest {
     }
 
     @Test
-    fun signingOutIsRefusedWhenADocumentCouldNotBeWritten() {
+    fun signingOutWarnsWhenADocumentCouldNotBeWritten() {
         val report = SyncReport(SyncDocs.ALL.associateWith { SyncAction.UP_TO_DATE } + mapOf(SyncDocs.EXPENSES to SyncAction.FAILED))
-        assertFalse("a failed document is the only copy, and the wipe would take it", SignOutGate.allowed(report))
+        assertEquals(SignOutGate.Answer.WARN, SignOutGate.answer(report))
     }
 
     @Test
-    fun signingOutIsAllowedWhenThereIsNoSyncLaneAtAll() {
-        // A build with no Firebase config: nothing can be uploaded, so refusing would trap the person in the account.
+    fun signingOutProceedsWhenThereIsNoSyncLaneAtAll() {
+        // A build with no Firebase config: nothing can be uploaded, so there is nothing to warn about either.
         val report = SyncReport(SyncDocs.ALL.associateWith { SyncAction.UNAVAILABLE })
-        assertTrue(SignOutGate.allowed(report))
+        assertEquals(SignOutGate.Answer.PROCEED, SignOutGate.answer(report))
     }
 
     @Test
-    fun signingOutIsRefusedWhenThePassLostItsIdentity() {
+    fun signingOutWarnsWhenThePassLostItsIdentityOrThrew() {
         val report = SyncReport(SyncDocs.ALL.associateWith { SyncAction.UP_TO_DATE } + mapOf(SyncDocs.GOALS to SyncAction.UNAVAILABLE))
-        assertFalse(SignOutGate.allowed(report))
-        assertFalse("a pass that threw is not a pass that finished", SignOutGate.allowed(null))
+        assertEquals(SignOutGate.Answer.WARN, SignOutGate.answer(report))
+        assertEquals("a pass that threw is not a pass that finished", SignOutGate.Answer.WARN, SignOutGate.answer(null))
+    }
+
+    @Test
+    fun signingOutIsNeverRefused() {
+        // Every answer above is either "go" or "warn and offer the second button". There is no third answer, so no state
+        // in which a person cannot leave an account they are signed into.
+        val answers = SignOutGate.Answer.values().toSet()
+        assertEquals(setOf(SignOutGate.Answer.PROCEED, SignOutGate.Answer.WARN), answers)
     }
 
     @Test
