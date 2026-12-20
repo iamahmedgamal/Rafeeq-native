@@ -35,6 +35,23 @@ restart_home() {
   clear_overlays || true
 }
 
+app_up() { adb shell dumpsys activity activities 2>/dev/null | grep -q "topResumedActivity.*$PKG"; }
+tap_after_scroll() { # tap_after_scroll <label> — يمرّر لتحت لحد ما اللافتة تبان جوه الشاشة، وبعدين يضغطها
+  # الضغط على إحداثيات تحت آخر الشاشة مابيوصلش للعقدة: input tap برّه الشاشة بيتجاهل (تشخيص ٢٠ ديسمبر،
+  # رن 50567768470: شاشة المصحف كانت مفتوحة وزرار «كمّل من هنا» تحت كارت التحميل، والبروب فشل مرتين).
+  local label="$1" i=0 xy y
+  while [ "$i" -lt 7 ]; do
+    dump
+    xy=$(python3 scripts/tap-label.py /tmp/ui.xml "$label" 2>/dev/null || true)
+    if [ -n "${xy:-}" ]; then
+      y=${xy##* }
+      if [ "$y" -gt 60 ] && [ "$y" -lt 2250 ]; then tap "$label" && return 0; fi
+    fi
+    adb shell input swipe 540 1800 540 900 250 >/dev/null 2>&1; sleep 2
+    i=$((i+1))
+  done
+  return 1
+}
 dump() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1; }
 # كل لقطة بتطبع الهاش اللي اتبنت منه في ركنها، من السكربت نفسه — عشان الصورة تبقى دليل قايم
 # بذاته مش محتاجة تقرير جنبها (ميوز، ١٨ ديسمبر). لو مفيش ImageMagick على الماكينة بنكتب ملف
@@ -1158,9 +1175,10 @@ mushaf_canvas_shot() { # mushaf_canvas_shot <name>
   log "$1: القارئ في ملء الشاشة (canvas) — اللقطة اتاخدت، والدليل بصري مش من الشجرة"
 }
 if ! probe 61-mushaf 'صفحة [0-9]+ من المصحف' 10; then
-  dump; tapx "المصحف" >/dev/null 2>&1 || tap "استكمال القراءة" >/dev/null 2>&1 || true; sleep 6
-  # صفحة «أقسام العبادات» بتوقف هنا بدل القارئ — «كمّل من هنا» هي اللي بتفتح القارئ
-  if grep -q 'كمّل من هنا' /tmp/ui.xml; then tap "كمّل من هنا" >/dev/null 2>&1 || true; sleep 6; dump; fi
+  # الشيب «المصحف» بيفتح شاشة المصحف (كارت التحميل + كارت الاستكمال)، مش القارئ. زرار «كمّل من هنا»
+  # هو اللي بيفتح القارئ، وبيكون تحت الشاشة لما كارت التحميل شغّال — فبنمرّر لحد ما يبان.
+  tap_after_scroll "كمّل من هنا" || { tapx "المصحف" >/dev/null 2>&1 || true; sleep 5; tap_after_scroll "كمّل من هنا" || true; }
+  sleep 6; dump
   tap "فهمت" >/dev/null 2>&1 || true; sleep 2
   probe 61-mushaf 'صفحة [0-9]+ من المصحف' 15 || mushaf_canvas_shot 61-mushaf || true
 fi
@@ -1434,6 +1452,17 @@ badge() { # badge <outfile> <regex> — الحكم من نفس شجرة اللق
 }
 products_sheet() { # products_sheet <name> <query> <badge-regex>
   restart_home
+  # رن 50567767052: 91 اتصوّر على اللانشر من أول خطوة لآخرها — restart_home خرج من غير ما التطبيق يرجع،
+  # فالكتابة راحت في الهوا والضغطات وقعت على الأيقونات، و92 اللي بعده نجح. بنتأكد من الـactivity
+  # المستأنفة قبل أي خطوة، وبنعيد الفتح مرة واحدة لو اللانشر هو اللي رجع.
+  local up=0
+  while [ "$up" -lt 2 ]; do
+    app_up && break
+    log "products_sheet $1: التطبيق مش في المقدمة — إعادة فتح ($((up+1))/2)"
+    restart_home
+    up=$((up+1))
+  done
+  app_up || log "products_sheet $1: التطبيق لسه مش في المقدمة — اللقطة دي مش هتتحسب"
   tapscroll "Products directory" "دليل المنتجات" >/dev/null 2>&1 || true
   sleep 14; clear_overlays || true
   # في رن 50302914067 (92) الشجرة كانت الرئيسية والخانة focused=false، فالكتابة راحت في الهوا

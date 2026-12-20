@@ -598,3 +598,4 @@ scripts/widgets-proof.sh  # خطوة المترو انتقلت هنا + مرحل
 scripts/widgets-proof.sh  # خريطة المترو تحت أول شاشة — بنسحب ونحاول تلات مرات قبل ما نقول مش موجودة
 scripts/widgets-proof.sh  # مرحلة e2: الشيت لآخره — إثبات إن آخر سطر بيوصل
 .github/workflows/screens.yml  # e2 في قايمة الفحص
+scripts/widgets-proof.sh  # m1: التمرير لحد «كمّل من هنا» · 91: التأكد إن التطبيق في المقدمة قبل أي خطوة
