@@ -2216,6 +2216,24 @@ before1_phase() {
   sleep 3; dump; keep 203-sources-sheet-ar; shot 203-sources-sheet-ar
   log "before1 done"
 }
+t32_phase() {
+  # The terminals merge (patches f4a620c9/f60a2bb9, main 20 Dec): «ألف مسكن» had 0 lines and now carries 22 from
+  # four endpoints. The card is the proof, and the search field cannot take Arabic through `input text`, so the
+  # step scrolls the stands list until the name is on screen instead of typing it.
+  set_lang light ar
+  restart_home
+  transit_home || { log "t32: تاب المواصلات مافتحش"; return 0; }
+  chip_tap 'مواقف وميكروباص|stands' || log "t32: شيب المواقف مافتحش"
+  sleep 8; clear_overlays || true; dump
+  tapscroll "ألف مسكن" "ألف مسكن" >/dev/null 2>&1 || true
+  sleep 3; dump
+  log "t32 screen: $(grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text="//;s/"$//' | tr '\n' '|' | cut -c1-300)"
+  # The card carries its line count; tapping it opens the lines themselves, which is what the merge is about.
+  tap "ألف مسكن" >/dev/null 2>&1 || true; sleep 4; dump
+  probe t-alf-maskan 'ألف مسكن' 15 || log "PROBE FAILED t-alf-maskan: الكارت مبانش"
+  log "t32 done"
+}
+
 x36_phase() {
   # Item 36 (main, 20 Dec): the empty card with an icon was in no shot, so it was not proven. The products
   # directory with a query nothing matches is that card.
@@ -2318,6 +2336,7 @@ case "${PHASE:-all}" in
   m2) metro_phase ;;
   e2) e2_phase ;;
   x36) x36_phase ;;
+  t32) t32_phase ;;
   *) day_phase; mushaf_phase; night_phase; english_phase; sheets_phase ;;
 esac
 # الكراش قبل أي تفسير: لو التطبيق بيموت، اللوج هو الدليل مش التخمين. بعد كل مرحلة، مهما كانت.

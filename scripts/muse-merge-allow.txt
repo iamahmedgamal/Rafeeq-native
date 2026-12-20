@@ -640,3 +640,6 @@ scripts/widgets-proof.sh  # x36 بيستخدم products_sheet بدل نسخة ت
 app/src/main/assets/data/terminals.json  # باتشين وكيل النقل: 196←248 محطة مربوطة، و629←1165 line id (build-check أخضر على patch-check-terminals)
 docs/data/terminals-microbus-merge-2026-12-20.json  # سجل الدمج اللي الوكيل أنتجه
 scripts/apply-microbus-merge.py  # السكربت اللي طبّق الدمج
+scripts/widgets-proof.sh  # مرحلة t32: كارت «ألف مسكن» بعد دمج المواقف
+.github/workflows/screens.yml  # t32 في قايمة الفحص
+scripts/expected-t32.txt  # اسم اللقطة
