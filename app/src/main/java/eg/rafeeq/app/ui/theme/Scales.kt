@@ -62,4 +62,6 @@ object RafeeqSpacing {
     val md = 12.dp
     val lg = 16.dp
     val xl = 24.dp
+    /** Muse's scale (21 Dec) runs 4/8/12/16/24/32; 32 had no token, so a screen that needed it wrote a raw number. */
+    val xxl = 32.dp
 }

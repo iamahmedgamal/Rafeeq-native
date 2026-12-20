@@ -919,3 +919,5 @@ app/src/main/java/eg/rafeeq/app/i18n/HomeProfileChrome.kt  # مفتاح القا
 app/src/main/java/eg/rafeeq/app/pro/ProManual.kt  # سعر الدولار لكل باقة (٢/٥/١٠) مثبت من أحمد ١٠ ديسمبر — مش محسوب من سعر الصرف
 app/src/main/java/eg/rafeeq/app/pro/ui/ManualProBlock.kt  # وسيلة الدفع بقت الأولى والباقات بعدها، والسعر يتبع الوسيلة
 app/src/main/java/eg/rafeeq/app/i18n/ProTravelChrome.kt  # مفاتيح الترقيم الجديد وسطر «يعادل» بالدولار
+app/src/main/java/eg/rafeeq/app/ui/theme/Scales.kt  # توكن 32dp الناقص من سلّم الفجوات 4/8/12/16/24/32 (ميوز، 21 Dec)
+app/src/main/java/eg/rafeeq/app/worship/ui/WorshipScreen.kt  # علامة الصلاة الجاية كانت بتعلّم الفجر اللي عدّى لأن المقارنة بالمفتاح بس مش بالتاريخ

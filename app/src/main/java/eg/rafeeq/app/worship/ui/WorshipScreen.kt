@@ -628,7 +628,11 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
             // block of text, and the eye had no line to follow across to the time.
             if (index > 0) Box(Modifier.fillMaxWidth().padding(horizontal = 8.dp).height(1.dp).background(if (LocalIsDark.current) p.nightLine else p.line))
             val time = if (timesUsable) state.today?.timings?.get(key) else null
-            val isNext = state.next?.key == key
+            // The key alone is not enough: after Isha the next prayer is TOMORROW's Fajr, and matching by key
+            // marked today's passed Fajr at 5:13 while the card above said «بكرة 5:14» (Ahmed's screenshot, 21 Dec).
+            // Only the upcoming one is marked — never one that has already passed.
+            val isNext = state.next?.key == key &&
+                (state.next?.dateKey == null || state.next?.dateKey == state.todayKey)
             // A 52dp row, not FusionLineRow's >=65dp: six of those made
             // this panel dominate the tab. Still above the 48dp floor,
             // one title size for name and time alike (Ahmed's rule for
