@@ -2852,6 +2852,40 @@ metro_phase() {
   log "metro done"
 }
 
+
+# ============ جولة الحشو: الشاشات اللي اتشال منها سطر وملهاش لقطة (main، 20 Dec) ============
+# `123-sources-sheet` القديمة هي صفحة مصادر **المنتج**، مش ورقة «كل المصادر» اللي فيها شعار
+# «كل مصدر وراء كل سطر، في مكان واحد.» (اتشال في 47ced210). الورقة بتتفتح من حسابي → «كل المصادر»
+# (ProfileScreen.kt:159 → ProfileHost.kt:100). شجرة المجتمع بتتسجّل هنا الأول عشان اللقطة التانية
+# تتكتب على نص موجود فعلًا، مش على تخمين.
+filler_phase() {
+  set_lang dark ar
+  restart_home
+  navtab account >/dev/null 2>&1 || tap "حسابي" "Account" >/dev/null 2>&1 || log "filler: زر حسابي مش موجود"
+  sleep 3; dump
+  texts > "$OUT/filler-account-tree.txt" 2>/dev/null || true
+  if tap "كل المصادر" "All sources"; then
+    sleep 4; dump
+    texts > "$OUT/filler-all-sources-tree.txt" 2>/dev/null || true
+    probe filler-all-sources 'كل المصادر|All sources' 15 || log "PROBE FAILED filler-all-sources: الورقة مافتحتش"
+  else
+    log "PROBE FAILED filler-all-sources: صف «كل المصادر» مش في شجرة حسابي"
+  fi
+  # المجتمع: من غير Firebase الشاشة بتقول «المجتمع غير متاح حاليًا». الشجرة بتتسجّل هنا، واللقطة
+  # بتتاخد بس لو العنوان ظهر — الحالة مش مضمون إنها موجودة في بناء الـdebug.
+  restart_home
+  navtab home >/dev/null 2>&1 || true
+  sleep 2; dump
+  if tap "المجتمع" "Community"; then
+    sleep 4; dump
+    texts > "$OUT/filler-community-tree.txt" 2>/dev/null || true
+    probe filler-community 'المجتمع غير متاح|Community is not available' 12 || log "PROBE FAILED filler-community: الحالة مش ظاهرة"
+  else
+    log "PROBE FAILED filler-community: مفيش صف «المجتمع» في الرئيسية"
+  fi
+  log "filler done"
+}
+
 case "${PHASE:-all}" in
   day) day_phase ;;
   mushaf) mushaf_phase ;;
@@ -2885,6 +2919,7 @@ case "${PHASE:-all}" in
   x36) x36_phase ;;
   pickhub) pickhub_phase ;;
   navaccount) navaccount_phase ;;
+  filler) filler_phase ;;
   srcsheet) srcsheet_phase ;;
   pstates) pstates_phase ;;
   pstates2) pstates2_phase ;;
