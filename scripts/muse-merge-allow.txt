@@ -603,3 +603,4 @@ app/src/main/java/eg/rafeeq/app/ui/theme/Theme.kt  # شريط الحالة في 
 scripts/widgets-proof.sh  # 41b/42 شرط غلط · m2: الرسم التخطيطي هو العرض الافتراضي، مفيش شيب تدوس عليه
 scripts/widgets-proof.sh  # set_lang/badge/products_sheet/share_clip اتنقلوا لمستوى الملف بدل جوه english_phase
 scripts/expected-e2.txt  # شيت عربي + آخره
+scripts/widgets-proof.sh  # m1: لوب للوصول للقارئ · الكتابة: مسح ٨٠ مفتاح بعد MOVE_END

@@ -166,7 +166,10 @@ type_text() { # type_text <text> [tries] — ASCII only (input text cannot carry
     sleep 1
     # الخانة بتتفضّى الأول: الكتابة حرف حرف كانت بتسيب حرف زيادة («banhau» في رن 50195562527)
     # والتطبيق بيبقى صح — بيدوّر على اللي اتكتب فعلًا ويقول «مفيش نتائج».
-    for (( i=0; i<40; i++ )); do adb shell input keyevent KEYCODE_DEL >/dev/null 2>&1 || true; done
+    # ٨٠ مفتاح مسح بعد ما الكيرسور يتنقل لآخر النص: رن 50569458850 ساب «spirosiro» في الخانة، والمسح
+    # اللي قبله (٤٠) طلع ناقص على نص أطول من اللي اتكتب قبل كده.
+    adb shell input keyevent KEYCODE_MOVE_END >/dev/null 2>&1 || true
+    for (( i=0; i<80; i++ )); do adb shell input keyevent KEYCODE_DEL >/dev/null 2>&1 || true; done
     sleep 1
     # رن 50411160198: الخانة كانت بتتراكم («spiroroca» بدل «spiro»، «nutellallallaroroca» بدل «nutella»)
     # لأن مفاتيح المسح راحت لخانة مش متفوّسة. بنتأكد إن الخانة فاضية فعلًا قبل الكتابة، ومسح تاني لو لأ.
@@ -1180,10 +1183,26 @@ mushaf_canvas_shot() { # mushaf_canvas_shot <name>
   log "$1: القارئ في ملء الشاشة (canvas) — اللقطة اتاخدت، والدليل بصري مش من الشجرة"
 }
 if ! probe 61-mushaf 'صفحة [0-9]+ من المصحف' 10; then
-  # الشيب «المصحف» بيفتح شاشة المصحف (كارت التحميل + كارت الاستكمال)، مش القارئ. زرار «كمّل من هنا»
-  # هو اللي بيفتح القارئ، وبيكون تحت الشاشة لما كارت التحميل شغّال — فبنمرّر لحد ما يبان.
-  tap_after_scroll "كمّل من هنا" || { tapx "المصحف" >/dev/null 2>&1 || true; sleep 5; tap_after_scroll "كمّل من هنا" || true; }
-  sleep 6; dump
+  # الطريق للقارئ خطوتين: شيب «المصحف» في «أقسام العبادات» بيفتح شاشة المصحف (كارت التحميل + كارت
+  # الاستكمال)، وزرار «كمّل من هنا» هو اللي بيفتح القارئ. الرن 50569457435 وقف على «أقسام العبادات»
+  # والشيب قدامه في الشجرة، فالضغطة الواحدة مش مضمونة. بنمشي الخطوتين في لوب بيقرأ الشجرة كل مرة،
+  # وبنسجّل اللي حصل في اللوج بدل ما نفشل بصمت.
+  enter_mushaf() {
+    local i=0
+    while [ "$i" -lt 5 ]; do
+      dump
+      if grep -qE 'صفحة [0-9٠-٩]+ من المصحف' /tmp/ui.xml; then log "mushaf: القارئ مفتوح (محاولة $i)"; return 0; fi
+      if grep -qF 'كمّل من هنا' /tmp/ui.xml; then
+        tap_after_scroll 'كمّل من هنا' && { log "mushaf: «كمّل من هنا» اتضغطت ($i)"; sleep 6; i=$((i+1)); continue; }
+      fi
+      if chip_tap '^المصحف$'; then sleep 6; i=$((i+1)); continue; fi
+      log "mushaf: الشاشة الحالية: $(grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text="//;s/"$//' | tr '\n' '|' | cut -c1-200)"
+      i=$((i+1)); sleep 3
+    done
+    return 1
+  }
+  enter_mushaf || log "PROBE FAILED 61-mushaf: ماعرفتش أوصل للقارئ"
+  sleep 4; dump
   tap "فهمت" >/dev/null 2>&1 || true; sleep 2
   probe 61-mushaf 'صفحة [0-9]+ من المصحف' 15 || mushaf_canvas_shot 61-mushaf || true
 fi
