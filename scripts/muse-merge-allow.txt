@@ -592,3 +592,6 @@ app/src/main/java/eg/rafeeq/app/products/ui/ProductImage.kt  # بند ٩: الص
 scripts/widgets-proof.sh  # المصحف شيب بيوصل لصفحات، والقارئ بيفتح من بلاطة — مش من الشيب
 scripts/widgets-proof.sh  # مراحل ٤ لقطات: d1a/d1b/d1c · e1 · n1a · m1
 .github/workflows/screens.yml  # نفس المراحل في قايمة الفحص
+scripts/screens.sh  # محذوف: ٥٣٣ سطر مش بيتشغّلوا من أي وركفلو، و٣٥ لقطة فيه مش متوقعة في أي قايمة
+scripts/widgets-proof.sh  # خطوة المترو انتقلت هنا + مرحلة m2
+.github/workflows/screens.yml  # m2 في قايمة الفحص

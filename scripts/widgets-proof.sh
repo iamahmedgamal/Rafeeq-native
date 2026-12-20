@@ -2156,6 +2156,34 @@ before1_phase() {
   sleep 3; dump; keep 203-sources-sheet-ar; shot 203-sources-sheet-ar
   log "before1 done"
 }
+metro_phase() {
+  # The metro schematic, moved here from screens.sh (main, 20 Dec): screens.sh is never run by the workflow, so
+  # every step it alone carried - 43-metro-schematic among them - could not be captured at all. The chips are
+  # «المترو» (the sub-route chip), «خريطة المترو», then «رسم تخطيطي» inside the panel.
+  set_lang light ar
+  restart_home
+  transit_home || { log "PROBE FAILED 43-metro-schematic: تاب المواصلات مافتحش"; return 0; }
+  if chip_tap 'المترو|Metro'; then
+    sleep 3
+    if chip_tap 'خريطة المترو|Metro map'; then
+      sleep 3
+      if chip_tap 'رسم تخطيطي|Schematic'; then
+        sleep 3
+        probe 43-metro-schematic 'رسم تخطيطي|Schematic|خط |محطة' 15 || log "PROBE FAILED 43-metro-schematic: الرسم مافتحش"
+        adb shell input swipe 585 1400 585 900 300 >/dev/null 2>&1; sleep 2
+        probe 43b-metro-schematic-scrolled 'رسم تخطيطي|Schematic' 10 || log "PROBE FAILED 43b: السكرول مافتحش"
+      else
+        log "PROBE FAILED 43-metro-schematic: مفيش «رسم تخطيطي» جوه اللوحة"
+      fi
+    else
+      log "PROBE FAILED 43-metro-schematic: مفيش شيب «خريطة المترو»"
+    fi
+  else
+    log "PROBE FAILED 43-metro-schematic: مفيش شيب «المترو»"
+  fi
+  log "metro done"
+}
+
 case "${PHASE:-all}" in
   day) day_phase ;;
   mushaf) mushaf_phase ;;
@@ -2184,6 +2212,7 @@ case "${PHASE:-all}" in
   e1) english_phase ;;
   n1a) night_phase ;;
   m1) mushaf_phase ;;
+  m2) metro_phase ;;
   *) day_phase; mushaf_phase; night_phase; english_phase; sheets_phase ;;
 esac
 # الكراش قبل أي تفسير: لو التطبيق بيموت، اللوج هو الدليل مش التخمين. بعد كل مرحلة، مهما كانت.
