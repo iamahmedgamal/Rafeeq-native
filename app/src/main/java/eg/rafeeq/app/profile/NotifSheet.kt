@@ -234,7 +234,7 @@ fun NotifSheetBody(
                 PRAYER_ROWS.forEachIndexed { i, (k, lbl) ->
                     Row(Modifier.fillMaxWidth().padding(horizontal = RafeeqSpacing.md, vertical = RafeeqSpacing.sm), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Text(lbl, fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = pfInk())
-                        miniSeg(prefs.prayers[k] ?: "silent", { m -> actions.haptic(); onChange(prefs.withPrayer(k, m)) }, PRAYER_MODE_OPTIONS.map { Triple(it.first, it.second, null) })
+                        miniSeg(prefs.prayers[k] ?: "adhan", { m -> actions.haptic(); onChange(prefs.withPrayer(k, m)) }, PRAYER_MODE_OPTIONS.map { Triple(it.first, it.second, null) })
                     }
                     if (i != PRAYER_ROWS.lastIndex) HorizontalDivider(color = pfLine())
                 }

@@ -4,11 +4,11 @@
    "store": {},
    "prefs": {
     "prayers": {
-     "Fajr": "silent",
-     "Dhuhr": "silent",
-     "Asr": "silent",
-     "Maghrib": "silent",
-     "Isha": "silent"
+     "Fajr": "adhan",
+     "Dhuhr": "adhan",
+     "Asr": "adhan",
+     "Maghrib": "adhan",
+     "Isha": "adhan"
     },
     "adhanStyle": "voice",
     "muezzin": "cairo_abdulbasit",
@@ -55,11 +55,11 @@
    },
    "prefs": {
     "prayers": {
-     "Fajr": "silent",
-     "Dhuhr": "silent",
-     "Asr": "silent",
-     "Maghrib": "silent",
-     "Isha": "silent"
+     "Fajr": "adhan",
+     "Dhuhr": "adhan",
+     "Asr": "adhan",
+     "Maghrib": "adhan",
+     "Isha": "adhan"
     },
     "adhanStyle": "voice",
     "muezzin": "cairo_abdulbasit",
@@ -108,11 +108,11 @@
    },
    "prefs": {
     "prayers": {
-     "Fajr": "silent",
-     "Dhuhr": "silent",
-     "Asr": "silent",
-     "Maghrib": "silent",
-     "Isha": "silent"
+     "Fajr": "adhan",
+     "Dhuhr": "adhan",
+     "Asr": "adhan",
+     "Maghrib": "adhan",
+     "Isha": "adhan"
     },
     "adhanStyle": "silent",
     "muezzin": "cairo_abdulbasit",
@@ -162,11 +162,11 @@
    },
    "prefs": {
     "prayers": {
-     "Fajr": "silent",
-     "Dhuhr": "silent",
-     "Asr": "silent",
-     "Maghrib": "silent",
-     "Isha": "silent"
+     "Fajr": "adhan",
+     "Dhuhr": "adhan",
+     "Asr": "adhan",
+     "Maghrib": "adhan",
+     "Isha": "adhan"
     },
     "adhanStyle": "silent",
     "muezzin": "cairo_abdulbasit",
@@ -216,11 +216,11 @@
    },
    "prefs": {
     "prayers": {
-     "Fajr": "silent",
-     "Dhuhr": "silent",
-     "Asr": "silent",
-     "Maghrib": "silent",
-     "Isha": "silent"
+     "Fajr": "adhan",
+     "Dhuhr": "adhan",
+     "Asr": "adhan",
+     "Maghrib": "adhan",
+     "Isha": "adhan"
     },
     "adhanStyle": "voice",
     "muezzin": "cairo_abdulbasit",
@@ -270,11 +270,11 @@
    },
    "prefs": {
     "prayers": {
-     "Fajr": "silent",
-     "Dhuhr": "silent",
-     "Asr": "silent",
-     "Maghrib": "silent",
-     "Isha": "silent"
+     "Fajr": "adhan",
+     "Dhuhr": "adhan",
+     "Asr": "adhan",
+     "Maghrib": "adhan",
+     "Isha": "adhan"
     },
     "adhanStyle": "voice",
     "muezzin": "cairo_abdulbasit",
@@ -324,11 +324,11 @@
    },
    "prefs": {
     "prayers": {
-     "Fajr": "silent",
-     "Dhuhr": "silent",
-     "Asr": "silent",
-     "Maghrib": "silent",
-     "Isha": "silent"
+     "Fajr": "adhan",
+     "Dhuhr": "adhan",
+     "Asr": "adhan",
+     "Maghrib": "adhan",
+     "Isha": "adhan"
     },
     "adhanStyle": "voice",
     "muezzin": "cairo_abdulbasit",
@@ -379,11 +379,11 @@
    },
    "prefs": {
     "prayers": {
-     "Fajr": "silent",
-     "Dhuhr": "silent",
-     "Asr": "silent",
-     "Maghrib": "silent",
-     "Isha": "silent"
+     "Fajr": "adhan",
+     "Dhuhr": "adhan",
+     "Asr": "adhan",
+     "Maghrib": "adhan",
+     "Isha": "adhan"
     },
     "adhanStyle": "voice",
     "muezzin": "cairo_abdulbasit",
@@ -434,11 +434,11 @@
    },
    "prefs": {
     "prayers": {
-     "Fajr": "silent",
-     "Dhuhr": "silent",
-     "Asr": "silent",
-     "Maghrib": "silent",
-     "Isha": "silent"
+     "Fajr": "adhan",
+     "Dhuhr": "adhan",
+     "Asr": "adhan",
+     "Maghrib": "adhan",
+     "Isha": "adhan"
     },
     "adhanStyle": "voice",
     "muezzin": "cairo_abdulbasit",
@@ -491,11 +491,11 @@
    },
    "prefs": {
     "prayers": {
-     "Fajr": "silent",
-     "Dhuhr": "silent",
-     "Asr": "silent",
-     "Maghrib": "silent",
-     "Isha": "silent"
+     "Fajr": "adhan",
+     "Dhuhr": "adhan",
+     "Asr": "adhan",
+     "Maghrib": "adhan",
+     "Isha": "adhan"
     },
     "adhanStyle": "voice",
     "muezzin": "cairo_abdulbasit",
@@ -547,11 +547,11 @@
    },
    "prefs": {
     "prayers": {
-     "Fajr": "silent",
-     "Dhuhr": "silent",
-     "Asr": "silent",
-     "Maghrib": "silent",
-     "Isha": "silent"
+     "Fajr": "adhan",
+     "Dhuhr": "adhan",
+     "Asr": "adhan",
+     "Maghrib": "adhan",
+     "Isha": "adhan"
     },
     "adhanStyle": "voice",
     "muezzin": "cairo_abdulbasit",
@@ -604,11 +604,11 @@
    },
    "prefs": {
     "prayers": {
-     "Fajr": "silent",
-     "Dhuhr": "silent",
-     "Asr": "silent",
-     "Maghrib": "silent",
-     "Isha": "silent"
+     "Fajr": "adhan",
+     "Dhuhr": "adhan",
+     "Asr": "adhan",
+     "Maghrib": "adhan",
+     "Isha": "adhan"
     },
     "adhanStyle": "voice",
     "muezzin": "cairo_abdulbasit",
@@ -659,11 +659,11 @@
    },
    "prefs": {
     "prayers": {
-     "Fajr": "silent",
-     "Dhuhr": "silent",
-     "Asr": "silent",
-     "Maghrib": "silent",
-     "Isha": "silent"
+     "Fajr": "adhan",
+     "Dhuhr": "adhan",
+     "Asr": "adhan",
+     "Maghrib": "adhan",
+     "Isha": "adhan"
     },
     "adhanStyle": "voice",
     "muezzin": "cairo_abdulbasit",
@@ -713,11 +713,11 @@
    },
    "prefs": {
     "prayers": {
-     "Fajr": "silent",
-     "Dhuhr": "silent",
-     "Asr": "silent",
-     "Maghrib": "silent",
-     "Isha": "silent"
+     "Fajr": "adhan",
+     "Dhuhr": "adhan",
+     "Asr": "adhan",
+     "Maghrib": "adhan",
+     "Isha": "adhan"
     },
     "adhanStyle": "voice",
     "muezzin": "cairo_abdulbasit",
@@ -768,11 +768,11 @@
    },
    "prefs": {
     "prayers": {
-     "Fajr": "silent",
-     "Dhuhr": "silent",
-     "Asr": "silent",
-     "Maghrib": "silent",
-     "Isha": "silent"
+     "Fajr": "adhan",
+     "Dhuhr": "adhan",
+     "Asr": "adhan",
+     "Maghrib": "adhan",
+     "Isha": "adhan"
     },
     "adhanStyle": "silent",
     "muezzin": "cairo_abdulbasit",
@@ -824,11 +824,11 @@
    },
    "prefs": {
     "prayers": {
-     "Fajr": "silent",
-     "Dhuhr": "silent",
-     "Asr": "silent",
-     "Maghrib": "silent",
-     "Isha": "silent"
+     "Fajr": "adhan",
+     "Dhuhr": "adhan",
+     "Asr": "adhan",
+     "Maghrib": "adhan",
+     "Isha": "adhan"
     },
     "adhanStyle": "silent",
     "muezzin": "cairo_abdulbasit",
@@ -880,11 +880,11 @@
    },
    "prefs": {
     "prayers": {
-     "Fajr": "silent",
-     "Dhuhr": "silent",
-     "Asr": "silent",
-     "Maghrib": "silent",
-     "Isha": "silent"
+     "Fajr": "adhan",
+     "Dhuhr": "adhan",
+     "Asr": "adhan",
+     "Maghrib": "adhan",
+     "Isha": "adhan"
     },
     "adhanStyle": "voice",
     "muezzin": "cairo_abdulbasit",
@@ -936,11 +936,11 @@
    },
    "prefs": {
     "prayers": {
-     "Fajr": "silent",
-     "Dhuhr": "silent",
-     "Asr": "silent",
-     "Maghrib": "silent",
-     "Isha": "silent"
+     "Fajr": "adhan",
+     "Dhuhr": "adhan",
+     "Asr": "adhan",
+     "Maghrib": "adhan",
+     "Isha": "adhan"
     },
     "adhanStyle": "voice",
     "muezzin": "cairo_abdulbasit",
@@ -992,10 +992,10 @@
    "prefs": {
     "prayers": {
      "Fajr": "off",
-     "Dhuhr": "silent",
-     "Asr": "silent",
-     "Maghrib": "silent",
-     "Isha": "silent"
+     "Dhuhr": "adhan",
+     "Asr": "adhan",
+     "Maghrib": "adhan",
+     "Isha": "adhan"
     },
     "adhanStyle": "silent",
     "muezzin": "x",
@@ -1047,10 +1047,10 @@
    "prefs": {
     "prayers": {
      "Fajr": "off",
-     "Dhuhr": "silent",
-     "Asr": "silent",
-     "Maghrib": "silent",
-     "Isha": "silent"
+     "Dhuhr": "adhan",
+     "Asr": "adhan",
+     "Maghrib": "adhan",
+     "Isha": "adhan"
     },
     "adhanStyle": "silent",
     "muezzin": "x",
@@ -1102,10 +1102,10 @@
    "prefs": {
     "prayers": {
      "Fajr": "off",
-     "Dhuhr": "silent",
-     "Asr": "silent",
-     "Maghrib": "silent",
-     "Isha": "silent"
+     "Dhuhr": "adhan",
+     "Asr": "adhan",
+     "Maghrib": "adhan",
+     "Isha": "adhan"
     },
     "adhanStyle": "silent",
     "muezzin": "x",
@@ -1159,10 +1159,10 @@
    "prefs": {
     "prayers": {
      "Fajr": "off",
-     "Dhuhr": "silent",
-     "Asr": "silent",
-     "Maghrib": "silent",
-     "Isha": "silent"
+     "Dhuhr": "adhan",
+     "Asr": "adhan",
+     "Maghrib": "adhan",
+     "Isha": "adhan"
     },
     "adhanStyle": "silent",
     "muezzin": "x",
@@ -1215,10 +1215,10 @@
    "prefs": {
     "prayers": {
      "Fajr": "off",
-     "Dhuhr": "silent",
-     "Asr": "silent",
-     "Maghrib": "silent",
-     "Isha": "silent"
+     "Dhuhr": "adhan",
+     "Asr": "adhan",
+     "Maghrib": "adhan",
+     "Isha": "adhan"
     },
     "adhanStyle": "silent",
     "muezzin": "x",
@@ -1272,10 +1272,10 @@
    "prefs": {
     "prayers": {
      "Fajr": "off",
-     "Dhuhr": "silent",
-     "Asr": "silent",
-     "Maghrib": "silent",
-     "Isha": "silent"
+     "Dhuhr": "adhan",
+     "Asr": "adhan",
+     "Maghrib": "adhan",
+     "Isha": "adhan"
     },
     "adhanStyle": "silent",
     "muezzin": "x",
@@ -1326,11 +1326,11 @@
    },
    "prefs": {
     "prayers": {
-     "Fajr": "silent",
-     "Dhuhr": "silent",
-     "Asr": "silent",
-     "Maghrib": "silent",
-     "Isha": "silent"
+     "Fajr": "adhan",
+     "Dhuhr": "adhan",
+     "Asr": "adhan",
+     "Maghrib": "adhan",
+     "Isha": "adhan"
     },
     "adhanStyle": "voice",
     "muezzin": "cairo_abdulbasit",
@@ -1381,11 +1381,11 @@
    },
    "prefs": {
     "prayers": {
-     "Fajr": "silent",
-     "Dhuhr": "silent",
-     "Asr": "silent",
-     "Maghrib": "silent",
-     "Isha": "silent"
+     "Fajr": "adhan",
+     "Dhuhr": "adhan",
+     "Asr": "adhan",
+     "Maghrib": "adhan",
+     "Isha": "adhan"
     },
     "adhanStyle": "voice",
     "muezzin": "cairo_abdulbasit",
@@ -1436,11 +1436,11 @@
    },
    "prefs": {
     "prayers": {
-     "Fajr": "silent",
-     "Dhuhr": "silent",
-     "Asr": "silent",
-     "Maghrib": "silent",
-     "Isha": "silent"
+     "Fajr": "adhan",
+     "Dhuhr": "adhan",
+     "Asr": "adhan",
+     "Maghrib": "adhan",
+     "Isha": "adhan"
     },
     "adhanStyle": "voice",
     "muezzin": "cairo_abdulbasit",
@@ -1493,11 +1493,11 @@
    },
    "prefs": {
     "prayers": {
-     "Fajr": "silent",
-     "Dhuhr": "silent",
-     "Asr": "silent",
-     "Maghrib": "silent",
-     "Isha": "silent"
+     "Fajr": "adhan",
+     "Dhuhr": "adhan",
+     "Asr": "adhan",
+     "Maghrib": "adhan",
+     "Isha": "adhan"
     },
     "adhanStyle": "voice",
     "muezzin": "cairo_abdulbasit",
@@ -1549,11 +1549,11 @@
    },
    "prefs": {
     "prayers": {
-     "Fajr": "silent",
-     "Dhuhr": "silent",
-     "Asr": "silent",
-     "Maghrib": "silent",
-     "Isha": "silent"
+     "Fajr": "adhan",
+     "Dhuhr": "adhan",
+     "Asr": "adhan",
+     "Maghrib": "adhan",
+     "Isha": "adhan"
     },
     "adhanStyle": "voice",
     "muezzin": "cairo_abdulbasit",
@@ -1606,11 +1606,11 @@
    },
    "prefs": {
     "prayers": {
-     "Fajr": "silent",
-     "Dhuhr": "silent",
-     "Asr": "silent",
-     "Maghrib": "silent",
-     "Isha": "silent"
+     "Fajr": "adhan",
+     "Dhuhr": "adhan",
+     "Asr": "adhan",
+     "Maghrib": "adhan",
+     "Isha": "adhan"
     },
     "adhanStyle": "voice",
     "muezzin": "cairo_abdulbasit",
@@ -1661,11 +1661,11 @@
    },
    "prefs": {
     "prayers": {
-     "Fajr": "silent",
-     "Dhuhr": "silent",
-     "Asr": "silent",
-     "Maghrib": "silent",
-     "Isha": "silent"
+     "Fajr": "adhan",
+     "Dhuhr": "adhan",
+     "Asr": "adhan",
+     "Maghrib": "adhan",
+     "Isha": "adhan"
     },
     "adhanStyle": "voice",
     "muezzin": "cairo_abdulbasit",
@@ -1716,11 +1716,11 @@
    },
    "prefs": {
     "prayers": {
-     "Fajr": "silent",
-     "Dhuhr": "silent",
-     "Asr": "silent",
-     "Maghrib": "silent",
-     "Isha": "silent"
+     "Fajr": "adhan",
+     "Dhuhr": "adhan",
+     "Asr": "adhan",
+     "Maghrib": "adhan",
+     "Isha": "adhan"
     },
     "adhanStyle": "voice",
     "muezzin": "cairo_abdulbasit",
@@ -1771,11 +1771,11 @@
    },
    "prefs": {
     "prayers": {
-     "Fajr": "silent",
-     "Dhuhr": "silent",
-     "Asr": "silent",
-     "Maghrib": "silent",
-     "Isha": "silent"
+     "Fajr": "adhan",
+     "Dhuhr": "adhan",
+     "Asr": "adhan",
+     "Maghrib": "adhan",
+     "Isha": "adhan"
     },
     "adhanStyle": "voice",
     "muezzin": "cairo_abdulbasit",
@@ -1828,11 +1828,11 @@
    },
    "prefs": {
     "prayers": {
-     "Fajr": "silent",
-     "Dhuhr": "silent",
-     "Asr": "silent",
-     "Maghrib": "silent",
-     "Isha": "silent"
+     "Fajr": "adhan",
+     "Dhuhr": "adhan",
+     "Asr": "adhan",
+     "Maghrib": "adhan",
+     "Isha": "adhan"
     },
     "adhanStyle": "voice",
     "muezzin": "cairo_abdulbasit",
@@ -1884,11 +1884,11 @@
    },
    "prefs": {
     "prayers": {
-     "Fajr": "silent",
-     "Dhuhr": "silent",
-     "Asr": "silent",
-     "Maghrib": "silent",
-     "Isha": "silent"
+     "Fajr": "adhan",
+     "Dhuhr": "adhan",
+     "Asr": "adhan",
+     "Maghrib": "adhan",
+     "Isha": "adhan"
     },
     "adhanStyle": "voice",
     "muezzin": "cairo_abdulbasit",
@@ -1941,11 +1941,11 @@
    },
    "prefs": {
     "prayers": {
-     "Fajr": "silent",
-     "Dhuhr": "silent",
-     "Asr": "silent",
-     "Maghrib": "silent",
-     "Isha": "silent"
+     "Fajr": "adhan",
+     "Dhuhr": "adhan",
+     "Asr": "adhan",
+     "Maghrib": "adhan",
+     "Isha": "adhan"
     },
     "adhanStyle": "voice",
     "muezzin": "cairo_abdulbasit",
@@ -1996,11 +1996,11 @@
    },
    "prefs": {
     "prayers": {
-     "Fajr": "silent",
-     "Dhuhr": "silent",
-     "Asr": "silent",
-     "Maghrib": "silent",
-     "Isha": "silent"
+     "Fajr": "adhan",
+     "Dhuhr": "adhan",
+     "Asr": "adhan",
+     "Maghrib": "adhan",
+     "Isha": "adhan"
     },
     "adhanStyle": "voice",
     "muezzin": "cairo_abdulbasit",
@@ -2051,11 +2051,11 @@
    },
    "prefs": {
     "prayers": {
-     "Fajr": "silent",
-     "Dhuhr": "silent",
-     "Asr": "silent",
-     "Maghrib": "silent",
-     "Isha": "silent"
+     "Fajr": "adhan",
+     "Dhuhr": "adhan",
+     "Asr": "adhan",
+     "Maghrib": "adhan",
+     "Isha": "adhan"
     },
     "adhanStyle": "voice",
     "muezzin": "cairo_abdulbasit",
@@ -2106,11 +2106,11 @@
    },
    "prefs": {
     "prayers": {
-     "Fajr": "silent",
-     "Dhuhr": "silent",
-     "Asr": "silent",
-     "Maghrib": "silent",
-     "Isha": "silent"
+     "Fajr": "adhan",
+     "Dhuhr": "adhan",
+     "Asr": "adhan",
+     "Maghrib": "adhan",
+     "Isha": "adhan"
     },
     "adhanStyle": "voice",
     "muezzin": "cairo_abdulbasit",
@@ -2163,11 +2163,11 @@
    },
    "prefs": {
     "prayers": {
-     "Fajr": "silent",
-     "Dhuhr": "silent",
-     "Asr": "silent",
-     "Maghrib": "silent",
-     "Isha": "silent"
+     "Fajr": "adhan",
+     "Dhuhr": "adhan",
+     "Asr": "adhan",
+     "Maghrib": "adhan",
+     "Isha": "adhan"
     },
     "adhanStyle": "voice",
     "muezzin": "cairo_abdulbasit",
@@ -2219,11 +2219,11 @@
    },
    "prefs": {
     "prayers": {
-     "Fajr": "silent",
-     "Dhuhr": "silent",
-     "Asr": "silent",
-     "Maghrib": "silent",
-     "Isha": "silent"
+     "Fajr": "adhan",
+     "Dhuhr": "adhan",
+     "Asr": "adhan",
+     "Maghrib": "adhan",
+     "Isha": "adhan"
     },
     "adhanStyle": "voice",
     "muezzin": "cairo_abdulbasit",
@@ -2276,11 +2276,11 @@
    },
    "prefs": {
     "prayers": {
-     "Fajr": "silent",
-     "Dhuhr": "silent",
-     "Asr": "silent",
-     "Maghrib": "silent",
-     "Isha": "silent"
+     "Fajr": "adhan",
+     "Dhuhr": "adhan",
+     "Asr": "adhan",
+     "Maghrib": "adhan",
+     "Isha": "adhan"
     },
     "adhanStyle": "voice",
     "muezzin": "cairo_abdulbasit",

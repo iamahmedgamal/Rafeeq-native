@@ -38,11 +38,12 @@ object NotifPrefsStore {
     private val HHMM = Regex("^([01]\\d|2[0-3]):[0-5]\\d$")
     private val STATES = setOf("sound", "silent", "off")
     /**
-     * The five prayers notify from the first launch, **without the adhan recording** (main, 20 Dec, from Ahmed's own
-     * words: shipping the adhan as the default was a wrong call). «silent» is a notification with no adhan audio; the
-     * person turns the sound on in «الإشعارات». The adhan stays a choice, never the default.
+     * The five prayers notify from the first launch with **the app's own voice announcement for that prayer**
+     * (`prayer_fajr.mp3` … `prayer_isha.mp3`, «حان الآن موعد أذان الفجر»), not the phone's default tone and not
+     * silence (main, 20 Dec, from Ahmed's own words). A recording (`ahmed_al_imadi` …) is a choice the person makes;
+     * `AdhanChoice()` starts with none.
      */
-    val DEFAULT_PRAYERS = PRAYER_KEYS.associateWith { "silent" }
+    val DEFAULT_PRAYERS = PRAYER_KEYS.associateWith { "adhan" }
 
     private fun truthy(v: Any?) = when (v) { null, JSONObject.NULL -> false; is Boolean -> v; is Number -> v.toDouble() != 0.0 && !v.toDouble().isNaN(); is String -> v.isNotEmpty(); else -> true }
     private fun str(j: JSONObject?, k: String): String? = (j?.opt(k) as? String)
@@ -123,7 +124,7 @@ fun NotifPrefs.withAllPrayersOff() = copy(prayers = NotifPrefsStore.PRAYER_KEYS.
 fun NotifPrefs.withAllPrayersOn() = copy(prayers = NotifPrefsStore.PRAYER_KEYS.associateWith { "adhan" })
 
 /** True while any prayer would actually make a sound, which is what the one-tap control acts on. */
-fun NotifPrefs.anyPrayerAudible() = NotifPrefsStore.PRAYER_KEYS.any { (prayers[it] ?: "silent") != "off" }
+fun NotifPrefs.anyPrayerAudible() = NotifPrefsStore.PRAYER_KEYS.any { (prayers[it] ?: "adhan") != "off" }
 /** Choosing a state for the fasting advice also turns the fasting reminder flag on unless it is off. */
 fun NotifPrefs.withSmart(key: String, mode: String) = copy(
     smart = smart + (key to mode),

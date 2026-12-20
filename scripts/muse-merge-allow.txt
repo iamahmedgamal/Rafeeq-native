@@ -801,3 +801,8 @@ app/src/test/java/eg/rafeeq/app/profile/AdhanDefaultTest.kt  # تستات الد
 app/src/test/resources/notif_cases.json  # الديفولت الجديد (صامت) + مفتاح الشريحة الجديد
 app/src/test/resources/i18n/transitservices-keys.txt  # الديفولت الجديد (صامت) + مفتاح الشريحة الجديد
 app/src/main/java/eg/rafeeq/app/transit/ui/TransitCatalogScreens.kt  # الميكروباص: مفيش قراءة سعر خالص — السطر بيقول إنها غير موثقة وخلاص
+app/src/main/java/eg/rafeeq/app/profile/NotifPrefs.kt  # الأذان: الديفولت صوت صلاة التطبيق نفسه (prayer_*.mp3) مش صامت ومش نغمة الجهاز
+app/src/main/java/eg/rafeeq/app/profile/NotifSheet.kt  # الأذان: الديفولت صوت صلاة التطبيق نفسه (prayer_*.mp3) مش صامت ومش نغمة الجهاز
+app/src/main/java/eg/rafeeq/app/notif/PrayerScheduler.kt  # الأذان: الديفولت صوت صلاة التطبيق نفسه (prayer_*.mp3) مش صامت ومش نغمة الجهاز
+app/src/test/java/eg/rafeeq/app/profile/AdhanDefaultTest.kt  # الأذان: الديفولت صوت صلاة التطبيق نفسه (prayer_*.mp3) مش صامت ومش نغمة الجهاز
+app/src/test/resources/notif_cases.json  # الأذان: الديفولت صوت صلاة التطبيق نفسه (prayer_*.mp3) مش صامت ومش نغمة الجهاز
