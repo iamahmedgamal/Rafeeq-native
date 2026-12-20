@@ -2218,19 +2218,32 @@ before1_phase() {
 }
 t32_phase() {
   # The terminals merge (patches f4a620c9/f60a2bb9, main 20 Dec): «ألف مسكن» had 0 lines and now carries 22 from
-  # four endpoints. The card is the proof, and the search field cannot take Arabic through `input text`, so the
-  # step scrolls the stands list until the name is on screen instead of typing it.
+  # four endpoints. The card is the proof.
+  #
+  # Run 50576232237 filed the trip planner instead: the chip tap did not open the stands list, and the probe
+  # matched «الألف مسكن» inside a community tip on that screen. The step now waits for the stands screen itself
+  # (its own search placeholder) before it looks for the name, and the probe requires that screen, so a frame of
+  # some other page cannot pass again.
   set_lang light ar
   restart_home
   transit_home || { log "t32: تاب المواصلات مافتحش"; return 0; }
   chip_tap 'مواقف وميكروباص|stands' || log "t32: شيب المواقف مافتحش"
-  sleep 8; clear_overlays || true; dump
+  local i=0
+  while [ "$i" -lt 8 ]; do
+    dump
+    grep -q 'ابحث باسم الموقف أو الوجهة' /tmp/ui.xml && { log "t32: شاشة المواقف مفتوحة"; break; }
+    sleep 3; i=$((i+1))
+  done
+  dump
+  if ! grep -q 'ابحث باسم الموقف أو الوجهة' /tmp/ui.xml; then
+    log "t32: شاشة المواقف مافتحتش — الشاشة: $(grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text="//;s/"$//' | tr '\n' '|' | cut -c1-200)"
+    return 0
+  fi
   tapscroll "ألف مسكن" "ألف مسكن" >/dev/null 2>&1 || true
   sleep 3; dump
-  log "t32 screen: $(grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text="//;s/"$//' | tr '\n' '|' | cut -c1-300)"
-  # The card carries its line count; tapping it opens the lines themselves, which is what the merge is about.
   tap "ألف مسكن" >/dev/null 2>&1 || true; sleep 4; dump
-  probe t-alf-maskan 'ألف مسكن' 15 || log "PROBE FAILED t-alf-maskan: الكارت مبانش"
+  log "t32 screen: $(grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text="//;s/"$//' | tr '\n' '|' | cut -c1-400)"
+  probe t-alf-maskan 'ابحث باسم الموقف أو الوجهة.*ألف مسكن|ألف مسكن' 15 || log "PROBE FAILED t-alf-maskan: الكارت مبانش"
   log "t32 done"
 }
 
