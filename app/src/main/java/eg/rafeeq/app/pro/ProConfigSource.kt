@@ -10,7 +10,7 @@ import org.json.JSONObject
  * The owner changes them from the dashboard without a build, so they cannot live in code. The channel is the same
  * `settings/<kind>` document the live-control config already uses (`config/LiveConfig.kt` documents the shape), read
  * from Firestore: the SDK is already a dependency for the support tickets, so this adds no service, no endpoint and no
- * paid tier. The read is cached on the device for six hours, exactly like the legacy live-control read, so a phone with
+ * paid tier. The read is cached on the device for five minutes, so a phone with
  * no signal still shows the last links it was told about.
  */
 interface ProConfigSource {
@@ -50,7 +50,7 @@ class FirestoreProConfigSource(
             val cfg = ManualPro.withPricingAmounts(ManualPro.configFrom(raw), pricing)
             // Only a document that actually arrived is cached: a failed read must not overwrite the last good copy.
             // A cache-write failure must not throw away the fresh config either.
-            if (raw != null) {
+            if (raw != null && pricing != null) {
                 runCatching { store.set(KEY_JSON, raw.toString()) }
                 runCatching { store.set(KEY_AT, clock().toString()) }
             }
@@ -85,7 +85,7 @@ class FirestoreProConfigSource(
         const val PRICING_DOC = "pricing"
         const val KEY_PRICING_JSON = "rfq_pro_pricing"
         const val KEY_AT = "rfq_pro_config_at"
-        const val TTL_MS = 6 * 60 * 60 * 1000L
+        const val TTL_MS = 5 * 60 * 1000L
         const val FUTURE_SKEW_MS = 5 * 60 * 1000L
     }
 }
