@@ -112,8 +112,8 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
     var amount by rememberSaveable { mutableStateOf("") }
     var category by rememberSaveable { mutableStateOf("food") }
     var note by rememberSaveable { mutableStateOf("") }
-    var dateIso by remember { mutableStateOf(todayKey) }
-    var dateText by remember { mutableStateOf(WorshipDateFormat.isoToDmy(todayKey)) }
+    var dateIso by rememberSaveable { mutableStateOf(todayKey) }
+    var dateText by rememberSaveable { mutableStateOf(WorshipDateFormat.isoToDmy(todayKey)) }
     var editingId by rememberSaveable { mutableStateOf("") }
     var error by rememberSaveable { mutableStateOf("") }
     var saved by rememberSaveable { mutableStateOf("") }
@@ -124,10 +124,10 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
     LaunchedEffect(startAdd) { if (startAdd) amountFocus.requestFocus() }
 
     val period = ExpensesLog.periodFor(todayKey, startDay)
-    val sum = ExpensesLog.summarize(rows, period, todayKey)
+    val sum = remember(rows, period, todayKey) { ExpensesLog.summarize(rows, period, todayKey) }
     val lastDay = period?.let { periodEndMinusOne(it.end) } ?: ""
     val maxCat = sum.cats.firstOrNull()?.total ?: 1.0
-    val daily = ExpensesLog.dailyTotals(rows, todayKey)
+    val daily = remember(rows, todayKey) { ExpensesLog.dailyTotals(rows, todayKey) }
     val maxDaily = daily.maxOfOrNull { it.total }?.takeIf { it > 0 } ?: 1.0
     val elapsedDays = period?.let {
         (java.time.LocalDate.parse(todayKey).toEpochDay() - java.time.LocalDate.parse(it.start).toEpochDay() + 1)

@@ -317,18 +317,9 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
         val progress = state.progress
         if (next != null && progress != null) {
             val urgent = progress.minsLeft <= 15
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    next.label, fontSize = RafeeqType.title, fontWeight = FontWeight.Bold,
-                    color = onInk(), modifier = Modifier.weight(1f), maxLines = 1, softWrap = false,
-                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
-                )
-                // Worship.jsx:1239: the countdown itself turns amber inside the last quarter hour, not only the bar.
-                Text(
-                    WorshipDateFormat.remainingAr(progress.minsLeft), fontSize = RafeeqType.title, fontWeight = FontWeight.Bold,
-                    color = if (urgent) p.warning else onAccent(), maxLines = 1, softWrap = false
-                )
-            }
+            // Keep the timer in a child composition so the 1-second tick cannot
+            // invalidate location, calendar, scheduling or the rest of the list.
+            NextPrayerClock(next.label, next.at.toEpochMilli(), urgent, onElapsed = { tick++ }) { services.clock().toEpochMilli() }
             // The shared bar, same as the home prayer card: gold fills with
             // the time already gone (pct), Mint is what is left.
             PrayerProgressBar(
@@ -657,9 +648,9 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
                 // next prayer was ExtraBold against SemiBold/Bold, so the
                 // "different" row moved through the day). The next prayer is
                 // marked by its background and accent colour only.
-                Text(label, Modifier.weight(1f), fontSize = RafeeqType.title, lineHeight = RafeeqType.lineHeight(RafeeqType.title), fontWeight = FontWeight.Bold, color = onInk(), maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                Text(label, Modifier.weight(1f), fontSize = RafeeqType.title, lineHeight = RafeeqType.lineHeight(RafeeqType.title), fontWeight = FontWeight.SemiBold, color = onInk())
                 val shown = PrayerCalendar.formatPrayerTime(time, key = key)
-                if (shown != "\u2014") Text(shown, fontSize = RafeeqType.title, lineHeight = RafeeqType.lineHeight(RafeeqType.title), fontWeight = FontWeight.Bold, color = if (isNext) onAccent() else onInk(), maxLines = 1, softWrap = false)
+                if (shown != "\u2014") Text(shown, fontSize = RafeeqType.title, lineHeight = RafeeqType.lineHeight(RafeeqType.title), fontWeight = FontWeight.SemiBold, color = if (isNext) onAccent() else onInk())
             }
         }
     }
@@ -1242,4 +1233,33 @@ internal fun normalizeArabicSearch(text: String): String {
         }
     }
     return out.toString().trim()
+}
+
+@Composable
+private fun NextPrayerClock(label: String, target: Long, urgent: Boolean, onElapsed: () -> Unit, clock: () -> Long) {
+    val p = LocalRafeeq.current
+    val now = eg.rafeeq.app.ui.home.homeClock(1_000L, clock)
+    LaunchedEffect(target, now >= target) { if (now >= target) onElapsed() }
+    val timer = eg.rafeeq.app.ui.home.HomeTime.countdown(now, target).padStart(8, '0')
+    val name: @Composable () -> Unit = {
+        Text(label, fontSize = RafeeqType.heading, fontWeight = FontWeight.Bold, color = onInk())
+    }
+    val time: @Composable () -> Unit = {
+        Text(timer, fontSize = RafeeqType.heading, fontWeight = FontWeight.SemiBold,
+            color = if (urgent) p.warning else onAccent(),
+            style = androidx.compose.ui.text.TextStyle(
+                textDirection = androidx.compose.ui.text.style.TextDirection.Ltr,
+                fontFeatureSettings = "tnum",
+            ))
+    }
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        if (maxWidth.value < 290f * androidx.compose.ui.platform.LocalDensity.current.fontScale) {
+            Column(Modifier.fillMaxWidth()) { name(); time() }
+        } else {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.weight(1f)) { name() }
+                time()
+            }
+        }
+    }
 }

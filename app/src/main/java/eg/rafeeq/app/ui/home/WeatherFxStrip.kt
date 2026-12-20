@@ -45,45 +45,44 @@ fun WeatherFxStrip(weather: WeatherNow?, usdRate: Double?, abroadActive: Boolean
     val dark = LocalIsDark.current
     val ink = if (dark) p.paper else p.ink
     val fxColor = if (dark) p.mint else p.brand
-    // 48dp, not 34 (Muse, 2026-12-19: «شريط طقس/دولار ~40dp رغم أن الدولار يفتح سفر وفلوس»): the strip is the
-    // only door to the Abroad screen and to the prayer place, and both its ends were 34dp tall — under the
-    // grid's 48dp target. The row takes the target height and each end fills it, so the two doors are the size
-    // of a door; the type inside is unchanged.
-    Row(
-        Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = RafeeqSpacing.xs),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween
-    ) {
-        // No real reading, no weather end: a blank city/label is missing data,
-        // not a place to print next to a degree figure. The local val also
-        // smart-casts for the row below (a delegated state prop would not).
-        val shownWeather = weather?.takeIf { it.city.isNotBlank() && it.label.isNotBlank() }
-        // The strip shows the city alone, not «مصر · القاهرة»: with the country
-        // prefix the weather end ran out of room on a 390dp screen and the
-        // condition ellipsised («سماء صافـ..», 2026-12-17 screenshot). The
-        // country is already known to the person reading their own city, and
-        // dropping it frees ~45dp so «القاهرة 15° سماء صافية» and the dollar
-        // rate both fit whole. Ellipsis stays only as a last resort for very
-        // long city names / enlarged fonts.
-        // City and condition go through the dictionary: the weather source
-        // stores Arabic («القاهرة» / «سماء صافية») and the English strip
-        // showed them raw and clipped (2026-12-17). A name outside the
-        // dictionary no longer stays as-is — WeatherLatin falls back to a
-        // known English name or Latin transliteration, so no governorate
-        // or city can print Arabic in English (2026-12-18). The dollar
-        // line is short in English ($1 = … EGP) so both ends fit whole
-        // even at 320dp.
-        val cityShort = shownWeather?.city?.substringAfterLast('·')?.trim()?.takeIf { it.isNotBlank() }
-        val english = Strings.lang == "en"
-        if (shownWeather != null && cityShort != null) Row(Modifier.weight(1f, fill = false).heightIn(min = 48.dp).clip(RoundedCornerShape(8.dp)).clickable(onClick = onPlace).padding(vertical = 2.dp),
-            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            Icon(painterResource(R.drawable.lucide_cloud_sun), null, tint = p.brandText, modifier = Modifier.size(14.dp))
-            Text("${WeatherLatin.display(cityShort, english) { HomeProfileChrome.tr(it) }} ${shownWeather.tempC}° ${WeatherLatin.display(shownWeather.label, english) { HomeProfileChrome.tr(it) }}" + if (shownWeather.stale) HomeProfileChrome.tr(" · آخر قراءة") else "", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        } else Spacer(Modifier.weight(1f))
-        val fxLabel = ExchangeDisplay.rateLabel(usdRate)
-        Row(Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(8.dp)).clickable(onClick = onFx).padding(horizontal = RafeeqSpacing.xs, vertical = 2.dp),
-            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
-            Text(dollarLine(fxLabel, usdUpdatedAt),
-                fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = if (fxLabel.isNotEmpty()) fxColor else ink.copy(alpha = 0.55f), maxLines = 1, softWrap = false)
+    val entry = weather?.takeIf { it.city.isNotBlank() && it.label.isNotBlank() }
+    val city = entry?.city?.substringAfterLast('·')?.trim()?.takeIf { it.isNotBlank() }
+    val english = Strings.lang == "en"
+    val fxLabel = ExchangeDisplay.rateLabel(usdRate)
+    val rate = dollarLine(fxLabel, usdUpdatedAt)
+    val weatherCell: @Composable (Modifier) -> Unit = { cell ->
+        if (entry != null && city != null) {
+            Row(cell.heightIn(min = 48.dp).clip(RoundedCornerShape(8.dp)).clickable(onClick = onPlace),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                Icon(painterResource(R.drawable.lucide_cloud_sun), null, tint = p.brandText, modifier = Modifier.size(16.dp))
+                val place = WeatherLatin.display(city, english) { HomeProfileChrome.tr(it) }
+                val condition = WeatherLatin.display(entry.label, english) { HomeProfileChrome.tr(it) }
+                Text("$place ${entry.tempC}° $condition" + if (entry.stale) HomeProfileChrome.tr(" · آخر قراءة") else "",
+                    fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                    fontWeight = FontWeight.Medium, color = ink)
+            }
+        }
+    }
+    val fxCell: @Composable () -> Unit = {
+        Box(Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(8.dp)).clickable(onClick = onFx)
+            .padding(horizontal = RafeeqSpacing.xs), contentAlignment = Alignment.Center) {
+            Text(rate, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                fontWeight = FontWeight.SemiBold, color = if (fxLabel.isNotEmpty()) fxColor else ink.copy(alpha = .80f))
+        }
+    }
+    BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = RafeeqSpacing.xs)) {
+        val scale = androidx.compose.ui.platform.LocalDensity.current.fontScale
+        if (maxWidth.value < 275f * scale.coerceAtLeast(1f)) {
+            Column(Modifier.fillMaxWidth()) {
+                weatherCell(Modifier.fillMaxWidth())
+                Box(Modifier.align(Alignment.End)) { fxCell() }
+            }
+        } else {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                if (entry != null && city != null) weatherCell(Modifier.weight(1f))
+                else Spacer(Modifier.weight(1f))
+                fxCell()
+            }
         }
     }
 }

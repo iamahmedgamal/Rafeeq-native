@@ -143,16 +143,34 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
             }
             // Ahmed: «اسأل مجرب» is a clear, prominent section people notice — whole card clickable, one line.
             if ("community" !in disabledTabs) AskMojarrabCard(onClick = { onOpen("community") })
-            // One row, two equal cards, 12dp apart, 104dp tall (Muse, 19 Dec): expenses and the vault are the same
-            // weight on the home, and neither is a hero. A disabled section keeps its place out of the row.
+            // Equal columns only where both controls can fit at the current font scale.
             val pair = buildList {
                 if ("expenses" !in disabledTabs) add("expenses")
                 if ("vault" !in disabledTabs) add("vault")
             }
-            if (pair.isNotEmpty()) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                if ("expenses" in pair) ExpensesHomeCard(expensesToday, onClick = { onOpen("expenses") }, onAdd = { onOpen("expenses:add") },
-                    modifier = Modifier.weight(1f).height(104.dp))
-                if ("vault" in pair) VaultHomeCard(onClick = { onOpen("vault") }, modifier = Modifier.weight(1f).height(104.dp))
+            if (pair.isNotEmpty()) BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val scale = androidx.compose.ui.platform.LocalDensity.current.fontScale
+                val stack = maxWidth.value < 360f * scale.coerceAtLeast(1f)
+                val expense: @Composable (Modifier) -> Unit = { cell ->
+                    ExpensesHomeCard(expensesToday, onClick = { onOpen("expenses") },
+                        onAdd = { onOpen("expenses:add") }, modifier = cell)
+                }
+                val vault: @Composable (Modifier) -> Unit = { cell ->
+                    VaultHomeCard(onClick = { onOpen("vault") }, modifier = cell)
+                }
+                if (stack || pair.size == 1) {
+                    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
+                        val full = Modifier.fillMaxWidth().heightIn(min = 72.dp)
+                        if ("expenses" in pair) expense(full)
+                        if ("vault" in pair) vault(full)
+                    }
+                } else {
+                    Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        val cell = Modifier.weight(1f).heightIn(min = 104.dp).fillMaxHeight()
+                        expense(cell)
+                        vault(cell)
+                    }
+                }
             }
             if (today.any && !edit) Surface(shape = RoundedCornerShape(FusionTokens.panelRadius), color = p.cardSurface,
                 border = BorderStroke(1.dp, if (dark) p.nightLine else p.line), modifier = Modifier.fillMaxWidth()) {
@@ -282,31 +300,19 @@ fun ExpensesHomeCard(total: String?, onClick: () -> Unit, onAdd: () -> Unit = on
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
     Row(modifier.clip(RoundedCornerShape(FusionTokens.panelRadius)).background(p.cardSurface)
-        .border(BorderStroke(1.dp, if (dark) p.nightLine else p.line), RoundedCornerShape(FusionTokens.panelRadius))
+        .border(BorderStroke(1.dp, (if (dark) p.nightLine else p.line).copy(alpha = .58f)), RoundedCornerShape(FusionTokens.panelRadius))
         .clickable(onClick = onClick).semantics { contentDescription = HomeProfileChrome.tr("المصروفات") }
         .padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.md),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
         Column(Modifier.weight(1f)) {
-            // Half the screen is not the width these two labels were written for: «مصروفات النهارده» and «لسه مفيش
-            // مصروفات» were cut mid-word in the two-card row (shot 60-home, 19 Dec). The card says «مصروفات» and the
-            // value wraps to two lines instead of ellipsising, which is the part a person reads.
-            // The number is TODAY's total — the same figure «مصروفاتي» labels «النهارده» (review, 19 Dec: the home
-            // card said only «مصروفات», so the same number read as two different things on two screens).
-            // Wrapping, not ellipsis (shot 60-home, 19 Dec): the card is half the screen, and one line gave
-            // «مصروفات النها…» over «لسه مفيش م…» - two labels cut mid-word in the card a person opens most.
-            // One short word, one line (main, 19 Dec): the card is a fixed 104dp, so a label that wraps eats
-            // the height the number needs. «مصروفات النهارده» became «مصروفات النها…», then two wrapped lines
-            // and a value cut to «لسه / مفي…». The card says «مصروفات»; «النهارده» is the figure's meaning and
-            // the expenses screen states it.
-            Text(HomeProfileChrome.tr("مصروفات"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Medium, color = p.mutedText, maxLines = 1)
+            // A narrow viewport gets the full-width variant above.
+            Text(HomeProfileChrome.tr("مصروفات"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Medium, color = p.mutedText)
             val figure = total?.takeIf { it.isNotBlank() }?.takeUnless { t -> Regex("[0-9]+(?:\\.[0-9]+)?").find(t.map { c -> when { c in '٠'..'٩' -> '0' + (c - '٠'); c == '٫' -> '.'; else -> c } }.joinToString(""))?.value?.toDoubleOrNull() == 0.0 }
-            // The empty state is a sentence, not a number: it is drawn at body size so it fits the same 104dp
-            // card the number uses at title size, instead of being cut at the card's edge (main, 19 Dec).
             Text(
                 figure ?: HomeProfileChrome.tr("لسه مفيش مصروفات"),
                 fontSize = if (figure == null) RafeeqType.body else RafeeqType.title,
                 lineHeight = RafeeqType.lineHeight(if (figure == null) RafeeqType.body else RafeeqType.title),
-                fontWeight = FontWeight.Bold, color = if (dark) Color.White else p.nile, maxLines = 2,
+                fontWeight = if (figure == null) FontWeight.Medium else FontWeight.Bold, color = if (dark) Color.White else p.nile,
             )
         }
         // 44dp visual (radius 14, matching the 40dp icon tiles' family)
@@ -327,7 +333,7 @@ fun VaultHomeCard(onClick: () -> Unit, modifier: Modifier = Modifier) {
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
     Row(modifier.clip(RoundedCornerShape(FusionTokens.panelRadius)).background(p.cardSurface)
-        .border(BorderStroke(1.dp, if (dark) p.nightLine else p.line), RoundedCornerShape(FusionTokens.panelRadius))
+        .border(BorderStroke(1.dp, (if (dark) p.nightLine else p.line).copy(alpha = .58f)), RoundedCornerShape(FusionTokens.panelRadius))
         .clickable(onClick = onClick).semantics { contentDescription = HomeProfileChrome.tr("الخزنة") }
         // Full width, 16dp both sides, no side lane for the FAB (Ahmed,
         // 2026-12-18: «مش عايز زحزحة والعرض يكون كامل»): the only FAB

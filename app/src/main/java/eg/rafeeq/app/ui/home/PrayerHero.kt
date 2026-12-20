@@ -21,6 +21,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
@@ -45,15 +46,8 @@ import eg.rafeeq.app.worship.WorshipHelpers
 /**
  * Prayer card on the licensed Al-Azhar night photograph
  * (drawable-nodpi/al_azhar_night.jpg; provenance in assets/licenses).
- * Darkening is Nile #123F46 at 20% top to 68% bottom so the white timer
- * and live line keep their margin over the lit minarets. The time capsule
- * is white with Nile text. The progress bar is two solid segments, never a
- * thin line with a dot: Afternoon Sun #F4B942 fills with the time already gone (it grows from
- * the start edge) and Mint #BDE5D9 is the time still left, split by
- * a 3dp gap so both parts read at a glance over the photograph. Content
- * sums to ~130dp at one live line (16 + 52 row + 8 + 6 bar + 8 + 28 live
- * line + 12); the 140dp minimum keeps a small breathing margin instead
- * of the old 154dp floor that left a ~24dp void under the live line. A
+ * A dark Nile scrim protects text over dashboard photos. The spoken countdown
+ * stays in the current language. The visual clock gets an independent line. A
  * two-line live line and the Ramadan line grow the card instead of
  * truncating. Aspect: the agreed photo crop is 1200x498 (2.41:1), but
  * the card's height is content-governed, so its ratio varies with width
@@ -121,10 +115,8 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
           Modifier.matchParentSize().background(
               Brush.verticalGradient(
                   listOf(
-                      // 20% -> 68%, as documented above: 8% -> 42% left
-                      // the white timer washing out over lit minarets.
-                      Color(0xFF123F46).copy(alpha = 0.20f),
-                      Color(0xFF123F46).copy(alpha = 0.68f),
+                      Color(0xFF041C22).copy(alpha = 0.56f),
+                      Color(0xFF041C22).copy(alpha = 0.77f),
                   )
               )
           )
@@ -141,47 +133,44 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
             val nowMs = homeClock(1000L) { System.currentTimeMillis() }
             val target = next.at.toEpochMilli()
             val timer = HomeCountdown.words(nowMs, target)
-            val scale = androidx.compose.ui.platform.LocalDensity.current.fontScale
+            val nextTime = PrayerCalendar.formatPrayerTime(next.time, key = next.key).let { raw ->
+                if (raw != "—" && state != null && next.dateKey != state.todayKey)
+                    HomeProfileChrome.tr("بكرة {it}", mapOf("it" to raw)) else raw
+            }
+            val name: @Composable () -> Unit = {
+                Text(next.label, fontSize = RafeeqType.display, lineHeight = RafeeqType.lineHeight(RafeeqType.display),
+                    fontWeight = FontWeight.Bold, color = Color.White)
+            }
+            val appointment: @Composable () -> Unit = {
+                if (nextTime != "—") Text(nextTime, fontSize = RafeeqType.title,
+                    lineHeight = RafeeqType.lineHeight(RafeeqType.title), fontWeight = FontWeight.SemiBold,
+                    color = Color(0xFFFFD78A))
+            }
             BoxWithConstraints(Modifier.fillMaxWidth()) {
-                val stack = maxWidth.value < 300f * scale
-                val title: @Composable () -> Unit = {
-                    // One live line (Muse, 2026-12-19): the name, its time and the time left sit on one
-                    // baseline instead of three competing centres of attention.
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(next.label, fontSize = 24.sp, lineHeight = 34.sp, fontWeight = FontWeight.Bold, color = Color.White)
-                        // After Isha the next prayer is tomorrow's Fajr, a minute
-                        // later than today's row on the worship screen (05:11 vs
-                        // 05:10 in the sweep) — say «بكرة» so the two never read
-                        // as a disagreement about the same prayer.
-                        val nextTime = PrayerCalendar.formatPrayerTime(next.time, key = next.key).let { raw ->
-                            val it = raw
-                            if (it != "—" && state != null && next.dateKey != state.todayKey) HomeProfileChrome.tr("بكرة {it}", mapOf("it" to (it))) else it
-                        }
-                        if (nextTime != "—") Text(nextTime, fontSize = 14.sp, fontWeight = FontWeight.Bold,
-                            color = Color(0xFF123F46), modifier = Modifier.clip(RoundedCornerShape(16.dp))
-                                .background(Color(0xFFF4B942)).padding(horizontal = 10.dp, vertical = 3.dp))
-                        Text(
-                            timer,
-                            fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color(0xFFBDE5D9),
-                            // The countdown is the last thing in the row: without its own share of the width it ran
-                            // past the card's edge instead of wrapping or shortening (19 Dec screenshot).
-                            // Two lines, not one (shot 60-home, 19 Dec): «6 ساعات و25 دقيقة» came out «6 ساعات و25 دقي…»
-                            // beside the «بكرة 5:13 ص» chip. A countdown cut mid-word is worse than one that wraps.
-                            maxLines = 2,
-                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f, fill = false).semantics {
-                                contentDescription = HomeProfileChrome.tr("فاضل على صلاة {next_label} {timer}", mapOf("next_label" to (next.label), "timer" to (timer)))
-                            },
-                        )
+                val scale = androidx.compose.ui.platform.LocalDensity.current.fontScale
+                if (maxWidth.value < 270f * scale.coerceAtLeast(1f)) {
+                    Column(Modifier.fillMaxWidth()) { name(); appointment() }
+                } else {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween) {
+                        Box(Modifier.weight(1f)) { name() }
+                        Spacer(Modifier.width(8.dp))
+                        appointment()
                     }
                 }
-                if (stack) Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                    title()
-                } else Row(Modifier.fillMaxWidth().heightIn(min = 44.dp), verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Start) {
-                    title()
-                }
             }
+            Text(
+                HomeTime.countdown(nowMs, target).padStart(8, '0'),
+                fontSize = RafeeqType.heading, lineHeight = RafeeqType.lineHeight(RafeeqType.heading),
+                fontWeight = FontWeight.SemiBold, color = Color(0xFFBDE5D9),
+                style = androidx.compose.ui.text.TextStyle(
+                    textDirection = androidx.compose.ui.text.style.TextDirection.Ltr,
+                    fontFeatureSettings = "tnum",
+                ),
+                modifier = Modifier.clearAndSetSemantics {
+                    contentDescription = HomeProfileChrome.tr("فاضل على صلاة {next_label} {timer}", mapOf("next_label" to next.label, "timer" to timer))
+                },
+            )
             val fraction = HomeTime.remaining(nowMs, state.previousAt?.toEpochMilli(), target)
             Spacer(Modifier.height(8.dp))
             if (fraction != null) {

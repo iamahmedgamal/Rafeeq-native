@@ -858,3 +858,12 @@ app/src/test/resources/i18n/transitservices-keys.txt  # شيل ٥ مفاتيح �
 app/src/test/resources/fx_model.json  # بصمة البيانات في لوك ModelParity اتحركت مع transit_data.json (1fc88883…)
 app/src/test/java/eg/rafeeq/app/SweepDefectsGuardTest.kt  # الحارس بقى بيدوّر على TrainsScreenHost( مش () — النداء بقى بيمرّر header، والشرط الحقيقي (ارتفاع محدود) اتأكد بالـBox(weight)
 app/src/main/assets/data/transportPrices.index.json  # مزامنة مع الفهرس المنشور: صفوف الباصات اتغيّرت على الموقع (1180/1412) — البوابة بترفض بناء بيخالف المنشور
+app/src/main/java/eg/rafeeq/app/expenses/ui/ExpensesScreen.kt  # فرع مراجعة review/rafeeq20: حزمة تصميم خارجية (ChatGPT + أحمد) — مش على main
+app/src/main/java/eg/rafeeq/app/products/ui/ProductsScreen.kt  # فرع مراجعة review/rafeeq20
+app/src/main/java/eg/rafeeq/app/services/ui/ServicesScreen.kt  # فرع مراجعة review/rafeeq20
+app/src/main/java/eg/rafeeq/app/ui/fusion/Fusion.kt  # فرع مراجعة review/rafeeq20
+app/src/main/java/eg/rafeeq/app/ui/home/HomeScreen.kt  # فرع مراجعة review/rafeeq20
+app/src/main/java/eg/rafeeq/app/ui/home/PrayerHero.kt  # فرع مراجعة review/rafeeq20
+app/src/main/java/eg/rafeeq/app/ui/home/WeatherFxStrip.kt  # فرع مراجعة review/rafeeq20
+app/src/main/java/eg/rafeeq/app/vault/ui/VaultScreen.kt  # فرع مراجعة review/rafeeq20
+app/src/main/java/eg/rafeeq/app/worship/ui/WorshipScreen.kt  # فرع مراجعة review/rafeeq20

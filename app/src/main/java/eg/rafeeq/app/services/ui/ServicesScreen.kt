@@ -58,7 +58,6 @@ import eg.rafeeq.app.ui.kit.RfCard
 import eg.rafeeq.app.ui.kit.RfChip
 import eg.rafeeq.app.ui.kit.ScreenScaffold
 import eg.rafeeq.app.ui.kit.SectionTitle
-import eg.rafeeq.app.ui.fusion.FusionPanel
 import eg.rafeeq.app.ui.fusion.FusionTokens
 import eg.rafeeq.app.ui.theme.RafeeqSpacing
 import eg.rafeeq.app.ui.theme.RafeeqType
@@ -336,11 +335,11 @@ private fun ArabicSourceLabel(arabicKey: String) {
 @Composable
 private fun ServiceListCard(service: GovernmentService, onClick: () -> Unit) {
     val p = LocalRafeeq.current
-    // Fusion panel (radius 18, 16dp sides); the row keeps its uncapped text
+    // The directory row keeps its uncapped text
     // instead of FusionLineRow's 2-line ellipsis, which would cut long names.
     // No contentDescription: the merged panel already reads the name
     // inside it; a CD repeating it read the name twice.
-    FusionPanel(onClick = onClick) {
+    eg.rafeeq.app.ui.fusion.DirectoryEntry(onClick = onClick) {
         // Service names/offices are Arabic source content: the card reads
         // RTL in both languages, so text starts at the right and the
         // forward chevron points left at the end edge — never Arabic
@@ -349,9 +348,8 @@ private fun ServiceListCard(service: GovernmentService, onClick: () -> Unit) {
             androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Rtl,
         ) {
         Row(
-            // Panel + row together reach the Fusion 65dp row: the panel already
-            // pads md top and bottom, so the row itself needs the remainder.
-            Modifier.fillMaxWidth().heightIn(min = FusionTokens.rowMinHeight - RafeeqSpacing.md * 2),
+            // The shared row provides 8dp vertical padding on either side.
+            Modifier.fillMaxWidth().heightIn(min = FusionTokens.rowMinHeight - RafeeqSpacing.sm * 2),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -361,7 +359,7 @@ private fun ServiceListCard(service: GovernmentService, onClick: () -> Unit) {
                 // is required, and no badge means nobody has read it — never a guess dressed as a status.
                 val onlineRow = eg.rafeeq.app.services.ServiceOnline.of(androidx.compose.ui.platform.LocalContext.current, service.id)
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(service.name, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f, fill = false))
+                    Text(service.name, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f, fill = false))
                     OnlineBadge(onlineRow?.status)
                 }
                 // Polish (2026-12-10): the source title lived here — sources live only in
@@ -823,7 +821,7 @@ private fun ChecklistCard(
                     androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Rtl,
                 ) {
                     Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                        Text(service.name, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold)
+                        Text(service.name, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.SemiBold)
                         if (service.source.isNotBlank()) Text(
                             TransitServicesChrome.tr(service.source),
                             fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.mutedText,

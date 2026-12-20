@@ -69,7 +69,6 @@ import eg.rafeeq.app.ui.kit.MutedText
 import eg.rafeeq.app.ui.kit.RfCard
 import eg.rafeeq.app.ui.kit.RfButton
 import eg.rafeeq.app.ui.kit.RfChip
-import eg.rafeeq.app.ui.fusion.FusionPanel
 import eg.rafeeq.app.ui.fusion.FusionTokens
 import eg.rafeeq.app.ui.kit.ScreenScaffold
 import eg.rafeeq.app.ui.theme.LocalRafeeq
@@ -177,9 +176,7 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
     // from ProductLogic.matchesClassification (item 13). The old branch filtered
     // the remainder by hand here, so the chip could count a different set than
     // the list showed.
-    val results = remember(products, query, classification, category) {
-        ProductLogic.filter(products, query, classification, category)
-    }
+    // The all-products filter and its counts share the same search pass.
     // The number beside a filter is the size of the set that filter selects
     // under the current search and category (item 14: «الكل» printed the whole
     // catalogue while the search showed fewer). With no search this is the
@@ -187,7 +184,13 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
     val countBase = remember(products, query, category) {
         ProductLogic.filter(products, query, ProductLogic.CLASS_ALL, category)
     }
+    val results = remember(countBase, classification, products, query, category) {
+        if (classification == ProductLogic.CLASS_ALL) countBase
+        else ProductLogic.filter(products, query, classification, category)
+    }
     val filterListState = rememberLazyListState()
+    // Keep the catalogue position when a product detail replaces the list.
+    val directoryState = rememberLazyListState()
     val counts = remember(products) { ProductLogic.categoryCounts(products) }
 
     // bottomClearance = false: the LazyColumn's own 96dp contentPadding
@@ -203,6 +206,7 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
             return@ScreenScaffold
         }
         LazyColumn(
+            state = directoryState,
             modifier = Modifier.weight(1f).fillMaxWidth(),
             // No horizontal padding here: ScreenScaffold already insets its
             // content by RafeeqSpacing.lg (16dp) on both sides, like every
@@ -216,8 +220,8 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
                 // فوق نص»). Same formula the rest of the app uses, not a new number.
                 bottom = eg.rafeeq.app.ui.EdgeClearance.contentBottomClearanceDp(0f, 96f).dp,
             ),
-            // Fusion gap between list items.
-            verticalArrangement = Arrangement.spacedBy(FusionTokens.gap),
+            // Directory entries include their own inset and divider.
+            verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
         ) {
             item {
                 // Compact header (screenshot review 2026-12-18: the first
@@ -535,7 +539,7 @@ private fun productKey(product: Product): String =
  */
 @Composable
 private fun ProductCard(product: Product, onClick: () -> Unit) {
-    FusionPanel(onClick = onClick) {
+    eg.rafeeq.app.ui.fusion.DirectoryEntry(onClick = onClick) {
         Row(
             Modifier.fillMaxWidth().heightIn(min = FusionTokens.rowMinHeight),
             verticalAlignment = Alignment.CenterVertically,
@@ -550,8 +554,7 @@ private fun ProductCard(product: Product, onClick: () -> Unit) {
             ) {
                 Text(
                     ProductLogic.displayName(product.name), fontSize = RafeeqType.body,
-                    fontWeight = FontWeight.Bold, maxLines = 2,
-                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    fontWeight = FontWeight.SemiBold,
                     lineHeight = RafeeqType.lineHeight(RafeeqType.body),
                 )
                 val meta = listOfNotNull(
@@ -559,7 +562,7 @@ private fun ProductCard(product: Product, onClick: () -> Unit) {
                     ProductLogic.categoryLabel(product.category).takeIf { it.isNotBlank() }
                         ?.let { ProductsSearchAssistantChrome.tr(it) },
                     product.origin?.takeIf { it.isNotBlank() },
-                ).joinToString(" · ")
+                ).distinctBy { it.trim().lowercase() }.joinToString(" · ")
                 if (meta.isNotBlank()) {
                     MutedText(meta)
                 }

@@ -205,6 +205,9 @@ fun VaultScreen(
         } else if (!unlocked) {
             val current = meta
             if (current == null) {
+                // Only a new local vault needs confirmation. Never save this draft to a bundle.
+                var confirmation by remember { mutableStateOf("") }
+                val mismatch = confirmation.isNotEmpty() && confirmation.length >= pin.length && confirmation != pin
                 RfCard {
                     SectionTitle(VaultChrome.tr("الخزنة"))
                     // Explain the whole path before asking for a PIN: the old
@@ -228,18 +231,31 @@ fun VaultScreen(
                     MutedText(VaultChrome.tr("عيّن رقم سري للخزنة"))
                     OutlinedTextField(
                         value = pin,
-                        onValueChange = { pin = it.filter { ch -> ch.isDigit() }.take(12); error = "" },
+                        onValueChange = { pin = it.filter { ch -> ch.isDigit() }.take(12); confirmation = ""; error = "" },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
                         placeholder = { Text(VaultChrome.tr("6 أرقام على الأقل"), fontSize = RafeeqType.body) },
                         visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword)
                     )
+                    Spacer(Modifier.height(8.dp))
+                    OutlinedTextField(
+                        value = confirmation,
+                        onValueChange = { confirmation = it.filter { ch -> ch.isDigit() }.take(12); error = "" },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        enabled = pin.length >= 6,
+                        isError = mismatch,
+                        label = { Text(VaultChrome.tr("تأكيد الرقم")) },
+                        visualTransformation = PasswordVisualTransformation(),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword)
+                    )
+                    if (mismatch) Text(VaultChrome.tr("الرقمين مش زي بعض"), color = onAccent())
                     if (error.isNotEmpty()) {
                         Spacer(Modifier.height(6.dp))
                         Text(error, fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = onAccent())
                     }
                     Spacer(Modifier.height(8.dp))
-                    RfButton(VaultChrome.tr("فعّل القفل"), enabled = pin.length >= 6, modifier = Modifier.fillMaxWidth(), onClick = {
+                    RfButton(VaultChrome.tr("فعّل القفل"), enabled = pin.length >= 6 && pin == confirmation, modifier = Modifier.fillMaxWidth(), onClick = {
                         if (!Regex("^\\d{6,}$").matches(pin)) {
                             error = VaultChrome.tr("اختر رقم سري من 6 أرقام على الأقل")
                         } else {
@@ -250,6 +266,7 @@ fun VaultScreen(
                                 meta = created.second
                                 key = created.first
                                 unlocked = true
+                                confirmation = ""
                                 pin = ""
                                 error = ""
                             } catch (e: Exception) {

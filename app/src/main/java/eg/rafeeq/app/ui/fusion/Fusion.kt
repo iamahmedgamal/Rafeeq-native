@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
@@ -38,6 +39,7 @@ import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.RafeeqSpacing
 import eg.rafeeq.app.ui.theme.RafeeqType
+import eg.rafeeq.app.ui.theme.brandText
 import eg.rafeeq.app.ui.theme.mutedText
 import eg.rafeeq.app.ui.theme.onCardText
 import eg.rafeeq.app.ui.theme.rafeeqCard
@@ -91,7 +93,7 @@ fun FusionPanel(
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
     val shape = RoundedCornerShape(FusionTokens.panelRadius)
-    val border = BorderStroke(1.dp, if (dark) p.nightLine else p.line)
+    val border = BorderStroke(1.dp, (if (dark) p.nightLine else p.line).copy(alpha = .60f))
     val body: @Composable () -> Unit = {
         Column(
             Modifier.fillMaxWidth().padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.md),
@@ -140,8 +142,8 @@ fun FusionLineRow(
             // The operator's own line stays available to the reader and to TalkBack, but the eye lands on the times:
             // the card is a departure board first (spec: «خط الرحلة»).
             Text(
-                title, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
-                fontWeight = FontWeight.Bold, color = p.mutedText, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                title, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body),
+                fontWeight = FontWeight.SemiBold, color = p.onCardText,
             )
             if (!subtitle.isNullOrBlank()) Text(
                 subtitle, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
@@ -181,7 +183,7 @@ fun FusionTripCard(
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
     val shape = RoundedCornerShape(FusionTokens.ticketRadius)
-    val border = BorderStroke(1.dp, if (dark) p.nightLine else p.line)
+    val border = BorderStroke(1.dp, (if (dark) p.nightLine else p.line).copy(alpha = .60f))
     val body: @Composable () -> Unit = {
         Column(
             Modifier.fillMaxWidth().padding(RafeeqSpacing.lg),
@@ -191,41 +193,52 @@ fun FusionTripCard(
                 title, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body),
                 fontWeight = FontWeight.Bold, color = p.onCardText, maxLines = 2, overflow = TextOverflow.Ellipsis,
             )
-            // Both place columns share the width equally and ellipsize in
-            // it; the rail is a fixed 40dp between them. Unweighted columns
-            // let a long station name squeeze the rail to nothing and push
-            // the arrival column off the ticket at 320dp.
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Column(Modifier.weight(1f).widthIn(min = 72.dp)) {
-                    Text(
-                        startTime, fontSize = RafeeqType.heading, fontWeight = FontWeight.Bold, color = p.onCardText,
-                        maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    )
-                    Text(fromPlace, fontSize = RafeeqType.caption, color = p.mutedText, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
-                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                    if (!durationLabel.isNullOrBlank()) {
-                        Text(
-                            durationLabel, fontSize = RafeeqType.caption,
-                            lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
-                            color = p.mutedText, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                        )
+            // On narrow screens the route becomes a timetable, so both clock values
+            // and long station names stay readable even at large system text sizes.
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val scale = androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceAtLeast(1f)
+                if (maxWidth.value < 324f * scale || startTime.length > 7 || endTime.length > 7) {
+                    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
+                        Text(startTime, color = p.onCardText, fontSize = RafeeqType.heading, fontWeight = FontWeight.Bold)
+                        Text(fromPlace, color = p.mutedText, fontSize = RafeeqType.body)
+                        if (!durationLabel.isNullOrBlank()) {
+                            Text(durationLabel, color = p.brandText, fontSize = RafeeqType.caption)
+                        }
+                        Text(endTime, color = p.onCardText, fontSize = RafeeqType.heading, fontWeight = FontWeight.Bold)
+                        Text(toPlace, color = p.mutedText, fontSize = RafeeqType.body)
                     }
-                    Row(
-                        Modifier.fillMaxWidth().padding(horizontal = 2.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Box(Modifier.size(6.dp).clip(CircleShape).background(p.brand))
-                        Box(Modifier.weight(1f).height(2.dp).background(p.brand))
-                        Box(Modifier.size(6.dp).clip(CircleShape).background(p.brand))
+                } else {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Column(Modifier.weight(1f).widthIn(min = 72.dp)) {
+                            Text(
+                                startTime, fontSize = RafeeqType.heading, fontWeight = FontWeight.Bold, color = p.onCardText,
+                            )
+                            Text(fromPlace, fontSize = RafeeqType.caption, color = p.mutedText)
+                        }
+                        Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                            if (!durationLabel.isNullOrBlank()) {
+                                Text(
+                                    durationLabel, fontSize = RafeeqType.caption,
+                                    lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                                    color = p.mutedText,
+                                )
+                            }
+                            Row(
+                                Modifier.fillMaxWidth().padding(horizontal = 2.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Box(Modifier.size(6.dp).clip(CircleShape).background(p.brand))
+                                Box(Modifier.weight(1f).height(2.dp).background(p.brand))
+                                Box(Modifier.size(6.dp).clip(CircleShape).background(p.brand))
+                            }
+                        }
+                        Column(Modifier.weight(1f).widthIn(min = 72.dp)) {
+                            Text(
+                                endTime, fontSize = RafeeqType.heading, fontWeight = FontWeight.Bold, color = p.onCardText,
+                            )
+                            Text(toPlace, fontSize = RafeeqType.caption, color = p.mutedText)
+                        }
                     }
-                }
-                Column(Modifier.weight(1f).widthIn(min = 72.dp)) {
-                    Text(
-                        endTime, fontSize = RafeeqType.heading, fontWeight = FontWeight.Bold, color = p.onCardText,
-                        maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    )
-                    Text(toPlace, fontSize = RafeeqType.caption, color = p.mutedText, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -238,10 +251,10 @@ fun FusionTripCard(
                 Spacer(Modifier.size(RafeeqSpacing.xs))
                 Text(
                     statusLabel, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
-                    color = p.mutedText, modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis,
+                    color = p.mutedText, modifier = Modifier.weight(1f),
                 )
                 Spacer(Modifier.size(RafeeqSpacing.sm))
-                Text(priceLabel, fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = p.onCardText, maxLines = 1)
+                Text(priceLabel, fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = p.onCardText, modifier = Modifier.weight(0.8f, fill = false))
             }
         }
     }
@@ -270,4 +283,22 @@ internal fun modeIcon(mode: TripMode): Int = when (mode) {
     TripMode.COACH -> eg.rafeeq.app.R.drawable.lucide_bus
     TripMode.CITY_BUS -> eg.rafeeq.app.R.drawable.lucide_bus_front
     TripMode.METRO -> eg.rafeeq.app.R.drawable.lucide_tram_front
+}
+
+/** Open directory row. Keeps touch and TalkBack semantics without nesting another card. */
+@Composable
+fun DirectoryEntry(onClick: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+    val p = LocalRafeeq.current
+    Column(Modifier.fillMaxWidth()) {
+        Column(
+            Modifier.fillMaxWidth().heightIn(min = FusionTokens.minTarget)
+                .clip(RoundedCornerShape(12.dp))
+                .clickable(role = Role.Button, onClick = onClick)
+                .padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.sm),
+            content = content,
+        )
+        Box(Modifier.fillMaxWidth().height(1.dp).background(
+            (if (LocalIsDark.current) p.nightLine else p.line).copy(alpha = .64f)
+        ))
+    }
 }
