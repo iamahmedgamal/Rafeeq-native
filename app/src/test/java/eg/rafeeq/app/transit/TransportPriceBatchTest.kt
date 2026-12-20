@@ -201,6 +201,22 @@ class TransportPriceBatchTest {
         assertTrue(TransportPriceBatch.isFileName(probe.origin.file))
     }
 
+    @Test fun thePublishedCompleteVerdictReachesTheReader() {
+        // The publisher's own `complete` is carried as it stands (main, 20 Dec): 20 December is published as
+        // incomplete and 21 as complete, for both kinds. A note that argues otherwise, or a reader that turns the
+        // field into null, is the fault - the data is in the file.
+        val trains20 = index.trainSet("2026-12-20")
+        val trains21 = index.trainSet("2026-12-21")
+        assertNotNull(trains20)
+        assertNotNull(trains21)
+        assertEquals(false, trains20!!.complete)
+        assertEquals(true, trains21!!.complete)
+        val buses20 = index.busSets.firstOrNull { it.date == "2026-12-20" }
+        val buses21 = index.busSets.firstOrNull { it.date == "2026-12-21" }
+        if (buses20 != null) assertEquals(false, buses20.complete)
+        if (buses21 != null) assertEquals(true, buses21.complete)
+    }
+
     @Test fun theSnapshotKeyFollowsTheIndexBytes() {
         val a = TransportPriceBatch.key(indexText)
         assertEquals(a, TransportPriceBatch.key(indexText))
