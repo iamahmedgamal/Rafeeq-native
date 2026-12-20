@@ -175,7 +175,6 @@ private fun ServiceDirectory(catalog: List<GovernmentService>, services: AppServ
             Row(Modifier.fillMaxWidth().heightIn(min = FusionTokens.minTarget), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                     Text(TransitServicesChrome.tr("قائمة الأوراق"), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold)
-                    Text(TransitServicesChrome.tr("كل الأوراق والخطوات والرسوم في مكان واحد — علّم على اللي جهّزته."), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.mutedText)
                 }
                 Spacer(Modifier.width(RafeeqSpacing.sm))
                 Box(Modifier.size(FusionTokens.minTarget), contentAlignment = Alignment.Center) {

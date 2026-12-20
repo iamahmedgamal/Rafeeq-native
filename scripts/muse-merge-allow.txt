@@ -889,3 +889,5 @@ app/src/test/java/eg/rafeeq/app/products/BrandLogoPathTest.kt  # تيست للم
 scripts/muse-merge-guard.py  # الحارس نفسه كان بيقع على أي أصل ثنائي (git show webp → UnicodeDecodeError) — بقى يقرا بـerrors=replace، مفيش أي تخفيف للفحص
 app/src/main/java/eg/rafeeq/trains/TrainsScreens.kt  # شيل زر «حدد من الخريطة» من محطة القيام/النزول — قرار أحمد 21 Dec: البحث بالاسم كفاية
 app/src/test/java/eg/rafeeq/app/products/ProductImageLogicTest.kt  # الفحص اتحوّل من صور المنتج (اتشالت بقرار main) للوجوهات — نفس القاعدة: مفيش ملف يتيم ومفيش مرجع مقطوع
+app/src/main/java/eg/rafeeq/app/services/ui/ServicesScreen.kt  # شيل سطر بيعيد عنوان «قائمة الأوراق» ويشرح تشيك بوكس واضح
+app/src/main/java/eg/rafeeq/app/transit/ui/TransitScreen.kt  # شيل سبب داخلي (إعدادات الخادم) من حالة «افحص خط» — المستخدم مش عنده فعل

@@ -430,9 +430,6 @@ fun TrainsScreen(
                             MutedText(
                                 TransitServicesChrome.tr("مواعيدها من جدول السكة الحديد الرسمي. مفيش سعر ولا مقاعد ليها في رد الحجز، فمفيش رقم بنعرضه.")
                             )
-                            MutedText(
-                                TransitServicesChrome.tr("اللي تحت ده مواعيد من جدول اليوم بس، مش معروضة للبيع دلوقتي.")
-                            )
                         }
                     }
                 } else if (shown.isEmpty() && s.board.onSale.isNotEmpty()) {

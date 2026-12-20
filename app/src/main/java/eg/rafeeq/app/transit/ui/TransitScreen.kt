@@ -187,10 +187,9 @@ internal val TRANSIT_SUBS = TRANSIT_MAIN_SUBS + TRANSIT_SECONDARY_SUBS
                             canWrite = TransitWiringLogic.canWrite(user?.uid, user?.email)
                         )
                     } else {
-                        EmptyState(
-                            TransitServicesChrome.tr("افحص خط"),
-                            TransitServicesChrome.tr("اقتراح الخطوط مش متاح في النسخة دي لإن إعدادات الخادم مش موجودة فيها.")
-                        )
+                        // السطر اللي كان تحت العنوان («مش متاح لإن إعدادات الخادم مش موجودة») اتشال: سبب
+                        // داخلي، والمستخدم مش عنده فعل يعمله — العنوان لوحده بيقول الحالة (21 Dec).
+                        EmptyState(TransitServicesChrome.tr("افحص خط"))
                     }
                 }
                 "brt" -> BrtTab(repo, services.store)
