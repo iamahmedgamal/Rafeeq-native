@@ -9,6 +9,14 @@ OUT=${OUT:-shots}; PKG=eg.rafeeq.app
 mkdir -p "$OUT"
 # اللوج بيتكتب في ملف جوه مجلد اللقطات كمان: مخرجات سكربت الإيميوليتور مش بتوصل للوج بتاع
 # GitHub (رن 50168385709 طلع من غير سطر واحد من السكربت)، فمن غير الملف ده السبب بيبقى مجهول.
+# فشل بصوت عالي (main، 20 Dec): حارس بيرجع لازم يبقى أحمر بسبب مكتوب بالاسم في الأنوتيشن، مش سطر في
+# لوج بيعدّي. `hard_fail` بيكتب `::error::` (بيظهر على الرن) وبيوقف المرحلة — التصوير على شاشة غلط
+# بعد كده أسوأ من رن أحمر.
+hard_fail() { # hard_fail <what> <reason>
+  echo "::error::${1}: ${2}" >&2
+  log "HARD FAIL ${1}: ${2}"
+  exit 1
+}
 log() { echo "[wproof] $*"; [ -n "${OUT:-}" ] && printf '%s\n' "[wproof] $*" >> "$OUT/run.log" 2>/dev/null; true; }
 
 restart_home() {
@@ -31,7 +39,15 @@ restart_home() {
   done
   # Which activity is actually resumed after the relaunch — the log has to say whether the app came back or
   # the launcher did (19 Dec: five phases found the app drawer instead of the app).
-  log "resumed after restart: $(adb shell dumpsys activity activities 2>/dev/null | grep -iE 'mResumedActivity|topResumedActivity' | head -1 | tr -d '\r')"
+  local resumed
+  resumed=$(adb shell dumpsys activity activities 2>/dev/null | grep -iE 'mResumedActivity|topResumedActivity' | head -1 | tr -d '\r')
+  log "resumed after restart: $resumed"
+  # التطبيق مش في المقدمة يعني كل لقطة بعد كده بتصوّر اللانشر (main، 20 Dec — رن 50593338120 صوّر
+  # اللانشر وسمّاه فشل بروب). الفشل هنا بصوت عالي، والمرحلة ما بتكملش.
+  case "$resumed" in
+    *"$PKG"*) : ;;
+    *) hard_fail "restart_home" "التطبيق مش في المقدمة بعد إعادة التشغيل — الشاشة: $resumed" ;;
+  esac
   clear_overlays || true
 }
 
@@ -294,8 +310,8 @@ probe() { # probe <name> <regex> [<wait-seconds>] [<selected-tab-regex>]
         cp /tmp/texts-b.txt "$OUT/$name-text.txt"
         # اللقطة = ملف. شرط اتطابق من غير PNG على القرص يبقى فشل، مش نجاح.
         if [ ! -s "$OUT/$name.png" ]; then
-          log "PROBE PASSED BUT NO PNG $name: الملف مش مكتوب على القرص"
-          return 1
+          # حارس بيقول تمام والصورة مش موجودة أخطر من الأحمر (main، 20 Dec): الأخضر لازم يبقى دليل.
+          hard_fail "$name" "البروب نجح والـPNG مش مكتوب على القرص — مفيش دليل"
         fi
         log "probe $name ok (stable): $(head -c 200 "$OUT/$name-text.txt")"
         return 0
@@ -319,6 +335,7 @@ probe() { # probe <name> <regex> [<wait-seconds>] [<selected-tab-regex>]
   # الفشل بيطبع الشاشة اللي إحنا فيها فعلًا، عشان السبب يبقى مقروء من غير رن تاني.
   # الفشل بيسيب الشجرة كاملة والنص كامل، عشان السبب يتشخّص من غير رن تاني.
   keep "$name-failed"; texts > "$OUT/$name-failed-text.txt"
+  echo "::error::$name: مفيش /$want/ في الشجرة — الشاشة: $(head -c 300 "$OUT/$name-failed-text.txt")" >&2
   log "PROBE FAILED $name: مفيش /$want/ في الشجرة — مفيش ملف اتكتب | الشاشة: $(head -c 400 "$OUT/$name-failed-text.txt")"
   return 1
 }

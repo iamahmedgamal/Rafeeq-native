@@ -724,3 +724,4 @@ app/src/test/java/eg/rafeeq/app/AskFabRuleTest.kt  # نفس القرار: الت
 scripts/widgets-proof.sh  # 45-lrt-route: الحارس بيدوّر على العنوان مش على «جنيه» — تعريفة المونوريل مش معلنة بمصدر
 app/src/test/java/eg/rafeeq/app/ui/home/HomeRulesTest.kt  # نفس قرار ميوز: الزر ظاهر دايمًا، فالتست اللي كان بيثبت الإخفاء اتنقل مع القرار
 app/src/main/java/eg/rafeeq/trains/TrainsScreens.kt  # ورقة المحطة: سقف ارتفاع صريح للقايمة — الورقة بتقيس محتواها بارتفاع مفتوح، فالـweight مش بيقصّر والعنوان بيتزقّ برّه
+scripts/widgets-proof.sh  # hard_fail: restart_home بيفشل بصوت عالي لو التطبيق مش في المقدمة، وPNG ناقص/بروب فاشل بيكتب ::error:: ويوقف المرحلة
