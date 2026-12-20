@@ -2949,7 +2949,13 @@ LIST
     clear_overlays || true
     sleep 2
     dump
-    if [ "${how:-tap}" = "desc" ]; then tapdesc "$tile" >/dev/null 2>&1 || true; else open_tile "$tile" || true; fi
+    # The failure says which control was missing (main, 20 Dec): `|| true` let the shot fail later in probe with
+    # «الشاشة مافتحتش بالنص المتوقع» and nothing about the tile that was never found.
+    if [ "${how:-tap}" = "desc" ]; then
+      tapdesc "$tile" >/dev/null 2>&1 || log "PROBE FAILED $shot: العنصر بوصفه «$tile» مش موجود في الرئيسية"
+    else
+      open_tile "$tile" || log "PROBE FAILED $shot: مربّع «$tile» مش موجود في الرئيسية"
+    fi
     sleep 4; dump
     texts > "$OUT/$shot-tree.txt" 2>/dev/null || true
     probe "$shot" "$want" 12 || log "PROBE FAILED $shot: الشاشة مافتحتش بالنص المتوقع"
