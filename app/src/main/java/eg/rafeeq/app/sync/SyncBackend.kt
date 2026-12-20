@@ -27,6 +27,17 @@ interface SyncBackend {
 
     /** Stores [envelope] whole under [expectedUid] only. False when it could not. */
     suspend fun upload(docId: String, envelope: SyncEnvelope, expectedUid: String): Boolean
+
+    /**
+     * One small document that says when each sync document last changed, or null when it cannot be read.
+     * A pass reads this once instead of reading all nine documents (main, 20 Dec: nine reads every fifteen
+     * minutes for every open app was ~43k reads a day on its own). Null means "no index" — the pass then reads
+     * every document once, exactly as before, and writes the index at the end.
+     */
+    suspend fun meta(expectedUid: String): Map<String, Long>? = null
+
+    /** Records that [docId] changed at [updatedAt]. A write, not a read. */
+    suspend fun writeMeta(docId: String, updatedAt: Long, expectedUid: String): Boolean = false
 }
 
 /** No backend: signed out, or a build without google-services.json. Everything no-ops. */
@@ -35,6 +46,8 @@ object NoSyncBackend : SyncBackend {
     override val currentUid: String? = null
     override suspend fun download(docId: String, expectedUid: String): SyncEnvelope? = null
     override suspend fun upload(docId: String, envelope: SyncEnvelope, expectedUid: String): Boolean = false
+    override suspend fun meta(expectedUid: String): Map<String, Long>? = null
+    override suspend fun writeMeta(docId: String, updatedAt: Long, expectedUid: String): Boolean = false
 }
 
 class FirestoreSyncBackend(
@@ -57,6 +70,31 @@ class FirestoreSyncBackend(
     private fun docRef(uid: String, docId: String) =
         firestore.collection("users").document(uid)
             .collection(SyncDocs.COLLECTION).document(docId)
+
+    private fun metaRef(uid: String) =
+        firestore.collection("users").document(uid)
+            .collection(SyncDocs.COLLECTION).document(SyncDocs.META)
+
+    override suspend fun meta(expectedUid: String): Map<String, Long>? {
+        val uid = currentUid?.takeIf { it == expectedUid } ?: return null
+        return try {
+            val snap = metaRef(uid).get().await()
+            if (!snap.exists()) return null
+            SyncDocs.ALL.mapNotNull { id -> snap.getLong(id)?.let { id to it } }.toMap()
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    override suspend fun writeMeta(docId: String, updatedAt: Long, expectedUid: String): Boolean {
+        val uid = currentUid?.takeIf { it == expectedUid } ?: return false
+        return try {
+            metaRef(uid).set(mapOf(docId to updatedAt), com.google.firebase.firestore.SetOptions.merge()).await()
+            true
+        } catch (e: Exception) {
+            false
+        }
+    }
 
     override suspend fun download(docId: String, expectedUid: String): SyncEnvelope? {
         val uid = currentUid?.takeIf { it == expectedUid } ?: return null

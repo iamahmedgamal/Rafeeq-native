@@ -728,3 +728,6 @@ scripts/widgets-proof.sh  # hard_fail: restart_home بيفشل بصوت عالي
 scripts/widgets-proof.sh  # الضغطات البكسل اتشالت: التابات بالاسم (navtab) وبفشل بصوت عالي، وضغطة الصفحة بمركز محسوب من الجهاز
 app/src/main/java/eg/rafeeq/trains/TrainsScreens.kt  # عنوان ورقة المحطة: p.ink أغمق من سطح الورقة فالعنوان كان بيبان شريط باهت — بقى بلون محتوى الورقة زي باقي الأوراق
 app/src/main/java/eg/rafeeq/trains/TrainsScreens.kt  # ورقة المحطة: شيل الحشو العلوي الزيادة — المسافة تحت المقبض كانت 57dp بدل مسافة الورقة القياسية
+app/src/main/java/eg/rafeeq/app/sync/SyncBackend.kt  # فهرس المزامنة: قراءة واحدة تقول أي مستند اتغيّر، وكتابة عليه عند الرفع (قرار main، 20 Dec)
+app/src/main/java/eg/rafeeq/app/sync/SyncEngine.kt  # لفة المزامنة بقت قراءة فهرس واحدة + المستندات اللي اتغيّرت بس، مش ٧ قراءات كل لفة
+app/src/test/java/eg/rafeeq/app/sync/SyncReadsTest.kt  # بيعدّ القراءات: صفر مستندات لما مفيش جديد، وواحد لما واحد بس اتغيّر، و٧ لما مفيش فهرس

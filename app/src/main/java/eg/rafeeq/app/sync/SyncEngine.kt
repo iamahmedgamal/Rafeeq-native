@@ -99,13 +99,24 @@ class SyncEngine(
             return report
         }
         SyncOwner.bind(store, uid)
+        // One read says which documents changed on the server since this phone last saw them (main, 20 Dec).
+        // Null index = an account that has never written one: read every document once, as before, then write it.
+        val remoteStamps = try { backend.meta(uid) } catch (e: Exception) { null }
         val outcomes = LinkedHashMap<String, SyncAction>()
         for (docId in SyncDocs.ALL) {
             if (backend.currentUid != uid) {
                 outcomes[docId] = SyncAction.UNAVAILABLE
                 continue
             }
-            outcomes[docId] = syncDoc(docId, uid)
+            outcomes[docId] = syncDoc(docId, uid, remoteStamps?.get(docId))
+        }
+        if (remoteStamps == null) {
+            // Build the index from what this pass saw, so the next pass costs one read instead of nine.
+            val states = SyncMeta.load(store)
+            for (docId in SyncDocs.ALL) {
+                val stamp = states[docId]?.lastDownloadedAt ?: 0L
+                if (stamp > 0L) runCatching { backend.writeMeta(docId, stamp, uid) }
+            }
         }
         val report = SyncReport(outcomes, conflicts = passConflicts.toList())
         passConflicts.clear()
@@ -136,18 +147,25 @@ class SyncEngine(
         scope.coroutineContext[Job]?.cancel()
     }
 
-    private suspend fun syncDoc(docId: String, uid: String): SyncAction {
+    private suspend fun syncDoc(docId: String, uid: String, remoteStamp: Long? = null): SyncAction {
         val state = SyncMeta.load(store)[docId] ?: DocSyncState()
         val localPayload = try {
             SyncPayloads.build(docId, store, vaultDocs)
         } catch (e: Exception) {
             null
         }
-        val remote = try {
-            backend.download(docId, uid)
-        } catch (e: Exception) {
+        // The index already says nothing changed on the server since this phone's last download: skip the read.
+        // A stamp of 0 or null means unknown, and unknown is read.
+        val nothingNewRemote = remoteStamp != null && remoteStamp in 1..state.lastDownloadedAt
+        val remote = if (nothingNewRemote) {
             null
-        }?.takeIf { it.schemaVersion == SyncDocs.SCHEMA_VERSION && it.payload.isNotBlank() }
+        } else {
+            try {
+                backend.download(docId, uid)
+            } catch (e: Exception) {
+                null
+            }?.takeIf { it.schemaVersion == SyncDocs.SCHEMA_VERSION && it.payload.isNotBlank() }
+        }
 
         if (localPayload == null) {
             if (remote != null && remote.updatedAt > state.lastDownloadedAt) {
@@ -254,11 +272,15 @@ class SyncEngine(
     private suspend fun upload(docId: String, payload: String, uid: String): Boolean {
         if (backend.currentUid != uid) return false
         val envelope = SyncEnvelope(updatedAt = clock(), payload = payload)
-        return try {
+        val ok = try {
             backend.upload(docId, envelope, uid)
         } catch (e: Exception) {
             false
         }
+        // The index entry is written after the document, and only when the document landed: a stamp for a write
+        // that failed would hide a real change from every other device.
+        if (ok) runCatching { backend.writeMeta(docId, envelope.updatedAt, uid) }
+        return ok
     }
 
     /** Applies a downloaded envelope without marking anything dirty. */
