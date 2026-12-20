@@ -146,39 +146,16 @@ object FareDisplayLogic {
     }
 
     /**
-     * Stand (MICROBUS_HUBS) fare display. Only the 12 `fareConfirmed`
-     * hubs carry digit amounts, each with `verification.source` +
-     * `checkedAt` + `sourceNote`; the other 65 fare texts are
-     * «حسب التعريفة» (not an amount) and 7 hubs carry deliberately
-     * withheld amounts that must never print. The hub blob is never
-     * split per destination.
+     * Stand (MICROBUS_HUBS) fare display - locked shut on 20 December (Ahmed's own word).
+     *
+     * No microbus fare comes from us at all: not the governorate's tariff, not a computed average, and the data
+     * no longer carries a fare field to read. The function stays because a caller may still reach it, and the
+     * point of this body is that reaching it changes nothing: even handed a row with a confirmed amount and a
+     * source, it yields the sentence and never an amount. Removing the one call site is not the guard; this is.
+     *
+     * A test holds it: no input returns a microbus fare number.
      */
-    fun hubFare(hub: JMap): Display {
-        val fare = str(hub, "fare")
-        if (fare.isEmpty()) return Display(State.UNPUBLISHED, "الأجرة غير موثقة حالياً")
-        // A hub blob may mix «حسب التعريفة» for external lines with real
-        // internal amounts (Sheikh Zayed); only a fare that IS the phrase
-        // (or carries no digit at all) is not an amount.
-        if (fare == "حسب التعريفة" || fare.none { it.isDigit() }) {
-            return Display(State.UNVERIFIED, "الأجرة غير موثقة حالياً")
-        }
-        if (hub["fareWithheld"] != null) return Display(State.UNVERIFIED, "الأجرة غير موثقة حالياً")
-        @Suppress("UNCHECKED_CAST")
-        val ver = hub["verification"] as? JMap
-        val checkedAt = iso(if (ver != null) str(ver, "checkedAt") else "")
-        val sourceNote = if (ver != null) str(ver, "sourceNote") else ""
-        val source = if (ver != null) str(ver, "source") else ""
-        val sourceUrl = https(if (ver != null) str(ver, "sourceUrl") else "")
-        // The human-readable source is the note; the raw source code
-        // (e.g. cairoRegional) is an internal key, not a name to print.
-        val sourceName = sourceNote.ifEmpty { if (sourceUrl.isNotEmpty()) sourceHost(sourceUrl) else "" }
-        val verifiedAt = iso(str(hub, "fareVerifiedAt"))
-        if (verifiedAt.isNotEmpty() && sourceName.isNotEmpty()) {
-            return Display(State.VERIFIED, fare, sourceName, sourceUrl, verifiedAt, DateKind.REVIEW)
-        }
-        if (hub["fareConfirmed"] == true && checkedAt.isNotEmpty() && sourceName.isNotEmpty() && source.isNotEmpty()) {
-            return Display(State.DATED_SOURCE, fare, sourceName, sourceUrl, checkedAt, DateKind.READ)
-        }
-        return Display(State.UNVERIFIED, "الأجرة غير موثقة حالياً")
-    }
+    @Suppress("UNUSED_PARAMETER")
+    fun hubFare(hub: JMap): Display =
+        Display(State.UNPUBLISHED, "الأجرة غير موثقة حالياً")
 }

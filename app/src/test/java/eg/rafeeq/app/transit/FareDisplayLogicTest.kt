@@ -107,8 +107,11 @@ class FareDisplayLogicTest {
         assertFalse(tariff.printsAmount)
     }
 
-    @Test fun hubConfirmedFarePrintsWithSourceNoteAndCheckedDate() {
-        val hub = bus(
+    @Test fun noMicrobusStandFareEverPrints() {
+        // Ahmed, 20 Dec: no microbus fare comes from us at all. The data no longer carries a fare field, and the
+        // one call site is gone - but neither of those is the guard. This is: even handed the strongest row the
+        // old code would have printed (an amount, confirmed, sourced, dated), the function yields the sentence.
+        val confirmed = bus(
             "fare" to "تعريفة مارس 2026: بني سويف 80، المنيا 195",
             "fareConfirmed" to true,
             "verification" to linkedMapOf<String, Any?>(
@@ -119,38 +122,22 @@ class FareDisplayLogicTest {
                 "sourceUrl" to "https://lexporta.com/law/3050704/",
             ),
         )
-        val d = FareDisplayLogic.hubFare(hub)
-        assertEquals(FareDisplayLogic.State.DATED_SOURCE, d.state)
-        assertTrue(d.printsAmount)
-        assertTrue(d.sourceLine { it }.contains("قرار محافظ القاهرة"))
-        assertTrue(d.sourceLine { it }.contains("اتقرأت 2026-12-09"))
-    }
+        val locked = FareDisplayLogic.hubFare(confirmed)
+        assertEquals(FareDisplayLogic.State.UNPUBLISHED, locked.state)
+        assertFalse("a microbus fare must never print: ${locked.state}", locked.printsAmount)
 
-    @Test fun hubWithheldAndUnconfirmedAmountsNeverPrint() {
-        val withheld = FareDisplayLogic.hubFare(
-            bus(
-                "fare" to "حسب التعريفة",
-                "fareConfirmed" to false,
-                "fareWithheld" to linkedMapOf<String, Any?>("amounts" to "الجيزة 18"),
-                "verification" to linkedMapOf<String, Any?>(
-                    "source" to "elwatan", "checkedAt" to "2026-12-06",
-                ),
-            ),
+        // Whatever shape a row arrives in, the answer is the same sentence and never an amount.
+        val shapes = listOf(
+            bus("fare" to "حسب التعريفة", "fareConfirmed" to false),
+            bus("fare" to "الجيزة 18", "fareConfirmed" to true),
+            bus("fare" to "الجيزة 18", "fareConfirmed" to false, "verification" to linkedMapOf<String, Any?>("source" to "elwatan", "checkedAt" to "2026-12-06")),
+            bus("fare" to "حسب التعريفة", "fareWithheld" to linkedMapOf<String, Any?>("amounts" to "الجيزة 18")),
+            bus(),
         )
-        assertFalse(withheld.printsAmount)
-        // Digit amount without fareConfirmed → hidden, even with a source.
-        val unconfirmed = FareDisplayLogic.hubFare(
-            bus(
-                "fare" to "الجيزة 18",
-                "fareConfirmed" to false,
-                "verification" to linkedMapOf<String, Any?>(
-                    "source" to "elwatan",
-                    "checkedAt" to "2026-12-06",
-                    "sourceNote" to "خبر الوطن 10 مارس 2026",
-                ),
-            ),
-        )
-        assertEquals(FareDisplayLogic.State.UNVERIFIED, unconfirmed.state)
-        assertFalse(unconfirmed.printsAmount)
+        for (hub in shapes) {
+            val d = FareDisplayLogic.hubFare(hub)
+            assertFalse("a microbus fare must never print: ${d.state}", d.printsAmount)
+            assertEquals(FareDisplayLogic.State.UNPUBLISHED, d.state)
+        }
     }
 }

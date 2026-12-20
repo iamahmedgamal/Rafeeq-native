@@ -815,3 +815,6 @@ app/build.gradle.kts  # versionCode للموقع 461: ترقية playVersionCode
 app/src/main/java/eg/rafeeq/app/core/Connectivity.kt  # بانر «مفيش نت» كان بيظهر مع واي فاي شغال: قراءة activeNetwork/caps الفاضية كـ«أوفلاين» بدل «مش عارف»
 app/src/main/java/eg/rafeeq/app/ui/kit/OfflineNotice.kt  # إعادة السؤال عند كل رجوع للتطبيق: أول إجابة عند الفتح بتفضل واقفة لو الـcallback ماتسجّلش
 app/src/test/java/eg/rafeeq/app/core/ConnectivityLogicTest.kt  # تيست للقاعدة: إجابة ناقصة مش إجابة سلبية
+app/src/main/res/raw/transit_data.json  # شيل ١٣٧ حقل أجرة من ٧٧ موقف ميكروباص (قرار أحمد: مفيش رقم أجرة من عندنا) — الملف رجع لصيغته المضغوطة زي الأصل، مش pretty-print
+app/src/main/java/eg/rafeeq/app/transit/FareDisplayLogic.kt  # hubFare مقفول: بيرجّع جملة «أجرة غير معلنة» لأي صف، مش بس شيل نداء
+app/src/test/java/eg/rafeeq/app/transit/FareDisplayLogicTest.kt  # التيست بقى يثبت العكس: مفيش صف مطبوع بأجرة في أي شكل
