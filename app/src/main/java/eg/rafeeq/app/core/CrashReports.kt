@@ -59,7 +59,7 @@ object CrashReports {
      * is useful in a report; «expenses:add?id=93f1...» is somebody's data.
      */
     fun sanitizeRoute(raw: String): String {
-        if (raw.isBlank()) return ""
+        if (raw.isBlank()) return LanesChrome.tr("غير معروفة")
         val nameOnly = raw.substringBefore('?').substringBefore(':')
         val segments = nameOnly.split('/').filter { it.isNotBlank() }.map { segment ->
             val digits = segment.count { it.isDigit() }
@@ -69,7 +69,7 @@ object CrashReports {
                 else -> segment
             }
         }
-        return segments.joinToString("/")
+        return segments.joinToString("/").ifEmpty { LanesChrome.tr("غير معروفة") }
     }
 
     private fun write(context: Context, thread: Thread, error: Throwable) {
