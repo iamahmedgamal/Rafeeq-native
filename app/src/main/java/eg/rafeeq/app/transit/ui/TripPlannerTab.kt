@@ -139,7 +139,7 @@ private fun tr(ar: String) = TransitServicesChrome.tr(ar)
                 Inner {
                     Bold("${m.from} ${routeArrow()} ${m.to}", 13)
                     Body(
-                        "${m.count} ${tr("محطة")} · ${m.minutes} ${tr("دقيقة تقريبًا")} · ${m.fare} ${tr("ج.م")}" +
+                        "${m.count} ${tr("محطة")} · ${m.minutes} ${tr("دقيقة تقريبًا")} · ${money(m.fare)} ${tr("ج.م")}" +
                             if (m.interchanges.isNotEmpty())
                                 " · ${tr("تبديل في")} ${m.interchanges.joinToString("، ") { it.station }}"
                             else ""

@@ -16,7 +16,7 @@ import eg.rafeeq.app.transit.*
 import eg.rafeeq.app.ui.kit.RfCard
 
 private fun JMap.s(k: String) = T.strOr(this[k])
-private fun money(v: Any?) = java.text.DecimalFormat("#,##0.###", java.text.DecimalFormatSymbols(java.util.Locale.ENGLISH)).format(T.number(v))
+// money() now lives in TransitUi.kt (one formatter for every transit card); this file calls it directly.
 
 /** Port of EnrDatedSamples.jsx (dated ENR observations). */
 @Composable fun EnrDatedSamples(repo: TransitRepo) {

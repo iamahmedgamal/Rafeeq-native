@@ -613,3 +613,8 @@ app/src/main/assets/data/transportPrices.index.json  # complete ليومي ٢٠ 
 scripts/sync-prices-files.py  # نسخ complete/rows لأيام الأتوبيس من اللي الويب بينشره
 app/src/main/java/eg/rafeeq/app/transit/ui/MetroSchematic.kt  # كومنت ميفيهوش نص النداء نفسه (التست بيمسح كل سطر)
 app/src/main/java/eg/rafeeq/app/tutorial/PermsGate.kt  # onDispose مابيرجّعش لون الشريط لو الإفكت مالمسوش
+app/src/main/java/eg/rafeeq/app/transit/TransitModel.kt  # T.str/T.number: تطبيع الأرقام في طبقة القراءة (قرار أحمد ٢٦ نوفمبر)
+app/src/main/java/eg/rafeeq/app/transit/ui/TransitUi.kt  # money() مشتركة للترانزيت
+app/src/main/java/eg/rafeeq/app/transit/ui/TripPlannerTab.kt  # السعر عبر money() زي كارت الأتوبيس
+app/src/main/java/eg/rafeeq/app/transit/ui/EnrDatedSamples.kt  # بيستخدم money() المشتركة
+app/src/test/java/eg/rafeeq/app/transit/DataDigitsTest.kt  # تثبيت قاعدة الأرقام على الداتا

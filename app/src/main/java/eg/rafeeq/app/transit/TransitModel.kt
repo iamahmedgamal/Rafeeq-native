@@ -10,7 +10,11 @@ internal object T {
     private fun isWs(c: Char) = c.isWhitespace() || c == '\u00a0' || c == '\ufeff' || c == '\u2028' || c == '\u2029' || c == '\u202f' || c == '\u205f' || c == '\u3000' || c == '\u1680' || c in '\u2000'..'\u200a'
     fun trim(s: String): String { var a = 0; var b = s.length; while (a < b && isWs(s[a])) a++; while (b > a && isWs(s[b - 1])) b--; return s.substring(a, b) }
     fun truthy(v: Any?) = !(v == null || v == false || v == "" || v == 0.0 || (v is Double && v.isNaN()))
-    fun str(v: Any?): String = when (v) { null -> "undefined"; is Double -> if (v == floor(v) && abs(v) < 1e15) v.toLong().toString() else v.toString(); else -> v.toString() }
+    // Every string the transit data layer hands out passes through here, so this is the one place the app's
+    // digits rule is enforced on DATA (Ahmed, 26 Nov 20:18: no Arabic-Indic numerals anywhere but the Quran
+    // text). Data files carry «٣٠٢٣» and «٩٠ ج.م»; without this they reach the screen exactly as stored, which
+    // is how 42-trains-result showed a Latin time next to an Arabic-Indic fare on one card (20 Dec).
+    fun str(v: Any?): String = when (v) { null -> "undefined"; is Double -> if (v == floor(v) && abs(v) < 1e15) v.toLong().toString() else v.toString(); else -> eg.rafeeq.app.core.ArabicDigits.latinDigits(v.toString()) }
     fun strOr(v: Any?): String = if (truthy(v)) str(v) else ""
     /**
      * catalogBrowse.js hasCatalogCoordinates: a coordinate pair is usable for
@@ -41,7 +45,9 @@ internal object T {
     fun jmaps(v: Any?): List<JMap> = jlist(v).filterIsInstance<Map<String, Any?>>()
     fun jstrings(v: Any?): List<String> = jlist(v).filterIsInstance<String>()
     fun jrows(v: Any?): List<List<Any?>> = jlist(v).filterIsInstance<List<Any?>>()
-    fun number(v: Any?): Double = when (v) { null -> 0.0; is Double -> v; is Boolean -> if (v) 1.0 else 0.0; is String -> { val t = trim(v); if (t.isEmpty()) 0.0 else t.toDoubleOrNull() ?: Double.NaN }; else -> Double.NaN }
+    // A data string of «٩٠» used to fall through toDoubleOrNull() as null and come back NaN — the fare read
+    // as nothing at all. The digits are normalised before parsing, in the same one place as str().
+    fun number(v: Any?): Double = when (v) { null -> 0.0; is Double -> v; is Boolean -> if (v) 1.0 else 0.0; is String -> { val t = eg.rafeeq.app.core.ArabicDigits.latinDigits(trim(v)); if (t.isEmpty()) 0.0 else t.toDoubleOrNull() ?: Double.NaN }; else -> Double.NaN }
 }
 
 object TransitModel {

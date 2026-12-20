@@ -58,6 +58,9 @@ import androidx.compose.foundation.border
     Text(text, modifier, fontSize = 12.sp, color = mutedColor(), lineHeight = 18.sp, maxLines = maxLines, overflow = TextOverflow.Ellipsis)
 @Composable internal fun Amber(text: String, modifier: Modifier = Modifier) = Text(text, modifier, fontSize = 12.sp, color = amberText(), lineHeight = 18.sp)
 
+/** One number format for the transit screens: thousands separated, Western digits (Ahmed's digits rule). */
+internal fun money(v: Any?): String = java.text.DecimalFormat("#,##0.###", java.text.DecimalFormatSymbols(java.util.Locale.ENGLISH)).format(eg.rafeeq.app.transit.T.number(v))
+
 @Composable internal fun Icon16(id: Int, tint: Color = LocalRafeeq.current.brand, size: Int = 16) = Icon(painterResource(id), null, Modifier.size(size.dp), tint = tint)
 
 /** Rounded inner block (bg-paper, 16dp radius). */
