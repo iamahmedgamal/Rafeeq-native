@@ -11,7 +11,7 @@ plugins { id("com.android.application"); id("org.jetbrains.kotlin.android"); id(
 // The Play build is playVersionCode + 1 and must stay ahead of the site build, or someone who updated from the
 // store runs older code than someone who updated from the site — and neither of them can tell. 453 left Play at
 // 454 while the site was at 459 (main, 19 Dec).
-val playVersionCode = 460
+val playVersionCode = 461
 
 val googleServicesFile = file("google-services.json")
 val webClientId: String = if (googleServicesFile.exists()) {
@@ -55,7 +55,9 @@ android {
     // Single version source: versionName here + playVersionCode above; read from BuildConfig everywhere shown.
     // 2.12.0 (main, 20 Dec): the number a person reads in «عن التطبيق» still said 2.11.1, so someone who
     // installed the new APK had no way to see they had an update. This build carries the adhan audio inside the
-    // APK, the moved transit data and the notification work - not another 2.11.1. versionCode is unchanged.
+    // APK, the moved transit data and the notification work - not another 2.11.1.
+    // versionCode 461 (main, 20 Dec): build 460 was published and then a clean build shipped the same number, so
+    // nobody holding the first file could tell them apart. Every uploaded build gets its own number from now on.
     applicationId = "eg.rafeeq.app"; minSdk = 24; targetSdk = 36; versionName = "2.12.0"
     buildConfigField("String", "WEB_CLIENT_ID", "\"$webClientId\"")
   }
