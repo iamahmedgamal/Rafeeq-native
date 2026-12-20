@@ -132,17 +132,23 @@ internal val TRANSIT_SUBS = TRANSIT_MAIN_SUBS + TRANSIT_SECONDARY_SUBS
             // bounded height (weight in a non-scrolling Column) and its
             // LazyColumn is the one scroller. Do not move it back inside
             // the verticalScroll branch below.
-            Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                plannerBanner()
-                sectionGrid()
-                Box(Modifier.weight(1f)) {
-                    SectionGuard(sub) { eg.rafeeq.trains.TrainsScreenHost() }
-                }
-                // No fixed footer here: it sat over the second train card
-                // and cut it (video 2026-12-14). The «الأسعار والمواعيد قد
-                // تتغير» line is now the last item inside the trains list,
-                // so it scrolls with the cards instead of covering them.
+            // The banner and the chips are the list's own first item now, so they scroll away and the trains get
+            // the whole screen (Muse, 20 Dec). They used to be a fixed band above a Box that owned the rest, which
+            // left the list a short window under a fixed block — Ahmed: «القايمة فوق ثابتة، فبعمل سكرول في الجزء
+            // الصغير اللي من تحت ده بس».
+            SectionGuard(sub) {
+                eg.rafeeq.trains.TrainsScreenHost(
+                    header = {
+                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            plannerBanner()
+                            sectionGrid()
+                        }
+                    },
+                )
             }
+            // No fixed footer here: it sat over the second train card and cut it (video 2026-12-14). The
+            // «الأسعار والمواعيد قد تتغير» line is the last item inside the trains list, so it scrolls with the
+            // cards instead of covering them.
         } else {
         // Full width: the scaffold's 16dp on both sides, no side lane and no
         // sideways shift for the floating R. Its bottom clearance is off for

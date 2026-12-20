@@ -227,7 +227,13 @@ private fun SwapGlyph(color: Color) {
 /** Entry point: the trains tab. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun TrainsScreen(viewModel: TrainsViewModel) {
+fun TrainsScreen(
+    viewModel: TrainsViewModel,
+    // The transit tab's section chips and planner banner, drawn as the list's first item so they scroll away with
+    // the trains instead of holding a fixed band above a short window (Muse, 20 Dec: «الشرايط تتحرك مع السكرول —
+    // متفضلش ثابتة. المحتوى ياخد المساحة»). Null in the standalone entry point, which has no chips to show.
+    header: (@Composable () -> Unit)? = null,
+) {
     val state by viewModel.uiState.collectAsState()
     val from by viewModel.from.collectAsState()
     val to by viewModel.to.collectAsState()
@@ -287,6 +293,7 @@ fun TrainsScreen(viewModel: TrainsViewModel) {
         contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 110.dp),
         verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md),
     ) {
+        if (header != null) item(key = "transit-header") { header() }
         // The card is on screen until a board is: the tab opens on the search, and the summary takes over once
         // there are results. «اعرض القطارات» folds it back; «تعديل» on the route line reopens it.
         val cardFolded = state is TrainsUiState.Live && !editing

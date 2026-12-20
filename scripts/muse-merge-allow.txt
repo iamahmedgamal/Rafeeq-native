@@ -849,3 +849,6 @@ app/src/test/java/eg/rafeeq/trains/TrainClassNamesTest.kt  # ميوز قالت �
 docs/data/train-routes-2026-12-20.json  # عدّاد unnamedStations: صفر أسماء ناقصة من ١٥٢ id محطة — اللي ملوش اسم بيفضل بالـid بتاعه مش بيتشال
 app/src/main/java/eg/rafeeq/app/transit/ui/LiveSeatsCards.kt  # شيل import وTrainFareLine بعد ما جدول الأجرة اتشال — النداء مكانش فاضل، والدالة بقت كود ميت بيمنع الكومبايل
 app/src/main/java/eg/rafeeq/app/transit/ui/TransitLiveWiring.kt  # شيل import trainfares اللي فاضل بعد شيل الباك
+app/src/main/java/eg/rafeeq/trains/TrainsScreens.kt  # شريحة header للـLazyColumn: شرايط المواصلات وبانر المخطط بقوا أول عنصر في الليستة (Muse: الشرايط تتحرك مع السكرول)
+app/src/main/java/eg/rafeeq/trains/TrainsWiring.kt  # تمرير header من TrainsScreenHost
+app/src/main/java/eg/rafeeq/app/transit/ui/TransitScreen.kt  # تاب القطارات: الـbanner والشرايط جوه الليستة مش بلوك ثابت فوق نافذة قصيرة
