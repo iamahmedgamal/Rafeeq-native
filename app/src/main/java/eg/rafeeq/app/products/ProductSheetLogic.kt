@@ -13,8 +13,8 @@ import java.security.MessageDigest
  * Truth rules:
  *  - a verdict is a sourced claim, never a ruling by the app: listed items
  *    say «مقاطعة» in red, reviewed items say «مش في قائمة المقاطعة» (Ahmed,
- *    2026-12-14: no bureaucratic listing wording), with the hedge
- *    «ده مش معناه إنه مش مقاطعة.» so not-listed never reads as a clean bill;
+ *    2026-12-14: no bureaucratic listing wording). No hedge sentence sits under
+ *    the badge (main, 20 Dec): «يمكن»/«غير مؤكد» take the verdict back;
  *  - absent fields hide their row — manufacture is missing on 341/375 and
  *    ownership on 358/375 in the bundled pack, so blanks must never print;
  *  - the campaign/reason block only shows for listed products (legacy:
@@ -100,8 +100,9 @@ object ProductSheetLogic {
     const val BASIS_DECISION = "decision"
 
     /**
-     * The sentence under the badge. Not-listed keeps the hedge so it never
-     * reads as a clean bill; listed states the sourced-claim framing.
+     * The sentence under the badge. Reviewed and unlisted both state the same fact - the product is not in the
+     * lists we follow - with no «يمكن»/«غير مؤكد» hedge (main, 20 Dec): the badge already carries the verdict and
+     * a sentence that takes it back leaves the person knowing nothing. Listed states the sourced-claim framing.
      * No settled verdict -> no badge and no note (null): the sheet shows
      * the product's facts and sources only, never an uncertain verdict.
      */
@@ -134,11 +135,11 @@ object ProductSheetLogic {
                 }
             }
         } else {
-            if (english) {
-                "Not on our boycott list — and that doesn't mean it isn't boycotted."
-            } else {
-                "مش موجود في قائمة المقاطعة عندنا. ده مش معناه إنه مش مقاطعة."
-            }
+            // One factual line, no hedge (main, 20 Dec, from Ahmed's own words: «غير مؤكد دي ملهاش لازمة»).
+            // A green badge saying «not on the list» next to a sentence saying «but maybe it is» cancels itself
+            // and leaves the person knowing nothing. The badge carries the verdict; this line carries the fact.
+            if (english) "This product is not in the boycott lists we follow."
+            else "المنتج ده مش في قوايم المقاطعة اللي بنتبعها."
         }
 
     /** Label for the record's own link inside the sources sheet: it is the verdict's basis, so name it that. */
@@ -237,7 +238,7 @@ object ProductSheetLogic {
      */
     val LICENCE_NOTICE =
         ProductsSearchAssistantChrome.tr("الدليل بيعرض المنتجات اللي ليها مصادر، وتاريخ مراجعتها، والبدائل المتاحة في كل سجل. ") +
-            ProductsSearchAssistantChrome.tr("عدم ظهور منتج كمقاطعة مش معناه إنه مش مقاطعة. ") +
+
             ProductsSearchAssistantChrome.tr("منتجات معندناش معلومات كفاية لتحديد موقفها، فمش بنحط عليها أي حكم. (الاسم والباركود والعلامة) فيها معلومات من ") +
             ProductsSearchAssistantChrome.tr("Open Food Facts (ومعاه مشروعيه الشقيقين: Open Beauty Facts و Open Products Facts)، ") +
             ProductsSearchAssistantChrome.tr("المتاحة تحت رخصة ODbL 1.0. ") +

@@ -762,3 +762,7 @@ app/src/test/java/eg/rafeeq/app/services/ServiceOnlineDataTest.kt  # بوابة 
 app/src/main/java/eg/rafeeq/trains/TrainsScreens.kt  # تعليق قديم متناقض: القطع كان لون مش هندسة، والجاب ٣٣dp مقاس
 scripts/widgets-proof.sh  # الكارت بيتدوس باسمه من الملف المشحون بدل الإحداثيات (رن 50612795602 دُس على الفراغ)
 scripts/widgets-proof.sh  # BACK-loop بيتأكد إن التطبيق في المقدمة قبل الرجوع (الرجوع من الرئيسية طلّع للدرج)
+app/src/main/java/eg/rafeeq/app/products/ProductSheetLogic.kt  # شيل جملة «يمكن/مش معناه» من تحت الحكم: قرار main ٢٠ ديسمبر (كلام أحمد: «غير مؤكد ملهاش لازمة»)
+app/src/main/java/eg/rafeeq/app/products/BarcodeLogic.kt  # شيل جملة «يمكن/مش معناه» من تحت الحكم: قرار main ٢٠ ديسمبر (كلام أحمد: «غير مؤكد ملهاش لازمة»)
+app/src/main/java/eg/rafeeq/app/i18n/ProductsSearchAssistantChrome.kt  # شيل جملة «يمكن/مش معناه» من تحت الحكم: قرار main ٢٠ ديسمبر (كلام أحمد: «غير مؤكد ملهاش لازمة»)
+app/src/main/java/eg/rafeeq/app/products/ui/ProductsScreen.kt  # شيل جملة «يمكن/مش معناه» من تحت الحكم: قرار main ٢٠ ديسمبر (كلام أحمد: «غير مؤكد ملهاش لازمة»)

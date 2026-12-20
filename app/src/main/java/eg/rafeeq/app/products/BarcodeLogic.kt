@@ -101,8 +101,8 @@ object BarcodeLogic {
     /** Unknown-state copy: no verdict, and what the user can do next. */
     const val UNKNOWN_TITLE = "معندناش معلومات كفاية عن المنتج ده"
     val UNKNOWN_BODY =
-        ProductsSearchAssistantChrome.tr("الباركود ده مش موجود في الدليل لسه. عدم الظهور مش معناه إن المنتج ") +
-            ProductsSearchAssistantChrome.tr("مش مقاطعة، ومش معناه إنه مقاطعة — معناه إن مفيش سجل موثق عندنا عنه.")
+        // One factual sentence: the code has no record here. No «مش معناه» hedge and no «غير مؤكد» (main, 20 Dec).
+        ProductsSearchAssistantChrome.tr("الباركود ده مش موجود في الدليل لسه — مفيش سجل موثق عندنا عنه.")
     const val UNKNOWN_REPORT_BUTTON = "بلّغ عن الباركود ده للمراجعة"
     const val UNKNOWN_NAME_LABEL = "اسم المنتج زي ما هو مكتوب (اختياري)"
     const val SCAN_BUTTON = "امسح الباركود بالكاميرا"

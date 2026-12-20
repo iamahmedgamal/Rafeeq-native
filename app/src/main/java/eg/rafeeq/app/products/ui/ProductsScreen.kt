@@ -374,7 +374,9 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
                 item {
                     EmptyProducts(
                         title = ProductsSearchAssistantChrome.tr("ملقيناش منتج مطابق"),
-                        body = ProductsSearchAssistantChrome.tr("عدم الظهور في الدليل مش معناه إن المنتج مش مقاطعة — معناه إن معندناش معلومات كفاية عنه لسه. جرّب اسم تاني أو امسح الفلاتر."),
+                        // No hedge, and what is missing is named instead (main, 20 Dec): the empty result is «we have no
+                        // information yet», not a verdict either way.
+                        body = ProductsSearchAssistantChrome.tr("معندناش معلومات كفاية عن المنتج ده لسه. جرّب اسم تاني أو امسح الفلاتر."),
                     )
                 }
             } else if (query.isBlank() && category == ProductLogic.CATEGORY_ALL) {

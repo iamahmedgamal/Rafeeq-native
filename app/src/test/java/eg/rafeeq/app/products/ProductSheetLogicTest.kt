@@ -87,10 +87,12 @@ class ProductSheetLogicTest {
         assertEquals("مش في قائمة المقاطعة", ProductSheetLogic.verdictLabel(reviewed))
         assertFalse(ProductSheetLogic.verdictNote(product())?.contains("مدرج") == true)
         assertFalse(ProductSheetLogic.verdictNote(reviewed)?.contains("مدرج") == true)
-        assertTrue(
+        // The hedge is gone (main, 20 Dec): the note states the fact and nothing else.
+        assertFalse(
             ProductSheetLogic.verdictNote(reviewed)
-                ?.contains("ده مش معناه إنه مش مقاطعة.") == true
+                ?.contains("مش معناه") == true
         )
+        assertTrue(ProductSheetLogic.verdictNote(reviewed)?.contains("مش في قوايم المقاطعة") == true)
     }
 
     @Test fun campaignBlockListedOnly() {
@@ -178,9 +180,9 @@ class ProductSheetLogicTest {
             ProductSheetLogic.RIGHTS_CHECKLIST.last().contains("19588")
         )
         assertTrue(ProductSheetLogic.LICENCE_NOTICE.contains("ODbL 1.0"))
-        assertTrue(
-            ProductSheetLogic.LICENCE_NOTICE
-                .contains("عدم ظهور منتج كمقاطعة مش معناه إنه مش مقاطعة.")
+        assertFalse(
+            "the licence notice keeps no hedge sentence",
+            ProductSheetLogic.LICENCE_NOTICE.contains("مش معناه"),
         )
         assertTrue(ProductSheetLogic.isBrandLevelRecord(
             product(name = "Coca-Cola")
@@ -209,13 +211,14 @@ class ProductSheetLogicTest {
         )
     }
 
-    @Test fun verdictNoteEnglishKeepsHedge() {
+    @Test fun verdictNoteStatesTheFactWithNoHedge() {
         val listed = ProductSheetLogic.verdictNote(product(), english = true)
         assertTrue(listed?.contains("reported, not a ruling by Rafeeq") == true)
-        val reviewed = ProductSheetLogic.verdictNote(
-            product(classification = "reviewed"), english = true,
+        // No «can't be sure» after the badge (main, 20 Dec): the badge carries the verdict, this line the fact.
+        assertEquals(
+            "This product is not in the boycott lists we follow.",
+            ProductSheetLogic.verdictNote(product(classification = "reviewed"), english = true),
         )
-        assertTrue(reviewed?.contains("that doesn't mean it isn't boycotted") == true)
         // No settled verdict: no note either — nothing uncertain is shown.
         assertNull(
             ProductSheetLogic.verdictNote(
@@ -253,7 +256,7 @@ class ProductSheetLogicTest {
             ProductSheetLogic.verdictNote(states[0], english = false),
         )
         assertEquals(
-            "مش موجود في قائمة المقاطعة عندنا. ده مش معناه إنه مش مقاطعة.",
+            "المنتج ده مش في قوايم المقاطعة اللي بنتبعها.",
             ProductSheetLogic.verdictNote(states[1], english = false),
         )
         assertNull(ProductSheetLogic.verdictNote(states[2], english = false))
@@ -275,7 +278,10 @@ class ProductSheetLogicTest {
         // at all on unlisted rows. The reviewed badge used to be unreachable: this is the state that proved it.
         val reviewed = product(classification = "reviewed").copy(verdict = "no", verdictBasis = null)
         assertEquals("مش في قائمة المقاطعة", ProductSheetLogic.verdictLabel(reviewed))
-        assertTrue(ProductSheetLogic.verdictNote(reviewed)!!.contains("ده مش معناه إنه مش مقاطعة"))
+        assertEquals(
+            "المنتج ده مش في قوايم المقاطعة اللي بنتبعها.",
+            ProductSheetLogic.verdictNote(reviewed),
+        )
         val unlisted = product(classification = "unlisted").copy(verdict = "unknown", verdictBasis = null)
         assertNull(ProductSheetLogic.verdictLabel(unlisted))
         assertEquals(
@@ -332,6 +338,35 @@ class ProductSheetLogicTest {
         }
         assertTrue("the catalogue must list some boycotted rows", listed > 0)
         assertTrue("the catalogue must review some rows", reviewed > 0)
+    }
+
+    @Test fun noHedgeSentenceSitsUnderTheVerdict() {
+        // main, 20 Dec, from Ahmed's own words («غير مؤكد دي ملهاش لازمة»): a green «not on the list» badge next to
+        // a sentence saying «but maybe it is» cancels itself. The strings that could put a hedge back under a badge
+        // are scanned here, so the sentence cannot quietly return.
+        val roots = listOf("src/main/java/", "app/src/main/java/")
+        val files = listOf(
+            "eg/rafeeq/app/products/ProductSheetLogic.kt",
+            "eg/rafeeq/app/products/BarcodeLogic.kt",
+            "eg/rafeeq/app/i18n/ProductsSearchAssistantChrome.kt",
+        ).flatMap { rel -> roots.map { java.io.File(it + rel) } }.filter { it.isFile }
+        assertEquals("the product sources must be found to be scanned", 3, files.size)
+        val banned = listOf("مش معناه إنه مش مقاطعة", "does not mean it is not boycotted", "غير مؤكد")
+        for (file in files) {
+            // Comments may quote the ban (they explain it); only the strings that reach the screen are scanned.
+            val shown = file.readLines()
+                .filterNot { line ->
+                    val t = line.trimStart()
+                    t.startsWith("*") || t.startsWith("//") || t.startsWith("/*")
+                }
+                .joinToString("\n")
+            for (phrase in banned) {
+                assertFalse(
+                    file.name + " still carries a hedge: " + phrase,
+                    shown.contains(phrase),
+                )
+            }
+        }
     }
 
     @Test fun sourceLabelEnglishOnlyForArabicSource() {
