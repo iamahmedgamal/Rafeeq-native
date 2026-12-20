@@ -145,5 +145,16 @@ private fun SystemBars(dark: Boolean, background: androidx.compose.ui.graphics.C
         val controller = androidx.core.view.WindowCompat.getInsetsController(window, view)
         controller.isAppearanceLightStatusBars = !dark
         controller.isAppearanceLightNavigationBars = !dark
+        // Android 15+ ignores the two colours above: `setStatusBarColor` and `android:statusBarColor`
+        // are deprecated and have no effect for an app targeting 35 or higher (the app targets 36), and
+        // the window is forced edge-to-edge. The strip then shows whatever is behind the inset content —
+        // the decor background, which the XML theme sets from the SYSTEM night mode, not the app's own.
+        // So a person on a light phone who sets the app to dark got a paper strip with dark icons over a
+        // night screen. Measured on the emulator, 20 Dec: the top 135 px of every night shot was
+        // #F4F7F6 with dark status icons above #091D20 content. Painting the decor with the screen's own
+        // background puts the strip back under the app's mode without moving a single view.
+        if (android.os.Build.VERSION.SDK_INT >= 35) {
+            window.decorView.setBackgroundColor(background.toArgb())
+        }
     }
 }
