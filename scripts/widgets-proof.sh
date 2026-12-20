@@ -2054,21 +2054,54 @@ for i, t in enumerate(texts):
         print(texts[i + 1]); break
 PYHUB
 }
+# أول صف قابل للضغط تحت الحقل: القايمة بتتفتح جوّه الصفحة، فالصفوف بتتنقل لتحت الحقل مباشرة.
+hub_first_row() {
+  python3 - /tmp/ui.xml <<'PYROW'
+import re, sys, xml.etree.ElementTree as ET
+root = ET.parse(sys.argv[1]).getroot()
+best = None
+for n in root.iter('node'):
+    if (n.get('clickable') or '') != 'true':
+        continue
+    t = (n.get('text') or '').strip()
+    if not t:
+        continue
+    m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
+    if not m:
+        continue
+    x1, y1, x2, y2 = map(int, m.groups())
+    if y1 < 900:
+        continue
+    if best is None or y1 < best[1]:
+        best = (x1 + x2) // 2, y1 + (y2 - y1) // 2, t
+if best:
+    print(best[0], best[1], best[2].split(chr(10))[0][:40])
+PYROW
+}
 pickhub_phase() {
 set_lang dark ar
 restart_home
 navtab transit
-sleep 3; clear_overlays || true
+sleep 3
+# فورم الباص (اللي فيه «الشركة» و«بدّل المحطتين») هو اللي لفة الذاكرة بتشتغل عليه، مش تاب المترو
+# اللي كان بيفتح افتراضيًا — التختة كانت بتقع على حقول المترو والقايمة ما كانتش بتفتح أصلًا.
+chip_tap '^سوبر جيت$' >/dev/null 2>&1 || tap 'سوبر جيت' >/dev/null 2>&1 || log "pickhub: شيب سوبر جيت مافتحش"
+sleep 4; clear_overlays || true
 dump
 log "pickhub: field before «$(hub_field)»"
-tap "اختار محطة" >/dev/null 2>&1 || true
+tap "اختار محطة" >/dev/null 2>&1 || tap "اختار محطة" >/dev/null 2>&1 || log "pickhub: الحقل مش موجود"
 sleep 3; dump
-log "pickhub: rows named أبوتشت in the tree: $(grep -c 'أبوتشت' /tmp/ui.xml || true)"
+log "pickhub: first clickable row under the field: $(hub_first_row)"
 shot 121-hub-picker-open || true
-tapfirst '^أبوتشت' >/dev/null 2>&1 || tap 'أبوتشت' >/dev/null 2>&1 || log "pickhub: الصف مش موجود في الشجرة"
+row=$(hub_first_row)
+if [ -n "$row" ]; then
+  set -- $row
+  adb shell input tap "$1" "$2"
+else
+  log "pickhub: مفيش صف قابل للضغط تحت الحقل — القايمة ما اتفتحتش"
+fi
 sleep 3; dump
 log "pickhub: field after «$(hub_field)»"
-log "pickhub: list still open? $(grep -c 'ابحث' /tmp/ui.xml || true) search-hint nodes"
 shot 121-hub-picker-picked || true
 log "done"
 }

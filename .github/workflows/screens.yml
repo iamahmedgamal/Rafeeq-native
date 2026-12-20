@@ -212,6 +212,7 @@ jobs:
             e2) LIST=scripts/expected-e2.txt ;;
             x36) LIST=scripts/expected-x36.txt ;;
             t32) LIST=scripts/expected-t32.txt ;;
+            pickhub) LIST=scripts/expected-pickhub.txt ;;
             english) LIST=scripts/expected-english.txt ;;
             checklist) LIST=scripts/expected-checklist.txt ;;
             caseflows) LIST=scripts/expected-caseflows.txt ;;
