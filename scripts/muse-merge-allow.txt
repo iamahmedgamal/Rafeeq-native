@@ -876,3 +876,5 @@ app/src/main/java/eg/rafeeq/app/products/ProductImageLogic.kt  # ProductImageLog
 app/src/main/java/eg/rafeeq/app/products/ui/ProductImage.kt  # الحرف النائب بقى حرفين
 app/src/test/java/eg/rafeeq/app/products/ProductInitialsTest.kt  # تيست للحرفين (عربي/لاتيني/مسافات/حرف واحد/فاضي)
 app/src/main/java/eg/rafeeq/app/products/ui/ProductsScreen.kt  # صف الشيبس: end padding 56dp بقيمة سهم التمرير+هامشه — الرقم كان بيتغطى بالسهم («3689» بيتقري «39»)
+scripts/widgets-proof.sh  # setprop للمنطقة الزمنية بدري + تعليق يشرح إن المحاكي كان UTC فالعدّادات بتبان غلط
+.github/workflows/screens.yml  # -timezone Africa/Cairo في emulator-options — setprop لوحده مش كفاية

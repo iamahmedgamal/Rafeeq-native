@@ -575,6 +575,10 @@ adb wait-for-device
 WP_WIDTH_DP=${WP_WIDTH_DP:-390}
 adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
 adb shell wm density 480 >/dev/null 2>&1
+# المنطقة الزمنية للجهاز = القاهرة (main, 20 Dec): المحاكي كان UTC، فساعة الحالة بتقول ٢:١٦
+# والمغرب ٤:٥٩ (القاهرة) وعدّاد الصلاة بيقول ٤٣ دقيقة — والعدّاد كان صح والساعة هي اللي غلط.
+# لقطة ساعة غلط بتخلّي كل عدّاد في التطبيق يبان عيب، فالجهاز يتظبط على نفس منطقة المستخدم.
+adb shell setprop persist.sys.timezone Africa/Cairo >/dev/null 2>&1 || true
 if ! adb shell pm list packages | grep -q "package:$PKG"; then
   NEW_APK=$(ls app/build/outputs/apk/*/debug/*.apk | head -1)
   adb install -r "$NEW_APK" 2>&1 | tail -1
