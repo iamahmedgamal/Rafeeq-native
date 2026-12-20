@@ -1978,7 +1978,10 @@ sleep 5; clear_overlays || true
 # after «أتوبيسات», which the title never prints, so the shot was reported missing even when the panel was on
 # screen (run 50586556415: the tree carried «أسعار الأت…» and the probe still said no). The day line is what the
 # shot exists for, so that is what is required.
-probe 120-prices-ar 'أسعار (أتوبيسات|قطارات)[^|]*ليوم' 25 'عينة' || true
+# The dump is line-based, so a condition cannot span the title's two parts (run 50587360903 printed
+# «prices date on screen: 20/12/2026» and still failed). The day line is what this shot exists for, so the
+# condition is the day line itself, and «عينة» stays as the second proof that it is the sample panel.
+probe 120-prices-ar 'ليوم [0-9]{2}/[0-9]{2}/[0-9]{4}' 25 'عينة' || true
 dump
 log "prices date on screen: $(grep -oE '[0-9]{2}/[0-9]{2}/2026' /tmp/ui.xml | head -1)"
 log "done"
