@@ -176,6 +176,29 @@ class TransportPricesTest {
         }
     }
 
+    @Test fun aRunningDayIsTodayAndNotComplete() {
+        // The web derives `running` from the data it publishes (main, 20 Dec: `date === today && !complete`) and
+        // prints one line about it. The app has to reach the same state from the same fields - a new field in the
+        // index would be a second source of truth. Today's own set that is not marked complete is running;
+        // yesterday's is not, a day marked complete is not, and a day the file does not carry is not.
+        val today = java.time.LocalDate.now().toString()
+        val yesterday = java.time.LocalDate.now().minusDays(1).toString()
+        val json = """
+        {"meta":{"sets":{"buses":{"travelDate":"$today","fetchedAt":"$today"},
+                         "trains":{"travelDate":"$yesterday","fetchedAt":"$yesterday"}},
+                 "travelDateBuses":"$today","fetchedAtBuses":"$today",
+                 "travelDateTrains":"$yesterday","fetchedAtTrains":"$yesterday"},
+         "buses":{"dates":["$yesterday","$today"],"total":0,"sets":{
+            "$yesterday":{"travelDate":"$yesterday","fetchedAt":"$yesterday","total":0,"origins":[],"complete":true},
+            "$today":{"travelDate":"$today","fetchedAt":"$today","total":0,"origins":[],"complete":false}}},
+         "trains":{"origins":[],"total":0}}
+        """.trimIndent()
+        val idx = TransportPrices.index(MiniJson.parse(json))!!
+        assertTrue("today, not marked complete", idx.busDayRunning(today))
+        assertTrue("yesterday is never running", !idx.busDayRunning(yesterday))
+        assertTrue("a day the file does not carry is not running", !idx.busDayRunning("1999-01-01"))
+    }
+
     @Test fun theTitleStatesTheSnapshotDay() {
         assertEquals("أسعار قطارات ليوم 19/12/2026 (عينة)", TransportPrices.title("train", index.datesFor("train").travelDate))
         // The bus title prints whichever day the default rule lands on, so the format is pinned and the day is not.

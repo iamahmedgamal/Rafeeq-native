@@ -190,6 +190,13 @@ fun TransportPricesView(
                 { if (it.isEmpty()) TransitServicesChrome.tr("يوم السفر") else DateFormat.dmy(it) }, Modifier.fillMaxWidth()
             )
         }
+        // The publisher's own `running` state, said in the app the way the site says it (main, 20 Dec): today's day
+        // when it is not marked complete. Today's trips that already ran are off sale, so the numbers are lower than
+        // the day will end up - without this line the drop reads as missing data.
+        val shownDay = busDate?.takeIf { it.isNotEmpty() } ?: index.datesFor("bus").travelDate
+        if (mode == "bus" && index.busDayRunning(shownDay)) {
+            Muted(TransitServicesChrome.tr("رحلات النهاردة اللي قامت خلاص مش معروضة للبيع، فالأرقام بتقل مع ساعات اليوم."))
+        }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             SelectField(
                 origins.map { it.origin }, from, onFrom,

@@ -447,6 +447,8 @@ object TransitServicesChrome {
         "الحمام" to "El Hammam",
         "الخدمة دي مرجع: مفيش ورق بيتقدم فيها، والأرقام المنشورة هي المعلومة." to "This service is for reference: no documents are submitted for it, and the published numbers are the information.",
         "الخريطة" to "Map",
+        "حدد من الخريطة" to "Pick on the map",
+        "رحلات النهاردة اللي قامت خلاص مش معروضة للبيع، فالأرقام بتقل مع ساعات اليوم." to "Today's trips that have already run are no longer on sale, so the numbers drop as the hours pass.",
         "الخريطة اللي تحت مرسومة ومرفوعة من المستخدم، مش صادرة من مشغّل المترو." to "The map below was drawn and uploaded by a user; it was not issued by the Metro operator.",
         "الخط 1" to "Line 1",
         "الخط 2" to "Line 2",

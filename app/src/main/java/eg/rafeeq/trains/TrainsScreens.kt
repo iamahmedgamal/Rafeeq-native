@@ -941,37 +941,46 @@ fun StationPickerRow(label: String, station: EnrStation?, onPick: (EnrStation) -
     val matches = remember(query) { EnrStations.search(query) }
     val shown = matches.take(8)
     Column {
-        // One row shape with the label inside it, as the metro and LRT pickers draw it (main, 19 Dec): the label
-        // above the field made the trains card a second shape for the same choice. The value and the map action
-        // are unchanged; only the label moved into the row.
-        // Review, 20 Dec (item 4): the trains field carried its label INSIDE the box while the metro and LRT
-        // fields carry it above, so one component had two shapes across three tabs. The label is above the field
-        // now, exactly as TransitSelectField draws it — same size, same muted colour, same 4dp gap.
-        // Review, 20 Dec: the label row is where the map action belongs. As its own line the chip took a whole
-        // row with 242dp empty beside it, on a screen that is already tight — and each of the two station fields
-        // carried one. Beside the label it costs no row, stays out of the field, and sits 8dp above it like
-        // everything else in the card.
+        // Review, 20 Dec (item 4): the label is above the field, exactly as TransitSelectField draws it — same
+        // size, same muted colour, same 4dp gap — so one component no longer has two shapes across three tabs.
+        // Review, 20 Dec (Muse's third option): the map action lives INSIDE each field. As its own line it took a
+        // whole row with 242dp empty beside it, and beside the label it still sat outside the box a person taps for
+        // the station. One field, one box now: the station on one side, «حدد من الخريطة» on the other, and the
+        // station side still opens the station list.
+        Text(
+            label,
+            fontSize = 12.sp,
+            lineHeight = 16.sp,
+            color = p.mutedText,
+            modifier = Modifier.padding(bottom = 4.dp),
+        )
         Row(
-            Modifier.fillMaxWidth().padding(bottom = 8.dp),
+            Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(RoundedCornerShape(12.dp))
+                .background(p.actionSoft),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(
-                label,
-                fontSize = 12.sp,
-                lineHeight = 16.sp,
-                color = p.mutedText,
-                modifier = Modifier.weight(1f),
-            )
+            Box(
+                Modifier.weight(1f).fillMaxHeight()
+                    .clickable { expanded = !expanded }
+                    .padding(start = RafeeqSpacing.sm, end = RafeeqSpacing.xs),
+                contentAlignment = Alignment.CenterStart,
+            ) {
+                // The field sits on [actionSoft], which follows the theme now (light mint / #1E4149), so the value
+                // takes [actionSoftText] — dark nile on light, paper on dark — instead of a fixed ink that only read
+                // on one of them.
+                Text(station?.displayName() ?: TransitServicesChrome.tr("اختار محطة"), color = p.actionSoftText, fontWeight = FontWeight.Bold, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth())
+            }
             if (onDirections != null) {
+                // 48dp of target inside the field, its own rounded box so it reads as an action and not as more text.
                 Surface(
                     onClick = onDirections,
-                    modifier = Modifier.heightIn(min = 48.dp).semantics(mergeDescendants = true) {},
-                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.padding(end = 6.dp).heightIn(min = 48.dp).semantics(mergeDescendants = true) {},
+                    shape = RoundedCornerShape(10.dp),
                     color = p.mintWash,
                     border = BorderStroke(1.dp, p.brandText),
                 ) {
                     Row(
-                        Modifier.padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.xs),
+                        Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                     ) {
@@ -982,7 +991,7 @@ fun StationPickerRow(label: String, station: EnrStation?, onPick: (EnrStation) -
                             modifier = Modifier.size(16.dp),
                         )
                         Text(
-                            TransitServicesChrome.tr("الخريطة"),
+                            TransitServicesChrome.tr("حدد من الخريطة"),
                             color = p.brandText, fontWeight = FontWeight.Bold,
                             fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
                             maxLines = 1,
@@ -990,17 +999,6 @@ fun StationPickerRow(label: String, station: EnrStation?, onPick: (EnrStation) -
                     }
                 }
             }
-        }
-        Box(
-            Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(RoundedCornerShape(12.dp))
-                .background(p.actionSoft)
-                .clickable { expanded = !expanded }.padding(horizontal = RafeeqSpacing.sm),
-            contentAlignment = Alignment.CenterStart,
-        ) {
-            // The field sits on [actionSoft], which follows the theme now (light mint / #1E4149), so the value
-            // takes [actionSoftText] — dark nile on light, paper on dark — instead of a fixed ink that only read
-            // on one of them.
-            Text(station?.displayName() ?: TransitServicesChrome.tr("اختار محطة"), color = p.actionSoftText, fontWeight = FontWeight.Bold, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth())
         }
         if (expanded) {
             Column(Modifier.padding(top = RafeeqSpacing.xs)) {

@@ -123,6 +123,18 @@ object TransportPrices {
         /** The train set for one travel date, or null when the index does not carry that day. */
         fun trainSet(date: String): TrainSet? = trainSets.firstOrNull { it.date == date }
 
+        /**
+         * The day on screen is today and the publisher has not marked it complete: the web derives its `running`
+         * state exactly that way (`date === today && !complete`, main, 20 Dec) and prints one line about it. Same
+         * derivation here — it is a calculation over the published fields, not a new field in the file, and no day
+         * is judged beyond what the file already says.
+         */
+        fun busDayRunning(day: String): Boolean {
+            val today = runCatching { java.time.LocalDate.now().toString() }.getOrNull().orEmpty()
+            val set = busSets.firstOrNull { it.date == day } ?: return false
+            return day == today && set.complete != true
+        }
+
         /** The train travel dates the index carries, in its own order. */
         fun trainDates(): List<String> = trainSets.map { it.date }
 

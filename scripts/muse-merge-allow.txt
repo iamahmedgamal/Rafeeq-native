@@ -666,3 +666,9 @@ app/src/main/assets/data/transportPrices.index.json  # الفهرس المنشو
 app/src/main/java/eg/rafeeq/app/transit/TransportPrices.kt  # الافتراضي = يوم اليوم لو موجود (كامل أو لأ) زي الموقع، ومفيش حكم محلي على اكتمال يوم
 app/src/test/java/eg/rafeeq/app/transit/TransportPricesTest.kt  # التثبيت اتحرك مع بيانات الناشر + القاعدة الجديدة للافتراضي
 scripts/sync-prices-files.py  # أي يوم منشور بيتنقل بالحرف، وملفاته تتحمّل وتتحقق، والملفات اللي مفيش يوم بيشاور عليها بتتشال
+app/src/main/java/eg/rafeeq/trains/TrainsScreens.kt  # «حدد من الخريطة» جوّه الحقلين (اختيار ميوز ٣) + اللابل فوق الحقل زي باقي التابات
+app/src/main/java/eg/rafeeq/app/i18n/TransitServicesChrome.kt  # مفتاح إنجليزي لـ«حدد من الخريطة» وسطر running
+app/src/main/java/eg/rafeeq/app/transit/TransportPrices.kt  # busDayRunning: اشتقاق running زي الموقع (النهاردة && !complete)
+app/src/main/java/eg/rafeeq/app/transit/ui/TransportPricesPanel.kt  # سطر running تحت منتقي اليوم
+app/src/test/java/eg/rafeeq/app/transit/TransportPricesTest.kt  # تثبيت اشتقاق running على fixture
+scripts/expected-d1b.txt  # 41-trains-top بقى لقطة مطلوبة: هي اللي بتصوّر كارت القطارات من فوق بحقوله
