@@ -1607,8 +1607,18 @@ products_sheet() { # products_sheet <name> <query> <badge-regex> [<title-to-tap>
   while [ "$back" -lt 3 ]; do
     dump
     grep -q 'EditText' /tmp/ui.xml && break
-    adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1 || true
-    sleep 2; back=$((back+1))
+    # الـBACK من الشاشة الرئيسية بيطلع من التطبيق لدرج التطبيقات (رن 50613666013: الشجرة بقت
+    # Search | Gallery | Home | Phone …). بنرجع بس والتطبيق في المقدمة؛ لو خرج، بنفتحه من الأول.
+    if grep -q "$PKG" /tmp/ui.xml; then
+      adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1 || true
+      sleep 2
+    else
+      log "products_sheet $1: التطبيق خرج من المقدمة — بنفتحه من الأول"
+      restart_home
+      tapscroll "Products directory" "دليل المنتجات" >/dev/null 2>&1 || true
+      sleep 10; clear_overlays || true
+    fi
+    back=$((back+1))
   done
   dump
   grep -q 'EditText' /tmp/ui.xml \
