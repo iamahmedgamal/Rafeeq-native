@@ -8,7 +8,6 @@ import eg.rafeeq.app.transit.bus.SuperJetSeatCache
 import eg.rafeeq.app.transit.liveseats.EnrLiveSeatsSource
 import eg.rafeeq.app.transit.liveseats.LiveSeatsBlockedException
 import eg.rafeeq.app.transit.liveseats.LiveSeatsEngine
-import eg.rafeeq.app.transit.trainfares.TrainFareTable
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.net.HttpURLConnection

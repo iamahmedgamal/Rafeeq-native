@@ -35,7 +35,6 @@ import eg.rafeeq.app.transit.liveseats.LiveFreshness
 import eg.rafeeq.app.transit.liveseats.LiveSeatsResult
 import eg.rafeeq.app.transit.liveseats.LiveTrip
 import eg.rafeeq.app.transit.liveseats.SeatsState
-import eg.rafeeq.app.transit.trainfares.TrainFareLookup
 import eg.rafeeq.app.ui.fusion.FusionPanel
 import eg.rafeeq.app.ui.fusion.FusionTokens
 import eg.rafeeq.app.ui.fusion.FusionTripCard
@@ -270,16 +269,8 @@ fun LiveSeatsBoardCard(
     }
 }
 
-/**
- * Verified train fare beside its data date; a reversed-direction fare
- * carries «أجرة الاتجاه العكسي» beside the price itself. A null
- * lookup renders nothing — no row, no price, never computed.
- */
-@Composable
-fun TrainFareLine(lookup: TrainFareLookup?) {
-    if (lookup == null) return
-    MutedText(lookup.labelAr(), size = 13)
-}
+// TrainFareLine was removed with the train-fare table (20 Dec): the 1,845 prices had no source and no date, so the
+// row that printed them is gone rather than left rendering nothing. No caller remains.
 
 /**
  * Metro published tiers line, with the confirm-at-the-station caution
