@@ -926,3 +926,9 @@ app/src/test/java/parity/home/HomeCountdownWordsTest.kt  # مسافة حوالي
 app/src/main/java/eg/rafeeq/app/pro/ui/ProRequest.kt  # الطلب بيتحمل مبلغ وعملة الوسيلة المختارة — كان دايمًا جنيه والسكرين بيقول $
 app/src/main/java/eg/rafeeq/app/ui/home/HomeScreen.kt  # «مستنداتك» سطر واحد بدون كسر جوّه الكلمة — كانت بتتقسم «مستندات» + «ك»
 app/src/test/java/eg/rafeeq/app/pro/PlanSavingTest.kt  # أرقام «أوفر ٪» على العملتين (١٤/٢٨ جنيه · ١٦/٥٨ دولار) بأرقام main
+app/src/main/java/eg/rafeeq/app/ui/home/HomeScreen.kt  # جولة الحشو (٣): «اسأل ناس جرّبت الخدمة قبلك» تحت عنوان «اسأل مجرب» بتقول نفس المعنى مرتين — اتشالت
+app/src/main/java/eg/rafeeq/app/profile/ProfileScreen.kt  # جولة الحشو (٣): «ردودك ورسائلك توصلك على أي جهاز.» كلام مؤسسي تحت «سجّل دخولك» وزرار جوجل — اتشال
+app/src/main/java/eg/rafeeq/app/profile/ServiceSourcesSheet.kt  # جولة الحشو (٣): بوكس «كل مصدر وراء كل سطر، في مكان واحد.» شعار ملهوش معلومة، والصفوف تحته بتقولها — اتشال
+app/src/main/java/eg/rafeeq/app/community/ui/CommunityFeedScreen.kt  # جولة الحشو (٣): سبب داخلي في الحالة الفاضية («خادم رفيق مش متاح في النسخة دي») — العنوان كفاية
+app/src/main/java/eg/rafeeq/app/assistant/ui/AskRafeeqSheet.kt  # جولة الحشو (٣): سطر «أي سؤال بتسأله هنا بيتحفظ…» بيكرّر سطر الحفظ اللي تحت المحادثات في نفس الشاشة
+app/src/main/java/eg/rafeeq/trains/TrainsScreens.kt  # جولة الحشو (٣): «اختار محطة القيام ومحطة النزول ويوم السفر.» بيشرح التلات خانات اللي تحته
