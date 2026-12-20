@@ -662,3 +662,7 @@ app/src/main/assets/data/transportPrices/bus/bus-1219-*.json  # ١٠٣ ملفا�
 app/src/main/assets/data/transportPrices/bus/bus-1221-*.json  # ٩٦ ملف أصل ليوم ٢١ ديسمبر، عدد صفوف كل ملف مطابق للموعود في الفهرس
 scripts/sync-prices-files.py  # اليوم الجديد بيتحمّل مع ملفاته ويتحقق من صفوفها، والحكم بيتنقل بس من نفس القراءة، والقائمة بتضم الأيام المحمولة بس
 app/src/test/java/eg/rafeeq/app/transit/TransportPricesTest.kt  # التثبيت اتحرك مع البيانات (٧ أيام) + حارس إن كل يوم محمول ملفاته موجودة، والافتراضي بقى بالقاعدة مش بتاريخ ثابت
+app/src/main/assets/data/transportPrices.index.json  # الفهرس المنشور بالحرف: 20 ديسمبر 1169 صف وغير كاملة، وtotal 8289، ونصوص meta على القاعدة الجديدة
+app/src/main/java/eg/rafeeq/app/transit/TransportPrices.kt  # الافتراضي = يوم اليوم لو موجود (كامل أو لأ) زي الموقع، ومفيش حكم محلي على اكتمال يوم
+app/src/test/java/eg/rafeeq/app/transit/TransportPricesTest.kt  # التثبيت اتحرك مع بيانات الناشر + القاعدة الجديدة للافتراضي
+scripts/sync-prices-files.py  # أي يوم منشور بيتنقل بالحرف، وملفاته تتحمّل وتتحقق، والملفات اللي مفيش يوم بيشاور عليها بتتشال

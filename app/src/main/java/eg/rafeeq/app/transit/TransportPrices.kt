@@ -60,14 +60,16 @@ object TransportPrices {
         val fetchedTo: String,
         val rows: Int,
         val files: List<Origin>,
-        /** True only when every file in `files` is listed and the listed rows add up to the set's own total. */
-        val complete: Boolean,
+        /**
+         * The index's own verdict on the day, or null when it published none. There is no fallback: the published
+         * index is the single source of truth for a day's completeness (main, 20 Dec), so a day the file says
+         * nothing about is carried as no verdict at all, not as «incomplete» and not as complete.
+         */
+        val complete: Boolean?,
         /** Rows the set promises minus rows its files promise; negative means the files promise more than the set. */
         val rowGap: Int,
         /** True when every file entry names its origin, so the day can offer an origin picker. */
         val labelled: Boolean,
-        /** The index's own judgement, or null when it published none - the threshold only fills the nulls. */
-        val publishedComplete: Boolean? = null,
     )
 
     /** One bus travel day's set, in the index's own order. */
@@ -124,8 +126,8 @@ object TransportPrices {
         /** The train travel dates the index carries, in its own order. */
         fun trainDates(): List<String> = trainSets.map { it.date }
 
-        /** The days a picker may offer: complete, and with every file naming its origin. */
-        fun trainDatesPickable(): List<String> = trainSets.filter { it.complete && it.labelled }.map { it.date }
+        /** The days a picker may offer: published as complete, and with every file naming its origin. */
+        fun trainDatesPickable(): List<String> = trainSets.filter { it.complete == true && it.labelled }.map { it.date }
 
     }
 
@@ -185,6 +187,7 @@ object TransportPrices {
                 // only when it reaches 90% of the widest day of its kind - a set that adds up internally but
                 // carries one operator is a hole, not a complete day (main, 20 Dec). Missing data is worse than
                 // no data: a day we are not sure of says it is incomplete instead of being shown as whole.
+                // The publisher's own field, carried as it stands - nothing here judges the day.
                 val published = set["complete"] as? Boolean
                 val labelled = files.isNotEmpty() && files.all { it.origin != it.file }
                 TrainSet(
@@ -195,8 +198,7 @@ object TransportPrices {
                     fetchedTo = sd.fetchedTo,
                     rows = promised,
                     files = files,
-                    complete = published ?: false,
-                    publishedComplete = published,
+                    complete = published,
                     rowGap = promised - listed,
                     labelled = labelled,
                 )
@@ -224,11 +226,13 @@ object TransportPrices {
             // The default bus set is the NEWEST travel date, not the first in `dates` (main, 20 Dec): the picker
             // keeps its chronological order, but a screen that opens on the oldest day in the file shows the
             // stalest prices while a fresher set sits right next to it.
-            // Today first (main, 20 Dec): a person opening buses wants today's buses, not tomorrow's. So the
-            // default is today's own set when the publisher marked it complete, otherwise the newest complete
-            // day, otherwise the newest day at all — the same order the web uses, so both open on one day.
+            // Today first, exactly as the web does it (main, 20 Dec): today's own set whenever the file carries
+            // one - complete or not, and a day still being read counts as today - otherwise the newest complete
+            // day, otherwise the newest day at all. Requiring `complete` here put the app on 21 December while the
+            // web opened on 20, the same person seeing two different days in two places. The published index is
+            // the single source of truth for which days exist and what each one holds; this only picks one.
             val today = runCatching { java.time.LocalDate.now().toString() }.getOrNull().orEmpty()
-            val firstBus = busSets.firstOrNull { it.date == today && it.complete == true }
+            val firstBus = busSets.firstOrNull { it.date == today }
                 ?: busSets.filter { it.complete == true }.maxByOrNull { it.travelDate }
                 ?: busSets.maxByOrNull { it.travelDate } ?: busSets.firstOrNull()
             val busesDates = firstBus?.let { Dates(it.travelDate, it.fetchedAt, it.fetchedFrom, it.fetchedTo) }

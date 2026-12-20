@@ -65,23 +65,24 @@ class TransportPricesTest {
         assertTrue(d21.labelled)
         assertEquals(listOf("2026-12-21"), idx.trainDatesPickable())
         assertEquals(300, d21.files.sumOf { it.rows })
-        assertTrue(d21.complete)
+        assertEquals(true, d21.complete)
         assertEquals(0, d21.rowGap)
         // The clock is the set's own read time, never the travel date and never the price date.
         assertEquals("2026-12-20T01:21:12+02:00", d21.fetchedFrom)
         assertEquals("2026-12-20T01:39:14+02:00", d21.fetchedTo)
         assertEquals("2026-12-20", d21.fetchedAt)
         // The published flag is the reference: 20 Dec says false in the file, and the app does not argue with it.
-        // A day with no published flag is carried as incomplete; the 90% row-count threshold is gone, so the
-        // file is the only thing that decides (main, 20 Dec).
+        // The 90% row-count threshold is gone, so the file is the only thing that decides (main, 20 Dec).
         val d20 = idx.trainSet("2026-12-20")!!
-        assertTrue(!d20.complete)
+        assertEquals(false, d20.complete)
         assertEquals(100, d20.rowGap)
         // 20 Dec has no origin labels in this fixture, so it is not offered as a pickable day even when complete.
         assertTrue(!d20.labelled)
+        // 19 Dec publishes no flag at all, and no flag means NO verdict: not «incomplete», and not a local
+        // judgement filling the gap. The published index is the only source of truth for a day's completeness.
+        assertNull(idx.trainSet("2026-12-19")!!.complete)
         // trainDayComplete() was removed: no caller, and its fallback answered «complete» for an index with no
         // data at all. The day's own flag is the answer, and it is read from the set.
-        assertTrue(!d20.complete)
         // No recorded clock means no clock, not a time borrowed from the date.
         assertEquals("", idx.trainSet("2026-12-19")!!.fetchedTo)
         assertEquals("2026-12-20T00:53+02:00", d20.fetchedTo)
@@ -106,18 +107,19 @@ class TransportPricesTest {
     }
 
     @Test fun theIndexCarriesTheSnapshotDates() {
-        // Multi-set snapshot: each kind claims its own dates. The default bus day follows the publisher's own rule
-        // (main, 20 Dec): today's set when it is complete, otherwise the newest complete day. With more than one
-        // complete day in the bundle the expected day has to be worked out the same way — a hardcoded 20/12 went
-        // red by itself the next morning, which says nothing about the app.
+        // Multi-set snapshot: each kind claims its own dates. The default bus day is today's own set whenever the
+        // file carries one, complete or not (main, 20 Dec: the web's own rule) - requiring `complete` opened the
+        // app on 21 December while the web stayed on 20, the same person seeing two different days in two places.
+        // With more than one complete day in the bundle the expected day is worked out by that rule, not hardcoded:
+        // a literal 20/12 would go red by itself the next morning and say nothing about the app.
         val today = java.time.LocalDate.now().toString()
-        val defaultDay = index.busSets.firstOrNull { it.date == today && it.complete == true }
+        val defaultDay = index.busSets.firstOrNull { it.date == today }
             ?: index.busSets.filter { it.complete == true }.maxByOrNull { it.travelDate }!!
         assertEquals(defaultDay.travelDate, index.travelDate)
         assertEquals(defaultDay.fetchedAt, index.fetchedAt)
         assertEquals(39, index.trains.size)
-        // The default day's own origins, one file per operator per origin: ten of 20 Dec's origins are served by both
-        // operators, which is why its 93 origins need more than 93 files.
+        // The default day's own origins, one file per operator per origin: an origin served by two operators needs a
+        // file each, so the chunk count is never the origin count.
         assertEquals(defaultDay.origins.size, index.buses.size)
         assertEquals("2026-12-19", index.datesFor("train").travelDate)
         assertEquals("2026-12-18", index.datesFor("train").fetchedAt)
@@ -152,20 +154,23 @@ class TransportPricesTest {
             assertEquals("${o.file} rows", o.rows, n)
             total += n
         }
-        // 19,833 train rows plus 1,005 rows of the default (newest) bus set: origins(mode) is that one set
-        // only, the other bus days live in busSets and are not double-counted here.
-        assertEquals(21131, total)
+        // 19,876 train rows plus the 1,169 rows of the default bus day (20 December as the published index has it):
+        // origins(mode) is that one set only, the other bus days live in busSets and are not double-counted here.
+        assertEquals(21045, total)
     }
 
     @Test fun aBusDayCarriesThePublishersOwnVerdictNotARowCountThreshold() {
-        // 20 Dec 2026 holds 1,255 rows against 7 Dec's 1,685, and a 90% threshold would call the whole day
-        // incomplete (main, 20 Dec). Its own note says it read 3,192 GoBus pairs and 3,080 SuperJet pairs with
-        // zero read errors and calls the set complete, so the verdict travels in the file and nothing here
-        // re-decides it. 12 Dec is GoBus only, so it is not complete. 07/08/09 carry no statement at all, and
-        // an absent verdict is null — never «incomplete».
+        // The verdict is the published index's, copied as it stands (main, 20 Dec: «الباندل يمشي على الفهرس
+        // المنشور بالحرف ... من غير أي حكم من عندنا»). On 20 Dec 2026 the web re-read the day and published 1,169
+        // rows marked incomplete, so that is what the bundle holds - not the earlier 1,255-row read it had marked
+        // complete, and not a row-count threshold of our own. 12 Dec is GoBus only, so it is incomplete too.
+        // 07/08/09 carry no statement at all, and an absent verdict stays null — never «incomplete».
         val byDate = index.busSets.associateBy { it.date }
-        assertEquals(true, byDate.getValue("2026-12-20").complete)
+        assertEquals(false, byDate.getValue("2026-12-20").complete)
+        assertEquals(1169, byDate.getValue("2026-12-20").total)
         assertEquals(false, byDate.getValue("2026-12-12").complete)
+        assertEquals(true, byDate.getValue("2026-12-19").complete)
+        assertEquals(true, byDate.getValue("2026-12-21").complete)
         for (d in listOf("2026-12-07", "2026-12-08", "2026-12-09")) {
             assertNull("$d has no published verdict", byDate.getValue(d).complete)
         }

@@ -94,58 +94,42 @@ def main() -> int:
                 target[key] = live_set[key]
                 changed.append(f"{date}.{key}")
 
-    # Bus days: the web publishes `complete` (and, when it has them, `rows`) per travel day. Copy the
-    # publisher's own fields onto the days the bundle already carries and never add or drop a day — the
-    # bundled bus days can be NEWER than the deployed file (20 Dec 2026: the bundle holds five days up to
-    # 20 Dec while the live index still holds only 19 Dec). A day with no published verdict keeps none:
-    # absent is not «incomplete» (main, 20 Dec).
+    # Bus days: the published index is the only source of truth (main, 20 Dec). Every day it publishes comes across
+    # VERBATIM - rows, origins, total, the read clock and the publisher's own `complete` - so the app and the web read
+    # one file instead of two judgements. Nothing here re-decides a day, and a verdict is never carried from one read
+    # onto another: on 20 Dec 2026 the web re-read the day at 03:03 (1,169 rows, incomplete) and the bundle holds
+    # exactly that read now, in place of the earlier 1,255-row one.
+    #
+    # A day the bundle carries and the index no longer publishes is kept and reported, never dropped: 07, 08, 09 and
+    # 12 December are still here and the web's picker stopped listing them.
     live_bus = (((live.get("buses") or {}).get("sets")) or {})
     local_bus = (((local.get("buses") or {}).get("sets")) or {})
     for date, live_day in live_bus.items():
         if not isinstance(live_day, dict):
             continue
-        target = local_bus.get(date)
-        if not isinstance(target, dict):
-            # A travel day the web publishes and the bundle has never carried. It only comes across when the batch
-            # gate would accept it: every origin's file name has to be a name the gate takes (no spaces, no
-            # brackets), every origin has to promise rows, and the origins have to add up to the day's total. On
-            # 20 Dec the published 19 and 21 December sets failed that on file names like
-            # «bus-1221-Super Jet (Arab Union for Land Transport)-01.json», so they are reported, not shipped.
-            origins = [o for o in (live_day.get("origins") or []) if isinstance(o, dict)]
-            total = int(live_day.get("total") or 0)
-            names_ok = all(re.fullmatch(r"[A-Za-z0-9._-]+\.json", str(o.get("file") or "")) for o in origins)
-            rows_ok = all(int(o.get("rows") or 0) > 0 for o in origins)
-            sum_ok = sum(int(o.get("rows") or 0) for o in origins) == total
-            chunks = [fetch_chunk(str(o.get("file") or ""), int(o.get("rows") or 0), check) for o in origins] if (
-                origins and total > 0 and names_ok and rows_ok and sum_ok) else []
-            if origins and total > 0 and names_ok and rows_ok and sum_ok and not [c for c in chunks if c]:
-                local_bus[date] = dict(live_day)
-                changed.append(f"bus {date} (new day, {len(origins)} chunks)")
-            elif chunks:
-                problems.extend(f"bus {date}: not carried — {c}" for c in chunks if c)
-            else:
-                problems.append(
-                    f"bus {date}: not carried — the gate would refuse it "
-                    f"(file names ok: {names_ok}, rows ok: {rows_ok}, origins add up: {sum_ok})"
-                )
+        origins = [o for o in (live_day.get("origins") or []) if isinstance(o, dict)]
+        total = int(live_day.get("total") or 0)
+        names_ok = all(re.fullmatch(r"[A-Za-z0-9._-]+\.json", str(o.get("file") or "")) for o in origins)
+        rows_ok = all(int(o.get("rows") or 0) > 0 for o in origins)
+        sum_ok = sum(int(o.get("rows") or 0) for o in origins) == total
+        if not (origins and total > 0 and names_ok and rows_ok and sum_ok):
+            problems.append(
+                f"bus {date}: not carried - the published set does not add up "
+                f"(file names ok: {names_ok}, rows ok: {rows_ok}, origins add up: {sum_ok})"
+            )
             continue
-        # A verdict belongs to the read it describes. On 20 Dec 2026 the web re-read the day at 03:03 and got 1,169
-        # rows, marking it incomplete, while the bundle carries the earlier 1,255-row read it marked complete. Copying
-        # that `complete` onto the bundled rows would state one read's verdict over another read's data, so the
-        # verdict only travels when the live day is the same read (same total); otherwise it is reported and the
-        # bundled read keeps its own.
-        same_read = int(live_day.get("total") or 0) == int(target.get("total") or 0)
-        for key in ("complete", "rows"):
-            if key not in live_day or target.get(key) == live_day[key]:
-                continue
-            if not same_read:
-                notes.append(
-                    f"bus {date}.{key}: the live set is a different read "
-                    f"({live_day.get('total')} rows against the bundled {target.get('total')}) — kept the bundled read's own verdict"
-                )
-                continue
-            target[key] = live_day[key]
-            changed.append(f"bus {date}.{key}")
+        # A day the index carries but whose chunks are missing is worse than a day it does not carry: the picker
+        # offers it and the screen opens on nothing. Every origin file has to be here and hold its promised rows.
+        bad = [c for c in (fetch_chunk(str(o["file"]), int(o["rows"]), check) for o in origins) if c]
+        if bad:
+            problems.extend(f"bus {date}: not carried - {c}" for c in bad)
+            continue
+        if local_bus.get(date) != live_day:
+            local_bus[date] = dict(live_day)
+            changed.append(f"bus {date} (as published: {total} rows, complete={live_day.get('complete')})")
+    for date in sorted(local_bus):
+        if date not in live_bus:
+            notes.append(f"bus {date}: carried here, the web no longer publishes it - kept as it is")
 
     # The picker's order is the file's own `buses.dates`; a day added above has to be listed there too, newest
     # last as the source orders it.
@@ -163,6 +147,23 @@ def main() -> int:
     if total and local.get("buses", {}).get("total") != total:
         local.setdefault("buses", {})["total"] = total
         changed.append("buses.total")
+
+    # A chunk no carried day names is dead weight in the apk. When a day is replaced by a newer read its old files
+    # stay on disk with nothing pointing at them (20 Dec's bus-1220-gobus-NN and bus-1220-superjet-NN after the web
+    # renamed them), so the bundle is trimmed to exactly the days it carries.
+    referenced = {
+        str(o.get("file"))
+        for d in local_bus.values() if isinstance(d, dict)
+        for o in (d.get("origins") or []) if isinstance(o, dict)
+    }
+    orphans = sorted(p.name for p in BUS_DIR.glob("bus-*.json") if p.name not in referenced)
+    if orphans:
+        if check:
+            notes.append(f"{len(orphans)} chunk(s) no carried day names would be removed")
+        else:
+            for name in orphans:
+                (BUS_DIR / name).unlink()
+            changed.append(f"{len(orphans)} orphan chunk(s) removed")
 
     for p in problems:
         print("sync: MISMATCH", p)

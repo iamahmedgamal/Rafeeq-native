@@ -1,0 +1,322 @@
+[
+ {
+  "id": "gobus-670-1-2026-12-20-AeroFirstClass",
+  "operator": "Go Bus",
+  "origin": "ستودا",
+  "destination": "الغردقة",
+  "originAr": "ستودا",
+  "destinationAr": "الغردقة",
+  "stopsAr": [
+   "ستودا",
+   "الغردقة"
+  ],
+  "serviceClass": "aerofirstclass",
+  "earliestDeparture": "06:00",
+  "priceTravelDate": "2026-12-20",
+  "priceFetchedAt": "2026-12-20T03:03:39.399Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=670&to=1&tripDate=20/12/2026",
+  "startFrom": 1300,
+  "departureCount": 1,
+  "seatsAvailable": 23
+ },
+ {
+  "id": "gobus-670-1-2026-12-20-BusinessClassDD",
+  "operator": "Go Bus",
+  "origin": "ستودا",
+  "destination": "الغردقة",
+  "originAr": "ستودا",
+  "destinationAr": "الغردقة",
+  "stopsAr": [
+   "ستودا",
+   "الغردقة"
+  ],
+  "serviceClass": "businessclassdd",
+  "earliestDeparture": "09:15",
+  "priceTravelDate": "2026-12-20",
+  "priceFetchedAt": "2026-12-20T03:03:39.399Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=670&to=1&tripDate=20/12/2026",
+  "startFrom": 700,
+  "departureCount": 1,
+  "seatsAvailable": 36
+ },
+ {
+  "id": "gobus-670-1-2026-12-20-GoMini",
+  "operator": "Go Bus",
+  "origin": "ستودا",
+  "destination": "الغردقة",
+  "originAr": "ستودا",
+  "destinationAr": "الغردقة",
+  "stopsAr": [
+   "ستودا",
+   "الغردقة"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "10:15",
+  "priceTravelDate": "2026-12-20",
+  "priceFetchedAt": "2026-12-20T03:03:39.399Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=670&to=1&tripDate=20/12/2026",
+  "startFrom": 770,
+  "departureCount": 2,
+  "seatsAvailable": 9
+ },
+ {
+  "id": "gobus-670-1-2026-12-20-EliteBusinessClassM",
+  "operator": "Go Bus",
+  "origin": "ستودا",
+  "destination": "الغردقة",
+  "originAr": "ستودا",
+  "destinationAr": "الغردقة",
+  "stopsAr": [
+   "ستودا",
+   "الغردقة"
+  ],
+  "serviceClass": "elitebusinessclassm",
+  "earliestDeparture": "15:15",
+  "priceTravelDate": "2026-12-20",
+  "priceFetchedAt": "2026-12-20T03:03:39.399Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=670&to=1&tripDate=20/12/2026",
+  "startFrom": 850,
+  "departureCount": 1,
+  "seatsAvailable": 25
+ },
+ {
+  "id": "gobus-670-51-2026-12-20-EliteBusinessClassM",
+  "operator": "Go Bus",
+  "origin": "ستودا",
+  "destination": "محطة جوباص شرم",
+  "originAr": "ستودا",
+  "destinationAr": "محطة جوباص شرم",
+  "stopsAr": [
+   "ستودا",
+   "محطة جوباص شرم"
+  ],
+  "serviceClass": "elitebusinessclassm",
+  "earliestDeparture": "11:00",
+  "priceTravelDate": "2026-12-20",
+  "priceFetchedAt": "2026-12-20T03:03:39.399Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=670&to=51&tripDate=20/12/2026",
+  "startFrom": 900,
+  "departureCount": 1,
+  "seatsAvailable": 25
+ },
+ {
+  "id": "gobus-670-18-2026-12-20-EliteBusinessClassM",
+  "operator": "Go Bus",
+  "origin": "ستودا",
+  "destination": "محرم بك",
+  "originAr": "ستودا",
+  "destinationAr": "محرم بك",
+  "stopsAr": [
+   "ستودا",
+   "محرم بك"
+  ],
+  "serviceClass": "elitebusinessclassm",
+  "earliestDeparture": "07:01",
+  "priceTravelDate": "2026-12-20",
+  "priceFetchedAt": "2026-12-20T03:03:39.399Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=670&to=18&tripDate=20/12/2026",
+  "startFrom": 375,
+  "departureCount": 1,
+  "seatsAvailable": 24
+ },
+ {
+  "id": "gobus-670-18-2026-12-20-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "ستودا",
+  "destination": "محرم بك",
+  "originAr": "ستودا",
+  "destinationAr": "محرم بك",
+  "stopsAr": [
+   "ستودا",
+   "محرم بك"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "17:05",
+  "priceTravelDate": "2026-12-20",
+  "priceFetchedAt": "2026-12-20T03:03:39.399Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=670&to=18&tripDate=20/12/2026",
+  "startFrom": 310,
+  "departureCount": 1,
+  "seatsAvailable": 40
+ },
+ {
+  "id": "gobus-670-635-2026-12-20-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "ستودا",
+  "destination": "الكيلو 21",
+  "originAr": "ستودا",
+  "destinationAr": "الكيلو 21",
+  "stopsAr": [
+   "ستودا",
+   "الكيلو 21"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "17:05",
+  "priceTravelDate": "2026-12-20",
+  "priceFetchedAt": "2026-12-20T03:03:39.399Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=670&to=635&tripDate=20/12/2026",
+  "startFrom": 310,
+  "departureCount": 1,
+  "seatsAvailable": 40
+ },
+ {
+  "id": "gobus-670-63-2026-12-20-EliteBusinessClassV",
+  "operator": "Go Bus",
+  "origin": "ستودا",
+  "destination": "قنا",
+  "originAr": "ستودا",
+  "destinationAr": "قنا",
+  "stopsAr": [
+   "ستودا",
+   "قنا"
+  ],
+  "serviceClass": "elitebusinessclassv",
+  "earliestDeparture": "19:00",
+  "priceTravelDate": "2026-12-20",
+  "priceFetchedAt": "2026-12-20T03:03:39.399Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=670&to=63&tripDate=20/12/2026",
+  "startFrom": 920,
+  "departureCount": 1,
+  "seatsAvailable": 31
+ },
+ {
+  "id": "gobus-670-57-2026-12-20-EliteBusinessClassV",
+  "operator": "Go Bus",
+  "origin": "ستودا",
+  "destination": "الاقصر",
+  "originAr": "ستودا",
+  "destinationAr": "الاقصر",
+  "stopsAr": [
+   "ستودا",
+   "الاقصر"
+  ],
+  "serviceClass": "elitebusinessclassv",
+  "earliestDeparture": "19:00",
+  "priceTravelDate": "2026-12-20",
+  "priceFetchedAt": "2026-12-20T03:03:39.399Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=670&to=57&tripDate=20/12/2026",
+  "startFrom": 1100,
+  "departureCount": 1,
+  "seatsAvailable": 31
+ },
+ {
+  "id": "gobus-670-40-2026-12-20-EliteBusinessClassM",
+  "operator": "Go Bus",
+  "origin": "ستودا",
+  "destination": "دهب",
+  "originAr": "ستودا",
+  "destinationAr": "دهب",
+  "stopsAr": [
+   "ستودا",
+   "دهب"
+  ],
+  "serviceClass": "elitebusinessclassm",
+  "earliestDeparture": "11:00",
+  "priceTravelDate": "2026-12-20",
+  "priceFetchedAt": "2026-12-20T03:03:39.399Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=670&to=40&tripDate=20/12/2026",
+  "startFrom": 1100,
+  "departureCount": 1,
+  "seatsAvailable": 22
+ },
+ {
+  "id": "gobus-670-78-2026-12-20-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "ستودا",
+  "destination": "بورسعيد",
+  "originAr": "ستودا",
+  "destinationAr": "بورسعيد",
+  "stopsAr": [
+   "ستودا",
+   "بورسعيد"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "08:30",
+  "priceTravelDate": "2026-12-20",
+  "priceFetchedAt": "2026-12-20T03:03:39.399Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=670&to=78&tripDate=20/12/2026",
+  "startFrom": 250,
+  "departureCount": 1,
+  "seatsAvailable": 40
+ },
+ {
+  "id": "gobus-670-7-2026-12-20-AeroFirstClass",
+  "operator": "Go Bus",
+  "origin": "ستودا",
+  "destination": "قرية الجونة",
+  "originAr": "ستودا",
+  "destinationAr": "قرية الجونة",
+  "stopsAr": [
+   "ستودا",
+   "قرية الجونة"
+  ],
+  "serviceClass": "aerofirstclass",
+  "earliestDeparture": "06:00",
+  "priceTravelDate": "2026-12-20",
+  "priceFetchedAt": "2026-12-20T03:03:39.399Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=670&to=7&tripDate=20/12/2026",
+  "startFrom": 1300,
+  "departureCount": 1,
+  "seatsAvailable": 23
+ },
+ {
+  "id": "gobus-670-7-2026-12-20-BusinessClassDD",
+  "operator": "Go Bus",
+  "origin": "ستودا",
+  "destination": "قرية الجونة",
+  "originAr": "ستودا",
+  "destinationAr": "قرية الجونة",
+  "stopsAr": [
+   "ستودا",
+   "قرية الجونة"
+  ],
+  "serviceClass": "businessclassdd",
+  "earliestDeparture": "09:15",
+  "priceTravelDate": "2026-12-20",
+  "priceFetchedAt": "2026-12-20T03:03:39.399Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=670&to=7&tripDate=20/12/2026",
+  "startFrom": 700,
+  "departureCount": 1,
+  "seatsAvailable": 36
+ },
+ {
+  "id": "gobus-670-7-2026-12-20-GoMini",
+  "operator": "Go Bus",
+  "origin": "ستودا",
+  "destination": "قرية الجونة",
+  "originAr": "ستودا",
+  "destinationAr": "قرية الجونة",
+  "stopsAr": [
+   "ستودا",
+   "قرية الجونة"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "10:15",
+  "priceTravelDate": "2026-12-20",
+  "priceFetchedAt": "2026-12-20T03:03:39.399Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=670&to=7&tripDate=20/12/2026",
+  "startFrom": 770,
+  "departureCount": 2,
+  "seatsAvailable": 9
+ },
+ {
+  "id": "gobus-670-7-2026-12-20-EliteBusinessClassM",
+  "operator": "Go Bus",
+  "origin": "ستودا",
+  "destination": "قرية الجونة",
+  "originAr": "ستودا",
+  "destinationAr": "قرية الجونة",
+  "stopsAr": [
+   "ستودا",
+   "قرية الجونة"
+  ],
+  "serviceClass": "elitebusinessclassm",
+  "earliestDeparture": "15:15",
+  "priceTravelDate": "2026-12-20",
+  "priceFetchedAt": "2026-12-20T03:03:39.399Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=670&to=7&tripDate=20/12/2026",
+  "startFrom": 850,
+  "departureCount": 1,
+  "seatsAvailable": 25
+ }
+]

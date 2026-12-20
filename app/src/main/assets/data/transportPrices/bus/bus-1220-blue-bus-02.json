@@ -1,0 +1,42 @@
+[
+ {
+  "id": "bluebus-EGALE-EGCAI-2026-12-20-FARE-5",
+  "operator": "Blue Bus",
+  "origin": "EGALE",
+  "destination": "EGCAI",
+  "originAr": "EGALE",
+  "destinationAr": "EGCAI",
+  "stopsAr": [
+   "EGALE",
+   "EGCAI"
+  ],
+  "serviceClass": "fare-5",
+  "earliestDeparture": "15:30",
+  "priceTravelDate": "2026-12-20",
+  "priceFetchedAt": "2026-12-20T03:03:39.399Z",
+  "sourceUrl": "https://book.api.distribusion.com/api/connections?departureCity=EGALE&arrivalCity=EGCAI&departureDate=2026-12-20&pax=1&locale=en&currency=EGP&retailerPartnerNumber=928648",
+  "startFrom": 285,
+  "departureCount": 6,
+  "seatsAvailable": null
+ },
+ {
+  "id": "bluebus-EGALE-EGCAI-2026-12-20-FARE-4",
+  "operator": "Blue Bus",
+  "origin": "EGALE",
+  "destination": "EGCAI",
+  "originAr": "EGALE",
+  "destinationAr": "EGCAI",
+  "stopsAr": [
+   "EGALE",
+   "EGCAI"
+  ],
+  "serviceClass": "fare-4",
+  "earliestDeparture": "22:00",
+  "priceTravelDate": "2026-12-20",
+  "priceFetchedAt": "2026-12-20T03:03:39.399Z",
+  "sourceUrl": "https://book.api.distribusion.com/api/connections?departureCity=EGALE&arrivalCity=EGCAI&departureDate=2026-12-20&pax=1&locale=en&currency=EGP&retailerPartnerNumber=928648",
+  "startFrom": 328,
+  "departureCount": 3,
+  "seatsAvailable": null
+ }
+]

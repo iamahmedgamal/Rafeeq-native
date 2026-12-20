@@ -1,0 +1,182 @@
+[
+ {
+  "id": "superjet-own-155-3-RoyalStars-2026-12-20",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "الخلوه",
+  "destination": "رمسيس",
+  "originAr": "الخلوه",
+  "destinationAr": "رمسيس",
+  "stopsAr": [
+   "الخلوه",
+   "رمسيس"
+  ],
+  "serviceClass": "royalstars",
+  "earliestDeparture": "14:45",
+  "priceTravelDate": "2026-12-20",
+  "priceFetchedAt": "2026-12-20T03:03:39.399Z",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=155&station_to_id=3&date=2026-12-20",
+  "startFrom": 505,
+  "departureCount": 1,
+  "seatsAvailable": 21
+ },
+ {
+  "id": "superjet-own-155-3-5stars-2026-12-20",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "الخلوه",
+  "destination": "رمسيس",
+  "originAr": "الخلوه",
+  "destinationAr": "رمسيس",
+  "stopsAr": [
+   "الخلوه",
+   "رمسيس"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "16:15",
+  "priceTravelDate": "2026-12-20",
+  "priceFetchedAt": "2026-12-20T03:03:39.399Z",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=155&station_to_id=3&date=2026-12-20",
+  "startFrom": 395,
+  "departureCount": 3,
+  "seatsAvailable": 41
+ },
+ {
+  "id": "superjet-own-155-6-RoyalStars-2026-12-20",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "الخلوه",
+  "destination": "الجيزة",
+  "originAr": "الخلوه",
+  "destinationAr": "الجيزة",
+  "stopsAr": [
+   "الخلوه",
+   "الجيزة"
+  ],
+  "serviceClass": "royalstars",
+  "earliestDeparture": "14:45",
+  "priceTravelDate": "2026-12-20",
+  "priceFetchedAt": "2026-12-20T03:03:39.399Z",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=155&station_to_id=6&date=2026-12-20",
+  "startFrom": 505,
+  "departureCount": 1,
+  "seatsAvailable": 21
+ },
+ {
+  "id": "superjet-own-155-6-5stars-2026-12-20",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "الخلوه",
+  "destination": "الجيزة",
+  "originAr": "الخلوه",
+  "destinationAr": "الجيزة",
+  "stopsAr": [
+   "الخلوه",
+   "الجيزة"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "16:15",
+  "priceTravelDate": "2026-12-20",
+  "priceFetchedAt": "2026-12-20T03:03:39.399Z",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=155&station_to_id=6&date=2026-12-20",
+  "startFrom": 395,
+  "departureCount": 3,
+  "seatsAvailable": 41
+ },
+ {
+  "id": "superjet-own-155-144-RoyalStars-2026-12-20",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "الخلوه",
+  "destination": "نادي السكة",
+  "originAr": "الخلوه",
+  "destinationAr": "نادي السكة",
+  "stopsAr": [
+   "الخلوه",
+   "نادي السكة"
+  ],
+  "serviceClass": "royalstars",
+  "earliestDeparture": "14:45",
+  "priceTravelDate": "2026-12-20",
+  "priceFetchedAt": "2026-12-20T03:03:39.399Z",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=155&station_to_id=144&date=2026-12-20",
+  "startFrom": 505,
+  "departureCount": 1,
+  "seatsAvailable": 21
+ },
+ {
+  "id": "superjet-own-155-144-5stars-2026-12-20",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "الخلوه",
+  "destination": "نادي السكة",
+  "originAr": "الخلوه",
+  "destinationAr": "نادي السكة",
+  "stopsAr": [
+   "الخلوه",
+   "نادي السكة"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "16:15",
+  "priceTravelDate": "2026-12-20",
+  "priceFetchedAt": "2026-12-20T03:03:39.399Z",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=155&station_to_id=144&date=2026-12-20",
+  "startFrom": 395,
+  "departureCount": 3,
+  "seatsAvailable": 41
+ },
+ {
+  "id": "superjet-own-155-188-RoyalStars-2026-12-20",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "الخلوه",
+  "destination": "عدلي منصور",
+  "originAr": "الخلوه",
+  "destinationAr": "عدلي منصور",
+  "stopsAr": [
+   "الخلوه",
+   "عدلي منصور"
+  ],
+  "serviceClass": "royalstars",
+  "earliestDeparture": "14:45",
+  "priceTravelDate": "2026-12-20",
+  "priceFetchedAt": "2026-12-20T03:03:39.399Z",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=155&station_to_id=188&date=2026-12-20",
+  "startFrom": 505,
+  "departureCount": 1,
+  "seatsAvailable": 21
+ },
+ {
+  "id": "superjet-own-155-188-5stars-2026-12-20",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "الخلوه",
+  "destination": "عدلي منصور",
+  "originAr": "الخلوه",
+  "destinationAr": "عدلي منصور",
+  "stopsAr": [
+   "الخلوه",
+   "عدلي منصور"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "16:15",
+  "priceTravelDate": "2026-12-20",
+  "priceFetchedAt": "2026-12-20T03:03:39.399Z",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=155&station_to_id=188&date=2026-12-20",
+  "startFrom": 395,
+  "departureCount": 3,
+  "seatsAvailable": 41
+ },
+ {
+  "id": "superjet-own-155-7-5stars-2026-12-20",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "الخلوه",
+  "destination": "محرم بك",
+  "originAr": "الخلوه",
+  "destinationAr": "محرم بك",
+  "stopsAr": [
+   "الخلوه",
+   "محرم بك"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "20:45",
+  "priceTravelDate": "2026-12-20",
+  "priceFetchedAt": "2026-12-20T03:03:39.399Z",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=155&station_to_id=7&date=2026-12-20",
+  "startFrom": 520,
+  "departureCount": 1,
+  "seatsAvailable": 32
+ }
+]

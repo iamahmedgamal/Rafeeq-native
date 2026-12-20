@@ -1,6 +1,6 @@
 {
  "meta": {
-  "dateScope": "This file holds dated sets for two kinds. Buses: 7 travel dates, 2026-12-07 (read 2026-12-06), 2026-12-08 (read 2026-12-08), 2026-12-09 (read 2026-12-08), 2026-12-12 (read 2026-12-08), 2026-12-19 (read 2026-12-18), 2026-12-20 (read 2026-12-20), 2026-12-21 (read 2026-12-20); the picker selects the date and each set carries its own origins and files. Trains: travel dates 2026-12-19 and 2026-12-20, read 2026-12-18 and 2026-12-20. The default bus set is today's own set when the publisher marked it complete, otherwise the newest complete day. Every section reads its own set in `sets`.",
+  "dateScope": "This file holds dated sets for two kinds. Buses: 7 travel dates - 2026-12-07 (read 2026-12-06), 2026-12-08 (read 2026-12-08), 2026-12-09 (read 2026-12-08), 2026-12-12 (read 2026-12-08), 2026-12-19 (read 2026-12-18), 2026-12-20 (read 2026-12-20) and 2026-12-21 (read 2026-12-20); the picker selects the date and each set carries its own origins and files. Trains: travel dates 2026-12-19 and 2026-12-20, read 2026-12-18 and 2026-12-20. The default bus set is today's own set whenever this file carries one, otherwise the newest complete day. Every section reads its own set in `sets`.",
   "note": "startFrom is the lowest price seen for that route and class on the travel date, in EGP, excluding extra services (a starting price, not a fixed fare). Fares across other dates were not checked.",
   "trainsNote": "ENR coverage complete: 1482 of 1482 directed station pairs read for 2026-12-08 on 2026-12-06, 0 errors. ENR is availability-shaped: only trains with seats on sale between two online-sellable stations appear, so a missing train does not prove it does not run. One row per train, pair and class. trainTypeAr is shown only where ENR publishes Arabic. Per-stop times are not provided; departAr/arriveAr are the pair origin and destination. The 2026-12-02 export dropped 454 rows whose ENR class had no name; that class is PRIMUM VIP (code 1087711519230591973, created 2025-08-19) and it is now carried under the operator's own string PRI VIP, 461 rows on 8 trains. (صفوف القطارات هي قراءة 2026-12-06 لتاريخ 2026-12-08.)",
   "superjetNote": "Super Jet: 225 صفًّا لتاريخ 2026-12-07، قراءة 2026-12-05 (07:35 و13:46). أسماء المحطات إنجليزي من الشركة، والعربي اسم المدينة.",
@@ -920,14 +920,14 @@
     }
    }
   },
-  "dateNote": "7 مجموعات أتوبيس في ملف واحد، واحدة لكل يوم سفر: 2026-12-07 و2026-12-08 و2026-12-09 و2026-12-12 و2026-12-19 و2026-12-20 و2026-12-21. القائمة تختار اليوم وكل يوم له مشاهيره وملفاته، والافتراضي هو يوم اليوم نفسه لو الناشر علّمه كامل، وإلا أقرب يوم كامل. القطارات في مجموعتين، 2026-12-19 و2026-12-20، والمقروء افتراضيًا هو 2026-12-19 لحد ما القارئ يقرا trains.sets. كل قسم يقرأ تاريخه من sets.",
+  "dateNote": "7 مجموعات أتوبيس في ملف واحد، واحدة لكل يوم سفر: 2026-12-07 و2026-12-08 و2026-12-09 و2026-12-12 و2026-12-19 و2026-12-20 و2026-12-21. القائمة تختار اليوم وكل يوم له مشاهيره وملفاته، والافتراضي هو يوم اليوم نفسه لو الملف شايله — كامل أو لأ — وإلا أقرب يوم كامل. ده نفس ترتيب الموقع، فالاتنين بيفتحوا على نفس اليوم. القطارات في مجموعتين، 2026-12-19 و2026-12-20، والمقروء افتراضيًا هو 2026-12-19 لحد ما القارئ يقرا trains.sets. كل قسم يقرأ تاريخه من sets.",
   "superJetDecimalNote": "Super Jet startFrom is the Distribusion raw price in minor units (piastres) divided by 100: raw 37749 is stored as 377.49, matched at 100x against the operator's published page on three fares (80890->808.90, 53927->539.27, 48534->485.34). Go Bus rows are whole EGP with no conversion. The two conventions differ on purpose and neither is a defect. (التفصيل في priceUnitNote.)",
   "travelDateBuses": "2026-12-20",
   "fetchedAtBuses": "2026-12-20",
   "travelDateTrains": "2026-12-09",
   "fetchedAtTrains": "2026-12-08",
   "primumNote": "PRIMUM VIP: class 1087711519230591973, operator string «PRI VIP» (localization ar PRI VIP / en PRIMUM), created 2025-08-19, 461 rows on trains 2011, 996, 2010, 997, 1091, 1092, 905, 916, fares 150-700 EGP. The label is the operator's own and is not translated. HYPOTHESIS (unproven): the 454 rows dropped from the 2026-12-02 export as an unnamed ENR class are these same rows, which would make this a filter we got wrong rather than a class we never saw. Evidence: 454 dropped then against 461 now, same 8 trains, and the class carries a name in today's payload. What would settle it: the raw 2026-12-02 API payloads. Source panel line: «فئة PRI VIP (PRIMUM) من ENR، كود الدرجة 1087711519230591973، أُنشئت 2025-08-19».",
-  "busSetsNote": "الأتوبيسات 7 مجموعات، واحدة لكل يوم سفر: 07 · 08 · 09 · 12 · 19 · 20 · 21 ديسمبر 2026. المجموعتان 19 و21 دخلوا في 2026-12-20 بعد ما الموقع نشر أسماء ملفاتهن بدون مسافات ولا أقواس، فبوابة الدفعة قبلتهم، واتنزّلوا 199 ملف أصل وعدد صفوف كل ملف مطابق للموعود. يوم 20 ديسمبر هنا هو قراءة الـ1255 صفًّا المعلّمة كاملة، مش إعادة القراءة الأحدث على الموقع (1169 صفًّا، غير كاملة): حكم الاكتمال بيتنقل مع القراءة اللي بيوصفها، مش على قراءة تانية.",
+  "busSetsNote": "الأتوبيسات 7 مجموعات، واحدة لكل يوم سفر: 07 · 08 · 09 · 12 · 19 · 20 · 21 ديسمبر 2026. الأيام اللي الموقع بينشرها (19 و20 و21) محمولة بالحرف زي ما هو ناشرها: نفس origins وملفاتها ونفس total ونفس حكم complete، من غير أي حكم من عندنا. 20 ديسمبر هنا قراءة الموقع نفسها (1169 صفًّا، غير كاملة) مش قراءة أقدم كانت في الباندل. الأيام 07 و08 و09 و12 لسه في الباندل لأنها كانت متشحنة قبل كده، والموقع مابقاش يعرضها في القائمة. أي يوم محمول لازم كل ملفاته تكون موجودة ومجموع صفوفه مطابق للموعود، والملفات اللي مفيش يوم بيشاور عليها بتتشال.",
   "intercityImportNote": "قراءة 2026-12-06 لملف أسعار الأتوبيسات المجمّع (4,388 صفًّا لعشرة مشغلين على ثلاثة أيام سفر). 3,435 صفًّا من سبعة مشغلين لقيت لها اسم محطة عربي على صفحة المشغل نفسه، وبقت 1,542 صفًّا بعد التجميع. 953 صفًّا ما دخلتش: سوبر جيت (400) موجود أصلًا بصفوف Distribusion، وBlue Bus (295) وOtobeesy (258) ما ظهرش عندهم اسم محطة عربي على صفحاتهم، فالصفوف دي اتسابت برة وما اتقدّرش لها اسم. 70 مجموعة كان فيها أكتر من سعر، وstartFrom هو أقل سعر فيها وdepartureCount عدد الانطلاقاات. 117 صفًّا المشغل ما نشرش لهم درجة، فالدرجة مش موجودة في الصف خالص ومش مكتوب مكانها أي حاجة. seats_left مش منقول في أي صف.",
   "intercityStationsNote": "أسماء المحطات العربية مأخوذة من واجهة المشغل نفسه بجوار معرّف المحطة عنده: go-bus.com/api/getTrips وeg-bus.com وwhitebusegypt.com/ar وhighbus-eg.com/ar/get-stations وhorustrans.com/BookingSearch وontime-bus.com وexpresselwadi.com. أربعة من السبعة ما بيظهروش القائمة غير بعد ما الجافاسكريبت يشتغل، فلو كانت القراءة بـcurl بس كان 757 صفًّا حقيقيًّا ضاع. الاسم العربي متساب زي ما المشغل كتبه، فممكن يظهر نفس المدينة بصيغتين (الغردقه والغردقة) لأن ده اسم المشغل مش اسم رفيق؛ توحيد ده شغل جدول المدن اللي بعده.",
   "destinationsNote": "قوائم الوجهات مش في الفهرس: الفهرس بقى 36 كيلوبايت بعد ما شيلنا منها 1,567 سلسلة وجهة كانت بتتكرر مع محتوى الملفات. القائمة التانية بتتقرا من صفوف الملف نفسه بعد ما يتحمّل، فمفيش نسختين ممكن يختلفوا. الفهرس فيه المشغل ونقطة القيام والملف وعدد الصفوف بس.",
@@ -1923,7 +1923,7 @@
    "2026-12-20",
    "2026-12-21"
   ],
-  "total": 8375,
+  "total": 8289,
   "sets": {
    "2026-12-07": {
     "travelDate": "2026-12-07",
@@ -3489,478 +3489,591 @@
    },
    "2026-12-20": {
     "travelDate": "2026-12-20",
-    "fetchedAt": "2026-12-20",
-    "fetchedFrom": "2026-12-20",
-    "fetchedTo": "2026-12-20",
-    "total": 1255,
+    "fetchedAt": "2026-12-20T03:03:39.399Z",
+    "fetchedFrom": "2026-12-20T03:03:39.399Z",
+    "fetchedTo": "2026-12-20T03:03:39.399Z",
+    "readStartedAt": "2026-12-20T03:03:39.400Z",
+    "readFinishedAt": "2026-12-20T03:03:39.399Z",
+    "total": 1169,
     "origins": [
      {
-      "origin": "اسيوط المعلمين",
-      "file": "bus-1220-gobus-01.json",
-      "rows": 15
-     },
-     {
-      "origin": "اسيوط الهلالي",
-      "file": "bus-1220-gobus-02.json",
-      "rows": 11
-     },
-     {
-      "origin": "الاقصر",
-      "file": "bus-1220-gobus-03.json",
-      "rows": 19
-     },
-     {
-      "origin": "التجمع الخامس",
-      "file": "bus-1220-gobus-04.json",
-      "rows": 53
-     },
-     {
-      "origin": "الجيزة",
-      "file": "bus-1220-gobus-05.json",
-      "rows": 39
-     },
-     {
-      "origin": "الرويسات",
-      "file": "bus-1220-gobus-06.json",
-      "rows": 27
-     },
-     {
-      "origin": "السادس من اكتوبر",
-      "file": "bus-1220-gobus-07.json",
-      "rows": 25
-     },
-     {
-      "origin": "الغردقة",
-      "file": "bus-1220-gobus-08.json",
-      "rows": 39
-     },
-     {
-      "origin": "القصير",
-      "file": "bus-1220-gobus-09.json",
-      "rows": 7
-     },
-     {
-      "origin": "القللى",
-      "file": "bus-1220-gobus-10.json",
-      "rows": 13
-     },
-     {
-      "origin": "الكيلو 21",
-      "file": "bus-1220-gobus-11.json",
-      "rows": 11
-     },
-     {
-      "origin": "المنصورة",
-      "file": "bus-1220-gobus-12.json",
-      "rows": 13
-     },
-     {
-      "origin": "المنيا",
-      "file": "bus-1220-gobus-13.json",
-      "rows": 9
-     },
-     {
-      "origin": "بورتو السخنة",
-      "file": "bus-1220-gobus-14.json",
-      "rows": 11
-     },
-     {
-      "origin": "بورتو ساوث بيتش",
-      "file": "bus-1220-gobus-15.json",
-      "rows": 8
-     },
-     {
-      "origin": "بورسعيد",
-      "file": "bus-1220-gobus-16.json",
-      "rows": 3
-     },
-     {
-      "origin": "بورسعيد وسط البلد",
-      "file": "bus-1220-gobus-17.json",
-      "rows": 13
-     },
-     {
-      "origin": "تافيرا_ راس سدر",
-      "file": "bus-1220-gobus-18.json",
-      "rows": 5
-     },
-     {
-      "origin": "جراند اوشن",
-      "file": "bus-1220-gobus-19.json",
-      "rows": 8
-     },
-     {
-      "origin": "جسر السويس",
-      "file": "bus-1220-gobus-20.json",
-      "rows": 12
-     },
-     {
-      "origin": "دمياط",
-      "file": "bus-1220-gobus-21.json",
-      "rows": 1
-     },
-     {
-      "origin": "دهب",
-      "file": "bus-1220-gobus-22.json",
-      "rows": 30
-     },
-     {
-      "origin": "راس سدر",
-      "file": "bus-1220-gobus-23.json",
-      "rows": 15
-     },
-     {
-      "origin": "رمسيس",
-      "file": "bus-1220-gobus-24.json",
-      "rows": 5
-     },
-     {
-      "origin": "ستودا",
-      "file": "bus-1220-gobus-25.json",
-      "rows": 18
-     },
-     {
-      "origin": "سفاجا",
-      "file": "bus-1220-gobus-26.json",
-      "rows": 11
-     },
-     {
-      "origin": "سهل حشيش",
-      "file": "bus-1220-gobus-27.json",
-      "rows": 6
-     },
-     {
-      "origin": "سوما باي",
-      "file": "bus-1220-gobus-28.json",
-      "rows": 6
-     },
-     {
-      "origin": "سيدي جابر _ سموحة",
-      "file": "bus-1220-gobus-29.json",
-      "rows": 20
-     },
-     {
-      "origin": "طابا هايتس",
-      "file": "bus-1220-gobus-30.json",
-      "rows": 5
-     },
-     {
-      "origin": "عبد المنعم رياض",
-      "file": "bus-1220-gobus-31.json",
-      "rows": 92
-     },
-     {
-      "origin": "عرب سات - نبق",
-      "file": "bus-1220-gobus-32.json",
-      "rows": 17
-     },
-     {
-      "origin": "قرية الجونة",
-      "file": "bus-1220-gobus-33.json",
-      "rows": 29
-     },
-     {
-      "origin": "قنا",
-      "file": "bus-1220-gobus-34.json",
-      "rows": 16
-     },
-     {
-      "origin": "كانكون",
-      "file": "bus-1220-gobus-35.json",
-      "rows": 8
-     },
-     {
-      "origin": "لاهاسيندا_ راس سدر",
-      "file": "bus-1220-gobus-36.json",
-      "rows": 5
-     },
-     {
-      "origin": "ماونتن فيو 1 (دايره كامب)",
-      "file": "bus-1220-gobus-37.json",
-      "rows": 8
-     },
-     {
-      "origin": "محرم بك",
-      "file": "bus-1220-gobus-38.json",
-      "rows": 22
-     },
-     {
-      "origin": "محطة جوباص شرم",
-      "file": "bus-1220-gobus-39.json",
-      "rows": 37
-     },
-     {
-      "origin": "محطة مدينه نصر",
-      "file": "bus-1220-gobus-40.json",
-      "rows": 74
-     },
-     {
-      "origin": "مدينة الرحاب",
-      "file": "bus-1220-gobus-41.json",
-      "rows": 8
-     },
-     {
-      "origin": "مدينتي",
-      "file": "bus-1220-gobus-42.json",
-      "rows": 20
-     },
-     {
-      "origin": "مرسى علم",
-      "file": "bus-1220-gobus-43.json",
-      "rows": 7
-     },
-     {
-      "origin": "مرسى مطروح",
-      "file": "bus-1220-gobus-44.json",
-      "rows": 12
-     },
-     {
-      "origin": "مطارما باي_ راس سدر",
-      "file": "bus-1220-gobus-45.json",
-      "rows": 5
-     },
-     {
-      "origin": "مكادى",
-      "file": "bus-1220-gobus-46.json",
-      "rows": 6
-     },
-     {
-      "origin": "مكتب الأحياء",
-      "file": "bus-1220-gobus-47.json",
-      "rows": 11
-     },
-     {
-      "origin": "مكتب نادي السكة",
-      "file": "bus-1220-gobus-48.json",
-      "rows": 28
-     },
-     {
-      "origin": "ملوي",
-      "file": "bus-1220-gobus-49.json",
-      "rows": 7
-     },
-     {
-      "origin": "ميامى",
-      "file": "bus-1220-gobus-50.json",
-      "rows": 13
-     },
-     {
-      "origin": "نزهة بيتش _ راس سدر",
-      "file": "bus-1220-gobus-51.json",
-      "rows": 5
-     },
-     {
-      "origin": "نويبع",
-      "file": "bus-1220-gobus-52.json",
-      "rows": 5
-     },
-     {
-      "origin": "ابو قرقاص",
-      "file": "bus-1220-superjet-01.json",
-      "rows": 4
-     },
-     {
-      "origin": "اخميم",
-      "file": "bus-1220-superjet-02.json",
-      "rows": 9
-     },
-     {
-      "origin": "ارمنت",
-      "file": "bus-1220-superjet-03.json",
-      "rows": 3
-     },
-     {
-      "origin": "اسنا",
-      "file": "bus-1220-superjet-04.json",
-      "rows": 3
-     },
-     {
-      "origin": "اسوان",
-      "file": "bus-1220-superjet-05.json",
-      "rows": 4
-     },
-     {
-      "origin": "اسيوط",
-      "file": "bus-1220-superjet-06.json",
-      "rows": 5
-     },
-     {
-      "origin": "الاقــصر",
-      "file": "bus-1220-superjet-07.json",
-      "rows": 4
-     },
-     {
-      "origin": "البلينا",
-      "file": "bus-1220-superjet-08.json",
-      "rows": 8
+      "origin": "المطار",
+      "file": "bus-1220-super-jet-arab-union-for-land-transport-01.json",
+      "rows": 1,
+      "operator": "Super Jet (Arab Union for Land Transport)"
      },
      {
       "origin": "الترجمان",
-      "file": "bus-1220-superjet-09.json",
-      "rows": 4
-     },
-     {
-      "origin": "الجيزة",
-      "file": "bus-1220-superjet-10.json",
-      "rows": 30
-     },
-     {
-      "origin": "الخلوه",
-      "file": "bus-1220-superjet-11.json",
-      "rows": 9
-     },
-     {
-      "origin": "الطور",
-      "file": "bus-1220-superjet-12.json",
-      "rows": 4
-     },
-     {
-      "origin": "العامريه",
-      "file": "bus-1220-superjet-13.json",
-      "rows": 8
-     },
-     {
-      "origin": "الغردقة",
-      "file": "bus-1220-superjet-14.json",
-      "rows": 11
-     },
-     {
-      "origin": "المطار",
-      "file": "bus-1220-superjet-15.json",
-      "rows": 1
-     },
-     {
-      "origin": "المنشاه",
-      "file": "bus-1220-superjet-16.json",
-      "rows": 3
-     },
-     {
-      "origin": "المنيا",
-      "file": "bus-1220-superjet-17.json",
-      "rows": 7
-     },
-     {
-      "origin": "برديس",
-      "file": "bus-1220-superjet-18.json",
-      "rows": 8
-     },
-     {
-      "origin": "بورسعيد",
-      "file": "bus-1220-superjet-19.json",
-      "rows": 7
-     },
-     {
-      "origin": "جرجا",
-      "file": "bus-1220-superjet-20.json",
-      "rows": 8
-     },
-     {
-      "origin": "جيهنه",
-      "file": "bus-1220-superjet-21.json",
-      "rows": 5
-     },
-     {
-      "origin": "دائري الجديد",
-      "file": "bus-1220-superjet-22.json",
-      "rows": 6
-     },
-     {
-      "origin": "رمسيس",
-      "file": "bus-1220-superjet-23.json",
-      "rows": 18
-     },
-     {
-      "origin": "رمسيس محطة مصر",
-      "file": "bus-1220-superjet-24.json",
-      "rows": 7
-     },
-     {
-      "origin": "ساقلته",
-      "file": "bus-1220-superjet-25.json",
-      "rows": 4
-     },
-     {
-      "origin": "سفاجا",
-      "file": "bus-1220-superjet-26.json",
-      "rows": 3
-     },
-     {
-      "origin": "سمالوط",
-      "file": "bus-1220-superjet-27.json",
-      "rows": 5
-     },
-     {
-      "origin": "سوهاج",
-      "file": "bus-1220-superjet-28.json",
-      "rows": 13
-     },
-     {
-      "origin": "شرم - الرويسات",
-      "file": "bus-1220-superjet-29.json",
-      "rows": 5
-     },
-     {
-      "origin": "صقر قريش",
-      "file": "bus-1220-superjet-30.json",
-      "rows": 14
-     },
-     {
-      "origin": "طما",
-      "file": "bus-1220-superjet-31.json",
-      "rows": 4
-     },
-     {
-      "origin": "طهطا",
-      "file": "bus-1220-superjet-32.json",
-      "rows": 4
+      "file": "bus-1220-super-jet-arab-union-for-land-transport-02.json",
+      "rows": 4,
+      "operator": "Super Jet (Arab Union for Land Transport)"
      },
      {
       "origin": "عبدالمنعم رياض",
-      "file": "bus-1220-superjet-33.json",
-      "rows": 30
+      "file": "bus-1220-super-jet-arab-union-for-land-transport-03.json",
+      "rows": 29,
+      "operator": "Super Jet (Arab Union for Land Transport)"
      },
      {
-      "origin": "عدلي منصور",
-      "file": "bus-1220-superjet-34.json",
-      "rows": 29
-     },
-     {
-      "origin": "قفط",
-      "file": "bus-1220-superjet-35.json",
-      "rows": 4
-     },
-     {
-      "origin": "قنا",
-      "file": "bus-1220-superjet-36.json",
-      "rows": 5
-     },
-     {
-      "origin": "محرم بك",
-      "file": "bus-1220-superjet-37.json",
-      "rows": 20
-     },
-     {
-      "origin": "مرسي مطروح",
-      "file": "bus-1220-superjet-38.json",
-      "rows": 3
-     },
-     {
-      "origin": "ملوي",
-      "file": "bus-1220-superjet-39.json",
-      "rows": 6
-     },
-     {
-      "origin": "ميامى",
-      "file": "bus-1220-superjet-40.json",
-      "rows": 8
+      "origin": "الجيزة",
+      "file": "bus-1220-super-jet-arab-union-for-land-transport-04.json",
+      "rows": 29,
+      "operator": "Super Jet (Arab Union for Land Transport)"
      },
      {
       "origin": "نادي السكة",
-      "file": "bus-1220-superjet-41.json",
-      "rows": 29
+      "file": "bus-1220-super-jet-arab-union-for-land-transport-05.json",
+      "rows": 29,
+      "operator": "Super Jet (Arab Union for Land Transport)"
+     },
+     {
+      "origin": "عدلي منصور",
+      "file": "bus-1220-super-jet-arab-union-for-land-transport-06.json",
+      "rows": 28,
+      "operator": "Super Jet (Arab Union for Land Transport)"
+     },
+     {
+      "origin": "دائري الجديد",
+      "file": "bus-1220-super-jet-arab-union-for-land-transport-07.json",
+      "rows": 5,
+      "operator": "Super Jet (Arab Union for Land Transport)"
+     },
+     {
+      "origin": "رمسيس",
+      "file": "bus-1220-super-jet-arab-union-for-land-transport-08.json",
+      "rows": 18,
+      "operator": "Super Jet (Arab Union for Land Transport)"
+     },
+     {
+      "origin": "رمسيس محطة مصر",
+      "file": "bus-1220-super-jet-arab-union-for-land-transport-09.json",
+      "rows": 7,
+      "operator": "Super Jet (Arab Union for Land Transport)"
+     },
+     {
+      "origin": "صقر قريش",
+      "file": "bus-1220-super-jet-arab-union-for-land-transport-10.json",
+      "rows": 14,
+      "operator": "Super Jet (Arab Union for Land Transport)"
+     },
+     {
+      "origin": "محرم بك",
+      "file": "bus-1220-super-jet-arab-union-for-land-transport-11.json",
+      "rows": 20,
+      "operator": "Super Jet (Arab Union for Land Transport)"
+     },
+     {
+      "origin": "ميامى",
+      "file": "bus-1220-super-jet-arab-union-for-land-transport-12.json",
+      "rows": 4,
+      "operator": "Super Jet (Arab Union for Land Transport)"
+     },
+     {
+      "origin": "العامريه",
+      "file": "bus-1220-super-jet-arab-union-for-land-transport-13.json",
+      "rows": 4,
+      "operator": "Super Jet (Arab Union for Land Transport)"
+     },
+     {
+      "origin": "مرسي مطروح",
+      "file": "bus-1220-super-jet-arab-union-for-land-transport-14.json",
+      "rows": 3,
+      "operator": "Super Jet (Arab Union for Land Transport)"
+     },
+     {
+      "origin": "بورسعيد",
+      "file": "bus-1220-super-jet-arab-union-for-land-transport-15.json",
+      "rows": 7,
+      "operator": "Super Jet (Arab Union for Land Transport)"
+     },
+     {
+      "origin": "الغردقة",
+      "file": "bus-1220-super-jet-arab-union-for-land-transport-16.json",
+      "rows": 8,
+      "operator": "Super Jet (Arab Union for Land Transport)"
+     },
+     {
+      "origin": "شرم - الرويسات",
+      "file": "bus-1220-super-jet-arab-union-for-land-transport-17.json",
+      "rows": 5,
+      "operator": "Super Jet (Arab Union for Land Transport)"
+     },
+     {
+      "origin": "الاقــصر",
+      "file": "bus-1220-super-jet-arab-union-for-land-transport-18.json",
+      "rows": 4,
+      "operator": "Super Jet (Arab Union for Land Transport)"
+     },
+     {
+      "origin": "سوهاج",
+      "file": "bus-1220-super-jet-arab-union-for-land-transport-19.json",
+      "rows": 13,
+      "operator": "Super Jet (Arab Union for Land Transport)"
+     },
+     {
+      "origin": "جرجا",
+      "file": "bus-1220-super-jet-arab-union-for-land-transport-20.json",
+      "rows": 8,
+      "operator": "Super Jet (Arab Union for Land Transport)"
+     },
+     {
+      "origin": "اخميم",
+      "file": "bus-1220-super-jet-arab-union-for-land-transport-21.json",
+      "rows": 9,
+      "operator": "Super Jet (Arab Union for Land Transport)"
+     },
+     {
+      "origin": "البلينا",
+      "file": "bus-1220-super-jet-arab-union-for-land-transport-22.json",
+      "rows": 4,
+      "operator": "Super Jet (Arab Union for Land Transport)"
+     },
+     {
+      "origin": "برديس",
+      "file": "bus-1220-super-jet-arab-union-for-land-transport-23.json",
+      "rows": 4,
+      "operator": "Super Jet (Arab Union for Land Transport)"
+     },
+     {
+      "origin": "المنشاه",
+      "file": "bus-1220-super-jet-arab-union-for-land-transport-24.json",
+      "rows": 3,
+      "operator": "Super Jet (Arab Union for Land Transport)"
+     },
+     {
+      "origin": "الخلوه",
+      "file": "bus-1220-super-jet-arab-union-for-land-transport-25.json",
+      "rows": 9,
+      "operator": "Super Jet (Arab Union for Land Transport)"
+     },
+     {
+      "origin": "ساقلته",
+      "file": "bus-1220-super-jet-arab-union-for-land-transport-26.json",
+      "rows": 4,
+      "operator": "Super Jet (Arab Union for Land Transport)"
+     },
+     {
+      "origin": "طما",
+      "file": "bus-1220-super-jet-arab-union-for-land-transport-27.json",
+      "rows": 4,
+      "operator": "Super Jet (Arab Union for Land Transport)"
+     },
+     {
+      "origin": "طهطا",
+      "file": "bus-1220-super-jet-arab-union-for-land-transport-28.json",
+      "rows": 4,
+      "operator": "Super Jet (Arab Union for Land Transport)"
+     },
+     {
+      "origin": "جيهنه",
+      "file": "bus-1220-super-jet-arab-union-for-land-transport-29.json",
+      "rows": 5,
+      "operator": "Super Jet (Arab Union for Land Transport)"
+     },
+     {
+      "origin": "المنيا",
+      "file": "bus-1220-super-jet-arab-union-for-land-transport-30.json",
+      "rows": 7,
+      "operator": "Super Jet (Arab Union for Land Transport)"
+     },
+     {
+      "origin": "سمالوط",
+      "file": "bus-1220-super-jet-arab-union-for-land-transport-31.json",
+      "rows": 5,
+      "operator": "Super Jet (Arab Union for Land Transport)"
+     },
+     {
+      "origin": "ملوي",
+      "file": "bus-1220-super-jet-arab-union-for-land-transport-32.json",
+      "rows": 6,
+      "operator": "Super Jet (Arab Union for Land Transport)"
+     },
+     {
+      "origin": "ابو قرقاص",
+      "file": "bus-1220-super-jet-arab-union-for-land-transport-33.json",
+      "rows": 4,
+      "operator": "Super Jet (Arab Union for Land Transport)"
+     },
+     {
+      "origin": "قنا",
+      "file": "bus-1220-super-jet-arab-union-for-land-transport-34.json",
+      "rows": 5,
+      "operator": "Super Jet (Arab Union for Land Transport)"
+     },
+     {
+      "origin": "قفط",
+      "file": "bus-1220-super-jet-arab-union-for-land-transport-35.json",
+      "rows": 4,
+      "operator": "Super Jet (Arab Union for Land Transport)"
+     },
+     {
+      "origin": "اسيوط",
+      "file": "bus-1220-super-jet-arab-union-for-land-transport-36.json",
+      "rows": 5,
+      "operator": "Super Jet (Arab Union for Land Transport)"
+     },
+     {
+      "origin": "سفاجا",
+      "file": "bus-1220-super-jet-arab-union-for-land-transport-37.json",
+      "rows": 1,
+      "operator": "Super Jet (Arab Union for Land Transport)"
+     },
+     {
+      "origin": "الطور",
+      "file": "bus-1220-super-jet-arab-union-for-land-transport-38.json",
+      "rows": 4,
+      "operator": "Super Jet (Arab Union for Land Transport)"
+     },
+     {
+      "origin": "ارمنت",
+      "file": "bus-1220-super-jet-arab-union-for-land-transport-39.json",
+      "rows": 3,
+      "operator": "Super Jet (Arab Union for Land Transport)"
+     },
+     {
+      "origin": "اسنا",
+      "file": "bus-1220-super-jet-arab-union-for-land-transport-40.json",
+      "rows": 3,
+      "operator": "Super Jet (Arab Union for Land Transport)"
+     },
+     {
+      "origin": "اسوان",
+      "file": "bus-1220-super-jet-arab-union-for-land-transport-41.json",
+      "rows": 4,
+      "operator": "Super Jet (Arab Union for Land Transport)"
+     },
+     {
+      "origin": "عبد المنعم رياض",
+      "file": "bus-1220-go-bus-01.json",
+      "rows": 78,
+      "operator": "Go Bus"
+     },
+     {
+      "origin": "الجيزة",
+      "file": "bus-1220-go-bus-02.json",
+      "rows": 40,
+      "operator": "Go Bus"
+     },
+     {
+      "origin": "التجمع الخامس",
+      "file": "bus-1220-go-bus-03.json",
+      "rows": 37,
+      "operator": "Go Bus"
+     },
+     {
+      "origin": "محطة مدينه نصر",
+      "file": "bus-1220-go-bus-04.json",
+      "rows": 53,
+      "operator": "Go Bus"
+     },
+     {
+      "origin": "ستودا",
+      "file": "bus-1220-go-bus-05.json",
+      "rows": 16,
+      "operator": "Go Bus"
+     },
+     {
+      "origin": "رمسيس",
+      "file": "bus-1220-go-bus-06.json",
+      "rows": 6,
+      "operator": "Go Bus"
+     },
+     {
+      "origin": "جسر السويس",
+      "file": "bus-1220-go-bus-07.json",
+      "rows": 11,
+      "operator": "Go Bus"
+     },
+     {
+      "origin": "مكتب نادي السكة",
+      "file": "bus-1220-go-bus-08.json",
+      "rows": 31,
+      "operator": "Go Bus"
+     },
+     {
+      "origin": "مدينة الرحاب",
+      "file": "bus-1220-go-bus-09.json",
+      "rows": 9,
+      "operator": "Go Bus"
+     },
+     {
+      "origin": "مدينتي",
+      "file": "bus-1220-go-bus-10.json",
+      "rows": 20,
+      "operator": "Go Bus"
+     },
+     {
+      "origin": "القللى",
+      "file": "bus-1220-go-bus-11.json",
+      "rows": 14,
+      "operator": "Go Bus"
+     },
+     {
+      "origin": "السادس من اكتوبر",
+      "file": "bus-1220-go-bus-12.json",
+      "rows": 21,
+      "operator": "Go Bus"
+     },
+     {
+      "origin": "الغردقة",
+      "file": "bus-1220-go-bus-13.json",
+      "rows": 39,
+      "operator": "Go Bus"
+     },
+     {
+      "origin": "مكتب الأحياء",
+      "file": "bus-1220-go-bus-14.json",
+      "rows": 8,
+      "operator": "Go Bus"
+     },
+     {
+      "origin": "الرويسات",
+      "file": "bus-1220-go-bus-15.json",
+      "rows": 27,
+      "operator": "Go Bus"
+     },
+     {
+      "origin": "محطة جوباص شرم",
+      "file": "bus-1220-go-bus-16.json",
+      "rows": 34,
+      "operator": "Go Bus"
+     },
+     {
+      "origin": "عرب سات - نبق",
+      "file": "bus-1220-go-bus-17.json",
+      "rows": 22,
+      "operator": "Go Bus"
+     },
+     {
+      "origin": "سيدي جابر _ سموحة",
+      "file": "bus-1220-go-bus-18.json",
+      "rows": 18,
+      "operator": "Go Bus"
+     },
+     {
+      "origin": "محرم بك",
+      "file": "bus-1220-go-bus-19.json",
+      "rows": 19,
+      "operator": "Go Bus"
+     },
+     {
+      "origin": "الكيلو 21",
+      "file": "bus-1220-go-bus-20.json",
+      "rows": 9,
+      "operator": "Go Bus"
+     },
+     {
+      "origin": "ميامى",
+      "file": "bus-1220-go-bus-21.json",
+      "rows": 12,
+      "operator": "Go Bus"
+     },
+     {
+      "origin": "مرسى مطروح",
+      "file": "bus-1220-go-bus-22.json",
+      "rows": 12,
+      "operator": "Go Bus"
+     },
+     {
+      "origin": "سفاجا",
+      "file": "bus-1220-go-bus-23.json",
+      "rows": 11,
+      "operator": "Go Bus"
+     },
+     {
+      "origin": "مرسى علم",
+      "file": "bus-1220-go-bus-24.json",
+      "rows": 7,
+      "operator": "Go Bus"
+     },
+     {
+      "origin": "بورتو السخنة",
+      "file": "bus-1220-go-bus-25.json",
+      "rows": 11,
+      "operator": "Go Bus"
+     },
+     {
+      "origin": "بورتو ساوث بيتش",
+      "file": "bus-1220-go-bus-26.json",
+      "rows": 8,
+      "operator": "Go Bus"
+     },
+     {
+      "origin": "كانكون",
+      "file": "bus-1220-go-bus-27.json",
+      "rows": 8,
+      "operator": "Go Bus"
+     },
+     {
+      "origin": "ماونتن فيو 1 (دايره كامب)",
+      "file": "bus-1220-go-bus-28.json",
+      "rows": 8,
+      "operator": "Go Bus"
+     },
+     {
+      "origin": "جراند اوشن",
+      "file": "bus-1220-go-bus-29.json",
+      "rows": 8,
+      "operator": "Go Bus"
+     },
+     {
+      "origin": "قنا",
+      "file": "bus-1220-go-bus-30.json",
+      "rows": 13,
+      "operator": "Go Bus"
+     },
+     {
+      "origin": "الاقصر",
+      "file": "bus-1220-go-bus-31.json",
+      "rows": 20,
+      "operator": "Go Bus"
+     },
+     {
+      "origin": "اسيوط المعلمين",
+      "file": "bus-1220-go-bus-32.json",
+      "rows": 13,
+      "operator": "Go Bus"
+     },
+     {
+      "origin": "اسيوط الهلالي",
+      "file": "bus-1220-go-bus-33.json",
+      "rows": 12,
+      "operator": "Go Bus"
+     },
+     {
+      "origin": "دمياط",
+      "file": "bus-1220-go-bus-34.json",
+      "rows": 1,
+      "operator": "Go Bus"
+     },
+     {
+      "origin": "مكادى",
+      "file": "bus-1220-go-bus-35.json",
+      "rows": 6,
+      "operator": "Go Bus"
+     },
+     {
+      "origin": "مطارما باي_ راس سدر",
+      "file": "bus-1220-go-bus-36.json",
+      "rows": 5,
+      "operator": "Go Bus"
+     },
+     {
+      "origin": "تافيرا_ راس سدر",
+      "file": "bus-1220-go-bus-37.json",
+      "rows": 5,
+      "operator": "Go Bus"
+     },
+     {
+      "origin": "لاهاسيندا_ راس سدر",
+      "file": "bus-1220-go-bus-38.json",
+      "rows": 5,
+      "operator": "Go Bus"
+     },
+     {
+      "origin": "راس سدر",
+      "file": "bus-1220-go-bus-39.json",
+      "rows": 12,
+      "operator": "Go Bus"
+     },
+     {
+      "origin": "نزهة بيتش _ راس سدر",
+      "file": "bus-1220-go-bus-40.json",
+      "rows": 5,
+      "operator": "Go Bus"
+     },
+     {
+      "origin": "دهب",
+      "file": "bus-1220-go-bus-41.json",
+      "rows": 30,
+      "operator": "Go Bus"
+     },
+     {
+      "origin": "نويبع",
+      "file": "bus-1220-go-bus-42.json",
+      "rows": 5,
+      "operator": "Go Bus"
+     },
+     {
+      "origin": "المنيا",
+      "file": "bus-1220-go-bus-43.json",
+      "rows": 6,
+      "operator": "Go Bus"
+     },
+     {
+      "origin": "طابا هايتس",
+      "file": "bus-1220-go-bus-44.json",
+      "rows": 5,
+      "operator": "Go Bus"
+     },
+     {
+      "origin": "سهل حشيش",
+      "file": "bus-1220-go-bus-45.json",
+      "rows": 6,
+      "operator": "Go Bus"
+     },
+     {
+      "origin": "ملوي",
+      "file": "bus-1220-go-bus-46.json",
+      "rows": 6,
+      "operator": "Go Bus"
+     },
+     {
+      "origin": "القصير",
+      "file": "bus-1220-go-bus-47.json",
+      "rows": 7,
+      "operator": "Go Bus"
+     },
+     {
+      "origin": "سوما باي",
+      "file": "bus-1220-go-bus-48.json",
+      "rows": 6,
+      "operator": "Go Bus"
+     },
+     {
+      "origin": "المنصورة",
+      "file": "bus-1220-go-bus-49.json",
+      "rows": 12,
+      "operator": "Go Bus"
+     },
+     {
+      "origin": "بورسعيد وسط البلد",
+      "file": "bus-1220-go-bus-50.json",
+      "rows": 13,
+      "operator": "Go Bus"
+     },
+     {
+      "origin": "بورسعيد",
+      "file": "bus-1220-go-bus-51.json",
+      "rows": 3,
+      "operator": "Go Bus"
+     },
+     {
+      "origin": "قرية الجونة",
+      "file": "bus-1220-go-bus-52.json",
+      "rows": 32,
+      "operator": "Go Bus"
+     },
+     {
+      "origin": "EGCAI",
+      "file": "bus-1220-blue-bus-01.json",
+      "rows": 1,
+      "operator": "Blue Bus"
+     },
+     {
+      "origin": "EGALE",
+      "file": "bus-1220-blue-bus-02.json",
+      "rows": 2,
+      "operator": "Blue Bus"
+     },
+     {
+      "origin": "EGHRG",
+      "file": "bus-1220-blue-bus-03.json",
+      "rows": 4,
+      "operator": "Blue Bus"
      }
     ],
-    "complete": true
+    "complete": false
    },
    "2026-12-19": {
     "travelDate": "2026-12-19",

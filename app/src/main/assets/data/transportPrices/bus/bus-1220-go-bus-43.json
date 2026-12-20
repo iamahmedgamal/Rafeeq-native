@@ -1,0 +1,122 @@
+[
+ {
+  "id": "gobus-104-8-2026-12-20-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "المنيا",
+  "destination": "عبد المنعم رياض",
+  "originAr": "المنيا",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "المنيا",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "11:45",
+  "priceTravelDate": "2026-12-20",
+  "priceFetchedAt": "2026-12-20T03:03:39.399Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=104&to=8&tripDate=20/12/2026",
+  "startFrom": 300,
+  "departureCount": 2,
+  "seatsAvailable": 47
+ },
+ {
+  "id": "gobus-104-8-2026-12-20-EliteBusinessClassM",
+  "operator": "Go Bus",
+  "origin": "المنيا",
+  "destination": "عبد المنعم رياض",
+  "originAr": "المنيا",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "المنيا",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "elitebusinessclassm",
+  "earliestDeparture": "15:30",
+  "priceTravelDate": "2026-12-20",
+  "priceFetchedAt": "2026-12-20T03:03:39.399Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=104&to=8&tripDate=20/12/2026",
+  "startFrom": 350,
+  "departureCount": 1,
+  "seatsAvailable": 21
+ },
+ {
+  "id": "gobus-104-27-2026-12-20-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "المنيا",
+  "destination": "محطة مدينه نصر",
+  "originAr": "المنيا",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "المنيا",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "11:45",
+  "priceTravelDate": "2026-12-20",
+  "priceFetchedAt": "2026-12-20T03:03:39.399Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=104&to=27&tripDate=20/12/2026",
+  "startFrom": 300,
+  "departureCount": 2,
+  "seatsAvailable": 47
+ },
+ {
+  "id": "gobus-104-27-2026-12-20-EliteBusinessClassM",
+  "operator": "Go Bus",
+  "origin": "المنيا",
+  "destination": "محطة مدينه نصر",
+  "originAr": "المنيا",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "المنيا",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "elitebusinessclassm",
+  "earliestDeparture": "15:30",
+  "priceTravelDate": "2026-12-20",
+  "priceFetchedAt": "2026-12-20T03:03:39.399Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=104&to=27&tripDate=20/12/2026",
+  "startFrom": 350,
+  "departureCount": 1,
+  "seatsAvailable": 21
+ },
+ {
+  "id": "gobus-104-98-2026-12-20-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "المنيا",
+  "destination": "السادس من اكتوبر",
+  "originAr": "المنيا",
+  "destinationAr": "السادس من اكتوبر",
+  "stopsAr": [
+   "المنيا",
+   "السادس من اكتوبر"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "11:45",
+  "priceTravelDate": "2026-12-20",
+  "priceFetchedAt": "2026-12-20T03:03:39.399Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=104&to=98&tripDate=20/12/2026",
+  "startFrom": 300,
+  "departureCount": 2,
+  "seatsAvailable": 47
+ },
+ {
+  "id": "gobus-104-98-2026-12-20-EliteBusinessClassM",
+  "operator": "Go Bus",
+  "origin": "المنيا",
+  "destination": "السادس من اكتوبر",
+  "originAr": "المنيا",
+  "destinationAr": "السادس من اكتوبر",
+  "stopsAr": [
+   "المنيا",
+   "السادس من اكتوبر"
+  ],
+  "serviceClass": "elitebusinessclassm",
+  "earliestDeparture": "15:30",
+  "priceTravelDate": "2026-12-20",
+  "priceFetchedAt": "2026-12-20T03:03:39.399Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=104&to=98&tripDate=20/12/2026",
+  "startFrom": 350,
+  "departureCount": 1,
+  "seatsAvailable": 21
+ }
+]

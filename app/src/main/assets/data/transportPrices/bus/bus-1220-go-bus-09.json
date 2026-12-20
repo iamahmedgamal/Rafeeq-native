@@ -1,0 +1,182 @@
+[
+ {
+  "id": "gobus-42-1-2026-12-20-GoMini",
+  "operator": "Go Bus",
+  "origin": "مدينة الرحاب",
+  "destination": "الغردقة",
+  "originAr": "مدينة الرحاب",
+  "destinationAr": "الغردقة",
+  "stopsAr": [
+   "مدينة الرحاب",
+   "الغردقة"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "10:55",
+  "priceTravelDate": "2026-12-20",
+  "priceFetchedAt": "2026-12-20T03:03:39.399Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=42&to=1&tripDate=20/12/2026",
+  "startFrom": 770,
+  "departureCount": 2,
+  "seatsAvailable": 9
+ },
+ {
+  "id": "gobus-42-64-2026-12-20-GoMini",
+  "operator": "Go Bus",
+  "origin": "مدينة الرحاب",
+  "destination": "سيدي جابر _ سموحة",
+  "originAr": "مدينة الرحاب",
+  "destinationAr": "سيدي جابر _ سموحة",
+  "stopsAr": [
+   "مدينة الرحاب",
+   "سيدي جابر _ سموحة"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "07:45",
+  "priceTravelDate": "2026-12-20",
+  "priceFetchedAt": "2026-12-20T03:03:39.399Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=42&to=64&tripDate=20/12/2026",
+  "startFrom": 410,
+  "departureCount": 15,
+  "seatsAvailable": 7
+ },
+ {
+  "id": "gobus-42-64-2026-12-20-GoMini-Tawfeer",
+  "operator": "Go Bus",
+  "origin": "مدينة الرحاب",
+  "destination": "سيدي جابر _ سموحة",
+  "originAr": "مدينة الرحاب",
+  "destinationAr": "سيدي جابر _ سموحة",
+  "stopsAr": [
+   "مدينة الرحاب",
+   "سيدي جابر _ سموحة"
+  ],
+  "serviceClass": "gomini-tawfeer",
+  "earliestDeparture": "18:30",
+  "priceTravelDate": "2026-12-20",
+  "priceFetchedAt": "2026-12-20T03:03:39.399Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=42&to=64&tripDate=20/12/2026",
+  "startFrom": 400,
+  "departureCount": 1,
+  "seatsAvailable": 13
+ },
+ {
+  "id": "gobus-42-145-2026-12-20-GoMini",
+  "operator": "Go Bus",
+  "origin": "مدينة الرحاب",
+  "destination": "ميامى",
+  "originAr": "مدينة الرحاب",
+  "destinationAr": "ميامى",
+  "stopsAr": [
+   "مدينة الرحاب",
+   "ميامى"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "19:30",
+  "priceTravelDate": "2026-12-20",
+  "priceFetchedAt": "2026-12-20T03:03:39.399Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=42&to=145&tripDate=20/12/2026",
+  "startFrom": 425,
+  "departureCount": 3,
+  "seatsAvailable": 12
+ },
+ {
+  "id": "gobus-42-30-2026-12-20-GoMini",
+  "operator": "Go Bus",
+  "origin": "مدينة الرحاب",
+  "destination": "المنصورة",
+  "originAr": "مدينة الرحاب",
+  "destinationAr": "المنصورة",
+  "stopsAr": [
+   "مدينة الرحاب",
+   "المنصورة"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "09:45",
+  "priceTravelDate": "2026-12-20",
+  "priceFetchedAt": "2026-12-20T03:03:39.399Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=42&to=30&tripDate=20/12/2026",
+  "startFrom": 305,
+  "departureCount": 11,
+  "seatsAvailable": 7
+ },
+ {
+  "id": "gobus-42-30-2026-12-20-GoMini-Tawfeer",
+  "operator": "Go Bus",
+  "origin": "مدينة الرحاب",
+  "destination": "المنصورة",
+  "originAr": "مدينة الرحاب",
+  "destinationAr": "المنصورة",
+  "stopsAr": [
+   "مدينة الرحاب",
+   "المنصورة"
+  ],
+  "serviceClass": "gomini-tawfeer",
+  "earliestDeparture": "17:45",
+  "priceTravelDate": "2026-12-20",
+  "priceFetchedAt": "2026-12-20T03:03:39.399Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=42&to=30&tripDate=20/12/2026",
+  "startFrom": 295,
+  "departureCount": 1,
+  "seatsAvailable": 9
+ },
+ {
+  "id": "gobus-42-30-2026-12-20-GoMini",
+  "operator": "Go Bus",
+  "origin": "مدينة الرحاب",
+  "destination": "المنصورة",
+  "originAr": "مدينة الرحاب",
+  "destinationAr": "المنصورة",
+  "stopsAr": [
+   "مدينة الرحاب",
+   "المنصورة"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "21:00",
+  "priceTravelDate": "2026-12-20",
+  "priceFetchedAt": "2026-12-20T03:03:39.399Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=42&to=30&tripDate=20/12/2026",
+  "startFrom": 295,
+  "departureCount": 1,
+  "seatsAvailable": 12
+ },
+ {
+  "id": "gobus-42-378-2026-12-20-GoMini",
+  "operator": "Go Bus",
+  "origin": "مدينة الرحاب",
+  "destination": "بورسعيد وسط البلد",
+  "originAr": "مدينة الرحاب",
+  "destinationAr": "بورسعيد وسط البلد",
+  "stopsAr": [
+   "مدينة الرحاب",
+   "بورسعيد وسط البلد"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "09:25",
+  "priceTravelDate": "2026-12-20",
+  "priceFetchedAt": "2026-12-20T03:03:39.399Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=42&to=378&tripDate=20/12/2026",
+  "startFrom": 360,
+  "departureCount": 11,
+  "seatsAvailable": 8
+ },
+ {
+  "id": "gobus-42-7-2026-12-20-GoMini",
+  "operator": "Go Bus",
+  "origin": "مدينة الرحاب",
+  "destination": "قرية الجونة",
+  "originAr": "مدينة الرحاب",
+  "destinationAr": "قرية الجونة",
+  "stopsAr": [
+   "مدينة الرحاب",
+   "قرية الجونة"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "10:55",
+  "priceTravelDate": "2026-12-20",
+  "priceFetchedAt": "2026-12-20T03:03:39.399Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=42&to=7&tripDate=20/12/2026",
+  "startFrom": 770,
+  "departureCount": 2,
+  "seatsAvailable": 9
+ }
+]

@@ -1,0 +1,182 @@
+[
+ {
+  "id": "gobus-635-8-2026-12-20-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "الكيلو 21",
+  "destination": "عبد المنعم رياض",
+  "originAr": "الكيلو 21",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "الكيلو 21",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "11:00",
+  "priceTravelDate": "2026-12-20",
+  "priceFetchedAt": "2026-12-20T03:03:39.399Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=635&to=8&tripDate=20/12/2026",
+  "startFrom": 310,
+  "departureCount": 2,
+  "seatsAvailable": 37
+ },
+ {
+  "id": "gobus-635-8-2026-12-20-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "الكيلو 21",
+  "destination": "عبد المنعم رياض",
+  "originAr": "الكيلو 21",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "الكيلو 21",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "15:30",
+  "priceTravelDate": "2026-12-20",
+  "priceFetchedAt": "2026-12-20T03:03:39.399Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=635&to=8&tripDate=20/12/2026",
+  "startFrom": 260,
+  "departureCount": 2,
+  "seatsAvailable": 40
+ },
+ {
+  "id": "gobus-635-15-2026-12-20-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "الكيلو 21",
+  "destination": "الجيزة",
+  "originAr": "الكيلو 21",
+  "destinationAr": "الجيزة",
+  "stopsAr": [
+   "الكيلو 21",
+   "الجيزة"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "15:30",
+  "priceTravelDate": "2026-12-20",
+  "priceFetchedAt": "2026-12-20T03:03:39.399Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=635&to=15&tripDate=20/12/2026",
+  "startFrom": 260,
+  "departureCount": 2,
+  "seatsAvailable": 40
+ },
+ {
+  "id": "gobus-635-87-2026-12-20-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "الكيلو 21",
+  "destination": "التجمع الخامس",
+  "originAr": "الكيلو 21",
+  "destinationAr": "التجمع الخامس",
+  "stopsAr": [
+   "الكيلو 21",
+   "التجمع الخامس"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "11:00",
+  "priceTravelDate": "2026-12-20",
+  "priceFetchedAt": "2026-12-20T03:03:39.399Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=635&to=87&tripDate=20/12/2026",
+  "startFrom": 310,
+  "departureCount": 2,
+  "seatsAvailable": 37
+ },
+ {
+  "id": "gobus-635-27-2026-12-20-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "الكيلو 21",
+  "destination": "محطة مدينه نصر",
+  "originAr": "الكيلو 21",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "الكيلو 21",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "11:00",
+  "priceTravelDate": "2026-12-20",
+  "priceFetchedAt": "2026-12-20T03:03:39.399Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=635&to=27&tripDate=20/12/2026",
+  "startFrom": 310,
+  "departureCount": 2,
+  "seatsAvailable": 37
+ },
+ {
+  "id": "gobus-635-27-2026-12-20-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "الكيلو 21",
+  "destination": "محطة مدينه نصر",
+  "originAr": "الكيلو 21",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "الكيلو 21",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "15:30",
+  "priceTravelDate": "2026-12-20",
+  "priceFetchedAt": "2026-12-20T03:03:39.399Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=635&to=27&tripDate=20/12/2026",
+  "startFrom": 260,
+  "departureCount": 2,
+  "seatsAvailable": 40
+ },
+ {
+  "id": "gobus-635-98-2026-12-20-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "الكيلو 21",
+  "destination": "السادس من اكتوبر",
+  "originAr": "الكيلو 21",
+  "destinationAr": "السادس من اكتوبر",
+  "stopsAr": [
+   "الكيلو 21",
+   "السادس من اكتوبر"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "11:05",
+  "priceTravelDate": "2026-12-20",
+  "priceFetchedAt": "2026-12-20T03:03:39.399Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=635&to=98&tripDate=20/12/2026",
+  "startFrom": 310,
+  "departureCount": 1,
+  "seatsAvailable": 33
+ },
+ {
+  "id": "gobus-635-36-2026-12-20-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "الكيلو 21",
+  "destination": "اسيوط المعلمين",
+  "originAr": "الكيلو 21",
+  "destinationAr": "اسيوط المعلمين",
+  "stopsAr": [
+   "الكيلو 21",
+   "اسيوط المعلمين"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "11:05",
+  "priceTravelDate": "2026-12-20",
+  "priceFetchedAt": "2026-12-20T03:03:39.399Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=635&to=36&tripDate=20/12/2026",
+  "startFrom": 720,
+  "departureCount": 1,
+  "seatsAvailable": 24
+ },
+ {
+  "id": "gobus-635-104-2026-12-20-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "الكيلو 21",
+  "destination": "المنيا",
+  "originAr": "الكيلو 21",
+  "destinationAr": "المنيا",
+  "stopsAr": [
+   "الكيلو 21",
+   "المنيا"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "11:05",
+  "priceTravelDate": "2026-12-20",
+  "priceFetchedAt": "2026-12-20T03:03:39.399Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=635&to=104&tripDate=20/12/2026",
+  "startFrom": 605,
+  "departureCount": 1,
+  "seatsAvailable": 24
+ }
+]
