@@ -792,3 +792,4 @@ app/src/main/assets/data/product-images/*  # مش تسريب: الصور دي م
 scripts/widgets-proof.sh  # pstates2 (٣ لقطات) + استعلام لاتيني قصير بدل ١٢ رقم
 .github/workflows/screens.yml  # مرحلة pstates2
 scripts/expected-pstates2.txt  # لستة pstates2
+.github/workflows/android-release.yml  # الريلِيز من main: البناء اللي بيروح لأحمد بيتعمل من الفرع اللي كل اللانّات بتنزل عليه
