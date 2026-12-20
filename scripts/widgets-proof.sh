@@ -2042,10 +2042,16 @@ proof_phase() {
   restart_home
   navtab prayer
   sleep 3; dump
+  # The reader's own text proves the reader opened: «المصحف» is also the name of a chip on the prayer screen,
+  # and run 50562512942 filed that chip's screen as 160-mushaf-page-ar. A frame is kept only when the page
+  # number or the ayah strip is on it.
   tap "المصحف" >/dev/null 2>&1 || tapx "المصحف" >/dev/null 2>&1 || true
-  sleep 8; dump; keep 160-mushaf-page-ar; shot 160-mushaf-page-ar
+  if ! probe 160-mushaf-page-ar 'صفحة [0-9٠-٩]+ من المصحف|آيات الصفحة' 25; then
+    tap "افتح المصحف" >/dev/null 2>&1 || tapfirst 'المصحف' 900 >/dev/null 2>&1 || true
+    probe 160-mushaf-page-ar 'صفحة [0-9٠-٩]+ من المصحف|آيات الصفحة' 25 || log "PROBE FAILED 160: قارئ المصحف مافتحش"
+  fi
   tap "آيات الصفحة" >/dev/null 2>&1 || tap "التفسير" >/dev/null 2>&1 || tapfirst 'تفسير' 300 >/dev/null 2>&1 || true
-  sleep 4; dump; keep 161-mushaf-tafsir-ar; shot 161-mushaf-tafsir-ar
+  probe 161-mushaf-tafsir-ar 'تفسير آيات صفحة|تفسير' 20 || log "PROBE FAILED 161: ورقة التفسير مافتحتش"
   log "proof done"
 }
 proof2_phase() {
@@ -2058,9 +2064,9 @@ proof2_phase() {
   tap "فهمت" >/dev/null 2>&1 || tap "GOT IT" >/dev/null 2>&1 || true
   sleep 2; dump
   tap "المصحف" >/dev/null 2>&1 || tapx "المصحف" >/dev/null 2>&1 || true
-  sleep 15; dump; keep 160-mushaf-page-ar; shot 160-mushaf-page-ar
+  probe 160-mushaf-page-ar 'صفحة [0-9٠-٩]+ من المصحف|آيات الصفحة' 40 || log "PROBE FAILED 160: قارئ المصحف مافتحش"
   tap "آيات الصفحة" >/dev/null 2>&1 || tap "التفسير" >/dev/null 2>&1 || tapfirst 'تفسير' 300 >/dev/null 2>&1 || true
-  sleep 5; dump; keep 161-mushaf-tafsir-ar; shot 161-mushaf-tafsir-ar
+  probe 161-mushaf-tafsir-ar 'تفسير آيات صفحة|تفسير' 25 || log "PROBE FAILED 161: ورقة التفسير مافتحتش"
   log "proof2 done"
 }
 proof3_phase() {
