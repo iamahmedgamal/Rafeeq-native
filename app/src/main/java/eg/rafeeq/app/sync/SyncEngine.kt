@@ -160,14 +160,23 @@ class SyncEngine(
         // The index already says nothing changed on the server since this phone's last download: skip the read.
         // A stamp of 0 or null means unknown, and unknown is read.
         val nothingNewRemote = remoteStamp != null && remoteStamp in 1..state.lastDownloadedAt
+        // Whether the read below actually happened, and whether it failed. "Could not read" must never be treated as
+        // "nothing there": a write on top of a document we could not read is how the other device's keys disappear.
+        var readFailed = false
         val remote = if (nothingNewRemote) {
             null
         } else {
-            try {
+            val raw = try {
                 backend.download(docId, uid)
             } catch (e: Exception) {
+                readFailed = true
                 null
-            }?.takeIf { it.schemaVersion == SyncDocs.SCHEMA_VERSION && it.payload.isNotBlank() }
+            }
+            if (raw != null && (raw.schemaVersion != SyncDocs.SCHEMA_VERSION || raw.payload.isBlank())) {
+                // A document this build cannot read is not an empty document.
+                readFailed = true
+            }
+            raw?.takeIf { it.schemaVersion == SyncDocs.SCHEMA_VERSION && it.payload.isNotBlank() }
         }
 
         if (localPayload == null) {
@@ -230,8 +239,15 @@ class SyncEngine(
         val localHash = sha256Hex(localPayload)
         if (remote == null) {
             if (state.lastUploadedHash != localHash) {
-                return if (upload(docId, localPayload, uid, stamps)) {
-                    markUploaded(docId, localHash)
+                if (readFailed) return SyncAction.FAILED
+                // Read skipped because the index said nothing new: read it now, because this pass is about to write.
+                val toSend = if (nothingNewRemote) {
+                    mergedForUpload(docId, localPayload, uid, state, null) ?: return SyncAction.FAILED
+                } else {
+                    localPayload
+                }
+                return if (upload(docId, toSend, uid, stamps)) {
+                    markUploaded(docId, sha256Hex(toSend))
                     SyncAction.UPLOADED
                 } else {
                     SyncAction.FAILED
@@ -241,9 +257,12 @@ class SyncEngine(
             return SyncAction.UP_TO_DATE
         }
         if (!state.firstSyncDone) {
-            // Both sides hold pre-sync data: the device in hand wins (see class note).
-            return if (upload(docId, localPayload, uid, stamps)) {
-                markUploaded(docId, localHash)
+            // Both sides hold pre-sync data: the device in hand wins (see class note) - for the keys it holds. Keys only
+            // the account has are still carried through the merge below rather than deleted by the first upload.
+            if (readFailed) return SyncAction.FAILED
+            val toSend = mergedForUpload(docId, localPayload, uid, state, remote) ?: return SyncAction.FAILED
+            return if (upload(docId, toSend, uid, stamps)) {
+                markUploaded(docId, sha256Hex(toSend))
                 SyncMeta.update(store, docId) { it.copy(firstSyncDone = true) }
                 SyncAction.FIRST_SYNC_LOCAL_WIN
             } else {
@@ -271,6 +290,39 @@ class SyncEngine(
             }
         }
         return SyncAction.UP_TO_DATE
+    }
+
+    /**
+     * What to upload: this phone's payload merged into what the account already holds.
+     *
+     * `payload` is one string in one document, and the web writes the same document. Uploading ours as-is deletes every
+     * key the other side wrote and never told us about, silently. So a write is always a read-modify-write, and a read
+     * that fails means no write at all - except when the document genuinely does not exist, which is a first write, not
+     * a delete (main, 20 Dec 2026).
+     */
+    private suspend fun mergedForUpload(
+        docId: String,
+        localPayload: String,
+        uid: String,
+        state: DocSyncState,
+        known: SyncEnvelope?
+    ): String? {
+        val remote = known ?: try {
+            backend.download(docId, uid)
+        } catch (e: Exception) {
+            // Could not read it, so it must not be written: that write is exactly the silent delete this guards against.
+            return null
+        } ?: return localPayload
+        if (!SyncMerge.isMergeable(localPayload) || !SyncMerge.isMergeable(remote.payload)) return localPayload
+        val merged = SyncMerge.merge(
+            docId,
+            withSidecars(localPayload, state),
+            state.localUpdatedAt,
+            remote.payload,
+            remote.updatedAt,
+            state.lastDownloadedAt
+        ) ?: return localPayload
+        return if (merged.payload.length > SyncDocs.MAX_PAYLOAD_CHARS) null else merged.payload
     }
 
     private suspend fun upload(

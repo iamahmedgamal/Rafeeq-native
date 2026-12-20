@@ -113,18 +113,23 @@ class FirestoreSyncBackend(
         }
     }
 
+    /**
+     * The document as the account holds it, or null when it does not exist. A read that fails throws instead of
+     * returning null: "absent" and "could not read" must never look the same to a caller that is about to write.
+     */
+    /**
+     * The document as the account holds it, or null when it does not exist. A read that fails throws instead of
+     * returning null: a caller about to write must be able to tell "nothing there yet" from "could not read", because
+     * writing over a document it could not read is how the other device's keys disappear.
+     */
     override suspend fun download(docId: String, expectedUid: String): SyncEnvelope? {
         val uid = currentUid?.takeIf { it == expectedUid } ?: return null
-        return try {
-            val snap = docRef(uid, docId).get().await()
-            if (!snap.exists()) return null
-            val version = snap.getLong("v")?.toInt() ?: return null
-            val updatedAt = snap.getLong("updatedAt") ?: return null
-            val payload = snap.getString("payload") ?: return null
-            SyncEnvelope(schemaVersion = version, updatedAt = updatedAt, payload = payload)
-        } catch (e: Exception) {
-            null
-        }
+        val snap = docRef(uid, docId).get().await()
+        if (!snap.exists()) return null
+        val version = snap.getLong("v")?.toInt() ?: return null
+        val updatedAt = snap.getLong("updatedAt") ?: return null
+        val payload = snap.getString("payload") ?: return null
+        return SyncEnvelope(schemaVersion = version, updatedAt = updatedAt, payload = payload)
     }
 
     override suspend fun upload(docId: String, envelope: SyncEnvelope, expectedUid: String): Boolean {
