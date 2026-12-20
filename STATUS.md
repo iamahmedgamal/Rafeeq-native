@@ -19,3 +19,5 @@ Base `22d45289` (main); incremental review branch only; no signing, release, or 
 Companion branch: `iamahmedgamal/Rafeeq:finish-2026-12-21`. All delivered code is on GitHub; no need for a stale replacement ZIP.
 
 - English follow-up: restored previously reviewed dictionary keys and routed raw goal, inbox, emergency, share-card and SuperJet UI text through existing dictionaries. Targeted literal-key comparison passed; complete scanner and device dynamic-expression verification pending.
+
+- Sync safety: an edit no longer cancels an already-claimed upload batch. Timer generations reject stale claims and a mutex serializes queued/full passes. Added regression test with a suspended upload and second edit; Android execution pending. Local instant durable persistence is still not verified; cloud coalescing retained to avoid excess reads/writes.
