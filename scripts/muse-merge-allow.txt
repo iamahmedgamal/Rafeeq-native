@@ -721,3 +721,4 @@ scripts/widgets-proof.sh  # pickhub: الصف بالنص («الإسكندرية
 app/build.gradle.kts  # versionName 2.12.0 — الرقم اللي المستخدم بيشوفه كان لسه 2.11.1 بعد تحديث كبير (أذان بصوته، نقل، إشعارات)
 app/src/main/java/eg/rafeeq/app/ui/home/AskFab.kt  # قرار ميوز: الزر عائم دائمًا، والمحتوى القصير يقف فوقه — قاعدة الإخفاء بالتمرير اتشالت
 app/src/test/java/eg/rafeeq/app/AskFabRuleTest.kt  # نفس القرار: التستات بقت تثبت إن الزر ظاهر دايمًا، مش إنه بيختفي
+scripts/widgets-proof.sh  # 45-lrt-route: الحارس بيدوّر على العنوان مش على «جنيه» — تعريفة المونوريل مش معلنة بمصدر
