@@ -1433,15 +1433,9 @@ sub_shot 90-sub-en dark en
 
 }
 
-english_phase() {
-
-# ============ ٩) الدلتا الإنجليزية: حكم المنتج والليبلات (طلب ميوز، ١٧ ديسمبر) ============
-# verdictLabel(product, english) بيطلع Boycotted / Not boycotted / Not on the boycott list — not
-# confirmed. المنتجات بتتختار من البيانات المدمجة نفسها — كوكاكولا (listed)، سبيرو سباتس
-# (reviewed/no)، Nutella (unknown) — مش أسماء مخترعة.
-# اللقطة بتحط شرطها على عنصر موجود في الشيت بس («حقوقك كمستهلك»)، والحكم بيتأكد من نفس الشجرة
-# في ملف جانبها — لأن الباجد نفسه مرسوم على كروت الدليل كمان، فلو كان هو الشرط اللقطة تقدر تبقى
-# الدليل مش الشيت.
+# Helpers the sheet and language steps share. They used to be defined INSIDE english_phase, so any
+# phase that did not run english_phase first died with «set_lang: command not found» — run 50569359768
+# (e2, 20 Dec) reached its first line and had no set_lang to call.
 set_lang() { # set_lang <theme> <lang>
   adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
   printf '%s' "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><string name=\"rfq_perms_done\">1</string><string name=\"theme\">$1</string><string name=\"rfq_lang\">$2</string></map>" > /tmp/rafeeq_local.xml
@@ -1451,10 +1445,12 @@ set_lang() { # set_lang <theme> <lang>
   clear_overlays || true
   log "lang=$2 theme=$1"
 }
+
 badge() { # badge <outfile> <regex> — الحكم من نفس شجرة اللقطة
   if grep -qE "$2" /tmp/ui.xml; then echo "$2: موجود" > "$OUT/$1"; else echo "$2: مش موجود" > "$OUT/$1"; fi
   log "badge $1: $(cat "$OUT/$1")"
 }
+
 products_sheet() { # products_sheet <name> <query> <badge-regex>
   restart_home
   # رن 50567767052: 91 اتصوّر على اللانشر من أول خطوة لآخرها — restart_home خرج من غير ما التطبيق يرجع،
@@ -1571,13 +1567,7 @@ elif [ -n "${xy:-}" ]; then
   fi
   log "noverdict $1: $(cat "$OUT/$1-noverdict.txt")"
 }
-set_lang dark en
-products_sheet 91-sheet-en-boycotted "coca" 'Boycotted'
-products_sheet 92-sheet-en-notboycotted "spiro" 'Not boycotted'
-products_sheet 93-sheet-en-unconfirmed "nutella" 'Not on the boycott list — not confirmed'
-# (f) شيت الشير — ميوز طلبت سكرين ريكورد قصير مش لقطة (١٧ ديسمبر). بنسجّل على الجهاز نفسه؛
-# لو إنكودر الإيميوليتر ما كتبش ملف، بنسيب فريمات بنفس الاسم بدل ما المكان يفضل فاضي — واللي
-# اتشاف يبقى مقروء من الأرتيفاكت مش متوهّم.
+
 share_clip() { # share_clip <name>
   adb shell rm -f /sdcard/share.mp4 >/dev/null 2>&1 || true
   adb shell screenrecord --time-limit 5 --bit-rate 4000000 /sdcard/share.mp4 >/dev/null 2>&1 &
@@ -1594,6 +1584,23 @@ share_clip() { # share_clip <name>
     for _i in 1 2 3 4 5 6; do shot "$1-frame-$_i"; sleep 1; done
   fi
 }
+
+english_phase() {
+
+# ============ ٩) الدلتا الإنجليزية: حكم المنتج والليبلات (طلب ميوز، ١٧ ديسمبر) ============
+# verdictLabel(product, english) بيطلع Boycotted / Not boycotted / Not on the boycott list — not
+# confirmed. المنتجات بتتختار من البيانات المدمجة نفسها — كوكاكولا (listed)، سبيرو سباتس
+# (reviewed/no)، Nutella (unknown) — مش أسماء مخترعة.
+# اللقطة بتحط شرطها على عنصر موجود في الشيت بس («حقوقك كمستهلك»)، والحكم بيتأكد من نفس الشجرة
+# في ملف جانبها — لأن الباجد نفسه مرسوم على كروت الدليل كمان، فلو كان هو الشرط اللقطة تقدر تبقى
+# الدليل مش الشيت.
+set_lang dark en
+products_sheet 91-sheet-en-boycotted "coca" 'Boycotted'
+products_sheet 92-sheet-en-notboycotted "spiro" 'Not boycotted'
+products_sheet 93-sheet-en-unconfirmed "nutella" 'Not on the boycott list — not confirmed'
+# (f) شيت الشير — ميوز طلبت سكرين ريكورد قصير مش لقطة (١٧ ديسمبر). بنسجّل على الجهاز نفسه؛
+# لو إنكودر الإيميوليتر ما كتبش ملف، بنسيب فريمات بنفس الاسم بدل ما المكان يفضل فاضي — واللي
+# اتشاف يبقى مقروء من الأرتيفاكت مش متوهّم.
 share_clip f-share-sheet
 }
 
