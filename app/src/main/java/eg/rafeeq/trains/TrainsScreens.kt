@@ -947,33 +947,22 @@ fun StationPickerRow(label: String, station: EnrStation?, onPick: (EnrStation) -
         // Review, 20 Dec (item 4): the trains field carried its label INSIDE the box while the metro and LRT
         // fields carry it above, so one component had two shapes across three tabs. The label is above the field
         // now, exactly as TransitSelectField draws it — same size, same muted colour, same 4dp gap.
-        Text(
-            label,
-            fontSize = 12.sp,
-            lineHeight = 16.sp,
-            color = p.mutedText,
-            modifier = Modifier.padding(bottom = 4.dp),
-        )
-        Box(
-            Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(RoundedCornerShape(12.dp))
-                .background(p.actionSoft)
-                .clickable { expanded = !expanded }.padding(horizontal = RafeeqSpacing.sm),
-            contentAlignment = Alignment.CenterStart,
+        // Review, 20 Dec: the label row is where the map action belongs. As its own line the chip took a whole
+        // row with 242dp empty beside it, on a screen that is already tight — and each of the two station fields
+        // carried one. Beside the label it costs no row, stays out of the field, and sits 8dp above it like
+        // everything else in the card.
+        Row(
+            Modifier.fillMaxWidth().padding(bottom = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            // The field sits on [actionSoft], which follows the theme now (light mint / #1E4149), so the value
-            // takes [actionSoftText] — dark nile on light, paper on dark — instead of a fixed ink that only read
-            // on one of them.
-            Text(station?.displayName() ?: TransitServicesChrome.tr("اختار محطة"), color = p.actionSoftText, fontWeight = FontWeight.Bold, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth())
-        }
-        // Review, 20 Dec (item 17): the map action was a bordered 46dp button wedged inside a 61dp field, so an
-        // input carried a control. It is its own 48dp line under the field now — a plain brand-coloured link,
-        // no button chrome, no second direction row (that is what pushed «اعرض القطارات» below the fold in the
-        // 16 Dec review).
-        if (onDirections != null) {
-            // Review, 20 Dec (item 2): out of the field was right, but it became bare 47×14dp text with nothing
-            // saying it can be pressed. It is a bordered chip again — 48dp target, brand border and label, a map
-            // glyph — on its own line under the field, so it reads as a control without living inside the input.
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Start) {
+            Text(
+                label,
+                fontSize = 12.sp,
+                lineHeight = 16.sp,
+                color = p.mutedText,
+                modifier = Modifier.weight(1f),
+            )
+            if (onDirections != null) {
                 Surface(
                     onClick = onDirections,
                     modifier = Modifier.heightIn(min = 48.dp).semantics(mergeDescendants = true) {},
@@ -1001,6 +990,17 @@ fun StationPickerRow(label: String, station: EnrStation?, onPick: (EnrStation) -
                     }
                 }
             }
+        }
+        Box(
+            Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(RoundedCornerShape(12.dp))
+                .background(p.actionSoft)
+                .clickable { expanded = !expanded }.padding(horizontal = RafeeqSpacing.sm),
+            contentAlignment = Alignment.CenterStart,
+        ) {
+            // The field sits on [actionSoft], which follows the theme now (light mint / #1E4149), so the value
+            // takes [actionSoftText] — dark nile on light, paper on dark — instead of a fixed ink that only read
+            // on one of them.
+            Text(station?.displayName() ?: TransitServicesChrome.tr("اختار محطة"), color = p.actionSoftText, fontWeight = FontWeight.Bold, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth())
         }
         if (expanded) {
             Column(Modifier.padding(top = RafeeqSpacing.xs)) {
