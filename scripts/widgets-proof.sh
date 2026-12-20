@@ -1974,7 +1974,11 @@ for _i in 1 2 3 4 5 6 7 8 9 10; do
   sleep 2
 done
 sleep 5; clear_overlays || true
-probe 120-prices-ar 'أسعار (أتوبيسات|قطارات) ليوم' 25 'عينة' || true
+# The panel's title is «أسعار أتوبيسات جو باص وسوبر جيت ليوم … (عينة)»: the old condition expected «ليوم» right
+# after «أتوبيسات», which the title never prints, so the shot was reported missing even when the panel was on
+# screen (run 50586556415: the tree carried «أسعار الأت…» and the probe still said no). The day line is what the
+# shot exists for, so that is what is required.
+probe 120-prices-ar 'أسعار (أتوبيسات|قطارات)[^|]*ليوم' 25 'عينة' || true
 dump
 log "prices date on screen: $(grep -oE '[0-9]{2}/[0-9]{2}/2026' /tmp/ui.xml | head -1)"
 log "done"
