@@ -8,7 +8,7 @@ object HomeProfileChrome {
     val en: Map<String, String> = mapOf(
         "اخرج على أي حال" to "Sign out anyway",
         // The sign-out warning from ProfileScreen (guard, 20 Dec): the Arabic shipped without its entry.
-        "التعديلات اللي ما اترفعتش هتتمسح" to "Changes that were not uploaded will be lost",
+        "التعديلات اللي ما اترفعتش هتتمسح" to "Changes that were not uploaded will be deleted",
         "سعر الدولار مش منشور" to "The dollar rate is not published",
         "الدولار النهارده = {rate}" to "Dollar today = {rate}",
         "الدولار" to "Dollar",

@@ -11,7 +11,7 @@ package eg.rafeeq.app.i18n
 object LanesChrome {
     val en: Map<String, String> = mapOf(
         // The sign-out warning from ProfileLane (guard, 20 Dec): the Arabic shipped without its entry.
-        "فيه تعديلات على الموبايل لسه ما اترفعتش لحسابك. لو خرجت دلوقتي هتتمسح." to "There are changes on your phone that were not uploaded to your account yet. If you sign out now, they will be lost.",
+        "فيه تعديلات على الموبايل لسه ما اترفعتش لحسابك. لو خرجت دلوقتي هتتمسح." to "There are changes on your phone that have not been uploaded to your account. If you sign out now, they will be deleted.",
         // The upload-failure line from ProfileLane (guard, 20 Dec): the Arabic string shipped without its entry,
         // so English mode would have shown it Arabic.
         "مقدرناش نرفع اللي على الموبايل لحسابك. جرّب تاني، وبياناتك زي ما هي." to "We couldn't upload what's on your phone to your account. Try again — your data is unchanged.",
