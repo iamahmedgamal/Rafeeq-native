@@ -818,3 +818,4 @@ app/src/test/java/eg/rafeeq/app/core/ConnectivityLogicTest.kt  # تيست للق
 app/src/main/res/raw/transit_data.json  # شيل ١٣٧ حقل أجرة من ٧٧ موقف ميكروباص (قرار أحمد: مفيش رقم أجرة من عندنا) — الملف رجع لصيغته المضغوطة زي الأصل، مش pretty-print
 app/src/main/java/eg/rafeeq/app/transit/FareDisplayLogic.kt  # hubFare مقفول: بيرجّع جملة «أجرة غير معلنة» لأي صف، مش بس شيل نداء
 app/src/test/java/eg/rafeeq/app/transit/FareDisplayLogicTest.kt  # التيست بقى يثبت العكس: مفيش صف مطبوع بأجرة في أي شكل
+app/src/test/resources/lock-actual.json  # بصمة dataSha256 اتحركت مع شيل ١٣٧ حقل أجرة من transit_data.json — البصمة محسوبة من الملف مش مخمّنة
