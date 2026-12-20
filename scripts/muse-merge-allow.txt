@@ -921,3 +921,5 @@ app/src/main/java/eg/rafeeq/app/pro/ui/ManualProBlock.kt  # وسيلة الدف�
 app/src/main/java/eg/rafeeq/app/i18n/ProTravelChrome.kt  # مفاتيح الترقيم الجديد وسطر «يعادل» بالدولار
 app/src/main/java/eg/rafeeq/app/ui/theme/Scales.kt  # توكن 32dp الناقص من سلّم الفجوات 4/8/12/16/24/32 (ميوز، 21 Dec)
 app/src/main/java/eg/rafeeq/app/worship/ui/WorshipScreen.kt  # علامة الصلاة الجاية كانت بتعلّم الفجر اللي عدّى لأن المقارنة بالمفتاح بس مش بالتاريخ
+app/src/test/java/eg/rafeeq/app/ThemeChoiceTest.kt  # المواصفة اتغيّرت بقرار ميوز (خلفية #F4F7F6 وكروت بيضا) — الفحص بقى يحرس العمق مش اللون القديم
+app/src/test/java/parity/home/HomeCountdownWordsTest.kt  # مسافة حوالين الواو — نفس قرار «44g»

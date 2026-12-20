@@ -74,16 +74,22 @@ class ThemeChoiceTest {
     }
 
     @Test
-    fun `no light theme paints a card pure white`() {
+    fun `a light card is white, and it is never the page`() {
+        // المواصفة اتغيّرت بقرار ميوز (21 Dec): «الخلفية #F4F7F6، والكروت بيضاء». قبل كده الكارت كان
+        // هو ورقة الثيم نفسها — وده اللي خلى الخلفية والكارت لون واحد ومفيش عمق. الفحص بقى يحرس
+        // الحاجتين: الكارت أبيض، ومش نفس لون الصفحة.
         for ((name, p) in RafeeqThemes.all) {
-            assertNotEquals("$name paints a light card #FFFFFF, which is the blank sheet the review named", Color(0xFFFFFFFF), cardFill(p, dark = false))
+            val card = cardFill(p, dark = false)
+            assertEquals("$name: a light card is white (Muse, 21 Dec)", Color(0xFFFFFFFF), card)
+            assertNotEquals("$name: the card must part from the page", p.paper, card)
         }
     }
 
     @Test
-    fun `a light card is the theme's own paper`() {
+    fun `the page is not the card in any theme`() {
+        // نفس القرار: العمق بيجي من فرق اللون مش من إطار. لو الاتنين اتساووا، الشاشة بترجع مسطحة.
         for ((name, p) in RafeeqThemes.all) {
-            assertEquals("$name: a card on the paper page is the paper, and its border separates it", p.paper, cardFill(p, dark = false))
+            assertNotEquals("$name: page and card must differ", p.paper, cardFill(p, dark = false))
         }
     }
 

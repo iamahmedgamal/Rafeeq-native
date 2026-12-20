@@ -41,8 +41,9 @@ class HomeCountdownWordsTest {
         assertEquals("ساعة", at(hour))
         assertEquals("ساعتين", at(2 * hour))
         assertEquals("3 ساعات", at(3 * hour))
-        assertEquals("ساعة و5 دقايق", at(hour + 5 * minute))
-        assertEquals("ساعتين و11 دقيقة", at(2 * hour + 11 * minute))
+        // مسافة حوالين الواو (أحمد، 21 Dec): «10 ساعات و44 دقيقة» كانت الواو بتلزق في الأرقام وتتقري «44g».
+        assertEquals("ساعة و 5 دقايق", at(hour + 5 * minute))
+        assertEquals("ساعتين و 11 دقيقة", at(2 * hour + 11 * minute))
     }
 
     @Test
