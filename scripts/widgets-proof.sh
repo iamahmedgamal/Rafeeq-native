@@ -2183,8 +2183,15 @@ chip_tap '^سوبر جيت$' >/dev/null 2>&1 || tap 'سوبر جيت' >/dev/null
 sleep 4; clear_overlays || true
 dump
 log "pickhub: field before «$(hub_field)»"
-tap "اختار محطة" >/dev/null 2>&1 || tap "اختار محطة" >/dev/null 2>&1 || log "pickhub: الحقل مش موجود"
-sleep 4; dump; dump
+# ضغطة واحدة، وبعدها فحص: `||` هنا كان ممكن يدوس مرتين (الحقل بيبدّل expanded) فيفتح ويقفل في نفس اللحظة.
+tap "اختار محطة" >/dev/null 2>&1 || log "pickhub: الحقل مش موجود"
+sleep 4; dump
+if ! grep -q 'اكتب اسم المحطة' /tmp/ui.xml 2>/dev/null; then
+  log "pickhub: القايمة مقفولة بعد أول ضغطة — ضغطة تانية"
+  tap "اختار محطة" >/dev/null 2>&1 || true
+  sleep 4
+fi
+dump
 # القايمة بتتفتح بأنيميشن: الرن 96709a57 صوّرها مفتوحة، والرن اللي بعده قرا الشجرة قبل ما ترسم
 # فلقى صفر صفوف. بنستنى وندوّر تاني قبل ما نحكم إنها ما اتفتحتش.
 if [ -z "$(hub_first_row)" ]; then sleep 4; dump; fi

@@ -747,3 +747,4 @@ app/src/main/java/eg/rafeeq/app/products/ProductSheetLogic.kt  # unlisted: من 
 app/src/main/assets/data/products.json  # ملف الحكم المتولّد من الويب: ٦٦٧٠ صف (١٣٧٥ listed · ٣٥٥٥ reviewed · ١٧٤٠ unlisted) بدل ٣٧٥
 app/src/main/java/eg/rafeeq/app/datapacks/DataPacks.kt  # منتجات v2 — diff قديم متثبت على v1 ما يغطّيش الملف الجديد
 scripts/widgets-proof.sh  # سطر عدادات المنتجات: unlisted مالوش شريحة، فالمجموع مش لازم يساوي الكل
+scripts/widgets-proof.sh  # pickhub: ضغطة واحدة على الحقل وبعدها فحص — `||` كان بيدوس مرتين فيفتح ويقفل
