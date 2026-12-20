@@ -1,0 +1,54 @@
+{
+  "dataset": "ENR train stop lists (app/src/main/assets/data/transportPrices/train/*.json, field stopsAr)",
+  "purpose": "Each row carried only the two stations it was queried between, while ENR returned the full ordered stop list in the same answer. This records how those stop lists were completed and from what.",
+  "source": {
+    "searchEndpoint": "https://obs.enr.gov.eg/api/v1/tickets/search?from={fromId}&to={toId}&transfers=false&with_reservations=true&without_reservations=false&skip_places_information=true&departureDate={date}&searchMode=WEB&project=enr",
+    "routeField": "journeys[].steps[0].route — an ordered array of station ids covering every station the train stops at between the queried from and to",
+    "stationNames": "https://obs.enr.gov.eg/api/v1/serviceTripPoints/obsStations — ENR's own station list (904 ids), Arabic names exactly as ENR publishes them",
+    "note": "skip_places_information only controls seat maps (places); it does not change route. Verified live on 2026-12-20: Cairo→Alexandria for 2026-12-21 returned 35 journeys with route lengths 9/4/25/9/17 in both modes."
+  },
+  "method": [
+    "Read the search answer for station pairs; keep steps[0].route for every journey.",
+    "Group the observed routes by train number. Each observed route is an ordered sub-sequence of that train's real run.",
+    "Chain the observed sub-sequences: consecutive (id, id) pairs form a graph. For all 215 trains this graph is a single chain - no branching, no cycle, no disconnected piece - so it defines one order.",
+    "Resolve every id in that order through ENR's station list. All 215 routes resolve completely: no unnamed station.",
+    "For a row whose stops are not adjacent on the chain, replace stopsAr with the slice between its first and last station, names taken from ENR's list.",
+    "A row whose stops are already adjacent is left exactly as it was.",
+    "Every row's first and last station is asserted unchanged before writing."
+  ],
+  "reads": {
+    "pullDate": "2026-12-20",
+    "pairReads": 2725,
+    "journeys": 22369,
+    "travelDates": [
+      "2026-12-20",
+      "2026-12-21"
+    ],
+    "pairReadsPerDate": {
+      "2026-12-20": 1243,
+      "2026-12-21": 1482
+    }
+  },
+  "result": {
+    "trains": 215,
+    "trainsChainedCleanly": 215,
+    "routeLengthMin": 3,
+    "routeLengthMedian": 13,
+    "routeLengthMax": 61,
+    "rowsTotal": 29843,
+    "rowsAlreadyContiguous": 20907,
+    "rowsFilled": 8936,
+    "stationEntriesAdded": 85710,
+    "trainsAffected": 150,
+    "largestSingleFill": {
+      "train": "188",
+      "stopsAdded": 48
+    }
+  },
+  "limits": [
+    "The routes are assembled from pair reads, not from a dedicated per-train read. The evidence that they are complete: for 213 of 215 trains the assembled length equals the longest stop list already present in the data; the other two are recorded below.",
+    "Two trains had an assembled route longer than any stop list the data already held: 1088 (12 stations, Alexandria→Aswan) and 1091 (11 stations, Aswan→Cairo). Both were checked for a reused train number and are coherent single runs - every observed segment for the train lies on the same one-directional chain. They are filled like the rest, and named here because they are the only two where the completion adds stations no existing row had seen.",
+    "No station was invented: every name comes from ENR's station list, and no route id was left unnamed.",
+    "A zero or missing route is not treated as a gap filled by guesswork: a train with no observed route is not touched at all (none in this snapshot)."
+  ]
+}
