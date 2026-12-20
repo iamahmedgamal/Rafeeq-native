@@ -911,3 +911,4 @@ app/src/main/java/eg/rafeeq/app/products/ui/ProductImage.kt  # الودر يعر
 app/src/main/java/eg/rafeeq/app/products/ProductImageLogic.kt  # isBundledAssetPath: مسارات الأصول في الـAPK في مكان واحد
 app/src/main/java/eg/rafeeq/app/products/ProductSheetLogic.kt  # سطر التغطية في صفحة المصادر بقى «مالوش حكم = لسه ما قيّمناهوش.» — نفس المعنى بدون كلام دفاعي (main، 21 Dec)
 app/src/main/java/eg/rafeeq/app/i18n/ProductsSearchAssistantChrome.kt  # شيل مفتاح «عدم ظهور منتج كمقاطعة مش معناه إنه مش مقاطعة» — أحمد رافض الجملة، والكود مش بيستخدمها أصلًا
+app/src/main/assets/data/products.json  # ٥٣ صف زيادة بلوجو: مطابقة على اسم المنتج لما البراند مكتوب بصيغة مختلفة (Abu Auf Instant Coffee Gold) — عشان البراند يبقى بشكل واحد
