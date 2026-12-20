@@ -926,3 +926,6 @@ app/src/test/java/parity/home/HomeCountdownWordsTest.kt  # مسافة حوالي
 app/src/main/java/eg/rafeeq/app/pro/ui/ProRequest.kt  # الطلب بيتحمل مبلغ وعملة الوسيلة المختارة — كان دايمًا جنيه والسكرين بيقول $
 app/src/main/java/eg/rafeeq/app/ui/home/HomeScreen.kt  # «مستنداتك» سطر واحد بدون كسر جوّه الكلمة — كانت بتتقسم «مستندات» + «ك»
 app/src/test/java/eg/rafeeq/app/pro/PlanSavingTest.kt  # أرقام «أوفر ٪» على العملتين (١٤/٢٨ جنيه · ١٦/٥٨ دولار) بأرقام main
+app/src/main/java/eg/rafeeq/app/profile/ProfileStaticCopy.kt  # سطر الخزنة في سياسة الخصوصية: «لا يمكن استرجاعها لو نسيت الرقم السري» بقى غلط بعد قرار أحمد (٢١ ديسمبر) إن الاسترجاع يبقى موجود — النص بيشرح حساب جوجل بدل ما يوعد بفقدان دائم
+app/src/main/java/eg/rafeeq/app/tutorial/TutorialData.kt  # عنوان درس الخزنة: «مستنداتك على جهازك بس» شيلت «بس» — الكذب في «بس/فقط»، والحقيقة إن المستندات متشفّرة على الجهاز
+app/src/main/java/eg/rafeeq/app/vault/VaultSetup.kt  # ملف جديد: إنشاء القفل بيسجّل الاسترجاع في نفس المكان (قرار أحمد ٢١ ديسمبر) — التسجيل كان بيتنادى في التستات بس، فزرار «نسيت الرقم السري؟» ما كانش بيظهر لحد
