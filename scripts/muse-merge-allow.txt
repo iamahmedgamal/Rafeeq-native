@@ -726,3 +726,4 @@ app/src/test/java/eg/rafeeq/app/ui/home/HomeRulesTest.kt  # نفس قرار مي
 app/src/main/java/eg/rafeeq/trains/TrainsScreens.kt  # ورقة المحطة: سقف ارتفاع صريح للقايمة — الورقة بتقيس محتواها بارتفاع مفتوح، فالـweight مش بيقصّر والعنوان بيتزقّ برّه
 scripts/widgets-proof.sh  # hard_fail: restart_home بيفشل بصوت عالي لو التطبيق مش في المقدمة، وPNG ناقص/بروب فاشل بيكتب ::error:: ويوقف المرحلة
 scripts/widgets-proof.sh  # الضغطات البكسل اتشالت: التابات بالاسم (navtab) وبفشل بصوت عالي، وضغطة الصفحة بمركز محسوب من الجهاز
+app/src/main/java/eg/rafeeq/trains/TrainsScreens.kt  # عنوان ورقة المحطة: p.ink أغمق من سطح الورقة فالعنوان كان بيبان شريط باهت — بقى بلون محتوى الورقة زي باقي الأوراق

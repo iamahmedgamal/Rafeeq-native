@@ -1012,12 +1012,16 @@ fun StationPickerRow(label: String, station: EnrStation?, onPick: (EnrStation) -
                     Modifier.fillMaxWidth()
                         .padding(horizontal = RafeeqSpacing.md).padding(top = RafeeqSpacing.lg),
                 ) {
+                    // The colour was `p.ink`, which in this theme is darker than the sheet's own surface: the title
+                    // read as a washed-out teal strip and looked cut (shots on 420e7154, d7a2ce0b, 344a0520 and
+                    // 1102ce4f). The padding and the height cap changed nothing because the geometry was fine.
+                    // Other sheets in this file set no colour and inherit the sheet's content colour; this one now
+                    // does the same.
                     Text(
                         label,
                         fontSize = RafeeqType.title,
                         lineHeight = RafeeqType.lineHeight(RafeeqType.title),
                         fontWeight = FontWeight.Bold,
-                        color = p.ink,
                     )
                     Spacer(Modifier.height(RafeeqSpacing.xs))
                     OutlinedTextField(
