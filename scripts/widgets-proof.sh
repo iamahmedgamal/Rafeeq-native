@@ -1130,12 +1130,13 @@ def num(pat):
 total = num(r'الكل (\d+)')
 boycott = num(r'مقاطعة (\d+)')
 reviewed = num(r'مش مقاطعة (\d+)')
-unclassified = num(r'مش في قائمة المقاطعة — غير مؤكد (\d+)')
-line = 'الكل=%s مقاطعة=%s مش مقاطعة=%s غير مؤكد=%s' % (total, boycott, reviewed, unclassified)
-if None in (total, boycott, reviewed, unclassified):
+# «غير مؤكد» مش حالة في التطبيق: الشريحة اتشالت بقرار ١٢:١٧، والعدّاد بتاعها كان بيطبع None في اللوج
+# فبيبان كإنه رقم ناقص. مفيش عدّاد رابع، والسطر بيقول الرقمين اللي على الشاشة وبس (main، 20 Dec).
+line = 'الكل=%s مقاطعة=%s مش مقاطعة=%s' % (total, boycott, reviewed)
+if None in (total, boycott, reviewed):
     line += ' | أرقام ناقصة على الشاشة'
 else:
-    s = boycott + reviewed + unclassified
+    s = boycott + reviewed
     line += ' | المجموع=%d ' % s + ('يساوي الكل ✓' if s == total else 'مش بيساوي الكل (فرق %d) ✗' % (total - s))
 print(line)
 open(sys.argv[2], 'w', encoding='utf-8').write(line + '\n')
