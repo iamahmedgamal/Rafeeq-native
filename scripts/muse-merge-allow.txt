@@ -584,3 +584,4 @@ app/src/main/java/eg/rafeeq/app/transit/TransportPrices.kt  # orEmpty قبل ا�
 app/src/main/java/eg/rafeeq/app/transit/TransportPrices.kt  # الحكم المنشور مش بيتقلب بالعتبة — publishedComplete
 app/src/main/java/eg/rafeeq/app/products/ui/ProductSheet.kt  # قرار main: مفيش حكم بمصدر → سطر صريح بدل فراغ
 app/src/main/java/eg/rafeeq/app/i18n/ProductsSearchAssistantChrome.kt  # نص السطر الجديد بالعربي والإنجليزي
+.github/workflows/screens.yml  # مراحل مقسومة: night1/2 · sheets1/2 · mushaf1/2 — كل مرحلة جوّه الـ١٥ دقيقة
