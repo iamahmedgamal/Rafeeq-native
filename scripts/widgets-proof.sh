@@ -2114,6 +2114,35 @@ PYPICK
 done
 log "done"
 }
+# ============ شيت المصادر: بيوقّع؟ (٢٠ ديسمبر) ============
+# عيب ميوز رقم ١ ولسه مفتوح: `SourcesSheet` بيتفتح من `ProductSheet`. بنفتح منتج حقيقي، بندوس أيقونة
+# المصادر، وبنفحص الكراش بعد الفتح — والحالة الجديدة (`unlisted` و`identity: brand`) بتتجرّب كمان لأن
+# الشيت بيقرا حقول من الملف الجديد.
+srcsheet_phase() {
+set_lang dark ar
+restart_home
+navtab home >/dev/null 2>&1 || true
+sleep 2; clear_overlays || true
+if tapscroll "دليل المنتجات"; then
+  sleep 16; clear_overlays || true
+  probe 62-products 'مش مقاطعة [0-9]+' 20 || true
+  # أول منتج في القايمة
+  tapfirst 'مقاطعة|مش في قائمة المقاطعة|المنتج ده مش' 900 >/dev/null 2>&1 || true
+  sleep 4; dump
+  crash_check "srcsheet open product"
+  shot 123-product-sheet || true
+  # أيقونة المصادر في الهيدر
+  tapx "المصادر" >/dev/null 2>&1 || tapfirst 'المصادر' >/dev/null 2>&1 || log "srcsheet: أيقونة المصادر مش موجودة"
+  sleep 4; dump
+  crash_check "srcsheet open sources"
+  log "srcsheet: المصادر مفتوح؟ $(grep -c 'المصادر' /tmp/ui.xml || true) عقدة"
+  shot 123-sources-sheet || true
+else
+  hard_fail "123-sources-sheet" "دليل المنتجات مش اتفتح من الرئيسية"
+fi
+log "done"
+}
+
 # ============ تاب حسابي: بيفتح ولا لأ؟ (٢٠ ديسمبر) ============
 # `HARD FAIL account` في رن 50601015451 وقف `d1b`. الفرق بين «التاب بايظ» و«الحارس غلط» هو نص
 # الشاشة: بنضغط «حسابي» بالاسم، ونسجّل نص الشجرة كلها، ولو التاب فتح نلقطه.
@@ -2588,6 +2617,7 @@ case "${PHASE:-all}" in
   x36) x36_phase ;;
   pickhub) pickhub_phase ;;
   navaccount) navaccount_phase ;;
+  srcsheet) srcsheet_phase ;;
   t32) t32_phase ;;
   *) day_phase; mushaf_phase; night_phase; english_phase; sheets_phase ;;
 esac
