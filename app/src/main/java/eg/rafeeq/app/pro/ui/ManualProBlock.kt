@@ -108,63 +108,6 @@ fun ManualProBlock(
                 )
             }
         } else {
-            Text(ProTravelChrome.tr("1 · اختر الباقة"), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = mpInk())
-            // The plans. One tap selects, and the price is the plan's own number, never a computed one.
-            plans.forEach { pl ->
-                val selected = pl.id == planId
-                Surface(
-                    shape = RoundedCornerShape(12.dp),
-                    color = if (selected) p.brand.copy(alpha = if (dark) 0.18f else 0.08f) else mpPaper(),
-                    border = BorderStroke(1.dp, if (selected) p.selectedBorder else mpLine()),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Row(
-                        Modifier.fillMaxWidth()
-                            .selectable(selected = selected, enabled = !busy, role = Role.RadioButton) { planId = pl.id }
-                            .padding(horizontal = 12.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        RadioMark(selected)
-                        Spacer(Modifier.width(10.dp))
-                        Column(Modifier.weight(1f).padding(end = 8.dp)) {
-                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                Text(ProTravelChrome.tr(pl.label), fontSize = 13.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, color = mpInk())
-                                // Savings badge only when the arithmetic is
-                                // true against the monthly plan, same
-                                // currency — prices themselves never change.
-                                val monthly = plans.firstOrNull { it.months == 1 && it.currency == pl.currency }
-                                val saving = if (monthly != null && pl.months > 1 && monthly.amount > 0) {
-                                    ((monthly.amount * pl.months - pl.amount) / (monthly.amount * pl.months) * 100).toInt()
-                                } else 0
-                                if (saving > 0) {
-                                    Surface(shape = RoundedCornerShape(8.dp), color = p.brand.copy(alpha = if (dark) 0.28f else 0.14f)) {
-                                        Text(
-                                            ProTravelChrome.tr("أوفر {percent}٪", mapOf("percent" to saving)),
-                                            Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
-                                            fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brandText,
-                                        )
-                                    }
-                                }
-                            }
-                            if (pl.months > 1) {
-                                Text(
-                                    ProTravelChrome.tr(
-                                        "يعادل {amount} ج.م شهريًا",
-                                        mapOf("amount" to String.format(java.util.Locale.US, "%.2f", pl.amount / pl.months)),
-                                    ),
-                                    fontSize = RafeeqType.caption, color = mpMuted(),
-                                )
-                            }
-                        }
-                        // brandText, not brand: brand on the selected wash measured 2.69:1 in the
-                        // classic dark theme (2.28–2.92 across all 13). brandText is mint on dark
-                        // (10.63–12.01:1 on that wash) and brand on light (4.76–6.70:1) — every
-                        // theme clears 4.5:1 for this 13sp price.
-                        Text(pl.priceText, fontSize = 13.sp, fontWeight = FontWeight.Bold, color = if (selected) p.brandText else mpInk())
-                    }
-                }
-            }
-
             if (config == null) {
                 // Still loading: «الدفع مش متاح» here was a false alarm on every open.
                 Text(ProTravelChrome.tr("جاري تحميل الباقات..."), fontSize = 12.sp, lineHeight = 20.sp, color = mpMuted())
@@ -172,7 +115,7 @@ fun ManualProBlock(
                 // No links from the dashboard yet: say that, and show no button that goes nowhere.
                 Text(ProTravelChrome.tr(ManualPro.ROUTES_MISSING), fontSize = 12.sp, lineHeight = 20.sp, color = p.warning)
             } else {
-                Text(ProTravelChrome.tr("2 · ادفع بالطريقة اللي تناسبك"), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = mpInk())
+                Text(ProTravelChrome.tr("1 · ادفع بالطريقة اللي تناسبك"), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = mpInk())
                 routes.forEach { r ->
                     val selected = r.id == methodId
                     Surface(
@@ -228,6 +171,67 @@ fun ManualProBlock(
                                 Text(ProTravelChrome.tr("افتح الرابط ↗"), Modifier.heightIn(min = 48.dp).clickable { onOpen(r.url) }.padding(horizontal = 6.dp).wrapContentHeight(Alignment.CenterVertically), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.brandText)
                             }
                         }
+                    }
+                }
+            }
+
+            Text(ProTravelChrome.tr("2 · اختر الباقة"), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = mpInk())
+            // The plans. One tap selects, and the price is the plan's own number, never a computed one.
+            plans.forEach { pl ->
+                val selected = pl.id == planId
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = if (selected) p.brand.copy(alpha = if (dark) 0.18f else 0.08f) else mpPaper(),
+                    border = BorderStroke(1.dp, if (selected) p.selectedBorder else mpLine()),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        Modifier.fillMaxWidth()
+                            .selectable(selected = selected, enabled = !busy, role = Role.RadioButton) { planId = pl.id }
+                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        RadioMark(selected)
+                        Spacer(Modifier.width(10.dp))
+                        Column(Modifier.weight(1f).padding(end = 8.dp)) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Text(ProTravelChrome.tr(pl.label), fontSize = 13.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, color = mpInk())
+                                // Savings badge only when the arithmetic is
+                                // true against the monthly plan, same
+                                // currency — prices themselves never change.
+                                val monthly = plans.firstOrNull { it.months == 1 && it.currency == pl.currency }
+                                val saving = if (monthly != null && pl.months > 1 && monthly.amount > 0) {
+                                    ((monthly.amount * pl.months - pl.amount) / (monthly.amount * pl.months) * 100).toInt()
+                                } else 0
+                                if (saving > 0) {
+                                    Surface(shape = RoundedCornerShape(8.dp), color = p.brand.copy(alpha = if (dark) 0.28f else 0.14f)) {
+                                        Text(
+                                            ProTravelChrome.tr("أوفر {percent}٪", mapOf("percent" to saving)),
+                                            Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                                            fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brandText,
+                                        )
+                                    }
+                                }
+                            }
+                            if (pl.months > 1) {
+                                // Same currency as the price beside it: the per-month figure is an aside, and an
+                                // aside in a different currency than the number it explains is worse than none.
+                                val paypal = methodId?.contains("paypal", true) == true && pl.amountUsd > 0
+                                val perMonth = if (paypal) pl.amountUsd / pl.months else pl.amount / pl.months
+                                Text(
+                                    if (paypal) ProTravelChrome.tr("يعادل ${amount} شهريًا", mapOf("amount" to String.format(java.util.Locale.US, "%.2f", perMonth)))
+                                    else ProTravelChrome.tr("يعادل {amount} ج.م شهريًا", mapOf("amount" to String.format(java.util.Locale.US, "%.2f", perMonth))),
+                                    fontSize = RafeeqType.caption, color = mpMuted(),
+                                )
+                            }
+                        }
+                        // brandText, not brand: brand on the selected wash measured 2.69:1 in the
+                        // classic dark theme (2.28–2.92 across all 13). brandText is mint on dark
+                        // (10.63–12.01:1 on that wash) and brand on light (4.76–6.70:1) — every
+                        // theme clears 4.5:1 for this 13sp price.
+                        // The price follows the route the person picked: EGP on InstaPay, dollars on PayPal
+                        // (Ahmed, 21 Dec — the screen kept showing pounds after switching to PayPal).
+                        Text(pl.priceTextFor(methodId), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = if (selected) p.brandText else mpInk())
                     }
                 }
             }

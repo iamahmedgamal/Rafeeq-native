@@ -15,11 +15,24 @@ import java.util.Locale
  */
 
 /** One plan a person can buy by hand. `months` is only used to name the plan; the price is what is charged. */
-data class ManualPlan(val id: String, val label: String, val amount: Double, val currency: String, val months: Int) {
+data class ManualPlan(
+    val id: String, val label: String, val amount: Double, val currency: String, val months: Int,
+    /** The price in dollars for the PayPal route. Fixed by the owner (10 Dec), never computed from a rate. */
+    val amountUsd: Double = 0.0,
+) {
     /**
      * «34.99 ج.م» and «89.99 ج.م». A whole price keeps no decimals on purpose: «90.00» reads like a number nobody
      * chose.
      */
+    /** The price for the route the person picked: EGP on InstaPay, dollars on PayPal. */
+    fun priceTextFor(methodId: String?): String {
+        val usd = amountUsd > 0 && (methodId?.contains("paypal", true) == true)
+        if (!usd) return priceText
+        val whole = amountUsd == kotlin.math.floor(amountUsd)
+        val n = if (whole) String.format(Locale.US, "%.0f", amountUsd) else String.format(Locale.US, "%.2f", amountUsd)
+        return "$" + n
+    }
+
     val priceText: String
         get() {
             val whole = amount > 0 && amount == kotlin.math.floor(amount) && !amount.isInfinite()
@@ -126,9 +139,9 @@ object ManualPro {
 
     /** Fallback for the manual-payment flow only, not a Google Play price. */
     val DEFAULT_PLANS: List<ManualPlan> = listOf(
-        ManualPlan("monthly", "شهري", 34.99, CURRENCY_CODE, 1),
-        ManualPlan("quarterly", "تلات شهور", 89.99, CURRENCY_CODE, 3),
-        ManualPlan("yearly", "سنوي", 299.99, CURRENCY_CODE, 12),
+        ManualPlan("monthly", "شهري", 34.99, CURRENCY_CODE, 1, amountUsd = 2.0),
+        ManualPlan("quarterly", "تلات شهور", 89.99, CURRENCY_CODE, 3, amountUsd = 5.0),
+        ManualPlan("yearly", "سنوي", 299.99, CURRENCY_CODE, 12, amountUsd = 10.0),
     )
 
     /**

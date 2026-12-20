@@ -916,3 +916,6 @@ app/src/main/java/eg/rafeeq/app/ui/theme/Palettes.kt  # خلفية الثيم ا
 app/src/main/java/eg/rafeeq/app/ui/theme/Surfaces.kt  # الكارت أبيض في الفاتح — كان بيرجع نفس قيمة الخلفية فمفيش عمق
 app/src/main/java/eg/rafeeq/app/ui/home/HomeCountdown.kt  # مسافة حوالين الواو: «10 ساعات و44 دقيقة» كانت بتقرأ «44g»
 app/src/main/java/eg/rafeeq/app/i18n/HomeProfileChrome.kt  # مفتاح القالب الجديد بمسافة
+app/src/main/java/eg/rafeeq/app/pro/ProManual.kt  # سعر الدولار لكل باقة (٢/٥/١٠) مثبت من أحمد ١٠ ديسمبر — مش محسوب من سعر الصرف
+app/src/main/java/eg/rafeeq/app/pro/ui/ManualProBlock.kt  # وسيلة الدفع بقت الأولى والباقات بعدها، والسعر يتبع الوسيلة
+app/src/main/java/eg/rafeeq/app/i18n/ProTravelChrome.kt  # مفاتيح الترقيم الجديد وسطر «يعادل» بالدولار

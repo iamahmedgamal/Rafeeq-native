@@ -71,6 +71,8 @@ object ProTravelChrome {
         "الاشتراك في النسخة دي بيتم من جوجل بلاي. اتأكد إن النت شغال وإن حساب جوجل مسجل على الجهاز، وبعدين جرّب تاني. لو اشتركت قبل كده، استرجع مشترياتك من الزرار اللي تحت." to "Subscriptions in this version go through Google Play. Make sure you're online and signed in to your Google account on this device, then try again. If you subscribed before, restore your purchases with the button below.",
         "1 · اختر الباقة" to "1 · Choose a plan",
         "2 · ادفع بالطريقة اللي تناسبك" to "2 · Pay the way that suits you",
+        "1 · ادفع بالطريقة اللي تناسبك" to "1 · Pay the way that suits you",
+        "2 · اختر الباقة" to "2 · Choose a plan",
         "3 · ارفع صورة التحويل" to "3 · Upload the transfer screenshot",
         "3 · صورة التحويل" to "3 · Transfer screenshot",
         "مختارة" to "Selected",
@@ -296,6 +298,7 @@ object ProTravelChrome {
         // 18 Dec 2026: staging keys merged over remote (union; remote values kept for shared keys).
         "أوفر {percent}٪" to "Save {percent}%",
         "يعادل {amount} ج.م شهريًا" to "≈ {amount} EGP/month",
+        "يعادل ${amount} شهريًا" to "≈ ${amount}/month",
         // 18 Dec 2026: local review keys missing from remote, merged over remote base.
         "جاري تحميل الباقات..." to "Loading plans...",
     )
