@@ -139,5 +139,16 @@ fun OfflineNoticeHost(connectivity: Connectivity, healthFeatures: Boolean = fals
         val stop = connectivity.observe { offline = it }
         onDispose { stop() }
     }
+    // A cold start asks the question before the system has bound a default network to the app, and a network callback
+    // that failed to register leaves that first answer standing for the life of the process - which is how a phone on
+    // working Wi-Fi kept reading «مفيش نت». Every return to the foreground asks again (Ahmed, build 460).
+    val lifecycle = androidx.compose.ui.platform.LocalLifecycleOwner.current.lifecycle
+    DisposableEffect(lifecycle, connectivity) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) offline = connectivity.isOffline()
+        }
+        lifecycle.addObserver(observer)
+        onDispose { lifecycle.removeObserver(observer) }
+    }
     OfflineNotice(offline, healthFeatures)
 }
