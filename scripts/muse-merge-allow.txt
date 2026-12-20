@@ -895,3 +895,4 @@ app/src/main/java/eg/rafeeq/app/products/ui/ProductImage.kt  # اللوجو يت
 app/src/main/java/eg/rafeeq/app/support/SupportScreen.kt  # شيل سطرين بيكرّروا عنوان «تواصل معانا» ويشرحوا زرار «رسالة جديدة» الواضح
 app/src/main/java/eg/rafeeq/app/inbox/Inbox.kt  # شيل سطر الحالة الفاضية اللي بيوصف ليستة مش موجودة
 app/src/main/java/eg/rafeeq/app/goals/ui/GoalsScreen.kt  # شيل جملة تحفيز من الحالة الفاضية
+app/src/main/assets/brand-logos/*  # رجوع ٦٤ لوجو كانوا اتشالوا غلط: مطابقة الاسم الحرفي فوّتت صفوف البراند، فبانوا «يتامى» وهما مش كذلك
