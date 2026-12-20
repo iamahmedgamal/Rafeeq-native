@@ -173,6 +173,16 @@ def main() -> int:
             local["trains"] = live_trains
             changed.append(f"trains list ({live_trains.get('total')} rows, {len(live_origins)} files)")
 
+    # The legacy scalar pair (meta.travelDateBuses / fetchedAtBuses / travelDateTrains / fetchedAtTrains) is the
+    # fallback the reader uses only when a file carries no sets — but it ships, so it says what the sets say. On
+    # 20 Dec the bundled copy still named 9 December for trains after every train day had moved.
+    live_meta = live.get("meta") or {}
+    local_meta = local.setdefault("meta", {})
+    for key in ("travelDateBuses", "fetchedAtBuses", "travelDateTrains", "fetchedAtTrains"):
+        if key in live_meta and local_meta.get(key) != live_meta[key]:
+            local_meta[key] = live_meta[key]
+            changed.append(f"meta.{key}")
+
     # meta.sets.trains and meta.sets.buses name the scalar pair each screen opens on; they follow the published file.
     live_meta_sets = ((live.get("meta") or {}).get("sets") or {})
     local_meta_sets = (local.get("meta") or {}).setdefault("sets", {})

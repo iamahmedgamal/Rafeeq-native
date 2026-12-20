@@ -1987,6 +1987,32 @@ sleep 5; clear_overlays || true
 probe 120-prices-ar 'أسعار أتوبيسات|ليوم [0-9]{2}/[0-9]{2}/[0-9]{4}' 25 'سوبر جيت' || true
 dump
 log "prices date on screen: $(grep -oE '[0-9]{2}/[0-9]{2}/2026' /tmp/ui.xml | head -1)"
+# Memory, measured not guessed (main, 20 Dec): the panel parses one chunk per origin and keeps six, so the number to
+# watch is the one after walking several origins, not after the first. Above ~150MB total PSS, or a killed process,
+# the LRU drops to 3; below that it stays as it is. Nothing here fails the shot — it reports.
+meminfo() { adb shell dumpsys meminfo "$PKG" 2>/dev/null | grep -E "TOTAL PSS|TOTAL RSS|Native Heap|Dalvik Heap" | while read -r l; do log "  mem: $l"; done; }
+log "meminfo: prices panel as opened"; meminfo
+pick="اختار محطة"
+for _n in 1 2 3 4 5 6 7; do
+  dump
+  tap "$pick" >/dev/null 2>&1 || { log "mem: origin picker not tappable at $_n"; break; }
+  sleep 2; dump
+  xy=$(python3 scripts/pick-nth.py /tmp/ui.xml "$_n" 300 2>/dev/null || true)
+  [ -n "${xy:-}" ] || { log "mem: no row $_n in the picker"; break; }
+  set -- $xy; adb shell input tap "$1" "$2"; sleep 3
+  dump
+  pick=$(python3 - /tmp/ui.xml <<'PYPICK'
+import sys, xml.etree.ElementTree as ET
+root = ET.parse(sys.argv[1]).getroot()
+texts = [(n.get('text') or '').strip() for n in root.iter('node')]
+for i, t in enumerate(texts):
+    if t == 'من' and i + 1 < len(texts) and texts[i + 1]:
+        print(texts[i + 1]); break
+PYPICK
+)
+  [ -n "${pick:-}" ] || break
+  log "meminfo after origin $_n («$pick»)"; meminfo
+done
 log "done"
 }
 # ============ ١٣) مواقف الجمهورية (١٩ ديسمبر) ============
