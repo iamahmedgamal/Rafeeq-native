@@ -1,5 +1,6 @@
 package eg.rafeeq.app.transit.ui
 
+import eg.rafeeq.app.transit.bus.BusClassNames
 import eg.rafeeq.app.i18n.Strings
 import eg.rafeeq.app.i18n.TransitServicesChrome
 
