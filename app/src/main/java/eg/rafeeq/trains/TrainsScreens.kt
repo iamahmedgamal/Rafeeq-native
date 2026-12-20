@@ -929,6 +929,7 @@ fun RecentTripsSection(trips: List<Pair<EnrStation, EnrStation>>, onPick: (EnrSt
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun StationPickerRow(label: String, station: EnrStation?, onPick: (EnrStation) -> Unit, onDirections: (() -> Unit)? = null) {
     // A real search field over all 38 bookable stations: normalised contains
