@@ -32,8 +32,12 @@ jobs:
       # files[] for every train day while the bundled one did not, so the app offline and the app online read
       # two different files. The sync copies the file lists in before the build; a network failure is a warning,
       # not a red build, because the reader tolerates their absence either way.
-      - name: sync the price index's file lists from the published one
-        run: python3 scripts/sync-prices-files.py || echo "::warning::the published index could not be read; the bundled file lists are unchanged"
+      # The build checks the bytes it ships, it does not repair them (main, 20 Dec). The bundle must match the
+      # published index day for day - the same days, the same row counts, the publisher's own `complete` - so a
+      # bundle that disagrees with the site fails here instead of going out. Running the sync with --check is what
+      # makes that a build gate: it writes nothing and exits 1 on any difference.
+      - name: the bundled price index matches the published one, day for day
+        run: python3 scripts/sync-prices-files.py --check
 
       # app/google-services.json is gitignored and no longer tracked (main, 20 Dec). The runner writes it from the
       # repo secret; if the secret is ever missing the build fails here with a sentence that names the secret,

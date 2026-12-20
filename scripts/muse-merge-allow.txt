@@ -683,3 +683,8 @@ scripts/widgets-proof.sh  # prices: الرجوع لهَب المواصلات ا�
 app/src/main/java/eg/rafeeq/trains/TrainsScreens.kt  # المنتقي بقى ورقة كاملة بالبحث جوّاها وكل صف ٥٢dp (بند ١٥ و٤٠)
 app/src/main/java/eg/rafeeq/trains/TrainsScreens.kt  # «حدد من الخريطة» بلا إطار بلون البراند (اختيار ميوز ١) وهدف اللمس ٤٨dp زي ما هو
 scripts/widgets-proof.sh  # prices: الوصول للهَب بـ«مخطط رحلة» وبعدها تاب «سوبر جيت» — لوحة الأسعار جوّاه مش على الهَب
+scripts/sync-prices-files.py  # الأيام القديمة بتتشال، والقايمة = الأيام المحمولة بس، والبناء بيفشل لو الباندل اختلف عن المنشور يوم بيوم
+.github/workflows/build-check.yml  # البناء بيتحقق من الباندل (--check) ويفشل لو مش مطابق للمنشور، مش بيصلحه
+app/src/test/java/eg/rafeeq/app/transit/TransportPricesTest.kt  # تثبيت الأيام التلاتة (19/20/21) بدل السبعة
+app/src/main/assets/data/transportPrices/bus/bus-??.json  # محذوف: ملفات اليوم الواحد القديمة (07/08/09/12 ديسمبر) — الأيام دي خرجت من الباندل بقرار main، 20 ديسمبر
+app/src/main/assets/data/transportPrices/bus/bus-????-*.json  # محذوف: ملفات الأيام القديمة اللي خرجت من الباندل مع أيامها

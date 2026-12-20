@@ -127,17 +127,22 @@ def main() -> int:
         if local_bus.get(date) != live_day:
             local_bus[date] = dict(live_day)
             changed.append(f"bus {date} (as published: {total} rows, complete={live_day.get('complete')})")
+    # A day the bundle carries and the published index does not is worse than a missing day: offline the app opens
+    # it and shows a whole past day as if it were current (main, 20 Dec: «بيانات قديمة بتتقرأ كإنها حقيقية ... أسوأ
+    # من إنها مش موجودة»). Same rule in both places - yesterday, today, tomorrow and nothing else - so the day is
+    # dropped, and its chunks go with it through the orphan sweep below.
     for date in sorted(local_bus):
         if date not in live_bus:
-            notes.append(f"bus {date}: carried here, the web no longer publishes it - kept as it is")
+            local_bus.pop(date)
+            changed.append(f"bus {date} (dropped: the published index does not carry it)")
 
     # The picker's order is the file's own `buses.dates`; a day added above has to be listed there too, newest
     # last as the source orders it.
-    local_dates = [d for d in ((local.get("buses") or {}).get("dates") or []) if isinstance(d, str)]
-    # Only the days this file actually carries: a day the gate refused must not be listed, or the picker offers a
-    # date the reader then finds nothing behind.
-    merged = sorted(set(local_dates) | {d for d in local_bus if isinstance(local_bus.get(d), dict)})
-    if merged != local_dates:
+    # The list is exactly the days the file carries, in date order: a listed day with no set behind it, or a set
+    # the list never names, both mean the picker and the data disagree (main, 20 Dec - the bundle must match the
+    # published index day for day).
+    merged = sorted(d for d in local_bus if isinstance(local_bus.get(d), dict))
+    if merged != [d for d in ((local.get("buses") or {}).get("dates") or []) if isinstance(d, str)]:
         local.setdefault("buses", {})["dates"] = merged
         changed.append("buses.dates")
 
@@ -164,6 +169,23 @@ def main() -> int:
             for name in orphans:
                 (BUS_DIR / name).unlink()
             changed.append(f"{len(orphans)} orphan chunk(s) removed")
+
+    # The bundle and the published index must agree day for day (main, 20 Dec): the same days, the same row count
+    # and the publisher's own `complete` for each. Anything else is a sync fault, not a data difference, and it
+    # stops the build instead of shipping a bundle that disagrees with the site.
+    for date in sorted(set(local_bus) | set(live_bus)):
+        mine, theirs = local_bus.get(date), live_bus.get(date)
+        if not isinstance(mine, dict) or not isinstance(theirs, dict):
+            problems.append(f"bus {date}: carried on one side only")
+            continue
+        if int(mine.get("total") or 0) != int(theirs.get("total") or 0):
+            problems.append(f"bus {date}: {mine.get('total')} rows here, {theirs.get('total')} published")
+        if mine.get("complete") != theirs.get("complete"):
+            problems.append(f"bus {date}: complete={mine.get('complete')} here, complete={theirs.get('complete')} published")
+        mine_files = [o.get("file") for o in (mine.get("origins") or []) if isinstance(o, dict)]
+        their_files = [o.get("file") for o in (theirs.get("origins") or []) if isinstance(o, dict)]
+        if mine_files != their_files:
+            problems.append(f"bus {date}: the origin file list differs from the published one")
 
     for p in problems:
         print("sync: MISMATCH", p)

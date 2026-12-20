@@ -126,10 +126,11 @@ class TransportPricesTest {
         // The pin moves with the data, in the same commit (main, 20 Dec). 19 and 21 December were refused until
         // the web published their origin file names without spaces or brackets; on 20 Dec it did, the batch gate
         // took both, and their 199 origin chunks came with them (main: «شغّل المزامنة وخلّي الباندل فيه ٢٠ و٢١»).
-        assertEquals(
-            listOf("2026-12-07", "2026-12-08", "2026-12-09", "2026-12-12", "2026-12-19", "2026-12-20", "2026-12-21"),
-            index.busDates(),
-        )
+        // Yesterday, today, tomorrow — exactly what the published index carries (main, 20 Dec: «إمبارح/النهاردة/بكرة
+        // وبس»). The four older days the bundle used to ship are gone: offline they let the app open a whole past day
+        // and read it as current, which is worse than not having it. A day here that the index does not publish is a
+        // sync fault, and scripts/sync-prices-files.py now fails the build for it.
+        assertEquals(listOf("2026-12-19", "2026-12-20", "2026-12-21"), index.busDates())
     }
 
     @Test fun everyBusDayShipsItsChunksAndAddsUp() {
@@ -171,9 +172,6 @@ class TransportPricesTest {
         assertEquals(false, byDate.getValue("2026-12-12").complete)
         assertEquals(true, byDate.getValue("2026-12-19").complete)
         assertEquals(true, byDate.getValue("2026-12-21").complete)
-        for (d in listOf("2026-12-07", "2026-12-08", "2026-12-09")) {
-            assertNull("$d has no published verdict", byDate.getValue(d).complete)
-        }
     }
 
     @Test fun aRunningDayIsTodayAndNotComplete() {
