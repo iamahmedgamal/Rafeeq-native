@@ -113,7 +113,7 @@ fun ProductImage(product: Product, size: Dp = 56.dp) {
             )
         } else {
             Text(
-                ProductLogic.displayName(product.name).trim().firstOrNull()?.toString() ?: "؟",
+                ProductImageLogic.initials(ProductLogic.displayName(product.name)),
                 fontSize = (size.value * 0.42f).sp, fontWeight = FontWeight.Bold,
                 color = p.actionSoftText,
             )

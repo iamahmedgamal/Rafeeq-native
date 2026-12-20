@@ -12,6 +12,18 @@ package eg.rafeeq.app.products
 object ProductImageLogic {
 
     /**
+     * The letters a product with no photo shows: the first two letters of its name, the same rule the site's
+     * BrandMark draws. The app drew one letter while the site drew two, so the same product looked like two
+     * different apps (main, 20 Dec). Arabic and Latin alike take their first two letters; a name shorter than two
+     * letters gives what it has, and an empty name gives the question mark.
+     */
+    fun initials(name: String?): String {
+        val trimmed = name?.trim().orEmpty()
+        if (trimmed.isEmpty()) return "؟"
+        return trimmed.take(2)
+    }
+
+    /**
      * The bundled copy of a product photo, when the record's image is one of
      * the site-hosted `product-logos/` files shipped in assets. The file
      * name is whitelisted so a crafted URL can never walk out of the asset
