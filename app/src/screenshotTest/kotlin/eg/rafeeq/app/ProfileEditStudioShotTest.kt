@@ -62,7 +62,7 @@ class ProfileEditStudioShotTest {
                         PfSheetPanel("تعديل البروفايل", {}, scrollable = false) {
                             EditProfileBody(
                                 ProfileDraft("اسم تجريبي", "sample_user", "studio_face", "studio_frame", "unspecified", "", "studio_night"),
-                                isPro = true, busy = false, message = "",
+                                isPro = true, busy = false, message = "", onSave = {},
                             ) {}
                         }
                     }

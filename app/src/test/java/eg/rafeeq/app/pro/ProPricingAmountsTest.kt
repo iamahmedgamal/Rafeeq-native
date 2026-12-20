@@ -62,4 +62,19 @@ class ProPricingAmountsTest {
         val cfg = ManualPro.configFrom(pro)
         assertEquals("the stale copy in settings/pro is ignored", 89.99, cfg.plans.first { it.id == "quarterly" }.amount, 0.001)
     }
+
+    @Test fun sixPricesSurviveDashboardAndCache() {
+        val pricing = JSONObject("""{"monthlyEgp":40,"quarterlyEgp":90,"yearlyEgp":300,"monthlyUsd":3.5,"quarterlyUsd":9,"yearlyUsd":28}""")
+        val cfg = ManualPro.withPricingAmounts(base, JSONObject(pricing.toString()))
+        assertEquals(listOf(40.0, 90.0, 300.0), cfg.plans.map { it.amount })
+        assertEquals(listOf(3.5, 9.0, 28.0), cfg.plans.map { it.amountUsd })
+        assertEquals("$3.50", cfg.plans.first().priceTextFor("paypal"))
+        assertEquals(33, ManualPro.savingPercent(cfg.plans, cfg.plans.last(), true))
+    }
+
+    @Test fun independentCurrencyFallback() {
+        val cfg = ManualPro.withPricingAmounts(base, JSONObject("""{"monthlyUsd":4,"yearlyUsd":-1,"quarterlyUsd":0.009}"""))
+        assertEquals(base.plans.map { it.amount }, cfg.plans.map { it.amount })
+        assertEquals(listOf(4.0, 5.0, 10.0), cfg.plans.map { it.amountUsd })
+    }
 }

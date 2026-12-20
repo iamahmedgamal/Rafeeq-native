@@ -114,8 +114,15 @@ object UpdateCheck {
         if (build <= currentBuild) return null
         val sha = o.optString("apkSha256").lowercase()
         if (!SHA.matches(sha)) return null
-        val url = apkUrlFor(version)
-        if (o.optString("apkUrl") != url) return null
+        val url = o.optString("apkUrl")
+        if (url != apkUrlFor(version)) {
+            val root = "https://github.com/iamahmedgamal/Rafeeq-native/releases/download/"
+            val suffix = url.removePrefix(root)
+            if (o.optString("sourceRepo") != "Rafeeq-native" || !url.startsWith(root) ||
+                !Regex("[A-Za-z0-9][A-Za-z0-9._-]*/rafeeq-native-" + Regex.escape(version) +
+                    "-build" + build + "(?:-[a-f0-9]{8})?[.]apk").matches(suffix) ||
+                o.optLong("size", 0L) <= 0L) return null
+        }
         return UpdateManifest(version, build, url, sha, o.optLong("size", 0L))
     }
 }
@@ -234,8 +241,22 @@ object UpdateInstall {
      */
     enum class Outcome { STARTED, NEEDS_PERMISSION, FAILED }
 
-    fun install(ctx: Context, f: File): Outcome = try {
-        if (!ctx.packageManager.canRequestPackageInstalls()) {
+    @Suppress("DEPRECATION")
+    private fun sameApp(ctx: Context, f: File, m: UpdateManifest): Boolean {
+        val pm = ctx.packageManager
+        val flags = android.content.pm.PackageManager.GET_SIGNATURES
+        val candidate = pm.getPackageArchiveInfo(f.absolutePath, flags) ?: return false
+        val current = pm.getPackageInfo(ctx.packageName, flags)
+        val signers = current.signatures?.toSet().orEmpty()
+        return signers.isNotEmpty() && candidate.signatures?.toSet() == signers &&
+            candidate.packageName == ctx.packageName && candidate.versionCode == m.build &&
+            candidate.versionCode > current.versionCode && candidate.versionName == m.version &&
+            (m.size <= 0 || f.length() == m.size)
+    }
+
+    suspend fun install(ctx: Context, f: File, m: UpdateManifest): Outcome = try {
+        if (!withContext(Dispatchers.IO) { sameApp(ctx, f, m) }) Outcome.FAILED
+        else if (!ctx.packageManager.canRequestPackageInstalls()) {
             ctx.startActivity(
                 Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${ctx.packageName}"))
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -291,7 +312,7 @@ fun UpdateCard(services: AppServices, currentBuild: Int = BuildConfig.VERSION_CO
                     // which is the allocation a low-heap Android 7 phone cannot spare.
                     val r = UpdateInstall.downloadStreaming(m, UpdateInstall.file(ctx))
                     r.onSuccess { f ->
-                        val outcome = UpdateInstall.install(ctx, f)
+                        val outcome = UpdateInstall.install(ctx, f, m)
                         msg = when (outcome) {
                             UpdateInstall.Outcome.STARTED -> HomeProfileChrome.tr("المثبت فتح. كمّل التثبيت من شاشة أندرويد.")
                             UpdateInstall.Outcome.NEEDS_PERMISSION ->
@@ -372,7 +393,7 @@ fun UpdateBanner(services: AppServices, currentBuild: Int = BuildConfig.VERSION_
                 scope.launch {
                     val r = UpdateInstall.downloadStreaming(m, UpdateInstall.file(ctx)) { pct = it }
                     r.onSuccess { f ->
-                        val outcome = UpdateInstall.install(ctx, f)
+                        val outcome = UpdateInstall.install(ctx, f, m)
                         notice = when (outcome) {
                             UpdateInstall.Outcome.STARTED ->
                                 HomeProfileChrome.tr("كمّل التثبيت من شاشة أندرويد. لو خرجت منها قبل التثبيت، تقدر تحاول تاني.")
@@ -444,7 +465,7 @@ fun MandatoryUpdateGate(services: AppServices, currentBuild: Int = BuildConfig.V
                         val r = UpdateInstall.downloadStreaming(m, UpdateInstall.file(ctx)) { pct = it }
                         r.onSuccess { f ->
                             pct = null
-                            notice = when (UpdateInstall.install(ctx, f)) {
+                            notice = when (UpdateInstall.install(ctx, f, m)) {
                                 UpdateInstall.Outcome.STARTED -> HomeProfileChrome.tr("كمّل التثبيت من شاشة أندرويد.")
                                 UpdateInstall.Outcome.NEEDS_PERMISSION ->
                                     HomeProfileChrome.tr("اسمح بتثبيت التطبيقات من الإعدادات ثم اضغط «حدّث دلوقتي» مرة أخرى.")

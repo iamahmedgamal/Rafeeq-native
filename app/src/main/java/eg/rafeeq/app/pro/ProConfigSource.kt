@@ -15,6 +15,7 @@ import org.json.JSONObject
  */
 interface ProConfigSource {
     suspend fun load(): ManualProConfig
+    suspend fun refreshPrices(config: ManualProConfig): ManualProConfig = config
 }
 
 /** No Firebase config in this build: the prices are still known, the links are not, and the screen says so. */
@@ -28,11 +29,25 @@ class FirestoreProConfigSource(
     private val clock: () -> Long = { System.currentTimeMillis() },
 ) : ProConfigSource {
 
+    override suspend fun refreshPrices(config: ManualProConfig): ManualProConfig {
+        val snap = firestore.collection(COLLECTION).document(PRICING_DOC)
+            .get(com.google.firebase.firestore.Source.SERVER).await()
+        val pricing = JSONObject(requireNotNull(snap.data))
+        val refreshed = ManualPro.withPricingAmounts(config, pricing)
+        runCatching { store.set(KEY_PRICING_JSON, pricing.toString()) }
+        return refreshed
+    }
+
     override suspend fun load(): ManualProConfig {
         val cached = cachedConfig()
         // A cache stamp from the future (clock moved back) is not fresh forever.
         val at = cachedAt()
-        if (cached != null && at <= clock() + FUTURE_SKEW_MS && at + TTL_MS > clock()) return cached
+        if (cached != null && at <= clock() + FUTURE_SKEW_MS && at + TTL_MS > clock()) {
+            // Cache the links, but never rely on a six-hour-old quote when opening checkout.
+            return try { refreshPrices(cached) }
+            catch (e: kotlinx.coroutines.CancellationException) { throw e }
+            catch (_: Exception) { cached }
+        }
         return try {
             val snap = firestore.collection(COLLECTION).document(DOC).get().await()
             val raw = snap.data?.let { JSONObject(it) }

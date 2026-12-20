@@ -15,6 +15,22 @@ package eg.rafeeq.app.i18n
  */
 object TransitServicesChrome {
     val en: Map<String, String> = mapOf(
+        "محطات السفر" to "Coach stations",
+        "بدّل في رمسيس. الوقت والسعر للقطار بس." to "Change at Ramses. Times and fares are for the train only.",
+        "أفضل" to "Best",
+        "أسرع" to "Fastest",
+        "أرخص" to "Cheapest",
+        "أقرب قيام" to "Next departure",
+        "بنراجع الرحلات…" to "Checking departures…",
+        "بعض المصادر مش متاحة دلوقتي" to "Some providers are unavailable",
+        "مفيش نتائج مباشرة للتاريخ ده. راجع الشركة." to "No live results for this date. Check with the operator.",
+        "من {price} ج.م" to "From EGP {price}",
+        "المقاعد المتاحة وقت القراءة {n}" to "Seats at last check · {n}",
+        "راجع التوافر عند الشركة" to "Check availability with the operator",
+        "وقت القراءة" to "Checked at",
+        "تعذر فتح الرابط" to "Could not open link",
+        "دليل المسارات المسجّلة" to "Recorded routes",
+        "أول قطار {first} · نهاية الخدمة {end} · مراجعة {date}" to "First train {first} · Service ends {end} · Checked {date}",
         "{n} {stations} · طول المسار {km} كم · يومياً 6 ص – 12 م (كل {freq} دقيقة)" to "{n} {stations} · route length {km} km · daily 6 am – 12 pm (every {freq} minutes)",
         "{n} {stations} كمان — كمّل الكتابة عشان تضيّق النتيجة." to "{n} more {stations} — keep typing to narrow the result.",
         "{n} {trips} في المسار ده" to "{n} {trips} on this route",

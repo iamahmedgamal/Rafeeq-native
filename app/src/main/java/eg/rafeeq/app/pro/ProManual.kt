@@ -150,9 +150,9 @@ object ManualPro {
      * true of neither (main, 21 Dec). Whole percent, truncated.
      */
     fun savingPercent(plans: List<ManualPlan>, plan: ManualPlan, paypal: Boolean): Int {
-        fun amountIn(p: ManualPlan) = if (paypal && p.amountUsd > 0) p.amountUsd else p.amount
+        fun amountIn(p: ManualPlan) = if (paypal) p.amountUsd else p.amount
         val monthly = plans.firstOrNull { it.months == 1 && it.currency == plan.currency } ?: return 0
-        if (plan.months <= 1 || amountIn(monthly) <= 0) return 0
+        if (plan.months <= 1 || amountIn(plan) <= 0 || amountIn(monthly) <= 0) return 0
         return ((amountIn(monthly) * plan.months - amountIn(plan)) / (amountIn(monthly) * plan.months) * 100).toInt()
     }
 
@@ -164,11 +164,17 @@ object ManualPro {
      */
     fun withPricingAmounts(cfg: ManualProConfig, pricing: JSONObject?): ManualProConfig {
         if (pricing == null) return cfg
-        val key = mapOf("monthly" to "monthlyEgp", "quarterly" to "quarterlyEgp", "yearly" to "yearlyEgp")
+        fun price(key: String, fallback: Double): Double {
+            val value = (pricing.opt(key) as? Number)?.toDouble() ?: return fallback
+            return value.takeIf { it.isFinite() && it > 0.0 && it <= 100000.0 &&
+                java.math.BigDecimal.valueOf(it).stripTrailingZeros().scale() <= 2 } ?: fallback
+        }
         val plans = cfg.plans.map { plan ->
-            val raw = pricing.opt(key[plan.id] ?: return@map plan)
-            val amount = (raw as? Number)?.toDouble() ?: return@map plan
-            if (amount > 0.0 && amount <= 100000.0) plan.copy(amount = amount) else plan
+            if (plan.id !in KNOWN_PLANS) return@map plan
+            plan.copy(
+                amount = price(plan.id + "Egp", plan.amount),
+                amountUsd = price(plan.id + "Usd", plan.amountUsd),
+            )
         }
         return cfg.copy(plans = plans)
     }
@@ -214,7 +220,7 @@ object ManualPro {
                 // settings/pro is how the app kept asking 129 after the owner set the price, so it is ignored.
                 // copy(), not a fresh ManualPlan: the rebuild dropped amountUsd to 0.0, so the dollar prices showed
                 // correctly until the dashboard settings loaded and then snapped back to pounds (main, 21 Dec).
-                plans += fallback?.copy(id = id, label = label.ifEmpty { fallback.label }, months = months)
+                plans += fallback?.copy(id = id, label = label.ifEmpty { fallback.label })
                     ?: ManualPlan(id, label.ifEmpty { id }, 0.0, CURRENCY_CODE, months)
             }
         }
@@ -289,6 +295,7 @@ object ManualPaymentRules {
         route == null -> ProTravelChrome.tr(ManualPro.NEED_METHOD)
         // A plan with no real amount or a route that is not https is a broken
         // config, not something to collect a payment screenshot against.
+        route.id == "paypal" && (!plan.amountUsd.isFinite() || plan.amountUsd <= 0) -> ProTravelChrome.tr(ManualPro.ROUTES_MISSING)
         !plan.amount.isFinite() || plan.amount <= 0 -> ProTravelChrome.tr(ManualPro.ROUTES_MISSING)
         !route.url.startsWith("https://") -> ProTravelChrome.tr(ManualPro.ROUTES_MISSING)
         screenshot.isBlank() -> ProTravelChrome.tr(ManualPro.NEED_SCREENSHOT)
@@ -304,7 +311,7 @@ object ManualPaymentRules {
         val safeAmount = if (r.amount.isFinite()) r.amount else 0.0
         val amount = String.format(Locale.US, if (safeAmount == kotlin.math.floor(safeAmount)) "%.0f" else "%.2f", safeAmount)
         val parts = mutableListOf(ProTravelChrome.tr("طلب تفعيل Pro"), ProTravelChrome.tr(r.planLabel))
-        parts += "$amount ${ProTravelChrome.tr(ManualPro.CURRENCY_AR)}"
+        parts += if (r.currency == "USD") "$amount USD" else "$amount ${ProTravelChrome.tr(ManualPro.CURRENCY_AR)}"
         if (r.methodLabel.isNotBlank()) parts += ProTravelChrome.tr(r.methodLabel)
         val paidDate = ProDateFormat.dmy(r.paidAtMs)
         if (paidDate.isNotEmpty()) parts += ProTravelChrome.tr("تاريخ التحويل {date}", mapOf("date" to paidDate))

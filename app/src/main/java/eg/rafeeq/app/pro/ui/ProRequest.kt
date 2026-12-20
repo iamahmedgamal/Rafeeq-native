@@ -118,6 +118,18 @@ fun rememberProRequest(services: AppServices): ProRequest {
         val u = services.auth.user
         scope.launch {
           try {
+            val latest = try {
+                configSource.refreshPrices(requireNotNull(config))
+            } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+            catch (_: Exception) {
+                result = ProTravelChrome.tr("تعذّر تأكيد السعر. راجع الاتصال وجرّب تاني.")
+                return@launch
+            }
+            if (latest.plan(plan.id) != plan || latest.route(route.id) != route) {
+                config = latest
+                result = ProTravelChrome.tr("الأسعار اتغيرت. راجع الباقة والإيصال قبل الإرسال.")
+                return@launch
+            }
             val now = services.clock().toEpochMilli()
             val req = ManualPaymentRequest(
                 // The request records what the person was SHOWN: dollars on PayPal, pounds on InstaPay. It used to

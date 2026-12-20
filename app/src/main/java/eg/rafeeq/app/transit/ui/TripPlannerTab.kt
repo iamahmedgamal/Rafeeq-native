@@ -24,12 +24,12 @@ private fun tr(ar: String) = TransitServicesChrome.tr(ar)
  * transit/TripPlanner.kt, mirrored by web src/utils/tripPlanner.js.
  */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
-@Composable fun TripPlannerTab(repo: TransitRepo) {
+@Composable fun TripPlannerTab(repo: TransitRepo, initialFrom: String = "", initialTo: String = "") {
     // No city is written in this screen (Ahmed, 19 Dec: «جرجا» was an example, not the goal). Both ends start
     // EMPTY, so the screen never plans a trip nobody asked for, and the quick picks below come from the published
     // city table instead of a list typed into the code.
-    var from by rememberSaveable { mutableStateOf("") }
-    var to by rememberSaveable { mutableStateOf("") }
+    var from by rememberSaveable { mutableStateOf(initialFrom) }
+    var to by rememberSaveable { mutableStateOf(initialTo) }
     val quickPickContext = androidx.compose.ui.platform.LocalContext.current
     val quickPickCities = remember(quickPickContext) {
         eg.rafeeq.app.transit.bus.quickCities(eg.rafeeq.app.transit.bus.GovernoratePickData.load(quickPickContext).cityTable)
@@ -47,6 +47,13 @@ private fun tr(ar: String) = TransitServicesChrome.tr(ar)
         if (f != null && t != null) repo.data.solveMetroRoute(f, t) else null
     }
     val asked = from.isNotBlank() && to.isNotBlank() && from.trim() != to.trim()
+    val stops = remember(repo, from, to) {
+        T.jmaps(repo.root["INTERCITY_STATIONS"]).filter { row ->
+            val town = T.strOr(row["town"])
+            town.isNotBlank() && (town == from.trim() || town == to.trim()) &&
+                T.hasCatalogCoordinates(row["lat"], row["lng"]) && T.strOr(row["sourceUrl"]).startsWith("https://")
+        }
+    }
     val nothing = asked && plan.trains.isEmpty() && plan.coaches.isEmpty() &&
         plan.microbus.isEmpty() && metro == null
     val uri = LocalUriHandler.current
@@ -72,10 +79,22 @@ private fun tr(ar: String) = TransitServicesChrome.tr(ar)
                 if (timeText.isNotBlank() && atMinutes == null)
                     Muted(tr("اكتب الوقت زي 10:00 أو 7:30 م، وهنرتّب القطارات على أساسه."))
                 SmallButton(tr("بدّل الاتجاه"), onClick = { val f = from; from = to; to = f })
+                if (asked && (timeText.isBlank() || atMinutes != null)) UnifiedDepartures(repo, from.trim(), to.trim(), atMinutes)
                 Muted(tr("المواعيد والأسعار زي ما اتسجلت من مصادرها وبيوم قراءتها، ومش تأكيد إنها شغالة في يوم سفرك. اتأكد قبل ما تتحرك."))
             }
         }
 
+        if (asked && stops.isNotEmpty()) {
+            Inner {
+                Bold(tr("محطات السفر"), 14)
+                stops.forEach { stop ->
+                    SmallButton(T.strOr(stop["name"]) + " · " + T.strOr(stop["town"]), onClick = {
+                        runCatching { uri.openUri("https://www.google.com/maps/dir/?api=1&destination=${stop["lat"]},${stop["lng"]}") }
+                            .onFailure { android.widget.Toast.makeText(quickPickContext, tr("تعذر فتح الرابط"), android.widget.Toast.LENGTH_SHORT).show() }
+                    })
+                }
+            }
+        }
         if (nothing) Inner { Body(tr("مفيش طريق مسجل عندنا بين المكانين دول لسه. جرّب اسم مدينة أقرب أو محطة رئيسية.")) }
 
         if (asked && !nothing) {
@@ -92,7 +111,8 @@ private fun tr(ar: String) = TransitServicesChrome.tr(ar)
                     Body("${t.boardAt} ${routeArrow()} ${t.alightAt}", bold = true)
                     Muted("${tr(if (t.boardIsOrigin) "قيام" else "قيام أول الخط")} ${T.strOr(row["dep"])} · ${tr(if (t.alightIsTerminus) "وصول" else "وصول آخر الخط")} ${T.strOr(row["arr"])}")
                     val price = T.strOr(row["price"])
-                    if (price.isNotEmpty()) Body(price)
+                    if (price.isNotEmpty() && t.boardIsOrigin && t.alightIsTerminus && !T.truthy(row["unconfirmed"]) &&
+                    T.strOr(row["source"]).startsWith("https://obs.enr.gov.eg/") && T.strOr(row["checkedAt"]).isNotBlank()) Body(price)
                     val sample = T.strOr(row["sampleDate"]).ifEmpty { T.strOr(row["checkedAt"]) }
                     if (sample.isNotEmpty()) Muted("${tr("اتسجل ليوم")} $sample")
                 }
@@ -112,8 +132,7 @@ private fun tr(ar: String) = TransitServicesChrome.tr(ar)
                     if (schedule.isNotEmpty()) Body(schedule)
                     val duration = T.strOr(c["duration"])
                     if (duration.isNotEmpty()) Muted(duration)
-                    val fare = T.strOr(c["fare"])
-                    if (fare.isNotEmpty()) Body(fare)
+
                     val verified = T.strOr(c["scheduleVerifiedAt"])
                     if (verified.isNotEmpty()) Muted("${tr("اتسجل ليوم")} $verified")
                     val url = T.strOr(c["url"])

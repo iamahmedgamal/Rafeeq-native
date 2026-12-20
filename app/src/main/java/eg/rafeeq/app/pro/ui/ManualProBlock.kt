@@ -72,7 +72,7 @@ fun ManualProBlock(
     val scope = rememberCoroutineScope()
     var planId by remember(config) { mutableStateOf("") }
     var methodId by remember(config) { mutableStateOf("") }
-    var shot by remember { mutableStateOf<ScreenshotPick.Ok?>(null) }
+    var shot by remember(config) { mutableStateOf<ScreenshotPick.Ok?>(null) }
     var shotMsg by remember { mutableStateOf("") }
     // A receipt is proof of ONE transfer, to ONE address, for ONE amount. Carrying it across a method or plan change
     // sent an InstaPay receipt with a PayPal request (main, 21 Dec), so a change clears it and asks for the right one.
@@ -93,7 +93,8 @@ fun ManualProBlock(
     }
     val plan = plans.firstOrNull { it.id == planId }
     val route = routes.firstOrNull { it.id == methodId }
-    val ready = plan != null && route != null && shot != null && !busy && !sent
+    val ready = !picking && !busy && !sent && shot != null &&
+        ManualPaymentRules.validate(plan, route, shot?.dataUrl.orEmpty()) == null
 
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (showTitle) Text(ProTravelChrome.tr(ManualPro.TITLE), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = mpInk())
@@ -131,7 +132,7 @@ fun ManualProBlock(
                     ) {
                         Row(
                             Modifier.fillMaxWidth()
-                                .selectable(selected = selected, enabled = !busy, role = Role.RadioButton) { methodId = r.id }
+                                .selectable(selected = selected, enabled = !busy && !picking, role = Role.RadioButton) { methodId = r.id }
                                 .padding(horizontal = 12.dp, vertical = 10.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
@@ -192,7 +193,7 @@ fun ManualProBlock(
                 ) {
                     Row(
                         Modifier.fillMaxWidth()
-                            .selectable(selected = selected, enabled = !busy, role = Role.RadioButton) { planId = pl.id }
+                            .selectable(selected = selected, enabled = !busy && !picking, role = Role.RadioButton) { planId = pl.id }
                             .padding(horizontal = 12.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -258,7 +259,9 @@ fun ManualProBlock(
                         picking = true
                         scope.launch {
                           try {
-                            when (val picked = picker.pick()) {
+                            val picked = picker.pick()
+                            if (picked is ScreenshotPick.Ok && (planId != plan?.id || methodId != route?.id)) return@launch
+                            when (picked) {
                                 is ScreenshotPick.Ok -> { shot = picked; shotMsg = "" }
                                 // A cancelled or unreadable pick never throws away
                                 // an image that was already ready to send.

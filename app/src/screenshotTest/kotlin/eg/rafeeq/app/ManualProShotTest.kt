@@ -31,11 +31,7 @@ class ManualProShotTest {
     @get:Rule val paparazzi = Paparazzi(deviceConfig = DeviceConfig.PIXEL_5.copy(screenHeight = 2100))
 
     private val config = ManualProConfig(
-        plans = listOf(
-            ManualPlan("p1", "شهر", 34.99, "EGP", 1),
-            ManualPlan("p3", "٣ شهور", 89.99, "EGP", 3),
-            ManualPlan("p12", "سنة", 299.0, "EGP", 12),
-        ),
+        plans = eg.rafeeq.app.pro.ManualPro.defaults().plans,
         routes = listOf(
             ManualPayRoute("instapay", "إنستاباي", "https://example.test/instapay"),
             ManualPayRoute("paypal", "PayPal", "https://example.test/paypal"),
@@ -43,8 +39,8 @@ class ManualProShotTest {
         note = "التحويل على نفس الرقم المسجّل في الحساب.",
     )
 
-    private fun request(sent: Boolean = false, result: String = "") = ProRequest(
-        config = config,
+    private fun request(sent: Boolean = false, result: String = "", paypal: Boolean = false) = ProRequest(
+        config = if (paypal) config.copy(routes = config.routes.reversed()) else config,
         busy = false,
         result = result,
         sent = sent,
@@ -53,11 +49,11 @@ class ManualProShotTest {
         submit = { _, _, _ -> },
     )
 
-    private fun shot(name: String, shift: Int = 0, sent: Boolean = false) {
+    private fun shot(name: String, shift: Int = 0, sent: Boolean = false, paypal: Boolean = false) {
         val content: @Composable () -> Unit = {
             Box(Modifier.fillMaxSize().clipToBounds()) {
                 Box(Modifier.fillMaxSize().offset(y = (-shift).dp)) {
-                    ManualProScreen(request(sent = sent), onBack = {})
+                    ManualProScreen(request(sent = sent, paypal = paypal), onBack = {})
                 }
             }
         }
@@ -71,6 +67,7 @@ class ManualProShotTest {
         }
     }
 
+    @Test fun paypalTop() = shot("paypal462", paypal = true)
     @Test fun manualTop() = shot("pro_manual_top")
     @Test fun manualPlans() = shot("pro_manual_plans", 380)
     @Test fun manualRoutes() = shot("pro_manual_routes", 760)

@@ -921,7 +921,7 @@ fun RecentTripsSection(trips: List<Pair<EnrStation, EnrStation>>, onPick: (EnrSt
                             overflow = TextOverflow.Ellipsis,
                         )
                         Icon(
-                            painterResource(R.drawable.lucide_chevron_left),
+                            painterResource(if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl) R.drawable.lucide_chevron_left else R.drawable.lucide_chevron_right),
                             contentDescription = null,
                             tint = p.mutedText,
                             modifier = Modifier.size(16.dp),
