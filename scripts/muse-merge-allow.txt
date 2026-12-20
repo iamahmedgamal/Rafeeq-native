@@ -722,3 +722,4 @@ app/build.gradle.kts  # versionName 2.12.0 — الرقم اللي المستخ�
 app/src/main/java/eg/rafeeq/app/ui/home/AskFab.kt  # قرار ميوز: الزر عائم دائمًا، والمحتوى القصير يقف فوقه — قاعدة الإخفاء بالتمرير اتشالت
 app/src/test/java/eg/rafeeq/app/AskFabRuleTest.kt  # نفس القرار: التستات بقت تثبت إن الزر ظاهر دايمًا، مش إنه بيختفي
 scripts/widgets-proof.sh  # 45-lrt-route: الحارس بيدوّر على العنوان مش على «جنيه» — تعريفة المونوريل مش معلنة بمصدر
+app/src/test/java/eg/rafeeq/app/ui/home/HomeRulesTest.kt  # نفس قرار ميوز: الزر ظاهر دايمًا، فالتست اللي كان بيثبت الإخفاء اتنقل مع القرار
