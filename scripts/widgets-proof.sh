@@ -2156,6 +2156,21 @@ before1_phase() {
   sleep 3; dump; keep 203-sources-sheet-ar; shot 203-sources-sheet-ar
   log "before1 done"
 }
+e2_phase() {
+  # The sheet's end: the review's open question is whether the last line of «Your consumer rights» / «حقوقك
+  # كمستهلك» is reachable at all, and the only proof is a frame taken after the sheet is scrolled to its end
+  # (main, 20 Dec). The probe needs the last bullet, which is not on screen until the scroll reaches it.
+  set_lang light ar
+  products_sheet 96-sheet-ar "coca" 'مقاطعة'
+  local _s=0
+  while [ "$_s" -lt 5 ]; do
+    adb shell input swipe 585 1650 585 650 300 >/dev/null 2>&1; sleep 2
+    _s=$((_s+1))
+  done
+  probe 96-sheet-ar-end 'جهاز حماية المستهلك|الخط الساخن' 12 || log "PROBE FAILED 96-sheet-ar-end: آخر الشيت مش بيوصل"
+  log "e2 done"
+}
+
 metro_phase() {
   # The metro schematic, moved here from screens.sh (main, 20 Dec): screens.sh is never run by the workflow, so
   # every step it alone carried - 43-metro-schematic among them - could not be captured at all. The chips are
@@ -2222,6 +2237,7 @@ case "${PHASE:-all}" in
   n1a) night_phase ;;
   m1) mushaf_phase ;;
   m2) metro_phase ;;
+  e2) e2_phase ;;
   *) day_phase; mushaf_phase; night_phase; english_phase; sheets_phase ;;
 esac
 # الكراش قبل أي تفسير: لو التطبيق بيموت، اللوج هو الدليل مش التخمين. بعد كل مرحلة، مهما كانت.

@@ -596,3 +596,5 @@ scripts/screens.sh  # محذوف: ٥٣٣ سطر مش بيتشغّلوا من أ�
 scripts/widgets-proof.sh  # خطوة المترو انتقلت هنا + مرحلة m2
 .github/workflows/screens.yml  # m2 في قايمة الفحص
 scripts/widgets-proof.sh  # خريطة المترو تحت أول شاشة — بنسحب ونحاول تلات مرات قبل ما نقول مش موجودة
+scripts/widgets-proof.sh  # مرحلة e2: الشيت لآخره — إثبات إن آخر سطر بيوصل
+.github/workflows/screens.yml  # e2 في قايمة الفحص
