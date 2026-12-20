@@ -738,3 +738,4 @@ app/src/main/java/eg/rafeeq/app/support/FirestoreTicketSource.kt  # تذاكر �
 scripts/widgets-proof.sh  # navtab بيفرّق بين «التاب مش بيفتح» و«التحقق selected فشل» بنص الشاشة + مرحلة navaccount للتشخيص
 .github/workflows/screens.yml  # navaccount ليها قايمة إطارات
 app/src/test/java/eg/rafeeq/app/transit/TransportPriceBatchTest.kt  # تست جديد: حكم الناشر (complete) لازم يوصل للقارئ زي ما هو — ٢٠ ديسمبر false و٢١ true
+app/src/main/java/eg/rafeeq/app/MainActivity.kt  # LocalActivityResultRegistryOwner يتسمّى صراحةً — تاب حسابي كان بيقتل التطبيق عند الفتح

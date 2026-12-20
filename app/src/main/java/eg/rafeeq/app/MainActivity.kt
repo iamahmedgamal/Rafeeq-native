@@ -191,6 +191,13 @@ class MainActivity : ComponentActivity() {
         // The locale-wrapped context above is not an Activity, so the host is named explicitly: without it
         // every system-bar colour assignment returned early and a night screen kept a paper status strip.
         eg.rafeeq.app.ui.theme.LocalHostActivity provides this@MainActivity,
+        // The account screen asks for a runtime permission (the adhan test notification), and
+        // `rememberLauncherForActivityResult` needs an ActivityResultRegistryOwner. Inside this composition it was
+        // missing: tapping «حسابي» killed the app with
+        //   IllegalStateException: No ActivityResultRegistryOwner was provided via LocalActivityResultRegistryOwner
+        // (screens run 50602915582, crash log at AppHost.kt:146). The Activity is that owner, and it is named here
+        // the same way LocalHostActivity already is.
+        androidx.activity.compose.LocalActivityResultRegistryOwner provides this@MainActivity,
       ) {
       RafeeqTheme(theme = st.effectiveTheme(unlocked), mode = st.mode, lang = st.lang) {
         // first run shows the permissions screen before the app, once (rfq_perms_done)
