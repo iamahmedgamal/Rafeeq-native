@@ -391,7 +391,25 @@ navtab() { # navtab <home|paper|transit|prayer|account>
     log "navtab $key: التاب مش محدّد بعد المحاولة $i"
     sleep 2
   done
+  # التاب نفسه ممكن يكون فتح والتحقق `selected` هو اللي فشل (main، 20 Dec): الفرق بين «التاب بايظ»
+  # و«الحارس غلط» هو نص الشاشة اللي وصلنالها. لو نص الشاشة بتاعة التاب موجود، التاب شغال.
+  if grep -qE "$(tab_marker "$key")" /tmp/ui.xml 2>/dev/null; then
+    log "navtab $key: الشاشة اتفتحت والتحت-شريط مش معلّم selected — التاب شغال، والتحقق هو اللي فشل"
+    return 0
+  fi
+  log "navtab $key: الشاشة نفسها مش موجودة — التاب مش بيفتح"
   return 1
+}
+# نص بيثبت إن شاشة التاب وصلناها فعلًا (مش التاب نفسه في الشريط).
+tab_marker() {
+  case "$1" in
+    home)    echo "مواقيت الصلاة|Prayer times" ;;
+    paper)   echo "خلص ورقك|Paperwork" ;;
+    transit) echo "مخطط رحلة|Trip planner" ;;
+    prayer)  echo "المصحف|Quran" ;;
+    account) echo "الاشتراك|Subscription|الإعدادات|Settings" ;;
+    *)       echo "\x00" ;;
+  esac
 }
 # الشريحة اللي بره الشاشة: بنرجع لفوق، وبنسحب صف الشرايح أفقيًا في الاتجاهين لحد ما تبان.
 chip_tap() { # chip_tap <regex>
@@ -2066,6 +2084,24 @@ PYPICK
 done
 log "done"
 }
+# ============ تاب حسابي: بيفتح ولا لأ؟ (٢٠ ديسمبر) ============
+# `HARD FAIL account` في رن 50601015451 وقف `d1b`. الفرق بين «التاب بايظ» و«الحارس غلط» هو نص
+# الشاشة: بنضغط «حسابي» بالاسم، ونسجّل نص الشجرة كلها، ولو التاب فتح نلقطه.
+navaccount_phase() {
+set_lang dark ar
+restart_home
+sleep 2; clear_overlays || true
+dump
+log "navaccount: before «$(head -c 200 "$OUT/../launch.txt" 2>/dev/null || true)»"
+tap "حسابي" "Account" >/dev/null 2>&1 || log "navaccount: زر حسابي مش موجود في الشجرة"
+sleep 4; dump
+texts > "$OUT/navaccount-tree.txt" 2>/dev/null || true
+log "navaccount: markers found — sub=$(grep -c 'الاشتراك\|Subscription' /tmp/ui.xml || true) set=$(grep -c 'الإعدادات\|Settings' /tmp/ui.xml || true) about=$(grep -c 'عن التطبيق\|About' /tmp/ui.xml || true)"
+log "navaccount: selected=$(tabsel 'حسابي|Account' >/dev/null 2>&1 && echo yes || echo no)"
+shot 122-account-tab || true
+log "done"
+}
+
 # ============ منتقي محطة الهَب: بيطبّق الاختيار ولا لأ؟ (٢٠ ديسمبر) ============
 # لفة الذاكرة على الهَب جرّبت ٧ مرات والحقل فضل «اختار محطة». المنتقي اللي d1b أثبته هو
 # StationPickerRow في تاب القطارات — ده منتقي تاني خالص (BusPlacePickerRow)، وإثبات واحد مش
@@ -2511,6 +2547,7 @@ case "${PHASE:-all}" in
   e2) e2_phase ;;
   x36) x36_phase ;;
   pickhub) pickhub_phase ;;
+  navaccount) navaccount_phase ;;
   t32) t32_phase ;;
   *) day_phase; mushaf_phase; night_phase; english_phase; sheets_phase ;;
 esac

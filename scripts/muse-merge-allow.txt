@@ -735,3 +735,5 @@ scripts/widgets-proof.sh  # البروب بيتخطى اللقطات اللي ب
 app/src/main/java/eg/rafeeq/app/community/FirestoreCommunityRepository.kt  # المحفوظات: صفحة واحدة مرتّبة من السيرفر بدل كل المحفوظات، ومجموعة المعرّفات محفوظة للجلسة بدل قراءتها كل فتح
 app/src/main/java/eg/rafeeq/app/suggestions/SuggestionSource.kt  # اقتراحات المستخدم بحد ٥٠ بدل استعلام بلا حد
 app/src/main/java/eg/rafeeq/app/support/FirestoreTicketSource.kt  # تذاكر الدعم بحد ٥٠ بدل استعلام بلا حد
+scripts/widgets-proof.sh  # navtab بيفرّق بين «التاب مش بيفتح» و«التحقق selected فشل» بنص الشاشة + مرحلة navaccount للتشخيص
+.github/workflows/screens.yml  # navaccount ليها قايمة إطارات
