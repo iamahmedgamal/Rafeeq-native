@@ -313,21 +313,18 @@ fun VaultScreen(
                                     // Not a wrong PIN, so it is not counted as an attempt and the copy never blames the
                                     // person's memory. Nothing here deletes anything, so the line says only that.
                                     lock.saveAttempts(0, 0)
-                                    // The sentence used to end «وجرّب الاسترجاع» for everyone. The recovery button is offered only when a
-                                    // wrap exists that this account can open, and VaultRecoveryFlow.prepare has no caller
-                                    // in the app, so today that button never appears. A message that points at a control
-                                    // the person cannot see is a wrong instruction; the button, when it is there, says
-                                    // what it does.
+                                    // The sentence used to end «وجرّب الاسترجاع» for everyone while the button was
+                                    // gated on a recovery copy already existing. Creating the lock enrolls recovery now
+                                    // and the button is always on the screen, so a recovery copy is the normal case,
+                                    // not the exception. This line still stops at what happened; the button names itself.
                                     error = VaultChrome.tr("الخزنة مش قابلة للفتح دلوقتي. مفيش حاجة اتمسحت.")
                                 }
                             }
                         }
                     })
-                    // The way back, shown only when there is something to come back to: a lock exists on this
-                    // device, the account holds a recovery wrap that this account can actually open, and the
-                    // build was given a mailer. A person with no vault never sees it.
-                    // Not gated on a recovery copy existing (Ahmed, 21 Dec): the way back is a button, not a
-                    // condition. The recovery screen says what it needs and what to do when it is missing.
+                    // The way back, shown whenever this build can prove an account (Ahmed, 21 Dec): the button is
+                    // not gated on a recovery copy existing, because the person who needs it cannot arrange one.
+                    // The recovery screen says what it needs and what to do when a copy is missing.
                     if (onForgotPin != null) {
                         Spacer(Modifier.height(8.dp))
                         RfButton(
