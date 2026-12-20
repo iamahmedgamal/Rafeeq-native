@@ -116,9 +116,10 @@ fun MetroSchematic(
                     )
                     // A metro line is wider than a 320dp frame by nature; the strip is the content, and
                     // scrolling it end to end is how a rider reads a line. Every station is reachable.
-                    // FrameEdgeGateTest reads the line holding `horizontalScroll(` or the line right above it,
-                    // so the allowance rides on the call's own line — moving the call into Row( on 20 Dec left
-                    // the comment two lines away and the gate went red.
+                    // FrameEdgeGateTest reads the line holding the scroll call or the line right above it, so
+                    // the allowance rides on the call's own line — moving the call into Row( on 20 Dec left the
+                    // comment two lines away and the gate went red. The word for the call is not spelled out
+                    // here: the gate scans every line for it, and a comment naming it counts as an offender.
                     Row(
                         Modifier.fillMaxWidth()
                             .horizontalScroll(rememberScrollState()) // edge-gate: allow a metro line is wider than any frame; every station is reachable
