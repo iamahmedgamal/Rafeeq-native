@@ -334,10 +334,9 @@ private fun httpsOk(u: String) = u.startsWith("https://")
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Bold(h.s("hub"), 14, modifier = Modifier.weight(1f), maxLines = 2); Spacer(Modifier.width(6.dp)); SoftPill(h.s("locationLabel"))
             }
-            // Dated-source fare policy: only fareConfirmed hubs carry
-            // amounts, each with verification source + checked date;
-            // withheld amounts never print (FareDisplayLogic.hubFare).
-            val hubFare = FareDisplayLogic.hubFare(h)
+            // No fare is read at all for a microbus stand (main, 20 Dec: «شيل أي حقل سعر من الميكروباص خالص»).
+            // The row below says the fare is undocumented and to ask at the stand — a sentence, never a number, and
+            // no `hubFare` lookup that could ever print one.
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Muted(TransitServicesChrome.tr("الأجرة غير موثقة — اسأل في الموقف"), Modifier.weight(1f))
                 if (T.hasCatalogCoordinates(h["lat"], h["lng"]))
