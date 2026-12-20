@@ -300,7 +300,7 @@ fun MushafScreen(
             value = "", placeholder = WorshipChrome.tr("اختر السورة للفتح مباشرة..."),
             items = WorshipData.SURAHS.map { s ->
                 val pg = MushafIndex.SURAH_START_PAGES.getOrNull(s.number - 1) ?: 1
-                ltr("${s.number}") + ". " + WorshipChrome.tr("{name} ({place} · ص {page})", mapOf("name" to s.name, "place" to s.place, "page" to ltr("$pg")))
+                ltr("${s.number}") + ". " + WorshipChrome.tr("{name} ({place} · ص {page})", mapOf("name" to s.name, "place" to WorshipChrome.tr(s.place), "page" to ltr("$pg")))
             },
             modifier = Modifier.fillMaxWidth()
         ) { i -> openPage(MushafIndex.SURAH_START_PAGES.getOrNull(i) ?: 1) }

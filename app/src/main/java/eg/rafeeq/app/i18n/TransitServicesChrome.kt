@@ -1738,6 +1738,13 @@ object TransitServicesChrome {
         "تجديد جواز منتهي" to "Renew an expired passport",
         "تجديد بسبب امتلاء الصفحات" to "Renewal because the pages are full",
         "تعديل بيانات في الجواز" to "Change data in the passport",
+        // Generic PaperGuide copy. Document names and official source content stay as published.
+        "الورقة دي صورة من مستند معاك؛ صوّر الأصل اللي في إيدك." to "This row is a photocopy of a document you already hold; copy the original you have.",
+        "الأصل بيتطلع من: " to "The original comes from: ",
+        "الورقة دي بتتجهز منك (صور أو استمارة)، مفيش جهة بتصدرها." to "You prepare this one yourself (photos or a form); no authority issues it.",
+        "ده مش ورق بيتقدم، دي بيانات بتتكتب في الطلب نفسه." to "This is not a paper to bring; it is data you type into the request itself.",
+        "السطر ده ملاحظة على الخدمة، مش ورقة مطلوبة منك." to "This line is a note about the service, not a paper you have to bring.",
+        "دوّرنا على الجهة اللي بتصدر الورقة دي في {date}، ومفيش صفحة رسمية بتنشرها: {reason}" to "We looked for the authority that issues this paper on {date}, and no official page publishes it: {reason}",
     )
 
     /** Arabic source in, display text out: English only when the chosen language is English. */
