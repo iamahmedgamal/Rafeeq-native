@@ -899,3 +899,6 @@ app/src/main/assets/brand-logos/*  # رجوع ٦٤ لوجو كانوا اتشا�
 app/src/main/res/raw/transit_data.json  # محطات المترو: إحداثي كل محطة من عقدة OSM برقمها (٧٩ محطة) + METRO_FARES وMETRO_SERVICE بمصدرهم وتاريخهم — الملف رجع مضغوط زي أصله
 app/src/test/resources/lock-actual.json  # بصمة dataSha256 اتحركت مع إحداثيات المترو وحقول الأجرة الجديدة — محسوبة من الملف نفسه
 app/src/test/resources/fx_model.json  # نفس البصمة في الـfixture، اتحركت معاها
+app/src/main/res/raw/transit_data.json  # ٩ محطات بلو باص بإحداثياتها من محرك حجز الشركة نفسه (Distribusion) — مصدر المشغّل مش تقدير
+app/src/test/resources/lock-actual.json  # بصمة dataSha256 اتحركت مع محطات بلو باص
+app/src/test/resources/fx_model.json  # نفس البصمة في الـfixture
