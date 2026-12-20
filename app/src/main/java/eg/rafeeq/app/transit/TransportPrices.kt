@@ -169,10 +169,11 @@ object TransportPrices {
                 } ?: emptyList()
                 val promised = (set["rows"] as? Double)?.toInt() ?: files.sumOf { it.rows }
                 val listed = files.sumOf { it.rows }
-                // `complete` is not published yet; when it arrives it is believed, and when it is absent the
-                // arithmetic above decides. A set with no files at all is incomplete, never an empty-but-fine day.
-                val completeFlag = set["complete"] as? Boolean
-                val complete = completeFlag ?: (files.isNotEmpty() && listed == promised)
+                // Completeness is arithmetic and only arithmetic: the set's own row count against the rows its
+                // files promise. A published `complete` flag is not in the index yet, and reading a field that
+                // does not exist left one day reporting complete=false while its own numbers added up exactly -
+                // a flag that disagrees with the arithmetic is worse than no flag.
+                val complete = files.isNotEmpty() && listed == promised
                 val labelled = files.isNotEmpty() && files.all { it.origin != it.file }
                 TrainSet(
                     date = date,
