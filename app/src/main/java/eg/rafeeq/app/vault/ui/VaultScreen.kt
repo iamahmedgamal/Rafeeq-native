@@ -314,7 +314,12 @@ fun VaultScreen(
                                     // Not a wrong PIN, so it is not counted as an attempt and the copy never blames the
                                     // person's memory. Nothing here deletes anything, so the line says only that.
                                     lock.saveAttempts(0, 0)
-                                    error = VaultChrome.tr("الخزنة مش قابلة للفتح دلوقتي. مفيش حاجة اتمسحت، وجرّب الاسترجاع.")
+                                    // The sentence used to end «وجرّب الاسترجاع» for everyone. The recovery button is offered only when a
+                                    // wrap exists that this account can open, and VaultRecoveryFlow.prepare has no caller
+                                    // in the app, so today that button never appears. A message that points at a control
+                                    // the person cannot see is a wrong instruction; the button, when it is there, says
+                                    // what it does.
+                                    error = VaultChrome.tr("الخزنة مش قابلة للفتح دلوقتي. مفيش حاجة اتمسحت.")
                                 }
                             }
                         }

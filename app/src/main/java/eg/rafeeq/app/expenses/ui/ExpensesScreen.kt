@@ -227,7 +227,11 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
             // so once, and the figures come back the moment there is data.
             if (sum.spent <= 0.0) {
                 Text(
-                    ExpensesChrome.tr("لسه مفيش مصروفات الشهر ده"),
+                    // Zero spend is only "no expenses" when the log was actually read. A corrupt log also
+                    // sums to zero, and this card said «لسه مفيش مصروفات» over a log card that said the
+                    // stored rows cannot be read — two statements about the same file, opposite each other.
+                    if (rowsUnreadable) ExpensesChrome.tr("مصروفاتك المحفوظة على الجهاز مش قابلة للقراءة. ده مش معناه إن مفيش مصروفات.")
+                    else ExpensesChrome.tr("لسه مفيش مصروفات الشهر ده"),
                     fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body),
                     fontWeight = FontWeight.Bold, color = onInk(),
                 )
@@ -272,9 +276,10 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
                 // 48dp and a bar is its share of the tallest day — so the tallest bar IS the top tick, and no label
                 // has to be invented to make the chart look explained.
                 val plotDp = 48
+                // The caption above already names the week; this row carries the scale alone. Printing the
+                // name a second time here put the same two words on the same chart twice, 4dp apart.
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Text(ExpensesLog.fmtMoney(maxDaily), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.mutedText)
-                    Text(ExpensesChrome.tr("آخر 7 أيام"), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.mutedText)
                 }
                 Row(
                     Modifier.fillMaxWidth().height(plotDp.dp),

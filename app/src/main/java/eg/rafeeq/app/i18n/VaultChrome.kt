@@ -286,7 +286,7 @@ object VaultChrome {
         "اكتب الرقم السري عشان تشوف مستنداتك أو تضيف مستند جديد. المستندات محفوظة على جهازك مشفّرة بالرقم ده." to "Write the PIN to see your documents or add a new one. Documents are saved on your device encrypted with this PIN.",
         "الرقم السري" to "PIN",
         "فتح" to "Open",
-        "الخزنة مش قابلة للفتح دلوقتي. مفيش حاجة اتمسحت، وجرّب الاسترجاع." to "The vault cannot open right now. Nothing was deleted; try restoring.",
+        "الخزنة مش قابلة للفتح دلوقتي. مفيش حاجة اتمسحت." to "The vault cannot open right now. Nothing was deleted.",
         "مفيش مستندات" to "No documents",
         "{count} مستند على الجهاز" to "{count} document(s) on this device",
         "سجّل دخول بجوجل الأول عشان مستنداتك تتحفظ مشفّرة في درايفك." to "Sign in with Google first so your documents are saved encrypted in your Drive.",
