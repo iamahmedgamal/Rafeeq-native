@@ -2090,17 +2090,14 @@ sleep 4; clear_overlays || true
 dump
 log "pickhub: field before «$(hub_field)»"
 tap "اختار محطة" >/dev/null 2>&1 || tap "اختار محطة" >/dev/null 2>&1 || log "pickhub: الحقل مش موجود"
-sleep 3; dump
+sleep 4; dump; dump
 log "pickhub: first clickable row under the field: $(hub_first_row)"
+log "pickhub: rows visible in the tree: $(grep -c 'محطة' /tmp/ui.xml || true) nodes mention محطة"
 shot 121-hub-picker-open || true
-row=$(hub_first_row)
-if [ -n "$row" ]; then
-  set -- $row
-  adb shell input tap "$1" "$2"
-else
-  log "pickhub: مفيش صف قابل للضغط تحت الحقل — القايمة ما اتفتحتش"
-fi
-sleep 3; dump
+# الصف بالنص، مش بالإحداثيات: الصفوف في القايمة المفتوحة جوّه الصفحة، والـdump ساعات بيتاخد
+# والقايمة لسه بتتفتح. «الإسكندرية» أول محافظة في القايمة، وبنقيس عليها الحقل بعدها.
+tapfirst '^الإسكندرية$' >/dev/null 2>&1 || tap 'الإسكندرية' >/dev/null 2>&1 || log "pickhub: صف الإسكندرية مش موجود"
+sleep 4; dump
 log "pickhub: field after «$(hub_field)»"
 shot 121-hub-picker-picked || true
 log "done"
