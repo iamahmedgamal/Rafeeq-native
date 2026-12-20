@@ -2243,7 +2243,12 @@ for name in ('pv-reviewed', 'pv-unlisted', 'pv-decision', 'pv-brand'):
     if row is None:
         print('\t'.join([name, 'MISSING', '-', '-', '-', '-']))
         continue
-    query = brand_query if name == 'pv-brand' else (row.get('gtin') or '').strip()
+    # استعلام قصير بحروف لاتينية لما الاسم الإنجليزي موجود: كتابة ١٢ رقم في الخانة كانت بتفقد حروف
+    # (رن 50617755419: الخانة استلمت «20» بعد تلات محاولات) — والاسم اللاتيني بيدوّر بنفس النتيجة.
+    name_en = (row.get('nameEn') or '').strip()
+    latin = [w for w in name_en.split() if w and all(c.isalnum() or c in "-'" for c in w)]
+    short = ' '.join(latin[:2]) if len(latin) >= 2 and all(c.isascii() for c in ''.join(latin[:2])) else ''
+    query = brand_query if name == 'pv-brand' else (short or (row.get('gtin') or '').strip())
     print('\t'.join([name, query, (row.get('name') or '').strip(), row.get('classification') or '-',
                      row.get('verdict') or '-', row.get('verdictBasis') or '-']))
 PYPS
@@ -2310,6 +2315,39 @@ sig_a=$(pixel_sig "$OUT/pv-decision.png")
 sig_b=$(pixel_sig "$OUT/pv-decision-sources.png")
 [ -n "$sig_a" ] && [ "$sig_a" = "$sig_b" ] \
   && hard_fail "pv-decision-sources" "الصورة زي صورة الشيت بالبكسل — شيت المصادر مش مفتوح"
+log "done"
+}
+
+# ============ pstates2: القرار المسجّل + شيت مصادره + سجل العلامة (٢٠ ديسمبر) ============
+# `pstates` بقت بتاخد الحالتين الأول (reviewed/unlisted) وبتضرب سقف الـ١٥ دقيقة قبل التالتة. المرحلة دي
+# بتاخد التلاتة الباقية بس، بنفس المنتقي ونفس الحراس.
+pstates2_phase() {
+set_lang dark ar
+pstate_samples
+q=$(query_for pv-decision); t=$(title_for pv-decision)
+[ -n "${q:-}" ] || hard_fail "pv-decision" "مفيش صف قرار مسجّل في الملف المشحون"
+log "pstates2 pv-decision: «$q» · العنوان «$t»"
+products_sheet pv-decision "$q" 'ده قرار مسجّل' "$t" || log "pstates2: products_sheet رجع بفشل"
+dump
+grep -qF "ده قرار مسجّل" /tmp/ui.xml || hard_fail "pv-decision" "شيت المنتج مش مفتوح على صف القرار"
+probe pv-decision 'ده قرار مسجّل' 20 || true
+crash_check "pstates2 pv-decision"
+tap "المصادر" >/dev/null 2>&1 || hard_fail "pv-decision-sources" "أيقونة المصادر مش في الشجرة"
+sleep 4; dump
+crash_check "pv-decision-sources"
+grep -qF "مصدر القرار" /tmp/ui.xml || hard_fail "pv-decision-sources" "شيت المصادر مش مفتوح أو الرابط مش مسمّى بأساسه"
+grep -qE '[a-z0-9-]+\.(org|com|net|eg|info|gov)' /tmp/ui.xml || hard_fail "pv-decision-sources" "سطر الرابط مش ظاهر"
+probe pv-decision-sources 'مصدر القرار' 20 || true
+sig_a=$(pixel_sig "$OUT/pv-decision.png"); sig_b=$(pixel_sig "$OUT/pv-decision-sources.png")
+[ -n "$sig_a" ] && [ "$sig_a" = "$sig_b" ] && hard_fail "pv-decision-sources" "الصورة زي صورة الشيت بالبكسل"
+q=$(query_for pv-brand); t=$(title_for pv-brand)
+[ -n "${q:-}" ] || hard_fail "pv-brand" "مفيش سجل علامة في الملف المشحون"
+log "pstates2 pv-brand: «$q» · العنوان «$t»"
+products_sheet pv-brand "$q" 'ده سجل على مستوى العلامة' "$t" || log "pstates2 pv-brand: products_sheet رجع بفشل"
+dump
+grep -qF "ده سجل على مستوى العلامة" /tmp/ui.xml || hard_fail "pv-brand" "سطر سجل العلامة مش في الشجرة"
+probe pv-brand 'ده سجل على مستوى العلامة' 20 || true
+crash_check "pstates2 pv-brand"
 log "done"
 }
 
@@ -2789,6 +2827,7 @@ case "${PHASE:-all}" in
   navaccount) navaccount_phase ;;
   srcsheet) srcsheet_phase ;;
   pstates) pstates_phase ;;
+  pstates2) pstates2_phase ;;
   t32) t32_phase ;;
   *) day_phase; mushaf_phase; night_phase; english_phase; sheets_phase ;;
 esac
