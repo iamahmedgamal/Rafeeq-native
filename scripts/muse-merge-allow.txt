@@ -718,3 +718,4 @@ app/src/main/java/eg/rafeeq/trains/TrainsScreens.kt  # ورقة المحطة: ا
 scripts/widgets-proof.sh  # pickhub: بيفتح تاب الباص (اللي لفة الذاكرة بتشتغل عليه) ويضغط أول صف تحت الحقل، وبيسجّل الحقل قبل/بعد
 .github/workflows/screens.yml  # pickhub ليها قايمة إطارات متوقعة زي أي مرحلة
 scripts/widgets-proof.sh  # pickhub: الصف بالنص («الإسكندرية») بدل الإحداثيات، وdumpين قبل الاستخراج — القايمة كانت لسه بتتفتح
+app/build.gradle.kts  # versionName 2.12.0 — الرقم اللي المستخدم بيشوفه كان لسه 2.11.1 بعد تحديث كبير (أذان بصوته، نقل، إشعارات)

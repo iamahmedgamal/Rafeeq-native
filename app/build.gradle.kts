@@ -53,7 +53,10 @@ android {
   compileSdk = 36
   defaultConfig {
     // Single version source: versionName here + playVersionCode above; read from BuildConfig everywhere shown.
-    applicationId = "eg.rafeeq.app"; minSdk = 24; targetSdk = 36; versionName = "2.11.1"
+    // 2.12.0 (main, 20 Dec): the number a person reads in «عن التطبيق» still said 2.11.1, so someone who
+    // installed the new APK had no way to see they had an update. This build carries the adhan audio inside the
+    // APK, the moved transit data and the notification work - not another 2.11.1. versionCode is unchanged.
+    applicationId = "eg.rafeeq.app"; minSdk = 24; targetSdk = 36; versionName = "2.12.0"
     buildConfigField("String", "WEB_CLIENT_ID", "\"$webClientId\"")
   }
   // Two channels, one app. Both carry the same applicationId and the same signing key, so a phone never ends up
