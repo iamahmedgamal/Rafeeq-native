@@ -167,10 +167,13 @@ class TransportPricesTest {
         // complete, and not a row-count threshold of our own. 12 Dec is GoBus only, so it is incomplete too.
         // 07/08/09 carry no statement at all, and an absent verdict stays null — never «incomplete».
         val byDate = index.busSets.associateBy { it.date }
+        // The publisher marked all three days incomplete in its 08:0x publish on 20 December (19 and 21 were true
+        // an hour earlier), and the bundle follows it without arguing: the test pins what the file says today, so a
+        // verdict that changes upstream shows up here as a changed line, not as a silent difference.
         assertEquals(false, byDate.getValue("2026-12-20").complete)
         assertEquals(1169, byDate.getValue("2026-12-20").total)
-        assertEquals(true, byDate.getValue("2026-12-19").complete)
-        assertEquals(true, byDate.getValue("2026-12-21").complete)
+        assertEquals(false, byDate.getValue("2026-12-19").complete)
+        assertEquals(false, byDate.getValue("2026-12-21").complete)
     }
 
     @Test fun aRunningDayIsTodayAndNotComplete() {

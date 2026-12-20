@@ -1923,9 +1923,9 @@
   "sets": {
    "2026-12-20": {
     "travelDate": "2026-12-20",
-    "fetchedAt": "2026-12-20T03:03:39.399Z",
-    "fetchedFrom": "2026-12-20T03:03:39.399Z",
-    "fetchedTo": "2026-12-20T03:03:39.399Z",
+    "fetchedAt": "2026-12-20",
+    "fetchedFrom": "2026-12-20",
+    "fetchedTo": "2026-12-20",
     "readStartedAt": "2026-12-20T03:03:39.400Z",
     "readFinishedAt": "2026-12-20T03:03:39.399Z",
     "total": 1169,
@@ -2507,7 +2507,8 @@
       "operator": "Blue Bus"
      }
     ],
-    "complete": false
+    "complete": false,
+    "fetchedAtIso": "2026-12-20T03:03:39.399Z"
    },
    "2026-12-19": {
     "travelDate": "2026-12-19",
@@ -3135,13 +3136,13 @@
       "operator": "Go Bus"
      }
     ],
-    "complete": true
+    "complete": false
    },
    "2026-12-21": {
     "travelDate": "2026-12-21",
-    "fetchedAt": "2026-12-20T00:13:15.449Z",
-    "fetchedFrom": "2026-12-20T00:13:15.449Z",
-    "fetchedTo": "2026-12-20T00:13:15.449Z",
+    "fetchedAt": "2026-12-20",
+    "fetchedFrom": "2026-12-20",
+    "fetchedTo": "2026-12-20",
     "readStartedAt": "2026-12-20T00:13:15.449Z",
     "total": 1401,
     "origins": [
@@ -3722,7 +3723,8 @@
       "operator": "Blue Bus"
      }
     ],
-    "complete": true
+    "complete": false,
+    "fetchedAtIso": "2026-12-20T00:13:15.449Z"
    }
   },
   "note": "5 bus sets, one per travel date (07 · 08 · 09 · 12 · 20 December 2026). Each set carries its own origins and files; a row never appears under a date it was not read for. The default is today's set when the publisher marked it complete, otherwise the newest complete day. The published index's 19 and 21 December sets are not carried: their origin file names contain spaces and brackets, which the batch gate refuses as file names."
