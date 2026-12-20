@@ -2931,9 +2931,19 @@ open_tile() { # open_tile <ar> [<en>]
 
 filler2_phase() {
   set_lang dark ar
-  local shot tile want how
-  while IFS='|' read -r shot tile want how; do
-    [ -n "${shot:-}" ] || continue
+  # The list is read into an array first (main, 20 Dec): the first run put the heredoc on the loop itself, and the
+  # first adb call inside it swallowed the remaining lines, so the phase reported «done» after one shot and the
+  # other four were never attempted.
+  local rows=() row shot tile want how
+  while IFS= read -r row; do [ -n "$row" ] && rows+=("$row"); done <<'LIST'
+filler2-goals|أهدافك|أهدافك وإنجازاتك|tap
+filler2-emergency|الطوارئ|اضغط على الرقم|tap
+filler2-schools|مدارس ولادك|بوابات|tap
+filler2-inbox|الإشعارات|الإشعارات|desc
+filler2-offices|دليل المكاتب|عناوين وتليفونات|tap
+LIST
+  for row in "${rows[@]}"; do
+    IFS='|' read -r shot tile want how <<< "$row"
     restart_home
     navtab home >/dev/null 2>&1 || true
     clear_overlays || true
@@ -2943,13 +2953,7 @@ filler2_phase() {
     sleep 4; dump
     texts > "$OUT/$shot-tree.txt" 2>/dev/null || true
     probe "$shot" "$want" 12 || log "PROBE FAILED $shot: الشاشة مافتحتش بالنص المتوقع"
-  done <<'LIST'
-filler2-goals|أهدافك|أهدافك وإنجازاتك|tap
-filler2-emergency|الطوارئ|اضغط على الرقم|tap
-filler2-schools|مدارس ولادك|بوابات|tap
-filler2-inbox|الإشعارات|الإشعارات|desc
-filler2-offices|دليل المكاتب|عناوين وتليفونات|tap
-LIST
+  done
   log "filler2 done"
 }
 case "${PHASE:-all}" in
