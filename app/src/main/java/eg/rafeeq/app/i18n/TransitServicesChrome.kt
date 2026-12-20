@@ -231,6 +231,7 @@ object TransitServicesChrome {
         "راجع المحطة — المحطة دي مش من المحطات المربوطة بالحجز الرسمي، فمش بنقدر نسأل عن مقاعد القطار ده." to "Check the station — this station is not one of the stations linked to official booking, so we cannot ask about this train’s seats.",
         "راجع الحجز — {reason} مفيش رقم بنعرضه." to "Check the booking — {reason}. There is no number to show.",
         "التوافر من رد الحجز بس — مش معناه إن التذاكر نفدت" to "Availability comes from the booking answer only — it does not mean tickets are sold out.",
+        "العداد رجع صفر — اتأكد في الحجز" to "The counter came back zero — check at booking",
         "بيانات القطار من الدليل — راجع موقع الحجز الرسمي لتاريخ رحلتك." to "This train’s details come from the guide — check the official booking site for your travel date.",
         "السعر الحالي غير موثق" to "The current price is undocumented",
         "مفيش مقاعد — فيه وقوف ({n})" to "No seats left — standing available ({n})",
