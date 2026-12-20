@@ -54,6 +54,21 @@ class ProductSheetLogicTest {
         aliases = listOf("كولا"), alternatives = alternatives,
     )
 
+    @Test fun theFileSaysWhenARowIsABrand() {
+        // The catalogue marks its brand rows with `identity: "brand"` and no row's name equals its brand, so the note
+        // never appeared (run 50619335184). The field decides; the name test stays for packs without it.
+        assertTrue(
+            ProductSheetLogic.isBrandLevelRecord(
+                product(name = "بسكو مصر (بسكويت وويفر)").copy(identity = "brand"),
+            ),
+        )
+        assertFalse(
+            ProductSheetLogic.isBrandLevelRecord(
+                product(name = "بسكو مصر (بسكويت وويفر)").copy(identity = "barcode"),
+            ),
+        )
+    }
+
     @Test fun absentRowsHide() {
         val labels = ProductSheetLogic.rows(product()).map { it.label }
         assertEquals(

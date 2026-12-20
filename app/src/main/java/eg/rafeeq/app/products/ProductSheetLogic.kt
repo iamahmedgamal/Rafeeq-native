@@ -165,8 +165,16 @@ object ProductSheetLogic {
             }
         ) SOURCE_LABEL_EN else null
 
-    /** Legacy brand-level record note, when the record is the brand itself. */
+    /**
+     * Legacy brand-level record note, when the record is the brand itself.
+     *
+     * The generated catalogue says so outright (`identity: "brand"` on the rows that stand for a brand, 12 of them),
+     * and no row's name equals its brand — «بسكو مصر (بسكويت وويفر)» against "Bisco Misr" — so the old name-equals-
+     * brand test meant the note could never appear (run 50619335184). The field wins; the name test stays for packs
+     * that carry no identity.
+     */
     fun isBrandLevelRecord(product: Product): Boolean {
+        if (product.identity?.trim()?.lowercase() == "brand") return true
         val brand = present(product.brand) ?: return false
         return product.name.trim().equals(brand, ignoreCase = true)
     }
