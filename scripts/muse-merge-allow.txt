@@ -699,3 +699,4 @@ app/src/test/java/eg/rafeeq/app/transit/TransportPricesTest.kt  # التثبيت
 scripts/sync-prices-files.py  # الحقول الوصفية القديمة (travelDateBuses/Trains) بتتنسخ من المنشور، ومفيش أثر على القراءة
 scripts/widgets-proof.sh  # prices: قياس dumpsys meminfo بعد فتح اللوحة وبعد لف ٧ نقاط قيام
 scripts/pick-nth.py  # مساعد صغير: يختار الصف النون في القائمة المفتوحة عشان اللف على نقاط القيام
+app/src/test/java/eg/rafeeq/app/transit/TransportPriceBatchTest.kt  # الملف train-01 خرج مع يوم ١٩، التستات بقت على train-1221-01 المتشحّن

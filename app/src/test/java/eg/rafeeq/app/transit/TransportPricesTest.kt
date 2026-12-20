@@ -174,7 +174,7 @@ class TransportPricesTest {
         // an hour earlier), and the bundle follows it without arguing: the test pins what the file says today, so a
         // verdict that changes upstream shows up here as a changed line, not as a silent difference.
         assertEquals(false, byDate.getValue("2026-12-20").complete)
-        assertEquals(1169, byDate.getValue("2026-12-20").total)
+        assertEquals(1180, byDate.getValue("2026-12-20").total)
         assertEquals(true, byDate.getValue("2026-12-21").complete)
     }
 

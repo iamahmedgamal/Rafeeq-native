@@ -128,9 +128,11 @@ class TransportPriceBatchTest {
     }
 
     @Test fun theShippedChunksAreTheChunksTheirIndexNames() {
-        val train = TransportPriceBatch.originFor(index, "train", "train-01.json")
+        // train-01.json was the 19 December chunk and left the bundle with that day (main, 20 Dec); the flat list the
+        // screens read names train-1221-* now, so the shipped chunk under test is that one.
+        val train = TransportPriceBatch.originFor(index, "train", "train-1221-01.json")
         assertNotNull(train)
-        assertTrue(TransportPriceBatch.chunkOk(train!!.second, train.first, rows("train", "train-01.json")))
+        assertTrue(TransportPriceBatch.chunkOk(train!!.second, train.first, rows("train", "train-1221-01.json")))
 
         val busFile = index.busSets.first().origins.first().file
         val bus = TransportPriceBatch.originFor(index, "bus", busFile)
@@ -139,8 +141,8 @@ class TransportPriceBatchTest {
     }
 
     @Test fun aChunkThatIsNotTheBatchItsIndexDescribesIsRefused() {
-        val train = TransportPriceBatch.originFor(index, "train", "train-01.json")!!
-        val shipped = rows("train", "train-01.json")
+        val train = TransportPriceBatch.originFor(index, "train", "train-1221-01.json")!!
+        val shipped = rows("train", "train-1221-01.json")
 
         // One row short: a truncated download.
         assertFalse(TransportPriceBatch.chunkOk(train.second, train.first, shipped.drop(1)))
@@ -168,9 +170,9 @@ class TransportPriceBatchTest {
     }
 
     @Test fun aChunkThatPublishesADigestMustMatchIt() {
-        val bytes = asset(TransportPrices.chunkAsset("train", "train-01.json")).readBytes()
+        val bytes = asset(TransportPrices.chunkAsset("train", "train-1221-01.json")).readBytes()
         val digest = TransportPriceBatch.sha256Hex(bytes)
-        val signed = TransportPrices.Origin("ابوتشت", "train-01.json", 432, emptyList(), digest)
+        val signed = TransportPrices.Origin("ابوتشت", "train-1221-01.json", 432, emptyList(), digest)
         assertTrue(TransportPriceBatch.shaOk(signed, bytes))
         assertFalse("one byte more is not the published file", TransportPriceBatch.shaOk(signed, bytes + byteArrayOf(0x20)))
         // A bus origin publishes no digest today: the count and the dates are what decide.
@@ -183,7 +185,7 @@ class TransportPriceBatchTest {
         val digest = "f1dadeca98fef5e127e8f0610b4d82e599584e8424ae7e5182f4256e093b8e04"
         val signed = TransportPriceBatch.parseIndex(synthetic(trainSha = digest))
         assertNotNull(signed)
-        assertEquals(digest, TransportPriceBatch.originFor(signed!!, "train", "train-01.json")!!.first.sha256)
+        assertEquals(digest, TransportPriceBatch.originFor(signed!!, "train", "train-1221-01.json")!!.first.sha256)
         assertTrue(TransportPriceBatch.dated(signed))
         // Not a digest: a published field that is not 64 hex characters is not something to verify against.
         val junk = TransportPriceBatch.parseIndex(synthetic(trainSha = "not-a-digest"))
