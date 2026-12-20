@@ -240,6 +240,10 @@ object ProductLogic {
             value.startsWith("https://") && value.length > 8 -> value
             value.startsWith("/") -> IMAGE_HOST + value
             value.startsWith("product-logos/") -> "$IMAGE_HOST/$value"
+            // A bundled brand mark is an ASSET, not a URL: it stays relative so [ProductImageLogic] can load it from
+            // the APK. Refusing it here dropped the mark for every row that carried one and, because `logo` wins over
+            // `image`, also dropped the OpenFoodFacts photo those rows had (main, 21 Dec).
+            value.startsWith("brand-logos/") && value.length > "brand-logos/".length -> value
             else -> null
         }
     }

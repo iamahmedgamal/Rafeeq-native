@@ -30,4 +30,30 @@ class BrandLogoPathTest {
         val logo = "brand-logos/company-juhayna.webp"
         assertEquals(logo, ProductImageLogic.candidates("1056077400556", logo, null).first())
     }
+
+    @Test
+    fun aCatalogueRowWithABundledMarkReachesTheImageLoader() {
+        // المسار الكامل: صف من products.json → ProductCatalog.resolveImageUrl → ProductImageLogic.
+        // التست القديم كان بيتأكد إن الملف موجود وإن الكتالوج بيشاور عليه، مش إن الصف بيوصل للودر —
+        // فالعيب (brand-logos/ بترجع null) عدّى وهو بيدوّر (main، 21 Dec).
+        val roots = listOf("src/main/assets/", "app/src/main/assets/")
+        val catalogue = roots.map { java.io.File(it + "data/products.json") }.firstOrNull { it.isFile }
+        assertNotNull("the bundled products.json must exist", catalogue)
+        val items = org.json.JSONObject(catalogue!!.readText()).getJSONArray("items")
+        var checked = 0
+        for (i in 0 until items.length()) {
+            val row = items.getJSONObject(i)
+            val logo = row.optString("logo")
+            if (logo.isBlank()) continue
+            val resolved = ProductLogic.resolveImageUrl(logo)
+            assertEquals("a bundled mark must survive resolveImageUrl: $logo", logo, resolved)
+            assertEquals(
+                "the bundled mark must be the first candidate: $logo",
+                logo, ProductImageLogic.candidates(row.optString("gtin").ifBlank { null }, resolved, null).first(),
+            )
+            checked++
+            if (checked >= 25) break
+        }
+        assertTrue("the catalogue must carry bundled marks to check", checked > 0)
+    }
 }

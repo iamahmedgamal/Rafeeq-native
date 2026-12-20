@@ -905,3 +905,5 @@ app/src/test/resources/fx_model.json  # نفس البصمة في الـfixture
 app/src/main/java/eg/rafeeq/app/products/ui/ProductsScreen.kt  # الشارة على نفس سطر الاسم ملزوقة في أول الصف شمالًا — اختيار ميوز (أ)، والصف رجع لارتفاعه
 app/build.gradle.kts  # versionCode: الموقع ٤٦٢ والـPlay ٤٦٣ — build461 منشور بـ٤٦١ فالتحديث مش هيتثبت
 app/src/main/java/eg/rafeeq/app/i18n/ProductsSearchAssistantChrome.kt  # ٧ مفاتيح ناقصة من قاموس الويب (٢٩٠ مقابل ٣٤٨) — بنفس القيمة الإنجليزية
+app/src/main/java/eg/rafeeq/app/products/ProductCatalog.kt  # resolveImageUrl بيعدّي brand-logos/ كأصل متحزم — كان بيرجع null فالشعارات ما كانت توصلش للشاشة
+app/src/test/java/eg/rafeeq/app/products/BrandLogoPathTest.kt  # تست المسار الكامل: صف → resolveImageUrl → أول مرشح للودر
