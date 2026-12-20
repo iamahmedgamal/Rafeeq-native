@@ -742,3 +742,5 @@ app/src/main/java/eg/rafeeq/app/MainActivity.kt  # LocalActivityResultRegistryOw
 scripts/widgets-proof.sh  # حارس كراش عام: pidof + سجل FATAL قبل كل لقطة وبعد كل ضغطة تاب، والكراش = ::error:: بالاسم
 scripts/widgets-proof.sh  # 45-lrt-route: نقفل ورقة اختيار المحطة قبل البروب، وpickhub بيستنى القايمة ترسم قبل ما يقرا الشجرة
 scripts/widgets-proof.sh  # سطر عدّادات المنتجات بيطبع الرقمين اللي على الشاشة بس — «غير مؤكد» مش حالة، والـNone كان بيبان كرقم ناقص
+app/src/main/java/eg/rafeeq/app/products/ProductCatalog.kt  # الحالة التالتة unlisted + identity (براند بلا باركود) — من غير ما الصف يتشال من الدليل
+app/src/main/java/eg/rafeeq/app/products/ProductSheetLogic.kt  # unlisted: من غير بادج، وبسطر بيقول إنه مش في القوايم اللي بنتبعها

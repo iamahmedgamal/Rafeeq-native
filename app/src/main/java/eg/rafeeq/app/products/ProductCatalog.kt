@@ -55,6 +55,12 @@ data class Product(
      * record carries none; the UI shows a clean placeholder then.
      */
     val imageUrl: String? = null,
+    /**
+     * What the row's verdict is about: "product" (a barcode) or "brand" (no barcode; the row stands for the
+     * brand, keyed `name:<slug>`). Main, 20 Dec: the 12 Egyptian brands with no barcode stay in the directory
+     * rather than disappear from a search for their name.
+     */
+    val identity: String = "product",
 )
 
 object ProductCatalog {
@@ -138,6 +144,7 @@ object ProductCatalog {
                         origin = row.str("origin")?.let(::latinDigits),
                         manufacture = row.str("manufacture")?.let(::latinDigits),
                         ownership = row.str("ownership")?.let(::latinDigits),
+                        identity = row.str("identity") ?: "product",
                         classification = row.str("classification") ?: "unknown",
                         verdict = row.str("verdict") ?: "unknown",
                         campaign = row.str("campaign")?.let(::latinDigits),
@@ -187,6 +194,11 @@ object ProductLogic {
     const val CLASS_ALL = "all"
     const val CLASS_LISTED = "listed"
     const val CLASS_REVIEWED = "reviewed"
+    /**
+     * No verdict at all: the product has no row in the reference we follow. It stays in the directory and leaves
+     * the boycott list (main, 20 Dec) - calling it `reviewed` would be a claim without a source.
+     */
+    const val CLASS_UNLISTED = "unlisted"
     const val CATEGORY_ALL = "all"
 
     /** Category keys in display order with Arabic labels. */

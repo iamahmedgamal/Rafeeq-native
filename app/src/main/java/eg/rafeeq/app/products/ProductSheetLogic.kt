@@ -79,7 +79,12 @@ object ProductSheetLogic {
      * the product's facts and sources only, never an uncertain verdict.
      */
     fun verdictNote(product: Product, english: Boolean = false): String? =
-        if (!isListed(product) && (product.classification != ProductLogic.CLASS_REVIEWED || product.verdict != "no")) {
+        if (product.classification == ProductLogic.CLASS_UNLISTED) {
+            // No badge, but the person is told why: the product is not in the lists we follow. Silence would read
+            // as a clean bill, and a «غير مؤكد» chip is forbidden (Ahmed, 19 Dec) - this is the third state.
+            if (english) "This product is not in the boycott lists we follow."
+            else "المنتج ده مش في قوايم المقاطعة اللي بنتبعها."
+        } else if (!isListed(product) && (product.classification != ProductLogic.CLASS_REVIEWED || product.verdict != "no")) {
             null
         } else if (isListed(product)) {
             if (english) {
