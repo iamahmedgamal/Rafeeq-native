@@ -103,6 +103,10 @@ fun VaultScreen(
     pdfIo: VaultPdfIo = NoVaultPdfIo,
     /** Render seams: start directly in the unlocked vault, and with the add form open. */
     startUnlocked: Boolean = false,
+    /** A key recovered a moment ago: the vault opens on it without asking for the PIN that was just replaced. */
+    startKey: SecretKey? = null,
+    /** Opens the recovery screen. Null keeps the entry point out (a build with no account, or no mailer). */
+    onForgotPin: (() -> Unit)? = null,
     startAdding: Boolean = false,
     startCategoryOpen: Boolean = false,
     /** Render seam for the document viewer: the row it opens on. */
@@ -117,8 +121,8 @@ fun VaultScreen(
     var meta by remember { mutableStateOf(lock.meta()) }
     var pin by remember { mutableStateOf("") }
     var error by remember { mutableStateOf("") }
-    var unlocked by remember { mutableStateOf(startUnlocked) }
-    var key by remember { mutableStateOf<SecretKey?>(null) }
+    var unlocked by remember { mutableStateOf(startUnlocked || startKey != null) }
+    var key by remember { mutableStateOf<SecretKey?>(startKey) }
     // A corrupt documents file is an explicit failure state, never an empty
     // vault: rows stays empty only as a placeholder while docsUnreadable
     // blocks every add/import/backup/restore path below.
@@ -161,6 +165,14 @@ fun VaultScreen(
     fun nowMs(): Long = services.clock().toEpochMilli()
     fun restoreArmed(): Boolean = driveRestoreArmedAt != 0L && nowMs() - driveRestoreArmedAt < 20000L
     val scope = rememberCoroutineScope()
+    // Whether the recovery entry point belongs on this screen at all. One PBKDF2 pass, and only when the lock
+    // or the account changes: a wrap left behind by another account on this phone is not offered, because the
+    // reset it promises would end in «الكود صح بس النسخة مش بتاعتك».
+    val canRecover = remember(meta, services.auth.user?.uid) {
+        val uid = services.auth.user?.uid
+        uid != null && eg.rafeeq.app.vault.VaultRecoveryFlow.isOn(services.store) &&
+            eg.rafeeq.app.vault.VaultRecoveryFlow.usableFor(services.store, uid)
+    }
 
     fun refreshRows(): Boolean = try {
         rows = docs.list()
@@ -290,6 +302,17 @@ fun VaultScreen(
                             }
                         }
                     })
+                    // The way back, shown only when there is something to come back to: a lock exists on this
+                    // device, the account holds a recovery wrap that this account can actually open, and the
+                    // build was given a mailer. A person with no vault never sees it.
+                    if (onForgotPin != null && canRecover) {
+                        Spacer(Modifier.height(8.dp))
+                        RfButton(
+                            VaultChrome.tr("نسيت الرقم السري؟"),
+                            modifier = Modifier.fillMaxWidth(),
+                            onClick = onForgotPin
+                        )
+                    }
                 }
             }
         } else {
