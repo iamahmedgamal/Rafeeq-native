@@ -80,11 +80,13 @@ object AskFabRule {
         /**
          * One scroll observation. [deltaDp] is positive when the offset grew
          * (scrolling down through the content), negative scrolling back up.
-         * [scrollable] false means the content fits the viewport.
+         * [scrollable] false means the content fits the viewport: there is nothing to travel, so the button
+         * that exists to travel it stays away (main, 20 Dec — it used to appear on exactly those screens and
+         * sit over the last card for no reason).
          */
         fun onScroll(scrollDp: Float, deltaDp: Float, scrollable: Boolean = true): Boolean {
             if (!scrollable) {
-                visible = true
+                visible = false
                 accumulatedDp = 0f
                 return visible
             }
@@ -222,8 +224,15 @@ object FabScroll {
 fun AskFabHost(services: eg.rafeeq.app.core.AppServices, hidden: Boolean, scrollVisible: Boolean = false) {
     var askOpen by remember { mutableStateOf(false) }
     val imeBottom = WindowInsets.ime.getBottom(LocalDensity.current)
+    // A screen whose content fits the viewport has nothing to scroll, so the button has no job there and stays
+    // away (main, 20 Dec). The range is only trusted while a screen that publishes one is composed; a LazyColumn
+    // screen publishes none, and there the rule's own scroll observations decide as before.
+    val fits = FabScroll.known.value && FabScroll.maxPx.value == 0
     if (!hidden && !askOpen && imeBottom == 0) {
-        AskFab(scrollPx = FabScroll.px.value, onClick = { askOpen = true }, forceVisible = scrollVisible)
+        AskFab(
+            scrollPx = FabScroll.px.value, onClick = { askOpen = true },
+            forceVisible = if (fits) false else scrollVisible, scrollable = !fits,
+        )
     }
     // The guide is read only when the assistant is opened, off the main
     // thread, and cached for the next open — never with the home screen,

@@ -50,11 +50,14 @@ class AskFabRuleTest {
         assertFalse(s.onScroll(scrollDp = 300f, deltaDp = -3f))
     }
 
-    @Test fun nonScrollableScreenShowsAtOnce() {
+    @Test fun aScreenWhoseContentFitsKeepsTheButtonAway() {
         val s = AskFabRule.State()
-        // Content fits: the 96dp bottom clearance leaves the button in
-        // the void under the last row, so it may show immediately.
-        assertTrue(s.onScroll(scrollDp = 0f, deltaDp = 0f, scrollable = false))
+        // Content fits the viewport: there is nothing to scroll, so the button that exists to travel the page has
+        // no job there (main, 20 Dec). It used to show at once on exactly those screens, floating over the last
+        // card; that is reversed here, in the same commit as the rule.
+        assertFalse(s.onScroll(scrollDp = 0f, deltaDp = 0f, scrollable = false))
+        // And it stays away through any scroll event the screen still reports.
+        assertFalse(s.onScroll(scrollDp = 120f, deltaDp = 40f, scrollable = false))
     }
 
     @Test fun deltaOnlyShellPath() {

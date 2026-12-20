@@ -674,3 +674,8 @@ app/src/test/java/eg/rafeeq/app/transit/TransportPricesTest.kt  # تثبيت ا�
 scripts/expected-d1b.txt  # 41-trains-top بقى لقطة مطلوبة: هي اللي بتصوّر كارت القطارات من فوق بحقوله
 app/src/main/java/eg/rafeeq/app/transit/TransitLogic.kt  # تاريخ منشور بشكل ISO كامل (وقت) بيتقري كيومه: لولا كده كل أسعار ٢٠ ديسمبر تطلع فاضية
 app/src/main/java/eg/rafeeq/app/transit/TransportPriceBatch.kt  # البوابة بتقبل طابع وقت ISO في تواريخ القراءة، زي ما الناشر بيبعتها
+app/src/main/java/eg/rafeeq/app/util/HamzaFix.kt  # خمس همزات محطات اتراجعوا محطة-محطة (أبوتشت/إدفو/إسنا/إيتاي/أمبو)
+app/src/main/java/eg/rafeeq/trains/EnrStations.kt  # اسمين بينتهوا بتاء مربوطة (بركة السبع/منية القمح)
+app/src/test/java/eg/rafeeq/trains/EnrStationNamesTest.kt  # تثبيت مراجعة الـ٣٩ محطة: المصحّح والمسيَّب
+app/src/main/java/eg/rafeeq/app/ui/home/AskFab.kt  # زر R يختفي لما محتوى الشاشة أقصر منها (قرار main، 20 ديسمبر)
+app/src/test/java/eg/rafeeq/app/AskFabRuleTest.kt  # التست اتحرك مع القرار: شاشة محتواها بيوصل يبقى الزر بعيد

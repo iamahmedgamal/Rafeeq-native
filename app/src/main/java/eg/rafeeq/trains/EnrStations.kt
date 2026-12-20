@@ -49,6 +49,11 @@ object EnrArabicNames {
         "اسوان" to "أسوان",
         "اسيوط" to "أسيوط",
         "الاقصر" to "الأقصر",
+        // Review of the 39 names, one by one, 20 Dec: two end in ه in ENR's own list and take a ة. The hamza
+        // spellings of the other stations (أبوتشت، إدفو، إسنا، إيتاي البارود، كوم أمبو) live in HamzaFix, which is
+        // the one dictionary for place names - a second list here would be a second source of truth.
+        "بركه السبع" to "بركة السبع",
+        "منيه القمح" to "منية القمح",
     )
     fun displayName(enrAr: String): String = display[enrAr] ?: enrAr
 }

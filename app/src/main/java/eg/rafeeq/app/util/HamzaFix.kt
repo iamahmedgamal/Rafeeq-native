@@ -10,7 +10,7 @@ package eg.rafeeq.app.util
  * rewrote every "الا" would break them. So only a reviewed word appears here,
  * and a word that is not in the dictionary comes out exactly as it went in.
  * The dictionary was read word by word in React: 367 distinct "الا" words appear
- * in src, 212 of them are corrected here, and the rest are already correct.
+ * in src, 217 of them are corrected here, and the rest are already correct.
  *
  * Display layer only: the data keeps its own text so the matching keys against
  * the official directory are untouched. Apply at place-name display sites
@@ -19,11 +19,15 @@ package eg.rafeeq.app.util
  */
 object HamzaFix {
 
-    /** The 212 reviewed words: misspelled form to corrected form. */
+    /** The 217 reviewed words: misspelled form to corrected form. */
     val DICTIONARY: Map<String, String> = mapOf(
+        "ابوتشت" to "أبوتشت",
         "الاباجية" to "الأباجية",
+        "ادفو" to "إدفو",
         "الاباجيه" to "الأباجية",
+        "اسنا" to "إسنا",
         "الابتدائى" to "الابتدائي",
+        "ايتاي" to "إيتاي",
         "الابتدائيه" to "الابتدائية",
         "الابتدئي" to "الابتدائي",
         "الابتدئية" to "الابتدائية",
@@ -171,6 +175,7 @@ object HamzaFix {
         "الاماكن" to "الأماكن",
         "الامام" to "الإمام",
         "الامان" to "الأمان",
+        "امبو" to "أمبو",
         "الامديد" to "الأمديد",
         "الامر" to "الأمر",
         "الامراء" to "الأمراء",
