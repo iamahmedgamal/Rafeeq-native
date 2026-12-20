@@ -30,9 +30,14 @@ object ProductSheetLogic {
     private fun present(value: String?): String? =
         value?.trim()?.takeIf { it.isNotEmpty() && it != "null" }
 
-    /** Legacy barcode display: a 14-digit GTIN drops its leading zero. */
+    /**
+     * Legacy barcode display: a 14-digit GTIN drops its leading zero. Only digits are a barcode: a brand-level record
+     * carries its internal id in the same field (`name:bisco-misr-luxe-cocoa-biscuits`) and the sheet printed it under
+     * «الباركود» (shot pv-brand, 20 Dec) — an id is not a code the person can scan.
+     */
     fun barcodeText(gtin: String?): String =
-        present(gtin)?.replace(Regex("^0(?=\\d{13}$)"), "") ?: ""
+        present(gtin)?.takeIf { value -> value.all { it in '0'..'9' } }
+            ?.replace(Regex("^0(?=\\d{13}$)"), "") ?: ""
 
     /**
      * Fact rows in sheet order. Brand/parent are present on all 375 rows;

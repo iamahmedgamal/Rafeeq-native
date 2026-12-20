@@ -54,6 +54,15 @@ class ProductSheetLogicTest {
         aliases = listOf("كولا"), alternatives = alternatives,
     )
 
+    @Test fun anIdIsNotABarcode() {
+        // A brand-level record carries `name:bisco-misr-luxe-cocoa-biscuits` in the barcode field, and the sheet printed
+        // it under «الباركود» (shot pv-brand, 20 Dec). Only digits are a code.
+        assertEquals("", ProductSheetLogic.barcodeText("name:bisco-misr-luxe-cocoa-biscuits"))
+        assertEquals("", ProductSheetLogic.barcodeText("abc"))
+        assertEquals("5449000000996", ProductSheetLogic.barcodeText("05449000000996"))
+        assertEquals("", ProductSheetLogic.barcodeText(null))
+    }
+
     @Test fun theFileSaysWhenARowIsABrand() {
         // The catalogue marks its brand rows with `identity: "brand"` and no row's name equals its brand, so the note
         // never appeared (run 50619335184). The field decides; the name test stays for packs without it.
