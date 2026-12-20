@@ -211,7 +211,6 @@ object ProductsSearchAssistantChrome {
         "رجوع للدليل" to "Back to the directory",
         // A product with no sourced verdict says so (main, 20 Dec): an empty space where a verdict belongs reads
         // as a clean bill, and a hedge word is not allowed - the sheet states what it does not have.
-        "مفيش حكم بمصدر للمنتج ده لحد الآن." to "No sourced verdict for this product yet.",
         "رد آلي" to "Automated reply",
         "ردود الذكاء الاصطناعي ممكن تغلط ومش بديل عن طبيب أو محامي." to "AI answers can be wrong and are not a substitute for a doctor or a lawyer.",
         "رفيق" to "Rafeeq",

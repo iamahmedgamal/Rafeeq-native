@@ -169,11 +169,9 @@ private fun SheetHeader(product: Product) {
         }
         product.nameEn?.takeIf { it.isNotBlank() && it != product.name }
             ?.let { MutedText(it) }
-        // A product with no sourced verdict used to leave the space empty, and an empty space where a verdict
-        // belongs reads as a clean bill (main, 20 Dec). It says what it does not have instead.
-        if (ProductSheetLogic.verdictLabel(product, Strings.lang == "en") == null) {
-            MutedText(ProductsSearchAssistantChrome.tr("مفيش حكم بمصدر للمنتج ده لحد الآن."))
-        }
+        // No badge and no second sentence: a product with no verdict says its one fact in [verdictNote] below, and
+        // the badge alone is what tells the two states apart (main, 20 Dec: «سيب سطر واحد بس … والفرق بين الحالتين
+        // يبقى الشعار»). An extra «no sourced verdict yet» line said the same thing twice and brought the doubt back.
         ProductVerdictBadge(product)
         // The category is already a fact row below («التصنيف»), so the muted line here printed it twice — and for a
         // record with no known category that read as «أخرى» twice on one screen (removal list v3, item 7).
