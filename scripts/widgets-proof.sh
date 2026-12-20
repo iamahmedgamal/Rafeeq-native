@@ -1981,7 +1981,10 @@ sleep 5; clear_overlays || true
 # The dump is line-based, so a condition cannot span the title's two parts (run 50587360903 printed
 # «prices date on screen: 20/12/2026» and still failed). The day line is what this shot exists for, so the
 # condition is the day line itself, and «عينة» stays as the second proof that it is the sample panel.
-probe 120-prices-ar 'ليوم [0-9]{2}/[0-9]{2}/[0-9]{4}' 25 'عينة' || true
+# probe's fourth argument is the SELECTED TAB, not a second text proof: «عينة» was never a tab, so the condition
+# could not pass even with the panel on screen (runs 50587360903 and 50588003012 both printed the panel's date and
+# still failed). The tab is «سوبر جيت», and the text is the panel title or its day line.
+probe 120-prices-ar 'أسعار أتوبيسات|ليوم [0-9]{2}/[0-9]{2}/[0-9]{4}' 25 'سوبر جيت' || true
 dump
 log "prices date on screen: $(grep -oE '[0-9]{2}/[0-9]{2}/2026' /tmp/ui.xml | head -1)"
 log "done"

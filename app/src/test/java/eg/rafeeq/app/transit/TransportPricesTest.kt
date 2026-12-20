@@ -252,8 +252,9 @@ class TransportPricesTest {
         assertEquals("gobus-8-1-2026-12-20-SuperGoD", T.strOr(shown.first()["id"]))
         assertTrue("the operator leads the headline", TransportPrices.headLine("bus", shown.first()).startsWith("Go Bus"))
         assertEquals("عبد المنعم رياض ← الغردقة", TransportPrices.routeLine("bus", shown.first()))
-        // These rows carry no English station names, and a line is never invented for them.
-        assertNull(TransportPrices.stationEnLine("bus", shown.first()))
+        // These rows carry no English station names, so the second line falls back to the Arabic names rather than
+        // inventing a transliteration.
+        assertEquals("عبد المنعم رياض ← الغردقة", TransportPrices.stationEnLine("bus", shown.first()))
     }
 
     @Test fun aStoredUnspecifiedClassIsNeverDrawnAsAClass() {
