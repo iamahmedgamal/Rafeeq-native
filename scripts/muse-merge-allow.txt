@@ -846,3 +846,4 @@ app/src/main/assets/data/transportPrices/train/train-1220-*.json  # محطات �
 app/src/test/java/eg/rafeeq/trains/ClassAvailabilityTest.kt  # ميوز قالت «مش بتوعي» (main, 20 Dec) — تيست من باتشات النقل
 app/src/test/java/eg/rafeeq/trains/SeatReadingTest.kt  # ميوز قالت «مش بتوعي» (main, 20 Dec) — تيست من باتشات النقل
 app/src/test/java/eg/rafeeq/trains/TrainClassNamesTest.kt  # ميوز قالت «مش بتوعي» (main, 20 Dec) — تيست من باتشات النقل
+docs/data/train-routes-2026-12-20.json  # عدّاد unnamedStations: صفر أسماء ناقصة من ١٥٢ id محطة — اللي ملوش اسم بيفضل بالـid بتاعه مش بيتشال

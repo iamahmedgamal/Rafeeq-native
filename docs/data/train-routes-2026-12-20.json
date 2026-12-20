@@ -43,12 +43,20 @@
     "largestSingleFill": {
       "train": "188",
       "stopsAdded": 48
-    }
+    },
+    "unnamedStationIds": 0
   },
   "limits": [
     "The routes are assembled from pair reads, not from a dedicated per-train read. The evidence that they are complete: for 213 of 215 trains the assembled length equals the longest stop list already present in the data; the other two are recorded below.",
     "Two trains had an assembled route longer than any stop list the data already held: 1088 (12 stations, Alexandria→Aswan) and 1091 (11 stations, Aswan→Cairo). Both were checked for a reused train number and are coherent single runs - every observed segment for the train lies on the same one-directional chain. They are filled like the rest, and named here because they are the only two where the completion adds stations no existing row had seen.",
     "No station was invented: every name comes from ENR's station list, and no route id was left unnamed.",
     "A zero or missing route is not treated as a gap filled by guesswork: a train with no observed route is not touched at all (none in this snapshot)."
-  ]
+  ],
+  "unnamedStations": {
+    "count": 0,
+    "ids": [],
+    "what": "Route station ids that ENR's own station list does not name. The list keeps the id it came with rather than inventing or dropping it, so a stop that cannot be named stays visible - and this counter is how many there were.",
+    "checked": "2026-12-20: 152 distinct station ids appear across the 215 routes; all 152 resolve in ENR's list. Zero unnamed.",
+    "howToClose": "Take the missing id's name from ENR (obsStations, or the booking page for a journey on that train) and add it to the station list; the count then drops to zero by itself."
+  }
 }
