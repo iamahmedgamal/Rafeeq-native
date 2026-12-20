@@ -90,6 +90,13 @@ def main() -> int:
         local.setdefault("buses", {})["dates"] = merged
         changed.append("buses.dates")
 
+    # The gate compares the top-level total with the sum of the sets' totals, so a day that comes across has to
+    # move the total with it — otherwise a publish that is right is refused as if it had lost a set.
+    total = sum(int((d or {}).get("total") or 0) for d in local_bus.values() if isinstance(d, dict))
+    if total and local.get("buses", {}).get("total") != total:
+        local.setdefault("buses", {})["total"] = total
+        changed.append("buses.total")
+
     for p in problems:
         print("sync: MISMATCH", p)
     if problems:

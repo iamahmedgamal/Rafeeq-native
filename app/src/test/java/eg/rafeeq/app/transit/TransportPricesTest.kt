@@ -113,7 +113,12 @@ class TransportPricesTest {
         assertEquals(93, index.buses.size)
         assertEquals("2026-12-19", index.datesFor("train").travelDate)
         assertEquals("2026-12-18", index.datesFor("train").fetchedAt)
-        assertEquals(listOf("2026-12-07", "2026-12-08", "2026-12-09", "2026-12-12", "2026-12-20"), index.busDates())
+        // The pin moves with the data, in the same commit (main, 20 Dec): the sync brought 19 and 21 December
+        // across from the published index, both marked complete by the publisher.
+        assertEquals(
+            listOf("2026-12-07", "2026-12-08", "2026-12-09", "2026-12-12", "2026-12-19", "2026-12-20", "2026-12-21"),
+            index.busDates(),
+        )
     }
 
     @Test fun everyOriginChunkShipsAndHoldsTheRowCountTheIndexPromises() {

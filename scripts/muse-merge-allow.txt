@@ -650,3 +650,6 @@ app/src/test/java/eg/rafeeq/app/transit/TransportPricesTest.kt  # تعليق ا�
 app/src/main/java/eg/rafeeq/app/transit/TransportPrices.kt  # الافتراضي: النهاردة لو كاملة، وإلا أحدث يوم كامل
 scripts/widgets-proof.sh  # t32: يتأكد إن شاشة المواقف مفتوحة قبل ما يدوّر على الاسم
 app/src/main/java/eg/rafeeq/trains/TrainsScreens.kt  # ٢: «الخريطة» شيب بإطار ٤٨dp · ٣: شرايح متساوية الارتفاع · ٤: اللابل فوق الحقل زي المترو
+app/src/main/assets/data/transportPrices.index.json  # total = مجموع المجموعات (8375) + الملاحظات على ٧ أيام
+app/src/test/java/eg/rafeeq/app/transit/TransportPricesTest.kt  # تثبيت أيام الأتوبيس السبعة (قرار ٢٠ ديسمبر)
+scripts/sync-prices-files.py  # بيحدّث buses.total مع الأيام الجديدة

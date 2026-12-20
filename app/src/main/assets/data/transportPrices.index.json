@@ -927,7 +927,7 @@
   "travelDateTrains": "2026-12-09",
   "fetchedAtTrains": "2026-12-08",
   "primumNote": "PRIMUM VIP: class 1087711519230591973, operator string «PRI VIP» (localization ar PRI VIP / en PRIMUM), created 2025-08-19, 461 rows on trains 2011, 996, 2010, 997, 1091, 1092, 905, 916, fares 150-700 EGP. The label is the operator's own and is not translated. HYPOTHESIS (unproven): the 454 rows dropped from the 2026-12-02 export as an unnamed ENR class are these same rows, which would make this a filter we got wrong rather than a class we never saw. Evidence: 454 dropped then against 461 now, same 8 trains, and the class carries a name in today's payload. What would settle it: the raw 2026-12-02 API payloads. Source panel line: «فئة PRI VIP (PRIMUM) من ENR، كود الدرجة 1087711519230591973، أُنشئت 2025-08-19».",
-  "busSetsNote": "الأتوبيسات 5 مجموعات، واحدة لكل يوم سفر: 2026-12-07 فيه 1,685 صفًّا (115 نقطة قيام) · 2026-12-08 فيه 744 صفًّا (63 نقطة قيام) · 2026-12-09 فيه 1,013 صفًّا (71 نقطة قيام) · 2026-12-12 فيه 1,005 صفًّا (56 نقطة قيام) · 2026-12-20 فيه 1,255 صفًّا (93 نقطة قيام). كل مجموعة في `buses.sets[التاريخ]` بمشاهيرها وملفاتها وتاريخ قراءتها، والقائمة تعرض اختيار اليوم قبل اختيار نقطة القيام. صف واحد لكل (مشغل، نقطة قيام، وجهة، درجة) في يوم واحد، والانطلاقاات في departureCount. مجموعة 2026-12-20 الكاملة (1,255 صفًّا، 93 نقطة) هي الافتراضية.",
+  "busSetsNote": "الأتوبيسات 7 مجموعات، واحدة لكل يوم سفر: 07 · 08 · 09 · 12 · 19 · 20 · 21 ديسمبر 2026. المجموعتان 19 و21 اتزامنوا من الفهرس المنشور يوم 20 ديسمبر بحكم الناشر نفسه (`complete`)، ومجموعة 20 موجودة بقراءتها. الافتراضي هو يوم اليوم لو كامل، وإلا أحدث يوم كامل — نفس قاعدة الموقع.",
   "intercityImportNote": "قراءة 2026-12-06 لملف أسعار الأتوبيسات المجمّع (4,388 صفًّا لعشرة مشغلين على ثلاثة أيام سفر). 3,435 صفًّا من سبعة مشغلين لقيت لها اسم محطة عربي على صفحة المشغل نفسه، وبقت 1,542 صفًّا بعد التجميع. 953 صفًّا ما دخلتش: سوبر جيت (400) موجود أصلًا بصفوف Distribusion، وBlue Bus (295) وOtobeesy (258) ما ظهرش عندهم اسم محطة عربي على صفحاتهم، فالصفوف دي اتسابت برة وما اتقدّرش لها اسم. 70 مجموعة كان فيها أكتر من سعر، وstartFrom هو أقل سعر فيها وdepartureCount عدد الانطلاقاات. 117 صفًّا المشغل ما نشرش لهم درجة، فالدرجة مش موجودة في الصف خالص ومش مكتوب مكانها أي حاجة. seats_left مش منقول في أي صف.",
   "intercityStationsNote": "أسماء المحطات العربية مأخوذة من واجهة المشغل نفسه بجوار معرّف المحطة عنده: go-bus.com/api/getTrips وeg-bus.com وwhitebusegypt.com/ar وhighbus-eg.com/ar/get-stations وhorustrans.com/BookingSearch وontime-bus.com وexpresselwadi.com. أربعة من السبعة ما بيظهروش القائمة غير بعد ما الجافاسكريبت يشتغل، فلو كانت القراءة بـcurl بس كان 757 صفًّا حقيقيًّا ضاع. الاسم العربي متساب زي ما المشغل كتبه، فممكن يظهر نفس المدينة بصيغتين (الغردقه والغردقة) لأن ده اسم المشغل مش اسم رفيق؛ توحيد ده شغل جدول المدن اللي بعده.",
   "destinationsNote": "قوائم الوجهات مش في الفهرس: الفهرس بقى 36 كيلوبايت بعد ما شيلنا منها 1,567 سلسلة وجهة كانت بتتكرر مع محتوى الملفات. القائمة التانية بتتقرا من صفوف الملف نفسه بعد ما يتحمّل، فمفيش نسختين ممكن يختلفوا. الفهرس فيه المشغل ونقطة القيام والملف وعدد الصفوف بس.",
@@ -1923,7 +1923,7 @@
    "2026-12-20",
    "2026-12-21"
   ],
-  "total": 5702,
+  "total": 8375,
   "sets": {
    "2026-12-07": {
     "travelDate": "2026-12-07",
@@ -5075,6 +5075,6 @@
     "complete": true
    }
   },
-  "note": "5 bus sets, one per travel date. Each set carries its own origins and files; a row never appears under a date it was not read for. The default set is the newest, 2026-12-20."
+  "note": "7 bus sets, one per travel date (07 · 08 · 09 · 12 · 19 · 20 · 21 December 2026). Each set carries its own origins and files; a row never appears under a date it was not read for. 19 and 21 December came from the published index on 20 December, with the publisher's own `complete`; the default set is today's when it is complete, otherwise the newest complete day."
  }
 }
