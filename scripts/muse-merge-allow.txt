@@ -875,3 +875,4 @@ scripts/widgets-proof.sh  # عرض الهارنس بقى WP_WIDTH_DP (390 افت
 app/src/main/java/eg/rafeeq/app/products/ProductImageLogic.kt  # ProductImageLogic.initials: أول حرفين زي BrandMark في الويب (كان حرف واحد)
 app/src/main/java/eg/rafeeq/app/products/ui/ProductImage.kt  # الحرف النائب بقى حرفين
 app/src/test/java/eg/rafeeq/app/products/ProductInitialsTest.kt  # تيست للحرفين (عربي/لاتيني/مسافات/حرف واحد/فاضي)
+app/src/main/java/eg/rafeeq/app/products/ui/ProductsScreen.kt  # صف الشيبس: end padding 56dp بقيمة سهم التمرير+هامشه — الرقم كان بيتغطى بالسهم («3689» بيتقري «39»)
