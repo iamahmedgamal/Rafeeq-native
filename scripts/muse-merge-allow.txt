@@ -867,3 +867,6 @@ app/src/main/java/eg/rafeeq/app/ui/home/PrayerHero.kt  # فرع مراجعة rev
 app/src/main/java/eg/rafeeq/app/ui/home/WeatherFxStrip.kt  # فرع مراجعة review/rafeeq20
 app/src/main/java/eg/rafeeq/app/vault/ui/VaultScreen.kt  # فرع مراجعة review/rafeeq20
 app/src/main/java/eg/rafeeq/app/worship/ui/WorshipScreen.kt  # فرع مراجعة review/rafeeq20
+scripts/widgets-proof.sh  # مرحلة review20: مسارات الخزنة/المصاريف/الصلاة/الرئيسية/المنتجات/الخدمات بإثبات نص لكل شاشة
+scripts/expected-review20.txt  # لستة مرحلة review20
+.github/workflows/screens.yml  # سطر review20 في قايمة المراحل

@@ -1109,6 +1109,51 @@ adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
 adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
 clear_overlays || true
 
+# review20: الشاشات اللي حزمة المراجعة الخارجية بتلمسها، كل واحدة بإثبات نص من الشجرة.
+# الحزمة (android-native.patch) بتعدّل HomeScreen · PrayerHero · WeatherFxStrip · ProductsScreen ·
+# ServicesScreen · Fusion · ExpensesScreen · VaultScreen · WorshipScreen. الشاشات اللي ليها مسار
+# تنقّل واضح بتتصوّر هنا؛ Fusion وشريط الطقس مكوّنات جوه الرئيسية مش شاشات، فمش بيتصوّروا لوحدهم.
+if phase_allows review-vault; then
+  clear_overlays || true
+  if goto "الخزنة"; then
+    probe review-vault 'الرقم السري|إضافة مستند|مستند' 15 || true
+  else
+    log "PROBE FAILED review-vault: مفيش كارت الخزنة"
+  fi
+fi
+if phase_allows review-expenses; then
+  navtab paper >/dev/null 2>&1 || hard_fail "review-expenses" "تاب ورقك مش اتفتح"
+  probe review-expenses 'مصروف|المصاريف|جنيه' 15 || true
+fi
+if phase_allows review-worship; then
+  navtab prayer >/dev/null 2>&1 || hard_fail "review-worship" "تاب صلاتك مش اتفتح"
+  probe review-worship 'المصحف|المواقيت|مواقيت الصلاة' 15 || true
+fi
+if phase_allows review-home; then
+  navtab home >/dev/null 2>&1 || hard_fail "review-home" "تاب الرئيسية مش اتفتح"
+  probe review-home 'الخزنة' 15 || true
+fi
+if phase_allows review-products; then
+  navtab home >/dev/null 2>&1 || true
+  if tapscroll "دليل المنتجات"; then
+    sleep 18
+    clear_overlays || true
+    probe review-products 'مش مقاطعة [0-9]+' 20 || true
+  else
+    log "PROBE FAILED review-products: مفيش كارت دليل المنتجات"
+  fi
+fi
+if phase_allows review-services; then
+  navtab home >/dev/null 2>&1 || true
+  if tapscroll "دليل الخدمات"; then
+    sleep 15
+    clear_overlays || true
+    probe review-services 'دليل الخدمات|الخدمات' 20 || true
+  else
+    log "PROBE FAILED review-services: مفيش كارت دليل الخدمات"
+  fi
+fi
+
 # 60: الرئيسية — كارت المجتمع والخزنة والفراغات تحتهما (العيب ٤)
 tap "الرئيسية" >/dev/null 2>&1 || true; sleep 3
 probe 60-home 'الخزنة' || true
