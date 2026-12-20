@@ -1036,6 +1036,12 @@ sleep 4; dump
 probe 45-lrt-tab 'حاسبة رحلات' || true
 tap "عدلي منصور" >/dev/null 2>&1 || true; sleep 3; dump
 tap "مدينة الفنون والثقافة" >/dev/null 2>&1 || true; sleep 4; dump
+# اختيار المحطة بيفتح ورقة اختيار (قايمة محطات) وبتفضل مفتوحة، فالبروب كان بيقرا القايمة نفسها ويقول
+# «مفيش المونوريل» (رن 50604530370: الشاشة كانت عدلي منصور | العبور | المستقبل…). نقفل الورقة الأول.
+if grep -qE 'ابحث|اكتب اسم المحطة|اختر محطة' /tmp/ui.xml 2>/dev/null; then
+  adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 3; dump
+  log "45-lrt-route: قفلنا ورقة اختيار المحطة قبل البروب"
+fi
 # السعر مش شرط هنا: تعريفة المونوريل مش معلنة على صفحة رسمية، والتطبيق نفسه بيقول كده في ملحوظة
 # التبادل («تعريفة المونوريل مش معلنة على صفحة رسمية»). الحارس بيدوّر على العنوان اللي بيثبت إن الشاشة
 # هي حاسبة المونوريل، مش على رقم ممكن ما يكونش موجود أصلًا (main، 20 Dec).
@@ -2175,6 +2181,9 @@ dump
 log "pickhub: field before «$(hub_field)»"
 tap "اختار محطة" >/dev/null 2>&1 || tap "اختار محطة" >/dev/null 2>&1 || log "pickhub: الحقل مش موجود"
 sleep 4; dump; dump
+# القايمة بتتفتح بأنيميشن: الرن 96709a57 صوّرها مفتوحة، والرن اللي بعده قرا الشجرة قبل ما ترسم
+# فلقى صفر صفوف. بنستنى وندوّر تاني قبل ما نحكم إنها ما اتفتحتش.
+if [ -z "$(hub_first_row)" ]; then sleep 4; dump; fi
 log "pickhub: first clickable row under the field: $(hub_first_row)"
 log "pickhub: rows visible in the tree: $(grep -c 'محطة' /tmp/ui.xml || true) nodes mention محطة"
 shot 121-hub-picker-open || true
