@@ -782,3 +782,14 @@ app/src/main/java/eg/rafeeq/app/products/ProductSheetLogic.kt  # identity: brand
 app/src/test/java/eg/rafeeq/app/products/ProductSheetLogicTest.kt  # تست لسطر سجل العلامة
 .github/workflows/android-release.yml  # الريلِيز من main
 .github/workflows/android-release.yml  # الريلِيز من main: البناء اللي بيروح لأحمد بيتعمل من الفرع اللي كل اللانّات بتنزل عليه
+app/src/main/java/eg/rafeeq/app/vault/GoogleVaultRecoveryProof.kt  # مش موجودة عند ميوز (0 سطر) — ملف جديد من وكيل الخزنة
+app/src/main/java/eg/rafeeq/app/vault/VaultRecoveryFlow.kt  # مش موجودة عند ميوز (0 سطر) — ملف جديد من وكيل الخزنة
+app/src/main/java/eg/rafeeq/app/vault/VaultRecoveryGate.kt  # مش موجودة عند ميوز — ملف جديد من وكيل الخزنة
+app/src/main/java/eg/rafeeq/app/vault/VaultRecoveryKey.kt  # مش موجودة عند ميوز — ملف جديد من وكيل الخزنة
+app/src/main/java/eg/rafeeq/app/vault/ui/VaultRecoveryScreen.kt  # مش موجودة عند ميوز — شاشة الاسترجاع الجديدة
+app/src/test/java/eg/rafeeq/app/vault/VaultRecoveryFlowTest.kt  # مش موجودة عند ميوز — تستات الاسترجاع الجديدة
+app/src/test/java/eg/rafeeq/app/sync/SyncCoverageTest.kt  # مش موجودة عند ميوز (0 سطر) — تست تغطية المزامنة الجديد
+app/src/test/java/eg/rafeeq/app/sync/SyncEngineMergeWriteTest.kt  # مش موجودة عند ميوز (0 سطر) — تست الكتابة على المحرّك
+app/src/main/java/eg/rafeeq/app/sync/SyncBootstrap.kt  # نسختنا أحدث: بتمرّر lang لـapplySettings (لغة نازلة من تليفون تاني تتغيّر فورًا) — ميوز 141 سطر، عندنا 144
+app/src/main/java/eg/rafeeq/app/sync/SyncDocs.kt  # نسختنا أحدث: سطر فاضي واحد بس — ميوز 62، عندنا 63
+app/src/main/java/eg/rafeeq/app/sync/SyncPayloads.kt  # نسختنا أحدث: ٥ مفاتيح فلوس بتسافر (فواتير البيت + سجل المواصلات) — ميوز 176، عندنا 215
