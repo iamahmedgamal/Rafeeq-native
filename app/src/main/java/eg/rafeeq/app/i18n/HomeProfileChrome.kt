@@ -6,6 +6,8 @@ package eg.rafeeq.app.i18n
  * Entries: 728. */
 object HomeProfileChrome {
     val en: Map<String, String> = mapOf(
+        // The sign-out warning from ProfileScreen (guard, 20 Dec): the Arabic shipped without its entry.
+        "التعديلات اللي ما اترفعتش هتتمسح" to "Changes that were not uploaded will be lost",
         "سعر الدولار مش منشور" to "The dollar rate is not published",
         "الدولار النهارده = {rate}" to "Dollar today = {rate}",
         "الدولار" to "Dollar",
