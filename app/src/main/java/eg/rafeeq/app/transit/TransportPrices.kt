@@ -189,7 +189,7 @@ object TransportPrices {
                     labelled = labelled,
                 )
             }
-        }.let { sets ->
+        }.orEmpty().let { sets ->
             // The 90% threshold is applied across the days of one kind, so it needs every day parsed first.
             val widest = sets.maxOfOrNull { it.rows } ?: 0
             sets.map { set ->

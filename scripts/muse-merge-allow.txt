@@ -580,3 +580,4 @@ app/src/test/java/eg/rafeeq/app/transit/busdata/FareRuleTest.kt  # القرار 
 app/src/main/assets/data/transportPrices.index.json  # complete من اللايف — نفس حكم الويب
 app/src/main/java/eg/rafeeq/app/transit/TransportPrices.kt  # complete المنشور هو المرجع، وغيابه = عتبة ٩٠٪ من أوسع يوم
 app/src/test/java/eg/rafeeq/app/transit/TransportPricesTest.kt  # التست بيقفل على حكم الفهرس المنشور
+app/src/main/java/eg/rafeeq/app/transit/TransportPrices.kt  # orEmpty قبل العتبة — الكومبايل كان واقع على List?
