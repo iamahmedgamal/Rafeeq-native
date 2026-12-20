@@ -80,6 +80,7 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.i18n.WorshipChrome
+import eg.rafeeq.app.ui.ltr
 
 /**
  * Opaque reader colours per mode (the legacy reader palette). The reader
@@ -723,6 +724,30 @@ fun MushafReaderScreen(
                         Text(WorshipChrome.tr("صفحة {page} — جارٍ تجهيز العرض…", mapOf("page" to (state.page))), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body))
                     }
                 }
+            }
+            // The band under the page was empty (main, 20 Dec): it now says which page this is - the page
+            // number, the juz, and the surah the page opens with. One muted line, no card and no banner, and
+            // nothing above it moves: the page image keeps its own bounds and its type size, and the hidden
+            // header stays hidden (Ahmed, 19 Dec).
+            if (state.pageState == MushafReader.PageState.READY) {
+                val juz = state.meta?.juz ?: MushafConfig.juzForPage(state.page)
+                val surah = state.meta?.firstSurahNameAr.orEmpty()
+                Text(
+                    text = if (surah.isEmpty())
+                        WorshipChrome.tr("صفحة {page} · الجزء {juz}", mapOf("page" to ltr("${state.page}"), "juz" to ltr("$juz")))
+                    else
+                        WorshipChrome.tr(
+                            "صفحة {page} · الجزء {juz} · {surah}",
+                            mapOf("page" to ltr("${state.page}"), "juz" to ltr("$juz"), "surah" to surah),
+                        ),
+                    modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 20.dp, start = 16.dp, end = 16.dp),
+                    fontSize = RafeeqType.caption,
+                    lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                    // 0.72 ink: measured ~6.5:1 on the night ground (#091D20) - a caption, not a whisper.
+                    color = colors.ink.copy(alpha = 0.72f),
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                    maxLines = 1,
+                )
             }
         }
 

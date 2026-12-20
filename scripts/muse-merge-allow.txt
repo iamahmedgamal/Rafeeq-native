@@ -565,3 +565,5 @@ app/src/test/java/eg/rafeeq/app/transit/TransportPricesTest.kt  # تست للب�
 app/src/main/assets/data/transportPrices.index.json  # files[] من اللايف جوّه الـasset — نفس شكل اللايف أوفلاين وأونلاين
 app/src/test/java/eg/rafeeq/app/transit/TransportPricesTest.kt  # تأكيد إن الـasset بقى فيه files[] لكل يوم
 app/src/main/java/eg/rafeeq/app/transit/TransportPrices.kt  # originAr/origin في files[] — ويوم من غير أسماء خطوط مش بيتعرض كـpicker
+app/src/main/java/eg/rafeeq/app/mushaf/MushafReaderScreen.kt  # قرار ميوز (د): الفراغ تحت الصفحة يقول رقمها والجزء والسورة، من غير ما الصفحة تتحرك
+app/src/main/java/eg/rafeeq/app/i18n/WorshipChrome.kt  # مفتاحين للنص الجديد

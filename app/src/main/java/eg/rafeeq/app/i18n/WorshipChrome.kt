@@ -268,6 +268,8 @@ object WorshipChrome {
         "· ص {page}" to "· p. {page}",
         "صفحة {page} من مصحف المدينة" to "Page {page} of the Madinah Mushaf",
         "صفحة {page} من المصحف" to "Page {page} of the Mushaf",
+        "صفحة {page} · الجزء {juz}" to "Page {page} · Juz {juz}",
+        "صفحة {page} · الجزء {juz} · {surah}" to "Page {page} · Juz {juz} · {surah}",
         "صفحة {page} — جارٍ تجهيز العرض…" to "Page {page} — preparing the view…",
         "جارٍ تحميل الصفحة…" to "Loading the page…",
         "جاري تحميل صفحة {page} من مصحف المدينة..." to "Loading page {page} of the Madinah Mushaf...",
