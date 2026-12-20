@@ -941,6 +941,21 @@ if ! grep -q 'بنها' /tmp/ui.xml; then
   adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1 || true; sleep 2; dump
 fi
 probe 44b-station-search 'بنها' || true
+# Selection, proven rather than assumed (main, 20 Dec): after the row is tapped the sheet must close and the field
+# must carry the station. A picker that opens but does not select is a broken function, not a shape problem — and
+# the harness has never checked this step, so the memory loop's flat reading could not say either way.
+tap "بنها" >/dev/null 2>&1 || tapfirst '^بنها$' >/dev/null 2>&1 || true
+sleep 3; dump
+if grep -q 'اكتب اسم المحطة' /tmp/ui.xml; then
+  log "PICK FAILED 44c: الورقة لسه مفتوحة بعد اختيار «بنها» — المنتقي مش بيختار"
+else
+  log "PICK OK 44c: الورقة اتقفلت بعد الاختيار"
+  if grep -q 'بنها' /tmp/ui.xml; then
+    log "PICK OK 44c: الحقل بقى «بنها»"
+  else
+    log "PICK FAILED 44c: الورقة اتقفلت والحقل ما بقاش «بنها»"
+  fi
+fi
 log "forbidden words in results: office=$(grep -c 'مكتب' /tmp/ui.xml || true) subs=$(grep -c 'اشتراكات' /tmp/ui.xml || true) tahs=$(grep -c 'متحصلات' /tmp/ui.xml || true)"
 log "banha rows on screen: $(grep -c 'بنها' /tmp/ui.xml || true)"
 

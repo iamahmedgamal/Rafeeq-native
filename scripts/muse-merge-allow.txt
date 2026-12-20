@@ -701,3 +701,4 @@ scripts/widgets-proof.sh  # prices: قياس dumpsys meminfo بعد فتح ال�
 scripts/pick-nth.py  # مساعد صغير: يختار الصف النون في القائمة المفتوحة عشان اللف على نقاط القيام
 app/src/test/java/eg/rafeeq/app/transit/TransportPriceBatchTest.kt  # الملف train-01 خرج مع يوم ١٩، التستات بقت على train-1221-01 المتشحّن
 scripts/widgets-proof.sh  # prices: شيلنا شرط التاب من البروب — الشيب مش متعَلّم selected في الـdump، والنص هو الدليل
+scripts/widgets-proof.sh  # d1b: إثبات إن اختيار المحطة من الورقة بيغيّر الحقل (PICK OK/PICK FAILED في اللوج)
