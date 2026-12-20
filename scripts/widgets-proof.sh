@@ -1574,7 +1574,7 @@ badge() { # badge <outfile> <regex> — الحكم من نفس شجرة اللق
   log "badge $1: $(cat "$OUT/$1")"
 }
 
-products_sheet() { # products_sheet <name> <query> <badge-regex>
+products_sheet() { # products_sheet <name> <query> <badge-regex> [<title-to-tap>]
   restart_home
   # رن 50567767052: 91 اتصوّر على اللانشر من أول خطوة لآخرها — restart_home خرج من غير ما التطبيق يرجع،
   # فالكتابة راحت في الهوا والضغطات وقعت على الأيقونات، و92 اللي بعده نجح. بنتأكد من الـactivity
@@ -1679,7 +1679,11 @@ for n in root.iter('node'):
 print(best or '')
 PYNAME
 ) || true
-if [ -n "${card:-}" ] && tapx "^${card}$" >/dev/null 2>&1; then
+# الكارت بيتدوس **باسمه** اللي جاي من الملف المشحون لما يكون معروف: اسم المنتج عربي في الغالب،
+# وقايمة اللاتيني في الكارت مش مضمونة، والدوس بالإحداثيات وقع على الفراغ مرتين (رن 50612795602).
+if [ -n "${4:-}" ] && tapfirst "$(printf '%s' "$4" | sed 's/[][\\.*^$/&]/\\&/g')" 400 >/dev/null 2>&1; then
+    log "products_sheet $1: دوسنا على «$4» بالاسم"
+elif [ -n "${card:-}" ] && tapx "^${card}$" >/dev/null 2>&1; then
     log "products_sheet $1: دوسنا على كارت «$card» بالاسم"
 elif [ -n "${xy:-}" ]; then
     # `set --` كان بيقلب معاملات الدالة (الاسم والبادج) بإحداثيات الكارت، فـ«badge $3» يبقى
@@ -2154,7 +2158,7 @@ pstate_samples
 # `unlisted` مالوش أي مصدر — والأيقونة مش بتترسم أصلاً (SourcesIconButton بترجع على قايمة فاضية).
 q=$(query_for pv-decision)
 [ -n "${q:-}" ] || hard_fail "123-sources-sheet" "مفيش صف قرار مسجّل في الملف المشحون"
-products_sheet 123-product-sheet "$q" 'ده قرار مسجّل' || log "srcsheet: products_sheet رجع بفشل"
+products_sheet 123-product-sheet "$q" 'ده قرار مسجّل' "$(title_for pv-decision)" || log "srcsheet: products_sheet رجع بفشل"
 dump
 grep -qF "ده قرار مسجّل" /tmp/ui.xml \
   || hard_fail "123-product-sheet" "شيت المنتج مش مفتوح على صف القرار — مش هدوس على المصادر في العميان"
@@ -2227,13 +2231,15 @@ for name in ('pv-reviewed', 'pv-unlisted', 'pv-decision', 'pv-brand'):
         print('\t'.join([name, 'MISSING', '-', '-', '-', '-']))
         continue
     query = brand_query if name == 'pv-brand' else (row.get('gtin') or '').strip()
-    print('\t'.join([name, query, row.get('classification') or '-', row.get('verdict') or '-',
-                     row.get('verdictBasis') or '-', (row.get('name') or '')[:40]]))
+    print('\t'.join([name, query, (row.get('name') or '').strip(), row.get('classification') or '-',
+                     row.get('verdict') or '-', row.get('verdictBasis') or '-']))
 PYPS
 )
 }
 # الاستعلام ممكن يكون جملة (سجل العلامة بيتكتب باسمه اللاتيني الكامل)، فالحقول مفصولة بـTAB مش بمسافة.
 query_for() { printf '%s\n' "$samples" | awk -F'\t' -v k="$1" '$1==k && $2!="MISSING"{print $2}'; }
+# اسم المنتج زي ما هو في الملف — الكارت في النتايج بيعرض الاسم ده، وده اللي يتدوس عليه بالاسم.
+title_for() { printf '%s\n' "$samples" | awk -F'\t' -v k="$1" '$1==k && $2!="MISSING"{print $3}'; }
 
 pstates_phase() {
 set_lang dark ar
@@ -2248,8 +2254,9 @@ for state in pv-reviewed pv-unlisted pv-decision pv-brand; do
     pv-decision) want='ده قرار مسجّل' ;;
     pv-brand)    want='ده سجل على مستوى العلامة' ;;
   esac
-  log "pstates $state: بحث بالباركود $q"
-  products_sheet "$state" "$q" "$want" || log "pstates $state: products_sheet رجع بفشل"
+  t=$(title_for "$state")
+  log "pstates $state: بحث بالباركود $q · العنوان «$t»"
+  products_sheet "$state" "$q" "$want" "$t" || log "pstates $state: products_sheet رجع بفشل"
   dump
   grep -qE "$want" /tmp/ui.xml || hard_fail "$state" "الشيت مفتوح من غير الحالة دي: «$want» مش في الشجرة"
   probe "$state" "$want" 20 || true
