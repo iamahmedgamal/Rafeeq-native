@@ -66,6 +66,8 @@ object TransportPrices {
         val rowGap: Int,
         /** True when every file entry names its origin, so the day can offer an origin picker. */
         val labelled: Boolean,
+        /** The index's own judgement, or null when it published none - the threshold only fills the nulls. */
+        val publishedComplete: Boolean? = null,
     )
 
     /** One bus travel day's set, in the index's own order. */
@@ -185,6 +187,7 @@ object TransportPrices {
                     rows = promised,
                     files = files,
                     complete = published ?: false,
+                    publishedComplete = published,
                     rowGap = promised - listed,
                     labelled = labelled,
                 )
@@ -193,7 +196,9 @@ object TransportPrices {
             // The 90% threshold is applied across the days of one kind, so it needs every day parsed first.
             val widest = sets.maxOfOrNull { it.rows } ?: 0
             sets.map { set ->
-                if (set.complete || widest <= 0) set
+                // A published judgement is never re-decided here: the threshold exists only to fill the days the
+                // index says nothing about.
+                if (set.publishedComplete != null || widest <= 0) set
                 else set.copy(complete = set.files.isNotEmpty() && set.rows >= (widest * 0.9).toInt())
             }
         }
