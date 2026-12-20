@@ -1600,6 +1600,19 @@ products_sheet() { # products_sheet <name> <query> <badge-regex>
     sleep 10; clear_overlays || true
     nav=$((nav+1))
   done
+  # لازم نكون على الدليل فعلًا قبل الكتابة: خانة البحث موجودة في الشجرة. الشيت اللي بيفضل مفتوح من
+  # شغل سابق (رن 50610750427: الشجرة كانت شيت منتج، والكتابة راحت في الهوا والخانة فضلت فاضية) بيتقفل
+  # بالـBACK، ولو الدليل ما رجعش بنفشل بالاسم بدل ما ندوس في العميان.
+  local back=0
+  while [ "$back" -lt 3 ]; do
+    dump
+    grep -q 'EditText' /tmp/ui.xml && break
+    adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1 || true
+    sleep 2; back=$((back+1))
+  done
+  dump
+  grep -q 'EditText' /tmp/ui.xml \
+    || hard_fail "$1" "مش على دليل المنتجات — مفيش خانة بحث في الشجرة بعد ٣ رجوع"
   type_text "$2" 2 || log "products_sheet $1: الكتابة ما ثبتتش"
   sleep 5
   dump
@@ -1631,7 +1644,9 @@ for n in root.iter('node'):
     if not m: continue
     # الهوية بقت بتحط العدّ في نفس عقدة العنوان («النتائج 6564 · الكل 6564 …»)، فالمطابقة
     # الحرفية ما بقتش تلاقيه (رن 50331730693: 91/92/93 كلهم وقعوا). بنطابق البداية.
-    if re.match(r'^(Results|النتايج|النتائج)\b', t):
+    # الهيدر بيتكتب بصيغتين: «النتائج 6564 · الكل …» في القايمة الكاملة، و«1 نتيجة» لما البحث يرجّع صف
+    # واحد — والتانية كانت بتخلي products_sheet يقول «هيدر النتايج مش موجود» وما يدوسش (رن 50610756579).
+    if re.match(r'^(Results|النتايج|النتائج|\d+ نتيجة|\d+ results?)\b', t):
         best = tuple(map(int, m.groups()))
 if not best: raise SystemExit(1)
 x1, y1, x2, y2 = best
@@ -1657,7 +1672,9 @@ for n in root.iter('node'):
     m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
     if not m: continue
     y1 = int(m.group(2))
-    if y1 < 700: continue
+    # 700 كان بيسيب كارت النتيجة الواحدة (تحت خانة البحث على طول) من غير دوس. 400 كفاية عشان
+    # ما نلقطش شريط التنقّل العلوي.
+    if y1 < 400: continue
     best = t; break
 print(best or '')
 PYNAME
