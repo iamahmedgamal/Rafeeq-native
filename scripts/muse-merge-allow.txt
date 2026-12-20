@@ -589,3 +589,4 @@ app/src/main/java/eg/rafeeq/app/share/ShareCardImage.kt  # بند ١٠: خلفي
 app/src/main/java/eg/rafeeq/app/transit/TransportPrices.kt  # مسح trainDayComplete — صفر نداءات وfallback مقلوب
 app/src/test/java/eg/rafeeq/app/transit/TransportPricesTest.kt  # التست بقى يقرا علم اليوم من المجموعة
 app/src/main/java/eg/rafeeq/app/products/ui/ProductImage.kt  # بند ٩: الصورة بتملا المربع، والمنتج اللي بلا صورة له نفس الإطار
+scripts/widgets-proof.sh  # المصحف شيب بيوصل لصفحات، والقارئ بيفتح من بلاطة — مش من الشيب

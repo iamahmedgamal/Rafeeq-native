@@ -2046,9 +2046,11 @@ proof_phase() {
   # and run 50562512942 filed that chip's screen as 160-mushaf-page-ar. A frame is kept only when the page
   # number or the ayah strip is on it.
   tap "المصحف" >/dev/null 2>&1 || tapx "المصحف" >/dev/null 2>&1 || true
-  if ! probe 160-mushaf-page-ar 'صفحة [0-9٠-٩]+ من المصحف|آيات الصفحة' 25; then
-    tap "افتح المصحف" >/dev/null 2>&1 || tapfirst 'المصحف' 900 >/dev/null 2>&1 || true
-    probe 160-mushaf-page-ar 'صفحة [0-9٠-٩]+ من المصحف|آيات الصفحة' 25 || log "PROBE FAILED 160: قارئ المصحف مافتحش"
+  # «المصحف» is a sub-tab: it shows the page tiles, and the reader opens from a tile. Run 50565455376 stopped on
+  # the worship home because the chip alone opens nothing.
+  if ! probe 160-mushaf-page-ar 'صفحة [0-9٠-٩]+ من المصحف|آيات الصفحة' 20; then
+    tapfirst 'صفحة|الفاتحة|افتح المصحف' 900 >/dev/null 2>&1 || true
+    probe 160-mushaf-page-ar 'صفحة [0-9٠-٩]+ من المصحف|آيات الصفحة' 30 || log "PROBE FAILED 160: قارئ المصحف مافتحش"
   fi
   tap "آيات الصفحة" >/dev/null 2>&1 || tap "التفسير" >/dev/null 2>&1 || tapfirst 'تفسير' 300 >/dev/null 2>&1 || true
   probe 161-mushaf-tafsir-ar 'تفسير آيات صفحة|تفسير' 20 || log "PROBE FAILED 161: ورقة التفسير مافتحتش"
@@ -2064,7 +2066,10 @@ proof2_phase() {
   tap "فهمت" >/dev/null 2>&1 || tap "GOT IT" >/dev/null 2>&1 || true
   sleep 2; dump
   tap "المصحف" >/dev/null 2>&1 || tapx "المصحف" >/dev/null 2>&1 || true
-  probe 160-mushaf-page-ar 'صفحة [0-9٠-٩]+ من المصحف|آيات الصفحة' 40 || log "PROBE FAILED 160: قارئ المصحف مافتحش"
+  if ! probe 160-mushaf-page-ar 'صفحة [0-9٠-٩]+ من المصحف|آيات الصفحة' 20; then
+    tapfirst 'صفحة|الفاتحة|افتح المصحف' 900 >/dev/null 2>&1 || true
+    probe 160-mushaf-page-ar 'صفحة [0-9٠-٩]+ من المصحف|آيات الصفحة' 30 || log "PROBE FAILED 160: قارئ المصحف مافتحش"
+  fi
   tap "آيات الصفحة" >/dev/null 2>&1 || tap "التفسير" >/dev/null 2>&1 || tapfirst 'تفسير' 300 >/dev/null 2>&1 || true
   probe 161-mushaf-tafsir-ar 'تفسير آيات صفحة|تفسير' 25 || log "PROBE FAILED 161: ورقة التفسير مافتحتش"
   log "proof2 done"
