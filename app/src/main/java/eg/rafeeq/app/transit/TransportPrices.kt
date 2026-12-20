@@ -201,16 +201,12 @@ object TransportPrices {
                     labelled = labelled,
                 )
             }
-        }.orEmpty().let { sets ->
-            // The 90% threshold is applied across the days of one kind, so it needs every day parsed first.
-            val widest = sets.maxOfOrNull { it.rows } ?: 0
-            sets.map { set ->
-                // A published judgement is never re-decided here: the threshold exists only to fill the days the
-                // index says nothing about.
-                if (set.publishedComplete != null || widest <= 0) set
-                else set.copy(complete = set.files.isNotEmpty() && set.rows >= (widest * 0.9).toInt())
-            }
-        }
+        }.orEmpty()
+        // The 90%-of-the-widest-day threshold is gone (main, 20 Dec): the index publishes `complete` per day and
+        // the web reads that field, so the app reads the same field and nothing is decided twice. A row count
+        // cannot answer the question anyway — 19 Dec 2026 holds 1,272 rows and 21 Dec 1,401, both complete,
+        // while 7 Dec holds 1,685: the number of rows follows how many origins run that day, not whether the
+        // read finished. A day the file says nothing about is carried as incomplete, which is the safe answer.
         if (busSetsRaw != null) {
             // Multi-set shape (current snapshot): one bus set per travel date, in `buses.dates` order.
             val dates = (busesObj["dates"] as? List<*>)?.filterIsInstance<String>() ?: emptyList()
@@ -228,7 +224,10 @@ object TransportPrices {
             // The default bus set is the NEWEST travel date, not the first in `dates` (main, 20 Dec): the picker
             // keeps its chronological order, but a screen that opens on the oldest day in the file shows the
             // stalest prices while a fresher set sits right next to it.
-            val firstBus = busSets.maxByOrNull { it.travelDate } ?: busSets.firstOrNull()
+            // The newest day the publisher marked complete; with no published verdict anywhere, the newest day.
+            // Same rule the web uses, so both open on the same day (main, 20 Dec).
+            val firstBus = busSets.filter { it.complete == true }.maxByOrNull { it.travelDate }
+                ?: busSets.maxByOrNull { it.travelDate } ?: busSets.firstOrNull()
             val busesDates = firstBus?.let { Dates(it.travelDate, it.fetchedAt, it.fetchedFrom, it.fetchedTo) }
                 ?: setDates(sets?.get("buses")).takeIf { it.travelDate.isNotEmpty() }
                 ?: Dates(T.strOr(meta["travelDateBuses"]), T.strOr(meta["fetchedAtBuses"]))

@@ -643,3 +643,7 @@ scripts/apply-microbus-merge.py  # السكربت اللي طبّق الدمج
 scripts/widgets-proof.sh  # مرحلة t32: كارت «ألف مسكن» بعد دمج المواقف
 .github/workflows/screens.yml  # t32 في قايمة الفحص
 scripts/expected-t32.txt  # اسم اللقطة
+app/src/main/java/eg/rafeeq/app/transit/TransportPrices.kt  # مصدر واحد للاكتمال: الحقل المنشور، وشيل عتبة ٩٠٪
+app/src/main/assets/data/transportPrices.index.json  # أيام ١٩ و٢١ ديسمبر من اللايف + complete
+scripts/sync-prices-files.py  # بيضيف أيام الأتوبيس الجديدة من اللايف
+app/src/test/java/eg/rafeeq/app/transit/TransportPricesTest.kt  # تعليق العتبة اتشال

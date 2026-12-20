@@ -67,13 +67,28 @@ def main() -> int:
     live_bus = (((live.get("buses") or {}).get("sets")) or {})
     local_bus = (((local.get("buses") or {}).get("sets")) or {})
     for date, live_day in live_bus.items():
+        if not isinstance(live_day, dict):
+            continue
         target = local_bus.get(date)
-        if not isinstance(live_day, dict) or not isinstance(target, dict):
+        if not isinstance(target, dict):
+            # A travel day the web publishes and the bundle has never carried: the app cannot open on a day it
+            # does not hold, so the day comes across whole (its own origins, totals and read clock).
+            local_bus[date] = dict(live_day)
+            changed.append(f"bus {date} (new day)")
             continue
         for key in ("complete", "rows"):
             if key in live_day and target.get(key) != live_day[key]:
                 target[key] = live_day[key]
                 changed.append(f"bus {date}.{key}")
+
+    # The picker's order is the file's own `buses.dates`; a day added above has to be listed there too, newest
+    # last as the source orders it.
+    live_dates = [d for d in ((live.get("buses") or {}).get("dates") or []) if isinstance(d, str)]
+    local_dates = [d for d in ((local.get("buses") or {}).get("dates") or []) if isinstance(d, str)]
+    merged = sorted(set(local_dates) | set(live_dates))
+    if merged != local_dates:
+        local.setdefault("buses", {})["dates"] = merged
+        changed.append("buses.dates")
 
     for p in problems:
         print("sync: MISMATCH", p)

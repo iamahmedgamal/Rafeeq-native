@@ -69,7 +69,8 @@ class TransportPricesTest {
         assertEquals("2026-12-20T01:39:14+02:00", d21.fetchedTo)
         assertEquals("2026-12-20", d21.fetchedAt)
         // The published flag is the reference: 20 Dec says false in the file, and the app does not argue with it.
-        // A day with no flag falls to the 90%-of-the-widest-day threshold (19 Dec here: 150 rows against 500).
+        // A day with no published flag is carried as incomplete; the 90% row-count threshold is gone, so the
+        // file is the only thing that decides (main, 20 Dec).
         val d20 = idx.trainSet("2026-12-20")!!
         assertTrue(!d20.complete)
         assertEquals(100, d20.rowGap)
