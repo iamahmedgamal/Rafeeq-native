@@ -122,7 +122,12 @@ fun PermsGateHost(services: AppServices, battery: BatteryExemption = NoBatteryEx
                     android.view.View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR.inv() else 0.inv())
         }
         onDispose {
-            if (window != null) {
+            // Only undo what this effect actually did. The restore used to run unconditionally, so on any
+            // launch with a saved mode (freshInstall false — the effect changed nothing) leaving this gate
+            // wrote the XML theme's colour back over the bars: that value is captured before the app theme
+            // composes, and it is the phone's, not the app's. Measured 20 Dec on 61-mushaf and 92-sheet-en:
+            // a night screen under a paper strip with dark icons, with Theme.kt setting the night colour.
+            if (window != null && freshInstall) {
                 if (prevStatus != null) window.statusBarColor = prevStatus
                 if (prevNav != null) window.navigationBarColor = prevNav
                 @Suppress("DEPRECATION")

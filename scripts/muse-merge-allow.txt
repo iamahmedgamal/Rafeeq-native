@@ -612,3 +612,4 @@ app/src/test/java/eg/rafeeq/app/transit/TransportPricesTest.kt  # تثبيت ح�
 app/src/main/assets/data/transportPrices.index.json  # complete ليومي ٢٠ (true) و١٢ (false) من ملاحظات الملف نفسه
 scripts/sync-prices-files.py  # نسخ complete/rows لأيام الأتوبيس من اللي الويب بينشره
 app/src/main/java/eg/rafeeq/app/transit/ui/MetroSchematic.kt  # كومنت ميفيهوش نص النداء نفسه (التست بيمسح كل سطر)
+app/src/main/java/eg/rafeeq/app/tutorial/PermsGate.kt  # onDispose مابيرجّعش لون الشريط لو الإفكت مالمسوش
