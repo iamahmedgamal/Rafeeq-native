@@ -538,10 +538,13 @@ private fun productKey(product: Product): String =
  * The barcode lives on the sheet, not cluttering every card.
  *
  * Fusion measurements: FusionPanel surface (radius 18, 16dp sides), the
- * 48dp / radius-12 logo slot, a >=65dp row, 12dp gaps — and the verdict
- * badge stays under the name instead of squeezing the name column as a
- * trailing pill would at 320dp in English. [ProductImage]'s own tile
+ * 48dp / radius-12 logo slot, a >=65dp row, 12dp gaps. [ProductImage]'s own tile
  * already switches to dark Nile for light artwork, so no second white slot.
+ *
+ * The verdict badge sits at the row's end, not under the name (Ahmed, 20 Dec: «الشارة الحمرا تحت الاسم بتبان زحمة —
+ * تتنقل على الشمال»). In Arabic the row end is the left, so the row reads: mark, name and meta, badge. The earlier
+ * note here argued the badge under the name avoided squeezing the name at 320dp in English; the owner has now seen
+ * both and chosen the side, so the badge keeps a fixed slot and the name keeps the weight.
  */
 @Composable
 private fun ProductCard(product: Product, onClick: () -> Unit) {
@@ -572,8 +575,10 @@ private fun ProductCard(product: Product, onClick: () -> Unit) {
                 if (meta.isNotBlank()) {
                     MutedText(meta)
                 }
-                ProductVerdictBadge(product)
             }
+            // The badge moved out of the name column to the row's end (left in Arabic): under the name it read as
+            // crowding the row, and the name column now gets the whole width instead of losing it to a pill.
+            ProductVerdictBadge(product)
         }
     }
 }

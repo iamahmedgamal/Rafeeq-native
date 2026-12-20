@@ -879,3 +879,4 @@ app/src/main/java/eg/rafeeq/app/products/ui/ProductsScreen.kt  # صف الشيب
 scripts/widgets-proof.sh  # setprop للمنطقة الزمنية بدري + تعليق يشرح إن المحاكي كان UTC فالعدّادات بتبان غلط
 .github/workflows/screens.yml  # -timezone Africa/Cairo في emulator-options — setprop لوحده مش كفاية
 app/src/main/java/eg/rafeeq/app/products/ui/ProductsScreen.kt  # صف الشيبس بيقف قبل شريط السهم بـ44dp — end padding لوحدها ماصلّحتش (مقاس بلقطة)، والحجز في عرض الصف بيمنع الشيبس إنه يعدي تحت السهم
+app/src/main/java/eg/rafeeq/app/products/ui/ProductsScreen.kt  # شارة «مقاطعة» انتقلت من تحت الاسم لآخر الصف (الشمال في العربي) — قرار أحمد 20 Dec
