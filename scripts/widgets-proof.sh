@@ -1619,10 +1619,18 @@ products_sheet() { # products_sheet <name> <query> <badge-regex> [<title-to-tap>
     adb shell am force-stop "$PKG" >/dev/null 2>&1 || true
     sleep 2
     adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1 || true
-    sleep 12; clear_overlays || true
+    # ١٢ ثانية مكانوش كفاية بعد force-stop (رن 50623751567: مفيش خانة بحث بعد الفتح) — بننتظر أطول
+    # وبنجرب الوصول للدليل مرتين قبل ما نفشل.
+    sleep 20; clear_overlays || true
     tapscroll "Products directory" "دليل المنتجات" >/dev/null 2>&1 || true
     sleep 14; clear_overlays || true
     dump
+    if ! grep -q 'EditText' /tmp/ui.xml; then
+      log "products_sheet $1: لسه مفيش خانة — محاولة تانية للوصول للدليل"
+      tapscroll "Products directory" "دليل المنتجات" >/dev/null 2>&1 || true
+      sleep 12; clear_overlays || true
+      dump
+    fi
   fi
   grep -q 'EditText' /tmp/ui.xml \
     || hard_fail "$1" "مش على دليل المنتجات — مفيش خانة بحث في الشجرة بعد إعادة الفتح"
