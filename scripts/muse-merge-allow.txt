@@ -937,3 +937,6 @@ app/src/main/java/eg/rafeeq/app/i18n/ProTravelChrome.kt  # نص تحويل ال�
 app/src/main/java/eg/rafeeq/app/i18n/TransitServicesChrome.kt  # ترجمة وصف فاضي/محجوز وتلميح الوقت والتنبيهين في رحلة المترو والقطار؛ لا تغيير للداتا والأسعار
 app/src/main/java/eg/rafeeq/app/transit/ui/LiveSeatsCards.kt  # صيغة مدة الأتوبيس بالإنجليزي؛ نفس حساب الدقايق ونفس النص العربي
 app/src/test/java/eg/rafeeq/app/transit/NativeEnglishDisplayTest.kt  # اختبارات جديدة للعرض الفعلي على النيتف؛ لا تعديل لاختبارات المقارنة القديمة
+app/src/main/java/eg/rafeeq/app/i18n/TransitServicesChrome.kt  # ٦ مفاتيح عامة للورقة كانت ماشية للقاموس من ثوابت، وصلنا الترجمة الموجودة في الويب من غير تغيير بيانات خدمة أو ورق
+app/src/main/java/eg/rafeeq/app/worship/ui/MushafScreen.kt  # «مكية/مدنية» أوصاف لمكان نزول السورة مترجمة أصلًا؛ وصلناها بالقاموس وسيبنا اسم السورة بالعربي
+app/src/test/java/eg/rafeeq/app/transit/NativeEnglishDisplayTest.kt  # اختبار جديد للمفاتيح غير المباشرة من الورق والصيام وقراءة اختيار المذهب بعد تغيير اللغة
