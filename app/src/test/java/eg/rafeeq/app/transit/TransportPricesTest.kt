@@ -75,7 +75,9 @@ class TransportPricesTest {
         assertEquals(100, d20.rowGap)
         // 20 Dec has no origin labels in this fixture, so it is not offered as a pickable day even when complete.
         assertTrue(!d20.labelled)
-        assertTrue(!idx.trainDayComplete("2026-12-20"))
+        // trainDayComplete() was removed: no caller, and its fallback answered «complete» for an index with no
+        // data at all. The day's own flag is the answer, and it is read from the set.
+        assertTrue(!d20.complete)
         // No recorded clock means no clock, not a time borrowed from the date.
         assertEquals("", idx.trainSet("2026-12-19")!!.fetchedTo)
         assertEquals("2026-12-20T00:53+02:00", d20.fetchedTo)

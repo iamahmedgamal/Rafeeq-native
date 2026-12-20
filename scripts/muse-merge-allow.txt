@@ -586,3 +586,5 @@ app/src/main/java/eg/rafeeq/app/products/ui/ProductSheet.kt  # قرار main: م
 app/src/main/java/eg/rafeeq/app/i18n/ProductsSearchAssistantChrome.kt  # نص السطر الجديد بالعربي والإنجليزي
 .github/workflows/screens.yml  # مراحل مقسومة: night1/2 · sheets1/2 · mushaf1/2 — كل مرحلة جوّه الـ١٥ دقيقة
 app/src/main/java/eg/rafeeq/app/share/ShareCardImage.kt  # بند ١٠: خلفية زر المشاركة بقت actionSoft — 1.09:1 كانت مستحيلة
+app/src/main/java/eg/rafeeq/app/transit/TransportPrices.kt  # مسح trainDayComplete — صفر نداءات وfallback مقلوب
+app/src/test/java/eg/rafeeq/app/transit/TransportPricesTest.kt  # التست بقى يقرا علم اليوم من المجموعة

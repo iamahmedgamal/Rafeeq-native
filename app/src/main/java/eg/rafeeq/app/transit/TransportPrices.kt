@@ -116,8 +116,6 @@ object TransportPrices {
         /** The days a picker may offer: complete, and with every file naming its origin. */
         fun trainDatesPickable(): List<String> = trainSets.filter { it.complete && it.labelled }.map { it.date }
 
-        /** A day whose files do not add up is shown as incomplete, never as a complete day with a hole in it. */
-        fun trainDayComplete(date: String): Boolean = trainSet(date)?.complete ?: trainSets.isEmpty()
     }
 
     /** Legacy `kind==='train'?'train':'bus'`. */
