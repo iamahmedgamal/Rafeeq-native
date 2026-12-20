@@ -1,6 +1,7 @@
 package eg.rafeeq.app.lanes
 
 import eg.rafeeq.app.i18n.HomeProfileChrome
+import eg.rafeeq.app.i18n.TransitServicesChrome
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.background
@@ -90,9 +91,9 @@ object EmergencyLane : LaneEntry {
             }
         }
 
-        ScreenScaffold("الطوارئ", nav) {
+        ScreenScaffold(TransitServicesChrome.tr("الطوارئ"), nav) {
             Text(
-                "اضغط على الرقم للاتصال على طول.",
+                TransitServicesChrome.tr("اضغط على الرقم للاتصال على طول."),
                 fontSize = RafeeqType.caption,
                 fontWeight = FontWeight.Medium,
                 color = p.mutedText,
@@ -178,7 +179,7 @@ object EmergencyLane : LaneEntry {
                 }
             }
             Text(
-                "الأرقام من صفحات الجهات الرسمية، اتراجعت 8 ديسمبر 2026.",
+                TransitServicesChrome.tr("الأرقام من صفحات الجهات الرسمية، اتراجعت 8 ديسمبر 2026."),
                 fontSize = RafeeqType.caption,
                 color = p.mutedText,
                 modifier = Modifier.padding(top = RafeeqSpacing.xs),

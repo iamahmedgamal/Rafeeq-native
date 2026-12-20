@@ -782,6 +782,7 @@ object HomeProfileChrome {
         "{h} ساعة" to "{h} hours",
         "{h} و{n}" to "{h} and {n}",
         "{h} و {n}" to "{h} and {n}",
+        "فريق رفيق" to "Rafeeq team",
     )
 
     fun tr(ar: String, values: Map<String, Any?> = emptyMap()): String {

@@ -20,10 +20,12 @@ private fun JMap.s(k: String) = T.strOr(this[k])
             T.jmaps(s1["routes"]).forEach { r -> Inner {
                 val to = r.s("to")
                 Bold(TransitServicesChrome.tr("القاهرة ← {to}", mapOf("to" to (ROUTE_AR[to] ?: to))), 12)
-                Muted("${r.s("trips")} نتيجة في العينة (بتتعد لكل نقطة ركوب، مش عدد الأتوبيسات)، من ${r.s("firstDeparture")} إلى ${r.s("lastDeparture")} · ${egp(r["priceMinEgp"], r["priceMaxEgp"])}")
+                Muted(TransitServicesChrome.tr("{trips} نتيجة في العينة (بتتعد لكل نقطة ركوب، مش عدد الأتوبيسات)، من {first} إلى {last} · {fare}",
+                    mapOf("trips" to r.s("trips"), "first" to r.s("firstDeparture"), "last" to r.s("lastDeparture"), "fare" to egp(r["priceMinEgp"], r["priceMaxEgp"]))))
                 T.jmaps(s24["routes"]).firstOrNull { it["to"] == to }?.let { d ->
                     val m = T.jmap(s24["meta"])
-                    Muted("قراءة تانية يوم ${DateFormat.dmy(T.strOr(m["travelDate"]))}: ${d.s("rides")} رحلة، من ${d.s("firstDeparture")} إلى ${d.s("lastDeparture")} · ${egp(d["priceMinEgp"], d["priceMaxEgp"])}. عينة يوم واحد، مش سعر ثابت.")
+                    Muted(TransitServicesChrome.tr("قراءة تانية يوم {date}: {rides} رحلة، من {first} إلى {last} · {fare}. عينة يوم واحد، مش سعر ثابت.",
+                        mapOf("date" to DateFormat.dmy(T.strOr(m["travelDate"])), "rides" to d.s("rides"), "first" to d.s("firstDeparture"), "last" to d.s("lastDeparture"), "fare" to egp(d["priceMinEgp"], d["priceMaxEgp"]))))
                 }
             } }
             SmallButton(TransitServicesChrome.tr("موقع سوبر جيت الرسمي للحجز"), { uri.openUri("https://superjet.com.eg") })

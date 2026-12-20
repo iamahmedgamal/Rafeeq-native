@@ -940,3 +940,10 @@ app/src/test/java/eg/rafeeq/app/transit/NativeEnglishDisplayTest.kt  # اختب�
 app/src/main/java/eg/rafeeq/app/i18n/TransitServicesChrome.kt  # ٦ مفاتيح عامة للورقة كانت ماشية للقاموس من ثوابت، وصلنا الترجمة الموجودة في الويب من غير تغيير بيانات خدمة أو ورق
 app/src/main/java/eg/rafeeq/app/worship/ui/MushafScreen.kt  # «مكية/مدنية» أوصاف لمكان نزول السورة مترجمة أصلًا؛ وصلناها بالقاموس وسيبنا اسم السورة بالعربي
 app/src/test/java/eg/rafeeq/app/transit/NativeEnglishDisplayTest.kt  # اختبار جديد للمفاتيح غير المباشرة من الورق والصيام وقراءة اختيار المذهب بعد تغيير اللغة
+app/src/main/java/eg/rafeeq/app/goals/ui/GoalsScreen.kt  # ترجمة عنوان الأهداف والفلاتر وتحذير القراءة عن طريق مفاتيح مصروفات موجودة؛ النص العربي زي ما هو
+app/src/main/java/eg/rafeeq/app/i18n/HomeProfileChrome.kt  # ترجمة وسم فريق رفيق في المحادثة؛ اكتشفه فحص فرعي if في كود النيتف
+app/src/main/java/eg/rafeeq/app/i18n/TransitServicesChrome.kt  # ٢٦ مفتاح خرجوا من استدعاءات عرض فعلية زائد قالبين لعينة سوبر جيت؛ مفيش مزامنة عمياء لقاموس الويب
+app/src/main/java/eg/rafeeq/app/inbox/InboxScreen.kt  # عنوان الإشعارات يمر على القاموس الموجود بدل عربي مباشر
+app/src/main/java/eg/rafeeq/app/lanes/EmergencyLane.kt  # وصل عنوان الطوارئ وتلميح الاتصال ومصدر الأرقام بالقاموس؛ الأرقام ومسارات الاتصال كما هي، لا تعديل للخدمات الصحية
+app/src/main/java/eg/rafeeq/app/share/ShareCardImage.kt  # حالتا تجهيز وفشل كارت المشاركة تمران بالقاموس؛ لا تعديل لبيانات أو سلوك المشاركة
+app/src/main/java/eg/rafeeq/app/transit/ui/SuperJetSample.kt  # قالبان للعينة التاريخية يترجمان من القاموس؛ مواعيد وأسعار وروابط العينة كما هي
