@@ -6,10 +6,13 @@ package eg.rafeeq.app.i18n
  * notice. Keyed by the Arabic source string, the same contract as the other *Chrome objects:
  * an untranslated string stays visibly Arabic instead of silently shipping, and the coverage
  * test fails on it. Templates use {name} placeholders filled by [tr] after lookup.
- * Entries: 82.
+ * Entries: 83.
  */
 object LanesChrome {
     val en: Map<String, String> = mapOf(
+        // The upload-failure line from ProfileLane (guard, 20 Dec): the Arabic string shipped without its entry,
+        // so English mode would have shown it Arabic.
+        "مقدرناش نرفع اللي على الموبايل لحسابك. جرّب تاني، وبياناتك زي ما هي." to "We couldn't upload what's on your phone to your account. Try again — your data is unchanged.",
         "حاسبة الفواتير" to "Bill calculator",
         "احسبها قبل ما تدفع" to "Work it out before you pay",
         "اكتب التعريفة والرسوم من فاتورتك؛ رفيق مش بيفترض أسعار من عنده." to "Enter the tariff and fees from your bill; Rafeeq doesn't assume prices of its own.",

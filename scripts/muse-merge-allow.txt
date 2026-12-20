@@ -770,3 +770,4 @@ app/src/main/java/eg/rafeeq/app/goals/ui/GoalsScreen.kt  # رسالة قراءة
 app/src/main/java/eg/rafeeq/app/inbox/Inbox.kt  # رسالة قراءة فاشلة: بتقول إيه اللي حصل وإيه اللي يتعمل، من غير وعد بزرار مش موجود
 app/src/main/java/eg/rafeeq/app/i18n/HomeProfileChrome.kt  # رسالة قراءة فاشلة: بتقول إيه اللي حصل وإيه اللي يتعمل، من غير وعد بزرار مش موجود
 scripts/widgets-proof.sh  # الحالة التالتة: التحقق من غياب الشعار مش من غياب أيقونة المصادر (OFF بياخد مصادره)
+app/src/main/java/eg/rafeeq/app/i18n/LanesChrome.kt  # مفتاح ناقص كان بيمنع الدفع (ProfileLane): الترجمة الإنجليزي لسطر فشل الرفع
