@@ -25,11 +25,13 @@ private fun label(key: String) = TransitServicesChrome.tr(key)
 private fun clock(s: String?) = Regex("""(?<![0-9])(?:[01][0-9]|2[0-3]):[0-5][0-9]""")
     .find(s.orEmpty())?.value.orEmpty()
 
-private fun CoroutineScope.readSource(block: suspend () -> List<Departure>?) = async {
-    try { withTimeoutOrNull(20000L) { block() } }
+private fun CoroutineScope.readSource(timeoutMs: Long = 20_000L, block: suspend () -> List<Departure>?) = async {
+    try { withTimeoutOrNull(timeoutMs) { block() } }
     catch (cancelled: CancellationException) { throw cancelled }
     catch (_: Exception) { null }
 }
+
+private val superJetBoard by lazy { BusLiveWiring.superJetEngine({ "" }, { "" }) }
 
 private suspend fun searchDay(ctx: Context, from: String, to: String, date: LocalDate) = coroutineScope {
     val rail = readSource {
@@ -59,7 +61,16 @@ private suspend fun searchDay(ctx: Context, from: String, to: String, date: Loca
         }
     }
     val repo = BusWiring.repository(ctx)
-    val buses = BusOperators.live().map { provider -> readSource {
+    val superJet = readSource(60_000L) {
+        val board = superJetBoard.board(BusOperatorIds.SUPERJET, from, to, date)
+        if (board.freshness != eg.rafeeq.app.transit.liveseats.LiveFreshness.LIVE) return@readSource null
+        val fresh = java.time.Duration.between(board.fetchedAt, java.time.Instant.now()).seconds in 0..120
+        board.trips.map { trip -> Departure("سوبر جيت", trip.fromName.ifBlank { from }, trip.toName.ifBlank { to },
+            clock(trip.departAt), null, trip.fareEgp?.takeIf { fresh && it.isFinite() && it > 0 },
+            trip.seatsLeft?.takeIf { fresh && it >= 0 }, trip.bookingUrl ?: board.bookingUrl.orEmpty(),
+            board.fetchedAt.atZone(cairoZone).toLocalDateTime().withNano(0).toString()) }
+    }
+    val buses = BusOperators.live().filter { it.descriptor.id != BusOperatorIds.SUPERJET }.map { provider -> readSource {
         val op = provider.descriptor
         val places = (repo.places(op.id) as? BusPlacesResult.Ok)?.places ?: return@readSource null
         val cities = mergeBusPlaces(mapOf(op.id to places))
@@ -67,13 +78,16 @@ private suspend fun searchDay(ctx: Context, from: String, to: String, date: Loca
             val matching = cities.filter { normaliseBusPlaceName(it.displayName) == normaliseBusPlaceName(s) ||
                 it.nameEn?.equals(s, true) == true }
             return matching.singleOrNull() ?: matching.singleOrNull { it.isCity }
+                ?: cities.firstOrNull { it.regionKey == normaliseBusPlaceName(s) }?.let {
+                    UnifiedBusPlace(normaliseBusPlaceName(s), s, null, emptyMap())
+                }
         }
         val a = resolve(from) ?: return@readSource emptyList<Departure>()
         val b = resolve(to) ?: return@readSource emptyList<Departure>()
         if (a.key == b.key) return@readSource emptyList<Departure>()
         val rows = mutableListOf<Departure>()
         var incomplete = false
-        for ((origin, dest) in busPlacePairs(a, b, op.id)) {
+        for ((origin, dest) in BusStationExpansion.pairs(a, b, op.id, places)) {
             val board = repo.board(op.id, origin, dest, date) as? BusBoardState.Live
             if (board == null) { incomplete = true; continue }
             for (trip in board.trips) {
@@ -88,7 +102,7 @@ private suspend fun searchDay(ctx: Context, from: String, to: String, date: Loca
         }
         if (incomplete && rows.isEmpty()) null else rows.distinct()
     } }
-    val groups = listOf(rail.await()) + buses.awaitAll()
+    val groups = listOf(rail.await(), superJet.await()) + buses.awaitAll()
     SearchResult(groups.filterNotNull().flatten(), groups.any { it == null })
 }
 
@@ -127,6 +141,10 @@ internal fun UnifiedDepartures(from: String, to: String, after: Int?) {
                 } else day = LocalDate.now(cairoZone).toString()
             })
         }
+        var now by remember { mutableStateOf(java.time.Instant.now()) }
+        LaunchedEffect(result) {
+            while (result != null) { now = java.time.Instant.now(); delay(1000L) }
+        }
         result?.let { data ->
             val options = listOf("أفضل", "أسرع", "أرخص", "أقرب قيام")
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -156,7 +174,8 @@ internal fun UnifiedDepartures(from: String, to: String, after: Int?) {
                     Body(row.origin + " " + routeArrow() + " " + row.destination)
                     Muted(row.minutes?.let { TransitServicesChrome.tr("{minutes} دقيقة", mapOf("minutes" to it)) } ?: label("المدة غير متاحة"))
                     Body(row.price?.let { TransitServicesChrome.tr("من {price} ج.م", mapOf("price" to java.math.BigDecimal.valueOf(it).stripTrailingZeros().toPlainString())) } ?: label("الأجرة غير متاحة"))
-                    Muted(row.seats?.let { TransitServicesChrome.tr("المقاعد المتاحة وقت القراءة {n}", mapOf("n" to it)) }
+                    val stillFresh = runCatching { java.time.Duration.between(java.time.LocalDateTime.parse(row.readAt).atZone(cairoZone).toInstant(), now).seconds in 0..120 }.getOrDefault(false)
+                    Muted(row.seats?.takeIf { stillFresh }?.let { TransitServicesChrome.tr("المقاعد المتاحة وقت القراءة {n}", mapOf("n" to it)) }
                         ?: label("المقاعد مش متاحة"))
                     Muted(label("وقت القراءة") + " · " + row.readAt.replace('T', ' '))
                     if (row.link.startsWith("https://")) SmallButton(label("موقع الشركة والحجز"), onClick = {
