@@ -2914,6 +2914,44 @@ filler_history_phase() {
   probe filler-history 'لسه مفيش محادثات محفوظة' 20 || log "PROBE FAILED filler-history: empty history not shown"
 }
 
+
+# ============ جولة الحشو ٢: خمس شاشات من غير لقطة (main، 20 Dec) ============
+# كل شاشة بتتفتح من عنصرها في الرئيسية: مربّع بالاسم، أو أيقونة الجرس بوصفها. البروب على نص جوه
+# الشاشة مش على عنوانها، والشجرة بتتحفظ لكل واحدة عشان نص الحشو يتأكد منها قبل أي تعديل.
+open_tile() { # open_tile <ar> [<en>]
+  local i=0
+  dump
+  while [ "$i" -lt 4 ]; do
+    tap "$@" && return 0
+    adb shell input swipe 585 1800 585 1100 300 >/dev/null 2>&1; sleep 2; dump
+    i=$((i+1))
+  done
+  return 1
+}
+
+filler2_phase() {
+  set_lang dark ar
+  local shot tile want how
+  while IFS='|' read -r shot tile want how; do
+    [ -n "${shot:-}" ] || continue
+    restart_home
+    navtab home >/dev/null 2>&1 || true
+    clear_overlays || true
+    sleep 2
+    dump
+    if [ "${how:-tap}" = "desc" ]; then tapdesc "$tile" >/dev/null 2>&1 || true; else open_tile "$tile" || true; fi
+    sleep 4; dump
+    texts > "$OUT/$shot-tree.txt" 2>/dev/null || true
+    probe "$shot" "$want" 12 || log "PROBE FAILED $shot: الشاشة مافتحتش بالنص المتوقع"
+  done <<'LIST'
+filler2-goals|أهدافك|أهدافك وإنجازاتك|tap
+filler2-emergency|الطوارئ|اضغط على الرقم|tap
+filler2-schools|مدارس ولادك|بوابات|tap
+filler2-inbox|الإشعارات|الإشعارات|desc
+filler2-offices|دليل المكاتب|عناوين وتليفونات|tap
+LIST
+  log "filler2 done"
+}
 case "${PHASE:-all}" in
   day) day_phase ;;
   mushaf) mushaf_phase ;;
@@ -2949,6 +2987,7 @@ case "${PHASE:-all}" in
   navaccount) navaccount_phase ;;
   filler) filler_phase ;;
   filler-history) filler_history_phase ;;
+  filler2) filler2_phase ;;
   srcsheet) srcsheet_phase ;;
   pstates) pstates_phase ;;
   pstates2) pstates2_phase ;;
