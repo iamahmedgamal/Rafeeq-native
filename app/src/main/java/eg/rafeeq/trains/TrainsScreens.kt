@@ -39,6 +39,8 @@ import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Icon
+import androidx.compose.material3.Surface
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SelectableDates
@@ -656,21 +658,25 @@ fun TrainsSearchCard(
             // each one opens its own sheet. The two date chips that used to sit beside the picker are now the
             // date sheet's shortcuts, so the card carries one row of values instead of a row of chips plus two
             // text buttons.
+            // Review, 20 Dec (item 3): the three chips measured 48dp / 54dp / 54dp, because a label that wraps to
+            // two lines made its chip taller than the one beside it. IntrinsicSize.Min on the row and
+            // fillMaxHeight on each chip gives all three the tallest chip's height, so the row is level whatever
+            // its labels wrap to — the same rule the LRT chips follow.
             Row(
-                Modifier.fillMaxWidth(),
+                Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min),
                 horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 ValueChip(
                     text = eg.rafeeq.app.transit.DateFormat.travelDay(date, LocalDate.now(CAIRO_ZONE)),
                     onClick = { showDatePicker = true },
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
                 )
                 ValueChip(
                     text = dayPart?.let { TransitServicesChrome.tr(it.labelAr) }
                         ?: DepartAfterText.label(departAfter) { ltr(formatMinutesOfDay(it)) },
                     onClick = { showTimePicker = true },
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
                     muted = dayPart == null && departAfter == null,
                 )
                 ValueChip(
@@ -680,7 +686,7 @@ fun TrainsSearchCard(
                         TrainSort.CHEAPEST -> TransitServicesChrome.tr("الأرخص")
                     },
                     onClick = { showSortSheet = true },
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).fillMaxHeight(),
                 )
             }
             // Item 5 (Muse, 20 Dec): full card width, 50dp tall, 10dp above it, inside the card.
@@ -938,6 +944,16 @@ fun StationPickerRow(label: String, station: EnrStation?, onPick: (EnrStation) -
         // One row shape with the label inside it, as the metro and LRT pickers draw it (main, 19 Dec): the label
         // above the field made the trains card a second shape for the same choice. The value and the map action
         // are unchanged; only the label moved into the row.
+        // Review, 20 Dec (item 4): the trains field carried its label INSIDE the box while the metro and LRT
+        // fields carry it above, so one component had two shapes across three tabs. The label is above the field
+        // now, exactly as TransitSelectField draws it — same size, same muted colour, same 4dp gap.
+        Text(
+            label,
+            fontSize = 12.sp,
+            lineHeight = 16.sp,
+            color = p.mutedText,
+            modifier = Modifier.padding(bottom = 4.dp),
+        )
         Box(
             Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(RoundedCornerShape(12.dp))
                 .background(p.actionSoft)
@@ -947,26 +963,44 @@ fun StationPickerRow(label: String, station: EnrStation?, onPick: (EnrStation) -
             // The field sits on [actionSoft], which follows the theme now (light mint / #1E4149), so the value
             // takes [actionSoftText] — dark nile on light, paper on dark — instead of a fixed ink that only read
             // on one of them.
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(label, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.mutedText, maxLines = 1)
-                Spacer(Modifier.size(8.dp))
-                Text(station?.displayName() ?: TransitServicesChrome.tr("اختار محطة"), color = p.actionSoftText, fontWeight = FontWeight.Bold, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-            }
+            Text(station?.displayName() ?: TransitServicesChrome.tr("اختار محطة"), color = p.actionSoftText, fontWeight = FontWeight.Bold, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth())
         }
         // Review, 20 Dec (item 17): the map action was a bordered 46dp button wedged inside a 61dp field, so an
         // input carried a control. It is its own 48dp line under the field now — a plain brand-coloured link,
         // no button chrome, no second direction row (that is what pushed «اعرض القطارات» below the fold in the
         // 16 Dec review).
         if (onDirections != null) {
-            Text(
-                TransitServicesChrome.tr("الخريطة"),
-                color = p.brandText, fontWeight = FontWeight.Bold,
-                fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
-                maxLines = 1,
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                    .clickable(role = androidx.compose.ui.semantics.Role.Button) { onDirections() }
-                    .padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.xs),
-            )
+            // Review, 20 Dec (item 2): out of the field was right, but it became bare 47×14dp text with nothing
+            // saying it can be pressed. It is a bordered chip again — 48dp target, brand border and label, a map
+            // glyph — on its own line under the field, so it reads as a control without living inside the input.
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Start) {
+                Surface(
+                    onClick = onDirections,
+                    modifier = Modifier.heightIn(min = 48.dp).semantics(mergeDescendants = true) {},
+                    shape = RoundedCornerShape(12.dp),
+                    color = p.mintWash,
+                    border = BorderStroke(1.dp, p.brandText),
+                ) {
+                    Row(
+                        Modifier.padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.xs),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        Icon(
+                            painterResource(R.drawable.lucide_map),
+                            contentDescription = null,
+                            tint = p.brandText,
+                            modifier = Modifier.size(16.dp),
+                        )
+                        Text(
+                            TransitServicesChrome.tr("الخريطة"),
+                            color = p.brandText, fontWeight = FontWeight.Bold,
+                            fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                            maxLines = 1,
+                        )
+                    }
+                }
+            }
         }
         if (expanded) {
             Column(Modifier.padding(top = RafeeqSpacing.xs)) {
