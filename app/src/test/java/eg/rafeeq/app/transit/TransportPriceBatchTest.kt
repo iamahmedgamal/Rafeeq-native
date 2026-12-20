@@ -204,7 +204,9 @@ class TransportPriceBatchTest {
     @Test fun theSnapshotKeyFollowsTheIndexBytes() {
         val a = TransportPriceBatch.key(indexText)
         assertEquals(a, TransportPriceBatch.key(indexText))
-        val changed = indexText.replace("\"2026-12-09\"", "\"2026-12-10\"")
+        // The anchor is a key the index always carries, not a travel date: this test used to flip "2026-12-09" and
+        // that day left the bundle, so the substitution stopped happening and the test failed on data, not on code.
+        val changed = indexText.replace("\"buses\"", "\"buses_\"")
         assertTrue(changed != indexText)
         assertTrue(TransportPriceBatch.key(changed) != a)
     }
