@@ -50,7 +50,7 @@ class TransportPriceBatchTest {
             "buses": { "travelDate": "2026-12-19", "fetchedAt": "2026-12-18" },
             "trains": { "travelDate": "$trainTravelDate", "fetchedAt": "2026-12-18" }
           } },
-          "trains": { "total": $trainsTotal, "origins": [ { "origin": "ابوتشت", "file": "train-01.json", "rows": 2${if (trainSha.isEmpty()) "" else ", \"sha256\": \"$trainSha\""} } ] },
+          "trains": { "total": $trainsTotal, "origins": [ { "origin": "ابوتشت", "file": "train-1221-01.json", "rows": 2${if (trainSha.isEmpty()) "" else ", \"sha256\": \"$trainSha\""} } ] },
           "buses": {
             "dates": ["$busSetKey"],
             "total": $topBusTotal,
