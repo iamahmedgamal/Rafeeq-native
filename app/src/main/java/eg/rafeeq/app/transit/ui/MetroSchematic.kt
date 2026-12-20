@@ -172,7 +172,7 @@ private fun StationStop(name: String, colour: Color, interchange: Boolean, onCli
                 Modifier.size(10.dp)
                     .clip(CircleShape)
                     .background(if (interchange) p.paper else colour)
-                    .border(width = if (interchange) 2.5.dp else 0.dp, color = if (interchange) p.brandText else colour, shape = CircleShape),
+                    .border(width = if (interchange) 2.5.dp else 0.dp, color = colour, shape = CircleShape),
             )
         }
         Spacer(Modifier.height(4.dp))
@@ -181,7 +181,10 @@ private fun StationStop(name: String, colour: Color, interchange: Boolean, onCli
             fontSize = 12.sp,
             lineHeight = 15.sp,
             textAlign = TextAlign.Center,
-            color = if (interchange) p.brandText else p.nile,
+            // Muse, 20 Dec: an interchange is read by the ring, and a station carries the colour of the line it is
+            // drawn on — «الجيزة» was a red ring beside a green name, two colours for one station. Both now take
+            // the line's own colour; the ring alone says «interchange».
+            color = colour,
             fontWeight = if (interchange) FontWeight.Bold else FontWeight.Medium,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
