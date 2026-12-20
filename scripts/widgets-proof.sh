@@ -2892,6 +2892,46 @@ filler_phase() {
   log "filler done"
 }
 
+# ============ جولة الحشو ٢: خمس شاشات من غير لقطة (main، 20 Dec) ============
+# كل شاشة بتتفتح من مربّعها في الرئيسية بالاسم. البروب على نص جوه الشاشة مش على عنوانها، عشان
+# اللقطة تبقى دليل إن الشاشة وصلت فعلًا؛ والشجرة بتتحفظ لكل واحدة عشان نص الحشو يتأكد منها.
+open_tile() { # open_tile <ar> [<en>]
+  local i=0
+  dump
+  while [ "$i" -lt 4 ]; do
+    tap "$@" && return 0
+    adb shell input swipe 585 1800 585 1100 300 >/dev/null 2>&1; sleep 2; dump
+    i=$((i+1))
+  done
+  return 1
+}
+
+filler2_phase() {
+  set_lang dark ar
+  local shot tile want
+  while IFS='|' read -r shot tile want; do
+    [ -n "${shot:-}" ] || continue
+    restart_home
+    navtab home >/dev/null 2>&1 || true
+    clear_overlays || true
+    sleep 2
+    if open_tile "$tile"; then
+      sleep 4; dump
+      texts > "$OUT/$shot-tree.txt" 2>/dev/null || true
+      probe "$shot" "$want" 15 || log "PROBE FAILED $shot: الشاشة مافتحتش بالنص المتوقع"
+    else
+      log "PROBE FAILED $shot: مربّع «$tile» مش موجود في الرئيسية"
+    fi
+  done <<'LIST'
+filler2-goals|أهدافك|أهدافك وإنجازاتك
+filler2-emergency|الطوارئ|اضغط على الرقم
+filler2-products|دليل المنتجات|ابحث بالاسم أو الباركود
+filler2-offices|دليل المكاتب|عناوين وتليفونات
+filler2-schools|مدارس ولادك|بوابات
+LIST
+  log "filler2 done"
+}
+
 case "${PHASE:-all}" in
   day) day_phase ;;
   mushaf) mushaf_phase ;;
