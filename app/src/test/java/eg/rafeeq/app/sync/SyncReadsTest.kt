@@ -32,6 +32,7 @@ class SyncReadsTest {
         var metaReads = 0
         var metaWrites = 0
         var downloads = 0
+        var lastStamps: Map<String, Long>? = null
         override val available: Boolean = true
         override val currentUid: String = "uid-1"
         override suspend fun download(docId: String, expectedUid: String): SyncEnvelope? {
@@ -43,8 +44,9 @@ class SyncReadsTest {
             metaReads += 1
             return stamps
         }
-        override suspend fun writeMeta(docId: String, updatedAt: Long, expectedUid: String): Boolean {
+        override suspend fun writeMeta(stamps: Map<String, Long>, expectedUid: String): Boolean {
             metaWrites += 1
+            lastStamps = stamps
             return true
         }
     }
@@ -70,6 +72,7 @@ class SyncReadsTest {
 
         assertEquals("one read for the index", 1, backend.metaReads)
         assertEquals("no document read when the index says nothing changed", 0, backend.downloads)
+        assertEquals("and no index write when nothing moved", 0, backend.metaWrites)
         assertEquals(SyncDocs.ALL.size, report.outcomes.size)
         assertTrue(report.outcomes.values.none { it == SyncAction.DOWNLOADED })
     }
@@ -100,6 +103,9 @@ class SyncReadsTest {
 
         assertEquals(1, backend.metaReads)
         assertEquals("no index: every document is read once, exactly as before", SyncDocs.ALL.size, backend.downloads)
-        assertEquals("the index is built so the next pass costs one read", SyncDocs.ALL.size, backend.metaWrites)
+        // One write for the whole index, not one per document: the index is an envelope like every other document,
+        // so a per-document write would cost nine writes and nine rule checks for the same information.
+        assertEquals("the index is built in one write so the next pass costs one read", 1, backend.metaWrites)
+        assertEquals(SyncDocs.ALL.toSet(), backend.lastStamps?.keys)
     }
 }

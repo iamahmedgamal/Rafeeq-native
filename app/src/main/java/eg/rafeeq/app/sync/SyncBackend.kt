@@ -36,8 +36,12 @@ interface SyncBackend {
      */
     suspend fun meta(expectedUid: String): Map<String, Long>? = null
 
-    /** Records that [docId] changed at [updatedAt]. A write, not a read. */
-    suspend fun writeMeta(docId: String, updatedAt: Long, expectedUid: String): Boolean = false
+    /**
+     * Records the stamps of every document this pass touched, as one write. The index is an envelope like every
+     * other document - `{v, updatedAt, payload}` - with the id-to-millis map as its payload string, so the
+     * deployed Firestore rule accepts it without a special case and neither build has to know a second shape.
+     */
+    suspend fun writeMeta(stamps: Map<String, Long>, expectedUid: String): Boolean = false
 }
 
 /** No backend: signed out, or a build without google-services.json. Everything no-ops. */
@@ -47,7 +51,7 @@ object NoSyncBackend : SyncBackend {
     override suspend fun download(docId: String, expectedUid: String): SyncEnvelope? = null
     override suspend fun upload(docId: String, envelope: SyncEnvelope, expectedUid: String): Boolean = false
     override suspend fun meta(expectedUid: String): Map<String, Long>? = null
-    override suspend fun writeMeta(docId: String, updatedAt: Long, expectedUid: String): Boolean = false
+    override suspend fun writeMeta(stamps: Map<String, Long>, expectedUid: String): Boolean = false
 }
 
 class FirestoreSyncBackend(
@@ -80,16 +84,29 @@ class FirestoreSyncBackend(
         return try {
             val snap = metaRef(uid).get().await()
             if (!snap.exists()) return null
-            SyncDocs.ALL.mapNotNull { id -> snap.getLong(id)?.let { id to it } }.toMap()
+            // The index carries the same envelope as every other document; the map is its payload string.
+            val text = snap.getString("payload") ?: return null
+            val root = eg.rafeeq.app.expenses.Json.asObject(eg.rafeeq.app.expenses.Json.parse(text)) ?: return null
+            SyncDocs.ALL.mapNotNull { id ->
+                eg.rafeeq.app.expenses.Json.number(root[id])?.let { id to it.toLong() }
+            }.toMap()
         } catch (e: Exception) {
             null
         }
     }
 
-    override suspend fun writeMeta(docId: String, updatedAt: Long, expectedUid: String): Boolean {
+    override suspend fun writeMeta(stamps: Map<String, Long>, expectedUid: String): Boolean {
         val uid = currentUid?.takeIf { it == expectedUid } ?: return false
+        if (stamps.isEmpty()) return true
         return try {
-            metaRef(uid).set(mapOf(docId to updatedAt), com.google.firebase.firestore.SetOptions.merge()).await()
+            val payload = eg.rafeeq.app.expenses.Json.write(LinkedHashMap<String, Any?>(stamps))
+            metaRef(uid).set(
+                mapOf(
+                    "v" to SyncDocs.SCHEMA_VERSION,
+                    "updatedAt" to System.currentTimeMillis(),
+                    "payload" to payload
+                )
+            ).await()
             true
         } catch (e: Exception) {
             false

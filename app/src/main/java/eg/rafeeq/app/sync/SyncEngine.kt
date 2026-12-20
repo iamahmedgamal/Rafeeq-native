@@ -103,20 +103,18 @@ class SyncEngine(
         // Null index = an account that has never written one: read every document once, as before, then write it.
         val remoteStamps = try { backend.meta(uid) } catch (e: Exception) { null }
         val outcomes = LinkedHashMap<String, SyncAction>()
+        // What the index should say after this pass: the stamps it already had, plus every document this pass
+        // uploaded or downloaded. One meta write for the whole pass, and none when nothing moved.
+        val stamps = LinkedHashMap<String, Long>(remoteStamps ?: emptyMap())
         for (docId in SyncDocs.ALL) {
             if (backend.currentUid != uid) {
                 outcomes[docId] = SyncAction.UNAVAILABLE
                 continue
             }
-            outcomes[docId] = syncDoc(docId, uid, remoteStamps?.get(docId))
+            outcomes[docId] = syncDoc(docId, uid, remoteStamps?.get(docId), stamps)
         }
-        if (remoteStamps == null) {
-            // Build the index from what this pass saw, so the next pass costs one read instead of nine.
-            val states = SyncMeta.load(store)
-            for (docId in SyncDocs.ALL) {
-                val stamp = states[docId]?.lastDownloadedAt ?: 0L
-                if (stamp > 0L) runCatching { backend.writeMeta(docId, stamp, uid) }
-            }
+        if (stamps.isNotEmpty() && stamps != remoteStamps) {
+            runCatching { backend.writeMeta(stamps, uid) }
         }
         val report = SyncReport(outcomes, conflicts = passConflicts.toList())
         passConflicts.clear()
@@ -147,7 +145,12 @@ class SyncEngine(
         scope.coroutineContext[Job]?.cancel()
     }
 
-    private suspend fun syncDoc(docId: String, uid: String, remoteStamp: Long? = null): SyncAction {
+    private suspend fun syncDoc(
+        docId: String,
+        uid: String,
+        remoteStamp: Long? = null,
+        stamps: MutableMap<String, Long> = LinkedHashMap()
+    ): SyncAction {
         val state = SyncMeta.load(store)[docId] ?: DocSyncState()
         val localPayload = try {
             SyncPayloads.build(docId, store, vaultDocs)
@@ -227,7 +230,7 @@ class SyncEngine(
         val localHash = sha256Hex(localPayload)
         if (remote == null) {
             if (state.lastUploadedHash != localHash) {
-                return if (upload(docId, localPayload, uid)) {
+                return if (upload(docId, localPayload, uid, stamps)) {
                     markUploaded(docId, localHash)
                     SyncAction.UPLOADED
                 } else {
@@ -239,7 +242,7 @@ class SyncEngine(
         }
         if (!state.firstSyncDone) {
             // Both sides hold pre-sync data: the device in hand wins (see class note).
-            return if (upload(docId, localPayload, uid)) {
+            return if (upload(docId, localPayload, uid, stamps)) {
                 markUploaded(docId, localHash)
                 SyncMeta.update(store, docId) { it.copy(firstSyncDone = true) }
                 SyncAction.FIRST_SYNC_LOCAL_WIN
@@ -253,13 +256,14 @@ class SyncEngine(
         ) {
             return if (applyRemote(docId, remote)) {
                 markApplied(docId, remote.updatedAt)
+                stamps[docId] = remote.updatedAt
                 SyncAction.DOWNLOADED
             } else {
                 SyncAction.FAILED
             }
         }
         if (state.lastUploadedHash != localHash && state.localUpdatedAt >= remote.updatedAt) {
-            return if (upload(docId, localPayload, uid)) {
+            return if (upload(docId, localPayload, uid, stamps)) {
                 markUploaded(docId, localHash)
                 SyncAction.UPLOADED
             } else {
@@ -269,7 +273,12 @@ class SyncEngine(
         return SyncAction.UP_TO_DATE
     }
 
-    private suspend fun upload(docId: String, payload: String, uid: String): Boolean {
+    private suspend fun upload(
+        docId: String,
+        payload: String,
+        uid: String,
+        stamps: MutableMap<String, Long> = LinkedHashMap()
+    ): Boolean {
         if (backend.currentUid != uid) return false
         val envelope = SyncEnvelope(updatedAt = clock(), payload = payload)
         val ok = try {
@@ -277,9 +286,9 @@ class SyncEngine(
         } catch (e: Exception) {
             false
         }
-        // The index entry is written after the document, and only when the document landed: a stamp for a write
-        // that failed would hide a real change from every other device.
-        if (ok) runCatching { backend.writeMeta(docId, envelope.updatedAt, uid) }
+        // The stamp is recorded here and written to the index once, after the pass: a stamp for a write that failed
+        // would hide a real change from every other device, so only a landed write adds one.
+        if (ok) stamps[docId] = envelope.updatedAt
         return ok
     }
 
