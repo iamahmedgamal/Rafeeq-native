@@ -79,25 +79,27 @@ class ProductImageLogicTest {
         )
     }
 
-    @Test fun everyShippedPhotoIsUsedAndEveryReferenceExists() {
-        // 168 photos ship; every one is pointed at by a catalogue row, and every row that points at one finds its
-        // file. An orphan file is weight nobody can reach; a reference with no file is a photo the person never sees.
-        val roots = listOf("src/main/assets/data/", "app/src/main/assets/data/")
-        val dir = roots.map { java.io.File(it + "product-images") }.firstOrNull { it.isDirectory }
-        assertNotNull("the bundled product-images folder must exist", dir)
-        val catalogue = roots.map { java.io.File(it + "products.json") }.firstOrNull { it.isFile }
+    @Test fun everyShippedBrandLogoIsUsedAndEveryReferenceExists() {
+        // المواصفة اتغيّرت بقرار main (20 Dec): «حزّم الـ٢٢٧ وشيل الـ١٦٨» — اللوجوهات بقت هي الصورة
+        // اللي بتتعرض، وصور المنتج (١٦٨) اتشالت من الشجرة. الفحص اللي كان بيحرس صور المنتج بقى بيحرس
+        // اللوجوهات بنفس القاعدة: كل ملف متحزم بيشاور عليه صف، وكل صف بيشاور على ملف موجود.
+        // (الملفات اليتيمة وزن محدش بيوصله، والمرجع اللي ملفه مش موجود صورة الشخص ما بيشوفهاش.)
+        val roots = listOf("src/main/assets/", "app/src/main/assets/")
+        val dir = roots.map { java.io.File(it + "brand-logos") }.firstOrNull { it.isDirectory }
+        assertNotNull("the bundled brand-logos folder must exist", dir)
+        val catalogue = roots.map { java.io.File(it + "data/products.json") }.firstOrNull { it.isFile }
         assertNotNull("the bundled products.json must exist", catalogue)
         val referenced = mutableSetOf<String>()
         val items = org.json.JSONObject(catalogue!!.readText()).getJSONArray("items")
         for (i in 0 until items.length()) {
-            val image = items.getJSONObject(i).optString("image")
-            if (!image.contains("/data/product-images/")) continue
-            referenced += ProductImageLogic.bundledPackPhotoPath(ProductLogic.IMAGE_HOST + image) ?: ""
+            val logo = items.getJSONObject(i).optString("logo")
+            if (logo.isBlank()) continue
+            referenced += ProductImageLogic.bundledBrandLogoPath(logo) ?: ""
         }
         referenced.remove("")
+        assertTrue("the catalogue must point at bundled brand logos", referenced.isNotEmpty())
         val files = dir!!.listFiles { f -> f.name.endsWith(".webp") }
-            ?.map { "product-images/" + it.name }?.toSet().orEmpty()
-        assertTrue("the bundle must carry photos", files.isNotEmpty())
+            ?.map { "brand-logos/" + it.name }?.toSet().orEmpty()
         assertEquals("referenced but missing: " + (referenced - files).take(5), emptySet<String>(), referenced - files)
         assertEquals("on disk but never used: " + (files - referenced).take(5), emptySet<String>(), files - referenced)
     }
