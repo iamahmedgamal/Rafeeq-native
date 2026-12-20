@@ -162,7 +162,6 @@ fun AskRafeeqSheet(
                     if (chats.isEmpty()) Column(Modifier.fillMaxWidth().padding(horizontal = RafeeqSpacing.lg, vertical = 32.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
                         Box(Modifier.size(44.dp).background(if (dark) p.night else p.paper, RoundedCornerShape(16.dp)), contentAlignment = Alignment.Center) { Icon(painterResource(R.drawable.lucide_history), null, Modifier.size(20.dp), tint = if (dark) p.mint else p.brand) }
                         Text(ProductsSearchAssistantChrome.tr("لسه مفيش محادثات محفوظة."), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = if (dark) p.paper else p.nile)
-                        Text(ProductsSearchAssistantChrome.tr("أي سؤال بتسأله هنا بيتحفظ عشان ترجعله بعدين."), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = muted, textAlign = TextAlign.Center)
                     } else LazyColumn(Modifier.weight(1f, fill = false)) {
                         itemsIndexed(chats) { _, c ->
                             Column(Modifier.fillMaxWidth().clickable { chatId = c.id; messages = listOf(welcome) + c.messages; view = "chat" }.padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.md)) {
