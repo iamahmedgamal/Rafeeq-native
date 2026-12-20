@@ -781,6 +781,7 @@ object HomeProfileChrome {
         "{h} ساعات" to "{h} hours",
         "{h} ساعة" to "{h} hours",
         "{h} و{n}" to "{h} and {n}",
+        "{h} و {n}" to "{h} and {n}",
     )
 
     fun tr(ar: String, values: Map<String, Any?> = emptyMap()): String {

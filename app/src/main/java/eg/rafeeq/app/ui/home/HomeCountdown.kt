@@ -32,7 +32,9 @@ object HomeCountdown {
         return when {
             hours == 0L -> minuteWords(rest)
             rest == 0L -> hourWords(hours)
-            else -> HomeProfileChrome.tr("{h} و{n}", mapOf("h" to hourWords(hours), "n" to minuteWords(rest)))
+            else -> // Spaces around the waw: «10 ساعات و44 دقيقة» ran the waw into the digits and the pair read as a
+                // Latin «g» inside the Arabic line (Ahmed's screenshot, 21 Dec).
+                HomeProfileChrome.tr("{h} و {n}", mapOf("h" to hourWords(hours), "n" to minuteWords(rest)))
         }
     }
 

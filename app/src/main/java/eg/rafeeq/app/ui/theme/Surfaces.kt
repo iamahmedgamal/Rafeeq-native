@@ -18,4 +18,7 @@ import androidx.compose.ui.graphics.Color
 @Composable fun rafeeqCard(): Color = cardFill(LocalRafeeq.current, LocalIsDark.current)
 
 /** The pure rule behind [rafeeqCard], so a test can hold it for every theme without Compose. */
-fun cardFill(p: RafeeqPalette, dark: Boolean): Color = if (dark) p.night2 else p.paper
+fun cardFill(p: RafeeqPalette, dark: Boolean): Color =
+    // A card must part from the page: both used to resolve to the same value (#F6F8F5), so the light theme had no
+    // depth at all — the cards were the page (Muse, 21 Dec: paper #F4F7F6, cards white).
+    if (dark) p.night2 else Color.White

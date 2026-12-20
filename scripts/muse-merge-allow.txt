@@ -912,3 +912,7 @@ app/src/main/java/eg/rafeeq/app/products/ProductImageLogic.kt  # isBundledAssetP
 app/src/main/java/eg/rafeeq/app/products/ProductSheetLogic.kt  # سطر التغطية في صفحة المصادر بقى «مالوش حكم = لسه ما قيّمناهوش.» — نفس المعنى بدون كلام دفاعي (main، 21 Dec)
 app/src/main/java/eg/rafeeq/app/i18n/ProductsSearchAssistantChrome.kt  # شيل مفتاح «عدم ظهور منتج كمقاطعة مش معناه إنه مش مقاطعة» — أحمد رافض الجملة، والكود مش بيستخدمها أصلًا
 app/src/main/assets/data/products.json  # ٥٣ صف زيادة بلوجو: مطابقة على اسم المنتج لما البراند مكتوب بصيغة مختلفة (Abu Auf Instant Coffee Gold) — عشان البراند يبقى بشكل واحد
+app/src/main/java/eg/rafeeq/app/ui/theme/Palettes.kt  # خلفية الثيم الأساسي #F4F7F6 بقرار ميوز — كانت #F6F8F5 نفس لون الكارت
+app/src/main/java/eg/rafeeq/app/ui/theme/Surfaces.kt  # الكارت أبيض في الفاتح — كان بيرجع نفس قيمة الخلفية فمفيش عمق
+app/src/main/java/eg/rafeeq/app/ui/home/HomeCountdown.kt  # مسافة حوالين الواو: «10 ساعات و44 دقيقة» كانت بتقرأ «44g»
+app/src/main/java/eg/rafeeq/app/i18n/HomeProfileChrome.kt  # مفتاح القالب الجديد بمسافة
