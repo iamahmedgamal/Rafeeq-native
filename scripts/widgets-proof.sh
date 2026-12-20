@@ -2894,6 +2894,26 @@ filler_phase() {
   log "filler done"
 }
 
+# Open history without sending a message or signing in. Capture only the empty-history state.
+filler_history_phase() {
+  set_lang dark ar
+  restart_home
+  navtab home >/dev/null 2>&1 || true
+  clear_overlays || true
+  dump
+  if ! tapdesc '^اسأل رفيق$'; then
+    log "PROBE FAILED filler-history: assistant button not found"
+    return 0
+  fi
+  sleep 3; dump
+  if ! tapdesc '^المحادثات$'; then
+    texts > "$OUT/filler-history-nav.txt"
+    log "PROBE FAILED filler-history: history button not found"
+    return 0
+  fi
+  probe filler-history 'لسه مفيش محادثات محفوظة' 20 || log "PROBE FAILED filler-history: empty history not shown"
+}
+
 case "${PHASE:-all}" in
   day) day_phase ;;
   mushaf) mushaf_phase ;;
@@ -2928,6 +2948,7 @@ case "${PHASE:-all}" in
   pickhub) pickhub_phase ;;
   navaccount) navaccount_phase ;;
   filler) filler_phase ;;
+  filler-history) filler_history_phase ;;
   srcsheet) srcsheet_phase ;;
   pstates) pstates_phase ;;
   pstates2) pstates2_phase ;;
