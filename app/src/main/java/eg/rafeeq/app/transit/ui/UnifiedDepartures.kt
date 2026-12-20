@@ -186,7 +186,6 @@ internal fun UnifiedDepartures(from: String, to: String, after: Int?) {
                 }
             }
             if (rows.size > limit) SmallButton(label("عرض المزيد"), onClick = { limit += 12 })
-            Bold(label("دليل المسارات المسجّلة"), 14)
         }
     }
 }
