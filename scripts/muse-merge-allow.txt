@@ -576,3 +576,4 @@ app/src/main/java/eg/rafeeq/app/transit/ui/RailCalcTabs.kt  # بند ١٥: اس�
 app/src/main/java/eg/rafeeq/app/transit/TransportPrices.kt  # الاكتمال حساب صافي: صفوف المجموعة ضد صفوف ملفاتها
 app/src/main/java/eg/rafeeq/app/transit/TransitCommunity.kt  # قاعدة أحمد: مفيش رقم أجرة لميكروباص — لا رسمي ولا مقترح
 app/src/main/java/eg/rafeeq/app/transit/busdata/MicrobusFareSuggest.kt  # مسح publicLabelAr — كود ميت بيطبع أجرة ميكروباص مقترحة
+app/src/test/java/eg/rafeeq/app/transit/busdata/FareRuleTest.kt  # القرار اتغيّر: مفيش ليبل علني لأجرة ميكروباص مقترحة

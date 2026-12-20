@@ -56,20 +56,21 @@ class FareRuleTest {
     }
 
     @Test
-    fun `only approved suggestion shows, labelled user-suggested never official`() {
+    fun `a suggested microbus fare has no public label at all`() {
+        // The rule changed by decision (main, Ahmed, 20 Dec): a microbus fare is not published officially, so no
+        // number reaches a screen - not an official one and not a suggested one. The formatter that produced the
+        // suggested label was removed rather than left uncalled, so this test now holds the record and the
+        // suggester's own state instead of a public string that must never exist.
         val base = MicrobusFareSuggestion(
             lineId = "minibus-12", lineLabel = "12", amountEgp = 9.0,
             suggestedByUid = "uid1", suggestedByName = "أحمد",
             createdAtIso = "2026-12-12T10:00:00",
         )
-        assertNull(base.publicLabelAr()) // pending hidden
-        assertNull(base.copy(state = FareReviewState.REJECTED).publicLabelAr())
-        val approved = base.copy(
-            state = FareReviewState.APPROVED, reviewedAtIso = "2026-12-13T09:00:00",
-        ).publicLabelAr()!!
-        assertTrue(approved.contains("9 جنيه"))
-        assertTrue(approved.contains("مقترحة من مستخدم"))
-        assertTrue(approved.contains("مش رسمية"))
-        assertTrue(approved.contains("2026-12-13"))
+        assertEquals(FareReviewState.PENDING, base.state)
+        assertEquals("اقتراحك قيد المراجعة", base.ownStateLabelAr())
+        val approved = base.copy(state = FareReviewState.APPROVED, reviewedAtIso = "2026-12-13T09:00:00")
+        assertEquals(FareReviewState.APPROVED, approved.state)
+        // The amount stays in the record; it is the screen that never shows it.
+        assertEquals(9.0, approved.amountEgp, 0.0)
     }
 }
