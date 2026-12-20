@@ -97,8 +97,6 @@ class FirestoreSuggestionSender(
 
     companion object {
         const val COLLECTION = "suggestions"
-        /** How many of a person's own suggestions the sheet shows. */
-        const val MY_SUGGESTIONS_LIMIT = 50
     }
 }
 
@@ -206,5 +204,10 @@ class FirestoreMySuggestions(
                 points = ((data["points"] as? Map<*, *>)?.get("awarded") as? Number)?.toInt() ?: 0,
             )
         }.sortedByDescending { it.createdAtMs }
+    }
+
+    private companion object {
+        /** How many of a person's own suggestions the sheet shows. */
+        const val MY_SUGGESTIONS_LIMIT = 50
     }
 }
