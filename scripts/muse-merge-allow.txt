@@ -925,3 +925,4 @@ app/src/test/java/eg/rafeeq/app/ThemeChoiceTest.kt  # المواصفة اتغي�
 app/src/test/java/parity/home/HomeCountdownWordsTest.kt  # مسافة حوالين الواو — نفس قرار «44g»
 app/src/main/java/eg/rafeeq/app/pro/ui/ProRequest.kt  # الطلب بيتحمل مبلغ وعملة الوسيلة المختارة — كان دايمًا جنيه والسكرين بيقول $
 app/src/main/java/eg/rafeeq/app/ui/home/HomeScreen.kt  # «مستنداتك» سطر واحد بدون كسر جوّه الكلمة — كانت بتتقسم «مستندات» + «ك»
+app/src/test/java/eg/rafeeq/app/pro/PlanSavingTest.kt  # أرقام «أوفر ٪» على العملتين (١٤/٢٨ جنيه · ١٦/٥٨ دولار) بأرقام main

@@ -207,13 +207,9 @@ fun ManualProBlock(
                                 // The saving is arithmetic on the currency the person is looking at: comparing
                                 // dollar prices against a pound monthly plan showed 58% on the yearly plan instead
                                 // of 28% (main, 21 Dec).
-                                val paypalNow = methodId?.contains("paypal", true) == true
-                                fun amountIn(p: eg.rafeeq.app.pro.ManualPlan): Double =
-                                    if (paypalNow && p.amountUsd > 0) p.amountUsd else p.amount
-                                val monthly = plans.firstOrNull { it.months == 1 && it.currency == pl.currency }
-                                val saving = if (monthly != null && pl.months > 1 && amountIn(monthly) > 0) {
-                                    ((amountIn(monthly) * pl.months - amountIn(pl)) / (amountIn(monthly) * pl.months) * 100).toInt()
-                                } else 0
+                                val saving = eg.rafeeq.app.pro.ManualPro.savingPercent(
+                                    plans, pl, methodId?.contains("paypal", true) == true,
+                                )
                                 if (saving > 0) {
                                     Surface(shape = RoundedCornerShape(8.dp), color = p.brand.copy(alpha = if (dark) 0.28f else 0.14f)) {
                                         Text(

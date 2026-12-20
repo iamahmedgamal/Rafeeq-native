@@ -145,6 +145,18 @@ object ManualPro {
     )
 
     /**
+     * The «أوفر ٪» number for one plan, computed in the currency the person is looking at: dollars on PayPal,
+     * pounds on InstaPay. Mixing the two compared $10 against a pound monthly plan and printed a number that was
+     * true of neither (main, 21 Dec). Whole percent, truncated.
+     */
+    fun savingPercent(plans: List<ManualPlan>, plan: ManualPlan, paypal: Boolean): Int {
+        fun amountIn(p: ManualPlan) = if (paypal && p.amountUsd > 0) p.amountUsd else p.amount
+        val monthly = plans.firstOrNull { it.months == 1 && it.currency == plan.currency } ?: return 0
+        if (plan.months <= 1 || amountIn(monthly) <= 0) return 0
+        return ((amountIn(monthly) * plan.months - amountIn(plan)) / (amountIn(monthly) * plan.months) * 100).toInt()
+    }
+
+    /**
      * The amounts come from settings/pricing - the document a receipt is checked against, written only by the owner
      * through the API - and not from settings/pro, which used to carry its own copy of the numbers. Two copies of a
      * price is how the dashboard showed one price while the app still said 129. Anything missing or impossible in pricing
