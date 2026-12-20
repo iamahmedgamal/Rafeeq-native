@@ -65,7 +65,7 @@ private const val RECENT_KEY = "rfq_metro_recent"
     var picker by rememberSaveable { mutableStateOf<String?>(null) }
     var mapOpen by rememberSaveable { mutableStateOf(false) }
     var saved by remember { mutableStateOf(TransitModel.loadList(store.get(SAVED_KEY))) }
-    val route = remember(from, to, includeLine4) { if (from.isNotEmpty() && to.isNotEmpty() && from != to) repo.data.solveMetroRoute(from, to, includeLine4) else null }
+    val route = remember(repo, from, to, includeLine4) { if (from.isNotEmpty() && to.isNotEmpty() && from != to) repo.data.solveMetroRoute(from, to, includeLine4) else null }
     LaunchedEffect(route) { if (route != null) store.set(RECENT_KEY, MiniJson.write(TransitModel.recordRecent(TransitModel.loadList(store.get(RECENT_KEY)), from, to))) }
     val uri = LocalUriHandler.current
     Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
@@ -159,13 +159,16 @@ private const val RECENT_KEY = "rfq_metro_recent"
         }
         if (panel == "calc" && route != null) RfCard {
             Bold(TransitServicesChrome.tr("حاسبة تكلفة التذاكر ({from} ← {to})", mapOf("from" to (from), "to" to (to))), 12)
-            listOf(Triple(TransitServicesChrome.tr("الجمهور"), route.fare, 0), Triple(TransitServicesChrome.tr("كبار السن (60–70 سنة)"), TransitModel.seniorFare(route.fare), 1), Triple(TransitServicesChrome.tr("أصحاب الهمم"), 5, 2)).forEach { (lbl, unit, i) ->
+            val tariff = repo.data.evidence.band(route.count)
+            val reduced = tariff?.reduced ?: TransitModel.seniorFare(route.fare)
+            val accessible = tariff?.accessible ?: 5
+            listOf(Triple(TransitServicesChrome.tr("الجمهور"), route.fare, 0), Triple(TransitServicesChrome.tr("كبار السن (60–70 سنة)"), reduced, 1), Triple(TransitServicesChrome.tr("أصحاب الهمم"), accessible, 2)).forEach { (lbl, unit, i) ->
                 val v = when (i) { 0 -> paxReg; 1 -> paxSen; else -> paxDis }
                 fun set(n: Int) { when (i) { 0 -> paxReg = n; 1 -> paxSen = n; else -> paxDis = n } }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Bold(TransitServicesChrome.tr("{label} ({unit} ج)", mapOf("label" to (lbl), "unit" to (unit))), 12, modifier = Modifier.weight(1f), maxLines = 2); Spacer(Modifier.width(6.dp)); Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) { SmallButton("-", { set(maxOf(0, v - 1)) }, modifier = Modifier.semantics { contentDescription = TransitServicesChrome.tr("نقص {label}", mapOf("label" to lbl)) }, enabled = v > 0); Bold("$v", 14); SmallButton("+", { set(minOf(99, v + 1)) }, modifier = Modifier.semantics { contentDescription = TransitServicesChrome.tr("زود {label}", mapOf("label" to lbl)) }, filled = true, enabled = v < 99) } }
             }
-            val total = TransitModel.calcTotal(route.fare, paxReg, paxSen, paxDis)
+            val total = route.fare * paxReg + reduced * paxSen + accessible * paxDis
             // FlowRow, not Row: the long «+ سجل في مصاريف مشاويري» tile
             // squeezed the total into the leftover width; it now wraps
             // under the total when both cannot breathe on one line.
@@ -189,6 +192,10 @@ private const val RECENT_KEY = "rfq_metro_recent"
             var tl by rememberSaveable { mutableStateOf("line1") }
             RfCard {
                         androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) { listOf("line1" to TransitServicesChrome.tr("الخط الأول"), "line2" to TransitServicesChrome.tr("الخط الثاني"), "line3" to TransitServicesChrome.tr("الخط الثالث")).forEach { (k, l) -> TChip(l, tl == k) { tl = k } } }
+                repo.data.evidence.hours(tl)?.let { hours ->
+                    Muted(TransitServicesChrome.tr("أول قطار {first} · نهاية الخدمة {end} · مراجعة {date}",
+                        mapOf("first" to hours.first, "end" to hours.end, "date" to hours.checked)))
+                }
                 val lineStations = repo.metroStations.filter { T.jlist(it["lines"]).contains(tl) }
                 if (lineStations.isEmpty()) Muted(TransitServicesChrome.tr("مفيش محطات محفوظة للخط ده على الجهاز — جرّب خط تاني من فوق."))
                 lineStations.forEach { s ->
@@ -311,7 +318,12 @@ private const val RECENT_KEY = "rfq_metro_recent"
             fontSize = RafeeqType.caption,
             lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
         )
-        Muted(TransitServicesChrome.tr(MetroFare.TIERS_LINE))
+        val bands = listOf(9, 16, 23, 39).mapNotNull { repo.data.evidence.band(it) }
+        if (bands.size == 4) {
+            Muted(bands.joinToString(" · ") {
+                "${it.limit} ${TransitServicesChrome.tr("محطة")} / ${it.regular} ${TransitServicesChrome.tr("ج.م")}"
+            })
+        } else Muted(TransitServicesChrome.tr(MetroFare.TIERS_LINE))
         // The published tiers are documented for the operator's lines (line 3);
         // lines 1/2 have no operator document, so their fare carries a caution
         // instead of an invented source. Line-3-only routes show tiers as-is.
