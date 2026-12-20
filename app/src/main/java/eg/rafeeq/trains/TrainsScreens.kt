@@ -939,7 +939,6 @@ fun StationPickerRow(label: String, station: EnrStation?, onPick: (EnrStation) -
     var expanded by rememberSaveable { mutableStateOf(false) }
     var query by rememberSaveable { mutableStateOf("") }
     val matches = remember(query) { EnrStations.search(query) }
-    val shown = matches.take(8)
     Column {
         // Review, 20 Dec (item 4): the label is above the field, exactly as TransitSelectField draws it — same
         // size, same muted colour, same 4dp gap — so one component no longer has two shapes across three tabs.
@@ -1000,108 +999,103 @@ fun StationPickerRow(label: String, station: EnrStation?, onPick: (EnrStation) -
                 }
             }
         }
+        // Review, 20 Dec (items 15 and 40): the picker was a two-row strip inside the card — «٣٩ محطة» and two
+        // rows, the second cut by the card's edge, with the search field in the card above it. It is a full sheet
+        // now, as the review asked («ملء الشاشة أو ورقة طويلة بالبحث»): the search sits inside it at the top, every
+        // row is a 52dp target, and the whole catalogue is reachable — no take(8), no «كمّل الكتابة عشان تضيّق».
         if (expanded) {
-            Column(Modifier.padding(top = RafeeqSpacing.xs)) {
-                OutlinedTextField(
-                    value = query,
-                    onValueChange = { query = it },
-                    placeholder = { Text(TransitServicesChrome.tr("اكتب اسم المحطة..."), fontSize = RafeeqType.body) },
-                    singleLine = true,
-                    trailingIcon = if (query.isNotEmpty()) {
-                        {
-                            TextButton(onClick = { query = "" }) {
-                                Text(TransitServicesChrome.tr("امسح البحث"), fontWeight = FontWeight.Bold, fontSize = RafeeqType.caption)
-                            }
-                        }
-                    } else null,
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
-                )
-                // Result count is always stated, so a narrowed list never
-                // reads as the whole catalogue.
-                Text(
-                    TransitServicesChrome.tr("{n} {stations}", mapOf("n" to matches.size, "stations" to TransitServicesChrome.tr(eg.rafeeq.app.i18n.ArabicCount.stations(matches.size)))),
-                    fontSize = RafeeqType.caption, color = p.mutedText,
-                    modifier = Modifier.padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.xs),
-                )
-                // The rows used to be a bare Column inside the card, with no cap and no scroll of their
-                // own: with 39 stations the last row was cut in half by the card's edge and there was no
-                // way to reach the rest (shot 44-station-sheet, 19 Dec). They scroll inside a capped box
-                // now, so the card ends where the card ends and every station is reachable.
-                Column(
-                    Modifier.fillMaxWidth().heightIn(max = 240.dp)
-                        .verticalScroll(rememberScrollState()),
-                ) {
-                shown.forEachIndexed { index, candidate ->
-                    val isSelected = candidate.id == station?.id
-                    Row(
-                        Modifier.fillMaxWidth().heightIn(min = 52.dp)
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(if (isSelected) p.selectedFill else Color.Transparent)
-                            .semantics { selected = isSelected }
-                            .clickable { onPick(candidate); expanded = false; query = "" }
-                            .padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.xs),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        if (isSelected) {
-                            // Drawn check, not a text glyph.
-                            Canvas(Modifier.size(16.dp)) {
-                                val w = size.width; val h = size.height; val stroke = 2.dp.toPx()
-                                drawLine(p.selectedText, Offset(w * 0.15f, h * 0.55f), Offset(w * 0.42f, h * 0.82f), stroke, StrokeCap.Round)
-                                drawLine(p.selectedText, Offset(w * 0.42f, h * 0.82f), Offset(w * 0.88f, h * 0.2f), stroke, StrokeCap.Round)
-                            }
-                            Spacer(Modifier.size(RafeeqSpacing.sm))
-                        }
-                        Text(
-                            candidate.displayName(),
-                            color = if (isSelected) p.selectedText else Color.Unspecified,
-                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                            fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body),
-                            maxLines = 1, overflow = TextOverflow.Ellipsis,
-                            modifier = Modifier.weight(1f),
-                        )
-                        // Secondary line: ENR's English name, and nothing else. The number that used to follow it
-                        // (44311 for أبوتشت) is ENR's own internal station code, not a postcode — but 44xxx is the
-                        // Sharqia range and Abu Tisht's real postcode is 83661 in Qena, so a person reading it as a
-                        // postcode would be sent to the wrong governorate. Nothing uses the code: search matches
-                        // the English name and seats are keyed by the 18-digit id. It stays in the catalogue
-                        // (EnrStations), off the screen (main, 20 Dec).
-                        Text(
-                            ltr(candidate.en),
-                            fontSize = RafeeqType.caption, color = p.mutedText, maxLines = 1,
-                        )
-                    }
-                    if (index < shown.lastIndex) {
-                        Box(Modifier.fillMaxWidth().height(1.dp).background(p.dividerLine.copy(alpha = 0.5f)))
-                    }
-                }
-                }
-                if (matches.isEmpty()) {
+            ModalBottomSheet(onDismissRequest = { expanded = false; query = "" }) {
+                Column(Modifier.fillMaxWidth().padding(horizontal = RafeeqSpacing.md)) {
                     Text(
-                        TransitServicesChrome.tr("مفيش نتائج لـ«{query}»", mapOf("query" to query.trim())),
-                        fontSize = RafeeqType.body, color = p.mutedText,
-                        modifier = Modifier.padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.xs),
+                        label,
+                        fontSize = RafeeqType.title,
+                        lineHeight = RafeeqType.lineHeight(RafeeqType.title),
+                        fontWeight = FontWeight.Bold,
+                        color = p.ink,
                     )
+                    Spacer(Modifier.height(RafeeqSpacing.xs))
+                    OutlinedTextField(
+                        value = query,
+                        onValueChange = { query = it },
+                        placeholder = { Text(TransitServicesChrome.tr("اكتب اسم المحطة..."), fontSize = RafeeqType.body) },
+                        singleLine = true,
+                        trailingIcon = if (query.isNotEmpty()) {
+                            {
+                                TextButton(onClick = { query = "" }) {
+                                    Text(TransitServicesChrome.tr("امسح البحث"), fontWeight = FontWeight.Bold, fontSize = RafeeqType.caption)
+                                }
+                            }
+                        } else null,
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+                    )
+                    // Result count is always stated, so a narrowed list never reads as the whole catalogue.
                     Text(
-                        TransitServicesChrome.tr("مفيش محطة بالاسم ده في الحجز الرسمي."),
+                        TransitServicesChrome.tr("{n} {stations}", mapOf("n" to matches.size, "stations" to TransitServicesChrome.tr(eg.rafeeq.app.i18n.ArabicCount.stations(matches.size)))),
                         fontSize = RafeeqType.caption, color = p.mutedText,
-                        modifier = Modifier.padding(horizontal = RafeeqSpacing.sm),
-                    )
-                    TextButton(onClick = { query = "" }) {
-                        Text(TransitServicesChrome.tr("امسح البحث"), fontWeight = FontWeight.Bold)
-                    }
-                } else if (matches.size > shown.size) {
-                    Text(
-                        TransitServicesChrome.tr("{n} {stations} كمان — كمّل الكتابة عشان تضيّق النتيجة.", mapOf("n" to (matches.size - shown.size), "stations" to TransitServicesChrome.tr(eg.rafeeq.app.i18n.ArabicCount.stations(matches.size - shown.size)))),
-                        fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.mutedText,
                         modifier = Modifier.padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.xs),
                     )
+                    if (matches.isEmpty()) {
+                        Text(
+                            TransitServicesChrome.tr("مفيش نتائج لـ«{query}»", mapOf("query" to query.trim())),
+                            fontSize = RafeeqType.body, color = p.mutedText,
+                            modifier = Modifier.padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.xs),
+                        )
+                        Text(
+                            TransitServicesChrome.tr("مفيش محطة بالاسم ده في الحجز الرسمي."),
+                            fontSize = RafeeqType.caption, color = p.mutedText,
+                            modifier = Modifier.padding(horizontal = RafeeqSpacing.sm),
+                        )
+                    } else {
+                        LazyColumn(Modifier.fillMaxWidth().heightIn(max = 520.dp)) {
+                            items(matches, key = { it.id }) { candidate ->
+                                val isSelected = candidate.id == station?.id
+                                Row(
+                                    Modifier.fillMaxWidth().heightIn(min = 52.dp)
+                                        .clip(RoundedCornerShape(10.dp))
+                                        .background(if (isSelected) p.selectedFill else Color.Transparent)
+                                        .semantics { selected = isSelected }
+                                        .clickable { onPick(candidate); expanded = false; query = "" }
+                                        .padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.xs),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    if (isSelected) {
+                                        // Drawn check, not a text glyph.
+                                        Canvas(Modifier.size(16.dp)) {
+                                            val w = size.width; val h = size.height; val stroke = 2.dp.toPx()
+                                            drawLine(p.selectedText, Offset(w * 0.15f, h * 0.55f), Offset(w * 0.42f, h * 0.82f), stroke, StrokeCap.Round)
+                                            drawLine(p.selectedText, Offset(w * 0.42f, h * 0.82f), Offset(w * 0.88f, h * 0.2f), stroke, StrokeCap.Round)
+                                        }
+                                        Spacer(Modifier.size(RafeeqSpacing.sm))
+                                    }
+                                    Text(
+                                        candidate.displayName(),
+                                        color = if (isSelected) p.selectedText else Color.Unspecified,
+                                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                                        fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body),
+                                        maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                    // Secondary line: ENR's English name, and nothing else. The number that used to
+                                    // follow it (44311 for أبوتشت) is ENR's own internal station code, not a postcode
+                                    // — but 44xxx is the Sharqia range and Abu Tisht's real postcode is 83661 in
+                                    // Qena, so a person reading it as a postcode would be sent to the wrong
+                                    // governorate. Nothing uses the code: search matches the English name and seats
+                                    // are keyed by the 18-digit id. It stays in the catalogue (EnrStations), off the
+                                    // screen (main, 20 Dec).
+                                    Text(
+                                        ltr(candidate.en),
+                                        fontSize = RafeeqType.caption, color = p.mutedText, maxLines = 1,
+                                    )
+                                }
+                                Box(Modifier.fillMaxWidth().height(1.dp).background(p.dividerLine.copy(alpha = 0.5f)))
+                            }
+                        }
+                    }
+                    // 96dp bottom clearance inside the sheet itself: the floating Ask button (44dp + 14dp edge
+                    // margin) covered «أسوان» in the 2026-12-17 screenshot; this lets the last rows scroll fully
+                    // clear of it and the tab bar without shifting the whole screen sideways.
+                    Spacer(Modifier.height(96.dp))
                 }
-                // 96dp bottom clearance inside the picker itself: the
-                // floating Ask button (44dp + 14dp edge margin) covered
-                // «أسوان» in the 2026-12-17 screenshot; this lets the last
-                // rows scroll fully clear of it and the tab bar without
-                // shifting the whole screen sideways.
-                Spacer(Modifier.height(96.dp))
             }
         }
     }
