@@ -859,6 +859,8 @@ object TransitServicesChrome {
         "دي مشاوير مفيش لها خط واحد. الإجابات من تجارب مستخدمين اتفق عليها أكتر من تعليق، مش جدول رسمي ومن غير أسعار. اتأكد من الموقف قبل ما تتحرك." to "These are journeys with no single route. The answers come from user experiences agreed on by more than one comment, not an official timetable and with no fares. Check at the terminal before you head out.",
         "دي نتايج من الدليل المحفوظ في التطبيق، مش جدول النهارده: فيه قطارات هنا مش في جدول اليوم اللي فوق، وكل نتيجة بتقول متقراة ليوم كام." to "These results come from the directory saved in the app, not today's timetable: some trains here are not in today's timetable above, and each result says which day it was read for.",
         "ديروط" to "Dayrut",
+        "{minutes} دقيقة بالمترو" to "{minutes} min by metro",
+        "{price} ج.م للمترو" to "{price} EGP for the metro",
         "ذكّرني" to "Remind me",
         "ذكّرني كل يوم 9 الصبح" to "Remind me every day at 9 AM",
         "راجع أقرب مكتب في الدليل" to "Check the nearest office in the directory",

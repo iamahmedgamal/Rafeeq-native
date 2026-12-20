@@ -19,7 +19,11 @@ import java.time.ZoneId
 
 private data class Departure(
     val operator: String, val origin: String, val destination: String, val time: String,
-    val minutes: Int?, val price: Double?, val seats: Int?, val link: String, val readAt: String, val feeder: String? = null
+    val minutes: Int?, val price: Double?, val seats: Int?, val link: String, val readAt: String,
+    val feeder: String? = null,
+    /** The metro leg that reaches the station: its own minutes and its published fare, so a feeder row can show a
+     *  total instead of an empty duration (main, 21 Dec). */
+    val feederMinutes: Int? = null, val feederFare: Int? = null,
 )
 private data class SearchResult(val rows: List<Departure>, val partial: Boolean)
 private val cairoZone = ZoneId.of("Africa/Cairo")
@@ -59,11 +63,20 @@ private suspend fun searchDay(ctx: Context, catalog: TransitRepo, from: String, 
         if (board.date != date || board.from.id != a.id || board.to.id != b.id) return@readSource null
         (board.onSale + board.timetableOnly).filter { it.date == date }.map { t ->
             val current = live.cachedNote == null && t.onSale && t in board.onSale
-            Departure("ENR · " + t.number, a.ar, b.ar, clock(t.departIso), t.durationMin.takeIf { it > 0 && feeder == null },
-                if (current && feeder == null) t.classes.filter { !it.soldOutFlag && it.seatsRemaining > 0 }
-                    .mapNotNull { it.fareEgp }.filter { it.isFinite() && it > 0 }.minOrNull() else null,
+            // A feeder row used to blank the duration AND the fare, so the row said nothing about time at all.
+            // The train's own minutes stay the train's; the metro leg's minutes and fare are carried beside them so
+            // the row can show a total, and the line under it says which part is which.
+            val trainMinutes = t.durationMin.takeIf { it > 0 }
+            val trainFare = if (current) t.classes.filter { !it.soldOutFlag && it.seatsRemaining > 0 }
+                .mapNotNull { it.fareEgp }.filter { it.isFinite() && it > 0 }.minOrNull() else null
+            val feederMinutes = if (feeder != null) access?.minutes else null
+            val feederFare = if (feeder != null) access?.fare else null
+            Departure("ENR · " + t.number, a.ar, b.ar, clock(t.departIso),
+                listOfNotNull(trainMinutes, feederMinutes).takeIf { it.isNotEmpty() }?.sum(),
+                trainFare?.takeIf { feeder == null },
                 t.totalSeats.takeIf { current && it >= 0 && t.classes.isNotEmpty() },
-                "https://obs.enr.gov.eg/", board.readAt.atZone(cairoZone).toLocalDateTime().withNano(0).toString(), feeder)
+                "https://obs.enr.gov.eg/", board.readAt.atZone(cairoZone).toLocalDateTime().withNano(0).toString(),
+                feeder, feederMinutes, feederFare)
         }
     }
     val repo = BusWiring.repository(ctx)
@@ -163,7 +176,16 @@ internal fun UnifiedDepartures(catalog: TransitRepo, from: String, to: String, a
                     Bold(row.operator + " · " + row.time.ifEmpty { "—" }, 14)
                     row.feeder?.let {
                         Body(label("المترو") + " · " + it)
-                        Muted(label("بدّل في رمسيس. الوقت والسعر للقطار بس."))
+                        // The total above includes the metro leg; this line says which part is which instead of
+                        // promising a number the row does not carry.
+                        val parts = listOfNotNull(
+                            row.feederMinutes?.let { m -> TransitServicesChrome.tr("{minutes} دقيقة بالمترو", mapOf("minutes" to m)) },
+                            row.feederFare?.let { f -> TransitServicesChrome.tr("{price} ج.م للمترو", mapOf("price" to f)) },
+                        )
+                        Muted(
+                            (if (parts.isEmpty()) label("بدّل في رمسيس.") else label("بدّل في رمسيس.") + " " + parts.joinToString(" · ")) +
+                                " " + label("سعر القطار نفسه بيتأكد عند الشركة.")
+                        )
                     }
                     Body(row.origin + " " + routeArrow() + " " + row.destination)
                     row.minutes?.let { Muted(TransitServicesChrome.tr("{minutes} دقيقة", mapOf("minutes" to it))) }
