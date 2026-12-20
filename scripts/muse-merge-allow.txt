@@ -170,14 +170,12 @@ app/src/main/java/eg/rafeeq/app/services/ui/ServicesScreen.kt  # حالة الر
 app/src/main/java/eg/rafeeq/app/storage/seal/SealedKeyValueStore.kt  # «Nothing is written over»: محاولة فتح دايمًا قبل الكتابة
 app/src/screenshotTest/kotlin/eg/rafeeq/app/AccountReviewShotTest.kt  # onSave بالاسم (اللامبدا كانت بتربط على onOpenPro)
 app/src/screenshotTest/kotlin/eg/rafeeq/app/MushafReaderShotTest.kt  # import ناقص لـMushafReaderScreen (الشاشة موجودة)
-
 # 19 Dec — the reader shot tests were written against MushafReaderScreen's removed signature (AppServices /
 # startPage / pages). They cannot compile on this branch, so the reader shots are deleted tonight by the
 # parent's decision and ProfileShotTest gains the required onSave argument. Test sources only.
 app/src/screenshotTest/kotlin/eg/rafeeq/app/ProfileShotTest.kt  # onSave param added
 app/src/screenshotTest/kotlin/eg/rafeeq/app/ReaderReviewShotTest.kt  # deleted: calls removed MushafReaderScreen
 app/src/screenshotTest/kotlin/eg/rafeeq/app/WorshipReviewShotTest.kt  # reader shots deleted, rest untouched
-
 # 19 Dec — Muse's cumulative visual patch (base 1ba287bf, head ad46f15d, 10 commits) applied whole. These four
 # are files her patch changes; our tree now carries her version verbatim, and the guard's upstream/muse ref is
 # still behind ad46f15d, so they read as differences.
@@ -185,7 +183,6 @@ app/src/main/java/eg/rafeeq/app/pro/ui/ManualProBlock.kt  # her patch: Pro block
 app/src/main/java/eg/rafeeq/app/products/ui/ProductImage.kt  # her patch: product image sizing
 app/src/main/java/eg/rafeeq/app/tutorial/FirstRunPermissions.kt  # her patch: permission step copy
 app/src/main/res/layout/rafeeq_widget_prayer_2x2.xml  # her patch: widget 2x2 layout
-
 # 19 Dec — Muse's notification copy list, Kotlin side. These are her strings applied to our files.
 app/src/main/java/eg/rafeeq/app/notif/SmartTemplates.kt  # fasting timing, Friday salawat, sleep/services copy
 app/src/main/java/eg/rafeeq/app/services/ServiceReminders.kt  # service_reminder title and body
@@ -200,7 +197,6 @@ app/src/test/java/eg/rafeeq/app/datapacks/DataPacksHashLaneTest.kt  # new: the d
 # «نسختنا فيها شغلها الأحدث» مش العكس. اتأكدت من ده بطريقتين: (١) آخر كوميت لكل ملف عندنا أحدث من عندها
 # في الـ٦٦ كلهم، صفر ملف عندها أحدث؛ (٢) عيّنة diffs بتورّي تعليقاتها بتاريخ ١٩ ديسمبر جوه نسختنا وهي
 # مش موجودة عندها. السبب المكتوب جنب كل ملف هو الكوميت بتاعنا اللي غيّره.
-#
 app/src/main/java/eg/rafeeq/app/community/CommunityLogic.kt  # community: the guest hint is one sentence, and it is a sentence again
 app/src/main/java/eg/rafeeq/app/community/RankSvg.kt  # hijri months and ranks: one list each, and the ranks follow the model
 app/src/main/java/eg/rafeeq/app/community/ui/CommunityFeedScreen.kt  # community: the guest state, per the list
@@ -386,7 +382,6 @@ app/src/main/java/eg/rafeeq/app/ui/home/PrayerHero.kt  # قطع نص العدّ�
 app/src/main/java/eg/rafeeq/app/ui/home/HomeScreen.kt  # قطع نص كارت المصروفات (لقطة 60-home)
 # Compact transit design (main, 19 Dec, from the two mockups): one fare per train card instead of one
 # per class, and the seats bar leaves the card. Chips and search/filter line follow in the same batch.
-app/src/test/resources/i18n/transitservices-keys.txt
 # Arabic date unification round two (main, 19 Dec): the four screens still printing dd/MM/yyyy - trains
 # sample/price dates, community post dates, the assistant's date line, and the sources read date - plus
 # «Invalid Date» becoming «—». The home stays numeric on purpose (older decision, home only).
@@ -394,8 +389,6 @@ app/src/main/java/eg/rafeeq/app/transit/ui/TrainsTab.kt
 app/src/main/java/eg/rafeeq/app/community/ui/CommunityFeedScreen.kt
 app/src/main/java/eg/rafeeq/app/assistant/DmyTime.kt
 app/src/main/java/eg/rafeeq/app/profile/ProfileSheets.kt
-app/src/main/java/eg/rafeeq/app/pro/SubscriptionLogic.kt
-app/src/test/java/eg/rafeeq/app/SubscriptionLogicTest.kt
 # Train card, Muse's three corrections on the compact mock (19 Dec): 12-hour clock, one title
 # «قطار 2025 · القاهرة ← الإسكندرية», and «الأولى 500 ج.م · التانية 300 ج.م» in one order.
 app/src/test/resources/dmy_cases.json  # قرار الأب 19 ديسمبر: التاريخ العربي في سطر المساعد، والساعة زي ما هي
@@ -413,7 +406,6 @@ app/src/test/resources/i18n/homeprofile-keys.txt
 # FontSizeFloorTest: main's guard that nothing under 12sp is written again (19 Dec).
 app/src/test/java/eg/rafeeq/app/FontSizeFloorTest.kt
 app/src/main/java/eg/rafeeq/app/datapacks/DataPacks.kt  # دمج عميق بمفتاح داخل مفتاح (قرار الأب 19 ديسمبر)
-app/src/test/java/eg/rafeeq/app/datapacks/DataPackMergeTest.kt
 # Community review 2 (main, 19 Dec): provider error codes leave the screen for the log, and a post whose
 # date cannot be read stays editable by its author instead of locking with no reason.
 app/src/main/java/eg/rafeeq/app/community/CommunityLogic.kt
@@ -432,14 +424,12 @@ app/src/main/res/raw/dua_after_adhan.ogg  # نفس ملف الموقع — دع�
 app/src/main/java/eg/rafeeq/app/notif/RafeeqAdhanService.kt
 app/src/main/java/eg/rafeeq/app/notif/PrayerScheduler.kt
 app/src/main/java/eg/rafeeq/app/notif/AdhanScheduleStatus.kt
-app/src/main/java/eg/rafeeq/app/profile/NotifSheet.kt
 app/src/main/java/eg/rafeeq/app/profile/ProfileHost.kt
 app/src/main/java/eg/rafeeq/app/i18n/WorshipChrome.kt
 # GovernorateTerminals.absenceReason + the line in HubsTab (main, 19 Dec): an empty governorate prints the
 # reason the data carries instead of a bare zero.
 app/src/main/java/eg/rafeeq/app/transit/GovernorateTerminals.kt
 app/src/main/java/eg/rafeeq/app/transit/ui/TransitCatalogScreens.kt
-app/src/test/resources/i18n/transitservices-keys.txt
 # Default adhan = the full recording (main's decision, 19 Dec). The old test pinned "opt-in"; it is
 # rewritten with the decision written in its own comment.
 app/src/main/java/eg/rafeeq/app/profile/AdhanSounds.kt
@@ -454,7 +444,6 @@ app/src/test/java/eg/rafeeq/app/community/CommunityParityTest.kt
 # Dead code removed (main, 19 Dec): transit/ui/TrainsTab.kt had zero call sites (the live trains screen is
 # TrainsScreenHost), and FirstRunPermissions.clickableNoRipple was defined and never used.
 app/src/main/java/eg/rafeeq/app/tutorial/FirstRunPermissions.kt
-app/src/test/resources/i18n/homeprofile-keys.txt
 # Nine dead files deleted (main's decision, 19 Dec). RankInsignia stays: it is called from
 # CommunityFeedScreen.kt:488 and ProfileSheet.kt:56.
 app/src/main/java/eg/rafeeq/app/export/Xlsx.kt  # ملف ميت — اتحذف بقرار الأب 19 ديسمبر
@@ -476,12 +465,9 @@ app/src/test/java/eg/rafeeq/app/transit/ui/BusSectionsTest.kt  # تست لدوا
 app/src/test/resources/community_fx.json  # نصوص خطأ الفيد بالعربي بدل كود المزوّد (قرار الأب 19 ديسمبر)
 # الأذان الافتراضي رجع للتنبيه الصوتي القصير (قرار أحمد، 20 ديسمبر، عن طريق الأب). التسجيلات التلاتة
 # بتفضل مدمجة ومعروضة كاختيار في إعدادات الصلاة.
-app/src/main/java/eg/rafeeq/app/profile/AdhanSounds.kt
-app/src/test/java/eg/rafeeq/app/profile/AdhanDefaultTest.kt
 # Account-deletion calls go through the tested object (main, 20 Dec): ProfileLane's three hand-written copies
 # and ProfileHost's duplicate sentence now come from AccountDeletionRequest.
 app/src/main/java/eg/rafeeq/app/profile/AccountDeletionRequest.kt
-app/src/main/java/eg/rafeeq/app/profile/ProfileHost.kt
 app/src/main/java/eg/rafeeq/app/transit/ui/TransitScreen.kt  # بند ١ من مواصفة ميوز (٢٠ ديسمبر): المسافة بين شيبس الأقسام ٦←٨dp
 app/src/main/java/eg/rafeeq/app/transit/ui/LiveSeatsCards.kt  # بند ٩ من مواصفة ميوز: شيب المقاعد بأربع حالات (عادي/آخر مقاعد/مفيش مقاعد/وقوف متاح) + «آخر مقاعد · {n}»
 app/src/main/java/eg/rafeeq/app/ui/theme/Roles.kt  # بند ١٠ من مواصفة ميوز: شارة الحالة المقروءة في الوضع الليلي (حشوة/حد/نص)
@@ -795,3 +781,4 @@ scripts/expected-pstates2.txt  # لستة pstates2
 app/src/main/java/eg/rafeeq/app/products/ProductSheetLogic.kt  # identity: brand بقى هو اللي بيفعّل سطر سجل العلامة (اسم الصف عمره ما بيساوي العلامة)
 app/src/test/java/eg/rafeeq/app/products/ProductSheetLogicTest.kt  # تست لسطر سجل العلامة
 .github/workflows/android-release.yml  # الريلِيز من main
+.github/workflows/android-release.yml  # الريلِيز من main: البناء اللي بيروح لأحمد بيتعمل من الفرع اللي كل اللانّات بتنزل عليه

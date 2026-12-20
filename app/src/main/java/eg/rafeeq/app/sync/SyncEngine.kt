@@ -42,7 +42,7 @@ class SyncEngine(
     /** Runs a block with dirty-marking off; MainActivity passes the store wrapper's. */
     private val silenced: (block: () -> Unit) -> Unit = { it() },
     /** Applies downloaded settings to the in-memory AppSettings (runs on Main). */
-    private val applySettings: ((mode: String?, appTheme: String?, haptic: String?) -> Unit)? = null,
+    private val applySettings: ((mode: String?, appTheme: String?, haptic: String?, lang: String?) -> Unit)? = null,
     private val onEvent: ((SyncEvent) -> Unit)? = null
 ) {
     val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -385,7 +385,8 @@ class SyncEngine(
                         applySettings?.invoke(
                             store.get("theme"),
                             store.get("rfq_app_theme"),
-                            store.get("rfq_haptic_level")
+                            store.get("rfq_haptic_level"),
+                            store.get("rfq_lang")
                         )
                     }
                 } catch (e: Exception) {

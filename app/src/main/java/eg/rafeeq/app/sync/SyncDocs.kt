@@ -31,6 +31,7 @@ object SyncDocs {
     /** The assistant's saved conversations, newest fifteen. */
     const val CHATS = "chats"
 
+
     /** FCM token only — written by [FcmTokenSync], read by whoever sends pushes later. */
     const val META = "meta"
 

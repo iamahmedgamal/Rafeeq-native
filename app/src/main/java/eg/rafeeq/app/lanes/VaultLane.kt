@@ -1,6 +1,8 @@
 package eg.rafeeq.app.lanes
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import eg.rafeeq.app.core.AppServices
 import eg.rafeeq.app.nav.LaneEntry
 import eg.rafeeq.app.nav.Nav
@@ -23,12 +25,48 @@ object VaultLane : LaneEntry {
         // because the vault is where the Drive scope first matters.
         val drive = androidx.compose.runtime.remember { eg.rafeeq.app.vault.drive.AndroidVaultDrive(ctx) }
         val scope = androidx.compose.runtime.rememberCoroutineScope()
+        // The proof exists only in a build with a Firebase config: without one there is no account to prove,
+        // and the entry point stays out.
+        val proof = androidx.compose.runtime.remember {
+            try {
+                if (com.google.firebase.FirebaseApp.getApps(ctx).isNotEmpty()) {
+                    eg.rafeeq.app.vault.GoogleVaultRecoveryProof(
+                        com.google.firebase.auth.FirebaseAuth.getInstance(),
+                        services.googlePicker
+                    )
+                } else null
+            } catch (e: Exception) {
+                null
+            }
+        }
+        var recovering by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+        var recoveredKey by androidx.compose.runtime.remember {
+            androidx.compose.runtime.mutableStateOf<javax.crypto.SecretKey?>(null)
+        }
+        if (recovering && proof != null) {
+            eg.rafeeq.app.vault.ui.VaultRecoveryScreen(
+                services, nav, docs, proof,
+                onRecovered = { key ->
+                    recoveredKey = key
+                    recovering = false
+                },
+                // A phone with no vault file gets its documents from the person's own Drive copy.
+                readDriveBackup = {
+                    val found = drive.findBackup()
+                    val payload = found?.let { drive.download(it.first) }
+                    payload?.let { eg.rafeeq.app.expenses.Json.parse(it) }
+                }
+            )
+            return@Content
+        }
         VaultScreen(
             services, nav, docs,
             backupIo = eg.rafeeq.app.vault.rememberVaultBackupIo(),
             pdfIo = eg.rafeeq.app.vault.rememberVaultPdfIo(),
             picker = eg.rafeeq.app.vault.rememberVaultImagePicker(),
             drive = drive,
+            startKey = recoveredKey,
+            onForgotPin = if (proof != null && proof.available()) ({ recovering = true }) else null,
             onSignIn = {
                 scope.launch {
                     val token = services.googlePicker.idToken()
