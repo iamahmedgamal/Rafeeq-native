@@ -767,7 +767,7 @@ open_reader() {
   clear_overlays || true
   # المصحف جوه «صلاتك» (تاب الشريط التحتاني) — من غير الضغطة دي بنفضل على الرئيسية
   # و«المصحف» مش موجود (ده اللي حصل في رن 49901112200).
-  adb shell input tap 351 2291 >/dev/null 2>&1; sleep 3
+  navtab prayer >/dev/null 2>&1 || hard_fail "mushaf" "تاب صلاتك مش اتفتح"
   clear_overlays || true
   tap "المصحف" >/dev/null 2>&1 || true; sleep 4
   clear_overlays || true
@@ -811,7 +811,10 @@ open_reader wproof-nodb-banner
 # الشريط بيظهر بس والكروم مفتوح، والكروم بيبدأ مقفول عشان الصفحة تاخد الشاشة كلها (قرار ١٦ ديسمبر).
 # رن 50536283102 شاف «banner: 0» وهو مش عطل: الصفحة كانت مفتوحة بالكامل من غير كروم. ضغطة واحدة على
 # نص الصفحة بتفتح الكروم (detectTapGestures(onTap) بتبدّل chromeVisible)، وبعدها الشريط بيتقري.
-adb shell input tap 364 800 >/dev/null 2>&1; sleep 2; dump
+# ضغطة على نص الصفحة نفسها (مش تنقّل): بنحسب مركز الشاشة من الجهاز بدل رقم ثابت، فالضغطة تفضل
+# في نفس المكان مهما كان مقاس الشاشة أو الـinsets.
+read -r _SW _SH < <(adb shell wm size 2>/dev/null | sed -E 's/.*: ([0-9]+)x([0-9]+).*/\1 \2/')
+adb shell input tap $(( ${_SW:-1080} / 2 )) $(( ${_SH:-2400} / 3 )) >/dev/null 2>&1; sleep 2; dump
 shot wproof-nodb-banner; keep wproof-nodb-banner; texts > "$OUT/wproof-nodb-banner-text.txt"
 log "no-db banner: $(grep -c 'محتاج بيانات الآيات' /tmp/ui.xml || true) | button: $(grep -c 'نزّلها' /tmp/ui.xml || true) | db: $(db_size)"
 
@@ -851,7 +854,7 @@ log "done"
 adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
 adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
 clear_overlays || true
-adb shell input tap 585 2291 >/dev/null 2>&1; sleep 3
+navtab transit >/dev/null 2>&1 || hard_fail "transit" "تاب مواصلات مش اتفتح"
 clear_overlays || true
 probe 40-transit 'مخطط رحلة' || true
 if tap "القطارات"; then
@@ -900,7 +903,7 @@ fi
 adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
 adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
 clear_overlays || true
-adb shell input tap 585 2291 >/dev/null 2>&1; sleep 3
+navtab transit >/dev/null 2>&1 || hard_fail "transit" "تاب مواصلات مش اتفتح"
 clear_overlays || true
 chip_tap '^القطارات$' || tap "القطارات" >/dev/null 2>&1 || true
 sleep 3
@@ -982,7 +985,7 @@ log "banha rows on screen: $(grep -c 'بنها' /tmp/ui.xml || true)"
 # حاسبة LRT: تبويب «قطار العاصمة» ← عدلي منصور ← مدينة الفنون والثقافة، والملحوظة تحت النتيجة.
 # ٤٥ بقت مستقلة: رن 50116701660 ورّثها شاشة الخزنة من ٤٤ب. من تطبيق جديد على تاب المواصلات.
 restart_home
-adb shell input tap 585 2291 >/dev/null 2>&1; sleep 4
+navtab transit >/dev/null 2>&1 || hard_fail "transit" "تاب مواصلات مش اتفتح"
 clear_overlays || true
 scroll_top
 dump
@@ -1024,7 +1027,7 @@ log "done"
 adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
 adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
 clear_overlays || true
-adb shell input tap 115 2291 >/dev/null 2>&1; sleep 4
+navtab account >/dev/null 2>&1 || hard_fail "account" "تاب حسابي مش اتفتح"
 clear_overlays || true
 # من غير مهلة كان بيسيب الشاشة على طول لما التطبيق لسه بيرجع من الخلفية، والرن 50536283102 صوّر
 # درج التطبيقات (Search/Gallery/Home) وسمّاه حسابي. مهلة 20 بتستنى رجوع التطبيق للمقدمة.
@@ -1380,7 +1383,7 @@ longpress() { local xy; xy=$(python3 scripts/tap-label.py /tmp/ui.xml "$@" 2>/de
 
 # 81: المصادر — «حسابي» ← «مصادر المعلومات»
 restart_home
-goto "حسابي" || { adb shell input tap 115 2291 >/dev/null 2>&1; sleep 4; }
+goto "حسابي" || { navtab account >/dev/null 2>&1 || hard_fail "account" "تاب حسابي مش اتفتح"; }
 clear_overlays || true
 # «مصادر المعلومات» تحت الطية في حسابي — بنسحب لها. وممنوع clear_overlays بعد الفتح:
 # الشيت نفسه فيه زرار «إغلاق»، وclear_overlays كان بيقفله فورًا (رن 50055508023).
@@ -1420,7 +1423,7 @@ fabcheck 84-night-station
 
 # 85: الاشتراك — «حسابي» ← «باقات Pro»
 restart_home
-goto "حسابي" || { adb shell input tap 115 2291 >/dev/null 2>&1; sleep 4; }
+goto "حسابي" || { navtab account >/dev/null 2>&1 || hard_fail "account" "تاب حسابي مش اتفتح"; }
 clear_overlays || true
 goto "باقات Pro" "الباقات" "Pro" || true
 probe 85-night-subscription 'الباقات|رفيق Pro|اشترك' 20 || true
@@ -1439,7 +1442,7 @@ set_corridor_all() { # set_corridor_all <dp>
 }
 fab_pair() { # fab_pair <before|after>
   restart_home
-  goto "حسابي" || { adb shell input tap 115 2291 >/dev/null 2>&1; sleep 4; }
+  goto "حسابي" || { navtab account >/dev/null 2>&1 || hard_fail "account" "تاب حسابي مش اتفتح"; }
   clear_overlays || true
   # «سياسة الخصوصية» آخر القائمة — سحبة واحدة ما بتوصلهاش (رن 50061321935)، وتلات سحبات وصلوها
   # في «قبل» وما وصلوهاش في «بعد» (رن 50080984861). بنسحب لحد ما المحتوى يقف، مش عدد ثابت.
@@ -1456,7 +1459,7 @@ fab_pair() { # fab_pair <before|after>
   done
   fabcheck "86-account-$1"
   restart_home
-  goto "حسابي" "Account" || { adb shell input tap 115 2291 >/dev/null 2>&1; sleep 4; }
+  goto "حسابي" "Account" || { navtab account >/dev/null 2>&1 || hard_fail "account" "تاب حسابي مش اتفتح"; }
   clear_overlays || true
   goto "باقات Pro" "الباقات" "Pro" "Pro plans" || true
   scroll_to_end 8
@@ -1477,7 +1480,7 @@ sub_shot() { # sub_shot <name> <theme> <lang>
   adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml >/dev/null 2>&1
   adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
   clear_overlays || true
-  goto "حسابي" "My account" "Account" || { adb shell input tap 115 2291 >/dev/null 2>&1; sleep 4; }
+  goto "حسابي" "My account" "Account" || { navtab account >/dev/null 2>&1 || hard_fail "account" "تاب حسابي مش اتفتح"; }
   clear_overlays || true
   goto "باقات Pro" "Pro plans" "الباقات" "Pro" || true
   scroll_to_end 8
@@ -1611,7 +1614,8 @@ elif [ -n "${xy:-}" ]; then
   dump
   if ! grep -qE 'حقوقك كمستهلك|Your consumer rights' /tmp/ui.xml; then
     log "products_sheet $1: الشيت ما فتحش — ضغطة أعمق"
-    adb shell input tap 360 $(( ${cy:-1070} + 240 )) >/dev/null 2>&1 || true
+    # كارت المنتجات مالهوش نص في العقدة، فالتختة نسبية لموضع الكارت اللي اتقرا من الشجرة مش رقم ثابت.
+    adb shell input tap $(( 360 )) $(( ${cy:-1070} + 240 )) >/dev/null 2>&1 || true
     sleep 6
   fi
   probe "$1" 'حقوقك كمستهلك|Your consumer rights' 20 || true
@@ -1667,7 +1671,7 @@ sheets_phase() {
 manualpro() { # manualpro <name> <theme> <lang>
   set_lang "$2" "$3"
   restart_home
-  goto "حسابي" "Account" || { adb shell input tap 115 2291 >/dev/null 2>&1; sleep 4; }
+  goto "حسابي" "Account" || { navtab account >/dev/null 2>&1 || hard_fail "account" "تاب حسابي مش اتفتح"; }
   clear_overlays || true
   goto "باقات Pro" "الباقات" "Pro" "Pro plans" || true
   sleep 2
