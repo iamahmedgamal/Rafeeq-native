@@ -105,7 +105,8 @@ fun PermsGateHost(services: AppServices, battery: BatteryExemption = NoBatteryEx
     // navigation bar stayed white under this dark screen while every other
     // screen's bar was dark. Paint both bars the app's night colour with
     // light icons for the first run, and restore the phone's own on exit.
-    val activity = androidx.compose.ui.platform.LocalContext.current as? android.app.Activity
+    val activity = eg.rafeeq.app.ui.theme.LocalHostActivity.current
+        ?: (androidx.compose.ui.platform.LocalContext.current as? android.app.Activity)
     androidx.compose.runtime.DisposableEffect(activity) {
         val window = activity?.window
         val prevStatus = window?.statusBarColor

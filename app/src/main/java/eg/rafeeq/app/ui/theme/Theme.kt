@@ -32,6 +32,14 @@ val RafeeqLineHeightStyle = LineHeightStyle(
     trim = LineHeightStyle.Trim.None,
 )
 
+/**
+ * The Activity hosting the composition. MainActivity provides its content with a locale-wrapped
+ * `createConfigurationContext(...)` as LocalContext, and that context is not an Activity — so
+ * `LocalContext.current as? Activity` was null everywhere and every system-bar assignment returned early
+ * (the paper status strip over a night screen, measured 20 Dec). The host is provided explicitly instead.
+ */
+val LocalHostActivity = staticCompositionLocalOf<android.app.Activity?> { null }
+
 val LocalRafeeq = staticCompositionLocalOf { RafeeqThemes.all.getValue("classic") }
 val LocalIsDark = staticCompositionLocalOf { false }
 
@@ -137,7 +145,7 @@ fun RafeeqTheme(theme: String = "auto", forceDark: Boolean = false, amoled: Bool
 @androidx.compose.runtime.Composable
 private fun SystemBars(dark: Boolean, background: androidx.compose.ui.graphics.Color) {
     val view = LocalView.current
-    val activity = LocalContext.current as? android.app.Activity
+    val activity = LocalHostActivity.current ?: (LocalContext.current as? android.app.Activity)
     SideEffect {
         val window = activity?.window ?: return@SideEffect
         window.statusBarColor = background.toArgb()

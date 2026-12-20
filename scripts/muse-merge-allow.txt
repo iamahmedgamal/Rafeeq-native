@@ -633,3 +633,6 @@ scripts/widgets-proof.sh  # x36: نفس تنقّل products_sheet + طباعة �
 app/src/main/java/eg/rafeeq/app/transit/ui/MetroSchematic.kt  # الحلقة والاسم بلون الخط (قرار ميوز ٢٠ ديسمبر)
 app/src/main/java/eg/rafeeq/app/transit/ui/MetroSchematic.kt  # الحلقة على الخطوط المعروضة وقت الرسم (قرار ميوز)
 app/src/main/java/eg/rafeeq/app/transit/ui/MetroSchematic.kt  # اسم المحطة بحبر قياسي: ألوان الخطوط بتفشل التباين
+app/src/main/java/eg/rafeeq/app/ui/theme/Theme.kt  # LocalHostActivity: النافذة بتتجاب من الأكتيفيتي مش من الـcontext الملفوف
+app/src/main/java/eg/rafeeq/app/tutorial/PermsGate.kt  # نفس المصدر للأكتيفيتي
+app/src/main/java/eg/rafeeq/app/MainActivity.kt  # بيوفّر LocalHostActivity

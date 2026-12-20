@@ -188,6 +188,9 @@ class MainActivity : ComponentActivity() {
       androidx.compose.runtime.CompositionLocalProvider(
         androidx.compose.ui.platform.LocalContext provides localizedContext,
         androidx.compose.ui.platform.LocalConfiguration provides localizedContext.resources.configuration,
+        // The locale-wrapped context above is not an Activity, so the host is named explicitly: without it
+        // every system-bar colour assignment returned early and a night screen kept a paper status strip.
+        eg.rafeeq.app.ui.theme.LocalHostActivity provides this@MainActivity,
       ) {
       RafeeqTheme(theme = st.effectiveTheme(unlocked), mode = st.mode, lang = st.lang) {
         // first run shows the permissions screen before the app, once (rfq_perms_done)
