@@ -840,3 +840,4 @@ app/src/test/java/eg/rafeeq/app/transit/trainfares/TrainFarePackLookupTest.kt  #
 app/src/test/java/eg/rafeeq/app/transit/trainfares/TrainFaresTest.kt  # اتشال مع الجدول
 app/src/test/java/eg/rafeeq/app/trains/TrainClassNamesTest.kt  # تيست جديد: أسماء درجات القطار من ENR مش مترجمة ولا مخترعة
 docs/data/terminals-microbus-merge-2026-12-20.json  # مستند الدمج: ٧٥٠ صف (٢٥١ مربوط + ١٢٩ للمراجعة + ٣٦ جديد + ٣٣٤ مش موقف)
+app/src/test/resources/lock-actual.json  # بصمة dataSha256 اتحركت مع بيانات المواصلات (شيل ١٣٧ حقل أجرة + ١٦ محطة OSM) — البصمة بتتولد من الملف نفسه مش بتتخمّن
