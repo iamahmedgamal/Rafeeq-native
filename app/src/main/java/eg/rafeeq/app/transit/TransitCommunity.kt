@@ -292,6 +292,10 @@ object TransitCommunity {
      * A fare that has no separate staff review for that exact text is shown as not displayed, never as a price.
      */
     fun fareLine(route: JMap): String {
+        // Ahmed's fare rule (20 Dec): a microbus fare is not published officially, so no number is shown for a
+        // microbus line at all - not an official one, not a suggested one, not an approximate one. The suggestion
+        // stays in the record; the screen says nothing about its price.
+        if (T.strOr(route["mode"]) == "microbus") return ""
         val fare = route["fare"]
         if (!T.truthy(fare)) return ""
         if (!Moderation.fareReviewed(route)) return FARE_NOT_REVIEWED
