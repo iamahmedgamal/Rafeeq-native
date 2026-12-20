@@ -708,3 +708,6 @@ app/src/main/assets/data/transportPrices.index.json  # dateScope/dateNote/busSet
 scripts/sync-prices-files.py  # total بقى معناه واحد للاتنين (كل صفوف كل الأيام) + ملاحظة يوم لكل يوم باص متولّدة من مجموعته، وbusCompleteNote بيتشال
 app/src/main/assets/data/transportPrices.index.json  # trains.total = 29,843 (مجموع يومين) وملاحظات الباص يوم بيوم من المجموعة، من غير الأرقام المتناقضة
 app/src/main/java/eg/rafeeq/app/transit/TransportPriceBatch.kt  # حارس trains.total بيقارن مجموع الأيام مش القائمة المسطحة (يوم واحد)، والقائمة القديمة ليها مسارها
+scripts/sync-prices-files.py  # total بييجي من المنشور بالحرف (المزامنة بتنقل مش بتحسب) + ملاحظة يوم لكل يوم باص من مجموعته، وbusCompleteNote بيتشال
+app/src/main/assets/data/transportPrices.index.json  # trains.total زي المنشور (19,924) + ملاحظات الأيام من المجموعات
+app/src/main/java/eg/rafeeq/app/transit/TransportPriceBatch.kt  # حارس total بيقبل معنى الناشر الحالي والموحّد، ومش بيرفض ملف منشور

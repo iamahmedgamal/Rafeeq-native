@@ -221,11 +221,11 @@ def main() -> int:
         ]
         if bad:
             problems.extend(f"trains list: not carried - {c}" for c in bad)
-        elif ({k: v for k, v in (local.get("trains") or {}).items() if k != "total"}
-              != {k: v for k, v in live_trains.items() if k != "total"}):
-            # `total` is ours (every carried day of the kind), so it is not part of "is this the published list".
-            local["trains"] = dict(live_trains)
-            changed.append(f"trains list ({len(live_origins)} files)")
+        elif local.get("trains") != live_trains:
+            # `total` included: it is the publisher's field, and a field this file computed for itself would say
+            # something the published file does not (main, 20 Dec - the sync transfers, it does not think).
+            local["trains"] = json.loads(json.dumps(live_trains))
+            changed.append(f"trains list ({live_trains.get('total')} rows, {len(live_origins)} files)")
 
     # Every other note in `meta` is the publisher's own text about the reads it published, so it comes across with
     # them: a hand-written copy is a sentence that can describe a state the file no longer has (main, 20 Dec - the
@@ -383,14 +383,6 @@ def main() -> int:
             for name in train_orphans:
                 (TRAIN_DIR / name).unlink()
             changed.append(f"{len(train_orphans)} orphan train chunk(s) removed")
-
-    # `total` means one thing for both kinds (main, 20 Dec): every row of every carried day of that kind. It did not:
-    # buses summed their days (2,592) while trains named a single day (19,924) under the same key, so a reader could
-    # not tell which question the number answered. A screen that wants one day reads sets[day].total.
-    train_total = sum(int((s or {}).get("rows") or 0) for s in local_sets.values() if isinstance(s, dict))
-    if train_total and int((local.get("trains") or {}).get("total") or 0) != train_total:
-        local.setdefault("trains", {})["total"] = train_total
-        changed.append(f"trains.total ({train_total})")
 
     # A note per carried bus day, generated from that day's own set: the hand-written ones kept a second and third
     # number for the same day (bus1220Note said 1,255 while the set said 1,180), and busCompleteNote argued that 20
