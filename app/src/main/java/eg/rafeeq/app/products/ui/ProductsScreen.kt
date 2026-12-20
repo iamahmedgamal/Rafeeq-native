@@ -462,10 +462,13 @@ private fun ChipScrollRow(state: LazyListState, content: LazyListScope.() -> Uni
     Box {
         LazyRow(
             state = state,
-            // The end padding is the chevron's width plus its margin (main, 20 Dec): the last chip used to run under
-            // the round chevron, so «مش مقاطعة 3689» read as «39» — the number was right and the row was covering it.
-            // Padding both ends keeps the first chip off the edge and lets the last one stop clear of the chevron.
-            contentPadding = PaddingValues(start = RafeeqSpacing.sm, end = 56.dp),
+            // The row stops short of the chevron's band (main, 20 Dec): a chip used to run under the round chevron, so
+            // «مش مقاطعة 3689» read as «39» — the number was right and the arrow was covering it. contentPadding alone
+            // did NOT fix it (measured: the chip at the viewport edge is clipped whether or not the content is padded,
+            // because the row is not scrolled to its end); reserving the band in the row's own width does, and the
+            // chevron then sits in empty space instead of on a number.
+            modifier = Modifier.padding(end = 44.dp),
+            contentPadding = PaddingValues(end = RafeeqSpacing.xl),
             horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
             verticalAlignment = Alignment.CenterVertically,
             content = content,
