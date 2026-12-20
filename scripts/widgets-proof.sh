@@ -1957,6 +1957,14 @@ set_lang dark ar
 restart_home
 navtab transit
 sleep 3; clear_overlays || true
+# The hub opens on whatever tab was last used: run 50582877513 landed inside the metro screen («رجوع» on top and
+# «اختر محطة» under it) with no «أسعار أتوبيسات» anywhere, and the shot was reported missing. Get back to the hub
+# itself first — at most three backs, stopping the moment the hub's own tabs are on screen.
+for _b in 1 2 3; do
+  dump
+  grep -qE 'أسعار (أتوبيسات|قطارات)|مخطط رحلة|سوبر جيت' /tmp/ui.xml && break
+  adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
+done
 for _i in 1 2 3 4 5 6 7 8; do
   dump; grep -qE 'أسعار (أتوبيسات|قطارات)' /tmp/ui.xml && break
   adb shell input swipe 585 1800 585 700 320 >/dev/null 2>&1 || true

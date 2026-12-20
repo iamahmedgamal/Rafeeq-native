@@ -679,3 +679,4 @@ app/src/main/java/eg/rafeeq/trains/EnrStations.kt  # اسمين بينتهوا �
 app/src/test/java/eg/rafeeq/trains/EnrStationNamesTest.kt  # تثبيت مراجعة الـ٣٩ محطة: المصحّح والمسيَّب
 app/src/main/java/eg/rafeeq/app/ui/home/AskFab.kt  # زر R يختفي لما محتوى الشاشة أقصر منها (قرار main، 20 ديسمبر)
 app/src/test/java/eg/rafeeq/app/AskFabRuleTest.kt  # التست اتحرك مع القرار: شاشة محتواها بيوصل يبقى الزر بعيد
+scripts/widgets-proof.sh  # prices: الرجوع لهَب المواصلات الأول (رن 50582877513 وقف جوّه شاشة المترو فمافيش «أسعار أتوبيسات»)
