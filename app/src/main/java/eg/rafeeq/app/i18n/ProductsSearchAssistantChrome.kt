@@ -381,6 +381,7 @@ object ProductsSearchAssistantChrome {
         "الإضافات اختيرت عبر مرشح مصر في المصدر، ومش تحقق مستقل من بلد التصنيع أو توافر المنتج حاليًا. التغطية جزئية، واللي من غير حكم مش حكم بالمقاطعة ولا بعدمها." to "Additions were selected with the source Egypt filter, not independent verification of manufacturing origin or current availability. Coverage is partial; a product with no verdict is neither a boycott nor a no-boycott verdict.",
         "الدليل بيعرض المنتجات اللي ليها مصادر، وتاريخ مراجعتها، والبدائل المتاحة في كل سجل. عدم ظهور منتج كمقاطعة مش معناه إنه مش مقاطعة. " to "Browse sourced products, review dates and documented alternatives. Not being listed as boycotted does not mean a product is not boycotted. ",
         "من غير حكم" to "No verdict",
+        "مالوش حكم = لسه ما قيّمناهوش." to "No verdict means we have not assessed it yet.",
         "آخر تحديث لبيانات المنتج" to "Product data updated",
         "آخر تحديث لبيانات المنتج " to "Product data updated ",
         "عدم الظهور في الدليل مش معناه إن المنتج مش مقاطعة — معناه إن معندناش معلومات كفاية عنه لسه. جرّب اسم تاني أو امسح الفلاتر." to "Not appearing in the directory doesn’t mean the product is not boycotted — it means we don’t have enough information about it yet. Try another name or clear the filters.",

@@ -258,7 +258,8 @@ object ProductSheetLogic {
             ProductsSearchAssistantChrome.tr("المقتطف المستخدم هنا متاح بنفس الرخصة (مشاركة بالمثل) من صفحة الإشعار.")
 
     val LICENCE_COVERAGE_NOTE =
-        ProductsSearchAssistantChrome.tr("التغطية جزئية، وغياب الحكم على منتج مش حكم بالمقاطعة أو عدمها.")
+        // main (21 Dec): the meaning is right, the wording read as defensive. One line, same fact:
+        ProductsSearchAssistantChrome.tr("مالوش حكم = لسه ما قيّمناهوش.")
 
     // ---- Change report, legacy contract (productRights + barcodeMiss) ----
 
