@@ -123,7 +123,6 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
         Column(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(p.nile).padding(20.dp)
         ) {
-            Text(ExpensesChrome.tr("أهدافك وإنجازاتك"), fontSize = RafeeqType.heading, fontWeight = FontWeight.Bold, color = p.paper)
             if (items.isNotEmpty()) {
                 Spacer(Modifier.height(18.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -191,10 +190,13 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
             }
             Spacer(Modifier.height(6.dp))
             // The period decides which list the goal lands in. «الشهر» is the default: most goals are monthly.
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                RfChip(ExpensesChrome.tr("الفترة: الشهر"), period == "month") { period = "month" }
-                RfChip(ExpensesChrome.tr("الفترة: السنة"), period == "year") { period = "year" }
-                RfChip(ExpensesChrome.tr("الفترة: مفتوح"), period == "open") { period = "open" }
+            // The label is said once for the row (main, 20 Dec): each chip used to carry «الفترة:» again, so three
+            // chips read «الفترة: الشهر · الفترة: السنة · الفترة: مفتوح» and the word took a third of the row.
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                MutedText(ExpensesChrome.tr("الفترة"))
+                RfChip(ExpensesChrome.tr("الشهر"), period == "month") { period = "month" }
+                RfChip(ExpensesChrome.tr("السنة"), period == "year") { period = "year" }
+                RfChip(ExpensesChrome.tr("مفتوح"), period == "open") { period = "open" }
             }
             Spacer(Modifier.height(6.dp))
             // Item 13: this was a placeholder and a cursor in an empty box, so it read as decoration rather than a
