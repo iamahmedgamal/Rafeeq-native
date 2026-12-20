@@ -76,6 +76,8 @@ private fun tr(ar: String) = TransitServicesChrome.tr(ar)
             }
         }
 
+        if (asked) UnifiedDepartures(from, to, atMinutes)
+
         if (nothing) Inner { Body(tr("مفيش طريق مسجل عندنا بين المكانين دول لسه. جرّب اسم مدينة أقرب أو محطة رئيسية.")) }
 
         if (asked && !nothing) {
@@ -111,7 +113,8 @@ private fun tr(ar: String) = TransitServicesChrome.tr(ar)
                     val schedule = T.strOr(c["schedule"])
                     if (schedule.isNotEmpty()) Body(schedule)
                     val duration = T.strOr(c["duration"])
-                    if (duration.isNotEmpty()) Muted(duration)
+                    if (duration.isNotEmpty()) Muted(duration) else Muted(tr("المدة غير متاحة"))
+                    Muted(tr("المقاعد مش متاحة"))
                     val fare = T.strOr(c["fare"])
                     if (fare.isNotEmpty()) Body(fare)
                     val verified = T.strOr(c["scheduleVerifiedAt"])
