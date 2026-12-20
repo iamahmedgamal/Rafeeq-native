@@ -44,6 +44,16 @@ object TransportPriceBatch {
     fun isDay(value: String): Boolean =
         DAY.matches(value) && runCatching { java.time.LocalDate.parse(value) }.isSuccess
 
+    /**
+     * A day, or a full ISO instant. Newer publishes stamp a set's read clock where an older one carried a plain
+     * date ("2026-12-20T03:03:39.399Z" on 20 December 2026), and the gate refused the whole index for it — the
+     * app's own date line was already printing the day out of that string (DateFormat.dmy reads the date part).
+     */
+    fun isStamp(value: String): Boolean =
+        isDay(value) || (STAMP.matches(value) && isDay(value.take(10)))
+
+    private val STAMP = Regex("\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?(Z|[+-]\\d{2}:\\d{2})?")
+
     fun isFileName(value: String): Boolean = FILE.matches(value)
 
     fun isSha(value: String): Boolean = SHA.matches(value)
@@ -74,9 +84,9 @@ object TransportPriceBatch {
     fun dated(index: TransportPrices.Index): Boolean {
         for (kind in listOf("bus", "train")) {
             val dates = index.datesFor(kind)
-            if (!isDay(dates.travelDate) || !isDay(dates.fetchedAt)) return false
-            if (dates.fetchedFrom.isNotEmpty() && !isDay(dates.fetchedFrom)) return false
-            if (dates.fetchedTo.isNotEmpty() && !isDay(dates.fetchedTo)) return false
+            if (!isDay(dates.travelDate) || !isStamp(dates.fetchedAt)) return false
+            if (dates.fetchedFrom.isNotEmpty() && !isStamp(dates.fetchedFrom)) return false
+            if (dates.fetchedTo.isNotEmpty() && !isStamp(dates.fetchedTo)) return false
         }
         if (index.trains.isEmpty() || !countable(index.trains)) return false
         if (index.trainsTotal > 0 && index.trains.fold(0L) { acc, o -> acc + o.rows } != index.trainsTotal.toLong()) return false

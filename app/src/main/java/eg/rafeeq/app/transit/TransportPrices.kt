@@ -287,7 +287,10 @@ object TransportPrices {
         // not be given one.
         val from = T.strOr(m["readStartedAt"]).ifEmpty { T.strOr(m["fetchedFrom"]) }
         val to = T.strOr(m["readFinishedAt"]).ifEmpty { T.strOr(m["fetchedTo"]) }
-        return Dates(T.strOr(m["travelDate"]), T.strOr(m["fetchedAt"]), from, to)
+        // `fetchedAt` is the day the set was read; a newer publish stamps it with a clock, and the day is what every
+        // caller prints. The clock itself lives in `from`/`to`, which keep it whole.
+        val fetched = RoutePrice.day(m["fetchedAt"]).ifEmpty { T.strOr(m["fetchedAt"]) }
+        return Dates(T.strOr(m["travelDate"]), fetched, from, to)
     }
 
     /**

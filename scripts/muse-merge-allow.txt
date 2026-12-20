@@ -672,3 +672,5 @@ app/src/main/java/eg/rafeeq/app/transit/TransportPrices.kt  # busDayRunning: ا�
 app/src/main/java/eg/rafeeq/app/transit/ui/TransportPricesPanel.kt  # سطر running تحت منتقي اليوم
 app/src/test/java/eg/rafeeq/app/transit/TransportPricesTest.kt  # تثبيت اشتقاق running على fixture
 scripts/expected-d1b.txt  # 41-trains-top بقى لقطة مطلوبة: هي اللي بتصوّر كارت القطارات من فوق بحقوله
+app/src/main/java/eg/rafeeq/app/transit/TransitLogic.kt  # تاريخ منشور بشكل ISO كامل (وقت) بيتقري كيومه: لولا كده كل أسعار ٢٠ ديسمبر تطلع فاضية
+app/src/main/java/eg/rafeeq/app/transit/TransportPriceBatch.kt  # البوابة بتقبل طابع وقت ISO في تواريخ القراءة، زي ما الناشر بيبعتها

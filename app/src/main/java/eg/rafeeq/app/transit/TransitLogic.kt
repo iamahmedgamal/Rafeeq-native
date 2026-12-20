@@ -70,10 +70,21 @@ object RoutePrice {
     private val ISO = Regex("^\\d{4}-\\d{2}-\\d{2}$")
     private fun num(v: Any?): Double? = when (v) { is Double -> v; is String -> v.trim().let { if (it.isEmpty()) 0.0 else it.toDoubleOrNull() }; is Boolean -> if (v) 1.0 else 0.0; else -> null }
     fun hasRoutePrice(r: JMap?) = r != null && r["startFrom"] != null
+    /**
+     * A published date as its day. The web stamps newer reads with a full ISO instant ("2026-12-20T03:03:39.399Z")
+     * where an older publish carried "2026-12-20"; both name the same day, and refusing the instant made every bus
+     * price on 20 December come out empty (the shipped-snapshot test caught it, 20 Dec). A value that carries no day
+     * at all is still refused — this normalises, it does not invent.
+     */
+    fun day(v: Any?): String {
+        val s = (v as? String)?.trim().orEmpty()
+        return if (s.length >= 10 && ISO.matches(s.take(10))) s.take(10) else ""
+    }
+
     fun routePriceValid(r: JMap?): Boolean {
         if (!hasRoutePrice(r)) return false
         val n = num(r!!["startFrom"]) ?: return false
-        return n.isFinite() && n > 0 && ISO.matches(((r["priceTravelDate"] as? String) ?: "")) && ISO.matches(((r["priceFetchedAt"] as? String) ?: ""))
+        return n.isFinite() && n > 0 && day(r["priceTravelDate"]).isNotEmpty() && day(r["priceFetchedAt"]).isNotEmpty()
     }
     private fun dmy(d: String) = d.split("-").reversed().joinToString("/")
     private fun fmtNum(n: Double): String = if (n == floor(n) && abs(n) < 1e15) n.toLong().toString() else n.toString()
@@ -84,7 +95,7 @@ object RoutePrice {
         val start = num(row["startFrom"]) ?: return ""
         // Read-date is source filler («حسابي» > «مصادر المعلومات»); the
         // not-a-fixed-price warning stays.
-        return TransitServicesChrome.tr("أرخص سعر ظاهر: من {lo} ج{class} لرحلة يوم {date}", mapOf("lo" to fmtNum(start), "class" to cls, "date" to dmy((row["priceTravelDate"] as? String) ?: ""))) + TransitServicesChrome.tr(". مش سعر ثابت، بيتغير حسب اليوم والدرجة.")
+        return TransitServicesChrome.tr("أرخص سعر ظاهر: من {lo} ج{class} لرحلة يوم {date}", mapOf("lo" to fmtNum(start), "class" to cls, "date" to dmy(day(row["priceTravelDate"])))) + TransitServicesChrome.tr(". مش سعر ثابت، بيتغير حسب اليوم والدرجة.")
     }
 }
 
