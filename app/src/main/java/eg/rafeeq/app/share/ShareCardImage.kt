@@ -42,6 +42,8 @@ import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
 import androidx.core.content.res.ResourcesCompat
 import eg.rafeeq.app.R
+import eg.rafeeq.app.ui.theme.actionSoft
+import eg.rafeeq.app.ui.theme.actionSoftText
 import eg.rafeeq.app.ui.theme.brandText
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import java.io.ByteArrayOutputStream
@@ -276,7 +278,10 @@ fun ShareResultButton(
             .fillMaxWidth()
             .heightIn(min = 48.dp)
             .clip(RoundedCornerShape(12.dp))
-            .background(p.brand.copy(alpha = 0.10f))
+            // A 10% brand wash on the dark surface measured 1.09:1 against the card - a button nobody can see
+            // as a button (review, 20 Dec). actionSoft/actionSoftText is the pair the app already uses for a
+            // secondary action (the «الخريطة» button), so the fill comes from the palette, not from a new colour.
+            .background(p.actionSoft)
             .clickable(enabled = !busy) {
                 if (busy) return@clickable
                 busy = true; failed = false
@@ -292,7 +297,7 @@ fun ShareResultButton(
     ) {
         Text(
             if (busy) "جاري تجهيز الكارت…" else label,
-            fontSize = 13.sp, lineHeight = 19.sp, fontWeight = FontWeight.Bold, color = p.brandText,
+            fontSize = 13.sp, lineHeight = 19.sp, fontWeight = FontWeight.Bold, color = p.actionSoftText,
         )
     }
     if (failed) {
