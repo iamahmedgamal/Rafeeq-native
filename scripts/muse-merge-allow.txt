@@ -772,3 +772,4 @@ app/src/main/java/eg/rafeeq/app/i18n/HomeProfileChrome.kt  # رسالة قراء
 scripts/widgets-proof.sh  # الحالة التالتة: التحقق من غياب الشعار مش من غياب أيقونة المصادر (OFF بياخد مصادره)
 app/src/main/java/eg/rafeeq/app/i18n/LanesChrome.kt  # مفتاح ناقص كان بيمنع الدفع (ProfileLane): الترجمة الإنجليزي لسطر فشل الرفع
 app/src/test/java/eg/rafeeq/app/sync/SyncSafetyTest.kt  # مش تسريب: تست من كوميتات وكيل الويب على محرّك المزامنة (6502dff/4d27257)، مش نسخة من ميوز
+app/src/main/java/eg/rafeeq/app/sync/SignOutGate.kt  # مش تسريب: كود المزامنة من كوميتات وكيل الويب (6502dff/4d27257)، مش نسخة من ميوز
