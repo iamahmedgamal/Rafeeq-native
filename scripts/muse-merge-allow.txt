@@ -567,3 +567,8 @@ app/src/test/java/eg/rafeeq/app/transit/TransportPricesTest.kt  # تأكيد إ�
 app/src/main/java/eg/rafeeq/app/transit/TransportPrices.kt  # originAr/origin في files[] — ويوم من غير أسماء خطوط مش بيتعرض كـpicker
 app/src/main/java/eg/rafeeq/app/mushaf/MushafReaderScreen.kt  # قرار ميوز (د): الفراغ تحت الصفحة يقول رقمها والجزء والسورة، من غير ما الصفحة تتحرك
 app/src/main/java/eg/rafeeq/app/i18n/WorshipChrome.kt  # مفتاحين للنص الجديد
+app/src/main/java/eg/rafeeq/app/transit/bus/BusClassNames.kt  # أسماء فئات الباص: عربي منشور وإلا اللاتيني زي المصدر
+app/src/main/java/eg/rafeeq/app/transit/bus/BusWiring.kt  # تحميل جدول الأسماء مرة واحدة
+app/src/main/java/eg/rafeeq/app/transit/ui/BusScreens.kt  # الشارة بتقرا الاسم المنشور
+app/src/main/java/eg/rafeeq/app/transit/ui/LiveSeatsCards.kt  # نفس الشيء في كارت المقاعد
+app/src/main/assets/data/bus-class-names.json  # نسخة التطبيق من جدول أسماء الفئات اللي ويب نشرها في docs/data — نفس الملف

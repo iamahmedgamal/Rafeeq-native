@@ -1,6 +1,7 @@
 package eg.rafeeq.app.transit.ui
 
 import eg.rafeeq.app.i18n.TransitServicesChrome
+import eg.rafeeq.app.transit.bus.BusClassNames
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -242,7 +243,7 @@ fun LiveSeatsBoardCard(
                 val booking = trip.bookingUrl?.takeIf { it.isNotBlank() }
                     ?: result.bookingUrl?.takeIf { it.isNotBlank() }
                 FusionTripCard(
-                    title = trip.className?.takeIf { it.isNotBlank() } ?: titleAr,
+                    title = BusClassNames.display(trip.operator, trip.className)?.takeIf { it.isNotBlank() } ?: titleAr,
                     startTime = tripClockAr(trip.departAt)
                         ?: TransitServicesChrome.tr("الوقت مش منشور"),
                     endTime = tripClockAr(trip.arriveAt, referenceIso = trip.departAt)

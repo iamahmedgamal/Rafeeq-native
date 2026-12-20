@@ -1,0 +1,204 @@
+{
+ "meta": {
+  "readAt": "2026-12-20",
+  "rule": "اللي له تسمية عربية منشورة من المشغّل نفسه ياخدها؛ اللي ملهاش يفضل لاتيني زي ما هو ويتعلّم. مفيش ترجمة مخترعة لاسم براند.",
+  "counts": {
+   "classes": 22,
+   "published": 4,
+   "noPublishedArabic": 18,
+   "operators": {
+    "Go Bus": 9,
+    "Super Jet (Arab Union for Land Transport)": 5,
+    "Horus": 5,
+    "White Bus": 3
+   }
+  },
+  "alreadyArabic": "مشغّلين عندهم أسماء فئات عربي أصلًا في الداتا ومحتاجينش حاجة: Egypt Bus (فرست كلاس · بولمان · كلاس 1 · اقتصادى) · HighBus (مميز-بدون حمام · VIP-بدون حمام). وHigh Jet عندها «غير معلنة على الموقع» مكتوبة أصلًا. وOn Time Bus وExpress El Wadi فئتهم null.",
+  "displayRule": "اللي status بتاعه no-published-arabic يتعرض بالـraw اللاتيني زي ما هو — مش مترجم ومش مخترع.",
+  "sources": {
+   "goBusArabicSite": "https://go-bus.com/ar",
+   "goBusArabicGuide": "https://international.go-bus.com/guides/classes-and-fares?locale=ar",
+   "superJet": "https://superjet-eg.com/",
+   "horus": "https://horustrans.com/",
+   "whiteBus": "https://whitebusegypt.com/"
+  }
+ },
+ "classes": [
+  {
+   "operator": "Go Bus",
+   "raw": "GoMini",
+   "arabic": "جو ميني",
+   "status": "published",
+   "source": "https://go-bus.com/ar",
+   "note": "اسم الخدمة على الموقع الرسمي بالعربي"
+  },
+  {
+   "operator": "Go Bus",
+   "raw": "Super Go D",
+   "arabic": "سوبر جو",
+   "status": "published",
+   "source": "https://international.go-bus.com/guides/classes-and-fares?locale=ar",
+   "note": "دليل جو باص الرسمي بالعربي يكتب Super Go D (سوبر جو)"
+  },
+  {
+   "operator": "Go Bus",
+   "raw": "Elite Business Class M",
+   "arabic": "إيليت بيزنس",
+   "status": "published",
+   "source": "https://international.go-bus.com/guides/classes-and-fares?locale=ar",
+   "note": "دليل جو باص الرسمي بالعربي يكتب Elite Business Class M (إيليت بيزنس)"
+  },
+  {
+   "operator": "Go Bus",
+   "raw": "Aero First Class",
+   "arabic": "إيرو",
+   "status": "published",
+   "source": "https://international.go-bus.com/guides/classes-and-fares?locale=ar",
+   "note": "دليل جو باص الرسمي بالعربي يكتب Aero First Class (إيرو)"
+  },
+  {
+   "operator": "Go Bus",
+   "raw": "Business Class DD",
+   "arabic": null,
+   "status": "no-published-arabic",
+   "source": "https://international.go-bus.com/guides/classes-and-fares?locale=ar",
+   "note": "الدليل بيسميها Business Class Double Deck بالإنجليزي بس؛ مفيش تسمية عربية منشورة للـDD"
+  },
+  {
+   "operator": "Go Bus",
+   "raw": "Royal",
+   "arabic": null,
+   "status": "no-published-arabic",
+   "source": null,
+   "note": "مفيش تسمية عربية منشورة"
+  },
+  {
+   "operator": "Go Bus",
+   "raw": "GoMini-Tawfeer",
+   "arabic": null,
+   "status": "no-published-arabic",
+   "source": null,
+   "note": "«توفير» ترجمة محتملة لكنها مش منشورة — مانخترعهاش"
+  },
+  {
+   "operator": "Go Bus",
+   "raw": "Elite Business Class V",
+   "arabic": null,
+   "status": "no-published-arabic",
+   "source": "https://international.go-bus.com/guides/classes-and-fares?locale=ar",
+   "note": "الدليل يذكر إيليت كلاس وإيليت بلس، مش النسخة V"
+  },
+  {
+   "operator": "Go Bus",
+   "raw": "GoMiniPlus",
+   "arabic": null,
+   "status": "no-published-arabic",
+   "source": null,
+   "note": "مفيش تسمية عربية منشورة"
+  },
+  {
+   "operator": "Super Jet (Arab Union for Land Transport)",
+   "raw": "Five stars",
+   "arabic": null,
+   "status": "no-published-arabic",
+   "source": "https://superjet-eg.com/",
+   "note": "موقع الشركة إنجليزي بالكامل، مفيش نسخة عربية ولا أسماء فئات عربية"
+  },
+  {
+   "operator": "Super Jet (Arab Union for Land Transport)",
+   "raw": "5stars",
+   "arabic": null,
+   "status": "no-published-arabic",
+   "source": "https://superjet-eg.com/",
+   "note": "نفس الفئة مكتوبة 5stars"
+  },
+  {
+   "operator": "Super Jet (Arab Union for Land Transport)",
+   "raw": "Royal Stars",
+   "arabic": null,
+   "status": "no-published-arabic",
+   "source": "https://superjet-eg.com/",
+   "note": "موقع الشركة إنجليزي"
+  },
+  {
+   "operator": "Super Jet (Arab Union for Land Transport)",
+   "raw": "RoyalStars",
+   "arabic": null,
+   "status": "no-published-arabic",
+   "source": "https://superjet-eg.com/",
+   "note": "نفس الفئة مكتوبة RoyalStars"
+  },
+  {
+   "operator": "Super Jet (Arab Union for Land Transport)",
+   "raw": "VIP",
+   "arabic": null,
+   "status": "no-published-arabic",
+   "source": "https://superjet-eg.com/",
+   "note": "VIP لاتيني على الموقع"
+  },
+  {
+   "operator": "Horus",
+   "raw": "Smart",
+   "arabic": null,
+   "status": "no-published-arabic",
+   "source": "https://horustrans.com/",
+   "note": "الصفحة الرئيسية مش ناشرة أسماء الفئات"
+  },
+  {
+   "operator": "Horus",
+   "raw": "Premium",
+   "arabic": null,
+   "status": "no-published-arabic",
+   "source": "https://horustrans.com/",
+   "note": "—"
+  },
+  {
+   "operator": "Horus",
+   "raw": "HORUS MINI",
+   "arabic": null,
+   "status": "no-published-arabic",
+   "source": "https://horustrans.com/",
+   "note": "—"
+  },
+  {
+   "operator": "Horus",
+   "raw": "Prestige",
+   "arabic": null,
+   "status": "no-published-arabic",
+   "source": "https://horustrans.com/",
+   "note": "—"
+  },
+  {
+   "operator": "Horus",
+   "raw": "First Class",
+   "arabic": null,
+   "status": "no-published-arabic",
+   "source": "https://horustrans.com/",
+   "note": "—"
+  },
+  {
+   "operator": "White Bus",
+   "raw": "standard",
+   "arabic": null,
+   "status": "no-published-arabic",
+   "source": "https://whitebusegypt.com/",
+   "note": "الموقع العربي بيكتب «VIP» لاتيني، ومفيش تسمية عربية لـstandard ولا high_class"
+  },
+  {
+   "operator": "White Bus",
+   "raw": "high_class",
+   "arabic": null,
+   "status": "no-published-arabic",
+   "source": "https://whitebusegypt.com/",
+   "note": "—"
+  },
+  {
+   "operator": "White Bus",
+   "raw": "vip",
+   "arabic": null,
+   "status": "no-published-arabic",
+   "source": "https://whitebusegypt.com/",
+   "note": "مكتوبة VIP لاتيني على الموقع العربي نفسه"
+  }
+ ]
+}

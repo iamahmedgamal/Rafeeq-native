@@ -36,6 +36,9 @@ object BusWiring {
     private var cachedRepository: BusRepository? = null
 
     fun repository(context: Context): BusRepository = cachedRepository ?: synchronized(this) {
+        // The published class names are read once here: every bus screen shows the operator's own Arabic when
+        // it published one, and the Latin the source uses when it did not.
+        BusClassNames.load(context)
         cachedRepository ?: DefaultBusRepository(
             api = BusApi(),
             priceSource = TransportPriceStore.load(context),

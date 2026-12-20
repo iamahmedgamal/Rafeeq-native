@@ -999,7 +999,7 @@ private fun LiveBusTripCard(trip: BusTrip, bookUrl: String, companyNameAr: Strin
                 horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
                 verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs),
             ) {
-                trip.className?.let { BusPill(it) }
+                BusClassNames.display(trip.operator, trip.className)?.let { BusPill(it) }
                 trip.durationMin?.let { BusMuted(TransitServicesChrome.tr("المدة: {minutes} {mins}", mapOf("minutes" to (it), "mins" to TransitServicesChrome.tr(eg.rafeeq.app.i18n.ArabicCount.minutes(it))))) }
             }
             // Price with the seat chip beside it (Muse, 2026-12-18):
