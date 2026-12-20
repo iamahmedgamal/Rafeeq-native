@@ -843,7 +843,9 @@ if tap "القطارات"; then
   # station field is on the screen from the first frame, which is what this shot is for.
   sleep 3; probe 41-trains-top 'محطة القيام' 20 'مواصلات|Transit' || true
   adb shell input swipe 585 1700 585 700 400; sleep 2
-  probe 41b-trains-scrolled 'يوم السفر' || true
+  # «يوم السفر» مش موجود على الشاشة: رن 50567771274 ساب شجرة كاملة فيها «النهارده» و«القيام: أي وقت»
+  # و«اعرض القطارات»، ومفيش كلمة «يوم السفر» خالص — الشرط كان بيسأل عن كلمة الشاشة مابتطبعهاش.
+  probe 41b-trains-scrolled 'النهارده|القيام|اعرض القطارات' || true
   # الزرار اسمه «اعرض القطارات» بالظبط، وبيبان بعد الطية — بنضغطه بالاسم الكامل ونستنى 12 ثانية
   if tap "اعرض القطارات" "اعرض"; then
     # بعد العصر مفيش رحلات معروضة للبيع والشاشة بتقول «مفيش رحلات معروضة» — الحالة دي هي نتيجة
@@ -855,7 +857,10 @@ if tap "القطارات"; then
       log "no trips yet; scrolling and tapping again"
       adb shell input swipe 585 1800 585 900 400; sleep 3; dump
       tap "اعرض القطارات" "اعرض" >/dev/null 2>&1 || true; sleep 12
-      probe 42b-trains-result 'رحلة معروضة|مقاعد|جنيه|مفيش رحلات معروضة|رحلة متبقية|في الجدول بس' || true
+      # الشجرة اللي الرن ده حفظها (42-trains-result-failed-text.txt) فيها «قطار 23» و«درجة تانية عادية
+      # 65 ج.م» — يعني النتيجة كانت على الشاشة والشرط هو اللي مالقهاش، لأن بديل «قطار [0-9]» كان في
+      # المحاولة الأولى بس. اللقطة دي كانت بتضيع كل مرة.
+      probe 42b-trains-result 'رحلة معروضة|مقاعد|جنيه|مفيش رحلات معروضة|رحلة متبقية|في الجدول بس|قطار [0-9]' || true
     fi
   else
     log "SKIPPED 42-trains-result (no search button)"
@@ -2219,15 +2224,17 @@ metro_phase() {
       adb shell input swipe 585 1500 585 1000 300 >/dev/null 2>&1; sleep 2
     done
     if [ "$_m" -lt 3 ]; then
-      sleep 3
-      if chip_tap 'رسم تخطيطي|Schematic'; then
-        sleep 3
-        probe 43-metro-schematic 'رسم تخطيطي|Schematic|خط |محطة' 15 || log "PROBE FAILED 43-metro-schematic: الرسم مافتحش"
-        adb shell input swipe 585 1400 585 900 300 >/dev/null 2>&1; sleep 2
-        probe 43b-metro-schematic-scrolled 'رسم تخطيطي|Schematic' 10 || log "PROBE FAILED 43b: السكرول مافتحش"
-      else
-        log "PROBE FAILED 43-metro-schematic: مفيش «رسم تخطيطي» جوه اللوحة"
-      fi
+      # اللوحة بتفتح على «رسم تخطيطي» افتراضياً (MetroTab.kt: mapView = "schematic")، وصف الشرايح بتاعها
+      # تحت y=2150 اللي chip_tap بيرفض يبص تحته — فاشتراط ضغطة على الشيب كان بيمنع اللقطة أصلاً (رن
+      # 50568770466: «خريطة المترو» اتلقت، وبعدها «رسم تخطيطي» اتقال عليها غايبة). بنمرّر اللوحة لجوه
+      # وبنسأل عن محتوى الرسم نفسه.
+      sleep 4
+      adb shell input swipe 585 1600 585 900 300 >/dev/null 2>&1; sleep 2
+      dump
+      log "metro panel: $(grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text="//;s/"$//' | tr '\n' '|' | cut -c1-420)"
+      probe 43-metro-schematic 'رسم تخطيطي|Schematic|محطة تبادلية|الصورة' 15 || log "PROBE FAILED 43-metro-schematic: اللوحة مافتحتش"
+      adb shell input swipe 585 1500 585 800 300 >/dev/null 2>&1; sleep 2
+      probe 43b-metro-schematic-scrolled 'رسم تخطيطي|Schematic|محطة تبادلية|الصورة|خط ' 10 || log "PROBE FAILED 43b: السكرول مافتحش"
     else
       log "PROBE FAILED 43-metro-schematic: مفيش شيب «خريطة المترو»"
     fi
