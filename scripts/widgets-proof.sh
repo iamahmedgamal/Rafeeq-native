@@ -1957,20 +1957,22 @@ set_lang dark ar
 restart_home
 navtab transit
 sleep 3; clear_overlays || true
-# The hub opens on whatever tab was last used: run 50582877513 landed inside the metro screen («رجوع» on top and
-# «اختر محطة» under it) with no «أسعار أتوبيسات» anywhere, and the shot was reported missing. Get back to the hub
-# itself first — at most three backs, stopping the moment the hub's own tabs are on screen.
-for _b in 1 2 3; do
+# The hub opens on whatever screen was used last: runs 50582877513 and 50584758147 both landed inside the metro
+# screen («رجوع» on top, «اختر محطة» under it), which never carries the bus prices panel, so the shot was reported
+# missing twice. «مخطط رحلة» is the hub's own title and the metro screen never prints it, so it is the condition.
+for _b in 1 2 3 4; do
   dump
-  grep -qE 'أسعار (أتوبيسات|قطارات)|مخطط رحلة|سوبر جيت' /tmp/ui.xml && break
-  adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
+  grep -q 'مخطط رحلة' /tmp/ui.xml && break
+  adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 3
 done
-for _i in 1 2 3 4 5 6 7 8; do
-  dump; grep -qE 'أسعار (أتوبيسات|قطارات)' /tmp/ui.xml && break
+# The bus price panel is rendered inside the «سوبر جيت» tab (TransitCatalogScreens.kt), not on the hub itself.
+dump
+grep -q 'أسعار أتوبيسات' /tmp/ui.xml || { tap "سوبر جيت" >/dev/null 2>&1 || true; sleep 5; clear_overlays || true; }
+for _i in 1 2 3 4 5 6 7 8 9 10; do
+  dump; grep -qE 'أسعار أتوبيسات' /tmp/ui.xml && break
   adb shell input swipe 585 1800 585 700 320 >/dev/null 2>&1 || true
   sleep 2
 done
-tap "أسعار أتوبيسات" >/dev/null 2>&1 || tap "أسعار قطارات" >/dev/null 2>&1 || true
 sleep 5; clear_overlays || true
 probe 120-prices-ar 'أسعار (أتوبيسات|قطارات) ليوم' 25 'عينة' || true
 dump
