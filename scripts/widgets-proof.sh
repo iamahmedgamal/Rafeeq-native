@@ -272,6 +272,10 @@ probe() { # probe <name> <regex> [<wait-seconds>] [<selected-tab-regex>]
   # Resumable: a shot the previous run already wrote on this hash is not redone, so a run that
   # hits the step cap continues from where it stopped instead of starting over.
   if have_shot "$name"; then log "probe $name: موجودة على الهاش — اتخطّت"; return 0; fi
+  # لقطة برّه المرحلة الحالية مش مطلوبة، فمفيش ملف بيتكتب — والبروب ما يطلبهاش. من غير السطر ده،
+  # `hard_fail` بتاع «البروب نجح والـPNG مش موجود» كان بيوقف كل مرحلة عند أول لقطة برّه قايمتها
+  # (رن 50599687942 وقف عند 40-transit).
+  if ! phase_allows "$name"; then log "probe $name: مش في مرحلة ${PHASE:-all} — اتخطّت"; return 0; fi
   while :; do
     dump
     # شجرة من غير eg.rafeeq.app معناها التطبيق مش في المقدمة (لانشر/درج تطبيقات)، وأي شرط بيتطابق

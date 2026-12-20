@@ -731,3 +731,4 @@ app/src/main/java/eg/rafeeq/trains/TrainsScreens.kt  # ورقة المحطة: ش
 app/src/main/java/eg/rafeeq/app/sync/SyncBackend.kt  # فهرس المزامنة: قراءة واحدة تقول أي مستند اتغيّر، وكتابة عليه عند الرفع (قرار main، 20 Dec)
 app/src/main/java/eg/rafeeq/app/sync/SyncEngine.kt  # لفة المزامنة بقت قراءة فهرس واحدة + المستندات اللي اتغيّرت بس، مش ٧ قراءات كل لفة
 app/src/test/java/eg/rafeeq/app/sync/SyncReadsTest.kt  # بيعدّ القراءات: صفر مستندات لما مفيش جديد، وواحد لما واحد بس اتغيّر، و٧ لما مفيش فهرس
+scripts/widgets-proof.sh  # البروب بيتخطى اللقطات اللي برّه المرحلة بدل ما يطلب PNG مش مكتوب — من غير كده hard_fail بيوقف المرحلة عند أول لقطة برّه القايمة
