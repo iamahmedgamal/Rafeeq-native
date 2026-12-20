@@ -776,3 +776,4 @@ app/src/main/java/eg/rafeeq/app/sync/SignOutGate.kt  # مش تسريب: كود �
 app/src/main/java/eg/rafeeq/app/i18n/HomeProfileChrome.kt  # مفتاح ناقص من ProfileScreen كان بيمنع الدفع
 app/src/main/java/eg/rafeeq/app/products/ui/ProductSheet.kt  # سطر واحد بس تحت الشعار: «مفيش حكم بمصدر» اتشال (main، ٢٠ ديسمبر)
 app/src/main/java/eg/rafeeq/app/i18n/ProductsSearchAssistantChrome.kt  # مدخل السطر اللي اتشال
+scripts/widgets-proof.sh  # الـBACK بس لما شيت منتج مفتوح، وإلا إعادة فتح نظيفة (الرجوع من الدليل طلّع للدرج)

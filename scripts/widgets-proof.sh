@@ -1603,26 +1603,29 @@ products_sheet() { # products_sheet <name> <query> <badge-regex> [<title-to-tap>
   # لازم نكون على الدليل فعلًا قبل الكتابة: خانة البحث موجودة في الشجرة. الشيت اللي بيفضل مفتوح من
   # شغل سابق (رن 50610750427: الشجرة كانت شيت منتج، والكتابة راحت في الهوا والخانة فضلت فاضية) بيتقفل
   # بالـBACK، ولو الدليل ما رجعش بنفشل بالاسم بدل ما ندوس في العميان.
-  local back=0
-  while [ "$back" -lt 3 ]; do
-    dump
-    grep -q 'EditText' /tmp/ui.xml && break
-    # الـBACK من الشاشة الرئيسية بيطلع من التطبيق لدرج التطبيقات (رن 50613666013: الشجرة بقت
-    # Search | Gallery | Home | Phone …). بنرجع بس والتطبيق في المقدمة؛ لو خرج، بنفتحه من الأول.
-    if grep -q "$PKG" /tmp/ui.xml; then
-      adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1 || true
-      sleep 2
-    else
-      log "products_sheet $1: التطبيق خرج من المقدمة — بنفتحه من الأول"
-      restart_home
-      tapscroll "Products directory" "دليل المنتجات" >/dev/null 2>&1 || true
-      sleep 10; clear_overlays || true
-    fi
-    back=$((back+1))
-  done
+  # الـBACK مش علاج عام: من الدليل بيطلع من التطبيق لدرج التطبيقات (رن 50613666013 و50616286812:
+  # الشجرة بقت Search | Gallery | Home | Phone …). بنرجع **بس** لما يكون شيت منتج مفتوح فعلاً، وبعد
+  # الرجوع بنتأكد إن التطبيق لسه في المقدمة وإن الخانة بانت — وإلا بنفشل بالاسم بدل ما نكمل في العميان.
   dump
+  if ! grep -q 'EditText' /tmp/ui.xml; then
+    if grep -qE 'رجوع للدليل|حقوقك كمستهلك|Your consumer rights' /tmp/ui.xml; then
+      log "products_sheet $1: شيت منتج مفتوح — رجوع واحد للدليل"
+      adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1 || true
+      sleep 3; dump
+    fi
+  fi
+  if ! grep -q 'EditText' /tmp/ui.xml; then
+    log "products_sheet $1: مفيش خانة بحث — بنفتح التطبيق من الأول ومن الدليل"
+    adb shell am force-stop "$PKG" >/dev/null 2>&1 || true
+    sleep 2
+    adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1 || true
+    sleep 12; clear_overlays || true
+    tapscroll "Products directory" "دليل المنتجات" >/dev/null 2>&1 || true
+    sleep 14; clear_overlays || true
+    dump
+  fi
   grep -q 'EditText' /tmp/ui.xml \
-    || hard_fail "$1" "مش على دليل المنتجات — مفيش خانة بحث في الشجرة بعد ٣ رجوع"
+    || hard_fail "$1" "مش على دليل المنتجات — مفيش خانة بحث في الشجرة بعد إعادة الفتح"
   type_text "$2" 2 || log "products_sheet $1: الكتابة ما ثبتتش"
   sleep 5
   dump

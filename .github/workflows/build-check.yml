@@ -18,8 +18,11 @@ on:
 # newest head waited behind all of them. A newer push to the same branch now cancels the run it supersedes;
 # a different branch keeps its own group, so a run is only cancelled by a newer commit to the same branch.
 concurrency:
+  # Queue, do not cancel (main, 20 Dec): two agents push to this repo, and cancel-in-progress meant every push
+  # killed the other's run — many commits, zero verified. Runs now line up behind each other; a little slower, and
+  # every commit gets its verdict.
   group: build-check-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:
