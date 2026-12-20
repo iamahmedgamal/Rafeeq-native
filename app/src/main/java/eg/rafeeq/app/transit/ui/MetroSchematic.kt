@@ -59,10 +59,16 @@ fun MetroSchematic(
 ) {
     val p = LocalRafeeq.current
     val lines = remember(repo) { repo.metroLines }
-    // Which lines a station sits on, for the interchange dot and the tap line.
-    val onLines: Map<String, List<String>> = remember(repo) {
+    val ordered = listOf("line1", "line2", "line3", "line4").filter { lines.containsKey(it) }
+        .filter { it != "line4" || includeLine4 }
+    // Which DISPLAYED lines a station sits on, for the interchange ring. Muse, 20 Dec: the ring marks a working
+    // interchange the person can see, so it is counted over the lines on screen, not over the file. Line 4 is
+    // still under construction and hidden by default, and its two interchanges — الجيزة and الملك الصالح — would
+    // otherwise wear a ring for a line that is not drawn. Derived here, never stored: the moment line 4 is shown,
+    // both are interchanges again.
+    val onLines: Map<String, List<String>> = remember(repo, includeLine4) {
         val map = mutableMapOf<String, MutableList<String>>()
-        for (id in lines.keys) {
+        for (id in ordered) {
             val stations = T.jlist((lines[id] as? Map<*, *>)?.get("stations"))
             for (s in stations) {
                 val name = s as? String ?: continue
@@ -71,8 +77,6 @@ fun MetroSchematic(
         }
         map
     }
-    val ordered = listOf("line1", "line2", "line3", "line4").filter { lines.containsKey(it) }
-        .filter { it != "line4" || includeLine4 }
 
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
         ordered.forEach { id ->

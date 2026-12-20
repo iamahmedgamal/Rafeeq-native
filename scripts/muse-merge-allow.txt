@@ -631,3 +631,4 @@ app/src/main/java/eg/rafeeq/trains/TrainsScreens.kt  # شيل كود ENR الد�
 scripts/muse-merge-allow.txt  # تصحيح مسارات مسجّلة بشكل غلط (app/transit بدل app/app/transit)
 scripts/widgets-proof.sh  # x36: نفس تنقّل products_sheet + طباعة الشاشة عند الفشل
 app/src/main/java/eg/rafeeq/app/transit/ui/MetroSchematic.kt  # الحلقة والاسم بلون الخط (قرار ميوز ٢٠ ديسمبر)
+app/src/main/java/eg/rafeeq/app/transit/ui/MetroSchematic.kt  # الحلقة على الخطوط المعروضة وقت الرسم (قرار ميوز)
