@@ -194,8 +194,7 @@ private fun ServiceDirectory(catalog: List<GovernmentService>, services: AppServ
             SectionTitle(TransitServicesChrome.tr("خدماتي"))
             recent.forEach { service ->
               key(service.id) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(FusionTokens.gap), verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.weight(1f)) { ServiceListCard(service) { nav.push("service:${service.id}") } }
+                ServiceListCard(service, reminder = {
                     // Toggle, not a one-way arm: an armed reminder shows its
                     // state and tapping again cancels it. The id comes from
                     // the allocation registry, never a truncated hash.
@@ -208,7 +207,7 @@ private fun ServiceDirectory(catalog: List<GovernmentService>, services: AppServ
                             armed = ServiceReminders.arm(services, service)
                         }
                     })
-                }
+                }) { nav.push("service:${service.id}") }
               }
             }
           }
@@ -332,7 +331,7 @@ private fun ArabicSourceLabel(arabicKey: String) {
 }
 
 @Composable
-private fun ServiceListCard(service: GovernmentService, onClick: () -> Unit) {
+internal fun ServiceListCard(service: GovernmentService, reminder: (@Composable () -> Unit)? = null, onClick: () -> Unit) {
     val p = LocalRafeeq.current
     // The directory row keeps its uncapped text
     // instead of FusionLineRow's 2-line ellipsis, which would cut long names.
@@ -343,9 +342,6 @@ private fun ServiceListCard(service: GovernmentService, onClick: () -> Unit) {
         // RTL in both languages, so text starts at the right and the
         // forward chevron points left at the end edge — never Arabic
         // left-aligned with a right-pointing chevron in the EN UI.
-        androidx.compose.runtime.CompositionLocalProvider(
-            androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Rtl,
-        ) {
         Row(
             // The shared row provides 8dp vertical padding on either side.
             Modifier.fillMaxWidth().heightIn(min = FusionTokens.rowMinHeight - RafeeqSpacing.sm * 2),
@@ -366,9 +362,9 @@ private fun ServiceListCard(service: GovernmentService, onClick: () -> Unit) {
                 if (service.office.isNotBlank()) Text(service.office, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = eg.rafeeq.app.ui.theme.LocalRafeeq.current.mutedText)
             }
             Spacer(Modifier.width(10.dp))
-            Icon(painterResource(R.drawable.lucide_chevron_left), contentDescription = null, modifier = Modifier.size(24.dp), tint = p.brandText)
+            Icon(painterResource(if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl) R.drawable.lucide_chevron_left else R.drawable.lucide_chevron_right), contentDescription = null, modifier = Modifier.size(24.dp), tint = p.brandText)
         }
-        }
+        reminder?.invoke()
     }
 }
 
@@ -527,7 +523,7 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
                                     )
                                     Spacer(Modifier.width(RafeeqSpacing.xs))
                                     Icon(
-                                        painterResource(R.drawable.lucide_chevron_left),
+                                        painterResource(if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl) R.drawable.lucide_chevron_left else R.drawable.lucide_chevron_right),
                                         contentDescription = TransitServicesChrome.tr("فتح"),
                                         modifier = Modifier.size(18.dp), tint = p.mutedText,
                                     )
@@ -844,7 +840,7 @@ private fun ChecklistCard(
             Spacer(Modifier.width(RafeeqSpacing.sm))
             Box(Modifier.size(FusionTokens.minTarget), contentAlignment = Alignment.Center) {
                 Icon(
-                    painterResource(R.drawable.lucide_chevron_left),
+                    painterResource(if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl) R.drawable.lucide_chevron_left else R.drawable.lucide_chevron_right),
                     contentDescription = null,
                     modifier = Modifier.size(24.dp).rotate(if (expanded) 90f else -90f),
                     tint = p.brandText,
@@ -919,7 +915,7 @@ private fun ChecklistCard(
                                             )
                                             Spacer(Modifier.width(RafeeqSpacing.xs))
                                             Icon(
-                                                painterResource(R.drawable.lucide_chevron_left),
+                                                painterResource(if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl) R.drawable.lucide_chevron_left else R.drawable.lucide_chevron_right),
                                                 contentDescription = TransitServicesChrome.tr("فتح"),
                                                 modifier = Modifier.size(18.dp), tint = p.mutedText,
                                             )
