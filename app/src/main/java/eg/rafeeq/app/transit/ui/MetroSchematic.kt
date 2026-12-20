@@ -99,32 +99,37 @@ fun MetroSchematic(
                 Box(
                     Modifier.fillMaxWidth()
                         .clip(RoundedCornerShape(12.dp))
-                        .background(p.mintWash)
-                        // A metro line is wider than a 320dp frame by nature; the strip is the content, and
-                        // scrolling it end to end is how a rider reads a line. Every station is reachable.
-                        // edge-gate: allow
-                        .horizontalScroll(rememberScrollState())
-                        .padding(vertical = RafeeqSpacing.sm),
+                        .background(p.mintWash),
                 ) {
-                    Column {
-                        // The line itself, behind the dots: one continuous bar in the line's colour.
-                        Box(
-                            Modifier.padding(start = 24.dp, end = 24.dp)
-                                .height(4.dp)
-                                .width((stations.size * STATION_WIDTH_DP).dp)
-                                .clip(RoundedCornerShape(2.dp))
-                                .background(colour),
-                        )
-                        Row(Modifier.padding(top = 2.dp)) {
-                            stations.forEach { station ->
-                                val interchange = (onLines[station]?.size ?: 1) > 1
-                                StationStop(
-                                    name = station,
-                                    colour = colour,
-                                    interchange = interchange,
-                                    onClick = onPick?.let { { it(station) } },
-                                )
-                            }
+                    // Review, 20 Dec (items 1 and 2): the bar was padded 24dp on each side and sized to the
+                    // station count, so it ended 24dp short of the block at one end and sat flush at the
+                    // other, and the 4dp bar never met the dots' centres — every station hung below the line.
+                    // The bar is now the block's own width, drawn outside the scroll, and the dots sit in a
+                    // fixed 16dp slot so a 10dp dot and the interchange ring share one centre line at 8dp.
+                    Box(
+                        Modifier.fillMaxWidth()
+                            .padding(vertical = RafeeqSpacing.sm)
+                            .padding(top = 6.dp)
+                            .height(4.dp)
+                            .clip(RoundedCornerShape(2.dp))
+                            .background(colour),
+                    )
+                    // A metro line is wider than a 320dp frame by nature; the strip is the content, and
+                    // scrolling it end to end is how a rider reads a line. Every station is reachable.
+                    // edge-gate: allow
+                    Row(
+                        Modifier.fillMaxWidth()
+                            .horizontalScroll(rememberScrollState())
+                            .padding(vertical = RafeeqSpacing.sm),
+                    ) {
+                        stations.forEach { station ->
+                            val interchange = (onLines[station]?.size ?: 1) > 1
+                            StationStop(
+                                name = station,
+                                colour = colour,
+                                interchange = interchange,
+                                onClick = onPick?.let { { it(station) } },
+                            )
                         }
                     }
                 }
@@ -150,14 +155,19 @@ private fun StationStop(name: String, colour: Color, interchange: Boolean, onCli
             .padding(horizontal = 2.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        // Interchange: a ring in the line's colour with a paper centre, so two lines meeting read as one station
-        // rather than two dots side by side.
-        Box(
-            Modifier.size(if (interchange) 16.dp else 10.dp)
-                .clip(CircleShape)
-                .background(if (interchange) p.paper else colour)
-                .border(width = if (interchange) 3.dp else 0.dp, color = colour, shape = CircleShape),
-        )
+        // Interchange: a ring with a paper centre, so two lines meeting read as one station rather than two
+        // dots side by side. Review, 20 Dec (item 3): the ring was 16dp against the dots' 10dp with its centre
+        // 4dp lower, and it was the line's red while the name was the brand's green — two signals for one
+        // state. The ring is the dots' own size on the same centre line, and ring and name share one colour,
+        // so the station says one thing: this is where two lines meet.
+        Box(Modifier.height(16.dp), contentAlignment = Alignment.Center) {
+            Box(
+                Modifier.size(10.dp)
+                    .clip(CircleShape)
+                    .background(if (interchange) p.paper else colour)
+                    .border(width = if (interchange) 2.5.dp else 0.dp, color = if (interchange) p.brandText else colour, shape = CircleShape),
+            )
+        }
         Spacer(Modifier.height(4.dp))
         Text(
             name,

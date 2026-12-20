@@ -604,3 +604,5 @@ scripts/widgets-proof.sh  # 41b/42 شرط غلط · m2: الرسم التخطي�
 scripts/widgets-proof.sh  # set_lang/badge/products_sheet/share_clip اتنقلوا لمستوى الملف بدل جوه english_phase
 scripts/expected-e2.txt  # شيت عربي + آخره
 scripts/widgets-proof.sh  # m1: لوب للوصول للقارئ · الكتابة: مسح ٨٠ مفتاح بعد MOVE_END
+app/src/main/java/eg/rafeeq/app/transit/ui/MetroSchematic.kt  # عيوب المراجع ١-٣: الشريط بعرض البلوك، الدواير على الخط، حلقة التبادل
+app/src/main/java/eg/rafeeq/app/transit/ui/MetroTab.kt  # عيب ٤: مؤشر واحد للفتح (شيفرون ١٤ زي الحقول)

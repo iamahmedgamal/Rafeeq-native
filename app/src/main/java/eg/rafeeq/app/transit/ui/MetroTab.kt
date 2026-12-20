@@ -1,5 +1,6 @@
 package eg.rafeeq.app.transit.ui
 
+import eg.rafeeq.app.R
 import eg.rafeeq.app.i18n.TransitServicesChrome
 
 import eg.rafeeq.app.share.ShareCards
@@ -23,6 +24,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
@@ -115,11 +117,15 @@ private const val RECENT_KEY = "rfq_metro_recent"
             Row(
                 Modifier.fillMaxWidth().height(52.dp).clip(RoundedCornerShape(14.dp))
                     .clickable { options = !options }
-                    .padding(horizontal = RafeeqSpacing.sm),
+                    .padding(horizontal = 12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(TransitServicesChrome.tr("خيارات إضافية"), fontWeight = FontWeight.Bold, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), modifier = Modifier.weight(1f))
-                Text(if (options) "▴" else "▾", fontWeight = FontWeight.Bold, fontSize = RafeeqType.body)
+                // Review, 20 Dec (item 4): this disclosure drew a solid "▾" glyph while every transit field
+                // drew a 14dp chevron, so the two openers on one screen had different shapes, sizes and edges
+                // (12dp sides here against 8dp). Same icon, same size, same side padding as SelectField, and
+                // it turns over when the block is open instead of swapping to another glyph.
+                Box(Modifier.rotate(if (options) 180f else 0f)) { Icon16(R.drawable.lucide_chevron_down, mutedColor(), 14) }
             }
             if (options) Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(value = includeLine4, role = Role.Checkbox) { includeLine4 = it }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 androidx.compose.material3.Checkbox(includeLine4, null); Body(TransitServicesChrome.tr("تضمين محطات الخط الرابع (قيد التنفيذ: حدائق الأشجار - الهرم - الفسطاط)"), modifier = Modifier.weight(1f))
