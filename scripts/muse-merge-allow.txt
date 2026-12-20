@@ -781,3 +781,4 @@ app/src/test/java/eg/rafeeq/app/notif/NotifEnglishCoverageTest.kt  # بوابة 
 app/src/main/java/eg/rafeeq/app/i18n/WorshipChrome.kt  # نصوص إشعارات لسه عربي في الإنجليزي: الـ٥ اللي اتلقوا + الاسم بيتترجم دلوقتي
 app/src/main/java/eg/rafeeq/app/notif/AdhanScheduler.kt  # نصوص إشعارات لسه عربي في الإنجليزي: الـ٥ اللي اتلقوا + الاسم بيتترجم دلوقتي
 app/src/main/java/eg/rafeeq/app/notif/RafeeqAdhanService.kt  # نصوص إشعارات لسه عربي في الإنجليزي: الـ٥ اللي اتلقوا + الاسم بيتترجم دلوقتي
+app/src/main/assets/data/products.json  # ملف المولّد الجديد من ويب 3633ea23 (باركود ڤي كولا + دمج مع OFF)
