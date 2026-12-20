@@ -2864,6 +2864,12 @@ filler_phase() {
   navtab account >/dev/null 2>&1 || tap "حسابي" "Account" >/dev/null 2>&1 || log "filler: زر حسابي مش موجود"
   sleep 3; dump
   texts > "$OUT/filler-account-tree.txt" 2>/dev/null || true
+  # صف «كل المصادر» تحت الطوية: الشاشة طويلة، والرن 50670132814 ضغطه قبل أي سكرول فما لقاهوش.
+  local _sc=0
+  while [ "$_sc" -lt 4 ] && ! grep -qE 'كل المصادر|All sources' /tmp/ui.xml; do
+    adb shell input swipe 585 1700 585 1000 300 >/dev/null 2>&1; sleep 2; dump
+    _sc=$((_sc+1))
+  done
   if tap "كل المصادر" "All sources"; then
     sleep 4; dump
     texts > "$OUT/filler-all-sources-tree.txt" 2>/dev/null || true
