@@ -94,14 +94,16 @@ class TransportPricesTest {
     @Test fun theBundledIndexCarriesTheLiveFileLists() {
         // The bundled index and the deployment are the same shape (main, 20 Dec): every train day lists its own
         // files, and the rows add up. Offline and online must not disagree about how a day is cut.
-        assertEquals(listOf("2026-12-19", "2026-12-20", "2026-12-21"), index.trainDates())
+        // The published index carries 20 and 21 December only (main, 20 Dec: a past day leaves the file), and the
+        // bundle follows it.
+        assertEquals(listOf("2026-12-20", "2026-12-21"), index.trainDates())
         for (date in index.trainDates()) {
             val set = index.trainSet(date)!!
             assertEquals("$date file count", 39, set.files.size)
             assertEquals("$date rows", set.rows, set.files.sumOf { it.rows })
             // The index publishes `complete` and the web reads it, so the app reads the same field instead of
             // judging the same file differently: 19 and 21 are complete, 20 is not (main, 20 Dec).
-            assertEquals("$date complete", date != "2026-12-20", set.complete)
+            assertEquals("$date complete", date == "2026-12-21", set.complete)
             assertTrue("$date names are the published ones", set.files.all { it.file.endsWith(".json") })
         }
     }
@@ -121,8 +123,8 @@ class TransportPricesTest {
         // The default day's own origins, one file per operator per origin: an origin served by two operators needs a
         // file each, so the chunk count is never the origin count.
         assertEquals(defaultDay.origins.size, index.buses.size)
-        assertEquals("2026-12-19", index.datesFor("train").travelDate)
-        assertEquals("2026-12-18", index.datesFor("train").fetchedAt)
+        assertEquals("2026-12-21", index.datesFor("train").travelDate)
+        assertEquals("2026-12-20", index.datesFor("train").fetchedAt)
         // The pin moves with the data, in the same commit (main, 20 Dec). 19 and 21 December were refused until
         // the web published their origin file names without spaces or brackets; on 20 Dec it did, the batch gate
         // took both, and their 199 origin chunks came with them (main: «شغّل المزامنة وخلّي الباندل فيه ٢٠ و٢١»).
@@ -130,7 +132,7 @@ class TransportPricesTest {
         // وبس»). The four older days the bundle used to ship are gone: offline they let the app open a whole past day
         // and read it as current, which is worse than not having it. A day here that the index does not publish is a
         // sync fault, and scripts/sync-prices-files.py now fails the build for it.
-        assertEquals(listOf("2026-12-19", "2026-12-20", "2026-12-21"), index.busDates())
+        assertEquals(listOf("2026-12-20", "2026-12-21"), index.busDates())
     }
 
     @Test fun everyBusDayShipsItsChunksAndAddsUp() {
@@ -155,9 +157,10 @@ class TransportPricesTest {
             assertEquals("${o.file} rows", o.rows, n)
             total += n
         }
-        // 19,876 train rows plus the 1,169 rows of the default bus day (20 December as the published index has it):
-        // origins(mode) is that one set only, the other bus days live in busSets and are not double-counted here.
-        assertEquals(21045, total)
+        // 19,924 train rows (the published flat list, 21 December) plus the 1,180 rows of the default bus day
+        // (20 December as the published index has it): origins(mode) is that one set only, the other bus day lives
+        // in busSets and is not double-counted here.
+        assertEquals(21104, total)
     }
 
     @Test fun aBusDayCarriesThePublishersOwnVerdictNotARowCountThreshold() {
@@ -172,8 +175,7 @@ class TransportPricesTest {
         // verdict that changes upstream shows up here as a changed line, not as a silent difference.
         assertEquals(false, byDate.getValue("2026-12-20").complete)
         assertEquals(1169, byDate.getValue("2026-12-20").total)
-        assertEquals(false, byDate.getValue("2026-12-19").complete)
-        assertEquals(false, byDate.getValue("2026-12-21").complete)
+        assertEquals(true, byDate.getValue("2026-12-21").complete)
     }
 
     @Test fun aRunningDayIsTodayAndNotComplete() {
@@ -200,14 +202,14 @@ class TransportPricesTest {
     }
 
     @Test fun theTitleStatesTheSnapshotDay() {
-        assertEquals("أسعار قطارات ليوم 19/12/2026 (عينة)", TransportPrices.title("train", index.datesFor("train").travelDate))
+        assertEquals("أسعار قطارات ليوم 21/12/2026 (عينة)", TransportPrices.title("train", index.datesFor("train").travelDate))
         // The bus title prints whichever day the default rule lands on, so the format is pinned and the day is not.
         assertEquals("أسعار أتوبيسات جو باص وسوبر جيت ليوم ${ddmmyyyy(index.datesFor("bus").travelDate)} (عينة)", TransportPrices.title("bus", index.datesFor("bus").travelDate))
     }
 
     @Test fun theSampleNoteStatesTheDayAndWhatTheSampleMisses() {
         assertEquals(
-            "أقل سعر ظاهر لرحلات يوم 19/12/2026 فقط. مش سعر ثابت، وأيام تانية ممكن تفرق. " +
+            "أقل سعر ظاهر لرحلات يوم 21/12/2026 فقط. مش سعر ثابت، وأيام تانية ممكن تفرق. " +
                 "التغطية جزئية: القاهرة والإسكندرية لكل المحطات الأونلاين، وباقي الخطوط مش كلها.",
             TransportPrices.sampleNote("train", index.datesFor("train"))
         )
@@ -227,14 +229,16 @@ class TransportPricesTest {
     }
 
     @Test fun trainRowsAreFilteredToThePickedDestinationAndOrderedByDeparture() {
-        val shown = TransportPrices.shown(rows("train", "train-01.json"), "القاهره", "train")
+        // train-01.json was the 19 December chunk and left the bundle with that day (main, 20 Dec). The flat list the
+        // screens read is 21 December now, so the test reads the chunk it names.
+        val shown = TransportPrices.shown(rows("train", "train-1221-01.json"), "القاهره", "train")
         assertEquals(22, shown.size)
-        assertEquals("enr-187-606535391364776023-606534187276566625-1210059-2026-12-19", T.strOr(shown.first()["id"]))
-        assertEquals("enr-1015-606535391364776023-606534187276566625-1210059-2026-12-19", T.strOr(shown.last()["id"]))
+        assertEquals("enr-187-606535391364776023-606534187276566625-1210059-2026-12-21", T.strOr(shown.first()["id"]))
+        assertEquals("enr-1015-606535391364776023-606534187276566625-1210059-2026-12-21", T.strOr(shown.last()["id"]))
         val times = shown.map { T.strOr(it["departAr"]) }
         assertEquals(times.sorted(), times)
-        // The 19 December read carries no trainTypeAr at all (the 9 December one carried it on 400 of these 432
-        // rows), so the head line is the number and the class only. See the regression note in the commit.
+        // The 21 December read carries the same label in trainTypeAr and serviceClassAr, and the heading prints it
+        // once — the type is skipped when it says what the class already says.
         assertEquals(
             "قطار 187 · ثالثة تهوية", TransportPrices.headLine("train", shown.first())
         )
@@ -267,20 +271,20 @@ class TransportPricesTest {
         assertEquals("Go Bus", TransportPrices.headLine("bus", sentinel))
         val blank = HashMap(base).apply { put("serviceClass", "") }
         assertEquals("Go Bus", TransportPrices.headLine("bus", blank))
-        val train = HashMap(TransportPrices.shown(rows("train", "train-01.json"), "القاهره", "train").first())
+        val train = HashMap(TransportPrices.shown(rows("train", "train-1221-01.json"), "القاهره", "train").first())
             .apply { put("serviceClassAr", TransitCommunity.SERVICE_CLASS_NONE) }
-        assertEquals("قطار 187", TransportPrices.headLine("train", train))
+        assertEquals("قطار 187 · ثالثة تهوية", TransportPrices.headLine("train", train))
     }
 
     @Test fun aRowThatCarriesATrainTypeStillPrintsIt() {
-        val row = HashMap(TransportPrices.shown(rows("train", "train-01.json"), "القاهره", "train").first())
+        val row = HashMap(TransportPrices.shown(rows("train", "train-1221-01.json"), "القاهره", "train").first())
             .apply { put("trainTypeAr", "تالجو") }
         assertEquals("قطار 187 · تالجو · ثالثة تهوية", TransportPrices.headLine("train", row))
     }
 
     @Test fun aDestinationWithNoRowsShowsTheLegacyEmptyLineRatherThanNothing() {
-        assertEquals(0, TransportPrices.shown(rows("train", "train-01.json"), "مدينة غير موجودة", "train").size)
-        assertEquals(0, TransportPrices.shown(rows("train", "train-01.json"), "", "train").size)
+        assertEquals(0, TransportPrices.shown(rows("train", "train-1221-01.json"), "مدينة غير موجودة", "train").size)
+        assertEquals(0, TransportPrices.shown(rows("train", "train-1221-01.json"), "", "train").size)
         assertEquals(0, TransportPrices.shown(null, "القاهره", "train").size)
     }
 
@@ -320,7 +324,7 @@ class TransportPricesTest {
     }
 
     @Test fun theEnglishStationLineOnlyExistsForBusRowsThatCarryEnglishNames() {
-        assertNull(TransportPrices.stationEnLine("train", rows("train", "train-01.json").first()))
+        assertNull(TransportPrices.stationEnLine("train", rows("train", "train-1221-01.json").first()))
         assertNull(TransportPrices.stationEnLine("bus", mapOf("origin" to "Cairo", "destination" to "Sohag")))
     }
 }

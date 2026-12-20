@@ -692,3 +692,7 @@ app/src/test/java/eg/rafeeq/app/transit/TransportPricesTest.kt  # تستين ا�
 scripts/widgets-proof.sh  # prices: الوسيط الرابع في probe هو التاب المختار — «عينة» مكانتش تاب فالشرط ما كانش بيتحقق
 app/src/test/java/eg/rafeeq/app/transit/TransportPricesTest.kt  # السطر الإنجليزي بيرجع الأسماء العربية لما مفيش إنجليزي (تأكيد من رد التست نفسه)
 app/src/main/assets/data/transportPrices.index.json  # الناشر غيّر حكم 19 و21 لغير كاملة — الباندل اتبع المنشور بالحرف (main، 20 ديسمبر)
+scripts/sync-prices-files.py  # القطارات بقت زي الباصات: أيام منشورة بس، بصمة sha256 لكل ملف، والمجموعة القديمة بتتشال
+app/src/main/assets/data/transportPrices.index.json  # 20 و21 ديسمبر بس (باص 2592 صف، قطارات 19924) — قرار main إن اليوم اللي فات يخرج
+app/src/main/java/eg/rafeeq/app/transit/TransportPrices.kt  # سطر القطار مايكررش نفس اللابل لما trainTypeAr = serviceClassAr
+app/src/test/java/eg/rafeeq/app/transit/TransportPricesTest.kt  # التثبيت اتحرك مع البيانات (يومين باص، قطارات 20/21، ملف train-1221)

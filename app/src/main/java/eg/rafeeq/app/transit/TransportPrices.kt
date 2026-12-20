@@ -385,9 +385,13 @@ object TransportPrices {
 
     /** Row heading: the train number with its type and class, or the operator with its class for a bus. */
     fun headLine(mode: String, r: JMap): String = if (mode == "train") {
+        // The 21 December read carries the same label in trainTypeAr and serviceClassAr («ثالثة تهوية»), and printing
+        // both put the same words on the card twice. The type is skipped when it says what the class already says.
+        val cls = classText(r["serviceClassAr"])
+        val type = T.strOr(r["trainTypeAr"]).trim().takeIf { it.isNotEmpty() && it != cls }.orEmpty()
         TransitServicesChrome.tr("قطار ") + T.strOr(r["trainNumber"]) +
-            T.strOr(r["trainTypeAr"]).takeIf { it.isNotEmpty() }?.let { " · $it" }.orEmpty() +
-            classText(r["serviceClassAr"]).takeIf { it.isNotEmpty() }?.let { " · $it" }.orEmpty()
+            type.takeIf { it.isNotEmpty() }?.let { " · $it" }.orEmpty() +
+            cls.takeIf { it.isNotEmpty() }?.let { " · $it" }.orEmpty()
     } else listOf(T.strOr(r["operator"]).trim(), classText(r["serviceClass"]))
         .filter { it.isNotEmpty() }.joinToString(" · ")
 

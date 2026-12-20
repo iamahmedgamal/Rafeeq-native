@@ -12,12 +12,56 @@ shapes of the same file means offline and online disagree - which is how a bug h
 Usage: python3 scripts/sync-prices-files.py [--url URL] [--from FILE] [--check]
   --check  exit 1 if the bundled file would change, without writing it
 """
-import json, re, sys, urllib.request, pathlib
+import hashlib, json, re, sys, urllib.request, pathlib
 
 URL = "https://rafeeq-eg.pages.dev/data/transport-prices.index.json"
 LOCAL = pathlib.Path("app/src/main/assets/data/transportPrices.index.json")
 BUS_URL = "https://rafeeq-eg.pages.dev/data/transportPrices/bus/"
 BUS_DIR = pathlib.Path("app/src/main/assets/data/transportPrices/bus")
+TRAIN_URL = "https://rafeeq-eg.pages.dev/data/transportPrices/train/"
+TRAIN_DIR = pathlib.Path("app/src/main/assets/data/transportPrices/train")
+
+
+def fetch_train_chunk(name: str, rows: int, sha: str, check: bool) -> str:
+    """Make sure one train chunk is in the bundle and is the bytes the index describes.
+
+    Trains publish a sha256 per file, so the check is the digest, not only the row count: a chunk from another read
+    can hold the right number of rows and still not be the file the index names. When the digest is missing the row
+    count decides.
+    """
+    target = TRAIN_DIR / name
+    if target.exists():
+        data = target.read_bytes()
+        if sha and hashlib.sha256(data).hexdigest().lower() != sha.lower():
+            if check:
+                return f"{name}: bundled bytes do not match the published digest"
+            # fall through to the download below: the published digest is the authority
+        else:
+            try:
+                got = len(json.loads(data.decode("utf-8")))
+            except Exception as e:  # noqa: BLE001
+                return f"{name}: bundled chunk is unreadable ({e})"
+            if got != rows:
+                return f"{name}: bundled chunk holds {got} rows, the index promises {rows}"
+            return ""
+    if check:
+        return f"{name}: not in the bundle (this run would download it)"
+    req = urllib.request.Request(TRAIN_URL + name, headers={"User-Agent": "rafeeq-price-sync/1"})
+    try:
+        with urllib.request.urlopen(req, timeout=120) as r:
+            data = r.read()
+    except Exception as e:  # noqa: BLE001
+        return f"{name}: download failed ({e})"
+    if sha and hashlib.sha256(data).hexdigest().lower() != sha.lower():
+        return f"{name}: the host file does not match the published digest"
+    try:
+        got = len(json.loads(data.decode("utf-8")))
+    except Exception as e:  # noqa: BLE001
+        return f"{name}: the host file is unreadable ({e})"
+    if got != rows:
+        return f"{name}: the host file holds {got} rows, the index promises {rows}"
+    target.write_bytes(data)
+    return ""
 
 
 def fetch_chunk(name: str, rows: int, check: bool) -> str:
@@ -75,24 +119,67 @@ def main() -> int:
     problems = []
     notes = []
     changed = []
+    # Train days: the same rule as buses (main, 20 Dec). A day the published index carries comes across with its own
+    # file list and digests, its chunks are checked against those digests, and a day it does not carry leaves the
+    # bundle - a past day offline is stale data shown as current.
     for date, live_set in live_sets.items():
-        files = live_set.get("files") or []
+        files = [f for f in (live_set.get("files") or []) if isinstance(f, dict)]
         if not files:
-            problems.append(f"{date}: live set has no files[]")
+            problems.append(f"train {date}: live set has no files[]")
             continue
         listed = sum(int(f.get("rows") or 0) for f in files)
         promised = int(live_set.get("rows") or 0)
         if listed != promised:
-            problems.append(f"{date}: files list {listed} rows, the set promises {promised}")
-        target = local_sets.setdefault(date, {})
-        if target.get("files") != files:
-            target["files"] = files
-            changed.append(date)
-        # The live file does not carry a read clock yet; keep whatever the bundled set recorded.
-        for key in ("readStartedAt", "readFinishedAt", "complete"):
-            if key in live_set and target.get(key) != live_set[key]:
-                target[key] = live_set[key]
-                changed.append(f"{date}.{key}")
+            problems.append(f"train {date}: files list {listed} rows, the set promises {promised}")
+            continue
+        bad = [
+            c for c in (
+                fetch_train_chunk(
+                    str(f.get("name") or ""), int(f.get("rows") or 0), str(f.get("sha256") or ""), check
+                )
+                for f in files
+            ) if c
+        ]
+        if bad:
+            problems.extend(f"train {date}: not carried - {c}" for c in bad)
+            continue
+        target = local_sets.get(date)
+        merged = dict(target) if isinstance(target, dict) else {}
+        merged["files"] = files
+        for key in ("rows", "complete", "readStartedAt", "readFinishedAt", "travelDate", "fetchedAt"):
+            if key in live_set:
+                merged[key] = live_set[key]
+        if merged != target:
+            local_sets[date] = merged
+            changed.append(f"train {date} (as published: {promised} rows)")
+    for date in sorted(local_sets):
+        if date not in live_sets:
+            local_sets.pop(date)
+            changed.append(f"train {date} (dropped: the published index does not carry it)")
+
+    # The flat `trains` list the screens read is the published one, and its chunks have to be here too.
+    live_trains = live.get("trains") or {}
+    live_origins = [o for o in (live_trains.get("origins") or []) if isinstance(o, dict)]
+    if live_origins:
+        bad = [
+            c for c in (
+                fetch_train_chunk(str(o.get("file") or ""), int(o.get("rows") or 0), str(o.get("sha256") or ""), check)
+                for o in live_origins
+            ) if c
+        ]
+        if bad:
+            problems.extend(f"trains list: not carried - {c}" for c in bad)
+        elif local.get("trains") != live_trains:
+            local["trains"] = live_trains
+            changed.append(f"trains list ({live_trains.get('total')} rows, {len(live_origins)} files)")
+
+    # meta.sets.trains and meta.sets.buses name the scalar pair each screen opens on; they follow the published file.
+    live_meta_sets = ((live.get("meta") or {}).get("sets") or {})
+    local_meta_sets = (local.get("meta") or {}).setdefault("sets", {})
+    for kind in ("trains", "buses"):
+        if kind in live_meta_sets and local_meta_sets.get(kind) != live_meta_sets[kind]:
+            local_meta_sets[kind] = live_meta_sets[kind]
+            changed.append(f"meta.sets.{kind}")
 
     # Bus days: the published index is the only source of truth (main, 20 Dec). Every day it publishes comes across
     # VERBATIM - rows, origins, total, the read clock and the publisher's own `complete` - so the app and the web read
@@ -186,6 +273,34 @@ def main() -> int:
         their_files = [o.get("file") for o in (theirs.get("origins") or []) if isinstance(o, dict)]
         if mine_files != their_files:
             problems.append(f"bus {date}: the origin file list differs from the published one")
+
+    for date in sorted(set(local_sets) | set(live_sets)):
+        mine, theirs = local_sets.get(date), live_sets.get(date)
+        if not isinstance(mine, dict) or not isinstance(theirs, dict):
+            problems.append(f"train {date}: carried on one side only")
+            continue
+        if int(mine.get("rows") or 0) != int(theirs.get("rows") or 0):
+            problems.append(f"train {date}: {mine.get('rows')} rows here, {theirs.get('rows')} published")
+        if mine.get("complete") != theirs.get("complete"):
+            problems.append(f"train {date}: complete={mine.get('complete')} here, {theirs.get('complete')} published")
+        if [f.get("name") for f in (mine.get("files") or [])] != [f.get("name") for f in (theirs.get("files") or [])]:
+            problems.append(f"train {date}: the file list differs from the published one")
+
+    # A train chunk no carried day and no flat list names is dead weight, and after a day leaves it would keep
+    # shipping bytes for a date the file no longer offers.
+    referenced_train = {
+        str(f.get("name"))
+        for s in local_sets.values() if isinstance(s, dict)
+        for f in (s.get("files") or []) if isinstance(f, dict)
+    } | {str(o.get("file")) for o in (local.get("trains", {}).get("origins") or []) if isinstance(o, dict)}
+    train_orphans = sorted(p.name for p in TRAIN_DIR.glob("train-*.json") if p.name not in referenced_train)
+    if train_orphans:
+        if check:
+            notes.append(f"{len(train_orphans)} train chunk(s) no carried day names would be removed")
+        else:
+            for name in train_orphans:
+                (TRAIN_DIR / name).unlink()
+            changed.append(f"{len(train_orphans)} orphan train chunk(s) removed")
 
     for p in problems:
         print("sync: MISMATCH", p)
