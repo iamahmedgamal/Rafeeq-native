@@ -2940,7 +2940,7 @@ filler2-goals|أهدافك|أهدافك وإنجازاتك|tap
 filler2-emergency|الطوارئ|اضغط على الرقم|tap
 filler2-schools|مدارس ولادك|بوابات|tap
 filler2-inbox|الإشعارات|الإشعارات|desc
-filler2-offices|دليل المكاتب|عناوين وتليفونات|tap
+filler2-offices|دليل المكاتب|أقرب مكتب لي الآن|tap
 LIST
   for row in "${rows[@]}"; do
     IFS='|' read -r shot tile want how <<< "$row"

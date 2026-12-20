@@ -140,7 +140,6 @@ fun InboxBody(msgs: List<InboxMsg>, nowSeconds: Long, onOpenMsg: (InboxMsg) -> U
     val bodyColor = p.mutedText
     Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), color = p.cardSurface, shadowElevation = 1.dp) {
         Column(Modifier.padding(16.dp)) {
-            Text(HomeProfileChrome.tr("رسائل وإشعارات من رفيق"), Modifier.padding(bottom = 12.dp), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = ink)
             if (msgs.isNotEmpty()) {
                 msgs.forEachIndexed { i, m ->
                     if (i > 0) HorizontalDivider(color = p.dividerLine)
