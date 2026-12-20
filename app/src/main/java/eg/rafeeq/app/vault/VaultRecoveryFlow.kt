@@ -1,0 +1,219 @@
+package eg.rafeeq.app.vault
+
+import eg.rafeeq.app.expenses.Json
+import eg.rafeeq.app.storage.KeyValueStore
+import javax.crypto.SecretKey
+
+/**
+ * The recovery half of the vault: what happens when the PIN is forgotten.
+ *
+ * Today there is no path at all — the key is `PBKDF2(PIN, salt)` and nothing else can produce it, so a
+ * forgotten PIN is permanent loss (the screen says so in so many words). This object is the one action that
+ * ends that: take the sealed copy of the vault key ([RecoveryWrap]), open it with the KEK the person has
+ * proved they can obtain, and set a new PIN over the same documents.
+ *
+ * What it deliberately does not do: it never sends a document anywhere, and it never shows a document to
+ * whoever asked for a reset. The reset re-keys the vault on the device in front of the person; the code
+ * they received only proves which account they are.
+ *
+ * The new PIN produces a brand-new vault key (the same PBKDF2 the app always uses), so every document is
+ * re-sealed under it. All of that happens in memory first: if one document cannot be opened, nothing is
+ * written and the vault stays exactly as it was — a half-rewritten vault is worse than a locked one.
+ */
+object VaultRecoveryFlow {
+
+    /** The wrap itself. It travels in the settings sync group, so the account holds the only copy a reset needs. */
+    const val KEY_WRAP = "rfq_vault_recovery"
+
+    /** "1" once this device has a recovery wrap. The screen uses it to know whether to offer the path at all. */
+    const val KEY_ON = "rfq_vault_recovery_on"
+
+    /** A PIN this short is not a lock. The screen enforces its own rule; this is the floor the flow refuses to cross. */
+    const val MIN_PIN_LENGTH = 4
+
+    /**
+     * The one switch: which KEK a vault set up from now on gets. Both kinds are built and tested; changing the
+     * recovery model is this line, not a code change.
+     *
+     * [VaultRecoveryKey.SOURCE_ACCOUNT] is the default because it is what Ahmed asked for («كود على إيميله»).
+     * Its cost is stated in [VaultRecoveryKey]: the account becomes a second key to the vault.
+     * [VaultRecoveryKey.SOURCE_PHRASE] keeps the vault zero-knowledge and moves the second key to a phrase
+     * the person keeps.
+     *
+     * A wrap already stored keeps its own source whatever this says: [prepare] writes the source into the
+     * wrap, and every read path takes it from there. Switching this never strands an existing vault.
+     */
+    val source: String = VaultRecoveryKey.SOURCE_ACCOUNT
+
+    sealed interface Outcome {
+        /** [docs] documents are now sealed under the new PIN. */
+        data class Done(val docs: Int) : Outcome
+        /** The KEK is not the one that sealed this wrap: another account, another phrase, or an edited wrap. */
+        object WrongKey : Outcome
+        /** No recovery was ever set up on this account. Nothing to open. */
+        object NoWrap : Outcome
+        /** The documents file exists but cannot be read. Nothing was written. */
+        object UnreadableDocuments : Outcome
+        /** One document would not open under the recovered key. Nothing was written. */
+        data class UnreadableDoc(val id: String) : Outcome
+        data class Refused(val reason: String) : Outcome
+    }
+
+    /** The wrap stored on this device, or null when there is none (or it is malformed). */
+    fun readWrap(store: KeyValueStore): RecoveryWrap? = RecoveryWrap.parse(store.get(KEY_WRAP))
+
+    fun saveWrap(store: KeyValueStore, wrap: RecoveryWrap) {
+        store.set(KEY_WRAP, Json.write(wrap.toMap()))
+        store.set(KEY_ON, "1")
+    }
+
+    fun clear(store: KeyValueStore) {
+        store.remove(KEY_WRAP)
+        store.remove(KEY_ON)
+    }
+
+    fun isOn(store: KeyValueStore): Boolean = store.get(KEY_ON) == "1" && readWrap(store) != null
+
+    /**
+     * Whether this device's wrap belongs to [uid] — the check the screen makes before offering the path.
+     *
+     * It exists because one phone can be signed in to more than one account over its life: the settings group
+     * is the wrap's transport, and an account switch can leave a wrap behind that no KEK of the current
+     * account opens. Offering recovery on that wrap would promise a reset that ends in [Outcome.WrongKey].
+     * One PBKDF2 pass, and only when the screen opens.
+     */
+    fun usableFor(store: KeyValueStore, uid: String): Boolean {
+        val wrap = readWrap(store) ?: return false
+        return VaultRecoveryKey.unwrap(wrap, VaultRecoveryKey.kekFor(wrap, uid)) != null
+    }
+
+    /**
+     * Seals the current vault key for later recovery. Called when a PIN is set or changed, and only when the
+     * person is signed in to an account ([VaultRecoveryKey.SOURCE_ACCOUNT], [secret] is the uid) or has been
+     * shown a phrase ([VaultRecoveryKey.SOURCE_PHRASE], [secret] is the phrase).
+     *
+     * The KEK and the wrap's salt are made together here on purpose: the salt in the wrap is what re-derives
+     * the same KEK on the day of the recovery, so a caller that could pick them separately could store a wrap
+     * nobody can open. It takes the secret, not a derived key, for the same reason.
+     *
+     * The old wrap, if any, is replaced: a wrap for a key that no longer opens the vault is a trap, not a backup.
+     */
+    fun prepare(
+        store: KeyValueStore,
+        vaultKey: SecretKey,
+        source: String,
+        secret: String,
+        nowMs: Long = System.currentTimeMillis()
+    ): RecoveryWrap {
+        val salt = VaultRecoveryKey.newSaltB64()
+        val kek = VaultRecoveryKey.kekFor(source, secret, salt)
+        val wrap = VaultRecoveryKey.wrap(vaultKey, kek, source, salt, nowMs)
+        saveWrap(store, wrap)
+        return wrap
+    }
+
+    /**
+     * Opens the vault with a new PIN, using [kek] to reach the vault key.
+     *
+     * [newPin] is the PIN the person chose now. On [Outcome.Done] the old PIN no longer opens anything, the
+     * documents are the same ones (same ids, same dates, same contents), and the recovery wrap has been
+     * re-sealed for the new key under the same KEK.
+     */
+    fun recover(
+        store: KeyValueStore,
+        docs: VaultDocuments,
+        wrap: RecoveryWrap,
+        secret: String,
+        newPin: String,
+        nowMs: Long = System.currentTimeMillis()
+    ): Outcome {
+        if (newPin.trim().length < MIN_PIN_LENGTH) return Outcome.Refused("pin_too_short")
+        val kek = VaultRecoveryKey.kekFor(wrap, secret)
+        val oldKey = VaultRecoveryKey.unwrap(wrap, kek) ?: return Outcome.WrongKey
+        val rows = try {
+            docs.list()
+        } catch (e: Exception) {
+            return Outcome.UnreadableDocuments
+        }
+        val (newKey, meta) = VaultCrypto.createVaultMeta(newPin)
+        val resealed = ArrayList<Map<String, Any?>>(rows.size)
+        for (row in rows) {
+            val id = Json.string(row["id"]) ?: return Outcome.Refused("doc_without_id")
+            val plain = try {
+                if (row["enc"] != null) VaultCrypto.unsealDoc(oldKey, row) else row
+            } catch (e: Exception) {
+                return Outcome.UnreadableDoc(id)
+            }
+            resealed.add(VaultCrypto.sealDoc(newKey, plain))
+        }
+        // Everything opened: only now is anything written.
+        for (row in resealed) docs.put(row)
+        val lock = VaultLock(store)
+        lock.saveMeta(meta)
+        lock.saveLegacyHash(null)
+        lock.saveAttempts(0, 0)
+        saveWrap(store, VaultRecoveryKey.wrap(newKey, kek, wrap.source, wrap.salt, nowMs))
+        return Outcome.Done(resealed.size)
+    }
+
+    sealed interface AdoptOutcome {
+        data class Done(val docs: Int) : AdoptOutcome
+        object WrongKey : AdoptOutcome
+        object NoWrap : AdoptOutcome
+        object NotABackup : AdoptOutcome
+        object UnreadableDocuments : AdoptOutcome
+        data class UnreadableDoc(val id: String) : AdoptOutcome
+        data class Refused(val reason: String) : AdoptOutcome
+    }
+
+    /**
+     * The same recovery on a phone that has no vault file at all — a reinstall, or a new phone.
+     *
+     * The ciphertext comes from the person's own Drive backup ([value] is the `{v, meta, docs}` file), and the
+     * key comes from the wrap. Without one of the two this cannot work: the Drive file alone needs the PIN
+     * that was forgotten, and the wrap alone has no documents in it.
+     */
+    fun adoptBackup(
+        store: KeyValueStore,
+        docs: VaultDocuments,
+        value: Any?,
+        wrap: RecoveryWrap,
+        secret: String,
+        newPin: String,
+        nowMs: Long = System.currentTimeMillis()
+    ): AdoptOutcome {
+        if (newPin.trim().length < MIN_PIN_LENGTH) return AdoptOutcome.Refused("pin_too_short")
+        val kek = VaultRecoveryKey.kekFor(wrap, secret)
+        val oldKey = VaultRecoveryKey.unwrap(wrap, kek) ?: return AdoptOutcome.WrongKey
+        val root = Json.asObject(value) ?: return AdoptOutcome.NotABackup
+        val version = Json.number(root["v"])?.toInt()
+        if (version != 1 && version != 2) return AdoptOutcome.NotABackup
+        val rawDocs = Json.asArray(root["docs"]) ?: return AdoptOutcome.NotABackup
+        val (newKey, meta) = VaultCrypto.createVaultMeta(newPin)
+        val resealed = ArrayList<Map<String, Any?>>(rawDocs.size)
+        for (raw in rawDocs) {
+            val row = Json.asObject(raw) ?: return AdoptOutcome.NotABackup
+            val id = Json.string(row["id"]) ?: return AdoptOutcome.NotABackup
+            if (Json.number(row["createdAt"]) == null) return AdoptOutcome.NotABackup
+            val plain = try {
+                if (row["enc"] != null) VaultCrypto.unsealDoc(oldKey, row) else row
+            } catch (e: Exception) {
+                return AdoptOutcome.UnreadableDoc(id)
+            }
+            resealed.add(VaultCrypto.sealDoc(newKey, plain))
+        }
+        val existing = try {
+            docs.list()
+        } catch (e: Exception) {
+            return AdoptOutcome.UnreadableDocuments
+        }
+        if (existing.isNotEmpty()) return AdoptOutcome.Refused("vault_not_empty")
+        for (row in resealed) docs.put(row)
+        val lock = VaultLock(store)
+        lock.saveMeta(meta)
+        lock.saveLegacyHash(null)
+        lock.saveAttempts(0, 0)
+        saveWrap(store, VaultRecoveryKey.wrap(newKey, kek, wrap.source, wrap.salt, nowMs))
+        return AdoptOutcome.Done(resealed.size)
+    }
+}
