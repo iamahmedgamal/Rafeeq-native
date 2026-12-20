@@ -1027,10 +1027,14 @@ fun StationPickerRow(label: String, station: EnrStation?, onPick: (EnrStation) -
                             maxLines = 1, overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f),
                         )
-                        // Secondary line of truth we actually hold: ENR's
-                        // English name and station code, never invented data.
+                        // Secondary line: ENR's English name, and nothing else. The number that used to follow it
+                        // (44311 for أبوتشت) is ENR's own internal station code, not a postcode — but 44xxx is the
+                        // Sharqia range and Abu Tisht's real postcode is 83661 in Qena, so a person reading it as a
+                        // postcode would be sent to the wrong governorate. Nothing uses the code: search matches
+                        // the English name and seats are keyed by the 18-digit id. It stays in the catalogue
+                        // (EnrStations), off the screen (main, 20 Dec).
                         Text(
-                            ltr("${candidate.en} · ${candidate.code}"),
+                            ltr(candidate.en),
                             fontSize = RafeeqType.caption, color = p.mutedText, maxLines = 1,
                         )
                     }

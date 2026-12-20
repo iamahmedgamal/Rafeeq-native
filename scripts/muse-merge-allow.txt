@@ -627,3 +627,4 @@ app/src/main/java/eg/rafeeq/app/trains/TrainsScreens.kt  # «الخريطة» خ
 scripts/widgets-proof.sh  # مرحلة x36: الكارت الفاضي بأيقونة
 .github/workflows/screens.yml  # x36 في قايمة الفحص
 scripts/expected-x36.txt  # اسم اللقطة
+app/src/main/java/eg/rafeeq/app/../../trains/TrainsScreens.kt  # شيل كود ENR الداخلي من سطر العرض (بيتقرا غلط كرمز بريدي)
