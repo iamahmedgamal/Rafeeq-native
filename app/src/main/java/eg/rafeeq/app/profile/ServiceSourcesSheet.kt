@@ -118,14 +118,6 @@ fun AllSourcesSheetBody(onClose: () -> Unit, openUrl: (String) -> Unit) {
     var expandedId by remember { mutableStateOf<String?>(null) }
     val rows = rowsState
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Surface(shape = RoundedCornerShape(16.dp), color = if (dark) p.brand.copy(alpha = 0.15f) else p.mintWash.copy(alpha = 0.6f)) {
-            Text(
-                HomeProfileChrome.tr("كل مصدر وراء كل سطر، في مكان واحد."),
-                Modifier.fillMaxWidth().padding(12.dp),
-                fontSize = 12.sp, lineHeight = 28.sp, fontWeight = FontWeight.Bold,
-                color = if (dark) p.mint else p.nile
-            )
-        }
         if (rows == null) {
             Text(HomeProfileChrome.tr("بنجهّز المصادر…"), fontSize = 12.sp, color = muted)
         } else {
