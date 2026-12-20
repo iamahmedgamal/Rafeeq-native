@@ -565,7 +565,7 @@ fun TrainsSearchCard(
                     )
                 }
             }
-            StationPickerRow(label = TransitServicesChrome.tr("محطة القيام"), station = from, onPick = { onRouteChange(it, to, date) }, onDirections = from?.let { { openStationDirections(context, it) } })
+            StationPickerRow(label = TransitServicesChrome.tr("محطة القيام"), station = from, onPick = { onRouteChange(it, to, date) })
             // Directions belong to the field above them and are named with
             // the station — floating text buttons read as stray lines. The
             // departure directions share one row with swap: as two stacked
@@ -586,7 +586,7 @@ fun TrainsSearchCard(
                     Text(TransitServicesChrome.tr("بدّل المحطتين"), fontWeight = FontWeight.Bold, fontSize = RafeeqType.body, maxLines = 1)
                 }
             }
-            StationPickerRow(label = TransitServicesChrome.tr("محطة النزول"), station = to, onPick = { onRouteChange(from, it, date) }, onDirections = to?.let { { openStationDirections(context, it) } })
+            StationPickerRow(label = TransitServicesChrome.tr("محطة النزول"), station = to, onPick = { onRouteChange(from, it, date) })
             // Item 17 (Muse, 20 Dec): a thin search line right under the two fields. 48dp tall, actionSoft
             // wash, a 16dp search glyph, and a clear button once there is something to clear. It narrows the
             // board below to one train number or one station name; it is not a sheet, so it sits with the rest
@@ -938,7 +938,7 @@ fun RecentTripsSection(trips: List<Pair<EnrStation, EnrStation>>, onPick: (EnrSt
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun StationPickerRow(label: String, station: EnrStation?, onPick: (EnrStation) -> Unit, onDirections: (() -> Unit)? = null) {
+fun StationPickerRow(label: String, station: EnrStation?, onPick: (EnrStation) -> Unit) {
     // A real search field over all 38 bookable stations: normalised contains
     // on the Arabic and English names, with an exact findByName match first.
     // The old shape showed the first 8 stations and a note telling the
@@ -950,10 +950,9 @@ fun StationPickerRow(label: String, station: EnrStation?, onPick: (EnrStation) -
     Column {
         // Review, 20 Dec (item 4): the label is above the field, exactly as TransitSelectField draws it — same
         // size, same muted colour, same 4dp gap — so one component no longer has two shapes across three tabs.
-        // Review, 20 Dec (Muse's third option): the map action lives INSIDE each field. As its own line it took a
-        // whole row with 242dp empty beside it, and beside the label it still sat outside the box a person taps for
-        // the station. One field, one box now: the station on one side, «حدد من الخريطة» on the other, and the
-        // station side still opens the station list.
+        // The «حدد من الخريطة» action that lived inside each field is gone (Ahmed, 21 Dec: «ايه لازمة أعرض من الخريطة
+        // دي؟ ما نبحث عادي ليه زراير ملهاش لازمة وخلاص»). The field opens the station list and that is the whole
+        // interaction — the station sheet still carries its own directions row for a station already chosen.
         Text(
             label,
             fontSize = 12.sp,
@@ -976,33 +975,6 @@ fun StationPickerRow(label: String, station: EnrStation?, onPick: (EnrStation) -
                 // takes [actionSoftText] — dark nile on light, paper on dark — instead of a fixed ink that only read
                 // on one of them.
                 Text(station?.displayName() ?: TransitServicesChrome.tr("اختار محطة"), color = p.actionSoftText, fontWeight = FontWeight.Bold, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth())
-            }
-            if (onDirections != null) {
-                // Muse, 20 Dec (option 1): no frame. The action reads as part of the field — brand ink and its map
-                // icon, no border and no fill of its own — instead of a box drawn inside a box. The target stays
-                // 48dp tall inside the field, so it is as easy to hit as it was when it was framed.
-                Row(
-                    Modifier.padding(end = 6.dp).heightIn(min = 48.dp)
-                        .clip(RoundedCornerShape(10.dp))
-                        .clickable(onClick = onDirections)
-                        .semantics(mergeDescendants = true) {}
-                        .padding(horizontal = 10.dp, vertical = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                ) {
-                    Icon(
-                        painterResource(R.drawable.lucide_map),
-                        contentDescription = null,
-                        tint = p.brandText,
-                        modifier = Modifier.size(16.dp),
-                    )
-                    Text(
-                        TransitServicesChrome.tr("حدد من الخريطة"),
-                        color = p.brandText, fontWeight = FontWeight.Bold,
-                        fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
-                        maxLines = 1,
-                    )
-                }
             }
         }
         // Review, 20 Dec (items 15 and 40): the picker was a two-row strip inside the card — «٣٩ محطة» and two
