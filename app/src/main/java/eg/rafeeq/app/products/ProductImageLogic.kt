@@ -54,6 +54,18 @@ object ProductImageLogic {
      * has to resolve to the same file either way. Anything that is not a plain digit run, or is longer than a GTIN,
      * resolves to nothing rather than to a path.
      */
+    /**
+     * The brand's own mark, bundled in `assets/brand-logos/` (main, 20 Dec: the site's 147 allowed brand marks are
+     * shipped in the APK, so the directory shows a brand mark offline instead of a product photo or a letter). The
+     * name is whitelisted the same way the other bundled paths are, so a crafted record cannot walk out of the
+     * folder.
+     */
+    fun bundledBrandLogoPath(logo: String?): String? =
+        logo?.trim()?.takeIf { it.startsWith("brand-logos/") }
+            ?.removePrefix("brand-logos/")
+            ?.takeIf { it.matches(Regex("[a-zA-Z0-9_.-]+[.]webp")) }
+            ?.let { "brand-logos/$it" }
+
     fun bundledGtinPath(gtin: String?): String? {
         val digits = gtin?.trim()?.takeIf { it.isNotEmpty() && it.all { c -> c in '0'..'9' } } ?: return null
         if (digits.length > 14) return null
@@ -67,7 +79,10 @@ object ProductImageLogic {
      * mark, and a missing mark still ends at the placeholder letter.
      */
     fun candidates(gtin: String?, remote: String?, brandMark: String?): List<String> = listOfNotNull(
-        // Bundled by barcode first: it works with no network, and a missing file falls through to the next source
+        // The bundled brand mark first: the owner's decision (20 Dec) is that the directory shows the company's mark,
+        // not one product's photo, and a bundled mark is the one thing that also works with no network.
+        bundledBrandLogoPath(remote),
+        // Bundled by barcode: it works with no network, and a missing file falls through to the next source
         // instead of leaving a gap (main, 20 Dec: assets, then the site, then nothing).
         bundledPackPhotoPath(remote),
         bundledGtinPath(gtin),

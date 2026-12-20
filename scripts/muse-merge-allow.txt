@@ -880,3 +880,9 @@ scripts/widgets-proof.sh  # setprop للمنطقة الزمنية بدري + ت�
 .github/workflows/screens.yml  # -timezone Africa/Cairo في emulator-options — setprop لوحده مش كفاية
 app/src/main/java/eg/rafeeq/app/products/ui/ProductsScreen.kt  # صف الشيبس بيقف قبل شريط السهم بـ44dp — end padding لوحدها ماصلّحتش (مقاس بلقطة)، والحجز في عرض الصف بيمنع الشيبس إنه يعدي تحت السهم
 app/src/main/java/eg/rafeeq/app/products/ui/ProductsScreen.kt  # شارة «مقاطعة» انتقلت من تحت الاسم لآخر الصف (الشمال في العربي) — قرار أحمد 20 Dec
+app/src/main/assets/brand-logos/*.webp  # ١٤٧ علامة براند من موقع رفيق (exact ١٤١ + normalized ٤ + alias ٣ بس)، محوّلة webp 192×192 شفافة، ٩٦٤ كيلو — عشان الدليل يبان لوجو الشركة أوفلاين
+app/src/main/assets/data/products.json  # حقل logo لكل صف براند ليه علامة مسموحة (٩٧٥ صف من ٦٦٦٩) — بيتولّد من خريطة الويب، مش مكتوب بإيد
+app/src/main/assets/data/product-images/*  # اتشالوا بقرار main 20 Dec: اللوجوهات بتحل محل صور المنتج (١٦٨ ملف · ٥٫٦٦ ميجا)
+app/src/main/assets/product-logos/*  # ٩٨ ملف كانوا معزولين تمامًا (صفر صف بيشاور عليهم) — اتشالوا
+app/src/main/java/eg/rafeeq/app/products/ProductImageLogic.kt  # bundledBrandLogoPath: العلامة المتحزمة بتيجي قبل صورة المنتج
+app/src/test/java/eg/rafeeq/app/products/BrandLogoPathTest.kt  # تيست للمسار المتحزم (اسم ملف مسموح، ومفيش خروج من المجلد)
