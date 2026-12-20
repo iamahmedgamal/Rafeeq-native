@@ -648,6 +648,7 @@ object HomeProfileChrome {
         "{n} د" to "{n} m",
         "{n} س" to "{n} h",
         "رسائل وإشعارات من رفيق" to "Messages and notifications from Rafeeq",
+        "جرّب تقفل التطبيق وتفتحه تاني، ولو فضلت كده ابعتلنا من الدعم." to "Try closing and reopening the app, and if it stays like this, message us through support.",
         "الإشعارات المحفوظة على الجهاز مش قابلة للقراءة. مش معناها إن مفيش رسائل، معناها إننا مش قادرين نقراها." to "The notifications saved on your phone cannot be read. That does not mean there are no messages, it means we cannot read them.",
         "مفيش رسائل أو إشعارات دلوقتي." to "No messages or notifications right now.",
         "هتلاقي هنا تنبيهات المواقيت والتحديثات وردود رفيق على رسائلك." to "Prayer-time alerts, updates and Rafeeq's replies to your messages will be here.",

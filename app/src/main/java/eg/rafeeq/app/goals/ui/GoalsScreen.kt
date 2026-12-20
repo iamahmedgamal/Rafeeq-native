@@ -332,10 +332,13 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
                             else "أهدافك المحفوظة على الجهاز مش قابلة للقراءة. ده مش معناه إن مفيش أهداف.",
                             fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = ink
                         )
-                        if (items.isNotEmpty()) {
-                            Spacer(Modifier.height(4.dp))
-                            MutedText(ExpensesChrome.tr("جرّب فلتر تاني، أو أضف هدف جديد من الفورم فوق."))
-                        }
+                        Spacer(Modifier.height(4.dp))
+                        MutedText(
+                            if (items.isNotEmpty()) ExpensesChrome.tr("جرّب فلتر تاني، أو أضف هدف جديد من الفورم فوق.")
+                            // The unreadable state said what happened and stopped there: it now says what to do, with
+                            // the same words the expenses screen already uses (main, 20 Dec).
+                            else ExpensesChrome.tr("جرّب تقفل التطبيق وتفتحه تاني، ولو فضلت كده ابعتلنا من الدعم.")
+                        )
                     }
                 }
             } else {
