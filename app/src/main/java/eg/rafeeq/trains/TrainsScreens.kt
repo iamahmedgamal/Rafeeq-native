@@ -1004,14 +1004,14 @@ fun StationPickerRow(label: String, station: EnrStation?, onPick: (EnrStation) -
         // row is a 52dp target, and the whole catalogue is reachable — no take(8), no «كمّل الكتابة عشان تضيّق».
         if (expanded) {
             ModalBottomSheet(onDismissRequest = { expanded = false; query = "" }) {
-                // The title was cut by the sheet's own top edge (screens 420e7154 and d7a2ce0b, both shots): the
-                // Column started at the sheet's first row, so «محطة القيام» sat on the rounded edge with its top
-                // clipped. A title is not something that gets cut - it gets top padding, and the list takes the
-                // height that is left instead of pushing the header off the sheet.
-                // No extra top padding: the sheet already puts its own gap under the drag handle, and the lg I
-                // added for a clipping that was really a colour problem pushed the title 57dp below the handle
-                // (tree on 1102ce4f: handle ends at y=1344, title starts at 1458, density 2). The date and sort
-                // sheets in this file carry no extra padding; this one matches them.
+                // The title LOOKED cut by the sheet's top edge (screens 420e7154 and d7a2ce0b). It was not: the
+                // geometry was fine and the cause was the colour, fixed two lines below. The two wrong fixes are
+                // recorded here so they do not come back - an extra top padding (lg) pushed the title 57dp below
+                // the drag handle (tree on 1102ce4f: handle ends y=1344, title starts y=1458, density 2), and a
+                // height cap changed nothing. After the colour fix the gap is 33dp and the title reads whole
+                // (tree on the 44-station-sheet run: handle ends y=1344, title starts y=1410, density 2).
+                // No extra top padding: the sheet already puts its own gap under the handle, and the date and sort
+                // sheets in this file carry none either - this one matches them.
                 Column(Modifier.fillMaxWidth().padding(horizontal = RafeeqSpacing.md)) {
                     // The colour was `p.ink`, which in this theme is darker than the sheet's own surface: the title
                     // read as a washed-out teal strip and looked cut (shots on 420e7154, d7a2ce0b, 344a0520 and

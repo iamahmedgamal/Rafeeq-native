@@ -2131,35 +2131,32 @@ log "done"
 # الشيت بيقرا حقول من الملف الجديد.
 srcsheet_phase() {
 set_lang dark ar
-restart_home
-navtab home >/dev/null 2>&1 || true
-sleep 2; clear_overlays || true
-if tapscroll "دليل المنتجات"; then
-  sleep 16; clear_overlays || true
-  probe 62-products 'مش مقاطعة [0-9]+' 20 || true
-  # أول منتج في القايمة
-  tapfirst 'مقاطعة|مش في قائمة المقاطعة|المنتج ده مش' 900 >/dev/null 2>&1 || true
-  sleep 4; dump
-  crash_check "srcsheet open product"
-  shot 123-product-sheet || true
-  # أيقونة المصادر في الهيدر. `tapx`/`tapfirst` بيقروا `text` بس، والأيقونة شايلة الاسم في `content-desc`
-  # (SourcesIconButton) — فالتنقّل كان بيقول «الأيقونة مش موجودة» والرن يعدّي بلقطة تانية للشيت نفسه
-  # (رن 50608659943: الصورتين نفس البكسلات). `tap` بيقرا الاتنين.
-  tap "المصادر" >/dev/null 2>&1 || hard_fail "123-sources-sheet" "أيقونة المصادر مش في الشجرة — الشيت ما اتفتحش"
-  sleep 4; dump
-  crash_check "srcsheet open sources"
-  # شرط بعد الدوس: عنوان الشيت نفسه. «مفيش كراش» مش دليل على إن حاجة اتفتحت.
-  grep -qF "مصدر القرار" /tmp/ui.xml || grep -qF "مصدر الحكم" /tmp/ui.xml \
-    || hard_fail "123-sources-sheet" "دُسنا على المصادر والشيت مش مفتوح — مفيش سطر مصدر في الشجرة"
-  probe 123-sources-sheet 'مصدر القرار|مصدر الحكم' 20 || true
-  # صورتين لنفس الشاشة = دليل واحد بإسمين: بنقارن البكسلات مش البايتات.
-  sig_a=$(pixel_sig "$OUT/123-product-sheet.png")
-  sig_b=$(pixel_sig "$OUT/123-sources-sheet.png")
-  [ -n "$sig_a" ] && [ "$sig_a" = "$sig_b" ] \
-    && hard_fail "123-sources-sheet" "الصورة زي صورة الشيت بالبكسل — الشيت مش مفتوح"
-else
-  hard_fail "123-sources-sheet" "دليل المنتجات مش اتفتح من الرئيسية"
-fi
+pstate_samples
+# المنتج بيتفتح بالباركود من الملف المشحون، مش بدوس على أول كارت في القايمة: الدوس على «مقاطعة» كان
+# بيقع على شريحة الفلتر فوق القايمة فالفلتر يتغيّر والشيت ما يفتحش، والمنتج اللي بيتفتح ممكن يكون
+# `unlisted` مالوش أي مصدر — والأيقونة مش بتترسم أصلاً (SourcesIconButton بترجع على قايمة فاضية).
+q=$(query_for pv-decision)
+[ -n "${q:-}" ] || hard_fail "123-sources-sheet" "مفيش صف قرار مسجّل في الملف المشحون"
+products_sheet 123-product-sheet "$q" 'ده قرار مسجّل' || log "srcsheet: products_sheet رجع بفشل"
+dump
+grep -qF "ده قرار مسجّل" /tmp/ui.xml \
+  || hard_fail "123-product-sheet" "شيت المنتج مش مفتوح على صف القرار — مش هدوس على المصادر في العميان"
+probe 123-product-sheet 'ده قرار مسجّل' 20 || true
+crash_check "srcsheet product sheet"
+# الأيقونة شايلة الاسم في content-desc — `tap` بيقرا `text` و`content-desc`، `tapx`/`tapfirst` لأ.
+tap "المصادر" >/dev/null 2>&1 || hard_fail "123-sources-sheet" "أيقونة المصادر مش في الشجرة — الشيت ما اتفتحش"
+sleep 4; dump
+crash_check "srcsheet open sources"
+grep -qF "مصدر القرار" /tmp/ui.xml || grep -qF "مصدر الحكم" /tmp/ui.xml \
+  || hard_fail "123-sources-sheet" "دُسنا على المصادر والشيت مش مفتوح — مفيش سطر مصدر في الشجرة"
+grep -qE '[a-z0-9-]+\.(org|com|net|eg|info|gov)' /tmp/ui.xml \
+  || hard_fail "123-sources-sheet" "سطر الرابط مش في الشيت — الرابط نفسه مش ظاهر"
+probe 123-sources-sheet 'مصدر القرار|مصدر الحكم' 20 || true
+# صورتين لنفس الشاشة = دليل واحد بإسمين: بنقارن البكسلات مش البايتات.
+sig_a=$(pixel_sig "$OUT/123-product-sheet.png")
+sig_b=$(pixel_sig "$OUT/123-sources-sheet.png")
+[ -n "$sig_a" ] && [ "$sig_a" = "$sig_b" ] \
+  && hard_fail "123-sources-sheet" "الصورة زي صورة الشيت بالبكسل — الشيت مش مفتوح"
 log "done"
 }
 
@@ -2169,8 +2166,7 @@ log "done"
 # وأول `identity: brand`. البحث بالباركود لأن `matchesQuery` بيطابق `gtin` لما الرقم ٦ أرقام أو أكتر،
 # فأول نتيجة مضمونة. كل حالة: شرط نص في الشجرة + PNG على القرص (probe بيفشل بالاسم لو الـPNG مش موجود)،
 # وبعدها crash_check — والكراش فشل، مش نجاح.
-pstates_phase() {
-set_lang dark ar
+pstate_samples() { # بيملا $samples: اسم اللقطة، الاستعلام، التصنيف، الحكم، الأساس، الاسم — مفصولة بـTAB
 samples=$(python3 - <<'PYPS'
 import json
 rows = json.load(open('app/src/main/assets/data/products.json'))['items']
@@ -2194,7 +2190,7 @@ picks = {
 def hay(r):
     return ((r.get('nameEn') or '') + ' ' + (r.get('brand') or '') + ' ' + (r.get('name') or '')).lower()
 H = [hay(r) for r in rows]
-def unique_brand_query():
+def unique_brand():
     for r in rows:
         if r.get('identity') != 'brand': continue
         ne = (r.get('nameEn') or '').strip()
@@ -2205,21 +2201,27 @@ def unique_brand_query():
         if sum(1 for h in H if all(t in h for t in toks)) == 1:
             return r, ne
     return None, None
-brand_row, brand_query = unique_brand_query()
+brand_row, brand_query = unique_brand()
 if brand_row is not None:
     picks['pv-brand'] = brand_row
-for name, row in picks.items():
+for name in ('pv-reviewed', 'pv-unlisted', 'pv-decision', 'pv-brand'):
+    row = picks.get(name)
     if row is None:
-        print(name + ' MISSING')
+        print('\t'.join([name, 'MISSING', '-', '-', '-', '-']))
         continue
     query = brand_query if name == 'pv-brand' else (row.get('gtin') or '').strip()
-    print(name, query, row.get('classification'), row.get('verdict') or '-',
-          row.get('verdictBasis') or '-', (row.get('name') or '')[:40])
+    print('\t'.join([name, query, row.get('classification') or '-', row.get('verdict') or '-',
+                     row.get('verdictBasis') or '-', (row.get('name') or '')[:40]]))
 PYPS
 )
-log "pstates samples:"; printf '%s\n' "$samples" | while read -r line; do log "  $line"; done
-# الاستعلام ممكن يكون جملة (سجل العلامة بيتكتب باسمه اللاتيني الكامل)، فبنطبع كل الحقول بعد الأول.
-query_for() { printf '%s\n' "$samples" | awk -v k="$1" '$1==k && $2!="MISSING"{ $1=""; sub(/^ /,""); print }'; }
+}
+# الاستعلام ممكن يكون جملة (سجل العلامة بيتكتب باسمه اللاتيني الكامل)، فالحقول مفصولة بـTAB مش بمسافة.
+query_for() { printf '%s\n' "$samples" | awk -F'\t' -v k="$1" '$1==k && $2!="MISSING"{print $2}'; }
+
+pstates_phase() {
+set_lang dark ar
+pstate_samples
+log "pstates samples:"; printf '%s\n' "$samples" | while IFS= read -r line; do log "  $(printf '%s' "$line" | tr '\t' ' ')"; done
 for state in pv-reviewed pv-unlisted pv-decision pv-brand; do
   q=$(query_for "$state")
   [ -n "${q:-}" ] || hard_fail "$state" "مفيش صف بالحالة دي في الملف المشحون — الحالة نفسها مش موجودة"
@@ -2235,6 +2237,13 @@ for state in pv-reviewed pv-unlisted pv-decision pv-brand; do
   grep -qE "$want" /tmp/ui.xml || hard_fail "$state" "الشيت مفتوح من غير الحالة دي: «$want» مش في الشجرة"
   probe "$state" "$want" 20 || true
   crash_check "pstates $state"
+  # `unlisted` مالوش أي مصدر في الملف (لا `source` ولا حملة ولا بدائل)، فالأيقونة مش بتترسم أصلاً
+  # (`SourcesIconButton` بترجع على قايمة فاضية) — ورقة مصادر فاضية مش حالة، ووجود الأيقونة هنا عيب.
+  if [ "$state" = "pv-unlisted" ]; then
+    grep -qF "المصادر" /tmp/ui.xml \
+      && hard_fail "pv-unlisted" "أيقونة المصادر ظاهرة على منتج مالوش أي مصدر — ورقة فاضية"
+    log "pv-unlisted: مفيش أيقونة مصادر (صح — مفيش مصدر يتحط في ورقة)"
+  fi
 done
 # شيت المصادر على منتج أساسه «قرار مسجّل»: لازم يبان سطر «مصدر القرار» والرابط اللي تحته.
 # بنعيد فتح المنتج نفسه — الشيت اللي فاضل مفتوح دلوقتي هو بتاع الحالة الأخيرة، مش بتاع القرار.

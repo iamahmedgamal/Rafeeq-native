@@ -759,3 +759,4 @@ app/src/test/java/eg/rafeeq/app/products/ProductSheetLogicTest.kt  # تستات 
 scripts/widgets-proof.sh  # pstates + إصلاح srcsheet (الأيقونة في content-desc) + شرط بعد كل دوس بالإحداثيات + بصمة بكسل
 scripts/expected-pstates.txt  # لستة لقطات المرحلة
 app/src/test/java/eg/rafeeq/app/services/ServiceOnlineDataTest.kt  # بوابة على جدول «أونلاين/زيارة» المشحون: كل شارة بتشاور على خدمة موجودة، والحالة اللي مش بترسم موجودة
+app/src/main/java/eg/rafeeq/trains/TrainsScreens.kt  # تعليق قديم متناقض: القطع كان لون مش هندسة، والجاب ٣٣dp مقاس
