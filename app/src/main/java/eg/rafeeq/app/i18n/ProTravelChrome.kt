@@ -48,6 +48,7 @@ object ProTravelChrome {
         "الدفع مش متاح دلوقتي، جرّب بعد شوية." to "Payment is not available right now; try again in a little while.",
         "الاشتراك اليدوي في رفيق Pro" to "Manual Rafeeq Pro subscription",
         "اختار الباقة وحوّل المبلغ على إنستاباي أو باي بال. بنفعّل حسابك بعد ما نتأكد من التحويل." to "Choose a plan and transfer the amount via InstaPay or PayPal. We activate your account after we verify the transfer.",
+        "اختار الباقة وحوّل المبلغ على إنستاباي أو باي بال." to "Choose a plan and transfer the amount via InstaPay or PayPal.",
         "حوّل المبلغ بالظبط زي ما هو مكتوب." to "Transfer the exact amount shown.",
         "شهري" to "Monthly",
         "تلات شهور" to "3 months",

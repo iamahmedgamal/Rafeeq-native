@@ -1,5 +1,6 @@
 package eg.rafeeq.app.transit.ui
 
+import eg.rafeeq.app.i18n.Strings
 import eg.rafeeq.app.i18n.TransitServicesChrome
 import eg.rafeeq.app.transit.bus.BusClassNames
 
@@ -252,7 +253,7 @@ fun LiveSeatsBoardCard(
                     priceLabel = fareEgpAr(trip.fareEgp)
                         ?: TransitServicesChrome.tr("السعر غير مذكور"),
                     statusLabel = boardSeatsLine(trip, effective),
-                    durationLabel = tripDurationAr(trip.departAt, trip.arriveAt),
+                    durationLabel = tripDurationLabel(trip.departAt, trip.arriveAt),
                     mode = tripModeOf(result.operator),
                     onClick = booking?.let { url -> { openBooking(url) } },
                 )
@@ -291,7 +292,7 @@ fun MetroFareTiersLine(legLines: List<String?>) {
  * «2س 25د» between the two published times, or null when either is missing — the card leaves the line bare rather
  * than printing a guess. A trip that lands after midnight is measured across the day, not read as negative.
  */
-internal fun tripDurationAr(departAt: String?, arriveAt: String?): String? {
+internal fun tripDurationLabel(departAt: String?, arriveAt: String?, lang: String = Strings.lang): String? {
     val start = departAt?.let { runCatching { java.time.LocalDateTime.parse(it) }.getOrNull() } ?: return null
     val end = arriveAt?.let { runCatching { java.time.LocalDateTime.parse(it) }.getOrNull() } ?: return null
     var minutes = java.time.Duration.between(start, end).toMinutes()
@@ -299,6 +300,11 @@ internal fun tripDurationAr(departAt: String?, arriveAt: String?): String? {
     if (minutes <= 0) return null
     val hours = minutes / 60
     val rest = minutes % 60
+    if (lang == "en") return when {
+        hours > 0 && rest > 0 -> "${hours}h ${rest}m"
+        hours > 0 -> "${hours}h"
+        else -> "${rest}m"
+    }
     return when {
         hours > 0 && rest > 0 -> "${hours}س ${rest}د"
         hours > 0 -> "${hours}س"

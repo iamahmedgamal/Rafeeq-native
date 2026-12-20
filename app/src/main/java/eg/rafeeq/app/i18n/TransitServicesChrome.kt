@@ -16,6 +16,9 @@ package eg.rafeeq.app.i18n
 object TransitServicesChrome {
     val en: Map<String, String> = mapOf(
         "محطات السفر" to "Coach stations",
+        "بدّل في رمسيس." to "Change at Ramses.",
+        "سعر القطار نفسه بيتأكد عند الشركة." to "Check the train fare with the operator.",
+        "اكتب الوقت زي 10:00 أو 7:30 م، وهنرتّب القطارات على أساسه." to "Enter a time such as 10:00 or 19:30 to sort trains around it.",
         "بدّل في رمسيس. الوقت والسعر للقطار بس." to "Change at Ramses. Times and fares are for the train only.",
         "أفضل" to "Best",
         "أسرع" to "Fastest",
@@ -616,6 +619,8 @@ object TransitServicesChrome {
         // Hedge words are not a state a person can use (Ahmed's rule, 20 Dec): a line the community suggested is
         // named as one, an unpublished seat state says so, and a data line with no date says it has no date.
         "اقتراح مستخدمين" to "Suggested by users",
+        "مقعد {n} فاضي" to "Seat {n}, available",
+        "مقعد {n} محجوز" to "Seat {n}, booked",
         "مقعد {n} — الشركة مش ناشرة حالة الحجز" to "Seat {n} — the company has not published the booking state",
         "بيانات من غير تاريخ" to "Data with no date",
         "مش عارف دلوقتي" to "I don't know right now",
