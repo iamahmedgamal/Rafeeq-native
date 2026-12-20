@@ -924,3 +924,4 @@ app/src/main/java/eg/rafeeq/app/worship/ui/WorshipScreen.kt  # علامة الص
 app/src/test/java/eg/rafeeq/app/ThemeChoiceTest.kt  # المواصفة اتغيّرت بقرار ميوز (خلفية #F4F7F6 وكروت بيضا) — الفحص بقى يحرس العمق مش اللون القديم
 app/src/test/java/parity/home/HomeCountdownWordsTest.kt  # مسافة حوالين الواو — نفس قرار «44g»
 app/src/main/java/eg/rafeeq/app/pro/ui/ProRequest.kt  # الطلب بيتحمل مبلغ وعملة الوسيلة المختارة — كان دايمًا جنيه والسكرين بيقول $
+app/src/main/java/eg/rafeeq/app/ui/home/HomeScreen.kt  # «مستنداتك» سطر واحد بدون كسر جوّه الكلمة — كانت بتتقسم «مستندات» + «ك»

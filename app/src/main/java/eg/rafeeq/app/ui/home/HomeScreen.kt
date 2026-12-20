@@ -346,7 +346,10 @@ fun VaultHomeCard(onClick: () -> Unit, modifier: Modifier = Modifier) {
         }
         Column(Modifier.weight(1f)) {
             Text(HomeProfileChrome.tr("الخزنة"), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = if (dark) Color.White else p.nile, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-            Text(HomeProfileChrome.tr("مستنداتك"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Medium, color = p.mutedText, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            // One line, no mid-word break: with maxLines = 2 the narrow card split «مستنداتك» into «مستندات» and
+            // a lone «ك» on a third line (Ahmed's screenshot, 21 Dec). softWrap = false keeps the word whole and
+            // ellipsizes instead of breaking it.
+            Text(HomeProfileChrome.tr("مستنداتك"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Medium, color = p.mutedText, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         }
         ForwardChevron(tint = p.mutedText)
     }
