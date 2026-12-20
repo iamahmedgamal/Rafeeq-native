@@ -688,3 +688,4 @@ scripts/sync-prices-files.py  # الأيام القديمة بتتشال، وا�
 app/src/test/java/eg/rafeeq/app/transit/TransportPricesTest.kt  # تثبيت الأيام التلاتة (19/20/21) بدل السبعة
 app/src/main/assets/data/transportPrices/bus/bus-??.json  # محذوف: ملفات اليوم الواحد القديمة (07/08/09/12 ديسمبر) — الأيام دي خرجت من الباندل بقرار main، 20 ديسمبر
 app/src/main/assets/data/transportPrices/bus/bus-????-*.json  # محذوف: ملفات الأيام القديمة اللي خرجت من الباندل مع أيامها
+app/src/test/java/eg/rafeeq/app/transit/TransportPricesTest.kt  # تستين اتعاد تثبيتهم على ملف متشحّن (bus-1220-go-bus-01) بعد ما الملف القديم خرج من الباندل

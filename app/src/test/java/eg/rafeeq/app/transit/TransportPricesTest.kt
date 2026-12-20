@@ -169,7 +169,6 @@ class TransportPricesTest {
         val byDate = index.busSets.associateBy { it.date }
         assertEquals(false, byDate.getValue("2026-12-20").complete)
         assertEquals(1169, byDate.getValue("2026-12-20").total)
-        assertEquals(false, byDate.getValue("2026-12-12").complete)
         assertEquals(true, byDate.getValue("2026-12-19").complete)
         assertEquals(true, byDate.getValue("2026-12-21").complete)
     }
@@ -242,24 +241,28 @@ class TransportPricesTest {
     }
 
     @Test fun busRowsAreOrderedByStartingPrice() {
-        val shown = TransportPrices.shown(rows("bus", "bus-01.json"), "القاهرة", "bus")
+        // Re-anchored on a chunk the bundle still ships (20 Dec, Go Bus to Hurghada): the row set this test used
+        // before (bus-01.json, the 7 December single-day file) left the bundle with the past days on 20 Dec, and a
+        // test that reads a file nobody ships proves nothing. The behaviour under test is the same.
+        val shown = TransportPrices.shown(rows("bus", "bus-1220-go-bus-01.json"), "الغردقة", "bus")
         assertEquals(4, shown.size)
         val prices = shown.map { it["startFrom"] as Double }
+        assertEquals(listOf(600.0, 700.0, 770.0, 850.0), prices)
         assertEquals(prices.sorted(), prices)
-        assertEquals("superjet-EGESNESR-EGCAIKAO-5stars-2026-12-07", T.strOr(shown.first()["id"]))
-        assertEquals(
-            "Super Jet (Arab Union for Land Transport) · 5stars", TransportPrices.headLine("bus", shown.first())
-        )
-        assertEquals("اسنا ← القاهرة · 345 دقيقة", TransportPrices.routeLine("bus", shown.first()))
-        assertEquals("Esna Armant ← Cairo Mourad", TransportPrices.stationEnLine("bus", shown.first()))
+        assertEquals("gobus-8-1-2026-12-20-SuperGoD", T.strOr(shown.first()["id"]))
+        assertTrue("the operator leads the headline", TransportPrices.headLine("bus", shown.first()).startsWith("Go Bus"))
+        assertEquals("عبد المنعم رياض ← الغردقة", TransportPrices.routeLine("bus", shown.first()))
+        // These rows carry no English station names, and a line is never invented for them.
+        assertNull(TransportPrices.stationEnLine("bus", shown.first()))
     }
 
     @Test fun aStoredUnspecifiedClassIsNeverDrawnAsAClass() {
-        val base = TransportPrices.shown(rows("bus", "bus-01.json"), "القاهرة", "bus").first()
+        // Same re-anchor as above: a shipped chunk, not a file that left the bundle on 20 Dec.
+        val base = TransportPrices.shown(rows("bus", "bus-1220-go-bus-01.json"), "الغردقة", "bus").first()
         val sentinel = HashMap(base).apply { put("serviceClass", TransitCommunity.SERVICE_CLASS_NONE) }
-        assertEquals("Super Jet (Arab Union for Land Transport)", TransportPrices.headLine("bus", sentinel))
+        assertEquals("Go Bus", TransportPrices.headLine("bus", sentinel))
         val blank = HashMap(base).apply { put("serviceClass", "") }
-        assertEquals("Super Jet (Arab Union for Land Transport)", TransportPrices.headLine("bus", blank))
+        assertEquals("Go Bus", TransportPrices.headLine("bus", blank))
         val train = HashMap(TransportPrices.shown(rows("train", "train-01.json"), "القاهره", "train").first())
             .apply { put("serviceClassAr", TransitCommunity.SERVICE_CLASS_NONE) }
         assertEquals("قطار 187", TransportPrices.headLine("train", train))
