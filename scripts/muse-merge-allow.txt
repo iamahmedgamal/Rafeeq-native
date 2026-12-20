@@ -788,3 +788,4 @@ app/src/main/java/eg/rafeeq/app/products/ProductCatalog.kt  # صور المنت�
 app/src/test/java/eg/rafeeq/app/products/ProductImageLogicTest.kt  # صور المنتجات بقت من assets بالأول: مسار من حقل image، وبعده الباركود، وبعده الموقع
 app/src/main/assets/data/product-images  # ١٦٨ صورة webp (٥٫٨ ميجا) — قرار main: تتحزم أوفلاين-أولاً
 app/src/main/assets/data/products.json  # ملف المولّد 238fc560: ٦٦٦٩ صف + حقل image للصور المحزومة
+app/src/main/assets/data/product-images/*  # مش تسريب: الصور دي من مستودع الويب (57d7192d)، وميوز عندها نسخة مختلفة — القرار قرار main إنها تتحزم
