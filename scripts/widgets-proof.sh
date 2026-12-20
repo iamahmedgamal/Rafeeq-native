@@ -2178,6 +2178,12 @@ case "${PHASE:-all}" in
   proof4) proof4_phase ;;
   before1) before1_phase ;;
   avatar) avatar_phase ;;
+  # Split phases that reuse an existing phase function with a four-shot list (main, 20 Dec): a phase of nine
+  # shots did not finish inside the 15-minute cap.
+  d1a|d1b|d1c) day_phase ;;
+  e1) english_phase ;;
+  n1a) night_phase ;;
+  m1) mushaf_phase ;;
   *) day_phase; mushaf_phase; night_phase; english_phase; sheets_phase ;;
 esac
 # الكراش قبل أي تفسير: لو التطبيق بيموت، اللوج هو الدليل مش التخمين. بعد كل مرحلة، مهما كانت.

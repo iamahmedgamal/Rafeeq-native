@@ -590,3 +590,5 @@ app/src/main/java/eg/rafeeq/app/transit/TransportPrices.kt  # مسح trainDayCom
 app/src/test/java/eg/rafeeq/app/transit/TransportPricesTest.kt  # التست بقى يقرا علم اليوم من المجموعة
 app/src/main/java/eg/rafeeq/app/products/ui/ProductImage.kt  # بند ٩: الصورة بتملا المربع، والمنتج اللي بلا صورة له نفس الإطار
 scripts/widgets-proof.sh  # المصحف شيب بيوصل لصفحات، والقارئ بيفتح من بلاطة — مش من الشيب
+scripts/widgets-proof.sh  # مراحل ٤ لقطات: d1a/d1b/d1c · e1 · n1a · m1
+.github/workflows/screens.yml  # نفس المراحل في قايمة الفحص

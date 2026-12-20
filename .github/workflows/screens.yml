@@ -202,6 +202,12 @@ jobs:
             sheets2) LIST=scripts/expected-sheets2.txt ;;
             mushaf1) LIST=scripts/expected-mushaf1.txt ;;
             mushaf2) LIST=scripts/expected-mushaf2.txt ;;
+            d1a) LIST=scripts/expected-d1a.txt ;;
+            d1b) LIST=scripts/expected-d1b.txt ;;
+            d1c) LIST=scripts/expected-d1c.txt ;;
+            e1) LIST=scripts/expected-e1.txt ;;
+            n1a) LIST=scripts/expected-n1a.txt ;;
+            m1) LIST=scripts/expected-m1.txt ;;
             english) LIST=scripts/expected-english.txt ;;
             checklist) LIST=scripts/expected-checklist.txt ;;
             caseflows) LIST=scripts/expected-caseflows.txt ;;
