@@ -184,10 +184,15 @@ object SearchItems {
     private fun raw(ctx: Context, id: Int): String? =
         try { ctx.resources.openRawResource(id).bufferedReader().use { it.readText() } } catch (e: Exception) { null }
 
-    /** (name, brand/English/alias keywords) per seed product; unreadable data is no products, never a crash. */
+    /** (name, brand/English/alias keywords) per product; unreadable data is no products, never a crash. */
     private fun products(json: String?): List<Pair<String, String>> {
         return try {
-            val arr = JSONObject(json ?: "{}").optJSONArray("EGYPT_PRODUCTS_SEED") ?: return emptyList()
+            // `data/products.json` is the generated catalogue now and carries its rows under `items`; the older
+            // hand-built seed carried them under `EGYPT_PRODUCTS_SEED`. Reading only the old key would have made the
+            // search find nothing while the directory listed 6,670 products - the file moved, so the reader moves
+            // with it (Ahmed, 20 Dec 2026).
+            val root = JSONObject(json ?: "{}")
+            val arr = root.optJSONArray("items") ?: root.optJSONArray("EGYPT_PRODUCTS_SEED") ?: return emptyList()
             (0 until arr.length()).mapNotNull { i ->
                 val row = arr.optJSONObject(i) ?: return@mapNotNull null
                 val name = row.optString("name").trim().takeIf { it.isNotEmpty() } ?: return@mapNotNull null
