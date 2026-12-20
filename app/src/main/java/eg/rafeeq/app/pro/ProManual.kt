@@ -200,7 +200,10 @@ object ManualPro {
                 val fallback = base.plans.firstOrNull { it.id == id }
                 // Amounts are settings/pricing's alone (withPricingAmounts overlays them); a copy in
                 // settings/pro is how the app kept asking 129 after the owner set the price, so it is ignored.
-                plans += ManualPlan(id, label.ifEmpty { fallback?.label ?: id }, fallback?.amount ?: 0.0, CURRENCY_CODE, months)
+                // copy(), not a fresh ManualPlan: the rebuild dropped amountUsd to 0.0, so the dollar prices showed
+                // correctly until the dashboard settings loaded and then snapped back to pounds (main, 21 Dec).
+                plans += fallback?.copy(id = id, label = label.ifEmpty { fallback.label }, months = months)
+                    ?: ManualPlan(id, label.ifEmpty { id }, 0.0, CURRENCY_CODE, months)
             }
         }
         val finalPlans = if (plans.isEmpty()) base.plans else plans.sortedBy { p -> base.plans.indexOfFirst { it.id == p.id } }

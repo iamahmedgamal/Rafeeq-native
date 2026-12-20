@@ -120,8 +120,13 @@ fun rememberProRequest(services: AppServices): ProRequest {
           try {
             val now = services.clock().toEpochMilli()
             val req = ManualPaymentRequest(
-                planId = plan.id, planLabel = plan.label, amount = plan.amount,
-                currency = plan.currency, methodId = route.id, methodLabel = route.label,
+                // The request records what the person was SHOWN: dollars on PayPal, pounds on InstaPay. It used to
+                // record plan.amount/plan.currency always, so the screen said $2 and the receipt said 34.99 EGP
+                // (main, 21 Dec).
+                planId = plan.id, planLabel = plan.label,
+                amount = if (route.id.contains("paypal", true) && plan.amountUsd > 0) plan.amountUsd else plan.amount,
+                currency = if (route.id.contains("paypal", true) && plan.amountUsd > 0) "USD" else plan.currency,
+                methodId = route.id, methodLabel = route.label,
                 paidAtMs = now, screenshotDataUrl = shot.dataUrl,
                 screenshotSha256 = shot.digest, screenshotBytes = shot.bytes,
                 uid = uid, email = u?.email.orEmpty(), name = u?.name.orEmpty(),

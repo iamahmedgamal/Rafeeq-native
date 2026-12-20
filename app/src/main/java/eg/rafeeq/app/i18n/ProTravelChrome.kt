@@ -299,6 +299,7 @@ object ProTravelChrome {
         "أوفر {percent}٪" to "Save {percent}%",
         "يعادل {amount} ج.م شهريًا" to "≈ {amount} EGP/month",
         "يعادل \${amount} شهريًا" to "≈ \${amount}/month",
+        "اخترت وسيلة أو باقة تانية — ارفع صورة التحويل بتاعتها." to "You changed the method or the plan — upload the transfer receipt for it.",
         // 18 Dec 2026: local review keys missing from remote, merged over remote base.
         "جاري تحميل الباقات..." to "Loading plans...",
     )

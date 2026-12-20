@@ -923,3 +923,4 @@ app/src/main/java/eg/rafeeq/app/ui/theme/Scales.kt  # توكن 32dp الناقص
 app/src/main/java/eg/rafeeq/app/worship/ui/WorshipScreen.kt  # علامة الصلاة الجاية كانت بتعلّم الفجر اللي عدّى لأن المقارنة بالمفتاح بس مش بالتاريخ
 app/src/test/java/eg/rafeeq/app/ThemeChoiceTest.kt  # المواصفة اتغيّرت بقرار ميوز (خلفية #F4F7F6 وكروت بيضا) — الفحص بقى يحرس العمق مش اللون القديم
 app/src/test/java/parity/home/HomeCountdownWordsTest.kt  # مسافة حوالين الواو — نفس قرار «44g»
+app/src/main/java/eg/rafeeq/app/pro/ui/ProRequest.kt  # الطلب بيتحمل مبلغ وعملة الوسيلة المختارة — كان دايمًا جنيه والسكرين بيقول $

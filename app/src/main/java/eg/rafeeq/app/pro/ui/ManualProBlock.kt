@@ -73,6 +73,11 @@ fun ManualProBlock(
     var planId by remember(config) { mutableStateOf("") }
     var methodId by remember(config) { mutableStateOf("") }
     var shot by remember { mutableStateOf<ScreenshotPick.Ok?>(null) }
+    // A receipt is proof of ONE transfer, to ONE address, for ONE amount. Carrying it across a method or plan change
+    // sent an InstaPay receipt with a PayPal request (main, 21 Dec), so a change clears it and asks for the right one.
+    androidx.compose.runtime.LaunchedEffect(methodId, planId) {
+        if (shot != null) { shot = null; shotMsg = ProTravelChrome.tr("اخترت وسيلة أو باقة تانية — ارفع صورة التحويل بتاعتها.") }
+    }
     var shotMsg by remember { mutableStateOf("") }
     var picking by remember { mutableStateOf(false) }
 
@@ -199,9 +204,15 @@ fun ManualProBlock(
                                 // Savings badge only when the arithmetic is
                                 // true against the monthly plan, same
                                 // currency — prices themselves never change.
+                                // The saving is arithmetic on the currency the person is looking at: comparing
+                                // dollar prices against a pound monthly plan showed 58% on the yearly plan instead
+                                // of 28% (main, 21 Dec).
+                                val paypalNow = methodId?.contains("paypal", true) == true
+                                fun amountIn(p: eg.rafeeq.app.pro.ManualPlan): Double =
+                                    if (paypalNow && p.amountUsd > 0) p.amountUsd else p.amount
                                 val monthly = plans.firstOrNull { it.months == 1 && it.currency == pl.currency }
-                                val saving = if (monthly != null && pl.months > 1 && monthly.amount > 0) {
-                                    ((monthly.amount * pl.months - pl.amount) / (monthly.amount * pl.months) * 100).toInt()
+                                val saving = if (monthly != null && pl.months > 1 && amountIn(monthly) > 0) {
+                                    ((amountIn(monthly) * pl.months - amountIn(pl)) / (amountIn(monthly) * pl.months) * 100).toInt()
                                 } else 0
                                 if (saving > 0) {
                                     Surface(shape = RoundedCornerShape(8.dp), color = p.brand.copy(alpha = if (dark) 0.28f else 0.14f)) {
