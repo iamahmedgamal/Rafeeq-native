@@ -61,6 +61,11 @@ data class Product(
      * rather than disappear from a search for their name.
      */
     val identity: String = "product",
+    /**
+     * Where the verdict comes from: "source" (a published page) or "decision" (a recorded decision). The sheet
+     * has to say which one, because they are different claims (main, 20 Dec).
+     */
+    val verdictBasis: String? = null,
 )
 
 object ProductCatalog {
@@ -145,6 +150,7 @@ object ProductCatalog {
                         manufacture = row.str("manufacture")?.let(::latinDigits),
                         ownership = row.str("ownership")?.let(::latinDigits),
                         identity = row.str("identity") ?: "product",
+                        verdictBasis = row.str("verdictBasis"),
                         classification = row.str("classification") ?: "unknown",
                         verdict = row.str("verdict") ?: "unknown",
                         campaign = row.str("campaign")?.let(::latinDigits),

@@ -67,7 +67,11 @@ object ProductSheetLogic {
     fun verdictLabel(product: Product, english: Boolean = false): String? =
         when {
             isListed(product) -> if (english) "Boycotted" else "مقاطعة"
-            product.classification == ProductLogic.CLASS_REVIEWED && product.verdict == "no" ->
+            // `reviewed` IS the verdict «we checked, it is not on the list»: the generated file carries no
+            // `verdict` field, so requiring one made this badge unreachable while the filter promised 3,654 rows
+            // (review, 20 Dec). `verdict == "no"` is still accepted for the older seed.
+            product.classification == ProductLogic.CLASS_REVIEWED &&
+                (product.verdict == "no" || product.verdict == "unknown" || product.verdict.isEmpty()) ->
                 if (english) "Not boycotted" else "مش في قائمة المقاطعة"
             else -> null
         }
@@ -84,7 +88,7 @@ object ProductSheetLogic {
             // as a clean bill, and a «غير مؤكد» chip is forbidden (Ahmed, 19 Dec) - this is the third state.
             if (english) "This product is not in the boycott lists we follow."
             else "المنتج ده مش في قوايم المقاطعة اللي بنتبعها."
-        } else if (!isListed(product) && (product.classification != ProductLogic.CLASS_REVIEWED || product.verdict != "no")) {
+        } else if (!isListed(product) && product.classification != ProductLogic.CLASS_REVIEWED) {
             null
         } else if (isListed(product)) {
             if (english) {

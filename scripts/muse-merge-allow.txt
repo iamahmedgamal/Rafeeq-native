@@ -751,3 +751,5 @@ scripts/widgets-proof.sh  # pickhub: ضغطة واحدة على الحقل وب�
 app/src/main/assets/data/transportPrices.index.json  # مزامنة على المنشور الجديد بعد توحيد اليومين (٩٩١٩ و٢٩٨٤٣) — نفس اليومين، نسخة الناشر الجديدة
 scripts/widgets-proof.sh  # مرحلة srcsheet: بتفتح منتج حقيقي وشيت المصادر وبتفحص الكراش بعد كل خطوة
 .github/workflows/screens.yml  # srcsheet ليها قايمة إطارات
+app/src/main/java/eg/rafeeq/app/products/ProductCatalog.kt  # verdictBasis: من مصدر منشور ولا قرار مسجّل — الشيت لازم يقول أنهي واحد
+app/src/main/java/eg/rafeeq/app/products/ProductSheetLogic.kt  # reviewed بقى ليه شعار «مش في قائمة المقاطعة» (الملف الجديد مفيهوش حقل verdict فالشعار كان مستحيل يظهر)
