@@ -711,3 +711,4 @@ app/src/main/java/eg/rafeeq/app/transit/TransportPriceBatch.kt  # حارس train
 scripts/sync-prices-files.py  # total بييجي من المنشور بالحرف (المزامنة بتنقل مش بتحسب) + ملاحظة يوم لكل يوم باص من مجموعته، وbusCompleteNote بيتشال
 app/src/main/assets/data/transportPrices.index.json  # trains.total زي المنشور (19,924) + ملاحظات الأيام من المجموعات
 app/src/main/java/eg/rafeeq/app/transit/TransportPriceBatch.kt  # حارس total بيقبل معنى الناشر الحالي والموحّد، ومش بيرفض ملف منشور
+scripts/widgets-proof.sh  # d1b: استنى ٣ ثواني قبل لقطة ورقة المحطة — اللقطة كانت في نص أنيميشن الفتح فالعنوان طلع مقصوص
