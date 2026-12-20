@@ -304,13 +304,16 @@ class EnrApi(private val http: EnrHttp = UrlConnectionEnrHttp()) {
         if (coaches.length() == 0) return null
 
         val byClass = linkedMapOf<String, TrainClassAvailability>()
+        // ENR's own sold-out flag for this journey. Observed false on every step we have ever read; carried so a
+        // true can be honoured, never inferred.
+        val soldOut = step.optBoolean("noSeats", false)
         var sum = 0
         for (i in 0 until coaches.length()) {
             val coach = coaches.optJSONObject(i) ?: return null
             val name = coach.optJSONObject("coachClass")?.optString("shortName") ?: return null
             val seats = nonNegativeInt(coach.optJSONObject("params")?.optLenient("seatCount")) ?: return null
             sum += seats
-            val row = byClass[name] ?: TrainClassAvailability(name, 0, null)
+            val row = byClass[name] ?: TrainClassAvailability(name, 0, null, soldOut)
             val fare = row.fareEgp ?: run {
                 val raw = enrDigits(
                     route.optJSONObject("classesCostMap")
@@ -372,13 +375,15 @@ class EnrApi(private val http: EnrHttp = UrlConnectionEnrHttp()) {
             return SeatAvailability.Unknown(readAt, "date mismatch")
         }
         val byClass = linkedMapOf<String, TrainClassAvailability>()
+        // Same flag as readTrain: ENR's own sold-out word for this journey, honoured only when it is true.
+        val soldOut = step.optBoolean("noSeats", false)
         val costMap = routes.optJSONObject(0)?.optJSONObject("classesCostMap")
         for (i in 0 until coaches.length()) {
             val coach = coaches.optJSONObject(i) ?: continue
             val name = coach.optJSONObject("coachClass")?.optString("shortName") ?: continue
             val seats = nonNegativeInt(coach.optJSONObject("params")?.optLenient("seatCount"))
                 ?: return SeatAvailability.Unknown(readAt, "bad seatCount")
-            val row = byClass[name] ?: TrainClassAvailability(name, 0, null)
+            val row = byClass[name] ?: TrainClassAvailability(name, 0, null, soldOut)
             val fare = row.fareEgp ?: run {
                 val raw = enrDigits(costMap?.optLenient(coach.optJSONObject("coachClass")?.optString("id") ?: ""))
                 (raw as? Number)?.toLong()?.takeIf { it >= 0 }?.let { it / 100.0 }

@@ -14,14 +14,15 @@
       "stopNotTerminal": "an unmatched endpoint with 1 to 4 lines and no terminal name - it stays a stop inside the microbus line, not a terminal",
       "duplicateNames": "a shared name is never merged: two coordinates are two entities. Each carries duplicateName and sameNameIds with the distance, so the screen can tell them apart by the nearest landmark; one with no landmark to tell it apart stays needsReview",
       "duplicateNamesDisplay": "the shown name is split by a landmark the data itself carries: the nearest named microbus stop within 600 m that no other terminal of the same name uses, a street/bridge/station word preferred. A terminal with no such point keeps its published name and carries needsReview - no name is invented, and the coordinates are never merged",
-      "mergeUnder50m": "two new terminals whose names are equal after normalisation AND whose distance is under 50 m are one terminal: GPS noise on one point, not two places. Recorded in meta.merges"
+      "mergeUnder50m": "two new terminals whose names are equal after normalisation AND whose distance is under 50 m are one terminal: GPS noise on one point, not two places. Recorded in meta.merges",
+      "polygon": "Tested against the 280 published Greater Cairo terminal polygons (TfC, CC BY 4.0). A same-named endpoint INSIDE its terminal's polygon is that terminal - geometry, not distance. An endpoint whose name DIFFERS is not linked on containment: these polygons run 25-626 m across (median 312), so a point inside one can be a different stand in the same area. Seven such pairs were linked by decision instead, as name-variant with the difference written on the row. The name alone is not identity: the feed carries six stops named أول فيصل spanning 15.2 km"
     },
     "counts": {
       "microbusEndpoints": 756,
-      "linked": 212,
+      "linked": 251,
       "linkedExactName": 151,
       "linkedNormalisedName": 61,
-      "needsReview": 168,
+      "needsReview": 129,
       "newTerminals": 36,
       "stopsNotTerminals": 334,
       "existingTerminals": 338,
@@ -34,7 +35,9 @@
       "newTerminalsWithMoqafNameBeforeMerge": 15,
       "linkedDeeperNormalisation": 22,
       "linkedQualifierOneSide": 10,
-      "standaloneFromGaps": 3
+      "standaloneFromGaps": 3,
+      "linkedInsidePolygon": 27,
+      "linkedNameVariant": 12
     },
     "note": "الدمج بيضيف روابط ومش بيمسح موقف موجود. 180 طرف مربوط بموقف موجود (151 باسم مطابق و29 بعد تطبيع الاسم). 203 فجوة سببها مكتوب. 39 طرف اتأهلوا كمواقف جديدة، دمجنا منهم 6 أزواج أقل من 50 متر بنفس الاسم بعد التطبيع فبقوا 33 موقف. 334 نقطة توقف مابتدخلش المواقف. الـ756 كلهم محسوبين. مفيش أجرة. · 2026-12-20: 32 gaps closed (linked 180 → 212, needsReview 203 → 171) and 3 more endpoints became their own terminals (33 → 36) because their nearest terminal carries a different name. Each moved row carries nameRule; the three standalone ones carry basis",
     "noFares": true,
@@ -2309,6 +2312,435 @@
       "distanceM": 147,
       "match": "normalised-name+150m",
       "nameRule": "definite article"
+    },
+    {
+      "microbusName": "مجاوة ١١ (مدينة ١٥ مايو)",
+      "lat": 29.81839,
+      "lon": 31.36344,
+      "lineCount": 1,
+      "terminalId": "tfc_gcr_213",
+      "terminalName": "مجاورة ١١ (مدينة ١٥ مايو)",
+      "distanceM": 18,
+      "match": "name-variant",
+      "nameVariant": "a missing ر in the same word"
+    },
+    {
+      "microbusName": "موقف أول الزاوية",
+      "lat": 30.09312,
+      "lon": 31.27611,
+      "lineCount": 1,
+      "terminalId": "tfc_gcr_140",
+      "terminalName": "أول الزاوية الحمراء",
+      "distanceM": 18,
+      "match": "name-variant",
+      "nameVariant": "an added description, not another place"
+    },
+    {
+      "microbusName": "موثق المرج الجديد",
+      "lat": 30.16349,
+      "lon": 31.33729,
+      "lineCount": 1,
+      "terminalId": "tfc_gcr_85",
+      "terminalName": "المرج الجديد",
+      "distanceM": 39,
+      "match": "name-variant",
+      "nameVariant": "«موثق» is the stand, not a different place"
+    },
+    {
+      "microbusName": "كيلو 4.5",
+      "lat": 30.07914,
+      "lon": 31.38141,
+      "lineCount": 1,
+      "terminalId": "tfc_gcr_263",
+      "terminalName": "الكيلو أربعة و نص",
+      "distanceM": 48,
+      "match": "name-variant",
+      "nameVariant": "the same number written in digits and in words"
+    },
+    {
+      "microbusName": "أول الزاوية",
+      "lat": 30.09262,
+      "lon": 31.27577,
+      "lineCount": 1,
+      "terminalId": "tfc_gcr_140",
+      "terminalName": "أول الزاوية الحمراء",
+      "distanceM": 52,
+      "match": "name-variant",
+      "nameVariant": "an added description, not another place"
+    },
+    {
+      "microbusName": "موثق المرج الجديد",
+      "lat": 30.16283,
+      "lon": 31.33718,
+      "lineCount": 2,
+      "terminalId": "tfc_gcr_85",
+      "terminalName": "المرج الجديد",
+      "distanceM": 71,
+      "match": "name-variant",
+      "nameVariant": "«موثق» is the stand, not a different place"
+    },
+    {
+      "microbusName": "كيلو 4.5",
+      "lat": 30.07964,
+      "lon": 31.38102,
+      "lineCount": 4,
+      "terminalId": "tfc_gcr_263",
+      "terminalName": "الكيلو أربعة و نص",
+      "distanceM": 72,
+      "match": "name-variant",
+      "nameVariant": "the same number written in digits and in words"
+    },
+    {
+      "microbusName": "ناهية",
+      "lat": 30.0455,
+      "lon": 31.12924,
+      "lineCount": 2,
+      "terminalId": "tfc_gcr_227",
+      "terminalName": "ناهيا",
+      "distanceM": 91,
+      "match": "name-variant",
+      "nameVariant": "the final letter of the same word"
+    },
+    {
+      "microbusName": "ناهية",
+      "lat": 30.04667,
+      "lon": 31.13069,
+      "lineCount": 1,
+      "terminalId": "tfc_gcr_227",
+      "terminalName": "ناهيا",
+      "distanceM": 104,
+      "match": "name-variant",
+      "nameVariant": "the final letter of the same word"
+    },
+    {
+      "microbusName": "الحي السادس (6 أكتوبر)",
+      "lat": 29.93147,
+      "lon": 30.91719,
+      "lineCount": 4,
+      "terminalId": "tfc_gcr_48",
+      "terminalName": "الحي السادس - ٦ أكتوبر(السوق القديم)",
+      "distanceM": 118,
+      "match": "name-variant",
+      "nameVariant": "an added description, not another place"
+    },
+    {
+      "microbusName": "الحي السادس (6 أكتوبر)",
+      "lat": 29.9315,
+      "lon": 30.91734,
+      "lineCount": 4,
+      "terminalId": "tfc_gcr_48",
+      "terminalName": "الحي السادس - ٦ أكتوبر(السوق القديم)",
+      "distanceM": 133,
+      "match": "name-variant",
+      "nameVariant": "an added description, not another place"
+    },
+    {
+      "microbusName": "موثق المرج الجديد",
+      "lat": 30.16374,
+      "lon": 31.339,
+      "lineCount": 4,
+      "terminalId": "tfc_gcr_85",
+      "terminalName": "المرج الجديد",
+      "distanceM": 138,
+      "match": "name-variant",
+      "nameVariant": "«موثق» is the stand, not a different place"
+    },
+    {
+      "microbusName": "الحي العاشر (مدينة نصر)",
+      "lat": 30.0489,
+      "lon": 31.37905,
+      "lineCount": 12,
+      "terminalId": "tfc_gcr_40",
+      "terminalName": "الحي العاشر (مدينة نصر)",
+      "distanceM": 155,
+      "match": "inside-published-polygon",
+      "polygonName": "الحي العاشر (مدينة نصر)"
+    },
+    {
+      "microbusName": "مظلات",
+      "lat": 30.10495,
+      "lon": 31.24672,
+      "lineCount": 1,
+      "terminalId": "tfc_gcr_189",
+      "terminalName": "مظلات",
+      "distanceM": 158,
+      "match": "inside-published-polygon",
+      "polygonName": "مظلات"
+    },
+    {
+      "microbusName": "الحصري",
+      "lat": 29.97205,
+      "lon": 30.94392,
+      "lineCount": 5,
+      "terminalId": "tfc_gcr_4",
+      "terminalName": "الحصري",
+      "distanceM": 176,
+      "match": "inside-published-polygon",
+      "polygonName": "الحصري"
+    },
+    {
+      "microbusName": "صقر قريش",
+      "lat": 29.98587,
+      "lon": 31.28589,
+      "lineCount": 1,
+      "terminalId": "tfc_gcr_42",
+      "terminalName": "صقر قريش",
+      "distanceM": 185,
+      "match": "inside-published-polygon",
+      "polygonName": "صقر قريش"
+    },
+    {
+      "microbusName": "ألف مسكن",
+      "lat": 30.12102,
+      "lon": 31.34045,
+      "lineCount": 6,
+      "terminalId": "tfc_gcr_20",
+      "terminalName": "ألف مسكن",
+      "distanceM": 186,
+      "match": "inside-published-polygon",
+      "polygonName": "ألف مسكن"
+    },
+    {
+      "microbusName": "دار السلام",
+      "lat": 29.98403,
+      "lon": 31.23805,
+      "lineCount": 2,
+      "terminalId": "tfc_gcr_281",
+      "terminalName": "دار السلام",
+      "distanceM": 206,
+      "match": "inside-published-polygon",
+      "polygonName": "دار السلام"
+    },
+    {
+      "microbusName": "ميدان الجيزة",
+      "lat": 30.0145,
+      "lon": 31.20966,
+      "lineCount": 4,
+      "terminalId": "tfc_gcr_279",
+      "terminalName": "ميدان الجيزة",
+      "distanceM": 210,
+      "match": "inside-published-polygon",
+      "polygonName": "ميدان الجيزة"
+    },
+    {
+      "microbusName": "البدرشين",
+      "lat": 29.84522,
+      "lon": 31.27684,
+      "lineCount": 2,
+      "terminalId": "tfc_gcr_174",
+      "terminalName": "البدرشين",
+      "distanceM": 210,
+      "match": "inside-published-polygon",
+      "polygonName": "البدرشين"
+    },
+    {
+      "microbusName": "المريوطية الطريق الدائري",
+      "lat": 30.00892,
+      "lon": 31.13595,
+      "lineCount": 1,
+      "terminalId": "tfc_gcr_270",
+      "terminalName": "المريوطية الطريق الدائري",
+      "distanceM": 210,
+      "match": "inside-published-polygon",
+      "polygonName": "المريوطية الطريق الدائري"
+    },
+    {
+      "microbusName": "ميدان الجيزة",
+      "lat": 30.01552,
+      "lon": 31.21376,
+      "lineCount": 1,
+      "terminalId": "tfc_gcr_279",
+      "terminalName": "ميدان الجيزة",
+      "distanceM": 211,
+      "match": "inside-published-polygon",
+      "polygonName": "ميدان الجيزة"
+    },
+    {
+      "microbusName": "مسطرد",
+      "lat": 30.1298,
+      "lon": 31.29164,
+      "lineCount": 2,
+      "terminalId": "tfc_gcr_139",
+      "terminalName": "مسطرد",
+      "distanceM": 218,
+      "match": "inside-published-polygon",
+      "polygonName": "مسطرد"
+    },
+    {
+      "microbusName": "مسطرد",
+      "lat": 30.12993,
+      "lon": 31.2917,
+      "lineCount": 1,
+      "terminalId": "tfc_gcr_139",
+      "terminalName": "مسطرد",
+      "distanceM": 222,
+      "match": "inside-published-polygon",
+      "polygonName": "مسطرد"
+    },
+    {
+      "microbusName": "مسطرد",
+      "lat": 30.13001,
+      "lon": 31.29175,
+      "lineCount": 1,
+      "terminalId": "tfc_gcr_139",
+      "terminalName": "مسطرد",
+      "distanceM": 226,
+      "match": "inside-published-polygon",
+      "polygonName": "مسطرد"
+    },
+    {
+      "microbusName": "المؤسسة",
+      "lat": 30.12281,
+      "lon": 31.24161,
+      "lineCount": 2,
+      "terminalId": "tfc_gcr_259",
+      "terminalName": "المؤسسة",
+      "distanceM": 237,
+      "match": "inside-published-polygon",
+      "polygonName": "المؤسسة"
+    },
+    {
+      "microbusName": "الزاوية الحمراء",
+      "lat": 30.09554,
+      "lon": 31.26661,
+      "lineCount": 3,
+      "terminalId": "tfc_gcr_45",
+      "terminalName": "الزاوية الحمراء",
+      "distanceM": 255,
+      "match": "inside-published-polygon",
+      "polygonName": "الزاوية الحمراء"
+    },
+    {
+      "microbusName": "الزاوية الحمراء",
+      "lat": 30.09546,
+      "lon": 31.26659,
+      "lineCount": 1,
+      "terminalId": "tfc_gcr_45",
+      "terminalName": "الزاوية الحمراء",
+      "distanceM": 259,
+      "match": "inside-published-polygon",
+      "polygonName": "الزاوية الحمراء"
+    },
+    {
+      "microbusName": "ميدان الجيزة",
+      "lat": 30.01699,
+      "lon": 31.21368,
+      "lineCount": 1,
+      "terminalId": "tfc_gcr_279",
+      "terminalName": "ميدان الجيزة",
+      "distanceM": 268,
+      "match": "inside-published-polygon",
+      "polygonName": "ميدان الجيزة"
+    },
+    {
+      "microbusName": "ميدان الجيزة",
+      "lat": 30.01693,
+      "lon": 31.21378,
+      "lineCount": 5,
+      "terminalId": "tfc_gcr_279",
+      "terminalName": "ميدان الجيزة",
+      "distanceM": 271,
+      "match": "inside-published-polygon",
+      "polygonName": "ميدان الجيزة"
+    },
+    {
+      "microbusName": "الحصري",
+      "lat": 29.97358,
+      "lon": 30.94394,
+      "lineCount": 1,
+      "terminalId": "tfc_gcr_4",
+      "terminalName": "الحصري",
+      "distanceM": 271,
+      "match": "inside-published-polygon",
+      "polygonName": "الحصري"
+    },
+    {
+      "microbusName": "الحصري",
+      "lat": 29.97349,
+      "lon": 30.9438,
+      "lineCount": 1,
+      "terminalId": "tfc_gcr_4",
+      "terminalName": "الحصري",
+      "distanceM": 272,
+      "match": "inside-published-polygon",
+      "polygonName": "الحصري"
+    },
+    {
+      "microbusName": "الهضبة الوسطى (المقطم)",
+      "lat": 30.00976,
+      "lon": 31.33998,
+      "lineCount": 3,
+      "terminalId": "tfc_gcr_117",
+      "terminalName": "الهضبة الوسطى (المقطم)",
+      "distanceM": 285,
+      "match": "inside-published-polygon",
+      "polygonName": "الهضبة الوسطى (المقطم)"
+    },
+    {
+      "microbusName": "الزاوية الحمراء",
+      "lat": 30.09862,
+      "lon": 31.26226,
+      "lineCount": 3,
+      "terminalId": "tfc_gcr_45",
+      "terminalName": "الزاوية الحمراء",
+      "distanceM": 286,
+      "match": "inside-published-polygon",
+      "polygonName": "الزاوية الحمراء"
+    },
+    {
+      "microbusName": "المنيب",
+      "lat": 29.98062,
+      "lon": 31.21301,
+      "lineCount": 4,
+      "terminalId": "tfc_gcr_276",
+      "terminalName": "المنيب",
+      "distanceM": 360,
+      "match": "inside-published-polygon",
+      "polygonName": "المنيب"
+    },
+    {
+      "microbusName": "البساتين",
+      "lat": 29.98936,
+      "lon": 31.26755,
+      "lineCount": 1,
+      "terminalId": "tfc_gcr_223",
+      "terminalName": "البساتين",
+      "distanceM": 421,
+      "match": "inside-published-polygon",
+      "polygonName": "البساتين"
+    },
+    {
+      "microbusName": "الحصري",
+      "lat": 29.96825,
+      "lon": 30.94845,
+      "lineCount": 1,
+      "terminalId": "tfc_gcr_4",
+      "terminalName": "الحصري",
+      "distanceM": 465,
+      "match": "inside-published-polygon",
+      "polygonName": "الحصري"
+    },
+    {
+      "microbusName": "منشية ناصر",
+      "lat": 30.03806,
+      "lon": 31.27194,
+      "lineCount": 1,
+      "terminalId": "tfc_gcr_206",
+      "terminalName": "منشية ناصر",
+      "distanceM": 474,
+      "match": "inside-published-polygon",
+      "polygonName": "منشية ناصر"
+    },
+    {
+      "microbusName": "الحصري",
+      "lat": 29.96831,
+      "lon": 30.94929,
+      "lineCount": 7,
+      "terminalId": "tfc_gcr_4",
+      "terminalName": "الحصري",
+      "distanceM": 510,
+      "match": "inside-published-polygon",
+      "polygonName": "الحصري"
     }
   ],
   "needsReview": [
@@ -2321,18 +2753,9 @@
       "terminalName": "السلام (العاشر من رمضان الجديد)",
       "distanceM": 133,
       "match": null,
-      "reason": "names differ after normalisation (ميكروباص: موقف السلام (موقف العاشر) · موقف: السلام (العاشر من رمضان الجديد)), one terminal within 150 m - needs a name check"
-    },
-    {
-      "microbusName": "الحي العاشر (مدينة نصر)",
-      "lat": 30.0489,
-      "lon": 31.37905,
-      "lineCount": 12,
-      "terminalId": "tfc_gcr_40",
-      "terminalName": "الحي العاشر (مدينة نصر)",
-      "distanceM": 155,
-      "match": null,
-      "reason": "same name, nearest Greater Cairo terminal is 155 m away - not merged, this is a data question not a matching one"
+      "reason": "names differ after normalisation (ميكروباص: موقف السلام (موقف العاشر) · موقف: السلام (العاشر من رمضان الجديد)), one terminal within 150 m - needs a name check",
+      "insideTerminalPolygon": null,
+      "polygonDiameterM": null
     },
     {
       "microbusName": "ميدان الرماية",
@@ -2343,7 +2766,10 @@
       "terminalName": "ميدان الرماية",
       "distanceM": 501,
       "match": null,
-      "reason": "same name, nearest Greater Cairo terminal is 501 m away - not merged, this is a data question not a matching one"
+      "reason": "same name, nearest Greater Cairo terminal is 501 m away - not merged, this is a data question not a matching one",
+      "insideOtherTerminal": [
+        "الرماية (مشعل الجديد)"
+      ]
     },
     {
       "microbusName": "المنيب",
@@ -2390,28 +2816,6 @@
       "reason": "same name, nearest Greater Cairo terminal is 159 m away - not merged, this is a data question not a matching one"
     },
     {
-      "microbusName": "الحصري",
-      "lat": 29.96831,
-      "lon": 30.94929,
-      "lineCount": 7,
-      "terminalId": "tfc_gcr_4",
-      "terminalName": "الحصري",
-      "distanceM": 510,
-      "match": null,
-      "reason": "same name, nearest Greater Cairo terminal is 510 m away - not merged, this is a data question not a matching one"
-    },
-    {
-      "microbusName": "ألف مسكن",
-      "lat": 30.12102,
-      "lon": 31.34045,
-      "lineCount": 6,
-      "terminalId": "tfc_gcr_20",
-      "terminalName": "ألف مسكن",
-      "distanceM": 186,
-      "match": null,
-      "reason": "same name, nearest Greater Cairo terminal is 186 m away - not merged, this is a data question not a matching one"
-    },
-    {
       "microbusName": "مساكن عين شمس",
       "lat": 30.1363,
       "lon": 31.35155,
@@ -2421,17 +2825,6 @@
       "distanceM": 171,
       "match": null,
       "reason": "same name, nearest Greater Cairo terminal is 171 m away - not merged, this is a data question not a matching one"
-    },
-    {
-      "microbusName": "الحصري",
-      "lat": 29.97205,
-      "lon": 30.94392,
-      "lineCount": 5,
-      "terminalId": "tfc_gcr_4",
-      "terminalName": "الحصري",
-      "distanceM": 176,
-      "match": null,
-      "reason": "same name, nearest Greater Cairo terminal is 176 m away - not merged, this is a data question not a matching one"
     },
     {
       "microbusName": "المرج الجديد",
@@ -2478,17 +2871,6 @@
       "reason": "same name, nearest Greater Cairo terminal is 198 m away - not merged, this is a data question not a matching one"
     },
     {
-      "microbusName": "ميدان الجيزة",
-      "lat": 30.01693,
-      "lon": 31.21378,
-      "lineCount": 5,
-      "terminalId": "tfc_gcr_279",
-      "terminalName": "ميدان الجيزة",
-      "distanceM": 271,
-      "match": null,
-      "reason": "same name, nearest Greater Cairo terminal is 271 m away - not merged, this is a data question not a matching one"
-    },
-    {
       "microbusName": "أول فيصل",
       "lat": 30.06926,
       "lon": 31.34374,
@@ -2498,28 +2880,6 @@
       "distanceM": 15168,
       "match": null,
       "reason": "same name, nearest Greater Cairo terminal is 15168 m away - not merged, this is a data question not a matching one"
-    },
-    {
-      "microbusName": "الحي السادس (6 أكتوبر)",
-      "lat": 29.9315,
-      "lon": 30.91734,
-      "lineCount": 4,
-      "terminalId": "tfc_gcr_48",
-      "terminalName": "الحي السادس - ٦ أكتوبر(السوق القديم)",
-      "distanceM": 133,
-      "match": null,
-      "reason": "names differ after normalisation (ميكروباص: الحي السادس (6 أكتوبر) · موقف: الحي السادس - ٦ أكتوبر(السوق القديم)), one terminal within 150 m - needs a name check"
-    },
-    {
-      "microbusName": "الحي السادس (6 أكتوبر)",
-      "lat": 29.93147,
-      "lon": 30.91719,
-      "lineCount": 4,
-      "terminalId": "tfc_gcr_48",
-      "terminalName": "الحي السادس - ٦ أكتوبر(السوق القديم)",
-      "distanceM": 118,
-      "match": null,
-      "reason": "names differ after normalisation (ميكروباص: الحي السادس (6 أكتوبر) · موقف: الحي السادس - ٦ أكتوبر(السوق القديم)), one terminal within 150 m - needs a name check"
     },
     {
       "microbusName": "العتبة",
@@ -2533,17 +2893,6 @@
       "reason": "same name, nearest Greater Cairo terminal is 330 m away - not merged, this is a data question not a matching one"
     },
     {
-      "microbusName": "المنيب",
-      "lat": 29.98062,
-      "lon": 31.21301,
-      "lineCount": 4,
-      "terminalId": "tfc_gcr_276",
-      "terminalName": "المنيب",
-      "distanceM": 360,
-      "match": null,
-      "reason": "same name, nearest Greater Cairo terminal is 360 m away - not merged, this is a data question not a matching one"
-    },
-    {
       "microbusName": "بدر",
       "lat": 30.13503,
       "lon": 31.73459,
@@ -2552,7 +2901,9 @@
       "terminalName": "مدينة بدر",
       "distanceM": 69,
       "match": null,
-      "reason": "names differ after normalisation (ميكروباص: بدر · موقف: مدينة بدر), one terminal within 150 m - needs a name check"
+      "reason": "names differ after normalisation (ميكروباص: بدر · موقف: مدينة بدر), one terminal within 150 m - needs a name check",
+      "insideTerminalPolygon": null,
+      "polygonDiameterM": null
     },
     {
       "microbusName": "بريد حلوان",
@@ -2574,7 +2925,9 @@
       "terminalName": "الحي السابع (مدينة نصر)",
       "distanceM": 60,
       "match": null,
-      "reason": "names differ after normalisation (ميكروباص: زاكر حسين و شارع الطيران · موقف: الحي السابع (مدينة نصر)), one terminal within 150 m - needs a name check"
+      "reason": "names differ after normalisation (ميكروباص: زاكر حسين و شارع الطيران · موقف: الحي السابع (مدينة نصر)), one terminal within 150 m - needs a name check",
+      "insideTerminalPolygon": null,
+      "polygonDiameterM": null
     },
     {
       "microbusName": "سلم قليوب من الطريق الدائري",
@@ -2585,7 +2938,9 @@
       "terminalName": "نزلة قليوب",
       "distanceM": 133,
       "match": null,
-      "reason": "names differ after normalisation (ميكروباص: سلم قليوب من الطريق الدائري · موقف: نزلة قليوب), one terminal within 150 m - needs a name check"
+      "reason": "names differ after normalisation (ميكروباص: سلم قليوب من الطريق الدائري · موقف: نزلة قليوب), one terminal within 150 m - needs a name check",
+      "insideTerminalPolygon": null,
+      "polygonDiameterM": null
     },
     {
       "microbusName": "شرق بولاق دكرور (ناهيا)",
@@ -2596,7 +2951,9 @@
       "terminalName": "بولاق الدكرور",
       "distanceM": 106,
       "match": null,
-      "reason": "names differ after normalisation (ميكروباص: شرق بولاق دكرور (ناهيا) · موقف: بولاق الدكرور), one terminal within 150 m - needs a name check"
+      "reason": "names differ after normalisation (ميكروباص: شرق بولاق دكرور (ناهيا) · موقف: بولاق الدكرور), one terminal within 150 m - needs a name check",
+      "insideTerminalPolygon": null,
+      "polygonDiameterM": null
     },
     {
       "microbusName": "شرق بولاق دكرور (ناهيا)",
@@ -2607,40 +2964,9 @@
       "terminalName": "بولاق الدكرور",
       "distanceM": 99,
       "match": null,
-      "reason": "names differ after normalisation (ميكروباص: شرق بولاق دكرور (ناهيا) · موقف: بولاق الدكرور), one terminal within 150 m - needs a name check"
-    },
-    {
-      "microbusName": "كيلو 4.5",
-      "lat": 30.07964,
-      "lon": 31.38102,
-      "lineCount": 4,
-      "terminalId": "tfc_gcr_263",
-      "terminalName": "الكيلو أربعة و نص",
-      "distanceM": 72,
-      "match": null,
-      "reason": "names differ after normalisation (ميكروباص: كيلو 4.5 · موقف: الكيلو أربعة و نص), one terminal within 150 m - needs a name check"
-    },
-    {
-      "microbusName": "موثق المرج الجديد",
-      "lat": 30.16374,
-      "lon": 31.339,
-      "lineCount": 4,
-      "terminalId": "tfc_gcr_85",
-      "terminalName": "المرج الجديد",
-      "distanceM": 138,
-      "match": null,
-      "reason": "names differ after normalisation (ميكروباص: موثق المرج الجديد · موقف: المرج الجديد), one terminal within 150 m - needs a name check"
-    },
-    {
-      "microbusName": "ميدان الجيزة",
-      "lat": 30.0145,
-      "lon": 31.20966,
-      "lineCount": 4,
-      "terminalId": "tfc_gcr_279",
-      "terminalName": "ميدان الجيزة",
-      "distanceM": 210,
-      "match": null,
-      "reason": "same name, nearest Greater Cairo terminal is 210 m away - not merged, this is a data question not a matching one"
+      "reason": "names differ after normalisation (ميكروباص: شرق بولاق دكرور (ناهيا) · موقف: بولاق الدكرور), one terminal within 150 m - needs a name check",
+      "insideTerminalPolygon": null,
+      "polygonDiameterM": null
     },
     {
       "microbusName": "هايبر (الشيخ زايد)",
@@ -2651,7 +2977,9 @@
       "terminalName": "هايبر ١",
       "distanceM": 52,
       "match": null,
-      "reason": "names differ after normalisation (ميكروباص: هايبر (الشيخ زايد) · موقف: هايبر ١), one terminal within 150 m - needs a name check"
+      "reason": "names differ after normalisation (ميكروباص: هايبر (الشيخ زايد) · موقف: هايبر ١), one terminal within 150 m - needs a name check",
+      "insideTerminalPolygon": "هايبر ١",
+      "polygonDiameterM": 323
     },
     {
       "microbusName": "الحي العاشر (مدينة نصر)",
@@ -2663,28 +2991,6 @@
       "distanceM": 182,
       "match": null,
       "reason": "same name, nearest Greater Cairo terminal is 182 m away - not merged, this is a data question not a matching one"
-    },
-    {
-      "microbusName": "الزاوية الحمراء",
-      "lat": 30.09554,
-      "lon": 31.26661,
-      "lineCount": 3,
-      "terminalId": "tfc_gcr_45",
-      "terminalName": "الزاوية الحمراء",
-      "distanceM": 255,
-      "match": null,
-      "reason": "same name, nearest Greater Cairo terminal is 255 m away - not merged, this is a data question not a matching one"
-    },
-    {
-      "microbusName": "الزاوية الحمراء",
-      "lat": 30.09862,
-      "lon": 31.26226,
-      "lineCount": 3,
-      "terminalId": "tfc_gcr_45",
-      "terminalName": "الزاوية الحمراء",
-      "distanceM": 286,
-      "match": null,
-      "reason": "same name, nearest Greater Cairo terminal is 286 m away - not merged, this is a data question not a matching one"
     },
     {
       "microbusName": "الشيخ منصور",
@@ -2731,17 +3037,6 @@
       "reason": "same name, nearest Greater Cairo terminal is 317 m away - not merged, this is a data question not a matching one"
     },
     {
-      "microbusName": "الهضبة الوسطى (المقطم)",
-      "lat": 30.00976,
-      "lon": 31.33998,
-      "lineCount": 3,
-      "terminalId": "tfc_gcr_117",
-      "terminalName": "الهضبة الوسطى (المقطم)",
-      "distanceM": 285,
-      "match": null,
-      "reason": "same name, nearest Greater Cairo terminal is 285 m away - not merged, this is a data question not a matching one"
-    },
-    {
       "microbusName": "بدر",
       "lat": 30.13586,
       "lon": 31.73522,
@@ -2750,7 +3045,9 @@
       "terminalName": "مدينة بدر",
       "distanceM": 56,
       "match": null,
-      "reason": "names differ after normalisation (ميكروباص: بدر · موقف: مدينة بدر), one terminal within 150 m - needs a name check"
+      "reason": "names differ after normalisation (ميكروباص: بدر · موقف: مدينة بدر), one terminal within 150 m - needs a name check",
+      "insideTerminalPolygon": null,
+      "polygonDiameterM": null
     },
     {
       "microbusName": "حي الكوربة",
@@ -2761,7 +3058,9 @@
       "terminalName": "الكوربة",
       "distanceM": 10,
       "match": null,
-      "reason": "names differ after normalisation (ميكروباص: حي الكوربة · موقف: الكوربة), one terminal within 150 m - needs a name check"
+      "reason": "names differ after normalisation (ميكروباص: حي الكوربة · موقف: الكوربة), one terminal within 150 m - needs a name check",
+      "insideTerminalPolygon": null,
+      "polygonDiameterM": null
     },
     {
       "microbusName": "رمسيس",
@@ -2805,7 +3104,9 @@
       "terminalName": "الحي السابع (مدينة نصر)",
       "distanceM": 86,
       "match": null,
-      "reason": "names differ after normalisation (ميكروباص: زاكر حسين و شارع الطيران · موقف: الحي السابع (مدينة نصر)), one terminal within 150 m - needs a name check"
+      "reason": "names differ after normalisation (ميكروباص: زاكر حسين و شارع الطيران · موقف: الحي السابع (مدينة نصر)), one terminal within 150 m - needs a name check",
+      "insideTerminalPolygon": "الحي السابع (مدينة نصر)",
+      "polygonDiameterM": 328
     },
     {
       "microbusName": "زهراء مدينة نصر",
@@ -2827,7 +3128,9 @@
       "terminalName": "شارع فيصل والدائري",
       "distanceM": 24,
       "match": null,
-      "reason": "names differ after normalisation (ميكروباص: فيصل · موقف: شارع فيصل والدائري), one terminal within 150 m - needs a name check"
+      "reason": "names differ after normalisation (ميكروباص: فيصل · موقف: شارع فيصل والدائري), one terminal within 150 m - needs a name check",
+      "insideTerminalPolygon": null,
+      "polygonDiameterM": null
     },
     {
       "microbusName": "قسم شرطة العبور",
@@ -2838,7 +3141,9 @@
       "terminalName": "الحجاز (قسم العبور)",
       "distanceM": 84,
       "match": null,
-      "reason": "names differ after normalisation (ميكروباص: قسم شرطة العبور · موقف: الحجاز (قسم العبور)), one terminal within 150 m - needs a name check"
+      "reason": "names differ after normalisation (ميكروباص: قسم شرطة العبور · موقف: الحجاز (قسم العبور)), one terminal within 150 m - needs a name check",
+      "insideTerminalPolygon": null,
+      "polygonDiameterM": null
     },
     {
       "microbusName": "كوبري ثروت (صفط اللبن)",
@@ -2849,7 +3154,9 @@
       "terminalName": "مترو جامعة القاهرة",
       "distanceM": 144,
       "match": null,
-      "reason": "names differ after normalisation (ميكروباص: كوبري ثروت (صفط اللبن) · موقف: مترو جامعة القاهرة), one terminal within 150 m - needs a name check"
+      "reason": "names differ after normalisation (ميكروباص: كوبري ثروت (صفط اللبن) · موقف: مترو جامعة القاهرة), one terminal within 150 m - needs a name check",
+      "insideTerminalPolygon": null,
+      "polygonDiameterM": null
     },
     {
       "microbusName": "كوبري مسطرد (الطريق الدائري)",
@@ -2860,7 +3167,9 @@
       "terminalName": "مسطرد الدائري",
       "distanceM": 97,
       "match": null,
-      "reason": "names differ after normalisation (ميكروباص: كوبري مسطرد (الطريق الدائري) · موقف: مسطرد الدائري), one terminal within 150 m - needs a name check"
+      "reason": "names differ after normalisation (ميكروباص: كوبري مسطرد (الطريق الدائري) · موقف: مسطرد الدائري), one terminal within 150 m - needs a name check",
+      "insideTerminalPolygon": null,
+      "polygonDiameterM": null
     },
     {
       "microbusName": "مترو جمال عبد الناصر",
@@ -2871,7 +3180,9 @@
       "terminalName": "الإسعاف",
       "distanceM": 43,
       "match": null,
-      "reason": "names differ after normalisation (ميكروباص: مترو جمال عبد الناصر · موقف: الإسعاف), one terminal within 150 m - needs a name check"
+      "reason": "names differ after normalisation (ميكروباص: مترو جمال عبد الناصر · موقف: الإسعاف), one terminal within 150 m - needs a name check",
+      "insideTerminalPolygon": null,
+      "polygonDiameterM": null
     },
     {
       "microbusName": "مترو حلوان",
@@ -2893,7 +3204,9 @@
       "terminalName": "مظلات",
       "distanceM": 49,
       "match": null,
-      "reason": "names differ after normalisation (ميكروباص: محطة مترو المظلات · موقف: مظلات), one terminal within 150 m - needs a name check"
+      "reason": "names differ after normalisation (ميكروباص: محطة مترو المظلات · موقف: مظلات), one terminal within 150 m - needs a name check",
+      "insideTerminalPolygon": null,
+      "polygonDiameterM": null
     },
     {
       "microbusName": "مرغني",
@@ -2904,7 +3217,9 @@
       "terminalName": "مزغونة",
       "distanceM": 8,
       "match": null,
-      "reason": "names differ after normalisation (ميكروباص: مرغني · موقف: مزغونة), one terminal within 150 m - needs a name check"
+      "reason": "names differ after normalisation (ميكروباص: مرغني · موقف: مزغونة), one terminal within 150 m - needs a name check",
+      "insideTerminalPolygon": "مزغونة",
+      "polygonDiameterM": 25
     },
     {
       "microbusName": "مرغني",
@@ -2915,7 +3230,9 @@
       "terminalName": "مزغونة",
       "distanceM": 14,
       "match": null,
-      "reason": "names differ after normalisation (ميكروباص: مرغني · موقف: مزغونة), one terminal within 150 m - needs a name check"
+      "reason": "names differ after normalisation (ميكروباص: مرغني · موقف: مزغونة), one terminal within 150 m - needs a name check",
+      "insideTerminalPolygon": null,
+      "polygonDiameterM": null
     },
     {
       "microbusName": "مساكن عين شمس",
@@ -2937,7 +3254,9 @@
       "terminalName": "مستشفي أحمد ماهر",
       "distanceM": 32,
       "match": null,
-      "reason": "names differ after normalisation (ميكروباص: مستشفى احمد ماهر التعليمى · موقف: مستشفي أحمد ماهر), one terminal within 150 m - needs a name check"
+      "reason": "names differ after normalisation (ميكروباص: مستشفى احمد ماهر التعليمى · موقف: مستشفي أحمد ماهر), one terminal within 150 m - needs a name check",
+      "insideTerminalPolygon": null,
+      "polygonDiameterM": null
     },
     {
       "microbusName": "مظلات",
@@ -2949,17 +3268,6 @@
       "distanceM": 198,
       "match": null,
       "reason": "same name, nearest Greater Cairo terminal is 198 m away - not merged, this is a data question not a matching one"
-    },
-    {
-      "microbusName": "البدرشين",
-      "lat": 29.84522,
-      "lon": 31.27684,
-      "lineCount": 2,
-      "terminalId": "tfc_gcr_174",
-      "terminalName": "البدرشين",
-      "distanceM": 210,
-      "match": null,
-      "reason": "same name, nearest Greater Cairo terminal is 210 m away - not merged, this is a data question not a matching one"
     },
     {
       "microbusName": "الحي العاشر (مدينة نصر)",
@@ -3017,17 +3325,6 @@
       "reason": "same name, nearest Greater Cairo terminal is 267 m away - not merged, this is a data question not a matching one"
     },
     {
-      "microbusName": "المؤسسة",
-      "lat": 30.12281,
-      "lon": 31.24161,
-      "lineCount": 2,
-      "terminalId": "tfc_gcr_259",
-      "terminalName": "المؤسسة",
-      "distanceM": 237,
-      "match": null,
-      "reason": "same name, nearest Greater Cairo terminal is 237 m away - not merged, this is a data question not a matching one"
-    },
-    {
       "microbusName": "المنيب",
       "lat": 29.98801,
       "lon": 31.21462,
@@ -3047,7 +3344,9 @@
       "terminalName": "الوحدة أمبابة (البوهي)",
       "distanceM": 141,
       "match": null,
-      "reason": "names differ after normalisation (ميكروباص: الوحدة (امبابة) · موقف: الوحدة أمبابة (البوهي)), one terminal within 150 m - needs a name check"
+      "reason": "names differ after normalisation (ميكروباص: الوحدة (امبابة) · موقف: الوحدة أمبابة (البوهي)), one terminal within 150 m - needs a name check",
+      "insideTerminalPolygon": null,
+      "polygonDiameterM": null
     },
     {
       "microbusName": "باسوس",
@@ -3058,7 +3357,9 @@
       "terminalName": "البسوس",
       "distanceM": 7,
       "match": null,
-      "reason": "names differ after normalisation (ميكروباص: باسوس · موقف: البسوس), one terminal within 150 m - needs a name check"
+      "reason": "names differ after normalisation (ميكروباص: باسوس · موقف: البسوس), one terminal within 150 m - needs a name check",
+      "insideTerminalPolygon": null,
+      "polygonDiameterM": null
     },
     {
       "microbusName": "بوابة الرحاب 13",
@@ -3069,7 +3370,9 @@
       "terminalName": "الرحاب - بوابة ١٣- 12",
       "distanceM": 133,
       "match": null,
-      "reason": "names differ after normalisation (ميكروباص: بوابة الرحاب 13 · موقف: الرحاب - بوابة ١٣- 12), one terminal within 150 m - needs a name check"
+      "reason": "names differ after normalisation (ميكروباص: بوابة الرحاب 13 · موقف: الرحاب - بوابة ١٣- 12), one terminal within 150 m - needs a name check",
+      "insideTerminalPolygon": null,
+      "polygonDiameterM": null
     },
     {
       "microbusName": "جسر مسطرد (الطريق الدائري)",
@@ -3080,18 +3383,9 @@
       "terminalName": "مسطرد الدائري",
       "distanceM": 107,
       "match": null,
-      "reason": "names differ after normalisation (ميكروباص: جسر مسطرد (الطريق الدائري) · موقف: مسطرد الدائري), one terminal within 150 m - needs a name check"
-    },
-    {
-      "microbusName": "دار السلام",
-      "lat": 29.98403,
-      "lon": 31.23805,
-      "lineCount": 2,
-      "terminalId": "tfc_gcr_281",
-      "terminalName": "دار السلام",
-      "distanceM": 206,
-      "match": null,
-      "reason": "same name, nearest Greater Cairo terminal is 206 m away - not merged, this is a data question not a matching one"
+      "reason": "names differ after normalisation (ميكروباص: جسر مسطرد (الطريق الدائري) · موقف: مسطرد الدائري), one terminal within 150 m - needs a name check",
+      "insideTerminalPolygon": null,
+      "polygonDiameterM": null
     },
     {
       "microbusName": "دار السلام",
@@ -3146,7 +3440,9 @@
       "terminalName": "آخر شارع الزهراء",
       "distanceM": 123,
       "match": null,
-      "reason": "names differ after normalisation (ميكروباص: شارع الزهراء مع شارع البويهي (ألف مسكن) · موقف: آخر شارع الزهراء), one terminal within 150 m - needs a name check"
+      "reason": "names differ after normalisation (ميكروباص: شارع الزهراء مع شارع البويهي (ألف مسكن) · موقف: آخر شارع الزهراء), one terminal within 150 m - needs a name check",
+      "insideTerminalPolygon": null,
+      "polygonDiameterM": null
     },
     {
       "microbusName": "شارع سقاره",
@@ -3157,7 +3453,9 @@
       "terminalName": "سقارة",
       "distanceM": 33,
       "match": null,
-      "reason": "names differ after normalisation (ميكروباص: شارع سقاره · موقف: سقارة), one terminal within 150 m - needs a name check"
+      "reason": "names differ after normalisation (ميكروباص: شارع سقاره · موقف: سقارة), one terminal within 150 m - needs a name check",
+      "insideTerminalPolygon": null,
+      "polygonDiameterM": null
     },
     {
       "microbusName": "شارع فيصل",
@@ -3168,7 +3466,9 @@
       "terminalName": "آخر فيصل",
       "distanceM": 20,
       "match": null,
-      "reason": "names differ after normalisation (ميكروباص: شارع فيصل · موقف: آخر فيصل), one terminal within 150 m - needs a name check"
+      "reason": "names differ after normalisation (ميكروباص: شارع فيصل · موقف: آخر فيصل), one terminal within 150 m - needs a name check",
+      "insideTerminalPolygon": null,
+      "polygonDiameterM": null
     },
     {
       "microbusName": "صقر قريش",
@@ -3190,7 +3490,9 @@
       "terminalName": "شارع النصر",
       "distanceM": 24,
       "match": null,
-      "reason": "names differ after normalisation (ميكروباص: مؤمن (شارع النصر) · موقف: شارع النصر), one terminal within 150 m - needs a name check"
+      "reason": "names differ after normalisation (ميكروباص: مؤمن (شارع النصر) · موقف: شارع النصر), one terminal within 150 m - needs a name check",
+      "insideTerminalPolygon": null,
+      "polygonDiameterM": null
     },
     {
       "microbusName": "مترو عين شمس",
@@ -3212,7 +3514,9 @@
       "terminalName": "فيصل طوابق",
       "distanceM": 52,
       "match": null,
-      "reason": "names differ after normalisation (ميكروباص: محطة بنزين غاز تك( شارع فيصل) · موقف: فيصل طوابق), one terminal within 150 m - needs a name check"
+      "reason": "names differ after normalisation (ميكروباص: محطة بنزين غاز تك( شارع فيصل) · موقف: فيصل طوابق), one terminal within 150 m - needs a name check",
+      "insideTerminalPolygon": null,
+      "polygonDiameterM": null
     },
     {
       "microbusName": "مدرسة فلسطين (شارع عين شمس)",
@@ -3223,7 +3527,9 @@
       "terminalName": "مترو عين شمس",
       "distanceM": 110,
       "match": null,
-      "reason": "names differ after normalisation (ميكروباص: مدرسة فلسطين (شارع عين شمس) · موقف: مترو عين شمس), one terminal within 150 m - needs a name check"
+      "reason": "names differ after normalisation (ميكروباص: مدرسة فلسطين (شارع عين شمس) · موقف: مترو عين شمس), one terminal within 150 m - needs a name check",
+      "insideTerminalPolygon": null,
+      "polygonDiameterM": null
     },
     {
       "microbusName": "مركز شرطة حدائق القبة",
@@ -3234,18 +3540,9 @@
       "terminalName": "قسم الحدائق",
       "distanceM": 24,
       "match": null,
-      "reason": "names differ after normalisation (ميكروباص: مركز شرطة حدائق القبة · موقف: قسم الحدائق), one terminal within 150 m - needs a name check"
-    },
-    {
-      "microbusName": "مسطرد",
-      "lat": 30.1298,
-      "lon": 31.29164,
-      "lineCount": 2,
-      "terminalId": "tfc_gcr_139",
-      "terminalName": "مسطرد",
-      "distanceM": 218,
-      "match": null,
-      "reason": "same name, nearest Greater Cairo terminal is 218 m away - not merged, this is a data question not a matching one"
+      "reason": "names differ after normalisation (ميكروباص: مركز شرطة حدائق القبة · موقف: قسم الحدائق), one terminal within 150 m - needs a name check",
+      "insideTerminalPolygon": null,
+      "polygonDiameterM": null
     },
     {
       "microbusName": "منشية ناصر",
@@ -3257,17 +3554,6 @@
       "distanceM": 474,
       "match": null,
       "reason": "same name, nearest Greater Cairo terminal is 474 m away - not merged, this is a data question not a matching one"
-    },
-    {
-      "microbusName": "موثق المرج الجديد",
-      "lat": 30.16283,
-      "lon": 31.33718,
-      "lineCount": 2,
-      "terminalId": "tfc_gcr_85",
-      "terminalName": "المرج الجديد",
-      "distanceM": 71,
-      "match": null,
-      "reason": "names differ after normalisation (ميكروباص: موثق المرج الجديد · موقف: المرج الجديد), one terminal within 150 m - needs a name check"
     },
     {
       "microbusName": "ميدان الخلفاوي",
@@ -3289,7 +3575,9 @@
       "terminalName": "العباسية",
       "distanceM": 89,
       "match": null,
-      "reason": "names differ after normalisation (ميكروباص: ميدان العباسية · موقف: العباسية), one terminal within 150 m - needs a name check"
+      "reason": "names differ after normalisation (ميكروباص: ميدان العباسية · موقف: العباسية), one terminal within 150 m - needs a name check",
+      "insideTerminalPolygon": null,
+      "polygonDiameterM": null
     },
     {
       "microbusName": "ميدان العباسية",
@@ -3300,7 +3588,9 @@
       "terminalName": "العباسية",
       "distanceM": 129,
       "match": null,
-      "reason": "names differ after normalisation (ميكروباص: ميدان العباسية · موقف: العباسية), one terminal within 150 m - needs a name check"
+      "reason": "names differ after normalisation (ميكروباص: ميدان العباسية · موقف: العباسية), one terminal within 150 m - needs a name check",
+      "insideTerminalPolygon": null,
+      "polygonDiameterM": null
     },
     {
       "microbusName": "ميدان لبنان",
@@ -3314,17 +3604,6 @@
       "reason": "same name, nearest Greater Cairo terminal is 192 m away - not merged, this is a data question not a matching one"
     },
     {
-      "microbusName": "ناهية",
-      "lat": 30.0455,
-      "lon": 31.12924,
-      "lineCount": 2,
-      "terminalId": "tfc_gcr_227",
-      "terminalName": "ناهيا",
-      "distanceM": 91,
-      "match": null,
-      "reason": "names differ after normalisation (ميكروباص: ناهية · موقف: ناهيا), one terminal within 150 m - needs a name check"
-    },
-    {
       "microbusName": "هرم طلبية",
       "lat": 30.00197,
       "lon": 31.18141,
@@ -3333,7 +3612,9 @@
       "terminalName": "هرم طالبية",
       "distanceM": 11,
       "match": null,
-      "reason": "names differ after normalisation (ميكروباص: هرم طلبية · موقف: هرم طالبية), one terminal within 150 m - needs a name check"
+      "reason": "names differ after normalisation (ميكروباص: هرم طلبية · موقف: هرم طالبية), one terminal within 150 m - needs a name check",
+      "insideTerminalPolygon": null,
+      "polygonDiameterM": null
     },
     {
       "microbusName": "ألف مسكن",
@@ -3347,17 +3628,6 @@
       "reason": "same name, nearest Greater Cairo terminal is 226 m away - not merged, this is a data question not a matching one"
     },
     {
-      "microbusName": "أول الزاوية",
-      "lat": 30.09262,
-      "lon": 31.27577,
-      "lineCount": 1,
-      "terminalId": "tfc_gcr_140",
-      "terminalName": "أول الزاوية الحمراء",
-      "distanceM": 52,
-      "match": null,
-      "reason": "names differ after normalisation (ميكروباص: أول الزاوية · موقف: أول الزاوية الحمراء), one terminal within 150 m - needs a name check"
-    },
-    {
       "microbusName": "أول عباس العقاد",
       "lat": 30.06824,
       "lon": 31.33645,
@@ -3366,7 +3636,9 @@
       "terminalName": "اول عباس",
       "distanceM": 47,
       "match": null,
-      "reason": "names differ after normalisation (ميكروباص: أول عباس العقاد · موقف: اول عباس), one terminal within 150 m - needs a name check"
+      "reason": "names differ after normalisation (ميكروباص: أول عباس العقاد · موقف: اول عباس), one terminal within 150 m - needs a name check",
+      "insideTerminalPolygon": null,
+      "polygonDiameterM": null
     },
     {
       "microbusName": "أول فيصل",
@@ -3402,17 +3674,6 @@
       "reason": "same name, nearest Greater Cairo terminal is 15211 m away - not merged, this is a data question not a matching one"
     },
     {
-      "microbusName": "البساتين",
-      "lat": 29.98936,
-      "lon": 31.26755,
-      "lineCount": 1,
-      "terminalId": "tfc_gcr_223",
-      "terminalName": "البساتين",
-      "distanceM": 421,
-      "match": null,
-      "reason": "same name, nearest Greater Cairo terminal is 421 m away - not merged, this is a data question not a matching one"
-    },
-    {
       "microbusName": "البوابة الرئيسية جامعة القاهرة",
       "lat": 30.02787,
       "lon": 31.21091,
@@ -3421,40 +3682,9 @@
       "terminalName": "جامعة القاهرة",
       "distanceM": 29,
       "match": null,
-      "reason": "names differ after normalisation (ميكروباص: البوابة الرئيسية جامعة القاهرة · موقف: جامعة القاهرة), one terminal within 150 m - needs a name check"
-    },
-    {
-      "microbusName": "الحصري",
-      "lat": 29.96825,
-      "lon": 30.94845,
-      "lineCount": 1,
-      "terminalId": "tfc_gcr_4",
-      "terminalName": "الحصري",
-      "distanceM": 465,
-      "match": null,
-      "reason": "same name, nearest Greater Cairo terminal is 465 m away - not merged, this is a data question not a matching one"
-    },
-    {
-      "microbusName": "الحصري",
-      "lat": 29.97349,
-      "lon": 30.9438,
-      "lineCount": 1,
-      "terminalId": "tfc_gcr_4",
-      "terminalName": "الحصري",
-      "distanceM": 272,
-      "match": null,
-      "reason": "same name, nearest Greater Cairo terminal is 272 m away - not merged, this is a data question not a matching one"
-    },
-    {
-      "microbusName": "الحصري",
-      "lat": 29.97358,
-      "lon": 30.94394,
-      "lineCount": 1,
-      "terminalId": "tfc_gcr_4",
-      "terminalName": "الحصري",
-      "distanceM": 271,
-      "match": null,
-      "reason": "same name, nearest Greater Cairo terminal is 271 m away - not merged, this is a data question not a matching one"
+      "reason": "names differ after normalisation (ميكروباص: البوابة الرئيسية جامعة القاهرة · موقف: جامعة القاهرة), one terminal within 150 m - needs a name check",
+      "insideTerminalPolygon": null,
+      "polygonDiameterM": null
     },
     {
       "microbusName": "الحي العاشر (مدينة نصر)",
@@ -3466,17 +3696,6 @@
       "distanceM": 173,
       "match": null,
       "reason": "same name, nearest Greater Cairo terminal is 173 m away - not merged, this is a data question not a matching one"
-    },
-    {
-      "microbusName": "الزاوية الحمراء",
-      "lat": 30.09546,
-      "lon": 31.26659,
-      "lineCount": 1,
-      "terminalId": "tfc_gcr_45",
-      "terminalName": "الزاوية الحمراء",
-      "distanceM": 259,
-      "match": null,
-      "reason": "same name, nearest Greater Cairo terminal is 259 m away - not merged, this is a data question not a matching one"
     },
     {
       "microbusName": "السيدة عائشة",
@@ -3498,7 +3717,9 @@
       "terminalName": "الهرم العريش (سهل حمزة)",
       "distanceM": 28,
       "match": null,
-      "reason": "names differ after normalisation (ميكروباص: العريش (شارع الهرم) · موقف: الهرم العريش (سهل حمزة)), one terminal within 150 m - needs a name check"
+      "reason": "names differ after normalisation (ميكروباص: العريش (شارع الهرم) · موقف: الهرم العريش (سهل حمزة)), one terminal within 150 m - needs a name check",
+      "insideTerminalPolygon": null,
+      "polygonDiameterM": null
     },
     {
       "microbusName": "القومية العربية",
@@ -3532,17 +3753,6 @@
       "distanceM": 160,
       "match": null,
       "reason": "same name, nearest Greater Cairo terminal is 160 m away - not merged, this is a data question not a matching one"
-    },
-    {
-      "microbusName": "المريوطية الطريق الدائري",
-      "lat": 30.00892,
-      "lon": 31.13595,
-      "lineCount": 1,
-      "terminalId": "tfc_gcr_270",
-      "terminalName": "المريوطية الطريق الدائري",
-      "distanceM": 210,
-      "match": null,
-      "reason": "same name, nearest Greater Cairo terminal is 210 m away - not merged, this is a data question not a matching one"
     },
     {
       "microbusName": "الملك الصالح",
@@ -3652,7 +3862,9 @@
       "terminalName": "الرحاب - بوابة ١٣- 12",
       "distanceM": 106,
       "match": null,
-      "reason": "names differ after normalisation (ميكروباص: بوابة الرحاب 13 · موقف: الرحاب - بوابة ١٣- 12), one terminal within 150 m - needs a name check"
+      "reason": "names differ after normalisation (ميكروباص: بوابة الرحاب 13 · موقف: الرحاب - بوابة ١٣- 12), one terminal within 150 m - needs a name check",
+      "insideTerminalPolygon": null,
+      "polygonDiameterM": null
     },
     {
       "microbusName": "خطوات نادي البركة (الطريق الدائري)",
@@ -3663,7 +3875,9 @@
       "terminalName": "مؤسسة الزكاة",
       "distanceM": 125,
       "match": null,
-      "reason": "names differ after normalisation (ميكروباص: خطوات نادي البركة (الطريق الدائري) · موقف: مؤسسة الزكاة), one terminal within 150 m - needs a name check"
+      "reason": "names differ after normalisation (ميكروباص: خطوات نادي البركة (الطريق الدائري) · موقف: مؤسسة الزكاة), one terminal within 150 m - needs a name check",
+      "insideTerminalPolygon": null,
+      "polygonDiameterM": null
     },
     {
       "microbusName": "روكسي",
@@ -3696,7 +3910,9 @@
       "terminalName": "المحور مع اسكندرية صحراوي",
       "distanceM": 64,
       "match": null,
-      "reason": "names differ after normalisation (ميكروباص: سلم طريق الاسكندرية الصحراوى (محور 26 يوليو) · موقف: المحور مع اسكندرية صحراوي), one terminal within 150 m - needs a name check"
+      "reason": "names differ after normalisation (ميكروباص: سلم طريق الاسكندرية الصحراوى (محور 26 يوليو) · موقف: المحور مع اسكندرية صحراوي), one terminal within 150 m - needs a name check",
+      "insideTerminalPolygon": null,
+      "polygonDiameterM": null
     },
     {
       "microbusName": "سلم قليوب (الطريق الدائري)",
@@ -3707,7 +3923,9 @@
       "terminalName": "نزلة قليوب",
       "distanceM": 125,
       "match": null,
-      "reason": "names differ after normalisation (ميكروباص: سلم قليوب (الطريق الدائري) · موقف: نزلة قليوب), one terminal within 150 m - needs a name check"
+      "reason": "names differ after normalisation (ميكروباص: سلم قليوب (الطريق الدائري) · موقف: نزلة قليوب), one terminal within 150 m - needs a name check",
+      "insideTerminalPolygon": null,
+      "polygonDiameterM": null
     },
     {
       "microbusName": "شارع بورسعيد (السواح)",
@@ -3718,7 +3936,9 @@
       "terminalName": "ميدان السواح",
       "distanceM": 35,
       "match": null,
-      "reason": "names differ after normalisation (ميكروباص: شارع بورسعيد (السواح) · موقف: ميدان السواح), one terminal within 150 m - needs a name check"
+      "reason": "names differ after normalisation (ميكروباص: شارع بورسعيد (السواح) · موقف: ميدان السواح), one terminal within 150 m - needs a name check",
+      "insideTerminalPolygon": null,
+      "polygonDiameterM": null
     },
     {
       "microbusName": "شارع فيصل",
@@ -3729,7 +3949,9 @@
       "terminalName": "آخر فيصل",
       "distanceM": 48,
       "match": null,
-      "reason": "names differ after normalisation (ميكروباص: شارع فيصل · موقف: آخر فيصل), one terminal within 150 m - needs a name check"
+      "reason": "names differ after normalisation (ميكروباص: شارع فيصل · موقف: آخر فيصل), one terminal within 150 m - needs a name check",
+      "insideTerminalPolygon": "آخر فيصل",
+      "polygonDiameterM": 123
     },
     {
       "microbusName": "صقر قريش",
@@ -3741,17 +3963,6 @@
       "distanceM": 195,
       "match": null,
       "reason": "same name, nearest Greater Cairo terminal is 195 m away - not merged, this is a data question not a matching one"
-    },
-    {
-      "microbusName": "صقر قريش",
-      "lat": 29.98587,
-      "lon": 31.28589,
-      "lineCount": 1,
-      "terminalId": "tfc_gcr_42",
-      "terminalName": "صقر قريش",
-      "distanceM": 185,
-      "match": null,
-      "reason": "same name, nearest Greater Cairo terminal is 185 m away - not merged, this is a data question not a matching one"
     },
     {
       "microbusName": "عبود",
@@ -3795,7 +4006,9 @@
       "terminalName": "مساكن الوحدة",
       "distanceM": 92,
       "match": null,
-      "reason": "names differ after normalisation (ميكروباص: كريستال عصفور ( مساكن الوحدة ) · موقف: مساكن الوحدة), one terminal within 150 m - needs a name check"
+      "reason": "names differ after normalisation (ميكروباص: كريستال عصفور ( مساكن الوحدة ) · موقف: مساكن الوحدة), one terminal within 150 m - needs a name check",
+      "insideTerminalPolygon": null,
+      "polygonDiameterM": null
     },
     {
       "microbusName": "كوبري القبة",
@@ -3806,18 +4019,9 @@
       "terminalName": "حدائق القبة",
       "distanceM": 102,
       "match": null,
-      "reason": "names differ after normalisation (ميكروباص: كوبري القبة · موقف: حدائق القبة), one terminal within 150 m - needs a name check"
-    },
-    {
-      "microbusName": "كيلو 4.5",
-      "lat": 30.07914,
-      "lon": 31.38141,
-      "lineCount": 1,
-      "terminalId": "tfc_gcr_263",
-      "terminalName": "الكيلو أربعة و نص",
-      "distanceM": 48,
-      "match": null,
-      "reason": "names differ after normalisation (ميكروباص: كيلو 4.5 · موقف: الكيلو أربعة و نص), one terminal within 150 m - needs a name check"
+      "reason": "names differ after normalisation (ميكروباص: كوبري القبة · موقف: حدائق القبة), one terminal within 150 m - needs a name check",
+      "insideTerminalPolygon": "حدائق القبة",
+      "polygonDiameterM": 314
     },
     {
       "microbusName": "مؤمن (شارع النصر)",
@@ -3828,7 +4032,9 @@
       "terminalName": "شارع النصر",
       "distanceM": 7,
       "match": null,
-      "reason": "names differ after normalisation (ميكروباص: مؤمن (شارع النصر) · موقف: شارع النصر), one terminal within 150 m - needs a name check"
+      "reason": "names differ after normalisation (ميكروباص: مؤمن (شارع النصر) · موقف: شارع النصر), one terminal within 150 m - needs a name check",
+      "insideTerminalPolygon": null,
+      "polygonDiameterM": null
     },
     {
       "microbusName": "مترو جمال عبد الناصر",
@@ -3839,18 +4045,9 @@
       "terminalName": "الإسعاف",
       "distanceM": 142,
       "match": null,
-      "reason": "names differ after normalisation (ميكروباص: مترو جمال عبد الناصر · موقف: الإسعاف), one terminal within 150 m - needs a name check"
-    },
-    {
-      "microbusName": "مجاوة ١١ (مدينة ١٥ مايو)",
-      "lat": 29.81839,
-      "lon": 31.36344,
-      "lineCount": 1,
-      "terminalId": "tfc_gcr_213",
-      "terminalName": "مجاورة ١١ (مدينة ١٥ مايو)",
-      "distanceM": 18,
-      "match": null,
-      "reason": "names differ after normalisation (ميكروباص: مجاوة ١١ (مدينة ١٥ مايو) · موقف: مجاورة ١١ (مدينة ١٥ مايو)), one terminal within 150 m - needs a name check"
+      "reason": "names differ after normalisation (ميكروباص: مترو جمال عبد الناصر · موقف: الإسعاف), one terminal within 150 m - needs a name check",
+      "insideTerminalPolygon": null,
+      "polygonDiameterM": null
     },
     {
       "microbusName": "محطة قليوب البلد للحافلات",
@@ -3861,7 +4058,9 @@
       "terminalName": "قليوب البلد",
       "distanceM": 31,
       "match": null,
-      "reason": "names differ after normalisation (ميكروباص: محطة قليوب البلد للحافلات · موقف: قليوب البلد), one terminal within 150 m - needs a name check"
+      "reason": "names differ after normalisation (ميكروباص: محطة قليوب البلد للحافلات · موقف: قليوب البلد), one terminal within 150 m - needs a name check",
+      "insideTerminalPolygon": null,
+      "polygonDiameterM": null
     },
     {
       "microbusName": "محطة مترو شبرا الخيمة",
@@ -3872,7 +4071,9 @@
       "terminalName": "المؤسسة",
       "distanceM": 92,
       "match": null,
-      "reason": "names differ after normalisation (ميكروباص: محطة مترو شبرا الخيمة · موقف: المؤسسة), one terminal within 150 m - needs a name check"
+      "reason": "names differ after normalisation (ميكروباص: محطة مترو شبرا الخيمة · موقف: المؤسسة), one terminal within 150 m - needs a name check",
+      "insideTerminalPolygon": null,
+      "polygonDiameterM": null
     },
     {
       "microbusName": "مخرج جسر الجيزة (جامعة القاهرة)",
@@ -3883,7 +4084,9 @@
       "terminalName": "كلية الزراعة (جامعة القاهرة)",
       "distanceM": 138,
       "match": null,
-      "reason": "names differ after normalisation (ميكروباص: مخرج جسر الجيزة (جامعة القاهرة) · موقف: كلية الزراعة (جامعة القاهرة)), one terminal within 150 m - needs a name check"
+      "reason": "names differ after normalisation (ميكروباص: مخرج جسر الجيزة (جامعة القاهرة) · موقف: كلية الزراعة (جامعة القاهرة)), one terminal within 150 m - needs a name check",
+      "insideTerminalPolygon": null,
+      "polygonDiameterM": null
     },
     {
       "microbusName": "مخرج جسر الجيزة (جامعة القاهرة)",
@@ -3894,7 +4097,9 @@
       "terminalName": "كلية الزراعة (جامعة القاهرة)",
       "distanceM": 140,
       "match": null,
-      "reason": "names differ after normalisation (ميكروباص: مخرج جسر الجيزة (جامعة القاهرة) · موقف: كلية الزراعة (جامعة القاهرة)), one terminal within 150 m - needs a name check"
+      "reason": "names differ after normalisation (ميكروباص: مخرج جسر الجيزة (جامعة القاهرة) · موقف: كلية الزراعة (جامعة القاهرة)), one terminal within 150 m - needs a name check",
+      "insideTerminalPolygon": null,
+      "polygonDiameterM": null
     },
     {
       "microbusName": "مدرسة 15 مايو ( مسطرد )",
@@ -3905,7 +4110,9 @@
       "terminalName": "ترعة الشابوري",
       "distanceM": 120,
       "match": null,
-      "reason": "names differ after normalisation (ميكروباص: مدرسة 15 مايو ( مسطرد ) · موقف: ترعة الشابوري), one terminal within 150 m - needs a name check"
+      "reason": "names differ after normalisation (ميكروباص: مدرسة 15 مايو ( مسطرد ) · موقف: ترعة الشابوري), one terminal within 150 m - needs a name check",
+      "insideTerminalPolygon": null,
+      "polygonDiameterM": null
     },
     {
       "microbusName": "مدرسة فلسطين (شارع عين شمس)",
@@ -3916,7 +4123,9 @@
       "terminalName": "مترو عين شمس",
       "distanceM": 120,
       "match": null,
-      "reason": "names differ after normalisation (ميكروباص: مدرسة فلسطين (شارع عين شمس) · موقف: مترو عين شمس), one terminal within 150 m - needs a name check"
+      "reason": "names differ after normalisation (ميكروباص: مدرسة فلسطين (شارع عين شمس) · موقف: مترو عين شمس), one terminal within 150 m - needs a name check",
+      "insideTerminalPolygon": null,
+      "polygonDiameterM": null
     },
     {
       "microbusName": "مدينة الطلبة",
@@ -3927,7 +4136,9 @@
       "terminalName": "مدينة الطلبة (إمبابة)",
       "distanceM": 129,
       "match": null,
-      "reason": "names differ after normalisation (ميكروباص: مدينة الطلبة · موقف: مدينة الطلبة (إمبابة)), one terminal within 150 m - needs a name check"
+      "reason": "names differ after normalisation (ميكروباص: مدينة الطلبة · موقف: مدينة الطلبة (إمبابة)), one terminal within 150 m - needs a name check",
+      "insideTerminalPolygon": "مدينة الطلبة (إمبابة)",
+      "polygonDiameterM": 312
     },
     {
       "microbusName": "مدينة الطلبة",
@@ -3938,7 +4149,9 @@
       "terminalName": "مدينة الطلبة (إمبابة)",
       "distanceM": 140,
       "match": null,
-      "reason": "names differ after normalisation (ميكروباص: مدينة الطلبة · موقف: مدينة الطلبة (إمبابة)), one terminal within 150 m - needs a name check"
+      "reason": "names differ after normalisation (ميكروباص: مدينة الطلبة · موقف: مدينة الطلبة (إمبابة)), one terminal within 150 m - needs a name check",
+      "insideTerminalPolygon": "مدينة الطلبة (إمبابة)",
+      "polygonDiameterM": 312
     },
     {
       "microbusName": "مركز شرطة حدائق القبة",
@@ -3949,7 +4162,9 @@
       "terminalName": "قسم الحدائق",
       "distanceM": 19,
       "match": null,
-      "reason": "names differ after normalisation (ميكروباص: مركز شرطة حدائق القبة · موقف: قسم الحدائق), one terminal within 150 m - needs a name check"
+      "reason": "names differ after normalisation (ميكروباص: مركز شرطة حدائق القبة · موقف: قسم الحدائق), one terminal within 150 m - needs a name check",
+      "insideTerminalPolygon": null,
+      "polygonDiameterM": null
     },
     {
       "microbusName": "مستشفى القصر العيني",
@@ -3960,40 +4175,9 @@
       "terminalName": "القصر العيني",
       "distanceM": 128,
       "match": null,
-      "reason": "names differ after normalisation (ميكروباص: مستشفى القصر العيني · موقف: القصر العيني), one terminal within 150 m - needs a name check"
-    },
-    {
-      "microbusName": "مسطرد",
-      "lat": 30.13001,
-      "lon": 31.29175,
-      "lineCount": 1,
-      "terminalId": "tfc_gcr_139",
-      "terminalName": "مسطرد",
-      "distanceM": 226,
-      "match": null,
-      "reason": "same name, nearest Greater Cairo terminal is 226 m away - not merged, this is a data question not a matching one"
-    },
-    {
-      "microbusName": "مسطرد",
-      "lat": 30.12993,
-      "lon": 31.2917,
-      "lineCount": 1,
-      "terminalId": "tfc_gcr_139",
-      "terminalName": "مسطرد",
-      "distanceM": 222,
-      "match": null,
-      "reason": "same name, nearest Greater Cairo terminal is 222 m away - not merged, this is a data question not a matching one"
-    },
-    {
-      "microbusName": "مظلات",
-      "lat": 30.10495,
-      "lon": 31.24672,
-      "lineCount": 1,
-      "terminalId": "tfc_gcr_189",
-      "terminalName": "مظلات",
-      "distanceM": 158,
-      "match": null,
-      "reason": "same name, nearest Greater Cairo terminal is 158 m away - not merged, this is a data question not a matching one"
+      "reason": "names differ after normalisation (ميكروباص: مستشفى القصر العيني · موقف: القصر العيني), one terminal within 150 m - needs a name check",
+      "insideTerminalPolygon": null,
+      "polygonDiameterM": null
     },
     {
       "microbusName": "مظلات",
@@ -4015,7 +4199,9 @@
       "terminalName": "ابو النمرس",
       "distanceM": 114,
       "match": null,
-      "reason": "names differ after normalisation (ميكروباص: مكتب بريد منيل شيحة · موقف: ابو النمرس), one terminal within 150 m - needs a name check"
+      "reason": "names differ after normalisation (ميكروباص: مكتب بريد منيل شيحة · موقف: ابو النمرس), one terminal within 150 m - needs a name check",
+      "insideTerminalPolygon": null,
+      "polygonDiameterM": null
     },
     {
       "microbusName": "منشية ناصر",
@@ -4029,39 +4215,6 @@
       "reason": "same name, nearest Greater Cairo terminal is 460 m away - not merged, this is a data question not a matching one"
     },
     {
-      "microbusName": "منشية ناصر",
-      "lat": 30.03806,
-      "lon": 31.27194,
-      "lineCount": 1,
-      "terminalId": "tfc_gcr_206",
-      "terminalName": "منشية ناصر",
-      "distanceM": 474,
-      "match": null,
-      "reason": "same name, nearest Greater Cairo terminal is 474 m away - not merged, this is a data question not a matching one"
-    },
-    {
-      "microbusName": "موثق المرج الجديد",
-      "lat": 30.16349,
-      "lon": 31.33729,
-      "lineCount": 1,
-      "terminalId": "tfc_gcr_85",
-      "terminalName": "المرج الجديد",
-      "distanceM": 39,
-      "match": null,
-      "reason": "names differ after normalisation (ميكروباص: موثق المرج الجديد · موقف: المرج الجديد), one terminal within 150 m - needs a name check"
-    },
-    {
-      "microbusName": "موقف أول الزاوية",
-      "lat": 30.09312,
-      "lon": 31.27611,
-      "lineCount": 1,
-      "terminalId": "tfc_gcr_140",
-      "terminalName": "أول الزاوية الحمراء",
-      "distanceM": 18,
-      "match": null,
-      "reason": "names differ after normalisation (ميكروباص: موقف أول الزاوية · موقف: أول الزاوية الحمراء), one terminal within 150 m - needs a name check"
-    },
-    {
       "microbusName": "موقف المحمودية",
       "lat": 29.97469,
       "lon": 31.39704,
@@ -4070,7 +4223,9 @@
       "terminalName": "القطامية (المحمودية)",
       "distanceM": 100,
       "match": null,
-      "reason": "names differ after normalisation (ميكروباص: موقف المحمودية · موقف: القطامية (المحمودية)), one terminal within 150 m - needs a name check"
+      "reason": "names differ after normalisation (ميكروباص: موقف المحمودية · موقف: القطامية (المحمودية)), one terminal within 150 m - needs a name check",
+      "insideTerminalPolygon": "القطامية (المحمودية)",
+      "polygonDiameterM": 243
     },
     {
       "microbusName": "موقف المحمودية",
@@ -4081,7 +4236,9 @@
       "terminalName": "القطامية (المحمودية)",
       "distanceM": 98,
       "match": null,
-      "reason": "names differ after normalisation (ميكروباص: موقف المحمودية · موقف: القطامية (المحمودية)), one terminal within 150 m - needs a name check"
+      "reason": "names differ after normalisation (ميكروباص: موقف المحمودية · موقف: القطامية (المحمودية)), one terminal within 150 m - needs a name check",
+      "insideTerminalPolygon": "القطامية (المحمودية)",
+      "polygonDiameterM": 243
     },
     {
       "microbusName": "موقف جراج جسر السويس",
@@ -4092,18 +4249,9 @@
       "terminalName": "النزهة الجديدة (جراج جسر السويس)",
       "distanceM": 28,
       "match": null,
-      "reason": "names differ after normalisation (ميكروباص: موقف جراج جسر السويس · موقف: النزهة الجديدة (جراج جسر السويس)), one terminal within 150 m - needs a name check"
-    },
-    {
-      "microbusName": "ميدان الجيزة",
-      "lat": 30.01699,
-      "lon": 31.21368,
-      "lineCount": 1,
-      "terminalId": "tfc_gcr_279",
-      "terminalName": "ميدان الجيزة",
-      "distanceM": 268,
-      "match": null,
-      "reason": "same name, nearest Greater Cairo terminal is 268 m away - not merged, this is a data question not a matching one"
+      "reason": "names differ after normalisation (ميكروباص: موقف جراج جسر السويس · موقف: النزهة الجديدة (جراج جسر السويس)), one terminal within 150 m - needs a name check",
+      "insideTerminalPolygon": null,
+      "polygonDiameterM": null
     },
     {
       "microbusName": "ميدان الجيزة",
@@ -4115,17 +4263,6 @@
       "distanceM": 183,
       "match": null,
       "reason": "same name, nearest Greater Cairo terminal is 183 m away - not merged, this is a data question not a matching one"
-    },
-    {
-      "microbusName": "ميدان الجيزة",
-      "lat": 30.01552,
-      "lon": 31.21376,
-      "lineCount": 1,
-      "terminalId": "tfc_gcr_279",
-      "terminalName": "ميدان الجيزة",
-      "distanceM": 211,
-      "match": null,
-      "reason": "same name, nearest Greater Cairo terminal is 211 m away - not merged, this is a data question not a matching one"
     },
     {
       "microbusName": "ميدان الحجاز",
@@ -4148,17 +4285,6 @@
       "distanceM": 201,
       "match": null,
       "reason": "same name, nearest Greater Cairo terminal is 201 m away - not merged, this is a data question not a matching one"
-    },
-    {
-      "microbusName": "ناهية",
-      "lat": 30.04667,
-      "lon": 31.13069,
-      "lineCount": 1,
-      "terminalId": "tfc_gcr_227",
-      "terminalName": "ناهيا",
-      "distanceM": 104,
-      "match": null,
-      "reason": "names differ after normalisation (ميكروباص: ناهية · موقف: ناهيا), one terminal within 150 m - needs a name check"
     }
   ],
   "newTerminals": [

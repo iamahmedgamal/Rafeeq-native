@@ -14,7 +14,6 @@ class RemoteConfigWiringTest {
         val ids = DataPacks.REGISTRY.map { it.id }.toSet()
         assertTrue("remote-config" in ids)
         assertTrue("bus-data" in ids)
-        assertTrue("train-fares" in ids)
         assertTrue("products" in ids)
         // Medical removal: no vaccine pack may come back through the registry.
         assertFalse("vaccines" in ids)

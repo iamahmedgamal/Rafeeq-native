@@ -83,6 +83,12 @@ data class TrainClassAvailability(
     val seatsRemaining: Int,
     /** Fare in EGP for this class on this segment, or null when the API did not carry one. */
     val fareEgp: Double?,
+    /**
+     * ENR's own `noSeats` flag for the journey this class sits on. It has never been observed true - 22,369 steps
+     * over two days, including 3,375 where the count was zero - so it cannot be what the screen relies on. It is
+     * carried anyway: if ENR ever does say sold out, that is the only thing that may print «نفدت».
+     */
+    val soldOutFlag: Boolean = false,
 )
 
 /** One train on one route on one date, as sold by the ENR booking engine. */
@@ -166,11 +172,32 @@ sealed interface SeatAvailability {
  * - [ClassAvailability.UNCERTAIN]: the train (or this class) is MISSING from
  *   the API answer, or the check failed. Missing is NEVER sold out.
  */
-enum class ClassAvailability { AVAILABLE, SOLD_OUT, UNCERTAIN }
+enum class ClassAvailability {
+    AVAILABLE,
 
-/** Per-class state of a row the API actually returned: count > 0, else sold out. */
-fun TrainClassAvailability.availability(): ClassAvailability =
-    if (seatsRemaining > 0) ClassAvailability.AVAILABLE else ClassAvailability.SOLD_OUT
+    /** ENR said sold out in its own flag. The only state that may print «نفدت». */
+    SOLD_OUT,
+
+    /**
+     * A returned row whose counter reads zero, with no sold-out flag behind it. A zero counter is not a claim that
+     * tickets are gone - it can be a stale count - so the screen says the counter returned zero instead.
+     */
+    COUNTER_ZERO,
+
+    /** No row in the answer at all: we do not know. */
+    UNCERTAIN,
+}
+
+/**
+ * Per-class state of a row the API actually returned. Seats over zero is available. Zero seats is sold out ONLY
+ * when ENR's own flag says so; otherwise the counter simply returned zero (main, 20 Dec - «نفدت» is a claim, and
+ * a zero counter is not the evidence for it).
+ */
+fun TrainClassAvailability.availability(): ClassAvailability = when {
+    seatsRemaining > 0 -> ClassAvailability.AVAILABLE
+    soldOutFlag -> ClassAvailability.SOLD_OUT
+    else -> ClassAvailability.COUNTER_ZERO
+}
 
 /** State of one class on one train. A class with no row in the answer is UNCERTAIN. */
 fun Train.classAvailability(code: String): ClassAvailability =
@@ -189,7 +216,8 @@ sealed interface AvailabilityState {
  */
 fun Train.availabilityState(): AvailabilityState {
     if (!onSale || classes.isEmpty()) return AvailabilityState.Uncertain
-    if (classes.all { it.seatsRemaining == 0 }) return AvailabilityState.SoldOut
+    // Sold out only when ENR's own flag says so on every class; a zero counter is not that claim.
+    if (classes.all { it.availability() == ClassAvailability.SOLD_OUT }) return AvailabilityState.SoldOut
     return AvailabilityState.Available(classes)
 }
 
@@ -199,7 +227,7 @@ fun Train.availabilityState(): AvailabilityState {
  */
 fun SeatAvailability.toAvailabilityState(): AvailabilityState = when (this) {
     is SeatAvailability.Known ->
-        if (classes.all { it.seatsRemaining == 0 }) AvailabilityState.SoldOut
+        if (classes.all { it.availability() == ClassAvailability.SOLD_OUT }) AvailabilityState.SoldOut
         else AvailabilityState.Available(classes)
     else -> AvailabilityState.Uncertain
 }
@@ -207,6 +235,7 @@ fun SeatAvailability.toAvailabilityState(): AvailabilityState = when (this) {
 fun ClassAvailability.labelAr(): String = when (this) {
     ClassAvailability.AVAILABLE -> "متاح"
     ClassAvailability.SOLD_OUT -> "نفدت"
+    ClassAvailability.COUNTER_ZERO -> "العداد رجع صفر — اتأكد في الحجز"
     ClassAvailability.UNCERTAIN -> "راجع المحطة"
 }
 

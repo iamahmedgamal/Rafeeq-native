@@ -9,8 +9,6 @@ import eg.rafeeq.app.transit.liveseats.EnrLiveSeatsSource
 import eg.rafeeq.app.transit.liveseats.LiveSeatsBlockedException
 import eg.rafeeq.app.transit.liveseats.LiveSeatsEngine
 import eg.rafeeq.app.transit.trainfares.TrainFareTable
-import eg.rafeeq.app.transit.trainfares.TrainFaresPack
-import eg.rafeeq.app.transit.trainfares.TrainFaresParser
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.net.HttpURLConnection
@@ -99,17 +97,4 @@ object TransitLiveWiring {
                 payload, date.toString(), fromName(), toName(),
             )
         })
-
-    /**
-     * Verified train-fare table from the bundled pack; an absent pack is
-     * an honest empty table (no row = no price), never a crash and
-     * never a computed fare. Pack file lands via checkout.
-     */
-    fun trainFareTable(context: Context): TrainFareTable = try {
-        val text = context.assets.open(TrainFaresPack.ASSET)
-            .bufferedReader(Charsets.UTF_8).use { it.readText() }
-        TrainFaresParser.parse(text)
-    } catch (e: Exception) {
-        TrainFaresParser.parse("")
-    }
 }

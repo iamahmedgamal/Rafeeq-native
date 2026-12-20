@@ -819,3 +819,24 @@ app/src/main/res/raw/transit_data.json  # شيل ١٣٧ حقل أجرة من ٧�
 app/src/main/java/eg/rafeeq/app/transit/FareDisplayLogic.kt  # hubFare مقفول: بيرجّع جملة «أجرة غير معلنة» لأي صف، مش بس شيل نداء
 app/src/test/java/eg/rafeeq/app/transit/FareDisplayLogicTest.kt  # التيست بقى يثبت العكس: مفيش صف مطبوع بأجرة في أي شكل
 app/src/test/resources/lock-actual.json  # بصمة dataSha256 اتحركت مع شيل ١٣٧ حقل أجرة من transit_data.json — البصمة محسوبة من الملف مش مخمّنة
+app/src/main/assets/data/terminals.json  # ٢٧ وقفة اتقفلت بدليل هندسي (النقطة جوه مضلّع TfC) + أسماء بديلة: linked ٢٥١ · review ١٢٩ · محطات مربوطة ٢٥٤ · أسماء خطوط ١٠٣٥ · invariant ٧٥٠
+app/src/main/assets/data/train-fares.json  # اتشال: ١٨٤٥ سعر قطار بلا مصدر وبلا تاريخ — داتا نايمة وخطر لو اتوصلت بشاشة
+app/src/main/java/eg/rafeeq/app/datapacks/DataPacks.kt  # شيل باك train-fares من السجل بعد ما اتشال الملف
+app/src/main/java/eg/rafeeq/app/i18n/TransitServicesChrome.kt  # مفاتيح أسماء درجات القطار بقت حرفيًا من ENR (GA 2 = ثالثة تهوية) + ملاحظة وحدة السعر القديمة اتشالت
+app/src/main/java/eg/rafeeq/app/transit/liveseats/EnrLiveSeats.kt  # أسماء ENR + قاعدة الـ٣٠ دقيقة على قراءة المقاعد
+app/src/main/java/eg/rafeeq/app/transit/trainfares/TrainFares.kt  # اتشال مع جدول الأجرة اللي ملهوش مصدر
+app/src/main/java/eg/rafeeq/app/transit/ui/TransitLiveWiring.kt  # شيل قراءة جدول الأجرة من الويرنج
+app/src/main/java/eg/rafeeq/trains/EnrApi.kt  # «نفدت» من فلاج ENR (noSeats) مش من عدّاد صفر
+app/src/main/java/eg/rafeeq/trains/EnrStations.kt  # أسماء درجات القطار من ENR حرفيًا — مفيش اسم مخترع
+app/src/main/java/eg/rafeeq/trains/SeatReading.kt  # نوع جديد لحالة قراءة المقاعد (قديمة/حديثة) بدل شروط متفرقة
+app/src/main/java/eg/rafeeq/trains/TrainsModels.kt  # حالة قراءة المقاعد في الموديل
+app/src/main/java/eg/rafeeq/trains/TrainsScreens.kt  # «نفدت» بس لما ENR تقولها؛ العدّاد صفر = «اتأكد في الحجز»
+app/src/main/java/eg/rafeeq/trains/TrainsViewModel.kt  # قاعدة الـ٣٠ دقيقة على قراءة المقاعد
+app/src/main/java/eg/rafeeq/trains/TrainsWiring.kt  # توصيل قاعدة القراءة الجديدة
+app/src/main/res/raw/transit_data.json  # ١٦ محطة مشغّلين بإحداثيات OSM (البحر الأحمر وجنوب سيناء) + إحداثيات موقفين في الشرقية، كل صف بمصدره — والملف رجع مضغوط زي الأصل
+app/src/test/java/eg/rafeeq/app/config/RemoteConfigWiringTest.kt  # قائمة الباكات في التيست بعد شيل train-fares
+app/src/test/java/eg/rafeeq/app/datapacks/DataPacksDocumentGuardTest.kt  # نفس القائمة في حارس الباكات
+app/src/test/java/eg/rafeeq/app/transit/trainfares/TrainFarePackLookupTest.kt  # اتشال مع الباك
+app/src/test/java/eg/rafeeq/app/transit/trainfares/TrainFaresTest.kt  # اتشال مع الجدول
+app/src/test/java/eg/rafeeq/app/trains/TrainClassNamesTest.kt  # تيست جديد: أسماء درجات القطار من ENR مش مترجمة ولا مخترعة
+docs/data/terminals-microbus-merge-2026-12-20.json  # مستند الدمج: ٧٥٠ صف (٢٥١ مربوط + ١٢٩ للمراجعة + ٣٦ جديد + ٣٣٤ مش موقف)

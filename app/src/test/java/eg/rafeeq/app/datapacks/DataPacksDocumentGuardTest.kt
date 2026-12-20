@@ -42,7 +42,7 @@ class DataPacksDocumentGuardTest {
             assertTrue("$id is published by the dashboard", id in DataPacks.DOCUMENT_PACK_IDS)
         }
         // Bundled packs that are not published as documents stay on the int-version scheme.
-        for (id in listOf("offices", "schools", "bus-data", "train-fares", "products")) {
+        for (id in listOf("offices", "schools", "bus-data", "products")) {
             assertFalse("$id must not be a document pack", id in DataPacks.DOCUMENT_PACK_IDS)
             assertTrue(DataPacks.pack(id)!!.bundledAsset != null)
         }

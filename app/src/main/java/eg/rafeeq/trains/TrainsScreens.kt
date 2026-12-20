@@ -1364,12 +1364,12 @@ fun TrainCard(train: Train, viewModel: TrainsViewModel) {
                 modifier = Modifier.fillMaxWidth(),
             )
             seatChecks[key]?.let { answer ->
-                // Sold out and uncertain are rendered distinctly, per class:
-                // "نفدت" ONLY for a returned count of 0; "غير مؤكد" whenever
-                // the train is missing from the answer or the check failed.
+                // Sold out, zero-counter and uncertain are three different things: «نفدت» only when ENR's own
+                // noSeats flag says so, «العداد رجع صفر» when a returned count is zero without that flag, and
+                // «غير مؤكد» whenever the train is missing from the answer or the check failed.
                 when (answer) {
                     is SeatAvailability.Known -> Column {
-                        if (answer.classes.all { it.seatsRemaining == 0 }) {
+                        if (answer.classes.all { it.availability() == ClassAvailability.SOLD_OUT }) {
                             Text(
                                 TransitServicesChrome.tr("نفدت — مفيش مقاعد في الدرجات دي للقطار ده على الخط والتاريخ ده."),
                                 fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold,
@@ -1384,10 +1384,14 @@ fun TrainCard(train: Train, viewModel: TrainsViewModel) {
                         }
                         // The reading is a moment, not a fact: the count is stamped with the clock it was
                         // taken at, in Cairo time, so a person can see how old the answer is (main, 20 Dec —
-                        // one reading per train, with its time).
+                        // one reading per train, with its time). Past half an hour it stops passing for live.
                         Text(
                             TransitServicesChrome.tr(
-                                "قراءة الساعة {time} · المقاعد ممكن تتغيّر بعدها، فاتأكد وقت الحجز.",
+                                if (SeatReading.isStale(answer.readAt, Instant.now())) {
+                                    "قراءة الساعة {time} — مش لحظي · المقاعد ممكن تكون اتغيّرت، فاتأكد وقت الحجز."
+                                } else {
+                                    "قراءة الساعة {time} · المقاعد ممكن تتغيّر بعدها، فاتأكد وقت الحجز."
+                                },
                                 mapOf("time" to ltr(answer.readAt.atZone(CAIRO_ZONE).format(TIME_FORMAT))),
                             ),
                             fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
@@ -1605,7 +1609,7 @@ private fun durationAr(minutes: Int): String {
 }
 
 private fun seatCountAr(seats: Int): String = when (seats) {
-    0 -> TransitServicesChrome.tr("نفدت")
+    0 -> TransitServicesChrome.tr("العداد رجع صفر — اتأكد في الحجز")
     1 -> TransitServicesChrome.tr("مقعد واحد")
     2 -> TransitServicesChrome.tr("مقعدان")
     else -> TransitServicesChrome.tr("{seats} مقعد", mapOf("seats" to seats))
@@ -1618,7 +1622,10 @@ private fun seatCountAr(seats: Int): String = when (seats) {
  */
 private fun classSeatAr(row: TrainClassAvailability): String = when (row.availability()) {
     ClassAvailability.AVAILABLE -> seatCountAr(row.seatsRemaining)
+    // Only ENR's own noSeats flag may say «نفدت». It has never been true in any answer we have read, so in practice
+    // a zero reaches the branch below instead - the counter returned zero, which is not a claim that seats are gone.
     ClassAvailability.SOLD_OUT -> TransitServicesChrome.tr("نفدت")
+    ClassAvailability.COUNTER_ZERO -> TransitServicesChrome.tr("العداد رجع صفر — اتأكد في الحجز")
     // Unreachable for a row the API returned (availability() only returns
     // AVAILABLE / SOLD_OUT); kept so the three states stay exhaustive.
     ClassAvailability.UNCERTAIN -> TransitServicesChrome.tr("راجع المحطة")

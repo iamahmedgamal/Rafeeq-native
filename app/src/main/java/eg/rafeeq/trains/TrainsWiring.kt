@@ -184,12 +184,14 @@ class JsonTrainsCacheSerialiser : TrainsCacheSerialiser {
         put("code", c.code)
         put("seatsRemaining", c.seatsRemaining)
         put("fareEgp", c.fareEgp ?: JSONObject.NULL)
+        put("soldOutFlag", c.soldOutFlag)
     }
 
     private fun trainClass(o: JSONObject): TrainClassAvailability = TrainClassAvailability(
         code = o.getString("code"),
         seatsRemaining = o.optInt("seatsRemaining"),
         fareEgp = o.optDouble("fareEgp", Double.NaN).takeIf { !it.isNaN() },
+        soldOutFlag = o.optBoolean("soldOutFlag", false),
     )
 
     private fun stopJson(s: TrainStop): JSONObject = JSONObject().apply {

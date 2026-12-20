@@ -218,12 +218,18 @@ object EnrStations {
     /** ENR class codes in the order a passenger reads them. */
     val CLASS_ORDER: List<String> = listOf("PRIMUM VIP", "AC 1", "AC 2", "AC 3", "GA 2")
 
+    /**
+     * Class names copied verbatim from ENR's own `localizationMap.ar` on the coach class the booking API returns -
+     * no translation of ours. GA 2 is «ثالثة تهوية» in the source (checked 2026-12-20 on a live Cairo-Alexandria
+     * answer); calling it «درجة تانية عادية» put a wrong class name over a correct price, and a rider comparing
+     * classes read the wrong one. PRIMUM VIP keeps ENR's own «PRI VIP» for the same reason.
+     */
     val CLASS_AR: Map<String, String> = mapOf(
-        "PRIMUM VIP" to "بريميوم VIP",
-        "AC 1" to "تكييف درجة أولى",
-        "AC 2" to "تكييف درجة تانية",
-        "AC 3" to "تكييف درجة تالتة",
-        "GA 2" to "درجة تانية عادية",
+        "PRIMUM VIP" to "PRI VIP",
+        "AC 1" to "أولى مكيفة",
+        "AC 2" to "ثانية مكيفة",
+        "AC 3" to "ثالثة مكيفة",
+        "GA 2" to "ثالثة تهوية",
     )
 
     fun classAr(code: String): String = CLASS_AR[code] ?: code

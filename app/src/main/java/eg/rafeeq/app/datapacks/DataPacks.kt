@@ -46,11 +46,12 @@ object DataPacks {
         // always drew, and the sheet's studio sections stay hidden until a publish arrives.
         Pack("profileAssets", null),
         Pack("customAvatars", null),
-        // Dashboard-editable rows (Ahmed rule): bus lines/fares, train fares
-        // and products update as pack diffs, never a new build. Bundled
-        // assets are the floor; loaders read through readText (PackLoaders).
+        // Dashboard-editable rows (Ahmed rule): bus lines/fares and products
+        // update as pack diffs, never a new build. Bundled assets are the
+        // floor; loaders read through readText (PackLoaders).
+        // Train fares are not a pack: they come per class per segment from ENR's
+        // own booking answer (EnrApi), never from a stored table.
         Pack("bus-data", "data/bus-data.json"),
-        Pack("train-fares", "data/train-fares.json"),
         // v2: the verdict file is now the generated union (6,670 rows, three states) instead of the 375-row
         // seed, so a dashboard diff installed against v1 must not shadow it.
         Pack("products", "data/products.json", bundledVersion = 2),

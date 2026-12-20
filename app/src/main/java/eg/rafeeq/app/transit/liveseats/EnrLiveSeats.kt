@@ -21,9 +21,10 @@ import java.time.LocalDate
  * faresMap (EMPTY in the verified answer), noSeats.
  * Instinct reported classesCostMap per train; it was ABSENT in the
  * verification answer, so per-class fares are read only when present
- * and never derived. startingPrice unit is unverified (6500 on a
- * Cairo-Alexandria GA2 train reads as piasters = 65 EGP) — fare stays
- * null until the unit is confirmed; seats are the point of this layer.
+ * and never derived. The unit IS piastres, confirmed 2026-12-20: a live
+ * Cairo-Alexandria GA 2 coach carries cost 6500 and AC 3 carries 9000, and
+ * the published tariff for ثالثة تهوية and ثالثة مكيفة is 65 and 90 EGP — two
+ * independent matches, so cost / 100 is the fare in EGP (see EnrApi).
  *
  * Stations: only 39 bookable online per Instinct (38 in the bundled
  * EnrStations catalogue + fare-zone excluded there). A station outside

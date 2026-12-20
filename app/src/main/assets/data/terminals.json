@@ -7,13 +7,13 @@
   "fares": "مفيش أجرة في الداتا: تعريفة المحافظة في حقل tariff بحالتها وصفحتها، والأرقام مش منقولة.",
   "counts": {
    "terminals": 338,
-   "joined": 248,
+   "joined": 254,
    "name": 78,
-   "geo150": 85,
+   "geo150": 91,
    "name_union": 55,
    "geo_union": 30,
-   "unjoined": 90,
-   "lines": 973
+   "unjoined": 84,
+   "lines": 1035
   },
   "microbusMerge": "خطوط الميكروباص اللي نهايتها عند الموقف، من نفس مصدر الـGTFS (مستند ٨٨). مفيش خط اتشال: اللي كان مربوط بيفضل مربوط. اللي الدمج مقدرش يثبته فضل فراغ. كل موقف كسب خطوط شايل microbusMerge بقاعدته والمسافة. آخر قراءة ٢٠٢٦-١٢-٢٠."
  },
@@ -990,7 +990,69 @@
   "IK0lxgoOk-xJleJOgnUIP-0": "الهرم مشعل - بولاق الدكرور",
   "MUrGLjBAM0T83fv3U3Mqa-0": "الهرم العريش (سهل حمزة) - بولاق الدكرور",
   "wVSEsc9QL4aBYHVv-Spy9-0": "الوحدة أمبابة (البوهي) - بولاق الدكرور",
-  "HgOOTYudP9JvGMJLgyyjz-1": "ميدان الجيزة - ميدان الكيت كات"
+  "HgOOTYudP9JvGMJLgyyjz-1": "ميدان الجيزة - ميدان الكيت كات",
+  "ZqF0hj3CyZzVwb8YwhrN3-0": "أول الزاوية الحمراء - المرج الجديد",
+  "P_O_14_CA147-1": "أول الزاوية الحمراء - عبود",
+  "ZqF0hj3CyZzVwb8YwhrN3-1": "أول الزاوية الحمراء - المرج الجديد",
+  "P_O_14_CA126-1": "الكيلو أربعة و نص - ميدان المطرية",
+  "aJY-YEz8s6i0ojLZgEitA-1": "ألف مسكن - الكيلو أربعة و نص",
+  "P_O_14_IC056-1": "الحي السادس - ٦ أكتوبر(السوق القديم) - هايبر ١",
+  "P_O_14_IC057-1": "الحي السادس - ٦ أكتوبر(السوق القديم) - رمسيس",
+  "P_O_14_IC059-1": "الحي السادس - ٦ أكتوبر(السوق القديم) - المنيب",
+  "P_O_14_IC060-0": "الحي السادس - ٦ أكتوبر(السوق القديم) - ميدان الجيزة",
+  "0XAvSntelgtvUQzvAfLqW-0": "الحي السادس - ٦ أكتوبر(السوق القديم) - المؤسسة",
+  "2EAwBcn3IACPZ0xefVHUM-1": "الحي السادس - ٦ أكتوبر(السوق القديم) - المرج الجديد",
+  "P_O_14_IC056-0": "الحي السادس - ٦ أكتوبر(السوق القديم) - هايبر ١",
+  "Ci3EuISJ24C8rXJIGK05p-1": "المرج الجديد - مدينة النهضة",
+  "P_O_14_IC026-0": "المرج الجديد - مسجد الروضة (العبور)",
+  "dJMk38hnkQqjWUx8GExQu-1": "المرج الجديد - مسجد الروضة (العبور)",
+  "udOvMoeRiZwiZFRRbXCiq-0": "السلام (العاشر من رمضان الجديد) - المرج الجديد",
+  "P_O_14_CA053-1": "الحي العاشر (مدينة نصر) - زهراء مدينة نصر",
+  "P_O_14_IC020-0": "الحي العاشر (مدينة نصر) - الغاز (البنوك)",
+  "P_O_14_IC020-1": "الحي العاشر (مدينة نصر) - الغاز (البنوك)",
+  "P_O_14_IC041-0": "الحي العاشر (مدينة نصر) - جامعة المستقبل",
+  "P_O_14_IC041-1": "الحي العاشر (مدينة نصر) - جامعة المستقبل",
+  "P_O_14_IC049-1": "التجمع الاول - الحي العاشر (مدينة نصر)",
+  "P_O_14_IG027-0": "الحي العاشر (مدينة نصر) - المنيب",
+  "TIlnDqafo-e2AVr35QCtj-0": "الحي العاشر (مدينة نصر) - الهضبة الوسطى (المقطم)",
+  "P_O_14_IC013-1": "الحصري - رمسيس",
+  "P_O_14_IC016-1": "الحصري - المؤسسة",
+  "e1xAb2o6cgzGY9iNvA5aG-1": "الحصري - عبد المنعم رياض",
+  "P_O_14_CA002-1": "السيدة عائشة - صقر قريش",
+  "P_O_14_CA030-0": "ألف مسكن - مزلقان عين شمس",
+  "P_O_14_CA030-1": "ألف مسكن - مزلقان عين شمس",
+  "P_O_14_CA032-0": "ألف مسكن - مترو عين شمس",
+  "P_O_14_CA032-1": "ألف مسكن - مترو عين شمس",
+  "Nt3X7K8xH9fN8xUI0jtsl-0": "دار السلام - ميدان الجيزة",
+  "8RzwcHgdiBJrQow3-bGIj-0": "الهرم العريش (سهل حمزة) - ميدان الجيزة",
+  "JFURIfkSZvjnSzWLlUZ65-1": "العمرانية - ميدان الجيزة",
+  "hdBN4uzpUjTGN0vKzf9kW-1": "السيدة عائشة - ميدان الجيزة",
+  "FCAAr3fes-LcOKbkahMq--0": "مسطرد - مظلات",
+  "P_O_14_CA118-1": "مسطرد - ميدان المطرية",
+  "P_O_14_IG056-0": "كلية الزراعة (جامعة عين شمس) - مسطرد",
+  "P_O_14_CA118-0": "مسطرد - ميدان المطرية",
+  "QD4B-vIsagxeF82oSJvMs-0": "البسوس - المؤسسة",
+  "QD4B-vIsagxeF82oSJvMs-1": "البسوس - المؤسسة",
+  "EdxCXX3s8ILq_VMt8162G-1": "الزاوية الحمراء - امبابة",
+  "PBikgVF29mTLslC7tpYmN-0": "الزاوية الحمراء - ميدان الخلفاوي",
+  "P_O_14_CA068-1": "الزاوية الحمراء - مظلات",
+  "P_O_14_CA146-1": "أول الزاوية الحمراء - ميدان الخلفاوي",
+  "P_O_14_GZ017-1": "الوراق - ميدان الجيزة",
+  "P_O_14_IC015-1": "الحصري - امبابة",
+  "3tz5zeyxwhFrOyUkh7Ywp-1": "الحصري - السلام (العاشر من رمضان الجديد)",
+  "4oru4f3TseNYYICmUR910-0": "الهضبة الوسطى (المقطم) - منشية ناصر",
+  "TIlnDqafo-e2AVr35QCtj-1": "الحي العاشر (مدينة نصر) - الهضبة الوسطى (المقطم)",
+  "l45Z_rte2W7zMPDfJsvgF-0": "السلام (العاشر من رمضان الجديد) - الهضبة الوسطى (المقطم)",
+  "P_O_14_CA071-1": "الزاوية الحمراء - عبود",
+  "P_O_14_GZ042-1": "البدرشين - المنيب",
+  "P_O_14_GZ059-1": "المنيب - مزغونة",
+  "tVSIeyuK_trcKCgwVwM1B-0": "الحوامدية - المنيب",
+  "hnRdMePAiavyLNXrgXpgd-1": "البساتين - السيدة عائشة",
+  "1FhB0pHnV9BOvKm0Ob-wB-1": "الحصري - المرج الجديد",
+  "v3r7iBOk8eP_u6GCz6kpD-0": "رمسيس - منشية ناصر",
+  "P_O_14_IC012-1": "الحصري - زهراء مدينة نصر",
+  "P_O_14_IC014-0": "أول مكرم عبيد - الحصري",
+  "P_O_14_IC018-0": "الحصري - ميدان الجيزة"
  },
  "terminals": [
   {
@@ -2992,12 +3054,18 @@
     "OV9c3M2XEp7fizUlcqY26-0",
     "OV9c3M2XEp7fizUlcqY26-1",
     "P_O_14_CA027-1",
+    "P_O_14_CA030-0",
+    "P_O_14_CA030-1",
+    "P_O_14_CA031-1",
+    "P_O_14_CA032-0",
+    "P_O_14_CA032-1",
     "P_O_14_CA036-0",
     "QeibrVPEcAQDuGbYNqK3W-0",
     "a857emSd0Eg9_C49Uly1i-0",
     "a857emSd0Eg9_C49Uly1i-1",
     "aJY-YEz8s6i0ojLZgEitA-0",
     "aPqU-5Zq_31ywCFAxL2wE-0",
+    "dGZEosc821pSF0MGiNb76-0",
     "k_9mWTTJJol46IWykMhrV-0",
     "k_9mWTTJJol46IWykMhrV-1",
     "lFki0psvWKrqJWc6Qz6PR-1",
@@ -3024,7 +3092,7 @@
     "distanceM": 103,
     "match": "name+150m",
     "nameRule": null,
-    "endpoints": 4
+    "endpoints": 5
    }
   },
   {
@@ -3156,10 +3224,13 @@
    "kind": "موقف",
    "lat": 30.092962,
    "lng": 31.276134,
-   "join": "",
+   "join": "geo150",
    "nameLang": "",
-   "stops": 0,
-   "lineIds": [],
+   "stops": 1,
+   "lineIds": [
+    "P_O_14_CA147-1",
+    "ZqF0hj3CyZzVwb8YwhrN3-0"
+   ],
    "source": "https://ckan.tdc.prod.datopian.com/dataset/tfc-cairo-public-transport-terminals",
    "sourceLayer": "https://ckan.tdc.prod.datopian.com/dataset/d2926c88-e227-4b1d-b3ab-bce47efb9754/resource/38bc4a36-147a-4130-b6ec-7d9414f4c7a6/download/terminals.zip",
    "sourceDocumentDate": "2025-08-14",
@@ -3171,6 +3242,14 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
+   },
+   "microbusMerge": {
+    "readAt": "2026-12-20",
+    "endpoint": "موقف أول الزاوية",
+    "distanceM": 18,
+    "match": "name-variant",
+    "nameRule": null,
+    "endpoints": 2
    }
   },
   {
@@ -3894,6 +3973,8 @@
     "P_O_14_GZ041-0",
     "P_O_14_GZ041-1",
     "P_O_14_IG078",
+    "P_O_14_IG078-0",
+    "P_O_14_IG078-1",
     "yyGnaQQgQqV2mgxb-3iuX-0",
     "yyGnaQQgQqV2mgxb-3iuX-1"
    ],
@@ -3915,7 +3996,7 @@
     "distanceM": 80,
     "match": "normalised name+150m",
     "nameRule": null,
-    "endpoints": 1
+    "endpoints": 2
    }
   },
   {
@@ -3931,7 +4012,8 @@
    "nameLang": "en",
    "stops": 1,
    "lineIds": [
-    "hnRdMePAiavyLNXrgXpgd"
+    "hnRdMePAiavyLNXrgXpgd",
+    "hnRdMePAiavyLNXrgXpgd-1"
    ],
    "source": "https://ckan.tdc.prod.datopian.com/dataset/tfc-cairo-public-transport-terminals",
    "sourceLayer": "https://ckan.tdc.prod.datopian.com/dataset/d2926c88-e227-4b1d-b3ab-bce47efb9754/resource/38bc4a36-147a-4130-b6ec-7d9414f4c7a6/download/terminals.zip",
@@ -3944,6 +4026,14 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
+   },
+   "microbusMerge": {
+    "readAt": "2026-12-20",
+    "endpoint": "البساتين",
+    "distanceM": 421,
+    "match": "inside-published-polygon",
+    "nameRule": null,
+    "endpoints": 1
    }
   },
   {
@@ -4295,7 +4385,22 @@
    "nameLang": "",
    "stops": 1,
    "lineIds": [
-    "P_O_14_IC008-1"
+    "1FhB0pHnV9BOvKm0Ob-wB-1",
+    "3tz5zeyxwhFrOyUkh7Ywp-1",
+    "P_O_14_IC007-0",
+    "P_O_14_IC007-1",
+    "P_O_14_IC008-0",
+    "P_O_14_IC008-1",
+    "P_O_14_IC011-0",
+    "P_O_14_IC012-1",
+    "P_O_14_IC013-1",
+    "P_O_14_IC014-0",
+    "P_O_14_IC015-1",
+    "P_O_14_IC016-1",
+    "P_O_14_IC017-0",
+    "P_O_14_IC018-0",
+    "P_O_14_IC018-1",
+    "e1xAb2o6cgzGY9iNvA5aG-1"
    ],
    "source": "https://ckan.tdc.prod.datopian.com/dataset/tfc-cairo-public-transport-terminals",
    "sourceLayer": "https://ckan.tdc.prod.datopian.com/dataset/d2926c88-e227-4b1d-b3ab-bce47efb9754/resource/38bc4a36-147a-4130-b6ec-7d9414f4c7a6/download/terminals.zip",
@@ -4315,7 +4420,7 @@
     "distanceM": 96,
     "match": "name+150m",
     "nameRule": null,
-    "endpoints": 1
+    "endpoints": 6
    }
   },
   {
@@ -4495,7 +4600,9 @@
    "stops": 2,
    "lineIds": [
     "0XAvSntelgtvUQzvAfLqW",
+    "0XAvSntelgtvUQzvAfLqW-0",
     "2EAwBcn3IACPZ0xefVHUM",
+    "2EAwBcn3IACPZ0xefVHUM-1",
     "2kavxuzVoPAIs0Zo7SkfI",
     "BOX_6O002",
     "CTA_1022",
@@ -4503,9 +4610,15 @@
     "P_B_8_6O017",
     "P_B_8_6O019",
     "P_O_14_IC056",
+    "P_O_14_IC056-0",
+    "P_O_14_IC056-1",
     "P_O_14_IC057",
+    "P_O_14_IC057-0",
+    "P_O_14_IC057-1",
     "P_O_14_IC059",
-    "P_O_14_IC060"
+    "P_O_14_IC059-1",
+    "P_O_14_IC060",
+    "P_O_14_IC060-0"
    ],
    "source": "https://ckan.tdc.prod.datopian.com/dataset/tfc-cairo-public-transport-terminals",
    "sourceLayer": "https://ckan.tdc.prod.datopian.com/dataset/d2926c88-e227-4b1d-b3ab-bce47efb9754/resource/38bc4a36-147a-4130-b6ec-7d9414f4c7a6/download/terminals.zip",
@@ -4518,6 +4631,14 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
+   },
+   "microbusMerge": {
+    "readAt": "2026-12-20",
+    "endpoint": "الحي السادس (6 أكتوبر)",
+    "distanceM": 118,
+    "match": "name-variant",
+    "nameRule": null,
+    "endpoints": 2
    }
   },
   {
@@ -4535,7 +4656,19 @@
    "lineIds": [
     "Dy5kofrNjrAu73mDsw5Vk-0",
     "Llp_ydR2tscD940jXryQU-0",
-    "Llp_ydR2tscD940jXryQU-1"
+    "Llp_ydR2tscD940jXryQU-1",
+    "P_O_14_CA053-1",
+    "P_O_14_IC020-0",
+    "P_O_14_IC020-1",
+    "P_O_14_IC029-0",
+    "P_O_14_IC029-1",
+    "P_O_14_IC041-0",
+    "P_O_14_IC041-1",
+    "P_O_14_IC049-1",
+    "P_O_14_IC050-0",
+    "P_O_14_IC051-1",
+    "P_O_14_IG027-0",
+    "TIlnDqafo-e2AVr35QCtj-0"
    ],
    "source": "https://ckan.tdc.prod.datopian.com/dataset/tfc-cairo-public-transport-terminals",
    "sourceLayer": "https://ckan.tdc.prod.datopian.com/dataset/d2926c88-e227-4b1d-b3ab-bce47efb9754/resource/38bc4a36-147a-4130-b6ec-7d9414f4c7a6/download/terminals.zip",
@@ -4555,7 +4688,7 @@
     "distanceM": 56,
     "match": "name+150m",
     "nameRule": null,
-    "endpoints": 2
+    "endpoints": 3
    }
   },
   {
@@ -4743,10 +4876,18 @@
    "kind": "موقف",
    "lat": 30.097056,
    "lng": 31.264625,
-   "join": "",
+   "join": "geo150",
    "nameLang": "",
-   "stops": 0,
-   "lineIds": [],
+   "stops": 1,
+   "lineIds": [
+    "EdxCXX3s8ILq_VMt8162G-1",
+    "PBikgVF29mTLslC7tpYmN-0",
+    "P_O_14_CA067-0",
+    "P_O_14_CA067-1",
+    "P_O_14_CA068-1",
+    "P_O_14_CA071-1",
+    "P_O_14_CA146-1"
+   ],
    "source": "https://ckan.tdc.prod.datopian.com/dataset/tfc-cairo-public-transport-terminals",
    "sourceLayer": "https://ckan.tdc.prod.datopian.com/dataset/d2926c88-e227-4b1d-b3ab-bce47efb9754/resource/38bc4a36-147a-4130-b6ec-7d9414f4c7a6/download/terminals.zip",
    "sourceDocumentDate": "2025-08-14",
@@ -4758,6 +4899,14 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
+   },
+   "microbusMerge": {
+    "readAt": "2026-12-20",
+    "endpoint": "الزاوية الحمراء",
+    "distanceM": 255,
+    "match": "inside-published-polygon",
+    "nameRule": null,
+    "endpoints": 3
    }
   },
   {
@@ -5690,10 +5839,16 @@
    "kind": "موقف",
    "lat": 30.078994,
    "lng": 31.380941,
-   "join": "",
+   "join": "geo150",
    "nameLang": "",
-   "stops": 0,
-   "lineIds": [],
+   "stops": 1,
+   "lineIds": [
+    "P_O_14_CA126-1",
+    "P_O_14_CA173-1",
+    "aJY-YEz8s6i0ojLZgEitA-0",
+    "aJY-YEz8s6i0ojLZgEitA-1",
+    "xQ-gNexveTXTu9hyB09su-0"
+   ],
    "source": "https://ckan.tdc.prod.datopian.com/dataset/tfc-cairo-public-transport-terminals",
    "sourceLayer": "https://ckan.tdc.prod.datopian.com/dataset/d2926c88-e227-4b1d-b3ab-bce47efb9754/resource/38bc4a36-147a-4130-b6ec-7d9414f4c7a6/download/terminals.zip",
    "sourceDocumentDate": "2025-08-14",
@@ -5705,6 +5860,14 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
+   },
+   "microbusMerge": {
+    "readAt": "2026-12-20",
+    "endpoint": "كيلو 4.5",
+    "distanceM": 48,
+    "match": "name-variant",
+    "nameRule": null,
+    "endpoints": 2
    }
   },
   {
@@ -5720,6 +5883,8 @@
    "nameLang": "",
    "stops": 1,
    "lineIds": [
+    "QD4B-vIsagxeF82oSJvMs-0",
+    "QD4B-vIsagxeF82oSJvMs-1",
     "fhoRkkZP1LuBccGcQ-lPf-0",
     "fhoRkkZP1LuBccGcQ-lPf-1"
    ],
@@ -5741,7 +5906,7 @@
     "distanceM": 132,
     "match": "name+150m",
     "nameRule": null,
-    "endpoints": 2
+    "endpoints": 3
    }
   },
   {
@@ -5882,17 +6047,24 @@
    "nameLang": "",
    "stops": 1,
    "lineIds": [
+    "2EAwBcn3IACPZ0xefVHUM-0",
+    "Ci3EuISJ24C8rXJIGK05p-1",
     "INAVDyd7BcSqbkwQ6JoJO-0",
     "P_O_14_CA097-0",
     "P_O_14_CA097-1",
     "P_O_14_IC011-0",
+    "P_O_14_IC026-0",
     "P_O_14_IC074-1",
     "P_O_14_IG042-1",
     "P_O_14_IG044-1",
+    "ZqF0hj3CyZzVwb8YwhrN3-0",
+    "ZqF0hj3CyZzVwb8YwhrN3-1",
+    "dJMk38hnkQqjWUx8GExQu-1",
     "lXqxNN6vXSyk0IYiGiSVf-0",
     "lXqxNN6vXSyk0IYiGiSVf-1",
     "miikEkLkL-jQKBoSrb6mE-0",
     "miikEkLkL-jQKBoSrb6mE-1",
+    "udOvMoeRiZwiZFRRbXCiq-0",
     "yh9YPjdcnPYlRsZtyNbb5-1"
    ],
    "source": "https://ckan.tdc.prod.datopian.com/dataset/tfc-cairo-public-transport-terminals",
@@ -5913,7 +6085,7 @@
     "distanceM": 128,
     "match": "name+150m",
     "nameRule": null,
-    "endpoints": 2
+    "endpoints": 5
    }
   },
   {
@@ -5929,7 +6101,8 @@
    "nameLang": "en",
    "stops": 1,
    "lineIds": [
-    "yh9YPjdcnPYlRsZtyNbb5"
+    "yh9YPjdcnPYlRsZtyNbb5",
+    "yh9YPjdcnPYlRsZtyNbb5-1"
    ],
    "source": "https://ckan.tdc.prod.datopian.com/dataset/tfc-cairo-public-transport-terminals",
    "sourceLayer": "https://ckan.tdc.prod.datopian.com/dataset/d2926c88-e227-4b1d-b3ab-bce47efb9754/resource/38bc4a36-147a-4130-b6ec-7d9414f4c7a6/download/terminals.zip",
@@ -5942,6 +6115,14 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
+   },
+   "microbusMerge": {
+    "readAt": "2026-12-20",
+    "endpoint": "المريوطية الطريق الدائري",
+    "distanceM": 210,
+    "match": "inside-published-polygon",
+    "nameRule": null,
+    "endpoints": 1
    }
   },
   {
@@ -6256,14 +6437,18 @@
     "NrOaoQJmSjyW5uQtfFt7p-1",
     "P_O_14_GZ014-1",
     "P_O_14_GZ042-0",
+    "P_O_14_GZ042-1",
     "P_O_14_GZ059-0",
+    "P_O_14_GZ059-1",
     "P_O_14_IC017-0",
+    "P_O_14_IC059-0",
     "Zl9qxNlqnCCOTNhz07iZt-0",
     "Zl9qxNlqnCCOTNhz07iZt-1",
     "blJ-Wh52qAtvzY4CZegdj-0",
     "blJ-Wh52qAtvzY4CZegdj-1",
     "ne9Df9bfGqa0RrCaPqNTA-0",
     "ne9Df9bfGqa0RrCaPqNTA-1",
+    "tVSIeyuK_trcKCgwVwM1B-0",
     "tVSIeyuK_trcKCgwVwM1B-1"
    ],
    "source": "https://ckan.tdc.prod.datopian.com/dataset/tfc-cairo-public-transport-terminals",
@@ -6284,7 +6469,7 @@
     "distanceM": 133,
     "match": "name+150m",
     "nameRule": null,
-    "endpoints": 4
+    "endpoints": 5
    }
   },
   {
@@ -6477,10 +6662,14 @@
    "kind": "موقف",
    "lat": 30.010553,
    "lng": 31.337167,
-   "join": "",
+   "join": "geo150",
    "nameLang": "",
-   "stops": 0,
-   "lineIds": [],
+   "stops": 1,
+   "lineIds": [
+    "4oru4f3TseNYYICmUR910-0",
+    "TIlnDqafo-e2AVr35QCtj-1",
+    "l45Z_rte2W7zMPDfJsvgF-0"
+   ],
    "source": "https://ckan.tdc.prod.datopian.com/dataset/tfc-cairo-public-transport-terminals",
    "sourceLayer": "https://ckan.tdc.prod.datopian.com/dataset/d2926c88-e227-4b1d-b3ab-bce47efb9754/resource/38bc4a36-147a-4130-b6ec-7d9414f4c7a6/download/terminals.zip",
    "sourceDocumentDate": "2025-08-14",
@@ -6492,6 +6681,14 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
+   },
+   "microbusMerge": {
+    "readAt": "2026-12-20",
+    "endpoint": "الهضبة الوسطى (المقطم)",
+    "distanceM": 285,
+    "match": "inside-published-polygon",
+    "nameRule": null,
+    "endpoints": 1
    }
   },
   {
@@ -7424,10 +7621,13 @@
    "kind": "موقف",
    "lat": 29.984313,
    "lng": 31.240161,
-   "join": "",
+   "join": "geo150",
    "nameLang": "",
-   "stops": 0,
-   "lineIds": [],
+   "stops": 1,
+   "lineIds": [
+    "1ZbDBsUQUJRub7iZYmHFI-0",
+    "Nt3X7K8xH9fN8xUI0jtsl-0"
+   ],
    "source": "https://ckan.tdc.prod.datopian.com/dataset/tfc-cairo-public-transport-terminals",
    "sourceLayer": "https://ckan.tdc.prod.datopian.com/dataset/d2926c88-e227-4b1d-b3ab-bce47efb9754/resource/38bc4a36-147a-4130-b6ec-7d9414f4c7a6/download/terminals.zip",
    "sourceDocumentDate": "2025-08-14",
@@ -7439,6 +7639,14 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
+   },
+   "microbusMerge": {
+    "readAt": "2026-12-20",
+    "endpoint": "دار السلام",
+    "distanceM": 206,
+    "match": "inside-published-polygon",
+    "nameRule": null,
+    "endpoints": 1
    }
   },
   {
@@ -8220,6 +8428,7 @@
    "nameLang": "",
    "stops": 1,
    "lineIds": [
+    "P_O_14_CA002-1",
     "P_O_14_CA063-1",
     "P_O_14_IC021-0",
     "P_O_14_IG028-1",
@@ -8245,7 +8454,7 @@
     "distanceM": 80,
     "match": "name+150m",
     "nameRule": null,
-    "endpoints": 3
+    "endpoints": 4
    }
   },
   {
@@ -9736,7 +9945,8 @@
    "nameLang": "en",
    "stops": 1,
    "lineIds": [
-    "P_O_14_IC063"
+    "P_O_14_IC063",
+    "P_O_14_IC063-0"
    ],
    "source": "https://ckan.tdc.prod.datopian.com/dataset/tfc-cairo-public-transport-terminals",
    "sourceLayer": "https://ckan.tdc.prod.datopian.com/dataset/d2926c88-e227-4b1d-b3ab-bce47efb9754/resource/38bc4a36-147a-4130-b6ec-7d9414f4c7a6/download/terminals.zip",
@@ -9749,6 +9959,14 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
+   },
+   "microbusMerge": {
+    "readAt": "2026-12-20",
+    "endpoint": "مجاوة ١١ (مدينة ١٥ مايو)",
+    "distanceM": 18,
+    "match": "name-variant",
+    "nameRule": null,
+    "endpoints": 1
    }
   },
   {
@@ -10921,8 +11139,12 @@
    "stops": 3,
    "lineIds": [
     "FCAAr3fes-LcOKbkahMq-",
+    "FCAAr3fes-LcOKbkahMq--0",
     "P_O_14_CA118",
+    "P_O_14_CA118-0",
+    "P_O_14_CA118-1",
     "P_O_14_IG056",
+    "P_O_14_IG056-0",
     "vWaavZmYB5sbQzR2d-U_U"
    ],
    "source": "https://ckan.tdc.prod.datopian.com/dataset/tfc-cairo-public-transport-terminals",
@@ -10936,6 +11158,14 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
+   },
+   "microbusMerge": {
+    "readAt": "2026-12-20",
+    "endpoint": "مسطرد",
+    "distanceM": 218,
+    "match": "inside-published-polygon",
+    "nameRule": null,
+    "endpoints": 3
    }
   },
   {
@@ -11063,6 +11293,7 @@
     "CTA_833",
     "CTA_M_142",
     "IYD6dwYtSHca6S9EV__lK",
+    "IYD6dwYtSHca6S9EV__lK-0",
     "P_O_14_CA165",
     "P_O_14_IG082",
     "P_O_14_IG083",
@@ -11079,6 +11310,14 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
+   },
+   "microbusMerge": {
+    "readAt": "2026-12-20",
+    "endpoint": "مظلات",
+    "distanceM": 158,
+    "match": "inside-published-polygon",
+    "nameRule": null,
+    "endpoints": 1
    }
   },
   {
@@ -11151,7 +11390,8 @@
     "P_O_14_CA116-0",
     "P_O_14_CA116-1",
     "P_O_14_CA171-0",
-    "P_O_14_CA171-1"
+    "P_O_14_CA171-1",
+    "v3r7iBOk8eP_u6GCz6kpD-0"
    ],
    "source": "https://ckan.tdc.prod.datopian.com/dataset/tfc-cairo-public-transport-terminals",
    "sourceLayer": "https://ckan.tdc.prod.datopian.com/dataset/d2926c88-e227-4b1d-b3ab-bce47efb9754/resource/38bc4a36-147a-4130-b6ec-7d9414f4c7a6/download/terminals.zip",
@@ -11171,7 +11411,7 @@
     "distanceM": 9,
     "match": "name+150m",
     "nameRule": null,
-    "endpoints": 2
+    "endpoints": 3
    }
   },
   {
@@ -11377,16 +11617,27 @@
    "nameLang": "",
    "stops": 1,
    "lineIds": [
+    "8RzwcHgdiBJrQow3-bGIj-0",
+    "FBT0F0L0nZP2Z5ICmHls--0",
+    "HgOOTYudP9JvGMJLgyyjz-0",
+    "HgOOTYudP9JvGMJLgyyjz-1",
     "JFURIfkSZvjnSzWLlUZ65-0",
+    "JFURIfkSZvjnSzWLlUZ65-1",
     "LwkV1eodv1ID5E0MVkEGV-1",
+    "Nt3X7K8xH9fN8xUI0jtsl-0",
     "P_O_14_GZ017-0",
+    "P_O_14_GZ017-1",
     "P_O_14_GZ049-1",
     "P_O_14_IG021-0",
     "P_O_14_IG021-1",
     "P_O_14_IG068-0",
+    "P_O_14_IG096-1",
     "P_O_14_IG097-0",
     "P_O_14_IG097-1",
+    "blJ-Wh52qAtvzY4CZegdj-0",
+    "blJ-Wh52qAtvzY4CZegdj-1",
     "hdBN4uzpUjTGN0vKzf9kW-0",
+    "hdBN4uzpUjTGN0vKzf9kW-1",
     "mwUKKpciQEKn_H2kOT4BD-0"
    ],
    "source": "https://ckan.tdc.prod.datopian.com/dataset/tfc-cairo-public-transport-terminals",
@@ -11407,7 +11658,7 @@
     "distanceM": 38,
     "match": "normalised name+150m",
     "nameRule": null,
-    "endpoints": 4
+    "endpoints": 8
    }
   },
   {
@@ -11916,10 +12167,14 @@
    "kind": "موقف",
    "lat": 30.04592,
    "lng": 31.130052,
-   "join": "",
+   "join": "geo150",
    "nameLang": "",
-   "stops": 0,
-   "lineIds": [],
+   "stops": 1,
+   "lineIds": [
+    "P_O_14_GZ032-0",
+    "P_O_14_GZ032-1",
+    "P_O_14_GZ048-0"
+   ],
    "source": "https://ckan.tdc.prod.datopian.com/dataset/tfc-cairo-public-transport-terminals",
    "sourceLayer": "https://ckan.tdc.prod.datopian.com/dataset/d2926c88-e227-4b1d-b3ab-bce47efb9754/resource/38bc4a36-147a-4130-b6ec-7d9414f4c7a6/download/terminals.zip",
    "sourceDocumentDate": "2025-08-14",
@@ -11931,6 +12186,14 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
+   },
+   "microbusMerge": {
+    "readAt": "2026-12-20",
+    "endpoint": "ناهية",
+    "distanceM": 91,
+    "match": "name-variant",
+    "nameRule": null,
+    "endpoints": 2
    }
   },
   {

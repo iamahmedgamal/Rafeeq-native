@@ -143,7 +143,7 @@ class TrainsViewModel(
     /**
      * "Check seats now" for one train card. Asks the live API once; never
      * cached. A [SeatAvailability.NotFound] answer is Uncertain ("غير مؤكد"),
-     * never sold out — only a Known answer with a 0 count is "نفدت"
+     * never sold out — «نفدت» needs ENR's own noSeats flag; a zero count alone is «العداد رجع صفر»
      * (rendered distinctly in TrainsScreens.kt).
      */
     fun checkSeats(train: Train) {
