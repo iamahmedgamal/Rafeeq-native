@@ -59,6 +59,22 @@ def main() -> int:
                 target[key] = live_set[key]
                 changed.append(f"{date}.{key}")
 
+    # Bus days: the web publishes `complete` (and, when it has them, `rows`) per travel day. Copy the
+    # publisher's own fields onto the days the bundle already carries and never add or drop a day — the
+    # bundled bus days can be NEWER than the deployed file (20 Dec 2026: the bundle holds five days up to
+    # 20 Dec while the live index still holds only 19 Dec). A day with no published verdict keeps none:
+    # absent is not «incomplete» (main, 20 Dec).
+    live_bus = (((live.get("buses") or {}).get("sets")) or {})
+    local_bus = (((local.get("buses") or {}).get("sets")) or {})
+    for date, live_day in live_bus.items():
+        target = local_bus.get(date)
+        if not isinstance(live_day, dict) or not isinstance(target, dict):
+            continue
+        for key in ("complete", "rows"):
+            if key in live_day and target.get(key) != live_day[key]:
+                target[key] = live_day[key]
+                changed.append(f"bus {date}.{key}")
+
     for p in problems:
         print("sync: MISMATCH", p)
     if problems:

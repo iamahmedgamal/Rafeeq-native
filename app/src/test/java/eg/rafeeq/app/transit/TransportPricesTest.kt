@@ -127,6 +127,20 @@ class TransportPricesTest {
         assertEquals(21131, total)
     }
 
+    @Test fun aBusDayCarriesThePublishersOwnVerdictNotARowCountThreshold() {
+        // 20 Dec 2026 holds 1,255 rows against 7 Dec's 1,685, and a 90% threshold would call the whole day
+        // incomplete (main, 20 Dec). Its own note says it read 3,192 GoBus pairs and 3,080 SuperJet pairs with
+        // zero read errors and calls the set complete, so the verdict travels in the file and nothing here
+        // re-decides it. 12 Dec is GoBus only, so it is not complete. 07/08/09 carry no statement at all, and
+        // an absent verdict is null — never «incomplete».
+        val byDate = index.busSets.associateBy { it.date }
+        assertEquals(true, byDate.getValue("2026-12-20").complete)
+        assertEquals(false, byDate.getValue("2026-12-12").complete)
+        for (d in listOf("2026-12-07", "2026-12-08", "2026-12-09")) {
+            assertNull("$d has no published verdict", byDate.getValue(d).complete)
+        }
+    }
+
     @Test fun theTitleStatesTheSnapshotDay() {
         assertEquals("أسعار قطارات ليوم 19/12/2026 (عينة)", TransportPrices.title("train", index.datesFor("train").travelDate))
         assertEquals("أسعار أتوبيسات جو باص وسوبر جيت ليوم 20/12/2026 (عينة)", TransportPrices.title("bus", index.datesFor("bus").travelDate))

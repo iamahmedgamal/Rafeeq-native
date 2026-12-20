@@ -606,3 +606,8 @@ scripts/expected-e2.txt  # شيت عربي + آخره
 scripts/widgets-proof.sh  # m1: لوب للوصول للقارئ · الكتابة: مسح ٨٠ مفتاح بعد MOVE_END
 app/src/main/java/eg/rafeeq/app/transit/ui/MetroSchematic.kt  # عيوب المراجع ١-٣: الشريط بعرض البلوك، الدواير على الخط، حلقة التبادل
 app/src/main/java/eg/rafeeq/app/transit/ui/MetroTab.kt  # عيب ٤: مؤشر واحد للفتح (شيفرون ١٤ زي الحقول)
+app/src/main/java/eg/rafeeq/app/transit/ui/MetroSchematic.kt  # كومنت edge-gate على سطر horizontalScroll نفسه (FrameEdgeGateTest)
+app/src/main/java/eg/rafeeq/app/transit/TransportPrices.kt  # BusSet.complete: حكم الناشر، مش عتبة
+app/src/test/java/eg/rafeeq/app/transit/TransportPricesTest.kt  # تثبيت حكم يوم ٢٠ و١٢ والغياب
+app/src/main/assets/data/transportPrices.index.json  # complete ليومي ٢٠ (true) و١٢ (false) من ملاحظات الملف نفسه
+scripts/sync-prices-files.py  # نسخ complete/rows لأيام الأتوبيس من اللي الويب بينشره

@@ -71,7 +71,18 @@ object TransportPrices {
     )
 
     /** One bus travel day's set, in the index's own order. */
-    data class BusSet(val date: String, val travelDate: String, val fetchedAt: String, val fetchedFrom: String, val fetchedTo: String, val total: Int, val origins: List<Origin>)
+    data class BusSet(
+        val date: String, val travelDate: String, val fetchedAt: String, val fetchedFrom: String,
+        val fetchedTo: String, val total: Int, val origins: List<Origin>,
+        /**
+         * The index's own verdict on the day, or null when it published none. A bus day's completeness is the
+         * publisher's judgement and never a row-count threshold: 20 Dec 2026 carries 1,255 rows against the
+         * widest day's 1,685 and is a whole day — it read 3,192 GoBus pairs and 3,080 SuperJet pairs with zero
+         * read errors, and its own note calls it complete (main, 20 Dec). Null means the file said nothing,
+         * and nothing is not «incomplete».
+         */
+        val complete: Boolean? = null,
+    )
 
     data class Index(
         val travelDate: String,
@@ -207,7 +218,11 @@ object TransportPrices {
                 val s = busSetsRaw[d] as? JMap ?: return@mapNotNull null
                 val sd = setDates(s)
                 if (sd.travelDate.isEmpty()) return@mapNotNull null
-                BusSet(d, sd.travelDate, sd.fetchedAt, sd.fetchedFrom, sd.fetchedTo, (s["total"] as? Double)?.toInt() ?: 0, originsOf(s["origins"]))
+                BusSet(
+                    d, sd.travelDate, sd.fetchedAt, sd.fetchedFrom, sd.fetchedTo,
+                    (s["total"] as? Double)?.toInt() ?: 0, originsOf(s["origins"]),
+                    complete = s["complete"] as? Boolean,
+                )
             }
             if (busSets.isEmpty() && trainOrigins.isEmpty()) return null
             // The default bus set is the NEWEST travel date, not the first in `dates` (main, 20 Dec): the picker
