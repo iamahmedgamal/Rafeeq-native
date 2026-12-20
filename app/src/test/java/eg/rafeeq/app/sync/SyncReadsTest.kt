@@ -169,7 +169,8 @@ class SyncReadsTest {
         assertEquals(1, backend.metaReads)
         assertEquals("no index: every document is read once, exactly as before", SyncDocs.ALL.size, backend.downloads)
         // One write for the whole index, not one per document: the index is an envelope like every other document,
-        // so a per-document write would cost nine writes and nine rule checks for the same information.
+        // so a per-document write would cost one write and one rule check per document in SyncDocs.ALL for the same
+        // information.
         assertEquals("the index is built in one write so the next pass costs one read", 1, backend.metaWrites)
         assertEquals(SyncDocs.ALL.toSet(), backend.lastStamps?.keys)
     }

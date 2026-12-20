@@ -124,7 +124,8 @@ class SyncEngine(
             outcomes[docId] = syncDoc(docId, uid, remoteStamps?.get(docId), stamps)
         }
         // Written when the account has no index at all, even if this pass had nothing to add: an index is what makes
-        // the next pass one read instead of nine, and a new account that only ever reads would otherwise never get one.
+        // the next pass one read instead of one read per document in SyncDocs.ALL, and a new account that only ever
+        // reads would otherwise never get one.
         if (remoteStamps == null || stamps != remoteStamps) {
             runCatching { backend.writeMeta(stamps, uid) }
         }

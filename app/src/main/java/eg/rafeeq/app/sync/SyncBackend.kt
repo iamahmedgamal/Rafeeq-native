@@ -30,9 +30,10 @@ interface SyncBackend {
 
     /**
      * One small document that says when each sync document last changed, or null when it cannot be read.
-     * A pass reads this once instead of reading all nine documents (main, 20 Dec: nine reads every fifteen
-     * minutes for every open app was ~43k reads a day on its own). Null means "no index" — the pass then reads
-     * every document once, exactly as before, and writes the index at the end.
+     * A pass reads this once instead of reading every document, so the saving is [SyncDocs.ALL].size reads per pass -
+     * the list's own size, not a number typed here: this comment said "nine" for a day after the list became seven.
+     * Null means "no index" - the pass then reads every document once, exactly as before, and writes the index at the
+     * end.
      */
     suspend fun meta(expectedUid: String): Map<String, Long>? = null
 
