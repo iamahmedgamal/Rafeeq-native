@@ -637,3 +637,6 @@ app/src/main/java/eg/rafeeq/app/ui/theme/Theme.kt  # LocalHostActivity: النا
 app/src/main/java/eg/rafeeq/app/tutorial/PermsGate.kt  # نفس المصدر للأكتيفيتي
 app/src/main/java/eg/rafeeq/app/MainActivity.kt  # بيوفّر LocalHostActivity
 scripts/widgets-proof.sh  # x36 بيستخدم products_sheet بدل نسخة تالتة من التنقّل
+app/src/main/assets/data/terminals.json  # باتشين وكيل النقل: 196←248 محطة مربوطة، و629←1165 line id (build-check أخضر على patch-check-terminals)
+docs/data/terminals-microbus-merge-2026-12-20.json  # سجل الدمج اللي الوكيل أنتجه
+scripts/apply-microbus-merge.py  # السكربت اللي طبّق الدمج
