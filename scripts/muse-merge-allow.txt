@@ -798,3 +798,5 @@ app/src/main/java/eg/rafeeq/app/profile/NotifSheet.kt  # نفس الديفولت
 app/src/main/java/eg/rafeeq/app/notif/PrayerScheduler.kt  # نفس الديفولت في الجدولة
 app/src/main/java/eg/rafeeq/app/i18n/TransitServicesChrome.kt  # «غير مؤكد» اتشالت من الشريحة — «مفيش سعر مقروء»
 app/src/test/java/eg/rafeeq/app/profile/AdhanDefaultTest.kt  # تستات الديفولت والاختيار المحفوظ
+app/src/test/resources/notif_cases.json  # الديفولت الجديد (صامت) + مفتاح الشريحة الجديد
+app/src/test/resources/i18n/transitservices-keys.txt  # الديفولت الجديد (صامت) + مفتاح الشريحة الجديد
