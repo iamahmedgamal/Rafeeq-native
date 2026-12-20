@@ -185,10 +185,12 @@ private fun StationStop(name: String, colour: Color, interchange: Boolean, onCli
             fontSize = 12.sp,
             lineHeight = 15.sp,
             textAlign = TextAlign.Center,
-            // Muse, 20 Dec: an interchange is read by the ring, and a station carries the colour of the line it is
-            // drawn on — «الجيزة» was a red ring beside a green name, two colours for one station. Both now take
-            // the line's own colour; the ring alone says «interchange».
-            color = colour,
+            // Muse, 20 Dec: the ring carries «interchange», one meaning in one colour — the brand green that used
+            // to mark interchange names is gone. The NAME stays in the standard ink, though, because the line
+            // colours do not carry text: measured against the mint wash (#E8F4F1) line 1 is 4.59:1, line 2
+            // 4.29:1, line 3 3.73:1 and line 4 2.83:1, so three of the four fail 4.5:1 at this 12sp bold size.
+            // The ring keeps the line's colour and passes on the bar; the label stays readable.
+            color = p.nile,
             fontWeight = if (interchange) FontWeight.Bold else FontWeight.Medium,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
