@@ -282,7 +282,10 @@ class SyncEngine(
                 SyncAction.FAILED
             }
         }
-        if (remote.updatedAt > state.localUpdatedAt &&
+        // `>=` on purpose: at an equal timestamp the account wins. A shape that does not merge per key - homeOrder and
+        // chats are one ordered list and one list of conversations - is decided entirely by this comparison, so with a
+        // strict `>` a tie let this phone upload its own list over the other device's and lose it silently.
+        if (remote.updatedAt >= state.localUpdatedAt &&
             remote.updatedAt > state.lastDownloadedAt &&
             sha256Hex(remote.payload) != localHash
         ) {
@@ -294,7 +297,8 @@ class SyncEngine(
                 SyncAction.FAILED
             }
         }
-        if (state.lastUploadedHash != localHash && state.localUpdatedAt >= remote.updatedAt) {
+        // And the strict side here: this phone uploads only when it is genuinely newer than the account.
+        if (state.lastUploadedHash != localHash && state.localUpdatedAt > remote.updatedAt) {
             return if (upload(docId, localPayload, uid, stamps)) {
                 markUploaded(docId, localHash)
                 SyncAction.UPLOADED
@@ -326,6 +330,10 @@ class SyncEngine(
             // Could not read it, so it must not be written: that write is exactly the silent delete this guards against.
             return null
         } ?: return localPayload
+        // A document this build cannot read is not a document it may write over. The download path already refuses a
+        // foreign schema; without the same check here, the upload path merged into one and wrote it back in this
+        // build's shape, dropping every field the newer schema carries.
+        if (remote.schemaVersion != SyncDocs.SCHEMA_VERSION) return null
         if (!SyncMerge.isMergeable(localPayload) || !SyncMerge.isMergeable(remote.payload)) return localPayload
         val merged = SyncMerge.merge(
             docId,

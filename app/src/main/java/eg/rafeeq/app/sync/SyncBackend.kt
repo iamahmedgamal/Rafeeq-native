@@ -115,10 +115,6 @@ class FirestoreSyncBackend(
 
     /**
      * The document as the account holds it, or null when it does not exist. A read that fails throws instead of
-     * returning null: "absent" and "could not read" must never look the same to a caller that is about to write.
-     */
-    /**
-     * The document as the account holds it, or null when it does not exist. A read that fails throws instead of
      * returning null: a caller about to write must be able to tell "nothing there yet" from "could not read", because
      * writing over a document it could not read is how the other device's keys disappear.
      */

@@ -195,6 +195,18 @@ object ProfileLane : LaneEntry {
             }
             override fun signOut() {
                 scope.launch {
+                    // Up before out. Everything this phone holds is deleted by the wipe below, and once the session is
+                    // gone the account's copy is out of reach - so a pass that did not finish takes the only copy with
+                    // it. The pass runs first; a document that could not be written stops the sign-out and says so,
+                    // and the data stays where it is.
+                    val engine = eg.rafeeq.app.sync.SyncBootstrap.current()
+                    if (engine != null) {
+                        val report = try { engine.syncNow() } catch (e: Exception) { null }
+                        if (!eg.rafeeq.app.sync.SignOutGate.allowed(report)) {
+                            gErr = LanesChrome.tr("مقدرناش نرفع اللي على الموبايل لحسابك. جرّب تاني، وبياناتك زي ما هي.")
+                            return@launch
+                        }
+                    }
                     services.auth.signOut()
                     // The session's data goes with the session: assistant conversations, tickets, family records,
                     // expenses, goals, budget. The vault stays, because its documents are sealed with a PIN only
