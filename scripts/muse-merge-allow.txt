@@ -714,3 +714,4 @@ app/src/main/java/eg/rafeeq/app/transit/TransportPriceBatch.kt  # حارس total
 scripts/widgets-proof.sh  # d1b: استنى ٣ ثواني قبل لقطة ورقة المحطة — اللقطة كانت في نص أنيميشن الفتح فالعنوان طلع مقصوص
 app/src/test/java/eg/rafeeq/app/transit/TransportPriceBatchTest.kt  # مفتاح اللقطة بيتقاس على مفتاح ثابت في الفهرس ("buses") مش على يوم سفر خرج من الباندل
 scripts/widgets-proof.sh  # pickhub: مرحلة بتفتح منتقي محطة الهَب وتضغط الصف بنصه — لإثبات هل بيطبّق الاختيار ولا لأ
+app/src/main/java/eg/rafeeq/trains/TrainsScreens.kt  # ورقة المحطة: العنوان مقصوص عند حدّ الورقة العلوي — padding علوي، والقايمة بتاخد الباقي بدل ما تزقّ الهيدر برّه

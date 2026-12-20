@@ -1004,7 +1004,14 @@ fun StationPickerRow(label: String, station: EnrStation?, onPick: (EnrStation) -
         // row is a 52dp target, and the whole catalogue is reachable — no take(8), no «كمّل الكتابة عشان تضيّق».
         if (expanded) {
             ModalBottomSheet(onDismissRequest = { expanded = false; query = "" }) {
-                Column(Modifier.fillMaxWidth().padding(horizontal = RafeeqSpacing.md)) {
+                // The title was cut by the sheet's own top edge (screens 420e7154 and d7a2ce0b, both shots): the
+                // Column started at the sheet's first row, so «محطة القيام» sat on the rounded edge with its top
+                // clipped. A title is not something that gets cut - it gets top padding, and the list takes the
+                // height that is left instead of pushing the header off the sheet.
+                Column(
+                    Modifier.fillMaxWidth().fillMaxHeight(0.92f)
+                        .padding(horizontal = RafeeqSpacing.md).padding(top = RafeeqSpacing.lg),
+                ) {
                     Text(
                         label,
                         fontSize = RafeeqType.title,
@@ -1045,7 +1052,7 @@ fun StationPickerRow(label: String, station: EnrStation?, onPick: (EnrStation) -
                             modifier = Modifier.padding(horizontal = RafeeqSpacing.sm),
                         )
                     } else {
-                        LazyColumn(Modifier.fillMaxWidth().heightIn(max = 520.dp)) {
+                        LazyColumn(Modifier.fillMaxWidth().weight(1f, fill = false)) {
                             items(matches, key = { it.id }) { candidate ->
                                 val isSelected = candidate.id == station?.id
                                 Row(
