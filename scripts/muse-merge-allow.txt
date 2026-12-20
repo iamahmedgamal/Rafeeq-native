@@ -932,3 +932,4 @@ app/src/main/java/eg/rafeeq/app/profile/ServiceSourcesSheet.kt  # جولة ال�
 app/src/main/java/eg/rafeeq/app/community/ui/CommunityFeedScreen.kt  # جولة الحشو (٣): سبب داخلي في الحالة الفاضية («خادم رفيق مش متاح في النسخة دي») — العنوان كفاية
 app/src/main/java/eg/rafeeq/app/assistant/ui/AskRafeeqSheet.kt  # جولة الحشو (٣): سطر «أي سؤال بتسأله هنا بيتحفظ…» بيكرّر سطر الحفظ اللي تحت المحادثات في نفس الشاشة
 app/src/main/java/eg/rafeeq/trains/TrainsScreens.kt  # جولة الحشو (٣): «اختار محطة القيام ومحطة النزول ويوم السفر.» بيشرح التلات خانات اللي تحته
+app/src/main/java/eg/rafeeq/app/community/ui/CommunityGuest.kt  # جولة الحشو (٣): «المشاركات والتعليقات للأعضاء المسجّلين بس.» بيكرّر العنوان «سجّل دخولك عشان تشوف مشاركات المجتمع وتشارك» — العنوان أقوى وبيقول المطلوب (main، 20 Dec)

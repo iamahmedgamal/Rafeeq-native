@@ -81,12 +81,6 @@ fun CommunityGuest(signInBusy: Boolean, onSignIn: () -> Unit) {
                     fontSize = RafeeqType.body, fontWeight = FontWeight.Bold,
                     textAlign = TextAlign.Center, color = p.onCardText,
                 )
-                Text(
-                    CommunityGate.SIGN_IN_HINT,
-                    fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
-                    textAlign = TextAlign.Center, color = p.mutedText,
-                    modifier = Modifier.widthIn(max = 320.dp),
-                )
                 RfButton(
                     CommunityGate.SIGN_IN_BUTTON,
                     { if (!signInBusy) onSignIn() },
