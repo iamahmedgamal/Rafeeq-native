@@ -298,7 +298,7 @@ object ProTravelChrome {
         // 18 Dec 2026: staging keys merged over remote (union; remote values kept for shared keys).
         "أوفر {percent}٪" to "Save {percent}%",
         "يعادل {amount} ج.م شهريًا" to "≈ {amount} EGP/month",
-        "يعادل ${amount} شهريًا" to "≈ ${amount}/month",
+        "يعادل \${amount} شهريًا" to "≈ \${amount}/month",
         // 18 Dec 2026: local review keys missing from remote, merged over remote base.
         "جاري تحميل الباقات..." to "Loading plans...",
     )

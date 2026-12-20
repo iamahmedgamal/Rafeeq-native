@@ -219,7 +219,7 @@ fun ManualProBlock(
                                 val paypal = methodId?.contains("paypal", true) == true && pl.amountUsd > 0
                                 val perMonth = if (paypal) pl.amountUsd / pl.months else pl.amount / pl.months
                                 Text(
-                                    if (paypal) ProTravelChrome.tr("يعادل ${amount} شهريًا", mapOf("amount" to String.format(java.util.Locale.US, "%.2f", perMonth)))
+                                    if (paypal) ProTravelChrome.tr("يعادل \${amount} شهريًا", mapOf("amount" to String.format(java.util.Locale.US, "%.2f", perMonth)))
                                     else ProTravelChrome.tr("يعادل {amount} ج.م شهريًا", mapOf("amount" to String.format(java.util.Locale.US, "%.2f", perMonth))),
                                     fontSize = RafeeqType.caption, color = mpMuted(),
                                 )
