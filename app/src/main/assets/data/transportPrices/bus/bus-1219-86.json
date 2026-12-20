@@ -1,0 +1,282 @@
+[
+ {
+  "id": "gobus-27-3-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Nasr City, Go Bus station",
+  "destination": "Rowisat",
+  "originAr": "مدينة نصر, محطة جوباص",
+  "destinationAr": "الرويسات",
+  "stopsAr": [
+   "مدينة نصر, محطة جوباص",
+   "الرويسات"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "06:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=27&to=3&tripDate=19%2F12%2F2026",
+  "startFrom": 720,
+  "departureCount": 1,
+  "seatsAvailable": 2
+ },
+ {
+  "id": "gobus-27-10099-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Nasr City, Go Bus station",
+  "destination": "EL Dabaa",
+  "originAr": "مدينة نصر, محطة جوباص",
+  "destinationAr": "الضبعة",
+  "stopsAr": [
+   "مدينة نصر, محطة جوباص",
+   "الضبعة"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "05:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=27&to=10099&tripDate=19%2F12%2F2026",
+  "startFrom": 550,
+  "departureCount": 8,
+  "seatsAvailable": 12
+ },
+ {
+  "id": "gobus-27-10099-GoMiniPlus-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Nasr City, Go Bus station",
+  "destination": "EL Dabaa",
+  "originAr": "مدينة نصر, محطة جوباص",
+  "destinationAr": "الضبعة",
+  "stopsAr": [
+   "مدينة نصر, محطة جوباص",
+   "الضبعة"
+  ],
+  "serviceClass": "GoMiniPlus",
+  "earliestDeparture": "01:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=27&to=10099&tripDate=19%2F12%2F2026",
+  "startFrom": 540,
+  "departureCount": 3,
+  "seatsAvailable": 11
+ },
+ {
+  "id": "gobus-27-30-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Nasr City, Go Bus station",
+  "destination": "Mansoura, Army St",
+  "originAr": "مدينة نصر, محطة جوباص",
+  "destinationAr": "المنصورة ، شارع الجيش",
+  "stopsAr": [
+   "مدينة نصر, محطة جوباص",
+   "المنصورة ، شارع الجيش"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "06:35",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=27&to=30&tripDate=19%2F12%2F2026",
+  "startFrom": 300,
+  "departureCount": 2,
+  "seatsAvailable": 13
+ },
+ {
+  "id": "gobus-27-30-GoMini-Tawfeer-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Nasr City, Go Bus station",
+  "destination": "Mansoura, Army St",
+  "originAr": "مدينة نصر, محطة جوباص",
+  "destinationAr": "المنصورة ، شارع الجيش",
+  "stopsAr": [
+   "مدينة نصر, محطة جوباص",
+   "المنصورة ، شارع الجيش"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "earliestDeparture": "10:15",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=27&to=30&tripDate=19%2F12%2F2026",
+  "startFrom": 290,
+  "departureCount": 7,
+  "seatsAvailable": 14
+ },
+ {
+  "id": "gobus-27-7-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Nasr City, Go Bus station",
+  "destination": "El Gouna Gate",
+  "originAr": "مدينة نصر, محطة جوباص",
+  "destinationAr": "بوابه الجونة",
+  "stopsAr": [
+   "مدينة نصر, محطة جوباص",
+   "بوابه الجونة"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "02:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=27&to=7&tripDate=19%2F12%2F2026",
+  "startFrom": 770,
+  "departureCount": 2,
+  "seatsAvailable": 13
+ },
+ {
+  "id": "gobus-27-378-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Nasr City, Go Bus station",
+  "destination": "Port Said, Downtown",
+  "originAr": "مدينة نصر, محطة جوباص",
+  "destinationAr": "بورسعيد, وسط البلد",
+  "stopsAr": [
+   "مدينة نصر, محطة جوباص",
+   "بورسعيد, وسط البلد"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "01:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=27&to=378&tripDate=19%2F12%2F2026",
+  "startFrom": 360,
+  "departureCount": 9,
+  "seatsAvailable": 14
+ },
+ {
+  "id": "gobus-27-64-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Nasr City, Go Bus station",
+  "destination": "Smouha",
+  "originAr": "مدينة نصر, محطة جوباص",
+  "destinationAr": "سيدى جابر, سموحة",
+  "stopsAr": [
+   "مدينة نصر, محطة جوباص",
+   "سيدى جابر, سموحة"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "07:45",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=27&to=64&tripDate=19%2F12%2F2026",
+  "startFrom": 390,
+  "departureCount": 4,
+  "seatsAvailable": 13
+ },
+ {
+  "id": "gobus-27-64-GoMini-Tawfeer-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Nasr City, Go Bus station",
+  "destination": "Smouha",
+  "originAr": "مدينة نصر, محطة جوباص",
+  "destinationAr": "سيدى جابر, سموحة",
+  "stopsAr": [
+   "مدينة نصر, محطة جوباص",
+   "سيدى جابر, سموحة"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "earliestDeparture": "19:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=27&to=64&tripDate=19%2F12%2F2026",
+  "startFrom": 380,
+  "departureCount": 1,
+  "seatsAvailable": 14
+ },
+ {
+  "id": "gobus-27-1-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Nasr City, Go Bus station",
+  "destination": "Go Bus Station, Nasr Road",
+  "originAr": "مدينة نصر, محطة جوباص",
+  "destinationAr": "محطة جوباص - طريق النصر",
+  "stopsAr": [
+   "مدينة نصر, محطة جوباص",
+   "محطة جوباص - طريق النصر"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "02:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=27&to=1&tripDate=19%2F12%2F2026",
+  "startFrom": 770,
+  "departureCount": 2,
+  "seatsAvailable": 13
+ },
+ {
+  "id": "gobus-27-51-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Nasr City, Go Bus station",
+  "destination": "Sharm El-Sheikh Station",
+  "originAr": "مدينة نصر, محطة جوباص",
+  "destinationAr": "محطة شرم الشيخ",
+  "stopsAr": [
+   "مدينة نصر, محطة جوباص",
+   "محطة شرم الشيخ"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "06:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=27&to=51&tripDate=19%2F12%2F2026",
+  "startFrom": 720,
+  "departureCount": 1,
+  "seatsAvailable": 2
+ },
+ {
+  "id": "gobus-27-68-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Nasr City, Go Bus station",
+  "destination": "Marsa Matrouh Main Office",
+  "originAr": "مدينة نصر, محطة جوباص",
+  "destinationAr": "مرسي مطروح  المكتب الرئيسي",
+  "stopsAr": [
+   "مدينة نصر, محطة جوباص",
+   "مرسي مطروح  المكتب الرئيسي"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "05:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=27&to=68&tripDate=19%2F12%2F2026",
+  "startFrom": 550,
+  "departureCount": 8,
+  "seatsAvailable": 12
+ },
+ {
+  "id": "gobus-27-68-GoMiniPlus-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Nasr City, Go Bus station",
+  "destination": "Marsa Matrouh Main Office",
+  "originAr": "مدينة نصر, محطة جوباص",
+  "destinationAr": "مرسي مطروح  المكتب الرئيسي",
+  "stopsAr": [
+   "مدينة نصر, محطة جوباص",
+   "مرسي مطروح  المكتب الرئيسي"
+  ],
+  "serviceClass": "GoMiniPlus",
+  "earliestDeparture": "01:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=27&to=68&tripDate=19%2F12%2F2026",
+  "startFrom": 540,
+  "departureCount": 3,
+  "seatsAvailable": 11
+ },
+ {
+  "id": "gobus-27-145-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Nasr City, Go Bus station",
+  "destination": "Miami, 45 St.",
+  "originAr": "مدينة نصر, محطة جوباص",
+  "destinationAr": "ميامى، ش٤٥",
+  "stopsAr": [
+   "مدينة نصر, محطة جوباص",
+   "ميامى، ش٤٥"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "20:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=27&to=145&tripDate=19%2F12%2F2026",
+  "startFrom": 405,
+  "departureCount": 1,
+  "seatsAvailable": 13
+ }
+]

@@ -1,0 +1,42 @@
+[
+ {
+  "id": "gobus-18-7-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Moharram Bek Bus Station",
+  "destination": "El Gouna Gate",
+  "originAr": "موقف محرم بك الجديد",
+  "destinationAr": "بوابه الجونة",
+  "stopsAr": [
+   "موقف محرم بك الجديد",
+   "بوابه الجونة"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "02:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=18&to=7&tripDate=19%2F12%2F2026",
+  "startFrom": 830,
+  "departureCount": 1,
+  "seatsAvailable": 9
+ },
+ {
+  "id": "gobus-18-1-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Moharram Bek Bus Station",
+  "destination": "Go Bus Station, Nasr Road",
+  "originAr": "موقف محرم بك الجديد",
+  "destinationAr": "محطة جوباص - طريق النصر",
+  "stopsAr": [
+   "موقف محرم بك الجديد",
+   "محطة جوباص - طريق النصر"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "02:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=18&to=1&tripDate=19%2F12%2F2026",
+  "startFrom": 830,
+  "departureCount": 1,
+  "seatsAvailable": 9
+ }
+]

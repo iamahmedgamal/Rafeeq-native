@@ -1,0 +1,122 @@
+[
+ {
+  "id": "gobus-76-146-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Kollali",
+  "destination": "Assiut, El Helaly",
+  "originAr": "القللي",
+  "destinationAr": "اسيوط, الهلالى",
+  "stopsAr": [
+   "القللي",
+   "اسيوط, الهلالى"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "00:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=76&to=146&tripDate=19%2F12%2F2026",
+  "startFrom": 390,
+  "departureCount": 9,
+  "seatsAvailable": 12
+ },
+ {
+  "id": "gobus-76-146-GoMini-Tawfeer-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Kollali",
+  "destination": "Assiut, El Helaly",
+  "originAr": "القللي",
+  "destinationAr": "اسيوط, الهلالى",
+  "stopsAr": [
+   "القللي",
+   "اسيوط, الهلالى"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "earliestDeparture": "09:15",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=76&to=146&tripDate=19%2F12%2F2026",
+  "startFrom": 440,
+  "departureCount": 1,
+  "seatsAvailable": 14
+ },
+ {
+  "id": "gobus-76-3-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Kollali",
+  "destination": "Rowisat",
+  "originAr": "القللي",
+  "destinationAr": "الرويسات",
+  "stopsAr": [
+   "القللي",
+   "الرويسات"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "22:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=76&to=3&tripDate=19%2F12%2F2026",
+  "startFrom": 720,
+  "departureCount": 1,
+  "seatsAvailable": 11
+ },
+ {
+  "id": "gobus-76-378-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Kollali",
+  "destination": "Port Said, Downtown",
+  "originAr": "القللي",
+  "destinationAr": "بورسعيد, وسط البلد",
+  "stopsAr": [
+   "القللي",
+   "بورسعيد, وسط البلد"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "08:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=76&to=378&tripDate=19%2F12%2F2026",
+  "startFrom": 360,
+  "departureCount": 2,
+  "seatsAvailable": 9
+ },
+ {
+  "id": "gobus-76-51-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Kollali",
+  "destination": "Sharm El-Sheikh Station",
+  "originAr": "القللي",
+  "destinationAr": "محطة شرم الشيخ",
+  "stopsAr": [
+   "القللي",
+   "محطة شرم الشيخ"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "22:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=76&to=51&tripDate=19%2F12%2F2026",
+  "startFrom": 720,
+  "departureCount": 1,
+  "seatsAvailable": 11
+ },
+ {
+  "id": "gobus-76-59-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Kollali",
+  "destination": "Nabq",
+  "originAr": "القللي",
+  "destinationAr": "نبق",
+  "stopsAr": [
+   "القللي",
+   "نبق"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "22:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=76&to=59&tripDate=19%2F12%2F2026",
+  "startFrom": 730,
+  "departureCount": 1,
+  "seatsAvailable": 11
+ }
+]

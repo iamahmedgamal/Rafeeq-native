@@ -1,0 +1,82 @@
+[
+ {
+  "id": "gobus-635-87-Super Go D-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "الكيلو 21",
+  "destination": "El-Tagamou El-Khames",
+  "originAr": "الكيلو 21",
+  "destinationAr": "التجمع الخامس",
+  "stopsAr": [
+   "الكيلو 21",
+   "التجمع الخامس"
+  ],
+  "serviceClass": "Super Go D",
+  "earliestDeparture": "11:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=635&to=87&tripDate=19%2F12%2F2026",
+  "startFrom": 310,
+  "departureCount": 2,
+  "seatsAvailable": 41
+ },
+ {
+  "id": "gobus-635-15-Super Go D-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "الكيلو 21",
+  "destination": "Giza",
+  "originAr": "الكيلو 21",
+  "destinationAr": "الجيزة",
+  "stopsAr": [
+   "الكيلو 21",
+   "الجيزة"
+  ],
+  "serviceClass": "Super Go D",
+  "earliestDeparture": "15:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=635&to=15&tripDate=19%2F12%2F2026",
+  "startFrom": 260,
+  "departureCount": 2,
+  "seatsAvailable": 48
+ },
+ {
+  "id": "gobus-635-8-Super Go D-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "الكيلو 21",
+  "destination": "Cairo | Tahrir",
+  "originAr": "الكيلو 21",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "الكيلو 21",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "Super Go D",
+  "earliestDeparture": "11:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=635&to=8&tripDate=19%2F12%2F2026",
+  "startFrom": 260,
+  "departureCount": 4,
+  "seatsAvailable": 41
+ },
+ {
+  "id": "gobus-635-27-Super Go D-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "الكيلو 21",
+  "destination": "NasrCity Station",
+  "originAr": "الكيلو 21",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "الكيلو 21",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "Super Go D",
+  "earliestDeparture": "01:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=635&to=27&tripDate=19%2F12%2F2026",
+  "startFrom": 260,
+  "departureCount": 5,
+  "seatsAvailable": 46
+ }
+]

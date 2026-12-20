@@ -657,3 +657,8 @@ app/src/main/assets/data/transportPrices.index.json  # رجعنا ٥ أيام: �
 app/src/test/java/eg/rafeeq/app/transit/TransportPricesTest.kt  # تثبيت الأيام الخمسة + السبب
 scripts/sync-prices-files.py  # بيفحص اليوم الجديد ببوابة الدفعة قبل ما يحمّله
 app/src/main/java/eg/rafeeq/trains/TrainsScreens.kt  # شيب الخريطة في صف اللابل + ٨dp قبله (بند ٢)
+app/src/main/assets/data/transportPrices.index.json  # أيام ١٩ و٢١ ديسمبر دخلوا الباندل (الويب نضّف أسماء الملفات، والبوابة قبلتهم) + نصوص meta على ٧ أيام
+app/src/main/assets/data/transportPrices/bus/bus-1219-*.json  # ١٠٣ ملفات أصل ليوم ١٩ ديسمبر، عدد صفوف كل ملف مطابق للموعود في الفهرس
+app/src/main/assets/data/transportPrices/bus/bus-1221-*.json  # ٩٦ ملف أصل ليوم ٢١ ديسمبر، عدد صفوف كل ملف مطابق للموعود في الفهرس
+scripts/sync-prices-files.py  # اليوم الجديد بيتحمّل مع ملفاته ويتحقق من صفوفها، والحكم بيتنقل بس من نفس القراءة، والقائمة بتضم الأيام المحمولة بس
+app/src/test/java/eg/rafeeq/app/transit/TransportPricesTest.kt  # التثبيت اتحرك مع البيانات (٧ أيام) + حارس إن كل يوم محمول ملفاته موجودة، والافتراضي بقى بالقاعدة مش بتاريخ ثابت

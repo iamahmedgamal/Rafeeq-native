@@ -1,0 +1,262 @@
+[
+ {
+  "id": "superjet-120-6-5stars-2026-12-19",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "المنيا",
+  "destination": "الجيزة",
+  "originAr": "المنيا",
+  "destinationAr": "الجيزة",
+  "stopsAr": [
+   "المنيا",
+   "الجيزة"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "01:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=120&station_to_id=6&date=2026-12-19",
+  "startFrom": 225,
+  "departureCount": 10,
+  "seatsAvailable": 41
+ },
+ {
+  "id": "gobus-104-98-Elite Business Class M-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "El-Minya GoBus",
+  "destination": "Sixth of october",
+  "originAr": "المنيا",
+  "destinationAr": "السادس من اكتوبر",
+  "stopsAr": [
+   "المنيا",
+   "السادس من اكتوبر"
+  ],
+  "serviceClass": "Elite Business Class M",
+  "earliestDeparture": "05:45",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=104&to=98&tripDate=19%2F12%2F2026",
+  "startFrom": 350,
+  "departureCount": 2,
+  "seatsAvailable": 35
+ },
+ {
+  "id": "gobus-104-98-Super Go D-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "El-Minya GoBus",
+  "destination": "Sixth of october",
+  "originAr": "المنيا",
+  "destinationAr": "السادس من اكتوبر",
+  "stopsAr": [
+   "المنيا",
+   "السادس من اكتوبر"
+  ],
+  "serviceClass": "Super Go D",
+  "earliestDeparture": "02:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=104&to=98&tripDate=19%2F12%2F2026",
+  "startFrom": 300,
+  "departureCount": 3,
+  "seatsAvailable": 42
+ },
+ {
+  "id": "superjet-120-18-5stars-2026-12-19",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "المنيا",
+  "destination": "الغردقة",
+  "originAr": "المنيا",
+  "destinationAr": "الغردقة",
+  "stopsAr": [
+   "المنيا",
+   "الغردقة"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "23:15",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=120&station_to_id=18&date=2026-12-19",
+  "startFrom": 350,
+  "departureCount": 1,
+  "seatsAvailable": 47
+ },
+ {
+  "id": "superjet-120-3-5stars-2026-12-19",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "المنيا",
+  "destination": "رمسيس",
+  "originAr": "المنيا",
+  "destinationAr": "رمسيس",
+  "stopsAr": [
+   "المنيا",
+   "رمسيس"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "01:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=120&station_to_id=3&date=2026-12-19",
+  "startFrom": 225,
+  "departureCount": 10,
+  "seatsAvailable": 41
+ },
+ {
+  "id": "superjet-120-174-5stars-2026-12-19",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "المنيا",
+  "destination": "سفاجا",
+  "originAr": "المنيا",
+  "destinationAr": "سفاجا",
+  "stopsAr": [
+   "المنيا",
+   "سفاجا"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "23:15",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=120&station_to_id=174&date=2026-12-19",
+  "startFrom": 275,
+  "departureCount": 1,
+  "seatsAvailable": 47
+ },
+ {
+  "id": "gobus-104-8-Elite Business Class M-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "El-Minya GoBus",
+  "destination": "Cairo | Tahrir",
+  "originAr": "المنيا",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "المنيا",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "Elite Business Class M",
+  "earliestDeparture": "15:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=104&to=8&tripDate=19%2F12%2F2026",
+  "startFrom": 350,
+  "departureCount": 1,
+  "seatsAvailable": 32
+ },
+ {
+  "id": "gobus-104-8-Super Go D-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "El-Minya GoBus",
+  "destination": "Cairo | Tahrir",
+  "originAr": "المنيا",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "المنيا",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "Super Go D",
+  "earliestDeparture": "11:45",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=104&to=8&tripDate=19%2F12%2F2026",
+  "startFrom": 300,
+  "departureCount": 2,
+  "seatsAvailable": 44
+ },
+ {
+  "id": "superjet-120-188-5stars-2026-12-19",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "المنيا",
+  "destination": "عدلي منصور",
+  "originAr": "المنيا",
+  "destinationAr": "عدلي منصور",
+  "stopsAr": [
+   "المنيا",
+   "عدلي منصور"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "01:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=120&station_to_id=188&date=2026-12-19",
+  "startFrom": 225,
+  "departureCount": 10,
+  "seatsAvailable": 41
+ },
+ {
+  "id": "superjet-120-7-5stars-2026-12-19",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "المنيا",
+  "destination": "محرم بك",
+  "originAr": "المنيا",
+  "destinationAr": "محرم بك",
+  "stopsAr": [
+   "المنيا",
+   "محرم بك"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "23:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=120&station_to_id=7&date=2026-12-19",
+  "startFrom": 370,
+  "departureCount": 1,
+  "seatsAvailable": 46
+ },
+ {
+  "id": "gobus-104-27-Elite Business Class M-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "El-Minya GoBus",
+  "destination": "NasrCity Station",
+  "originAr": "المنيا",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "المنيا",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "Elite Business Class M",
+  "earliestDeparture": "05:45",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=104&to=27&tripDate=19%2F12%2F2026",
+  "startFrom": 350,
+  "departureCount": 2,
+  "seatsAvailable": 35
+ },
+ {
+  "id": "gobus-104-27-Super Go D-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "El-Minya GoBus",
+  "destination": "NasrCity Station",
+  "originAr": "المنيا",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "المنيا",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "Super Go D",
+  "earliestDeparture": "11:45",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=104&to=27&tripDate=19%2F12%2F2026",
+  "startFrom": 300,
+  "departureCount": 2,
+  "seatsAvailable": 44
+ },
+ {
+  "id": "superjet-120-144-5stars-2026-12-19",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "المنيا",
+  "destination": "نادي السكة",
+  "originAr": "المنيا",
+  "destinationAr": "نادي السكة",
+  "stopsAr": [
+   "المنيا",
+   "نادي السكة"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "01:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=120&station_to_id=144&date=2026-12-19",
+  "startFrom": 225,
+  "departureCount": 10,
+  "seatsAvailable": 41
+ }
+]

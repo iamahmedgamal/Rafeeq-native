@@ -1,0 +1,502 @@
+[
+ {
+  "id": "gobus-51-87-Aero First Class-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Sharm El-Sheikh Station",
+  "destination": "The 5th Settlement, Air Force Hospital",
+  "originAr": "محطة جوباص شرم",
+  "destinationAr": "التجمع الخامس",
+  "stopsAr": [
+   "محطة جوباص شرم",
+   "التجمع الخامس"
+  ],
+  "serviceClass": "Aero First Class",
+  "earliestDeparture": "16:45",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=51&to=87&tripDate=19%2F12%2F2026",
+  "startFrom": 1000,
+  "departureCount": 1,
+  "seatsAvailable": 27
+ },
+ {
+  "id": "gobus-51-87-Business Class DD-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Sharm El-Sheikh Station",
+  "destination": "The 5th Settlement, Air Force Hospital",
+  "originAr": "محطة جوباص شرم",
+  "destinationAr": "التجمع الخامس",
+  "stopsAr": [
+   "محطة جوباص شرم",
+   "التجمع الخامس"
+  ],
+  "serviceClass": "Business Class DD",
+  "earliestDeparture": "13:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=51&to=87&tripDate=19%2F12%2F2026",
+  "startFrom": 750,
+  "departureCount": 1,
+  "seatsAvailable": 40
+ },
+ {
+  "id": "gobus-51-87-Elite Business Class M-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Sharm El-Sheikh Station",
+  "destination": "The 5th Settlement, Air Force Hospital",
+  "originAr": "محطة جوباص شرم",
+  "destinationAr": "التجمع الخامس",
+  "stopsAr": [
+   "محطة جوباص شرم",
+   "التجمع الخامس"
+  ],
+  "serviceClass": "Elite Business Class M",
+  "earliestDeparture": "01:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=51&to=87&tripDate=19%2F12%2F2026",
+  "startFrom": 900,
+  "departureCount": 1,
+  "seatsAvailable": 7
+ },
+ {
+  "id": "gobus-51-87-Royal-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Sharm El-Sheikh Station",
+  "destination": "The 5th Settlement, Air Force Hospital",
+  "originAr": "محطة جوباص شرم",
+  "destinationAr": "التجمع الخامس",
+  "stopsAr": [
+   "محطة جوباص شرم",
+   "التجمع الخامس"
+  ],
+  "serviceClass": "Royal",
+  "earliestDeparture": "11:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=51&to=87&tripDate=19%2F12%2F2026",
+  "startFrom": 1000,
+  "departureCount": 1,
+  "seatsAvailable": 14
+ },
+ {
+  "id": "gobus-51-87-Super Go D-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Sharm El-Sheikh Station",
+  "destination": "The 5th Settlement, Air Force Hospital",
+  "originAr": "محطة جوباص شرم",
+  "destinationAr": "التجمع الخامس",
+  "stopsAr": [
+   "محطة جوباص شرم",
+   "التجمع الخامس"
+  ],
+  "serviceClass": "Super Go D",
+  "earliestDeparture": "21:31",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=51&to=87&tripDate=19%2F12%2F2026",
+  "startFrom": 550,
+  "departureCount": 2,
+  "seatsAvailable": 46
+ },
+ {
+  "id": "gobus-51-15-Super Go D-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Sharm El-Sheikh Station",
+  "destination": "Giza",
+  "originAr": "محطة جوباص شرم",
+  "destinationAr": "الجيزة",
+  "stopsAr": [
+   "محطة جوباص شرم",
+   "الجيزة"
+  ],
+  "serviceClass": "Super Go D",
+  "earliestDeparture": "00:45",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=51&to=15&tripDate=19%2F12%2F2026",
+  "startFrom": 550,
+  "departureCount": 3,
+  "seatsAvailable": 39
+ },
+ {
+  "id": "gobus-51-98-Business Class DD-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Sharm Gobus Station",
+  "destination": "Sixth of october",
+  "originAr": "محطة جوباص شرم",
+  "destinationAr": "السادس من اكتوبر",
+  "stopsAr": [
+   "محطة جوباص شرم",
+   "السادس من اكتوبر"
+  ],
+  "serviceClass": "Business Class DD",
+  "earliestDeparture": "14:15",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=51&to=98&tripDate=19%2F12%2F2026",
+  "startFrom": 750,
+  "departureCount": 1,
+  "seatsAvailable": 49
+ },
+ {
+  "id": "gobus-51-635-Super Go D-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Sharm Gobus Station",
+  "destination": "الكيلو 21",
+  "originAr": "محطة جوباص شرم",
+  "destinationAr": "الكيلو 21",
+  "stopsAr": [
+   "محطة جوباص شرم",
+   "الكيلو 21"
+  ],
+  "serviceClass": "Super Go D",
+  "earliestDeparture": "21:01",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=51&to=635&tripDate=19%2F12%2F2026",
+  "startFrom": 750,
+  "departureCount": 1,
+  "seatsAvailable": 56
+ },
+ {
+  "id": "gobus-51-626-Super Go D-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Sharm El-Sheikh Station",
+  "destination": "Gesr Al Suez",
+  "originAr": "محطة جوباص شرم",
+  "destinationAr": "جسر السويس",
+  "stopsAr": [
+   "محطة جوباص شرم",
+   "جسر السويس"
+  ],
+  "serviceClass": "Super Go D",
+  "earliestDeparture": "13:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=51&to=626&tripDate=19%2F12%2F2026",
+  "startFrom": 550,
+  "departureCount": 1,
+  "seatsAvailable": 38
+ },
+ {
+  "id": "gobus-51-40-Business Class DD-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Sharm Gobus Station",
+  "destination": "Dahab",
+  "originAr": "محطة جوباص شرم",
+  "destinationAr": "دهب",
+  "stopsAr": [
+   "محطة جوباص شرم",
+   "دهب"
+  ],
+  "serviceClass": "Business Class DD",
+  "earliestDeparture": "07:15",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=51&to=40&tripDate=19%2F12%2F2026",
+  "startFrom": 330,
+  "departureCount": 2,
+  "seatsAvailable": 56
+ },
+ {
+  "id": "gobus-51-40-Elite Business Class M-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Sharm Gobus Station",
+  "destination": "Dahab",
+  "originAr": "محطة جوباص شرم",
+  "destinationAr": "دهب",
+  "stopsAr": [
+   "محطة جوباص شرم",
+   "دهب"
+  ],
+  "serviceClass": "Elite Business Class M",
+  "earliestDeparture": "08:05",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=51&to=40&tripDate=19%2F12%2F2026",
+  "startFrom": 330,
+  "departureCount": 3,
+  "seatsAvailable": 22
+ },
+ {
+  "id": "gobus-51-40-Super Go D-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Sharm Gobus Station",
+  "destination": "Dahab",
+  "originAr": "محطة جوباص شرم",
+  "destinationAr": "دهب",
+  "stopsAr": [
+   "محطة جوباص شرم",
+   "دهب"
+  ],
+  "serviceClass": "Super Go D",
+  "earliestDeparture": "00:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=51&to=40&tripDate=19%2F12%2F2026",
+  "startFrom": 220,
+  "departureCount": 4,
+  "seatsAvailable": 61
+ },
+ {
+  "id": "gobus-51-47-Super Go D-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Sharm Gobus Station",
+  "destination": "Ras Sedr",
+  "originAr": "محطة جوباص شرم",
+  "destinationAr": "راس سدر",
+  "stopsAr": [
+   "محطة جوباص شرم",
+   "راس سدر"
+  ],
+  "serviceClass": "Super Go D",
+  "earliestDeparture": "00:45",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=51&to=47&tripDate=19%2F12%2F2026",
+  "startFrom": 385,
+  "departureCount": 6,
+  "seatsAvailable": 39
+ },
+ {
+  "id": "gobus-51-8-Aero First Class-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Sharm El-Sheikh Station",
+  "destination": "Abdel-Moneim Reyad Squer, ( Tahrir )",
+  "originAr": "محطة جوباص شرم",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "محطة جوباص شرم",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "Aero First Class",
+  "earliestDeparture": "16:45",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=51&to=8&tripDate=19%2F12%2F2026",
+  "startFrom": 1000,
+  "departureCount": 1,
+  "seatsAvailable": 27
+ },
+ {
+  "id": "gobus-51-8-Business Class DD-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Sharm El-Sheikh Station",
+  "destination": "Abdel-Moneim Reyad Squer, ( Tahrir )",
+  "originAr": "محطة جوباص شرم",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "محطة جوباص شرم",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "Business Class DD",
+  "earliestDeparture": "03:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=51&to=8&tripDate=19%2F12%2F2026",
+  "startFrom": 750,
+  "departureCount": 3,
+  "seatsAvailable": 29
+ },
+ {
+  "id": "gobus-51-8-Elite Business Class M-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Sharm El-Sheikh Station",
+  "destination": "Abdel-Moneim Reyad Squer, ( Tahrir )",
+  "originAr": "محطة جوباص شرم",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "محطة جوباص شرم",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "Elite Business Class M",
+  "earliestDeparture": "01:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=51&to=8&tripDate=19%2F12%2F2026",
+  "startFrom": 900,
+  "departureCount": 2,
+  "seatsAvailable": 7
+ },
+ {
+  "id": "gobus-51-8-Royal-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Sharm El-Sheikh Station",
+  "destination": "Abdel-Moneim Reyad Squer, ( Tahrir )",
+  "originAr": "محطة جوباص شرم",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "محطة جوباص شرم",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "Royal",
+  "earliestDeparture": "11:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=51&to=8&tripDate=19%2F12%2F2026",
+  "startFrom": 1000,
+  "departureCount": 1,
+  "seatsAvailable": 14
+ },
+ {
+  "id": "gobus-51-8-Super Go D-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Sharm El-Sheikh Station",
+  "destination": "Abdel-Moneim Reyad Squer, ( Tahrir )",
+  "originAr": "محطة جوباص شرم",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "محطة جوباص شرم",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "Super Go D",
+  "earliestDeparture": "00:45",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=51&to=8&tripDate=19%2F12%2F2026",
+  "startFrom": 550,
+  "departureCount": 7,
+  "seatsAvailable": 39
+ },
+ {
+  "id": "gobus-51-18-Elite Business Class M-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Sharm Gobus Station",
+  "destination": "Alex - Moharam BK",
+  "originAr": "محطة جوباص شرم",
+  "destinationAr": "محرم بك",
+  "stopsAr": [
+   "محطة جوباص شرم",
+   "محرم بك"
+  ],
+  "serviceClass": "Elite Business Class M",
+  "earliestDeparture": "16:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=51&to=18&tripDate=19%2F12%2F2026",
+  "startFrom": 1320,
+  "departureCount": 1,
+  "seatsAvailable": 36
+ },
+ {
+  "id": "gobus-51-18-Super Go D-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Sharm Gobus Station",
+  "destination": "Alex - Moharam BK",
+  "originAr": "محطة جوباص شرم",
+  "destinationAr": "محرم بك",
+  "stopsAr": [
+   "محطة جوباص شرم",
+   "محرم بك"
+  ],
+  "serviceClass": "Super Go D",
+  "earliestDeparture": "21:01",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=51&to=18&tripDate=19%2F12%2F2026",
+  "startFrom": 750,
+  "departureCount": 1,
+  "seatsAvailable": 56
+ },
+ {
+  "id": "gobus-51-27-Aero First Class-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Sharm El-Sheikh Station",
+  "destination": "Nasr City, Go Bus station",
+  "originAr": "محطة جوباص شرم",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "محطة جوباص شرم",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "Aero First Class",
+  "earliestDeparture": "16:45",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=51&to=27&tripDate=19%2F12%2F2026",
+  "startFrom": 1000,
+  "departureCount": 1,
+  "seatsAvailable": 27
+ },
+ {
+  "id": "gobus-51-27-Business Class DD-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Sharm El-Sheikh Station",
+  "destination": "Nasr City, Go Bus station",
+  "originAr": "محطة جوباص شرم",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "محطة جوباص شرم",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "Business Class DD",
+  "earliestDeparture": "03:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=51&to=27&tripDate=19%2F12%2F2026",
+  "startFrom": 750,
+  "departureCount": 3,
+  "seatsAvailable": 29
+ },
+ {
+  "id": "gobus-51-27-Elite Business Class M-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Sharm El-Sheikh Station",
+  "destination": "Nasr City, Go Bus station",
+  "originAr": "محطة جوباص شرم",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "محطة جوباص شرم",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "Elite Business Class M",
+  "earliestDeparture": "01:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=51&to=27&tripDate=19%2F12%2F2026",
+  "startFrom": 900,
+  "departureCount": 2,
+  "seatsAvailable": 7
+ },
+ {
+  "id": "gobus-51-27-Royal-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Sharm El-Sheikh Station",
+  "destination": "Nasr City, Go Bus station",
+  "originAr": "محطة جوباص شرم",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "محطة جوباص شرم",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "Royal",
+  "earliestDeparture": "11:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=51&to=27&tripDate=19%2F12%2F2026",
+  "startFrom": 1000,
+  "departureCount": 1,
+  "seatsAvailable": 14
+ },
+ {
+  "id": "gobus-51-27-Super Go D-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Sharm El-Sheikh Station",
+  "destination": "Nasr City, Go Bus station",
+  "originAr": "محطة جوباص شرم",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "محطة جوباص شرم",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "Super Go D",
+  "earliestDeparture": "00:45",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=51&to=27&tripDate=19%2F12%2F2026",
+  "startFrom": 550,
+  "departureCount": 7,
+  "seatsAvailable": 39
+ }
+]

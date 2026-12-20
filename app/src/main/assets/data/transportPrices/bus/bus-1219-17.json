@@ -1,0 +1,162 @@
+[
+ {
+  "id": "gobus-42-30-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "El Rehab, Gate 6, The Corner Mall",
+  "destination": "Mansoura, Army St",
+  "originAr": "الرحاب، بوابة ٦،  كورنر مول",
+  "destinationAr": "المنصورة ، شارع الجيش",
+  "stopsAr": [
+   "الرحاب، بوابة ٦،  كورنر مول",
+   "المنصورة ، شارع الجيش"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "06:45",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=42&to=30&tripDate=19%2F12%2F2026",
+  "startFrom": 295,
+  "departureCount": 14,
+  "seatsAvailable": 12
+ },
+ {
+  "id": "gobus-42-30-GoMini-Tawfeer-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "El Rehab, Gate 6, The Corner Mall",
+  "destination": "Mansoura, Army St",
+  "originAr": "الرحاب، بوابة ٦،  كورنر مول",
+  "destinationAr": "المنصورة ، شارع الجيش",
+  "stopsAr": [
+   "الرحاب، بوابة ٦،  كورنر مول",
+   "المنصورة ، شارع الجيش"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "earliestDeparture": "17:45",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=42&to=30&tripDate=19%2F12%2F2026",
+  "startFrom": 295,
+  "departureCount": 1,
+  "seatsAvailable": 12
+ },
+ {
+  "id": "gobus-42-7-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "El Rehab, Gate 6, The Corner Mall",
+  "destination": "El Gouna Gate",
+  "originAr": "الرحاب، بوابة ٦،  كورنر مول",
+  "destinationAr": "بوابه الجونة",
+  "stopsAr": [
+   "الرحاب، بوابة ٦،  كورنر مول",
+   "بوابه الجونة"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "01:55",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=42&to=7&tripDate=19%2F12%2F2026",
+  "startFrom": 770,
+  "departureCount": 5,
+  "seatsAvailable": 13
+ },
+ {
+  "id": "gobus-42-378-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "El Rehab, Gate 6, The Corner Mall",
+  "destination": "Port Said, Downtown",
+  "originAr": "الرحاب، بوابة ٦،  كورنر مول",
+  "destinationAr": "بورسعيد, وسط البلد",
+  "stopsAr": [
+   "الرحاب، بوابة ٦،  كورنر مول",
+   "بورسعيد, وسط البلد"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "02:40",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=42&to=378&tripDate=19%2F12%2F2026",
+  "startFrom": 360,
+  "departureCount": 13,
+  "seatsAvailable": 12
+ },
+ {
+  "id": "gobus-42-64-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "El Rehab, Gate 6, The Corner Mall",
+  "destination": "Smouha",
+  "originAr": "الرحاب، بوابة ٦،  كورنر مول",
+  "destinationAr": "سيدى جابر, سموحة",
+  "stopsAr": [
+   "الرحاب، بوابة ٦،  كورنر مول",
+   "سيدى جابر, سموحة"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "06:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=42&to=64&tripDate=19%2F12%2F2026",
+  "startFrom": 410,
+  "departureCount": 23,
+  "seatsAvailable": 10
+ },
+ {
+  "id": "gobus-42-64-GoMini-Tawfeer-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "El Rehab, Gate 6, The Corner Mall",
+  "destination": "Smouha",
+  "originAr": "الرحاب، بوابة ٦،  كورنر مول",
+  "destinationAr": "سيدى جابر, سموحة",
+  "stopsAr": [
+   "الرحاب، بوابة ٦،  كورنر مول",
+   "سيدى جابر, سموحة"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "earliestDeparture": "18:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=42&to=64&tripDate=19%2F12%2F2026",
+  "startFrom": 400,
+  "departureCount": 1,
+  "seatsAvailable": 14
+ },
+ {
+  "id": "gobus-42-1-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "El Rehab, Gate 6, The Corner Mall",
+  "destination": "Go Bus Station, Nasr Road",
+  "originAr": "الرحاب، بوابة ٦،  كورنر مول",
+  "destinationAr": "محطة جوباص - طريق النصر",
+  "stopsAr": [
+   "الرحاب، بوابة ٦،  كورنر مول",
+   "محطة جوباص - طريق النصر"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "01:55",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=42&to=1&tripDate=19%2F12%2F2026",
+  "startFrom": 770,
+  "departureCount": 5,
+  "seatsAvailable": 13
+ },
+ {
+  "id": "gobus-42-145-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "El Rehab, Gate 6, The Corner Mall",
+  "destination": "Miami, 45 St.",
+  "originAr": "الرحاب، بوابة ٦،  كورنر مول",
+  "destinationAr": "ميامى، ش٤٥",
+  "stopsAr": [
+   "الرحاب، بوابة ٦،  كورنر مول",
+   "ميامى، ش٤٥"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "06:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=42&to=145&tripDate=19%2F12%2F2026",
+  "startFrom": 425,
+  "departureCount": 5,
+  "seatsAvailable": 10
+ }
+]

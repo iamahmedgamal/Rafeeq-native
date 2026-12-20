@@ -1,0 +1,42 @@
+[
+ {
+  "id": "gobus-47-15-GoMini-Tawfeer-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Ras Sudr - Wahet Adam",
+  "destination": "Giza",
+  "originAr": "راس سدر - كافتريا واحة ادم",
+  "destinationAr": "الجيزة",
+  "stopsAr": [
+   "راس سدر - كافتريا واحة ادم",
+   "الجيزة"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "earliestDeparture": "14:05",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=47&to=15&tripDate=19%2F12%2F2026",
+  "startFrom": 450,
+  "departureCount": 1,
+  "seatsAvailable": 14
+ },
+ {
+  "id": "gobus-47-8-GoMini-Tawfeer-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Ras Sudr - Wahet Adam",
+  "destination": "Abdel-Moneim Reyad Squer, ( Tahrir )",
+  "originAr": "راس سدر - كافتريا واحة ادم",
+  "destinationAr": "عبد المنعم رياض ( التحرير )",
+  "stopsAr": [
+   "راس سدر - كافتريا واحة ادم",
+   "عبد المنعم رياض ( التحرير )"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "earliestDeparture": "14:05",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=47&to=8&tripDate=19%2F12%2F2026",
+  "startFrom": 450,
+  "departureCount": 1,
+  "seatsAvailable": 14
+ }
+]

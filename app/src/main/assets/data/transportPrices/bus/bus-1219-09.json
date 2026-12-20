@@ -1,0 +1,362 @@
+[
+ {
+  "id": "gobus-57-15-Business Class DD-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Luxor",
+  "destination": "Giza",
+  "originAr": "الاقصر",
+  "destinationAr": "الجيزة",
+  "stopsAr": [
+   "الاقصر",
+   "الجيزة"
+  ],
+  "serviceClass": "Business Class DD",
+  "earliestDeparture": "21:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=57&to=15&tripDate=19%2F12%2F2026",
+  "startFrom": 1100,
+  "departureCount": 2,
+  "seatsAvailable": 54
+ },
+ {
+  "id": "gobus-57-15-Royal-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Luxor",
+  "destination": "Giza",
+  "originAr": "الاقصر",
+  "destinationAr": "الجيزة",
+  "stopsAr": [
+   "الاقصر",
+   "الجيزة"
+  ],
+  "serviceClass": "Royal",
+  "earliestDeparture": "23:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=57&to=15&tripDate=19%2F12%2F2026",
+  "startFrom": 1200,
+  "departureCount": 1,
+  "seatsAvailable": 23
+ },
+ {
+  "id": "gobus-57-98-Super Go D-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Luxor",
+  "destination": "Sixth of october",
+  "originAr": "الاقصر",
+  "destinationAr": "السادس من اكتوبر",
+  "stopsAr": [
+   "الاقصر",
+   "السادس من اكتوبر"
+  ],
+  "serviceClass": "Super Go D",
+  "earliestDeparture": "21:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=57&to=98&tripDate=19%2F12%2F2026",
+  "startFrom": 650,
+  "departureCount": 1,
+  "seatsAvailable": 39
+ },
+ {
+  "id": "gobus-57-1-Elite Business Class M-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Luxor",
+  "destination": "Hurghada",
+  "originAr": "الاقصر",
+  "destinationAr": "الغردقة",
+  "stopsAr": [
+   "الاقصر",
+   "الغردقة"
+  ],
+  "serviceClass": "Elite Business Class M",
+  "earliestDeparture": "09:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=57&to=1&tripDate=19%2F12%2F2026",
+  "startFrom": 720,
+  "departureCount": 2,
+  "seatsAvailable": 16
+ },
+ {
+  "id": "gobus-57-1-Super Go D-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Luxor",
+  "destination": "Hurghada",
+  "originAr": "الاقصر",
+  "destinationAr": "الغردقة",
+  "stopsAr": [
+   "الاقصر",
+   "الغردقة"
+  ],
+  "serviceClass": "Super Go D",
+  "earliestDeparture": "08:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=57&to=1&tripDate=19%2F12%2F2026",
+  "startFrom": 330,
+  "departureCount": 4,
+  "seatsAvailable": 38
+ },
+ {
+  "id": "gobus-57-626-Super Go D-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Luxor",
+  "destination": "Gesr Al Suez",
+  "originAr": "الاقصر",
+  "destinationAr": "جسر السويس",
+  "stopsAr": [
+   "الاقصر",
+   "جسر السويس"
+  ],
+  "serviceClass": "Super Go D",
+  "earliestDeparture": "11:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=57&to=626&tripDate=19%2F12%2F2026",
+  "startFrom": 650,
+  "departureCount": 1,
+  "seatsAvailable": 37
+ },
+ {
+  "id": "gobus-57-10-Super Go D-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Luxor",
+  "destination": "Safaga",
+  "originAr": "الاقصر",
+  "destinationAr": "سفاجا",
+  "stopsAr": [
+   "الاقصر",
+   "سفاجا"
+  ],
+  "serviceClass": "Super Go D",
+  "earliestDeparture": "08:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=57&to=10&tripDate=19%2F12%2F2026",
+  "startFrom": 385,
+  "departureCount": 4,
+  "seatsAvailable": 38
+ },
+ {
+  "id": "gobus-57-8-Business Class DD-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Luxor",
+  "destination": "Cairo | Tahrir",
+  "originAr": "الاقصر",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "الاقصر",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "Business Class DD",
+  "earliestDeparture": "19:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=57&to=8&tripDate=19%2F12%2F2026",
+  "startFrom": 1100,
+  "departureCount": 3,
+  "seatsAvailable": 39
+ },
+ {
+  "id": "gobus-57-8-Elite Business Class M-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Luxor",
+  "destination": "Cairo | Tahrir",
+  "originAr": "الاقصر",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "الاقصر",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "Elite Business Class M",
+  "earliestDeparture": "01:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=57&to=8&tripDate=19%2F12%2F2026",
+  "startFrom": 1100,
+  "departureCount": 1,
+  "seatsAvailable": 23
+ },
+ {
+  "id": "gobus-57-8-Elite Business Class V-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Luxor",
+  "destination": "Cairo | Tahrir",
+  "originAr": "الاقصر",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "الاقصر",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "Elite Business Class V",
+  "earliestDeparture": "13:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=57&to=8&tripDate=19%2F12%2F2026",
+  "startFrom": 1100,
+  "departureCount": 1,
+  "seatsAvailable": 10
+ },
+ {
+  "id": "gobus-57-8-Royal-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Luxor",
+  "destination": "Cairo | Tahrir",
+  "originAr": "الاقصر",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "الاقصر",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "Royal",
+  "earliestDeparture": "23:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=57&to=8&tripDate=19%2F12%2F2026",
+  "startFrom": 1200,
+  "departureCount": 1,
+  "seatsAvailable": 23
+ },
+ {
+  "id": "gobus-57-8-Super Go D-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Luxor",
+  "destination": "Cairo | Tahrir",
+  "originAr": "الاقصر",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "الاقصر",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "Super Go D",
+  "earliestDeparture": "00:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=57&to=8&tripDate=19%2F12%2F2026",
+  "startFrom": 650,
+  "departureCount": 4,
+  "seatsAvailable": 44
+ },
+ {
+  "id": "gobus-57-18-Business Class DD-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Luxor",
+  "destination": "Alex - Moharam BK",
+  "originAr": "الاقصر",
+  "destinationAr": "محرم بك",
+  "stopsAr": [
+   "الاقصر",
+   "محرم بك"
+  ],
+  "serviceClass": "Business Class DD",
+  "earliestDeparture": "19:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=57&to=18&tripDate=19%2F12%2F2026",
+  "startFrom": 1100,
+  "departureCount": 1,
+  "seatsAvailable": 39
+ },
+ {
+  "id": "gobus-57-27-Business Class DD-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Luxor",
+  "destination": "NasrCity Station",
+  "originAr": "الاقصر",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "الاقصر",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "Business Class DD",
+  "earliestDeparture": "21:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=57&to=27&tripDate=19%2F12%2F2026",
+  "startFrom": 1100,
+  "departureCount": 2,
+  "seatsAvailable": 54
+ },
+ {
+  "id": "gobus-57-27-Elite Business Class M-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Luxor",
+  "destination": "NasrCity Station",
+  "originAr": "الاقصر",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "الاقصر",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "Elite Business Class M",
+  "earliestDeparture": "01:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=57&to=27&tripDate=19%2F12%2F2026",
+  "startFrom": 1100,
+  "departureCount": 1,
+  "seatsAvailable": 23
+ },
+ {
+  "id": "gobus-57-27-Elite Business Class V-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Luxor",
+  "destination": "NasrCity Station",
+  "originAr": "الاقصر",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "الاقصر",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "Elite Business Class V",
+  "earliestDeparture": "13:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=57&to=27&tripDate=19%2F12%2F2026",
+  "startFrom": 1100,
+  "departureCount": 1,
+  "seatsAvailable": 10
+ },
+ {
+  "id": "gobus-57-27-Royal-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Luxor",
+  "destination": "NasrCity Station",
+  "originAr": "الاقصر",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "الاقصر",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "Royal",
+  "earliestDeparture": "23:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=57&to=27&tripDate=19%2F12%2F2026",
+  "startFrom": 1200,
+  "departureCount": 1,
+  "seatsAvailable": 23
+ },
+ {
+  "id": "gobus-57-27-Super Go D-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Luxor",
+  "destination": "NasrCity Station",
+  "originAr": "الاقصر",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "الاقصر",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "Super Go D",
+  "earliestDeparture": "00:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=57&to=27&tripDate=19%2F12%2F2026",
+  "startFrom": 650,
+  "departureCount": 4,
+  "seatsAvailable": 44
+ }
+]

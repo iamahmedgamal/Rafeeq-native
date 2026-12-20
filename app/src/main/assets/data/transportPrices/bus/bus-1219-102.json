@@ -1,0 +1,42 @@
+[
+ {
+  "id": "gobus-367-15-GoMini-Tawfeer-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "La Hacienda",
+  "destination": "Giza",
+  "originAr": "هاسيندا",
+  "destinationAr": "الجيزة",
+  "stopsAr": [
+   "هاسيندا",
+   "الجيزة"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "earliestDeparture": "13:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=367&to=15&tripDate=19%2F12%2F2026",
+  "startFrom": 470,
+  "departureCount": 1,
+  "seatsAvailable": 14
+ },
+ {
+  "id": "gobus-367-8-GoMini-Tawfeer-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "La Hacienda",
+  "destination": "Abdel-Moneim Reyad Squer, ( Tahrir )",
+  "originAr": "هاسيندا",
+  "destinationAr": "عبد المنعم رياض ( التحرير )",
+  "stopsAr": [
+   "هاسيندا",
+   "عبد المنعم رياض ( التحرير )"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "earliestDeparture": "13:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=367&to=8&tripDate=19%2F12%2F2026",
+  "startFrom": 470,
+  "departureCount": 1,
+  "seatsAvailable": 14
+ }
+]

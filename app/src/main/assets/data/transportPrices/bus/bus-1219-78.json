@@ -1,0 +1,42 @@
+[
+ {
+  "id": "gobus-197-15-GoMini-Tawfeer-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Matar Mabay",
+  "destination": "Giza",
+  "originAr": "متار ماباي",
+  "destinationAr": "الجيزة",
+  "stopsAr": [
+   "متار ماباي",
+   "الجيزة"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "earliestDeparture": "13:40",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=197&to=15&tripDate=19%2F12%2F2026",
+  "startFrom": 455,
+  "departureCount": 1,
+  "seatsAvailable": 14
+ },
+ {
+  "id": "gobus-197-8-GoMini-Tawfeer-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Matar Mabay",
+  "destination": "Abdel-Moneim Reyad Squer, ( Tahrir )",
+  "originAr": "متار ماباي",
+  "destinationAr": "عبد المنعم رياض ( التحرير )",
+  "stopsAr": [
+   "متار ماباي",
+   "عبد المنعم رياض ( التحرير )"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "earliestDeparture": "13:40",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=197&to=8&tripDate=19%2F12%2F2026",
+  "startFrom": 455,
+  "departureCount": 1,
+  "seatsAvailable": 14
+ }
+]

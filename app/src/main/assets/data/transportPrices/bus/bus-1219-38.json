@@ -1,0 +1,122 @@
+[
+ {
+  "id": "gobus-26-87-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Porto Sokhna",
+  "destination": "The 5th Settlement, Air Force Hospital",
+  "originAr": "بورتو السخنه ووتر فرونت",
+  "destinationAr": "التجمع الخامس, المستشفى الجوى - ش التسعين",
+  "stopsAr": [
+   "بورتو السخنه ووتر فرونت",
+   "التجمع الخامس, المستشفى الجوى - ش التسعين"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "13:24",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=26&to=87&tripDate=19%2F12%2F2026",
+  "startFrom": 420,
+  "departureCount": 1,
+  "seatsAvailable": 7
+ },
+ {
+  "id": "gobus-26-15-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Porto Sokhna",
+  "destination": "Giza",
+  "originAr": "بورتو السخنه ووتر فرونت",
+  "destinationAr": "الجيزة",
+  "stopsAr": [
+   "بورتو السخنه ووتر فرونت",
+   "الجيزة"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "14:09",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=26&to=15&tripDate=19%2F12%2F2026",
+  "startFrom": 420,
+  "departureCount": 1,
+  "seatsAvailable": 13
+ },
+ {
+  "id": "gobus-26-61-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Porto Sokhna",
+  "destination": "Almaza",
+  "originAr": "بورتو السخنه ووتر فرونت",
+  "destinationAr": "الماظة",
+  "stopsAr": [
+   "بورتو السخنه ووتر فرونت",
+   "الماظة"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "13:24",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=26&to=61&tripDate=19%2F12%2F2026",
+  "startFrom": 420,
+  "departureCount": 1,
+  "seatsAvailable": 7
+ },
+ {
+  "id": "gobus-26-8-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Porto Sokhna",
+  "destination": "Abdel-Moneim Reyad Squer, ( Tahrir )",
+  "originAr": "بورتو السخنه ووتر فرونت",
+  "destinationAr": "عبد المنعم رياض ( التحرير )",
+  "stopsAr": [
+   "بورتو السخنه ووتر فرونت",
+   "عبد المنعم رياض ( التحرير )"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "14:09",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=26&to=8&tripDate=19%2F12%2F2026",
+  "startFrom": 420,
+  "departureCount": 1,
+  "seatsAvailable": 13
+ },
+ {
+  "id": "gobus-26-9-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Porto Sokhna",
+  "destination": "Nasr City (Nadi El-Sekka)",
+  "originAr": "بورتو السخنه ووتر فرونت",
+  "destinationAr": "مدينة نصر (نادي السكة)",
+  "stopsAr": [
+   "بورتو السخنه ووتر فرونت",
+   "مدينة نصر (نادي السكة)"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "13:24",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=26&to=9&tripDate=19%2F12%2F2026",
+  "startFrom": 420,
+  "departureCount": 1,
+  "seatsAvailable": 7
+ },
+ {
+  "id": "gobus-26-27-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Porto Sokhna",
+  "destination": "Nasr City, Go Bus station",
+  "originAr": "بورتو السخنه ووتر فرونت",
+  "destinationAr": "مدينة نصر, محطة جوباص",
+  "stopsAr": [
+   "بورتو السخنه ووتر فرونت",
+   "مدينة نصر, محطة جوباص"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "13:24",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=26&to=27&tripDate=19%2F12%2F2026",
+  "startFrom": 420,
+  "departureCount": 1,
+  "seatsAvailable": 7
+ }
+]

@@ -1,0 +1,202 @@
+[
+ {
+  "id": "gobus-78-98-Super Go D-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Port Said Station",
+  "destination": "Sixth of october",
+  "originAr": "بورسعيد",
+  "destinationAr": "السادس من اكتوبر",
+  "stopsAr": [
+   "بورسعيد",
+   "السادس من اكتوبر"
+  ],
+  "serviceClass": "Super Go D",
+  "earliestDeparture": "07:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=78&to=98&tripDate=19%2F12%2F2026",
+  "startFrom": 250,
+  "departureCount": 3,
+  "seatsAvailable": 44
+ },
+ {
+  "id": "superjet-17-200-RoyalStars-2026-12-19",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "بورسعيد",
+  "destination": "دائري الجديد",
+  "originAr": "بورسعيد",
+  "destinationAr": "دائري الجديد",
+  "stopsAr": [
+   "بورسعيد",
+   "دائري الجديد"
+  ],
+  "serviceClass": "RoyalStars",
+  "earliestDeparture": "06:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=17&station_to_id=200&date=2026-12-19",
+  "startFrom": 200,
+  "departureCount": 7,
+  "seatsAvailable": 30
+ },
+ {
+  "id": "superjet-17-3-5stars-2026-12-19",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "بورسعيد",
+  "destination": "رمسيس",
+  "originAr": "بورسعيد",
+  "destinationAr": "رمسيس",
+  "stopsAr": [
+   "بورسعيد",
+   "رمسيس"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "05:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=17&station_to_id=3&date=2026-12-19",
+  "startFrom": 160,
+  "departureCount": 11,
+  "seatsAvailable": 32
+ },
+ {
+  "id": "superjet-17-3-RoyalStars-2026-12-19",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "بورسعيد",
+  "destination": "رمسيس",
+  "originAr": "بورسعيد",
+  "destinationAr": "رمسيس",
+  "stopsAr": [
+   "بورسعيد",
+   "رمسيس"
+  ],
+  "serviceClass": "RoyalStars",
+  "earliestDeparture": "06:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=17&station_to_id=3&date=2026-12-19",
+  "startFrom": 200,
+  "departureCount": 7,
+  "seatsAvailable": 30
+ },
+ {
+  "id": "gobus-78-8-Super Go D-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Port Said Station",
+  "destination": "Cairo | Tahrir",
+  "originAr": "بورسعيد",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "بورسعيد",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "Super Go D",
+  "earliestDeparture": "07:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=78&to=8&tripDate=19%2F12%2F2026",
+  "startFrom": 250,
+  "departureCount": 3,
+  "seatsAvailable": 44
+ },
+ {
+  "id": "superjet-17-188-5stars-2026-12-19",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "بورسعيد",
+  "destination": "عدلي منصور",
+  "originAr": "بورسعيد",
+  "destinationAr": "عدلي منصور",
+  "stopsAr": [
+   "بورسعيد",
+   "عدلي منصور"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "05:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=17&station_to_id=188&date=2026-12-19",
+  "startFrom": 160,
+  "departureCount": 11,
+  "seatsAvailable": 32
+ },
+ {
+  "id": "superjet-17-7-5stars-2026-12-19",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "بورسعيد",
+  "destination": "محرم بك",
+  "originAr": "بورسعيد",
+  "destinationAr": "محرم بك",
+  "stopsAr": [
+   "بورسعيد",
+   "محرم بك"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "05:59",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=17&station_to_id=7&date=2026-12-19",
+  "startFrom": 210,
+  "departureCount": 8,
+  "seatsAvailable": 46
+ },
+ {
+  "id": "gobus-78-27-Super Go D-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Port Said Station",
+  "destination": "NasrCity Station",
+  "originAr": "بورسعيد",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "بورسعيد",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "Super Go D",
+  "earliestDeparture": "07:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=78&to=27&tripDate=19%2F12%2F2026",
+  "startFrom": 250,
+  "departureCount": 3,
+  "seatsAvailable": 44
+ },
+ {
+  "id": "superjet-17-144-5stars-2026-12-19",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "بورسعيد",
+  "destination": "نادي السكة",
+  "originAr": "بورسعيد",
+  "destinationAr": "نادي السكة",
+  "stopsAr": [
+   "بورسعيد",
+   "نادي السكة"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "05:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=17&station_to_id=144&date=2026-12-19",
+  "startFrom": 160,
+  "departureCount": 11,
+  "seatsAvailable": 32
+ },
+ {
+  "id": "superjet-17-144-RoyalStars-2026-12-19",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "بورسعيد",
+  "destination": "نادي السكة",
+  "originAr": "بورسعيد",
+  "destinationAr": "نادي السكة",
+  "stopsAr": [
+   "بورسعيد",
+   "نادي السكة"
+  ],
+  "serviceClass": "RoyalStars",
+  "earliestDeparture": "06:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=17&station_to_id=144&date=2026-12-19",
+  "startFrom": 200,
+  "departureCount": 7,
+  "seatsAvailable": 30
+ }
+]

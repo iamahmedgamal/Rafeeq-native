@@ -1,0 +1,262 @@
+[
+ {
+  "id": "gobus-68-15-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Marsa Matrouh Main Office",
+  "destination": "Giza",
+  "originAr": "مرسي مطروح  المكتب الرئيسي",
+  "destinationAr": "الجيزة",
+  "stopsAr": [
+   "مرسي مطروح  المكتب الرئيسي",
+   "الجيزة"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "10:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=68&to=15&tripDate=19%2F12%2F2026",
+  "startFrom": 550,
+  "departureCount": 1,
+  "seatsAvailable": 12
+ },
+ {
+  "id": "gobus-68-61-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Marsa Matrouh Main Office",
+  "destination": "Almaza",
+  "originAr": "مرسي مطروح  المكتب الرئيسي",
+  "destinationAr": "الماظة",
+  "stopsAr": [
+   "مرسي مطروح  المكتب الرئيسي",
+   "الماظة"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "03:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=68&to=61&tripDate=19%2F12%2F2026",
+  "startFrom": 550,
+  "departureCount": 8,
+  "seatsAvailable": 12
+ },
+ {
+  "id": "gobus-68-61-GoMini-Tawfeer-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Marsa Matrouh Main Office",
+  "destination": "Almaza",
+  "originAr": "مرسي مطروح  المكتب الرئيسي",
+  "destinationAr": "الماظة",
+  "stopsAr": [
+   "مرسي مطروح  المكتب الرئيسي",
+   "الماظة"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "earliestDeparture": "02:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=68&to=61&tripDate=19%2F12%2F2026",
+  "startFrom": 540,
+  "departureCount": 1,
+  "seatsAvailable": 14
+ },
+ {
+  "id": "gobus-68-61-GoMiniPlus-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Marsa Matrouh Main Office",
+  "destination": "Almaza",
+  "originAr": "مرسي مطروح  المكتب الرئيسي",
+  "destinationAr": "الماظة",
+  "stopsAr": [
+   "مرسي مطروح  المكتب الرئيسي",
+   "الماظة"
+  ],
+  "serviceClass": "GoMiniPlus",
+  "earliestDeparture": "12:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=68&to=61&tripDate=19%2F12%2F2026",
+  "startFrom": 540,
+  "departureCount": 2,
+  "seatsAvailable": 10
+ },
+ {
+  "id": "gobus-68-8-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Marsa Matrouh Main Office",
+  "destination": "Abdel-Moneim Reyad Squer, ( Tahrir )",
+  "originAr": "مرسي مطروح  المكتب الرئيسي",
+  "destinationAr": "عبد المنعم رياض ( التحرير )",
+  "stopsAr": [
+   "مرسي مطروح  المكتب الرئيسي",
+   "عبد المنعم رياض ( التحرير )"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "03:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=68&to=8&tripDate=19%2F12%2F2026",
+  "startFrom": 550,
+  "departureCount": 10,
+  "seatsAvailable": 12
+ },
+ {
+  "id": "gobus-68-8-GoMini-Tawfeer-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Marsa Matrouh Main Office",
+  "destination": "Abdel-Moneim Reyad Squer, ( Tahrir )",
+  "originAr": "مرسي مطروح  المكتب الرئيسي",
+  "destinationAr": "عبد المنعم رياض ( التحرير )",
+  "stopsAr": [
+   "مرسي مطروح  المكتب الرئيسي",
+   "عبد المنعم رياض ( التحرير )"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "earliestDeparture": "02:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=68&to=8&tripDate=19%2F12%2F2026",
+  "startFrom": 540,
+  "departureCount": 1,
+  "seatsAvailable": 14
+ },
+ {
+  "id": "gobus-68-8-GoMiniPlus-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Marsa Matrouh Main Office",
+  "destination": "Abdel-Moneim Reyad Squer, ( Tahrir )",
+  "originAr": "مرسي مطروح  المكتب الرئيسي",
+  "destinationAr": "عبد المنعم رياض ( التحرير )",
+  "stopsAr": [
+   "مرسي مطروح  المكتب الرئيسي",
+   "عبد المنعم رياض ( التحرير )"
+  ],
+  "serviceClass": "GoMiniPlus",
+  "earliestDeparture": "12:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=68&to=8&tripDate=19%2F12%2F2026",
+  "startFrom": 540,
+  "departureCount": 2,
+  "seatsAvailable": 10
+ },
+ {
+  "id": "gobus-68-9-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Marsa Matrouh Main Office",
+  "destination": "Nasr City (Nadi El-Sekka)",
+  "originAr": "مرسي مطروح  المكتب الرئيسي",
+  "destinationAr": "مدينة نصر (نادي السكة)",
+  "stopsAr": [
+   "مرسي مطروح  المكتب الرئيسي",
+   "مدينة نصر (نادي السكة)"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "03:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=68&to=9&tripDate=19%2F12%2F2026",
+  "startFrom": 550,
+  "departureCount": 9,
+  "seatsAvailable": 12
+ },
+ {
+  "id": "gobus-68-9-GoMini-Tawfeer-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Marsa Matrouh Main Office",
+  "destination": "Nasr City (Nadi El-Sekka)",
+  "originAr": "مرسي مطروح  المكتب الرئيسي",
+  "destinationAr": "مدينة نصر (نادي السكة)",
+  "stopsAr": [
+   "مرسي مطروح  المكتب الرئيسي",
+   "مدينة نصر (نادي السكة)"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "earliestDeparture": "02:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=68&to=9&tripDate=19%2F12%2F2026",
+  "startFrom": 540,
+  "departureCount": 1,
+  "seatsAvailable": 14
+ },
+ {
+  "id": "gobus-68-9-GoMiniPlus-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Marsa Matrouh Main Office",
+  "destination": "Nasr City (Nadi El-Sekka)",
+  "originAr": "مرسي مطروح  المكتب الرئيسي",
+  "destinationAr": "مدينة نصر (نادي السكة)",
+  "stopsAr": [
+   "مرسي مطروح  المكتب الرئيسي",
+   "مدينة نصر (نادي السكة)"
+  ],
+  "serviceClass": "GoMiniPlus",
+  "earliestDeparture": "12:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=68&to=9&tripDate=19%2F12%2F2026",
+  "startFrom": 540,
+  "departureCount": 2,
+  "seatsAvailable": 10
+ },
+ {
+  "id": "gobus-68-27-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Marsa Matrouh Main Office",
+  "destination": "Nasr City, Go Bus station",
+  "originAr": "مرسي مطروح  المكتب الرئيسي",
+  "destinationAr": "مدينة نصر, محطة جوباص",
+  "stopsAr": [
+   "مرسي مطروح  المكتب الرئيسي",
+   "مدينة نصر, محطة جوباص"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "03:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=68&to=27&tripDate=19%2F12%2F2026",
+  "startFrom": 550,
+  "departureCount": 8,
+  "seatsAvailable": 12
+ },
+ {
+  "id": "gobus-68-27-GoMini-Tawfeer-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Marsa Matrouh Main Office",
+  "destination": "Nasr City, Go Bus station",
+  "originAr": "مرسي مطروح  المكتب الرئيسي",
+  "destinationAr": "مدينة نصر, محطة جوباص",
+  "stopsAr": [
+   "مرسي مطروح  المكتب الرئيسي",
+   "مدينة نصر, محطة جوباص"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "earliestDeparture": "02:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=68&to=27&tripDate=19%2F12%2F2026",
+  "startFrom": 540,
+  "departureCount": 1,
+  "seatsAvailable": 14
+ },
+ {
+  "id": "gobus-68-27-GoMiniPlus-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Marsa Matrouh Main Office",
+  "destination": "Nasr City, Go Bus station",
+  "originAr": "مرسي مطروح  المكتب الرئيسي",
+  "destinationAr": "مدينة نصر, محطة جوباص",
+  "stopsAr": [
+   "مرسي مطروح  المكتب الرئيسي",
+   "مدينة نصر, محطة جوباص"
+  ],
+  "serviceClass": "GoMiniPlus",
+  "earliestDeparture": "12:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=68&to=27&tripDate=19%2F12%2F2026",
+  "startFrom": 540,
+  "departureCount": 2,
+  "seatsAvailable": 10
+ }
+]

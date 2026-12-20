@@ -30,6 +30,9 @@ class TransportPricesTest {
     private fun rows(mode: String, file: String): List<JMap> =
         (MiniJson.parse(text(TransportPrices.chunkAsset(mode, file))) as List<*>).filterIsInstance<JMap>()
 
+    /** 2026-12-20 -> 20/12/2026, the shape the titles print. */
+    private fun ddmmyyyy(iso: String): String = iso.split("-").let { "${it[2]}/${it[1]}/${it[0]}" }
+
     @Test fun theDatedTrainSetsAreReadFromTheirOwnFileLists() {
         // main, 20 Dec (live on 21 Dec): meta.sets.trainsByDate[date] = { travelDate, fetchedAt, rows, files[] }.
         // A synthetic index, because the bundled asset does not carry files[] yet: the file names come from
@@ -103,20 +106,43 @@ class TransportPricesTest {
     }
 
     @Test fun theIndexCarriesTheSnapshotDates() {
-        // Multi-set snapshot: the kept scalar pair is the FIRST bus set's; each kind claims its own dates.
-        // The default bus set is the newest complete one (main, 20 Dec), so the kept scalar pair is 20 Dec.
-        assertEquals("2026-12-20", index.travelDate)
-        assertEquals("2026-12-20", index.fetchedAt)
+        // Multi-set snapshot: each kind claims its own dates. The default bus day follows the publisher's own rule
+        // (main, 20 Dec): today's set when it is complete, otherwise the newest complete day. With more than one
+        // complete day in the bundle the expected day has to be worked out the same way — a hardcoded 20/12 went
+        // red by itself the next morning, which says nothing about the app.
+        val today = java.time.LocalDate.now().toString()
+        val defaultDay = index.busSets.firstOrNull { it.date == today && it.complete == true }
+            ?: index.busSets.filter { it.complete == true }.maxByOrNull { it.travelDate }!!
+        assertEquals(defaultDay.travelDate, index.travelDate)
+        assertEquals(defaultDay.fetchedAt, index.fetchedAt)
         assertEquals(39, index.trains.size)
-        // 20 Dec is the newest complete bus set: 93 origins, one file per operator per origin, because ten origins
-        // are served by both operators. The default is that set, not the oldest.
-        assertEquals(93, index.buses.size)
+        // The default day's own origins, one file per operator per origin: ten of 20 Dec's origins are served by both
+        // operators, which is why its 93 origins need more than 93 files.
+        assertEquals(defaultDay.origins.size, index.buses.size)
         assertEquals("2026-12-19", index.datesFor("train").travelDate)
         assertEquals("2026-12-18", index.datesFor("train").fetchedAt)
-        // The pin moves with the data, in the same commit (main, 20 Dec). The published index's 19 and 21
-        // December sets are not carried: their origin file names contain spaces and brackets, and the batch gate
-        // refuses those as file names — so the bundle keeps the five days it can vouch for.
-        assertEquals(listOf("2026-12-07", "2026-12-08", "2026-12-09", "2026-12-12", "2026-12-20"), index.busDates())
+        // The pin moves with the data, in the same commit (main, 20 Dec). 19 and 21 December were refused until
+        // the web published their origin file names without spaces or brackets; on 20 Dec it did, the batch gate
+        // took both, and their 199 origin chunks came with them (main: «شغّل المزامنة وخلّي الباندل فيه ٢٠ و٢١»).
+        assertEquals(
+            listOf("2026-12-07", "2026-12-08", "2026-12-09", "2026-12-12", "2026-12-19", "2026-12-20", "2026-12-21"),
+            index.busDates(),
+        )
+    }
+
+    @Test fun everyBusDayShipsItsChunksAndAddsUp() {
+        // A day the index carries but whose chunks are missing is worse than a day it does not carry: the picker
+        // offers it and the screen opens on nothing. So every carried day has to have every origin file here, each
+        // holding exactly the rows the index promises, and the origins have to add up to the day's own total.
+        for (set in index.busSets) {
+            var listed = 0
+            for (o in set.origins) {
+                val n = rows("bus", o.file).size
+                assertEquals("${set.date} ${o.file} rows", o.rows, n)
+                listed += n
+            }
+            assertEquals("${set.date} origins add up", set.total, listed)
+        }
     }
 
     @Test fun everyOriginChunkShipsAndHoldsTheRowCountTheIndexPromises() {
@@ -147,7 +173,8 @@ class TransportPricesTest {
 
     @Test fun theTitleStatesTheSnapshotDay() {
         assertEquals("أسعار قطارات ليوم 19/12/2026 (عينة)", TransportPrices.title("train", index.datesFor("train").travelDate))
-        assertEquals("أسعار أتوبيسات جو باص وسوبر جيت ليوم 20/12/2026 (عينة)", TransportPrices.title("bus", index.datesFor("bus").travelDate))
+        // The bus title prints whichever day the default rule lands on, so the format is pinned and the day is not.
+        assertEquals("أسعار أتوبيسات جو باص وسوبر جيت ليوم ${ddmmyyyy(index.datesFor("bus").travelDate)} (عينة)", TransportPrices.title("bus", index.datesFor("bus").travelDate))
     }
 
     @Test fun theSampleNoteStatesTheDayAndWhatTheSampleMisses() {
@@ -159,7 +186,7 @@ class TransportPricesTest {
         // Read dates are source filler and never print on the screen (Ahmed).
         assertTrue(
             TransportPrices.sampleNote("bus", index.datesFor("bus"))
-                .startsWith("أقل سعر ظاهر لرحلات يوم 20/12/2026 فقط. ")
+                .startsWith("أقل سعر ظاهر لرحلات يوم ${ddmmyyyy(index.datesFor("bus").travelDate)} فقط. ")
         )
         assertTrue(
             TransportPrices.sampleNote("bus", index.datesFor("bus"))

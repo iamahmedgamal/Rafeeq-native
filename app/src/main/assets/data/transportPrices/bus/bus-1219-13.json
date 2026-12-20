@@ -1,0 +1,302 @@
+[
+ {
+  "id": "gobus-87-40-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "The 5th Settlement, Air Force Hospital",
+  "destination": "El Mashraba, El Masbat St",
+  "originAr": "التجمع الخامس, المستشفى الجوى - ش التسعين",
+  "destinationAr": "المشربة - شارع المسبط",
+  "stopsAr": [
+   "التجمع الخامس, المستشفى الجوى - ش التسعين",
+   "المشربة - شارع المسبط"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "02:15",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=87&to=40&tripDate=19%2F12%2F2026",
+  "startFrom": 690,
+  "departureCount": 1,
+  "seatsAvailable": 11
+ },
+ {
+  "id": "gobus-87-30-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "The 5th Settlement, Air Force Hospital",
+  "destination": "Mansoura, Army St",
+  "originAr": "التجمع الخامس, المستشفى الجوى - ش التسعين",
+  "destinationAr": "المنصورة ، شارع الجيش",
+  "stopsAr": [
+   "التجمع الخامس, المستشفى الجوى - ش التسعين",
+   "المنصورة ، شارع الجيش"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "06:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=87&to=30&tripDate=19%2F12%2F2026",
+  "startFrom": 290,
+  "departureCount": 15,
+  "seatsAvailable": 12
+ },
+ {
+  "id": "gobus-87-30-GoMini-Tawfeer-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "The 5th Settlement, Air Force Hospital",
+  "destination": "Mansoura, Army St",
+  "originAr": "التجمع الخامس, المستشفى الجوى - ش التسعين",
+  "destinationAr": "المنصورة ، شارع الجيش",
+  "stopsAr": [
+   "التجمع الخامس, المستشفى الجوى - ش التسعين",
+   "المنصورة ، شارع الجيش"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "earliestDeparture": "17:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=87&to=30&tripDate=19%2F12%2F2026",
+  "startFrom": 290,
+  "departureCount": 1,
+  "seatsAvailable": 12
+ },
+ {
+  "id": "gobus-87-7-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "The 5th Settlement, Air Force Hospital",
+  "destination": "El Gouna Gate",
+  "originAr": "التجمع الخامس, المستشفى الجوى - ش التسعين",
+  "destinationAr": "بوابه الجونة",
+  "stopsAr": [
+   "التجمع الخامس, المستشفى الجوى - ش التسعين",
+   "بوابه الجونة"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "01:35",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=87&to=7&tripDate=19%2F12%2F2026",
+  "startFrom": 770,
+  "departureCount": 5,
+  "seatsAvailable": 13
+ },
+ {
+  "id": "gobus-87-26-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "The 5th Settlement, Air Force Hospital",
+  "destination": "Porto Sokhna",
+  "originAr": "التجمع الخامس, المستشفى الجوى - ش التسعين",
+  "destinationAr": "بورتو السخنه ووتر فرونت",
+  "stopsAr": [
+   "التجمع الخامس, المستشفى الجوى - ش التسعين",
+   "بورتو السخنه ووتر فرونت"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "09:40",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=87&to=26&tripDate=19%2F12%2F2026",
+  "startFrom": 420,
+  "departureCount": 1,
+  "seatsAvailable": 12
+ },
+ {
+  "id": "gobus-87-245-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "The 5th Settlement, Air Force Hospital",
+  "destination": "Porto South Beach",
+  "originAr": "التجمع الخامس, المستشفى الجوى - ش التسعين",
+  "destinationAr": "بورتو ساوث بيتش",
+  "stopsAr": [
+   "التجمع الخامس, المستشفى الجوى - ش التسعين",
+   "بورتو ساوث بيتش"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "09:40",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=87&to=245&tripDate=19%2F12%2F2026",
+  "startFrom": 430,
+  "departureCount": 1,
+  "seatsAvailable": 12
+ },
+ {
+  "id": "gobus-87-378-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "The 5th Settlement, Air Force Hospital",
+  "destination": "Port Said, Downtown",
+  "originAr": "التجمع الخامس, المستشفى الجوى - ش التسعين",
+  "destinationAr": "بورسعيد, وسط البلد",
+  "stopsAr": [
+   "التجمع الخامس, المستشفى الجوى - ش التسعين",
+   "بورسعيد, وسط البلد"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "02:10",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=87&to=378&tripDate=19%2F12%2F2026",
+  "startFrom": 360,
+  "departureCount": 13,
+  "seatsAvailable": 12
+ },
+ {
+  "id": "gobus-87-188-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "The 5th Settlement, Air Force Hospital",
+  "destination": "Grand Ocean",
+  "originAr": "التجمع الخامس, المستشفى الجوى - ش التسعين",
+  "destinationAr": "جراند اوشن",
+  "stopsAr": [
+   "التجمع الخامس, المستشفى الجوى - ش التسعين",
+   "جراند اوشن"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "09:40",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=87&to=188&tripDate=19%2F12%2F2026",
+  "startFrom": 430,
+  "departureCount": 1,
+  "seatsAvailable": 12
+ },
+ {
+  "id": "gobus-87-64-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "The 5th Settlement, Air Force Hospital",
+  "destination": "Smouha",
+  "originAr": "التجمع الخامس, المستشفى الجوى - ش التسعين",
+  "destinationAr": "سيدى جابر, سموحة",
+  "stopsAr": [
+   "التجمع الخامس, المستشفى الجوى - ش التسعين",
+   "سيدى جابر, سموحة"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "06:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=87&to=64&tripDate=19%2F12%2F2026",
+  "startFrom": 410,
+  "departureCount": 23,
+  "seatsAvailable": 10
+ },
+ {
+  "id": "gobus-87-64-GoMini-Tawfeer-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "The 5th Settlement, Air Force Hospital",
+  "destination": "Smouha",
+  "originAr": "التجمع الخامس, المستشفى الجوى - ش التسعين",
+  "destinationAr": "سيدى جابر, سموحة",
+  "stopsAr": [
+   "التجمع الخامس, المستشفى الجوى - ش التسعين",
+   "سيدى جابر, سموحة"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "earliestDeparture": "19:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=87&to=64&tripDate=19%2F12%2F2026",
+  "startFrom": 400,
+  "departureCount": 1,
+  "seatsAvailable": 14
+ },
+ {
+  "id": "gobus-87-164-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "The 5th Settlement, Air Force Hospital",
+  "destination": "Cancun",
+  "originAr": "التجمع الخامس, المستشفى الجوى - ش التسعين",
+  "destinationAr": "كانكون",
+  "stopsAr": [
+   "التجمع الخامس, المستشفى الجوى - ش التسعين",
+   "كانكون"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "09:40",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=87&to=164&tripDate=19%2F12%2F2026",
+  "startFrom": 440,
+  "departureCount": 1,
+  "seatsAvailable": 12
+ },
+ {
+  "id": "gobus-87-1164-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "The 5th Settlement, Air Force Hospital",
+  "destination": "Mountain View 1 (Dayra Camp)",
+  "originAr": "التجمع الخامس, المستشفى الجوى - ش التسعين",
+  "destinationAr": "ماونتن فيو 1 ( دايرة كامب )",
+  "stopsAr": [
+   "التجمع الخامس, المستشفى الجوى - ش التسعين",
+   "ماونتن فيو 1 ( دايرة كامب )"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "09:40",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=87&to=1164&tripDate=19%2F12%2F2026",
+  "startFrom": 450,
+  "departureCount": 1,
+  "seatsAvailable": 12
+ },
+ {
+  "id": "gobus-87-1-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "The 5th Settlement, Air Force Hospital",
+  "destination": "Go Bus Station, Nasr Road",
+  "originAr": "التجمع الخامس, المستشفى الجوى - ش التسعين",
+  "destinationAr": "محطة جوباص - طريق النصر",
+  "stopsAr": [
+   "التجمع الخامس, المستشفى الجوى - ش التسعين",
+   "محطة جوباص - طريق النصر"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "01:35",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=87&to=1&tripDate=19%2F12%2F2026",
+  "startFrom": 770,
+  "departureCount": 5,
+  "seatsAvailable": 13
+ },
+ {
+  "id": "gobus-87-51-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "The 5th Settlement, Air Force Hospital",
+  "destination": "Sharm El-Sheikh Station",
+  "originAr": "التجمع الخامس, المستشفى الجوى - ش التسعين",
+  "destinationAr": "محطة شرم الشيخ",
+  "stopsAr": [
+   "التجمع الخامس, المستشفى الجوى - ش التسعين",
+   "محطة شرم الشيخ"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "06:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=87&to=51&tripDate=19%2F12%2F2026",
+  "startFrom": 720,
+  "departureCount": 1,
+  "seatsAvailable": 2
+ },
+ {
+  "id": "gobus-87-145-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "The 5th Settlement, Air Force Hospital",
+  "destination": "Miami, 45 St.",
+  "originAr": "التجمع الخامس, المستشفى الجوى - ش التسعين",
+  "destinationAr": "ميامى، ش٤٥",
+  "stopsAr": [
+   "التجمع الخامس, المستشفى الجوى - ش التسعين",
+   "ميامى، ش٤٥"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "06:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=87&to=145&tripDate=19%2F12%2F2026",
+  "startFrom": 425,
+  "departureCount": 5,
+  "seatsAvailable": 10
+ }
+]

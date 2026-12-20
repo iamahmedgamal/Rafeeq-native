@@ -1,0 +1,262 @@
+[
+ {
+  "id": "gobus-10099-15-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "EL Dabaa",
+  "destination": "Giza",
+  "originAr": "الضبعة",
+  "destinationAr": "الجيزة",
+  "stopsAr": [
+   "الضبعة",
+   "الجيزة"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "11:45",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=10099&to=15&tripDate=19%2F12%2F2026",
+  "startFrom": 550,
+  "departureCount": 1,
+  "seatsAvailable": 12
+ },
+ {
+  "id": "gobus-10099-61-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "EL Dabaa",
+  "destination": "Almaza",
+  "originAr": "الضبعة",
+  "destinationAr": "الماظة",
+  "stopsAr": [
+   "الضبعة",
+   "الماظة"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "05:15",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=10099&to=61&tripDate=19%2F12%2F2026",
+  "startFrom": 550,
+  "departureCount": 8,
+  "seatsAvailable": 12
+ },
+ {
+  "id": "gobus-10099-61-GoMini-Tawfeer-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "EL Dabaa",
+  "destination": "Almaza",
+  "originAr": "الضبعة",
+  "destinationAr": "الماظة",
+  "stopsAr": [
+   "الضبعة",
+   "الماظة"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "earliestDeparture": "03:45",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=10099&to=61&tripDate=19%2F12%2F2026",
+  "startFrom": 540,
+  "departureCount": 1,
+  "seatsAvailable": 14
+ },
+ {
+  "id": "gobus-10099-61-GoMiniPlus-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "EL Dabaa",
+  "destination": "Almaza",
+  "originAr": "الضبعة",
+  "destinationAr": "الماظة",
+  "stopsAr": [
+   "الضبعة",
+   "الماظة"
+  ],
+  "serviceClass": "GoMiniPlus",
+  "earliestDeparture": "13:45",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=10099&to=61&tripDate=19%2F12%2F2026",
+  "startFrom": 540,
+  "departureCount": 2,
+  "seatsAvailable": 10
+ },
+ {
+  "id": "gobus-10099-8-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "EL Dabaa",
+  "destination": "Abdel-Moneim Reyad Squer, ( Tahrir )",
+  "originAr": "الضبعة",
+  "destinationAr": "عبد المنعم رياض ( التحرير )",
+  "stopsAr": [
+   "الضبعة",
+   "عبد المنعم رياض ( التحرير )"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "05:15",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=10099&to=8&tripDate=19%2F12%2F2026",
+  "startFrom": 550,
+  "departureCount": 10,
+  "seatsAvailable": 12
+ },
+ {
+  "id": "gobus-10099-8-GoMini-Tawfeer-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "EL Dabaa",
+  "destination": "Abdel-Moneim Reyad Squer, ( Tahrir )",
+  "originAr": "الضبعة",
+  "destinationAr": "عبد المنعم رياض ( التحرير )",
+  "stopsAr": [
+   "الضبعة",
+   "عبد المنعم رياض ( التحرير )"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "earliestDeparture": "03:45",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=10099&to=8&tripDate=19%2F12%2F2026",
+  "startFrom": 540,
+  "departureCount": 1,
+  "seatsAvailable": 14
+ },
+ {
+  "id": "gobus-10099-8-GoMiniPlus-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "EL Dabaa",
+  "destination": "Abdel-Moneim Reyad Squer, ( Tahrir )",
+  "originAr": "الضبعة",
+  "destinationAr": "عبد المنعم رياض ( التحرير )",
+  "stopsAr": [
+   "الضبعة",
+   "عبد المنعم رياض ( التحرير )"
+  ],
+  "serviceClass": "GoMiniPlus",
+  "earliestDeparture": "13:45",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=10099&to=8&tripDate=19%2F12%2F2026",
+  "startFrom": 540,
+  "departureCount": 2,
+  "seatsAvailable": 10
+ },
+ {
+  "id": "gobus-10099-9-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "EL Dabaa",
+  "destination": "Nasr City (Nadi El-Sekka)",
+  "originAr": "الضبعة",
+  "destinationAr": "مدينة نصر (نادي السكة)",
+  "stopsAr": [
+   "الضبعة",
+   "مدينة نصر (نادي السكة)"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "05:15",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=10099&to=9&tripDate=19%2F12%2F2026",
+  "startFrom": 550,
+  "departureCount": 9,
+  "seatsAvailable": 12
+ },
+ {
+  "id": "gobus-10099-9-GoMini-Tawfeer-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "EL Dabaa",
+  "destination": "Nasr City (Nadi El-Sekka)",
+  "originAr": "الضبعة",
+  "destinationAr": "مدينة نصر (نادي السكة)",
+  "stopsAr": [
+   "الضبعة",
+   "مدينة نصر (نادي السكة)"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "earliestDeparture": "03:45",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=10099&to=9&tripDate=19%2F12%2F2026",
+  "startFrom": 540,
+  "departureCount": 1,
+  "seatsAvailable": 14
+ },
+ {
+  "id": "gobus-10099-9-GoMiniPlus-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "EL Dabaa",
+  "destination": "Nasr City (Nadi El-Sekka)",
+  "originAr": "الضبعة",
+  "destinationAr": "مدينة نصر (نادي السكة)",
+  "stopsAr": [
+   "الضبعة",
+   "مدينة نصر (نادي السكة)"
+  ],
+  "serviceClass": "GoMiniPlus",
+  "earliestDeparture": "13:45",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=10099&to=9&tripDate=19%2F12%2F2026",
+  "startFrom": 540,
+  "departureCount": 2,
+  "seatsAvailable": 10
+ },
+ {
+  "id": "gobus-10099-27-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "EL Dabaa",
+  "destination": "Nasr City, Go Bus station",
+  "originAr": "الضبعة",
+  "destinationAr": "مدينة نصر, محطة جوباص",
+  "stopsAr": [
+   "الضبعة",
+   "مدينة نصر, محطة جوباص"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "05:15",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=10099&to=27&tripDate=19%2F12%2F2026",
+  "startFrom": 550,
+  "departureCount": 8,
+  "seatsAvailable": 12
+ },
+ {
+  "id": "gobus-10099-27-GoMini-Tawfeer-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "EL Dabaa",
+  "destination": "Nasr City, Go Bus station",
+  "originAr": "الضبعة",
+  "destinationAr": "مدينة نصر, محطة جوباص",
+  "stopsAr": [
+   "الضبعة",
+   "مدينة نصر, محطة جوباص"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "earliestDeparture": "03:45",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=10099&to=27&tripDate=19%2F12%2F2026",
+  "startFrom": 540,
+  "departureCount": 1,
+  "seatsAvailable": 14
+ },
+ {
+  "id": "gobus-10099-27-GoMiniPlus-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "EL Dabaa",
+  "destination": "Nasr City, Go Bus station",
+  "originAr": "الضبعة",
+  "destinationAr": "مدينة نصر, محطة جوباص",
+  "stopsAr": [
+   "الضبعة",
+   "مدينة نصر, محطة جوباص"
+  ],
+  "serviceClass": "GoMiniPlus",
+  "earliestDeparture": "13:45",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=10099&to=27&tripDate=19%2F12%2F2026",
+  "startFrom": 540,
+  "departureCount": 2,
+  "seatsAvailable": 10
+ }
+]

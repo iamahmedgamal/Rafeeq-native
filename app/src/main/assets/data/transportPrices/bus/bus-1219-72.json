@@ -1,0 +1,382 @@
+[
+ {
+  "id": "gobus-7-87-Aero First Class-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "El Gouna",
+  "destination": "El-Tagamou El-Khames",
+  "originAr": "قرية الجونة",
+  "destinationAr": "التجمع الخامس",
+  "stopsAr": [
+   "قرية الجونة",
+   "التجمع الخامس"
+  ],
+  "serviceClass": "Aero First Class",
+  "earliestDeparture": "13:45",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=7&to=87&tripDate=19%2F12%2F2026",
+  "startFrom": 1300,
+  "departureCount": 2,
+  "seatsAvailable": 12
+ },
+ {
+  "id": "gobus-7-87-Royal-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "El Gouna",
+  "destination": "El-Tagamou El-Khames",
+  "originAr": "قرية الجونة",
+  "destinationAr": "التجمع الخامس",
+  "stopsAr": [
+   "قرية الجونة",
+   "التجمع الخامس"
+  ],
+  "serviceClass": "Royal",
+  "earliestDeparture": "17:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=7&to=87&tripDate=19%2F12%2F2026",
+  "startFrom": 900,
+  "departureCount": 1,
+  "seatsAvailable": 24
+ },
+ {
+  "id": "gobus-7-87-Super Go D-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "El Gouna",
+  "destination": "El-Tagamou El-Khames",
+  "originAr": "قرية الجونة",
+  "destinationAr": "التجمع الخامس",
+  "stopsAr": [
+   "قرية الجونة",
+   "التجمع الخامس"
+  ],
+  "serviceClass": "Super Go D",
+  "earliestDeparture": "15:05",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=7&to=87&tripDate=19%2F12%2F2026",
+  "startFrom": 600,
+  "departureCount": 1,
+  "seatsAvailable": 37
+ },
+ {
+  "id": "gobus-7-15-Business Class DD-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "El Gouna",
+  "destination": "Giza",
+  "originAr": "قرية الجونة",
+  "destinationAr": "الجيزة",
+  "stopsAr": [
+   "قرية الجونة",
+   "الجيزة"
+  ],
+  "serviceClass": "Business Class DD",
+  "earliestDeparture": "00:28",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=7&to=15&tripDate=19%2F12%2F2026",
+  "startFrom": 700,
+  "departureCount": 1,
+  "seatsAvailable": 29
+ },
+ {
+  "id": "gobus-7-15-Elite Business Class M-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "El Gouna",
+  "destination": "Giza",
+  "originAr": "قرية الجونة",
+  "destinationAr": "الجيزة",
+  "stopsAr": [
+   "قرية الجونة",
+   "الجيزة"
+  ],
+  "serviceClass": "Elite Business Class M",
+  "earliestDeparture": "13:35",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=7&to=15&tripDate=19%2F12%2F2026",
+  "startFrom": 850,
+  "departureCount": 1,
+  "seatsAvailable": 25
+ },
+ {
+  "id": "gobus-7-98-Elite Business Class M-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "El Gouna",
+  "destination": "Sixth of october",
+  "originAr": "قرية الجونة",
+  "destinationAr": "السادس من اكتوبر",
+  "stopsAr": [
+   "قرية الجونة",
+   "السادس من اكتوبر"
+  ],
+  "serviceClass": "Elite Business Class M",
+  "earliestDeparture": "01:50",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=7&to=98&tripDate=19%2F12%2F2026",
+  "startFrom": 850,
+  "departureCount": 2,
+  "seatsAvailable": 18
+ },
+ {
+  "id": "gobus-7-98-Super Go D-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "El Gouna",
+  "destination": "Sixth of october",
+  "originAr": "قرية الجونة",
+  "destinationAr": "السادس من اكتوبر",
+  "stopsAr": [
+   "قرية الجونة",
+   "السادس من اكتوبر"
+  ],
+  "serviceClass": "Super Go D",
+  "earliestDeparture": "15:05",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=7&to=98&tripDate=19%2F12%2F2026",
+  "startFrom": 600,
+  "departureCount": 1,
+  "seatsAvailable": 37
+ },
+ {
+  "id": "gobus-7-670-Royal-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "El Gouna",
+  "destination": "Stoda",
+  "originAr": "قرية الجونة",
+  "destinationAr": "ستودا",
+  "stopsAr": [
+   "قرية الجونة",
+   "ستودا"
+  ],
+  "serviceClass": "Royal",
+  "earliestDeparture": "13:50",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=7&to=670&tripDate=19%2F12%2F2026",
+  "startFrom": 900,
+  "departureCount": 1,
+  "seatsAvailable": 10
+ },
+ {
+  "id": "gobus-7-8-Aero First Class-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "El Gouna",
+  "destination": "Cairo | Tahrir",
+  "originAr": "قرية الجونة",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "قرية الجونة",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "Aero First Class",
+  "earliestDeparture": "13:45",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=7&to=8&tripDate=19%2F12%2F2026",
+  "startFrom": 1300,
+  "departureCount": 2,
+  "seatsAvailable": 12
+ },
+ {
+  "id": "gobus-7-8-Business Class DD-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "El Gouna",
+  "destination": "Cairo | Tahrir",
+  "originAr": "قرية الجونة",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "قرية الجونة",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "Business Class DD",
+  "earliestDeparture": "00:28",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=7&to=8&tripDate=19%2F12%2F2026",
+  "startFrom": 700,
+  "departureCount": 2,
+  "seatsAvailable": 29
+ },
+ {
+  "id": "gobus-7-8-Elite Business Class M-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "El Gouna",
+  "destination": "Cairo | Tahrir",
+  "originAr": "قرية الجونة",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "قرية الجونة",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "Elite Business Class M",
+  "earliestDeparture": "01:50",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=7&to=8&tripDate=19%2F12%2F2026",
+  "startFrom": 850,
+  "departureCount": 5,
+  "seatsAvailable": 18
+ },
+ {
+  "id": "gobus-7-8-Royal-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "El Gouna",
+  "destination": "Cairo | Tahrir",
+  "originAr": "قرية الجونة",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "قرية الجونة",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "Royal",
+  "earliestDeparture": "13:50",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=7&to=8&tripDate=19%2F12%2F2026",
+  "startFrom": 900,
+  "departureCount": 2,
+  "seatsAvailable": 10
+ },
+ {
+  "id": "gobus-7-8-Super Go D-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "El Gouna",
+  "destination": "Cairo | Tahrir",
+  "originAr": "قرية الجونة",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "قرية الجونة",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "Super Go D",
+  "earliestDeparture": "04:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=7&to=8&tripDate=19%2F12%2F2026",
+  "startFrom": 600,
+  "departureCount": 4,
+  "seatsAvailable": 44
+ },
+ {
+  "id": "gobus-7-18-Super Go D-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "El Gouna",
+  "destination": "Alex - Moharam BK",
+  "originAr": "قرية الجونة",
+  "destinationAr": "محرم بك",
+  "stopsAr": [
+   "قرية الجونة",
+   "محرم بك"
+  ],
+  "serviceClass": "Super Go D",
+  "earliestDeparture": "21:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=7&to=18&tripDate=19%2F12%2F2026",
+  "startFrom": 900,
+  "departureCount": 1,
+  "seatsAvailable": 55
+ },
+ {
+  "id": "gobus-7-27-Aero First Class-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "El Gouna",
+  "destination": "NasrCity Station",
+  "originAr": "قرية الجونة",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "قرية الجونة",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "Aero First Class",
+  "earliestDeparture": "13:45",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=7&to=27&tripDate=19%2F12%2F2026",
+  "startFrom": 1300,
+  "departureCount": 2,
+  "seatsAvailable": 12
+ },
+ {
+  "id": "gobus-7-27-Business Class DD-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "El Gouna",
+  "destination": "NasrCity Station",
+  "originAr": "قرية الجونة",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "قرية الجونة",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "Business Class DD",
+  "earliestDeparture": "00:28",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=7&to=27&tripDate=19%2F12%2F2026",
+  "startFrom": 700,
+  "departureCount": 2,
+  "seatsAvailable": 29
+ },
+ {
+  "id": "gobus-7-27-Elite Business Class M-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "El Gouna",
+  "destination": "NasrCity Station",
+  "originAr": "قرية الجونة",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "قرية الجونة",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "Elite Business Class M",
+  "earliestDeparture": "01:50",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=7&to=27&tripDate=19%2F12%2F2026",
+  "startFrom": 850,
+  "departureCount": 5,
+  "seatsAvailable": 18
+ },
+ {
+  "id": "gobus-7-27-Royal-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "El Gouna",
+  "destination": "NasrCity Station",
+  "originAr": "قرية الجونة",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "قرية الجونة",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "Royal",
+  "earliestDeparture": "13:50",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=7&to=27&tripDate=19%2F12%2F2026",
+  "startFrom": 900,
+  "departureCount": 2,
+  "seatsAvailable": 10
+ },
+ {
+  "id": "gobus-7-27-Super Go D-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "El Gouna",
+  "destination": "NasrCity Station",
+  "originAr": "قرية الجونة",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "قرية الجونة",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "Super Go D",
+  "earliestDeparture": "04:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=7&to=27&tripDate=19%2F12%2F2026",
+  "startFrom": 600,
+  "departureCount": 3,
+  "seatsAvailable": 44
+ }
+]

@@ -1,0 +1,122 @@
+[
+ {
+  "id": "gobus-26-87-Super Go D-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Porto Sokhna",
+  "destination": "The 5th Settlement, Air Force Hospital",
+  "originAr": "بورتو السخنة",
+  "destinationAr": "التجمع الخامس",
+  "stopsAr": [
+   "بورتو السخنة",
+   "التجمع الخامس"
+  ],
+  "serviceClass": "Super Go D",
+  "earliestDeparture": "14:15",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=26&to=87&tripDate=19%2F12%2F2026",
+  "startFrom": 385,
+  "departureCount": 1,
+  "seatsAvailable": 44
+ },
+ {
+  "id": "gobus-26-15-Super Go D-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Porto Sokhna",
+  "destination": "Giza",
+  "originAr": "بورتو السخنة",
+  "destinationAr": "الجيزة",
+  "stopsAr": [
+   "بورتو السخنة",
+   "الجيزة"
+  ],
+  "serviceClass": "Super Go D",
+  "earliestDeparture": "15:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=26&to=15&tripDate=19%2F12%2F2026",
+  "startFrom": 385,
+  "departureCount": 2,
+  "seatsAvailable": 32
+ },
+ {
+  "id": "gobus-26-1-Super Go D-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Porto El Sokhna",
+  "destination": "Hurghada",
+  "originAr": "بورتو السخنة",
+  "destinationAr": "الغردقة",
+  "stopsAr": [
+   "بورتو السخنة",
+   "الغردقة"
+  ],
+  "serviceClass": "Super Go D",
+  "earliestDeparture": "12:25",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=26&to=1&tripDate=19%2F12%2F2026",
+  "startFrom": 360,
+  "departureCount": 2,
+  "seatsAvailable": 49
+ },
+ {
+  "id": "gobus-26-8-Super Go D-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Porto Sokhna",
+  "destination": "Abdel-Moneim Reyad Squer, ( Tahrir )",
+  "originAr": "بورتو السخنة",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "بورتو السخنة",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "Super Go D",
+  "earliestDeparture": "14:15",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=26&to=8&tripDate=19%2F12%2F2026",
+  "startFrom": 385,
+  "departureCount": 3,
+  "seatsAvailable": 44
+ },
+ {
+  "id": "gobus-26-18-Super Go D-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Porto El Sokhna",
+  "destination": "Alex - Moharam BK",
+  "originAr": "بورتو السخنة",
+  "destinationAr": "محرم بك",
+  "stopsAr": [
+   "بورتو السخنة",
+   "محرم بك"
+  ],
+  "serviceClass": "Super Go D",
+  "earliestDeparture": "17:20",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=26&to=18&tripDate=19%2F12%2F2026",
+  "startFrom": 385,
+  "departureCount": 1,
+  "seatsAvailable": 60
+ },
+ {
+  "id": "gobus-26-27-Super Go D-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Porto Sokhna",
+  "destination": "Nasr City, Go Bus station",
+  "originAr": "بورتو السخنة",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "بورتو السخنة",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "Super Go D",
+  "earliestDeparture": "14:15",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=26&to=27&tripDate=19%2F12%2F2026",
+  "startFrom": 385,
+  "departureCount": 3,
+  "seatsAvailable": 44
+ }
+]

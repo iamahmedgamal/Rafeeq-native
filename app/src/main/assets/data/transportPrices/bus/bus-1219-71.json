@@ -1,0 +1,142 @@
+[
+ {
+  "id": "gobus-59-87-Aero First Class-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Nabq",
+  "destination": "The 5th Settlement, Air Force Hospital",
+  "originAr": "عرب سات - نبق",
+  "destinationAr": "التجمع الخامس",
+  "stopsAr": [
+   "عرب سات - نبق",
+   "التجمع الخامس"
+  ],
+  "serviceClass": "Aero First Class",
+  "earliestDeparture": "15:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=59&to=87&tripDate=19%2F12%2F2026",
+  "startFrom": 1000,
+  "departureCount": 1,
+  "seatsAvailable": 27
+ },
+ {
+  "id": "gobus-59-15-Super Go D-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Nabq",
+  "destination": "Giza",
+  "originAr": "عرب سات - نبق",
+  "destinationAr": "الجيزة",
+  "stopsAr": [
+   "عرب سات - نبق",
+   "الجيزة"
+  ],
+  "serviceClass": "Super Go D",
+  "earliestDeparture": "23:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=59&to=15&tripDate=19%2F12%2F2026",
+  "startFrom": 550,
+  "departureCount": 1,
+  "seatsAvailable": 39
+ },
+ {
+  "id": "gobus-59-47-Super Go D-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Arabsat - Nabq",
+  "destination": "Ras Sedr",
+  "originAr": "عرب سات - نبق",
+  "destinationAr": "راس سدر",
+  "stopsAr": [
+   "عرب سات - نبق",
+   "راس سدر"
+  ],
+  "serviceClass": "Super Go D",
+  "earliestDeparture": "23:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=59&to=47&tripDate=19%2F12%2F2026",
+  "startFrom": 385,
+  "departureCount": 1,
+  "seatsAvailable": 39
+ },
+ {
+  "id": "gobus-59-8-Aero First Class-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Nabq",
+  "destination": "Abdel-Moneim Reyad Squer, ( Tahrir )",
+  "originAr": "عرب سات - نبق",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "عرب سات - نبق",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "Aero First Class",
+  "earliestDeparture": "15:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=59&to=8&tripDate=19%2F12%2F2026",
+  "startFrom": 1000,
+  "departureCount": 1,
+  "seatsAvailable": 27
+ },
+ {
+  "id": "gobus-59-8-Super Go D-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Nabq",
+  "destination": "Abdel-Moneim Reyad Squer, ( Tahrir )",
+  "originAr": "عرب سات - نبق",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "عرب سات - نبق",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "Super Go D",
+  "earliestDeparture": "23:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=59&to=8&tripDate=19%2F12%2F2026",
+  "startFrom": 550,
+  "departureCount": 1,
+  "seatsAvailable": 39
+ },
+ {
+  "id": "gobus-59-27-Aero First Class-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Nabq",
+  "destination": "Nasr City, Go Bus station",
+  "originAr": "عرب سات - نبق",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "عرب سات - نبق",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "Aero First Class",
+  "earliestDeparture": "15:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=59&to=27&tripDate=19%2F12%2F2026",
+  "startFrom": 1000,
+  "departureCount": 1,
+  "seatsAvailable": 27
+ },
+ {
+  "id": "gobus-59-27-Super Go D-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Nabq",
+  "destination": "Nasr City, Go Bus station",
+  "originAr": "عرب سات - نبق",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "عرب سات - نبق",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "Super Go D",
+  "earliestDeparture": "23:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=59&to=27&tripDate=19%2F12%2F2026",
+  "startFrom": 550,
+  "departureCount": 1,
+  "seatsAvailable": 39
+ }
+]

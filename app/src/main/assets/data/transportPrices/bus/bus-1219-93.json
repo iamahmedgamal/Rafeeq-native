@@ -1,0 +1,242 @@
+[
+ {
+  "id": "superjet-184-6-5stars-2026-12-19",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "ملوي",
+  "destination": "الجيزة",
+  "originAr": "ملوي",
+  "destinationAr": "الجيزة",
+  "stopsAr": [
+   "ملوي",
+   "الجيزة"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "00:15",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=184&station_to_id=6&date=2026-12-19",
+  "startFrom": 250,
+  "departureCount": 10,
+  "seatsAvailable": 41
+ },
+ {
+  "id": "gobus-105-98-Elite Business Class M-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Mallawy",
+  "destination": "Sixth of october",
+  "originAr": "ملوي",
+  "destinationAr": "السادس من اكتوبر",
+  "stopsAr": [
+   "ملوي",
+   "السادس من اكتوبر"
+  ],
+  "serviceClass": "Elite Business Class M",
+  "earliestDeparture": "04:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=105&to=98&tripDate=19%2F12%2F2026",
+  "startFrom": 375,
+  "departureCount": 2,
+  "seatsAvailable": 35
+ },
+ {
+  "id": "gobus-105-98-Super Go D-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Mallawy",
+  "destination": "Sixth of october",
+  "originAr": "ملوي",
+  "destinationAr": "السادس من اكتوبر",
+  "stopsAr": [
+   "ملوي",
+   "السادس من اكتوبر"
+  ],
+  "serviceClass": "Super Go D",
+  "earliestDeparture": "10:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=105&to=98&tripDate=19%2F12%2F2026",
+  "startFrom": 325,
+  "departureCount": 2,
+  "seatsAvailable": 44
+ },
+ {
+  "id": "superjet-184-18-5stars-2026-12-19",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "ملوي",
+  "destination": "الغردقة",
+  "originAr": "ملوي",
+  "destinationAr": "الغردقة",
+  "stopsAr": [
+   "ملوي",
+   "الغردقة"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "22:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=184&station_to_id=18&date=2026-12-19",
+  "startFrom": 365,
+  "departureCount": 1,
+  "seatsAvailable": 47
+ },
+ {
+  "id": "superjet-184-3-5stars-2026-12-19",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "ملوي",
+  "destination": "رمسيس",
+  "originAr": "ملوي",
+  "destinationAr": "رمسيس",
+  "stopsAr": [
+   "ملوي",
+   "رمسيس"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "00:15",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=184&station_to_id=3&date=2026-12-19",
+  "startFrom": 250,
+  "departureCount": 10,
+  "seatsAvailable": 41
+ },
+ {
+  "id": "superjet-184-174-5stars-2026-12-19",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "ملوي",
+  "destination": "سفاجا",
+  "originAr": "ملوي",
+  "destinationAr": "سفاجا",
+  "stopsAr": [
+   "ملوي",
+   "سفاجا"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "22:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=184&station_to_id=174&date=2026-12-19",
+  "startFrom": 275,
+  "departureCount": 1,
+  "seatsAvailable": 47
+ },
+ {
+  "id": "gobus-105-8-Elite Business Class M-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Mallawy",
+  "destination": "Cairo | Tahrir",
+  "originAr": "ملوي",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "ملوي",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "Elite Business Class M",
+  "earliestDeparture": "14:15",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=105&to=8&tripDate=19%2F12%2F2026",
+  "startFrom": 375,
+  "departureCount": 1,
+  "seatsAvailable": 32
+ },
+ {
+  "id": "gobus-105-8-Super Go D-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Mallawy",
+  "destination": "Cairo | Tahrir",
+  "originAr": "ملوي",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "ملوي",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "Super Go D",
+  "earliestDeparture": "10:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=105&to=8&tripDate=19%2F12%2F2026",
+  "startFrom": 325,
+  "departureCount": 2,
+  "seatsAvailable": 44
+ },
+ {
+  "id": "superjet-184-188-5stars-2026-12-19",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "ملوي",
+  "destination": "عدلي منصور",
+  "originAr": "ملوي",
+  "destinationAr": "عدلي منصور",
+  "stopsAr": [
+   "ملوي",
+   "عدلي منصور"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "00:15",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=184&station_to_id=188&date=2026-12-19",
+  "startFrom": 250,
+  "departureCount": 10,
+  "seatsAvailable": 41
+ },
+ {
+  "id": "gobus-105-27-Elite Business Class M-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Mallawy",
+  "destination": "NasrCity Station",
+  "originAr": "ملوي",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "ملوي",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "Elite Business Class M",
+  "earliestDeparture": "04:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=105&to=27&tripDate=19%2F12%2F2026",
+  "startFrom": 375,
+  "departureCount": 2,
+  "seatsAvailable": 35
+ },
+ {
+  "id": "gobus-105-27-Super Go D-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Mallawy",
+  "destination": "NasrCity Station",
+  "originAr": "ملوي",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "ملوي",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "Super Go D",
+  "earliestDeparture": "10:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=105&to=27&tripDate=19%2F12%2F2026",
+  "startFrom": 325,
+  "departureCount": 2,
+  "seatsAvailable": 44
+ },
+ {
+  "id": "superjet-184-144-5stars-2026-12-19",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "ملوي",
+  "destination": "نادي السكة",
+  "originAr": "ملوي",
+  "destinationAr": "نادي السكة",
+  "stopsAr": [
+   "ملوي",
+   "نادي السكة"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "00:15",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=184&station_to_id=144&date=2026-12-19",
+  "startFrom": 250,
+  "departureCount": 10,
+  "seatsAvailable": 41
+ }
+]

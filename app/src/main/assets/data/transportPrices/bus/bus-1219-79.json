@@ -1,0 +1,882 @@
+[
+ {
+  "id": "superjet-7-171-5stars-2026-12-19",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "محرم بك",
+  "destination": "اسيوط",
+  "originAr": "محرم بك",
+  "destinationAr": "اسيوط",
+  "stopsAr": [
+   "محرم بك",
+   "اسيوط"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "09:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=7&station_to_id=171&date=2026-12-19",
+  "startFrom": 450,
+  "departureCount": 1,
+  "seatsAvailable": 45
+ },
+ {
+  "id": "gobus-18-57-Business Class DD-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Alex - Moharam BK",
+  "destination": "Luxor",
+  "originAr": "محرم بك",
+  "destinationAr": "الاقصر",
+  "stopsAr": [
+   "محرم بك",
+   "الاقصر"
+  ],
+  "serviceClass": "Business Class DD",
+  "earliestDeparture": "18:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=18&to=57&tripDate=19%2F12%2F2026",
+  "startFrom": 1100,
+  "departureCount": 1,
+  "seatsAvailable": 33
+ },
+ {
+  "id": "gobus-18-87-Business Class DD-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Alex - Moharam BK",
+  "destination": "El-Tagamou El-Khames",
+  "originAr": "محرم بك",
+  "destinationAr": "التجمع الخامس",
+  "stopsAr": [
+   "محرم بك",
+   "التجمع الخامس"
+  ],
+  "serviceClass": "Business Class DD",
+  "earliestDeparture": "13:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=18&to=87&tripDate=19%2F12%2F2026",
+  "startFrom": 350,
+  "departureCount": 1,
+  "seatsAvailable": 51
+ },
+ {
+  "id": "gobus-18-87-Elite Business Class M-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Alex - Moharam BK",
+  "destination": "El-Tagamou El-Khames",
+  "originAr": "محرم بك",
+  "destinationAr": "التجمع الخامس",
+  "stopsAr": [
+   "محرم بك",
+   "التجمع الخامس"
+  ],
+  "serviceClass": "Elite Business Class M",
+  "earliestDeparture": "07:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=18&to=87&tripDate=19%2F12%2F2026",
+  "startFrom": 375,
+  "departureCount": 2,
+  "seatsAvailable": 25
+ },
+ {
+  "id": "gobus-18-87-Super Go D-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Alex - Moharam BK",
+  "destination": "El-Tagamou El-Khames",
+  "originAr": "محرم بك",
+  "destinationAr": "التجمع الخامس",
+  "stopsAr": [
+   "محرم بك",
+   "التجمع الخامس"
+  ],
+  "serviceClass": "Super Go D",
+  "earliestDeparture": "04:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=18&to=87&tripDate=19%2F12%2F2026",
+  "startFrom": 310,
+  "departureCount": 3,
+  "seatsAvailable": 46
+ },
+ {
+  "id": "superjet-7-4-5stars-2026-12-19",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "محرم بك",
+  "destination": "الترجمان",
+  "originAr": "محرم بك",
+  "destinationAr": "الترجمان",
+  "stopsAr": [
+   "محرم بك",
+   "الترجمان"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "01:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=7&station_to_id=4&date=2026-12-19",
+  "startFrom": 215,
+  "departureCount": 1,
+  "seatsAvailable": 33
+ },
+ {
+  "id": "superjet-7-6-5stars-2026-12-19",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "محرم بك",
+  "destination": "الجيزة",
+  "originAr": "محرم بك",
+  "destinationAr": "الجيزة",
+  "stopsAr": [
+   "محرم بك",
+   "الجيزة"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "04:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=7&station_to_id=6&date=2026-12-19",
+  "startFrom": 215,
+  "departureCount": 11,
+  "seatsAvailable": 43
+ },
+ {
+  "id": "superjet-7-6-RoyalStars-2026-12-19",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "محرم بك",
+  "destination": "الجيزة",
+  "originAr": "محرم بك",
+  "destinationAr": "الجيزة",
+  "stopsAr": [
+   "محرم بك",
+   "الجيزة"
+  ],
+  "serviceClass": "RoyalStars",
+  "earliestDeparture": "16:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=7&station_to_id=6&date=2026-12-19",
+  "startFrom": 260,
+  "departureCount": 2,
+  "seatsAvailable": 28
+ },
+ {
+  "id": "gobus-18-15-Super Go D-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Alex - Moharam BK",
+  "destination": "Giza",
+  "originAr": "محرم بك",
+  "destinationAr": "الجيزة",
+  "stopsAr": [
+   "محرم بك",
+   "الجيزة"
+  ],
+  "serviceClass": "Super Go D",
+  "earliestDeparture": "15:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=18&to=15&tripDate=19%2F12%2F2026",
+  "startFrom": 260,
+  "departureCount": 2,
+  "seatsAvailable": 48
+ },
+ {
+  "id": "superjet-7-6-VIP-2026-12-19",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "محرم بك",
+  "destination": "الجيزة",
+  "originAr": "محرم بك",
+  "destinationAr": "الجيزة",
+  "stopsAr": [
+   "محرم بك",
+   "الجيزة"
+  ],
+  "serviceClass": "VIP",
+  "earliestDeparture": "13:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=7&station_to_id=6&date=2026-12-19",
+  "startFrom": 235,
+  "departureCount": 1,
+  "seatsAvailable": 25
+ },
+ {
+  "id": "superjet-7-216-5stars-2026-12-19",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "محرم بك",
+  "destination": "الطور",
+  "originAr": "محرم بك",
+  "destinationAr": "الطور",
+  "stopsAr": [
+   "محرم بك",
+   "الطور"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "23:59",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=7&station_to_id=216&date=2026-12-19",
+  "startFrom": 540,
+  "departureCount": 1,
+  "seatsAvailable": 45
+ },
+ {
+  "id": "superjet-7-273-5stars-2026-12-19",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "محرم بك",
+  "destination": "العين السخنه",
+  "originAr": "محرم بك",
+  "destinationAr": "العين السخنه",
+  "stopsAr": [
+   "محرم بك",
+   "العين السخنه"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "09:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=7&station_to_id=273&date=2026-12-19",
+  "startFrom": 310,
+  "departureCount": 1,
+  "seatsAvailable": 40
+ },
+ {
+  "id": "superjet-7-18-5stars-2026-12-19",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "محرم بك",
+  "destination": "الغردقة",
+  "originAr": "محرم بك",
+  "destinationAr": "الغردقة",
+  "stopsAr": [
+   "محرم بك",
+   "الغردقة"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "09:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=7&station_to_id=18&date=2026-12-19",
+  "startFrom": 640,
+  "departureCount": 2,
+  "seatsAvailable": 40
+ },
+ {
+  "id": "gobus-18-1-Super Go D-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Moharram Bek Bus Station",
+  "destination": "Go Bus Station, Nasr Road",
+  "originAr": "محرم بك",
+  "destinationAr": "الغردقة",
+  "stopsAr": [
+   "محرم بك",
+   "الغردقة"
+  ],
+  "serviceClass": "Super Go D",
+  "earliestDeparture": "08:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=18&to=1&tripDate=19%2F12%2F2026",
+  "startFrom": 900,
+  "departureCount": 2,
+  "seatsAvailable": 42
+ },
+ {
+  "id": "superjet-7-1-5stars-2026-12-19",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "محرم بك",
+  "destination": "المطار",
+  "originAr": "محرم بك",
+  "destinationAr": "المطار",
+  "stopsAr": [
+   "محرم بك",
+   "المطار"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "01:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=7&station_to_id=1&date=2026-12-19",
+  "startFrom": 330,
+  "departureCount": 9,
+  "seatsAvailable": 33
+ },
+ {
+  "id": "superjet-7-1-RoyalStars-2026-12-19",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "محرم بك",
+  "destination": "المطار",
+  "originAr": "محرم بك",
+  "destinationAr": "المطار",
+  "stopsAr": [
+   "محرم بك",
+   "المطار"
+  ],
+  "serviceClass": "RoyalStars",
+  "earliestDeparture": "16:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=7&station_to_id=1&date=2026-12-19",
+  "startFrom": 370,
+  "departureCount": 2,
+  "seatsAvailable": 28
+ },
+ {
+  "id": "superjet-7-120-5stars-2026-12-19",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "محرم بك",
+  "destination": "المنيا",
+  "originAr": "محرم بك",
+  "destinationAr": "المنيا",
+  "stopsAr": [
+   "محرم بك",
+   "المنيا"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "09:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=7&station_to_id=120&date=2026-12-19",
+  "startFrom": 370,
+  "departureCount": 1,
+  "seatsAvailable": 45
+ },
+ {
+  "id": "gobus-18-26-Super Go D-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Alex - Moharam BK",
+  "destination": "Porto El Sokhna",
+  "originAr": "محرم بك",
+  "destinationAr": "بورتو السخنة",
+  "stopsAr": [
+   "محرم بك",
+   "بورتو السخنة"
+  ],
+  "serviceClass": "Super Go D",
+  "earliestDeparture": "08:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=18&to=26&tripDate=19%2F12%2F2026",
+  "startFrom": 385,
+  "departureCount": 1,
+  "seatsAvailable": 42
+ },
+ {
+  "id": "superjet-7-17-5stars-2026-12-19",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "محرم بك",
+  "destination": "بورسعيد",
+  "originAr": "محرم بك",
+  "destinationAr": "بورسعيد",
+  "stopsAr": [
+   "محرم بك",
+   "بورسعيد"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "06:15",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=7&station_to_id=17&date=2026-12-19",
+  "startFrom": 210,
+  "departureCount": 8,
+  "seatsAvailable": 41
+ },
+ {
+  "id": "superjet-7-265-5stars-2026-12-19",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "محرم بك",
+  "destination": "جيهنه",
+  "originAr": "محرم بك",
+  "destinationAr": "جيهنه",
+  "stopsAr": [
+   "محرم بك",
+   "جيهنه"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "20:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=7&station_to_id=265&date=2026-12-19",
+  "startFrom": 530,
+  "departureCount": 1,
+  "seatsAvailable": 48
+ },
+ {
+  "id": "gobus-18-40-Elite Business Class M-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Alex - Moharam BK",
+  "destination": "Dahab",
+  "originAr": "محرم بك",
+  "destinationAr": "دهب",
+  "stopsAr": [
+   "محرم بك",
+   "دهب"
+  ],
+  "serviceClass": "Elite Business Class M",
+  "earliestDeparture": "23:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=18&to=40&tripDate=19%2F12%2F2026",
+  "startFrom": 1450,
+  "departureCount": 1,
+  "seatsAvailable": 21
+ },
+ {
+  "id": "gobus-18-40-Super Go D-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Alex - Moharam BK",
+  "destination": "Dahab",
+  "originAr": "محرم بك",
+  "destinationAr": "دهب",
+  "stopsAr": [
+   "محرم بك",
+   "دهب"
+  ],
+  "serviceClass": "Super Go D",
+  "earliestDeparture": "01:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=18&to=40&tripDate=19%2F12%2F2026",
+  "startFrom": 880,
+  "departureCount": 1,
+  "seatsAvailable": 44
+ },
+ {
+  "id": "superjet-7-174-5stars-2026-12-19",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "محرم بك",
+  "destination": "سفاجا",
+  "originAr": "محرم بك",
+  "destinationAr": "سفاجا",
+  "stopsAr": [
+   "محرم بك",
+   "سفاجا"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "09:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=7&station_to_id=174&date=2026-12-19",
+  "startFrom": 680,
+  "departureCount": 2,
+  "seatsAvailable": 40
+ },
+ {
+  "id": "superjet-7-178-5stars-2026-12-19",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "محرم بك",
+  "destination": "سمالوط",
+  "originAr": "محرم بك",
+  "destinationAr": "سمالوط",
+  "stopsAr": [
+   "محرم بك",
+   "سمالوط"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "09:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=7&station_to_id=178&date=2026-12-19",
+  "startFrom": 370,
+  "departureCount": 1,
+  "seatsAvailable": 45
+ },
+ {
+  "id": "superjet-7-111-5stars-2026-12-19",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "محرم بك",
+  "destination": "سوهاج",
+  "originAr": "محرم بك",
+  "destinationAr": "سوهاج",
+  "stopsAr": [
+   "محرم بك",
+   "سوهاج"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "20:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=7&station_to_id=111&date=2026-12-19",
+  "startFrom": 520,
+  "departureCount": 1,
+  "seatsAvailable": 48
+ },
+ {
+  "id": "superjet-7-19-5stars-2026-12-19",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "محرم بك",
+  "destination": "شرم - الرويسات",
+  "originAr": "محرم بك",
+  "destinationAr": "شرم - الرويسات",
+  "stopsAr": [
+   "محرم بك",
+   "شرم - الرويسات"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "23:59",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=7&station_to_id=19&date=2026-12-19",
+  "startFrom": 690,
+  "departureCount": 1,
+  "seatsAvailable": 45
+ },
+ {
+  "id": "gobus-18-8-Business Class DD-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Alex - Moharam BK",
+  "destination": "Cairo | Tahrir",
+  "originAr": "محرم بك",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "محرم بك",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "Business Class DD",
+  "earliestDeparture": "13:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=18&to=8&tripDate=19%2F12%2F2026",
+  "startFrom": 350,
+  "departureCount": 2,
+  "seatsAvailable": 51
+ },
+ {
+  "id": "gobus-18-8-Elite Business Class M-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Alex - Moharam BK",
+  "destination": "Cairo | Tahrir",
+  "originAr": "محرم بك",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "محرم بك",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "Elite Business Class M",
+  "earliestDeparture": "07:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=18&to=8&tripDate=19%2F12%2F2026",
+  "startFrom": 375,
+  "departureCount": 2,
+  "seatsAvailable": 25
+ },
+ {
+  "id": "gobus-18-8-Super Go D-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Alex - Moharam BK",
+  "destination": "Cairo | Tahrir",
+  "originAr": "محرم بك",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "محرم بك",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "Super Go D",
+  "earliestDeparture": "04:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=18&to=8&tripDate=19%2F12%2F2026",
+  "startFrom": 260,
+  "departureCount": 5,
+  "seatsAvailable": 46
+ },
+ {
+  "id": "superjet-7-5-5stars-2026-12-19",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "محرم بك",
+  "destination": "عبدالمنعم رياض",
+  "originAr": "محرم بك",
+  "destinationAr": "عبدالمنعم رياض",
+  "stopsAr": [
+   "محرم بك",
+   "عبدالمنعم رياض"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "01:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=7&station_to_id=5&date=2026-12-19",
+  "startFrom": 215,
+  "departureCount": 12,
+  "seatsAvailable": 33
+ },
+ {
+  "id": "superjet-7-5-RoyalStars-2026-12-19",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "محرم بك",
+  "destination": "عبدالمنعم رياض",
+  "originAr": "محرم بك",
+  "destinationAr": "عبدالمنعم رياض",
+  "stopsAr": [
+   "محرم بك",
+   "عبدالمنعم رياض"
+  ],
+  "serviceClass": "RoyalStars",
+  "earliestDeparture": "16:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=7&station_to_id=5&date=2026-12-19",
+  "startFrom": 260,
+  "departureCount": 2,
+  "seatsAvailable": 28
+ },
+ {
+  "id": "superjet-7-5-VIP-2026-12-19",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "محرم بك",
+  "destination": "عبدالمنعم رياض",
+  "originAr": "محرم بك",
+  "destinationAr": "عبدالمنعم رياض",
+  "stopsAr": [
+   "محرم بك",
+   "عبدالمنعم رياض"
+  ],
+  "serviceClass": "VIP",
+  "earliestDeparture": "13:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=7&station_to_id=5&date=2026-12-19",
+  "startFrom": 235,
+  "departureCount": 1,
+  "seatsAvailable": 25
+ },
+ {
+  "id": "superjet-7-188-5stars-2026-12-19",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "محرم بك",
+  "destination": "عدلي منصور",
+  "originAr": "محرم بك",
+  "destinationAr": "عدلي منصور",
+  "stopsAr": [
+   "محرم بك",
+   "عدلي منصور"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "07:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=7&station_to_id=188&date=2026-12-19",
+  "startFrom": 215,
+  "departureCount": 3,
+  "seatsAvailable": 46
+ },
+ {
+  "id": "superjet-7-188-VIP-2026-12-19",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "محرم بك",
+  "destination": "عدلي منصور",
+  "originAr": "محرم بك",
+  "destinationAr": "عدلي منصور",
+  "stopsAr": [
+   "محرم بك",
+   "عدلي منصور"
+  ],
+  "serviceClass": "VIP",
+  "earliestDeparture": "13:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=7&station_to_id=188&date=2026-12-19",
+  "startFrom": 235,
+  "departureCount": 1,
+  "seatsAvailable": 25
+ },
+ {
+  "id": "gobus-18-7-Super Go D-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Moharram Bek Bus Station",
+  "destination": "El Gouna Gate",
+  "originAr": "محرم بك",
+  "destinationAr": "قرية الجونة",
+  "stopsAr": [
+   "محرم بك",
+   "قرية الجونة"
+  ],
+  "serviceClass": "Super Go D",
+  "earliestDeparture": "23:59",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=18&to=7&tripDate=19%2F12%2F2026",
+  "startFrom": 900,
+  "departureCount": 1,
+  "seatsAvailable": 56
+ },
+ {
+  "id": "gobus-18-63-Business Class DD-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Alex - Moharam BK",
+  "destination": "Qena",
+  "originAr": "محرم بك",
+  "destinationAr": "قنا",
+  "stopsAr": [
+   "محرم بك",
+   "قنا"
+  ],
+  "serviceClass": "Business Class DD",
+  "earliestDeparture": "18:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=18&to=63&tripDate=19%2F12%2F2026",
+  "startFrom": 1090,
+  "departureCount": 1,
+  "seatsAvailable": 33
+ },
+ {
+  "id": "gobus-18-51-Elite Business Class M-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Alex - Moharam BK",
+  "destination": "Sharm Gobus Station",
+  "originAr": "محرم بك",
+  "destinationAr": "محطة جوباص شرم",
+  "stopsAr": [
+   "محرم بك",
+   "محطة جوباص شرم"
+  ],
+  "serviceClass": "Elite Business Class M",
+  "earliestDeparture": "23:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=18&to=51&tripDate=19%2F12%2F2026",
+  "startFrom": 1320,
+  "departureCount": 1,
+  "seatsAvailable": 21
+ },
+ {
+  "id": "gobus-18-51-Super Go D-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Alex - Moharam BK",
+  "destination": "Sharm Gobus Station",
+  "originAr": "محرم بك",
+  "destinationAr": "محطة جوباص شرم",
+  "stopsAr": [
+   "محرم بك",
+   "محطة جوباص شرم"
+  ],
+  "serviceClass": "Super Go D",
+  "earliestDeparture": "01:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=18&to=51&tripDate=19%2F12%2F2026",
+  "startFrom": 750,
+  "departureCount": 1,
+  "seatsAvailable": 44
+ },
+ {
+  "id": "gobus-18-27-Business Class DD-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Alex - Moharam BK",
+  "destination": "NasrCity Station",
+  "originAr": "محرم بك",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "محرم بك",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "Business Class DD",
+  "earliestDeparture": "13:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=18&to=27&tripDate=19%2F12%2F2026",
+  "startFrom": 350,
+  "departureCount": 1,
+  "seatsAvailable": 51
+ },
+ {
+  "id": "gobus-18-27-Elite Business Class M-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Alex - Moharam BK",
+  "destination": "NasrCity Station",
+  "originAr": "محرم بك",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "محرم بك",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "Elite Business Class M",
+  "earliestDeparture": "07:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=18&to=27&tripDate=19%2F12%2F2026",
+  "startFrom": 375,
+  "departureCount": 3,
+  "seatsAvailable": 25
+ },
+ {
+  "id": "gobus-18-27-Super Go D-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Alex - Moharam BK",
+  "destination": "NasrCity Station",
+  "originAr": "محرم بك",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "محرم بك",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "Super Go D",
+  "earliestDeparture": "01:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=18&to=27&tripDate=19%2F12%2F2026",
+  "startFrom": 260,
+  "departureCount": 6,
+  "seatsAvailable": 46
+ },
+ {
+  "id": "superjet-7-144-5stars-2026-12-19",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "محرم بك",
+  "destination": "نادي السكة",
+  "originAr": "محرم بك",
+  "destinationAr": "نادي السكة",
+  "stopsAr": [
+   "محرم بك",
+   "نادي السكة"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "01:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=7&station_to_id=144&date=2026-12-19",
+  "startFrom": 215,
+  "departureCount": 12,
+  "seatsAvailable": 33
+ },
+ {
+  "id": "superjet-7-144-RoyalStars-2026-12-19",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "محرم بك",
+  "destination": "نادي السكة",
+  "originAr": "محرم بك",
+  "destinationAr": "نادي السكة",
+  "stopsAr": [
+   "محرم بك",
+   "نادي السكة"
+  ],
+  "serviceClass": "RoyalStars",
+  "earliestDeparture": "16:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=7&station_to_id=144&date=2026-12-19",
+  "startFrom": 260,
+  "departureCount": 2,
+  "seatsAvailable": 28
+ },
+ {
+  "id": "superjet-7-144-VIP-2026-12-19",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "محرم بك",
+  "destination": "نادي السكة",
+  "originAr": "محرم بك",
+  "destinationAr": "نادي السكة",
+  "stopsAr": [
+   "محرم بك",
+   "نادي السكة"
+  ],
+  "serviceClass": "VIP",
+  "earliestDeparture": "13:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=7&station_to_id=144&date=2026-12-19",
+  "startFrom": 235,
+  "departureCount": 1,
+  "seatsAvailable": 25
+ }
+]

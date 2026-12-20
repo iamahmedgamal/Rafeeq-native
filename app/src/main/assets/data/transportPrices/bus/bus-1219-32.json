@@ -1,0 +1,282 @@
+[
+ {
+  "id": "gobus-30-87-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Mansoura, Army St",
+  "destination": "The 5th Settlement, Air Force Hospital",
+  "originAr": "المنصورة ، شارع الجيش",
+  "destinationAr": "التجمع الخامس, المستشفى الجوى - ش التسعين",
+  "stopsAr": [
+   "المنصورة ، شارع الجيش",
+   "التجمع الخامس, المستشفى الجوى - ش التسعين"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "06:45",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=30&to=87&tripDate=19%2F12%2F2026",
+  "startFrom": 300,
+  "departureCount": 16,
+  "seatsAvailable": 13
+ },
+ {
+  "id": "gobus-30-87-GoMini-Tawfeer-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Mansoura, Army St",
+  "destination": "The 5th Settlement, Air Force Hospital",
+  "originAr": "المنصورة ، شارع الجيش",
+  "destinationAr": "التجمع الخامس, المستشفى الجوى - ش التسعين",
+  "stopsAr": [
+   "المنصورة ، شارع الجيش",
+   "التجمع الخامس, المستشفى الجوى - ش التسعين"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "earliestDeparture": "13:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=30&to=87&tripDate=19%2F12%2F2026",
+  "startFrom": 290,
+  "departureCount": 1,
+  "seatsAvailable": 11
+ },
+ {
+  "id": "gobus-30-42-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Mansoura, Army St",
+  "destination": "El Rehab, Gate 6, The Corner Mall",
+  "originAr": "المنصورة ، شارع الجيش",
+  "destinationAr": "الرحاب، بوابة ٦،  كورنر مول",
+  "stopsAr": [
+   "المنصورة ، شارع الجيش",
+   "الرحاب، بوابة ٦،  كورنر مول"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "06:45",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=30&to=42&tripDate=19%2F12%2F2026",
+  "startFrom": 305,
+  "departureCount": 15,
+  "seatsAvailable": 13
+ },
+ {
+  "id": "gobus-30-42-GoMini-Tawfeer-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Mansoura, Army St",
+  "destination": "El Rehab, Gate 6, The Corner Mall",
+  "originAr": "المنصورة ، شارع الجيش",
+  "destinationAr": "الرحاب، بوابة ٦،  كورنر مول",
+  "stopsAr": [
+   "المنصورة ، شارع الجيش",
+   "الرحاب، بوابة ٦،  كورنر مول"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "earliestDeparture": "13:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=30&to=42&tripDate=19%2F12%2F2026",
+  "startFrom": 295,
+  "departureCount": 1,
+  "seatsAvailable": 11
+ },
+ {
+  "id": "gobus-30-61-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Mansoura, Army St",
+  "destination": "Almaza",
+  "originAr": "المنصورة ، شارع الجيش",
+  "destinationAr": "الماظة",
+  "stopsAr": [
+   "المنصورة ، شارع الجيش",
+   "الماظة"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "10:35",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=30&to=61&tripDate=19%2F12%2F2026",
+  "startFrom": 290,
+  "departureCount": 3,
+  "seatsAvailable": 12
+ },
+ {
+  "id": "gobus-30-61-GoMini-Tawfeer-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Mansoura, Army St",
+  "destination": "Almaza",
+  "originAr": "المنصورة ، شارع الجيش",
+  "destinationAr": "الماظة",
+  "stopsAr": [
+   "المنصورة ، شارع الجيش",
+   "الماظة"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "earliestDeparture": "06:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=30&to=61&tripDate=19%2F12%2F2026",
+  "startFrom": 280,
+  "departureCount": 7,
+  "seatsAvailable": 9
+ },
+ {
+  "id": "gobus-30-98-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Mansoura, Army St",
+  "destination": "6th of October",
+  "originAr": "المنصورة ، شارع الجيش",
+  "destinationAr": "محطة ٦ اكتوبر",
+  "stopsAr": [
+   "المنصورة ، شارع الجيش",
+   "محطة ٦ اكتوبر"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "12:15",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=30&to=98&tripDate=19%2F12%2F2026",
+  "startFrom": 295,
+  "departureCount": 2,
+  "seatsAvailable": 12
+ },
+ {
+  "id": "gobus-30-9-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Mansoura, Army St",
+  "destination": "Nasr City (Nadi El-Sekka)",
+  "originAr": "المنصورة ، شارع الجيش",
+  "destinationAr": "مدينة نصر (نادي السكة)",
+  "stopsAr": [
+   "المنصورة ، شارع الجيش",
+   "مدينة نصر (نادي السكة)"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "10:35",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=30&to=9&tripDate=19%2F12%2F2026",
+  "startFrom": 290,
+  "departureCount": 3,
+  "seatsAvailable": 12
+ },
+ {
+  "id": "gobus-30-9-GoMini-Tawfeer-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Mansoura, Army St",
+  "destination": "Nasr City (Nadi El-Sekka)",
+  "originAr": "المنصورة ، شارع الجيش",
+  "destinationAr": "مدينة نصر (نادي السكة)",
+  "stopsAr": [
+   "المنصورة ، شارع الجيش",
+   "مدينة نصر (نادي السكة)"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "earliestDeparture": "06:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=30&to=9&tripDate=19%2F12%2F2026",
+  "startFrom": 280,
+  "departureCount": 7,
+  "seatsAvailable": 9
+ },
+ {
+  "id": "gobus-30-27-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Mansoura, Army St",
+  "destination": "Nasr City, Go Bus station",
+  "originAr": "المنصورة ، شارع الجيش",
+  "destinationAr": "مدينة نصر, محطة جوباص",
+  "stopsAr": [
+   "المنصورة ، شارع الجيش",
+   "مدينة نصر, محطة جوباص"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "10:35",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=30&to=27&tripDate=19%2F12%2F2026",
+  "startFrom": 290,
+  "departureCount": 2,
+  "seatsAvailable": 12
+ },
+ {
+  "id": "gobus-30-27-GoMini-Tawfeer-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Mansoura, Army St",
+  "destination": "Nasr City, Go Bus station",
+  "originAr": "المنصورة ، شارع الجيش",
+  "destinationAr": "مدينة نصر, محطة جوباص",
+  "stopsAr": [
+   "المنصورة ، شارع الجيش",
+   "مدينة نصر, محطة جوباص"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "earliestDeparture": "06:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=30&to=27&tripDate=19%2F12%2F2026",
+  "startFrom": 280,
+  "departureCount": 7,
+  "seatsAvailable": 9
+ },
+ {
+  "id": "gobus-30-43-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Mansoura, Army St",
+  "destination": "Madinaty, Gate 1",
+  "originAr": "المنصورة ، شارع الجيش",
+  "destinationAr": "مدينتى، بوابة ١",
+  "stopsAr": [
+   "المنصورة ، شارع الجيش",
+   "مدينتى، بوابة ١"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "06:45",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=30&to=43&tripDate=19%2F12%2F2026",
+  "startFrom": 310,
+  "departureCount": 15,
+  "seatsAvailable": 13
+ },
+ {
+  "id": "gobus-30-43-GoMini-Tawfeer-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Mansoura, Army St",
+  "destination": "Madinaty, Gate 1",
+  "originAr": "المنصورة ، شارع الجيش",
+  "destinationAr": "مدينتى، بوابة ١",
+  "stopsAr": [
+   "المنصورة ، شارع الجيش",
+   "مدينتى، بوابة ١"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "earliestDeparture": "13:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=30&to=43&tripDate=19%2F12%2F2026",
+  "startFrom": 300,
+  "departureCount": 1,
+  "seatsAvailable": 11
+ },
+ {
+  "id": "gobus-30-615-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Mansoura, Army St",
+  "destination": "Hyper One",
+  "originAr": "المنصورة ، شارع الجيش",
+  "destinationAr": "هايبر وان",
+  "stopsAr": [
+   "المنصورة ، شارع الجيش",
+   "هايبر وان"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "12:15",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=30&to=615&tripDate=19%2F12%2F2026",
+  "startFrom": 295,
+  "departureCount": 2,
+  "seatsAvailable": 12
+ }
+]

@@ -1,0 +1,442 @@
+[
+ {
+  "id": "superjet-125-29-5stars-2026-12-19",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "قنا",
+  "destination": "الاقــصر",
+  "originAr": "قنا",
+  "destinationAr": "الاقــصر",
+  "stopsAr": [
+   "قنا",
+   "الاقــصر"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "20:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=125&station_to_id=29&date=2026-12-19",
+  "startFrom": 25,
+  "departureCount": 1,
+  "seatsAvailable": 49
+ },
+ {
+  "id": "superjet-125-6-5stars-2026-12-19",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "قنا",
+  "destination": "الجيزة",
+  "originAr": "قنا",
+  "destinationAr": "الجيزة",
+  "stopsAr": [
+   "قنا",
+   "الجيزة"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "00:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=125&station_to_id=6&date=2026-12-19",
+  "startFrom": 485,
+  "departureCount": 4,
+  "seatsAvailable": 38
+ },
+ {
+  "id": "gobus-63-15-Business Class DD-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Qena",
+  "destination": "Giza",
+  "originAr": "قنا",
+  "destinationAr": "الجيزة",
+  "stopsAr": [
+   "قنا",
+   "الجيزة"
+  ],
+  "serviceClass": "Business Class DD",
+  "earliestDeparture": "00:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=63&to=15&tripDate=19%2F12%2F2026",
+  "startFrom": 920,
+  "departureCount": 2,
+  "seatsAvailable": 19
+ },
+ {
+  "id": "gobus-63-15-Royal-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Qena",
+  "destination": "Giza",
+  "originAr": "قنا",
+  "destinationAr": "الجيزة",
+  "stopsAr": [
+   "قنا",
+   "الجيزة"
+  ],
+  "serviceClass": "Royal",
+  "earliestDeparture": "01:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=63&to=15&tripDate=19%2F12%2F2026",
+  "startFrom": 935,
+  "departureCount": 1,
+  "seatsAvailable": 8
+ },
+ {
+  "id": "gobus-63-98-Super Go D-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Qena",
+  "destination": "Sixth of october",
+  "originAr": "قنا",
+  "destinationAr": "السادس من اكتوبر",
+  "stopsAr": [
+   "قنا",
+   "السادس من اكتوبر"
+  ],
+  "serviceClass": "Super Go D",
+  "earliestDeparture": "23:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=63&to=98&tripDate=19%2F12%2F2026",
+  "startFrom": 605,
+  "departureCount": 1,
+  "seatsAvailable": 39
+ },
+ {
+  "id": "gobus-63-1-Super Go D-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Qena",
+  "destination": "Hurghada",
+  "originAr": "قنا",
+  "destinationAr": "الغردقة",
+  "stopsAr": [
+   "قنا",
+   "الغردقة"
+  ],
+  "serviceClass": "Super Go D",
+  "earliestDeparture": "09:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=63&to=1&tripDate=19%2F12%2F2026",
+  "startFrom": 400,
+  "departureCount": 4,
+  "seatsAvailable": 38
+ },
+ {
+  "id": "gobus-63-626-Super Go D-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Qena",
+  "destination": "Gesr Al Suez",
+  "originAr": "قنا",
+  "destinationAr": "جسر السويس",
+  "stopsAr": [
+   "قنا",
+   "جسر السويس"
+  ],
+  "serviceClass": "Super Go D",
+  "earliestDeparture": "12:31",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=63&to=626&tripDate=19%2F12%2F2026",
+  "startFrom": 605,
+  "departureCount": 1,
+  "seatsAvailable": 37
+ },
+ {
+  "id": "superjet-125-3-5stars-2026-12-19",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "قنا",
+  "destination": "رمسيس",
+  "originAr": "قنا",
+  "destinationAr": "رمسيس",
+  "stopsAr": [
+   "قنا",
+   "رمسيس"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "00:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=125&station_to_id=3&date=2026-12-19",
+  "startFrom": 485,
+  "departureCount": 4,
+  "seatsAvailable": 38
+ },
+ {
+  "id": "gobus-63-10-Super Go D-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Qena",
+  "destination": "Safaga",
+  "originAr": "قنا",
+  "destinationAr": "سفاجا",
+  "stopsAr": [
+   "قنا",
+   "سفاجا"
+  ],
+  "serviceClass": "Super Go D",
+  "earliestDeparture": "09:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=63&to=10&tripDate=19%2F12%2F2026",
+  "startFrom": 330,
+  "departureCount": 4,
+  "seatsAvailable": 38
+ },
+ {
+  "id": "gobus-63-8-Business Class DD-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Qena",
+  "destination": "Cairo | Tahrir",
+  "originAr": "قنا",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "قنا",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "Business Class DD",
+  "earliestDeparture": "00:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=63&to=8&tripDate=19%2F12%2F2026",
+  "startFrom": 920,
+  "departureCount": 3,
+  "seatsAvailable": 19
+ },
+ {
+  "id": "gobus-63-8-Elite Business Class M-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Qena",
+  "destination": "Cairo | Tahrir",
+  "originAr": "قنا",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "قنا",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "Elite Business Class M",
+  "earliestDeparture": "02:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=63&to=8&tripDate=19%2F12%2F2026",
+  "startFrom": 920,
+  "departureCount": 1,
+  "seatsAvailable": 23
+ },
+ {
+  "id": "gobus-63-8-Elite Business Class V-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Qena",
+  "destination": "Cairo | Tahrir",
+  "originAr": "قنا",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "قنا",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "Elite Business Class V",
+  "earliestDeparture": "14:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=63&to=8&tripDate=19%2F12%2F2026",
+  "startFrom": 920,
+  "departureCount": 1,
+  "seatsAvailable": 10
+ },
+ {
+  "id": "gobus-63-8-Royal-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Qena",
+  "destination": "Cairo | Tahrir",
+  "originAr": "قنا",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "قنا",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "Royal",
+  "earliestDeparture": "01:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=63&to=8&tripDate=19%2F12%2F2026",
+  "startFrom": 935,
+  "departureCount": 1,
+  "seatsAvailable": 8
+ },
+ {
+  "id": "gobus-63-8-Super Go D-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Qena",
+  "destination": "Cairo | Tahrir",
+  "originAr": "قنا",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "قنا",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "Super Go D",
+  "earliestDeparture": "00:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=63&to=8&tripDate=19%2F12%2F2026",
+  "startFrom": 605,
+  "departureCount": 4,
+  "seatsAvailable": 60
+ },
+ {
+  "id": "superjet-125-188-5stars-2026-12-19",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "قنا",
+  "destination": "عدلي منصور",
+  "originAr": "قنا",
+  "destinationAr": "عدلي منصور",
+  "stopsAr": [
+   "قنا",
+   "عدلي منصور"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "00:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=125&station_to_id=188&date=2026-12-19",
+  "startFrom": 485,
+  "departureCount": 4,
+  "seatsAvailable": 38
+ },
+ {
+  "id": "gobus-63-18-Business Class DD-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Qena",
+  "destination": "Alex - Moharam BK",
+  "originAr": "قنا",
+  "destinationAr": "محرم بك",
+  "stopsAr": [
+   "قنا",
+   "محرم بك"
+  ],
+  "serviceClass": "Business Class DD",
+  "earliestDeparture": "20:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=63&to=18&tripDate=19%2F12%2F2026",
+  "startFrom": 1090,
+  "departureCount": 1,
+  "seatsAvailable": 39
+ },
+ {
+  "id": "gobus-63-27-Business Class DD-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Qena",
+  "destination": "NasrCity Station",
+  "originAr": "قنا",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "قنا",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "Business Class DD",
+  "earliestDeparture": "00:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=63&to=27&tripDate=19%2F12%2F2026",
+  "startFrom": 920,
+  "departureCount": 2,
+  "seatsAvailable": 19
+ },
+ {
+  "id": "gobus-63-27-Elite Business Class M-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Qena",
+  "destination": "NasrCity Station",
+  "originAr": "قنا",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "قنا",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "Elite Business Class M",
+  "earliestDeparture": "02:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=63&to=27&tripDate=19%2F12%2F2026",
+  "startFrom": 920,
+  "departureCount": 1,
+  "seatsAvailable": 23
+ },
+ {
+  "id": "gobus-63-27-Elite Business Class V-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Qena",
+  "destination": "NasrCity Station",
+  "originAr": "قنا",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "قنا",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "Elite Business Class V",
+  "earliestDeparture": "14:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=63&to=27&tripDate=19%2F12%2F2026",
+  "startFrom": 920,
+  "departureCount": 1,
+  "seatsAvailable": 10
+ },
+ {
+  "id": "gobus-63-27-Royal-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Qena",
+  "destination": "NasrCity Station",
+  "originAr": "قنا",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "قنا",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "Royal",
+  "earliestDeparture": "01:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=63&to=27&tripDate=19%2F12%2F2026",
+  "startFrom": 935,
+  "departureCount": 1,
+  "seatsAvailable": 8
+ },
+ {
+  "id": "gobus-63-27-Super Go D-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Qena",
+  "destination": "NasrCity Station",
+  "originAr": "قنا",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "قنا",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "Super Go D",
+  "earliestDeparture": "00:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=63&to=27&tripDate=19%2F12%2F2026",
+  "startFrom": 605,
+  "departureCount": 4,
+  "seatsAvailable": 60
+ },
+ {
+  "id": "superjet-125-144-5stars-2026-12-19",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "قنا",
+  "destination": "نادي السكة",
+  "originAr": "قنا",
+  "destinationAr": "نادي السكة",
+  "stopsAr": [
+   "قنا",
+   "نادي السكة"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "11:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=125&station_to_id=144&date=2026-12-19",
+  "startFrom": 485,
+  "departureCount": 3,
+  "seatsAvailable": 43
+ }
+]

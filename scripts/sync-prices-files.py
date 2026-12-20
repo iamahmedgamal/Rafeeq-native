@@ -16,6 +16,40 @@ import json, re, sys, urllib.request, pathlib
 
 URL = "https://rafeeq-eg.pages.dev/data/transport-prices.index.json"
 LOCAL = pathlib.Path("app/src/main/assets/data/transportPrices.index.json")
+BUS_URL = "https://rafeeq-eg.pages.dev/data/transportPrices/bus/"
+BUS_DIR = pathlib.Path("app/src/main/assets/data/transportPrices/bus")
+
+
+def fetch_chunk(name: str, rows: int, check: bool) -> str:
+    """Make sure one origin chunk is in the bundle and holds the rows the index promises.
+
+    A day the index carries but whose chunks are missing is worse than a day it does not carry: the picker
+    offers it and the screen opens on nothing. So a new day is only kept when every one of its origin files is
+    here and adds up — the gate the batch applies to the index, applied to the bytes it points at.
+    """
+    target = BUS_DIR / name
+    if target.exists():
+        try:
+            got = len(json.loads(target.read_text(encoding="utf-8")))
+        except Exception as e:  # noqa: BLE001 - any unreadable chunk is a problem to report, not to crash on
+            return f"{name}: bundled chunk is unreadable ({e})"
+        if got != rows:
+            return f"{name}: bundled chunk holds {got} rows, the index promises {rows}"
+        return ""
+    if check:
+        return f"{name}: not in the bundle (this run would download it)"
+    req = urllib.request.Request(BUS_URL + name, headers={"User-Agent": "rafeeq-price-sync/1"})
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            data = json.load(r)
+    except Exception as e:  # noqa: BLE001
+        return f"{name}: download failed ({e})"
+    if not isinstance(data, list):
+        return f"{name}: the host did not answer with a row list"
+    if len(data) != rows:
+        return f"{name}: the host file holds {len(data)} rows, the index promises {rows}"
+    target.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    return ""
 
 def main() -> int:
     args = sys.argv[1:]
@@ -39,6 +73,7 @@ def main() -> int:
         return 1
 
     problems = []
+    notes = []
     changed = []
     for date, live_set in live_sets.items():
         files = live_set.get("files") or []
@@ -81,25 +116,43 @@ def main() -> int:
             names_ok = all(re.fullmatch(r"[A-Za-z0-9._-]+\.json", str(o.get("file") or "")) for o in origins)
             rows_ok = all(int(o.get("rows") or 0) > 0 for o in origins)
             sum_ok = sum(int(o.get("rows") or 0) for o in origins) == total
-            if origins and total > 0 and names_ok and rows_ok and sum_ok:
+            chunks = [fetch_chunk(str(o.get("file") or ""), int(o.get("rows") or 0), check) for o in origins] if (
+                origins and total > 0 and names_ok and rows_ok and sum_ok) else []
+            if origins and total > 0 and names_ok and rows_ok and sum_ok and not [c for c in chunks if c]:
                 local_bus[date] = dict(live_day)
-                changed.append(f"bus {date} (new day)")
+                changed.append(f"bus {date} (new day, {len(origins)} chunks)")
+            elif chunks:
+                problems.extend(f"bus {date}: not carried — {c}" for c in chunks if c)
             else:
                 problems.append(
                     f"bus {date}: not carried — the gate would refuse it "
                     f"(file names ok: {names_ok}, rows ok: {rows_ok}, origins add up: {sum_ok})"
                 )
             continue
+        # A verdict belongs to the read it describes. On 20 Dec 2026 the web re-read the day at 03:03 and got 1,169
+        # rows, marking it incomplete, while the bundle carries the earlier 1,255-row read it marked complete. Copying
+        # that `complete` onto the bundled rows would state one read's verdict over another read's data, so the
+        # verdict only travels when the live day is the same read (same total); otherwise it is reported and the
+        # bundled read keeps its own.
+        same_read = int(live_day.get("total") or 0) == int(target.get("total") or 0)
         for key in ("complete", "rows"):
-            if key in live_day and target.get(key) != live_day[key]:
-                target[key] = live_day[key]
-                changed.append(f"bus {date}.{key}")
+            if key not in live_day or target.get(key) == live_day[key]:
+                continue
+            if not same_read:
+                notes.append(
+                    f"bus {date}.{key}: the live set is a different read "
+                    f"({live_day.get('total')} rows against the bundled {target.get('total')}) — kept the bundled read's own verdict"
+                )
+                continue
+            target[key] = live_day[key]
+            changed.append(f"bus {date}.{key}")
 
     # The picker's order is the file's own `buses.dates`; a day added above has to be listed there too, newest
     # last as the source orders it.
-    live_dates = [d for d in ((live.get("buses") or {}).get("dates") or []) if isinstance(d, str)]
     local_dates = [d for d in ((local.get("buses") or {}).get("dates") or []) if isinstance(d, str)]
-    merged = sorted(set(local_dates) | set(live_dates))
+    # Only the days this file actually carries: a day the gate refused must not be listed, or the picker offers a
+    # date the reader then finds nothing behind.
+    merged = sorted(set(local_dates) | {d for d in local_bus if isinstance(local_bus.get(d), dict)})
     if merged != local_dates:
         local.setdefault("buses", {})["dates"] = merged
         changed.append("buses.dates")
@@ -113,6 +166,8 @@ def main() -> int:
 
     for p in problems:
         print("sync: MISMATCH", p)
+    for n in notes:
+        print("sync: NOTE", n)
     if problems:
         return 1
     if not changed:

@@ -1,0 +1,302 @@
+[
+ {
+  "id": "gobus-145-87-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Miami, 45 St.",
+  "destination": "The 5th Settlement, Air Force Hospital",
+  "originAr": "ميامى، ش٤٥",
+  "destinationAr": "التجمع الخامس, المستشفى الجوى - ش التسعين",
+  "stopsAr": [
+   "ميامى، ش٤٥",
+   "التجمع الخامس, المستشفى الجوى - ش التسعين"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "04:40",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=145&to=87&tripDate=19%2F12%2F2026",
+  "startFrom": 410,
+  "departureCount": 5,
+  "seatsAvailable": 10
+ },
+ {
+  "id": "gobus-145-42-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Miami, 45 St.",
+  "destination": "El Rehab, Gate 6, The Corner Mall",
+  "originAr": "ميامى، ش٤٥",
+  "destinationAr": "الرحاب، بوابة ٦،  كورنر مول",
+  "stopsAr": [
+   "ميامى، ش٤٥",
+   "الرحاب، بوابة ٦،  كورنر مول"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "04:40",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=145&to=42&tripDate=19%2F12%2F2026",
+  "startFrom": 410,
+  "departureCount": 5,
+  "seatsAvailable": 10
+ },
+ {
+  "id": "gobus-145-61-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Miami, 45 St.",
+  "destination": "Almaza",
+  "originAr": "ميامى، ش٤٥",
+  "destinationAr": "الماظة",
+  "stopsAr": [
+   "ميامى، ش٤٥",
+   "الماظة"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "04:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=145&to=61&tripDate=19%2F12%2F2026",
+  "startFrom": 390,
+  "departureCount": 7,
+  "seatsAvailable": 12
+ },
+ {
+  "id": "gobus-145-61-GoMini-Tawfeer-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Miami, 45 St.",
+  "destination": "Almaza",
+  "originAr": "ميامى، ش٤٥",
+  "destinationAr": "الماظة",
+  "stopsAr": [
+   "ميامى، ش٤٥",
+   "الماظة"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "earliestDeparture": "13:15",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=145&to=61&tripDate=19%2F12%2F2026",
+  "startFrom": 380,
+  "departureCount": 2,
+  "seatsAvailable": 12
+ },
+ {
+  "id": "gobus-145-378-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Miami, 45 St.",
+  "destination": "Port Said, Downtown",
+  "originAr": "ميامى، ش٤٥",
+  "destinationAr": "بورسعيد, وسط البلد",
+  "stopsAr": [
+   "ميامى، ش٤٥",
+   "بورسعيد, وسط البلد"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "06:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=145&to=378&tripDate=19%2F12%2F2026",
+  "startFrom": 330,
+  "departureCount": 3,
+  "seatsAvailable": 13
+ },
+ {
+  "id": "gobus-145-8-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Miami, 45 St.",
+  "destination": "Abdel-Moneim Reyad Squer, ( Tahrir )",
+  "originAr": "ميامى، ش٤٥",
+  "destinationAr": "عبد المنعم رياض ( التحرير )",
+  "stopsAr": [
+   "ميامى، ش٤٥",
+   "عبد المنعم رياض ( التحرير )"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "04:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=145&to=8&tripDate=19%2F12%2F2026",
+  "startFrom": 390,
+  "departureCount": 7,
+  "seatsAvailable": 12
+ },
+ {
+  "id": "gobus-145-8-GoMini-Tawfeer-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Miami, 45 St.",
+  "destination": "Abdel-Moneim Reyad Squer, ( Tahrir )",
+  "originAr": "ميامى، ش٤٥",
+  "destinationAr": "عبد المنعم رياض ( التحرير )",
+  "stopsAr": [
+   "ميامى، ش٤٥",
+   "عبد المنعم رياض ( التحرير )"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "earliestDeparture": "13:15",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=145&to=8&tripDate=19%2F12%2F2026",
+  "startFrom": 380,
+  "departureCount": 2,
+  "seatsAvailable": 12
+ },
+ {
+  "id": "gobus-145-98-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Miami, 45 St.",
+  "destination": "6th of October",
+  "originAr": "ميامى، ش٤٥",
+  "destinationAr": "محطة ٦ اكتوبر",
+  "stopsAr": [
+   "ميامى، ش٤٥",
+   "محطة ٦ اكتوبر"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "00:40",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=145&to=98&tripDate=19%2F12%2F2026",
+  "startFrom": 315,
+  "departureCount": 3,
+  "seatsAvailable": 13
+ },
+ {
+  "id": "gobus-145-98-GoMini-Tawfeer-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Miami, 45 St.",
+  "destination": "6th of October",
+  "originAr": "ميامى، ش٤٥",
+  "destinationAr": "محطة ٦ اكتوبر",
+  "stopsAr": [
+   "ميامى، ش٤٥",
+   "محطة ٦ اكتوبر"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "earliestDeparture": "17:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=145&to=98&tripDate=19%2F12%2F2026",
+  "startFrom": 340,
+  "departureCount": 1,
+  "seatsAvailable": 12
+ },
+ {
+  "id": "gobus-145-9-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Miami, 45 St.",
+  "destination": "Nasr City (Nadi El-Sekka)",
+  "originAr": "ميامى، ش٤٥",
+  "destinationAr": "مدينة نصر (نادي السكة)",
+  "stopsAr": [
+   "ميامى، ش٤٥",
+   "مدينة نصر (نادي السكة)"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "04:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=145&to=9&tripDate=19%2F12%2F2026",
+  "startFrom": 390,
+  "departureCount": 7,
+  "seatsAvailable": 12
+ },
+ {
+  "id": "gobus-145-9-GoMini-Tawfeer-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Miami, 45 St.",
+  "destination": "Nasr City (Nadi El-Sekka)",
+  "originAr": "ميامى، ش٤٥",
+  "destinationAr": "مدينة نصر (نادي السكة)",
+  "stopsAr": [
+   "ميامى، ش٤٥",
+   "مدينة نصر (نادي السكة)"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "earliestDeparture": "13:15",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=145&to=9&tripDate=19%2F12%2F2026",
+  "startFrom": 380,
+  "departureCount": 2,
+  "seatsAvailable": 12
+ },
+ {
+  "id": "gobus-145-43-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Miami, 45 St.",
+  "destination": "Madinaty, Gate 1",
+  "originAr": "ميامى، ش٤٥",
+  "destinationAr": "مدينتى، بوابة ١",
+  "stopsAr": [
+   "ميامى، ش٤٥",
+   "مدينتى، بوابة ١"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "04:40",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=145&to=43&tripDate=19%2F12%2F2026",
+  "startFrom": 430,
+  "departureCount": 4,
+  "seatsAvailable": 10
+ },
+ {
+  "id": "gobus-145-85-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Miami, 45 St.",
+  "destination": "Ramses Square",
+  "originAr": "ميامى، ش٤٥",
+  "destinationAr": "ميدان رمسيس",
+  "stopsAr": [
+   "ميامى، ش٤٥",
+   "ميدان رمسيس"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "04:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=145&to=85&tripDate=19%2F12%2F2026",
+  "startFrom": 405,
+  "departureCount": 4,
+  "seatsAvailable": 12
+ },
+ {
+  "id": "gobus-145-615-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Miami, 45 St.",
+  "destination": "Hyper One",
+  "originAr": "ميامى، ش٤٥",
+  "destinationAr": "هايبر وان",
+  "stopsAr": [
+   "ميامى، ش٤٥",
+   "هايبر وان"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "00:40",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=145&to=615&tripDate=19%2F12%2F2026",
+  "startFrom": 315,
+  "departureCount": 3,
+  "seatsAvailable": 13
+ },
+ {
+  "id": "gobus-145-615-GoMini-Tawfeer-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Miami, 45 St.",
+  "destination": "Hyper One",
+  "originAr": "ميامى، ش٤٥",
+  "destinationAr": "هايبر وان",
+  "stopsAr": [
+   "ميامى، ش٤٥",
+   "هايبر وان"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "earliestDeparture": "17:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=145&to=615&tripDate=19%2F12%2F2026",
+  "startFrom": 340,
+  "departureCount": 1,
+  "seatsAvailable": 12
+ }
+]

@@ -1,0 +1,502 @@
+[
+ {
+  "id": "gobus-9-146-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Nasr City (Nadi El-Sekka)",
+  "destination": "Assiut, El Helaly",
+  "originAr": "مدينة نصر (نادي السكة)",
+  "destinationAr": "اسيوط, الهلالى",
+  "stopsAr": [
+   "مدينة نصر (نادي السكة)",
+   "اسيوط, الهلالى"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "01:15",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=9&to=146&tripDate=19%2F12%2F2026",
+  "startFrom": 390,
+  "departureCount": 11,
+  "seatsAvailable": 12
+ },
+ {
+  "id": "gobus-9-146-GoMini-Tawfeer-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Nasr City (Nadi El-Sekka)",
+  "destination": "Assiut, El Helaly",
+  "originAr": "مدينة نصر (نادي السكة)",
+  "destinationAr": "اسيوط, الهلالى",
+  "stopsAr": [
+   "مدينة نصر (نادي السكة)",
+   "اسيوط, الهلالى"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "earliestDeparture": "10:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=9&to=146&tripDate=19%2F12%2F2026",
+  "startFrom": 440,
+  "departureCount": 2,
+  "seatsAvailable": 14
+ },
+ {
+  "id": "gobus-9-3-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Nasr City (Nadi El-Sekka)",
+  "destination": "Rowisat",
+  "originAr": "مدينة نصر (نادي السكة)",
+  "destinationAr": "الرويسات",
+  "stopsAr": [
+   "مدينة نصر (نادي السكة)",
+   "الرويسات"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "00:45",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=9&to=3&tripDate=19%2F12%2F2026",
+  "startFrom": 720,
+  "departureCount": 10,
+  "seatsAvailable": 12
+ },
+ {
+  "id": "gobus-9-10099-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Nasr City (Nadi El-Sekka)",
+  "destination": "EL Dabaa",
+  "originAr": "مدينة نصر (نادي السكة)",
+  "destinationAr": "الضبعة",
+  "stopsAr": [
+   "مدينة نصر (نادي السكة)",
+   "الضبعة"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "00:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=9&to=10099&tripDate=19%2F12%2F2026",
+  "startFrom": 550,
+  "departureCount": 9,
+  "seatsAvailable": 11
+ },
+ {
+  "id": "gobus-9-10099-GoMiniPlus-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Nasr City (Nadi El-Sekka)",
+  "destination": "EL Dabaa",
+  "originAr": "مدينة نصر (نادي السكة)",
+  "destinationAr": "الضبعة",
+  "stopsAr": [
+   "مدينة نصر (نادي السكة)",
+   "الضبعة"
+  ],
+  "serviceClass": "GoMiniPlus",
+  "earliestDeparture": "01:45",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=9&to=10099&tripDate=19%2F12%2F2026",
+  "startFrom": 540,
+  "departureCount": 3,
+  "seatsAvailable": 11
+ },
+ {
+  "id": "gobus-9-40-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Nasr City (Nadi El-Sekka)",
+  "destination": "El Mashraba, El Masbat St",
+  "originAr": "مدينة نصر (نادي السكة)",
+  "destinationAr": "المشربة - شارع المسبط",
+  "stopsAr": [
+   "مدينة نصر (نادي السكة)",
+   "المشربة - شارع المسبط"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "00:29",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=9&to=40&tripDate=19%2F12%2F2026",
+  "startFrom": 690,
+  "departureCount": 13,
+  "seatsAvailable": 8
+ },
+ {
+  "id": "gobus-9-40-GoMini-Tawfeer-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Nasr City (Nadi El-Sekka)",
+  "destination": "El Mashraba, El Masbat St",
+  "originAr": "مدينة نصر (نادي السكة)",
+  "destinationAr": "المشربة - شارع المسبط",
+  "stopsAr": [
+   "مدينة نصر (نادي السكة)",
+   "المشربة - شارع المسبط"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "earliestDeparture": "10:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=9&to=40&tripDate=19%2F12%2F2026",
+  "startFrom": 690,
+  "departureCount": 1,
+  "seatsAvailable": 14
+ },
+ {
+  "id": "gobus-9-30-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Nasr City (Nadi El-Sekka)",
+  "destination": "Mansoura, Army St",
+  "originAr": "مدينة نصر (نادي السكة)",
+  "destinationAr": "المنصورة ، شارع الجيش",
+  "stopsAr": [
+   "مدينة نصر (نادي السكة)",
+   "المنصورة ، شارع الجيش"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "06:50",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=9&to=30&tripDate=19%2F12%2F2026",
+  "startFrom": 295,
+  "departureCount": 3,
+  "seatsAvailable": 13
+ },
+ {
+  "id": "gobus-9-30-GoMini-Tawfeer-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Nasr City (Nadi El-Sekka)",
+  "destination": "Mansoura, Army St",
+  "originAr": "مدينة نصر (نادي السكة)",
+  "destinationAr": "المنصورة ، شارع الجيش",
+  "stopsAr": [
+   "مدينة نصر (نادي السكة)",
+   "المنصورة ، شارع الجيش"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "earliestDeparture": "10:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=9&to=30&tripDate=19%2F12%2F2026",
+  "startFrom": 285,
+  "departureCount": 7,
+  "seatsAvailable": 14
+ },
+ {
+  "id": "gobus-9-7-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Nasr City (Nadi El-Sekka)",
+  "destination": "El Gouna Gate",
+  "originAr": "مدينة نصر (نادي السكة)",
+  "destinationAr": "بوابه الجونة",
+  "stopsAr": [
+   "مدينة نصر (نادي السكة)",
+   "بوابه الجونة"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "01:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=9&to=7&tripDate=19%2F12%2F2026",
+  "startFrom": 770,
+  "departureCount": 5,
+  "seatsAvailable": 13
+ },
+ {
+  "id": "gobus-9-26-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Nasr City (Nadi El-Sekka)",
+  "destination": "Porto Sokhna",
+  "originAr": "مدينة نصر (نادي السكة)",
+  "destinationAr": "بورتو السخنه ووتر فرونت",
+  "stopsAr": [
+   "مدينة نصر (نادي السكة)",
+   "بورتو السخنه ووتر فرونت"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "09:10",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=9&to=26&tripDate=19%2F12%2F2026",
+  "startFrom": 420,
+  "departureCount": 1,
+  "seatsAvailable": 12
+ },
+ {
+  "id": "gobus-9-245-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Nasr City (Nadi El-Sekka)",
+  "destination": "Porto South Beach",
+  "originAr": "مدينة نصر (نادي السكة)",
+  "destinationAr": "بورتو ساوث بيتش",
+  "stopsAr": [
+   "مدينة نصر (نادي السكة)",
+   "بورتو ساوث بيتش"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "09:10",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=9&to=245&tripDate=19%2F12%2F2026",
+  "startFrom": 430,
+  "departureCount": 1,
+  "seatsAvailable": 12
+ },
+ {
+  "id": "gobus-9-378-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Nasr City (Nadi El-Sekka)",
+  "destination": "Port Said, Downtown",
+  "originAr": "مدينة نصر (نادي السكة)",
+  "destinationAr": "بورسعيد, وسط البلد",
+  "stopsAr": [
+   "مدينة نصر (نادي السكة)",
+   "بورسعيد, وسط البلد"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "01:15",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=9&to=378&tripDate=19%2F12%2F2026",
+  "startFrom": 360,
+  "departureCount": 13,
+  "seatsAvailable": 14
+ },
+ {
+  "id": "gobus-9-188-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Nasr City (Nadi El-Sekka)",
+  "destination": "Grand Ocean",
+  "originAr": "مدينة نصر (نادي السكة)",
+  "destinationAr": "جراند اوشن",
+  "stopsAr": [
+   "مدينة نصر (نادي السكة)",
+   "جراند اوشن"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "09:10",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=9&to=188&tripDate=19%2F12%2F2026",
+  "startFrom": 430,
+  "departureCount": 1,
+  "seatsAvailable": 12
+ },
+ {
+  "id": "gobus-9-64-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Nasr City (Nadi El-Sekka)",
+  "destination": "Smouha",
+  "originAr": "مدينة نصر (نادي السكة)",
+  "destinationAr": "سيدى جابر, سموحة",
+  "stopsAr": [
+   "مدينة نصر (نادي السكة)",
+   "سيدى جابر, سموحة"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "01:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=9&to=64&tripDate=19%2F12%2F2026",
+  "startFrom": 405,
+  "departureCount": 4,
+  "seatsAvailable": 13
+ },
+ {
+  "id": "gobus-9-64-GoMini-Tawfeer-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Nasr City (Nadi El-Sekka)",
+  "destination": "Smouha",
+  "originAr": "مدينة نصر (نادي السكة)",
+  "destinationAr": "سيدى جابر, سموحة",
+  "stopsAr": [
+   "مدينة نصر (نادي السكة)",
+   "سيدى جابر, سموحة"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "earliestDeparture": "08:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=9&to=64&tripDate=19%2F12%2F2026",
+  "startFrom": 395,
+  "departureCount": 2,
+  "seatsAvailable": 10
+ },
+ {
+  "id": "gobus-9-164-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Nasr City (Nadi El-Sekka)",
+  "destination": "Cancun",
+  "originAr": "مدينة نصر (نادي السكة)",
+  "destinationAr": "كانكون",
+  "stopsAr": [
+   "مدينة نصر (نادي السكة)",
+   "كانكون"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "09:10",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=9&to=164&tripDate=19%2F12%2F2026",
+  "startFrom": 440,
+  "departureCount": 1,
+  "seatsAvailable": 12
+ },
+ {
+  "id": "gobus-9-1164-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Nasr City (Nadi El-Sekka)",
+  "destination": "Mountain View 1 (Dayra Camp)",
+  "originAr": "مدينة نصر (نادي السكة)",
+  "destinationAr": "ماونتن فيو 1 ( دايرة كامب )",
+  "stopsAr": [
+   "مدينة نصر (نادي السكة)",
+   "ماونتن فيو 1 ( دايرة كامب )"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "09:10",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=9&to=1164&tripDate=19%2F12%2F2026",
+  "startFrom": 450,
+  "departureCount": 1,
+  "seatsAvailable": 12
+ },
+ {
+  "id": "gobus-9-1-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Nasr City (Nadi El-Sekka)",
+  "destination": "Go Bus Station, Nasr Road",
+  "originAr": "مدينة نصر (نادي السكة)",
+  "destinationAr": "محطة جوباص - طريق النصر",
+  "stopsAr": [
+   "مدينة نصر (نادي السكة)",
+   "محطة جوباص - طريق النصر"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "01:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=9&to=1&tripDate=19%2F12%2F2026",
+  "startFrom": 770,
+  "departureCount": 5,
+  "seatsAvailable": 13
+ },
+ {
+  "id": "gobus-9-51-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Nasr City (Nadi El-Sekka)",
+  "destination": "Sharm El-Sheikh Station",
+  "originAr": "مدينة نصر (نادي السكة)",
+  "destinationAr": "محطة شرم الشيخ",
+  "stopsAr": [
+   "مدينة نصر (نادي السكة)",
+   "محطة شرم الشيخ"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "00:45",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=9&to=51&tripDate=19%2F12%2F2026",
+  "startFrom": 720,
+  "departureCount": 10,
+  "seatsAvailable": 12
+ },
+ {
+  "id": "gobus-9-68-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Nasr City (Nadi El-Sekka)",
+  "destination": "Marsa Matrouh Main Office",
+  "originAr": "مدينة نصر (نادي السكة)",
+  "destinationAr": "مرسي مطروح  المكتب الرئيسي",
+  "stopsAr": [
+   "مدينة نصر (نادي السكة)",
+   "مرسي مطروح  المكتب الرئيسي"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "00:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=9&to=68&tripDate=19%2F12%2F2026",
+  "startFrom": 550,
+  "departureCount": 9,
+  "seatsAvailable": 11
+ },
+ {
+  "id": "gobus-9-68-GoMiniPlus-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Nasr City (Nadi El-Sekka)",
+  "destination": "Marsa Matrouh Main Office",
+  "originAr": "مدينة نصر (نادي السكة)",
+  "destinationAr": "مرسي مطروح  المكتب الرئيسي",
+  "stopsAr": [
+   "مدينة نصر (نادي السكة)",
+   "مرسي مطروح  المكتب الرئيسي"
+  ],
+  "serviceClass": "GoMiniPlus",
+  "earliestDeparture": "01:45",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=9&to=68&tripDate=19%2F12%2F2026",
+  "startFrom": 540,
+  "departureCount": 3,
+  "seatsAvailable": 11
+ },
+ {
+  "id": "gobus-9-145-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Nasr City (Nadi El-Sekka)",
+  "destination": "Miami, 45 St.",
+  "originAr": "مدينة نصر (نادي السكة)",
+  "destinationAr": "ميامى، ش٤٥",
+  "stopsAr": [
+   "مدينة نصر (نادي السكة)",
+   "ميامى، ش٤٥"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "01:30",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=9&to=145&tripDate=19%2F12%2F2026",
+  "startFrom": 420,
+  "departureCount": 4,
+  "seatsAvailable": 13
+ },
+ {
+  "id": "gobus-9-145-GoMini-Tawfeer-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Nasr City (Nadi El-Sekka)",
+  "destination": "Miami, 45 St.",
+  "originAr": "مدينة نصر (نادي السكة)",
+  "destinationAr": "ميامى، ش٤٥",
+  "stopsAr": [
+   "مدينة نصر (نادي السكة)",
+   "ميامى، ش٤٥"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "earliestDeparture": "08:00",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=9&to=145&tripDate=19%2F12%2F2026",
+  "startFrom": 410,
+  "departureCount": 2,
+  "seatsAvailable": 10
+ },
+ {
+  "id": "gobus-9-59-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Nasr City (Nadi El-Sekka)",
+  "destination": "Nabq",
+  "originAr": "مدينة نصر (نادي السكة)",
+  "destinationAr": "نبق",
+  "stopsAr": [
+   "مدينة نصر (نادي السكة)",
+   "نبق"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "00:45",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=9&to=59&tripDate=19%2F12%2F2026",
+  "startFrom": 720,
+  "departureCount": 10,
+  "seatsAvailable": 12
+ }
+]

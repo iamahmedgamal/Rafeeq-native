@@ -1,0 +1,102 @@
+[
+ {
+  "id": "gobus-615-30-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Hyper One",
+  "destination": "Mansoura, Army St",
+  "originAr": "هايبر وان",
+  "destinationAr": "المنصورة ، شارع الجيش",
+  "stopsAr": [
+   "هايبر وان",
+   "المنصورة ، شارع الجيش"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "09:10",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=615&to=30&tripDate=19%2F12%2F2026",
+  "startFrom": 295,
+  "departureCount": 2,
+  "seatsAvailable": 11
+ },
+ {
+  "id": "gobus-615-64-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Hyper One",
+  "destination": "Smouha",
+  "originAr": "هايبر وان",
+  "destinationAr": "سيدى جابر, سموحة",
+  "stopsAr": [
+   "هايبر وان",
+   "سيدى جابر, سموحة"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "08:51",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=615&to=64&tripDate=19%2F12%2F2026",
+  "startFrom": 390,
+  "departureCount": 2,
+  "seatsAvailable": 8
+ },
+ {
+  "id": "gobus-615-64-GoMini-Tawfeer-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Hyper One",
+  "destination": "Smouha",
+  "originAr": "هايبر وان",
+  "destinationAr": "سيدى جابر, سموحة",
+  "stopsAr": [
+   "هايبر وان",
+   "سيدى جابر, سموحة"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "earliestDeparture": "23:06",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=615&to=64&tripDate=19%2F12%2F2026",
+  "startFrom": 390,
+  "departureCount": 1,
+  "seatsAvailable": 14
+ },
+ {
+  "id": "gobus-615-145-GoMini-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Hyper One",
+  "destination": "Miami, 45 St.",
+  "originAr": "هايبر وان",
+  "destinationAr": "ميامى، ش٤٥",
+  "stopsAr": [
+   "هايبر وان",
+   "ميامى، ش٤٥"
+  ],
+  "serviceClass": "GoMini",
+  "earliestDeparture": "17:51",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=615&to=145&tripDate=19%2F12%2F2026",
+  "startFrom": 400,
+  "departureCount": 1,
+  "seatsAvailable": 13
+ },
+ {
+  "id": "gobus-615-145-GoMini-Tawfeer-2026-12-19",
+  "operator": "Go Bus",
+  "origin": "Hyper One",
+  "destination": "Miami, 45 St.",
+  "originAr": "هايبر وان",
+  "destinationAr": "ميامى، ش٤٥",
+  "stopsAr": [
+   "هايبر وان",
+   "ميامى، ش٤٥"
+  ],
+  "serviceClass": "GoMini-Tawfeer",
+  "earliestDeparture": "23:06",
+  "priceTravelDate": "2026-12-19",
+  "priceFetchedAt": "2026-12-18",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=615&to=145&tripDate=19%2F12%2F2026",
+  "startFrom": 400,
+  "departureCount": 1,
+  "seatsAvailable": 14
+ }
+]
