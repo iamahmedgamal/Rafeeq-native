@@ -811,3 +811,4 @@ app/src/test/resources/notif_cases.json  # رجعت للأصل: الملف ده 
 app/src/main/java/eg/rafeeq/app/products/ProductSheetLogic.kt  # الباركود أرقام بس — معرّف سجل العلامة كان بيطبع تحت «الباركود»
 app/src/test/java/eg/rafeeq/app/products/ProductSheetLogicTest.kt  # تست إن المعرّف مش باركود
 app/build.gradle.kts  # رقم البناء 461: build460 اتنشر، والنسخة النظيفة لازملها رقم جديد (قرار main)
+app/build.gradle.kts  # versionCode للموقع 461: ترقية playVersionCode لوحدها سابت السطر 460، فالـAPK اللي اسمه build461 كان رقمه 460 — رقم مكرر مبيوصلش لأي حد عنده النسخة القديمة

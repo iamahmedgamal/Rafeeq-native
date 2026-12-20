@@ -82,7 +82,11 @@ android {
       // it. 458 went out on 18 and 19 December for that reason (main, 19 Dec).
       // 460: 459 was published on 19 December from 0fdf117f, and the same number twice is an APK nobody is offered
       // as an update (main, 19 Dec). playVersionCode is 460 too, so the Play flavour is 461.
-      versionCode = 460
+      // 461 (main, 20 Dec): build 460 was already published as a site APK, and bumping playVersionCode alone left
+      // this line at 460 - the release workflow then built "build461" whose versionCode was still 460, a duplicate
+      // that reaches nobody who already installed the app. The site build carries its own published number here,
+      // and the Play build stays one ahead (playVersionCode 461 -> 462).
+      versionCode = 461
       buildConfigField("boolean", "PLAY_BUILD", "false")
     }
     create("play") {
