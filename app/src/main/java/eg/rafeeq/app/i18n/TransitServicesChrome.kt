@@ -61,7 +61,8 @@ object TransitServicesChrome {
         " — من صفحة الخدمة" to " — from the service page",
         " — من مسار الطلب" to " — from the request path",
         " · {lastRead} {readAt}" to " · {lastRead} {readAt}",
-        " · {unknown} غير مؤكد" to " · {unknown} unconfirmed",
+        // Not a hedge on a price we know: the screen says what is missing (main, 20 Dec). «غير مؤكد» is forbidden on screen.
+        " · {unknown} مفيش سعر مقروء" to " · {unknown} no readable price",
         "{count} رحلة متبقية النهاردة (مش معروضة للبيع)" to "{count} trips left today (not for sale)",
         " · آخر مراجعة " to " · Last reviewed ",
         " · المكان: " to " · Place: ",

@@ -793,3 +793,8 @@ app/src/test/java/eg/rafeeq/app/sync/SyncEngineMergeWriteTest.kt  # مش موج�
 app/src/main/java/eg/rafeeq/app/sync/SyncBootstrap.kt  # نسختنا أحدث: بتمرّر lang لـapplySettings (لغة نازلة من تليفون تاني تتغيّر فورًا) — ميوز 141 سطر، عندنا 144
 app/src/main/java/eg/rafeeq/app/sync/SyncDocs.kt  # نسختنا أحدث: سطر فاضي واحد بس — ميوز 62، عندنا 63
 app/src/main/java/eg/rafeeq/app/sync/SyncPayloads.kt  # نسختنا أحدث: ٥ مفاتيح فلوس بتسافر (فواتير البيت + سجل المواصلات) — ميوز 176، عندنا 215
+app/src/main/java/eg/rafeeq/app/profile/NotifPrefs.kt  # الأذان مش ديفولت: الخمس صلوات «صامت» لحد ما المستخدم يفعّل الصوت
+app/src/main/java/eg/rafeeq/app/profile/NotifSheet.kt  # نفس الديفولت في الشيت
+app/src/main/java/eg/rafeeq/app/notif/PrayerScheduler.kt  # نفس الديفولت في الجدولة
+app/src/main/java/eg/rafeeq/app/i18n/TransitServicesChrome.kt  # «غير مؤكد» اتشالت من الشريحة — «مفيش سعر مقروء»
+app/src/test/java/eg/rafeeq/app/profile/AdhanDefaultTest.kt  # تستات الديفولت والاختيار المحفوظ

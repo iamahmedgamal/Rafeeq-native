@@ -54,7 +54,7 @@ object PrayerScheduler {
             // A high-latitude day the chosen rule could not put in order is never called to.
             if (!eg.rafeeq.app.worship.HighLatitude.dayUsable(day)) return@forEachIndexed
             PRAYERS.forEachIndexed { pi, (key, _) ->
-                val mode = prefs.prayers[key] ?: "adhan"
+                val mode = prefs.prayers[key] ?: "silent"
                 if (mode == "off") return@forEachIndexed
                 // A stored timezone is data, not a promise: a bad id must fall
                 // back to the plan's zone, never crash the whole replan.

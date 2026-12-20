@@ -21,6 +21,33 @@ class AdhanDefaultTest {
         assertNull(AdhanSounds.soundForPrayer(AdhanSounds.AdhanChoice(), "Dhuhr"))
     }
 
+    @Test fun theNotificationDefaultsCarryNoAdhan() {
+        // NotifPrefs is the other half of the same decision: the five prayers notify from the first launch, and the
+        // adhan is not what they start on (main, 20 Dec). «silent» is a notification with no adhan audio.
+        val defaults = NotifPrefsStore.DEFAULT_PRAYERS
+        assertEquals(NotifPrefsStore.PRAYER_KEYS.toSet(), defaults.keys)
+        assertTrue(
+            "a fresh install must not start on the adhan: " + defaults,
+            defaults.values.none { it == "adhan" },
+        )
+        assertEquals(NotifPrefsStore.PRAYER_KEYS.associateWith { "silent" }, defaults)
+    }
+
+    @Test fun aChosenAdhanSurvivesAReload() {
+        // Turning the sound on is the person's call, and it must stay on: the default only applies to a fresh install.
+        val store = object : eg.rafeeq.app.storage.KeyValueStore {
+            private val map = LinkedHashMap<String, String>()
+            override fun get(key: String): String? = map[key]
+            override fun set(key: String, value: String) { map[key] = value }
+            override fun remove(key: String) { map.remove(key) }
+            override fun keys(): Set<String> = map.keys.toSet()
+        }
+        val chosen = NotifPrefsStore.get(store).withAllPrayersOn()
+        NotifPrefsStore.save(store, chosen)
+        val reloaded = NotifPrefsStore.get(store)
+        assertEquals(NotifPrefsStore.PRAYER_KEYS.associateWith { "adhan" }, reloaded.prayers)
+    }
+
     @Test fun theRecordingsAreOfferedButNeverAutoSelected() {
         // Bundled, so the picker can offer them; still not chosen until the person picks one.
         assertEquals(listOf("ahmed_al_imadi", "mishary_afasy_fajr", "dua_after_adhan"), AdhanSounds.SOUNDS.map { it.id })
