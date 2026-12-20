@@ -857,3 +857,4 @@ scripts/kt-enum-audit.py  # أداة تدقيق: كل when على enum مقاب�
 app/src/test/resources/i18n/transitservices-keys.txt  # شيل ٥ مفاتيح أسماء درجات قديمة استبدلها ENR بأسماءه الحقيقية (GA 2 = ثالثة تهوية)
 app/src/test/resources/fx_model.json  # بصمة البيانات في لوك ModelParity اتحركت مع transit_data.json (1fc88883…)
 app/src/test/java/eg/rafeeq/app/SweepDefectsGuardTest.kt  # الحارس بقى بيدوّر على TrainsScreenHost( مش () — النداء بقى بيمرّر header، والشرط الحقيقي (ارتفاع محدود) اتأكد بالـBox(weight)
+app/src/main/assets/data/transportPrices.index.json  # مزامنة مع الفهرس المنشور: صفوف الباصات اتغيّرت على الموقع (1180/1412) — البوابة بترفض بناء بيخالف المنشور
