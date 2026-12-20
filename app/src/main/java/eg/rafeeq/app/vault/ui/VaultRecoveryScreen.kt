@@ -26,7 +26,6 @@ import eg.rafeeq.app.ui.kit.RfButton
 import eg.rafeeq.app.ui.kit.RfCard
 import eg.rafeeq.app.ui.kit.ScreenScaffold
 import eg.rafeeq.app.ui.kit.SectionTitle
-import eg.rafeeq.app.ui.kit.onAccent
 import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.vault.VaultCrypto
 import eg.rafeeq.app.vault.VaultDocuments
@@ -256,4 +255,17 @@ fun VaultRecoveryScreen(
             }
         }
     }
+}
+
+/**
+ * Accent that keeps contrast in the dark theme.
+ *
+ * A local copy of `VaultScreen.kt:827` (which is `private` there, and the same helper is private in ExpensesScreen and
+ * WorshipScreen too). Pulling it into `ui/kit` would touch three working screens to fix one import (main, 20 Dec), so
+ * the body is duplicated here instead. If it ever moves to the kit, this copy goes with it.
+ */
+@androidx.compose.runtime.Composable
+private fun onAccent(): androidx.compose.ui.graphics.Color {
+    val p = eg.rafeeq.app.ui.theme.LocalRafeeq.current
+    return if (eg.rafeeq.app.ui.theme.LocalIsDark.current) p.brandLight else p.brand
 }
