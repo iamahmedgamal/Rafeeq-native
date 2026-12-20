@@ -1008,10 +1008,11 @@ fun StationPickerRow(label: String, station: EnrStation?, onPick: (EnrStation) -
                 // Column started at the sheet's first row, so «محطة القيام» sat on the rounded edge with its top
                 // clipped. A title is not something that gets cut - it gets top padding, and the list takes the
                 // height that is left instead of pushing the header off the sheet.
-                Column(
-                    Modifier.fillMaxWidth()
-                        .padding(horizontal = RafeeqSpacing.md).padding(top = RafeeqSpacing.lg),
-                ) {
+                // No extra top padding: the sheet already puts its own gap under the drag handle, and the lg I
+                // added for a clipping that was really a colour problem pushed the title 57dp below the handle
+                // (tree on 1102ce4f: handle ends at y=1344, title starts at 1458, density 2). The date and sort
+                // sheets in this file carry no extra padding; this one matches them.
+                Column(Modifier.fillMaxWidth().padding(horizontal = RafeeqSpacing.md)) {
                     // The colour was `p.ink`, which in this theme is darker than the sheet's own surface: the title
                     // read as a washed-out teal strip and looked cut (shots on 420e7154, d7a2ce0b, 344a0520 and
                     // 1102ce4f). The padding and the height cap changed nothing because the geometry was fine.
