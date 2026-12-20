@@ -970,32 +970,30 @@ fun StationPickerRow(label: String, station: EnrStation?, onPick: (EnrStation) -
                 Text(station?.displayName() ?: TransitServicesChrome.tr("اختار محطة"), color = p.actionSoftText, fontWeight = FontWeight.Bold, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth())
             }
             if (onDirections != null) {
-                // 48dp of target inside the field, its own rounded box so it reads as an action and not as more text.
-                Surface(
-                    onClick = onDirections,
-                    modifier = Modifier.padding(end = 6.dp).heightIn(min = 48.dp).semantics(mergeDescendants = true) {},
-                    shape = RoundedCornerShape(10.dp),
-                    color = p.mintWash,
-                    border = BorderStroke(1.dp, p.brandText),
+                // Muse, 20 Dec (option 1): no frame. The action reads as part of the field — brand ink and its map
+                // icon, no border and no fill of its own — instead of a box drawn inside a box. The target stays
+                // 48dp tall inside the field, so it is as easy to hit as it was when it was framed.
+                Row(
+                    Modifier.padding(end = 6.dp).heightIn(min = 48.dp)
+                        .clip(RoundedCornerShape(10.dp))
+                        .clickable(onClick = onDirections)
+                        .semantics(mergeDescendants = true) {}
+                        .padding(horizontal = 10.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    Row(
-                        Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    ) {
-                        Icon(
-                            painterResource(R.drawable.lucide_map),
-                            contentDescription = null,
-                            tint = p.brandText,
-                            modifier = Modifier.size(16.dp),
-                        )
-                        Text(
-                            TransitServicesChrome.tr("حدد من الخريطة"),
-                            color = p.brandText, fontWeight = FontWeight.Bold,
-                            fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
-                            maxLines = 1,
-                        )
-                    }
+                    Icon(
+                        painterResource(R.drawable.lucide_map),
+                        contentDescription = null,
+                        tint = p.brandText,
+                        modifier = Modifier.size(16.dp),
+                    )
+                    Text(
+                        TransitServicesChrome.tr("حدد من الخريطة"),
+                        color = p.brandText, fontWeight = FontWeight.Bold,
+                        fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                        maxLines = 1,
+                    )
                 }
             }
         }
