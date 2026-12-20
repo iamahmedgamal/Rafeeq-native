@@ -169,9 +169,10 @@ fun InboxBody(msgs: List<InboxMsg>, nowSeconds: Long, onOpenMsg: (InboxMsg) -> U
                     // max-w-[36ch] at 12sp: 36 * ~0.55em ≈ 19.8em ≈ 238dp.
                     // «هتلاقي هنا …» promises a list the screen could not read: when the store is broken the line
                     // says what to do instead of what the person would find (main, 20 Dec).
-                    Text(
-                        if (broken) HomeProfileChrome.tr("جرّب تقفل التطبيق وتفتحه تاني، ولو فضلت كده ابعتلنا من الدعم.")
-                        else HomeProfileChrome.tr("هتلاقي هنا تنبيهات المواقيت والتحديثات وردود رفيق على رسائلك."),
+                    // السطر اللي كان بيقول «هتلاقي هنا تنبيهات المواقيت…» اتشال (21 Dec): في حالة فاضية
+                    // بيعِد بليستة مش موجودة. حالة القراءة المكسورة بس هي اللي ليها سطر، لأنه بيقول يتعمل إيه.
+                    if (broken) Text(
+                        HomeProfileChrome.tr("جرّب تقفل التطبيق وتفتحه تاني، ولو فضلت كده ابعتلنا من الدعم."),
                         fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = sub, modifier = Modifier.widthIn(max = 238.dp)
                     )
                 }

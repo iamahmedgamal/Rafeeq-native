@@ -87,7 +87,6 @@ fun SupportScreen(
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     if (onBack == null) Text(HomeProfileChrome.tr("تواصل معانا"), fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = scheme.onSurface)
-                    MutedText(HomeProfileChrome.tr("اقتراح، مشكلة، أو سؤال؟ ابعت وهنرد عليك هنا في المحادثة."))
                 }
                 Spacer(Modifier.width(RafeeqSpacing.sm))
                 Button(onClick = { newOpen = !newOpen; error = ""; savedNote = "" }, shape = RoundedCornerShape(12.dp)) {
@@ -263,8 +262,6 @@ fun SupportScreen(
             RfCard {
                 Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(HomeProfileChrome.tr("لسه مفيش محادثات."), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = scheme.onSurface)
-                    Spacer(Modifier.height(RafeeqSpacing.xs))
-                    MutedText(HomeProfileChrome.tr("اضغط «رسالة جديدة» وابعتلنا أي حاجة على بالك."))
                 }
             }
         } else {

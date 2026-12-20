@@ -892,3 +892,6 @@ app/src/test/java/eg/rafeeq/app/products/ProductImageLogicTest.kt  # الفحص 
 app/src/main/java/eg/rafeeq/app/services/ui/ServicesScreen.kt  # شيل سطر بيعيد عنوان «قائمة الأوراق» ويشرح تشيك بوكس واضح
 app/src/main/java/eg/rafeeq/app/transit/ui/TransitScreen.kt  # شيل سبب داخلي (إعدادات الخادم) من حالة «افحص خط» — المستخدم مش عنده فعل
 app/src/main/java/eg/rafeeq/app/products/ui/ProductImage.kt  # اللوجو يترسم كامل (Fit + هامش) — Crop كان بيقص حروف الوردمارك زي «auf»
+app/src/main/java/eg/rafeeq/app/support/SupportScreen.kt  # شيل سطرين بيكرّروا عنوان «تواصل معانا» ويشرحوا زرار «رسالة جديدة» الواضح
+app/src/main/java/eg/rafeeq/app/inbox/Inbox.kt  # شيل سطر الحالة الفاضية اللي بيوصف ليستة مش موجودة
+app/src/main/java/eg/rafeeq/app/goals/ui/GoalsScreen.kt  # شيل جملة تحفيز من الحالة الفاضية
