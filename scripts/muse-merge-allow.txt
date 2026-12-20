@@ -624,3 +624,6 @@ app/src/main/java/eg/rafeeq/app/transit/ui/TransitScreen.kt  # قطارات: bot
 app/src/main/java/eg/rafeeq/app/transit/ui/MetroTab.kt  # شيت المحطات: weight(1f) بدل fill=false
 app/src/main/java/eg/rafeeq/app/transit/ui/RailCalcTabs.kt  # شرايح LRT heightIn · الحبة مع سطر العدد
 app/src/main/java/eg/rafeeq/app/trains/TrainsScreens.kt  # «الخريطة» خرجت من الحقل وبقت سطر ٤٨dp
+scripts/widgets-proof.sh  # مرحلة x36: الكارت الفاضي بأيقونة
+.github/workflows/screens.yml  # x36 في قايمة الفحص
+scripts/expected-x36.txt  # اسم اللقطة

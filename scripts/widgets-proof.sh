@@ -2216,6 +2216,20 @@ before1_phase() {
   sleep 3; dump; keep 203-sources-sheet-ar; shot 203-sources-sheet-ar
   log "before1 done"
 }
+x36_phase() {
+  # Item 36 (main, 20 Dec): the empty card with an icon was in no shot, so it was not proven. This phase
+  # photographs it on the products directory with a query nothing matches, in Arabic.
+  set_lang light ar
+  restart_home
+  tapscroll "دليل المنتجات" "Products directory" >/dev/null 2>&1 || true
+  sleep 12; clear_overlays || true; dump
+  type_text "zzzq" 2 || log "x36: الكتابة ما ثبتتش"
+  sleep 5; dump
+  adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1 || true; sleep 2; dump
+  probe 36-empty-card-ar 'مفيش منتج مطابق|مفيش نتايج|No matching product found|0 نتيجة|النتايج 0' 20 || log "PROBE FAILED 36-empty-card-ar: الكارت الفاضي مبانش"
+  log "x36 done"
+}
+
 e2_phase() {
   # The sheet's end: the review's open question is whether the last line of «Your consumer rights» / «حقوقك
   # كمستهلك» is reachable at all, and the only proof is a frame taken after the sheet is scrolled to its end
@@ -2300,6 +2314,7 @@ case "${PHASE:-all}" in
   m1) mushaf_phase ;;
   m2) metro_phase ;;
   e2) e2_phase ;;
+  x36) x36_phase ;;
   *) day_phase; mushaf_phase; night_phase; english_phase; sheets_phase ;;
 esac
 # الكراش قبل أي تفسير: لو التطبيق بيموت، اللوج هو الدليل مش التخمين. بعد كل مرحلة، مهما كانت.
