@@ -412,6 +412,34 @@ def main() -> int:
         if (local.get("meta") or {}).get(key) != (live.get("meta") or {}).get(key):
             problems.append(f"meta.{key}: differs from the published index")
 
+    # The same day is described twice in the published index: `trains.sets[day]` / `buses.sets[day]` and
+    # `meta.sets.<kind>ByDate[day]`. One of the two carries `complete` (trains: only the meta copy), the row count
+    # is `total` in one and `rows` in the other, and the files are `origins` in one and `files` in the other. Two
+    # places for one fact means one of them will be wrong one day (main, 20 Dec), so the sync refuses a bundle
+    # whose two copies disagree. Until the publisher removes the twin, a disagreement is reported as a NOTE on every
+    # sync (so it is visible in the build log and cannot be forgotten) instead of failing the build - failing would
+    # block every build on a shape only the publisher can change.
+    def twin(kind: str, top_key: str, meta_key: str, rows_key_top: str, rows_key_meta: str, files_key_top: str,
+             files_key_meta: str) -> None:
+        top = ((local.get(top_key) or {}).get("sets")) or {}
+        meta = ((local.get("meta") or {}).get("sets") or {}).get(meta_key) or {}
+        for day in sorted(set(top) | set(meta)):
+            a, b = top.get(day), meta.get(day)
+            if not isinstance(a, dict) or not isinstance(b, dict):
+                notes.append(f"DUPLICATE {kind} {day}: described in one place only")
+                continue
+            if int(a.get(rows_key_top) or 0) != int(b.get(rows_key_meta) or 0):
+                notes.append(f"DUPLICATE {kind} {day}: {a.get(rows_key_top)} rows in {top_key}.sets, {b.get(rows_key_meta)} in {meta_key}")
+            if str(a.get("travelDate") or "") != str(b.get("travelDate") or ""):
+                notes.append(f"DUPLICATE {kind} {day}: travelDate differs between the two copies")
+            if len(a.get(files_key_top) or []) != len(b.get(files_key_meta) or []):
+                notes.append(f"DUPLICATE {kind} {day}: {len(a.get(files_key_top) or [])} files in {top_key}.sets, {len(b.get(files_key_meta) or [])} in {meta_key}")
+            if "complete" in b and "complete" not in a:
+                notes.append(f"DUPLICATE {kind} {day}: `complete` is published in {meta_key} but not in {top_key}.sets")
+
+    twin("trains", "trains", "trainsByDate", "total", "rows", "origins", "files")
+    twin("buses", "buses", "busesByDate", "total", "rows", "origins", "files")
+
     for name in refresh_notes(local):
         changed.append(name)
 

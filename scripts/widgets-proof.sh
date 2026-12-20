@@ -7,6 +7,8 @@
 set -u
 OUT=${OUT:-shots}; PKG=eg.rafeeq.app
 mkdir -p "$OUT"
+# سجل الكراش بيتفضّى في أول الرن: كراش من رن قديم مايتحسبش على الرن ده.
+adb logcat -b crash -c >/dev/null 2>&1 || true
 # اللوج بيتكتب في ملف جوه مجلد اللقطات كمان: مخرجات سكربت الإيميوليتور مش بتوصل للوج بتاع
 # GitHub (رن 50168385709 طلع من غير سطر واحد من السكربت)، فمن غير الملف ده السبب بيبقى مجهول.
 # فشل بصوت عالي (main، 20 Dec): حارس بيرجع لازم يبقى أحمر بسبب مكتوب بالاسم في الأنوتيشن، مش سطر في
@@ -16,6 +18,22 @@ hard_fail() { # hard_fail <what> <reason>
   echo "::error::${1}: ${2}" >&2
   log "HARD FAIL ${1}: ${2}"
   exit 1
+}
+# كراش = فشل بالاسم (main، 20 Dec): تاب «حسابي» كان بيقتل التطبيق، وكل اللقطات اللي بعده كانت بتتصوّر على
+# اللانشر أو على شاشة قديمة والرن يعدّي. الفحص بيتنفّذ بعد كل ضغطة تنقّل وقبل كل لقطة.
+crash_check() { # crash_check <where>
+  if ! adb shell pidof "$PKG" >/dev/null 2>&1 || [ -z "$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\r')" ]; then
+    echo "::error::$1: التطبيق مش حي — العملية اتقفلت" >&2
+    log "CRASH $1: pidof فاضي"
+    exit 1
+  fi
+  local hit
+  hit=$(adb logcat -d -b crash 2>/dev/null | grep -A2 "FATAL EXCEPTION" | head -6 | tr -d '\r' | tr '\n' ' ')
+  if [ -n "${hit:-}" ]; then
+    echo "::error::$1: كراش — $hit" >&2
+    log "CRASH $1: $hit"
+    exit 1
+  fi
 }
 log() { echo "[wproof] $*"; [ -n "${OUT:-}" ] && printf '%s\n' "[wproof] $*" >> "$OUT/run.log" 2>/dev/null; true; }
 
@@ -307,6 +325,7 @@ probe() { # probe <name> <regex> [<wait-seconds>] [<selected-tab-regex>]
       # the screen did not change across it — otherwise the number and the file are not the
       # same evidence.
       texts > /tmp/texts-a.txt
+      crash_check "probe $name"
       shot "$name"; keep "$name"
       dump
       texts > /tmp/texts-b.txt
@@ -386,6 +405,7 @@ navtab() { # navtab <home|paper|transit|prayer|account>
     dump
     tap "$ar" "$en" >/dev/null 2>&1 || true
     sleep 4
+    crash_check "navtab $key"
     dump
     tabsel "$ar|$en" >/dev/null && { log "navtab $key ok"; return 0; }
     log "navtab $key: التاب مش محدّد بعد المحاولة $i"
