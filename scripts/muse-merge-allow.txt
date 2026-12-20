@@ -886,3 +886,4 @@ app/src/main/assets/data/product-images/*  # اتشالوا بقرار main 20 D
 app/src/main/assets/product-logos/*  # ٩٨ ملف كانوا معزولين تمامًا (صفر صف بيشاور عليهم) — اتشالوا
 app/src/main/java/eg/rafeeq/app/products/ProductImageLogic.kt  # bundledBrandLogoPath: العلامة المتحزمة بتيجي قبل صورة المنتج
 app/src/test/java/eg/rafeeq/app/products/BrandLogoPathTest.kt  # تيست للمسار المتحزم (اسم ملف مسموح، ومفيش خروج من المجلد)
+scripts/muse-merge-guard.py  # الحارس نفسه كان بيقع على أي أصل ثنائي (git show webp → UnicodeDecodeError) — بقى يقرا بـerrors=replace، مفيش أي تخفيف للفحص

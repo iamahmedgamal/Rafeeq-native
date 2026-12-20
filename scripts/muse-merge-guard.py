@@ -12,7 +12,9 @@ ALLOW = pathlib.Path("scripts/muse-merge-allow.txt")
 
 
 def sh(*a):
-    return subprocess.run(a, capture_output=True, text=True).stdout.strip()
+    # errors="replace": الملفات اللي بتوصل هنا مش كلها نص (assets صور) — قراءة webp كنص utf-8
+    # كانت بتوقّع الحارس بـUnicodeDecodeError فيمنع أي دفع فيه أصل ثنائي (21 Dec).
+    return subprocess.run(a, capture_output=True, text=True, encoding="utf-8", errors="replace").stdout.strip()
 
 
 def main():
