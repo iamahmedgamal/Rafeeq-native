@@ -31,7 +31,9 @@ class SweepDefectsGuardTest {
         // TransitScreen has no verticalScroll of its own. The invariant the guard protects is the
         // same one: the trains host must sit in a bounded height, never in an unbounded scroll.
         val transit = source("eg/rafeeq/app/transit/ui/TransitScreen.kt")
-        val trainsAt = transit.indexOf("TrainsScreenHost()")
+        // The call carries the transit header now, so it is not a bare `TrainsScreenHost()` any more; the guard
+        // is about the host being mounted in a bounded height, not about the argument list being empty.
+        val trainsAt = transit.indexOf("TrainsScreenHost(")
         assertTrue("trains host missing", trainsAt >= 0)
         assertFalse(
             "TransitScreen must not scroll on its own: the scaffold owns the scroll",

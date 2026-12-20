@@ -136,15 +136,20 @@ internal val TRANSIT_SUBS = TRANSIT_MAIN_SUBS + TRANSIT_SECONDARY_SUBS
             // the whole screen (Muse, 20 Dec). They used to be a fixed band above a Box that owned the rest, which
             // left the list a short window under a fixed block — Ahmed: «القايمة فوق ثابتة، فبعمل سكرول في الجزء
             // الصغير اللي من تحت ده بس».
-            SectionGuard(sub) {
-                eg.rafeeq.trains.TrainsScreenHost(
-                    header = {
-                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                            plannerBanner()
-                            sectionGrid()
-                        }
-                    },
-                )
+            // Bounded height, not an unbounded scroll: the trains list is the one scroller and a fillMaxSize
+            // LazyColumn inside a scroll measures with infinite max height and throws (07-trains died to the
+            // launcher). weight(1f) inside this non-scrolling Column is what keeps that true.
+            Box(Modifier.weight(1f)) {
+                SectionGuard(sub) {
+                    eg.rafeeq.trains.TrainsScreenHost(
+                        header = {
+                            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                plannerBanner()
+                                sectionGrid()
+                            }
+                        },
+                    )
+                }
             }
             // No fixed footer here: it sat over the second train card and cut it (video 2026-12-14). The
             // «الأسعار والمواعيد قد تتغير» line is the last item inside the trains list, so it scrolls with the

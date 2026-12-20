@@ -854,3 +854,6 @@ app/src/main/java/eg/rafeeq/trains/TrainsWiring.kt  # تمرير header من Tra
 app/src/main/java/eg/rafeeq/app/transit/ui/TransitScreen.kt  # تاب القطارات: الـbanner والشرايط جوه الليستة مش بلوك ثابت فوق نافذة قصيرة
 scripts/kt-audit.py  # أداة تدقيق: بتدور على رمز كامل وتفرّق CODE عن تعليق/allowlist — اصطادت الاستيرادين الميتين اللي وقفوا الكومبايل
 scripts/kt-enum-audit.py  # أداة تدقيق: كل when على enum مقابل قيمه وهل فيه else
+app/src/test/resources/i18n/transitservices-keys.txt  # شيل ٥ مفاتيح أسماء درجات قديمة استبدلها ENR بأسماءه الحقيقية (GA 2 = ثالثة تهوية)
+app/src/test/resources/fx_model.json  # بصمة البيانات في لوك ModelParity اتحركت مع transit_data.json (1fc88883…)
+app/src/test/java/eg/rafeeq/app/SweepDefectsGuardTest.kt  # الحارس بقى بيدوّر على TrainsScreenHost( مش () — النداء بقى بيمرّر header، والشرط الحقيقي (ارتفاع محدود) اتأكد بالـBox(weight)
