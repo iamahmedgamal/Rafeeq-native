@@ -541,10 +541,9 @@ private fun productKey(product: Product): String =
  * 48dp / radius-12 logo slot, a >=65dp row, 12dp gaps. [ProductImage]'s own tile
  * already switches to dark Nile for light artwork, so no second white slot.
  *
- * The verdict badge sits at the row's end, not under the name (Ahmed, 20 Dec: «الشارة الحمرا تحت الاسم بتبان زحمة —
- * تتنقل على الشمال»). In Arabic the row end is the left, so the row reads: mark, name and meta, badge. The earlier
- * note here argued the badge under the name avoided squeezing the name at 320dp in English; the owner has now seen
- * both and chosen the side, so the badge keeps a fixed slot and the name keeps the weight.
+ * The verdict badge sits on the name's own line, flush at the row's start — the left in Arabic (Ahmed, 20 Dec, then
+ * Muse's choice «(أ) على نفس سطر الاسم شمالًا», 21 Dec). It is not a column of its own and not a second line, so the
+ * row keeps the height it had before the badge moved.
  */
 @Composable
 private fun ProductCard(product: Product, onClick: () -> Unit) {
@@ -561,11 +560,18 @@ private fun ProductCard(product: Product, onClick: () -> Unit) {
                 Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs),
             ) {
-                Text(
-                    ProductLogic.displayName(product.name), fontSize = RafeeqType.body,
-                    fontWeight = FontWeight.SemiBold,
-                    lineHeight = RafeeqType.lineHeight(RafeeqType.body),
-                )
+                // Muse (21 Dec, verbatim): «(أ) على نفس سطر الاسم شمالًا» — the badge rides the name's own line and
+                // sits flush at the row's start (the left in Arabic), not in a column of its own. It is inside the
+                // name line, so the row keeps its old height instead of growing a slot.
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        ProductLogic.displayName(product.name), fontSize = RafeeqType.body,
+                        fontWeight = FontWeight.SemiBold,
+                        lineHeight = RafeeqType.lineHeight(RafeeqType.body),
+                        modifier = Modifier.weight(1f),
+                    )
+                    ProductVerdictBadge(product)
+                }
                 val meta = listOfNotNull(
                     product.brand?.takeIf { it.isNotBlank() },
                     ProductLogic.categoryLabel(product.category).takeIf { it.isNotBlank() }
@@ -576,9 +582,6 @@ private fun ProductCard(product: Product, onClick: () -> Unit) {
                     MutedText(meta)
                 }
             }
-            // The badge moved out of the name column to the row's end (left in Arabic): under the name it read as
-            // crowding the row, and the name column now gets the whole width instead of losing it to a pill.
-            ProductVerdictBadge(product)
         }
     }
 }

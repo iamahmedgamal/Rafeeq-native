@@ -902,3 +902,4 @@ app/src/test/resources/fx_model.json  # نفس البصمة في الـfixture،
 app/src/main/res/raw/transit_data.json  # ٩ محطات بلو باص بإحداثياتها من محرك حجز الشركة نفسه (Distribusion) — مصدر المشغّل مش تقدير
 app/src/test/resources/lock-actual.json  # بصمة dataSha256 اتحركت مع محطات بلو باص
 app/src/test/resources/fx_model.json  # نفس البصمة في الـfixture
+app/src/main/java/eg/rafeeq/app/products/ui/ProductsScreen.kt  # الشارة على نفس سطر الاسم ملزوقة في أول الصف شمالًا — اختيار ميوز (أ)، والصف رجع لارتفاعه
