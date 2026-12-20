@@ -17,3 +17,5 @@ Base `22d45289` (main); incremental review branch only; no signing, release, or 
 | Main | No changes to main; merge remains with owner. |
 
 Companion branch: `iamahmedgamal/Rafeeq:finish-2026-12-21`. All delivered code is on GitHub; no need for a stale replacement ZIP.
+
+- English follow-up: restored previously reviewed dictionary keys and routed raw goal, inbox, emergency, share-card and SuperJet UI text through existing dictionaries. Targeted literal-key comparison passed; complete scanner and device dynamic-expression verification pending.

@@ -11,6 +11,8 @@ package eg.rafeeq.app.i18n
  */
 object ProTravelChrome {
     val en: Map<String, String> = mapOf(
+        "تعذّر تأكيد السعر. راجع الاتصال وجرّب تاني." to "Could not confirm the price. Check your connection and retry.",
+        "الأسعار اتغيرت. راجع الباقة والإيصال قبل الإرسال." to "Prices changed. Review your plan and receipt before submitting.",
         // 17 Dec 2026: the Play-only subscription note, keyed by the whole sentence.
         "ما قدرناش نوصل بالسيرفر. اتأكد من النت وجرّب تاني — مفيش حاجة اتسجلت." to "We could not reach the server. Check your connection and try again — nothing was saved.",
         "حصل خطأ والطلب ما اتسجلش. جرّب تاني." to "Something went wrong and nothing was saved. Try again.",
@@ -46,6 +48,7 @@ object ProTravelChrome {
         "الدفع مش متاح دلوقتي، جرّب بعد شوية." to "Payment is not available right now; try again in a little while.",
         "الاشتراك اليدوي في رفيق Pro" to "Manual Rafeeq Pro subscription",
         "اختار الباقة وحوّل المبلغ على إنستاباي أو باي بال. بنفعّل حسابك بعد ما نتأكد من التحويل." to "Choose a plan and transfer the amount via InstaPay or PayPal. We activate your account after we verify the transfer.",
+        "اختار الباقة وحوّل المبلغ على إنستاباي أو باي بال." to "Choose a plan and transfer the amount via InstaPay or PayPal.",
         "حوّل المبلغ بالظبط زي ما هو مكتوب." to "Transfer the exact amount shown.",
         "شهري" to "Monthly",
         "تلات شهور" to "3 months",

@@ -8,6 +8,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import eg.rafeeq.app.community.CommunityDeepLink
 import eg.rafeeq.app.core.AppServices
+import eg.rafeeq.app.i18n.HomeProfileChrome
 import eg.rafeeq.app.nav.Nav
 import eg.rafeeq.app.ui.kit.ScreenScaffold
 import androidx.compose.foundation.layout.height
@@ -25,7 +26,7 @@ fun InboxScreen(services: AppServices, nav: Nav) {
     val msgs = eg.rafeeq.app.storage.StoredRead.valueOrEmpty(state)
     val now = services.clock().epochSecond
     LaunchedEffect(msgs) { InboxStore.markSeen(services.store, msgs) }
-    ScreenScaffold("الإشعارات", nav) {
+    ScreenScaffold(HomeProfileChrome.tr("الإشعارات"), nav) {
         InboxBody(msgs, now, onOpenMsg = { m ->
             // Every actionable row lands on what it points at: a post row
             // carries its post (and comment) into the community lane as the
