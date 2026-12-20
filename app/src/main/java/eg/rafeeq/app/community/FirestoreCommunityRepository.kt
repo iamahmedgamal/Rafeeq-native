@@ -134,6 +134,8 @@ class FirestoreCommunityRepository(
 
     override suspend fun toggleBookmark(postId: String): String? {
         if (auth.currentUser == null) return SIGNED_OUT_AR
+        // The cached set is now wrong by exactly this post; dropping it is cheaper than guessing.
+        bookmarkIdsCache = null
         return apiWrite(
             writeBody("bookmark", "postId" to postId),
             CommunityChrome.tr("تعذّر حفظ المنشور، حاول مرة أخرى.")
@@ -240,15 +242,34 @@ class FirestoreCommunityRepository(
         )
     }
 
+    /**
+     * Bookmark ids for the signed-in account. The screen asks for these on every open, and the query used to read
+     * every bookmark document each time (main, 20 Dec: unbounded queries were the largest unattributed read
+     * source). The set is kept for the session and dropped whenever a bookmark is toggled, so a normal browse
+     * costs nothing after the first load.
+     */
+    @Volatile private var bookmarkIdsCache: Set<String>? = null
+    @Volatile private var bookmarkIdsAtMs: Long = 0L
+
+    private fun rememberBookmarkIds(ids: Set<String>) {
+        bookmarkIdsCache = ids
+        bookmarkIdsAtMs = System.currentTimeMillis()
+    }
+
     override suspend fun loadBookmarkIds(): Set<String> {
         val uid = auth.currentUser?.uid ?: return emptySet()
+        bookmarkIdsCache?.let { cached ->
+            if (System.currentTimeMillis() - bookmarkIdsAtMs < BOOKMARK_IDS_TTL_MS) return cached
+        }
         return try {
             // Server bookmarks live in communityBookmarks as {uid}_{postId}
             // with a uid field (api/community.js bookmark); the old
             // users/{uid}/bookmarks subcollection is written by nobody.
-            firestore.collection(BOOKMARKS)
+            val ids = firestore.collection(BOOKMARKS)
                 .whereEqualTo("uid", uid).get().await()
                 .documents.mapNotNull { it.getString("postId") }.toSet()
+            rememberBookmarkIds(ids)
+            ids
         } catch (e: Exception) {
             emptySet()
         }
@@ -259,21 +280,27 @@ class FirestoreCommunityRepository(
             emptyList(), false, FEED_ERROR
         )
         return try {
-            val marks = firestore.collection(BOOKMARKS)
-                .whereEqualTo("uid", uid).get().await().documents
-                .sortedByDescending { it.getString("createdAt") ?: "" }
-            val start = if (afterPostId == null) 0 else {
-                val idx = marks.indexOfFirst { it.getString("postId") == afterPostId }
-                if (idx < 0) return CommunityRepository.FeedPage(emptyList(), false, FEED_ERROR)
-                idx + 1
+            // One page of bookmarks, ordered by the server: this used to read every bookmark document on every
+            // page, then keep ten (main, 20 Dec). The anchor is one read, and only after the first page.
+            val base = firestore.collection(BOOKMARKS)
+                .whereEqualTo("uid", uid)
+                .orderBy("createdAt", Query.Direction.DESCENDING)
+                .limit((SAVED_PAGE_SIZE + 1).toLong())
+            val query = if (afterPostId == null) {
+                base
+            } else {
+                val anchor = firestore.collection(BOOKMARKS).document("${uid}_$afterPostId").get().await()
+                if (!anchor.exists()) return CommunityRepository.FeedPage(emptyList(), false, FEED_ERROR)
+                base.startAfter(anchor)
             }
-            val page = marks.drop(start).take(SAVED_PAGE_SIZE)
+            val marks = query.get().await().documents
+            val page = marks.take(SAVED_PAGE_SIZE)
             val posts = page.mapNotNull { mark ->
                 val postId = mark.getString("postId") ?: return@mapNotNull null
                 val post = firestore.collection(POSTS).document(postId).get().await()
                 if (post.exists()) toPostJMap(post).takeIf { CommunityDoc.isVisible(it) } else null
             }
-            CommunityRepository.FeedPage(posts, start + page.size < marks.size)
+            CommunityRepository.FeedPage(posts, marks.size > SAVED_PAGE_SIZE)
         } catch (e: Exception) {
             CommunityRepository.FeedPage(emptyList(), false, FEED_ERROR)
         }
@@ -367,6 +394,8 @@ class FirestoreCommunityRepository(
         const val COMMENTS = "comments"
         const val PROFILES = "communityProfiles"
         const val BOOKMARKS = "communityBookmarks"
+        /** How long the session keeps the bookmark id set before asking again. */
+        private const val BOOKMARK_IDS_TTL_MS = 10 * 60 * 1000L
         const val ACTIVE = "active"
 
         /** Legacy feed page size from the CommunityRepository header: 10 per page. */
