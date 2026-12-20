@@ -1,6 +1,8 @@
 package eg.rafeeq.app.products
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Test
 
@@ -55,5 +57,15 @@ class BrandLogoPathTest {
             if (checked >= 25) break
         }
         assertTrue("the catalogue must carry bundled marks to check", checked > 0)
+    }
+
+    @Test
+    fun aBundledMarkIsReadFromTheApkNotTheNetwork() {
+        // الودر بيفرّق بين أصل جوه الـAPK ولينك. `brand-logos/` كان ناقص من الشرط، فالشعار كان بيروح
+        // لفرع الـHTTP ويرجع null — يعني الملف موجود ومش بيتقري (main، 21 Dec).
+        assertTrue(ProductImageLogic.isBundledAssetPath("brand-logos/company-juhayna.webp"))
+        assertTrue(ProductImageLogic.isBundledAssetPath("product-logos/coke-330.webp"))
+        assertTrue(ProductImageLogic.isBundledAssetPath("marks/pepsi.webp"))
+        assertFalse(ProductImageLogic.isBundledAssetPath("https://rafeeq-eg.pages.dev/brand-logos/x.webp"))
     }
 }

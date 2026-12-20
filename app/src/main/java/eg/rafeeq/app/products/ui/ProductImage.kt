@@ -108,7 +108,9 @@ fun ProductImage(product: Product, size: Dp = 56.dp) {
             // the first letters off inside the square (screenshot on 0955cced: the tile read «auf»). A product
             // photo still fills the box - Fit left a wide photo as a thin band and the product read as missing
             // (review, 20 Dec).
-            val brandMark = ProductImageLogic.bundledBrandLogoPath(product.imageUrl) != null
+            // The mark that is ACTUALLY drawn decides the scale: `product.imageUrl` is null for a row that carries a
+            // bundled mark, so testing it kept every logo on Crop (main, 21 Dec).
+            val brandMark = loaded?.first?.startsWith("brand-logos/") == true
             Image(
                 shown.asImageBitmap(), contentDescription = null,
                 contentScale = if (brandMark) ContentScale.Fit else ContentScale.Crop,
@@ -150,7 +152,7 @@ private object ProductImageCache {
     fun load(url: String, assets: android.content.res.AssetManager): Bitmap? {
         cache.get(url)?.let { return it }
         val bitmap = runCatching {
-            if (url.startsWith("marks/") || url.startsWith("product-logos/")) {
+            if (ProductImageLogic.isBundledAssetPath(url)) {
                 return@runCatching assets.open(url).use { decodeSampled(it.readBytes()) }
             }
             if (!url.startsWith("https://")) return@runCatching null

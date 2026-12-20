@@ -66,6 +66,14 @@ object ProductImageLogic {
             ?.takeIf { it.matches(Regex("[a-zA-Z0-9_.-]+[.]webp")) }
             ?.let { "brand-logos/$it" }
 
+    /**
+     * True for a path that lives inside the APK's assets, so the loader reads it with the AssetManager instead of
+     * going to the network. `brand-logos/` was missing here, so a bundled mark was handed to the HTTP branch and
+     * came back null (main, 21 Dec).
+     */
+    fun isBundledAssetPath(url: String): Boolean =
+        url.startsWith("marks/") || url.startsWith("product-logos/") || url.startsWith("brand-logos/")
+
     fun bundledGtinPath(gtin: String?): String? {
         val digits = gtin?.trim()?.takeIf { it.isNotEmpty() && it.all { c -> c in '0'..'9' } } ?: return null
         if (digits.length > 14) return null
