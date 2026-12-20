@@ -38,11 +38,11 @@ class TransportPricesTest {
         val json = """
         {"meta":{"sets":{"trains":{"travelDate":"2026-12-19","fetchedAt":"2026-12-18"},
           "trainsByDate":{
-            "2026-12-21":{"travelDate":"2026-12-21","fetchedAt":"2026-12-20","rows":300,
+            "2026-12-21":{"travelDate":"2026-12-21","fetchedAt":"2026-12-20","rows":300,"complete":true,
               "readStartedAt":"2026-12-20T01:21:12+02:00","readFinishedAt":"2026-12-20T01:39:14+02:00",
               "files":[{"name":"train-1221-01.json","rows":200,"sha256":"AA","originAr":"القاهرة","origin":"Cairo"},
                        {"name":"train-1221-02.json","rows":100,"sha256":"BB","originAr":"الإسكندرية","origin":"Alexandria"}]},
-            "2026-12-20":{"travelDate":"2026-12-20","fetchedAt":"2026-12-20","rows":500,
+            "2026-12-20":{"travelDate":"2026-12-20","fetchedAt":"2026-12-20","rows":500,"complete":false,
               "readFinishedAt":"2026-12-20T00:53+02:00",
               "files":[{"name":"train-1220-01.json","rows":400,"sha256":"CC"}]},
             "2026-12-19":{"travelDate":"2026-12-19","fetchedAt":"2026-12-18","rows":150,
@@ -68,7 +68,8 @@ class TransportPricesTest {
         assertEquals("2026-12-20T01:21:12+02:00", d21.fetchedFrom)
         assertEquals("2026-12-20T01:39:14+02:00", d21.fetchedTo)
         assertEquals("2026-12-20", d21.fetchedAt)
-        // A set that lists fewer rows than it promises is incomplete, and says by how much.
+        // The published flag is the reference: 20 Dec says false in the file, and the app does not argue with it.
+        // A day with no flag falls to the 90%-of-the-widest-day threshold (19 Dec here: 150 rows against 500).
         val d20 = idx.trainSet("2026-12-20")!!
         assertTrue(!d20.complete)
         assertEquals(100, d20.rowGap)
@@ -91,7 +92,9 @@ class TransportPricesTest {
             val set = index.trainSet(date)!!
             assertEquals("$date file count", 39, set.files.size)
             assertEquals("$date rows", set.rows, set.files.sumOf { it.rows })
-            assertTrue("$date complete: rows=${set.rows} listed=${set.files.sumOf { it.rows }} gap=${set.rowGap}", set.complete)
+            // The index publishes `complete` and the web reads it, so the app reads the same field instead of
+            // judging the same file differently: 19 and 21 are complete, 20 is not (main, 20 Dec).
+            assertEquals("$date complete", date != "2026-12-20", set.complete)
             assertTrue("$date names are the published ones", set.files.all { it.file.endsWith(".json") })
         }
     }

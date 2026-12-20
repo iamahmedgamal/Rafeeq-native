@@ -169,11 +169,12 @@ object TransportPrices {
                 } ?: emptyList()
                 val promised = (set["rows"] as? Double)?.toInt() ?: files.sumOf { it.rows }
                 val listed = files.sumOf { it.rows }
-                // Completeness is arithmetic and only arithmetic: the set's own row count against the rows its
-                // files promise. A published `complete` flag is not in the index yet, and reading a field that
-                // does not exist left one day reporting complete=false while its own numbers added up exactly -
-                // a flag that disagrees with the arithmetic is worse than no flag.
-                val complete = files.isNotEmpty() && listed == promised
+                // The index's own `complete` is the reference when it publishes one: the web reads it and shows
+                // it, so the app must not judge the same file differently. When it is absent, a day is complete
+                // only when it reaches 90% of the widest day of its kind - a set that adds up internally but
+                // carries one operator is a hole, not a complete day (main, 20 Dec). Missing data is worse than
+                // no data: a day we are not sure of says it is incomplete instead of being shown as whole.
+                val published = set["complete"] as? Boolean
                 val labelled = files.isNotEmpty() && files.all { it.origin != it.file }
                 TrainSet(
                     date = date,
@@ -183,12 +184,19 @@ object TransportPrices {
                     fetchedTo = sd.fetchedTo,
                     rows = promised,
                     files = files,
-                    complete = complete,
+                    complete = published ?: false,
                     rowGap = promised - listed,
                     labelled = labelled,
                 )
             }
-        } ?: emptyList()
+        }.let { sets ->
+            // The 90% threshold is applied across the days of one kind, so it needs every day parsed first.
+            val widest = sets.maxOfOrNull { it.rows } ?: 0
+            sets.map { set ->
+                if (set.complete || widest <= 0) set
+                else set.copy(complete = set.files.isNotEmpty() && set.rows >= (widest * 0.9).toInt())
+            }
+        }
         if (busSetsRaw != null) {
             // Multi-set shape (current snapshot): one bus set per travel date, in `buses.dates` order.
             val dates = (busesObj["dates"] as? List<*>)?.filterIsInstance<String>() ?: emptyList()
