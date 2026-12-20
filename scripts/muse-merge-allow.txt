@@ -782,3 +782,9 @@ app/src/main/java/eg/rafeeq/app/i18n/WorshipChrome.kt  # نصوص إشعارات
 app/src/main/java/eg/rafeeq/app/notif/AdhanScheduler.kt  # نصوص إشعارات لسه عربي في الإنجليزي: الـ٥ اللي اتلقوا + الاسم بيتترجم دلوقتي
 app/src/main/java/eg/rafeeq/app/notif/RafeeqAdhanService.kt  # نصوص إشعارات لسه عربي في الإنجليزي: الـ٥ اللي اتلقوا + الاسم بيتترجم دلوقتي
 app/src/main/assets/data/products.json  # ملف المولّد الجديد من ويب 3633ea23 (باركود ڤي كولا + دمج مع OFF)
+app/src/main/java/eg/rafeeq/app/products/ProductImageLogic.kt  # صور المنتجات بقت من assets بالأول: مسار من حقل image، وبعده الباركود، وبعده الموقع
+app/src/main/java/eg/rafeeq/app/products/ui/ProductImage.kt  # صور المنتجات بقت من assets بالأول: مسار من حقل image، وبعده الباركود، وبعده الموقع
+app/src/main/java/eg/rafeeq/app/products/ProductCatalog.kt  # صور المنتجات بقت من assets بالأول: مسار من حقل image، وبعده الباركود، وبعده الموقع
+app/src/test/java/eg/rafeeq/app/products/ProductImageLogicTest.kt  # صور المنتجات بقت من assets بالأول: مسار من حقل image، وبعده الباركود، وبعده الموقع
+app/src/main/assets/data/product-images  # ١٦٨ صورة webp (٥٫٨ ميجا) — قرار main: تتحزم أوفلاين-أولاً
+app/src/main/assets/data/products.json  # ملف المولّد 238fc560: ٦٦٦٩ صف + حقل image للصور المحزومة

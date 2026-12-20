@@ -59,8 +59,8 @@ fun ProductImage(product: Product, size: Dp = 56.dp) {
     val shape = RoundedCornerShape(12.dp)
     val assets = androidx.compose.ui.platform.LocalContext.current.assets
     val mark = product.brand?.let { bundledMarks[it] }
-    val candidates = remember(product.imageUrl, mark) {
-        ProductImageLogic.candidates(product.imageUrl, mark)
+    val candidates = remember(product.gtin, product.imageUrl, mark) {
+        ProductImageLogic.candidates(product.gtin, product.imageUrl, mark)
     }
     // Source + bitmap, so a cached fallback mark never blocks the product
     // photo: the effect below still tries every candidate above the one

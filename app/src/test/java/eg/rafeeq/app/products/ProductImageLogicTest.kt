@@ -2,6 +2,7 @@ package eg.rafeeq.app.products
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -20,22 +21,85 @@ class ProductImageLogicTest {
     @Test fun bundledProductPhotoFirstThenRemoteThenMark() {
         assertEquals(
             listOf("product-logos/coke-330.webp", bundledRemote, mark),
-            ProductImageLogic.candidates(bundledRemote, mark),
+            ProductImageLogic.candidates(null, bundledRemote, mark),
         )
     }
 
     @Test fun remoteProductPhotoBeforeMark() {
         val remote = "https://example.com/photos/coke-330.jpg"
-        assertEquals(listOf(remote, mark), ProductImageLogic.candidates(remote, mark))
+        assertEquals(listOf(remote, mark), ProductImageLogic.candidates(null, remote, mark))
     }
 
     @Test fun markOnlyWhenRecordHasNoPhoto() {
-        assertEquals(listOf(mark), ProductImageLogic.candidates(null, mark))
-        assertEquals(listOf(mark), ProductImageLogic.candidates("  ", mark))
+        assertEquals(listOf(mark), ProductImageLogic.candidates(null, null, mark))
+        assertEquals(listOf(mark), ProductImageLogic.candidates(null, "  ", mark))
     }
 
     @Test fun noPhotoNoMarkNoCandidates() {
-        assertEquals(emptyList<String>(), ProductImageLogic.candidates(null, null))
+        assertEquals(emptyList<String>(), ProductImageLogic.candidates(null, null, null))
+    }
+
+    @Test fun shippedPhotoComesFromTheBarcodeFirst() {
+        // The photos are bundled by barcode (main, 20 Dec): assets first, then the record's own URL, then the mark.
+        val remote = "https://example.com/photos/coke-330.jpg"
+        assertEquals(
+            listOf("product-images/05449000000996.webp", remote, mark),
+            ProductImageLogic.candidates("05449000000996", remote, mark),
+        )
+        // The same code with its leading zero dropped resolves to the same file: a shorter gtin is zero-padded to the
+        // 14 digits the asset names use.
+        assertEquals(
+            "product-images/05449000000996.webp",
+            ProductImageLogic.bundledGtinPath("5449000000996"),
+        )
+        // Nothing to resolve: not digits, or longer than a GTIN.
+        assertNull(ProductImageLogic.bundledGtinPath(null))
+        assertNull(ProductImageLogic.bundledGtinPath(""))
+        assertNull(ProductImageLogic.bundledGtinPath("coke 330"))
+        assertNull(ProductImageLogic.bundledGtinPath("123456789012345"))
+    }
+
+    @Test fun theRecordsOwnBundledPhotoBeatsTheNetwork() {
+        // The catalogue's `image` is `/data/product-images/<gtin>.webp`, which resolveImageUrl turns into a site URL.
+        // The asset has to come first, or the photo needs a network to appear (main, 20 Dec).
+        val site = ProductLogic.IMAGE_HOST + "/data/product-images/05449000000996.webp"
+        assertEquals(
+            listOf("product-images/05449000000996.webp", site, mark),
+            ProductImageLogic.candidates("5449000000996", site, mark),
+        )
+        assertEquals("product-images/05449000000996.webp", ProductImageLogic.bundledPackPhotoPath(site))
+        // Only that folder, only a whitelisted file name: no walking out of assets.
+        assertNull(ProductImageLogic.bundledPackPhotoPath("https://example.com/a.webp"))
+        // A traversal attempt lands on a plain file name inside the folder, never above it.
+        assertEquals(
+            "product-images/secrets.webp",
+            ProductImageLogic.bundledPackPhotoPath(
+                ProductLogic.IMAGE_HOST + "/data/product-images/../../secrets.webp",
+            ),
+        )
+    }
+
+    @Test fun everyShippedPhotoIsUsedAndEveryReferenceExists() {
+        // 168 photos ship; every one is pointed at by a catalogue row, and every row that points at one finds its
+        // file. An orphan file is weight nobody can reach; a reference with no file is a photo the person never sees.
+        val roots = listOf("src/main/assets/data/", "app/src/main/assets/data/")
+        val dir = roots.map { java.io.File(it + "product-images") }.firstOrNull { it.isDirectory }
+        assertNotNull("the bundled product-images folder must exist", dir)
+        val catalogue = roots.map { java.io.File(it + "products.json") }.firstOrNull { it.isFile }
+        assertNotNull("the bundled products.json must exist", catalogue)
+        val referenced = mutableSetOf<String>()
+        val items = org.json.JSONObject(catalogue!!.readText()).getJSONArray("items")
+        for (i in 0 until items.length()) {
+            val image = items.getJSONObject(i).optString("image")
+            if (!image.contains("/data/product-images/")) continue
+            referenced += ProductImageLogic.bundledPackPhotoPath(ProductLogic.IMAGE_HOST + image) ?: ""
+        }
+        referenced.remove("")
+        val files = dir!!.listFiles { f -> f.name.endsWith(".webp") }
+            ?.map { "product-images/" + it.name }?.toSet().orEmpty()
+        assertTrue("the bundle must carry photos", files.isNotEmpty())
+        assertEquals("referenced but missing: " + (referenced - files).take(5), emptySet<String>(), referenced - files)
+        assertEquals("on disk but never used: " + (files - referenced).take(5), emptySet<String>(), files - referenced)
     }
 
     @Test fun bundledPhotoPathWhitelistsFileName() {

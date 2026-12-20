@@ -162,7 +162,9 @@ object ProductCatalog {
                         aliases = row.strings("aliases").map(::latinDigits),
                         alternatives = row.alternatives(),
                         imageUrl = ProductLogic.resolveImageUrl(
-                            row.str("imageUrl") ?: row.str("logo")
+                            // The generated catalogue writes `image` (the bundled pack wrote `imageUrl`/`logo`): without
+                            // this the photo the data carries was never read at all (20 Dec).
+                            row.str("imageUrl") ?: row.str("logo") ?: row.str("image")
                         ),
                     )
                 )

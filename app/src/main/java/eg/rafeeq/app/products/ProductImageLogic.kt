@@ -24,12 +24,41 @@ object ProductImageLogic {
             ?.let { "product-logos/$it" }
 
     /**
+     * The bundled copy of a photo the record itself points at (`/data/product-images/<gtin>.webp`, which
+     * [ProductLogic.resolveImageUrl] turns into a site URL). Resolving it back to the asset is what keeps the photo
+     * working with no network — and the file name is whitelisted so a crafted path cannot walk out of the folder.
+     */
+    fun bundledPackPhotoPath(remote: String?): String? =
+        remote?.takeIf { it.contains("/data/product-images/") }
+            ?.substringAfterLast('/')
+            ?.takeIf { it.matches(Regex("[0-9A-Za-z_-]+[.]webp")) }
+            ?.let { "product-images/$it" }
+
+    /**
+     * The photo we ship for this barcode: `product-images/<14-digit GTIN>.webp` in assets (main, 20 Dec: the images
+     * are bundled, not fetched, because a photo from the network is a photo most people do not have).
+     *
+     * The asset names are 14 digits with the code zero-padded, and a record's `gtin` may carry fewer — the same code
+     * has to resolve to the same file either way. Anything that is not a plain digit run, or is longer than a GTIN,
+     * resolves to nothing rather than to a path.
+     */
+    fun bundledGtinPath(gtin: String?): String? {
+        val digits = gtin?.trim()?.takeIf { it.isNotEmpty() && it.all { c -> c in '0'..'9' } } ?: return null
+        if (digits.length > 14) return null
+        return "product-images/" + digits.padStart(14, '0') + ".webp"
+    }
+
+    /**
      * Load order for one product: bundled product photo, then the record's
      * remote image, then the bundled brand mark. A candidate that fails to
      * load falls through to the next, so a missing photo still ends at the
      * mark, and a missing mark still ends at the placeholder letter.
      */
-    fun candidates(remote: String?, brandMark: String?): List<String> = listOfNotNull(
+    fun candidates(gtin: String?, remote: String?, brandMark: String?): List<String> = listOfNotNull(
+        // Bundled by barcode first: it works with no network, and a missing file falls through to the next source
+        // instead of leaving a gap (main, 20 Dec: assets, then the site, then nothing).
+        bundledPackPhotoPath(remote),
+        bundledGtinPath(gtin),
         bundledPhotoPath(remote),
         remote?.takeIf { it.isNotBlank() },
         brandMark?.takeIf { it.isNotBlank() },
