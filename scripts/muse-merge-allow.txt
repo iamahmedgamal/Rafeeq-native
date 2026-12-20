@@ -769,3 +769,4 @@ app/src/main/java/eg/rafeeq/app/products/ui/ProductsScreen.kt  # شيل جملة
 app/src/main/java/eg/rafeeq/app/goals/ui/GoalsScreen.kt  # رسالة قراءة فاشلة: بتقول إيه اللي حصل وإيه اللي يتعمل، من غير وعد بزرار مش موجود
 app/src/main/java/eg/rafeeq/app/inbox/Inbox.kt  # رسالة قراءة فاشلة: بتقول إيه اللي حصل وإيه اللي يتعمل، من غير وعد بزرار مش موجود
 app/src/main/java/eg/rafeeq/app/i18n/HomeProfileChrome.kt  # رسالة قراءة فاشلة: بتقول إيه اللي حصل وإيه اللي يتعمل، من غير وعد بزرار مش موجود
+scripts/widgets-proof.sh  # الحالة التالتة: التحقق من غياب الشعار مش من غياب أيقونة المصادر (OFF بياخد مصادره)
