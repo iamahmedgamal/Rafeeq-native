@@ -588,3 +588,4 @@ app/src/main/java/eg/rafeeq/app/i18n/ProductsSearchAssistantChrome.kt  # نص ا
 app/src/main/java/eg/rafeeq/app/share/ShareCardImage.kt  # بند ١٠: خلفية زر المشاركة بقت actionSoft — 1.09:1 كانت مستحيلة
 app/src/main/java/eg/rafeeq/app/transit/TransportPrices.kt  # مسح trainDayComplete — صفر نداءات وfallback مقلوب
 app/src/test/java/eg/rafeeq/app/transit/TransportPricesTest.kt  # التست بقى يقرا علم اليوم من المجموعة
+app/src/main/java/eg/rafeeq/app/products/ui/ProductImage.kt  # بند ٩: الصورة بتملا المربع، والمنتج اللي بلا صورة له نفس الإطار

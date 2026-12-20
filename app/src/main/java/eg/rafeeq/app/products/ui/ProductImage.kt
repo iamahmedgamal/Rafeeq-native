@@ -8,6 +8,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
@@ -29,6 +30,8 @@ import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.products.Product
 import eg.rafeeq.app.products.ProductImageLogic
 import eg.rafeeq.app.products.ProductLogic
+import eg.rafeeq.app.ui.theme.actionSoft
+import eg.rafeeq.app.ui.theme.actionSoftText
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.calmCard
 import eg.rafeeq.app.ui.theme.calmCardAccent
@@ -89,7 +92,10 @@ fun ProductImage(product: Product, size: Dp = 56.dp) {
         // Nile tile it needs to be visible.
         Modifier.size(size).clip(shape).background(
             when {
-                bitmap == null -> androidx.compose.ui.graphics.Color.Transparent
+                // A product with no photo keeps the same footprint as one with: the letter sits on the palette's
+                // quiet wash instead of floating unframed, so the column does not change shape from row to row
+                // (review, 20 Dec).
+                bitmap == null -> p.actionSoft
                 darkTile -> p.nile
                 else -> androidx.compose.ui.graphics.Color.White
             }
@@ -98,16 +104,18 @@ fun ProductImage(product: Product, size: Dp = 56.dp) {
     ) {
         val shown = bitmap
         if (shown != null) {
+            // Fill the box: Fit left a wide photo as a thin band inside a 72dp square - 60% of the tile was
+            // empty white, and the product read as missing rather than small (review, 20 Dec).
             Image(
                 shown.asImageBitmap(), contentDescription = null,
-                contentScale = ContentScale.Fit,
-                modifier = Modifier.size(size).padding(4.dp),
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize(),
             )
         } else {
             Text(
                 ProductLogic.displayName(product.name).trim().firstOrNull()?.toString() ?: "؟",
                 fontSize = (size.value * 0.42f).sp, fontWeight = FontWeight.Bold,
-                color = p.calmCardAccent,
+                color = p.actionSoftText,
             )
         }
     }
