@@ -25,7 +25,10 @@ class FirestoreTicketSource(
         val uid = auth.currentUser?.uid ?: return TicketLoad.Failed(TicketRules.SIGNED_OUT)
         return try {
             // Legacy queries by owner and sorts on the client (App.jsx:789-790), so no index is required.
-            val snap = firestore.collection(TicketDoc.COLLECTION).whereEqualTo("uid", uid).get().await()
+            // Bounded (main, 20 Dec): the list a person reads is the recent tickets, and an unbounded query bills
+            // every document it returns each time the screen opens.
+            val snap = firestore.collection(TicketDoc.COLLECTION).whereEqualTo("uid", uid)
+                .limit(TICKETS_LIMIT.toLong()).get().await()
             val items = snap.documents.map { TicketDoc.toTicket(it.id, it.data.orEmpty()) }
                 .sortedByDescending { maxOf(it.updatedMs, it.tsMs) }
             TicketLoad.Loaded(items)
@@ -59,5 +62,10 @@ class FirestoreTicketSource(
             batch.commit().await()
             load()
         } catch (e: Exception) { TicketLoad.Failed(FailureText.failureText(e, "ar", TicketStore.LOAD_ERROR)) }
+    }
+
+    private companion object {
+        /** How many of a person's tickets the list loads. */
+        const val TICKETS_LIMIT = 50
     }
 }

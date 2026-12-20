@@ -733,3 +733,5 @@ app/src/main/java/eg/rafeeq/app/sync/SyncEngine.kt  # لفة المزامنة ب
 app/src/test/java/eg/rafeeq/app/sync/SyncReadsTest.kt  # بيعدّ القراءات: صفر مستندات لما مفيش جديد، وواحد لما واحد بس اتغيّر، و٧ لما مفيش فهرس
 scripts/widgets-proof.sh  # البروب بيتخطى اللقطات اللي برّه المرحلة بدل ما يطلب PNG مش مكتوب — من غير كده hard_fail بيوقف المرحلة عند أول لقطة برّه القايمة
 app/src/main/java/eg/rafeeq/app/community/FirestoreCommunityRepository.kt  # المحفوظات: صفحة واحدة مرتّبة من السيرفر بدل كل المحفوظات، ومجموعة المعرّفات محفوظة للجلسة بدل قراءتها كل فتح
+app/src/main/java/eg/rafeeq/app/suggestions/SuggestionSource.kt  # اقتراحات المستخدم بحد ٥٠ بدل استعلام بلا حد
+app/src/main/java/eg/rafeeq/app/support/FirestoreTicketSource.kt  # تذاكر الدعم بحد ٥٠ بدل استعلام بلا حد

@@ -97,6 +97,8 @@ class FirestoreSuggestionSender(
 
     companion object {
         const val COLLECTION = "suggestions"
+        /** How many of a person's own suggestions the sheet shows. */
+        const val MY_SUGGESTIONS_LIMIT = 50
     }
 }
 
@@ -178,8 +180,12 @@ class FirestoreMySuggestions(
     override suspend fun load(): List<MySuggestion> {
         val uid = auth.user?.uid?.takeIf { it.isNotBlank() } ?: return emptyList()
         val snap = try {
+            // Bounded (main, 20 Dec): a person's own rows, newest first, and the list a person reads is the
+            // recent ones. An unbounded query bills every row it returns, every time the sheet opens.
             firestore.collection(FirestoreSuggestionSender.COLLECTION)
-                .whereEqualTo("uid", uid).get().await()
+                .whereEqualTo("uid", uid)
+                .limit(MY_SUGGESTIONS_LIMIT.toLong())
+                .get().await()
         } catch (e: Exception) {
             return emptyList()
         }
