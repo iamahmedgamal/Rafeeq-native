@@ -103,9 +103,19 @@ class SyncEngine(
         // Null index = an account that has never written one: read every document once, as before, then write it.
         val remoteStamps = try { backend.meta(uid) } catch (e: Exception) { null }
         val outcomes = LinkedHashMap<String, SyncAction>()
-        // What the index should say after this pass: the stamps it already had, plus every document this pass
-        // uploaded or downloaded. One meta write for the whole pass, and none when nothing moved.
+        // What the index should say after this pass: the stamps it already had, every document this pass uploaded or
+        // downloaded, and - when the account has no index yet - whatever the local store already knows, so the index
+        // it writes lists every document rather than only the ones that happened to move. One write for the whole
+        // pass, and none when nothing moved.
         val stamps = LinkedHashMap<String, Long>(remoteStamps ?: emptyMap())
+        if (remoteStamps == null) {
+            val known = SyncMeta.load(store)
+            for (docId in SyncDocs.ALL) {
+                val state = known[docId] ?: continue
+                val stamp = maxOf(state.lastDownloadedAt, state.localUpdatedAt)
+                if (stamp > 0L) stamps[docId] = stamp
+            }
+        }
         for (docId in SyncDocs.ALL) {
             if (backend.currentUid != uid) {
                 outcomes[docId] = SyncAction.UNAVAILABLE
@@ -113,7 +123,9 @@ class SyncEngine(
             }
             outcomes[docId] = syncDoc(docId, uid, remoteStamps?.get(docId), stamps)
         }
-        if (stamps.isNotEmpty() && stamps != remoteStamps) {
+        // Written when the account has no index at all, even if this pass had nothing to add: an index is what makes
+        // the next pass one read instead of nine, and a new account that only ever reads would otherwise never get one.
+        if (remoteStamps == null || stamps != remoteStamps) {
             runCatching { backend.writeMeta(stamps, uid) }
         }
         val report = SyncReport(outcomes, conflicts = passConflicts.toList())

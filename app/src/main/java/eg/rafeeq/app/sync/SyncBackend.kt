@@ -97,7 +97,6 @@ class FirestoreSyncBackend(
 
     override suspend fun writeMeta(stamps: Map<String, Long>, expectedUid: String): Boolean {
         val uid = currentUid?.takeIf { it == expectedUid } ?: return false
-        if (stamps.isEmpty()) return true
         return try {
             val payload = eg.rafeeq.app.expenses.Json.write(LinkedHashMap<String, Any?>(stamps))
             metaRef(uid).set(
