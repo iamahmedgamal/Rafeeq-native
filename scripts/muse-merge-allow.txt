@@ -647,3 +647,4 @@ app/src/main/java/eg/rafeeq/app/transit/TransportPrices.kt  # مصدر واحد 
 app/src/main/assets/data/transportPrices.index.json  # أيام ١٩ و٢١ ديسمبر من اللايف + complete
 scripts/sync-prices-files.py  # بيضيف أيام الأتوبيس الجديدة من اللايف
 app/src/test/java/eg/rafeeq/app/transit/TransportPricesTest.kt  # تعليق العتبة اتشال
+app/src/main/java/eg/rafeeq/app/transit/TransportPrices.kt  # الافتراضي: النهاردة لو كاملة، وإلا أحدث يوم كامل

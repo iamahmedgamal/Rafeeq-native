@@ -224,9 +224,12 @@ object TransportPrices {
             // The default bus set is the NEWEST travel date, not the first in `dates` (main, 20 Dec): the picker
             // keeps its chronological order, but a screen that opens on the oldest day in the file shows the
             // stalest prices while a fresher set sits right next to it.
-            // The newest day the publisher marked complete; with no published verdict anywhere, the newest day.
-            // Same rule the web uses, so both open on the same day (main, 20 Dec).
-            val firstBus = busSets.filter { it.complete == true }.maxByOrNull { it.travelDate }
+            // Today first (main, 20 Dec): a person opening buses wants today's buses, not tomorrow's. So the
+            // default is today's own set when the publisher marked it complete, otherwise the newest complete
+            // day, otherwise the newest day at all — the same order the web uses, so both open on one day.
+            val today = runCatching { java.time.LocalDate.now().toString() }.getOrNull().orEmpty()
+            val firstBus = busSets.firstOrNull { it.date == today && it.complete == true }
+                ?: busSets.filter { it.complete == true }.maxByOrNull { it.travelDate }
                 ?: busSets.maxByOrNull { it.travelDate } ?: busSets.firstOrNull()
             val busesDates = firstBus?.let { Dates(it.travelDate, it.fetchedAt, it.fetchedFrom, it.fetchedTo) }
                 ?: setDates(sets?.get("buses")).takeIf { it.travelDate.isNotEmpty() }
