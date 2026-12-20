@@ -1009,7 +1009,7 @@ fun StationPickerRow(label: String, station: EnrStation?, onPick: (EnrStation) -
                 // clipped. A title is not something that gets cut - it gets top padding, and the list takes the
                 // height that is left instead of pushing the header off the sheet.
                 Column(
-                    Modifier.fillMaxWidth().fillMaxHeight(0.92f)
+                    Modifier.fillMaxWidth()
                         .padding(horizontal = RafeeqSpacing.md).padding(top = RafeeqSpacing.lg),
                 ) {
                     Text(
@@ -1052,7 +1052,10 @@ fun StationPickerRow(label: String, station: EnrStation?, onPick: (EnrStation) -
                             modifier = Modifier.padding(horizontal = RafeeqSpacing.sm),
                         )
                     } else {
-                        LazyColumn(Modifier.fillMaxWidth().weight(1f, fill = false)) {
+                        // An explicit cap, not weight: the sheet measures its content with an unbounded height, so a
+                        // weighted list neither shrinks nor scrolls — the header got pushed past the sheet's top edge
+                        // and «محطة القيام» was drawn cut (shots on 420e7154, d7a2ce0b and 344a0520).
+                        LazyColumn(Modifier.fillMaxWidth().heightIn(max = 380.dp)) {
                             items(matches, key = { it.id }) { candidate ->
                                 val isSelected = candidate.id == station?.id
                                 Row(
