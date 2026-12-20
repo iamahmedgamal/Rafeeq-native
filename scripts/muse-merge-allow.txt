@@ -838,8 +838,11 @@ app/src/test/java/eg/rafeeq/app/config/RemoteConfigWiringTest.kt  # قائمة �
 app/src/test/java/eg/rafeeq/app/datapacks/DataPacksDocumentGuardTest.kt  # نفس القائمة في حارس الباكات
 app/src/test/java/eg/rafeeq/app/transit/trainfares/TrainFarePackLookupTest.kt  # اتشال مع الباك
 app/src/test/java/eg/rafeeq/app/transit/trainfares/TrainFaresTest.kt  # اتشال مع الجدول
-app/src/test/java/eg/rafeeq/app/trains/TrainClassNamesTest.kt  # تيست جديد: أسماء درجات القطار من ENR مش مترجمة ولا مخترعة
+app/src/test/java/eg/rafeeq/trains/TrainClassNamesTest.kt  # تيست جديد: أسماء درجات القطار من ENR مش مترجمة ولا مخترعة
 docs/data/terminals-microbus-merge-2026-12-20.json  # مستند الدمج: ٧٥٠ صف (٢٥١ مربوط + ١٢٩ للمراجعة + ٣٦ جديد + ٣٣٤ مش موقف)
 app/src/test/resources/lock-actual.json  # بصمة dataSha256 اتحركت مع بيانات المواصلات (شيل ١٣٧ حقل أجرة + ١٦ محطة OSM) — البصمة بتتولد من الملف نفسه مش بتتخمّن
 app/src/main/java/eg/rafeeq/app/i18n/TransitServicesChrome.kt  # مفتاح «العداد رجع صفر — اتأكد في الحجز» اللي الباتش استخدمه من غير ترجمة — الترجة الإنكليزية اتضافت
 app/src/main/assets/data/transportPrices/train/train-1220-*.json  # محطات المسار اتكمّلت من steps[0].route بتاع ENR: ٨٥٬٧١٠ مدخل محطة في ٣٩ ملف (قطار ١٠٠٧: ابوتشت→جرجا→سوهاج→…→اسيوط) — داتا من المصدر مش مخترعة
+app/src/test/java/eg/rafeeq/trains/ClassAvailabilityTest.kt  # ميوز قالت «مش بتوعي» (main, 20 Dec) — تيست من باتشات النقل
+app/src/test/java/eg/rafeeq/trains/SeatReadingTest.kt  # ميوز قالت «مش بتوعي» (main, 20 Dec) — تيست من باتشات النقل
+app/src/test/java/eg/rafeeq/trains/TrainClassNamesTest.kt  # ميوز قالت «مش بتوعي» (main, 20 Dec) — تيست من باتشات النقل
