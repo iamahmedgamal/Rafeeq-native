@@ -64,17 +64,40 @@ object ProductSheetLogic {
      * dictionary's «مقاطعة» -> "Boycott" is the filter-chip noun and must
      * not change; this stays unit-testable without the Strings global.
      */
+    const val VERDICT_YES = "yes"
+    const val VERDICT_NO = "no"
+
+    /**
+     * Badge wording: «مقاطعة» or «مش في قائمة المقاطعة» — nothing else.
+     *
+     * The file states the verdict (`verdict: "yes" | "no"`), so the screen READS it instead of deriving one from
+     * `classification` (main, 20 Dec: «الشاشة مبقتش تستنتج حاجة»). No verdict field — `unlisted`, or a row the
+     * catalogue did not settle — gets NO badge (null here); it stays in the directory and in search, unlabelled.
+     *
+     * Ahmed (relayed by Instinct, 2026-12-19): a verdict is yes or no, with its source; «غير مؤكد» is forbidden.
+     * English: "Boycotted" / "Not boycotted". Pure [english] flag instead of the chrome dictionary, because the
+     * dictionary's «مقاطعة» -> "Boycott" is the filter-chip noun and must not change; this stays unit-testable
+     * without the Strings global.
+     */
     fun verdictLabel(product: Product, english: Boolean = false): String? =
-        when {
-            isListed(product) -> if (english) "Boycotted" else "مقاطعة"
-            // `reviewed` IS the verdict «we checked, it is not on the list»: the generated file carries no
-            // `verdict` field, so requiring one made this badge unreachable while the filter promised 3,654 rows
-            // (review, 20 Dec). `verdict == "no"` is still accepted for the older seed.
-            product.classification == ProductLogic.CLASS_REVIEWED &&
-                (product.verdict == "no" || product.verdict == "unknown" || product.verdict.isEmpty()) ->
-                if (english) "Not boycotted" else "مش في قائمة المقاطعة"
+        when (product.verdict.trim().lowercase()) {
+            VERDICT_YES -> if (english) "Boycotted" else "مقاطعة"
+            VERDICT_NO -> if (english) "Not boycotted" else "مش في قائمة المقاطعة"
             else -> null
         }
+
+    /** The badge's colour follows the same field the badge's words do, so the two can never disagree. */
+    fun verdictIsBoycott(product: Product): Boolean =
+        product.verdict.trim().lowercase() == VERDICT_YES
+
+    /**
+     * Where a verdict comes from, as the catalogue file writes it: `source` = the classification is copied from a
+     * published page, `decision` = it is a decision recorded here. The two are different claims and the sheet never
+     * lets one read as the other (review, 20 Dec). The link itself stays behind the header's sources icon, labelled
+     * by [verdictSourceLabel], never as a link beside the row (Muse, 18 Dec).
+     */
+    const val BASIS_SOURCE = "source"
+    const val BASIS_DECISION = "decision"
 
     /**
      * The sentence under the badge. Not-listed keeps the hedge so it never
@@ -91,10 +114,24 @@ object ProductSheetLogic {
         } else if (!isListed(product) && product.classification != ProductLogic.CLASS_REVIEWED) {
             null
         } else if (isListed(product)) {
-            if (english) {
-                "This classification is reported, not a ruling by Rafeeq."
-            } else {
-                "التصنيف منقول، مش حكم من رفيق."
+            // Which claim this is, in words: a copied page and a decision recorded here are not the same thing,
+            // and the link behind each sits in the sources sheet labelled by [verdictSourceLabel] (main, 20 Dec).
+            when (product.verdictBasis?.trim()?.lowercase()) {
+                BASIS_SOURCE -> if (english) {
+                    "Copied from a published page, not a ruling by Rafeeq — the link is in Sources."
+                } else {
+                    "التصنيف منقول من صفحة منشورة، مش حكم من رفيق — رابطه في شيت المصادر."
+                }
+                BASIS_DECISION -> if (english) {
+                    "A decision recorded by Rafeeq, not a published listing — its source is in Sources."
+                } else {
+                    "ده قرار مسجّل عندنا، مش تصنيف منقول من صفحة منشورة — مصدره في شيت المصادر."
+                }
+                else -> if (english) {
+                    "This classification is reported, not a ruling by Rafeeq."
+                } else {
+                    "التصنيف منقول، مش حكم من رفيق."
+                }
             }
         } else {
             if (english) {
@@ -102,6 +139,14 @@ object ProductSheetLogic {
             } else {
                 "مش موجود في قائمة المقاطعة عندنا. ده مش معناه إنه مش مقاطعة."
             }
+        }
+
+    /** Label for the record's own link inside the sources sheet: it is the verdict's basis, so name it that. */
+    fun verdictSourceLabel(product: Product, english: Boolean = false): String =
+        when (product.verdictBasis?.trim()?.lowercase()) {
+            BASIS_DECISION -> if (english) "Basis of the decision" else "مصدر القرار"
+            BASIS_SOURCE -> if (english) "Basis of the verdict" else "مصدر الحكم"
+            else -> if (english) "Source" else "المصدر"
         }
 
     /**

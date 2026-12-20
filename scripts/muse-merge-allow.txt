@@ -753,3 +753,5 @@ scripts/widgets-proof.sh  # مرحلة srcsheet: بتفتح منتج حقيقي 
 .github/workflows/screens.yml  # srcsheet ليها قايمة إطارات
 app/src/main/java/eg/rafeeq/app/products/ProductCatalog.kt  # verdictBasis: من مصدر منشور ولا قرار مسجّل — الشيت لازم يقول أنهي واحد
 app/src/main/java/eg/rafeeq/app/products/ProductSheetLogic.kt  # reviewed بقى ليه شعار «مش في قائمة المقاطعة» (الملف الجديد مفيهوش حقل verdict فالشعار كان مستحيل يظهر)
+app/src/main/java/eg/rafeeq/app/products/ui/ProductSheet.kt  # الشعار بقى بيقرا verdict بدل classification، ورابط المصدر بقى مسمّى بأساسه في شيت المصادر
+app/src/test/java/eg/rafeeq/app/products/ProductSheetLogicTest.kt  # تستات الحقل الجديد + بوابة على الملف المشحون

@@ -132,7 +132,9 @@ fun ProductSheetContent(
 /** Every source behind this sheet, labelled for the sources sheet. */
 private fun productSources(product: Product): List<SourceEntry> = buildList {
     ProductSheetLogic.sourceUrl(product)?.let {
-        add(SourceEntry(ProductsSearchAssistantChrome.tr("المصدر"), it))
+        // The record's own link IS the verdict's basis, so the sources sheet names it as that rather than as a
+        // generic «المصدر» the person has to guess the role of.
+        add(SourceEntry(ProductSheetLogic.verdictSourceLabel(product, Strings.lang == "en"), it))
     }
     ProductSheetLogic.httpsUrl(product.campaignSource)?.let {
         add(SourceEntry(ProductsSearchAssistantChrome.tr("سبب التصنيف"), it))
@@ -188,7 +190,7 @@ internal fun ProductVerdictBadge(product: Product) {
     // verdict -> no badge at all, and no empty row left behind (the
     // parents' spacedBy arrangement simply has one child fewer).
     val label = ProductSheetLogic.verdictLabel(product, Strings.lang == "en") ?: return
-    val listed = ProductSheetLogic.isListed(product)
+    val listed = ProductSheetLogic.verdictIsBoycott(product)
     Box(
         Modifier.clip(RoundedCornerShape(10.dp))
             .background(if (listed) Color(0xFFB42318) else Color(0xFF11643E))

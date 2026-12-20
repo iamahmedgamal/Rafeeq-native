@@ -2,8 +2,10 @@ package eg.rafeeq.app.products
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.json.JSONObject
 import org.junit.Test
 
 class ProductSheetLogicTest {
@@ -255,6 +257,81 @@ class ProductSheetLogicTest {
             ProductSheetLogic.verdictNote(states[1], english = false),
         )
         assertNull(ProductSheetLogic.verdictNote(states[2], english = false))
+    }
+
+    @Test fun verdictFieldDrivesTheBadgeNotClassification() {
+        // The file states the verdict; the screen reads it (main, 20 Dec). A row whose `verdict` disagrees with
+        // `classification` follows `verdict`, and the badge's colour follows the same field.
+        val saysNo = product(classification = "listed").copy(verdict = "no")
+        assertEquals("مش في قائمة المقاطعة", ProductSheetLogic.verdictLabel(saysNo))
+        assertFalse(ProductSheetLogic.verdictIsBoycott(saysNo))
+        val saysYes = product(classification = "reviewed").copy(verdict = "yes")
+        assertEquals("مقاطعة", ProductSheetLogic.verdictLabel(saysYes))
+        assertTrue(ProductSheetLogic.verdictIsBoycott(saysYes))
+    }
+
+    @Test fun reviewedRowFromTheGeneratedFileShowsItsBadge() {
+        // The generated catalogue writes `verdict: "no"` on every reviewed row and the field carries no `verdict`
+        // at all on unlisted rows. The reviewed badge used to be unreachable: this is the state that proved it.
+        val reviewed = product(classification = "reviewed").copy(verdict = "no", verdictBasis = null)
+        assertEquals("مش في قائمة المقاطعة", ProductSheetLogic.verdictLabel(reviewed))
+        assertTrue(ProductSheetLogic.verdictNote(reviewed)!!.contains("ده مش معناه إنه مش مقاطعة"))
+        val unlisted = product(classification = "unlisted").copy(verdict = "unknown", verdictBasis = null)
+        assertNull(ProductSheetLogic.verdictLabel(unlisted))
+        assertEquals(
+            "المنتج ده مش في قوايم المقاطعة اللي بنتبعها.",
+            ProductSheetLogic.verdictNote(unlisted),
+        )
+    }
+
+    @Test fun verdictNoteSaysWhetherItIsAPageOrADecision() {
+        val fromSource = product().copy(verdictBasis = "source")
+        val noteSource = ProductSheetLogic.verdictNote(fromSource)!!
+        assertTrue(noteSource.contains("منقول من صفحة منشورة"))
+        assertTrue(noteSource.contains("شيت المصادر"))
+        assertEquals("مصدر الحكم", ProductSheetLogic.verdictSourceLabel(fromSource))
+        val fromDecision = product().copy(verdictBasis = "decision")
+        val noteDecision = ProductSheetLogic.verdictNote(fromDecision)!!
+        assertTrue(noteDecision.contains("قرار مسجّل"))
+        assertTrue(noteDecision.contains("شيت المصادر"))
+        assertEquals("مصدر القرار", ProductSheetLogic.verdictSourceLabel(fromDecision))
+        // No basis in the file: the older wording, which claims neither.
+        assertEquals("المصدر", ProductSheetLogic.verdictSourceLabel(product().copy(verdictBasis = null)))
+    }
+
+    @Test fun bundledCatalogueStatesEveryVerdictItShows() {
+        // The shipped file must carry the verdict and the page behind it — the screen no longer derives either.
+        val roots = listOf("src/main/assets/", "app/src/main/assets/")
+        val file = roots.map { java.io.File(it + ProductCatalog.ASSET) }.firstOrNull { it.isFile }
+        assertNotNull("bundled " + ProductCatalog.ASSET + " not found", file)
+        val items = JSONObject(file!!.readText()).getJSONArray("items")
+        var listed = 0
+        var reviewed = 0
+        for (i in 0 until items.length()) {
+            val row = items.getJSONObject(i)
+            val classification = row.optString("classification")
+            val verdict = row.optString("verdict")
+            when (classification) {
+                "listed" -> {
+                    listed++
+                    assertEquals("listed row " + row.optString("gtin") + " must say verdict yes", "yes", verdict)
+                    assertTrue(
+                        "listed row " + row.optString("gtin") + " must carry its published page",
+                        row.optString("source").startsWith("https://"),
+                    )
+                    assertTrue(
+                        "listed row " + row.optString("gtin") + " must say what it stands on",
+                        row.optString("verdictBasis") in listOf("source", "decision"),
+                    )
+                }
+                "reviewed" -> {
+                    reviewed++
+                    assertEquals("reviewed row must say verdict no", "no", verdict)
+                }
+            }
+        }
+        assertTrue("the catalogue must list some boycotted rows", listed > 0)
+        assertTrue("the catalogue must review some rows", reviewed > 0)
     }
 
     @Test fun sourceLabelEnglishOnlyForArabicSource() {
