@@ -2165,7 +2165,16 @@ metro_phase() {
   transit_home || { log "PROBE FAILED 43-metro-schematic: تاب المواصلات مافتحش"; return 0; }
   if chip_tap 'المترو|Metro'; then
     sleep 3
-    if chip_tap 'خريطة المترو|Metro map'; then
+    # The panel chips («احسب تكلفة مشوارك · باقات المترو · مسار الخطوط · خريطة المترو») sit below the first
+    # fold, so the map chip is looked for after a scroll, three times, before calling it missing
+    # (run 50567769887 found «المترو» and then reported «خريطة المترو» absent without scrolling).
+    local _m=0
+    until chip_tap 'خريطة المترو|Metro map'; do
+      _m=$((_m+1))
+      [ "$_m" -lt 3 ] || break
+      adb shell input swipe 585 1500 585 1000 300 >/dev/null 2>&1; sleep 2
+    done
+    if [ "$_m" -lt 3 ]; then
       sleep 3
       if chip_tap 'رسم تخطيطي|Schematic'; then
         sleep 3
