@@ -852,3 +852,5 @@ app/src/main/java/eg/rafeeq/app/transit/ui/TransitLiveWiring.kt  # شيل import
 app/src/main/java/eg/rafeeq/trains/TrainsScreens.kt  # شريحة header للـLazyColumn: شرايط المواصلات وبانر المخطط بقوا أول عنصر في الليستة (Muse: الشرايط تتحرك مع السكرول)
 app/src/main/java/eg/rafeeq/trains/TrainsWiring.kt  # تمرير header من TrainsScreenHost
 app/src/main/java/eg/rafeeq/app/transit/ui/TransitScreen.kt  # تاب القطارات: الـbanner والشرايط جوه الليستة مش بلوك ثابت فوق نافذة قصيرة
+scripts/kt-audit.py  # أداة تدقيق: بتدور على رمز كامل وتفرّق CODE عن تعليق/allowlist — اصطادت الاستيرادين الميتين اللي وقفوا الكومبايل
+scripts/kt-enum-audit.py  # أداة تدقيق: كل when على enum مقابل قيمه وهل فيه else
