@@ -572,3 +572,4 @@ app/src/main/java/eg/rafeeq/app/transit/bus/BusWiring.kt  # تحميل جدول 
 app/src/main/java/eg/rafeeq/app/transit/ui/BusScreens.kt  # الشارة بتقرا الاسم المنشور
 app/src/main/java/eg/rafeeq/app/transit/ui/LiveSeatsCards.kt  # نفس الشيء في كارت المقاعد
 app/src/main/assets/data/bus-class-names.json  # نسخة التطبيق من جدول أسماء الفئات اللي ويب نشرها في docs/data — نفس الملف
+app/src/main/java/eg/rafeeq/app/transit/ui/RailCalcTabs.kt  # بند ١٥: اسم المحطة بيتلف على سطرين بدل ما يتقص، والصف بيكبر واللمسة ٤٨ ثابتة

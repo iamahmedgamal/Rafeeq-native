@@ -161,9 +161,12 @@ internal fun logExpense(store: KeyValueStore, label: String, cost: Any?) {
             Column(Modifier.fillMaxWidth()) {
                 st.forEachIndexed { idx, s -> val has = T.hasCatalogCoordinates(s["lat"], s["lng"])
                     val stationName = TransitServicesChrome.tr(HamzaFix.fixHamza(s.s("name")) ?: s.s("name"))
-                    Box(Modifier.fillMaxWidth().height(48.dp)) {
+                    // The row grows to fit the name instead of cutting it: a long Arabic station name at 320dp
+                    // was clipped to its first line, and a station whose name is half-printed is worse than a row
+                    // taller than 48dp. The floor stays 48dp, so the touch target never shrinks.
+                    Box(Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                         Row(
-                            Modifier.fillMaxWidth().height(48.dp)
+                            Modifier.fillMaxWidth().heightIn(min = 48.dp)
                                 .then(
                                     if (has) Modifier.clickable(role = Role.Button) {
                                         uri.openUri("https://www.google.com/maps/dir/?api=1&destination=${s.s("lat")},${s.s("lng")}")
@@ -174,7 +177,7 @@ internal fun logExpense(store: KeyValueStore, label: String, cost: Any?) {
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             Muted("${idx + 1}", Modifier.width(24.dp), maxLines = 1)
-                            Body(stationName, 12, bold = true, modifier = Modifier.weight(1f), maxLines = 1)
+                            Body(stationName, 12, bold = true, modifier = Modifier.weight(1f), maxLines = 2)
                             if (has) Muted("↗", maxLines = 1)
                         }
                         if (idx < st.lastIndex) {
