@@ -13,6 +13,8 @@ import eg.rafeeq.app.transit.TransitRepo
 import eg.rafeeq.app.transit.TripPlanner
 import eg.rafeeq.app.ui.kit.RfCard
 
+private const val SuperJetBookingUrl = "https://superjet-eg.com"
+
 private fun tr(ar: String) = TransitServicesChrome.tr(ar)
 
 /**
@@ -81,6 +83,7 @@ private fun tr(ar: String) = TransitServicesChrome.tr(ar)
         if (nothing) Inner { Body(tr("مفيش طريق مسجل عندنا بين المكانين دول لسه. جرّب اسم مدينة أقرب أو محطة رئيسية.")) }
 
         if (asked && !nothing) {
+            Bold(tr("دليل المسارات المسجّلة"), 14)
             Bold("${tr("القطارات")} (${plan.trains.size})", 14)
             if (plan.trains.isEmpty()) Inner { Body(tr("مفيش قطار مسجل بيعدي على المكانين دول بالترتيب ده.")) }
             plan.trains.forEach { t ->
@@ -119,7 +122,8 @@ private fun tr(ar: String) = TransitServicesChrome.tr(ar)
                     if (fare.isNotEmpty()) Body(fare)
                     val verified = T.strOr(c["scheduleVerifiedAt"])
                     if (verified.isNotEmpty()) Muted("${tr("اتسجل ليوم")} $verified")
-                    val url = T.strOr(c["url"])
+                    val sourceUrl = T.strOr(c["url"])
+                    val url = if (sourceUrl.startsWith("https://superjet.transport-ticket.com/")) SuperJetBookingUrl else sourceUrl
                     if (url.startsWith("https://")) {
                         SmallButton(tr("موقع الشركة والحجز"), onClick = { runCatching { uri.openUri(url) } })
                     }
