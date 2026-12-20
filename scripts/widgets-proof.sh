@@ -570,7 +570,10 @@ PY
 }
 
 adb wait-for-device
-adb shell wm size 1170x2532 >/dev/null 2>&1
+# العرض بالـdp مش بالبكسل (main, 20 Dec): القص بيبان على ٣٢٠ و٣٦٠ أكتر من ٣٩٠، فالهارنس
+# بياخد WP_WIDTH_DP (افتراضي 390) ويحوّله بكسل على نفس الكثافة 480 (×3)، فالارتفاع ثابت.
+WP_WIDTH_DP=${WP_WIDTH_DP:-390}
+adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
 adb shell wm density 480 >/dev/null 2>&1
 if ! adb shell pm list packages | grep -q "package:$PKG"; then
   NEW_APK=$(ls app/build/outputs/apk/*/debug/*.apk | head -1)

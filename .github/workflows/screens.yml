@@ -40,6 +40,10 @@ on:
         default: ""
       # لما يتحدد، الرن بيقفّل البناء والاختبارات وبينزّل الـAPK من اللينك ده بدل ما يبني debug —
       # ده مسار الـsmoke على النسخة الموقّعة نفسها: نفس الملف اللي المستخدم بينزّله، من غير دقايق بناء.
+      width_dp:
+        description: "عرض الشاشة بالـdp (390 افتراضي · 360 · 320) — القص بيبان أكتر على الأصغر"
+        required: false
+        default: "390"
       apk_url:
         description: "لينك APK جاهز (اختياري) — لو موجود، البناء بيتخطّى والملف ده هو اللي بيتثبّت"
         required: false
@@ -180,7 +184,7 @@ jobs:
             # One line on purpose: android-emulator-runner feeds the script to /usr/bin/sh -c one
             # line at a time, so a multi-line if/fi arrives as a single "if" and dies with
             # "Syntax error: end of file unexpected (expecting fi)" (run 50161226359).
-            bash scripts/$( [ "${{ inputs.shots }}" = "targeted" ] && echo targeted.sh || echo widgets-proof.sh )
+            WP_WIDTH_DP="${{ inputs.width_dp }}" bash scripts/$( [ "${{ inputs.shots }}" = "targeted" ] && echo targeted.sh || echo widgets-proof.sh )
       # A missing screenshot used to leave the job green: run 50116701660 finished `success` with
       # nine PNGs absent, and the report then said "success" for work that had no evidence. The
       # expected names are a file in the repo; one absent or empty name fails the job and says which.
