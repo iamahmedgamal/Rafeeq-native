@@ -748,3 +748,4 @@ app/src/main/assets/data/products.json  # ملف الحكم المتولّد م�
 app/src/main/java/eg/rafeeq/app/datapacks/DataPacks.kt  # منتجات v2 — diff قديم متثبت على v1 ما يغطّيش الملف الجديد
 scripts/widgets-proof.sh  # سطر عدادات المنتجات: unlisted مالوش شريحة، فالمجموع مش لازم يساوي الكل
 scripts/widgets-proof.sh  # pickhub: ضغطة واحدة على الحقل وبعدها فحص — `||` كان بيدوس مرتين فيفتح ويقفل
+app/src/main/assets/data/transportPrices.index.json  # مزامنة على المنشور الجديد بعد توحيد اليومين (٩٩١٩ و٢٩٨٤٣) — نفس اليومين، نسخة الناشر الجديدة
