@@ -12,7 +12,7 @@ shapes of the same file means offline and online disagree - which is how a bug h
 Usage: python3 scripts/sync-prices-files.py [--url URL] [--from FILE] [--check]
   --check  exit 1 if the bundled file would change, without writing it
 """
-import json, sys, urllib.request, pathlib
+import json, re, sys, urllib.request, pathlib
 
 URL = "https://rafeeq-eg.pages.dev/data/transport-prices.index.json"
 LOCAL = pathlib.Path("app/src/main/assets/data/transportPrices.index.json")
@@ -71,10 +71,24 @@ def main() -> int:
             continue
         target = local_bus.get(date)
         if not isinstance(target, dict):
-            # A travel day the web publishes and the bundle has never carried: the app cannot open on a day it
-            # does not hold, so the day comes across whole (its own origins, totals and read clock).
-            local_bus[date] = dict(live_day)
-            changed.append(f"bus {date} (new day)")
+            # A travel day the web publishes and the bundle has never carried. It only comes across when the batch
+            # gate would accept it: every origin's file name has to be a name the gate takes (no spaces, no
+            # brackets), every origin has to promise rows, and the origins have to add up to the day's total. On
+            # 20 Dec the published 19 and 21 December sets failed that on file names like
+            # «bus-1221-Super Jet (Arab Union for Land Transport)-01.json», so they are reported, not shipped.
+            origins = [o for o in (live_day.get("origins") or []) if isinstance(o, dict)]
+            total = int(live_day.get("total") or 0)
+            names_ok = all(re.fullmatch(r"[A-Za-z0-9._-]+\.json", str(o.get("file") or "")) for o in origins)
+            rows_ok = all(int(o.get("rows") or 0) > 0 for o in origins)
+            sum_ok = sum(int(o.get("rows") or 0) for o in origins) == total
+            if origins and total > 0 and names_ok and rows_ok and sum_ok:
+                local_bus[date] = dict(live_day)
+                changed.append(f"bus {date} (new day)")
+            else:
+                problems.append(
+                    f"bus {date}: not carried — the gate would refuse it "
+                    f"(file names ok: {names_ok}, rows ok: {rows_ok}, origins add up: {sum_ok})"
+                )
             continue
         for key in ("complete", "rows"):
             if key in live_day and target.get(key) != live_day[key]:
