@@ -1999,10 +1999,12 @@ sleep 5; clear_overlays || true
 # probe's fourth argument is the SELECTED TAB, not a second text proof: «عينة» was never a tab, so the condition
 # could not pass even with the panel on screen (runs 50587360903 and 50588003012 both printed the panel's date and
 # still failed). The tab is «سوبر جيت», and the text is the panel title or its day line.
-# No tab argument: `tabsel` needs the chip itself to carry selected="true", and the bus panel renders inside a tab
-# whose chip the dump does not mark that way (run 50590059985 had the panel's own title in the tree and still
-# failed). The panel's title is the proof; the PNG is opened by hand before it is sent.
-probe 120-prices-ar 'أسعار أتوبيسات|ليوم [0-9]{2}/[0-9]{2}/[0-9]{4}' 25 || true
+# The panel opens COLLAPSED (run 50591178507's shot is the closed card with its day in the title), and the line this
+# shot exists for — the publisher's running state — lives inside it. So the card is tapped open first, and the
+# condition is that line itself: a shot of a closed card proves nothing about what the panel says.
+tap "أسعار أتوبيسات" >/dev/null 2>&1 || tapfirst 'أسعار أتوبيسات' >/dev/null 2>&1 || true
+sleep 3; clear_overlays || true
+probe 120-prices-ar 'رحلات النهاردة اللي قامت خلاص|أسعار أتوبيسات.*ليوم [0-9]{2}/[0-9]{2}/[0-9]{4}' 25 || true
 dump
 log "prices date on screen: $(grep -oE '[0-9]{2}/[0-9]{2}/2026' /tmp/ui.xml | head -1)"
 # Memory, measured not guessed (main, 20 Dec): the panel parses one chunk per origin and keeps six, so the number to
