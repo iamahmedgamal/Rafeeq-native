@@ -83,7 +83,11 @@ internal val TRANSIT_SUBS = TRANSIT_MAIN_SUBS + TRANSIT_SECONDARY_SUBS
     // Spacer(84.dp), which is 12dp short of the scaffold's maxOf(96f, …) and put «اعرض الرحلات», «باقات المترو»
     // and «احسب تكلفة مشوارك» under the tab bar (Ahmed's video, 19 Dec). One screen computing its own clearance is
     // the bug; the scaffold owns it.
-    ScreenScaffold(TransitServicesChrome.tr("المواصلات"), nav, scroll = (sub != "trains")) {
+    // The trains section owns its own clearance: its list carries contentPadding(bottom = 110.dp) so the last
+    // card scrolls clear of the Ask FAB. Leaving the scaffold's 96dp on as well stacked the two, and the list's
+    // viewport stopped 96dp above the tab bar — a card cut mid-word over a blank band (review, 20 Dec: content
+    // ended at 623.7dp with 106dp of nothing under it). Clearance is counted once, by whoever owns the scroll.
+    ScreenScaffold(TransitServicesChrome.tr("المواصلات"), nav, scroll = (sub != "trains"), bottomClearance = (sub != "trains")) {
         // All eight sections stay visible in exactly three rows, every chip the same weight (Muse, 2026-12-19:
         // «شيل 1.85× وخليهم متساويين»). The old 1.85x on «المواقف» bought it one line at the price of two chips
         // that were visibly narrower than their neighbours in the same grid; the long label wraps to two lines

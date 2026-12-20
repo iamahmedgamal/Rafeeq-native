@@ -265,7 +265,9 @@ private const val RECENT_KEY = "rfq_metro_recent"
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) { Bold(title, 14, modifier = Modifier.weight(1f), maxLines = 2); Spacer(Modifier.width(6.dp)); SmallButton(TransitServicesChrome.tr("إغلاق"), onClose) }
             SearchField(q, { q = it }, TransitServicesChrome.tr("اكتب اسم المحطة..."))
             LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) { items(lines) { (k, l) -> TChip(l, line == k) { line = k } } }
-            LazyColumn(Modifier.weight(1f, fill = false)) {
+            // fill = false let the list take only one row's height inside the 560dp sheet, so the picker showed
+            // a single station of 39 and looked like it closed (review, 20 Dec).
+            LazyColumn(Modifier.weight(1f)) {
                 items(list, key = { T.strOr(it["name"]) }) { s -> Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { onPick(T.strOr(s["name"])) }.padding(horizontal = 8.dp, vertical = 10.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Bold(HamzaFix.fixHamza(T.strOr(s["name"])) ?: T.strOr(s["name"]), 12, modifier = Modifier.weight(1f), maxLines = 2); Spacer(Modifier.width(6.dp)); Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) { T.jlist(s["lines"]).forEach { Dot(lineColorOf(it as? String)) } } } }
                 if (list.isEmpty()) item { Muted(TransitServicesChrome.tr("لا توجد محطة بهذا الاسم.")) }

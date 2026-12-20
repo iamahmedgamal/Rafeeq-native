@@ -94,7 +94,10 @@ internal fun logExpense(store: KeyValueStore, label: String, cost: Any?) {
                         TChip(
                             when (id) { "lrt" -> TransitServicesChrome.tr("قطار العاصمة LRT"); "monorail_east" -> TransitServicesChrome.tr("مونوريل شرق النيل"); else -> TransitServicesChrome.tr("مونوريل غرب النيل") },
                             net == id,
-                            Modifier.fillMaxWidth().height(48.dp),
+                            // heightIn, not height: a two-line label inside a fixed 48dp chip clipped, and the
+                            // three chips then had different visual heights (review, 20 Dec). The row's equal
+                            // weights make all three as tall as the tallest, so the row stays level.
+                            Modifier.fillMaxWidth().heightIn(min = 48.dp),
                             maxLines = 2,
                         ) { net = id; val l = names(id); from = l.firstOrNull() ?: ""; to = l.getOrElse(minOf(5, l.size - 1)) { "" } }
                     }
@@ -107,8 +110,12 @@ internal fun logExpense(store: KeyValueStore, label: String, cost: Any?) {
             TransitSelectField(TransitServicesChrome.tr("إلى"), TransitServicesChrome.tr("اختار محطة"), names(net), selected = to, onSelect = { to = it }) { TransitServicesChrome.tr(it) }
             if (from == to) Muted(TransitServicesChrome.tr("محطة الركوب والنزول نفس المحطة. اختار محطتين مختلفتين."))
             else if (solved != null) Inner {
-                if (solved.fare == null) SoftPill(TransitServicesChrome.tr("التعريفة غير معلنة")) else BrandPill(TransitServicesChrome.tr("التذكرة: {fare}", mapOf("fare" to ltr("${solved.fare} ج.م"))))
-                Bold(TransitServicesChrome.tr("{count} {stations} · ~{minutes} {mins}", mapOf("count" to (solved.count), "stations" to TransitServicesChrome.tr(eg.rafeeq.app.i18n.ArabicCount.stations(solved.count)), "minutes" to (solved.minutes), "mins" to TransitServicesChrome.tr(eg.rafeeq.app.i18n.ArabicCount.minutes(solved.minutes)))), 12)
+                // Review, 20 Dec (item 15): the fare pill sat alone on its own row — a 35dp lozenge with the rest
+                // of the line empty. It shares the row with the count line now, so neither is a lone island.
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (solved.fare == null) SoftPill(TransitServicesChrome.tr("التعريفة غير معلنة")) else BrandPill(TransitServicesChrome.tr("التذكرة: {fare}", mapOf("fare" to ltr("${solved.fare} ج.م"))))
+                    Bold(TransitServicesChrome.tr("{count} {stations} · ~{minutes} {mins}", mapOf("count" to (solved.count), "stations" to TransitServicesChrome.tr(eg.rafeeq.app.i18n.ArabicCount.stations(solved.count)), "minutes" to (solved.minutes), "mins" to TransitServicesChrome.tr(eg.rafeeq.app.i18n.ArabicCount.minutes(solved.minutes)))), 12, modifier = Modifier.weight(1f))
+                }
                 if (solved.otherFareUnpublished) Muted(TransitServicesChrome.tr("{stations} تبادلية مع المونوريل، وتعريفة المونوريل مش معلنة على صفحة رسمية — السعر فوق تذكرة {operator} لوحده، ولو كملت بالمونوريل دي تذكرة تانية.", mapOf("stations" to solved.interchangeStations.joinToString(TransitServicesChrome.tr("، ")), "operator" to TransitServicesChrome.tr(if (net == "lrt") "القطار الكهربائي" else "المونوريل"))))
                 if (solved.fare != null) SmallButton(TransitServicesChrome.tr("+ سجل التكلفة"), { logExpense(store, "${solved.from} ← ${solved.to}", solved.fare.toDouble()) })
             }

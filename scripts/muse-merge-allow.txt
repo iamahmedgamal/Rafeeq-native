@@ -620,3 +620,7 @@ app/src/main/java/eg/rafeeq/app/transit/ui/EnrDatedSamples.kt  # بيستخدم 
 app/src/test/java/eg/rafeeq/app/transit/DataDigitsTest.kt  # تثبيت قاعدة الأرقام على الداتا
 app/src/main/java/eg/rafeeq/app/transit/ui/MetroSchematic.kt  # النقطة متثبتة على أول سطر مهما لف العنوان
 app/src/main/java/eg/rafeeq/app/transit/ui/MetroTab.kt  # شرايح بعمودين متساويين (بند ١٣)
+app/src/main/java/eg/rafeeq/app/transit/ui/TransitScreen.kt  # قطارات: bottomClearance=false (الفراغ ١٠٦dp كان clearance مرتين)
+app/src/main/java/eg/rafeeq/app/transit/ui/MetroTab.kt  # شيت المحطات: weight(1f) بدل fill=false
+app/src/main/java/eg/rafeeq/app/transit/ui/RailCalcTabs.kt  # شرايح LRT heightIn · الحبة مع سطر العدد
+app/src/main/java/eg/rafeeq/app/trains/TrainsScreens.kt  # «الخريطة» خرجت من الحقل وبقت سطر ٤٨dp

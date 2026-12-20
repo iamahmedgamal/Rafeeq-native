@@ -951,22 +951,22 @@ fun StationPickerRow(label: String, station: EnrStation?, onPick: (EnrStation) -
                 Text(label, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.mutedText, maxLines = 1)
                 Spacer(Modifier.size(8.dp))
                 Text(station?.displayName() ?: TransitServicesChrome.tr("اختار محطة"), color = p.actionSoftText, fontWeight = FontWeight.Bold, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                if (onDirections != null) {
-                    // Inside the field, not a row of its own: two direction rows pushed
-                    // «اعرض القطارات» below the fold (Muse review, 16 Dec).
-                    Text(
-                        TransitServicesChrome.tr("الخريطة"),
-                        color = p.brandText, fontWeight = FontWeight.Bold,
-                        fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
-                        maxLines = 1,
-                        modifier = Modifier.heightIn(min = 36.dp)
-                            .clip(RoundedCornerShape(10.dp))
-                            .border(1.dp, p.brandText, RoundedCornerShape(10.dp))
-                            .clickable { onDirections() }
-                            .padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.xs),
-                    )
-                }
             }
+        }
+        // Review, 20 Dec (item 17): the map action was a bordered 46dp button wedged inside a 61dp field, so an
+        // input carried a control. It is its own 48dp line under the field now — a plain brand-coloured link,
+        // no button chrome, no second direction row (that is what pushed «اعرض القطارات» below the fold in the
+        // 16 Dec review).
+        if (onDirections != null) {
+            Text(
+                TransitServicesChrome.tr("الخريطة"),
+                color = p.brandText, fontWeight = FontWeight.Bold,
+                fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                maxLines = 1,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                    .clickable(role = androidx.compose.ui.semantics.Role.Button) { onDirections() }
+                    .padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.xs),
+            )
         }
         if (expanded) {
             Column(Modifier.padding(top = RafeeqSpacing.xs)) {
