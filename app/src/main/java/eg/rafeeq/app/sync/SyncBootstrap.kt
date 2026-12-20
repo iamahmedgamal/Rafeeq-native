@@ -61,10 +61,13 @@ object SyncBootstrap {
             backend = activeBackend,
             vaultDocs = vaultDocs,
             silenced = { block -> syncStore.runSilenced(block) },
-            applySettings = { mode, appTheme, haptic ->
+            applySettings = { mode, appTheme, haptic, lang ->
                 if (mode != null) services.settings.chooseMode(mode)
                 if (appTheme != null) services.settings.chooseAppTheme(appTheme)
                 if (haptic != null) services.settings.chooseHaptic(haptic)
+                // A language downloaded from another phone has to switch this one now, not on the next
+                // launch: chooseLang writes the key and updates Strings.lang, which every screen reads.
+                if (lang == "ar" || lang == "en") services.settings.chooseLang(lang)
             }
         )
         engine = created
