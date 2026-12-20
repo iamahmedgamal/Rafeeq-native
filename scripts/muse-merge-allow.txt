@@ -896,3 +896,6 @@ app/src/main/java/eg/rafeeq/app/support/SupportScreen.kt  # شيل سطرين ب
 app/src/main/java/eg/rafeeq/app/inbox/Inbox.kt  # شيل سطر الحالة الفاضية اللي بيوصف ليستة مش موجودة
 app/src/main/java/eg/rafeeq/app/goals/ui/GoalsScreen.kt  # شيل جملة تحفيز من الحالة الفاضية
 app/src/main/assets/brand-logos/*  # رجوع ٦٤ لوجو كانوا اتشالوا غلط: مطابقة الاسم الحرفي فوّتت صفوف البراند، فبانوا «يتامى» وهما مش كذلك
+app/src/main/res/raw/transit_data.json  # محطات المترو: إحداثي كل محطة من عقدة OSM برقمها (٧٩ محطة) + METRO_FARES وMETRO_SERVICE بمصدرهم وتاريخهم — الملف رجع مضغوط زي أصله
+app/src/test/resources/lock-actual.json  # بصمة dataSha256 اتحركت مع إحداثيات المترو وحقول الأجرة الجديدة — محسوبة من الملف نفسه
+app/src/test/resources/fx_model.json  # نفس البصمة في الـfixture، اتحركت معاها
