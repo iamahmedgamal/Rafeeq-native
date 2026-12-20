@@ -761,7 +761,7 @@ object HomeProfileChrome {
         "المدارس" to "Schools",
         "ابحث بالمحافظة والمنطقة" to "Search by governorate and area",
         "فلتر بالمحافظة والنوع، واضغط أي مدرسة لتفاصيلها." to "Filter by governorate and type, then tap any school for its details.",
-        "مستنداتك على جهازك بس" to "Your documents on your device only",
+        "مستنداتك مشفّرة على جهازك" to "Your documents, encrypted on your device",
         "احفظ صور مستنداتك برقم سري أو بصمة." to "Save your document images behind a PIN or fingerprint.",
         "كهرباء ومياه" to "Electricity and water",
         "ادخل الاستهلاك وهتعرف التكلفة التقديرية." to "Enter the consumption and you will get the estimated cost.",

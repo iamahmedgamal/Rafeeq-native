@@ -73,7 +73,7 @@ object VaultChrome {
         "تشيل القفل المستورد وترجع لشاشة الإعداد؟" to "Remove the imported lock and go back to setup?",
         "توقف الرفع للسحابة؟ النسخة اللي هناك هتفضل لحد ما تتمسح." to "Stop uploading to the cloud? The copy already there stays until it is deleted.",
         "أهلاً بيك في الخزنة المحلية" to "Welcome to Local Vault",
-        "مكان آمن لحفظ صور مستنداتك المهمة على جهازك فقط" to "A private encrypted space for your documents on this device only",
+        "مكان آمن لحفظ صور مستنداتك المهمة على جهازك" to "A private encrypted space for your documents on this device",
         "ابدأ إعداد الخزنة" to "Set up Vault",
         "بجرّب السحابة…" to "Checking the cloud…",
         "استعيد القفل من السحابة" to "Restore the lock from the cloud",

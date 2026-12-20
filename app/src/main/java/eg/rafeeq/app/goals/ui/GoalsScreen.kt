@@ -460,7 +460,6 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
                 }
                 Spacer(Modifier.height(8.dp))
             }
-            MutedText(ExpensesChrome.tr("البيانات دي محفوظة على جهازك فقط، ومش بتظهر في لوحة الإدارة."))
         }
         Spacer(Modifier.height(96.dp)) // clear of the floating R button
     }

@@ -542,7 +542,6 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
         }
 
         Spacer(Modifier.height(10.dp))
-        MutedText(ExpensesChrome.tr("المصروفات محفوظة على موبايلك بس. مفيش حاجة بتترفع على النت."))
         // Explicit bottom padding inside the scroll: the save button (and the
         // last card) can scroll fully clear of the tab bar instead of ending
         // cut underneath it.

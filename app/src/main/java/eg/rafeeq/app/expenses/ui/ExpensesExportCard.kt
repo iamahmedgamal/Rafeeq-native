@@ -82,7 +82,7 @@ fun ExpensesExportCard(services: AppServices, rows: List<ExpensesLog.Expense>, p
             diff = diff,
             byCategory = ExpensesChrome.tr("حسب الفئة"),
             top = ExpensesChrome.tr("أكبر المصروفات"),
-            footer = ExpensesChrome.tr("البيانات من موبايلك بس. التقرير اتجهز على جهازك ومفيش حاجة اترفعت."),
+            footer = ExpensesChrome.tr("التقرير اتجهز على جهازك."),
             amountSuffix = ""
         )
     }
