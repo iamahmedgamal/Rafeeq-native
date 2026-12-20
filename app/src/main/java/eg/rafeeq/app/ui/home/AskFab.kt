@@ -65,14 +65,19 @@ object AskFabRule {
     const val DELTA_DP = 24f
 
     class State {
-        var visible: Boolean = false
+        var visible: Boolean = true
             private set
         private var accumulatedDp = 0f
         private var hasScrolled = false
 
-        /** A new screen: hidden until the user scrolls up or returns to the top. */
+        /**
+         * Muse's decision (20 Dec, through main): «الزر يفضل عائم دائمًا، والمحتوى القصير يقف فوقه» — the button
+         * floats on every screen, and short content gets bottom clearance so it stops above the button instead of
+         * the button disappearing. So the state starts visible and nothing below hides it; the fields stay only
+         * so a screen that still reports scroll does not crash the shell.
+         */
         fun reset() {
-            visible = false
+            visible = true
             accumulatedDp = 0f
             hasScrolled = false
         }
@@ -85,18 +90,12 @@ object AskFabRule {
          * sit over the last card for no reason).
          */
         fun onScroll(scrollDp: Float, deltaDp: Float, scrollable: Boolean = true): Boolean {
-            if (!scrollable) {
-                visible = false
-                accumulatedDp = 0f
-                return visible
-            }
+            // Always visible (Muse, 20 Dec): a scroll never hides the button, and a screen whose content fits
+            // keeps it too - the bottom clearance is what keeps the last row clear of it.
+            visible = true
+            accumulatedDp = 0f
             if (scrollDp > NEAR_TOP_DP) hasScrolled = true
-            if (scrollDp <= NEAR_TOP_DP) {
-                accumulatedDp = 0f
-                if (hasScrolled) visible = true
-                return visible
-            }
-            return onDelta(deltaDp)
+            return visible
         }
 
         /**
@@ -107,21 +106,9 @@ object AskFabRule {
          * threshold is what brings the button back, before the top.
          */
         fun onDelta(deltaDp: Float, atTop: Boolean = false): Boolean {
+            visible = true
+            accumulatedDp = 0f
             if (deltaDp > 0f) hasScrolled = true
-            if (atTop) {
-                accumulatedDp = 0f
-                if (hasScrolled) visible = true
-                return visible
-            }
-            accumulatedDp = when {
-                accumulatedDp > 0f && deltaDp < 0f -> deltaDp
-                accumulatedDp < 0f && deltaDp > 0f -> deltaDp
-                else -> accumulatedDp + deltaDp
-            }
-            when {
-                accumulatedDp >= DELTA_DP -> { visible = false; accumulatedDp = 0f }
-                accumulatedDp <= -DELTA_DP -> { visible = true; accumulatedDp = 0f }
-            }
             return visible
         }
     }
@@ -141,7 +128,9 @@ fun AskFab(scrollPx: Int, onClick: () -> Unit = {}, forceVisible: Boolean? = nul
     // Hidden on arrival (see AskFabRule): the first viewport is read
     // uncovered; scroll up or a return to the top brings the button in.
     val rule = remember { AskFabRule.State() }
-    var visible by remember { mutableStateOf(false) }
+    // Visible from the first frame (Muse, 20 Dec): the button is always floating, so the first viewport is no
+    // longer reserved for reading uncovered - the bottom clearance keeps the content above it instead.
+    var visible by remember { mutableStateOf(true) }
     var lastScrollPx by remember { mutableStateOf(scrollPx) }
     LaunchedEffect(scrollPx, scrollable) {
         val deltaDp = (scrollPx - lastScrollPx) / density.density

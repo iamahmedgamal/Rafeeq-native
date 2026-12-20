@@ -5,75 +5,61 @@ import org.junit.Assert.*
 import org.junit.Test
 
 /**
- * Ahmed's FAB rule (revised 2026-12-18 after the 4bba0ded screenshot
- * review): hidden on arrival so the first viewport is read uncovered,
- * hide on scroll down, show on scroll up or on returning to the top,
- * never a timed auto-return over the text being read.
+ * Muse's decision, 20 Dec, through main: «الزر يفضل عائم دائمًا، والمحتوى القصير يقف فوقه». The button floats on
+ * every screen — no scroll hides it and no screen keeps it away — and the bottom clearance (164dp) is what stops
+ * short content under it. The old hide-on-scroll machine and its six tests went with the decision.
  */
 class AskFabRuleTest {
-    @Test fun hiddenOnArrivalAtTop() {
+    @Test fun visibleOnArrivalAtTop() {
         val s = AskFabRule.State()
-        assertFalse(s.visible)
-        // Sitting at the top without having scrolled keeps it hidden.
-        assertFalse(s.onScroll(scrollDp = 0f, deltaDp = 0f))
-        assertFalse(s.onScroll(scrollDp = 10f, deltaDp = 10f))
+        assertTrue(s.visible)
+        assertTrue(s.onScroll(scrollDp = 0f, deltaDp = 0f))
+        assertTrue(s.onScroll(scrollDp = 10f, deltaDp = 10f))
     }
 
-    @Test fun slowScrollDownAccumulatesAndHides() {
+    @Test fun scrollDownNeverHides() {
         val s = AskFabRule.State()
-        // Many small events: no single delta crosses the threshold, the
-        // accumulation must. (The old per-event rule never hid here.)
         var scroll = 0f
         repeat(10) { scroll += 6f; s.onScroll(scrollDp = scroll, deltaDp = 6f) }
-        assertFalse(s.visible)
+        assertTrue(s.visible)
+        assertTrue(s.onScroll(scrollDp = 3000f, deltaDp = 3000f))
+        assertTrue(s.visible)
     }
 
-    @Test fun scrollUpShowsAndReturnToTopShows() {
+    @Test fun scrollUpNeverHides() {
         val s = AskFabRule.State()
-        s.onScroll(scrollDp = 300f, deltaDp = 300f)
-        assertFalse(s.visible)
-        // Scrolling back up past the accumulated threshold shows it.
-        assertFalse(s.onScroll(scrollDp = 290f, deltaDp = -10f))
-        assertTrue(s.onScroll(scrollDp = 270f, deltaDp = -20f))
-        // Down again hides; returning to the top shows.
-        assertFalse(s.onScroll(scrollDp = 320f, deltaDp = 50f))
-        assertTrue(s.onScroll(scrollDp = 0f, deltaDp = -320f))
+        assertTrue(s.onScroll(scrollDp = 300f, deltaDp = 300f))
+        assertTrue(s.onScroll(scrollDp = 290f, deltaDp = -10f))
+        assertTrue(s.onScroll(scrollDp = 0f, deltaDp = -290f))
     }
 
-    @Test fun jitterAndStopHoldState() {
+    @Test fun jitterAndStopKeepItVisible() {
         val s = AskFabRule.State()
-        s.onScroll(scrollDp = 300f, deltaDp = 300f)
-        // Stopping (zero delta) never brings it back over the text.
-        assertFalse(s.onScroll(scrollDp = 300f, deltaDp = 0f))
-        // Small jitter in either direction holds the state.
-        assertFalse(s.onScroll(scrollDp = 303f, deltaDp = 3f))
-        assertFalse(s.onScroll(scrollDp = 300f, deltaDp = -3f))
+        assertTrue(s.onScroll(scrollDp = 300f, deltaDp = 300f))
+        assertTrue(s.onScroll(scrollDp = 300f, deltaDp = 0f))
+        assertTrue(s.onScroll(scrollDp = 303f, deltaDp = 3f))
+        assertTrue(s.onScroll(scrollDp = 300f, deltaDp = -3f))
     }
 
-    @Test fun aScreenWhoseContentFitsKeepsTheButtonAway() {
+    @Test fun aScreenWhoseContentFitsStillShowsTheButton() {
         val s = AskFabRule.State()
-        // Content fits the viewport: there is nothing to scroll, so the button that exists to travel the page has
-        // no job there (main, 20 Dec). It used to show at once on exactly those screens, floating over the last
-        // card; that is reversed here, in the same commit as the rule.
-        assertFalse(s.onScroll(scrollDp = 0f, deltaDp = 0f, scrollable = false))
-        // And it stays away through any scroll event the screen still reports.
-        assertFalse(s.onScroll(scrollDp = 120f, deltaDp = 40f, scrollable = false))
+        // Short content is the case the decision names: the button stays and the clearance keeps the content above
+        // it. This is the reverse of the 20 Dec rule it replaces, and it moves in the same commit as the decision.
+        assertTrue(s.onScroll(scrollDp = 0f, deltaDp = 0f, scrollable = false))
+        assertTrue(s.onScroll(scrollDp = 120f, deltaDp = 40f, scrollable = false))
+        assertTrue(s.visible)
     }
 
-    @Test fun deltaOnlyShellPath() {
+    @Test fun deltaOnlyShellPathStaysVisible() {
         val s = AskFabRule.State()
-        // LazyColumn screens publish no offset; nested deltas drive it.
-        assertFalse(s.onDelta(10f))
-        assertFalse(s.onDelta(20f)) // accumulated past threshold: hidden
-        assertFalse(s.onDelta(-10f))
-        assertTrue(s.onDelta(-20f)) // accumulated up: shown
-        // A known top after having scrolled shows it too.
-        assertFalse(s.onDelta(50f))
+        assertTrue(s.onDelta(10f))
+        assertTrue(s.onDelta(200f))
+        assertTrue(s.onDelta(-10f))
+        assertTrue(s.onDelta(-200f))
         assertTrue(s.onDelta(-5f, atTop = true))
-        // Reset is a new arrival: hidden again.
         s.reset()
-        assertFalse(s.visible)
-        assertFalse(s.onDelta(-5f, atTop = true))
+        assertTrue(s.visible)
+        assertTrue(s.onDelta(-5f, atTop = true))
     }
 
     // Ahmed (recorded 7 Dec, confirmed 13 Dec): circular R logo, 44dp

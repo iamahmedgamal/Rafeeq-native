@@ -719,3 +719,5 @@ scripts/widgets-proof.sh  # pickhub: بيفتح تاب الباص (اللي لف
 .github/workflows/screens.yml  # pickhub ليها قايمة إطارات متوقعة زي أي مرحلة
 scripts/widgets-proof.sh  # pickhub: الصف بالنص («الإسكندرية») بدل الإحداثيات، وdumpين قبل الاستخراج — القايمة كانت لسه بتتفتح
 app/build.gradle.kts  # versionName 2.12.0 — الرقم اللي المستخدم بيشوفه كان لسه 2.11.1 بعد تحديث كبير (أذان بصوته، نقل، إشعارات)
+app/src/main/java/eg/rafeeq/app/ui/home/AskFab.kt  # قرار ميوز: الزر عائم دائمًا، والمحتوى القصير يقف فوقه — قاعدة الإخفاء بالتمرير اتشالت
+app/src/test/java/eg/rafeeq/app/AskFabRuleTest.kt  # نفس القرار: التستات بقت تثبت إن الزر ظاهر دايمًا، مش إنه بيختفي
