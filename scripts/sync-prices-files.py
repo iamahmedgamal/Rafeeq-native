@@ -221,15 +221,21 @@ def main() -> int:
         ]
         if bad:
             problems.extend(f"trains list: not carried - {c}" for c in bad)
-        elif local.get("trains") != live_trains:
-            local["trains"] = live_trains
-            changed.append(f"trains list ({live_trains.get('total')} rows, {len(live_origins)} files)")
+        elif ({k: v for k, v in (local.get("trains") or {}).items() if k != "total"}
+              != {k: v for k, v in live_trains.items() if k != "total"}):
+            # `total` is ours (every carried day of the kind), so it is not part of "is this the published list".
+            local["trains"] = dict(live_trains)
+            changed.append(f"trains list ({len(live_origins)} files)")
 
     # Every other note in `meta` is the publisher's own text about the reads it published, so it comes across with
     # them: a hand-written copy is a sentence that can describe a state the file no longer has (main, 20 Dec - the
     # third time a note, a digest or a flag described something other than what it described). The four summary
     # notes are then rewritten from the sets below.
-    generated_notes = {"dateScope", "dateNote", "busSetsNote", "trainsSetsNote"}
+    # busCompleteNote and the per-day bus notes are generated from the sets (see below), so the publisher's copies
+    # are not carried at all - a copy that was, then dropped, made every run look like a change.
+    generated_notes = {"dateScope", "dateNote", "busSetsNote", "trainsSetsNote", "busCompleteNote"}
+    generated_notes |= {k for k in list(live.get("meta") or {}) + list(local.get("meta") or {})
+                        if re.fullmatch(r"bus\d{4}Note", k)}
     published_meta = {k: v for k, v in (live.get("meta") or {}).items() if k not in generated_notes}
     local_meta_now = {k: v for k, v in (local.get("meta") or {}).items() if k not in generated_notes}
     if local_meta_now != published_meta:
@@ -378,7 +384,36 @@ def main() -> int:
                 (TRAIN_DIR / name).unlink()
             changed.append(f"{len(train_orphans)} orphan train chunk(s) removed")
 
-    generated = {"dateScope", "dateNote", "busSetsNote", "trainsSetsNote"}
+    # `total` means one thing for both kinds (main, 20 Dec): every row of every carried day of that kind. It did not:
+    # buses summed their days (2,592) while trains named a single day (19,924) under the same key, so a reader could
+    # not tell which question the number answered. A screen that wants one day reads sets[day].total.
+    train_total = sum(int((s or {}).get("rows") or 0) for s in local_sets.values() if isinstance(s, dict))
+    if train_total and int((local.get("trains") or {}).get("total") or 0) != train_total:
+        local.setdefault("trains", {})["total"] = train_total
+        changed.append(f"trains.total ({train_total})")
+
+    # A note per carried bus day, generated from that day's own set: the hand-written ones kept a second and third
+    # number for the same day (bus1220Note said 1,255 while the set said 1,180), and busCompleteNote argued that 20
+    # December was complete while the file marked it false - a sentence stating the opposite of the data. The
+    # publisher's own per-day notes are dropped for the days this file no longer carries.
+    for key in [k for k in (local.get("meta") or {}) if k.endswith("Note") and re.fullmatch(r"bus\d{4}Note", k)]:
+        (local.get("meta") or {}).pop(key, None)
+    for date in sorted(local_bus):
+        set_ = local_bus.get(date)
+        if not isinstance(set_, dict):
+            continue
+        mmdd = date[5:7] + date[8:10]
+        origins = [o for o in (set_.get("origins") or []) if isinstance(o, dict)]
+        verdict = set_.get("complete")
+        verdict_ar = "كاملة" if verdict is True else ("غير كاملة" if verdict is False else "من غير حكم")
+        local.setdefault("meta", {})[f"bus{mmdd}Note"] = (
+            f"باصات {date}: {int(set_.get('total') or 0):,} صفًّا على {len(origins)} نقطة قيام، "
+            f"قراءة {set_.get('fetchedAt') or 'غير مذكورة'}، وحكم الناشر: {verdict_ar}."
+        )
+    (local.get("meta") or {}).pop("busCompleteNote", None)
+
+    # Every content-describing note is ours; only the publisher's own source/reason text stays hand-written.
+    generated = set(generated_notes)
     for key in set(local.get("meta") or {}) | set(live.get("meta") or {}):
         if key in generated:
             continue

@@ -705,3 +705,6 @@ scripts/widgets-proof.sh  # d1b: إثبات إن اختيار المحطة من 
 scripts/widgets-proof.sh  # prices: اللوحة بتتفتح الأول (كانت مطوية) والشرط بقى سطر running نفسه
 scripts/sync-prices-files.py  # نصوص meta بتتولّد من المجموعات وقت المزامنة، وباقي الـmeta بييجي من المنشور بالحرف ومقارن
 app/src/main/assets/data/transportPrices.index.json  # dateScope/dateNote/busSetsNote/trainsSetsNote بتوصف يومين فعليًا + باقي meta زي المنشور
+scripts/sync-prices-files.py  # total بقى معناه واحد للاتنين (كل صفوف كل الأيام) + ملاحظة يوم لكل يوم باص متولّدة من مجموعته، وbusCompleteNote بيتشال
+app/src/main/assets/data/transportPrices.index.json  # trains.total = 29,843 (مجموع يومين) وملاحظات الباص يوم بيوم من المجموعة، من غير الأرقام المتناقضة
+app/src/main/java/eg/rafeeq/app/transit/TransportPriceBatch.kt  # حارس trains.total بيقارن مجموع الأيام مش القائمة المسطحة (يوم واحد)، والقائمة القديمة ليها مسارها

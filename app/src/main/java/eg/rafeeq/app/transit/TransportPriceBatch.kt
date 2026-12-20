@@ -89,7 +89,20 @@ object TransportPriceBatch {
             if (dates.fetchedTo.isNotEmpty() && !isStamp(dates.fetchedTo)) return false
         }
         if (index.trains.isEmpty() || !countable(index.trains)) return false
-        if (index.trainsTotal > 0 && index.trains.fold(0L) { acc, o -> acc + o.rows } != index.trainsTotal.toLong()) return false
+        // `total` means the same thing for both kinds (main, 20 Dec): every row of every carried day. Trains used to
+        // spend it on the one day the flat list carried, so the two keys answered different questions under one name.
+        // The flat list is still one day, so the check that catches a lost day is the per-set one, not the flat sum.
+        if (index.trainSets.isNotEmpty()) {
+            if (!index.trainSets.all { set ->
+                    set.rows > 0 && countable(set.files) &&
+                        set.files.fold(0L) { acc, f -> acc + f.rows } == set.rows.toLong()
+                }
+            ) return false
+            val trainSetsTotal = index.trainSets.fold(0L) { acc, set -> acc + set.rows }
+            if (index.trainsTotal > 0 && trainSetsTotal != index.trainsTotal.toLong()) return false
+        } else if (index.trainsTotal > 0 && index.trains.fold(0L) { acc, o -> acc + o.rows } != index.trainsTotal.toLong()) {
+            return false
+        }
         if (index.busSets.isNotEmpty()) {
             if (!index.busSets.all { it.date == it.travelDate && isDay(it.date) }) return false
             if (!index.busSets.all { counted(it.total, it.origins) }) return false
