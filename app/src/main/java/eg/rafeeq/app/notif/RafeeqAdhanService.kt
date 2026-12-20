@@ -65,7 +65,7 @@ class RafeeqAdhanService : Service() {
         if (!AdhanAudioStore.isAvailable(this, rawName)) { postPlainAndFinish(intent); return }
         afterRawName = intent.getStringExtra(EXTRA_AFTER)?.takeIf { it.isNotEmpty() }
         val title = intent.getStringExtra(EXTRA_TITLE)?.takeIf { it.isNotEmpty() } ?: WorshipChrome.tr("حان الآن وقت الصلاة")
-        val soundLabel = intent.getStringExtra(EXTRA_SOUND_LABEL)?.takeIf { it.isNotEmpty() } ?: "الأذان"
+        val soundLabel = intent.getStringExtra(EXTRA_SOUND_LABEL)?.takeIf { it.isNotEmpty() } ?: eg.rafeeq.app.i18n.WorshipChrome.tr("الأذان")
         // Foreground first: startForegroundService gives the service only a short window to call this.
         NotifChannels.ensure(this)
         startForeground(FGS_ID, playingNotification(title, soundLabel))

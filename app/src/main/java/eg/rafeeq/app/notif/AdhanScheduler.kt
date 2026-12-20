@@ -66,7 +66,7 @@ object AdhanScheduler {
 
     /** The display name of a recording for the playing notification, from the catalogue (no resource lookup). */
     private fun adhanSoundLabel(rawName: String): String =
-        eg.rafeeq.app.profile.AdhanSounds.SOUNDS.firstOrNull { it.rawName == rawName }?.label ?: "الأذان"
+        eg.rafeeq.app.profile.AdhanSounds.SOUNDS.firstOrNull { it.rawName == rawName }?.label ?: eg.rafeeq.app.i18n.WorshipChrome.tr("الأذان")
 
     fun cancelAll(ctx: Context) {
         val am = ctx.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return

@@ -10,6 +10,14 @@ package eg.rafeeq.app.i18n
  */
 object WorshipChrome {
     val en: Map<String, String> = mapOf(
+        // Notification text is looked up with a runtime variable (`WorshipChrome.tr(text)` in NotifReceiver), so the
+        // key-presence guard cannot see it: these five were the only Arabic notification strings left without an
+        // entry (scan of app/.../notif/, comments excluded, 20 Dec).
+        "الأذان" to "Adhan",
+        "اقرأ أذكار النوم، وتوضأ قبل ما تنام." to "Read the sleep remembrances and make wudu before you sleep.",
+        "الصلاة على النبي ﷺ يوم الجمعة" to "Blessings on the Prophet ﷺ on Friday",
+        "أكثِر من الصلاة على النبي ﷺ والدعاء." to "Send more blessings on the Prophet ﷺ and make du'a.",
+        "لو عندك مشوار مصلحة حكومية، راجع أوراقه وخطواته من رفيق." to "If you have a government errand, check its papers and steps in Rafeeq.",
         "العبادات" to "Worship",
         "أقسام العبادات" to "Worship sections",
         "المواقيت" to "Prayer times",

@@ -777,3 +777,7 @@ app/src/main/java/eg/rafeeq/app/i18n/HomeProfileChrome.kt  # مفتاح ناقص
 app/src/main/java/eg/rafeeq/app/products/ui/ProductSheet.kt  # سطر واحد بس تحت الشعار: «مفيش حكم بمصدر» اتشال (main، ٢٠ ديسمبر)
 app/src/main/java/eg/rafeeq/app/i18n/ProductsSearchAssistantChrome.kt  # مدخل السطر اللي اتشال
 scripts/widgets-proof.sh  # الـBACK بس لما شيت منتج مفتوح، وإلا إعادة فتح نظيفة (الرجوع من الدليل طلّع للدرج)
+app/src/test/java/eg/rafeeq/app/notif/NotifEnglishCoverageTest.kt  # بوابة على نصوص الإشعارات (البحث بالمتغير ما بيتفحصش بالحارس)
+app/src/main/java/eg/rafeeq/app/i18n/WorshipChrome.kt  # نصوص إشعارات لسه عربي في الإنجليزي: الـ٥ اللي اتلقوا + الاسم بيتترجم دلوقتي
+app/src/main/java/eg/rafeeq/app/notif/AdhanScheduler.kt  # نصوص إشعارات لسه عربي في الإنجليزي: الـ٥ اللي اتلقوا + الاسم بيتترجم دلوقتي
+app/src/main/java/eg/rafeeq/app/notif/RafeeqAdhanService.kt  # نصوص إشعارات لسه عربي في الإنجليزي: الـ٥ اللي اتلقوا + الاسم بيتترجم دلوقتي
