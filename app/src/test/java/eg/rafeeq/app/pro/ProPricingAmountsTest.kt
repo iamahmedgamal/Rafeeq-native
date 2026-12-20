@@ -20,6 +20,19 @@ class ProPricingAmountsTest {
         assertEquals("monthly is untouched", 34.99, cfg.plans.first { it.id == "monthly" }.amount, 0.001)
     }
 
+    @Test fun usdPricesAreIndependentOfEgp() {
+        val cfg = ManualPro.withPricingAmounts(base, JSONObject().put("monthlyUsd", 3).put("quarterlyUsd", 7.5).put("yearlyUsd", 15))
+        assertEquals(listOf(3.0, 7.5, 15.0), cfg.plans.map { it.amountUsd })
+        assertEquals(base.plans.map { it.amount }, cfg.plans.map { it.amount })
+        assertEquals("$7.50", cfg.plan("quarterly")?.priceTextFor("paypal"))
+    }
+
+    @Test fun invalidUsdDoesNotAffectEgpOrOtherUsd() {
+        val cfg = ManualPro.withPricingAmounts(base, JSONObject().put("monthlyUsd", -1).put("quarterlyUsd", 8).put("yearlyUsd", "9"))
+        assertEquals(listOf(2.0, 8.0, 10.0), cfg.plans.map { it.amountUsd })
+        assertEquals(base.plans.map { it.amount }, cfg.plans.map { it.amount })
+    }
+
     @Test fun aMissingDocumentLeavesThePlansAlone() {
         val cfg = ManualPro.withPricingAmounts(base, null)
         assertEquals("nothing to read means nothing changes", base.plans, cfg.plans)
