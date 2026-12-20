@@ -2885,7 +2885,9 @@ filler_phase() {
   if tap "المجتمع" "Community"; then
     sleep 4; dump
     texts > "$OUT/filler-community-tree.txt" 2>/dev/null || true
-    probe filler-community 'المجتمع غير متاح|Community is not available' 12 || log "PROBE FAILED filler-community: الحالة مش ظاهرة"
+    # حالة «المجتمع غير متاح» مش موجودة في بناء فيه Firebase (main، 20 Dec)، فمش بتتصوّر.
+    # اللي بيتصوّر هو حالة الزائر — والسطر اللي اتشال منها في 509f7b04.
+    probe filler-guest 'سجّل دخولك عشان تشوف مشاركات|Sign in to see' 12 || log "PROBE FAILED filler-guest: حالة الزائر مش ظاهرة"
   else
     log "PROBE FAILED filler-community: مفيش صف «المجتمع» في الرئيسية"
   fi
