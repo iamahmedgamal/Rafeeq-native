@@ -2936,7 +2936,7 @@ filler2_phase() {
   # other four were never attempted.
   local rows=() row shot tile want how
   while IFS= read -r row; do [ -n "$row" ] && rows+=("$row"); done <<'LIST'
-filler2-goals|أهدافك|أهدافك وإنجازاتك|tap
+filler2-goals|أهدافك|ضيف هدف جديد|tap
 filler2-emergency|الطوارئ|اضغط على الرقم|tap
 filler2-schools|مدارس ولادك|بوابات|tap
 filler2-inbox|الإشعارات|الإشعارات|desc
