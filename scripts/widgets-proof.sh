@@ -2217,28 +2217,17 @@ before1_phase() {
   log "before1 done"
 }
 x36_phase() {
-  # Item 36 (main, 20 Dec): the empty card with an icon was in no shot, so it was not proven. This phase
-  # photographs it on the products directory with a query nothing matches, in Arabic.
+  # Item 36 (main, 20 Dec): the empty card with an icon was in no shot, so it was not proven. The products
+  # directory with a query nothing matches is that card.
   #
-  # The first attempt (run 50572761987) typed into nothing: the directory had not opened yet after 12s and the
-  # step went straight to type_text, which found no EditText at all («الخانات فيها «»»). Same navigation as
-  # products_sheet, with its own retry and its 14s wait.
+  # Two hand-rolled attempts failed the same way (runs 50572761987 and 50574733861): the dump came back with no
+  # text at all, so the step was never on the directory. products_sheet already owns that navigation — restart,
+  # open the directory, wait, retry, type, verify the field — and it is what the working sheet shots use, so
+  # this phase borrows it instead of writing a third copy of the walk. Its own probe (the sheet text) is
+  # expected to fail on an empty result set; the frame is taken by the probe below.
   set_lang light ar
-  restart_home
-  tapscroll "Products directory" "دليل المنتجات" >/dev/null 2>&1 || true
-  sleep 14; clear_overlays || true
-  local nav=0
-  while [ "$nav" -lt 2 ]; do
-    dump
-    grep -qE 'Boycott|المقاطعة|Products|المنتجات' /tmp/ui.xml && break
-    log "x36: مش على دليل المنتجات — بنعيد التنقّل ($((nav+1))/2)"
-    tapscroll "Products directory" "دليل المنتجات" >/dev/null 2>&1 || true
-    sleep 10; clear_overlays || true
-    nav=$((nav+1))
-  done
-  type_text "zzzq" 2 || log "x36: الكتابة ما ثبتتش"
-  sleep 6; dump
-  adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1 || true; sleep 3; dump
+  products_sheet 36-empty-card-ar "zzzq" 'مفيش'
+  sleep 3; dump
   log "x36 screen: $(grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text="//;s/"$//' | tr '\n' '|' | cut -c1-300)"
   probe 36-empty-card-ar 'مفيش منتج مطابق|مفيش نتايج|مفيش نتائج|No matching product found|مفيش منتج' 20 || log "PROBE FAILED 36-empty-card-ar: الكارت الفاضي مبانش"
   log "x36 done"

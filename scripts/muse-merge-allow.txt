@@ -636,3 +636,4 @@ app/src/main/java/eg/rafeeq/app/transit/ui/MetroSchematic.kt  # اسم المح�
 app/src/main/java/eg/rafeeq/app/ui/theme/Theme.kt  # LocalHostActivity: النافذة بتتجاب من الأكتيفيتي مش من الـcontext الملفوف
 app/src/main/java/eg/rafeeq/app/tutorial/PermsGate.kt  # نفس المصدر للأكتيفيتي
 app/src/main/java/eg/rafeeq/app/MainActivity.kt  # بيوفّر LocalHostActivity
+scripts/widgets-proof.sh  # x36 بيستخدم products_sheet بدل نسخة تالتة من التنقّل
