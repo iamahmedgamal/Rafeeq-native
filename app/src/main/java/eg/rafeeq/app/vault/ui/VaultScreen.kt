@@ -170,12 +170,6 @@ fun VaultScreen(
     // Whether the recovery entry point belongs on this screen at all. One PBKDF2 pass, and only when the lock
     // or the account changes: a wrap left behind by another account on this phone is not offered, because the
     // reset it promises would end in «الكود صح بس النسخة مش بتاعتك».
-    val canRecover = remember(meta, services.auth.user?.uid) {
-        val uid = services.auth.user?.uid
-        uid != null && eg.rafeeq.app.vault.VaultRecoveryFlow.isOn(services.store) &&
-            eg.rafeeq.app.vault.VaultRecoveryFlow.usableFor(services.store, uid)
-    }
-
     fun refreshRows(): Boolean = try {
         rows = docs.list()
         true
@@ -332,7 +326,9 @@ fun VaultScreen(
                     // The way back, shown only when there is something to come back to: a lock exists on this
                     // device, the account holds a recovery wrap that this account can actually open, and the
                     // build was given a mailer. A person with no vault never sees it.
-                    if (onForgotPin != null && canRecover) {
+                    // Not gated on a recovery copy existing (Ahmed, 21 Dec): the way back is a button, not a
+                    // condition. The recovery screen says what it needs and what to do when it is missing.
+                    if (onForgotPin != null) {
                         Spacer(Modifier.height(8.dp))
                         RfButton(
                             VaultChrome.tr("نسيت الرقم السري؟"),

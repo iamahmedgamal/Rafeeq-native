@@ -287,6 +287,8 @@ object VaultChrome {
         "الرقم السري" to "PIN",
         "فتح" to "Open",
         "الخزنة مش قابلة للفتح دلوقتي. مفيش حاجة اتمسحت." to "The vault cannot open right now. Nothing was deleted.",
+        "ورقك في أمان. تدخل بحسابك، تختار رقم سري جديد، ومستنداتك تفضل زي ما هي — مفيش إيميل بيتبعت ومفيش كود بتستنى." to "Your papers are safe. Sign in with your account, choose a new PIN, and your documents stay as they are: no email is sent and no code to wait for.",
+        "الخزنة دي اتعملت قبل ما الاسترجاع يتفعّل، ومفيش نسخة على حسابك. افتحها بالرقم القديم مرة واحدة، وبعدها الاسترجاع هيشتغل." to "This vault was made before recovery was switched on and your account has no copy yet. Open it once with the old PIN and recovery works from then on.",
         "مفيش مستندات" to "No documents",
         "{count} مستند على الجهاز" to "{count} document(s) on this device",
         "سجّل دخول بجوجل الأول عشان مستنداتك تتحفظ مشفّرة في درايفك." to "Sign in with Google first so your documents are saved encrypted in your Drive.",

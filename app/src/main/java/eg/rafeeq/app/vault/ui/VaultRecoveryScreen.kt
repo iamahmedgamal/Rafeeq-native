@@ -130,7 +130,7 @@ fun VaultRecoveryScreen(
             return
         }
         val wrap = VaultRecoveryFlow.readWrap(store) ?: run {
-            error = VaultChrome.tr("مفيش نسخة استرجاع على الحساب ده. الخزنة زي ما هي.")
+            error = VaultChrome.tr("الخزنة دي اتعملت قبل ما الاسترجاع يتفعّل، ومفيش نسخة على حسابك. افتحها بالرقم القديم مرة واحدة، وبعدها الاسترجاع هيشتغل.")
             return
         }
         // One recovery model, chosen by Ahmed (20 Dec): the account. A copy keyed by anything else was not made by
@@ -175,7 +175,7 @@ fun VaultRecoveryScreen(
                     VaultRecoveryFlow.Outcome.UnreadableDocuments, VaultRecoveryFlow.AdoptOutcome.UnreadableDocuments ->
                         VaultChrome.tr("ملف الخزنة على الجهاز مش قابل للقراءة. مفيش حاجة اتمسحت.")
                     VaultRecoveryFlow.Outcome.NoWrap, VaultRecoveryFlow.AdoptOutcome.NoWrap ->
-                        VaultChrome.tr("مفيش نسخة استرجاع على الحساب ده. الخزنة زي ما هي.")
+                        VaultChrome.tr("الخزنة دي اتعملت قبل ما الاسترجاع يتفعّل، ومفيش نسخة على حسابك. افتحها بالرقم القديم مرة واحدة، وبعدها الاسترجاع هيشتغل.")
                     VaultRecoveryFlow.AdoptOutcome.NotABackup ->
                         VaultChrome.tr("ملف النسخة على درايف مش صالح. الخزنة زي ما هي.")
                     is VaultRecoveryFlow.Outcome.Refused, is VaultRecoveryFlow.AdoptOutcome.Refused ->
@@ -201,13 +201,8 @@ fun VaultRecoveryScreen(
                         mapOf("email" to (email ?: VaultChrome.tr("مفيش")))
                     )
                 )
-                // The cost, on the screen and not buried in settings: this is the sentence a person has to read
-                // before they choose to rely on recovery at all.
                 MutedText(
-                    VaultChrome.tr("معنى ده إن اللي يقدر يدخل حسابك يقدر يفتح خزنتك. الرقم السري بيحميك من اللي ماسك الموبايل، مش من اللي داخل على حسابك.")
-                )
-                MutedText(
-                    VaultChrome.tr("الاسترجاع مابيغيّرش حسابك: مفيش باسورد بيتحط ومفيش إيميل بيتبعت. بعد ما تتأكد، بتحط رقم سري جديد على الجهاز، ومستنداتك تفضل زي ما هي.")
+                    VaultChrome.tr("ورقك في أمان. تدخل بحسابك، تختار رقم سري جديد، ومستنداتك تفضل زي ما هي — مفيش إيميل بيتبعت ومفيش كود بتستنى.")
                 )
                 Spacer(Modifier.height(8.dp))
                 RfButton(

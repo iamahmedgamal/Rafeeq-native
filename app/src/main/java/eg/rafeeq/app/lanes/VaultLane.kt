@@ -66,7 +66,10 @@ object VaultLane : LaneEntry {
             picker = eg.rafeeq.app.vault.rememberVaultImagePicker(),
             drive = drive,
             startKey = recoveredKey,
-            onForgotPin = if (proof != null && proof.available()) ({ recovering = true }) else null,
+            // Always offered (Ahmed, 21 Dec): «زرار نسي الباسورد يدوس عليه، يسجل دخول، يكريت رقم سري جديد».
+            // Only a build with no account at all has nowhere to prove, and there the button would lead to a
+            // screen that cannot verify anyone.
+            onForgotPin = if (proof != null) ({ recovering = true }) else null,
             onSignIn = {
                 scope.launch {
                     val token = services.googlePicker.idToken()
