@@ -51,7 +51,9 @@ object DataPacks {
         // assets are the floor; loaders read through readText (PackLoaders).
         Pack("bus-data", "data/bus-data.json"),
         Pack("train-fares", "data/train-fares.json"),
-        Pack("products", "data/products.json"),
+        // v2: the verdict file is now the generated union (6,670 rows, three states) instead of the 375-row
+        // seed, so a dashboard diff installed against v1 must not shadow it.
+        Pack("products", "data/products.json", bundledVersion = 2),
         // transitData ships in res/raw (a build-specific id, not an asset path), so this row carries no bundled
         // asset: a dashboard publish installs as a document and the loader falls back to res/raw when none has.
         Pack("transitData", null),

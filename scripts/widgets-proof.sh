@@ -1136,8 +1136,11 @@ line = 'الكل=%s مقاطعة=%s مش مقاطعة=%s' % (total, boycott, rev
 if None in (total, boycott, reviewed):
     line += ' | أرقام ناقصة على الشاشة'
 else:
+    # «unlisted» مالوش شريحة (من غير حكم، من غير بادج)، فمجموع الشرائح مش لازم يساوي الكل: الشرطين اللي
+    # بيتحققوا هما إن الشرائح مش أكتر من الكل، وإن فيه صفوف ليها حكم.
     s = boycott + reviewed
-    line += ' | المجموع=%d ' % s + ('يساوي الكل ✓' if s == total else 'مش بيساوي الكل (فرق %d) ✗' % (total - s))
+    line += ' | اللي ليه حكم=%d ' % s + ('≤ الكل ✓' if s <= total else 'أكتر من الكل ✗')
+    line += ' | من غير حكم=%d' % (total - s)
 print(line)
 open(sys.argv[2], 'w', encoding='utf-8').write(line + '\n')
 PYPROD
