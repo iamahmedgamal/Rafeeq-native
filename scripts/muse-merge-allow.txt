@@ -755,3 +755,6 @@ app/src/main/java/eg/rafeeq/app/products/ProductCatalog.kt  # verdictBasis: من
 app/src/main/java/eg/rafeeq/app/products/ProductSheetLogic.kt  # reviewed بقى ليه شعار «مش في قائمة المقاطعة» (الملف الجديد مفيهوش حقل verdict فالشعار كان مستحيل يظهر)
 app/src/main/java/eg/rafeeq/app/products/ui/ProductSheet.kt  # الشعار بقى بيقرا verdict بدل classification، ورابط المصدر بقى مسمّى بأساسه في شيت المصادر
 app/src/test/java/eg/rafeeq/app/products/ProductSheetLogicTest.kt  # تستات الحقل الجديد + بوابة على الملف المشحون
+.github/workflows/screens.yml  # مرحلة pstates جديدة: أربع حالات منتج بلقطات، وكل شرط بيفشل بالاسم
+scripts/widgets-proof.sh  # pstates + إصلاح srcsheet (الأيقونة في content-desc) + شرط بعد كل دوس بالإحداثيات + بصمة بكسل
+scripts/expected-pstates.txt  # لستة لقطات المرحلة

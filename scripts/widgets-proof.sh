@@ -90,6 +90,15 @@ dump() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sd
 # كل لقطة بتطبع الهاش اللي اتبنت منه في ركنها، من السكربت نفسه — عشان الصورة تبقى دليل قايم
 # بذاته مش محتاجة تقرير جنبها (ميوز، ١٨ ديسمبر). لو مفيش ImageMagick على الماكينة بنكتب ملف
 # الهاش جنب الصورة وبنقول في اللوج إن الطباعة ما حصلتش، بدل ما ندّعي إنها حصلت.
+# بصمة البكسلات لصورة: صورتين لنفس الشاشة = دليل واحد بإسمين، مهما اختلفت البايتات (الميتاداتا بتخلي
+# الـsha مختلف). لو ImageMagick مش موجود بنرجع لـsha256 ونقول في اللوج إن المقارنة بقت على البايتات —
+# مقارنة بتفشل في السكوت أسوأ من مقارنة ضعيفة معلنة.
+pixel_sig() { # pixel_sig <png>
+  if command -v identify >/dev/null 2>&1; then identify -format '%#' "$1" 2>/dev/null && return 0; fi
+  if command -v magick >/dev/null 2>&1; then magick identify -format '%#' "$1" 2>/dev/null && return 0; fi
+  log "pixel_sig: مفيش ImageMagick — المقارنة على بايتات الملف"
+  sha256sum "$1" 2>/dev/null | awk '{print $1}'
+}
 stamp() { # stamp <png>
   local f=$1 h=${GIT_SHA:-}
   [ -n "$h" ] || { log "stamp: مفيش GIT_SHA"; return 0; }
@@ -215,7 +224,9 @@ type_text() { # type_text <text> [tries] — ASCII only (input text cannot carry
       for (( i=0; i<40; i++ )); do adb shell input keyevent KEYCODE_DEL >/dev/null 2>&1 || true; done
       sleep 1
     fi
-    adb shell input text "$want" >/dev/null 2>&1 || true
+    # `input text` بيقرا المسافة كـ%s: الجملة اللي فيها مسافات («Bisco Misr Luxe Cocoa Biscuits»)
+    # كانت بتوصل ملزوقة أو ناقصة، والخانة تفضل فيها حاجة غير اللي كتبناه. التحقق تحت على النص الأصلي.
+    adb shell input text "${want// /%s}" >/dev/null 2>&1 || true
     sleep 2
     dump
     if field_text_any | grep -qxF "$want"; then log "typed: $want"; return 0; fi
@@ -2131,15 +2142,120 @@ if tapscroll "دليل المنتجات"; then
   sleep 4; dump
   crash_check "srcsheet open product"
   shot 123-product-sheet || true
-  # أيقونة المصادر في الهيدر
-  tapx "المصادر" >/dev/null 2>&1 || tapfirst 'المصادر' >/dev/null 2>&1 || log "srcsheet: أيقونة المصادر مش موجودة"
+  # أيقونة المصادر في الهيدر. `tapx`/`tapfirst` بيقروا `text` بس، والأيقونة شايلة الاسم في `content-desc`
+  # (SourcesIconButton) — فالتنقّل كان بيقول «الأيقونة مش موجودة» والرن يعدّي بلقطة تانية للشيت نفسه
+  # (رن 50608659943: الصورتين نفس البكسلات). `tap` بيقرا الاتنين.
+  tap "المصادر" >/dev/null 2>&1 || hard_fail "123-sources-sheet" "أيقونة المصادر مش في الشجرة — الشيت ما اتفتحش"
   sleep 4; dump
   crash_check "srcsheet open sources"
-  log "srcsheet: المصادر مفتوح؟ $(grep -c 'المصادر' /tmp/ui.xml || true) عقدة"
-  shot 123-sources-sheet || true
+  # شرط بعد الدوس: عنوان الشيت نفسه. «مفيش كراش» مش دليل على إن حاجة اتفتحت.
+  grep -qF "مصدر القرار" /tmp/ui.xml || grep -qF "مصدر الحكم" /tmp/ui.xml \
+    || hard_fail "123-sources-sheet" "دُسنا على المصادر والشيت مش مفتوح — مفيش سطر مصدر في الشجرة"
+  probe 123-sources-sheet 'مصدر القرار|مصدر الحكم' 20 || true
+  # صورتين لنفس الشاشة = دليل واحد بإسمين: بنقارن البكسلات مش البايتات.
+  sig_a=$(pixel_sig "$OUT/123-product-sheet.png")
+  sig_b=$(pixel_sig "$OUT/123-sources-sheet.png")
+  [ -n "$sig_a" ] && [ "$sig_a" = "$sig_b" ] \
+    && hard_fail "123-sources-sheet" "الصورة زي صورة الشيت بالبكسل — الشيت مش مفتوح"
 else
   hard_fail "123-sources-sheet" "دليل المنتجات مش اتفتح من الرئيسية"
 fi
+log "done"
+}
+
+# ============ حالات المنتج الأربع + شيت المصادر على قرار مسجّل (٢٠ ديسمبر) ============
+# مراجعة main: الشعار والحالات لازم يتشافوا على الشاشة، مش في التستات بس. العيّنات بتتقرا من **الملف
+# المشحون نفسه** (مش أسماء مكتوبة هنا): أول صف `reviewed`، أول `unlisted`، أول `listed` أساسه `decision`،
+# وأول `identity: brand`. البحث بالباركود لأن `matchesQuery` بيطابق `gtin` لما الرقم ٦ أرقام أو أكتر،
+# فأول نتيجة مضمونة. كل حالة: شرط نص في الشجرة + PNG على القرص (probe بيفشل بالاسم لو الـPNG مش موجود)،
+# وبعدها crash_check — والكراش فشل، مش نجاح.
+pstates_phase() {
+set_lang dark ar
+samples=$(python3 - <<'PYPS'
+import json
+rows = json.load(open('app/src/main/assets/data/products.json'))['items']
+def first(pred):
+    for r in rows:
+        if pred(r): return r
+    return None
+picks = {
+    'pv-reviewed': first(lambda r: r['classification'] == 'reviewed' and r.get('verdict') == 'no'
+                         and (r.get('gtin') or '').strip()),
+    'pv-unlisted': first(lambda r: r['classification'] == 'unlisted' and not (r.get('verdict') or '').strip()
+                         and (r.get('gtin') or '').strip()),
+    'pv-decision': first(lambda r: r['classification'] == 'listed' and r.get('verdict') == 'yes'
+                         and r.get('verdictBasis') == 'decision'
+                         and (r.get('gtin') or '').strip()
+                         and (r.get('source') or '').startswith('https://')),
+}
+# سجل العلامة مالوش باركود (المعرّف `name:...`)، فالبحث بالاسم اللاتيني الكامل — بس لازم يكون **فريد**:
+# لو الاسم بيطابق أكتر من صف، أول كارت في النتايج ممكن يبقى منتج تاني والسجل ما يتفتحش. بنختار أول سجل
+# علامة اسمه اللاتيني بيطابق صف واحد بس، وبالحروف والأرقام والمسافات (من غير & ورموز `input text` بتاكلها).
+def hay(r):
+    return ((r.get('nameEn') or '') + ' ' + (r.get('brand') or '') + ' ' + (r.get('name') or '')).lower()
+H = [hay(r) for r in rows]
+def unique_brand_query():
+    for r in rows:
+        if r.get('identity') != 'brand': continue
+        ne = (r.get('nameEn') or '').strip()
+        if not ne or any(c not in 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 ' for c in ne):
+            continue
+        toks = [t for t in ne.lower().split() if len(t) >= 3]
+        if not toks: continue
+        if sum(1 for h in H if all(t in h for t in toks)) == 1:
+            return r, ne
+    return None, None
+brand_row, brand_query = unique_brand_query()
+if brand_row is not None:
+    picks['pv-brand'] = brand_row
+for name, row in picks.items():
+    if row is None:
+        print(name + ' MISSING')
+        continue
+    query = brand_query if name == 'pv-brand' else (row.get('gtin') or '').strip()
+    print(name, query, row.get('classification'), row.get('verdict') or '-',
+          row.get('verdictBasis') or '-', (row.get('name') or '')[:40])
+PYPS
+)
+log "pstates samples:"; printf '%s\n' "$samples" | while read -r line; do log "  $line"; done
+# الاستعلام ممكن يكون جملة (سجل العلامة بيتكتب باسمه اللاتيني الكامل)، فبنطبع كل الحقول بعد الأول.
+query_for() { printf '%s\n' "$samples" | awk -v k="$1" '$1==k && $2!="MISSING"{ $1=""; sub(/^ /,""); print }'; }
+for state in pv-reviewed pv-unlisted pv-decision pv-brand; do
+  q=$(query_for "$state")
+  [ -n "${q:-}" ] || hard_fail "$state" "مفيش صف بالحالة دي في الملف المشحون — الحالة نفسها مش موجودة"
+  case "$state" in
+    pv-reviewed) want='مش في قائمة المقاطعة' ;;
+    pv-unlisted) want='المنتج ده مش في قوايم المقاطعة اللي بنتبعها' ;;
+    pv-decision) want='ده قرار مسجّل' ;;
+    pv-brand)    want='ده سجل على مستوى العلامة' ;;
+  esac
+  log "pstates $state: بحث بالباركود $q"
+  products_sheet "$state" "$q" "$want" || log "pstates $state: products_sheet رجع بفشل"
+  dump
+  grep -qE "$want" /tmp/ui.xml || hard_fail "$state" "الشيت مفتوح من غير الحالة دي: «$want» مش في الشجرة"
+  probe "$state" "$want" 20 || true
+  crash_check "pstates $state"
+done
+# شيت المصادر على منتج أساسه «قرار مسجّل»: لازم يبان سطر «مصدر القرار» والرابط اللي تحته.
+# بنعيد فتح المنتج نفسه — الشيت اللي فاضل مفتوح دلوقتي هو بتاع الحالة الأخيرة، مش بتاع القرار.
+q=$(query_for pv-decision)
+[ -n "${q:-}" ] || hard_fail "pv-decision-sources" "مفيش صف قرار مسجّل في الملف المشحون"
+products_sheet pv-decision-sources "$q" 'ده قرار مسجّل' || log "pv-decision-sources: products_sheet رجع بفشل"
+dump
+grep -qF "ده قرار مسجّل" /tmp/ui.xml \
+  || hard_fail "pv-decision-sources" "شيت المنتج مش مفتوح على صف القرار — مش هدوس على المصادر في العميان"
+tap "المصادر" >/dev/null 2>&1 || hard_fail "pv-decision-sources" "أيقونة المصادر مش في الشجرة"
+sleep 4; dump
+crash_check "pv-decision-sources"
+grep -qF "مصدر القرار" /tmp/ui.xml \
+  || hard_fail "pv-decision-sources" "شيت المصادر مش مفتوح، أو الرابط مش مسمّى بأساسه"
+grep -qE '[a-z0-9-]+\.(org|com|net|eg|info|gov)' /tmp/ui.xml \
+  || hard_fail "pv-decision-sources" "سطر الرابط مش في الشيت — الرابط نفسه مش ظاهر"
+probe pv-decision-sources 'مصدر القرار' 20 || true
+sig_a=$(pixel_sig "$OUT/pv-decision.png")
+sig_b=$(pixel_sig "$OUT/pv-decision-sources.png")
+[ -n "$sig_a" ] && [ "$sig_a" = "$sig_b" ] \
+  && hard_fail "pv-decision-sources" "الصورة زي صورة الشيت بالبكسل — شيت المصادر مش مفتوح"
 log "done"
 }
 
@@ -2618,6 +2734,7 @@ case "${PHASE:-all}" in
   pickhub) pickhub_phase ;;
   navaccount) navaccount_phase ;;
   srcsheet) srcsheet_phase ;;
+  pstates) pstates_phase ;;
   t32) t32_phase ;;
   *) day_phase; mushaf_phase; night_phase; english_phase; sheets_phase ;;
 esac
