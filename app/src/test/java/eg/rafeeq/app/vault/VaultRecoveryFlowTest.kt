@@ -107,6 +107,53 @@ class VaultRecoveryFlowTest {
     }
 
     @Test
+    fun `creating the lock enrolls recovery, so the button can appear`() {
+        val store = MemoryStore()
+        assertFalse("nothing enrolled before a lock exists", VaultRecoveryFlow.isOn(store))
+
+        VaultSetup.create(store, "123456", uid)
+
+        assertTrue("the lock carries a recovery wrap", VaultRecoveryFlow.isOn(store))
+        assertTrue("the account that made it can open the wrap", VaultRecoveryFlow.usableFor(store, uid))
+        assertFalse("another account cannot", VaultRecoveryFlow.usableFor(store, "uid-someone-else"))
+    }
+
+    @Test
+    fun `a lock made without an account is not enrolled`() {
+        val store = MemoryStore()
+        VaultSetup.create(store, "123456", null)
+        assertFalse("no account means no wrap, not a button that ends in WrongKey", VaultRecoveryFlow.isOn(store))
+    }
+
+    @Test
+    fun `a vault that predates enrollment gains it on the next unlock`() {
+        val store = MemoryStore()
+        val (key, meta) = vault("123456")
+        VaultLock(store).saveMeta(meta)
+        assertFalse("created before this existed: no wrap", VaultRecoveryFlow.isOn(store))
+
+        VaultRecoveryFlow.ensureEnrolled(store, key, uid)
+
+        assertTrue(VaultRecoveryFlow.usableFor(store, uid))
+    }
+
+    @Test
+    fun `recovery after creating the lock reopens the documents with a new pin`() {
+        val store = MemoryStore()
+        val docs = MemoryVaultDocuments()
+        val created = VaultSetup.create(store, "123456", uid)
+        docs.put(VaultCrypto.sealDoc(created.key, doc("d1", 1000L, "passport")))
+
+        val wrap = VaultRecoveryFlow.readWrap(store)
+        assertTrue("creating the lock wrote the wrap recovery needs", wrap != null)
+        assertEquals(VaultRecoveryFlow.Outcome.Done(1), VaultRecoveryFlow.recover(store, docs, wrap!!, uid, "987654"))
+
+        val opened = VaultCrypto.open("987654", VaultLock(store).meta()!!)
+        assertTrue(opened is VaultCrypto.VaultOpen.Open)
+        assertEquals("passport", VaultCrypto.unsealDoc((opened as VaultCrypto.VaultOpen.Open).key, docs.list()[0])["title"])
+    }
+
+    @Test
     fun `a wrong account changes nothing`() {
         val store = MemoryStore()
         val docs = MemoryVaultDocuments()

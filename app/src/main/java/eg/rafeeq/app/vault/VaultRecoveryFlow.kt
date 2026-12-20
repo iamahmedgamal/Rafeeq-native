@@ -59,6 +59,30 @@ object VaultRecoveryFlow {
         data class Refused(val reason: String) : Outcome
     }
 
+    /**
+     * Enrolls this device the moment its vault key exists, with the signed-in account as the second key.
+     *
+     * A person with no account is not enrolled: the wrap is opened by an account, and a wrap nothing can open
+     * would put a «نسيت الرقم السري؟» button on the screen that ends in [Outcome.WrongKey].
+     */
+    fun enroll(store: KeyValueStore, vaultKey: SecretKey, uid: String?) {
+        if (uid.isNullOrBlank()) return
+        prepare(store, vaultKey, source, uid)
+    }
+
+    /**
+     * Enrolls on unlock when this device is not enrolled, or when the wrap it holds belongs to another account.
+     *
+     * A vault created before enrollment existed has no wrap, and without this the only way to get recovery
+     * would be to delete the vault and build it again. One unwrap attempt, only on unlock, only when the key
+     * is already in hand.
+     */
+    fun ensureEnrolled(store: KeyValueStore, vaultKey: SecretKey, uid: String?) {
+        if (uid.isNullOrBlank()) return
+        if (isOn(store) && usableFor(store, uid)) return
+        prepare(store, vaultKey, source, uid)
+    }
+
     /** The wrap stored on this device, or null when there is none (or it is malformed). */
     fun readWrap(store: KeyValueStore): RecoveryWrap? = RecoveryWrap.parse(store.get(KEY_WRAP))
 

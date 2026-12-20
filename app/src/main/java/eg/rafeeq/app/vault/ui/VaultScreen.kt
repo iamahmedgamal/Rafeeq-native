@@ -38,6 +38,8 @@ import eg.rafeeq.app.vault.VaultCrypto
 import eg.rafeeq.app.vault.VaultDocuments
 import eg.rafeeq.app.vault.VaultDocumentsUnreadableException
 import eg.rafeeq.app.vault.VaultLock
+import eg.rafeeq.app.vault.VaultRecoveryFlow
+import eg.rafeeq.app.vault.VaultSetup
 import eg.rafeeq.app.vault.VaultPdf
 import eg.rafeeq.app.vault.VaultRestore
 import eg.rafeeq.app.worship.WorshipDateFormat
@@ -223,10 +225,10 @@ fun VaultScreen(
                         VaultChrome.tr(VaultChrome.tr("المستند بيتحفظ على جهازك مشفّر بالرقم السري ده، ومش بيترفع على سيرفرات رفيق إلا لو فعّلت النسخة السحابية المشفّرة بنفسك. من غير الرقم السري مفيش مستند بيتحفظ في الخزنة."))
                     )
                     // The two questions the review said the paragraph has to answer (19 Dec): where it is kept (above)
-                    // and what happens if the phone is lost or the PIN is forgotten. No promise the app cannot keep:
-                    // the PIN is not recoverable, and the encrypted backup is the only way back.
+                    // and what happens if the PIN is forgotten. The answer changed on 21 Dec: creating the lock
+                    // enrolls recovery, so the way back is the account, not only the encrypted backup.
                     MutedText(
-                        VaultChrome.tr(VaultChrome.tr("لو نسيت الرقم السري أو ضاع الموبايل، مفيش طريقة نفتح المستندات: رفيق مش بيحتفظ بالرقم ومش بيقدر يستعيده. الطريق الوحيد للرجوع هو النسخة الاحتياطية المشفّرة لو كنت فعّلتها، وبتتفتح بنفس الرقم السري اللي انت حافظ عليه."))
+                        VaultChrome.tr("لو نسيت الرقم السري، تقدر ترجّعه بحسابك من «نسيت الرقم السري؟» تحت وبتختار رقم جديد — وده محتاج تكون داخل بحساب جوجل.")
                     )
                     MutedText(VaultChrome.tr("عيّن رقم سري للخزنة"))
                     OutlinedTextField(
@@ -260,11 +262,11 @@ fun VaultScreen(
                             error = VaultChrome.tr("اختر رقم سري من 6 أرقام على الأقل")
                         } else {
                             try {
-                                val created = VaultCrypto.createVaultMeta(pin)
-                                lock.saveMeta(created.second)
-                                lock.saveAttempts(0, 0)
-                                meta = created.second
-                                key = created.first
+                                // One call: the lock and its recovery enrollment are the same step, so a lock
+                                // can no longer exist with no way back into it.
+                                val created = VaultSetup.create(services.store, pin, services.auth.user?.uid)
+                                meta = created.meta
+                                key = created.key
                                 unlocked = true
                                 confirmation = ""
                                 pin = ""
@@ -300,6 +302,9 @@ fun VaultScreen(
                             when (val opened = VaultCrypto.open(pin, current)) {
                                 is VaultCrypto.VaultOpen.Open -> {
                                     lock.saveAttempts(0, 0)
+                                    // A vault built before recovery was enrolled gets it here, on the first
+                                    // unlock after the update, while the key is in hand.
+                                    VaultRecoveryFlow.ensureEnrolled(services.store, opened.key, services.auth.user?.uid)
                                     key = opened.key
                                     unlocked = true
                                     pin = ""
