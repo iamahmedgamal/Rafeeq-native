@@ -83,8 +83,12 @@ fun MetroSchematic(
             if (stations.isEmpty()) return@forEach
 
             Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(10.dp).clip(CircleShape).background(colour))
+                // Review, 20 Dec (item 5): a two-line title left the dot centred between the two lines, so
+                // «الخط الثالث (عدلي منصور - روض الفرج / جامعة القاهرة)» carried a dot hanging in the gap. The
+                // dot is pinned to the FIRST line: 3dp down plus its own 5dp radius centres it on the 16sp
+                // line box's middle, and it stays there however far the title wraps.
+                Row(verticalAlignment = Alignment.Top) {
+                    Box(Modifier.padding(top = 3.dp).size(10.dp).clip(CircleShape).background(colour))
                     Spacer(Modifier.width(6.dp))
                     Text(
                         name,

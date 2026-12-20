@@ -131,8 +131,25 @@ private const val RECENT_KEY = "rfq_metro_recent"
                 androidx.compose.material3.Checkbox(includeLine4, null); Body(TransitServicesChrome.tr("تضمين محطات الخط الرابع (قيد التنفيذ: حدائق الأشجار - الهرم - الفسطاط)"), modifier = Modifier.weight(1f))
             }
         }
-        androidx.compose.foundation.layout.FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            listOf("calc" to TransitServicesChrome.tr("احسب تكلفة مشوارك"), "subs" to TransitServicesChrome.tr("باقات المترو"), "timeline" to TransitServicesChrome.tr("مسار الخطوط"), "map" to TransitServicesChrome.tr("خريطة المترو")).forEach { (k, l) -> TChip(l, panel == k) { panel = if (panel == k) null else k } }
+        // Review, 20 Dec (item 13, still open until now): the four panel chips sized themselves to their own
+        // text, so the rows measured 105/163 and 111/115 and the block read as broken. Two rows of two equal
+        // columns instead: every chip is half the width minus the gap, whatever its label.
+        run {
+            val defs = listOf(
+                "calc" to TransitServicesChrome.tr("احسب تكلفة مشوارك"),
+                "subs" to TransitServicesChrome.tr("باقات المترو"),
+                "timeline" to TransitServicesChrome.tr("مسار الخطوط"),
+                "map" to TransitServicesChrome.tr("خريطة المترو"),
+            )
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf(defs.subList(0, 2), defs.subList(2, 4)).forEach { pair ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        pair.forEach { (k, l) ->
+                            TChip(l, panel == k, modifier = Modifier.weight(1f)) { panel = if (panel == k) null else k }
+                        }
+                    }
+                }
+            }
         }
         // «احسب تكلفة مشوارك» with no route chosen used to toggle a panel
         // that never appeared — a dead button. It now says what to do first.
@@ -183,9 +200,10 @@ private const val RECENT_KEY = "rfq_metro_recent"
             // second view in the same panel, because it shows the real geography that a diagram cannot.
             var mapView by rememberSaveable { mutableStateOf("schematic") }
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    TChip(TransitServicesChrome.tr("رسم تخطيطي"), mapView == "schematic") { mapView = "schematic" }
-                    TChip(TransitServicesChrome.tr("الصورة"), mapView == "artwork") { mapView = "artwork" }
+                // Same rule inside the map panel: two equal columns, not two chips sized by their labels.
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    TChip(TransitServicesChrome.tr("رسم تخطيطي"), mapView == "schematic", modifier = Modifier.weight(1f)) { mapView = "schematic" }
+                    TChip(TransitServicesChrome.tr("الصورة"), mapView == "artwork", modifier = Modifier.weight(1f)) { mapView = "artwork" }
                 }
                 if (mapView == "schematic") {
                     MetroSchematic(repo = repo, includeLine4 = includeLine4)

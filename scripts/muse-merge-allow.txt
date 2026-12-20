@@ -618,3 +618,5 @@ app/src/main/java/eg/rafeeq/app/transit/ui/TransitUi.kt  # money() مشتركة 
 app/src/main/java/eg/rafeeq/app/transit/ui/TripPlannerTab.kt  # السعر عبر money() زي كارت الأتوبيس
 app/src/main/java/eg/rafeeq/app/transit/ui/EnrDatedSamples.kt  # بيستخدم money() المشتركة
 app/src/test/java/eg/rafeeq/app/transit/DataDigitsTest.kt  # تثبيت قاعدة الأرقام على الداتا
+app/src/main/java/eg/rafeeq/app/transit/ui/MetroSchematic.kt  # النقطة متثبتة على أول سطر مهما لف العنوان
+app/src/main/java/eg/rafeeq/app/transit/ui/MetroTab.kt  # شرايح بعمودين متساويين (بند ١٣)
