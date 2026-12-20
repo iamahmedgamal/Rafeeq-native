@@ -48,7 +48,7 @@ class TransportPricesTest {
             "2026-12-19":{"travelDate":"2026-12-19","fetchedAt":"2026-12-18","rows":150,
               "files":[{"name":"train-1219-01.json","rows":150,"sha256":"DD"}]}}},
           "travelDateBuses":"2026-12-20","fetchedAtBuses":"2026-12-20",
-          "travelDate":"2026-12-20","fetchedAt":"2026-12-20"},
+          "travelDate":"2026-12-19","fetchedAt":"2026-12-18"},
          "buses":{"origins":[],"total":0},
          "trains":{"origins":[{"origin":"القاهرة","file":"train-1219-01.json","rows":150}],"total":150}}
         """.trimIndent()
@@ -91,7 +91,7 @@ class TransportPricesTest {
             val set = index.trainSet(date)!!
             assertEquals("$date file count", 39, set.files.size)
             assertEquals("$date rows", set.rows, set.files.sumOf { it.rows })
-            assertTrue("$date complete", set.complete)
+            assertTrue("$date complete: rows=${set.rows} listed=${set.files.sumOf { it.rows }} gap=${set.rowGap}", set.complete)
             assertTrue("$date names are the published ones", set.files.all { it.file.endsWith(".json") })
         }
     }
