@@ -22,6 +22,58 @@ TRAIN_URL = "https://rafeeq-eg.pages.dev/data/transportPrices/train/"
 TRAIN_DIR = pathlib.Path("app/src/main/assets/data/transportPrices/train")
 
 
+def refresh_notes(local: dict) -> list[str]:
+    """Write the index's own description from the sets it carries (main, 20 Dec).
+
+    Three notes were hand-written and kept describing days the bundle no longer held: dateScope said seven bus
+    dates, dateNote said seven sets, and busSetsNote said 07/08/09/12 were still in the bundle while their files
+    were gone from disk. A sentence that describes a state is worse than a wrong number, so the sentences are
+    generated here: a day that leaves the bundle leaves the sentence with it.
+    """
+    buses = (local.get("buses") or {}).get("sets") or {}
+    trains = (((local.get("meta") or {}).get("sets") or {}).get("trainsByDate")) or {}
+    bus_days = sorted(d for d, v in buses.items() if isinstance(v, dict))
+    train_days = sorted(d for d, v in trains.items() if isinstance(v, dict))
+    meta = local.setdefault("meta", {})
+    before = {k: meta.get(k) for k in ("dateScope", "dateNote", "busSetsNote", "trainsSetsNote")}
+
+    def listed(days: list[str]) -> str:
+        return ", ".join(days) if days else "none"
+
+    meta["dateScope"] = (
+        f"This file holds one bus set per travel date ({listed(bus_days)}) and one train set per travel date "
+        f"({listed(train_days)}). A day that has passed is removed with its chunk files: a past day cannot be read "
+        "whole, so it is not published. The picker selects the day and the default is today when the index holds "
+        "today, otherwise the newest complete day."
+    )
+    meta["dateNote"] = (
+        f"مجموعة أتوبيسات لكل يوم سفر ({listed(bus_days)}) ومجموعة قطارات لكل يوم سفر ({listed(train_days)}). "
+        "أي يوم بيعدّي بيتشال مع ملفاته: اليوم اللي فات مش بيتقري كامل، فمش بيتنشر. القائمة بتختار اليوم، "
+        "والافتراضي النهاردة لما يكون في الملف، وإلا أقرب يوم كامل."
+    )
+
+    def day_lines(sets: dict, days: list[str], kind: str) -> str:
+        out = []
+        for d in days:
+            s = sets[d]
+            origins = [o for o in (s.get("origins") or s.get("files") or []) if isinstance(o, dict)]
+            rows = int(s.get("total") or s.get("rows") or 0)
+            verdict = s.get("complete")
+            verdict_ar = "كاملة" if verdict is True else ("غير كاملة" if verdict is False else "من غير حكم")
+            out.append(f"{d}: {rows:,} صفًّا على {len(origins)} ملف، {verdict_ar}")
+        return " · ".join(out) if out else "مفيش أيام"
+
+    meta["busSetsNote"] = (
+        f"الأتوبيسات {len(bus_days)} مجموعة، واحدة لكل يوم سفر. {day_lines(buses, bus_days, 'bus')}. "
+        "كل يوم محمول ملفاته موجودة على الديسك ومجموع صفوفه مطابق للموعود، وأي يوم مش في الملف مش في الباندل."
+    )
+    meta["trainsSetsNote"] = (
+        f"القطارات {len(train_days)} مجموعة، واحدة لكل يوم سفر. {day_lines(trains, train_days, 'train')}. "
+        "كل ملف قطار بيتحقق من بصمة sha256 المنشورة قبل ما يتقبل."
+    )
+    after = {k: meta.get(k) for k in ("dateScope", "dateNote", "busSetsNote", "trainsSetsNote")}
+    return [f"meta.{k}" for k in after if after[k] != before[k]]
+
 def fetch_train_chunk(name: str, rows: int, sha: str, check: bool) -> str:
     """Make sure one train chunk is in the bundle and is the bytes the index describes.
 
@@ -173,6 +225,20 @@ def main() -> int:
             local["trains"] = live_trains
             changed.append(f"trains list ({live_trains.get('total')} rows, {len(live_origins)} files)")
 
+    # Every other note in `meta` is the publisher's own text about the reads it published, so it comes across with
+    # them: a hand-written copy is a sentence that can describe a state the file no longer has (main, 20 Dec - the
+    # third time a note, a digest or a flag described something other than what it described). The four summary
+    # notes are then rewritten from the sets below.
+    generated_notes = {"dateScope", "dateNote", "busSetsNote", "trainsSetsNote"}
+    published_meta = {k: v for k, v in (live.get("meta") or {}).items() if k not in generated_notes}
+    local_meta_now = {k: v for k, v in (local.get("meta") or {}).items() if k not in generated_notes}
+    if local_meta_now != published_meta:
+        merged = json.loads(json.dumps(live.get("meta") or {}))
+        for key in generated_notes:  # regenerated below from the sets this file carries
+            merged.pop(key, None)
+        local["meta"] = {**(local.get("meta") or {}), **merged}
+        changed.append("meta (as published)")
+
     # The legacy scalar pair (meta.travelDateBuses / fetchedAtBuses / travelDateTrains / fetchedAtTrains) is the
     # fallback the reader uses only when a file carries no sets — but it ships, so it says what the sets say. On
     # 20 Dec the bundled copy still named 9 December for trains after every train day had moved.
@@ -311,6 +377,16 @@ def main() -> int:
             for name in train_orphans:
                 (TRAIN_DIR / name).unlink()
             changed.append(f"{len(train_orphans)} orphan train chunk(s) removed")
+
+    generated = {"dateScope", "dateNote", "busSetsNote", "trainsSetsNote"}
+    for key in set(local.get("meta") or {}) | set(live.get("meta") or {}):
+        if key in generated:
+            continue
+        if (local.get("meta") or {}).get(key) != (live.get("meta") or {}).get(key):
+            problems.append(f"meta.{key}: differs from the published index")
+
+    for name in refresh_notes(local):
+        changed.append(name)
 
     for p in problems:
         print("sync: MISMATCH", p)
