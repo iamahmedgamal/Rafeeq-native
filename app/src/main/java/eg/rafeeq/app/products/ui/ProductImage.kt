@@ -104,12 +104,15 @@ fun ProductImage(product: Product, size: Dp = 56.dp) {
     ) {
         val shown = bitmap
         if (shown != null) {
-            // Fill the box: Fit left a wide photo as a thin band inside a 72dp square - 60% of the tile was
-            // empty white, and the product read as missing rather than small (review, 20 Dec).
+            // A brand mark is drawn WHOLE, never cropped: the marks are wordmarks (Abu Auf, Juhayna) and Crop cut
+            // the first letters off inside the square (screenshot on 0955cced: the tile read «auf»). A product
+            // photo still fills the box - Fit left a wide photo as a thin band and the product read as missing
+            // (review, 20 Dec).
+            val brandMark = ProductImageLogic.bundledBrandLogoPath(product.imageUrl) != null
             Image(
                 shown.asImageBitmap(), contentDescription = null,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier.fillMaxSize(),
+                contentScale = if (brandMark) ContentScale.Fit else ContentScale.Crop,
+                modifier = Modifier.fillMaxSize().then(if (brandMark) Modifier.padding(size * 0.14f) else Modifier),
             )
         } else {
             Text(

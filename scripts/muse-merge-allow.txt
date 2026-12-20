@@ -891,3 +891,4 @@ app/src/main/java/eg/rafeeq/trains/TrainsScreens.kt  # شيل زر «حدد من
 app/src/test/java/eg/rafeeq/app/products/ProductImageLogicTest.kt  # الفحص اتحوّل من صور المنتج (اتشالت بقرار main) للوجوهات — نفس القاعدة: مفيش ملف يتيم ومفيش مرجع مقطوع
 app/src/main/java/eg/rafeeq/app/services/ui/ServicesScreen.kt  # شيل سطر بيعيد عنوان «قائمة الأوراق» ويشرح تشيك بوكس واضح
 app/src/main/java/eg/rafeeq/app/transit/ui/TransitScreen.kt  # شيل سبب داخلي (إعدادات الخادم) من حالة «افحص خط» — المستخدم مش عنده فعل
+app/src/main/java/eg/rafeeq/app/products/ui/ProductImage.kt  # اللوجو يترسم كامل (Fit + هامش) — Crop كان بيقص حروف الوردمارك زي «auf»
