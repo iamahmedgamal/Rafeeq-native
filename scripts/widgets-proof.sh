@@ -2038,6 +2038,40 @@ PYPICK
 done
 log "done"
 }
+# ============ منتقي محطة الهَب: بيطبّق الاختيار ولا لأ؟ (٢٠ ديسمبر) ============
+# لفة الذاكرة على الهَب جرّبت ٧ مرات والحقل فضل «اختار محطة». المنتقي اللي d1b أثبته هو
+# StationPickerRow في تاب القطارات — ده منتقي تاني خالص (BusPlacePickerRow)، وإثبات واحد مش
+# بيثبت التاني. هنا بنفتح منتقي الهَب ونضغط الصف بنصه بالظبط («أبوتشت»)، مش بإحداثيات من الـdump:
+# قايمة الهَب بتتفتح جوّه الصفحة مش في ورقة، فتختة إحداثيات من الـdump بتضرب الـscrim أو الصف الغلط.
+hub_field() {
+  python3 - /tmp/ui.xml <<'PYHUB'
+import sys, xml.etree.ElementTree as ET
+try: root = ET.parse(sys.argv[1]).getroot()
+except Exception: raise SystemExit(0)
+texts = [(n.get('text') or '').strip() for n in root.iter('node')]
+for i, t in enumerate(texts):
+    if t == 'من' and i + 1 < len(texts) and texts[i + 1]:
+        print(texts[i + 1]); break
+PYHUB
+}
+pickhub_phase() {
+set_lang dark ar
+restart_home
+navtab transit
+sleep 3; clear_overlays || true
+dump
+log "pickhub: field before «$(hub_field)»"
+tap "اختار محطة" >/dev/null 2>&1 || true
+sleep 3; dump
+log "pickhub: rows named أبوتشت in the tree: $(grep -c 'أبوتشت' /tmp/ui.xml || true)"
+shot 121-hub-picker-open || true
+tapfirst '^أبوتشت' >/dev/null 2>&1 || tap 'أبوتشت' >/dev/null 2>&1 || log "pickhub: الصف مش موجود في الشجرة"
+sleep 3; dump
+log "pickhub: field after «$(hub_field)»"
+log "pickhub: list still open? $(grep -c 'ابحث' /tmp/ui.xml || true) search-hint nodes"
+shot 121-hub-picker-picked || true
+log "done"
+}
 # ============ ١٣) مواقف الجمهورية (١٩ ديسمبر) ============
 # ٣٣٨ موقف من GTFS المنشور. اللقطة بتفتح قايمة المواقف وتدوس أول موقف، فاللي بيتشوف هو الكارت
 # نفسه: الاسم والمدينة والخطوط والمصدر.
@@ -2418,6 +2452,7 @@ case "${PHASE:-all}" in
   m2) metro_phase ;;
   e2) e2_phase ;;
   x36) x36_phase ;;
+  pickhub) pickhub_phase ;;
   t32) t32_phase ;;
   *) day_phase; mushaf_phase; night_phase; english_phase; sheets_phase ;;
 esac
