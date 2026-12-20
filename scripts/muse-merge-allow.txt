@@ -758,3 +758,4 @@ app/src/test/java/eg/rafeeq/app/products/ProductSheetLogicTest.kt  # تستات 
 .github/workflows/screens.yml  # مرحلة pstates جديدة: أربع حالات منتج بلقطات، وكل شرط بيفشل بالاسم
 scripts/widgets-proof.sh  # pstates + إصلاح srcsheet (الأيقونة في content-desc) + شرط بعد كل دوس بالإحداثيات + بصمة بكسل
 scripts/expected-pstates.txt  # لستة لقطات المرحلة
+app/src/test/java/eg/rafeeq/app/services/ServiceOnlineDataTest.kt  # بوابة على جدول «أونلاين/زيارة» المشحون: كل شارة بتشاور على خدمة موجودة، والحالة اللي مش بترسم موجودة
