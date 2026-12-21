@@ -368,7 +368,9 @@ fun TrainDayChips(
 @Composable
 fun TrainCountRow(count: Int, date: LocalDate, onClick: (() -> Unit)? = null) {
     val p = LocalRafeeq.current
-    val day = eg.rafeeq.app.transit.DateFormat.travelDay(date, LocalDate.now(CAIRO_ZONE))
+    // The date itself, not the relative word: the day chips above already say «النهاردة» / «بكرة», and the line
+    // read «18 قطارًا · النهارده» (main, 21 Dec 2026 — shot 70).
+    val day = eg.rafeeq.app.transit.DateFormat.travelDayShort(date)
     val trains = TransitServicesChrome.tr(
         when (count) {
             0 -> "مفيش قطارات"
