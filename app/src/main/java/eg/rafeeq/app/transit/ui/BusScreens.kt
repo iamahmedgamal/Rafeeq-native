@@ -801,7 +801,11 @@ private fun BusOperatorGroupSection(
                     when {
                         state.trips.isEmpty() -> RfCard {
                             Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
-                                BusMuted(TransitServicesChrome.tr("مفيش رحلات للخط ده في اليوم ده حسب الشركة — ده مش معناه إن الخط موقوف."))
+                                // The kit's empty state carries the sentence; the company link stays the action
+                                // under it, because that is the only way forward from an empty board.
+                                eg.rafeeq.app.ui.kit.EmptyState(
+                                    TransitServicesChrome.tr("مفيش رحلات للخط ده في اليوم ده حسب الشركة — ده مش معناه إن الخط موقوف."),
+                                )
                                 RfButtonSecondary(
                                     text = TransitServicesChrome.tr("احجز من موقع الشركة ↗"),
                                     onClick = { uri.openUri(state.bookUrl) },
