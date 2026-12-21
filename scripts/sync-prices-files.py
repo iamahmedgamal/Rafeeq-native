@@ -116,36 +116,52 @@ def fetch_train_chunk(name: str, rows: int, sha: str, check: bool) -> str:
     return ""
 
 
-def fetch_chunk(name: str, rows: int, check: bool) -> str:
-    """Make sure one origin chunk is in the bundle and holds the rows the index promises.
+def fetch_chunk(name: str, rows: int, sha: str, check: bool) -> str:
+    """Make sure one origin chunk is in the bundle and is the bytes the index describes.
 
     A day the index carries but whose chunks are missing is worse than a day it does not carry: the picker
     offers it and the screen opens on nothing. So a new day is only kept when every one of its origin files is
     here and adds up — the gate the batch applies to the index, applied to the bytes it points at.
+
+    The published digest is the authority, and the bytes are stored exactly as the host served them. A chunk
+    written back from parsed JSON has different bytes (spacing, ordering), so the file no longer matches the
+    sha256 the index promises even though every row is there — 96 of 200 bus chunks were in exactly that state
+    on 21 December, and a row count could not see it.
     """
     target = BUS_DIR / name
     if target.exists():
-        try:
-            got = len(json.loads(target.read_text(encoding="utf-8")))
-        except Exception as e:  # noqa: BLE001 - any unreadable chunk is a problem to report, not to crash on
-            return f"{name}: bundled chunk is unreadable ({e})"
-        if got != rows:
-            return f"{name}: bundled chunk holds {got} rows, the index promises {rows}"
-        return ""
+        data = target.read_bytes()
+        if sha and hashlib.sha256(data).hexdigest().lower() != sha.lower():
+            if check:
+                return f"{name}: bundled bytes do not match the published digest"
+            # fall through to the download below: the published digest is the authority
+        else:
+            try:
+                got = len(json.loads(data.decode("utf-8")))
+            except Exception as e:  # noqa: BLE001 - any unreadable chunk is a problem to report, not to crash on
+                return f"{name}: bundled chunk is unreadable ({e})"
+            if got != rows:
+                return f"{name}: bundled chunk holds {got} rows, the index promises {rows}"
+            return ""
     if check:
         return f"{name}: not in the bundle (this run would download it)"
     req = urllib.request.Request(BUS_URL + name, headers={"User-Agent": "rafeeq-price-sync/1"})
     try:
         with urllib.request.urlopen(req, timeout=60) as r:
-            data = json.load(r)
+            data = r.read()
     except Exception as e:  # noqa: BLE001
         return f"{name}: download failed ({e})"
-    if not isinstance(data, list):
-        return f"{name}: the host did not answer with a row list"
-    if len(data) != rows:
-        return f"{name}: the host file holds {len(data)} rows, the index promises {rows}"
-    target.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    if sha and hashlib.sha256(data).hexdigest().lower() != sha.lower():
+        return f"{name}: the host file does not match the published digest"
+    try:
+        got = len(json.loads(data.decode("utf-8")))
+    except Exception as e:  # noqa: BLE001
+        return f"{name}: the host file is unreadable ({e})"
+    if got != rows:
+        return f"{name}: the host file holds {got} rows, the index promises {rows}"
+    target.write_bytes(data)
     return ""
+
 
 def main() -> int:
     args = sys.argv[1:]
@@ -289,7 +305,7 @@ def main() -> int:
             continue
         # A day the index carries but whose chunks are missing is worse than a day it does not carry: the picker
         # offers it and the screen opens on nothing. Every origin file has to be here and hold its promised rows.
-        bad = [c for c in (fetch_chunk(str(o["file"]), int(o["rows"]), check) for o in origins) if c]
+        bad = [c for c in (fetch_chunk(str(o["file"]), int(o["rows"]), str(o.get("sha256") or ""), check) for o in origins) if c]
         if bad:
             problems.extend(f"bus {date}: not carried - {c}" for c in bad)
             continue

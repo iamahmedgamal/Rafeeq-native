@@ -13,11 +13,12 @@
   "serviceClass": "gomini",
   "earliestDeparture": "14:00",
   "priceTravelDate": "2026-12-21",
-  "priceFetchedAt": "2026-12-20T00:13:15.449Z",
+  "priceFetchedAt": "2026-12-20",
   "sourceUrl": "https://go-bus.com/api/getTrips?from=85&to=64&tripDate=21/12/2026",
   "startFrom": 390,
   "departureCount": 3,
-  "seatsAvailable": 12
+  "seatsAvailable": 12,
+  "priceFetchedAtIso": "2026-12-20T00:13:15.449Z"
  },
  {
   "id": "gobus-85-145-2026-12-21-GoMini",
@@ -33,11 +34,12 @@
   "serviceClass": "gomini",
   "earliestDeparture": "14:00",
   "priceTravelDate": "2026-12-21",
-  "priceFetchedAt": "2026-12-20T00:13:15.449Z",
+  "priceFetchedAt": "2026-12-20",
   "sourceUrl": "https://go-bus.com/api/getTrips?from=85&to=145&tripDate=21/12/2026",
   "startFrom": 405,
   "departureCount": 3,
-  "seatsAvailable": 12
+  "seatsAvailable": 12,
+  "priceFetchedAtIso": "2026-12-20T00:13:15.449Z"
  },
  {
   "id": "gobus-85-146-2026-12-21-GoMini",
@@ -53,11 +55,12 @@
   "serviceClass": "gomini",
   "earliestDeparture": "00:15",
   "priceTravelDate": "2026-12-21",
-  "priceFetchedAt": "2026-12-20T00:13:15.449Z",
+  "priceFetchedAt": "2026-12-20",
   "sourceUrl": "https://go-bus.com/api/getTrips?from=85&to=146&tripDate=21/12/2026",
   "startFrom": 390,
   "departureCount": 2,
-  "seatsAvailable": 10
+  "seatsAvailable": 10,
+  "priceFetchedAtIso": "2026-12-20T00:13:15.449Z"
  },
  {
   "id": "gobus-85-146-2026-12-21-GoMini",
@@ -73,11 +76,12 @@
   "serviceClass": "gomini",
   "earliestDeparture": "01:15",
   "priceTravelDate": "2026-12-21",
-  "priceFetchedAt": "2026-12-20T00:13:15.449Z",
+  "priceFetchedAt": "2026-12-20",
   "sourceUrl": "https://go-bus.com/api/getTrips?from=85&to=146&tripDate=21/12/2026",
   "startFrom": 440,
   "departureCount": 5,
-  "seatsAvailable": 12
+  "seatsAvailable": 12,
+  "priceFetchedAtIso": "2026-12-20T00:13:15.449Z"
  },
  {
   "id": "gobus-85-146-2026-12-21-GoMini-Tawfeer",
@@ -93,11 +97,12 @@
   "serviceClass": "gomini-tawfeer",
   "earliestDeparture": "09:00",
   "priceTravelDate": "2026-12-21",
-  "priceFetchedAt": "2026-12-20T00:13:15.449Z",
+  "priceFetchedAt": "2026-12-20",
   "sourceUrl": "https://go-bus.com/api/getTrips?from=85&to=146&tripDate=21/12/2026",
   "startFrom": 440,
   "departureCount": 1,
-  "seatsAvailable": 14
+  "seatsAvailable": 14,
+  "priceFetchedAtIso": "2026-12-20T00:13:15.449Z"
  },
  {
   "id": "gobus-85-378-2026-12-21-GoMini",
@@ -113,10 +118,11 @@
   "serviceClass": "gomini",
   "earliestDeparture": "09:00",
   "priceTravelDate": "2026-12-21",
-  "priceFetchedAt": "2026-12-20T00:13:15.449Z",
+  "priceFetchedAt": "2026-12-20",
   "sourceUrl": "https://go-bus.com/api/getTrips?from=85&to=378&tripDate=21/12/2026",
   "startFrom": 330,
   "departureCount": 3,
-  "seatsAvailable": 13
+  "seatsAvailable": 13,
+  "priceFetchedAtIso": "2026-12-20T00:13:15.449Z"
  }
 ]
