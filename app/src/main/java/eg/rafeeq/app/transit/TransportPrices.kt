@@ -127,6 +127,27 @@ object TransportPrices {
         /** The dates one kind may claim. Trains never fall back to the bus pair. */
         fun datesFor(kind: String): Dates = if (kind == "train") trainsDates else busesDates
 
+        /**
+         * The day a panel may put in its own title.
+         *
+         * Same as [datesFor] except for trains, and only when the index carries today as a complete set. The
+         * published `dateScope` promises «the default is today when the index holds today», and the index does hold
+         * today for trains — yet the trains panel titled itself with the newest complete day, so one app showed the
+         * bus panel on 21 December and the trains panel on 22, with the published sentence describing neither.
+         *
+         * [datesFor] deliberately stays as published: the price batch names its chunk files from it
+         * (`TransportPriceBatch.originFor`), and a flat list naming 22's files must not be looked up as 21's.
+         */
+        fun panelDatesFor(kind: String): Dates = if (kind == "train") todayTrainDates ?: trainsDates else busesDates
+
+        /** Today's train set as dates, when the index publishes today as a complete set; null otherwise. */
+        private val todayTrainDates: Dates? = runCatching {
+            val today = java.time.LocalDate.now().toString()
+            trainSets.firstOrNull { it.date == today && it.complete == true }?.let { set ->
+                Dates(set.travelDate.ifEmpty { set.date }, set.fetchedAt, set.fetchedFrom, set.fetchedTo)
+            }
+        }.getOrNull()
+
         /** The travel dates the bus picker offers, in the index's own order. */
         fun busDates(): List<String> = busSets.map { it.date }
 
