@@ -150,7 +150,15 @@ fun AppHost(
         Scaffold(containerColor = MaterialTheme.colorScheme.background, bottomBar = {
             if (!mushafReaderOpen) RafeeqTabBar(legacyTabs(disabledIds), selected = if (cur.tab in NavState.TABS) cur.tab else nav.stack.firstOrNull { it.tab in NavState.TABS && it.tab != "home" }?.tab ?: "home", onSelect = { nav.open(it) })
         }) { pad ->
-            Box(Modifier.padding(pad).fillMaxSize().nestedScroll(askScrollConnection).background(MaterialTheme.colorScheme.background)) {
+            // The floating «اسأل رفيق» button reserves its band once, here, for every screen (Ahmed, 22 Dec:
+            // «الحجز يبقى على مستوى الـAppHost مش على كل شاشة لوحدها»). Its top edge sits
+            // FAB_BOTTOM_OFFSET + FAB_TOUCH - TAB_BAR above the tab bar, so the content viewport ends there and
+            // no scroller can carry a row under the button. Per-screen reserves stay as they are; this is the
+            // guarantee that holds even on a screen nobody remembered to pad.
+            val fabBandDp = (eg.rafeeq.app.ui.EdgeClearance.FAB_BOTTOM_OFFSET_DP
+                + eg.rafeeq.app.ui.EdgeClearance.FAB_TOUCH_DP
+                - eg.rafeeq.app.ui.EdgeClearance.TAB_BAR_HEIGHT_DP).coerceAtLeast(0f).dp
+            Box(Modifier.padding(pad).padding(bottom = fabBandDp).fillMaxSize().nestedScroll(askScrollConnection).background(MaterialTheme.colorScheme.background)) {
                 // Calm tab transition: a short fade, no slide, no bounce.
                 // Keyed by tab only, so moving inside a section (routes,
                 // sheets, the Mushaf reader) never re-animates or resets.
