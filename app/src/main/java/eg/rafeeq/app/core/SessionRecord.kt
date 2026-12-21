@@ -16,17 +16,18 @@ import kotlinx.coroutines.launch
  * in with. Recording here, before the first screen is drawn, keeps `lastSeen` and `appVersion`/`appBuild` current
  * for whoever is already signed in, and leaves the sign-in path untouched.
  *
- * Nothing here can fail a launch: no Firebase config means no record to write, and [UserDoc.record] already
- * swallows its own failures. The write is off the main thread and the app never waits for it.
+ * Nothing here may reach the launch path as an exception. A bookkeeping write that throws would turn opening the
+ * app into a crash, so every step is guarded — including the synchronous half, which runs on the caller's thread
+ * before the coroutine starts. No record is a fine outcome; a crash is not.
  */
 object SessionRecord {
 
     private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
 
     fun recordOnOpen(context: Context, auth: AuthState, appVersion: String, appBuild: String) {
-        val user = auth.user ?: return
+        val user = try { auth.user } catch (e: Exception) { null } ?: return
         if (!firebaseReady(context)) return
-        val app = context.applicationContext
+        val app = try { context.applicationContext } catch (e: Exception) { null } ?: return
         scope.launch {
             try {
                 val meta = eg.rafeeq.app.support.DeviceMetaReader.read(app, appVersion, appBuild)
@@ -43,7 +44,7 @@ object SessionRecord {
         }
     }
 
-    /** Split out so a test can drive the decision without a Firebase app on the device. */
+    /** Split out so the decision can be read without a Firebase app on the device. */
     fun firebaseReady(context: Context): Boolean = try {
         com.google.firebase.FirebaseApp.getApps(context).isNotEmpty()
     } catch (e: Exception) {
