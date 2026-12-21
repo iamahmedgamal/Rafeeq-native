@@ -125,7 +125,7 @@ private fun pressScale(interaction: androidx.compose.foundation.interaction.Muta
     // The press is answered in the shape itself: a 2% settle on the button, the ripple underneath it untouched.
     val interaction = remember { MutableInteractionSource() }
     val scale = pressScale(interaction)
-    Button(onClick = onClick, enabled = enabled, contentPadding = contentPadding, interactionSource = interaction, modifier = modifier.heightIn(min = FusionTokens.actionHeight).graphicsLayer { scaleX = scale; scaleY = scale }, shape = RoundedCornerShape(FusionTokens.actionRadius), colors = ButtonDefaults.buttonColors(containerColor = LocalRafeeq.current.brand, contentColor = LocalRafeeq.current.paper, disabledContainerColor = LocalRafeeq.current.selectedFill, disabledContentColor = LocalRafeeq.current.mutedText)) { Text(text, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis) }
+    Button(onClick = onClick, enabled = enabled, contentPadding = contentPadding, interactionSource = interaction, modifier = modifier.heightIn(min = FusionTokens.actionHeight).graphicsLayer { scaleX = scale; scaleY = scale }, shape = RoundedCornerShape(FusionTokens.actionRadius), colors = ButtonDefaults.buttonColors(containerColor = LocalRafeeq.current.brand, contentColor = LocalRafeeq.current.paper, disabledContainerColor = LocalRafeeq.current.selectedFill, disabledContentColor = LocalRafeeq.current.mutedText)) { Text(text, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis) }
 }
 /**
  * Secondary action: same height as [RfButton] but quiet - a line and the ink, no fill. Legacy uses this for the
@@ -193,7 +193,7 @@ fun Modifier.fadeHorizontalEdges(state: androidx.compose.foundation.lazy.LazyLis
         shape = RoundedCornerShape(FusionTokens.actionRadius),
         border = BorderStroke(1.dp, p.line),
         colors = ButtonDefaults.outlinedButtonColors(contentColor = ink)
-    ) { Text(text, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis) }
+    ) { Text(text, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis) }
 }
 
 @Composable fun RfChip(text: String, selected: Boolean, onClick: () -> Unit) {

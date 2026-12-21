@@ -653,7 +653,7 @@ private fun UnifiedSearchForm(
                         ),
                         color = p.paper,
                         fontSize = 13.sp,
-                        lineHeight = 21.sp,
+                        lineHeight = 20.sp,
                     )
                 }
             }
@@ -726,7 +726,7 @@ private fun UnifiedSearchForm(
                     text = unifiedTr("يوم السفر"),
                     color = p.mutedText,
                     fontSize = 13.sp,
-                    lineHeight = 21.sp,
+                    lineHeight = 20.sp,
                 )
 
                 Text(
@@ -737,7 +737,7 @@ private fun UnifiedSearchForm(
                     color = p.actionSoftText,
                     fontWeight = FontWeight.Bold,
                     fontSize = 15.sp,
-                    lineHeight = 23.sp,
+                    lineHeight = 24.sp,
                     modifier = Modifier.weight(1f),
                 )
 
@@ -997,7 +997,7 @@ private fun UnifiedResultsHeading(
                         "الرحلات بتظهر أول ما كل شركة ترد.",
                     ),
                     fontSize = 13.sp,
-                    lineHeight = 21.sp,
+                    lineHeight = 20.sp,
                     color = p.calmCardAccent,
                     modifier = Modifier.weight(1f),
                 )
@@ -1009,7 +1009,7 @@ private fun UnifiedResultsHeading(
                 ),
                 color = p.warningTime,
                 fontSize = 13.sp,
-                lineHeight = 21.sp,
+                lineHeight = 20.sp,
                 fontWeight = FontWeight.Bold,
             )
         }
@@ -1128,7 +1128,7 @@ private fun UnifiedOperatorStateRow(
                 Text(
                     text = operator.operatorNameAr,
                     fontSize = 15.sp,
-                    lineHeight = 23.sp,
+                    lineHeight = 24.sp,
                     fontWeight = FontWeight.Bold,
                 )
 
@@ -1153,7 +1153,7 @@ private fun UnifiedOperatorStateRow(
                         text = statusLabel,
                         color = statusColor,
                         fontSize = 13.sp,
-                        lineHeight = 21.sp,
+                        lineHeight = 20.sp,
                         fontWeight = FontWeight.Bold,
                     )
                 }
@@ -1437,7 +1437,7 @@ private fun UnifiedDepartureCard(
                     ),
                     color = p.warningTime,
                     fontSize = 13.sp,
-                    lineHeight = 21.sp,
+                    lineHeight = 20.sp,
                 )
             }
         }
@@ -1681,7 +1681,7 @@ private fun UnifiedOperatorBadge(
             text = text,
             color = p.statusBadgeText,
             fontSize = 13.sp,
-            lineHeight = 21.sp,
+            lineHeight = 20.sp,
             fontWeight = FontWeight.Bold,
         )
     }
@@ -1731,7 +1731,7 @@ private fun UnifiedNoticePill(
             text = text,
             color = p.goldText,
             fontSize = 13.sp,
-            lineHeight = 21.sp,
+            lineHeight = 20.sp,
             fontWeight = FontWeight.Bold,
         )
     }

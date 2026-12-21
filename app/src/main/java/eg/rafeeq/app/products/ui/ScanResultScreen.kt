@@ -163,9 +163,11 @@ private fun VerdictPill(tone: ScanTone) {
             ink = p.statusBadgeText
         }
         ScanTone.NOT_IN_CATALOGUE -> {
+            // No verdict at all, so no verdict colour (21 Dec review): it shared statusBadgeFill/Text
+            // with REVIEWED and the two different outcomes looked identical. Neutral tokens, nothing new.
             label = ProductsSearchAssistantChrome.tr("مش في الكتالوج")
-            fill = p.statusBadgeFill
-            ink = p.statusBadgeText
+            fill = p.selectedFill
+            ink = p.mutedText
         }
         ScanTone.INVALID -> {
             label = ProductsSearchAssistantChrome.tr("كود غلط")
