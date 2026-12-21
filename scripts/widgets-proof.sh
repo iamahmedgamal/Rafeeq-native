@@ -2913,9 +2913,55 @@ set_lang dark ar
 log "design done"
 }
 
+mushafaudio_phase() {
+# ============ التلاوة المسموعة (mp3quran v4) — ٢١ ديسمبر ============
+# التلات لقطات: كارت القارئ في إعدادات المصحف، التحميل وهو شغال، والحالة بعد التحميل (زر المسح).
+# القارئ مختار مسبقًا في تفضيلات الجهاز (rfq_mp3quran_recitation) عشان زر التحميل يبقى مفعّل من غير
+# ما نضغط قائمة منسدلة — واللقطة بتقول القارئ اللي اتختار. السورة = سورة صفحة ١ (الفاتحة، أصغر ملف).
+adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+printf '%s' '<?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><string name="rfq_perms_done">1</string><string name="theme">dark</string><string name="rafeeq_last_mushaf_page">1</string><string name="rfq_mp3quran_recitation">mahmoud-husary/r1</string></map>' > /tmp/rafeeq_local.xml
+adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null 2>&1
+adb shell run-as "$PKG" mkdir -p shared_prefs >/dev/null 2>&1 || true
+adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml >/dev/null 2>&1
+adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 14
+clear_overlays || true
+navtab prayer >/dev/null 2>&1 || log "mushafaudio: تاب صلاتك مش اتفتح"
+clear_overlays || true
+sleep 6; dump
+tap "المصحف" >/dev/null 2>&1 || true; sleep 8; dump
+probe 76-mushaf-audio-card 'إعدادات والتحميل' 40 || log "PROBE FAILED 76: شاشة المصحف مافتحتش"
+tap "إعدادات والتحميل" >/dev/null 2>&1 || log "mushafaudio: مفيش «إعدادات والتحميل»"
+# قائمة القراء بتيجي من الشبكة (mp3quran) — بنستنى ظهور اسم قارئ في الشجرة قبل اللقطة.
+probe 76-mushaf-audio-card 'التلاوة المسموعة' 90 || log "PROBE FAILED 76: كارت التلاوة ماظهرش"
+sleep 20; dump
+log "mushafaudio card: $(texts | cut -c1-300)"
+probe 76-mushaf-audio-card 'تحميل صوت السورة|مسح صوت السورة' 40 || log "PROBE FAILED 76: زر التحميل ماظهرش"
+# 77: التحميل نفسه — الضغطة بتقيس الحجم الأول ثم بتنزّل، فاللقطة بعد ٢٥ ثانية بتوري الحالة الجارية.
+if grep -qF 'تحميل صوت السورة' /tmp/ui.xml; then
+  tap "تحميل صوت السورة" >/dev/null 2>&1 || log "mushafaudio: الضغط على التحميل فشل"
+  sleep 25; dump
+  probe 77-mushaf-audio-download 'بيتنزّل|اتحمّل|مسح صوت السورة|الحجم|تعذر|مفيش صوت' 60 || log "PROBE FAILED 77: حالة التحميل ماظهرتش"
+fi
+# 78: بعد ما يخلص، الزر بيبقى «مسح صوت السورة» — بنستنى لحد ٣ دقايق (سورة الفاتحة ~1.4 ميجا).
+for i in 1 2 3 4 5 6; do
+  dump
+  grep -qF 'مسح صوت السورة' /tmp/ui.xml && break
+  sleep 25
+done
+dump
+if grep -qF 'مسح صوت السورة' /tmp/ui.xml; then
+  shot 78-mushaf-audio-ready; keep 78-mushaf-audio-ready
+  log "78-mushaf-audio-ready: الزر بقى «مسح صوت السورة»"
+else
+  log "PROBE FAILED 78: التحميل ماخلصش في المهلة — اللقطتين 76/77 هما الدليل"
+fi
+log "mushafaudio done"
+}
+
 case "${PHASE:-all}" in
   day) day_phase ;;
   design) design_phase ;;
+  mushafaudio) mushafaudio_phase ;;
   mushaf) mushaf_phase ;;
   night) night_phase ;;
   english) english_phase ;;
