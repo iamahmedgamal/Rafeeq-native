@@ -1,5 +1,6 @@
 package eg.rafeeq.app.ui.home
 
+import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.i18n.HomeProfileChrome
 
 import androidx.compose.foundation.Image
@@ -40,7 +41,7 @@ fun HomeAppBar(unreadInbox: Int = 0, showInbox: Boolean = true, onBell: () -> Un
     Row(Modifier.fillMaxWidth().background(if (dark) p.night else p.paper).padding(horizontal = 16.dp).padding(top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
         Row(Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).clickable(onClick = onHome).semantics { contentDescription = HomeProfileChrome.tr("الرئيسية") }.padding(end = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Image(painterResource(R.drawable.ic_rafeeq_logo), contentDescription = HomeProfileChrome.tr("شعار رفيق"), modifier = Modifier.size(34.dp).clip(RoundedCornerShape(28)).then(if (dark) Modifier.border(1.dp, p.nightLine, RoundedCornerShape(28)) else Modifier))
-            Text(HomeProfileChrome.tr("رفيق"), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = if (dark) Color.White else p.nile, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(HomeProfileChrome.tr("رفيق"), fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = if (dark) Color.White else p.nile, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         // App.jsx header: the support icon only appears while there are unread support messages.
         if (unreadSupport > 0) Box(Modifier.size(48.dp).clip(CircleShape).clickable(onClick = onSupport).semantics { contentDescription = HomeProfileChrome.tr("الرسائل والدعم") }, contentAlignment = Alignment.Center) {
@@ -50,7 +51,7 @@ fun HomeAppBar(unreadInbox: Int = 0, showInbox: Boolean = true, onBell: () -> Un
         if (showInbox) Box(Modifier.size(48.dp).clip(CircleShape).clickable(onClick = onBell).semantics { contentDescription = HomeProfileChrome.tr("الإشعارات والأخبار") }, contentAlignment = Alignment.Center) {
             Icon(painterResource(R.drawable.lucide_bell), null, tint = iconTint, modifier = Modifier.size(19.dp))
             if (unreadInbox > 0) Box(Modifier.align(Alignment.TopEnd).padding(top = 4.dp, end = 4.dp).defaultMinSize(16.dp, 16.dp).clip(CircleShape).background(Color(0xFFE11D48)).border(2.dp, if (dark) p.night else p.paper, CircleShape).padding(horizontal = 4.dp), contentAlignment = Alignment.Center) {
-                Text(if (unreadInbox > 9) "9+" else unreadInbox.toString(), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                Text(if (unreadInbox > 9) "9+" else unreadInbox.toString(), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = Color.White)
             }
         }
     }
@@ -70,12 +71,12 @@ fun SearchField(value: String = "", onChange: (String) -> Unit = {}, onOpen: (()
     ) {
         Icon(painterResource(R.drawable.lucide_search), null, tint = if (dark) p.mint else p.brand, modifier = Modifier.size(18.dp))
         Box(Modifier.weight(1f).padding(vertical = 8.dp), contentAlignment = Alignment.CenterStart) {
-            BasicTextField(value, onChange, singleLine = true, readOnly = onOpen != null, textStyle = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Medium, color = if (dark) Color.White else p.ink), modifier = Modifier.fillMaxWidth().semantics { contentDescription = HomeProfileChrome.tr("البحث في رفيق") })
+            BasicTextField(value, onChange, singleLine = true, readOnly = onOpen != null, textStyle = TextStyle(fontSize = RafeeqType.body, fontWeight = FontWeight.Medium, color = if (dark) Color.White else p.ink), modifier = Modifier.fillMaxWidth().semantics { contentDescription = HomeProfileChrome.tr("البحث في رفيق") })
             // «مدرسة» was dropped from the placeholder the app inherited (legacy GlobalSearch: «خدمة، مدرسة،
             // منتج، محطة، سورة…») while the home kept a schools section behind this very field, so the field
             // promised less than it searches (Muse, 2026-12-19: «بحث نصفه فارغ» — the pill's far half is empty
             // because it is a door, not a field; the least it can do is say what it opens).
-            if (value.isEmpty()) Text(HomeProfileChrome.tr("خدمة، مدرسة، منتج، محطة، سورة…"), fontSize = 13.sp, fontWeight = FontWeight.Normal, color = if (dark) Color(0xFF8FA8AC) else Color(0xFF40565B))
+            if (value.isEmpty()) Text(HomeProfileChrome.tr("خدمة، مدرسة، منتج، محطة، سورة…"), fontSize = RafeeqType.label, fontWeight = FontWeight.Normal, color = if (dark) Color(0xFF8FA8AC) else Color(0xFF40565B))
         }
         // The far end of the pill was empty because it is a door, not a field (Muse, 2026-12-19: «(ب) شيفرون
         // صغير»). A small chevron there says «this opens something», and nothing else: it is not a clear button

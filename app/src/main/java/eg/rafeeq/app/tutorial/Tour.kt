@@ -1,6 +1,7 @@
 @file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 package eg.rafeeq.app.tutorial
 
+import eg.rafeeq.app.ui.theme.RafeeqType
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -53,9 +54,9 @@ fun TourPanel(step: Int, onClose: () -> Unit, onStep: (Int) -> Unit, modifier: M
     val ink = p.onCardText
     Surface(modifier.widthIn(max = 384.dp).fillMaxWidth(), shape = RoundedCornerShape(24.dp), color = eg.rafeeq.app.ui.theme.rafeeqCard(), shadowElevation = 12.dp) {
         Column(Modifier.padding(24.dp)) {
-            Text(HomeProfileChrome.tr("جولة سريعة ({n} / {total})", mapOf("n" to step.coerceIn(0, TourData.STEPS.lastIndex) + 1, "total" to TourData.STEPS.size)), Modifier.padding(bottom = 4.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.brandText)
-            Text(HomeProfileChrome.tr(cur.title), Modifier.padding(bottom = 8.dp), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = ink)
-            Text(HomeProfileChrome.tr(cur.desc), Modifier.padding(bottom = 20.dp), fontSize = 14.sp, lineHeight = 28.sp, color = p.mutedText)
+            Text(HomeProfileChrome.tr("جولة سريعة ({n} / {total})", mapOf("n" to step.coerceIn(0, TourData.STEPS.lastIndex) + 1, "total" to TourData.STEPS.size)), Modifier.padding(bottom = 4.dp), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brandText)
+            Text(HomeProfileChrome.tr(cur.title), Modifier.padding(bottom = 8.dp), fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = ink)
+            Text(HomeProfileChrome.tr(cur.desc), Modifier.padding(bottom = 20.dp), fontSize = RafeeqType.body, lineHeight = 28.sp, color = p.mutedText)
             // 44dp targets with a button role: these were 12sp text with
             // 8dp padding (~32dp tall, no semantics) — the first controls a
             // new user ever taps were the smallest in the app.
@@ -63,19 +64,19 @@ fun TourPanel(step: Int, onClose: () -> Unit, onStep: (Int) -> Unit, modifier: M
                 Box(Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp)).clickable(onClick = onClose)
                     .semantics { role = androidx.compose.ui.semantics.Role.Button }
                     .padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
-                    Text(HomeProfileChrome.tr("تخطي"), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = p.mutedText)
+                    Text(HomeProfileChrome.tr("تخطي"), fontSize = RafeeqType.label, fontWeight = FontWeight.SemiBold, color = p.mutedText)
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     if (step > 0) Box(Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp)).background(if (dark) p.night else p.paper).clickable { onStep(step - 1) }
                         .semantics { role = androidx.compose.ui.semantics.Role.Button }
                         .padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
-                        Text(HomeProfileChrome.tr("اللي فات"), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = ink)
+                        Text(HomeProfileChrome.tr("اللي فات"), fontSize = RafeeqType.label, fontWeight = FontWeight.Bold, color = ink)
                     }
                     val last = step == TourData.STEPS.lastIndex
                     Box(Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp)).background(p.brand).clickable { if (last) onClose() else onStep(step + 1) }
                         .semantics { role = androidx.compose.ui.semantics.Role.Button }
                         .padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
-                        Text(if (last) HomeProfileChrome.tr("يلا نبدأ") else HomeProfileChrome.tr("التالي"), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                        Text(if (last) HomeProfileChrome.tr("يلا نبدأ") else HomeProfileChrome.tr("التالي"), fontSize = RafeeqType.label, fontWeight = FontWeight.Bold, color = Color.White)
                     }
                 }
             }

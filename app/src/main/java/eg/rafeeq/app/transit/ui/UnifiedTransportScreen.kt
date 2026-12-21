@@ -1,5 +1,6 @@
 package eg.rafeeq.app.transit.ui
 
+import eg.rafeeq.app.ui.theme.RafeeqType
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -500,7 +501,7 @@ private fun UnifiedTransportContent(
                                 "البحث ما اكتملش",
                             ),
                             color = p.warningTime,
-                            fontSize = 16.sp,
+                            fontSize = RafeeqType.title,
                             lineHeight = 24.sp,
                             fontWeight = FontWeight.Bold,
                         )
@@ -574,7 +575,7 @@ private fun UnifiedTransportContent(
                 ) {
                     Text(
                         text = unifiedTr("اختار"),
-                        fontSize = 14.sp,
+                        fontSize = RafeeqType.body,
                         lineHeight = 22.sp,
                         fontWeight = FontWeight.Bold,
                     )
@@ -588,7 +589,7 @@ private fun UnifiedTransportContent(
                 ) {
                     Text(
                         text = unifiedTr("إلغاء"),
-                        fontSize = 14.sp,
+                        fontSize = RafeeqType.body,
                         lineHeight = 22.sp,
                         fontWeight = FontWeight.Bold,
                     )
@@ -652,7 +653,7 @@ private fun UnifiedSearchForm(
                     Text(
                         text = unifiedTr("من مكان لمكان"),
                         color = p.paper,
-                        fontSize = 21.sp,
+                        fontSize = RafeeqType.heading,
                         lineHeight = 30.sp,
                         fontWeight = FontWeight.Bold,
                         modifier = Modifier.semantics {
@@ -665,7 +666,7 @@ private fun UnifiedSearchForm(
                             "القطارات وأتوبيسات السفر في بحث واحد.",
                         ),
                         color = p.paper,
-                        fontSize = 13.sp,
+                        fontSize = RafeeqType.label,
                         lineHeight = 21.sp,
                     )
                 }
@@ -738,7 +739,7 @@ private fun UnifiedSearchForm(
                 Text(
                     text = unifiedTr("يوم السفر"),
                     color = p.mutedText,
-                    fontSize = 13.sp,
+                    fontSize = RafeeqType.label,
                     lineHeight = 21.sp,
                 )
 
@@ -749,7 +750,7 @@ private fun UnifiedSearchForm(
                     ),
                     color = p.actionSoftText,
                     fontWeight = FontWeight.Bold,
-                    fontSize = 15.sp,
+                    fontSize = RafeeqType.body,
                     lineHeight = 23.sp,
                     modifier = Modifier.weight(1f),
                 )
@@ -818,7 +819,7 @@ private fun UnifiedSearchForm(
                         p.mutedText
                     },
                     fontWeight = FontWeight.Bold,
-                    fontSize = 16.sp,
+                    fontSize = RafeeqType.title,
                     lineHeight = 24.sp,
                 )
             }
@@ -849,14 +850,14 @@ private fun UnifiedPlaceField(
             singleLine = true,
             shape = RoundedCornerShape(14.dp),
             textStyle = TextStyle(
-                fontSize = 16.sp,
+                fontSize = RafeeqType.title,
                 lineHeight = 24.sp,
                 textDirection = TextDirection.ContentOrRtl,
             ),
             label = {
                 Text(
                     text = label,
-                    fontSize = 14.sp,
+                    fontSize = RafeeqType.body,
                     lineHeight = 22.sp,
                 )
             },
@@ -868,7 +869,7 @@ private fun UnifiedPlaceField(
                         unifiedTr("اسم المدينة")
                     },
                     color = p.mutedText,
-                    fontSize = 14.sp,
+                    fontSize = RafeeqType.body,
                     lineHeight = 22.sp,
                 )
             },
@@ -951,7 +952,7 @@ private fun UnifiedStartingCard() {
 
             Text(
                 text = unifiedTr("بنبدأ البحث عن الرحلات…"),
-                fontSize = 14.sp,
+                fontSize = RafeeqType.body,
                 lineHeight = 22.sp,
                 color = p.mutedText,
                 modifier = Modifier.weight(1f),
@@ -976,7 +977,7 @@ private fun UnifiedResultsHeading(
     ) {
         Text(
             text = "${query.from.name} ${routeArrow()} ${query.to.name}",
-            fontSize = 19.sp,
+            fontSize = RafeeqType.heading,
             lineHeight = 29.sp,
             fontWeight = FontWeight.Bold,
             modifier = Modifier.semantics {
@@ -1009,7 +1010,7 @@ private fun UnifiedResultsHeading(
                     text = unifiedTr(
                         "الرحلات بتظهر أول ما كل شركة ترد.",
                     ),
-                    fontSize = 13.sp,
+                    fontSize = RafeeqType.label,
                     lineHeight = 21.sp,
                     color = p.calmCardAccent,
                     modifier = Modifier.weight(1f),
@@ -1021,7 +1022,7 @@ private fun UnifiedResultsHeading(
                     "النتائج مش كاملة — راجع حالة كل جهة تحت.",
                 ),
                 color = p.warningTime,
-                fontSize = 13.sp,
+                fontSize = RafeeqType.label,
                 lineHeight = 21.sp,
                 fontWeight = FontWeight.Bold,
             )
@@ -1140,7 +1141,7 @@ private fun UnifiedOperatorStateRow(
             ) {
                 Text(
                     text = operator.operatorNameAr,
-                    fontSize = 15.sp,
+                    fontSize = RafeeqType.body,
                     lineHeight = 23.sp,
                     fontWeight = FontWeight.Bold,
                 )
@@ -1165,7 +1166,7 @@ private fun UnifiedOperatorStateRow(
                     Text(
                         text = statusLabel,
                         color = statusColor,
-                        fontSize = 13.sp,
+                        fontSize = RafeeqType.label,
                         lineHeight = 21.sp,
                         fontWeight = FontWeight.Bold,
                     )
@@ -1180,7 +1181,7 @@ private fun UnifiedOperatorStateRow(
                 Text(
                     text = issue.messageAr,
                     color = p.warningTime,
-                    fontSize = 13.sp,
+                    fontSize = RafeeqType.label,
                     lineHeight = 22.sp,
                 )
             }
@@ -1209,7 +1210,7 @@ private fun UnifiedOperatorStateRow(
                             ),
                             color = p.brandText,
                             fontWeight = FontWeight.Bold,
-                            fontSize = 13.sp,
+                            fontSize = RafeeqType.label,
                             lineHeight = 21.sp,
                         )
                     }
@@ -1325,7 +1326,7 @@ private fun UnifiedDepartureCard(
             ) {
                 Text(
                     text = departure.fromName,
-                    fontSize = 14.sp,
+                    fontSize = RafeeqType.body,
                     lineHeight = 23.sp,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f),
@@ -1334,13 +1335,13 @@ private fun UnifiedDepartureCard(
                 Text(
                     text = routeArrow(),
                     color = p.mutedText,
-                    fontSize = 18.sp,
+                    fontSize = RafeeqType.title,
                     lineHeight = 24.sp,
                 )
 
                 Text(
                     text = departure.toName,
-                    fontSize = 14.sp,
+                    fontSize = RafeeqType.body,
                     lineHeight = 23.sp,
                     fontWeight = FontWeight.Bold,
                     modifier = Modifier.weight(1f),
@@ -1458,7 +1459,7 @@ private fun UnifiedDepartureCard(
                         "مقدرناش نفتح موقع الحجز. جرّب تاني.",
                     ),
                     color = p.warningTime,
-                    fontSize = 13.sp,
+                    fontSize = RafeeqType.label,
                     lineHeight = 21.sp,
                 )
             }
@@ -1489,7 +1490,7 @@ private fun UnifiedDepartureTimes(
         Text(
             text = routeArrow(),
             color = p.calmCardAccent,
-            fontSize = 22.sp,
+            fontSize = RafeeqType.heading,
             lineHeight = 32.sp,
             fontWeight = FontWeight.Bold,
         )
@@ -1540,7 +1541,7 @@ private fun UnifiedTimeColumn(
         Text(
             text = label,
             color = p.mutedText,
-            fontSize = 12.sp,
+            fontSize = RafeeqType.caption,
             lineHeight = 19.sp,
         )
 
@@ -1549,7 +1550,7 @@ private fun UnifiedTimeColumn(
                 text = ltr(
                     time.format(UnifiedClockFormat),
                 ),
-                fontSize = 28.sp,
+                fontSize = RafeeqType.display,
                 lineHeight = 36.sp,
                 fontWeight = FontWeight.Bold,
             )
@@ -1557,7 +1558,7 @@ private fun UnifiedTimeColumn(
             Text(
                 text = unifiedTr("غير مذكور"),
                 color = p.mutedText,
-                fontSize = 14.sp,
+                fontSize = RafeeqType.body,
                 lineHeight = 23.sp,
                 fontWeight = FontWeight.Bold,
             )
@@ -1582,7 +1583,7 @@ private fun UnifiedFare(
                 unifiedTr("السعر")
             },
             color = p.mutedText,
-            fontSize = 12.sp,
+            fontSize = RafeeqType.caption,
             lineHeight = 19.sp,
         )
 
@@ -1594,7 +1595,7 @@ private fun UnifiedFare(
                     unifiedFareText(fareEgp),
                 ),
                 color = p.calmCardAccent,
-                fontSize = 23.sp,
+                fontSize = RafeeqType.heading,
                 lineHeight = 31.sp,
                 fontWeight = FontWeight.Bold,
             )
@@ -1606,7 +1607,7 @@ private fun UnifiedFare(
             Text(
                 text = unifiedTr("ج.م"),
                 color = p.calmCardAccent,
-                fontSize = 14.sp,
+                fontSize = RafeeqType.body,
                 lineHeight = 22.sp,
                 fontWeight = FontWeight.Bold,
             )
@@ -1641,7 +1642,7 @@ private fun UnifiedSeatLabel(
                         ),
                     ),
                     color = p.actionSoftText,
-                    fontSize = 14.sp,
+                    fontSize = RafeeqType.body,
                     lineHeight = 22.sp,
                     fontWeight = FontWeight.Bold,
                 )
@@ -1702,7 +1703,7 @@ private fun UnifiedOperatorBadge(
         Text(
             text = text,
             color = p.statusBadgeText,
-            fontSize = 13.sp,
+            fontSize = RafeeqType.label,
             lineHeight = 21.sp,
             fontWeight = FontWeight.Bold,
         )
@@ -1727,7 +1728,7 @@ private fun UnifiedModePill(
         Text(
             text = text,
             color = p.calmCardAccent,
-            fontSize = 12.sp,
+            fontSize = RafeeqType.caption,
             lineHeight = 20.sp,
             fontWeight = FontWeight.Bold,
         )
@@ -1752,7 +1753,7 @@ private fun UnifiedNoticePill(
         Text(
             text = text,
             color = p.goldText,
-            fontSize = 13.sp,
+            fontSize = RafeeqType.label,
             lineHeight = 21.sp,
             fontWeight = FontWeight.Bold,
         )
@@ -1765,7 +1766,7 @@ private fun UnifiedHeading(
 ) {
     Text(
         text = text,
-        fontSize = 17.sp,
+        fontSize = RafeeqType.title,
         lineHeight = 26.sp,
         fontWeight = FontWeight.Bold,
         modifier = Modifier.semantics {
@@ -1784,7 +1785,7 @@ private fun UnifiedMutedText(
     Text(
         text = text,
         color = p.mutedText,
-        fontSize = 13.sp,
+        fontSize = RafeeqType.label,
         lineHeight = 22.sp,
         modifier = modifier,
     )

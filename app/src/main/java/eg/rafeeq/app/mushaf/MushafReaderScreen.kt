@@ -2,6 +2,7 @@
 package eg.rafeeq.app.mushaf
 
 
+import eg.rafeeq.app.ui.fusion.FusionTokens
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.RowScope
@@ -1265,6 +1266,9 @@ private fun androidx.compose.foundation.layout.RowScope.StripButton(
         onClick = onClick,
         enabled = enabled,
         modifier = Modifier.weight(1f),
+        // Shape only: the reader keeps its own palette (owner, 21 Dec) — the corner radius is
+        // the app's so a control strip reads as the same family as every other action.
+        shape = RoundedCornerShape(FusionTokens.actionRadius),
         contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 4.dp, vertical = 6.dp),
         colors = ButtonDefaults.outlinedButtonColors(contentColor = tint)
     ) {

@@ -73,6 +73,7 @@ import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.RafeeqSpacing
 import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.ui.theme.brandText
+import eg.rafeeq.app.products.toScanFacts
 
 /**
  * Filter value for every product that is neither listed nor reviewed.
