@@ -17,12 +17,12 @@ class EdgeInsetsTest {
 
     @Test fun fabBottomCountsNavInsetOnce() {
         assertEquals(72f, EdgeClearance.fabBottomDp(0f), 0.001f)
-        assertEquals(108f, EdgeClearance.fabBottomDp(24f), 0.001f)
+        assertEquals(96f, EdgeClearance.fabBottomDp(24f), 0.001f)
         assertEquals(72f, EdgeClearance.fabBottomDp(-10f), 0.001f)
     }
 
     @Test fun contentClearanceSubtractsScaffoldPadding() {
-        // Needed total 84+48+32=164 (44dp visual circle in a 48dp touch target); scaffold applied tab bar+nav.
+        // Needed total 72+48+32=152 (44dp visual circle in a 48dp touch target); scaffold applied tab bar+nav.
         assertEquals(152f, EdgeClearance.contentBottomClearanceDp(0f, 16f), 0.001f)
         assertEquals(70f, EdgeClearance.contentBottomClearanceDp(82f, 16f), 0.001f)
         // Scaffold padding beyond the need never goes negative or below min.
