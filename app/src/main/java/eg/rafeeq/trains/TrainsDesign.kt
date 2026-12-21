@@ -236,7 +236,7 @@ private val CardShape = RoundedCornerShape(15.dp)
 
 /** The mock's card: surface, 1dp line, 15dp radius, no shadow, 15dp side margins and 6dp between cards. */
 @Composable
-private fun DesignCard(
+internal fun DesignCard(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
@@ -657,7 +657,7 @@ fun DesignTrainCard(
 
 /** One end of the run: label, time (with «+1 يوم» when the arrival is the next day) and the station. */
 @Composable
-private fun TimeEnd(label: String, time: String, station: String, alignEnd: Boolean, plusDay: Boolean) {
+internal fun TimeEnd(label: String, time: String, station: String, alignEnd: Boolean, plusDay: Boolean) {
     val p = LocalRafeeq.current
     Column(
         Modifier.width(110.dp),
@@ -688,7 +688,7 @@ private fun TimeEnd(label: String, time: String, station: String, alignEnd: Bool
 
 /** The 11dp line between the two ends: a hairline bar, a ring at departure and a filled dot at arrival. */
 @Composable
-private fun RunLine(ring: Color, dot: Color, bar: Color, fill: Color) {
+internal fun RunLine(ring: Color, dot: Color, bar: Color, fill: Color) {
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     Canvas(Modifier.fillMaxWidth().height(11.dp)) {
         val h = size.height
@@ -1135,7 +1135,7 @@ private fun SheetHeading(text: String) {
 }
 
 @Composable
-private fun SheetChip(text: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+internal fun SheetChip(text: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val p = LocalRafeeq.current
     Box(
         modifier
@@ -1178,7 +1178,7 @@ private fun SheetButton(text: String, modifier: Modifier = Modifier, filled: Boo
 
 /** The mock's 40×24 switch: brand when on, hairline when off, and the knob at the start side when it is on. */
 @Composable
-private fun DesignSwitch(checked: Boolean, onChange: (Boolean) -> Unit) {
+internal fun DesignSwitch(checked: Boolean, onChange: (Boolean) -> Unit) {
     val p = LocalRafeeq.current
     Box(
         Modifier
