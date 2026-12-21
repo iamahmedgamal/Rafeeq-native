@@ -35,7 +35,6 @@ import eg.rafeeq.app.ui.kit.RfButtonSecondary
 import eg.rafeeq.app.ui.kit.RfCard
 import eg.rafeeq.app.ui.kit.ScreenScaffold
 import eg.rafeeq.app.ui.kit.SectionTitle
-import eg.rafeeq.app.ui.kit.VerdictBadge
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.RafeeqSpacing

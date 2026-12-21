@@ -224,8 +224,15 @@ fun Modifier.fadeHorizontalEdges(state: androidx.compose.foundation.lazy.LazyLis
     ) { Text(text, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis) }
 }
 
-// onClick stays last (21 Dec): every call site passes it as a trailing lambda, and a parameter after it
-// silently captured the lambda as `enabled`.
+@Composable fun RfChip(text: String, selected: Boolean, onClick: () -> Unit) {
+    RfChip(text = text, selected = selected, modifier = Modifier, enabled = true, onClick = onClick)
+}
+
+/**
+ * The same chip with a caller modifier and a disabled state (21 Dec, Claude pass). An overload, not extra
+ * parameters on the three-argument form: every existing call site passes onClick positionally as the third
+ * argument or as a trailing lambda, and both break the moment a parameter moves ahead of it.
+ */
 @Composable fun RfChip(text: String, selected: Boolean, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) {
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
     // A chosen chip is a state, not a button: the wash, the border and the weight carry it, so a row of chips never
