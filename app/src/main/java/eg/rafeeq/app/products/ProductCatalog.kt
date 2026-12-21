@@ -66,6 +66,12 @@ data class Product(
      * has to say which one, because they are different claims (main, 20 Dec).
      */
     val verdictBasis: String? = null,
+    /**
+     * What a published verdict rests on, when the dashboard says: `explicit` (the source states the brand is not on
+     * the list) or `absent` (the brand is missing from the published list, so the verdict rests on that absence).
+     * Display only — it never changes the verdict — and null for rows no pack has touched.
+     */
+    val sourceStatus: String? = null,
 )
 
 object ProductCatalog {
@@ -82,6 +88,13 @@ object ProductCatalog {
 
     /** The verdict-only pack (see DataPacks.REGISTRY): applied over the merged catalogue by gtin. */
     const val VERDICT_PACK_ID = "productVerdicts"
+
+    /** A barcode is at least this long; the catalogue carries rows that are not (18 of them, 21 Dec). */
+    const val MIN_GTIN_DIGITS = 8
+
+    /** Rows the last read of the verdict pack refused, with the reason. Read by the diagnostics screen. */
+    @Volatile var lastSkippedVerdictRows: List<String> = emptyList()
+        private set
     const val ASSET = "data/products.json"
 
     /**
@@ -130,7 +143,12 @@ object ProductCatalog {
             if (json == null) emptyList() else runCatching { parse(json) }.getOrDefault(emptyList())
         }
         val merged = if (catalog.isEmpty()) seed else ProductMerge.merge(seed, catalog)
-        ProductLogic.applyVerdicts(merged, parseVerdicts(verdictPackText(context)))
+        val verdicts = parseVerdicts(verdictPackText(context))
+        lastSkippedVerdictRows = verdicts.skipped
+        if (verdicts.skipped.isNotEmpty()) {
+            android.util.Log.w("ProductVerdicts", "refused ${verdicts.skipped.size} rows: ${verdicts.skipped.take(5)}")
+        }
+        ProductLogic.applyVerdicts(merged, verdicts.patches)
     }.getOrDefault(emptyList())
 
     /** The installed verdict pack, or null when the dashboard never published one. */
@@ -139,87 +157,57 @@ object ProductCatalog {
     }.getOrNull()
 
     /**
-     * Rows of the verdict pack, keyed by gtin. Both on-disk shapes are accepted (a bare array, or the document
-     * envelope `{"items":[...]}`), a row without a gtin is skipped, and an unknown field is ignored — the pack is
-     * published by the dashboard, so the reader stays strict about the key it matches on and tolerant about the rest.
+     * The verdict pack, read strictly enough that a bad row can never rewrite a good verdict.
+     *
+     * Contract agreed with the dashboard (21 Dec): `{"items":[...]}` (a bare array is accepted too), each row naming
+     * `gtin`, `verdict`, `source`, `verdictBasis` or `basis`, and `sourceStatus` (`explicit` / `absent`, display only).
+     * The verdict is `yes` or `no` and nothing else — a third value is refused, never guessed at. A gtin shorter than
+     * eight digits cannot be a barcode, so it is refused too.
+     *
+     * Nothing is dropped in silence: every refused row comes back in [VerdictPack.skipped] with its reason, which the
+     * catalogue logs, so a row that stops applying is visible instead of quietly disappearing.
      */
-    fun parseVerdicts(text: String?): Map<String, ProductLogic.VerdictPatch> {
-        if (text.isNullOrBlank()) return emptyMap()
+    fun parseVerdicts(text: String?): VerdictPack {
+        if (text.isNullOrBlank()) return VerdictPack()
         return runCatching {
             val body = text.trimStart()
             val items = if (body.startsWith("[")) JSONArray(body) else {
-                JSONObject(body).optJSONArray("items") ?: JSONArray()
+                val root = JSONObject(body)
+                root.optJSONArray("items") ?: root.optJSONArray("rows") ?: JSONArray()
             }
-            buildMap {
-                for (i in 0 until items.length()) {
-                    val row = items.optJSONObject(i) ?: continue
-                    val gtin = row.str("gtin")?.let(::latinDigits) ?: continue
-                    put(
-                        gtin,
-                        ProductLogic.VerdictPatch(
-                            verdict = row.str("verdict"),
-                            classification = row.str("classification"),
-                            basis = row.str("verdictBasis") ?: row.str("basis"),
-                            source = row.str("source"),
-                            reason = row.str("reason")?.let(::latinDigits),
-                            verifiedAt = row.str("verifiedAt"),
-                        ),
-                    )
-                }
-            }
-        }.getOrDefault(emptyMap())
-    }
-
-    fun parse(text: String): List<Product> {
-        // Two on-disk shapes, same rows: the data-pack envelope
-        // ({"pack":...,"items":[...]}) and the seed file as generated for
-        // assets ({"EGYPT_PRODUCTS_SEED":[...]}, services.json style).
-        // Accept both so the screen works whichever file lands; pack
-        // shape wins if a file somehow carries both keys.
-        val body = text.trimStart()
-        val items = if (body.startsWith("[")) JSONArray(body) else {
-            val root = JSONObject(body)
-            root.optJSONArray("items")
-                ?: root.optJSONArray("EGYPT_PRODUCTS_SEED")
-                ?: JSONArray()
-        }
-        return buildList(items.length()) {
+            val patches = LinkedHashMap<String, ProductLogic.VerdictPatch>()
+            val skipped = ArrayList<String>()
             for (i in 0 until items.length()) {
                 val row = items.optJSONObject(i) ?: continue
-                val name = row.str("name") ?: continue
-                add(
-                    Product(
-                        id = row.str("id"),
-                        name = latinDigits(name),
-                        nameEn = row.str("nameEn")?.let(::latinDigits),
-                        gtin = row.str("gtin"),
-                        brand = row.str("brand")?.let(::latinDigits),
-                        parent = row.str("parent")?.let(::latinDigits),
-                        origin = row.str("origin")?.let(::latinDigits),
-                        manufacture = row.str("manufacture")?.let(::latinDigits),
-                        ownership = row.str("ownership")?.let(::latinDigits),
-                        identity = row.str("identity") ?: "product",
-                        verdictBasis = row.str("verdictBasis"),
-                        classification = row.str("classification") ?: "unknown",
-                        verdict = row.str("verdict") ?: "unknown",
-                        campaign = row.str("campaign")?.let(::latinDigits),
-                        reason = row.str("reason")?.let(::latinDigits),
-                        campaignSource = row.str("campaignSource"),
-                        source = row.str("source"),
-                        verifiedAt = row.str("verifiedAt"),
-                        category = ProductLogic.normaliseCategory(row.str("category") ?: ""),
-                        aliases = row.strings("aliases").map(::latinDigits),
-                        alternatives = row.alternatives(),
-                        imageUrl = ProductLogic.resolveImageUrl(
-                            // The generated catalogue writes `image` (the bundled pack wrote `imageUrl`/`logo`): without
-                            // this the photo the data carries was never read at all (20 Dec).
-                            row.str("imageUrl") ?: row.str("logo") ?: row.str("image")
-                        ),
-                    )
+                val rawGtin = row.str("gtin")?.let(::latinDigits)
+                if (rawGtin == null) { skipped += "row $i: no gtin"; continue }
+                if (rawGtin.length < MIN_GTIN_DIGITS || rawGtin.any { !it.isDigit() }) {
+                    skipped += "$rawGtin: not a barcode (${rawGtin.length} chars)"; continue
+                }
+                val verdict = row.str("verdict")?.lowercase()
+                if (verdict != "yes" && verdict != "no") {
+                    skipped += "$rawGtin: verdict «${row.str("verdict")}» is neither yes nor no"; continue
+                }
+                patches[rawGtin] = ProductLogic.VerdictPatch(
+                    verdict = verdict,
+                    classification = row.str("classification"),
+                    basis = row.str("verdictBasis") ?: row.str("basis"),
+                    source = row.str("source"),
+                    reason = row.str("reason")?.let(::latinDigits),
+                    verifiedAt = row.str("verifiedAt"),
+                    sourceStatus = row.str("sourceStatus")?.lowercase()
+                        ?.takeIf { it == "explicit" || it == "absent" },
                 )
             }
-        }
+            VerdictPack(patches, skipped)
+        }.getOrDefault(VerdictPack())
     }
+
+    /** What one read of the verdict pack produced: the rows that apply, and the rows refused with their reason. */
+    data class VerdictPack(
+        val patches: Map<String, ProductLogic.VerdictPatch> = emptyMap(),
+        val skipped: List<String> = emptyList(),
+    )
 
     private fun JSONObject.str(key: String): String? =
         optString(key).takeIf { it.isNotBlank() && it != "null" }
@@ -259,6 +247,7 @@ object ProductLogic {
         val source: String? = null,
         val reason: String? = null,
         val verifiedAt: String? = null,
+        val sourceStatus: String? = null,
     )
 
     /**
@@ -270,13 +259,22 @@ object ProductLogic {
         return rows.map { row ->
             val key = row.gtin?.trim()?.takeIf { it.isNotEmpty() } ?: return@map row
             val patch = patches[key] ?: return@map row
+            // A verdict moves its own class with it: the pack carries the verdict, and a row left `listed` while its
+            // verdict says `no` would sit in the boycott list it was just cleared from. An explicit classification
+            // in the pack still wins.
+            val derivedClass = when (patch.verdict) {
+                "yes" -> CLASS_LISTED
+                "no" -> CLASS_REVIEWED
+                else -> null
+            }
             row.copy(
                 verdict = patch.verdict ?: row.verdict,
-                classification = patch.classification ?: row.classification,
+                classification = patch.classification ?: derivedClass ?: row.classification,
                 verdictBasis = patch.basis ?: row.verdictBasis,
                 source = patch.source ?: row.source,
                 reason = patch.reason ?: row.reason,
                 verifiedAt = patch.verifiedAt ?: row.verifiedAt,
+                sourceStatus = patch.sourceStatus ?: row.sourceStatus,
             )
         }
     }

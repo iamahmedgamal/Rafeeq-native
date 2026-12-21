@@ -49,6 +49,7 @@ class ProductLogicTest {
         )
         assertEquals(3, out.size)
         assertEquals("no", out[0].verdict)
+        // The class follows the verdict: a row cleared to `no` must leave the boycott list it was on.
         assertEquals("reviewed", out[0].classification)
         assertEquals("https://example.org/row", out[0].source)
         assertEquals("2026-12-21", out[0].verifiedAt)
@@ -56,6 +57,13 @@ class ProductLogicTest {
         // A patch with no fields, and a row with no gtin, come back exactly as they were.
         assertEquals("no", out[1].verdict)
         assertEquals("reviewed", out[1].classification)
+        // A `yes` verdict moves a row into the list, and the display-only sourceStatus rides along untouched.
+        val listed = ProductLogic.applyVerdicts(
+            listOf(product(gtin = "333", classification = "reviewed")),
+            mapOf("333" to ProductLogic.VerdictPatch(verdict = "yes", sourceStatus = "explicit")),
+        )
+        assertEquals("listed", listed[0].classification)
+        assertEquals("explicit", listed[0].sourceStatus)
         assertEquals("yes", out[2].verdict)
         // An empty pack is not a reason to rebuild the list.
         assertEquals(rows, ProductLogic.applyVerdicts(rows, emptyMap()))
