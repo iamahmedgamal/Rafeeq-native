@@ -19,6 +19,8 @@ import android.os.Looper
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -59,7 +61,9 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -74,10 +78,17 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import android.util.LruCache
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.i18n.WorshipChrome
 import eg.rafeeq.app.ui.ltr
@@ -174,6 +185,10 @@ internal fun readerColors(mode: MushafSettings.ReaderMode): ReaderColors = when 
  *        hide/show; the page grows to fill the screen). A tap in the
  *        letterbox margin still toggles the chrome — in the Quran app
  *        the whole screen is the page, so any tap toggles.
+ *        (2026-12-21: the handler sits on the whole page AREA, not on
+ *        the image — Ahmed, «لما ادوس في اي حتة في الشاشة يظهر الزراير
+ *        او يخفيها». Page 1 is top-aligned, so before this the empty
+ *        lower half of the screen had no tap handler at all.)
  *      Long-press on the PNG page image: hit -> select that ayah, or
  *        extend the existing selection to a range (anchor = current
  *        selection start, hit = new end); miss = no-op. The selection
@@ -190,6 +205,12 @@ internal fun readerColors(mode: MushafSettings.ReaderMode): ReaderColors = when 
  *        Tap on a row still opens the tafsir sheet at that ayah — the
  *        native equivalent of the menu's Translation/Tafseer action.
  *      The selection is cleared on a page turn (keyed on state.page).
+ *  - Dragging (added 2026-12-19, reworked 2026-12-21): the page follows the finger, and the turn
+ *    is decided on release from the distance travelled as a share of the screen width
+ *    ([pageTurnFor]), not a fixed dp. The incoming page slides in from the edge the drag was
+ *    heading for. The decode that used to run on the composition thread now runs off it and is
+ *    cached ([rememberPageBitmap]), and the page on screen stays there while the next one
+ *    decodes — that stall plus the spinner was the «تعليق» Ahmed felt while swiping.
  *    Differences from the Quran app, honestly noted: the native reader
  *    auto-fetches the ayahinfo DB from the archive, so there is no
  *    "download required files" dialog when the coordinates are missing —
@@ -270,6 +291,37 @@ fun MushafReaderScreen(
     val effectiveChromeVisible = chromeVisible ||
         state.pageState == MushafReader.PageState.ERROR ||
         state.pageState == MushafReader.PageState.OFFLINE_EMPTY
+    // ---- Turning the page by hand (Ahmed, 21 Dec: «السحب لو هقلب الصفحة حاسس ان فيه تعليق») ----
+    // Three separate stalls made a swipe feel stuck, all of them in this file:
+    //   1. the page bitmap was decoded on the composition thread (BitmapFactory.decodeFile inside
+    //      remember) — see [rememberPageBitmap], which now decodes off the main thread and caches;
+    //   2. the turn replaced the page with «جارٍ تحميل الصفحة…» for a moment, so the page blinked;
+    //   3. the page never moved under the finger: the old detector only read the total distance on
+    //      release, so nothing happened until the page had already changed.
+    // The page now follows the finger, and the incoming page slides in from the edge the drag was
+    // heading for.
+    val pageDrag = remember(state.page) { Animatable(0f) }
+    val dragScope = rememberCoroutineScope()
+    // Where the incoming page starts from, in px, set by the drag that turns it. 0 = paint in place
+    // (opening the reader never animates).
+    var entryShift by remember { mutableStateOf(0f) }
+    // The page area's own size in px: both the drag threshold and the slide distance are fractions
+    // of the screen, not fixed dp (see [pageTurnFor]).
+    var pageAreaSize by remember { mutableStateOf(IntSize.Zero) }
+    // Where the page image actually sits inside the page area. The tap handler is on the whole area
+    // now, and page 1 is top-aligned instead of filling it, so the ayah hit-test needs this offset.
+    var pageImageOffset by remember { mutableStateOf(Offset.Zero) }
+    // A turned page slides in from the edge the drag was heading for, then settles. entryShift is
+    // 0 on the first paint, so opening the reader animates nothing.
+    LaunchedEffect(state.page) {
+        if (entryShift != 0f) {
+            pageDrag.snapTo(entryShift)
+            entryShift = 0f
+            pageDrag.animateTo(0f, tween(170))
+        } else {
+            pageDrag.snapTo(0f)
+        }
+    }
     // The ayah list duplicates the printed page underneath it; shown by
     // default it stole ~176dp from the page and shrank it to a thumbnail
     // at the top of a dark void (Ahmed's video). It is opt-in now via the
@@ -457,6 +509,60 @@ fun MushafReaderScreen(
             }
         }
 
+        // One decode per page, on a worker thread and cached (see [rememberPageBitmap]). Decoding
+        // inside the composition froze the reader for the length of a decode on every turn — and
+        // again on every mode switch, because the old remember was keyed on the mode even though
+        // the mode is only a colour filter applied at draw time.
+        val pageBitmap = rememberPageBitmap(
+            file = state.pageFile.takeIf {
+                state.pageState == MushafReader.PageState.READY && state.format == MushafPageFormat.PNG
+            },
+            trim = state.page == 1,
+            page = state.page,
+        )
+        // The last page actually painted. A turn keeps it on screen while the next page decodes,
+        // so a turn never blinks through a spinner.
+        var lastPage by remember { mutableStateOf<PageBitmap?>(null) }
+        // Written after composition, never during it: assigning state while composing is the one
+        // way to make a reader spin on its own frames.
+        SideEffect { if (pageBitmap != null) lastPage = pageBitmap }
+        val painted = pageBitmap ?: lastPage
+        // Warm the two pages the finger can reach. The reader already warms the next page's FILE;
+        // the decode is what costs a frame, so it happens here, off the main thread, before the
+        // drag lands.
+        LaunchedEffect(state.page, state.pageState) {
+            if (state.pageState != MushafReader.PageState.READY) return@LaunchedEffect
+            withContext(Dispatchers.IO) {
+                for (p in intArrayOf(state.page + 1, state.page - 1)) {
+                    if (p < 1 || p > MushafConfig.TOTAL_PAGES) continue
+                    val cached = reader.cachedPageFile(p) ?: continue
+                    val key = pageBitmapKey(cached.path, p == 1)
+                    if (pageBitmapCache.get(key) != null) continue
+                    decodePageBitmap(cached.path, trimmed = p == 1, page = p)?.let { pageBitmapCache.put(key, it) }
+                }
+            }
+        }
+
+        // Tap offset in page-area coordinates -> the ayah under it, or null. Only the CURRENT
+        // page's bitmap may answer: while the next page decodes the previous one is still painted,
+        // and a hit from it would point at the wrong page's ayahs. fitTapToBitmapPx returns null
+        // for a tap outside the drawn page, so the empty ground under page 1 is never a hit.
+        fun ayahAt(offset: Offset, bmp: PageBitmap?): Int? {
+            if (bmp == null || pageImageSize == IntSize.Zero) return null
+            return hitTestPageImage(
+                offset = offset - pageImageOffset,
+                layoutSize = pageImageSize,
+                bitmapWidth = bmp.shown.width,
+                bitmapHeight = bmp.shown.height,
+                fullBitmapHeight = bmp.fullHeight,
+                fullBitmapWidth = bmp.fullWidth,
+                cropLeft = bmp.cropLeft,
+                cropTop = bmp.cropTop,
+                reader = reader,
+                ayahs = state.meta?.ayahs.orEmpty()
+            )
+        }
+
         // The page itself.
         Box(
             modifier = Modifier
@@ -464,13 +570,113 @@ fun MushafReaderScreen(
                 .weight(1f)
                 // Letterbox shares the page ground; at night this is #091D20,
                 // never a separate pure-black band above/below the page.
-                .background(colors.bg),
+                .background(colors.bg)
+                // The page slides during a turn, so it must not paint over the chrome.
+                .clipToBounds()
+                .onSizeChanged { pageAreaSize = it }
+                // Turning the page by hand (Ahmed, 19 Dec: «السحب مش شغال خالص»; 21 Dec: «السحب لو
+                // هقلب الصفحة حاسس ان فيه تعليق»). The page follows the finger now; the old
+                // detector only summed the distance and acted on release, so the page sat still.
+                .pointerInput(state.page, rtlLayout, pageDrag) {
+                    detectHorizontalDragGestures(
+                        onDragStart = { },
+                        onDragCancel = { dragScope.launch { pageDrag.animateTo(0f, tween(160)) } },
+                        onDragEnd = {
+                            val width = pageAreaSize.width.toFloat()
+                            val turn = pageTurnFor(pageDrag.value, width, rtlLayout)
+                            val canTurn = if (turn > 0) state.page < MushafConfig.TOTAL_PAGES
+                                else turn < 0 && state.page > 1
+                            if (!canTurn) {
+                                // No page that way (first or last): the page springs back rather
+                                // than sliding into a wall.
+                                dragScope.launch { pageDrag.animateTo(0f, tween(160)) }
+                            } else {
+                                // The incoming page starts off the edge the drag was heading for
+                                // and slides in, so the turn reads as a page moving.
+                                val fromRight = if (rtlLayout) turn < 0 else turn > 0
+                                entryShift = if (fromRight) width else -width
+                                if (turn > 0) reader.nextPage() else reader.previousPage()
+                            }
+                        },
+                        onHorizontalDrag = { _, amount ->
+                            val limit = pageAreaSize.width.toFloat().coerceAtLeast(1f)
+                            dragScope.launch {
+                                pageDrag.snapTo((pageDrag.value + amount).coerceIn(-limit, limit))
+                            }
+                        },
+                    )
+                }
+                // Tap ANYWHERE in the page area toggles the chrome (Ahmed, 21 Dec: «لما ادوس في اي
+                // حتة في الشاشة يظهر الزراير او يخفيها»). The toggle used to hang off the page image
+                // alone, and page 1 — printed in the top half of the sheet and top-aligned here — left
+                // the whole lower half of the screen with no tap handler at all (his screenshot).
+                // The ayah hit-test still maps through the image's own box, so a tap on an ayah keeps
+                // selecting it while a tap on the empty ground below it toggles the chrome.
+                .pointerInput(state.page, pageBitmap, state.meta, state.isPlaying) {
+                    detectTapGestures(
+                        onTap = { offset ->
+                            val hitIndex = ayahAt(offset, pageBitmap)
+                            when {
+                                // A selection moves to the tapped ayah; a miss leaves it where it was.
+                                selection != null -> {
+                                    if (hitIndex != null) selection = hitIndex..hitIndex
+                                }
+                                // Playing: seek to the tapped ayah; a miss is a no-op.
+                                state.isPlaying -> {
+                                    if (hitIndex != null) reader.playAyahAt(hitIndex)
+                                }
+                                // Otherwise the tap toggles the chrome, on the page or off it.
+                                else -> chromeVisible = !chromeVisible
+                            }
+                        },
+                        onLongPress = { offset ->
+                            // Select the ayah under the finger, or extend the existing selection to a
+                            // range (anchor = current selection start). A miss is a no-op.
+                            val hitIndex = ayahAt(offset, pageBitmap)
+                            if (hitIndex != null) {
+                                selection = selection?.let { current ->
+                                    val anchor = current.first
+                                    minOf(anchor, hitIndex)..maxOf(anchor, hitIndex)
+                                } ?: (hitIndex..hitIndex)
+                            }
+                        },
+                        onDoubleTap = { selection = null },
+                    )
+                },
             contentAlignment = Alignment.Center
         ) {
             when (state.pageState) {
-                MushafReader.PageState.LOADING -> Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    CircularProgressIndicator(color = colors.accentText)
-                    Text(WorshipChrome.tr("جارٍ تحميل الصفحة…"), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body))
+                MushafReader.PageState.LOADING -> {
+                    val held = lastPage
+                    if (held != null) {
+                        // The page already on screen stays until the next one decodes. Swapping it
+                        // for «جارٍ تحميل الصفحة…» for a frame is what made a turn feel like a hang.
+                        Image(
+                            bitmap = held.shown.asImageBitmap(),
+                            contentDescription = WorshipChrome.tr("صفحة {page} من المصحف", mapOf("page" to (held.page))),
+                            contentScale = ContentScale.Fit,
+                            modifier = Modifier
+                                .then(
+                                    if (held.trimmed) Modifier.align(Alignment.TopCenter)
+                                        .fillMaxWidth()
+                                        .aspectRatio(held.shown.width.toFloat() / held.shown.height.toFloat())
+                                        .padding(top = 8.dp)
+                                    else Modifier.fillMaxSize()
+                                ),
+                            // No drag offset here: the held page is what the reader is looking
+                            // at while the next one loads, so it stays put. The slide belongs to
+                            // the incoming page, which draws through the READY branch.
+                            colorFilter = ColorFilter.colorMatrix(
+                                settings.pageColorMatrix(brightnessOverride = brightness.toInt())
+                                    .toComposeColorMatrix()
+                            )
+                        )
+                    } else {
+                        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            CircularProgressIndicator(color = colors.accentText)
+                            Text(WorshipChrome.tr("جارٍ تحميل الصفحة…"), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body))
+                        }
+                    }
                 }
                 MushafReader.PageState.OFFLINE_EMPTY -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
@@ -491,34 +697,16 @@ fun MushafReaderScreen(
                 MushafReader.PageState.READY -> {
                     val file = state.pageFile
                     if (file != null && state.format == MushafPageFormat.PNG) {
-                        // Item 18 (2026-12-09): the matrix takes the live slider value, so the page dims
-                        // while dragging — the persisted value only lands on release.
-                        val fullBitmap = remember(file, mode) {
-                            BitmapFactory.decodeFile(file.path)
-                        }
-                        // Page 1 (Al-Fatiha) is printed in the top half of the
-                        // sheet; fitting the whole sheet left the text small
-                        // at the top over a huge void (Ahmed's video,
-                        // 2026-12-17). Crop the empty lower sheet for page 1
-                        // only, so Fit enlarges and centres the text. Page
-                        // 604 and every other page keep the full sheet.
-                        // Page 1: trim to the printed content itself (ink
-                        // bounding box + a safety margin), not a fixed 54%
-                        // of the sheet. The fixed crop kept the blank sheet
-                        // margin above the gilded cartouche, so the text sat
-                        // small between two voids. Trimming to the ink keeps
-                        // the whole frame (margin included), fills the width,
-                        // and the offsets below keep tap-to-ayah exact.
-                        val trimmed = remember(fullBitmap, state.page) {
-                            if (fullBitmap != null && state.page == 1) trimToInk(fullBitmap)
-                            else null
-                        }
-                        val bitmap = trimmed?.bitmap ?: fullBitmap
-                        val cropLeft = trimmed?.left ?: 0
-                        val cropTop = trimmed?.top ?: 0
-                        if (bitmap != null) {
+                        // The decoded page from [rememberPageBitmap]. Page 1 (Al-Fatiha) is printed
+                        // in the top half of the sheet, so it is trimmed to its printed ink (see
+                        // trimToInk) and top-aligned: fitting the whole sheet left the text small
+                        // at the top over a huge void (Ahmed's video, 2026-12-17). Every other page
+                        // keeps the full sheet. While the next page decodes, [painted] still holds
+                        // the page on screen, so a turn never shows a spinner in its place.
+                        val shown = painted
+                        if (shown != null) {
                             Image(
-                                bitmap = bitmap.asImageBitmap(),
+                                bitmap = shown.shown.asImageBitmap(),
                                 contentDescription = WorshipChrome.tr("صفحة {page} من المصحف", mapOf("page" to (state.page))),
                                 // The whole page must stay ABOVE the control
                                 // strip (2026-12-16): fillMaxWidth + the page's
@@ -536,139 +724,17 @@ fun MushafReaderScreen(
                                 contentScale = ContentScale.Fit,
                                 modifier = Modifier
                                     .then(
-                                        if (state.page == 1) Modifier.align(Alignment.TopCenter)
+                                        if (shown.trimmed) Modifier.align(Alignment.TopCenter)
                                             .fillMaxWidth()
-                                            .aspectRatio(bitmap.width.toFloat() / bitmap.height.toFloat())
+                                            .aspectRatio(shown.shown.width.toFloat() / shown.shown.height.toFloat())
                                             .padding(top = 8.dp)
                                         else Modifier.fillMaxSize()
                                     )
+                                    // The page follows the finger; graphicsLayer keeps this a draw
+                                    // offset, so layout (and the tap mapping below) never moves.
+                                    .graphicsLayer { translationX = pageDrag.value }
                                     .onSizeChanged { pageImageSize = it }
-                                    // Turning the page by hand (Ahmed, 19 Dec: «السحب مش شغال خالص»). The reader had
-                                    // taps and long-presses but no horizontal drag at all, so the only way to move
-                                    // was the two small buttons at the bottom. A drag of 56dp or more turns the
-                                    // page; anything shorter is a tap that was never meant as a swipe, and the
-                                    // detector leaves taps to the gesture handler below.
-                                    .pointerInput(state.page, rtlLayout) {
-                                        var dragged = 0f
-                                        val threshold = 56.dp.toPx()
-                                        detectHorizontalDragGestures(
-                                            onDragStart = { dragged = 0f },
-                                            onDragEnd = {
-                                                // In an Arabic book the next page is the one on the left, so the
-                                                // finger travels right to bring it in; English reads the other way.
-                                                val forward = if (rtlLayout) dragged >= threshold else dragged <= -threshold
-                                                val backward = if (rtlLayout) dragged <= -threshold else dragged >= threshold
-                                                if (forward) reader.nextPage() else if (backward) reader.previousPage()
-                                                dragged = 0f
-                                            },
-                                            onDragCancel = { dragged = 0f },
-                                            onHorizontalDrag = { _, amount -> dragged += amount },
-                                        )
-                                    }
-                                    .pointerInput(bitmap, state.meta, state.isPlaying) {
-                                        // Quran-app gestures (2026-12-10,
-                                        // see the KDoc above): tap moves
-                                        // the selection / seeks while
-                                        // playing / toggles the chrome;
-                                        // long-press selects (or extends
-                                        // to a range); double-tap clears
-                                        // the selection. detectTapGestures,
-                                        // not combinedClickable — the
-                                        // hit-test needs the exact point,
-                                        // and combinedClickable carries
-                                        // no tap position. Keyed on
-                                        // (bitmap, state.meta,
-                                        // state.isPlaying) so the
-                                        // handler never runs with a stale
-                                        // page, ayah list, or playback
-                                        // state — the lambdas read the
-                                        // live selection/chrome state
-                                        // objects, but state.isPlaying
-                                        // is a snapshot value and would
-                                        // otherwise go stale after
-                                        // playback starts.
-                                        detectTapGestures(
-                                            onTap = { offset ->
-                                                val hitIndex = hitTestPageImage(
-                                                    offset = offset,
-                                                    layoutSize = pageImageSize,
-                                                    bitmapWidth = bitmap.width,
-                                                    bitmapHeight = bitmap.height,
-                                                    fullBitmapHeight = fullBitmap?.height ?: bitmap.height,
-                                                    fullBitmapWidth = fullBitmap?.width ?: bitmap.width,
-                                                    cropLeft = cropLeft,
-                                                    cropTop = cropTop,
-                                                    reader = reader,
-                                                    ayahs = state.meta?.ayahs.orEmpty()
-                                                )
-                                                when {
-                                                    selection != null -> {
-                                                        // Move the selection
-                                                        // to the tapped ayah;
-                                                        // a miss leaves the
-                                                        // selection exactly
-                                                        // where it was.
-                                                        if (hitIndex != null) {
-                                                            selection = hitIndex..hitIndex
-                                                        }
-                                                    }
-                                                    state.isPlaying -> {
-                                                        // Seek the recitation
-                                                        // to the tapped ayah;
-                                                        // a miss is a no-op.
-                                                        if (hitIndex != null) {
-                                                            reader.playAyahAt(hitIndex)
-                                                        }
-                                                    }
-                                                    else -> {
-                                                        // No selection, no
-                                                        // recitation: toggle
-                                                        // the chrome. Any tap
-                                                        // counts, including
-                                                        // the letterbox margin
-                                                        // — hitTestPageImage
-                                                        // returning null must
-                                                        // not block it.
-                                                        chromeVisible = !chromeVisible
-                                                    }
-                                                }
-                                            },
-                                            onLongPress = { offset ->
-                                                val hitIndex = hitTestPageImage(
-                                                    offset = offset,
-                                                    layoutSize = pageImageSize,
-                                                    bitmapWidth = bitmap.width,
-                                                    bitmapHeight = bitmap.height,
-                                                    fullBitmapHeight = fullBitmap?.height ?: bitmap.height,
-                                                    fullBitmapWidth = fullBitmap?.width ?: bitmap.width,
-                                                    cropLeft = cropLeft,
-                                                    cropTop = cropTop,
-                                                    reader = reader,
-                                                    ayahs = state.meta?.ayahs.orEmpty()
-                                                )
-                                                if (hitIndex != null) {
-                                                    selection = selection?.let { current ->
-                                                        val anchor = current.first
-                                                        minOf(anchor, hitIndex)..maxOf(
-                                                            anchor,
-                                                            hitIndex
-                                                        )
-                                                    } ?: (hitIndex..hitIndex)
-                                                }
-                                                // A long-press on empty
-                                                // space is a no-op. Without
-                                                // the DB the banner above
-                                                // the page says why and
-                                                // offers the one-time
-                                                // download — never silent.
-                                            },
-                                            onDoubleTap = {
-                                                // Clear the selection,
-                                                // nothing else.
-                                                selection = null
-                                            }
-                                        )
-                                    },
+                                    .onGloballyPositioned { pageImageOffset = it.positionInParent() },
                                 colorFilter = ColorFilter.colorMatrix(
                                     settings.pageColorMatrix(brightnessOverride = brightness.toInt())
                                         .toComposeColorMatrix()
@@ -703,18 +769,13 @@ fun MushafReaderScreen(
                                 svgText = svgText,
                                 settings = settings,
                                 brightness = brightness.toInt(),
-                                // Tap toggles the chrome on SVG too — without
-                                // it an SVG page could neither go full-screen
-                                // nor bring hidden chrome back.
-                                // Same framing as the PNG path (2026-12-16):
-                                // the frame is the whole page area, so the
-                                // renderer fits the ink box inside the space
-                                // that is actually above the control strip —
-                                // never inside a taller frame that the strip
-                                // would cover at the bottom.
-                                modifier = Modifier.fillMaxSize().pointerInput(Unit) {
-                                    detectTapGestures(onTap = { chromeVisible = !chromeVisible })
-                                },
+                                // The tap that toggles the chrome belongs to the page AREA now, so
+                                // an SVG page toggles exactly like a PNG one and there is only one
+                                // handler that can fire. Same framing as the PNG path (2026-12-16):
+                                // the frame is the whole page area, so the renderer fits the ink box
+                                // inside the space that is actually above the control strip — never
+                                // inside a taller frame that the strip would cover at the bottom.
+                                modifier = Modifier.fillMaxSize(),
                                 contentDescription = WorshipChrome.tr("صفحة {page} من المصحف", mapOf("page" to (state.page)))
                             )
                         } else {
@@ -1221,6 +1282,99 @@ private fun android.graphics.ColorMatrix.toComposeColorMatrix(): ColorMatrix {
 
 /** A page-1 bitmap trimmed to its printed ink, with where the trim started. */
 private class TrimmedPage(val bitmap: android.graphics.Bitmap, val left: Int, val top: Int)
+
+/**
+ * A page decoded and ready to draw and hit-test.
+ *
+ * [shown] is what goes on screen — page 1 is trimmed to its printed ink ([trimToInk]). [fullWidth]
+ * and [fullHeight] are the untrimmed sheet's size, because the ayahinfo DB is in that space, and
+ * [cropLeft]/[cropTop] are where the trim started, so a tap maps back to the right ayah.
+ */
+private class PageBitmap(
+    val page: Int,
+    val shown: android.graphics.Bitmap,
+    val fullWidth: Int,
+    val fullHeight: Int,
+    val cropLeft: Int,
+    val cropTop: Int,
+    val trimmed: Boolean,
+)
+
+private fun pageBitmapKey(path: String, trimmed: Boolean): String = "$path|$trimmed"
+
+/**
+ * Decoded pages, three of them: the one on screen and the two a finger can reach. Count-based, not
+ * byte-based — three pages of a 1280×2071 sheet is the whole working set. Evicted entries are left
+ * to the collector and never recycled: a recycled bitmap still referenced by a frame crashes.
+ */
+private val pageBitmapCache = object : LruCache<String, PageBitmap>(3) {
+    override fun sizeOf(key: String, value: PageBitmap): Int = 1
+}
+
+/** Decodes one page. Blocking — call it from IO only (see [rememberPageBitmap]). */
+private fun decodePageBitmap(path: String, trimmed: Boolean, page: Int): PageBitmap? {
+    val full = BitmapFactory.decodeFile(path) ?: return null
+    if (!trimmed) return PageBitmap(page, full, full.width, full.height, 0, 0, trimmed = false)
+    val fullWidth = full.width
+    val fullHeight = full.height
+    val crop = trimToInk(full)
+    // trimToInk always allocates its own bitmap; the sheet is only needed for its size after this.
+    if (crop.bitmap !== full) full.recycle()
+    return PageBitmap(page, crop.bitmap, fullWidth, fullHeight, crop.left, crop.top, trimmed = true)
+}
+
+/**
+ * The page bitmap for [file], decoded OFF the composition thread and cached.
+ *
+ * Ahmed, 21 Dec: «السحب لو هقلب الصفحة حاسس ان فيه تعليق». The turn used to call
+ * `BitmapFactory.decodeFile` inside `remember` — on the main thread — so the whole reader stalled
+ * for the length of a 1280×2071 decode on every page change, and again on every mode switch (the
+ * decode was keyed on the mode even though the mode is only a colour filter applied at draw time).
+ * A cache hit is returned synchronously, so a prefetched page paints in the same frame; a miss
+ * returns null for the frame it takes to decode, which is why the caller keeps the previous page
+ * on screen instead of blanking to a spinner.
+ */
+@Composable
+private fun rememberPageBitmap(file: java.io.File?, trim: Boolean, page: Int): PageBitmap? {
+    val key = file?.let { pageBitmapKey(it.path, trim) }
+    var bitmap by remember(key) { mutableStateOf(key?.let { pageBitmapCache.get(it) }) }
+    LaunchedEffect(key) {
+        if (key == null || file == null) {
+            bitmap = null
+            return@LaunchedEffect
+        }
+        val cached = pageBitmapCache.get(key)
+        if (cached != null) {
+            bitmap = cached
+            return@LaunchedEffect
+        }
+        val decoded = withContext(Dispatchers.IO) { decodePageBitmap(file.path, trim, page) }
+        if (decoded != null) pageBitmapCache.put(key, decoded)
+        bitmap = decoded
+    }
+    return bitmap
+}
+
+/**
+ * Which way a released drag turns the page: +1 next, -1 previous, 0 no turn.
+ *
+ * The page has to travel a share of its own width, not a fixed dp. The old 56dp threshold turned a
+ * page on a short flick and refused a long slow drag that covered more of the screen; and because
+ * nothing moved under the finger there was no way to feel when the turn would happen. Positive
+ * [dragPx] means the content moved right; in an Arabic book the next page is the one on the left, so
+ * the finger travels right to bring it in, and English reads the other way. Pure, so the rule is
+ * unit-tested without Compose ([MushafPageTurnTest]).
+ */
+internal fun pageTurnFor(dragPx: Float, widthPx: Float, rtl: Boolean): Int {
+    if (widthPx <= 0f) return 0
+    val threshold = widthPx * PAGE_TURN_FRACTION
+    if (dragPx >= threshold) return if (rtl) 1 else -1
+    if (dragPx <= -threshold) return if (rtl) -1 else 1
+    return 0
+}
+
+/** Share of the page's width a drag must travel to turn it: ~65dp on a 360dp-wide phone. */
+internal const val PAGE_TURN_FRACTION = 0.18f
 
 /**
  * Crops [source] to the bounding box of its dark ink plus a 1.5% safety

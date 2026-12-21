@@ -276,6 +276,14 @@ class MushafReader(
         }.start()
     }
 
+    /**
+     * The page file already on disk, or null. The reader screen uses it to pre-decode the two pages
+     * a finger can reach, so a swipe paints in the frame it lands instead of waiting for a decode
+     * (Ahmed, 21 Dec: «السحب … فيه تعليق»). Read-only and cheap: [MushafCache.cachedPage] validates
+     * the file's header, nothing is downloaded.
+     */
+    fun cachedPageFile(page: Int): File? = cache.cachedPage(page)?.file
+
     fun nextPage() {
         if (page < MushafConfig.TOTAL_PAGES) openPage(page + 1)
     }

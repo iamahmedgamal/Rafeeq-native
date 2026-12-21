@@ -10,6 +10,7 @@ import android.view.WindowInsetsController
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.ui.platform.LocalContext
+import eg.rafeeq.app.ui.theme.LocalHostActivity
 
 /**
  * Edge-to-edge batch 1 (home / Mushaf / header / Ask FAB), prepared ahead
@@ -72,13 +73,25 @@ object EdgeClearance {
 @Composable
 fun ImmersiveSystemBars() {
     val context = LocalContext.current
-    DisposableEffect(context) {
-        val activity = context.findActivity()
+    // The Activity has to come from LocalHostActivity, not from LocalContext.
+    //
+    // MainActivity replaces LocalContext with a configuration context (createConfigurationContext,
+    // so Material's own strings follow the app language), and that context is not a ContextWrapper
+    // around the Activity: findActivity() walked a chain that does not exist, returned null, and
+    // the whole effect fell through to the empty branch. Nothing was hidden — the status bar stayed
+    // on screen over the Mushaf page (Ahmed, 21 Dec: «مفيش فول سكرين كامل البار باين فوق»).
+    // Theme.kt hit the same trap for the bar colours and fixed it the same way (LocalHostActivity
+    // is provided by MainActivity for exactly this reason).
+    val host = LocalHostActivity.current
+    DisposableEffect(host, context) {
+        val activity = host ?: context.findActivity()
         val window = activity?.window
         if (window == null) {
             onDispose { }
         } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            val controller = window.insetsController
+            // insetsController is null until the decor view is attached; the view's own controller
+            // answers in that window, and on a cold first frame that is the only one available.
+            val controller = window.insetsController ?: window.decorView.windowInsetsController
             controller?.systemBarsBehavior =
                 WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
             controller?.hide(WindowInsets.Type.statusBars() or WindowInsets.Type.navigationBars())
