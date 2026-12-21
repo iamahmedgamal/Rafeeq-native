@@ -227,7 +227,10 @@ private fun httpsOk(u: String) = u.startsWith("https://")
         // One fare line above the list (reviewer item 8): the unverified/unpublished sentence is the
         // same for every row that lacks a source, so it printed on all 60 cards and said nothing new
         // 60 times. It is stated once here; a row only carries a pill when it has a real amount.
-        if (idx.take(shownCount).none { FareDisplayLogic.publicFare(all[it]).state == FareDisplayLogic.State.VERIFIED }) {
+        // Guarded (21 Dec, crash): `none {}` on an empty list is TRUE, so an empty search fell straight into
+        // idx.first() and threw NoSuchElementException — any public-transport search with no matching line
+        // took the screen down.
+        if (idx.isNotEmpty() && idx.take(shownCount).none { FareDisplayLogic.publicFare(all[it]).state == FareDisplayLogic.State.VERIFIED }) {
             Muted(FareDisplayLogic.publicFare(all[idx.first()]).label)
         }
         idx.take(shownCount).forEach { i -> val b = all[i]

@@ -33,7 +33,6 @@ import eg.rafeeq.app.products.ScanView
 import eg.rafeeq.app.ui.kit.RfButton
 import eg.rafeeq.app.ui.kit.RfButtonSecondary
 import eg.rafeeq.app.ui.kit.RfCard
-import eg.rafeeq.app.ui.kit.ScreenScaffold
 import eg.rafeeq.app.ui.kit.SectionTitle
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
@@ -69,10 +68,9 @@ fun ScanResultScreen(
     onOpenProduct: (() -> Unit)? = null,
 ) {
     val view = remember(facts) { ScanResultLogic.view(facts) }
-    ScreenScaffold(
-        title = ProductsSearchAssistantChrome.tr("نتيجة المسح"),
-        onBack = onBack,
-    ) {
+    // No scaffold of its own (21 Dec review): this screen already renders inside ProductsScreen's scaffold,
+    // so a second one drew two titles and two back arrows. The caller owns the frame; this owns the content.
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
         VerdictCard(view)
         EvidenceCard(view)
         if (view.reason != null || view.campaign != null || view.alternatives.isNotEmpty()) {
