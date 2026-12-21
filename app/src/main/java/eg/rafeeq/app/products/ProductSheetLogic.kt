@@ -58,7 +58,7 @@ object ProductSheetLogic {
         { it.classification == ProductLogic.CLASS_LISTED }
 
     /**
-     * Badge wording: «مقاطعة» or «مش في قائمة المقاطعة» — nothing else.
+     * Badge wording: «مقاطعة» or «مش مقاطعة» — nothing else.
      *
      * Ahmed (relayed by Instinct, 2026-12-19): a verdict is yes or no,
      * with its source; «غير مؤكد» is forbidden. A product with no settled
@@ -73,7 +73,7 @@ object ProductSheetLogic {
     const val VERDICT_NO = "no"
 
     /**
-     * Badge wording: «مقاطعة» or «مش في قائمة المقاطعة» — nothing else.
+     * Badge wording: «مقاطعة» or «مش مقاطعة» — nothing else.
      *
      * The file states the verdict (`verdict: "yes" | "no"`), so the screen READS it instead of deriving one from
      * `classification` (main, 20 Dec: «الشاشة مبقتش تستنتج حاجة»). No verdict field — `unlisted`, or a row the
@@ -87,7 +87,7 @@ object ProductSheetLogic {
     fun verdictLabel(product: Product, english: Boolean = false): String? =
         when (product.verdict.trim().lowercase()) {
             VERDICT_YES -> if (english) "Boycotted" else "مقاطعة"
-            VERDICT_NO -> if (english) "Not boycotted" else "مش في قائمة المقاطعة"
+            VERDICT_NO -> if (english) "Not boycotted" else "مش مقاطعة"
             else -> null
         }
 

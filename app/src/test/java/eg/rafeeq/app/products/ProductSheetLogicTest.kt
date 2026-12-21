@@ -24,7 +24,7 @@ class ProductSheetLogicTest {
         for (v in listOf("listed", "reviewed")) {
             val item = product(classification = v)
             val result = BarcodeLogic.lookup(listOf(item), "05449000000996") as BarcodeLogic.Lookup.Found
-            assertEquals(if (v == "listed") "مقاطعة" else "مش في قائمة المقاطعة", ProductSheetLogic.verdictLabel(result.product))
+            assertEquals(if (v == "listed") "مقاطعة" else "مش مقاطعة", ProductSheetLogic.verdictLabel(result.product))
         }
     }
 
@@ -104,11 +104,11 @@ class ProductSheetLogicTest {
     }
 
     @Test fun verdictWordingAndHedge() {
-        // Ahmed, 2026-12-14: «مقاطعة» / «مش في قائمة المقاطعة», never
+        // Ahmed, 2026-12-14: «مقاطعة» / «مش مقاطعة», never
         // «مدرج» / «تمت مراجعته».
         assertEquals("مقاطعة", ProductSheetLogic.verdictLabel(product()))
         val reviewed = product(classification = "reviewed")
-        assertEquals("مش في قائمة المقاطعة", ProductSheetLogic.verdictLabel(reviewed))
+        assertEquals("مش مقاطعة", ProductSheetLogic.verdictLabel(reviewed))
         assertFalse(ProductSheetLogic.verdictNote(product())?.contains("مدرج") == true)
         assertFalse(ProductSheetLogic.verdictNote(reviewed)?.contains("مدرج") == true)
         // The hedge is gone (main, 20 Dec): the note states the fact and nothing else.
@@ -271,7 +271,7 @@ class ProductSheetLogicTest {
         }
         assertEquals("مقاطعة", ProductSheetLogic.verdictLabel(states[0], english = false))
         assertEquals(
-            "مش في قائمة المقاطعة",
+            "مش مقاطعة",
             ProductSheetLogic.verdictLabel(states[1], english = false),
         )
         assertNull(ProductSheetLogic.verdictLabel(states[2], english = false))
@@ -290,7 +290,7 @@ class ProductSheetLogicTest {
         // The file states the verdict; the screen reads it (main, 20 Dec). A row whose `verdict` disagrees with
         // `classification` follows `verdict`, and the badge's colour follows the same field.
         val saysNo = product(classification = "listed").copy(verdict = "no")
-        assertEquals("مش في قائمة المقاطعة", ProductSheetLogic.verdictLabel(saysNo))
+        assertEquals("مش مقاطعة", ProductSheetLogic.verdictLabel(saysNo))
         assertFalse(ProductSheetLogic.verdictIsBoycott(saysNo))
         val saysYes = product(classification = "reviewed").copy(verdict = "yes")
         assertEquals("مقاطعة", ProductSheetLogic.verdictLabel(saysYes))
@@ -301,7 +301,7 @@ class ProductSheetLogicTest {
         // The generated catalogue writes `verdict: "no"` on every reviewed row and the field carries no `verdict`
         // at all on unlisted rows. The reviewed badge used to be unreachable: this is the state that proved it.
         val reviewed = product(classification = "reviewed").copy(verdict = "no", verdictBasis = null)
-        assertEquals("مش في قائمة المقاطعة", ProductSheetLogic.verdictLabel(reviewed))
+        assertEquals("مش مقاطعة", ProductSheetLogic.verdictLabel(reviewed))
         assertEquals(
             "المنتج ده مش في قوايم المقاطعة اللي بنتبعها.",
             ProductSheetLogic.verdictNote(reviewed),
