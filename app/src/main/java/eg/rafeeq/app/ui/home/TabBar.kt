@@ -73,7 +73,12 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
     val primary = if (eg.rafeeq.app.ui.theme.LocalIsDark.current) pal.mint else pal.selectedText
     // Kit tokens, not the Material roles (21 Dec, Claude pass): surface/outline carried Material's own greys
     // into an app that has its own paper and hairline, so the bar read as a slightly different material.
-    Surface(color = eg.rafeeq.app.ui.theme.LocalRafeeq.current.paper, tonalElevation = 0.dp) {
+    // Dark gets the night surface, not paper (21 Dec, ChatGPT review): `paper` is the LIGHT surface, so in
+    // dark mode the tab bar was a light strip under a black screen.
+    Surface(
+        color = if (eg.rafeeq.app.ui.theme.LocalIsDark.current) pal.night else pal.paper,
+        tonalElevation = 0.dp,
+    ) {
         Column {
             HorizontalDivider(color = pal.dividerLine)
             Row(Modifier.fillMaxWidth().navigationBarsPadding().selectableGroup()) {
