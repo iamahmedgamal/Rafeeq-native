@@ -1124,6 +1124,13 @@ clear_overlays || true
 # والاسترجاع موجود). الزرار بيظهر لما البناء يقدر يثبت حساب — وبناء الـCI فيه إعداد Firebase، فبيظهر.
 # الرن بيبدأ من غير رقم سري، فبيعيّن واحد: ده اللي بيوصل لشاشة القفل اللي عليها الزرار.
 if phase_allows vault-recovery; then
+  # أول تشغيل بيعرض شاشة الأذونات قبل التطبيق (rfq_perms_done)، فكارت «الخزنة» مش موجود على الشاشة أصلًا —
+  # رن 50774130405 مات عند «مفيش كارت الخزنة» وده السبب. بنعلّم الأذونات كمقضية ونعيد الفتح، زي set_corridor.
+  printf '%s' "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><string name=\"rfq_perms_done\">1</string></map>" > /tmp/rafeeq_vault.xml
+  adb push /tmp/rafeeq_vault.xml /data/local/tmp/rafeeq_vault.xml >/dev/null 2>&1
+  adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_vault.xml shared_prefs/rafeeq_local.xml >/dev/null 2>&1
+  adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+  adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
   clear_overlays || true
   if goto "الخزنة"; then
     sleep 2; dump
