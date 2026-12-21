@@ -112,22 +112,10 @@ fun AppHost(services: AppServices, nav: NavState = remember { NavState() }, init
     // route can be reached around it. Optional updates stay a banner on the home screen.
     eg.rafeeq.app.profile.MandatoryUpdateGate(services)
     Box(Modifier.weight(1f)) {
-    if (cur.tab == "home") {
-        // A home target can carry a route: «expenses:add» means the expenses lane with the add route. Handing the whole
-        // string to nav.open made it a tab id nobody routes, so the button landed on a stub screen instead.
-        eg.rafeeq.app.ui.home.HomeRoute(services, onOpen = { target ->
-            // A service detail target is «service:<id>» (search, aliases); the
-            // lane is «services» and ServicesScreen reads the whole route.
-            // Splitting it like «expenses:add» would open a «service» tab
-            // that does not exist and the tap would silently do nothing.
-            if (target.startsWith("service:")) nav.open("services", target)
-            else {
-                val cut = target.indexOf(':')
-                if (cut > 0) nav.open(target.substring(0, cut), target.substring(cut + 1)) else nav.open(target)
-            }
-        }, onTab = { nav.open(it) })
-    } else {
-        val entry = Routes.entries[cur.tab]
+    // One Crossfade for every tab, home included (21 Dec, Ahmed's video): home used to sit outside the
+    // Scaffold + Crossfade, so switching to or from it happened in a single frame and the outgoing screen
+    // could still be drawn for a moment — the clipped header button. Both branches now live inside the same
+    // fade, and the tab bar is drawn by the same Scaffold for every tab.
         // The Mushaf reader is a full-screen overlay inside the worship tab:
         // while it is open the bottom tab bar and the Ask-Rafeeq pill hide
         // (both covered the page and its slider in Ahmed's video). The
@@ -141,7 +129,22 @@ fun AppHost(services: AppServices, nav: NavState = remember { NavState() }, init
                 // Keyed by tab only, so moving inside a section (routes,
                 // sheets, the Mushaf reader) never re-animates or resets.
                 androidx.compose.animation.Crossfade(targetState = cur.tab, animationSpec = eg.rafeeq.app.ui.kit.RafeeqMotion.spec(eg.rafeeq.app.ui.kit.RafeeqMotion.BASE), label = "tab-fade") { tab ->
-                    if (!remote.isEnabled(tab, health)) DisabledSectionScreen(remote, tab) { nav.open("home") }
+                    if (tab == "home") {
+                        // A home target can carry a route: «expenses:add» means the expenses lane with the
+                        // add route. Handing the whole string to nav.open made it a tab id nobody routes,
+                        // so the button landed on a stub screen instead.
+                        eg.rafeeq.app.ui.home.HomeRoute(services, onOpen = { target ->
+                            // A service detail target is «service:<id>» (search, aliases); the lane is
+                            // «services» and ServicesScreen reads the whole route. Splitting it like
+                            // «expenses:add» would open a «service» tab that does not exist.
+                            if (target.startsWith("service:")) nav.open("services", target)
+                            else {
+                                val cut = target.indexOf(':')
+                                if (cut > 0) nav.open(target.substring(0, cut), target.substring(cut + 1)) else nav.open(target)
+                            }
+                        }, onTab = { nav.open(it) })
+                    }
+                    else if (!remote.isEnabled(tab, health)) DisabledSectionScreen(remote, tab) { nav.open("home") }
                     else if (tab == "inbox") eg.rafeeq.app.inbox.InboxScreen(services, nav)
                     else Routes.entries[tab]?.Content(services, nav, if (tab == cur.tab) cur.route else null) ?: StubScreen(tab, nav)
                 }

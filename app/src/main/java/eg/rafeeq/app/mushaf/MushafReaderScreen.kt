@@ -745,7 +745,14 @@ fun MushafReaderScreen(
                                 )
                             )
                         } else {
-                            Text(WorshipChrome.tr("تعذّر عرض الصفحة. ستُعاد محاولتها تلقائياً."), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body))
+                            // The page state is READY; a null bitmap here means the decode for THIS page has
+                            // not landed yet (21 Dec): the reader used to print "could not show the page"
+                            // while it was still decoding it. Decoding and failure are two different things.
+                            Text(
+                                WorshipChrome.tr("صفحة {page} — جارٍ تجهيز العرض…", mapOf("page" to (state.page))),
+                                fontSize = RafeeqType.body,
+                                lineHeight = RafeeqType.lineHeight(RafeeqType.body),
+                            )
                         }
                     } else if (file != null && state.format == MushafPageFormat.SVG) {
                         // SVG page: drawn natively by SvgPageImage (parsed
@@ -783,7 +790,14 @@ fun MushafReaderScreen(
                                 contentDescription = WorshipChrome.tr("صفحة {page} من المصحف", mapOf("page" to (state.page)))
                             )
                         } else {
-                            Text(WorshipChrome.tr("تعذّر عرض الصفحة. ستُعاد محاولتها تلقائياً."), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body))
+                            // The page state is READY; a null bitmap here means the decode for THIS page has
+                            // not landed yet (21 Dec): the reader used to print "could not show the page"
+                            // while it was still decoding it. Decoding and failure are two different things.
+                            Text(
+                                WorshipChrome.tr("صفحة {page} — جارٍ تجهيز العرض…", mapOf("page" to (state.page))),
+                                fontSize = RafeeqType.body,
+                                lineHeight = RafeeqType.lineHeight(RafeeqType.body),
+                            )
                         }
                     } else {
                         Text(WorshipChrome.tr("صفحة {page} — جارٍ تجهيز العرض…", mapOf("page" to (state.page))), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body))
@@ -1205,10 +1219,16 @@ private fun TafsirSheet(
                 }
                 MushafTafsirRepository.State.Error -> {
                     Text(
-                        text = WorshipChrome.tr("تعذّر جلب التفسير حالياً — تأكد من الاتصال بالإنترنت لمرة واحدة ليتم حفظه تلقائياً."),
-                        modifier = Modifier.padding(vertical = 24.dp),
+                        text = WorshipChrome.tr("تعذّر جلب التفسير حالياً — تأكد من الاتصال بالإنترنت وحاول تاني."),
+                        modifier = Modifier.padding(top = 24.dp),
                         fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body)
                     )
+                    // A real retry (21 Dec): the error had no way forward at all.
+                    Button(
+                        onClick = { tafsir.load(state.page) },
+                        shape = RoundedCornerShape(FusionTokens.actionRadius),
+                        modifier = Modifier.padding(bottom = 24.dp),
+                    ) { Text(WorshipChrome.tr("حاول تاني")) }
                 }
                 is MushafTafsirRepository.State.Ready -> {
                     LazyColumn(
