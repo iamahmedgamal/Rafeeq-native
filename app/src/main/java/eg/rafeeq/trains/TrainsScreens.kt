@@ -552,6 +552,7 @@ fun TrainsScreen(
                     calendarIcon = false,
                     onPickFrom = { pickSide = "from" },
                     onPickTo = { pickSide = "to" },
+                    onPickDate = { datePickerOpen = true },
                 )
             }
             item {
@@ -588,6 +589,15 @@ fun TrainsScreen(
                             )
                         }
                     }
+                    if (timetableShown.isNotEmpty()) {
+                        item {
+                            TrainListNote(
+                                TransitServicesChrome.tr(
+                                    "القطارات اللي في الجدول بس ملهاش سعر ولا مقاعد في رد الحجز — السعر والمقاعد على صفحة الحجز الرسمية.",
+                                ),
+                            )
+                        }
+                    }
                     items(shown, key = { "c-${it.number}|${it.departIso}" }) { train ->
                         val key = "${train.number}|${train.departIso}"
                         // «61 محطة» is part of the card, so the stops are fetched as the card comes into view
@@ -611,7 +621,7 @@ fun TrainsScreen(
                             stops = stopsMap[key],
                             departed = hasDeparted(train),
                             onStations = { viewModel.loadStops(train); stationsKey = key },
-                            onBook = {},
+                            onBook = { bookTrain(context, train) },
                         )
                     }
                     if (s.board.skippedUnreconciled > 0) {

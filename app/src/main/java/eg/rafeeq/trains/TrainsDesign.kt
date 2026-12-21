@@ -238,6 +238,9 @@ fun TrainRouteCard(
     calendarIcon: Boolean,
     onPickFrom: (() -> Unit)? = null,
     onPickTo: (() -> Unit)? = null,
+    // The day itself is a control, not a label: the three chips are the quick path and this opens the calendar
+    // (Ahmed, 21 Dec 2026).
+    onPickDate: (() -> Unit)? = null,
 ) {
     val p = LocalRafeeq.current
     Column(Modifier.padding(horizontal = 15.dp).padding(top = 4.dp)) {
@@ -288,7 +291,20 @@ fun TrainRouteCard(
                         nextLine,
                         fontSize = 12.sp, lineHeight = 17.sp, fontWeight = FontWeight.SemiBold,
                         color = p.subtleText, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
                     )
+                    if (onPickDate != null) {
+                        Icon(
+                            painterResource(R.drawable.lucide_calendar),
+                            contentDescription = TransitServicesChrome.tr("اختار اليوم"),
+                            tint = p.brandText,
+                            modifier = Modifier
+                                .size(20.dp)
+                                .clip(CircleShape)
+                                .clickable { onPickDate() }
+                                .padding(2.dp),
+                        )
+                    }
                 }
             }
         }
@@ -555,21 +571,15 @@ fun DesignTrainCard(
                             )
                         }
                     }
-                } else if (!train.onSale) {
-                    Text(
-                        TransitServicesChrome.tr("في الجدول بس — مفيش رد حجز بسعر أو مقاعد."),
-                        fontSize = 12.sp, lineHeight = 15.sp, color = p.mutedText,
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 13.dp).padding(top = 9.dp),
-                    )
                 }
                 Box(Modifier.fillMaxWidth().padding(top = 11.dp).height(1.dp).background(p.dividerLine))
                 // Footer: the stops at the start, the booking at the end.
                 Row(
                     Modifier.fillMaxWidth().padding(horizontal = 7.dp).padding(vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    // One action fills the footer; two share it. A single button hanging at one edge read as a
-                    // half-drawn row (main, 21 Dec 2026).
-                    horizontalArrangement = if (train.onSale) Arrangement.SpaceBetween else Arrangement.Center,
+                    // Two actions on every card: the stops and the booking. The booking is the reason the card
+                    // exists, so a timetable row carries it too (Ahmed, 21 Dec 2026).
+                    horizontalArrangement = Arrangement.SpaceBetween,
                 ) {
                     Row(
                         Modifier
@@ -588,7 +598,7 @@ fun DesignTrainCard(
                         )
                         Text("›", fontSize = 14.sp, lineHeight = 18.sp, color = p.subtleText)
                     }
-                    if (train.onSale) {
+                    run {
                         Row(
                             Modifier
                                 .clip(RoundedCornerShape(9.dp))

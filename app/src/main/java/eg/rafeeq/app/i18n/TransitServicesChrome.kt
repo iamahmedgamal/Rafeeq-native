@@ -50,6 +50,8 @@ object TransitServicesChrome {
         "مسح الكل" to "Clear all",
         "اعرض الرحلات ({count})" to "Show trips ({count})",
         "قامت" to "Departed",
+        "اختار اليوم" to "Pick the day",
+        "القطارات اللي في الجدول بس ملهاش سعر ولا مقاعد في رد الحجز — السعر والمقاعد على صفحة الحجز الرسمية." to "Trains that are timetable-only carry no fare or seats in the booking reply — the fare and the seats are on the official booking page.",
         "محطة واحدة" to "One station",
         "محطتان" to "Two stations",
         "{count} محطات" to "{count} stations",
