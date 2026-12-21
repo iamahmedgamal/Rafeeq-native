@@ -161,7 +161,7 @@ import java.time.OffsetDateTime
 
 // One clock for the whole screen (Muse, 19 Dec): the ticket clock in TrainClock, used by the cards, the timetable
 // rows and the read stamp alike. The screen used to print 24-hour times in the timetable section only.
-private fun timeOf12(iso: String): String = TrainClock.of(iso)
+private fun timeOf12(iso: String): String = TrainClock.of(iso, english = Strings.lang == "en")
 
 private fun isNextDay(train: Train): Boolean {
     val dep = runCatching { OffsetDateTime.parse(train.departIso).toLocalDate() }.getOrNull()
@@ -1356,7 +1356,7 @@ fun TrainCard(train: Train, viewModel: TrainsViewModel) {
                                 } else {
                                     "قراءة الساعة {time} · المقاعد ممكن تتغيّر بعدها، فاتأكد وقت الحجز."
                                 },
-                                mapOf("time" to ltr(TrainClock.of(answer.readAt.atZone(TrainClock.CAIRO)))),
+                                mapOf("time" to ltr(TrainClock.of(answer.readAt.atZone(TrainClock.CAIRO), english = Strings.lang == "en"))),
                             ),
                             fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
                         )
