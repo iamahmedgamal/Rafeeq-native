@@ -32,8 +32,8 @@ class GoldRatesTest {
         // Two dealer rows with a normal spread: a dealer always buys from you below what it sells to you, which is
         // the condition the loader checks on every seller row.
         .put("sellers", sellers ?: JSONArray()
-            .put(JSONObject().put("seller", "iSagha").put("buy", sell - 5.0).put("sell", buy + 5.0))
-            .put(JSONObject().put("seller", "BTC").put("buy", sell - 15.0).put("sell", buy + 12.0)))
+            .put(JSONObject().put("seller", "iSagha").put("buy", kotlin.math.min(buy, sell) - 5.0).put("sell", kotlin.math.max(buy, sell) + 5.0))
+            .put(JSONObject().put("seller", "BTC").put("buy", kotlin.math.min(buy, sell) - 15.0).put("sell", kotlin.math.max(buy, sell) + 12.0)))
 
     private fun feed(
         generatedAt: String = generated,
