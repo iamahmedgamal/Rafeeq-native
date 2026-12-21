@@ -106,7 +106,17 @@ object TransportPrices {
         /** One set per train travel date, in the index's own order; empty on an index that predates the sets. */
         val trainSets: List<TrainSet> = emptyList(),
     ) {
-        fun origins(mode: String): List<Origin> = if (mode == "train") trains else buses
+        /**
+         * The origins a panel must list for the day it is showing.
+         *
+         * Trains used to return the flat list whatever the title said: the title took today's date (panelDatesFor) while
+         * the files stayed the newest published day's, so one screen said 21 December and loaded 22 December's rows
+         * (review, 21 Dec). The flat list is only right when the index carries no complete set for today.
+         */
+        fun origins(mode: String): List<Origin> = if (mode == "train") todayTrainSet?.files ?: trains else buses
+
+        /** Today's complete train set, when the index publishes one; null otherwise. */
+        val todayTrainSet: TrainSet? get() = todayTrainDates?.let { dates -> trainSets.firstOrNull { it.date == dates.travelDate } }
 
         /** The origins for one bus travel date; a date the index does not carry yields no origins, never another day's. */
         fun origins(mode: String, busDate: String?): List<Origin> {

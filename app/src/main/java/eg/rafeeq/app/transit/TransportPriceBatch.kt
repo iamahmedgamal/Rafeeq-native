@@ -151,6 +151,13 @@ object TransportPriceBatch {
     fun originFor(index: TransportPrices.Index, mode: String, file: String): Pair<TransportPrices.Origin, TransportPrices.Dates>? {
         if (!isFileName(file)) return null
         if (mode == "train") {
+            // A train file can sit in the flat list (the newest published day) or in a dated set, and the panel now
+            // lists the dated set for the day it shows. Resolve it wherever it lives, and hand back that set's own
+            // dates — a chunk is only ever proved against the day its own files were published for.
+            index.trainSets.firstOrNull { set -> set.files.any { it.file == file } }?.let { set ->
+                val origin = set.files.first { it.file == file }
+                return origin to TransportPrices.Dates(set.travelDate, set.fetchedAt, set.fetchedFrom, set.fetchedTo)
+            }
             val origin = index.trains.firstOrNull { it.file == file } ?: return null
             return origin to index.datesFor("train")
         }
