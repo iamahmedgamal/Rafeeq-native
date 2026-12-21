@@ -31,7 +31,8 @@ object GoldRates {
 
     /** The feed's own freshness window: anything generated longer ago than this is not a price, it is history. */
     private const val MAX_AGE = 24 * 60 * 60 * 1000L
-    private const val FUTURE = 5 * 60 * 1000L
+    // Visible to GoldLoader, which shares the same "a little ahead of now" allowance.
+    internal const val FUTURE = 5 * 60 * 1000L
     private const val MARKET = "competitive"
     private const val UNIT_PER_GRAM = "EGP/g"
     private const val UNIT_PER_POUND = "EGP"
