@@ -14,13 +14,15 @@ interface AuthState {
     suspend fun idToken(): String?
     /** Takes the Google ID token from the account picker; true when a session resulted. */
     suspend fun signInWithGoogle(idToken: String): Boolean
-    suspend fun signOut()
+    /** True when the session was actually closed (21 Dec, Muse: the result used to be swallowed and the
+     *  screen then said the person was signed out). */
+    suspend fun signOut(): Boolean
 }
 object SignedOut : AuthState {
     override val user: AuthUser? = null
     override suspend fun idToken(): String? = null
     override suspend fun signInWithGoogle(idToken: String): Boolean = false
-    override suspend fun signOut() {}
+    override suspend fun signOut(): Boolean = true
 }
 
 /** Plan flags read by gates (Pro, play build). Billing is behind this; default is free. */

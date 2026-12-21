@@ -57,7 +57,9 @@ import eg.rafeeq.app.ui.theme.onCardText
 /** The /api/ai calls. The live OkHttp implementation (with the Firebase ID token) is added with sign-in. null from ask() means the body was not JSON; it throws on network failure and is cancelled on timeout. */
 interface AiBackend {
     suspend fun ask(question: String, conversationId: String, history: List<Pair<String, String>>): AiReply?
-    suspend fun deleteConversations() {}
+    /** True when the stored conversations were really removed (21 Dec, Muse: the screen cleared its list and
+     *  said nothing about a failed server delete). */
+    suspend fun deleteConversations(): Boolean = true
     suspend fun reportAnswer(reason: String, answer: String): Boolean = false
 }
 /** Default until live wiring exists: every ask fails like a dead network. */
@@ -88,6 +90,7 @@ fun AskRafeeqSheet(
     var reportIdx by rememberSaveable { mutableStateOf(-1) }
     var reported by remember { mutableStateOf(mapOf<Int, String>()) }
     var confirmDelete by rememberSaveable { mutableStateOf(false) }
+    var deleteNote by remember { mutableStateOf("") }
     val listState = rememberLazyListState()
     LaunchedEffect(messages.size, busy, view) { if (view == "chat" && messages.isNotEmpty()) listState.scrollToItem(messages.size - 1) }
 
@@ -155,11 +158,12 @@ fun AskRafeeqSheet(
                 Column(Modifier.weight(1f)) {
                     Row(Modifier.fillMaxWidth().padding(start = RafeeqSpacing.lg, end = RafeeqSpacing.lg, top = RafeeqSpacing.lg, bottom = RafeeqSpacing.xs), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Text(ProductsSearchAssistantChrome.tr("محادثاتك"), Modifier.weight(1f, fill = false), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = if (dark) p.paper else p.nile, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
-                        if (chats.isNotEmpty()) TextButton(onClick = { confirmDelete = true }, Modifier.heightIn(min = 48.dp)) {
+                        if (chats.isNotEmpty()) TextButton(onClick = { confirmDelete = true; deleteNote = "" }, Modifier.heightIn(min = 48.dp)) {
                             Icon(painterResource(R.drawable.lucide_trash_2), null, Modifier.size(13.dp), tint = p.danger); Spacer(Modifier.width(RafeeqSpacing.xs))
                             Text(ProductsSearchAssistantChrome.tr("مسح الكل"), fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = p.danger, maxLines = 1, softWrap = false)
                         }
                     }
+                    if (deleteNote.isNotEmpty()) Text(deleteNote, Modifier.fillMaxWidth().padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.xs), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.danger)
                     if (chats.isEmpty()) Column(Modifier.fillMaxWidth().padding(horizontal = RafeeqSpacing.lg, vertical = 32.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
                         Box(Modifier.size(44.dp).background(if (dark) p.night else p.paper, RoundedCornerShape(16.dp)), contentAlignment = Alignment.Center) { Icon(painterResource(R.drawable.lucide_history), null, Modifier.size(20.dp), tint = if (dark) p.mint else p.brand) }
                         Text(ProductsSearchAssistantChrome.tr("لسه مفيش محادثات محفوظة."), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = if (dark) p.paper else p.nile)
@@ -245,7 +249,15 @@ fun AskRafeeqSheet(
         }
     }
     if (confirmDelete) AlertDialog(onDismissRequest = { confirmDelete = false }, text = { Text(ProductsSearchAssistantChrome.tr("تمسح كل المحادثات المحفوظة؟")) },
-        confirmButton = { RfTextAction(ProductsSearchAssistantChrome.tr("تمام"), { confirmDelete = false; AssistantChat.save(services.store, emptyList()); chats = emptyList(); startNew(); scope.launch { try { backend.deleteConversations() } catch (_: Exception) {} } }) },
+        confirmButton = { RfTextAction(ProductsSearchAssistantChrome.tr("تمام"), {
+            confirmDelete = false
+            scope.launch {
+                // Server first, so the line below can say which copy is gone (21 Dec, Muse).
+                val serverGone = try { backend.deleteConversations() } catch (_: Exception) { false }
+                AssistantChat.save(services.store, emptyList()); chats = emptyList(); startNew()
+                deleteNote = if (serverGone) "" else ProductsSearchAssistantChrome.tr("المحادثات على الجهاز اتمسحت. اللي محفوظ على السيرفر لسه — جرّب تاني لما النت يرجع.")
+            }
+        }) },
         dismissButton = { RfTextAction(ProductsSearchAssistantChrome.tr("إلغاء"), { confirmDelete = false }) })
 }
 

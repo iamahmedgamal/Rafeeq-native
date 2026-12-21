@@ -71,12 +71,14 @@ fun AppHost(
     services: AppServices,
     nav: NavState = androidx.compose.runtime.saveable.rememberSaveable(saver = NavState.Saver) { NavState() },
     initialRoute: String? = null, routeRequest: String? = null,
+    /** Bumped by the caller on every delivered route, so the same destination twice still navigates (21 Dec, Muse). */
+    routeNonce: Long = 0L,
 ) {
     // Widget deep links land on their own screen, not home. Only known
     // section ids are honoured; anything else stays on home.
     val knownRoutes = setOf("worship", "expenses")
     LaunchedEffect(initialRoute) { initialRoute?.takeIf { it in knownRoutes }?.let { nav.open(it) } }
-    LaunchedEffect(routeRequest) { routeRequest?.takeIf { it in knownRoutes }?.let { nav.open(it) } }
+    LaunchedEffect(routeRequest, routeNonce) { routeRequest?.takeIf { it in knownRoutes }?.let { nav.open(it) } }
     val cur = nav.current
     // Remote control: dashboard section toggles arrive as a data pack (local
     // read only). A disabled section is unreachable — tile/tab hidden by the
@@ -89,15 +91,12 @@ fun AppHost(
     // While the first-visit guide is open the Ask pill hides: it floats over the
     // Scaffold content, and the guide's «فهمت» row is exactly where it sits.
     var tutorialOpen by remember { mutableStateOf(false) }
-    // Same scroll rule outside home as on it (AskFabRule): visible on
-    // arrival (Ahmed, 20 Dec rule restated 21 Dec: «يظهر وهو واقف، يختفي
-    // لما ينزل، يرجع لما يطلع، ومفيش تايمر» — the button is in the design,
-    // so a fresh install has to see it without scrolling first), hide on
-    // scroll down, back on scroll up or on returning to the top. The shell
-    // observes nested-scroll deltas without consuming any, so every
-    // screen's own scroller (plain column or LazyColumn) drives the one
-    // button. Deltas accumulate in dp inside the rule — the old per-event
-    // 8px test never fired on a slow scroll — and there is NO timed
+    // The button is ALWAYS visible (Muse, 20 Dec, overriding the earlier
+    // scroll rule): AskFabRule.onScroll/onDelta both set visible = true, and
+    // the bottom clearance is what keeps the last row clear of it. This
+    // comment used to describe a hide-on-scroll rule the code no longer had.
+    // The shell still observes nested-scroll deltas without consuming any,
+    // so a screen's own scroller drives the same single button. There is NO timed
     // auto-return: the old 600ms return re-covered the exact text the
     // user had stopped to read (4bba0ded review: subscription upload
     // paragraph, LRT fare, account permissions card, products card).

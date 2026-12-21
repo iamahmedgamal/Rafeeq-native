@@ -44,9 +44,10 @@ class HttpAiBackend(private val http: Http, private val token: suspend () -> Str
     }
 
     /** Legacy clears the stored conversations only when there is a token; a guest has nothing stored server-side. */
-    override suspend fun deleteConversations() {
-        if (token().isNullOrBlank()) return
-        call(JSONObject().put("action", "delete_conversations"))
+    override suspend fun deleteConversations(): Boolean {
+        if (token().isNullOrBlank()) return true // a guest has nothing stored server-side
+        val j = call(JSONObject().put("action", "delete_conversations")) ?: return false
+        return j.optBoolean("ok", true)
     }
 
     override suspend fun reportAnswer(reason: String, answer: String): Boolean {

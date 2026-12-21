@@ -161,14 +161,17 @@ object ProfileLane : LaneEntry {
             delScheduled = req?.optString("scheduledFor")?.take(10) ?: ""
         }
         val finishSignOut: suspend () -> Unit = {
-            services.auth.signOut()
+            // The result is read, not dropped (21 Dec, Muse): a failed sign-out used to be reported as done.
+            val closed = services.auth.signOut()
             // The session's data goes with the session: assistant conversations, tickets, family records, expenses,
             // goals, budget. The vault stays, because its documents are sealed with a PIN only their owner knows and
             // cannot be recovered if the meta is deleted.
             eg.rafeeq.app.core.SessionWipe.signOut(services.store)
             au = services.auth.user
             signOutWarn = false
-            gErr = ""
+            // The device is wiped either way - that is what the person asked for - but the sentence says which
+            // of the two actually happened instead of claiming a closed session.
+            gErr = if (closed) "" else LanesChrome.tr("اتمسحت بيانات رفيق من الجهاز، بس الجلسة ما اتقفلتش. اقفل التطبيق وافتحه وجرّب تاني.")
         }
         val profileActions = object : ProfileActions {
             override fun openUrl(url: String) { urlOpener.open(url) }

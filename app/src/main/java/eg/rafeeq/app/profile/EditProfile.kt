@@ -29,7 +29,8 @@ import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 
-/* Edit-profile sheet (App.jsx 610-642), Play build. Studio assets, backgrounds and custom avatars are NOT ported (studioAssets/customAvatars empty here). */
+/* Edit-profile sheet (App.jsx 610-642), Play build. Studio assets, backgrounds and custom avatars ARE ported
+   (ProfileCatalog / ProfileAssets.kt, read through LocalProfileCatalog); this line used to say they were not. */
 
 object EditProfileLogic {
     /** communityProfile.js normalizeUsername. */

@@ -12,11 +12,13 @@ import eg.rafeeq.app.sync.SyncingKeyValueStore
 import eg.rafeeq.app.ui.theme.RafeeqTheme
 import kotlinx.coroutines.CompletableDeferred
 class MainActivity : ComponentActivity() {
-  private val widgetRoute = androidx.compose.runtime.mutableStateOf<String?>(null)
+  // A nonce rides with the route (21 Dec, Muse): a second widget press for the same section set an equal
+  // string, so nothing recomposed and the LaunchedEffect never re-fired.
+  private val widgetRoute = androidx.compose.runtime.mutableStateOf<Pair<String?, Long>?>(null)
   override fun onNewIntent(intent: android.content.Intent) {
     super.onNewIntent(intent)
     setIntent(intent)
-    widgetRoute.value = intent.getStringExtra("rafeeq_route")
+    widgetRoute.value = intent.getStringExtra("rafeeq_route") to System.nanoTime()
   }
   // A queue, not one field (21 Dec, Muse): a second location request overwrote the first deferred, so the
   // first await never came back. Any result now settles every waiter, since the system dialog is shared.
@@ -223,7 +225,7 @@ class MainActivity : ComponentActivity() {
       ) {
       RafeeqTheme(theme = st.effectiveTheme(unlocked), mode = st.mode, lang = st.lang) {
         // first run shows the permissions screen before the app, once (rfq_perms_done)
-        eg.rafeeq.app.tutorial.PermsGateHost(services, eg.rafeeq.app.core.AndroidBatteryExemption(applicationContext)) { AppHost(services, initialRoute = intent.getStringExtra("rafeeq_route"), routeRequest = widgetRoute.value) }
+        eg.rafeeq.app.tutorial.PermsGateHost(services, eg.rafeeq.app.core.AndroidBatteryExemption(applicationContext)) { AppHost(services, initialRoute = intent.getStringExtra("rafeeq_route"), routeRequest = widgetRoute.value?.first, routeNonce = widgetRoute.value?.second ?: 0L) }
       }
       }
     }
