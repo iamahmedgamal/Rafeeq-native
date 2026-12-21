@@ -202,8 +202,7 @@ fun UnifiedTransportScreen(
     }
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
-@OptIn(ExperimentalFoundationApi::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 private fun UnifiedTransportContent(
     engine: UnifiedTransportEngine,
