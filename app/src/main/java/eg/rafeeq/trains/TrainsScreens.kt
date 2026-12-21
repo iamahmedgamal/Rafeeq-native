@@ -1560,9 +1560,10 @@ fun TrainCard(train: Train, viewModel: TrainsViewModel, selectedClass: String = 
                 when (answer) {
                     is SeatAvailability.Known -> Column {
                         val matching = classesForFilter(answer.classes, selectedClass)
-                        if (matching.isEmpty()) {
-                            MutedText(if (Strings.lang == "en") "Availability unconfirmed for this class." else "التوافر غير مؤكد للدرجة دي.")
-                        }
+                        // A hedge is not information (Ahmed, 21 Dec: «غير مؤكد» is forbidden on screen). With no
+                        // class in the reply there is nothing to say about this filter, so the screen says nothing
+                        // instead of printing an unconfirmed verdict over the list.
+
                         if (matching.isNotEmpty() && matching.all { it.availability() == ClassAvailability.SOLD_OUT }) {
                             Text(
                                 TransitServicesChrome.tr("نفدت — مفيش مقاعد في الدرجات دي للقطار ده على الخط والتاريخ ده."),

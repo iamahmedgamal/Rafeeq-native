@@ -52,6 +52,7 @@ import eg.rafeeq.app.i18n.HomeProfileChrome
 import eg.rafeeq.app.nav.Nav
 import eg.rafeeq.app.ui.fusion.FusionTokens
 import eg.rafeeq.app.ui.theme.brandText
+import eg.rafeeq.app.ui.theme.cardBorder
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.rafeeqCard
 import eg.rafeeq.app.ui.theme.LocalRafeeq
@@ -79,7 +80,9 @@ import eg.rafeeq.app.i18n.LanesChrome
     // broke weight at the call site. Inside, children get one even gap so
     // stacked rows never touch; a caller that adds its own Spacer adds to
     // that gap, it does not replace a missing one.
-    val border = BorderStroke(1.dp, if (dark) p.nightLine else p.line)
+    // The card edge is the card-border token, not the hairline (Ahmed, 21 Dec: «حد رفيع على الكارت في الفاتح»).
+    // Same 1dp width, one step darker than the divider; the palette itself is not touched.
+    val border = BorderStroke(1.dp, if (dark) p.nightLine else p.cardBorder)
     val body: @Composable () -> Unit = {
         Column(
             Modifier.fillMaxWidth().padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.md),

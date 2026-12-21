@@ -219,11 +219,7 @@ private fun FxRatesCard(services: AppServices) {
                     Spacer(Modifier.height(8.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         eg.rafeeq.app.fx.ExchangeRates.CODES.forEach { code ->
-                            androidx.compose.material3.FilterChip(
-                                selected = convCode == code,
-                                onClick = { convCode = code },
-                                label = { Text(code, fontSize = RafeeqType.caption) },
-                            )
+                            eg.rafeeq.app.ui.kit.RfChip(code, selected = convCode == code, onClick = { convCode = code })
                         }
                     }
                     OutlinedTextField(

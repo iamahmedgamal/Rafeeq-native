@@ -66,7 +66,7 @@ object BillsLane : LaneEntry {
                 // FlowRow: at large font scales the chips wrap instead of clipping off the right edge.
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
                     InvoiceEstimate.Utility.entries.forEach { item ->
-                        FilterChip(selected = utility == item, onClick = { utility = item; result = null }, label = { Text(ExpensesChrome.tr(item.label), fontSize = RafeeqType.caption, maxLines = 1) })
+                        eg.rafeeq.app.ui.kit.RfChip(ExpensesChrome.tr(item.label), selected = utility == item, onClick = { utility = item; result = null })
                     }
                 }
             }

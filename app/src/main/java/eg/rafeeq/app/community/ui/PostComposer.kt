@@ -31,14 +31,14 @@ import kotlinx.coroutines.launch
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            rooms.forEach { r -> FilterChip(room == r.id, { room = r.id }, { Text(CommunityChrome.tr(r.label), fontSize = RafeeqType.caption, maxLines = 1, softWrap = false) }) }
+            rooms.forEach { r -> eg.rafeeq.app.ui.kit.RfChip(CommunityChrome.tr(r.label), room == r.id, { room = r.id }) }
         }
         Text(PostDraft.privacyNote(health), fontSize = RafeeqType.caption)
         androidx.compose.foundation.layout.FlowRow(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            CommunityData.POST_TAGS.forEach { t -> FilterChip(tag == t.id, { tag = t.id }, { Text(CommunityChrome.tr(t.label), fontSize = RafeeqType.caption, maxLines = 1, softWrap = false) }) }
+            CommunityData.POST_TAGS.forEach { t -> eg.rafeeq.app.ui.kit.RfChip(CommunityChrome.tr(t.label), tag == t.id, { tag = t.id }) }
         }
         OutlinedTextField(title, { title = it }, Modifier.fillMaxWidth(), placeholder = { Text(CommunityChrome.tr("العنوان (اختياري)")) }, singleLine = true)
         OutlinedTextField(body, { body = it }, Modifier.fillMaxWidth(), placeholder = { Text(CommunityChrome.tr("اكتب البوست هنا...")) }, minLines = 3)
