@@ -177,7 +177,6 @@ fun AppHost(services: AppServices, nav: NavState = remember { NavState() }, init
         )
     }
     }
-    }
 }
 
 /** Honest state for a dashboard-disabled section: named, explained, one way back. Never a crash, never a dead lane. */
