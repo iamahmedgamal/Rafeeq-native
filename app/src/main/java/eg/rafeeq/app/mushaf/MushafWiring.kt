@@ -225,6 +225,15 @@ class MushafModule private constructor(
      * becomes available with no re-wiring.
      */
     private val ayahinfoFile: File,
+    /**
+     * قائمة القراء من mp3quran v4 (أحمد، ٢١ ديسمبر ٢٠٢٦): بديل جدول الـ39 المكتوب بالإيد.
+     * المشغل القديم [MushafPlaybackController] وجدول [MushafReciters] زي ما هما — ده إضافة.
+     */
+    val recitationCatalog: Mp3QuranCatalog,
+    /** تلاوة سورة واحدة متصلة بتظليل من توقيتات الآيات، مع تقديم/تأخير. */
+    val timedPlayer: TimedSurahPlayer,
+    /** صوت السورة أوفلاين: تنزيل، حالة، مسح، وحجم. */
+    val surahAudio: SurahAudioStore,
 ) {
     /**
      * True once this module has attempted the ayahinfo fetch (success
@@ -310,6 +319,12 @@ class MushafModule private constructor(
             val tafsir = MushafTafsirRepository(http, keyValue) { page ->
                 MushafAyahinfo.fetchPageMeta(http, page)
             }
+            // التلاوة المسموعة (mp3quran v4): عميل + كتالوج بيتكاش + مخزن الصوت + المشغل المتوقّت.
+            // مفيش أي شبكة هنا — كلهم كائنات بتتفتح على الطلب، زي باقي الموديول.
+            val recitationApi = Mp3QuranV4(http)
+            val recitationCatalog = Mp3QuranCatalog(recitationApi, keyValue)
+            val surahAudio = SurahAudioStore.underMushafRoot(appContext.filesDir)
+            val timedPlayer = TimedSurahPlayer(surahAudio, recitationApi)
             return MushafModule(
                 settings = settings,
                 reader = reader,
@@ -317,6 +332,9 @@ class MushafModule private constructor(
                 downloadCache = MushafModuleCacheAdapter(downloader, source, cache),
                 archive = archive,
                 ayahinfoFile = diskStore.ayahinfoFile(MushafConfig.ARCHIVE_IMAGE_WIDTH),
+                recitationCatalog = recitationCatalog,
+                timedPlayer = timedPlayer,
+                surahAudio = surahAudio,
             )
         }
     }
