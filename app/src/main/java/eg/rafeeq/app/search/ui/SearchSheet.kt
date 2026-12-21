@@ -51,6 +51,7 @@ import eg.rafeeq.app.search.SearchItem
 import eg.rafeeq.app.search.SearchItems
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
+import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.ui.theme.brandText
 
 /**
@@ -160,7 +161,7 @@ private fun SearchRow(hit: SearchItem, ink: Color, sub: Color, onOpen: (String) 
             .background(Color.Transparent, RoundedCornerShape(12.dp))
             .padding(horizontal = 6.dp, vertical = 12.dp)
     ) {
-        Text(ProductsSearchAssistantChrome.tr(hit.title), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(ProductsSearchAssistantChrome.tr(hit.title), fontSize = RafeeqType.label, fontWeight = FontWeight.SemiBold, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
         if (hit.subtitle.isNotEmpty()) {
             Text(ProductsSearchAssistantChrome.tr(hit.subtitle), fontSize = 12.sp, color = sub, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
