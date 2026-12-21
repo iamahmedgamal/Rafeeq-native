@@ -62,6 +62,7 @@ import eg.rafeeq.app.products.FirestoreProductReporter
 import eg.rafeeq.app.products.ProductLogic
 import eg.rafeeq.app.products.ProductReporter
 import eg.rafeeq.app.ui.kit.LoadingState
+import eg.rafeeq.app.ui.kit.fadeHorizontalEdges
 import eg.rafeeq.app.ui.kit.MutedText
 import eg.rafeeq.app.ui.kit.RfCard
 import eg.rafeeq.app.ui.kit.RfButton
@@ -457,7 +458,7 @@ private fun ChipScrollRow(state: LazyListState, content: LazyListScope.() -> Uni
         horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
         verticalAlignment = Alignment.CenterVertically,
         // Muse (21 Dec): the end of the row fades instead of cutting a chip mid-word.
-        modifier = eg.rafeeq.app.ui.kit.fadeHorizontalEdges(),
+        modifier = Modifier.fadeHorizontalEdges(),
         content = content,
     )
 }

@@ -74,6 +74,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.R
 import eg.rafeeq.app.ui.kit.EmptyState
+import eg.rafeeq.app.ui.kit.fadeHorizontalEdges
 import eg.rafeeq.app.ui.kit.ErrorState
 import eg.rafeeq.app.ui.kit.LoadingState
 import eg.rafeeq.app.ui.kit.MutedText
@@ -1075,7 +1076,7 @@ fun FilterChips(
     LazyRow(
         horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
         // Muse (21 Dec): a chip cut at the screen edge reads as a broken word — fade the ends instead.
-        modifier = eg.rafeeq.app.ui.kit.fadeHorizontalEdges(),
+        modifier = Modifier.fadeHorizontalEdges(),
     ) {
         if (classes.size > 1) {
             item { RfChip(text = TransitServicesChrome.tr("الكل"), selected = selectedClass.isEmpty(), onClick = { onSelectClass("") }) }
