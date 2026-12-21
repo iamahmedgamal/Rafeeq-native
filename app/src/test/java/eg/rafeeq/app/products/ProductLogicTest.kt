@@ -28,6 +28,43 @@ class ProductLogicTest {
         alternatives = alternatives,
     )
 
+    @Test fun aPatchThatMatchesNoRowIsReportedNotSwallowed() {
+        val rows = listOf(product(gtin = "111"))
+        val patches = mapOf(
+            "111" to ProductLogic.VerdictPatch(verdict = "no"),
+            "999" to ProductLogic.VerdictPatch(verdict = "yes"),
+        )
+        assertEquals(listOf("999"), ProductLogic.unmatchedGtins(rows, patches))
+        assertEquals(emptyList<String>(), ProductLogic.unmatchedGtins(rows, mapOf("111" to ProductLogic.VerdictPatch())))
+    }
+
+    @Test fun theVerdictPackRefusesWhatItCannotApply() {
+        // The refusal contract is the guard that keeps a wrong verdict off a screen: yes/no only, a real barcode only,
+        // and every refused row comes back with its reason instead of disappearing.
+        val pack = ProductCatalog.parseVerdicts(
+            """
+            {"items":[
+              {"gtin":"6221000000001","verdict":"yes","source":"https://example.org/a","basis":"source"},
+              {"gtin":"6221000000002","verdict":"no","verdictBasis":"decision","sourceStatus":"absent"},
+              {"gtin":"6221000000003","verdict":"maybe"},
+              {"gtin":"12345","verdict":"yes"},
+              {"verdict":"yes"}
+            ]}
+            """.trimIndent()
+        )
+        assertEquals(setOf("6221000000001", "6221000000002"), pack.patches.keys)
+        assertEquals("yes", pack.patches["6221000000001"]?.verdict)
+        assertEquals("source", pack.patches["6221000000001"]?.basis)
+        assertEquals("absent", pack.patches["6221000000002"]?.sourceStatus)
+        assertEquals(3, pack.skipped.size)
+        assertTrue(pack.skipped.any { it.contains("maybe") })
+        assertTrue(pack.skipped.any { it.contains("12345") })
+        assertTrue(pack.skipped.any { it.contains("no gtin") })
+        // A bare array is accepted too, and junk is not a crash.
+        assertEquals(1, ProductCatalog.parseVerdicts("""[{"gtin":"6221000000009","verdict":"no"}]""").patches.size)
+        assertTrue(ProductCatalog.parseVerdicts("not json").patches.isEmpty())
+        assertTrue(ProductCatalog.parseVerdicts(null).patches.isEmpty())
+    }
     @Test fun aPublishedVerdictOverridesTheRowAndLeavesEverythingElseAlone() {
         // The verdict pack is the one part of the catalogue that changes without a build (Ahmed, 21 Dec). It is
         // applied by gtin over the merged rows: the row keeps its name, brand and category, and only the fields the

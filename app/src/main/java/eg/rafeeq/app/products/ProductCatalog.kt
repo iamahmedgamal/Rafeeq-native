@@ -92,7 +92,11 @@ object ProductCatalog {
     /** A barcode is at least this long; the catalogue carries rows that are not (18 of them, 21 Dec). */
     const val MIN_GTIN_DIGITS = 8
 
-    /** Rows the last read of the verdict pack refused, with the reason. Read by the diagnostics screen. */
+    /**
+     * Rows the last read of the verdict pack refused, with the reason. Written to logcat at read time and kept here
+     * for a caller that wants them; there is no diagnostics screen reading it yet, and this comment says so rather
+     * than claiming a reader that does not exist.
+     */
     @Volatile var lastSkippedVerdictRows: List<String> = emptyList()
         private set
     const val ASSET = "data/products.json"
@@ -144,9 +148,16 @@ object ProductCatalog {
         }
         val merged = if (catalog.isEmpty()) seed else ProductMerge.merge(seed, catalog)
         val verdicts = parseVerdicts(verdictPackText(context))
-        lastSkippedVerdictRows = verdicts.skipped
-        if (verdicts.skipped.isNotEmpty()) {
-            android.util.Log.w("ProductVerdicts", "refused ${verdicts.skipped.size} rows: ${verdicts.skipped.take(5)}")
+        // A patch for a barcode the catalogue does not carry would look published and do nothing, so it is reported
+        // with the rest of the refusals instead of vanishing.
+        val unmatched = ProductLogic.unmatchedGtins(merged, verdicts.patches)
+        lastSkippedVerdictRows = verdicts.skipped + unmatched.map { "$it: no catalogue row with this gtin" }
+        if (verdicts.skipped.isNotEmpty() || unmatched.isNotEmpty()) {
+            android.util.Log.w(
+                "ProductVerdicts",
+                "refused ${verdicts.skipped.size} pack rows and ${unmatched.size} unmatched: " +
+                    (verdicts.skipped + unmatched).take(5),
+            )
         }
         ProductLogic.applyVerdicts(merged, verdicts.patches)
     }.getOrDefault(emptyList())
@@ -305,6 +316,13 @@ object ProductLogic {
      * Applies published verdicts over the catalogue by gtin. Rows with no gtin, and rows the pack does not name,
      * come back untouched — a verdict pack can change what a row says, never whether the row exists.
      */
+    /** The gtins a pack names that no catalogue row carries — published, applied to nothing, so reported. */
+    fun unmatchedGtins(rows: List<Product>, patches: Map<String, VerdictPatch>): List<String> {
+        if (patches.isEmpty()) return emptyList()
+        val present = rows.mapNotNull { it.gtin?.trim()?.takeIf { g -> g.isNotEmpty() } }.toSet()
+        return patches.keys.filter { it !in present }
+    }
+
     fun applyVerdicts(rows: List<Product>, patches: Map<String, VerdictPatch>): List<Product> {
         if (patches.isEmpty()) return rows
         return rows.map { row ->
