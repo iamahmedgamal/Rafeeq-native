@@ -26,7 +26,10 @@ class DataPacksDocumentGuardTest {
         // away. The rule this test exists for is unchanged: a document pack must be registered, and its loader must
         // read the installed document with a real floor under it.
         assertEquals(
-            setOf("prayerCard", "cardTemplates", "services", "transitData", "officesData", "appContent"),
+            // 21 December, Ahmed's own request: «لو المنتجات اتعدلت من الداشبورد تبقى تتعدل على الأبليكيشن…
+            // نعدّل من الداشبورد وما نعطّلش اللانش». productVerdicts carries verdicts only, keyed by gtin, and its
+            // floor is the merged catalogue the APK already ships — the 2 MB catalogue itself stays an asset.
+            setOf("prayerCard", "cardTemplates", "services", "transitData", "officesData", "appContent", "productVerdicts"),
             DataPacks.DOCUMENT_PACK_IDS,
         )
         for (id in DataPacks.DOCUMENT_PACK_IDS) {
@@ -35,7 +38,7 @@ class DataPacksDocumentGuardTest {
         }
         // Packs that ship no bundled copy keep code as their floor; the two data packs fall back to the asset the
         // APK carries, which is what makes a publish an update rather than a replacement with nothing behind it.
-        for (id in listOf("prayerCard", "cardTemplates", "appContent")) {
+        for (id in listOf("prayerCard", "cardTemplates", "appContent", "productVerdicts")) {
             assertEquals("$id ships no bundled copy", null, DataPacks.pack(id)!!.bundledAsset)
         }
         for (id in listOf("services", "transitData", "officesData")) {
