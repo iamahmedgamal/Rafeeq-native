@@ -335,6 +335,12 @@ object VaultChrome {
         "«{title}» صلاحيته النهاردة — ابدأ إجراءات التجديد." to "“{title}” expires today — start the renewal.",
         "«{title}» صلاحيته بكرة — ابدأ إجراءات التجديد." to "“{title}” expires tomorrow — start the renewal.",
         "«{title}» صلاحيته خلال {days} يوم — ابدأ إجراءات التجديد." to "“{title}” expires in {days} days — start the renewal.",
+        "مكان آمن لحفظ صور مستنداتك المهمة" to "A safe place for your important document photos",
+        "جرّب البصمة لو كنت فعّلتها. استرجاع الرقم بحساب Google متاح في التطبيق لو كنت فعّلت الاسترجاع فيه. هنا على الويب النسخة الاحتياطية بتحتاج الرقم السري الأصلي، والدعم ما يقدرش يفك تشفيرها." to "Try device biometrics if you enabled them. Google-account PIN recovery is available in the Android app if you enabled recovery there. On the web, an encrypted backup still needs its original PIN; support cannot decrypt it.",
+        "«{title}» بيخلص النهاردة. جدّده قبل ما يقف." to "u201c{title}u201d expires today. Renew it before it stops.",
+        "«{title}» بيخلص بكرة. جدّده قبل ما يقف." to "u201c{title}u201d expires tomorrow. Renew it before it stops.",
+        "«{title}» بيخلص خلال {days} يوم. جدّده قبل ما يقف." to "u201c{title}u201d expires in {days} days. Renew it before it stops.",
+        "الخزنة مش قابلة للفتح دلوقتي. مفيش حاجة اتمسحت، وجرّب الاسترجاع." to "The vault cannot open right now. Nothing was deleted; try restoring.",
     )
 
     /** Arabic source in, display text out: English only when the chosen language is English. */

@@ -385,6 +385,16 @@ object ProductsSearchAssistantChrome {
         "آخر تحديث لبيانات المنتج " to "Product data updated ",
         "عدم الظهور في الدليل مش معناه إن المنتج مش مقاطعة — معناه إن معندناش معلومات كفاية عنه لسه. جرّب اسم تاني أو امسح الفلاتر." to "Not appearing in the directory doesn’t mean the product is not boycotted — it means we don’t have enough information about it yet. Try another name or clear the filters.",
         "منتجات «معندناش معلومات كفاية لتحديد موقفها» (الاسم والباركود والعلامة) فيها معلومات من " to "Items marked as not having enough information to determine their boycott status (name, barcode, brand) contain information from ",
+        "تصنيف غير مؤكد" to "Unconfirmed classification",
+        "الباركود ده مش موجود في الدليل لسه. عدم الظهور مش معناه إن المنتج مش مقاطعة، ومش معناه إنه مقاطعة — معناه إن مفيش سجل موثق عندنا عنه." to "This barcode is not in the directory yet. Not appearing does not mean the product is not boycotted, and does not mean it is — it means we have no documented record of it.",
+        "الباركود ده مش موجود في الدليل لسه. عدم الظهور مش معناه إن المنتج " to "This barcode is not in the guide yet. Not appearing does not mean the product ",
+        "مش مقاطعة، ومش معناه إنه مقاطعة — معناه إن مفيش سجل موثق عندنا عنه." to "is not boycotted, and does not mean it is boycotted — it means we have no verified record of it.",
+        "التغطية جزئية، والتصنيف غير المؤكد مش حكم بالمقاطعة أو عدمها." to "Coverage is partial, and an unconfirmed classification is not a ruling for or against a boycott.",
+        "عدم ظهور منتج كمقاطعة مش معناه إنه مش مقاطعة. " to "A product not appearing as boycotted does not mean it is not boycotted. ",
+        "مش في قائمة المقاطعة — غير مؤكد {count}" to "Not on the boycott list — unconfirmed {count}",
+        "القارئ" to "Reciter",
+        "معندناش براند متحقق للمنتج ده، فمقدرناش نقيّمه." to "We have no verified brand for this product, so we could not assess it.",
+        "الدليل بيعرض المنتجات اللي ليها مصادر، وتاريخ مراجعتها، والبدائل المتاحة في كل سجل. عدم ظهور منتج كمقاطعة مش معناه إنه مش مقاطعة. " to "Browse sourced products, review dates and documented alternatives. Not being listed as boycotted does not mean a product is not boycotted. ",
     )
 
     /** Arabic source in, display text out: English only when the chosen language is English. */

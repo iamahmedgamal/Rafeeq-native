@@ -305,6 +305,23 @@ object ProTravelChrome {
         "اخترت وسيلة أو باقة تانية — ارفع صورة التحويل بتاعتها." to "You changed the method or the plan — upload the transfer receipt for it.",
         // 18 Dec 2026: local review keys missing from remote, merged over remote base.
         "جاري تحميل الباقات..." to "Loading plans...",
+        "اختار الباقة، حوّل المبلغ على إنستاباي أو باي بال، وارفع صورة التحويل. بنفعّل حسابك بعد ما نتأكد." to "Choose a plan, transfer the amount via InstaPay or PayPal, and upload the transfer screenshot. We activate your account after we verify it.",
+        "حوّل المبلغ بالظبط زي ما هو مكتوب، وبعدها ارفع صورة التحويل." to "Transfer the exact amount shown, then upload the transfer screenshot.",
+        "تعذر تحميل رصيدك والمكافآت. الرصيد مش متاح دلوقتي — أعد التحميل قبل أي استبدال." to "Your balance and rewards could not be loaded. The balance is unconfirmed; reload before redeeming anything.",
+        "اتسجل طلب الدفع ({requestId}) للمراجعة. المراجعة يدوية، وحالة الطلب بتظهر في «باقات Pro» أول ما تفتح التطبيق." to "Payment request ({requestId}) was recorded for review. Review is manual, and the request status shows in Pro plans as soon as you open the app.",
+        "تصدير مصروفاتك كملف CSV وتقرير PDF شهري، ونسخة احتياطية مشفرة للمصروفات." to "Export your expenses as a CSV file and a monthly PDF report, with an encrypted backup for your expenses.",
+        "الاشتراك في النسخة دي بيتم من جوجل بلاي. اتأكد إن النت شغال وإن حساب جوجل " to "Subscriptions in this version go through Google Play. Make sure you're online and signed in to your Google account ",
+        "مسجل على الجهاز، وبعدين جرّب تاني. لو اشتركت قبل كده، استرجع مشترياتك " to "on this device, then try again. If you subscribed before, restore your purchases ",
+        "من الزرار اللي تحت." to "with the button below.",
+        "· المصدر:" to " · Source:",
+        "فقط." to " only.",
+        "فقط، مش مراجعة جديدة لباقي الدليل. المبالغ ملخص مصدر بتاريخ قراءته، مش عرض سعر لطلبك ولا حساب إجمالي، ونص الفحص مش تشخيص أو قرار لياقة." to " only, not a fresh review of the rest of the guide. The amounts are a source summary as of the day it was read, not a quote for your application and not a total, and the screening text is not a diagnosis or a fitness decision.",
+        "يعادل \\${amount} شهريًا" to "Works out to \\${amount} a month",
+        "السعودية" to "Saudi Arabia",
+        "الإمارات" to "United Arab Emirates",
+        "بريطانيا" to "Britain",
+        "أمريكا" to "United States",
+        "عمان" to "Oman",
     )
 
     /** Arabic source in, display text out: English only when the chosen language is English. */
