@@ -1132,6 +1132,14 @@ if phase_allows vault-recovery; then
   adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
   adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
   clear_overlays || true
+  # The card lives on the home grid: name the tab first, and if the card is below the fold, one scroll.
+  navtab home >/dev/null 2>&1 || true
+  clear_overlays || true
+  sleep 2; dump
+  if ! grep -qF "الخزنة" /tmp/ui.xml 2>/dev/null; then
+    log "vault-recovery: «الخزنة» مش على الشاشة — اللي ظاهر: $(grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text="//;s/"$//' | grep -v '^$' | head -10 | tr '\n' '|')"
+    adb shell input swipe 540 1600 540 900 >/dev/null 2>&1 || true; sleep 2; dump
+  fi
   if goto "الخزنة"; then
     sleep 2; dump
     if grep -qF "عيّن رقم سري للخزنة" /tmp/ui.xml 2>/dev/null; then
