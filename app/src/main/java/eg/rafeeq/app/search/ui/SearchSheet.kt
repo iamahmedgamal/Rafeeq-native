@@ -1,5 +1,7 @@
 package eg.rafeeq.app.search.ui
 
+import eg.rafeeq.app.ui.kit.RfTextAction
+import eg.rafeeq.app.ui.kit.RfChip
 import eg.rafeeq.app.i18n.ProductsSearchAssistantChrome
 
 import android.content.Context
@@ -97,10 +99,10 @@ fun SearchSheet(context: Context, onOpen: (String) -> Unit, onClose: () -> Unit,
                     OutlinedTextField(
                         value = q, onValueChange = { q = it.take(120) }, singleLine = true,
                         placeholder = { Text(ProductsSearchAssistantChrome.tr("خدمة، محطة، أتوبيس، طوارئ، سورة…"), fontSize = 13.sp) },
-                        trailingIcon = if (q.isNotEmpty()) {{ TextButton(onClick = { q = "" }) { Text(ProductsSearchAssistantChrome.tr("مسح"), color = p.brandText, fontSize = 13.sp, fontWeight = FontWeight.Bold) } }} else null,
+                        trailingIcon = if (q.isNotEmpty()) {{ RfTextAction(ProductsSearchAssistantChrome.tr("مسح"), { q = "" }) }} else null,
                         modifier = Modifier.weight(1f).focusRequester(focus)
                     )
-                    TextButton(onClick = onClose) { Text(ProductsSearchAssistantChrome.tr("إغلاق"), color = p.brandText, fontSize = 14.sp, fontWeight = FontWeight.Bold) }
+                    RfTextAction(ProductsSearchAssistantChrome.tr("إغلاق"), onClose)
                 }
                 Spacer(Modifier.height(10.dp))
                 when {
@@ -113,9 +115,7 @@ fun SearchSheet(context: Context, onOpen: (String) -> Unit, onClose: () -> Unit,
                         // three real starting points, each a query the index actually answers.
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             listOf("بطاقة", "ميكروباص", "طوارئ", "سورة الكهف").forEach { chip ->
-                                TextButton(onClick = { q = chip }) {
-                                    Text(ProductsSearchAssistantChrome.tr(chip), color = p.brandText, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                                }
+                                RfChip(ProductsSearchAssistantChrome.tr(chip), selected = q == chip) { q = chip }
                             }
                         }
                     }

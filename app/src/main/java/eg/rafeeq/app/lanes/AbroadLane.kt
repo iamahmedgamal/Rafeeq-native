@@ -1,5 +1,7 @@
 package eg.rafeeq.app.lanes
 
+import eg.rafeeq.app.ui.kit.RfTextAction
+import eg.rafeeq.app.ui.kit.RfButton
 import eg.rafeeq.app.i18n.ProTravelChrome
 
 import androidx.compose.foundation.layout.*
@@ -103,7 +105,7 @@ object AbroadLane : LaneEntry {
             RfCard {
                 Text(ProTravelChrome.tr("موقف التأشيرة"), fontWeight = FontWeight.Bold, color = if (dark) palette.paper else palette.ink)
                 Spacer(Modifier.height(6.dp))
-                Text(TravelPrep.statusLabel(destination), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = palette.brand)
+                Text(TravelPrep.statusLabel(destination), fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = palette.brand)
                 MutedText(ProTravelChrome.tr("مش هنعرض إن البلد من غير تأشيرة أو إن التأشيرة عند الوصول إلا لما تكون عندنا شروط موثقة ومحدثة لنفس الجنسية والغرض."), size = 12)
             }
 
@@ -126,12 +128,14 @@ object AbroadLane : LaneEntry {
                 MutedText(ProTravelChrome.tr("اتواصل مع سفارة أو قنصلية بلد الوجهة، وراجع شركة الطيران. شروط التأشيرة ممكن تتغير، ومش موجود في النسخة دي جدول موثق لكل الدول."), size = 12)
                 MutedText(ProTravelChrome.tr("الجنسية المفترضة في الإرشاد: مصرية. لو جنسيتك مختلفة، لازم تتأكد من الشروط الخاصة بجواز سفرك."), size = 12)
             }
-            androidx.compose.material3.Button(onClick = {
-                attempted = true
-                showSummary = TravelPrep.destinationError(destination) == null
-            }, modifier = Modifier.fillMaxWidth()) {
-                Text(ProTravelChrome.tr("جهّز مراجعة السفر"))
-            }
+            RfButton(
+                text = ProTravelChrome.tr("جهّز مراجعة السفر"),
+                onClick = {
+                    attempted = true
+                    showSummary = TravelPrep.destinationError(destination) == null
+                },
+                modifier = Modifier.fillMaxWidth(),
+            )
             if (showSummary) {
                 RfCard {
                     Text(ProTravelChrome.tr("مراجعة سفرك إلى {destination}", mapOf("destination" to TravelPrep.cleanDestination(destination))), fontWeight = FontWeight.Bold)
@@ -222,9 +226,10 @@ private fun FxRatesCard(services: AppServices) {
                         modifier = Modifier.fillMaxWidth(), singleLine = true,
                         label = { Text(if (egpToForeign) ProTravelChrome.tr("المبلغ بالجنيه") else ProTravelChrome.tr("المبلغ بـ{currency}", mapOf("currency" to (labels[convCode]?.let { ProTravelChrome.tr(it) } ?: convCode)))) },
                     )
-                    androidx.compose.material3.TextButton(onClick = { egpToForeign = !egpToForeign }) {
-                        Text(if (egpToForeign) ProTravelChrome.tr("حوّل من {currency} للجنيه", mapOf("currency" to (labels[convCode]?.let { ProTravelChrome.tr(it) } ?: convCode))) else ProTravelChrome.tr("حوّل من الجنيه لـ{currency}", mapOf("currency" to (labels[convCode]?.let { ProTravelChrome.tr(it) } ?: convCode))), fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                    }
+                    RfTextAction(
+                        text = if (egpToForeign) ProTravelChrome.tr("حوّل من {currency} للجنيه", mapOf("currency" to (labels[convCode]?.let { ProTravelChrome.tr(it) } ?: convCode))) else ProTravelChrome.tr("حوّل من الجنيه لـ{currency}", mapOf("currency" to (labels[convCode]?.let { ProTravelChrome.tr(it) } ?: convCode))),
+                        onClick = { egpToForeign = !egpToForeign },
+                    )
                     amount.toDoubleOrNull()?.takeIf { it > 0 }?.let { value ->
                         val converted = if (egpToForeign) value / convRate else value * convRate
                         Text(

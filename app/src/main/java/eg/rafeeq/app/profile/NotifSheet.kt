@@ -1,6 +1,7 @@
 @file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 package eg.rafeeq.app.profile
 
+import eg.rafeeq.app.ui.kit.RfButton
 import eg.rafeeq.app.i18n.HomeProfileChrome
 
 
@@ -156,7 +157,7 @@ private fun formatAdhanSeconds(seconds: Int): String = "${seconds / 60}:${(secon
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
                     TextButton({ onDismiss() }, Modifier.weight(1f)) { Text(HomeProfileChrome.tr("إلغاء"), color = pfMuted(), fontWeight = FontWeight.Bold) }
-                    Button({ onDone("$hh:$mm") }, Modifier.weight(1f), enabled = ok, colors = ButtonDefaults.buttonColors(containerColor = LocalRafeeq.current.brand)) { Text(HomeProfileChrome.tr("حفظ"), fontWeight = FontWeight.Bold) }
+                    RfButton(HomeProfileChrome.tr("حفظ"), { onDone("$hh:$mm") }, Modifier.weight(1f), enabled = ok)
                 }
             }
         }

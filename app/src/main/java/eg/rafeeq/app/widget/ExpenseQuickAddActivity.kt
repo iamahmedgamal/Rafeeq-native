@@ -1,5 +1,6 @@
 package eg.rafeeq.app.widget
 
+import eg.rafeeq.app.ui.kit.RfTextAction
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -102,7 +103,7 @@ class ExpenseQuickAddActivity : ComponentActivity() {
                         }
                         Spacer(Modifier.height(16.dp))
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                            TextButton(onClick = { finish() }, enabled = !saving) { Text(ExpensesChrome.tr("إلغاء")) }
+                            RfTextAction(ExpensesChrome.tr("إلغاء"), { finish() }, enabled = !saving)
                             Button(modifier = Modifier.height(48.dp), enabled = !saving, onClick = {
                                 if (saving) return@Button
                                 saving = true
