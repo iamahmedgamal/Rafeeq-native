@@ -13,12 +13,17 @@ import java.time.ZonedDateTime
  * rebuilds the plan from the stored preferences and the cached calendar, and every reason to rebuild ends here:
  *
  *  - boot and app update, and a clock or timezone change (BootReceiver);
- *  - app launch (MainActivity), because the window is seven days long and a user who never reboots and never edits a
- *    setting would otherwise hear nothing after the seventh day;
- *  - a successful calendar refresh (WorshipScreen), the only moment there are real fresh days to plan from;
+ *  - app launch AND every resume (MainActivity), because the window is seven days long and an app that stays in
+ *    memory for ten days never rebuilds it: the window runs out and the phone goes quiet with nothing said;
+ *  - a successful calendar refresh (WorshipScreen and the home screen), the only moment there are real fresh days
+ *    to plan from;
  *  - the user changing a notification setting (ProfileLane), forced, because the plan can look identical.
  *    The recorded-adhan choice is a notification setting in this sense too: changing it forces a rebuild,
  *    or the new recording would only take effect at the next launch or boot.
+ *
+ * Nothing in one pass is allowed to be silent: the prayer alarms are set before the advice reminders are attempted,
+ * each half's failure is recorded through [AdhanScheduleStatus] (the line «تنبيهات الصلاة» shows), and a pass that
+ * throws on the way in records why instead of vanishing into the caller's empty catch.
  *
  * The adhan choice rides this same rebuild: [run] loads it from its own key (`rfq_adhan_sound_v1`) and hands
  * it to [PrayerScheduler.plan] with the raw-resource lookup, so the adhan alarms are rebuilt by every trigger
@@ -32,12 +37,26 @@ object NotifReplan {
     private var lastKey = ""
 
     /** Returns true when the alarms were actually rewritten. */
-    fun run(ctx: Context, store: KeyValueStore, prefs: NotifPrefs, nowMillis: Long, force: Boolean = false): Boolean {
+    fun run(ctx: Context, store: KeyValueStore, prefs: NotifPrefs, nowMillis: Long, force: Boolean = false): Boolean =
+        try {
+            pass(ctx, store, prefs, nowMillis, force)
+        } catch (e: Exception) {
+            // A pass that cannot even be built (an unreadable store, a preference shape this build does not know)
+            // used to disappear into the caller's empty catch. It says so now, where a person can read it.
+            AdhanScheduleStatus.recordFailure(ctx, ReplanSteps.reason(e))
+            false
+        }
+
+    private fun pass(ctx: Context, store: KeyValueStore, prefs: NotifPrefs, nowMillis: Long, force: Boolean): Boolean {
         synchronized(lock) {
             val days = WorshipCache.calendar(store).ifEmpty { listOfNotNull(WorshipCache.snapshot(store)) }
             // No cached day means there is nothing truthful to schedule. Whatever is already set stays set: an empty
             // cache is not a reason to cancel alarms the user is relying on.
-            if (days.isEmpty()) { ScheduleState.save(store, ScheduleState.S.NO_DAYS); return false }
+            if (days.isEmpty()) {
+                ScheduleState.save(store, ScheduleState.S.NO_DAYS)
+                AdhanScheduleStatus.recordFailure(ctx, "NO_DAYS")
+                return false
+            }
             // The recorded-adhan choice lives under its own key on purpose; it is read here, at the one place
             // that rebuilds the window, so a changed choice is a changed plan on the next run. The lookup is the
             // picker's rule (a recording listed but not bundled is not offered — and not scheduled either).
@@ -48,18 +67,45 @@ object NotifReplan {
             // the old alarms and sets none, so the state is recorded and the notification settings say it out loud.
             val state = ScheduleState.of(days.size, prayers.size)
             ScheduleState.save(store, state)
-            val advice = AdviceScheduler.plan(SmartTemplates.DEFAULT, prefs, NotifPrefsStore.advicePolicy(store), ZonedDateTime.now())
+            val advicePlan = runCatching {
+                AdviceScheduler.plan(SmartTemplates.DEFAULT, prefs, NotifPrefsStore.advicePolicy(store), ZonedDateTime.now())
+            }
+            val advice = advicePlan.getOrElse { emptyList() }
             val key = ReplanGuard.key(
                 prayers.map { it.id to it.atMillis }, advice.map { it.id to it.atMillis },
                 extra = prayers.joinToString(",") { "${it.silent}:${it.adhanRawName ?: ""}" } + "|" +
                     advice.joinToString(",") { "${it.silent}" } + "|" + prefs.vibration + "|" + prefs.appTone,
             )
             if (!ReplanGuard.shouldRun(nowMillis, lastRunMillis, key, lastKey, force)) return false
-            PrayerScheduler.schedule(ctx, prayers, prefs)
-            AdviceScheduler.schedule(ctx, advice, prefs)
-            lastRunMillis = nowMillis
-            lastKey = key
-            return state == ScheduleState.S.SCHEDULED
+            // Never cancel what cannot be replaced. An empty plan means nothing is ahead (a cache that went stale, a
+            // clock that jumped, a month that has not been fetched yet) — and cancelling the alarms already armed is
+            // exactly the silence this pass exists to prevent, with no way back until some later pass succeeds. Only
+            // an empty plan the person asked for — every prayer switched off — is allowed to cancel.
+            val allOff = prefs.prayers.isNotEmpty() && prefs.prayers.values.all { it == "off" }
+            val canSchedule = ReplanSteps.canSchedule(prayers.size, allOff)
+            // The prayer alarms first, and on their own: this is the promise the app makes five times a day, and
+            // nothing below it is allowed to take it down. Before this, the advice plan was built here, and one
+            // exception in it aborted the pass before a single alarm was set — for a week, silently.
+            val prayerFailure = if (canSchedule) ReplanSteps.run { PrayerScheduler.schedule(ctx, prayers, prefs) } else ""
+            val adviceFailure = advicePlan.fold(
+                onSuccess = { list -> ReplanSteps.run { AdviceScheduler.schedule(ctx, list, prefs) } },
+                onFailure = { ReplanSteps.reason(it) },
+            )
+            // «تنبيهات الصلاة» reads this: a prayer pass that failed says why, instead of looking like a phone that is
+            // working. A failure in the ADVICE half is logged and never written here: a reminder that could not be
+            // planned must not make a prayer schedule that is working look broken.
+            if (prayerFailure.isNotEmpty()) AdhanScheduleStatus.recordFailure(ctx, prayerFailure)
+            else if (!canSchedule) AdhanScheduleStatus.recordFailure(ctx, "NO_FUTURE")
+            if (adviceFailure.isNotEmpty()) android.util.Log.w("RafeeqNotif", "advice plan failed: $adviceFailure")
+            val scheduled = canSchedule && prayerFailure.isEmpty()
+            // A pass that failed, or that had nothing to set, leaves the guard alone: the next caller (a resume, the
+            // home refresh that just fetched a new month) must be allowed to retry at once instead of being told
+            // "same plan, skip" for a minute.
+            if (scheduled) {
+                lastRunMillis = nowMillis
+                lastKey = key
+            }
+            return scheduled && state == ScheduleState.S.SCHEDULED
         }
     }
 

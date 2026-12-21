@@ -50,16 +50,21 @@ object PrayerScheduler {
         adhanChoice: AdhanChoice = AdhanChoice(), rawExists: (String) -> Boolean = { false }
     ): List<Planned> {
         val out = mutableListOf<Planned>()
-        days.take(DAYS).forEachIndexed { di, day ->
-            // A high-latitude day the chosen rule could not put in order is never called to.
-            if (!eg.rafeeq.app.worship.HighLatitude.dayUsable(day)) return@forEachIndexed
+        // Which days: the first seven that can still call to a prayer. Not `take(7)` of the cache — that was the
+        // 1st-7th of the month, all past from the 8th onward, which is the silence Ahmed reported on 21 December —
+        // and no midnight boundary either: a day is chosen by whether it still has a prayer ahead of now, so a DST
+        // change, a travel timezone or a provider row after midnight (Maghrib 24:03, which is the next calendar day)
+        // can never cost a day. [PrayerCalendar.upcomingPrayerDays] stays the display rule, parity-tested against the
+        // legacy UI, and is deliberately not used here.
+        val window = days.sortedBy { it.dateKey }
+            .filter { eg.rafeeq.app.worship.HighLatitude.dayUsable(it) }
+            .filter { day -> hasFuturePrayer(day, zoneOfDay(day, zone), nowMillis) }
+            .take(DAYS)
+        window.forEachIndexed { di, day ->
+            val dayZone = zoneOfDay(day, zone)
             PRAYERS.forEachIndexed { pi, (key, _) ->
                 val mode = prefs.prayers[key] ?: "adhan"
                 if (mode == "off") return@forEachIndexed
-                // A stored timezone is data, not a promise: a bad id must fall
-                // back to the plan's zone, never crash the whole replan.
-                val dayZone = day.timezone?.takeIf { it.isNotBlank() }
-                    ?.let { runCatching { ZoneId.of(it) }.getOrNull() } ?: zone
                 val at = PrayerCalendar.prayerInstant(day.dateKey, day.timings[key], dayZone) ?: return@forEachIndexed
                 if (at.toEpochMilli() <= nowMillis) return@forEachIndexed
                 val silent = mode != "adhan" || prefs.adhanStyle == "silent"
@@ -83,6 +88,20 @@ object PrayerScheduler {
         }
         AdhanScheduler.cancelAll(ctx)
     }
+
+    /**
+     * The zone a day's own rows are in, or the plan's zone when the stored one is not a real id: a stored timezone is
+     * data, not a promise, and a bad id must never crash the whole replan.
+     */
+    private fun zoneOfDay(day: PrayerDay, fallback: ZoneId): ZoneId =
+        day.timezone?.takeIf { it.isNotBlank() }?.let { runCatching { ZoneId.of(it) }.getOrNull() } ?: fallback
+
+    /** True while at least one prayer of this day is still ahead: that is what earns the day a slot in the window. */
+    private fun hasFuturePrayer(day: PrayerDay, dayZone: ZoneId, nowMillis: Long): Boolean =
+        PRAYERS.any { (key, _) ->
+            val at = PrayerCalendar.prayerInstant(day.dateKey, day.timings[key], dayZone)
+            at != null && at.toEpochMilli() > nowMillis
+        }
 
     private fun pending(ctx: Context, id: Int, title: String, channel: String, cancel: Boolean = false): PendingIntent {
         val i = Intent(ctx, NotifReceiver::class.java).putExtra("id", id).putExtra("title", title).putExtra("channel", channel)

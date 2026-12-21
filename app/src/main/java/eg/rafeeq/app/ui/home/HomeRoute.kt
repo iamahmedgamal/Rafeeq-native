@@ -162,6 +162,19 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
                         dhikr = eg.rafeeq.app.worship.WorshipData.ADHKAR.map { it.text },
                     )
                 }
+                // The month that just landed is what the prayer alarms should be built from. Home is the screen the
+                // app opens on, and it saved fresh days without ever rebuilding the alarm window: the launch pass
+                // ran before this fetch, from whatever was cached, so a stale cache meant a week with no alarms
+                // until the next launch or the six-hourly worker — which an OEM battery manager may never run.
+                Thread {
+                    try {
+                        eg.rafeeq.app.notif.NotifReplan.fromStore(
+                            ctx.applicationContext,
+                            services.store,
+                            System.currentTimeMillis(),
+                        )
+                    } catch (e: Exception) { }
+                }.start()
             }
         }
     }

@@ -59,10 +59,16 @@ class NotifReceiver : BroadcastReceiver() {
         }
 
         fun post(ctx: Context, id: Int, title: String, channel: String, body: String = DEFAULT_BODY) {
-            val title = localized(ctx, title)
-            val body = localized(ctx, body)
-            val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            // A receiver must never throw. The localization used to run before the guard below, and it reads the
+            // store — which is sealed, and a sealed read can fail on a phone whose key is not available. One
+            // exception there escaped post() entirely: no notification, no log line a person can reach, and the
+            // prayer arriving in silence. Everything is inside the guard now, and the channel is created first so
+            // a post can never land on a channel the system does not know (Android 8+ drops it silently).
             try {
+                val shownTitle = localized(ctx, title)
+                val shownBody = localized(ctx, body)
+                NotifChannels.ensureOnce(ctx)
+                val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
                 val b = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(ctx, channel) else @Suppress("DEPRECATION") Notification.Builder(ctx)
                 val open = ctx.packageManager.getLaunchIntentForPackage(ctx.packageName)
                 if (open != null) b.setContentIntent(android.app.PendingIntent.getActivity(ctx, 0, open, android.app.PendingIntent.FLAG_IMMUTABLE))
@@ -80,10 +86,13 @@ class NotifReceiver : BroadcastReceiver() {
                     }
                     if (NotifChannels.wantsVibration(channel)) b.setVibrate(longArrayOf(0, 250, 150, 250))
                 }
-                nm.notify(id, b.setSmallIcon(R.drawable.ic_stat_rafeeq).setContentTitle(title).setContentText(body)
-                    .setStyle(Notification.BigTextStyle().bigText(body)).setAutoCancel(true).build())
+                nm.notify(id, b.setSmallIcon(R.drawable.ic_stat_rafeeq).setContentTitle(shownTitle).setContentText(shownBody)
+                    .setStyle(Notification.BigTextStyle().bigText(shownBody)).setAutoCancel(true).build())
             } catch (e: Exception) {
                 android.util.Log.w("RafeeqNotif", "could not post notification $id", e)
+                // The reason survives on the device: «تنبيهات الصلاة» says the last post failed instead of
+                // looking exactly like a phone that is working.
+                runCatching { AdhanScheduleStatus.recordFailure(ctx, "post: " + (e.javaClass.simpleName)) }
             }
         }
     }
