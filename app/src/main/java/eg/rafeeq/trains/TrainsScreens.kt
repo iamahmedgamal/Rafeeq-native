@@ -320,18 +320,19 @@ fun TrainsScreen(
     val liveBoardHasFares = liveBoard?.let { b -> (b.onSale + b.timetableOnly).any { tr -> tr.classes.any { it.fareEgp != null } } } == true
     val liveBoardHasDurations = liveBoard?.let { b -> (b.onSale + b.timetableOnly).any { it.durationMin > 0 } } == true
     val liveBoardHasSeats = liveBoard?.let { b -> b.onSale.any { tr -> tr.classes.any { it.seatsRemaining > 0 } } } == true
-    // What a filter would leave on screen, so the sheet's own button can say how many trips it is offering.
-    val boardShownCount = liveBoard?.let { b ->
-        filterByDayPart(filterByDepartAfter(b.onSale, afterMinutes), dayPart)
-            .count { matchesClassAndAvailability(it.classes, selectedClass, availableOnly) } +
-            filterByDayPart(filterByDepartAfter(b.timetableOnly, afterMinutes), dayPart)
-                .count { showTimetableRows(selectedClass, availableOnly) }
-    } ?: 0
     // A train that has already left cannot be boarded: for today's board it is marked, and the counter counts
     // only the ones a person can still take (Muse, 21 Dec).
     val nowMinutes = java.time.ZonedDateTime.now(CAIRO_ZONE).let { it.hour * 60 + it.minute }
     fun hasDeparted(train: Train): Boolean =
         date == today && (departMinutesOfDay(train.departIso) ?: Int.MAX_VALUE) < nowMinutes
+    // What a filter would leave on screen, so the sheet's own button can say how many trips it is offering —
+    // the same number the counter prints, from the same rule.
+    val boardShownCount = liveBoard?.let { b ->
+        filterByDayPart(filterByDepartAfter(b.onSale, afterMinutes), dayPart)
+            .filter { matchesClassAndAvailability(it.classes, selectedClass, availableOnly) } +
+            filterByDayPart(filterByDepartAfter(b.timetableOnly, afterMinutes), dayPart)
+                .filter { showTimetableRows(selectedClass, availableOnly) }
+    }.orEmpty().count { !hasDeparted(it) }
     val wantedSort = runCatching { TrainSort.valueOf(sortName) }.getOrDefault(TrainSort.NEAREST)
     val sortMode = when {
         wantedSort == TrainSort.CHEAPEST && !liveBoardHasFares -> TrainSort.NEAREST
@@ -546,7 +547,7 @@ fun TrainsScreen(
                     fromName = (from ?: board?.from)?.displayName() ?: "",
                     toName = (to ?: board?.to)?.displayName() ?: "",
                     nextLine = nextDeparture?.let {
-                        TransitServicesChrome.tr("أقرب قيام") + ": " + ltr(timeOf12(it.departIso))
+                        TransitServicesChrome.tr("أقرب قيام") + ": " + designTime(it.departIso)
                     } ?: TransitServicesChrome.tr("مفيش قيام معروض في اليوم ده"),
                     calendarIcon = false,
                     onPickFrom = { pickSide = "from" },

@@ -167,7 +167,7 @@ object TrainsDesignLogic {
  * Only the digits are isolated, never the whole «2:25 م»: wrapping the marker in the same LTR isolate put it on
  * the wrong side and the time read backwards (Muse, 21 Dec 2026).
  */
-private fun designTime(iso: String): String =
+internal fun designTime(iso: String): String =
     TrainClock.of(iso, english = Strings.lang == "en").replace(Regex("[0-9][0-9:]*"), "\u2066$0\u2069")
 
 /** True when the arrival lands on the day after the departure. */
@@ -835,7 +835,11 @@ fun StationSheet(
 ) {
     val p = LocalRafeeq.current
     var query by rememberSaveable { mutableStateOf("") }
-    val matches = remember(query) { EnrStations.search(query) }
+    // Arabic order, not the English one the catalogue happens to be stored in: «ال» is ignored when comparing, so
+    // الإسكندرية files under إ and not at the top (main, 21 Dec 2026).
+    val matches = remember(query) {
+        EnrStations.search(query).sortedWith(compareBy { it.displayName().trim().removePrefix("ال") })
+    }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 15.dp).padding(bottom = 18.dp)) {
@@ -917,7 +921,8 @@ fun StationSheet(
                     }
                 }
             }
-            Spacer(Modifier.height(96.dp))
+            // The navigation bar sits over the sheet's bottom edge; the last station must scroll clear of it.
+            Spacer(Modifier.height(120.dp))
         }
     }
 }
