@@ -82,11 +82,12 @@ fun PfSegment(value: String, onChange: (String) -> Unit, options: List<Triple<St
             val sel = value == k
             // The chosen segment of a segmented control may fill solidly - it is one control, not a row of
             // independent chips - but the fill comes from the selected family, never from the action colour.
-            Row(Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).background(if (sel) (if (dark) p.night2 else p.selectedOnFill) else Color.Transparent).clickable { onChange(k) }.padding(vertical = 8.dp),
-                horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-                if (ic != null) { Icon(painterResource(ic), null, Modifier.size(14.dp), tint = if (sel) (if (dark) p.mint else p.selectedText) else (if (dark) Color(0xFFC4D6D2) else Color(0xFF40565B))); Spacer(Modifier.width(6.dp)) }
-                Text(l, Modifier.weight(1f, fill = false), fontSize = RafeeqType.caption, fontWeight = if (sel) FontWeight.Bold else FontWeight.Bold, color = if (sel) (if (dark) p.mint else p.selectedText) else (if (dark) Color(0xFFC4D6D2) else Color(0xFF40565B)), maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
-            }
+            // The segment is the kit button, not a fifth local control (Muse, 22 Dec): 48 floor, radius 13,
+            // selected as a state. The track still holds the whole control and its trailing action.
+            eg.rafeeq.app.ui.kit.RfAction(
+                text = l, onClick = { onChange(k) }, modifier = Modifier.weight(1f),
+                family = eg.rafeeq.app.ui.kit.RfActionFamily.Secondary, small = true, selected = sel, iconRes = ic,
+            )
         }
         // An action that belongs to this control rides inside the track, after a hairline, and never wears the
         // selected fill: it is something to press, not a state you can be in.

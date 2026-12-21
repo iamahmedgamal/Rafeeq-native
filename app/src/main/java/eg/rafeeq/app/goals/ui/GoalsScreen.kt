@@ -207,10 +207,12 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
                 singleLine = true,
                 label = { Text(ExpensesChrome.tr("الموعد المستهدف (اختياري)"), fontSize = RafeeqType.body) },
                 trailingIcon = {
-                    IconButton(
+                    eg.rafeeq.app.ui.kit.RfAction(
+                        text = ExpensesChrome.tr("اختار الموعد المستهدف من التقويم"),
                         onClick = { showDuePicker = true },
                         modifier = Modifier.semantics { contentDescription = ExpensesChrome.tr("اختار الموعد المستهدف من التقويم") },
-                    ) { Icon(painterResource(R.drawable.lucide_calendar), null, Modifier.size(18.dp), tint = p.brandText) }
+                        family = eg.rafeeq.app.ui.kit.RfActionFamily.Quiet, iconOnly = true, iconRes = R.drawable.lucide_calendar,
+                    )
                 }
             )
             if (showDuePicker) {

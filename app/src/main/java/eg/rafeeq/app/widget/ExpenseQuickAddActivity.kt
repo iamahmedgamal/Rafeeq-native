@@ -88,24 +88,23 @@ class ExpenseQuickAddActivity : ComponentActivity() {
                         Spacer(Modifier.height(12.dp))
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             for (cat in ExpensesLog.EXPENSE_CATS) {
-                                FilterChip(
-                                    selected = category == cat.id,
-                                    enabled = !saving,
+                                eg.rafeeq.app.ui.kit.RfAction(
+                                    text = ExpensesChrome.tr(cat.label),
                                     onClick = { category = cat.id },
-                                    label = { Text(ExpensesChrome.tr(cat.label)) }
+                                    family = eg.rafeeq.app.ui.kit.RfActionFamily.Secondary, small = true, selected = category == cat.id, enabled = !saving,
                                 )
                             }
                         }
                         Spacer(Modifier.height(12.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            FilterChip(selected = dayOffset == 0, enabled = !saving, onClick = { dayOffset = 0 }, label = { Text(ExpensesChrome.tr("النهارده")) })
-                            FilterChip(selected = dayOffset == -1, enabled = !saving, onClick = { dayOffset = -1 }, label = { Text(ExpensesChrome.tr("امبارح")) })
+                            eg.rafeeq.app.ui.kit.RfAction(text = ExpensesChrome.tr("النهارده"), onClick = { dayOffset = 0 }, family = eg.rafeeq.app.ui.kit.RfActionFamily.Secondary, small = true, selected = dayOffset == 0, enabled = !saving)
+                            eg.rafeeq.app.ui.kit.RfAction(text = ExpensesChrome.tr("امبارح"), onClick = { dayOffset = -1 }, family = eg.rafeeq.app.ui.kit.RfActionFamily.Secondary, small = true, selected = dayOffset == -1, enabled = !saving)
                         }
                         Spacer(Modifier.height(16.dp))
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                             RfTextAction(ExpensesChrome.tr("إلغاء"), { finish() }, enabled = !saving)
-                            Button(modifier = Modifier.height(48.dp), enabled = !saving, onClick = {
-                                if (saving) return@Button
+                            eg.rafeeq.app.ui.kit.RfAction(text = ExpensesChrome.tr("حفظ"), modifier = Modifier.height(48.dp), enabled = !saving, onClick = {
+                                if (saving) return@RfAction
                                 saving = true
                                 val now = Instant.now()
                                 val date = LocalDate.ofInstant(now, ZoneId.of("Africa/Cairo"))
@@ -128,7 +127,7 @@ class ExpenseQuickAddActivity : ComponentActivity() {
                                         error = ExpensesChrome.tr("ما اتحفظش، جرّب تاني")
                                     }
                                 }
-                            }) { Text(ExpensesChrome.tr("حفظ")) }
+                            })
                         }
                     }
                 }

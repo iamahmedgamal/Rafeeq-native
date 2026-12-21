@@ -50,10 +50,7 @@ fun ProLimitCard(text: String, health: Boolean, onSeePro: () -> Unit, modifier: 
             Icon(painterResource(R.drawable.lucide_sparkles), null, Modifier.padding(top = 4.dp).size(15.dp), tint = GOLD)
             Text(text, Modifier.weight(1f), fontSize = RafeeqType.caption, lineHeight = 24.sp, fontWeight = FontWeight.Bold, color = ink())
         }
-        Button(onClick = onSeePro, Modifier.padding(top = 8.dp).heightIn(min = FusionTokens.actionHeight), shape = RoundedCornerShape(FusionTokens.actionRadius), contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = p.brand, contentColor = Color.White)) {
-            Text(if (health) ProTravelChrome.tr("شوف رفيق Pro") else ProTravelChrome.tr("شوف المزايا"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold)
-        }
+        eg.rafeeq.app.ui.kit.RfAction(if (health) ProTravelChrome.tr("شوف رفيق Pro") else ProTravelChrome.tr("شوف المزايا"), onSeePro, Modifier.padding(top = 8.dp), family = eg.rafeeq.app.ui.kit.RfActionFamily.Primary)
     }
     }
 }
@@ -90,21 +87,15 @@ fun ProUpsellCard(policy: ProPolicy, health: Boolean, onSubscribe: () -> Unit, o
                     Icon(painterResource(R.drawable.lucide_badge_check), null, Modifier.size(18.dp), tint = BRASS)
                     Text(ProTravelChrome.tr("رفيق Pro"), fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = if (dark) Color.White else p.nile)
                 }
-                IconButton(onClick = onDismiss, Modifier.size(48.dp)) { Icon(painterResource(R.drawable.lucide_x), ProTravelChrome.tr("إغلاق"), Modifier.size(16.dp)) }
+                eg.rafeeq.app.ui.kit.RfAction(text = ProTravelChrome.tr("إغلاق"), onClick = onDismiss, family = eg.rafeeq.app.ui.kit.RfActionFamily.Quiet, iconOnly = true, iconRes = R.drawable.lucide_x)
             }
             Text(ProTravelChrome.tr("الميزة دي ضمن رفيق Pro. الاشتراك من «حسابي»:"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = ink())
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 ProCopy.benefits(policy.proDocuments, health).forEach { Text("• $it", fontSize = RafeeqType.caption, lineHeight = 24.sp, color = slate600()) }
             }
-            Button(onClick = onSubscribe, Modifier.fillMaxWidth().heightIn(min = FusionTokens.actionHeight), shape = RoundedCornerShape(FusionTokens.actionRadius), contentPadding = PaddingValues(0.dp), colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent)) {
-                Box(Modifier.fillMaxWidth().heightIn(min = FusionTokens.actionHeight).background(Brush.linearGradient(listOf(p.nile, p.brand)), RoundedCornerShape(FusionTokens.actionRadius)), contentAlignment = Alignment.Center) {
-                    Text(ProTravelChrome.tr("شوف الباقات"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = Color.White)
-                }
-            }
-            TextButton(onClick = onDismiss, Modifier.fillMaxWidth().heightIn(min = FusionTokens.actionHeight), shape = RoundedCornerShape(FusionTokens.actionRadius),
-                colors = ButtonDefaults.textButtonColors(containerColor = if (dark) p.night else p.paper, contentColor = slate600())) {
-                Text(ProTravelChrome.tr("مش دلوقتي"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold)
-            }
+            // The gradient goes (Muse, 22 Dec: «إزالة تدرجات»): the one primary action, in the brand role.
+            eg.rafeeq.app.ui.kit.RfAction(ProTravelChrome.tr("شوف الباقات"), onSubscribe, Modifier.fillMaxWidth(), family = eg.rafeeq.app.ui.kit.RfActionFamily.Primary)
+            eg.rafeeq.app.ui.kit.RfAction(ProTravelChrome.tr("مش دلوقتي"), onDismiss, Modifier.fillMaxWidth(), family = eg.rafeeq.app.ui.kit.RfActionFamily.Quiet)
         }
     }
 }

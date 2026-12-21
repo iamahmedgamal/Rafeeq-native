@@ -156,7 +156,7 @@ private fun formatAdhanSeconds(seconds: Int): String = "${seconds / 60}:${(secon
                     OutlinedTextField(mm, { mm = it.filter(Char::isDigit).take(2) }, Modifier.width(72.dp), singleLine = true, textStyle = TextStyle(textDirection = TextDirection.Ltr))
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
-                    TextButton({ onDismiss() }, Modifier.weight(1f)) { Text(HomeProfileChrome.tr("إلغاء"), color = pfMuted(), fontWeight = FontWeight.Bold) }
+                    eg.rafeeq.app.ui.kit.RfAction(HomeProfileChrome.tr("إلغاء"), { onDismiss() }, Modifier.weight(1f), family = eg.rafeeq.app.ui.kit.RfActionFamily.Secondary)
                     RfButton(HomeProfileChrome.tr("حفظ"), { onDone("$hh:$mm") }, Modifier.weight(1f), enabled = ok)
                 }
             }

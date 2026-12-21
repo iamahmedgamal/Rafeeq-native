@@ -226,16 +226,21 @@ enum class RfActionFamily { Primary, Secondary, Quiet }
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        // Loading takes the icon's place, never the label's (Muse, 22 Dec: «سبينر 18dp مكان الأيقونة/النص
+        // يبقى، العرض ثابت لا يقفز»). Dropping the text too made the button shrink to its 96dp floor.
         if (loading) {
             androidx.compose.material3.CircularProgressIndicator(
                 modifier = Modifier.size(18.dp),
                 strokeWidth = 2.dp,
                 color = ink,
             )
-        } else {
-            if (iconRes != null) Icon(painterResource(iconRes), null, tint = ink, modifier = Modifier.size(iconSize))
-            if (iconRes != null && text != null) Spacer(Modifier.width(8.dp))
-            if (text != null) Text(
+            if (text != null) Spacer(Modifier.width(8.dp))
+        } else if (iconRes != null) {
+            Icon(painterResource(iconRes), null, tint = ink, modifier = Modifier.size(iconSize))
+            if (text != null) Spacer(Modifier.width(8.dp))
+        }
+        if (text != null) {
+            Text(
                 text,
                 fontSize = labelSize,
                 lineHeight = lineH,

@@ -308,33 +308,21 @@ fun ManualProBlock(
                 }
             }
 
-            Button(
+            // One primary action, drawn by the kit: the gradient Box is gone and loading is the kit's spinner
+            // that keeps the label and the width (Muse, 22 Dec).
+            eg.rafeeq.app.ui.kit.RfAction(
+                text = if (busy) ProTravelChrome.tr("بنبعت الطلب...") else ProTravelChrome.tr("إرسال الطلب"),
                 onClick = { val s = shot; if (ready && plan != null && route != null && s != null) onSubmit(plan, route, s) },
                 enabled = ready,
+                loading = busy,
+                family = eg.rafeeq.app.ui.kit.RfActionFamily.Primary,
                 // Full content width, no permanent 64dp lane: the lane left the button at
                 // ~80% width with a dead column beside it even when the floating R was far
                 // below it (measured x=48–929 against cards at 48–1121 in the screenshot).
                 // FAB clearance belongs to the scroll container's bottom padding — the
                 // dedicated screen already ends with a 96dp spacer — not to this button.
-                modifier = Modifier.fillMaxWidth().heightIn(min = FusionTokens.actionHeight), // the kit's action height, like every other action
-                shape = RoundedCornerShape(FusionTokens.actionRadius), contentPadding = PaddingValues(0.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent, disabledContainerColor = Color.Transparent)
-            ) {
-                Box(
-                    Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                        .background(
-                            if (ready) Brush.linearGradient(listOf(p.nile, p.brand))
-                            else Brush.linearGradient(listOf(mpLine(), mpLine())),
-                            RoundedCornerShape(12.dp)
-                        ),
-                    contentAlignment = Alignment.Center
-                ) {
-                    // The Box paints its own background, so the shared button's disabled colours never reach
-                    // here: white on the disabled mpLine() was 1.27:1, unreadable in sweep #28. The label
-                    // follows the same state as the background — white on the gradient, muted on the line.
-                    Text(if (busy) ProTravelChrome.tr("بنبعت الطلب...") else ProTravelChrome.tr("إرسال الطلب"), fontSize = RafeeqType.label, fontWeight = FontWeight.Bold, color = if (ready) Color.White else mpMuted())
-                }
-            }
+                modifier = Modifier.fillMaxWidth(), // the kit's action height, like every other action
+            )
         }
 
         if (result.isNotEmpty()) Text(result, fontSize = RafeeqType.caption, lineHeight = 20.sp, color = p.danger)

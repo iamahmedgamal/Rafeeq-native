@@ -1082,16 +1082,14 @@ private fun AdhkarBody(services: AppServices, initialAllCategories: Boolean = fa
                 // nothing; the label is legacy's, unchanged.
                 if (services.exportIo.available()) {
                     val scope = rememberCoroutineScope()
-                    TextButton(onClick = {
+                    eg.rafeeq.app.ui.kit.RfAction(WorshipChrome.tr("بطاقة الذكر (صورة)"), {
                         scope.launch {
                             val bytes = DhikrCardImage.render(
                                 DhikrCardImage.Spec(d.cat, d.text, d.ref, d.count)
                             )
                             services.exportIo.share(DhikrCardImage.fileName(d.id), "image/png", bytes)
                         }
-                    }) {
-                        Text(WorshipChrome.tr("بطاقة الذكر (صورة)"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = onAccent())
-                    }
+                    }, family = eg.rafeeq.app.ui.kit.RfActionFamily.Quiet)
                 }
                 }
                 // A mis-tap on a religious counter has to be correctable, so the reset is always there and

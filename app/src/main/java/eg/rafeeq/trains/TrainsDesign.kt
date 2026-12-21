@@ -1139,26 +1139,9 @@ private fun SheetHeading(text: String) {
 }
 
 @Composable
-internal fun SheetChip(text: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    val p = LocalRafeeq.current
-    Box(
-        modifier
-            .height(36.dp)
-            .clip(RoundedCornerShape(11.dp))
-            .background(if (selected) p.brand else p.card)
-            .border(1.dp, if (selected) p.brand else p.dividerLine, RoundedCornerShape(11.dp))
-            .clickable { onClick() },
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            text,
-            fontSize = 12.sp, lineHeight = 17.sp,
-            fontWeight = if (selected) FontWeight.Bold else FontWeight.SemiBold,
-            color = if (selected) p.paper else p.mutedText,
-            maxLines = 1, overflow = TextOverflow.Ellipsis,
-        )
-    }
-}
+internal fun SheetChip(text: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) =
+    // A chip is a state of the one button (Muse, 22 Dec): 48dp floor and radius 13 from the kit, never 36/11.
+    eg.rafeeq.app.ui.kit.RfAction(text, onClick, modifier, family = eg.rafeeq.app.ui.kit.RfActionFamily.Secondary, small = true, selected = selected)
 
 @Composable
 private fun SheetButton(text: String, modifier: Modifier = Modifier, filled: Boolean, onClick: () -> Unit) {

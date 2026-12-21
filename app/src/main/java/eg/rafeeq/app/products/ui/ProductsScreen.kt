@@ -316,23 +316,15 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
                         },
                         trailingIcon = if (query.isNotEmpty()) {
                             {
-                                androidx.compose.material3.TextButton(
+                                eg.rafeeq.app.ui.kit.RfAction(
+                                    text = ProductsSearchAssistantChrome.tr("مسح"),
                                     onClick = {
                                         query = ""
                                         lookupNote = null
                                         unknownCode = null
                                     },
-                                ) {
-                                    Text(
-                                        ProductsSearchAssistantChrome.tr("مسح"),
-                                        fontSize = RafeeqType.caption,
-                                        lineHeight = RafeeqType.lineHeight(
-                                            RafeeqType.caption
-                                        ),
-                                        fontWeight = FontWeight.Bold,
-                                        color = LocalRafeeq.current.brandText,
-                                    )
-                                }
+                                    family = eg.rafeeq.app.ui.kit.RfActionFamily.Quiet, small = true,
+                                )
                             }
                         } else {
                             null

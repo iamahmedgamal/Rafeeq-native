@@ -742,11 +742,7 @@ fun TrainsSearchCard(
                 horizontalArrangement = Arrangement.Start,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                TextButton(onClick = onSwap, modifier = Modifier.heightIn(min = 48.dp)) {
-                    SwapGlyph(color = p.brandText)
-                    Spacer(Modifier.size(RafeeqSpacing.sm))
-                    Text(TransitServicesChrome.tr("بدّل المحطتين"), fontWeight = FontWeight.Bold, fontSize = RafeeqType.body, maxLines = 1)
-                }
+                eg.rafeeq.app.ui.kit.RfAction(TransitServicesChrome.tr("بدّل المحطتين"), onSwap, family = eg.rafeeq.app.ui.kit.RfActionFamily.Quiet)
             }
             StationPickerRow(label = TransitServicesChrome.tr("محطة النزول"), station = to, onPick = { onRouteChange(from, it, date) })
             // Item 17 (Muse, 20 Dec): a thin search line right under the two fields. 48dp tall, actionSoft
@@ -795,14 +791,7 @@ fun TrainsSearchCard(
                     },
                 )
                 if (numberQuery.isNotEmpty()) {
-                    IconButton(onClick = { onNumberQueryChange("") }, modifier = Modifier.size(48.dp)) {
-                        Icon(
-                            painterResource(R.drawable.lucide_x),
-                            contentDescription = TransitServicesChrome.tr("امسح البحث"),
-                            tint = p.actionSoftText,
-                            modifier = Modifier.size(16.dp),
-                        )
-                    }
+                    eg.rafeeq.app.ui.kit.RfAction(text = TransitServicesChrome.tr("امسح البحث"), onClick = { onNumberQueryChange("") }, family = eg.rafeeq.app.ui.kit.RfActionFamily.Quiet, iconOnly = true, iconRes = R.drawable.lucide_x)
                 }
             }
             // The travel date is a real picker, not display-only text:
@@ -1173,9 +1162,7 @@ fun StationPickerRow(label: String, station: EnrStation?, onPick: (EnrStation) -
                         singleLine = true,
                         trailingIcon = if (query.isNotEmpty()) {
                             {
-                                TextButton(onClick = { query = "" }) {
-                                    Text(TransitServicesChrome.tr("امسح البحث"), fontWeight = FontWeight.Bold, fontSize = RafeeqType.caption)
-                                }
+                                eg.rafeeq.app.ui.kit.RfAction(TransitServicesChrome.tr("امسح البحث"), { query = "" }, family = eg.rafeeq.app.ui.kit.RfActionFamily.Quiet, small = true)
                             }
                         } else null,
                         modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
@@ -1275,7 +1262,7 @@ private fun TrainFilterSheet(
         ) {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 Text(if (english) "Filters" else "فلترة", Modifier.weight(1f), fontWeight = FontWeight.Bold, fontSize = RafeeqType.title)
-                TextButton(onClick = onClear, modifier = Modifier.heightIn(min = 48.dp)) { Text(if (english) "Clear all" else "مسح الكل") }
+                eg.rafeeq.app.ui.kit.RfAction(if (english) "Clear all" else "مسح الكل", onClear, family = eg.rafeeq.app.ui.kit.RfActionFamily.Quiet, small = true)
             }
             Text(if (english) "Class" else "الدرجة", fontWeight = FontWeight.Bold)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1417,14 +1404,7 @@ fun DayBoardHeader(
             // Item 7 (Muse, 20 Dec): «تعديل» sits on the route line and reopens the search card in place -
             // never a sheet, never a second copy of the card.
             onEdit?.let {
-                TextButton(onClick = it, modifier = Modifier.heightIn(min = 48.dp)) {
-                    Text(
-                        TransitServicesChrome.tr("تعديل"),
-                        fontSize = RafeeqType.label,
-                        fontWeight = FontWeight.Bold,
-                        color = LocalRafeeq.current.brandText,
-                    )
-                }
+                eg.rafeeq.app.ui.kit.RfAction(TransitServicesChrome.tr("تعديل"), it, family = eg.rafeeq.app.ui.kit.RfActionFamily.Quiet, small = true)
             }
         }
         // Items 7 and 8 (Muse, 21 Dec): «النهارده» rides the counter's own line — the day and what it holds are
@@ -1672,17 +1652,12 @@ fun TrainCard(train: Train, viewModel: TrainsViewModel, selectedClass: String = 
                                 // Maps per station (Ahmed 2026-12-11): pin when
                                 // coordinates are verified, name search otherwise.
                                 stop.station?.let { station ->
-                                    TextButton(
+                                    eg.rafeeq.app.ui.kit.RfAction(
+                                        text = if (hasVerifiedMapPin(station)) TransitServicesChrome.tr("الخريطة")
+                                        else if (Strings.lang == "en") "Search map" else "بحث بالخريطة",
                                         onClick = { openStationDirections(context, station) },
-                                        modifier = Modifier.height(48.dp),
-                                    ) {
-                                        Text(
-                                            if (hasVerifiedMapPin(station)) TransitServicesChrome.tr("الخريطة")
-                                            else if (Strings.lang == "en") "Search map" else "بحث بالخريطة",
-                                            fontWeight = FontWeight.Bold,
-                                            fontSize = RafeeqType.caption,
-                                        )
-                                    }
+                                        family = eg.rafeeq.app.ui.kit.RfActionFamily.Quiet, small = true,
+                                    )
                                 }
                             }
                         }
@@ -1828,9 +1803,7 @@ fun FareSourcesSection(trains: List<Train>, timetableOnly: List<Train>, selected
                         color = p.mutedText,
                     )
                     src.url?.let { url ->
-                        TextButton(onClick = { openUrl(ctx, url) }, modifier = Modifier.heightIn(min = 48.dp)) {
-                            Text(TransitServicesChrome.tr("افتح المصدر"), fontWeight = FontWeight.Bold, fontSize = RafeeqType.caption)
-                        }
+                        eg.rafeeq.app.ui.kit.RfAction(TransitServicesChrome.tr("افتح المصدر"), { openUrl(ctx, url) }, family = eg.rafeeq.app.ui.kit.RfActionFamily.Quiet, small = true)
                     }
                 }
             }

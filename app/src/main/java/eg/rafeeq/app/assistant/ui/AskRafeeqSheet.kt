@@ -261,9 +261,8 @@ fun AskRafeeqSheet(
         dismissButton = { RfTextAction(ProductsSearchAssistantChrome.tr("إلغاء"), { confirmDelete = false }) })
 }
 
-@Composable private fun IconBtn(res: Int, label: String, onClick: () -> Unit) {
-    IconButton(onClick = onClick, Modifier.size(48.dp)) { Icon(painterResource(res), label, Modifier.size(19.dp)) }
-}
+@Composable private fun IconBtn(res: Int, label: String, onClick: () -> Unit) =
+    eg.rafeeq.app.ui.kit.RfAction(text = label, onClick = onClick, family = eg.rafeeq.app.ui.kit.RfActionFamily.Quiet, iconOnly = true, iconRes = res)
 @Composable private fun SmallAction(res: Int, label: String, tint: Color, bold: Boolean = false, onClick: (() -> Unit)? = null) {
     // «اتبلّغ، شكرًا» is the outcome of a report, not a control: with no action behind it the chip is drawn
     // without a touch target, instead of clickable with an empty handler that answers a press with nothing.

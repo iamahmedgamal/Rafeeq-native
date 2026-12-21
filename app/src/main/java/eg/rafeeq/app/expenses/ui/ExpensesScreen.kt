@@ -61,24 +61,9 @@ private val CAT_ICONS = mapOf(
 
 /** The legacy category control is a three-column grid of pill buttons (Expenses.jsx:193), not a scroll row. */
 @Composable
-private fun CatChip(label: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val p = LocalRafeeq.current
-    val dark = LocalIsDark.current
-    val background = if (selected) onAccent() else if (dark) p.night2 else p.paper
-    val foreground = if (selected) (if (dark) p.night else p.paper) else onInk()
-    Box(
-        modifier
-            .heightIn(min = 48.dp)
-            .clip(RoundedCornerShape(20.dp))
-            .background(background)
-            .border(1.dp, if (dark) p.nightLine else p.line, RoundedCornerShape(20.dp))
-            .clickable(onClick = onClick)
-            .padding(horizontal = 6.dp, vertical = 10.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(label, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = foreground, textAlign = TextAlign.Center)
-    }
-}
+private fun CatChip(label: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) =
+    // Radius 13 and the 48 floor come from the kit; the 20dp pill was this screen's own (Muse, 22 Dec).
+    eg.rafeeq.app.ui.kit.RfAction(label, onClick, modifier, family = eg.rafeeq.app.ui.kit.RfActionFamily.Secondary, small = true, selected = selected)
 
 /** Built-in label, or the stored label when the id is a custom category. */
 private fun catLabel(id: String, custom: List<CustomCategories.Item>): String =
