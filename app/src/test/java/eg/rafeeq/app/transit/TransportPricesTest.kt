@@ -1,6 +1,7 @@
 package eg.rafeeq.app.transit
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -196,9 +197,12 @@ class TransportPricesTest {
         assertTrue("the default bus day is one of the published sets", defaultBus != null)
         if (defaultBus == null) return
         assertTrue("the bus side is never silently empty", defaultBus.origins.isNotEmpty())
+        // The train side is the set the panel lists, not the flat list: since 21 Dec the panel reads the dated set
+        // for the day its title names, and the flat list is only its fallback. Summing the flat list here counted a
+        // different day than the chunks above, which is exactly the mismatch this assertion exists to catch.
         assertEquals(
             "train rows plus the default bus day's published total",
-            index.trains.sumOf { it.rows } + defaultBus.total,
+            index.origins("train").sumOf { it.rows } + defaultBus.total,
             total,
         )
     }
@@ -371,6 +375,20 @@ class TransportPricesTest {
         assertNull(TransportPrices.seatsAvailable(mapOf("seatsAvailable" to null)))
         assertNull(TransportPrices.seatsAvailable(emptyMap()))
         assertNull(TransportPrices.seatsAvailable(mapOf("seatsAvailable" to -1.0)))
+    }
+
+    @Test fun theTrainPanelShowsTheDayItsTitleNames() {
+        // A green title test once hid a lying screen (review, 21 Dec): the panel said today and loaded the newest
+        // published day's files. So the promise is checked as a pair — the day in the title and the day the listed
+        // files belong to — never the title alone.
+        val day = index.panelDatesFor("train").travelDate
+        val origins = index.origins("train")
+        assertTrue("the trains panel lists nothing", origins.isNotEmpty())
+        for (origin in origins) {
+            val resolved = TransportPriceBatch.originFor(index, "train", origin.file)
+            assertNotNull("file ${origin.file} resolves to no set", resolved)
+            assertEquals("file ${origin.file} belongs to another day", day, resolved!!.second.travelDate)
+        }
     }
 
     @Test fun theTrainPanelOpensOnTodayWhenTheIndexCarriesIt() {
