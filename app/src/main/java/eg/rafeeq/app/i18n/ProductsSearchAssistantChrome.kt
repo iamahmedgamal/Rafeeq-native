@@ -391,7 +391,6 @@ object ProductsSearchAssistantChrome {
         "التغطية جزئية، والتصنيف غير المؤكد مش حكم بالمقاطعة أو عدمها." to "Coverage is partial, and an unconfirmed classification is not a ruling for or against a boycott.",
         "القارئ" to "Reciter",
         "معندناش براند متحقق للمنتج ده، فمقدرناش نقيّمه." to "We have no verified brand for this product, so we could not assess it.",
-        "الدليل بيعرض المنتجات اللي ليها مصادر، وتاريخ مراجعتها، والبدائل المتاحة في كل سجل. عدم ظهور منتج كمقاطعة مش معناه إنه مش مقاطعة. " to "Browse sourced products, review dates and documented alternatives. Not being listed as boycotted does not mean a product is not boycotted. ",
     )
 
     /** Arabic source in, display text out: English only when the chosen language is English. */
