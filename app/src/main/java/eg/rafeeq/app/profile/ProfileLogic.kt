@@ -45,11 +45,8 @@ object ProfileLogic {
     fun userFromProfile(email: String, uid: String, authName: String?, profile: Map<String, Any?>?): ProfileUser {
         fun text(key: String): String = (profile?.get(key) as? String)?.trim().orEmpty()
         fun count(key: String): Int = (profile?.get(key) as? Number)?.toInt() ?: 0
-        fun strSet(key: String): Set<String> = when (val v = profile?.get(key)) {
-            is List<*> -> v.mapNotNull { (it as? String)?.trim()?.takeIf(String::isNotEmpty) }.toSet()
-            is Collection<*> -> v.mapNotNull { (it as? String)?.trim()?.takeIf(String::isNotEmpty) }.toSet()
-            else -> emptySet()
-        }
+        fun strSet(key: String): Set<String> = (profile?.get(key) as? Collection<*>)
+            ?.mapNotNull { (it as? String)?.trim()?.takeIf(String::isNotEmpty) }?.toSet() ?: emptySet()
         val profileName = text("displayName")
         // The document's fallback name is «مستخدم رفيق», which is not a name the person chose; the header
         // keeps the account name in that case rather than showing the placeholder.

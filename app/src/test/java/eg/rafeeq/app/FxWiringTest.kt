@@ -26,7 +26,7 @@ class FxWiringTest {
         override val user: AuthUser? = null
         override suspend fun idToken() = tok
         override suspend fun signInWithGoogle(idToken: String) = false
-        override suspend fun signOut() {}
+        override suspend fun signOut(): Boolean = true
     }
     private class FakeHttp(private val resp: JSONObject?) : Http {
         var calls = 0; var lastPath: String? = null; var lastHeaders: Map<String, String> = emptyMap()

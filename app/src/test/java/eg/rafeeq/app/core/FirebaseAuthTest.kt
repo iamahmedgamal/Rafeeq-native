@@ -74,6 +74,6 @@ class FirebaseAuthTest {
             session = exchange.exchange(idToken)
             return session != null
         }
-        override suspend fun signOut() { session = null }
+        override suspend fun signOut(): Boolean { session = null; return true }
     }
 }
