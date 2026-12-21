@@ -217,10 +217,14 @@ private const val RECENT_KEY = "rfq_metro_recent"
                         modifier = Modifier.weight(1f),
                     )
 
+                    // The chevron turned in one frame while the body moved (21 Dec): same spec now.
+                    val optionsTurn by androidx.compose.animation.core.animateFloatAsState(
+                        targetValue = if (options) 180f else 0f,
+                        animationSpec = eg.rafeeq.app.ui.kit.RafeeqMotion.spec(eg.rafeeq.app.ui.kit.RafeeqMotion.FAST),
+                        label = "metro-options-turn",
+                    )
                     Box(
-                        Modifier.rotate(
-                            if (options) 180f else 0f
-                        )
+                        Modifier.rotate(optionsTurn)
                     ) {
                         Icon16(
                             R.drawable.lucide_chevron_down,

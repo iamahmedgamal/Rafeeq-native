@@ -294,10 +294,16 @@ fun BusBoardScreen(vm: BusViewModel) {
                         maxLines = 1, overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f),
                     )
+                    // One icon that turns instead of two that swap (21 Dec).
+                    val companiesTurn by androidx.compose.animation.core.animateFloatAsState(
+                        targetValue = if (companiesOpen) 180f else 0f,
+                        animationSpec = eg.rafeeq.app.ui.kit.RafeeqMotion.spec(eg.rafeeq.app.ui.kit.RafeeqMotion.FAST),
+                        label = "bus-companies-turn",
+                    )
                     Icon(
-                        painterResource(if (companiesOpen) R.drawable.lucide_chevron_up else R.drawable.lucide_chevron_down),
+                        painterResource(R.drawable.lucide_chevron_down),
                         contentDescription = null, tint = p.brandText,
-                        modifier = Modifier.size(18.dp),
+                        modifier = Modifier.size(18.dp).rotate(companiesTurn),
                     )
                 }
                 if (companiesOpen) {

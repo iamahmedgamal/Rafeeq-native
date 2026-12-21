@@ -261,8 +261,19 @@ fun ThemesSheetBody(
                 row.forEach { th ->
                     val locked = th.proOnly && !isPro && th.id !in grantedThemes
                     val sel = appTheme == th.id
+                    // The chosen theme's frame used to snap from 1dp to 2dp and grey to brand (21 Dec).
+                    val frameWidth by androidx.compose.animation.core.animateDpAsState(
+                        targetValue = if (sel) 2.dp else 1.dp,
+                        animationSpec = eg.rafeeq.app.ui.kit.RafeeqMotion.spec(eg.rafeeq.app.ui.kit.RafeeqMotion.FAST),
+                        label = "theme-frame-width",
+                    )
+                    val frameInk by androidx.compose.animation.animateColorAsState(
+                        targetValue = if (sel) p.brand else pfLine(),
+                        animationSpec = eg.rafeeq.app.ui.kit.RafeeqMotion.spec(eg.rafeeq.app.ui.kit.RafeeqMotion.FAST),
+                        label = "theme-frame-ink",
+                    )
                     Surface(Modifier.weight(1f).clickable { if (locked) { wall = true; onLockedTap() } else onPick(th.id) }, shape = RoundedCornerShape(16.dp), color = Color.Transparent,
-                        border = BorderStroke(if (sel) 2.dp else 1.dp, if (sel) p.brand else pfLine())) {
+                        border = BorderStroke(frameWidth, frameInk)) {
                         Row(Modifier.padding(12.dp).let { if (locked) it.alpha(0.6f) else it }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             Box(Modifier.size(28.dp).clip(androidx.compose.foundation.shape.CircleShape).background(androidx.compose.ui.graphics.Brush.linearGradient(th.preview.map { Color(it) }.let { if (it.size == 1) listOf(it[0], it[0]) else it })))
                             Text(HomeProfileChrome.tr(th.label), Modifier.weight(1f), fontSize = 12.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, color = pfInk())

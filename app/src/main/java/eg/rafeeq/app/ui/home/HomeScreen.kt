@@ -1,5 +1,7 @@
 package eg.rafeeq.app.ui.home
 
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.ui.graphics.graphicsLayer
 import eg.rafeeq.app.i18n.HomeProfileChrome
 
 import androidx.annotation.DrawableRes
@@ -319,9 +321,19 @@ fun ExpensesHomeCard(total: String?, onClick: () -> Unit, onAdd: () -> Unit = on
         // 44dp visual (radius 14, matching the 40dp icon tiles' family)
         // inside a 48dp touch target with its own accessibility label,
         // separate from the card's open-expenses action.
-        Box(Modifier.size(48.dp).clickable(onClick = onAdd)
+        // Same press answer as the kit (21 Dec): the + used to be the only control on the screen that did
+        // not settle under the finger.
+        val addInteraction = androidx.compose.runtime.remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+        val addPressed by addInteraction.collectIsPressedAsState()
+        val addScale by androidx.compose.animation.core.animateFloatAsState(
+            targetValue = if (addPressed) 0.96f else 1f,
+            animationSpec = eg.rafeeq.app.ui.kit.RafeeqMotion.spec(eg.rafeeq.app.ui.kit.RafeeqMotion.PRESS),
+            label = "home-add-scale",
+        )
+        Box(Modifier.size(48.dp)
+            .clickable(interactionSource = addInteraction, indication = androidx.compose.foundation.LocalIndication.current, onClick = onAdd)
             .semantics { contentDescription = HomeProfileChrome.tr("سجّل مصروف") }, contentAlignment = Alignment.Center) {
-            Box(Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(p.brand), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(44.dp).graphicsLayer { scaleX = addScale; scaleY = addScale }.clip(RoundedCornerShape(14.dp)).background(p.brand), contentAlignment = Alignment.Center) {
                 Text("+", fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = Color.White)
             }
         }

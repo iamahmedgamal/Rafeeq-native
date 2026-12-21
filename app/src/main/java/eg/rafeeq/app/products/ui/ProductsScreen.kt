@@ -433,7 +433,20 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
                             ) { category = key }
                         }
                     }
-                    if (manualOpen) {
+                    // The manual-barcode field used to appear in one frame (21 Dec): it now expands from
+                    // the top. Focus and the keyboard are untouched — the field is composed the moment the
+                    // flag flips, exactly as before; only the reveal is animated.
+                    androidx.compose.animation.AnimatedVisibility(
+                        visible = manualOpen,
+                        enter = androidx.compose.animation.expandVertically(
+                            animationSpec = eg.rafeeq.app.ui.kit.RafeeqMotion.spec(eg.rafeeq.app.ui.kit.RafeeqMotion.BASE),
+                            expandFrom = Alignment.Top,
+                        ) + androidx.compose.animation.fadeIn(),
+                        exit = androidx.compose.animation.shrinkVertically(
+                            animationSpec = eg.rafeeq.app.ui.kit.RafeeqMotion.spec(eg.rafeeq.app.ui.kit.RafeeqMotion.BASE),
+                            shrinkTowards = Alignment.Top,
+                        ) + androidx.compose.animation.fadeOut(),
+                    ) {
                         // Field and button share one height, at least the
                         // field's natural 56dp (IntrinsicSize.Min lets the
                         // taller child set the row, both fill it), exactly

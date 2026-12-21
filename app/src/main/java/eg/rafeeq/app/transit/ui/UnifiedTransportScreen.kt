@@ -1,5 +1,6 @@
 package eg.rafeeq.app.transit.ui
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.ui.kit.RfTextAction
 import androidx.compose.foundation.background
@@ -202,6 +203,7 @@ fun UnifiedTransportScreen(
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun UnifiedTransportContent(
     engine: UnifiedTransportEngine,
@@ -466,9 +468,17 @@ private fun UnifiedTransportContent(
                 },
                 contentType = { "unified-departure" },
             ) { departure ->
-                UnifiedDepartureCard(
-                    departure = departure,
-                )
+                // Cards used to jump when a refresh reordered the list (21 Dec): the item itself now
+                // animates to its new place, through the kit spec so reduced motion snaps.
+                Box(
+                    Modifier.animateItemPlacement(
+                        animationSpec = eg.rafeeq.app.ui.kit.RafeeqMotion.spec(eg.rafeeq.app.ui.kit.RafeeqMotion.BASE),
+                    ),
+                ) {
+                    UnifiedDepartureCard(
+                        departure = departure,
+                    )
+                }
             }
 
             if (

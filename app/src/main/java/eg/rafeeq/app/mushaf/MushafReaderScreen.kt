@@ -21,7 +21,6 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -88,6 +87,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import android.util.LruCache
+import eg.rafeeq.app.ui.kit.RafeeqMotion
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -302,6 +302,8 @@ fun MushafReaderScreen(
     //      release, so nothing happened until the page had already changed.
     // The page now follows the finger, and the incoming page slides in from the edge the drag was
     // heading for.
+    // Page-turn motion through the kit spec (21 Dec): the three raw tweens ignored reduced motion.
+    val pageMotion = RafeeqMotion.spec<Float>(RafeeqMotion.FAST)
     val pageDrag = remember(state.page) { Animatable(0f) }
     val dragScope = rememberCoroutineScope()
     // Where the incoming page starts from, in px, set by the drag that turns it. 0 = paint in place
@@ -319,7 +321,7 @@ fun MushafReaderScreen(
         if (entryShift != 0f) {
             pageDrag.snapTo(entryShift)
             entryShift = 0f
-            pageDrag.animateTo(0f, tween(170))
+            pageDrag.animateTo(0f, pageMotion)
         } else {
             pageDrag.snapTo(0f)
         }
@@ -582,7 +584,7 @@ fun MushafReaderScreen(
                 .pointerInput(state.page, rtlLayout, pageDrag) {
                     detectHorizontalDragGestures(
                         onDragStart = { },
-                        onDragCancel = { dragScope.launch { pageDrag.animateTo(0f, tween(160)) } },
+                        onDragCancel = { dragScope.launch { pageDrag.animateTo(0f, pageMotion) } },
                         onDragEnd = {
                             val width = pageAreaSize.width.toFloat()
                             val turn = pageTurnFor(pageDrag.value, width, rtlLayout)
@@ -591,7 +593,7 @@ fun MushafReaderScreen(
                             if (!canTurn) {
                                 // No page that way (first or last): the page springs back rather
                                 // than sliding into a wall.
-                                dragScope.launch { pageDrag.animateTo(0f, tween(160)) }
+                                dragScope.launch { pageDrag.animateTo(0f, pageMotion) }
                             } else {
                                 // The incoming page starts off the edge the drag was heading for
                                 // and slides in, so the turn reads as a page moving.
@@ -1000,10 +1002,16 @@ fun MushafReaderScreen(
                         enabled = ayahs.isNotEmpty(), tint = colors.ink) { ayahsVisible = !ayahsVisible }
                     StripButton(WorshipChrome.tr("من الأول"), eg.rafeeq.app.R.drawable.lucide_refresh_cw,
                         enabled = !state.isPlaying && ayahs.isNotEmpty(), tint = colors.ink) { reader.playFromPageStart() }
+                    // The bookmark star's colour moves instead of snapping (21 Dec).
+                    val starTint by androidx.compose.animation.animateColorAsState(
+                        targetValue = if (markedPages.contains(state.page)) colors.brass else colors.ink,
+                        animationSpec = eg.rafeeq.app.ui.kit.RafeeqMotion.spec(eg.rafeeq.app.ui.kit.RafeeqMotion.FAST),
+                        label = "mushaf-star-tint",
+                    )
                     StripButton(
                         if (markedPages.contains(state.page)) WorshipChrome.tr("معلّمة") else WorshipChrome.tr("علامة"),
                         eg.rafeeq.app.R.drawable.lucide_star,
-                        tint = if (markedPages.contains(state.page)) colors.brass else colors.ink
+                        tint = starTint
                     ) {
                         markedPages = eg.rafeeq.app.worship.WirdResumeReader.toggleBookmark(bookmarkStore, state.page)
                     }
