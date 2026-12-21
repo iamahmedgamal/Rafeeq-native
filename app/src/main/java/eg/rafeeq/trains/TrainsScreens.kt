@@ -1334,7 +1334,9 @@ fun TrainCard(train: Train, viewModel: TrainsViewModel) {
                     )
                 }
             }
-            RfButtonSecondary(
+            // Muse (21 Dec, answer 2 of the screenshot review): the seats button is the action, the station list is
+            // the detail under it. Same words, less weight — a second filled button made the two read as a choice.
+            eg.rafeeq.app.ui.kit.RfTextAction(
                 text = if (stopsOpen) TransitServicesChrome.tr("اقفل المحطات") else TransitServicesChrome.tr("محطات القطار ومواعيدها"),
                 onClick = { stopsOpen = !stopsOpen; if (stopsOpen) viewModel.loadStops(train) },
                 modifier = Modifier.fillMaxWidth(),

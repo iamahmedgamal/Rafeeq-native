@@ -110,6 +110,18 @@ import eg.rafeeq.app.i18n.LanesChrome
  * Secondary action: same height as [RfButton] but quiet - a line and the ink, no fill. Legacy uses this for the
  * controls beside a primary one (السابقة and التالية beside تشغيل), so the primary reads as the one to press.
  */
+/** Tertiary action: the ink and nothing else. Used where a second full button would compete with the primary one. */
+@Composable fun RfTextAction(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
+    val p = LocalRafeeq.current
+    TextButton(onClick = onClick, enabled = enabled, modifier = modifier.heightIn(min = FusionTokens.actionHeight)) {
+        Text(
+            text, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+            fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
+            color = if (enabled) p.brandText else p.mutedText,
+        )
+    }
+}
+
 @Composable fun RfButtonSecondary(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, contentPadding: androidx.compose.foundation.layout.PaddingValues = ButtonDefaults.ContentPadding) {
     val p = LocalRafeeq.current
     val ink = if (LocalIsDark.current) p.paper else p.ink

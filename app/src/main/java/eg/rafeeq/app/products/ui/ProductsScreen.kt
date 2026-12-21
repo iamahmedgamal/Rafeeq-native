@@ -508,19 +508,16 @@ private fun ProductCard(product: Product, showVerdict: Boolean, onClick: () -> U
                     )
                     if (showVerdict) ProductVerdictBadge(product)
                 }
-                // Muse (21 Dec, answer 5): the Arabic name is the line, the Latin name sits under it — and only
-                // when the record carries one that is a name. [ProductLogic.latinName] refuses a code, so a
-                // supplier's item number never becomes a subtitle.
-                ProductLogic.latinName(product)?.let { MutedText(it) }
-                // The category is a section heading now, not a fact on every row (answer 2: «أكل» عنوان فقط): in
-                // the browsing list it is the heading above the group, and the category chips are one tap away.
-                val meta = listOfNotNull(
+                // Two lines, not three (Muse, 21 Dec, screenshot review 3): the Arabic name, then one muted line
+                // that carries the Latin name and the brand. The brand used to have a line of its own, which made a
+                // row of three short lines where two say the same thing. [ProductLogic.latinName] refuses a code,
+                // so a supplier's item number never becomes a subtitle, and the category is the section heading
+                // above the group (answer 2), never a fact on the row.
+                val subtitle = listOfNotNull(
+                    ProductLogic.latinName(product),
                     product.brand?.takeIf { it.isNotBlank() },
-                    product.origin?.takeIf { it.isNotBlank() },
                 ).distinctBy { it.trim().lowercase() }.joinToString(" · ")
-                if (meta.isNotBlank()) {
-                    MutedText(meta)
-                }
+                if (subtitle.isNotBlank()) MutedText(subtitle)
             }
         }
     }
