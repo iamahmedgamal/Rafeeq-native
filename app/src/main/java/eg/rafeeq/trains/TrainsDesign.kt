@@ -136,10 +136,18 @@ object TrainsDesignLogic {
     }
 
     /** "61 محطة" — only when the stop list is actually in hand. */
-    fun stationsCountText(stops: List<TrainStop>?): String? =
-        stops?.takeIf { it.isNotEmpty() }?.let {
-            TransitServicesChrome.tr("{count} محطة", mapOf("count" to ltr(it.size.toString())))
+    fun stationsCountText(stops: List<TrainStop>?): String? {
+        val n = stops?.size ?: return null
+        if (n <= 0) return null
+        // The Arabic count agrees with its noun: one station, two, three-to-ten, eleven and up (Muse, 21 Dec).
+        val key = when (n) {
+            1 -> "محطة واحدة"
+            2 -> "محطتان"
+            in 3..10 -> "{count} محطات"
+            else -> "{count} محطة"
         }
+        return TransitServicesChrome.tr(key, mapOf("count" to ltr(n.toString())))
+    }
 
     /** Which day chip a travel date is: 0 today, 1 tomorrow, 2 the day after, -1 anything else. */
     fun dayOffset(date: LocalDate, today: LocalDate): Int {
@@ -152,8 +160,14 @@ object TrainsDesignLogic {
         (if (dayPart != null) 1 else 0) + (if (afterMinutes != null) 1 else 0) + (if (availableOnly) 1 else 0)
 }
 
-/** Cairo wall-clock time, the same clock the rest of the trains screens use. */
-private fun designTime(iso: String): String = TrainClock.of(iso, english = Strings.lang == "en")
+/**
+ * Cairo wall-clock time, the same clock the rest of the trains screens use.
+ *
+ * Only the digits are isolated, never the whole «2:25 م»: wrapping the marker in the same LTR isolate put it on
+ * the wrong side and the time read backwards (Muse, 21 Dec 2026).
+ */
+private fun designTime(iso: String): String =
+    TrainClock.of(iso, english = Strings.lang == "en").replace(Regex("[0-9][0-9:]*"), "\u2066$0\u2069")
 
 /** True when the arrival lands on the day after the departure. */
 private fun designNextDay(train: Train): Boolean {
@@ -233,6 +247,7 @@ fun TrainRouteCard(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
+                    if (onPickFrom != null) StationCaret(p.subtleText)
                     Text(
                         fromName,
                         fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.ExtraBold,
@@ -254,6 +269,7 @@ fun TrainRouteCard(
                             .then(if (onPickTo != null) Modifier.clickable { onPickTo() } else Modifier)
                             .padding(vertical = 2.dp),
                     )
+                    if (onPickTo != null) StationCaret(p.subtleText)
                 }
                 Box(Modifier.fillMaxWidth().height(1.dp).background(p.dividerLine))
                 Row(
@@ -275,6 +291,18 @@ fun TrainRouteCard(
                 }
             }
         }
+    }
+}
+
+/** The small chevron that says a station name can be changed (Muse, 21 Dec). */
+@Composable
+private fun StationCaret(color: Color) {
+    Canvas(Modifier.size(12.dp)) {
+        val w = size.width
+        val h = size.height
+        val stroke = 1.6.dp.toPx()
+        drawLine(color, Offset(w * 0.25f, h * 0.4f), Offset(w * 0.5f, h * 0.65f), stroke, StrokeCap.Round)
+        drawLine(color, Offset(w * 0.5f, h * 0.65f), Offset(w * 0.75f, h * 0.4f), stroke, StrokeCap.Round)
     }
 }
 
@@ -342,19 +370,23 @@ fun TrainDayChips(
                 TransitServicesChrome.tr("فلترة"),
                 fontSize = 12.sp, lineHeight = 17.sp, fontWeight = FontWeight.Bold, color = p.subtleText, maxLines = 1,
             )
-            Box(
-                Modifier
-                    .heightIn(min = 16.dp)
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(p.brass)
-                    .padding(horizontal = 4.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    ltr(filterCount.toString()),
-                    fontSize = 12.sp, lineHeight = 14.sp, fontWeight = FontWeight.ExtraBold,
-                    color = Color(0xFF1A1200), maxLines = 1,
-                )
+            // The count appears only when there is one: a brass «0» was the loudest thing on the row and said
+            // nothing (Muse, 21 Dec).
+            if (filterCount > 0) {
+                Box(
+                    Modifier
+                        .heightIn(min = 16.dp)
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(p.brass)
+                        .padding(horizontal = 4.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        ltr(filterCount.toString()),
+                        fontSize = 12.sp, lineHeight = 14.sp, fontWeight = FontWeight.ExtraBold,
+                        color = Color(0xFF1A1200), maxLines = 1,
+                    )
+                }
             }
         }
     }
@@ -407,12 +439,17 @@ fun DesignTrainCard(
     train: Train,
     selectedClass: String,
     stops: List<TrainStop>?,
+    departed: Boolean = false,
     onStations: () -> Unit,
     onBook: () -> Unit,
 ) {
     val p = LocalRafeeq.current
     val shown = TrainsDesignLogic.shownClass(train, selectedClass)
-    val classLabel = shown?.let { EnrStations.classAr(it) } ?: train.typeAr
+    // The class from the reply, and the train type beside it when the source published one.
+    val classLabel = listOfNotNull(
+        shown?.let { EnrStations.classAr(it) },
+        train.typeAr?.takeIf { it.isNotBlank() },
+    ).distinct().joinToString(" · ").takeIf { it.isNotBlank() }
     val price = if (train.onSale) TrainsDesignLogic.priceText(train, selectedClass) else null
     val seats = if (train.onSale) TrainsDesignLogic.seatsText(train, selectedClass) else null
     val stationCount = TrainsDesignLogic.stationsCountText(stops)
@@ -432,6 +469,13 @@ fun DesignTrainCard(
                         fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.ExtraBold, color = p.onCard,
                         maxLines = 1,
                     )
+                    if (departed) {
+                        Text(
+                            TransitServicesChrome.tr("قامت"),
+                            fontSize = 12.sp, lineHeight = 17.sp, fontWeight = FontWeight.Bold,
+                            color = p.mutedText, maxLines = 1,
+                        )
+                    }
                     if (!classLabel.isNullOrBlank()) {
                         Text(
                             TransitServicesChrome.tr(classLabel),
@@ -448,7 +492,7 @@ fun DesignTrainCard(
                 ) {
                     TimeEnd(
                         label = TransitServicesChrome.tr("قيام"),
-                        time = ltr(designTime(train.departIso)),
+                        time = designTime(train.departIso),
                         station = train.from.displayName(),
                         alignEnd = false,
                         plusDay = false,
@@ -474,7 +518,7 @@ fun DesignTrainCard(
                     }
                     TimeEnd(
                         label = TransitServicesChrome.tr("وصول"),
-                        time = ltr(designTime(train.arriveIso)),
+                        time = designTime(train.arriveIso),
                         station = train.to.displayName(),
                         alignEnd = true,
                         plusDay = nextDay,
@@ -532,7 +576,7 @@ fun DesignTrainCard(
                             .clip(RoundedCornerShape(9.dp))
                             .clickable { onStations() }
                             .padding(horizontal = 7.dp)
-                            .heightIn(min = 44.dp),
+                            .heightIn(min = 40.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = if (train.onSale) Arrangement.spacedBy(6.dp) else Arrangement.Center,
                     ) {
@@ -549,7 +593,7 @@ fun DesignTrainCard(
                                 .clip(RoundedCornerShape(9.dp))
                                 .clickable { onBook() }
                                 .padding(horizontal = 7.dp)
-                                .heightIn(min = 44.dp),
+                                .heightIn(min = 40.dp),
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
@@ -742,10 +786,10 @@ fun StationsTimeline(stops: List<TrainStop>?, loading: Boolean) {
                             horizontalArrangement = Arrangement.spacedBy(14.dp),
                         ) {
                             if (!first || last) {
-                                StopTimeGroup(TransitServicesChrome.tr("وصول"), stop.arriveIso?.let { ltr(designTime(it)) })
+                                StopTimeGroup(TransitServicesChrome.tr("وصول"), stop.arriveIso?.let { designTime(it) })
                             }
                             if (!last || first) {
-                                StopTimeGroup(TransitServicesChrome.tr("قيام"), stop.departIso?.let { ltr(designTime(it)) })
+                                StopTimeGroup(TransitServicesChrome.tr("قيام"), stop.departIso?.let { designTime(it) })
                             }
                         }
                         if (stop.standMin > 0) {
@@ -895,14 +939,20 @@ fun DesignFilterSheet(
     // duration anywhere are promises the data cannot keep (Muse, 21 Dec).
     canSortByPrice: Boolean,
     canSortBySpeed: Boolean,
+    // «المتاح بس» is a switch only when the board carries seat counts at all; otherwise it is a control with no
+    // effect (Muse, 21 Dec).
+    canFilterAvailability: Boolean,
+    resultCount: Int,
     onDayPart: (DayPart?) -> Unit,
     onAfter: (Int?) -> Unit,
     onAvailable: (Boolean) -> Unit,
     onSort: (TrainSort) -> Unit,
+    onClearAll: () -> Unit,
     onDismiss: () -> Unit,
 ) {
     val p = LocalRafeeq.current
     var exactTime by rememberSaveable { mutableStateOf(afterMinutes != null) }
+    val activeFilters = TrainsDesignLogic.activeFilters(dayPart, afterMinutes, availableOnly)
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         Column(
@@ -922,6 +972,7 @@ fun DesignFilterSheet(
             Spacer(Modifier.height(11.dp))
             Text(dayLabel, fontSize = 12.sp, lineHeight = 17.sp, color = p.mutedText)
             Spacer(Modifier.height(11.dp))
+            SheetHeading(TransitServicesChrome.tr("وقت القيام"))
             // Two rows of three, the way the mock lays the time chips out.
             val anyTime = dayPart == null && afterMinutes == null
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
@@ -974,7 +1025,7 @@ fun DesignFilterSheet(
             }
             Spacer(Modifier.height(11.dp))
             // The availability switch, and the sort that was on this screen before the design and stays.
-            Row(
+            if (canFilterAvailability) Row(
                 Modifier.fillMaxWidth().heightIn(min = 48.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
@@ -985,39 +1036,58 @@ fun DesignFilterSheet(
                 )
                 DesignSwitch(availableOnly) { onAvailable(it) }
             }
-            Spacer(Modifier.height(11.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                SheetChip(TransitServicesChrome.tr("الأقرب في المغادرة"), sort == TrainSort.NEAREST, Modifier.weight(1f)) {
+            if (canSortBySpeed || canSortByPrice) {
+                Spacer(Modifier.height(11.dp))
+                SheetHeading(TransitServicesChrome.tr("الترتيب"))
+            }
+            androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+                SheetChip(TransitServicesChrome.tr("الأقرب في المغادرة"), sort == TrainSort.NEAREST) {
                     onSort(TrainSort.NEAREST)
                 }
                 if (canSortBySpeed) {
-                    SheetChip(TransitServicesChrome.tr("الأسرع"), sort == TrainSort.FASTEST, Modifier.weight(1f)) {
+                    SheetChip(TransitServicesChrome.tr("الأسرع"), sort == TrainSort.FASTEST) {
                         onSort(TrainSort.FASTEST)
                     }
                 }
                 if (canSortByPrice) {
-                    SheetChip(TransitServicesChrome.tr("الأرخص"), sort == TrainSort.CHEAPEST, Modifier.weight(1f)) {
+                    SheetChip(TransitServicesChrome.tr("الأرخص"), sort == TrainSort.CHEAPEST) {
                         onSort(TrainSort.CHEAPEST)
                     }
                 }
             }
             Spacer(Modifier.height(11.dp))
-            Box(
-                Modifier
-                    .fillMaxWidth()
-                    .height(48.dp)
-                    .clip(RoundedCornerShape(11.dp))
-                    .background(p.brand)
-                    .clickable { onDismiss() },
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    TransitServicesChrome.tr("اعرض الرحلات"),
-                    fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold, color = p.paper,
-                )
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                if (activeFilters > 0) {
+                    SheetButton(TransitServicesChrome.tr("مسح الكل"), Modifier.weight(1f), filled = false, onClick = onClearAll)
+                }
+                Box(
+                    Modifier
+                        .weight(if (activeFilters > 0) 1.4f else 1f)
+                        .height(48.dp)
+                        .clip(RoundedCornerShape(11.dp))
+                        .background(p.brand)
+                        .clickable { onDismiss() },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        TransitServicesChrome.tr("اعرض الرحلات ({count})", mapOf("count" to ltr(resultCount.toString()))),
+                        fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold, color = p.paper,
+                    )
+                }
             }
         }
     }
+}
+
+/** One group heading inside the filter sheet, so the sheet reads as groups instead of one pile (Muse, 21 Dec). */
+@Composable
+private fun SheetHeading(text: String) {
+    val p = LocalRafeeq.current
+    Text(
+        text,
+        fontSize = 12.sp, lineHeight = 17.sp, fontWeight = FontWeight.Bold, color = p.mutedText,
+        modifier = Modifier.padding(bottom = 7.dp),
+    )
 }
 
 @Composable

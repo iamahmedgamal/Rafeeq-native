@@ -315,6 +315,19 @@ fun TrainsScreen(
     // supported falls back to the one that always is (Muse, 21 Dec).
     val liveBoardHasFares = liveBoard?.let { b -> (b.onSale + b.timetableOnly).any { tr -> tr.classes.any { it.fareEgp != null } } } == true
     val liveBoardHasDurations = liveBoard?.let { b -> (b.onSale + b.timetableOnly).any { it.durationMin > 0 } } == true
+    val liveBoardHasSeats = liveBoard?.let { b -> b.onSale.any { tr -> tr.classes.any { it.seatsRemaining > 0 } } } == true
+    // What a filter would leave on screen, so the sheet's own button can say how many trips it is offering.
+    val boardShownCount = liveBoard?.let { b ->
+        filterByDayPart(filterByDepartAfter(b.onSale, afterMinutes), dayPart)
+            .count { matchesClassAndAvailability(it.classes, selectedClass, availableOnly) } +
+            filterByDayPart(filterByDepartAfter(b.timetableOnly, afterMinutes), dayPart)
+                .count { showTimetableRows(selectedClass, availableOnly) }
+    } ?: 0
+    // A train that has already left cannot be boarded: for today's board it is marked, and the counter counts
+    // only the ones a person can still take (Muse, 21 Dec).
+    val nowMinutes = java.time.ZonedDateTime.now(CAIRO_ZONE).let { it.hour * 60 + it.minute }
+    fun hasDeparted(train: Train): Boolean =
+        date == today && (departMinutesOfDay(train.departIso) ?: Int.MAX_VALUE) < nowMinutes
     val wantedSort = runCatching { TrainSort.valueOf(sortName) }.getOrDefault(TrainSort.NEAREST)
     val sortMode = when {
         wantedSort == TrainSort.CHEAPEST && !liveBoardHasFares -> TrainSort.NEAREST
@@ -341,10 +354,18 @@ fun TrainsScreen(
             sort = sortMode,
             canSortByPrice = liveBoardHasFares,
             canSortBySpeed = liveBoardHasDurations,
+            canFilterAvailability = liveBoardHasSeats,
+            resultCount = boardShownCount,
             onDayPart = { dayPartKey = it?.key ?: "" },
             onAfter = { after = it ?: -1 },
             onAvailable = { viewModel.setAvailableOnly(it) },
             onSort = { sortName = it.name },
+            onClearAll = {
+                viewModel.setAvailableOnly(false)
+                dayPartKey = ""
+                after = -1
+                sortName = TrainSort.NEAREST.name
+            },
             onDismiss = { filterOpen = false },
         )
     }
@@ -545,7 +566,7 @@ fun TrainsScreen(
                     if (s.cachedNote != null) item { RfCard { MutedText(TransitServicesChrome.tr(s.cachedNote)) } }
                     item {
                         TrainCountRow(
-                            count = shown.size + timetableShown.size,
+                            count = (shown + timetableShown).count { !hasDeparted(it) },
                             date = s.board.date,
                             onClick = { datePickerOpen = true },
                         )
@@ -571,6 +592,7 @@ fun TrainsScreen(
                             train = train,
                             selectedClass = selectedClass,
                             stops = stopsMap[key],
+                            departed = hasDeparted(train),
                             onStations = { viewModel.loadStops(train); stationsKey = key },
                             onBook = { bookTrain(context, train) },
                         )
@@ -582,6 +604,7 @@ fun TrainsScreen(
                             train = train,
                             selectedClass = selectedClass,
                             stops = stopsMap[key],
+                            departed = hasDeparted(train),
                             onStations = { viewModel.loadStops(train); stationsKey = key },
                             onBook = {},
                         )
