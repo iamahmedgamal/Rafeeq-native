@@ -1,5 +1,7 @@
 package eg.rafeeq.app.services
 
+import eg.rafeeq.app.i18n.NotificationsChrome
+
 import eg.rafeeq.app.core.AppServices
 import org.json.JSONObject
 
@@ -69,8 +71,11 @@ object ServiceReminders {
         val id = allocate(services, service.id)
         val ok = services.notifier.scheduleDaily(
             id, 9, 0,
-            "تذكير بخدمة حكومية",
-            "${service.name} — راجع الأوراق والخطوات المطلوبة.",
+            NotificationsChrome.tr("تذكير بخدمة حكومية"),
+            NotificationsChrome.tr(
+                "{name} — راجع الأوراق والخطوات المطلوبة.",
+                mapOf("name" to service.name),
+            ),
         )
         if (!ok) {
             // Nothing was armed; do not leave the UI claiming it was.

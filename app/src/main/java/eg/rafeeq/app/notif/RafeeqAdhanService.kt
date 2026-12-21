@@ -1,5 +1,6 @@
 package eg.rafeeq.app.notif
 
+import eg.rafeeq.app.i18n.NotificationsChrome
 import eg.rafeeq.app.i18n.WorshipChrome
 import android.app.Notification
 import android.app.PendingIntent
@@ -55,6 +56,8 @@ class RafeeqAdhanService : Service() {
     }
 
     private fun startAdhan(intent: Intent) {
+        // A service started by an alarm is a fresh process: nothing has loaded the saved language yet.
+        NotificationsChrome.syncLang(this)
         releasePlayer()
         startIntent = intent
         val rawName = intent.getStringExtra(EXTRA_RAW)?.takeIf { it.isNotEmpty() }
@@ -65,7 +68,7 @@ class RafeeqAdhanService : Service() {
         if (!AdhanAudioStore.isAvailable(this, rawName)) { postPlainAndFinish(intent); return }
         afterRawName = intent.getStringExtra(EXTRA_AFTER)?.takeIf { it.isNotEmpty() }
         val title = intent.getStringExtra(EXTRA_TITLE)?.takeIf { it.isNotEmpty() } ?: WorshipChrome.tr("حان الآن وقت الصلاة")
-        val soundLabel = intent.getStringExtra(EXTRA_SOUND_LABEL)?.takeIf { it.isNotEmpty() } ?: eg.rafeeq.app.i18n.WorshipChrome.tr("الأذان")
+        val soundLabel = intent.getStringExtra(EXTRA_SOUND_LABEL)?.takeIf { it.isNotEmpty() } ?: eg.rafeeq.app.i18n.NotificationsChrome.trIn(this, "الأذان")
         // Foreground first: startForegroundService gives the service only a short window to call this.
         NotifChannels.ensure(this)
         startForeground(FGS_ID, playingNotification(title, soundLabel))
@@ -100,7 +103,7 @@ class RafeeqAdhanService : Service() {
         // The row now says what is actually playing.
         try {
             val nm = getSystemService(NOTIFICATION_SERVICE) as android.app.NotificationManager
-            nm.notify(FGS_ID, playingNotification(title, "دعاء بعد الأذان"))
+            nm.notify(FGS_ID, playingNotification(title, eg.rafeeq.app.i18n.NotificationsChrome.trIn(this, "دعاء بعد الأذان")))
         } catch (e: Exception) { }
         playNamed(duaName, onEnd = { finish() })
     }
@@ -156,7 +159,7 @@ class RafeeqAdhanService : Service() {
             .setOngoing(true)
             .setAutoCancel(false)
             .setOnlyAlertOnce(true)
-            .addAction(Notification.Action.Builder(null, "إيقاف", stop).build())
+            .addAction(Notification.Action.Builder(null, eg.rafeeq.app.i18n.NotificationsChrome.trIn(this, "إيقاف"), stop).build())
         if (open != null) b.setContentIntent(open)
         return b.build()
     }

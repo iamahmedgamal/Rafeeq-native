@@ -49,11 +49,13 @@ class NotifReceiver : BroadcastReceiver() {
          * returns an unknown key unchanged, so a body that is already English is left alone.
          */
         private fun localized(ctx: Context, text: String): String {
-            val lang = runCatching { eg.rafeeq.app.storage.PrefsStore(ctx).get("rfq_lang") }.getOrNull()
-            if (lang != "en") return text
-            val before = eg.rafeeq.app.i18n.Strings.lang
-            eg.rafeeq.app.i18n.Strings.lang = "en"
-            return try { eg.rafeeq.app.i18n.WorshipChrome.tr(text) } finally { eg.rafeeq.app.i18n.Strings.lang = before }
+            if (text.isEmpty()) return text
+            eg.rafeeq.app.i18n.NotificationsChrome.syncLang(ctx)
+            if (eg.rafeeq.app.i18n.Strings.lang != "en") return text
+            // The reminder's own words first (a smart template), then the worship vocabulary the prayer
+            // titles and the khatma reminder already carry.
+            return eg.rafeeq.app.i18n.NotificationsChrome.en[text]
+                ?: eg.rafeeq.app.i18n.WorshipChrome.tr(text)
         }
 
         fun post(ctx: Context, id: Int, title: String, channel: String, body: String = DEFAULT_BODY) {

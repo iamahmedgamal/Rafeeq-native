@@ -1,5 +1,7 @@
 package eg.rafeeq.trains
 
+import eg.rafeeq.app.i18n.NotificationsChrome
+
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -121,7 +123,7 @@ class TrainTrackingService : Service() {
             return START_NOT_STICKY
         }
         val number = intent?.getStringExtra(EXTRA_TRAIN_NUMBER) ?: return START_NOT_STICKY
-        startForeground(NOTIFICATION_ID, ongoingNotification("جارٍ تتبّع القطار $number…"), ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION)
+        startForeground(NOTIFICATION_ID, ongoingNotification(NotificationsChrome.trIn(this, "جارٍ تتبّع القطار {number}…", mapOf("number" to number))), ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION)
         scope.launch {
             // Resolve the train from the repository (today's board) — the service
             // never trusts extras beyond number + date.
@@ -160,7 +162,7 @@ class TrainTrackingService : Service() {
                     event.distanceMetres, event.etaMin,
                 )
                 is TripUpdate.Arrived -> {
-                    notifier.notifyArrived(event.station.station?.displayAr() ?: "المحطة")
+                    notifier.notifyArrived(event.station.station?.displayAr() ?: NotificationsChrome.trIn(this, "المحطة"))
                     if (event.station.stationId == current.to.id) {
                         notifier.notifyTripEnded(current.to.displayAr())
                         // Trip over, for real this time: the GPS says the rider is
@@ -198,8 +200,8 @@ class TrainTrackingService : Service() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         manager.createNotificationChannel(
-            NotificationChannel(CHANNEL_TRIP, "تتبّع الرحلات", NotificationManager.IMPORTANCE_LOW).apply {
-                description = "تنبيهات اقتراب المحطات أثناء رحلة قطار تتتبعها"
+            NotificationChannel(CHANNEL_TRIP, NotificationsChrome.trIn(this, "تتبّع الرحلات"), NotificationManager.IMPORTANCE_LOW).apply {
+                description = NotificationsChrome.trIn(this@TrainTrackingService, "تنبيهات اقتراب المحطات أثناء رحلة قطار تتتبعها")
             },
         )
     }
@@ -211,22 +213,27 @@ class TrainTrackingService : Service() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         return NotificationCompat.Builder(this, CHANNEL_TRIP)
-            .setContentTitle("تتبّع رحلة القطار")
+            .setContentTitle(NotificationsChrome.trIn(this, "تتبّع رحلة القطار"))
             .setContentText(text)
             .setSmallIcon(R.drawable.ic_stat_rafeeq)
             .setOngoing(true)
-            .addAction(android.R.drawable.ic_menu_close_clear_cancel, "إيقاف التتبّع", stopIntent)
+            .addAction(android.R.drawable.ic_menu_close_clear_cancel, NotificationsChrome.trIn(this, "إيقاف التتبّع"), stopIntent)
             .build()
     }
 
     private fun updateOngoingNotification(position: LivePosition) {
         val next = position.nextStop?.station?.displayAr()
         val text = when {
-            next == null -> "الرحلة شغالة — بانتظار المحطة التالية"
-            position.distanceToNextStopMetres != null ->
-                "المحطة التالية: $next — ${position.distanceToNextStopMetres} م"
-            position.etaToNextStopMin != null -> "المحطة التالية: $next — بعد ${position.etaToNextStopMin} دقيقة"
-            else -> "المحطة التالية: $next"
+            next == null -> NotificationsChrome.trIn(this, "الرحلة شغالة — بانتظار المحطة التالية")
+            position.distanceToNextStopMetres != null -> NotificationsChrome.trIn(
+                this, "المحطة التالية: {station} — {distance} م",
+                mapOf("station" to next, "distance" to position.distanceToNextStopMetres),
+            )
+            position.etaToNextStopMin != null -> NotificationsChrome.trIn(
+                this, "المحطة التالية: {station} — بعد {eta} دقيقة",
+                mapOf("station" to next, "eta" to position.etaToNextStopMin),
+            )
+            else -> NotificationsChrome.trIn(this, "المحطة التالية: {station}", mapOf("station" to next))
         }
         (getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager)
             .notify(NOTIFICATION_ID, ongoingNotification(text))
