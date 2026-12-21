@@ -13,7 +13,8 @@ import eg.rafeeq.app.transit.TransitRepo
 import eg.rafeeq.app.transit.TripPlanner
 import eg.rafeeq.app.ui.kit.RfCard
 
-private const val SuperJetBookingUrl = "https://superjet-eg.com"
+// Booking is on the company's own site (superjet.com.eg); live seat counts come from the API on superjet-eg.com.
+private const val SuperJetBookingUrl = "https://superjet.com.eg"
 
 private fun tr(ar: String) = TransitServicesChrome.tr(ar)
 

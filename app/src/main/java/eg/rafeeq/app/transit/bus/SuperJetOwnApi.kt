@@ -54,7 +54,8 @@ object SuperJetOwnEndpoints {
     const val BASE = "https://superjet-eg.com/api"
     const val CITIES = "$BASE/cities"
     const val SEARCH_TRIPS = "$BASE/booking/search-trips"
-    const val BOOKING_SITE = "https://superjet-eg.com"
+    // No booking constant here: booking is on the company site (DistribusionEndpoints.SUPERJET_BOOKING_SITE,
+    // superjet.com.eg) while seats come from this API host (superjet-eg.com/api). Two domains, on purpose.
 
     /**
      * Verified parameter names: station_from_id / station_to_id / date.

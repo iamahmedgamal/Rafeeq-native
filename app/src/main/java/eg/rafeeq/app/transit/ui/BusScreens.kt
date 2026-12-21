@@ -498,7 +498,7 @@ fun BusBoardScreen(vm: BusViewModel) {
                     val superJet = remember(fromPlace.displayName, toPlace.displayName) {
                         BusLiveWiring.superJetEngine({ fromPlace.displayName }, { toPlace.displayName })
                     }
-                    if (operatorFilter == null || operatorFilter == BusOperatorIds.SUPERJET) LiveSeatsBoardSection(TransitServicesChrome.tr("المقاعد الحية — سوبر جيت"), superJet, BusOperatorIds.SUPERJET, fromPlace.displayName, toPlace.displayName, date, bookingUrl = "https://superjet-eg.com")
+                    if (operatorFilter == null || operatorFilter == BusOperatorIds.SUPERJET) LiveSeatsBoardSection(TransitServicesChrome.tr("المقاعد الحية — سوبر جيت"), superJet, BusOperatorIds.SUPERJET, fromPlace.displayName, toPlace.displayName, date, bookingUrl = "https://superjet.com.eg")
                     val whiteBus = remember(fromPlace.displayName, toPlace.displayName) {
                         BusLiveWiring.whiteBusEngine({ fromPlace.displayName }, { toPlace.displayName })
                     }

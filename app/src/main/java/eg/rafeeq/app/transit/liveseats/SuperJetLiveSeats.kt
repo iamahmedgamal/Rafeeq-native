@@ -2,6 +2,7 @@ package eg.rafeeq.app.transit.liveseats
 
 import eg.rafeeq.app.transit.MiniJson
 import eg.rafeeq.app.transit.bus.BusOperatorIds
+import eg.rafeeq.app.transit.bus.DistribusionEndpoints
 import eg.rafeeq.app.transit.bus.SuperJetCity
 import eg.rafeeq.app.transit.bus.SuperJetOwnEndpoints
 import eg.rafeeq.app.transit.bus.SuperJetStation
@@ -82,7 +83,7 @@ data class SuperJetTrip(
         fareEgp = firstFareEgp,
         seatsLeft = seatsLeft,
         seatsTotal = null,        // the answer carries no total
-        bookingUrl = SuperJetOwnEndpoints.BOOKING_SITE,
+        bookingUrl = DistribusionEndpoints.SUPERJET_BOOKING_SITE,
     )
 }
 
@@ -310,7 +311,7 @@ class SuperJetLiveSeatsSource(
     private val today: () -> LocalDate = { LocalDate.now() },
 ) : LiveSeatsSource {
     override val operator: String = BusOperatorIds.SUPERJET
-    override val bookingUrl: String = SuperJetOwnEndpoints.BOOKING_SITE
+    override val bookingUrl: String = DistribusionEndpoints.SUPERJET_BOOKING_SITE
 
     /** Ten minutes for today and tomorrow, an hour for the rest of the window. */
     override fun liveWindowMs(date: LocalDate, now: Instant): Long =
