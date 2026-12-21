@@ -7,6 +7,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
@@ -22,11 +23,13 @@ import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.actionSoft
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import eg.rafeeq.app.core.AppServices
 import eg.rafeeq.app.nav.Nav
+import eg.rafeeq.app.nav.UNIFIED_TRANSPORT_ROUTE
 import eg.rafeeq.app.transit.TransitCommunityRepository
 import eg.rafeeq.app.transit.TransitRepo
 import eg.rafeeq.app.transit.TransitWiringLogic
@@ -57,6 +60,13 @@ internal val TRANSIT_SECONDARY_SUBS = listOf(
 )
 internal val TRANSIT_SUBS = TRANSIT_MAIN_SUBS + TRANSIT_SECONDARY_SUBS
 
+/** فتح البحث الموحّد: push جوه التاب، مش open — open بيمسح الستاك ويرجّع المستخدم لأول قسم. */
+internal fun openUnifiedTransport(nav: Nav) {
+    nav.push(UNIFIED_TRANSPORT_ROUTE)
+}
+
+internal fun isUnifiedTransportRoute(route: String?): Boolean = route == UNIFIED_TRANSPORT_ROUTE
+
 @Composable fun TransitScreen(nav: Nav, services: AppServices, initialSub: String? = null,
                               transitCommunity: TransitCommunityRepository? = null) {
     val ctx = LocalContext.current
@@ -74,6 +84,50 @@ internal val TRANSIT_SUBS = TRANSIT_MAIN_SUBS + TRANSIT_SECONDARY_SUBS
         // metro, it just never shows a chip of its own again.
         mutableStateOf(when (initialSub) { "community", "microbus", "suggest" -> "stands"; "best" -> "metro"; else -> initialSub?.takeIf { s -> TRANSIT_SUBS.any { it.first == s } } } ?: "metro")
     }
+    // حالة صفحة المواصلات بتتحفظ وهي متغطية بشاشة مرفوعة (البحث الموحّد): القسم المختار نفسه
+    // عايش برّه فرع الوجهة، فالسكرول والاختيار بيرجعوا زي ما كانوا.
+    val transportStateHolder = rememberSaveableStateHolder()
+    // الاختيار اللي المستخدم عمله في مخطط الرحلة. مش نموذج بحث تاني وبيتبعت زي ما هو.
+    var plannerFrom by rememberSaveable { mutableStateOf("") }
+    var plannerTo by rememberSaveable { mutableStateOf("") }
+
+    if (isUnifiedTransportRoute(initialSub)) {
+        // الشاشة الموحّدة عندها LazyColumn بتاعها: لازم تاخد ارتفاع محدود، مش عمود السكرول بتاع المواصلات.
+        androidx.compose.material3.Surface(
+            modifier = Modifier.fillMaxSize(),
+            color = androidx.compose.material3.MaterialTheme.colorScheme.background,
+            contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground,
+        ) {
+            Column(Modifier.fillMaxSize()) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().height(52.dp).padding(horizontal = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == LayoutDirection.Rtl
+                    IconButton(onClick = { nav.back() }) {
+                        Icon(
+                            painter = painterResource(if (rtl) R.drawable.lucide_chevron_right else R.drawable.lucide_chevron_left),
+                            contentDescription = TransitServicesChrome.tr("رجوع"),
+                        )
+                    }
+                    Text(
+                        text = TransitServicesChrome.tr("المواصلات"),
+                        fontSize = 16.sp, fontWeight = FontWeight.Bold,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+                UnifiedTransportScreen(
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                    initialFrom = if (sub == "planner") plannerFrom else "",
+                    initialTo = if (sub == "planner") plannerTo else "",
+                    initialDate = null,
+                )
+            }
+        }
+        return
+    }
+
     // Scroll ownership, one owner per screen. Trains keeps the bounded layout it needs (its LazyColumn is the
     // scroller, see the note below); every other section hands scrolling to the scaffold, which already knows how
     // to scroll its content. Before this the scaffold got scroll = false and the sections carried their own
@@ -110,6 +164,7 @@ internal val TRANSIT_SUBS = TRANSIT_MAIN_SUBS + TRANSIT_SECONDARY_SUBS
         }
         return
     }
+    transportStateHolder.SaveableStateProvider("transit") {
     ScreenScaffold(TransitServicesChrome.tr("المواصلات"), nav) {
         // All eight sections stay visible in exactly three rows, every chip the same weight (Muse, 2026-12-19:
         // «شيل 1.85× وخليهم متساويين»). The old 1.85x on «المواقف» bought it one line at the price of two chips
@@ -159,6 +214,7 @@ internal val TRANSIT_SUBS = TRANSIT_MAIN_SUBS + TRANSIT_SECONDARY_SUBS
         // 96dp total), so the last line (LRT included) can always scroll
         // clear of the button.
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            UnifiedTransportBanner(onClick = { openUnifiedTransport(nav) })
             plannerBanner()
             sectionGrid()
             // Each section fails alone: a broken source shows its own
@@ -168,7 +224,13 @@ internal val TRANSIT_SUBS = TRANSIT_MAIN_SUBS + TRANSIT_SECONDARY_SUBS
             if (repo == null) {
                 LoadingState(TransitServicesChrome.tr("بنجهّز المواصلات…"))
             } else when (sub) {
-                "planner" -> TripPlannerTab(repo)
+                "planner" -> TripPlannerTab(
+                    repo = repo,
+                    onSelectionChanged = { from, to ->
+                        plannerFrom = from
+                        plannerTo = to
+                    }
+                )
                 "metro" -> MetroTab(repo, services.store)
                 "buses" -> BusesTab(repo)
                 "stands" -> {
@@ -200,6 +262,7 @@ internal val TRANSIT_SUBS = TRANSIT_MAIN_SUBS + TRANSIT_SECONDARY_SUBS
             MutedText(TransitServicesChrome.tr("الأسعار والمواعيد قد تتغير — اتأكد قبل السفر."))
             // No clearance spacer here any more: ScreenScaffold's bottomClearance owns it (see above).
         }
+    }
     }
 }
 
@@ -270,6 +333,47 @@ private fun TripPlannerBanner(selected: Boolean, onClick: () -> Unit) {
         Icon(
             painterResource(if (rtl) R.drawable.lucide_chevron_left else R.drawable.lucide_chevron_right),
             contentDescription = null, tint = ink, modifier = Modifier.size(18.dp),
+        )
+    }
+}
+
+/**
+ * مدخل البحث الحيّ بين المدن (أحمد، ٢١ ديسمبر ٢٠٢٦). منفصل عن مخطط الرحلة المدمج وبرّه شبكة
+ * الأقسام الثمانية: اللي عارف هو رايح فين يقارن قيام حقيقي من غير ما يختار شركة الأول.
+ */
+@Composable
+private fun UnifiedTransportBanner(onClick: () -> Unit) {
+    val p = LocalRafeeq.current
+    val dark = LocalIsDark.current
+    val fill = if (dark) p.nile else p.actionSoft
+    val ink = if (dark) p.mint else p.nile
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .clip(RoundedCornerShape(14.dp))
+            .background(fill)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = TransitServicesChrome.tr("من مكان لمكان — قطارات وأتوبيسات"),
+            color = ink,
+            fontWeight = FontWeight.Bold,
+            fontSize = 13.sp,
+            lineHeight = 19.5.sp,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        Spacer(Modifier.width(8.dp))
+        val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == LayoutDirection.Rtl
+        Icon(
+            painter = painterResource(if (rtl) R.drawable.lucide_chevron_left else R.drawable.lucide_chevron_right),
+            contentDescription = null,
+            tint = ink,
+            modifier = Modifier.size(18.dp),
         )
     }
 }
