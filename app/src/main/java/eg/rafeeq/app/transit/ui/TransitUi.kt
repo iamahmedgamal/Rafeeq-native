@@ -238,7 +238,9 @@ internal fun lineColorOf(line: String?): Color = when (line) { "line1" -> Color(
 ) { content() }
 
 /** Single-line pill chip (kit RfChip wraps inside tight rows). */
-@Composable internal fun TChip(text: String, selected: Boolean, modifier: Modifier = Modifier, maxLines: Int = 1, onClick: () -> Unit) {
+@Composable internal fun TChip(text: String, selected: Boolean, modifier: Modifier = Modifier, maxLines: Int = 1, onClick: () -> Unit) = TChipWithIcon(text, selected, modifier, maxLines, null, onClick)
+
+@Composable internal fun TChipWithIcon(text: String, selected: Boolean, modifier: Modifier = Modifier, maxLines: Int = 1, iconRes: Int?, onClick: () -> Unit) {
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
     // The tile Ahmed called squeezed («الخط زنق في البلاطة» on «احسب
     // تكلفة مشوارك»): 8dp sides put the label against the pill edge and
@@ -264,8 +266,10 @@ internal fun lineColorOf(line: String?): Color = when (line) { "line1" -> Color(
     // 48dp minimum height is the touch floor Ahmed settled on.
     Surface(onClick = onClick, modifier = modifier.heightIn(min = 48.dp).semantics { this.selected = selected }, shape = RoundedCornerShape(14.dp), color = fill,
         border = BorderStroke(if (selected) 1.5.dp else 1.dp, if (selected) (if (dark) p.mint else p.selectedBorder) else if (dark) p.nightLine else p.line)) {
-        Box(contentAlignment = Alignment.Center) {
-            Text(text, (if (modifier == Modifier) Modifier else Modifier.fillMaxWidth()).padding(horizontal = if (maxLines > 1) 6.dp else 16.dp, vertical = 4.dp), fontSize = if (maxLines > 1) 11.sp else 12.sp, lineHeight = if (maxLines > 1) 15.sp else 18.sp, fontWeight = FontWeight.Bold, maxLines = maxLines, softWrap = maxLines > 1, overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center, modifier = if (iconRes != null) Modifier.fillMaxHeight() else Modifier) {
+            val tint = if (selected) (if (dark) Color.White else p.selectedText) else if (dark) Color(0xFFD7E3E0) else p.ink
+            if (iconRes != null) Icon(painterResource(iconRes), contentDescription = null, modifier = Modifier.size(24.dp), tint = tint)
+            Text(text, (if (modifier == Modifier) Modifier else Modifier.fillMaxWidth()).padding(horizontal = if (maxLines > 1) 8.dp else 16.dp, vertical = 4.dp), fontSize = if (maxLines > 1) 11.sp else 12.sp, lineHeight = if (maxLines > 1) 15.sp else 18.sp, fontWeight = FontWeight.Bold, maxLines = maxLines, softWrap = maxLines > 1, overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                 color = if (selected) (if (dark) Color.White else p.selectedText) else if (dark) Color(0xFFD7E3E0) else p.ink)
         }
     }

@@ -64,7 +64,7 @@ private fun tr(ar: String) = TransitServicesChrome.tr(ar)
                 Bold(tr("رايح فين؟"))
                 SearchField(to, { to = it }, tr("مدينة أو محطة"))
                 if (quickPickCities.isNotEmpty()) {
-                    androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         quickPickCities.forEach { city ->
                             TChip(tr(city), to == city) { to = city }
                         }

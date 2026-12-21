@@ -89,6 +89,10 @@ data class TrainClassAvailability(
      * carried anyway: if ENR ever does say sold out, that is the only thing that may print «نفدت».
      */
     val soldOutFlag: Boolean = false,
+    /** Arabic class label supplied by ENR, not inferred from the train number. */
+    val sourceClassAr: String? = null,
+    /** Available seats for each service-point/coach entry, not capacity or a seat map. Null for old cache. */
+    val coachAvailableSeats: List<Int>? = null,
 )
 
 /** One train on one route on one date, as sold by the ENR booking engine. */

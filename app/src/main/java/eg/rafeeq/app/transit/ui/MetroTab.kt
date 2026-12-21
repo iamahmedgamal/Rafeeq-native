@@ -143,9 +143,9 @@ private const val RECENT_KEY = "rfq_metro_recent"
                 "timeline" to TransitServicesChrome.tr("مسار الخطوط"),
                 "map" to TransitServicesChrome.tr("خريطة المترو"),
             )
-            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(defs.subList(0, 2), defs.subList(2, 4)).forEach { pair ->
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         pair.forEach { (k, l) ->
                             TChip(l, panel == k, modifier = Modifier.weight(1f)) { panel = if (panel == k) null else k }
                         }
@@ -168,7 +168,7 @@ private const val RECENT_KEY = "rfq_metro_recent"
                 val v = when (i) { 0 -> paxReg; 1 -> paxSen; else -> paxDis }
                 fun set(n: Int) { when (i) { 0 -> paxReg = n; 1 -> paxSen = n; else -> paxDis = n } }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Bold(TransitServicesChrome.tr("{label} ({unit} ج)", mapOf("label" to (lbl), "unit" to (unit))), 12, modifier = Modifier.weight(1f), maxLines = 2); Spacer(Modifier.width(6.dp)); Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) { SmallButton("-", { set(maxOf(0, v - 1)) }, modifier = Modifier.semantics { contentDescription = TransitServicesChrome.tr("نقص {label}", mapOf("label" to lbl)) }, enabled = v > 0); Bold("$v", 14); SmallButton("+", { set(minOf(99, v + 1)) }, modifier = Modifier.semantics { contentDescription = TransitServicesChrome.tr("زود {label}", mapOf("label" to lbl)) }, filled = true, enabled = v < 99) } }
+                    Bold(TransitServicesChrome.tr("{label} ({unit} ج)", mapOf("label" to (lbl), "unit" to (unit))), 12, modifier = Modifier.weight(1f), maxLines = 2); Spacer(Modifier.width(6.dp)); Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) { SmallButton("-", { set(maxOf(0, v - 1)) }, modifier = Modifier.semantics { contentDescription = TransitServicesChrome.tr("نقص {label}", mapOf("label" to lbl)) }, enabled = v > 0); Bold("$v", 14); SmallButton("+", { set(minOf(99, v + 1)) }, modifier = Modifier.semantics { contentDescription = TransitServicesChrome.tr("زود {label}", mapOf("label" to lbl)) }, filled = true, enabled = v < 99) } }
             }
             val total = route.fare * paxReg + reduced * paxSen + accessible * paxDis
             // FlowRow, not Row: the long «+ سجل في مصاريف مشاويري» tile
@@ -194,7 +194,7 @@ private const val RECENT_KEY = "rfq_metro_recent"
         if (panel == "timeline") {
             var tl by rememberSaveable { mutableStateOf("line1") }
             RfCard {
-                        androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) { listOf("line1" to TransitServicesChrome.tr("الخط الأول"), "line2" to TransitServicesChrome.tr("الخط الثاني"), "line3" to TransitServicesChrome.tr("الخط الثالث")).forEach { (k, l) -> TChip(l, tl == k) { tl = k } } }
+                        androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { listOf("line1" to TransitServicesChrome.tr("الخط الأول"), "line2" to TransitServicesChrome.tr("الخط الثاني"), "line3" to TransitServicesChrome.tr("الخط الثالث")).forEach { (k, l) -> TChip(l, tl == k) { tl = k } } }
                 repo.data.evidence.hours(tl)?.let { hours ->
                     Muted(TransitServicesChrome.tr("أول قطار {first} · نهاية الخدمة {end} · مراجعة {date}",
                         mapOf("first" to hours.first, "end" to hours.end, "date" to hours.checked)))
@@ -211,7 +211,7 @@ private const val RECENT_KEY = "rfq_metro_recent"
             var mapView by rememberSaveable { mutableStateOf("schematic") }
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 // Same rule inside the map panel: two equal columns, not two chips sized by their labels.
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     TChip(TransitServicesChrome.tr("رسم تخطيطي"), mapView == "schematic", modifier = Modifier.weight(1f)) { mapView = "schematic" }
                     TChip(TransitServicesChrome.tr("الصورة"), mapView == "artwork", modifier = Modifier.weight(1f)) { mapView = "artwork" }
                 }
@@ -270,11 +270,11 @@ private const val RECENT_KEY = "rfq_metro_recent"
                 .clip(RoundedCornerShape(24.dp)).background(pal.cardSurface)
                 .border(1.dp, pal.dividerLine, RoundedCornerShape(24.dp))
                 .padding(horizontal = 12.dp, vertical = 16.dp).heightIn(max = 560.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) { Bold(title, 14, modifier = Modifier.weight(1f), maxLines = 2); Spacer(Modifier.width(6.dp)); SmallButton(TransitServicesChrome.tr("إغلاق"), onClose) }
             SearchField(q, { q = it }, TransitServicesChrome.tr("اكتب اسم المحطة..."))
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) { items(lines) { (k, l) -> TChip(l, line == k) { line = k } } }
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) { items(lines) { (k, l) -> TChip(l, line == k) { line = k } } }
             // fill = false let the list take only one row's height inside the 560dp sheet, so the picker showed
             // a single station of 39 and looked like it closed (review, 20 Dec).
             LazyColumn(Modifier.weight(1f)) {
@@ -303,7 +303,7 @@ private const val RECENT_KEY = "rfq_metro_recent"
             Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
                 .background(p.brand.copy(alpha = 0.06f))
                 .padding(horizontal = 6.dp, vertical = 10.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             listOf(TransitServicesChrome.tr("التذكرة المسجلة") to "${ltr("${route.fare} ج.م")}", TransitServicesChrome.tr("مدة تقديرية") to TransitServicesChrome.tr("{minutes} دقيقة", mapOf("minutes" to (route.minutes))), TransitServicesChrome.tr("محطات المسار") to "${route.count}").forEach { (l, v) ->
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -357,7 +357,7 @@ private const val RECENT_KEY = "rfq_metro_recent"
         legs.forEachIndexed { i, leg ->
             if (i > 0) Amber(TransitServicesChrome.tr("بدّل في {station} إلى {line}", mapOf("station" to (leg.stations.firstOrNull() ?: ""), "line" to TransitServicesChrome.tr(MetroPresentation.LINE_LABEL[leg.line] ?: ""))))
             Inner {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) { Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) { Dot(lineColorOf(leg.line)); Bold("${i + 1} · ${TransitServicesChrome.tr(MetroPresentation.LINE_LABEL[leg.line] ?: MetroPresentation.LINE_LABEL["line1"] ?: "")}", 12, modifier = Modifier.weight(1f), maxLines = 2) }; Spacer(Modifier.width(6.dp)); Muted(if (i == 0) TransitServicesChrome.tr("ابدأ من هنا") else TransitServicesChrome.tr("بعد التبديل"), maxLines = 1) }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) { Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) { Dot(lineColorOf(leg.line)); Bold("${i + 1} · ${TransitServicesChrome.tr(MetroPresentation.LINE_LABEL[leg.line] ?: MetroPresentation.LINE_LABEL["line1"] ?: "")}", 12, modifier = Modifier.weight(1f), maxLines = 2) }; Spacer(Modifier.width(6.dp)); Muted(if (i == 0) TransitServicesChrome.tr("ابدأ من هنا") else TransitServicesChrome.tr("بعد التبديل"), maxLines = 1) }
                 leg.stations.forEachIndexed { si, name ->
                     val edge = si == 0 || si == leg.stations.size - 1
                     if (!expanded && !edge) { if (si == 1) Muted(TransitServicesChrome.tr("{n} محطات بينية", mapOf("n" to (leg.stations.size - 2)))) }

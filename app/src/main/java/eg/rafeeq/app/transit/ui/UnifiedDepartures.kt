@@ -7,9 +7,11 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import eg.rafeeq.app.i18n.TransitServicesChrome
+import eg.rafeeq.app.i18n.Strings
 import eg.rafeeq.app.transit.bus.*
 import eg.rafeeq.trains.EnrStations
 import eg.rafeeq.trains.TrainsGraph
+import eg.rafeeq.trains.TrainClassAvailability
 import eg.rafeeq.trains.TrainsUiState
 import kotlinx.coroutines.*
 import java.time.LocalDate
@@ -18,12 +20,19 @@ import java.time.ZoneId
 private data class Departure(
     val operator: String, val origin: String, val destination: String, val time: String,
     val minutes: Int?, val price: Double?, val seats: Int?, val link: String, val readAt: String,
+    val trainClasses: List<TrainClassAvailability> = emptyList(),
 )
-private data class SearchResult(val rows: List<Departure>, val partial: Boolean)
+private data class SearchResult(val date: LocalDate, val rows: List<Departure>, val partial: Boolean)
 private val cairoZone = ZoneId.of("Africa/Cairo")
 private fun label(key: String) = TransitServicesChrome.tr(key)
 private fun clock(s: String?) = Regex("""(?<![0-9])(?:[01][0-9]|2[0-3]):[0-5][0-9]""")
     .find(s.orEmpty())?.value.orEmpty()
+
+// An explicitly dated provider trip can never leak into a different travel day.
+internal fun departureMatchesDay(departAt: String?, date: LocalDate): Boolean {
+    val prefix = departAt?.take(10).orEmpty()
+    return prefix == date.toString()
+}
 
 private fun CoroutineScope.readSource(timeoutMs: Long = 20_000L, block: suspend () -> List<Departure>?) = async {
     try { withTimeoutOrNull(timeoutMs) { block() } }
@@ -57,7 +66,7 @@ private suspend fun searchDay(ctx: Context, from: String, to: String, date: Loca
                 trainMinutes,
                 trainFare,
                 t.totalSeats.takeIf { current && it >= 0 && t.classes.isNotEmpty() },
-                "https://obs.enr.gov.eg/", board.readAt.atZone(cairoZone).toLocalDateTime().withNano(0).toString())
+                "https://obs.enr.gov.eg/", board.readAt.atZone(cairoZone).toLocalDateTime().withNano(0).toString(), if (current) t.classes else emptyList())
         }
     }
     val repo = BusWiring.repository(ctx)
@@ -65,7 +74,9 @@ private suspend fun searchDay(ctx: Context, from: String, to: String, date: Loca
         val board = superJetBoard.board(BusOperatorIds.SUPERJET, from, to, date)
         if (board.freshness != eg.rafeeq.app.transit.liveseats.LiveFreshness.LIVE) return@readSource null
         val fresh = java.time.Duration.between(board.fetchedAt, java.time.Instant.now()).seconds in 0..120
-        board.trips.map { trip -> Departure("سوبر جيت", trip.fromName.ifBlank { from }, trip.toName.ifBlank { to },
+        val matching = board.trips.filter { departureMatchesDay(it.departAt, date) }
+        if (matching.isEmpty() && board.trips.isNotEmpty()) return@readSource null
+        matching.map { trip -> Departure("سوبر جيت", trip.fromName.ifBlank { from }, trip.toName.ifBlank { to },
             clock(trip.departAt), null, trip.fareEgp?.takeIf { fresh && it.isFinite() && it > 0 },
             trip.seatsLeft?.takeIf { fresh && it >= 0 }, trip.bookingUrl ?: board.bookingUrl.orEmpty(),
             board.fetchedAt.atZone(cairoZone).toLocalDateTime().withNano(0).toString()) }
@@ -92,6 +103,7 @@ private suspend fun searchDay(ctx: Context, from: String, to: String, date: Loca
             if (board == null) { incomplete = true; continue }
             for (trip in board.trips) {
                 if (trip.originKind != BusTripOrigin.LIVE) continue
+                if (!departureMatchesDay(trip.departAt, date)) { incomplete = true; continue }
                 val direct = op.id == BusOperatorIds.GOBUS || op.id == BusOperatorIds.HIGHJET
                 rows += Departure(op.nameAr, trip.fromName, trip.toName, clock(trip.departAt),
                     trip.durationMin?.takeIf { it > 0 },
@@ -103,7 +115,7 @@ private suspend fun searchDay(ctx: Context, from: String, to: String, date: Loca
         if (incomplete && rows.isEmpty()) null else rows.distinct()
     } }
     val groups = listOf(rail.await(), superJet.await()) + buses.awaitAll()
-    SearchResult(groups.filterNotNull().flatten(), groups.any { it == null })
+    SearchResult(date, groups.filterNotNull().flatten(), groups.any { it == null })
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -111,41 +123,54 @@ private suspend fun searchDay(ctx: Context, from: String, to: String, date: Loca
 internal fun UnifiedDepartures(from: String, to: String, after: Int?) {
     val ctx = LocalContext.current
     val uri = LocalUriHandler.current
-    var day by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(LocalDate.now(cairoZone).toString()) }
-    val date = LocalDate.parse(day)
+    val prefs = remember(ctx.applicationContext) { ctx.applicationContext.getSharedPreferences("transport_departures", Context.MODE_PRIVATE) }
+    var selectedDay by remember { mutableStateOf(prefs.getInt("day_offset", 0).coerceIn(0, 2)) }
+    var today by remember { mutableStateOf(LocalDate.now(cairoZone)) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            today = LocalDate.now(cairoZone)
+            delay(1000L)
+        }
+    }
+    val date = today.plusDays(selectedDay.toLong())
+    val english = Strings.lang == "en"
+    val dayNames = if (english) listOf("Today", "Tomorrow", "Day after tomorrow") else listOf("النهارده", "بكرة", "بعد بكرة")
     var order by remember { mutableStateOf(0) }
-    key(from, to, day, after) {
-        var request by remember { mutableStateOf(0) }
-        var busy by remember { mutableStateOf(false) }
+    Bold(dayNames[selectedDay] + " · " + date.toString(), 16)
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        dayNames.forEachIndexed { index, title ->
+            TChip(title, selectedDay == index) {
+                if (selectedDay != index) {
+                    selectedDay = index
+                    prefs.edit().putInt("day_offset", index).apply()
+                }
+            }
+        }
+    }
+    key(from, to, date, after) {
+        var request by remember { mutableStateOf(1) }
+        var busy by remember { mutableStateOf(true) }
         var result by remember { mutableStateOf<SearchResult?>(null) }
         var limit by remember { mutableStateOf(12) }
         LaunchedEffect(request) {
-            if (request == 0) return@LaunchedEffect
+            busy = true
+            result = null
             try {
-                result = withContext(Dispatchers.IO) { searchDay(ctx.applicationContext, from, to, date) }
+                val response = withContext(Dispatchers.IO) { searchDay(ctx.applicationContext, from, to, date) }
+                result = response.takeIf { it.date == date } ?: SearchResult(date, emptyList(), true)
             } catch (e: CancellationException) { throw e }
-            catch (_: Exception) { result = SearchResult(emptyList(), true) }
+            catch (_: Exception) { result = SearchResult(date, emptyList(), true) }
             finally { busy = false }
         }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            SmallButton(day, onClick = {
-                android.app.DatePickerDialog(ctx, { _, y, m, d -> day = LocalDate.of(y, m + 1, d).toString() },
-                    date.year, date.monthValue - 1, date.dayOfMonth).apply {
-                    datePicker.minDate = System.currentTimeMillis() - 1000
-                }.show()
-            })
-            if (busy) Muted(label("بنراجع الرحلات…"))
-            else SmallButton(label("بحث"), onClick = {
-                if (date >= LocalDate.now(cairoZone)) {
-                    busy = true; result = null; limit = 12; request++
-                } else day = LocalDate.now(cairoZone).toString()
-            })
-        }
+        if (busy) Muted(label("بنراجع الرحلات…"))
+        else SmallButton(if (english) "Refresh trips" else "حدّث الرحلات", onClick = {
+            busy = true; result = null; limit = 12; request++
+        })
         var now by remember { mutableStateOf(java.time.Instant.now()) }
         LaunchedEffect(result) {
             while (result != null) { now = java.time.Instant.now(); delay(1000L) }
         }
-        result?.let { data ->
+        result?.takeIf { it.date == date }?.let { data ->
             val options = listOf("أفضل", "أسرع", "أرخص", "أقرب قيام")
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 options.forEachIndexed { i, title -> TChip(label(title), order == i) { order = i; limit = 12 } }
@@ -167,7 +192,14 @@ internal fun UnifiedDepartures(from: String, to: String, after: Int?) {
                 )
             }
             if (data.partial) Muted(label("بعض المصادر مش متاحة دلوقتي"))
-            if (rows.isEmpty()) Muted(label("مفيش نتائج مباشرة للتاريخ ده. راجع الشركة."))
+            if (rows.isEmpty()) {
+                val message = if (data.partial) {
+                    if (english) "No verified results for this day; some sources could not be checked." else "مفيش نتائج متحققة لليوم ده؛ بعض المصادر مش متاحة."
+                } else {
+                    if (english) "No direct trips found for this day with these filters." else "مفيش رحلات مباشرة لليوم ده بالاختيارات دي."
+                }
+                Muted(message)
+            }
             rows.take(limit).forEach { row ->
                 Inner {
                     Bold(row.operator + " · " + row.time.ifEmpty { "—" }, 14)
@@ -177,6 +209,16 @@ internal fun UnifiedDepartures(from: String, to: String, after: Int?) {
                     val stillFresh = runCatching { java.time.Duration.between(java.time.LocalDateTime.parse(row.readAt).atZone(cairoZone).toInstant(), now).seconds in 0..120 }.getOrDefault(false)
                     Muted(row.seats?.takeIf { stillFresh }?.let { TransitServicesChrome.tr("المقاعد المتاحة وقت القراءة {n}", mapOf("n" to it)) }
                         ?: label("المقاعد مش متاحة"))
+                    if (stillFresh) row.trainClasses.forEach { cls ->
+                        val name = if (english) cls.code else EnrStations.classAr(cls)
+                        val price = cls.fareEgp?.takeIf { it.isFinite() && it > 0 }?.let {
+                            java.math.BigDecimal.valueOf(it).stripTrailingZeros().toPlainString() + if (english) " EGP" else " ج.م"
+                        }
+                        Body(listOfNotNull(name, price, if (cls.soldOutFlag) null else if (english) "${cls.seatsRemaining} seats" else "${cls.seatsRemaining} مقعد").joinToString(" · "))
+                        cls.coachAvailableSeats?.takeIf { it.isNotEmpty() && it.sum() == cls.seatsRemaining }?.let { coaches ->
+                            Muted((if (english) "Available seats per reported coach: " else "المقاعد المتاحة لكل عربة في الرد: ") + coaches.joinToString(" · "))
+                        }
+                    }
                     Muted(label("وقت القراءة") + " · " + row.readAt.replace('T', ' '))
                     if (row.link.startsWith("https://")) SmallButton(label("موقع الشركة والحجز"), onClick = {
                         runCatching { uri.openUri(row.link) }.onFailure {
