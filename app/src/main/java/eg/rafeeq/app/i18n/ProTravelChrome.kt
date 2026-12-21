@@ -301,7 +301,6 @@ object ProTravelChrome {
         // 18 Dec 2026: staging keys merged over remote (union; remote values kept for shared keys).
         "أوفر {percent}٪" to "Save {percent}%",
         "يعادل {amount} ج.م شهريًا" to "Works out to EGP {amount} a month",
-        "يعادل \${amount} شهريًا" to "≈ \${amount}/month",
         "اخترت وسيلة أو باقة تانية — ارفع صورة التحويل بتاعتها." to "You picked another method or plan - upload its transfer screenshot.",
         // 18 Dec 2026: local review keys missing from remote, merged over remote base.
         "جاري تحميل الباقات..." to "Loading the plans...",
@@ -316,7 +315,7 @@ object ProTravelChrome {
         "· المصدر:" to " · Source:",
         "فقط." to " only.",
         "فقط، مش مراجعة جديدة لباقي الدليل. المبالغ ملخص مصدر بتاريخ قراءته، مش عرض سعر لطلبك ولا حساب إجمالي، ونص الفحص مش تشخيص أو قرار لياقة." to " only, not a fresh review of the rest of the guide. The amounts are a source summary as of the day it was read, not a quote for your application and not a total, and the screening text is not a diagnosis or a fitness decision.",
-        "يعادل \\${amount} شهريًا" to "Works out to \\${amount} a month",
+        "يعادل \${amount} شهريًا" to "Works out to \${amount} a month",
         "السعودية" to "Saudi Arabia",
         "الإمارات" to "United Arab Emirates",
         "بريطانيا" to "Britain",
