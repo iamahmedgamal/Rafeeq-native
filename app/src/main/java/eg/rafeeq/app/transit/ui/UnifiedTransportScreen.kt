@@ -1,0 +1,1776 @@
+package eg.rafeeq.app.transit.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SelectableDates
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.rememberDatePickerState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import eg.rafeeq.app.R
+import eg.rafeeq.app.i18n.TransitServicesChrome
+import eg.rafeeq.app.transit.DateFormat
+import eg.rafeeq.app.transit.unified.DepartureOrigin
+import eg.rafeeq.app.transit.unified.UnifiedBooking
+import eg.rafeeq.app.transit.unified.UnifiedDeparture
+import eg.rafeeq.app.transit.unified.UnifiedMode
+import eg.rafeeq.app.transit.unified.UnifiedOperatorResult
+import eg.rafeeq.app.transit.unified.UnifiedOperatorStatus
+import eg.rafeeq.app.transit.unified.UnifiedPlace
+import eg.rafeeq.app.transit.unified.UnifiedPlaceKind
+import eg.rafeeq.app.transit.unified.UnifiedSearchQuery
+import eg.rafeeq.app.transit.unified.UnifiedSearchResult
+import eg.rafeeq.app.transit.unified.UnifiedSeats
+import eg.rafeeq.app.transit.unified.UnifiedTransportEngine
+import eg.rafeeq.app.transit.unified.UnifiedTripPayload
+import eg.rafeeq.app.ui.fusion.FusionPanel
+import eg.rafeeq.app.ui.kit.ArabicDatePicker
+import eg.rafeeq.app.ui.kit.RfButton
+import eg.rafeeq.app.ui.kit.RfButtonSecondary
+import eg.rafeeq.app.ui.kit.RfCard
+import eg.rafeeq.app.ui.kit.RfChip
+import eg.rafeeq.app.ui.ltr
+import eg.rafeeq.app.ui.theme.LocalRafeeq
+import eg.rafeeq.app.ui.theme.RafeeqSpacing
+import eg.rafeeq.app.ui.theme.actionSoft
+import eg.rafeeq.app.ui.theme.actionSoftText
+import eg.rafeeq.app.ui.theme.brandText
+import eg.rafeeq.app.ui.theme.calmCardAccent
+import eg.rafeeq.app.ui.theme.dividerLine
+import eg.rafeeq.app.ui.theme.goldSurface
+import eg.rafeeq.app.ui.theme.goldText
+import eg.rafeeq.app.ui.theme.mutedText
+import eg.rafeeq.app.ui.theme.statusBadgeBorder
+import eg.rafeeq.app.ui.theme.statusBadgeFill
+import eg.rafeeq.app.ui.theme.statusBadgeText
+import eg.rafeeq.app.ui.theme.warningTime
+import eg.rafeeq.trains.CAIRO_ZONE
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.collect
+import java.math.BigDecimal
+import java.time.Instant
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
+import java.util.Locale
+
+private fun unifiedTr(ar: String): String =
+    TransitServicesChrome.tr(ar)
+
+private val UnifiedClockFormat =
+    DateTimeFormatter.ofPattern("HH:mm", Locale.ENGLISH)
+
+private val UnifiedArrivalDateFormat =
+    DateTimeFormatter.ofPattern("dd/MM", Locale.ENGLISH)
+
+/**
+ * Formatting only. The engine owns the fare and its meaning.
+ * No rounding, conversion, minimum-price calculation or arithmetic.
+ */
+private fun unifiedFareText(value: Double): String =
+    BigDecimal.valueOf(value)
+        .stripTrailingZeros()
+        .toPlainString()
+
+/**
+ * A newly submitted request has a new identity, including a retry
+ * of exactly the same route and date.
+ *
+ * This is presentation state, not a second search implementation.
+ */
+private class UnifiedScreenRequest(
+    val query: UnifiedSearchQuery,
+)
+
+/**
+ * Full-height standalone transport screen.
+ *
+ * Mount inside Rafeeq's existing theme and a bounded-height parent.
+ * This screen owns its LazyColumn; do not put it inside another
+ * vertically scrolling container.
+ *
+ * The engine is the sole owner of:
+ * - place resolution and confidence;
+ * - operator queries and deadlines;
+ * - trip ordering and deduplication;
+ * - fares and availability;
+ * - booking URLs.
+ */
+@Composable
+fun UnifiedTransportScreen(
+    modifier: Modifier = Modifier,
+) {
+    val engine = remember { UnifiedTransportEngine() }
+
+    DisposableEffect(engine) {
+        onDispose {
+            engine.close()
+        }
+    }
+
+    UnifiedTransportScreen(
+        engine = engine,
+        modifier = modifier,
+    )
+}
+
+/**
+ * Use this overload when the engine is already owned by a ViewModel
+ * or another application-level owner.
+ *
+ * An injected engine is not closed by the screen.
+ */
+@Composable
+fun UnifiedTransportScreen(
+    engine: UnifiedTransportEngine,
+    modifier: Modifier = Modifier,
+) {
+    CompositionLocalProvider(
+        LocalLayoutDirection provides LayoutDirection.Rtl,
+    ) {
+        UnifiedTransportContent(
+            engine = engine,
+            modifier = modifier,
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun UnifiedTransportContent(
+    engine: UnifiedTransportEngine,
+    modifier: Modifier = Modifier,
+) {
+    val p = LocalRafeeq.current
+
+    var fromText by rememberSaveable {
+        mutableStateOf("")
+    }
+
+    var toText by rememberSaveable {
+        mutableStateOf("")
+    }
+
+    var fromIsStop by rememberSaveable {
+        mutableStateOf(false)
+    }
+
+    var toIsStop by rememberSaveable {
+        mutableStateOf(false)
+    }
+
+    var dateIso by rememberSaveable {
+        mutableStateOf(
+            LocalDate.now(CAIRO_ZONE).toString(),
+        )
+    }
+
+    val selectedDate = remember(dateIso) {
+        LocalDate.parse(dateIso)
+    }
+
+    var showDatePicker by rememberSaveable {
+        mutableStateOf(false)
+    }
+
+    var request by remember(engine) {
+        mutableStateOf<UnifiedScreenRequest?>(null)
+    }
+
+    var result by remember(engine) {
+        mutableStateOf<UnifiedSearchResult?>(null)
+    }
+
+    var collectionFailed by remember(engine) {
+        mutableStateOf(false)
+    }
+
+    val listState = rememberLazyListState()
+
+    /*
+     * Editing the form cancels the active collection.
+     * Results for one route must never sit beneath another route.
+     */
+    fun clearSearch() {
+        request = null
+        result = null
+        collectionFailed = false
+    }
+
+    fun submitSearch() {
+        result = null
+        collectionFailed = false
+
+        request = UnifiedScreenRequest(
+            UnifiedSearchQuery(
+                from = UnifiedPlace(
+                    name = fromText.trim(),
+                    kind = if (fromIsStop) {
+                        UnifiedPlaceKind.STOP
+                    } else {
+                        UnifiedPlaceKind.CITY
+                    },
+                ),
+                to = UnifiedPlace(
+                    name = toText.trim(),
+                    kind = if (toIsStop) {
+                        UnifiedPlaceKind.STOP
+                    } else {
+                        UnifiedPlaceKind.CITY
+                    },
+                ),
+                date = selectedDate,
+            ),
+        )
+    }
+
+    /*
+     * Only a deliberate submission starts a search.
+     *
+     * LaunchedEffect cancels the previous Flow collection on a
+     * changed request, without waiting for every operator to answer.
+     *
+     * Each emission replaces the previous presentation snapshot.
+     * There is no UI-side merging, ordering or filtering.
+     */
+    LaunchedEffect(engine, request) {
+        val active = request ?: return@LaunchedEffect
+
+        try {
+            engine.search(
+                from = active.query.from,
+                to = active.query.to,
+                date = active.query.date,
+            ).collect { snapshot ->
+                if (request === active) {
+                    result = snapshot
+                }
+            }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            if (request === active) {
+                collectionFailed = true
+            }
+        }
+    }
+
+    val snapshot = result
+    val submitted = request != null
+
+    LazyColumn(
+        modifier = modifier.fillMaxSize(),
+        state = listState,
+        contentPadding = PaddingValues(
+            start = RafeeqSpacing.md,
+            end = RafeeqSpacing.md,
+            top = RafeeqSpacing.md,
+            bottom = 96.dp,
+        ),
+        verticalArrangement = Arrangement.spacedBy(
+            RafeeqSpacing.md,
+        ),
+    ) {
+
+        item(key = "unified-search-form") {
+            UnifiedSearchForm(
+                fromText = fromText,
+                toText = toText,
+                fromIsStop = fromIsStop,
+                toIsStop = toIsStop,
+                selectedDate = selectedDate,
+                onFromChanged = {
+                    clearSearch()
+                    fromText = it
+                },
+                onToChanged = {
+                    clearSearch()
+                    toText = it
+                },
+                onFromKindChanged = {
+                    clearSearch()
+                    fromIsStop = it
+                },
+                onToKindChanged = {
+                    clearSearch()
+                    toIsStop = it
+                },
+                onSwap = {
+                    clearSearch()
+
+                    val oldFromText = fromText
+                    val oldFromIsStop = fromIsStop
+
+                    fromText = toText
+                    fromIsStop = toIsStop
+
+                    toText = oldFromText
+                    toIsStop = oldFromIsStop
+                },
+                onDateClick = {
+                    showDatePicker = true
+                },
+                onSearch = {
+                    submitSearch()
+                },
+            )
+        }
+
+        if (!submitted) {
+            item(key = "unified-idle") {
+                UnifiedIdleCard()
+            }
+        }
+
+        if (
+            submitted &&
+            snapshot == null &&
+            !collectionFailed
+        ) {
+            item(key = "unified-starting") {
+                UnifiedStartingCard()
+            }
+        }
+
+        if (snapshot != null) {
+
+            item(key = "unified-results-heading") {
+                UnifiedResultsHeading(
+                    result = snapshot,
+                    collectionFailed = collectionFailed,
+                )
+            }
+
+            /*
+             * The engine supplies operator states separately from
+             * departures. Render every state, in its supplied order,
+             * as an independent row in this same LazyColumn.
+             *
+             * An unmatched or failed company never disappears just
+             * because another company's departures are available.
+             */
+            items(
+                items = snapshot.operators,
+                key = { operator ->
+                    "unified-operator:${operator.operatorId}"
+                },
+                contentType = { "unified-operator" },
+            ) { operator ->
+                UnifiedOperatorStateRow(
+                    operator = operator,
+                    onRetry = {
+                        submitSearch()
+                    },
+                )
+            }
+
+            if (snapshot.hasDepartures) {
+
+                item(key = "unified-departures-heading") {
+                    Column(
+                        verticalArrangement =
+                            Arrangement.spacedBy(4.dp),
+                    ) {
+                        UnifiedHeading(
+                            text = unifiedTr("الرحلات"),
+                        )
+
+                        UnifiedMutedText(
+                            text = unifiedTr(
+                                "المواعيد بتوقيت القاهرة. السعر والمقاعد ممكن يتغيّروا وقت الحجز.",
+                            ),
+                        )
+                    }
+                }
+            }
+
+            /*
+             * Direct projection of the engine's list.
+             *
+             * No sortedBy, filter, distinctBy, grouping, fare
+             * arithmetic, availability inference or source lookup.
+             */
+            items(
+                items = snapshot.departures,
+                key = { departure ->
+                    "unified-trip:${departure.id}"
+                },
+                contentType = { "unified-departure" },
+            ) { departure ->
+                UnifiedDepartureCard(
+                    departure = departure,
+                )
+            }
+
+            if (
+                snapshot.isComplete &&
+                !snapshot.hasDepartures &&
+                !collectionFailed
+            ) {
+                item(key = "unified-empty") {
+                    UnifiedEmptyCard(
+                        hasPartialCoverage =
+                            snapshot.hasPartialCoverage,
+                        onRetry = {
+                            submitSearch()
+                        },
+                    )
+                }
+            }
+        }
+
+        if (collectionFailed) {
+            item(key = "unified-collection-failure") {
+                RfCard {
+                    Column(
+                        verticalArrangement =
+                            Arrangement.spacedBy(
+                                RafeeqSpacing.sm,
+                            ),
+                    ) {
+                        Text(
+                            text = unifiedTr(
+                                "البحث ما اكتملش",
+                            ),
+                            color = p.warningTime,
+                            fontSize = 16.sp,
+                            lineHeight = 24.sp,
+                            fontWeight = FontWeight.Bold,
+                        )
+
+                        UnifiedMutedText(
+                            text = unifiedTr(
+                                "حصلت مشكلة أثناء قراءة الرحلات. أي نتائج وصلت بالفعل لسه ظاهرة.",
+                            ),
+                        )
+
+                        RfButtonSecondary(
+                            text = unifiedTr("جرّب تاني"),
+                            onClick = {
+                                submitSearch()
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    if (showDatePicker) {
+        val pickerState = rememberDatePickerState(
+            initialSelectedDateMillis = selectedDate
+                .atStartOfDay(ZoneOffset.UTC)
+                .toInstant()
+                .toEpochMilli(),
+
+            selectableDates = object : SelectableDates {
+                override fun isSelectableDate(
+                    utcTimeMillis: Long,
+                ): Boolean {
+                    val day = Instant
+                        .ofEpochMilli(utcTimeMillis)
+                        .atZone(ZoneOffset.UTC)
+                        .toLocalDate()
+
+                    return !day.isBefore(
+                        LocalDate.now(CAIRO_ZONE),
+                    )
+                }
+            },
+        )
+
+        DatePickerDialog(
+            onDismissRequest = {
+                showDatePicker = false
+            },
+            confirmButton = {
+                TextButton(
+                    enabled =
+                        pickerState.selectedDateMillis != null,
+                    onClick = {
+                        pickerState.selectedDateMillis
+                            ?.let { millis ->
+                                val day = Instant
+                                    .ofEpochMilli(millis)
+                                    .atZone(ZoneOffset.UTC)
+                                    .toLocalDate()
+
+                                if (day != selectedDate) {
+                                    clearSearch()
+                                    dateIso = day.toString()
+                                }
+                            }
+
+                        showDatePicker = false
+                    },
+                ) {
+                    Text(
+                        text = unifiedTr("اختار"),
+                        fontSize = 14.sp,
+                        lineHeight = 22.sp,
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = {
+                        showDatePicker = false
+                    },
+                ) {
+                    Text(
+                        text = unifiedTr("إلغاء"),
+                        fontSize = 14.sp,
+                        lineHeight = 22.sp,
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
+            },
+        ) {
+            ArabicDatePicker(
+                state = pickerState,
+            )
+        }
+    }
+}
+
+// ───────────────────────────────────────────────────────────────────
+──────────
+// Search form
+// ─────────────────────────────────────────────────────────────────────────────
+
+@Composable
+private fun UnifiedSearchForm(
+    fromText: String,
+    toText: String,
+    fromIsStop: Boolean,
+    toIsStop: Boolean,
+    selectedDate: LocalDate,
+    onFromChanged: (String) -> Unit,
+    onToChanged: (String) -> Unit,
+    onFromKindChanged: (Boolean) -> Unit,
+    onToKindChanged: (Boolean) -> Unit,
+    onSwap: () -> Unit,
+    onDateClick: () -> Unit,
+    onSearch: () -> Unit,
+) {
+    val p = LocalRafeeq.current
+
+    val hasBothInputs =
+        fromText.isNotBlank() && toText.isNotBlank()
+
+    RfCard {
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(
+                RafeeqSpacing.sm,
+            ),
+        ) {
+
+            // Rafeeq's existing Nile header treatment.
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(p.nile)
+                    .padding(
+                        horizontal = RafeeqSpacing.md,
+                        vertical = RafeeqSpacing.md,
+                    ),
+            ) {
+                Column(
+                    verticalArrangement =
+                        Arrangement.spacedBy(4.dp),
+                ) {
+                    Text(
+                        text = unifiedTr("من مكان لمكان"),
+                        color = p.paper,
+                        fontSize = 21.sp,
+                        lineHeight = 30.sp,
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.semantics {
+                            heading()
+                        },
+                    )
+
+                    Text(
+                        text = unifiedTr(
+                            "القطارات وأتوبيسات السفر في بحث واحد.",
+                        ),
+                        color = p.paper,
+                        fontSize = 13.sp,
+                        lineHeight = 21.sp,
+                    )
+                }
+            }
+
+            UnifiedPlaceField(
+                label = unifiedTr("منين؟"),
+                text = fromText,
+                isStop = fromIsStop,
+                onTextChanged = onFromChanged,
+                onKindChanged = onFromKindChanged,
+            )
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(
+                    RafeeqSpacing.sm,
+                ),
+            ) {
+                HorizontalDivider(
+                    modifier = Modifier.weight(1f),
+                    color = p.dividerLine,
+                )
+
+                TransitSwapButton(
+                    unifiedTr("بدّل القيام والوصول"),
+                ) {
+                    onSwap()
+                }
+
+                HorizontalDivider(
+                    modifier = Modifier.weight(1f),
+                    color = p.dividerLine,
+                )
+            }
+
+            UnifiedPlaceField(
+                label = unifiedTr("رايح فين؟"),
+                text = toText,
+                isStop = toIsStop,
+                onTextChanged = onToChanged,
+                onKindChanged = onToKindChanged,
+            )
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 52.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(p.actionSoft)
+                    .border(
+                        width = 1.dp,
+                        color = p.dividerLine,
+                        shape = RoundedCornerShape(14.dp),
+                    )
+                    .clickable(
+                        role = Role.Button,
+                        onClick = onDateClick,
+                    )
+                    .padding(
+                        horizontal = RafeeqSpacing.md,
+                        vertical = RafeeqSpacing.sm,
+                    ),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(
+                    RafeeqSpacing.sm,
+                ),
+            ) {
+                Text(
+                    text = unifiedTr("يوم السفر"),
+                    color = p.mutedText,
+                    fontSize = 13.sp,
+                    lineHeight = 21.sp,
+                )
+
+                Text(
+                    text = DateFormat.travelDay(
+                        selectedDate,
+                        LocalDate.now(CAIRO_ZONE),
+                    ),
+                    color = p.actionSoftText,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 15.sp,
+                    lineHeight = 23.sp,
+                    modifier = Modifier.weight(1f),
+                )
+
+                Icon(
+                    painter = painterResource(
+                        R.drawable.lucide_chevron_down,
+                    ),
+                    contentDescription = null,
+                    tint = p.brandText,
+                    modifier = Modifier.size(18.dp),
+                )
+            }
+
+            if (!hasBothInputs) {
+                UnifiedMutedText(
+                    text = unifiedTr(
+                        "اكتب مكان القيام والوصول عشان نعرض الرحلات.",
+                    ),
+                )
+            }
+
+            /*
+             * A pending search never disables this form.
+             * Another submission replaces the active collection.
+             */
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 54.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(
+                        if (hasBothInputs) {
+                            p.brand
+                        } else {
+                            p.night2
+                        },
+                    )
+                    .then(
+                        if (hasBothInputs) {
+                            Modifier
+                        } else {
+                            Modifier.border(
+                                width = 1.dp,
+                                color = p.dividerLine,
+                                shape = RoundedCornerShape(14.dp),
+                            )
+                        },
+                    )
+                    .clickable(
+                        enabled = hasBothInputs,
+                        role = Role.Button,
+                        onClick = onSearch,
+                    )
+                    .padding(
+                        horizontal = RafeeqSpacing.md,
+                        vertical = RafeeqSpacing.sm,
+                    ),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    text = unifiedTr("اعرض الرحلات"),
+                    color = if (hasBothInputs) {
+                        Color.White
+                    } else {
+                        p.mutedText
+                    },
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 16.sp,
+                    lineHeight = 24.sp,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun UnifiedPlaceField(
+    label: String,
+    text: String,
+    isStop: Boolean,
+    onTextChanged: (String) -> Unit,
+    onKindChanged: (Boolean) -> Unit,
+) {
+    val p = LocalRafeeq.current
+
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(
+            RafeeqSpacing.xs,
+        ),
+    ) {
+        OutlinedTextField(
+            value = text,
+            onValueChange = onTextChanged,
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true,
+            shape = RoundedCornerShape(14.dp),
+            textStyle = TextStyle(
+                fontSize = 16.sp,
+                lineHeight = 24.sp,
+                textDirection = TextDirection.ContentOrRtl,
+            ),
+            label = {
+                Text(
+                    text = label,
+                    fontSize = 14.sp,
+                    lineHeight = 22.sp,
+                )
+            },
+            placeholder = {
+                Text(
+                    text = if (isStop) {
+                        unifiedTr("اسم المحطة")
+                    } else {
+                        unifiedTr("اسم المدينة")
+                    },
+                    color = p.mutedText,
+                    fontSize = 14.sp,
+                    lineHeight = 22.sp,
+                )
+            },
+        )
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(
+                RafeeqSpacing.sm,
+            ),
+        ) {
+            RfChip(
+                text = unifiedTr("المدينة كلها"),
+                selected = !isStop,
+                onClick = {
+                    onKindChanged(false)
+                },
+            )
+
+            RfChip(
+                text = unifiedTr("محطة محددة"),
+                selected = isStop,
+                onClick = {
+                    onKindChanged(true)
+                },
+            )
+        }
+    }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Initial and search-level states
+// ─────────────────────────────────────────────────────────────────────────────
+
+@Composable
+private fun UnifiedIdleCard() {
+    RfCard {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(
+                RafeeqSpacing.sm,
+            ),
+        ) {
+            UnifiedHeading(
+                text = unifiedTr("اختار رحلتك"),
+            )
+
+            UnifiedMutedText(
+                text = unifiedTr(
+                    "اكتب المدينة لو عايز تشوف محطاتها المتاحة، أو اختار محطة محددة لو عارف هتركب منين.",
+                ),
+            )
+
+            UnifiedMutedText(
+                text = unifiedTr(
+                    "كل شركة هتظهر بنتيجتها، ولو مقدرناش نطابق محطة هنقولك السبب.",
+                ),
+            )
+        }
+    }
+}
+
+@Composable
+private fun UnifiedStartingCard() {
+    val p = LocalRafeeq.current
+
+    RfCard {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(
+                RafeeqSpacing.md,
+            ),
+        ) {
+            CircularProgressIndicator(
+                modifier = Modifier.size(22.dp),
+                color = p.calmCardAccent,
+                strokeWidth = 2.dp,
+            )
+
+            Text(
+                text = unifiedTr("بنبدأ البحث عن الرحلات…"),
+                fontSize = 14.sp,
+                lineHeight = 22.sp,
+                color = p.mutedText,
+                modifier = Modifier.weight(1f),
+            )
+        }
+    }
+}
+
+@Composable
+private fun UnifiedResultsHeading(
+    result: UnifiedSearchResult,
+    collectionFailed: Boolean,
+) {
+    val p = LocalRafeeq.current
+    val query = result.query
+
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(
+            RafeeqSpacing.xs,
+        ),
+    ) {
+        Text(
+            text = "${query.from.name} ${routeArrow()} ${query.to.name}",
+            fontSize = 19.sp,
+            lineHeight = 29.sp,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.semantics {
+                heading()
+            },
+        )
+
+        UnifiedMutedText(
+            text = DateFormat.travelDay(
+                query.date,
+                LocalDate.now(CAIRO_ZONE),
+            ),
+        )
+
+        if (result.isLoading && !collectionFailed) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(
+                    RafeeqSpacing.sm,
+                ),
+            ) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(16.dp),
+                    color = p.calmCardAccent,
+                    strokeWidth = 2.dp,
+                )
+
+                Text(
+                    text = unifiedTr(
+                        "الرحلات بتظهر أول ما كل شركة ترد.",
+                    ),
+                    fontSize = 13.sp,
+                    lineHeight = 21.sp,
+                    color = p.calmCardAccent,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        } else if (result.hasPartialCoverage) {
+            Text(
+                text = unifiedTr(
+                    "النتائج مش كاملة — راجع حالة كل جهة تحت.",
+                ),
+                color = p.warningTime,
+                fontSize = 13.sp,
+                lineHeight = 21.sp,
+                fontWeight = FontWeight.Bold,
+            )
+        }
+    }
+}
+
+@Composable
+private fun UnifiedEmptyCard(
+    hasPartialCoverage: Boolean,
+    onRetry: () -> Unit,
+) {
+    RfCard {
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(
+                RafeeqSpacing.md,
+            ),
+        ) {
+            UnifiedHeading(
+                text = if (hasPartialCoverage) {
+                    unifiedTr("مقدرناش نأكد رحلة دلوقتي")
+                } else {
+                    unifiedTr("مفيش رحلات ظهرت للبحث ده")
+                },
+            )
+
+            UnifiedMutedText(
+                text = if (hasPartialCoverage) {
+                    unifiedTr(
+                        "في جهات مقدرناش نجيب نتيجتها. ده مش معناه إن مفيش مواصلات بين المكانين.",
+                    )
+                } else {
+                    unifiedTr(
+                        "جرّب يوم تاني أو اختار مدينة بدل محطة محددة. عدم ظهور رحلات مش تأكيد إن الخط موقوف.",
+                    )
+                },
+            )
+
+            RfButtonSecondary(
+                text = unifiedTr("جرّب البحث تاني"),
+                onClick = onRetry,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+    }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Operator states
+// ─────────────────────────────────────────────────────────────────────────────
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun UnifiedOperatorStateRow(
+    operator: UnifiedOperatorResult,
+    onRetry: () -> Unit,
+) {
+    val p = LocalRafeeq.current
+
+    val statusLabel = when (operator.status) {
+        UnifiedOperatorStatus.LOADING ->
+            unifiedTr("جاري البحث")
+
+        UnifiedOperatorStatus.RESULTS ->
+            unifiedTr("وصلت الرحلات")
+
+        UnifiedOperatorStatus.EMPTY ->
+            unifiedTr("مفيش رحلات في الرد")
+
+        UnifiedOperatorStatus.UNMATCHED ->
+            unifiedTr("المحطة مش مؤكدة")
+
+        UnifiedOperatorStatus.PARTIAL ->
+            unifiedTr("نتيجة جزئية")
+
+        UnifiedOperatorStatus.FAILED ->
+            unifiedTr("تعذّر البحث")
+
+        UnifiedOperatorStatus.TIMED_OUT ->
+            unifiedTr("ما ردّتش في الوقت المتاح")
+    }
+
+    val statusColor = when (operator.status) {
+        UnifiedOperatorStatus.LOADING ->
+            p.calmCardAccent
+
+        UnifiedOperatorStatus.RESULTS ->
+            p.calmCardAccent
+
+        UnifiedOperatorStatus.EMPTY ->
+            p.mutedText
+
+        UnifiedOperatorStatus.UNMATCHED,
+        UnifiedOperatorStatus.PARTIAL,
+        UnifiedOperatorStatus.FAILED,
+        UnifiedOperatorStatus.TIMED_OUT ->
+            p.warningTime
+    }
+
+    RfCard {
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(
+                RafeeqSpacing.sm,
+            ),
+        ) {
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(
+                    RafeeqSpacing.sm,
+                ),
+                verticalArrangement = Arrangement.spacedBy(
+                    RafeeqSpacing.xs,
+                ),
+            ) {
+                Text(
+                    text = operator.operatorNameAr,
+                    fontSize = 15.sp,
+                    lineHeight = 23.sp,
+                    fontWeight = FontWeight.Bold,
+                )
+
+                Row(
+                    verticalAlignment =
+                        Alignment.CenterVertically,
+                    horizontalArrangement =
+                        Arrangement.spacedBy(6.dp),
+                ) {
+                    if (
+                        operator.status ==
+                        UnifiedOperatorStatus.LOADING
+                    ) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(15.dp),
+                            color = statusColor,
+                            strokeWidth = 2.dp,
+                        )
+                    }
+
+                    Text(
+                        text = statusLabel,
+                        color = statusColor,
+                        fontSize = 13.sp,
+                        lineHeight = 21.sp,
+                        fontWeight = FontWeight.Bold,
+                    )
+                }
+            }
+
+            /*
+             * These are the engine's explanations, verbatim.
+             * Do not replace a matching refusal with "no service".
+             */
+            operator.issues.forEach { issue ->
+                Text(
+                    text = issue.messageAr,
+                    color = p.warningTime,
+                    fontSize = 13.sp,
+                    lineHeight = 22.sp,
+                )
+            }
+
+            operator.emptyMessageAr?.let { message ->
+                UnifiedMutedText(
+                    text = message,
+                )
+            }
+
+            when (operator.status) {
+                UnifiedOperatorStatus.FAILED,
+                UnifiedOperatorStatus.TIMED_OUT,
+                UnifiedOperatorStatus.PARTIAL -> {
+                    /*
+                     * The engine provides a whole-search entry point.
+                     * The label makes clear that this retries the search,
+                     * not a nonexistent per-operator endpoint.
+                     */
+                    TextButton(
+                        onClick = onRetry,
+                    ) {
+                        Text(
+                            text = unifiedTr(
+                                "جرّب البحث كله تاني",
+                            ),
+                            color = p.brandText,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 13.sp,
+                            lineHeight = 21.sp,
+                        )
+                    }
+                }
+
+                UnifiedOperatorStatus.LOADING,
+                UnifiedOperatorStatus.RESULTS,
+                UnifiedOperatorStatus.EMPTY,
+                UnifiedOperatorStatus.UNMATCHED -> Unit
+            }
+        }
+    }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Departure cards
+// ─────────────────────────────────────────────────────────────────────────────
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun UnifiedDepartureCard(
+    departure: UnifiedDeparture,
+) {
+    val p = LocalRafeeq.current
+    val uri = LocalUriHandler.current
+
+    var bookingFailed by remember(departure.id) {
+        mutableStateOf(false)
+    }
+
+    val booking = departure.booking
+
+    fun openBooking() {
+        bookingFailed = false
+
+        runCatching {
+            uri.openUri(booking.url)
+        }.onFailure {
+            bookingFailed = true
+        }
+    }
+
+    FusionPanel {
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(
+                RafeeqSpacing.md,
+            ),
+        ) {
+
+            // Operator, mode and source-provided trip identification.
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(
+                    RafeeqSpacing.sm,
+                ),
+                verticalArrangement = Arrangement.spacedBy(
+                    RafeeqSpacing.xs,
+                ),
+            ) {
+                UnifiedOperatorBadge(
+                    text = departure.operatorNameAr,
+                )
+
+                UnifiedModePill(
+                    text = when (departure.mode) {
+                        UnifiedMode.TRAIN ->
+                            unifiedTr("قطار")
+
+                        UnifiedMode.BUS ->
+                            unifiedTr("أتوبيس سفر")
+                    },
+                )
+
+                when (val payload = departure.payload) {
+                    is UnifiedTripPayload.Rail -> {
+                        UnifiedModePill(
+                            text = unifiedTr("قطار") +
+                                " " +
+                                ltr(payload.train.number),
+                        )
+
+                        payload.train.typeAr?.let { type ->
+                            UnifiedModePill(
+                                text = type,
+                            )
+                        }
+                    }
+
+                    is UnifiedTripPayload.Coach -> {
+                        payload.trip.className?.let { name ->
+                            UnifiedModePill(
+                                text = name,
+                            )
+                        }
+                    }
+                }
+            }
+
+            // Times are the visual anchor, as on Rafeeq's bus board.
+            UnifiedDepartureTimes(
+                departure = departure.departure,
+                arrival = departure.arrival,
+            )
+
+            // Actual boarding and alighting names returned by the engine.
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.Top,
+                horizontalArrangement = Arrangement.spacedBy(
+                    RafeeqSpacing.sm,
+                ),
+            ) {
+                Text(
+                    text = departure.fromName,
+                    fontSize = 14.sp,
+                    lineHeight = 23.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.weight(1f),
+                )
+
+                Text(
+                    text = routeArrow(),
+                    color = p.mutedText,
+                    fontSize = 18.sp,
+                    lineHeight = 24.sp,
+                )
+
+                Text(
+                    text = departure.toName,
+                    fontSize = 14.sp,
+                    lineHeight = 23.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.weight(1f),
+                )
+            }
+
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(
+                    RafeeqSpacing.sm,
+                ),
+                verticalArrangement = Arrangement.spacedBy(
+                    RafeeqSpacing.xs,
+                ),
+            ) {
+                departure.durationMinutes?.let { minutes ->
+                    UnifiedMutedText(
+                        text = TransitServicesChrome.tr(
+                            "المدة: {minutes} دقيقة",
+                            mapOf(
+                                "minutes" to ltr(
+                                    minutes.toString(),
+                                ),
+                            ),
+                        ),
+                    )
+                } ?: UnifiedMutedText(
+                    text = unifiedTr("المدة غير متاحة"),
+                )
+
+                if (
+                    departure.origin ==
+                    DepartureOrigin.TIMETABLE
+                ) {
+                    UnifiedNoticePill(
+                        text = unifiedTr("من جدول المواعيد"),
+                    )
+                }
+            }
+
+            /*
+             * No fare is displayed when fareEgp is null.
+             * No seat number is displayed unless the engine supplied
+             * UnifiedSeats.Count.
+             */
+            if (
+                departure.fareEgp != null ||
+                departure.seats != UnifiedSeats.Unknown
+            ) {
+                HorizontalDivider(
+                    color = p.dividerLine,
+                )
+
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(
+                        RafeeqSpacing.md,
+                    ),
+                    verticalArrangement = Arrangement.spacedBy(
+                        RafeeqSpacing.sm,
+                    ),
+                ) {
+                    departure.fareEgp?.let { fare ->
+                        UnifiedFare(
+                            fareEgp = fare,
+                            startingPrice =
+                                departure.fareIsStartingPrice,
+                        )
+                    }
+
+                    UnifiedSeatLabel(
+                        seats = departure.seats,
+                    )
+                }
+            }
+
+            if (
+                departure.origin ==
+                DepartureOrigin.TIMETABLE
+            ) {
+                UnifiedMutedText(
+                    text = unifiedTr(
+                        "الموعد موجود في الجدول. السعر والتوافر يتأكدوا من الحجز الرسمي.",
+                    ),
+                )
+            }
+
+            when (booking.kind) {
+                UnifiedBooking.Kind.BOOK -> {
+                    RfButton(
+                        text = unifiedTr("احجز رسميًا ↗"),
+                        onClick = {
+                            openBooking()
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+
+                UnifiedBooking.Kind.CHECK_OFFICIAL -> {
+                    RfButtonSecondary(
+                        text = unifiedTr(
+                            "راجع الحجز الرسمي ↗",
+                        ),
+                        onClick = {
+                            openBooking()
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
+            }
+
+            if (bookingFailed) {
+                Text(
+                    text = unifiedTr(
+                        "مقدرناش نفتح موقع الحجز. جرّب تاني.",
+                    ),
+                    color = p.warningTime,
+                    fontSize = 13.sp,
+                    lineHeight = 21.sp,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun UnifiedDepartureTimes(
+    departure: LocalDateTime?,
+    arrival: LocalDateTime?,
+) {
+    val p = LocalRafeeq.current
+
+    Row(
+        modifier = Modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(
+            RafeeqSpacing.sm,
+        ),
+    ) {
+        UnifiedTimeColumn(
+            label = unifiedTr("قيام"),
+            time = departure,
+            modifier = Modifier.weight(1f),
+        )
+
+        Text(
+            text = routeArrow(),
+            color = p.calmCardAccent,
+            fontSize = 22.sp,
+            lineHeight = 32.sp,
+            fontWeight = FontWeight.Bold,
+        )
+
+        UnifiedTimeColumn(
+            label = unifiedTr("وصول"),
+            time = arrival,
+            modifier = Modifier.weight(1f),
+        )
+    }
+
+    /*
+     * Present the actual arrival date instead of inferring how many
+     * days the journey spans.
+     */
+    if (
+        arrival != null &&
+        departure != null &&
+        arrival.toLocalDate() != departure.toLocalDate()
+    ) {
+        UnifiedNoticePill(
+            text = TransitServicesChrome.tr(
+                "الوصول يوم {date}",
+                mapOf(
+                    "date" to ltr(
+                        arrival.format(
+                            UnifiedArrivalDateFormat,
+                        ),
+                    ),
+                ),
+            ),
+        )
+    }
+}
+
+@Composable
+private fun UnifiedTimeColumn(
+    label: String,
+    time: LocalDateTime?,
+    modifier: Modifier = Modifier,
+) {
+    val p = LocalRafeeq.current
+
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(3.dp),
+    ) {
+        Text(
+            text = label,
+            color = p.mutedText,
+            fontSize = 12.sp,
+            lineHeight = 19.sp,
+        )
+
+        if (time != null) {
+            Text(
+                text = ltr(
+                    time.format(UnifiedClockFormat),
+                ),
+                fontSize = 28.sp,
+                lineHeight = 36.sp,
+                fontWeight = FontWeight.Bold,
+            )
+        } else {
+            Text(
+                text = unifiedTr("غير مذكور"),
+                color = p.mutedText,
+                fontSize = 14.sp,
+                lineHeight = 23.sp,
+                fontWeight = FontWeight.Bold,
+            )
+        }
+    }
+}
+
+@Composable
+private fun UnifiedFare(
+    fareEgp: Double,
+    startingPrice: Boolean,
+) {
+    val p = LocalRafeeq.current
+
+    Column(
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        Text(
+            text = if (startingPrice) {
+                unifiedTr("السعر يبدأ من")
+            } else {
+                unifiedTr("السعر")
+            },
+            color = p.mutedText,
+            fontSize = 12.sp,
+            lineHeight = 19.sp,
+        )
+
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = ltr(
+                    unifiedFareText(fareEgp),
+                ),
+                color = p.calmCardAccent,
+                fontSize = 23.sp,
+                lineHeight = 31.sp,
+                fontWeight = FontWeight.Bold,
+            )
+
+            Spacer(
+                modifier = Modifier.width(5.dp),
+            )
+
+            Text(
+                text = unifiedTr("ج.م"),
+                color = p.calmCardAccent,
+                fontSize = 14.sp,
+                lineHeight = 22.sp,
+                fontWeight = FontWeight.Bold,
+            )
+        }
+    }
+}
+
+@Composable
+private fun UnifiedSeatLabel(
+    seats: UnifiedSeats,
+) {
+    val p = LocalRafeeq.current
+
+    when (seats) {
+        is UnifiedSeats.Count -> {
+            Box(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(p.actionSoft)
+                    .padding(
+                        horizontal = RafeeqSpacing.md,
+                        vertical = RafeeqSpacing.sm,
+                    ),
+            ) {
+                Text(
+                    text = TransitServicesChrome.tr(
+                        "المقاعد المتبقية: {count}",
+                        mapOf(
+                            "count" to ltr(
+                                seats.remaining.toString(),
+                            ),
+                        ),
+                    ),
+                    color = p.actionSoftText,
+                    fontSize = 14.sp,
+                    lineHeight = 22.sp,
+                    fontWeight = FontWeight.Bold,
+                )
+            }
+        }
+
+        UnifiedSeats.AvailableWithoutCount -> {
+            UnifiedModePill(
+                text = unifiedTr("متاح بدون عدد معلن"),
+            )
+        }
+
+        UnifiedSeats.SoldOut -> {
+            UnifiedNoticePill(
+                text = unifiedTr("نفدت المقاعد"),
+            )
+        }
+
+        UnifiedSeats.CounterZero -> {
+            UnifiedNoticePill(
+                text = unifiedTr(
+                    "العداد رجع صفر — اتأكد في الحجز",
+                ),
+            )
+        }
+
+        UnifiedSeats.Unknown -> {
+            // Unknown is neither zero nor sold out.
+            // No seat badge or invented availability.
+        }
+    }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Shared visual elements
+// ─────────────────────────────────────────────────────────────────────────────
+
+@Composable
+private fun UnifiedOperatorBadge(
+    text: String,
+) {
+    val p = LocalRafeeq.current
+
+    Box(
+        modifier = Modifier
+            .clip(RoundedCornerShape(999.dp))
+            .background(p.statusBadgeFill)
+            .border(
+                width = 1.dp,
+                color = p.statusBadgeBorder,
+                shape = RoundedCornerShape(999.dp),
+            )
+            .padding(
+                horizontal = RafeeqSpacing.md,
+                vertical = 6.dp,
+            ),
+    ) {
+        Text(
+            text = text,
+            color = p.statusBadgeText,
+            fontSize = 13.sp,
+            lineHeight = 21.sp,
+            fontWeight = FontWeight.Bold,
+        )
+    }
+}
+
+@Composable
+private fun UnifiedModePill(
+    text: String,
+) {
+    val p = LocalRafeeq.current
+
+    Box(
+        modifier = Modifier
+            .clip(RoundedCornerShape(999.dp))
+            .background(p.actionSoft)
+            .padding(
+                horizontal = RafeeqSpacing.md,
+                vertical = 6.dp,
+            ),
+    ) {
+        Text(
+            text = text,
+            color = p.calmCardAccent,
+            fontSize = 12.sp,
+            lineHeight = 20.sp,
+            fontWeight = FontWeight.Bold,
+        )
+    }
+}
+
+@Composable
+private fun UnifiedNoticePill(
+    text: String,
+) {
+    val p = LocalRafeeq.current
+
+    Box(
+        modifier = Modifier
+            .clip(RoundedCornerShape(12.dp))
+            .background(p.goldSurface)
+            .padding(
+                horizontal = RafeeqSpacing.md,
+                vertical = RafeeqSpacing.sm,
+            ),
+    ) {
+        Text(
+            text = text,
+            color = p.goldText,
+            fontSize = 13.sp,
+            lineHeight = 21.sp,
+            fontWeight = FontWeight.Bold,
+        )
+    }
+}
+
+@Composable
+private fun UnifiedHeading(
+    text: String,
+) {
+    Text(
+        text = text,
+        fontSize = 17.sp,
+        lineHeight = 26.sp,
+        fontWeight = FontWeight.Bold,
+        modifier = Modifier.semantics {
+            heading()
+        },
+    )
+}
+
+@Composable
+private fun UnifiedMutedText(
+    text: String,
+    modifier: Modifier = Modifier,
+) {
+    val p = LocalRafeeq.current
+
+    Text(
+        text = text,
+        color = p.mutedText,
+        fontSize = 13.sp,
+        lineHeight = 22.sp,
+        modifier = modifier,
+    )
+}
