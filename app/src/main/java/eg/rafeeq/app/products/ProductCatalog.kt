@@ -257,11 +257,42 @@ object ProductLogic {
         val name = displayName(product.name).trim()
         // A bare number is not a name (Ahmed, 6 Dec). Four barcodes in the pack carry their own code in the name
         // field (6223001062769 · 6223950644269 · 6224000738402 · 6225000128309, 21 Dec), and one brand field holds
-        // a barcode too — none of them may reach the screen as a product name.
-        if (name.isNotEmpty() && !name.all { it in '0'..'9' }) return name
+        // a barcode too — none of them may reach the screen as a product name. A supplier's item number is not a
+        // name either: «3316993OH» sat in the name field of 6221007038290 and read as the product (review, 21 Dec).
+        if (name.isNotEmpty() && !isCodeLike(name)) return name
         val brand = (product.brand ?: "").trim()
-        val usableBrand = brand.isNotEmpty() && !brand.all { it in '0'..'9' }
+        val usableBrand = brand.isNotEmpty() && !isCodeLike(brand)
         return if (usableBrand) "منتج بدون اسم — " + brand else "منتج بدون اسم"
+    }
+
+    /**
+     * A value that is really a code, not a name: a bare number, or one unspaced token that mixes digits with
+     * letters — a supplier's item number such as «3316993OH» (review, 21 Dec: it was printed as a product name,
+     * and again as its English name under it). Short brand marks that carry a digit are names and stay: «V8»,
+     * «7up», «u5».
+     */
+    fun isCodeLike(value: String?): Boolean {
+        val text = value?.trim().orEmpty()
+        if (text.isEmpty()) return false
+        if (text.all { it in '0'..'9' }) return true
+        val oneToken = text.none { it.isWhitespace() }
+        val hasDigit = text.any { it in '0'..'9' }
+        val hasLetter = text.any { it.isLetter() }
+        return oneToken && hasDigit && hasLetter && text.length >= 6
+    }
+
+    /**
+     * The Latin name a screen prints under the Arabic one, or null when there is nothing honest to print: a code
+     * (a barcode, a supplier's item number), a value with no Latin letters, or the same line the Arabic name
+     * already says (review, 21 Dec: the sheet printed «3316993OH» under the fixed Arabic name).
+     */
+    fun latinName(product: Product): String? {
+        val en = displayName(product.nameEn ?: "").trim()
+        if (en.isEmpty()) return null
+        if (isCodeLike(en)) return null
+        if (en.none { it in 'A'..'Z' || it in 'a'..'z' }) return null
+        if (en.equals(displayName(product.name).trim(), ignoreCase = true)) return null
+        return en
     }
 
     /** Display name with Western digits (the digits rule: Arabic-Indic only in the Mushaf). */

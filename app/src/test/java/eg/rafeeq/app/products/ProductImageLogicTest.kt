@@ -18,65 +18,37 @@ class ProductImageLogicTest {
     private val mark = "marks/cocacola.webp"
     private val bundledRemote = ProductLogic.IMAGE_HOST + "/product-logos/coke-330.webp"
 
-    @Test fun bundledProductPhotoFirstThenRemoteThenMark() {
-        assertEquals(
-            listOf("product-logos/coke-330.webp", bundledRemote, mark),
-            ProductImageLogic.candidates(null, bundledRemote, mark),
-        )
-    }
-
-    @Test fun remoteProductPhotoBeforeMark() {
-        val remote = "https://example.com/photos/coke-330.jpg"
-        assertEquals(listOf(remote, mark), ProductImageLogic.candidates(null, remote, mark))
-    }
-
-    @Test fun markOnlyWhenRecordHasNoPhoto() {
+    @Test fun theBrandMarkIsTheOnlyImageDrawn() {
+        // Muse (21 Dec, answer 4): «لوجو رسمي أو حرف براند فقط». A record's own photo URL is not a candidate any
+        // more — the row is the brand's identity, and one record's only "image" was its own barcode.
         assertEquals(listOf(mark), ProductImageLogic.candidates(null, null, mark))
-        assertEquals(listOf(mark), ProductImageLogic.candidates(null, "  ", mark))
+        assertEquals(listOf(mark), ProductImageLogic.candidates(null, "https://example.com/photos/coke-330.jpg", mark))
+        assertEquals(
+            listOf("brand-logos/abu-auf.webp"),
+            ProductImageLogic.candidates(null, "brand-logos/abu-auf.webp", null),
+        )
+        // Nothing to draw: no mark, no logo path — the row falls to the brand letter.
+        assertEquals(emptyList<String>(), ProductImageLogic.candidates("05449000000996", null, null))
+        assertEquals(emptyList<String>(), ProductImageLogic.candidates(null, "  ", null))
     }
 
-    @Test fun noPhotoNoMarkNoCandidates() {
-        assertEquals(emptyList<String>(), ProductImageLogic.candidates(null, null, null))
+    @Test fun theBundledBrandLogoWinsOverTheRecordsOtherLogo() {
+        assertEquals(
+            listOf("brand-logos/abu-auf.webp", mark),
+            ProductImageLogic.candidates(null, "brand-logos/abu-auf.webp", mark),
+        )
     }
 
-    @Test fun shippedPhotoComesFromTheBarcodeFirst() {
-        // The photos are bundled by barcode (main, 20 Dec): assets first, then the record's own URL, then the mark.
-        val remote = "https://example.com/photos/coke-330.jpg"
-        assertEquals(
-            listOf("product-images/05449000000996.webp", remote, mark),
-            ProductImageLogic.candidates("05449000000996", remote, mark),
-        )
-        // The same code with its leading zero dropped resolves to the same file: a shorter gtin is zero-padded to the
-        // 14 digits the asset names use.
-        assertEquals(
-            "product-images/05449000000996.webp",
-            ProductImageLogic.bundledGtinPath("5449000000996"),
-        )
-        // Nothing to resolve: not digits, or longer than a GTIN.
-        assertNull(ProductImageLogic.bundledGtinPath(null))
-        assertNull(ProductImageLogic.bundledGtinPath(""))
-        assertNull(ProductImageLogic.bundledGtinPath("coke 330"))
-        assertNull(ProductImageLogic.bundledGtinPath("123456789012345"))
-    }
-
-    @Test fun theRecordsOwnBundledPhotoBeatsTheNetwork() {
-        // The catalogue's `image` is `/data/product-images/<gtin>.webp`, which resolveImageUrl turns into a site URL.
-        // The asset has to come first, or the photo needs a network to appear (main, 20 Dec).
-        val site = ProductLogic.IMAGE_HOST + "/data/product-images/05449000000996.webp"
-        assertEquals(
-            listOf("product-images/05449000000996.webp", site, mark),
-            ProductImageLogic.candidates("5449000000996", site, mark),
-        )
-        assertEquals("product-images/05449000000996.webp", ProductImageLogic.bundledPackPhotoPath(site))
-        // Only that folder, only a whitelisted file name: no walking out of assets.
-        assertNull(ProductImageLogic.bundledPackPhotoPath("https://example.com/a.webp"))
-        // A traversal attempt lands on a plain file name inside the folder, never above it.
-        assertEquals(
-            "product-images/secrets.webp",
-            ProductImageLogic.bundledPackPhotoPath(
-                ProductLogic.IMAGE_HOST + "/data/product-images/../../secrets.webp",
-            ),
-        )
+    @Test fun theLetterIsTheBrandsAndNeverABarcode() {
+        assertEquals("أب", ProductImageLogic.brandInitials("أبو عوف", "بريتزل كاتشب أبو عوف 240-250 جم"))
+        assertEquals("Bo", ProductImageLogic.brandInitials("Bonjorno", "بونجورنو كابتشينو بندق 14 جم"))
+        // No usable brand: the product name's letters, if the name is a name.
+        assertEquals("بر", ProductImageLogic.brandInitials(null, "بريتزل كاتشب أبو عوف 240-250 جم"))
+        assertEquals("بر", ProductImageLogic.brandInitials("6225000128309", "بريتزل كاتشب أبو عوف 240-250 جم"))
+        // Both are codes: a question mark, never «62».
+        assertEquals("؟", ProductImageLogic.brandInitials("6225000128309", "6223001062769"))
+        assertEquals("؟", ProductImageLogic.brandInitials(null, "3316993OH"))
+        assertEquals("؟", ProductImageLogic.brandInitials("   ", null))
     }
 
     @Test fun everyShippedBrandLogoIsUsedAndEveryReferenceExists() {

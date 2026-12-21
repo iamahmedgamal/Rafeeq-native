@@ -81,23 +81,32 @@ object ProductImageLogic {
     }
 
     /**
-     * Load order for one product: bundled product photo, then the record's
-     * remote image, then the bundled brand mark. A candidate that fails to
-     * load falls through to the next, so a missing photo still ends at the
-     * mark, and a missing mark still ends at the placeholder letter.
+     * What the directory row shows, in order: the brand's official mark and nothing else (Muse, 21 Dec, answer 4:
+     * «لوجو رسمي أو حرف براند فقط»). The product photos that used to be tried first — bundled by barcode, the
+     * record's own image, a site-hosted logo — are gone from this list: a row is the brand's identity, and a photo
+     * could be anything, including a record whose only "image" was its barcode. Nothing here is invented: a row
+     * with no mark ends at the letter drawn by [brandInitials].
+     *
+     * [gtin] and the photo paths are kept in the signature so a caller does not have to know which sources are
+     * still drawn; they are deliberately unused.
      */
     fun candidates(gtin: String?, remote: String?, brandMark: String?): List<String> = listOfNotNull(
-        // The bundled brand mark first: the owner's decision (20 Dec) is that the directory shows the company's mark,
-        // not one product's photo, and a bundled mark is the one thing that also works with no network.
         bundledBrandLogoPath(remote),
-        // Bundled by barcode: it works with no network, and a missing file falls through to the next source
-        // instead of leaving a gap (main, 20 Dec: assets, then the site, then nothing).
-        bundledPackPhotoPath(remote),
-        bundledGtinPath(gtin),
-        bundledPhotoPath(remote),
-        remote?.takeIf { it.isNotBlank() },
         brandMark?.takeIf { it.isNotBlank() },
     ).distinct()
+
+    /**
+     * The letter a row shows when the brand has no bundled mark: the brand's first two letters, and only then the
+     * product name's. A code is never a letter source (Muse, 21 Dec, answer 4, and the review's «ممنوع رقم باركود
+     * كصورة»): a row whose brand and name are both numbers ends at the question mark, not at «62».
+     */
+    fun brandInitials(brand: String?, productName: String?): String {
+        val b = brand?.trim().orEmpty()
+        if (b.isNotEmpty() && !ProductLogic.isCodeLike(b) && b.none { it in '0'..'9' }) return initials(b)
+        val n = productName?.trim().orEmpty()
+        if (n.isNotEmpty() && !ProductLogic.isCodeLike(n)) return initials(n)
+        return "؟"
+    }
 
     /**
      * True when the artwork is light (white/pale) on transparency, so it

@@ -8,8 +8,12 @@ import org.junit.Test
  * screen says it the same way, and no barcode or supplier code is ever used as a name (Ahmed, 6 Dec).
  */
 class ProductTitleTest {
-    private fun product(name: String, brand: String? = "بونجورنو"): Product = Product(
-        id = "06221007038290", name = name, nameEn = "Bonjorno", gtin = "06221007038290",
+    private fun product(
+        name: String,
+        brand: String? = "بونجورنو",
+        nameEn: String? = "Bonjorno",
+    ): Product = Product(
+        id = "06221007038290", name = name, nameEn = nameEn, gtin = "06221007038290",
         brand = brand, parent = null, origin = null, manufacture = null, ownership = null,
         classification = "unknown", verdict = "unknown", campaign = null, reason = null,
         campaignSource = null, source = "https://world.openfoodfacts.org/product/6221007038290",
@@ -43,6 +47,40 @@ class ProductTitleTest {
     @Test fun aBarcodeInTheBrandFieldIsNotABrand() {
         // 6225000128309 stores its own barcode as the brand as well.
         assertEquals("منتج بدون اسم", ProductLogic.productTitle(product("6225000128309", brand = "6225000128309")))
+    }
+
+    @Test fun aSupplierItemNumberIsNotAName() {
+        // 6221007038290 carried «3316993OH» — a supplier's item number — in both the name and the English name
+        // field, and it was printed as the product (review, 21 Dec).
+        assertEquals("منتج بدون اسم — بونجورنو", ProductLogic.productTitle(product("3316993OH")))
+        assertEquals(true, ProductLogic.isCodeLike("3316993OH"))
+    }
+
+    @Test fun shortBrandMarksThatCarryADigitAreStillNames() {
+        // A digit inside a short mark is part of the brand, not evidence of a code.
+        for (name in listOf("V8", "7up", "u5", "V7")) {
+            assertEquals(name, ProductLogic.productTitle(product(name)))
+            assertEquals(false, ProductLogic.isCodeLike(name))
+        }
+    }
+
+    @Test fun theLatinLineNeverPrintsACode() {
+        val arabic = "بونجورنو كابتشينو بندق 14 جم"
+        assertEquals(null, ProductLogic.latinName(product(arabic, nameEn = "3316993OH")))
+        assertEquals(null, ProductLogic.latinName(product(arabic, nameEn = "6221007038290")))
+        assertEquals(null, ProductLogic.latinName(product(arabic, nameEn = null)))
+        assertEquals(null, ProductLogic.latinName(product(arabic, nameEn = "   ")))
+    }
+
+    @Test fun theLatinLineIsThePublishedEnglishName() {
+        assertEquals(
+            "Bonjorno Café Cappuccino Hazelnut 14g",
+            ProductLogic.latinName(product("بونجورنو كابتشينو بندق 14 جم", nameEn = "Bonjorno Café Cappuccino Hazelnut 14g")),
+        )
+    }
+
+    @Test fun theLatinLineNeverRepeatsTheArabicLine() {
+        assertEquals(null, ProductLogic.latinName(product("سودانية", nameEn = "سودانية")))
     }
 
     @Test fun arabicIndicDigitsInTheNameStillComeOutLatin() {

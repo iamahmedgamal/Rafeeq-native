@@ -42,10 +42,12 @@ import java.net.HttpURLConnection
 import java.net.URL
 
 /**
- * The product's own image from its record ([Product.imageUrl] — the data's
- * `imageUrl`/`logo`, never invented) first; the bundled brand mark only when
- * the record carries no usable photo; otherwise a clean placeholder: the calm
- * wash with the product's first letter. No image library ships in the app, so
+ * The brand's own mark, and nothing else (Muse, 21 Dec, answer 4: «لوجو رسمي أو حرف براند فقط»): the bundled mark
+ * from the record's `logo`/`imageUrl` path when it carries one, otherwise the calm wash with the brand's first two
+ * letters. Product photos are no longer tried — a row is the brand's identity, and one record's only "image" was
+ * its own barcode. A code is never a letter source ([ProductImageLogic.brandInitials]).
+ *
+ * No image library ships in the app, so
  * this is a small loader: https only, sampled decode, memory cache, and a
  * failed or absent image simply stays the placeholder — never a broken-image
  * glyph. Only visible rows load (the directory is a LazyColumn).
@@ -118,7 +120,7 @@ fun ProductImage(product: Product, size: Dp = 56.dp) {
             )
         } else {
             Text(
-                ProductImageLogic.initials(ProductLogic.displayName(product.name)),
+                ProductImageLogic.brandInitials(product.brand, ProductLogic.displayName(product.name)),
                 fontSize = (size.value * 0.42f).sp, fontWeight = FontWeight.Bold,
                 color = p.actionSoftText,
             )

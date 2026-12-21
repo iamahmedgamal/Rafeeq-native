@@ -1,6 +1,7 @@
 package eg.rafeeq.trains
 
 import java.time.OffsetDateTime
+import java.util.Locale
 import java.time.ZonedDateTime
 import java.time.ZoneId
 
@@ -24,7 +25,9 @@ object TrainClock {
             time.hour < 12 -> if (english) "AM" else "ص"
             else -> if (english) "PM" else "م"
         }
-        return "%d:%02d %s".format(hour12, time.minute, marker)
+        // Locale.US, not the phone's: under an Arabic device locale the formatter writes ٩:٥٥ and the screen would
+        // break Ahmed's rule that every digit in the app is Western (review, 21 Dec, on the same line as the marker).
+        return String.format(Locale.US, "%d:%02d %s", hour12, time.minute, marker)
     }
 
     /** An ISO stamp with an offset, read in Cairo wall-clock. «—» when the value cannot be parsed. */
