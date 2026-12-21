@@ -2,8 +2,8 @@ package eg.rafeeq.app.schools.ui
 
 /** src/data/schoolFlows.js (2.10.53), verbatim. Flows drive the wizard's checklist. */
 object SchoolsFlows {
-    data class Doc(val label: String, val serviceId: String?)
-    data class Flow(val id: String, val label: String, val age: String, val steps: List<String>, val docs: List<Doc>)
+    data class Doc(val label: String, val serviceId: String?, val classification: String = "document", val contentSource: eg.rafeeq.app.datapacks.ContentSource? = null)
+    data class Flow(val id: String, val label: String, val age: String, val steps: List<String>, val docs: List<Doc>, val contentSource: eg.rafeeq.app.datapacks.ContentSource? = null)
     data class Portal(val name: String, val url: String)
 
     val all: List<Flow> = listOf(

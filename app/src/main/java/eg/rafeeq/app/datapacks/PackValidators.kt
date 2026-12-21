@@ -15,6 +15,7 @@ object PackValidators {
     fun isValid(packId: String, json: JSONObject): Boolean = when (packId) {
         // Section flags / points / redeem catalog: same validation the
         // dashboard publish endpoint must run server-side.
+        "appContent" -> AppContent.parse(json.toString()) != null
         "remote-config" -> remoteConfig(json) != null
         "prayerCard" -> eg.rafeeq.app.widget.PrayerCardBackground.isValidPack(json)
         "cardTemplates" -> eg.rafeeq.app.cards.PublishedDailyCards.isValidPack(json)

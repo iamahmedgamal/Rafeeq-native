@@ -21,3 +21,17 @@ Companion branch: `iamahmedgamal/Rafeeq:finish-2026-12-21`. All delivered code i
 - English follow-up: restored previously reviewed dictionary keys and routed raw goal, inbox, emergency, share-card and SuperJet UI text through existing dictionaries. Targeted literal-key comparison passed; complete scanner and device dynamic-expression verification pending.
 
 - Sync safety: an edit no longer cancels an already-claimed upload batch. Timer generations reject stale claims and a mutex serializes queued/full passes. Added regression test with a suspended upload and second edit; Android execution pending. Local instant durable persistence is still not verified; cloud coalescing retained to avoid excess reads/writes.
+
+
+## Final-round correction — native appContent (21 Dec 2026)
+
+| Scope | Status |
+|---|---|
+| Registry/manifest/document installation | Implemented: appContent registered as a document pack, validated before an atomic pointer flip, installed changes observed by Compose; one initial refresh on upgraded installations. Existing refresh cadence otherwise unchanged. |
+| Six kinds | Implemented: variants, variantLogistics, schoolFlow, schoolDocument, emergencyNumbers, metroSubscription. All use the installed document over the existing base records; absent fields stay intact. Published unverified fees cannot fall back to an unrelated base fee. Emergency dialing identity stays immutable. |
+| Dashboard-to-app proof | Blocked: no Android SDK/emulator or local Gradle available; no production write permitted. Added reader regression tests; static school identity parity verified for all 15 base documents. CI build-check enabled on this branch; results pending. No simulated screenshots. |
+| Remaining appContent types | Blocked by explicitly narrowed six-type scope: schoolGuide (no matching native reader), schoolDocumentCreate, visaCreate and subsequent visa kinds, metroLine/metroStation, all other kinds; no new data or screens. |
+| 38 × 128 editor audit | Paused per correction until the native reader is proven on device. |
+| English | Native static gate passed: 2777 lookup sites, zero missing/raw/review; 265 dynamic expressions remain unverified at runtime. |
+| Remaining filler, website, dashboard redesign, persistence kill tests, vault, release and post-install dialog | Paused per correction; no claims of completion. |
+| Main, release, signing, Google config, transport/product/school dataset files | Untouched. |

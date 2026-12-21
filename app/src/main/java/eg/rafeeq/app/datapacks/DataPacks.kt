@@ -29,6 +29,8 @@ object DataPacks {
     /** Every dataset the dashboard may version. Mushaf pages are NOT a pack: they ship in the APK. */
     val REGISTRY: List<Pack> = listOf(
         Pack("services", "data/services.json"),
+        // Partial content overlay; the floor is each screen’s bundled record, never a replacement catalogue.
+        Pack("appContent", null),
         Pack("offices", "data/offices.json"),
         Pack("schools", "data/schools.json"),
         // Remote-control contract (config/RemoteConfig.kt): no bundled asset —
@@ -85,7 +87,7 @@ object DataPacks {
         // profileAssets and customAvatars were named here and are NOT in the live manifest (checked 19 Dec:
         // appContent, prayerCard, brandReference, services, cardTemplates, transitData), so the app was waiting for
         // two publishes that never come while dropping the two that do. They are out of the set.
-        "services", "transitData", "officesData",
+        "services", "transitData", "officesData", "appContent",
     )
 
     // Server contract (server/_packs.js VERSION): 16–64 hex chars; published
@@ -198,6 +200,7 @@ object DataPacks {
             // The flip itself: one atomic rename over the old pointer, so
             // the last-good version stays readable until the new one is live.
             check(renameOver(pointerTemp, pointer(context, id))) { "pointer rename failed" }
+            if (id == "appContent") AppContentStore.installed()
             // Keep current + previous for rollback; prune older hash files so
             // years of publishes cannot accumulate in the pack folder.
             directory.listFiles()?.forEach { file ->

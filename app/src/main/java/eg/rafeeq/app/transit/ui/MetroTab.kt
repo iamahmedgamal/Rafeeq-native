@@ -57,6 +57,8 @@ private const val RECENT_KEY = "rfq_metro_recent"
 
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable fun MetroTab(repo: TransitRepo, store: KeyValueStore, line4Enabled: Boolean = false) {
+    val content = eg.rafeeq.app.datapacks.AppContentStore.current()
+    val subscriptions = remember(repo, content) { eg.rafeeq.app.datapacks.AppContentReaders.metroSubscriptions(repo.subscriptions, content) }
     var includeLine4 by rememberSaveable { mutableStateOf(line4Enabled) }
     var panel by rememberSaveable { mutableStateOf<String?>(null) }
     var paxReg by rememberSaveable { mutableStateOf(1) }; var paxSen by rememberSaveable { mutableStateOf(0) }; var paxDis by rememberSaveable { mutableStateOf(0) }
@@ -179,12 +181,13 @@ private const val RECENT_KEY = "rfq_metro_recent"
         if (panel == "subs") RfCard {
             Bold(TransitServicesChrome.tr("اشتراكات المترو وقطار العاصمة الرسمية (شهري / ربع سنوي / سنوي)"), 12)
             SmallButton(TransitServicesChrome.tr("دليل الاشتراكات PDF ↗"), { uri.openUri("https://files2.mobilitycairo.com/s3fs-public/documents/V2024.05.14%20V1_%20Subscription%20Guide%20.pdf") })
-            if (repo.subscriptions.isEmpty()) Muted(TransitServicesChrome.tr("أسعار الباقات مش محفوظة على الجهاز — الأرقام الرسمية في دليل الاشتراكات فوق."))
-            repo.subscriptions.forEach { g -> Inner {
+            if (subscriptions.isEmpty()) Muted(TransitServicesChrome.tr("أسعار الباقات مش محفوظة على الجهاز — الأرقام الرسمية في دليل الاشتراكات فوق."))
+            subscriptions.forEach { g -> Inner {
                 Bold(T.strOr(g["group"]), 12)
                 T.jmaps(g["items"]).forEach { it2 ->
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) { Body(T.strOr(it2["label"]), 12, modifier = Modifier.weight(1f)); Bold(T.strOr(it2["price"]), 12) }
                     if (T.truthy(it2["note"])) Muted(T.strOr(it2["note"]))
+                    (it2["appContentSource"] as? eg.rafeeq.app.datapacks.ContentSource)?.let { eg.rafeeq.app.datapacks.ContentAttribution(it) }
                 }
             } }
         }

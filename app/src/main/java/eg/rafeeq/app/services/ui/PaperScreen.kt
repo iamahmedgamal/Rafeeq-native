@@ -52,7 +52,8 @@ import eg.rafeeq.app.ui.theme.goldText
 @Composable
 fun PaperGuideScreen(service: GovernmentService, caseId: String?, index: Int, catalog: List<GovernmentService>, nav: Nav) {
     val p = LocalRafeeq.current
-    val variant = caseId?.let { ServiceCaseFlows.variantFor(service.id, it) }
+    val content = eg.rafeeq.app.datapacks.AppContentStore.current()
+    val variant = caseId?.let { ServiceCaseFlows.variantFor(service.id, it, content) }
     val docs = if (variant != null && variant.docs.isNotEmpty()) variant.docs else service.documents
     val paper = docs.getOrNull(index)
     ScreenScaffold(TransitServicesChrome.tr("إزاي أطلع الورقة؟"), nav) {

@@ -373,6 +373,7 @@ internal fun ServiceListCard(service: GovernmentService, reminder: (@Composable 
 private fun ServiceDetail(service: GovernmentService, services: AppServices, nav: Nav) {
     val p = LocalRafeeq.current
     val context2 = androidx.compose.ui.platform.LocalContext.current
+    val content = eg.rafeeq.app.datapacks.AppContentStore.current()
     LaunchedEffect(service.id) { saveRecent(services, service.id) }
     // Item 19 (2026-12-09): case first, then type, then checklist. The docs/steps/fees stay hidden until
     // a case is picked; a case with a `goto` navigates to its target service instead.
@@ -380,7 +381,7 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
     var caseId by rememberSaveable(service.id) { mutableStateOf(loadChecklistCases(services)[service.id]) }
     var typeIdx by rememberSaveable(service.id) { mutableStateOf(0) }
     val pickedCase = flow?.cases?.firstOrNull { it.id == caseId }
-    val variant = pickedCase?.variantId?.let { ServiceCaseFlows.variantFor(service.id, it) }
+    val variant = pickedCase?.variantId?.let { ServiceCaseFlows.variantFor(service.id, it, content) }
     val casePicked = flow == null || pickedCase != null
     val docs = if (variant != null && variant.docs.isNotEmpty()) variant.docs else service.documents
     val steps = if (variant != null && variant.steps.isNotEmpty()) variant.steps else service.steps
@@ -393,7 +394,7 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
     // thrown away. For the web's stricter rule (a case's rows always win) change the condition to
     // caseFees.isNotEmpty().
     val caseFees = variant?.fees.orEmpty()
-    val feeRows = if (caseFees.any { it.price != null }) caseFees else service.fees
+    val feeRows = if (variant?.publishedFees == true || caseFees.any { it.price != null }) caseFees else service.fees
     // A case that publishes no fee at all says who sets it instead of borrowing the service
     // tariff (the under-15 passport must not print the adult 705).
     val feeUnpublished = variant?.feeUnpublished == true
@@ -407,6 +408,8 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
                     Text(service.name, fontSize = RafeeqType.heading, lineHeight = RafeeqType.lineHeight(RafeeqType.heading), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                     Spacer(Modifier.height(RafeeqSpacing.sm))
                     Text((variant?.online?.takeIf { it.isNotBlank() } ?: service.online).ifBlank { TransitServicesChrome.tr("راجع الجهة الرسمية لمعرفة طريقة التقديم.") }, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body))
+                    variant?.duration?.let { Text(TransitServicesChrome.tr("المدة: {duration}", mapOf("duration" to it)), fontSize = RafeeqType.caption) }
+                    variant?.contentSources?.forEach { eg.rafeeq.app.datapacks.ContentAttribution(it) }
                     Row(horizontalArrangement = Arrangement.spacedBy(FusionTokens.gap)) {
                         if (service.phone.isNotBlank()) RfButton(TransitServicesChrome.tr("اتصل"), onClick = {
                             runCatching {
@@ -451,8 +454,8 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
                     ArabicSourceLabel("تفاصيل الحالة — المصدر بالعربية")
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
                         flow.cases.forEach { c ->
-                            RfChip(TransitServicesChrome.tr(c.label), selected = c.id == caseId, onClick = {
-                                val v = c.variantId?.let { ServiceCaseFlows.variantFor(service.id, it) }
+                            RfChip(TransitServicesChrome.tr(c.variantId?.let { ServiceCaseFlows.variantFor(service.id, it, content) }?.takeIf { it.publishedName }?.name ?: c.label), selected = c.id == caseId, onClick = {
+                                val v = c.variantId?.let { ServiceCaseFlows.variantFor(service.id, it, content) }
                                 if (v?.goto != null) nav.push("service:${v.goto}")
                                 else { caseId = c.id; typeIdx = 0; saveChecklistCase(services, service.id, c.id) }
                             })
@@ -773,13 +776,14 @@ private fun ChecklistCard(
     onToggleDoc: (String, Boolean) -> Unit,
     onSelectCase: (String) -> Unit,
 ) {
+    val content = eg.rafeeq.app.datapacks.AppContentStore.current()
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
     // The detail page's own resolution, reused exactly: a picked case's
     // variant lists win, empty variant lists inherit the service record's.
     val flow = ServiceCaseFlows.flowFor(service.id)
     val pickedCase = flow?.cases?.firstOrNull { it.id == caseId }
-    val variant = pickedCase?.variantId?.let { ServiceCaseFlows.variantFor(service.id, it) }
+    val variant = pickedCase?.variantId?.let { ServiceCaseFlows.variantFor(service.id, it, content) }
     val caseReady = flow == null || pickedCase != null
     val noticeOnly = pickedCase != null && pickedCase.notice != null && pickedCase.hideDocs
     val docs = if (caseReady && !noticeOnly) {
@@ -855,14 +859,15 @@ private fun ChecklistCard(
                     ArabicSourceLabel("تفاصيل الحالة — المصدر بالعربية")
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
                         flow.cases.forEach { c ->
-                            RfChip(TransitServicesChrome.tr(c.label), selected = c.id == caseId, onClick = {
-                                val v = c.variantId?.let { ServiceCaseFlows.variantFor(service.id, it) }
+                            RfChip(TransitServicesChrome.tr(c.variantId?.let { ServiceCaseFlows.variantFor(service.id, it, content) }?.takeIf { it.publishedName }?.name ?: c.label), selected = c.id == caseId, onClick = {
+                                val v = c.variantId?.let { ServiceCaseFlows.variantFor(service.id, it, content) }
                                 if (v?.goto != null) nav.push("service:${v.goto}")
                                 else onSelectCase(c.id)
                             })
                         }
                     }
                 }
+                variant?.contentSources?.forEach { eg.rafeeq.app.datapacks.ContentAttribution(it) }
                 if (noticeOnly) {
                     ArabicSourceLabel("التنبيه — المصدر بالعربية")
                     androidx.compose.runtime.CompositionLocalProvider(

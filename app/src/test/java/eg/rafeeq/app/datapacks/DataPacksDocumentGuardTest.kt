@@ -26,7 +26,7 @@ class DataPacksDocumentGuardTest {
         // away. The rule this test exists for is unchanged: a document pack must be registered, and its loader must
         // read the installed document with a real floor under it.
         assertEquals(
-            setOf("prayerCard", "cardTemplates", "services", "transitData", "officesData"),
+            setOf("prayerCard", "cardTemplates", "services", "transitData", "officesData", "appContent"),
             DataPacks.DOCUMENT_PACK_IDS,
         )
         for (id in DataPacks.DOCUMENT_PACK_IDS) {
@@ -35,7 +35,7 @@ class DataPacksDocumentGuardTest {
         }
         // Packs that ship no bundled copy keep code as their floor; the two data packs fall back to the asset the
         // APK carries, which is what makes a publish an update rather than a replacement with nothing behind it.
-        for (id in listOf("prayerCard", "cardTemplates")) {
+        for (id in listOf("prayerCard", "cardTemplates", "appContent")) {
             assertEquals("$id ships no bundled copy", null, DataPacks.pack(id)!!.bundledAsset)
         }
         for (id in listOf("services", "transitData", "officesData")) {
