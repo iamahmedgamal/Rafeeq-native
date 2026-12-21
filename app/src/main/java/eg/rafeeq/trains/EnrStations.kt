@@ -233,4 +233,6 @@ object EnrStations {
     )
 
     fun classAr(code: String): String = CLASS_AR[code] ?: code
+
+    fun classAr(row: TrainClassAvailability): String = row.sourceClassAr?.takeIf { it.isNotBlank() } ?: classAr(row.code)
 }

@@ -102,11 +102,18 @@ internal val TRANSIT_SUBS = TRANSIT_MAIN_SUBS + TRANSIT_SECONDARY_SUBS
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         row.forEach { (k, l) ->
                             Box(Modifier.weight(1f)) {
-                                TChip(
+                                TChipWithIcon(
                                     TransitServicesChrome.tr(l),
                                     sub == k,
-                                    Modifier.fillMaxWidth().height(48.dp),
-                                    maxLines = 2
+                                    Modifier.fillMaxWidth().height(72.dp),
+                                    maxLines = 2,
+                                    iconRes = when (k) {
+                                        "metro" -> R.drawable.ic_transport_metro
+                                        "trains" -> R.drawable.ic_transport_train
+                                        "lrt", "monorail" -> R.drawable.ic_transport_lrt
+                                        "buses", "intercity", "brt", "stands" -> R.drawable.ic_transport_bus
+                                        else -> null
+                                    }
                                 ) { sub = k }
                             }
                         }

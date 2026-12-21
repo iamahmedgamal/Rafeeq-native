@@ -218,7 +218,7 @@ fun CommunityTransitCard(
 
         if (showForm) RfCard {
             Text(TransitServicesChrome.tr(TransitCommunity.STEP1), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = ink)
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp), contentPadding = PaddingValues(horizontal = 2.dp)) {
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(horizontal = 2.dp)) {
                 items(TransitCommunity.SUGGESTABLE_MODES) { m ->
                     RfChip(TransitServicesChrome.tr(m.labelAr), mode == m.id) { mode = m.id; provider = ""; serviceClass = "" }
                 }
@@ -244,8 +244,8 @@ fun CommunityTransitCard(
             Field(destination, { destination = it }, TransitServicesChrome.tr(TransitCommunity.TO_HINT))
             Text(TransitServicesChrome.tr(TransitCommunity.QUICK_PICK), fontSize = RafeeqType.caption, color = mutedColor())
             androidx.compose.foundation.layout.FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 suggestions.take(8).forEach { place ->
                     RfChip(TransitServicesChrome.tr(place), origin == place || destination == place) {
@@ -269,7 +269,7 @@ fun CommunityTransitCard(
         // app's success colour on the screen where something just went wrong.
         if (error.isNotEmpty()) Row(
             Modifier.fillMaxWidth().padding(vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Text(TransitServicesChrome.tr(error), fontSize = RafeeqType.caption, color = pal.warningTime, modifier = Modifier.weight(1f, fill = false))
             Text(
@@ -279,7 +279,7 @@ fun CommunityTransitCard(
             )
         }
 
-        if (routes.isNotEmpty()) LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp), contentPadding = PaddingValues(horizontal = 2.dp)) {
+        if (routes.isNotEmpty()) LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(horizontal = 2.dp)) {
             item { RfChip(TransitServicesChrome.tr(TransitCommunity.FILTER_ALL), modeFilter == "all") { modeFilter = "all" } }
             items(TransitCommunity.SUGGESTABLE_MODES) { m -> RfChip(TransitServicesChrome.tr(m.labelAr), modeFilter == m.id) { modeFilter = m.id } }
         }

@@ -277,7 +277,7 @@ private fun ZoomableMetroMap(modifier: Modifier = Modifier, marked: String? = nu
 /** Preview card inside the metro tab: the map itself, tappable to open full-screen. */
 @Composable
 internal fun MetroMapPreview(onOpen: () -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Bold(TransitServicesChrome.tr("خريطة المترو"), 12)
         Box(
             Modifier.fillMaxWidth().height(320.dp)

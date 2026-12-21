@@ -85,8 +85,11 @@ class MushafReaderColorsTest {
     @Test
     fun transportTilesKeepBreathingPadding() {
         val ui = source("eg/rafeeq/app/transit/ui/TransitUi.kt")
-        // Grid tiles wrap to two lines and take 6dp sides; single-line chips keep 16dp.
-        assertTrue("TChip sides must stay 16dp", ui.contains("horizontal = if (maxLines > 1) 6.dp else 16.dp"))
+        // Grid tiles wrap to two lines and, since 21 Dec, also carry a 24dp icon above the label: their sides went
+        // 6dp -> 8dp with that icon, and the tile is 72dp tall so the icon and two lines fit. The single-line chip
+        // keeps the 16dp Ahmed asked for («الخط زنق في البلاطة» was the single-line label against the pill edge),
+        // so the guard now reads the icon tile's value and still refuses anything tighter on the one-line chip.
+        assertTrue("TChip sides must stay 16dp on the single-line chip", ui.contains("horizontal = if (maxLines > 1) 8.dp else 16.dp"))
         // Muse, 2026-12-17: the chip is a 48dp touch target; it was 44. The 16dp sides stay.
         assertTrue("TChip must keep a 48dp minimum height", ui.contains("heightIn(min = 48.dp)"))
         val metro = source("eg/rafeeq/app/transit/ui/MetroTab.kt")

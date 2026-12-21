@@ -53,7 +53,7 @@ fun LiveSeatsBoardSection(
         // to book.
         val openBooking = rememberBookingAction(LocalUriHandler.current)
         RfCard {
-            Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 MutedText(titleAr, size = 14)
                 MutedText(loadingAr ?: TransitServicesChrome.tr("جارٍ قراءة المقاعد…"))
                 if (!bookingUrl.isNullOrBlank()) {

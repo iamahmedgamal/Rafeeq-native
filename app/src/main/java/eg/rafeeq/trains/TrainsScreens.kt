@@ -266,7 +266,13 @@ fun TrainsScreen(
     }
     if (filterOpen) {
         TrainFilterSheet(
-            classes = classes, selectedClass = selectedClass, onSelectClass = { viewModel.setClassFilter(it) },
+            // The provider's own Arabic class label, per class code seen on this board: the sheet names the class the
+            // way the booking reply names it instead of a table written here (the source is the only authority on
+            // what a class is called, and it is Arabic already).
+            classes = classes,
+            classNames = (state as? TrainsUiState.Live)?.board?.onSale.orEmpty()
+                .flatMap { it.classes }.associate { it.code to EnrStations.classAr(it) },
+            selectedClass = selectedClass, onSelectClass = { viewModel.setClassFilter(it) },
             availableOnly = availableOnly, onAvailable = { viewModel.setAvailableOnly(it) },
             afterMinutes = afterMinutes, onAfter = { departAfter = it ?: -1 },
             dayPart = dayPart, onDayPart = { dayPartKey = it?.key ?: "" },
@@ -1085,7 +1091,7 @@ fun StationPickerRow(label: String, station: EnrStation?, onPick: (EnrStation) -
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
 private fun TrainFilterSheet(
-    classes: List<String>, selectedClass: String, onSelectClass: (String) -> Unit,
+    classes: List<String>, classNames: Map<String, String>, selectedClass: String, onSelectClass: (String) -> Unit,
     availableOnly: Boolean, onAvailable: (Boolean) -> Unit,
     afterMinutes: Int?, onAfter: (Int?) -> Unit,
     dayPart: DayPart?, onDayPart: (DayPart?) -> Unit,
@@ -1107,7 +1113,14 @@ private fun TrainFilterSheet(
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 RfChip(text = if (english) "All" else "الكل", selected = selectedClass.isEmpty(), onClick = { onSelectClass("") })
                 classes.distinct().forEach { code ->
-                    RfChip(text = TransitServicesChrome.tr(EnrStations.classAr(code)), selected = selectedClass == code, onClick = { onSelectClass(code) })
+                    // Arabic screen: the reply's own label when this code was seen with one. English screen: the
+                    // dictionary's name for the code, because a provider string is Arabic and would sit untranslated
+                    // in a Latin sheet.
+                    RfChip(
+                        text = if (Strings.lang == "en") TransitServicesChrome.tr(EnrStations.classAr(code))
+                        else classNames[code] ?: EnrStations.classAr(code),
+                        selected = selectedClass == code, onClick = { onSelectClass(code) },
+                    )
                 }
             }
             Text(if (english) "Departure time" else "وقت القيام", fontWeight = FontWeight.Bold)
@@ -1391,9 +1404,20 @@ fun TrainCard(train: Train, viewModel: TrainsViewModel, selectedClass: String = 
                         }
                         matching.forEach { row ->
                             Text(
-                                "${TransitServicesChrome.tr(EnrStations.classAr(row.code))}: ${classSeatAr(row)}",
+                                "${TransitServicesChrome.tr(EnrStations.classAr(row))}: ${classSeatAr(row)}",
                                 fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold,
                             )
+                            // Per-coach seats only when the reply actually carried them AND they add up to the
+                            // train's own remaining count: a breakdown that does not sum is not this train's, and
+                            // printing it would invent seats. Never from a stale reading.
+                            if (!SeatReading.isStale(answer.readAt, Instant.now())) {
+                                row.coachAvailableSeats?.takeIf { it.isNotEmpty() && it.sum() == row.seatsRemaining }?.let { coaches ->
+                                    MutedText(
+                                        (if (Strings.lang == "en") "Available seats per reported coach: " else "المقاعد المتاحة لكل عربة في الرد: ") +
+                                            coaches.joinToString(" · ")
+                                    )
+                                }
+                            }
                         }
                         // The reading is a moment, not a fact: the count is stamped with the clock it was
                         // taken at, in Cairo time, so a person can see how old the answer is (main, 20 Dec —

@@ -313,7 +313,10 @@ class EnrApi(private val http: EnrHttp = UrlConnectionEnrHttp()) {
             val name = coach.optJSONObject("coachClass")?.optString("shortName") ?: return null
             val seats = nonNegativeInt(coach.optJSONObject("params")?.optLenient("seatCount")) ?: return null
             sum += seats
-            val row = byClass[name] ?: TrainClassAvailability(name, 0, null, soldOut)
+            val sourceClass = coach.optJSONObject("coachClass")?.optJSONObject("localizationMap")
+                ?.optString("ar")?.trim()?.takeIf { it.isNotBlank() && it != "null" }
+            val row = byClass[name] ?: TrainClassAvailability(name, 0, null, soldOut,
+                sourceClassAr = sourceClass, coachAvailableSeats = emptyList())
             val fare = row.fareEgp ?: run {
                 val raw = enrDigits(
                     route.optJSONObject("classesCostMap")
@@ -322,7 +325,9 @@ class EnrApi(private val http: EnrHttp = UrlConnectionEnrHttp()) {
                 )
                 (raw as? Number)?.toLong()?.takeIf { it >= 0 }?.let { it / 100.0 }
             }
-            byClass[name] = row.copy(seatsRemaining = row.seatsRemaining + seats, fareEgp = fare)
+            byClass[name] = row.copy(seatsRemaining = row.seatsRemaining + seats, fareEgp = fare,
+                sourceClassAr = row.sourceClassAr ?: sourceClass,
+                coachAvailableSeats = row.coachAvailableSeats.orEmpty() + seats)
         }
         // ENR prints its own total: if our classes do not add up to it, neither can be printed.
         val printed = nonNegativeInt(step.optLenient("availableSeats"))
@@ -383,12 +388,17 @@ class EnrApi(private val http: EnrHttp = UrlConnectionEnrHttp()) {
             val name = coach.optJSONObject("coachClass")?.optString("shortName") ?: continue
             val seats = nonNegativeInt(coach.optJSONObject("params")?.optLenient("seatCount"))
                 ?: return SeatAvailability.Unknown(readAt, "bad seatCount")
-            val row = byClass[name] ?: TrainClassAvailability(name, 0, null, soldOut)
+            val sourceClass = coach.optJSONObject("coachClass")?.optJSONObject("localizationMap")
+                ?.optString("ar")?.trim()?.takeIf { it.isNotBlank() && it != "null" }
+            val row = byClass[name] ?: TrainClassAvailability(name, 0, null, soldOut,
+                sourceClassAr = sourceClass, coachAvailableSeats = emptyList())
             val fare = row.fareEgp ?: run {
                 val raw = enrDigits(costMap?.optLenient(coach.optJSONObject("coachClass")?.optString("id") ?: ""))
                 (raw as? Number)?.toLong()?.takeIf { it >= 0 }?.let { it / 100.0 }
             }
-            byClass[name] = row.copy(seatsRemaining = row.seatsRemaining + seats, fareEgp = fare)
+            byClass[name] = row.copy(seatsRemaining = row.seatsRemaining + seats, fareEgp = fare,
+                sourceClassAr = row.sourceClassAr ?: sourceClass,
+                coachAvailableSeats = row.coachAvailableSeats.orEmpty() + seats)
         }
         val classes = byClass.values.sortedByDescending { it.seatsRemaining }
         if (classes.isEmpty()) return SeatAvailability.Unknown(readAt, "no classes")

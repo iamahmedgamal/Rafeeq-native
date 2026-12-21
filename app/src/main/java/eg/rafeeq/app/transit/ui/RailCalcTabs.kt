@@ -88,7 +88,7 @@ internal fun logExpense(store: KeyValueStore, label: String, cost: Any?) {
             // with only «ه» of «مونوريل غرب النيل» showing and no
             // scroll cue at all (screenshot review 2026-12-18). Three
             // known lines never need a scroll row to hide one of them.
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 nets.forEach { n -> val id = n.s("id")
                     Box(Modifier.weight(1f)) {
                         TChip(
@@ -142,7 +142,7 @@ internal fun logExpense(store: KeyValueStore, label: String, cost: Any?) {
             }
             Row(
                 Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 SoftPill(TransitServicesChrome.tr("{n} {stations}", mapOf("n" to (st.size), "stations" to TransitServicesChrome.tr(eg.rafeeq.app.i18n.ArabicCount.stations(st.size)))))
