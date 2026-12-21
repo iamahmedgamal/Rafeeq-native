@@ -162,7 +162,7 @@ object GoldLoader {
         val raw = cache.read()
         val cached = GoldRates.read(raw, now)
         val ts = (raw?.opt("ts") as? Number)?.toDouble()?.toLong()
-        if (cached != null && ts != null && ts > 0 && ts <= now + FUTURE && now - ts < GoldRates.CACHE_TTL) {
+        if (cached != null && ts != null && ts > 0 && ts <= now + GoldRates.FUTURE && now - ts < GoldRates.CACHE_TTL) {
             return GoldResult(cached, true, false)
         }
         return try {
