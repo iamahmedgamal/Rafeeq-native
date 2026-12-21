@@ -91,7 +91,7 @@ import eg.rafeeq.app.i18n.LanesChrome
         val pressed by interaction.collectIsPressedAsState()
         val scale by animateFloatAsState(if (pressed) 0.985f else 1f, RafeeqMotion.spec(RafeeqMotion.PRESS), label = "rfcard-press")
         Surface(onClick = onClick, interactionSource = interaction,
-            modifier = modifier.fillMaxWidth().graphicsLayer { scaleX = scale.value; scaleY = scale.value },
+            modifier = modifier.fillMaxWidth().graphicsLayer { scaleX = scale; scaleY = scale },
             color = rafeeqCard(), border = border, shape = shape) { body() }
     } else {
         Surface(modifier = modifier.fillMaxWidth(), color = rafeeqCard(), border = border, shape = shape) { body() }
@@ -234,7 +234,7 @@ fun Modifier.fadeHorizontalEdges(state: androidx.compose.foundation.lazy.LazyLis
     val chipScale = pressScale(chipInteraction, pressedAt = 0.97f)
     // 48dp is the one chip height (the comment below still said 38dp from the old padding): the target
     // is the accessibility floor, and a caller can pass a weight without this fighting it.
-    Surface(onClick = onClick, enabled = enabled, interactionSource = chipInteraction, modifier = modifier.heightIn(min = 48.dp).graphicsLayer { scaleX = chipScale; scaleY = chipScale }.semantics(mergeDescendants = true) { this.selected = selected }, shape = RoundedCornerShape(50), color = animatedFill, border = BorderStroke(if (selected) 1.5.dp else 1.dp, edge)) {
+    Surface(onClick = onClick, enabled = enabled, interactionSource = chipInteraction, modifier = modifier.heightIn(min = 48.dp).graphicsLayer { scaleX = chipScale.value; scaleY = chipScale.value }.semantics(mergeDescendants = true) { this.selected = selected }, shape = RoundedCornerShape(50), color = animatedFill, border = BorderStroke(if (selected) 1.5.dp else 1.dp, edge)) {
         // One line, never wrapped: a chip that wraps inside a tight row turns into a circle and clips in RTL.
         // 16dp sides / 10dp top-bottom (38dp tall): at 12/6 the label sat
         // against the tile edge — the squeezed-tile complaint.
