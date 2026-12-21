@@ -532,8 +532,11 @@ fun TrainsScreen(
     // The line under the route says when the first train on THIS screen leaves — the timetable rows included, or
     // it says there is none only when the list really is empty (main, 21 Dec 2026: shot 70 said «مفيش قيام» over
     // eighteen timetable-only trains, because it read the on-sale list alone).
-    val nextDeparture = (shown + timetableShown)
-        .minByOrNull { departMinutesOfDay(it.departIso) ?: Int.MAX_VALUE }
+    // One truth on the screen: the header, the counter and the cards all read the same list — the trips a person
+    // can still take. A departed train never becomes the "nearest departure", and when nothing is left the header
+    // says that instead of pointing at a time that has gone (Muse, 21 Dec 2026).
+    val upcoming = (shown + timetableShown).filter { !hasDeparted(it) }
+    val nextDeparture = upcoming.minByOrNull { departMinutesOfDay(it.departIso) ?: Int.MAX_VALUE }
 
     Column(Modifier.fillMaxSize()) {
         TrainsTopBar(TransitServicesChrome.tr("القطارات"), onBack)
@@ -548,7 +551,11 @@ fun TrainsScreen(
                     toName = (to ?: board?.to)?.displayName() ?: "",
                     nextLine = nextDeparture?.let {
                         TransitServicesChrome.tr("أقرب قيام") + ": " + designTime(it.departIso)
-                    } ?: TransitServicesChrome.tr("مفيش قيام معروض في اليوم ده"),
+                    } ?: if (shown.isEmpty() && timetableShown.isEmpty()) {
+                        TransitServicesChrome.tr("مفيش قطارات على المسار ده في اليوم ده")
+                    } else {
+                        TransitServicesChrome.tr("مفيش قيام باقي في اليوم ده")
+                    },
                     calendarIcon = false,
                     onPickFrom = { pickSide = "from" },
                     onPickTo = { pickSide = "to" },
