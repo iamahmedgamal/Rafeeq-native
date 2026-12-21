@@ -27,12 +27,20 @@ private fun tr(ar: String) = TransitServicesChrome.tr(ar)
  * transit/TripPlanner.kt, mirrored by web src/utils/tripPlanner.js.
  */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
-@Composable fun TripPlannerTab(repo: TransitRepo) {
+@Composable fun TripPlannerTab(
+    repo: TransitRepo,
+    onSelectionChanged: ((String, String) -> Unit)? = null,
+) {
     // No city is written in this screen (Ahmed, 19 Dec: «جرجا» was an example, not the goal). Both ends start
     // EMPTY, so the screen never plans a trip nobody asked for, and the quick picks below come from the published
     // city table instead of a list typed into the code.
     var from by rememberSaveable { mutableStateOf("") }
     var to by rememberSaveable { mutableStateOf("") }
+
+    // المخطط بيفضل صاحب الاختيار؛ بيسلّمه للأب عشان البحث الموحّد يبدأ منه. مش نموذج تاني.
+    androidx.compose.runtime.SideEffect {
+        onSelectionChanged?.invoke(from, to)
+    }
     val quickPickContext = androidx.compose.ui.platform.LocalContext.current
     val quickPickCities = remember(quickPickContext) {
         eg.rafeeq.app.transit.bus.quickCities(eg.rafeeq.app.transit.bus.GovernoratePickData.load(quickPickContext).cityTable)
