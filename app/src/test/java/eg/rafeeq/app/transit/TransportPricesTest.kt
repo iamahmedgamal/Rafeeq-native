@@ -239,14 +239,16 @@ class TransportPricesTest {
     }
 
     @Test fun theTitleStatesTheSnapshotDay() {
-        assertEquals("أسعار قطارات ليوم 21/12/2026 (عينة)", TransportPrices.title("train", index.datesFor("train").travelDate))
+        // The day comes from the index, not from a literal: the train header moved to 22 December on 21 Dec 2026 and
+        // the written date went red while the title still printed its own day correctly.
+        assertEquals("أسعار قطارات ليوم ${ddmmyyyy(index.datesFor("train").travelDate)} (عينة)", TransportPrices.title("train", index.datesFor("train").travelDate))
         // The bus title prints whichever day the default rule lands on, so the format is pinned and the day is not.
         assertEquals("أسعار أتوبيسات جو باص وسوبر جيت ليوم ${ddmmyyyy(index.datesFor("bus").travelDate)} (عينة)", TransportPrices.title("bus", index.datesFor("bus").travelDate))
     }
 
     @Test fun theSampleNoteStatesTheDayAndWhatTheSampleMisses() {
         assertEquals(
-            "أقل سعر ظاهر لرحلات يوم 21/12/2026 فقط. مش سعر ثابت، وأيام تانية ممكن تفرق. " +
+            "أقل سعر ظاهر لرحلات يوم ${ddmmyyyy(index.datesFor("train").travelDate)} فقط. مش سعر ثابت، وأيام تانية ممكن تفرق. " +
                 "التغطية جزئية: القاهرة والإسكندرية لكل المحطات الأونلاين، وباقي الخطوط مش كلها.",
             TransportPrices.sampleNote("train", index.datesFor("train"))
         )
