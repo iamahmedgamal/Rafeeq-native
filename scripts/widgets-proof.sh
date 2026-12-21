@@ -2883,7 +2883,7 @@ sleep 6
 dump
 tap "القاهرة" || log "design: مفيش «القاهرة» في كارت المسار"
 sleep 8
-probe 72-trains-design-station 'دوّر على محطة' 40 || log "PROBE FAILED 72-trains-design-station: شيت المحطة مافتحش"
+probe 72-trains-design-station 'محطة القيام|أبوتشت' 40 || log "PROBE FAILED 72-trains-design-station: شيت المحطة مافتحش"
 adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 5
 dump
 tap "فلترة" || log "design: مفيش شيب «فلترة»"

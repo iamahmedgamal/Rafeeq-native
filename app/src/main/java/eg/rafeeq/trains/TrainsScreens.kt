@@ -323,7 +323,7 @@ fun TrainsScreen(
         DesignFilterSheet(
             dayLabel = TransitServicesChrome.tr("رحلات {day} · {date}", mapOf(
                 "day" to dayLabel,
-                "date" to eg.rafeeq.app.transit.DateFormat.travelDay(date, today),
+                "date" to eg.rafeeq.app.transit.DateFormat.travelDayShort(date),
             )),
             dayPart = dayPart,
             afterMinutes = afterMinutes,
@@ -409,7 +409,7 @@ fun TrainsScreen(
                         fromName = openTrain.from.displayName(),
                         toName = openTrain.to.displayName(),
                         nextLine = TransitServicesChrome.tr("جدول {date}", mapOf(
-                            "date" to eg.rafeeq.app.transit.DateFormat.travelDay(openTrain.date, today),
+                            "date" to eg.rafeeq.app.transit.DateFormat.travelDayShort(openTrain.date),
                         )) + (countText?.let { " · $it" } ?: ""),
                         calendarIcon = true,
                         onPickFrom = null,
