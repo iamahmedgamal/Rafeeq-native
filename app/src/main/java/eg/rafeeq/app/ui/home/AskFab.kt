@@ -4,7 +4,9 @@ import androidx.compose.ui.platform.LocalContext
 
 import eg.rafeeq.app.i18n.HomeProfileChrome
 
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -130,7 +132,7 @@ fun AskFab(scrollPx: Int, onClick: () -> Unit = {}, forceVisible: Boolean? = nul
     // A slow, quiet pulse so the button reads as alive (Ahmed, 22 Dec: نبض «اسأل رفيق»). Two rules hold it in
     // check: reduced motion means no movement at all (the project's rule), and the scale is small enough that
     // the button never grows over a row it was clear of.
-    val pulse by androidx.compose.animation.core.rememberInfiniteTransition(label = "askfab-pulse").animateFloat(
+    val pulse by rememberInfiniteTransition(label = "askfab-pulse").animateFloat(
         initialValue = 1f, targetValue = if (eg.rafeeq.app.ui.kit.RafeeqMotion.reduced()) 1f else 1.04f,
         animationSpec = androidx.compose.animation.core.infiniteRepeatable(
             androidx.compose.animation.core.tween(1800),
