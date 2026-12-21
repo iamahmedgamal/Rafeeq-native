@@ -52,10 +52,7 @@ class AlarmPlanTest {
         val root = sourceRoot()
         val offenders = root.walkTopDown()
             .filter { it.isFile && it.name.endsWith(".kt") }
-            .filter { f ->
-                val text = f.readText()
-                text.contains("setExactAndAllowWhileIdle") || text.contains("setAndAllowWhileIdle")
-            }
+            .filter { f -> f.readLines().any { it.isCall() } }
             .map { it.relativeTo(root).path }
             .sorted()
             .toList()
@@ -64,6 +61,16 @@ class AlarmPlanTest {
             listOf("eg/rafeeq/app/core/ExactAlarms.kt"),
             offenders,
         )
+    }
+
+    /**
+     * النداء نفسه مش ذكره في تعليق: `AdhanScheduler` و`MushafAutomations` بيشرحوا في تعليقاتهم إنهم
+     * بيمروا على AlarmPlan وبيذكروا اسم الدالة القديمة — السكان بيدوّر على نداء، مش على كلمة.
+     */
+    private fun String.isCall(): Boolean {
+        val line = trim()
+        if (line.startsWith("//") || line.startsWith("*") || line.startsWith("/*")) return false
+        return line.contains("setExactAndAllowWhileIdle(") || line.contains("setAndAllowWhileIdle(")
     }
 
     /** وحدة الاختبار بتشتغل من مجلد الموديول (app/)، أو من جذر المشروع. */
