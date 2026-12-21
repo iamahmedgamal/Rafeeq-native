@@ -295,9 +295,13 @@ private fun httpsOk(u: String) = u.startsWith("https://")
     // the published terminal layers, in the same row shape, so one card, one set of city chips and one search serve
     // both. A row the join could not place simply has no line count (GovernorateTerminals).
     // Parsed on IO, never on Main: the asset is 338 rows and its parse is not a frame's work.
-    val governorate by produceState(initialValue = emptyList<JMap>(), ctx) {
+    // Nullable initial value (21 Dec): an empty list meant "loading" and "nothing published" looked the
+    // same, so the screen said «no stand recorded» while the file was still being read.
+    val governorateState by produceState(initialValue = null as List<JMap>?, ctx) {
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { GovernorateTerminals.load(ctx) }
     }
+    val governorateLoading = governorateState == null
+    val governorate = governorateState ?: emptyList()
     val hubs = remember(repo, governorate) {
         repo.microbusHubs.mapIndexed { i, h -> Hubs.normalize(h, i) } +
             governorate.mapIndexed { i, h -> Hubs.normalize(h, 1000 + i) }
@@ -324,7 +328,9 @@ private fun httpsOk(u: String) = u.startsWith("https://")
             ) { cities.forEach { c -> TChip(TransitServicesChrome.tr(c), city == c) { city = c } } }
         }
     }
-    if (f.isEmpty()) RfCard {
+    if (f.isEmpty() && governorateLoading) RfCard {
+        eg.rafeeq.app.ui.kit.LoadingState(TransitServicesChrome.tr("بنجهّز المواقف…"))
+    } else if (f.isEmpty()) RfCard {
         // An empty governorate is a fact about what has been published, not about transport there. When the
         // data carries the reason, it is printed beside the emptiness (main, 19 Dec) - «صفر هنا معناه مفيش
         // مصدر منشور، مش مفيش مواصلات» - instead of leaving a zero to be read as "there are no buses".

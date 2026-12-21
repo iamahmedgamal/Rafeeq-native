@@ -40,7 +40,7 @@ data class WeatherNow(val city: String, val tempC: Int, val label: String, val s
  * Incomplete weather (blank city/label) is hidden, never a fake reading.
  */
 @Composable
-fun WeatherFxStrip(weather: WeatherNow?, usdRate: Double?, abroadActive: Boolean, usdStale: Boolean = false, usdUpdatedAt: Long? = null, onFx: () -> Unit = {}, onPlace: () -> Unit = {}) {
+fun WeatherFxStrip(weather: WeatherNow?, usdRate: Double?, abroadActive: Boolean, usdStale: Boolean = false, usdUpdatedAt: Long? = null, usdLoading: Boolean = false, onFx: () -> Unit = {}, onPlace: () -> Unit = {}) {
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
     val ink = if (dark) p.paper else p.ink
@@ -49,7 +49,7 @@ fun WeatherFxStrip(weather: WeatherNow?, usdRate: Double?, abroadActive: Boolean
     val city = entry?.city?.substringAfterLast('·')?.trim()?.takeIf { it.isNotBlank() }
     val english = Strings.lang == "en"
     val fxLabel = ExchangeDisplay.rateLabel(usdRate)
-    val rate = dollarLine(fxLabel, usdUpdatedAt)
+    val rate = dollarLine(fxLabel, usdUpdatedAt, usdLoading)
     val weatherCell: @Composable (Modifier) -> Unit = { cell ->
         if (entry != null && city != null) {
             Row(cell.heightIn(min = 48.dp).clip(RoundedCornerShape(8.dp)).clickable(onClick = onPlace),
@@ -96,8 +96,13 @@ fun WeatherFxStrip(weather: WeatherNow?, usdRate: Double?, abroadActive: Boolean
  * 96 hours, or with no rate at all, the strip says it is not published and stays visible.
  */
 @Composable
-private fun dollarLine(fxLabel: String, updatedAt: Long?): String {
-    if (fxLabel.isEmpty()) return HomeProfileChrome.tr("سعر الدولار مش منشور")
+private fun dollarLine(fxLabel: String, updatedAt: Long?, loading: Boolean = false): String {
+    // "Not published" while the request is still in flight was a lie (21 Dec): the strip now says it is
+    // loading, and only says "not published" once the load has finished without a rate.
+    if (fxLabel.isEmpty()) {
+        return if (loading) HomeProfileChrome.tr("بنجيب سعر الدولار…")
+        else HomeProfileChrome.tr("سعر الدولار مش منشور")
+    }
     val hours = updatedAt?.let { (System.currentTimeMillis() - it) / 3_600_000.0 }
     // Ahmed, 19 Dec: «أنا مش عايز أعرف آخر سعر، عايز أعرف الجنيه بكام دولار… حاجة مختصرة جدا ما لهاش أي تفسيرات، لو
     // حد داس عليها يظهر له كل الحاجات». One short chip: the rate and nothing else. The date and the words that
