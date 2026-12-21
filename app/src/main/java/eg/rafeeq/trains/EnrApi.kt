@@ -30,8 +30,8 @@ import java.time.format.DateTimeFormatter
  *   starts the day before because a train boarded after midnight belongs to the
  *   previous day's answer.
  * - GET https://obs.enr.gov.eg/api/v1/serviceTripPoints/obsStations — station names.
- * - Booking page (for the user, not the API):
- *   https://obs.enr.gov.eg/o-city/obs/enr/railway/en/booktickets
+ * - Booking page (for the user, not the API): the Arabic page, one source —
+ *   see [TrainsDesignLogic.RAILWAY_BOOKING].
  *
  * WARNING — undocumented API: ENR publishes no docs, no versioning promise and no
  * SLA for these endpoints. They work today; they can change shape or disappear
@@ -62,7 +62,15 @@ object EnrEndpoints {
     const val SEARCH = "https://obs.enr.gov.eg/api/v1/tickets/search"
     const val TIMETABLE = "https://obs.enr.gov.eg/api/v1/trainWorkOrders/timeTable"
     const val STATIONS = "https://obs.enr.gov.eg/api/v1/serviceTripPoints/obsStations"
-    const val BOOKING_PAGE = "https://obs.enr.gov.eg/o-city/obs/enr/railway/en/booktickets"
+    /**
+     * صفحة الحجز الرسمية — **مصدر واحد** (مراجعة ٢١ ديسمبر): كانت `/en/` هنا و`/ar/` في شاشة القطارات،
+     * فنفس الرحلة بتفتح صفحتين مختلفتين. الصفحة العربية هي اللي المستخدم بيشوفها في التطبيق.
+     */
+    /**
+     * صفحة الحجز الرسمية — **مصدر واحد** (مراجعة ٢١ ديسمبر): كانت `/en/` هنا و`/ar/` في شاشة القطارات،
+     * فنفس الرحلة بتفتح صفحتين مختلفتين. الصفحة العربية هي اللي المستخدم بيشوفها في التطبيق.
+     */
+    const val BOOKING_PAGE: String = "https://obs.enr.gov.eg/o-city/obs/enr/railway/ar/booktickets"
 
     /** The official booking page for one route + date. `trainNumber` must NOT be added — it breaks the page. */
     fun bookingLink(from: EnrStation, to: EnrStation, date: LocalDate): String {

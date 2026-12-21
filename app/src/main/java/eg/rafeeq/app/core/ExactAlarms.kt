@@ -37,18 +37,47 @@ object ExactAlarms {
  * One place that sets an alarm, so all four schedulers make the same decision instead of three making it and one
  * assuming it. Exact when the platform allows it, inexact otherwise, and never a silent throw.
  */
+/** النداءين اللي المنبه محتاجهم، من غير `AlarmManager` — عشان القرار يبقى قابل للاختبار. */
+interface AlarmSink {
+    /** May throw [SecurityException] when the exact-alarm grant was withdrawn. */
+    fun exact(atMillis: Long)
+    fun inexact(atMillis: Long)
+}
+
 object AlarmPlan {
+    /**
+     * القرار النقي (خطة الإثبات، ٢١ ديسمبر): لو الإذن موجود نجرب الدقيق، ولو رمى أو الإذن مش موجود
+     * بنحط غير دقيق — **المنبه لازم يتعمل في كل الحالات**. بيرجّع true بس لما اتحط دقيق.
+     */
+    fun set(sink: AlarmSink, granted: Boolean, atMillis: Long): Boolean {
+        if (granted) {
+            try {
+                sink.exact(atMillis)
+                return true
+            } catch (e: SecurityException) {
+                // The grant can be withdrawn between the check and the call; the alarm still has to exist.
+            }
+        }
+        return try {
+            sink.inexact(atMillis)
+            false
+        } catch (e: Exception) {
+            false
+        }
+    }
+
     /** Returns true when the alarm was set exactly. */
     fun set(ctx: Context, atMillis: Long, pi: PendingIntent): Boolean {
         val am = ctx.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return false
-        val exact = ExactAlarms.granted(ctx)
-        return try {
-            if (exact) am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, atMillis, pi)
-            else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, atMillis, pi)
-            exact
-        } catch (e: SecurityException) {
-            // The grant can be withdrawn between the check and the call; the alarm still has to exist.
-            try { am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, atMillis, pi); false } catch (e2: Exception) { false }
+        val sink = object : AlarmSink {
+            override fun exact(atMillis: Long) {
+                am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, atMillis, pi)
+            }
+
+            override fun inexact(atMillis: Long) {
+                am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, atMillis, pi)
+            }
         }
+        return set(sink, ExactAlarms.granted(ctx), atMillis)
     }
 }

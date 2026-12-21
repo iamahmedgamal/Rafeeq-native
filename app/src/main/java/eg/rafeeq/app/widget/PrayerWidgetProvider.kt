@@ -658,15 +658,9 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                 )
                 else -> minOf(now + STALE_RECHECK_MILLIS, midnight)
             }
-            try {
-                if (Build.VERSION.SDK_INT >= 31 && !alarms.canScheduleExactAlarms()) {
-                    alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending)
-                } else {
-                    alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending)
-                }
-            } catch (error: SecurityException) {
-                alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, at, pending)
-            }
+            // قرار واحد لكل المنبهات (مراجعة ٢١ ديسمبر): الويدجت كان بيعيد منطق Exact/inexact بإيده،
+            // فأحيانًا كان بيحط منبه غير دقيق بينما الأذان نفسه دقيق. AlarmPlan هو المصدر الوحيد.
+            eg.rafeeq.app.core.AlarmPlan.set(context, at, pending)
         }
 
         private fun nextMidnight(zone: TimeZone, now: Long): Long {
