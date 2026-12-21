@@ -205,6 +205,7 @@ jobs:
             sheets1) LIST=scripts/expected-sheets1.txt ;;
             sheets2) LIST=scripts/expected-sheets2.txt ;;
             mushaf1) LIST=scripts/expected-mushaf1.txt ;;
+            mushafaudio) LIST=scripts/expected-mushafaudio.txt ;;
             review4) LIST=scripts/expected-review4.txt ;;
             mushaf2) LIST=scripts/expected-mushaf2.txt ;;
             d1a) LIST=scripts/expected-d1a.txt ;;
