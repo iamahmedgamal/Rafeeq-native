@@ -11,7 +11,7 @@ plugins { id("com.android.application"); id("org.jetbrains.kotlin.android"); id(
 // The Play build is playVersionCode + 1 and must stay ahead of the site build, or someone who updated from the
 // store runs older code than someone who updated from the site — and neither of them can tell. 453 left Play at
 // 454 while the site was at 459 (main, 19 Dec).
-val playVersionCode = 464
+val playVersionCode = 465
 
 val googleServicesFile = file("google-services.json")
 val webClientId: String = if (googleServicesFile.exists()) {
@@ -88,7 +88,9 @@ android {
       // and the Play build stays one ahead (playVersionCode 461 -> 462).
       // 462 (main, 21 Dec): v2.12.0-build461 is published with versionCode 461, so a build from this head carried
       // the same number and would install over nothing. The site build takes 462 and the Play build 463.
-      versionCode = 464
+      // 465 (main, 22 Dec): the 22 Dec build carried 464, the same number as the APK already on the phone, so it
+      // was not an update. Every published build takes the next number; the Play flavour is playVersionCode + 1.
+      versionCode = 465
       buildConfigField("boolean", "PLAY_BUILD", "false")
     }
     create("play") {
