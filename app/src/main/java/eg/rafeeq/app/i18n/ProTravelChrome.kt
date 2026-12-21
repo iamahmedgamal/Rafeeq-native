@@ -11,6 +11,7 @@ package eg.rafeeq.app.i18n
  */
 object ProTravelChrome {
     val en: Map<String, String> = mapOf(
+        "السفر" to "Travel",
         // Gold in «سفر وفلوس» (Muse brief 464, main 22 Dec): the section is gold and currencies now, and every
         // number carries its source and its day. Keys are the Arabic source strings, as everywhere in this file.
         "ذهب وعملات" to "Gold and currencies",

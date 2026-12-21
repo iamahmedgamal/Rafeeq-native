@@ -176,8 +176,8 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
             val fraction = HomeTime.remaining(nowMs, state.previousAt?.toEpochMilli(), target)
             Spacer(Modifier.height(8.dp))
             if (fraction != null) {
-                // The shared bar: gold elapsed, Mint remaining — the same
-                // component and meaning as the worship screen.
+                // The shared bar: brand elapsed, a quiet line for the rest - the same component and meaning
+                // as the worship screen (Kit.PrayerProgressBar, Muse 22 Dec: one colour plus a light track).
                 PrayerProgressBar(
                     onPhoto = true,
                     elapsedFraction = 1f - fraction,

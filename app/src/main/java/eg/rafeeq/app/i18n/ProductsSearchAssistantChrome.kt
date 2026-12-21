@@ -15,6 +15,7 @@ package eg.rafeeq.app.i18n
  */
 object ProductsSearchAssistantChrome {
     val en: Map<String, String> = mapOf(
+        "المحادثات على الجهاز اتمسحت. اللي محفوظ على السيرفر لسه — جرّب تاني لما النت يرجع." to "Conversations on this device were cleared. Server copies are still saved — try again when you're back online.",
         "مفيش حكم: الكود صح، بس مش عندنا عنه بيانات. مش معناها إنه سليم." to "No verdict: the code is valid, but we hold no data on it. That does not mean it is safe.",
         "افتح المصدر" to "Open the source",
         "بدايل من سجل المراجعة — مش تقييم حالي" to "Alternatives from the review record — not a current rating",
