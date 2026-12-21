@@ -292,6 +292,10 @@ fun TrainsScreen(
     val stopsMap by viewModel.stops.collectAsState()
     val context = LocalContext.current
     val today = remember { LocalDate.now(CAIRO_ZONE) }
+    // The trains screen owns its scroll, and the R button reads that offset. Entering the screen with whatever
+    // offset the previous one left behind made the rule believe this screen was already scrolled down, so the
+    // button stayed hidden on arrival (main, 21 Dec 2026 — six shots with no R).
+    androidx.compose.runtime.LaunchedEffect(Unit) { eg.rafeeq.app.ui.home.FabScroll.px.value = 0 }
 
     // Departure-time filter (minutes-of-day, Cairo); -1 = any time.
     var after by rememberSaveable { mutableStateOf(-1) }
