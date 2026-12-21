@@ -35,9 +35,12 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
@@ -136,6 +139,116 @@ private fun pressScale(interaction: androidx.compose.foundation.interaction.Muta
 }
 
 /** Primary button: bg-brand, white text, Fusion action 50dp at radius 13. */
+/**
+ * RfAction — the one button component (Muse's spec, 2026-12-22).
+ *
+ * It replaces every raw Material button, IconButton, FilterChip and local substitute, and the chip is a
+ * *state* of it, not a second component. The numbers are the spec's, not a choice made here:
+ *  - two heights only: 50dp normal, 48dp small (48 is the touch floor, never lower);
+ *  - one radius, 13dp, normal/small/chip alike — no pill, no 12/14/11/20/16;
+ *  - horizontal padding 16 normal / 12 small, vertical 0 (the height is fixed and the content centres);
+ *  - min width 96 normal / 64 small; icon-only is a 48x48 square inside a 48 target;
+ *  - label: 15/20 normal, 13/18 small, one line, no wrap, ellipsis, centred, no font padding;
+ *  - icon 18 normal / 16 small, one 8dp gap, logical direction;
+ *  - three colour families from the roles (primary / secondary / quiet); selected is a state, not a fourth;
+ *  - pressed: 0.98 scale in 90ms plus 8% dim; disabled: muted surface and text, no border; loading: an
+ *    18dp spinner keeps the width and the press is locked.
+ *
+ * The family is [RfActionFamily]; the size and the chip state are flags on the same call so a screen never
+ * picks a number.
+ */
+enum class RfActionFamily { Primary, Secondary, Quiet }
+
+@Composable fun RfAction(
+    text: String?,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    family: RfActionFamily = RfActionFamily.Primary,
+    small: Boolean = false,
+    selected: Boolean = false,
+    enabled: Boolean = true,
+    loading: Boolean = false,
+    iconRes: Int? = null,
+    /** Icon-only: the label is announced, not drawn; the control is a 48x48 square inside a 48 target. */
+    iconOnly: Boolean = false,
+) {
+    val p = LocalRafeeq.current
+    val dark = LocalIsDark.current
+    val interaction = remember { MutableInteractionSource() }
+    val scale = pressScale(interaction)
+    val height = if (small) FusionTokens.minTarget else FusionTokens.actionHeight
+    val radius = RoundedCornerShape(FusionTokens.actionRadius)
+    val hPad = if (small) 12.dp else 16.dp
+    val minW = if (small) 64.dp else 96.dp
+    val iconSize = if (small) 16.dp else 18.dp
+    val labelSize = if (small) RafeeqType.label else RafeeqType.body
+    val lineH = RafeeqType.lineHeight(labelSize)
+
+    // Three families, and selected is a state on top of them: the wash + border + heavier weight, never a
+    // fourth colour. Disabled never borrows the selected fill, or a dead control reads as chosen.
+    val fill: Color
+    val ink: Color
+    val edge: Color?
+    val weight: FontWeight
+    when {
+        !enabled -> { fill = if (dark) p.night else p.selectedFill; ink = p.mutedText; edge = null; weight = FontWeight.SemiBold }
+        selected -> { fill = p.selectedFill; ink = p.selectedText; edge = p.selectedBorder; weight = FontWeight.Bold }
+        family == RfActionFamily.Primary -> { fill = p.brand; ink = p.paper; edge = null; weight = FontWeight.SemiBold }
+        family == RfActionFamily.Secondary -> { fill = p.cardSurface; ink = if (dark) p.paper else p.nile; edge = p.line; weight = FontWeight.SemiBold }
+        else -> { fill = Color.Transparent; ink = p.brandText; edge = null; weight = FontWeight.SemiBold }
+    }
+    val dim = if (enabled && !loading) 1f else 0.6f
+
+    Row(
+        modifier = modifier
+            .heightIn(min = height)
+            .height(height)
+            .then(if (iconOnly) Modifier.width(height) else Modifier.widthIn(min = minW))
+            .graphicsLayer { scaleX = scale.value; scaleY = scale.value; alpha = dim }
+            .clip(radius)
+            .background(fill)
+            .then(if (edge != null) Modifier.border(if (selected) 1.5.dp else 1.dp, edge, radius) else Modifier)
+            .clickable(
+                enabled = enabled && !loading,
+                role = Role.Button,
+                interactionSource = interaction,
+                indication = androidx.compose.foundation.LocalIndication.current,
+                onClick = onClick,
+            )
+            .semantics {
+                if (text != null) contentDescription = text
+                this.selected = selected
+                if (!enabled || loading) disabled()
+            }
+            .padding(horizontal = if (iconOnly) 0.dp else hPad),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (loading) {
+            androidx.compose.material3.CircularProgressIndicator(
+                modifier = Modifier.size(18.dp),
+                strokeWidth = 2.dp,
+                color = ink,
+            )
+        } else {
+            if (iconRes != null) Icon(painterResource(iconRes), null, tint = ink, modifier = Modifier.size(iconSize))
+            if (iconRes != null && text != null) Spacer(Modifier.width(8.dp))
+            if (text != null) Text(
+                text,
+                fontSize = labelSize,
+                lineHeight = lineH,
+                fontWeight = weight,
+                color = ink,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis,
+                textAlign = TextAlign.Center,
+                style = TextStyle(includeFontPadding = false),
+            )
+        }
+    }
+}
+
 @Composable fun RfButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, contentPadding: androidx.compose.foundation.layout.PaddingValues = ButtonDefaults.ContentPadding) {
     // The press is answered in the shape itself: a 2% settle on the button, the ripple underneath it untouched.
     val interaction = remember { MutableInteractionSource() }
