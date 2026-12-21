@@ -267,9 +267,12 @@ fun Modifier.fadeHorizontalEdges(state: androidx.compose.foundation.lazy.LazyLis
             Modifier.padding(horizontal = RafeeqSpacing.lg, vertical = 10.dp),
             fontSize = RafeeqType.caption,
             lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+            // FontWeight takes an Int, so the interpolated weight is rounded here.
             fontWeight = androidx.compose.ui.text.font.FontWeight(
-                androidx.compose.ui.text.font.FontWeight.Medium.weight +
-                    (androidx.compose.ui.text.font.FontWeight.ExtraBold.weight - androidx.compose.ui.text.font.FontWeight.Medium.weight) * weightShift,
+                (
+                    androidx.compose.ui.text.font.FontWeight.Medium.weight +
+                        (androidx.compose.ui.text.font.FontWeight.ExtraBold.weight - androidx.compose.ui.text.font.FontWeight.Medium.weight) * weightShift
+                    ).toInt(),
             ),
             maxLines = 1,
             softWrap = false,
