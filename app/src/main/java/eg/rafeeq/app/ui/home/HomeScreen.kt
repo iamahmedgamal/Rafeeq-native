@@ -103,7 +103,9 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
                 }
             }
         },
-        bottomBar = { RafeeqTabBar(tabs = legacyTabs(disabledTabs), selected = "home", onSelect = onTab) }
+        // No bottomBar here (Ahmed, 21 Dec 2.12.0: «شريط التابات بيترسم مرتين»). The shell's Scaffold draws the
+        // one tab bar for every tab since e8604fc moved the bar in; this Scaffold kept its own copy, so home and
+        // every tab whose frame still carried home drew two full rows. The shell's bar is the only one.
     ) { pad ->
         // Top padding lg, not md: the prayer card's top edge sat clipped
         // against the header/search above it (Ahmed's video, 2026-12-14).
