@@ -255,7 +255,27 @@ fun Modifier.fadeHorizontalEdges(state: androidx.compose.foundation.lazy.LazyLis
         // Muse, 20 Dec (item 3): a chosen chip was carried by colour alone. The label's weight now differs too -
         // ExtraBold when chosen, Medium when not - so the state survives a colour-blind eye and a low-contrast
         // screen, and the 1.5dp border stays as the second, non-colour cue.
-        Text(text, Modifier.padding(horizontal = RafeeqSpacing.lg, vertical = 10.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.Medium, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, color = label)
+        // The weight moves with the fill (21 Dec): switching ExtraBold/Medium in one frame re-measured the
+        // label and shoved the chips beside it. A 0..1 animation drives the weight over the same duration.
+        val weightShift by animateFloatAsState(
+            targetValue = if (selected) 1f else 0f,
+            animationSpec = RafeeqMotion.spec(RafeeqMotion.FAST),
+            label = "rfchip-weight",
+        )
+        Text(
+            text,
+            Modifier.padding(horizontal = RafeeqSpacing.lg, vertical = 10.dp),
+            fontSize = RafeeqType.caption,
+            lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+            fontWeight = androidx.compose.ui.text.font.FontWeight(
+                androidx.compose.ui.text.font.FontWeight.Medium.weight +
+                    (androidx.compose.ui.text.font.FontWeight.ExtraBold.weight - androidx.compose.ui.text.font.FontWeight.Medium.weight) * weightShift,
+            ),
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Ellipsis,
+            color = label,
+        )
     }
 }
 
@@ -271,9 +291,14 @@ fun Modifier.fadeHorizontalEdges(state: androidx.compose.foundation.lazy.LazyLis
 fun ValueChip(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, muted: Boolean = false) {
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
+    // Same press answer as RfChip (21 Dec): a value chip had a ripple but no settle, so it felt like a
+    // different material from the chip next to it.
+    val valueInteraction = remember { MutableInteractionSource() }
+    val valueScale = pressScale(valueInteraction, pressedAt = 0.97f)
     Surface(
         onClick = onClick,
-        modifier = modifier.heightIn(min = 48.dp).semantics(mergeDescendants = true) {
+        interactionSource = valueInteraction,
+        modifier = modifier.heightIn(min = 48.dp).graphicsLayer { scaleX = valueScale.value; scaleY = valueScale.value }.semantics(mergeDescendants = true) {
             role = androidx.compose.ui.semantics.Role.Button
         },
         shape = RoundedCornerShape(12.dp),
@@ -627,8 +652,10 @@ fun ValueChip(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
     ) {
         // A floor of 2dp, so a prayer that has just started still shows a mark instead of a hairline that
         // reads as zero. widthIn, not fillMaxWidth(fraction), because a fraction of 1% is under a pixel.
+        // widthIn BEFORE fillMaxWidth (21 Dec): fillMaxWidth passes tight constraints, so a min width
+        // after it can never widen the box and the 2dp floor did nothing.
         if (elapsed > 0f) Box(
-            Modifier.fillMaxHeight().fillMaxWidth(elapsed).widthIn(min = 2.dp).background(elapsedColor),
+            Modifier.fillMaxHeight().widthIn(min = 2.dp).fillMaxWidth(elapsed).background(elapsedColor),
         )
     }
 }
@@ -694,7 +721,20 @@ fun ValueChip(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
                 tint = if (LocalIsDark.current) LocalRafeeq.current.paper else LocalRafeeq.current.nile
             )
         }
-        if (open) { Spacer(Modifier.height(RafeeqSpacing.xs)); body() }
+        // Animated open/close (21 Dec): the chevron turned and the body appeared in a single frame, which
+        // was the most static thing in the kit. Height and rotation both ride RafeeqMotion.BASE, and reduced
+        // motion collapses both to a snap through RafeeqMotion.spec.
+        androidx.compose.animation.AnimatedVisibility(
+            visible = open,
+            enter = androidx.compose.animation.expandVertically(
+                animationSpec = RafeeqMotion.spec(RafeeqMotion.BASE),
+            ) + androidx.compose.animation.fadeIn(animationSpec = RafeeqMotion.spec(RafeeqMotion.BASE)),
+            exit = androidx.compose.animation.shrinkVertically(
+                animationSpec = RafeeqMotion.spec(RafeeqMotion.BASE),
+            ) + androidx.compose.animation.fadeOut(animationSpec = RafeeqMotion.spec(RafeeqMotion.BASE)),
+        ) {
+            Column { Spacer(Modifier.height(RafeeqSpacing.xs)); body() }
+        }
     }
 }
 

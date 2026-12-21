@@ -143,6 +143,9 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
                             R.drawable.lucide_train -> LucidePaths.train
                             R.drawable.lucide_book_open -> LucidePaths.book_open
                             R.drawable.lucide_baby -> LucidePaths.baby
+                            // The account tab's own icon (21 Dec): without this line the fifth tab had no
+                            // icon at all and its label sat higher than the other four.
+                            R.drawable.lucide_user -> LucidePaths.user
                             // No else (21 Dec, Claude pass): a new tab silently borrowed the account icon.
                             // An unknown icon now draws nothing, which is visible in a screenshot.
                             else -> null
