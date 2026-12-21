@@ -157,3 +157,62 @@ jobs:
             ${{ steps.apk.outputs.path }}
             ${{ steps.apk.outputs.path }}.sha256
           if-no-files-found: error
+
+      # The Play artifact (Ahmed, 21 Dec: today is an Alpha on Closed testing, Production on 23 December).
+      # Same tree, same signing injection, the Play flavour: playVersionCode + 1, so this bundle's versionCode is
+      # one ahead of the site APK above. The Play flavour is deliberately a different build (Play Billing, no in-app
+      # update card, no REQUEST_INSTALL_PACKAGES, no health/home sections) - that is the store's own shape, not a
+      # drift, and nothing here changes it.
+      - name: Assemble signed Play bundle (AAB)
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          args=(
+            :app:bundlePlayRelease --stacktrace --no-daemon
+            -Dorg.gradle.jvmargs="-Xmx2g -XX:MaxMetaspaceSize=512m"
+            -Dkotlin.daemon.jvmargs=-Xmx2g
+            -Pandroid.injected.signing.store.file="$RUNNER_TEMP/release.keystore"
+            -Pandroid.injected.signing.store.password="$KEYSTORE_PASSWORD"
+            -Pandroid.injected.signing.key.alias="$KEY_ALIAS"
+            -Pandroid.injected.signing.key.password="$KEY_PASSWORD"
+          )
+          gradle "${args[@]}" -PrequireGoogleServices=true
+
+      - name: Verify AAB signing certificate matches published app
+        env:
+          EXPECTED_SIGNER_SHA256: 8bb2c35b779b56aa6c1957831ab12ed11aef40865dfeb79294f942cdb3d53c73
+        run: |
+          set -euo pipefail
+          aab=$(ls app/build/outputs/bundle/playRelease/*.aab | head -1)
+          keytool -printcert -jarfile "$aab" > "$RUNNER_TEMP/aab-certs.txt"
+          actual=$(sed -n 's/.*SHA256: *//p' "$RUNNER_TEMP/aab-certs.txt" | head -1 | tr -d ':' | tr '[:upper:]' '[:lower:]')
+          if [ -z "$actual" ] || [ "$actual" != "$EXPECTED_SIGNER_SHA256" ]; then
+            echo "::error::Play bundle signer does not match the published app certificate. Refusing to hand it over."
+            exit 1
+          fi
+          echo "AAB signing certificate matches published app."
+
+      - name: Name and collect the AAB
+        id: aab
+        run: |
+          set -euo pipefail
+          src=$(ls app/build/outputs/bundle/playRelease/*.aab | head -1)
+          version=$(grep -o 'versionName = "[^"]*"' app/build.gradle.kts | head -1 | cut -d'"' -f2)
+          playcode=$(( $(grep -oE '^val playVersionCode = [0-9]+' app/build.gradle.kts | grep -oE '[0-9]+') + 1 ))
+          out="rafeeq-${version}-play-${playcode}.aab"
+          cp "$src" "$out"
+          sha256sum "$out" | tee "$out.sha256"
+          echo "path=$out" >> "$GITHUB_OUTPUT"
+          echo "versionCode=$playcode" >> "$GITHUB_OUTPUT"
+
+      - name: Upload AAB
+        uses: actions/upload-artifact@v4
+        with:
+          name: rafeeq-play-aab
+          path: |
+            ${{ steps.aab.outputs.path }}
+            ${{ steps.aab.outputs.path }}.sha256
+          if-no-files-found: error
