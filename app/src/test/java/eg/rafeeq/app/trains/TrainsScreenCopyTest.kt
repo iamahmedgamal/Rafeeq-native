@@ -53,10 +53,16 @@ class TrainsScreenCopyTest {
     @Test fun theFilterSitsWithTheFiltersAndSaysWhatItDoesToBothSections() {
         val text = source()
         assertEquals(1, count(text, "\"المتاح بس\""))
+        // One row holds every filter (answer 5), and the line under it says the truth: the class filter and
+        // «المتاح بس» reach the bookable trains only (review, 21 Dec, second pass — the screen used to claim they
+        // ran over both sections).
+        assertTrue("every filter must share one row", text.contains("fun FilterChips("))
+        assertEquals("the separate class row must be gone", 0, count(text, "fun ClassChips("))
         assertTrue(
-            "the filter line must say it applies to both sections",
-            text.contains("الفلتر بيسري على القسمين"),
+            "the line must say what each filter can reach",
+            text.contains("بيخصوا القطارات اللي ليها رد حجز"),
         )
+        assertEquals("the false claim must be gone", 0, count(text, "الفلتر بيسري على القسمين"))
         // 9: whatever a filter hid is still counted, in words, for both sections.
         assertTrue(text.contains("قطارات مخفية بالفلتر"))
     }

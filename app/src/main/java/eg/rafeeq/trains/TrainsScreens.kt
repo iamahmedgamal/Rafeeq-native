@@ -366,37 +366,26 @@ fun TrainsScreen(
                 )
             }
         }
-        if (classes.size > 1) {
-                    item {
-                        ClassChips(
-                            classes = classes, selected = selectedClass,
-                            onSelect = { viewModel.setClassFilter(it) },
-                        )
-                    }
-                }
-                // The filters sit in one place under the day counters: the class row above, then «المتاح بس» and
-                // the departure-time chip (Muse, 21 Dec, answers 5 and 9 — the filter belongs with the filters, it
-                // applies to both sections, and it says so). «المتاح بس» can only speak for trains that came back
-                // with a booking answer: a timetable row has no seat count to be available by, so it stays.
+                // One row of filters (Muse, 21 Dec, answer 5: «المتاح بس» مع الفلاتر): the class chips, the
+                // available-only chip and the departure-time chip scroll sideways together, in one row.
+                // Every filter on the screen in ONE row (Muse, 21 Dec, answer 5: «المتاح بس» مع الفلاتر).
+                // The line under it is the truth about what each filter can reach (review, 21 Dec, second pass):
+                // a timetable row carries no class and no seat count, so the class filter and «المتاح بس» cannot
+                // apply to it — the screen used to claim the filter ran over both sections, which it does not.
                 item {
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
-                        RfChip(
-                            text = TransitServicesChrome.tr("المتاح بس"),
-                            selected = availableOnly,
-                            onClick = { viewModel.setAvailableOnly(!availableOnly) },
-                        )
-                        if (afterMinutes != null) {
-                            RfChip(
-                                text = TransitServicesChrome.tr("القيام بعد {time}", mapOf("time" to ltr(formatMinutesOfDay(afterMinutes)))),
-                                selected = true,
-                                onClick = { departAfter = -1 },
-                            )
-                        }
-                    }
+                    FilterChips(
+                        classes = classes,
+                        selectedClass = selectedClass,
+                        onSelectClass = { viewModel.setClassFilter(it) },
+                        availableOnly = availableOnly,
+                        onToggleAvailableOnly = { viewModel.setAvailableOnly(!availableOnly) },
+                        afterMinutes = afterMinutes,
+                        onClearDepartAfter = { departAfter = -1 },
+                    )
                     if (availableOnly || afterMinutes != null || selectedClass.isNotEmpty() || dayPart != null) {
                         MutedText(
                             TransitServicesChrome.tr(
-                                "الفلتر بيسري على القسمين، واللي بيتشيل بيظهر في العدّاد فوق. «المتاح بس» بيخص القطارات اللي ليها رد حجز — قطارات الجدول مالهاش مقاعد تتقرا، فبتفضل ظاهرة."
+                                "الدرجة و«المتاح بس» بيخصوا القطارات اللي ليها رد حجز: قطارات الجدول مالهاش درجات ولا مقاعد في الرد، فبتفضل ظاهرة. الوقت ونوع اليوم والبحث بيسروا على القسمين، واللي بيتشيل بيظهر في العدّاد فوق."
                             )
                         )
                     }
@@ -1070,14 +1059,41 @@ fun StationPickerRow(label: String, station: EnrStation?, onPick: (EnrStation) -
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun ClassChips(classes: List<String>, selected: String, onSelect: (String) -> Unit) {
-    // One scrolling row, and the label is the card's own class name (Muse, 21 Dec, answer 6: unify on the card's
-    // labels). The row scrolls sideways instead of shortening a class: «أولى مكيفة» here is the same word the
-    // card and the seat rows print, so a chip can never name a class the card does not.
+fun FilterChips(
+    classes: List<String>,
+    selectedClass: String,
+    onSelectClass: (String) -> Unit,
+    availableOnly: Boolean,
+    onToggleAvailableOnly: () -> Unit,
+    afterMinutes: Int?,
+    onClearDepartAfter: () -> Unit,
+) {
+    // One scrolling row holds every filter on the screen (Muse, 21 Dec, answer 5): the class chips with «الكل»
+    // first, then «المتاح بس», then the departure-time chip when a time is set. The label is the card's own class
+    // name (answer 6), so a chip can never name a class the card does not, and the row scrolls sideways instead
+    // of wrapping — a second filter line pushed the first result down.
     LazyRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
-        item { RfChip(text = TransitServicesChrome.tr("الكل"), selected = selected.isEmpty(), onClick = { onSelect("") }) }
-        items(classes, key = { it }) { code ->
-            RfChip(text = TransitServicesChrome.tr(EnrStations.classAr(code)), selected = selected == code, onClick = { onSelect(code) })
+        if (classes.size > 1) {
+            item { RfChip(text = TransitServicesChrome.tr("الكل"), selected = selectedClass.isEmpty(), onClick = { onSelectClass("") }) }
+            items(classes, key = { it }) { code ->
+                RfChip(text = TransitServicesChrome.tr(EnrStations.classAr(code)), selected = selectedClass == code, onClick = { onSelectClass(code) })
+            }
+        }
+        item {
+            RfChip(
+                text = TransitServicesChrome.tr("المتاح بس"),
+                selected = availableOnly,
+                onClick = onToggleAvailableOnly,
+            )
+        }
+        if (afterMinutes != null) {
+            item {
+                RfChip(
+                    text = TransitServicesChrome.tr("القيام بعد {time}", mapOf("time" to ltr(formatMinutesOfDay(afterMinutes)))),
+                    selected = true,
+                    onClick = onClearDepartAfter,
+                )
+            }
         }
     }
 }

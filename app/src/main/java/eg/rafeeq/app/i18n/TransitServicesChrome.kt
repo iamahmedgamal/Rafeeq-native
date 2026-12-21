@@ -967,7 +967,7 @@ object TransitServicesChrome {
         "في جدول اليوم بس" to "in today's timetable only",
         "في الجدول بس" to "Timetable only",
         "قطارات في الجدول، ومفيش رد حجز ليها دلوقتي." to "Trains on the timetable, with no booking answer yet.",
-        "الفلتر بيسري على القسمين، واللي بيتشيل بيظهر في العدّاد فوق. «المتاح بس» بيخص القطارات اللي ليها رد حجز — قطارات الجدول مالهاش مقاعد تتقرا، فبتفضل ظاهرة." to "The filter applies to both sections, and whatever it hides is counted above. Available only speaks for trains that came back with a booking answer — timetable trains have no seat count to read, so they stay.",
+        "الدرجة و«المتاح بس» بيخصوا القطارات اللي ليها رد حجز: قطارات الجدول مالهاش درجات ولا مقاعد في الرد، فبتفضل ظاهرة. الوقت ونوع اليوم والبحث بيسروا على القسمين، واللي بيتشيل بيظهر في العدّاد فوق." to "The class filter and Available only speak for trains that came back with a booking answer: timetable trains carry no classes and no seat counts, so they stay. Time, part of day and search apply to both sections, and whatever is hidden is counted above.",
         "في يوم" to "on",
         "فيه حالة اتحذفت من الخدمة. افتحها وراجع الأوراق الأول." to "There's a case deleted from the service. Open it and review the documents first.",
         "قائمة أوراق الحالة المحذوفة غير متاحة؛ لا يعني ذلك اكتمال الأوراق. راجع المصدر الرسمي." to "The document list for the deleted case is unavailable; that doesn't mean the documents are complete. Check the official source.",

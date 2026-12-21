@@ -76,21 +76,4 @@ interface CrowdReportStore {
     suspend fun flag(reportId: String, uid: String, reason: String): Boolean
 }
 
-/** Crowding badge derived ONLY from confirmed reports. Null = nothing confirmed. */
-fun crowdingBadge(reports: List<CrowdReport>): CrowdLevel? {
-    val latest = reports.filter { it.kind == CrowdKind.CROWDING }.maxByOrNull { it.createdAt } ?: return null
-    return when (latest.value) {
-        "empty" -> CrowdLevel.EMPTY
-        "seats_available" -> CrowdLevel.SEATS_AVAILABLE
-        "standing_only" -> CrowdLevel.STANDING_ONLY
-        "full" -> CrowdLevel.FULL
-        else -> null
-    }
-}
 
-fun crowdLevelAr(level: CrowdLevel): String = when (level) {
-    CrowdLevel.EMPTY -> "فاضي"
-    CrowdLevel.SEATS_AVAILABLE -> "فيه مقاعد"
-    CrowdLevel.STANDING_ONLY -> "واقف بس"
-    CrowdLevel.FULL -> "مليان"
-}
