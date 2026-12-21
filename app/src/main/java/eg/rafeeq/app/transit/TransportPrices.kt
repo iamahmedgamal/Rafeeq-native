@@ -253,7 +253,17 @@ object TransportPrices {
             // The flat `trains` list and the train dates stay exactly as the index publishes them (19 December,
             // main's contract): the dated sets are carried beside them for the day picker, and switching the
             // screen to them is its own change, not a side effect of reading the file.
-            val trainsDates = setDates(sets?.get("trains")).takeIf { it.travelDate.isNotEmpty() }
+            //
+            // 21 December: today wins when the index carries it. The published `dateScope` promises «the default is
+            // today when the index holds today», and the index does hold today for trains (a complete set with every
+            // file), yet the tab opened on the newest complete day — 22 while the bus tab opened on 21. One app
+            // showing two travel days, and the published sentence describing neither. So a complete set for today is
+            // the default; when today is not published complete, the index's own pair stands unchanged.
+            val todayIso = runCatching { java.time.LocalDate.now().toString() }.getOrNull().orEmpty()
+            val todayTrain = trainSets.firstOrNull { it.date == todayIso && it.complete == true }
+            val trainsDates = todayTrain?.let {
+                Dates(it.travelDate.ifEmpty { it.date }, it.fetchedAt, it.fetchedFrom, it.fetchedTo)
+            } ?: setDates(sets?.get("trains")).takeIf { it.travelDate.isNotEmpty() }
                 ?: Dates(T.strOr(meta["travelDateTrains"]), T.strOr(meta["fetchedAtTrains"]))
             val travelDate = busesDates.travelDate.ifEmpty { trainsDates.travelDate }
             val fetchedAt = busesDates.fetchedAt.ifEmpty { trainsDates.fetchedAt }
