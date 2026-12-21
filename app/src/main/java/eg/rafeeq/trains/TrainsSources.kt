@@ -105,9 +105,13 @@ class DefaultTrainsSourcesProvider(
         busRepository?.let { bus ->
             entries += BusSourcesProvider(bus, priceSource).collectSourceEntries()
         }
+        // Counted from the catalogue itself, never typed: the station list and its coordinate flags
+        // are the one source, so a station that gains or loses a verified pin moves this line with it.
+        val stationsTotal = EnrStations.ALL.size
+        val stationsWithCoordinates = EnrStations.ALL.count { it.hasVerifiedCoordinates }
         entries += SourceEntry(
             titleAr = "إحداثيات محطات القطارات",
-            detailAr = "25 من 39 محطة بإحداثيات مؤكدة من قائمة المحطات الكبرى؛ الباقي بلا إحداثيات مؤكدة بعد",
+            detailAr = "$stationsWithCoordinates من $stationsTotal محطة بإحداثيات مؤكدة من قائمة المحطات الكبرى؛ الباقي بلا إحداثيات مؤكدة بعد",
             url = null,
             readAt = null,
         )
