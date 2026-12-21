@@ -209,6 +209,57 @@ object ProductCatalog {
         val skipped: List<String> = emptyList(),
     )
 
+    fun parse(text: String): List<Product> {
+        // Two on-disk shapes, same rows: the data-pack envelope
+        // ({"pack":...,"items":[...]}) and the seed file as generated for
+        // assets ({"EGYPT_PRODUCTS_SEED":[...]}, services.json style).
+        // Accept both so the screen works whichever file lands; pack
+        // shape wins if a file somehow carries both keys.
+        val body = text.trimStart()
+        val items = if (body.startsWith("[")) JSONArray(body) else {
+            val root = JSONObject(body)
+            root.optJSONArray("items")
+                ?: root.optJSONArray("EGYPT_PRODUCTS_SEED")
+                ?: JSONArray()
+        }
+        return buildList(items.length()) {
+            for (i in 0 until items.length()) {
+                val row = items.optJSONObject(i) ?: continue
+                val name = row.str("name") ?: continue
+                add(
+                    Product(
+                        id = row.str("id"),
+                        name = latinDigits(name),
+                        nameEn = row.str("nameEn")?.let(::latinDigits),
+                        gtin = row.str("gtin"),
+                        brand = row.str("brand")?.let(::latinDigits),
+                        parent = row.str("parent")?.let(::latinDigits),
+                        origin = row.str("origin")?.let(::latinDigits),
+                        manufacture = row.str("manufacture")?.let(::latinDigits),
+                        ownership = row.str("ownership")?.let(::latinDigits),
+                        identity = row.str("identity") ?: "product",
+                        verdictBasis = row.str("verdictBasis"),
+                        classification = row.str("classification") ?: "unknown",
+                        verdict = row.str("verdict") ?: "unknown",
+                        campaign = row.str("campaign")?.let(::latinDigits),
+                        reason = row.str("reason")?.let(::latinDigits),
+                        campaignSource = row.str("campaignSource"),
+                        source = row.str("source"),
+                        verifiedAt = row.str("verifiedAt"),
+                        category = ProductLogic.normaliseCategory(row.str("category") ?: ""),
+                        aliases = row.strings("aliases").map(::latinDigits),
+                        alternatives = row.alternatives(),
+                        imageUrl = ProductLogic.resolveImageUrl(
+                            // The generated catalogue writes `image` (the bundled pack wrote `imageUrl`/`logo`): without
+                            // this the photo the data carries was never read at all (20 Dec).
+                            row.str("imageUrl") ?: row.str("logo") ?: row.str("image")
+                        ),
+                    )
+                )
+            }
+        }
+    }
+
     private fun JSONObject.str(key: String): String? =
         optString(key).takeIf { it.isNotBlank() && it != "null" }
 
