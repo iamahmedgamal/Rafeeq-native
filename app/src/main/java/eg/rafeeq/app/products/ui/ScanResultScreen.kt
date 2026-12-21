@@ -43,6 +43,7 @@ import eg.rafeeq.app.ui.theme.dividerLine
 import eg.rafeeq.app.ui.theme.goldText
 import eg.rafeeq.app.ui.theme.mutedText
 import eg.rafeeq.app.ui.theme.onCardText
+import eg.rafeeq.app.ui.theme.selectedFill
 import eg.rafeeq.app.ui.theme.statusBadgeFill
 import eg.rafeeq.app.ui.theme.statusBadgeText
 import eg.rafeeq.app.ui.theme.subtleText
