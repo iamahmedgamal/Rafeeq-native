@@ -39,10 +39,15 @@ class GovernorateTerminalsTest {
             assertTrue("lat out of Egypt: ${row["id"]} $lat", lat in 22.0..31.7)
             assertTrue("lng out of Egypt: ${row["id"]} $lng", lng in 24.5..36.9)
             assertTrue("unnamed terminal: ${row["id"]}", T.strOr(row["hub"]).isNotBlank())
+            // The coarse «القاهرة الكبرى» city was the defect the 21 Dec read fixed: 280 rows carried the label
+            // whatever their coordinates said, so a Qalyubia stop read as Cairo. Every row now names the city its
+            // coordinates fall in (governorateSource records the reverse geocode), so the guard is the opposite of
+            // what it was — a row that still says «القاهرة الكبرى» is the regression, not the requirement.
             assertTrue(
-                "city must be a published region, not a guess: ${row["city"]}",
-                T.strOr(row["city"]) in setOf("القاهرة الكبرى", "الإسكندرية"),
+                "city must be the row's own city, not the coarse Cairo label: ${row["id"]}",
+                T.strOr(row["city"]).isNotBlank() && T.strOr(row["city"]) != "القاهرة الكبرى",
             )
+            assertTrue("governorate must be named: ${row["id"]}", T.strOr(row["governorate"]).isNotBlank())
         }
     }
 

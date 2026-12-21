@@ -91,8 +91,23 @@ object GovernorateTerminals {
         else -> ""
     }
 
-    fun load(context: Context): List<JMap> = runCatching {
-        val text = context.applicationContext.assets.open(ASSET)
+    /**
+     * The second published layer: OpenStreetMap bus stations (ODbL) outside the Transport for Cairo regions, added
+     * 20 Dec because a person in Assiut or Luxor opened المواقف and found nothing — the TfC layer only covers Greater
+     * Cairo and Alexandria. These rows carry a published point and a reverse-geocoded governorate; their line count
+     * is unknown (`linesKnown = false`), which is not zero lines.
+     */
+    const val ASSET_OSM = "data/terminals-osm.json"
+
+    /**
+     * Both published layers, TfC first: its rows carry the line counts, the OSM rows add the governorates it never
+     * covered. One failing asset does not take the other down with it.
+     */
+    fun load(context: Context): List<JMap> =
+        readRows(context, ASSET) + readRows(context, ASSET_OSM)
+
+    private fun readRows(context: Context, asset: String): List<JMap> = runCatching {
+        val text = context.applicationContext.assets.open(asset)
             .bufferedReader(Charsets.UTF_8).use { it.readText() }
         rows(MiniJson.parse(text) as? JMap)
     }.getOrDefault(emptyList())

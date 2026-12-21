@@ -15,7 +15,8 @@
    "unjoined": 84,
    "lines": 1035
   },
-  "microbusMerge": "خطوط الميكروباص اللي نهايتها عند الموقف، من نفس مصدر الـGTFS (مستند ٨٨). مفيش خط اتشال: اللي كان مربوط بيفضل مربوط. اللي الدمج مقدرش يثبته فضل فراغ. كل موقف كسب خطوط شايل microbusMerge بقاعدته والمسافة. آخر قراءة ٢٠٢٦-١٢-٢٠."
+  "microbusMerge": "خطوط الميكروباص اللي نهايتها عند الموقف، من نفس مصدر الـGTFS (مستند ٨٨). مفيش خط اتشال: اللي كان مربوط بيفضل مربوط. اللي الدمج مقدرش يثبته فضل فراغ. كل موقف كسب خطوط شايل microbusMerge بقاعدته والمسافة. آخر قراءة ٢٠٢٦-١٢-٢٠.",
+  "governorateNote": "٢٨٠ موقف كانوا مكتوبين «القاهرة الكبرى» بمحافظة فاضية. المحافظة والمدينة اتاخدوا من reverse geocode لإحداثي الموقف نفسه (Nominatim/OSM، ٢٠٢٦-١٢-٢١، ٢٨٠ نقطة، صفر خطأ)، والمصدر مكتوب في governorateSource لكل صف. الاستثناء: وقفتين في العبور رجعوا «مشتول السوق، الشرقية» وده خطأ حدود — العبور مدينة في القليوبية بمقالة منشورة، فاتكتبت القليوبية بمصدرها في governorateCheck. التوزيع في الملف كله: القاهرة ١٣٧ · الجيزة ٩٨ · الإسكندرية ٥٨ · القليوبية ٤٤ · الشرقية ١."
  },
  "lines": {
   "P_B_8_NC005": "ادارة المرور (القطامية) - الغاز (البنوك)",
@@ -2640,8 +2641,8 @@
    "id": "tfc_gcr_354",
    "hub": "آخر ترسا",
    "nameEn": "Akher Tersa",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "الجيزة",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 29.985991,
    "lng": 31.152526,
@@ -2660,14 +2661,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=29.985991&lon=31.152526&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_328",
    "hub": "آخر شارع الزهراء",
    "nameEn": "Akher Zahraa Street",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.131863,
    "lng": 31.337952,
@@ -2689,14 +2691,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.131863&lon=31.337952&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_157",
    "hub": "آخر فيصل",
    "nameEn": "Akher Faisal",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "الجيزة",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 29.990473,
    "lng": 31.135549,
@@ -2718,14 +2721,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=29.990473&lon=31.135549&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_152",
    "hub": "أبراهيم بيك",
    "nameEn": "Ibrahim Bek",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "شبرا الخيمة",
+   "governorate": "القليوبية",
    "kind": "موقف",
    "lat": 30.137031,
    "lng": 31.263354,
@@ -2751,14 +2755,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.137031&lon=31.263354&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_30",
    "hub": "أبو الريش",
    "nameEn": "Abou Al Reesh",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.029233,
    "lng": 31.236047,
@@ -2787,14 +2792,15 @@
     "match": "normalised name+150m",
     "nameRule": null,
     "endpoints": 1
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.029233&lon=31.236047&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_148",
    "hub": "أبو رواش",
    "nameEn": "Abou Rawwash",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "الشيخ زايد",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 30.045408,
    "lng": 31.094914,
@@ -2827,14 +2833,15 @@
     "match": "name+150m",
     "nameRule": null,
     "endpoints": 2
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.045408&lon=31.094914&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_331",
    "hub": "أبو يوسف (عزبة الهجانة)",
    "nameEn": "Abu Yusif (Ezbet El Haggana)",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "مدينة نصر",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.07041,
    "lng": 31.379459,
@@ -2853,14 +2860,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.07041&lon=31.379459&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_196",
    "hub": "أثر النبي",
    "nameEn": "Athar Al Naby",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 29.988902,
    "lng": 31.234713,
@@ -2892,14 +2900,15 @@
     "match": "name+150m",
     "nameRule": null,
     "endpoints": 1
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=29.988902&lon=31.234713&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_47",
    "hub": "أحمد حلمي",
    "nameEn": "Ahmed Helmy",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.064607,
    "lng": 31.246157,
@@ -2933,14 +2942,15 @@
     "match": "name+150m",
     "nameRule": null,
     "endpoints": 3
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.064607&lon=31.246157&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_275",
    "hub": "أرض اللواء",
    "nameEn": "Ard El Lewaa",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "الجيزة",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 30.05651,
    "lng": 31.189357,
@@ -2975,14 +2985,15 @@
     "match": "normalised name+150m",
     "nameRule": null,
     "endpoints": 1
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.05651&lon=31.189357&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_125",
    "hub": "أكاديمية القاهرة الجديدة",
    "nameEn": "New Cairo Academy",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 29.993651,
    "lng": 31.434759,
@@ -3004,14 +3015,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=29.993651&lon=31.434759&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_347",
    "hub": "أكتوبر (مواصلات مصر)",
    "nameEn": "October (MM)",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "السادس من أكتوبر",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 29.965747,
    "lng": 30.966023,
@@ -3030,14 +3042,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=29.965747&lon=30.966023&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_20",
    "hub": "ألف مسكن",
    "nameEn": "Alf Maskan",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.119349,
    "lng": 31.340477,
@@ -3093,14 +3106,15 @@
     "match": "name+150m",
     "nameRule": null,
     "endpoints": 5
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.119349&lon=31.340477&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_19",
    "hub": "ألف مصنع",
    "nameEn": "Alf Masnaa",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 29.974973,
    "lng": 31.480171,
@@ -3121,14 +3135,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=29.974973&lon=31.480171&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_341",
    "hub": "ألماظة سوبرجيت",
    "nameEn": "Almaza Superjet",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.090387,
    "lng": 31.348359,
@@ -3149,14 +3164,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.090387&lon=31.348359&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_182",
    "hub": "أم بيومي (منطي)",
    "nameEn": "Om Bayoumi (Mintay)",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "شبرا الخيمة",
+   "governorate": "القليوبية",
    "kind": "موقف",
    "lat": 30.146885,
    "lng": 31.251169,
@@ -3175,14 +3191,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.146885&lon=31.251169&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_195",
    "hub": "أوسيم",
    "nameEn": "Awsim",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "الجيزة",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 30.125515,
    "lng": 31.133803,
@@ -3213,14 +3230,15 @@
     "match": "name+150m",
     "nameRule": null,
     "endpoints": 2
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.125515&lon=31.133803&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_140",
    "hub": "أول الزاوية الحمراء",
    "nameEn": "Awwel Al Zawya Al Hamra",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.092962,
    "lng": 31.276134,
@@ -3250,14 +3268,15 @@
     "match": "name-variant",
     "nameRule": null,
     "endpoints": 2
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.092962&lon=31.276134&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_332",
    "hub": "أول القومية العربية",
    "nameEn": "Awwel Al Qawmeyya Al Arabeyya",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "الجيزة",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 30.0913,
    "lng": 31.213067,
@@ -3276,14 +3295,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.0913&lon=31.213067&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_329",
    "hub": "أول جمال - جسر السويس",
    "nameEn": "Awwel Gamal - Gesr EL Suez",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.142441,
    "lng": 31.399975,
@@ -3302,14 +3322,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.142441&lon=31.399975&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_252",
    "hub": "أول فيصل",
    "nameEn": "Awwel Faisal",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "الجيزة",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 30.014021,
    "lng": 31.199662,
@@ -3339,14 +3360,15 @@
     "match": "name+150m",
     "nameRule": null,
     "endpoints": 1
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.014021&lon=31.199662&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_170",
    "hub": "أول مكرم عبيد",
    "nameEn": "Awwel Makram Ebeid",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "مدينة نصر",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.06875,
    "lng": 31.343787,
@@ -3365,14 +3387,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.06875&lon=31.343787&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_134",
    "hub": "إسكو",
    "nameEn": "Isko",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "شبرا الخيمة",
+   "governorate": "القليوبية",
    "kind": "موقف",
    "lat": 30.151358,
    "lng": 31.277799,
@@ -3398,14 +3421,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.151358&lon=31.277799&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_264",
    "hub": "ابو النمرس",
    "nameEn": "Abou El Numrus",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "الجيزة",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 29.95969,
    "lng": 31.231019,
@@ -3438,14 +3462,15 @@
     "match": "name+150m",
     "nameRule": null,
     "endpoints": 1
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=29.95969&lon=31.231019&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_280",
    "hub": "ابو زعبل",
    "nameEn": "Abou Zaabal",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "العبور",
+   "governorate": "القليوبية",
    "kind": "موقف",
    "lat": 30.251092,
    "lng": 31.352708,
@@ -3464,14 +3489,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.251092&lon=31.352708&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_127",
    "hub": "ابو وافية",
    "nameEn": "Abou Wafya",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.097902,
    "lng": 31.255392,
@@ -3495,14 +3521,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.097902&lon=31.255392&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_23",
    "hub": "ادارة المرور (القطامية)",
    "nameEn": "Traffic Department  (Kattameya)",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 29.973544,
    "lng": 31.389815,
@@ -3523,14 +3550,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=29.973544&lon=31.389815&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_106",
    "hub": "اسبيكو",
    "nameEn": "Isbiko",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "مدينة السلام الغربية",
+   "governorate": "القليوبية",
    "kind": "موقف",
    "lat": 30.180722,
    "lng": 31.412819,
@@ -3564,14 +3592,15 @@
     "match": "normalised name+150m",
     "nameRule": null,
     "endpoints": 1
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.180722&lon=31.412819&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_114",
    "hub": "اكاديمية الشروق",
    "nameEn": "Al Shorouq Academy",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.119135,
    "lng": 31.604455,
@@ -3606,14 +3635,15 @@
     "match": "normalised name+150m",
     "nameRule": null,
     "endpoints": 2
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.119135&lon=31.604455&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_340",
    "hub": "الأرتو - العاصمة الإدارية الجديدة",
    "nameEn": "R2 - New Administrative Capital",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.024297,
    "lng": 31.676842,
@@ -3643,14 +3673,15 @@
     "match": "normalised name+150m",
     "nameRule": null,
     "endpoints": 1
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.024297&lon=31.676842&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_151",
    "hub": "الأميرية",
    "nameEn": "Amiriya",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.107758,
    "lng": 31.290219,
@@ -3677,14 +3708,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.107758&lon=31.290219&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_24",
    "hub": "الإسعاف",
    "nameEn": "Isaaf",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.054294,
    "lng": 31.237638,
@@ -3717,14 +3749,15 @@
     "match": "name+150m",
     "nameRule": null,
     "endpoints": 2
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.054294&lon=31.237638&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_59",
    "hub": "الاباجية",
    "nameEn": "Abageyah",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.024241,
    "lng": 31.263377,
@@ -3749,14 +3782,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.024241&lon=31.263377&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_68",
    "hub": "الاتوبيس النهري إمبابة",
    "nameEn": "Imbaba Ferry",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "الجيزة",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 30.074838,
    "lng": 31.222204,
@@ -3775,14 +3809,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.074838&lon=31.222204&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_93",
    "hub": "الاتوبيس النهري البدرشين",
    "nameEn": "Badrasheen Ferry",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "الجيزة",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 29.849347,
    "lng": 31.290856,
@@ -3801,14 +3836,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=29.849347&lon=31.290856&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_74",
    "hub": "الاتوبيس النهري جامعة القاهرة",
    "nameEn": "Cairo University Ferry",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "الجيزة",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 30.030237,
    "lng": 31.218542,
@@ -3827,14 +3863,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.030237&lon=31.218542&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_132",
    "hub": "الاتوبيس النهري زمالك",
    "nameEn": "Zamalek Ferry",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.071789,
    "lng": 31.22042,
@@ -3853,14 +3890,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.071789&lon=31.22042&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_112",
    "hub": "الاتوبيس النهري ماسبيرو",
    "nameEn": "Maspero Ferry",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.051426,
    "lng": 31.230503,
@@ -3879,14 +3917,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.051426&lon=31.230503&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_165",
    "hub": "الاسمرات",
    "nameEn": "Asmarrat",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 29.99163,
    "lng": 31.343961,
@@ -3909,14 +3948,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=29.99163&lon=31.343961&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_126",
    "hub": "البحوث (الكوبري الخشب)",
    "nameEn": "Bohooth (Al Kobri Al Khashab)",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "الجيزة",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 30.035467,
    "lng": 31.198061,
@@ -3955,14 +3995,15 @@
     "match": "normalised-name+150m",
     "nameRule": "bracketed qualifier on one side only",
     "endpoints": 1
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.035467&lon=31.198061&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_174",
    "hub": "البدرشين",
    "nameEn": "Badrasheen",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "الجيزة",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 29.847112,
    "lng": 31.276819,
@@ -3997,14 +4038,15 @@
     "match": "normalised name+150m",
     "nameRule": null,
     "endpoints": 2
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=29.847112&lon=31.276819&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_223",
    "hub": "البساتين",
    "nameEn": "Basateen",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 29.987008,
    "lng": 31.270978,
@@ -4034,14 +4076,15 @@
     "match": "inside-published-polygon",
     "nameRule": null,
     "endpoints": 1
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=29.987008&lon=31.270978&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_338",
    "hub": "البسوس",
    "nameEn": "Al Bassous",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "شبرا الخيمة",
+   "governorate": "القليوبية",
    "kind": "موقف",
    "lat": 30.13371,
    "lng": 31.212447,
@@ -4062,14 +4105,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.13371&lon=31.212447&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_180",
    "hub": "البصراوي",
    "nameEn": "Basrawy",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "الجيزة",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 30.083374,
    "lng": 31.206433,
@@ -4102,14 +4146,15 @@
     "match": "name+150m",
     "nameRule": null,
     "endpoints": 2
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.083374&lon=31.206433&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_168",
    "hub": "البنهاوي",
    "nameEn": "Al Banhawi",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.057422,
    "lng": 31.260568,
@@ -4148,14 +4193,15 @@
     "match": "name+150m",
     "nameRule": null,
     "endpoints": 3
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.057422&lon=31.260568&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_197",
    "hub": "التبين",
    "nameEn": "Tibeen",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 29.789153,
    "lng": 31.296836,
@@ -4193,14 +4239,15 @@
     "match": "name+150m",
     "nameRule": null,
     "endpoints": 4
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=29.789153&lon=31.296836&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_73",
    "hub": "التجمع الاول",
    "nameEn": "1st Settlement (New Cairo)",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "مدينة القاهرة الجديدة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.064425,
    "lng": 31.449245,
@@ -4225,14 +4272,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.064425&lon=31.449245&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_25",
    "hub": "التجمع الثالث",
    "nameEn": "3rd Settlement  (New Cairo)",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 29.983384,
    "lng": 31.442774,
@@ -4258,14 +4306,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=29.983384&lon=31.442774&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_142",
    "hub": "التجنيد (الرماية)",
    "nameEn": "Tagneed (Al Remaya)",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "الجيزة",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 29.98075,
    "lng": 31.110727,
@@ -4284,14 +4333,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=29.98075&lon=31.110727&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_60",
    "hub": "الجامعة الكندية الدولية",
    "nameEn": "CIC",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "الشيخ زايد",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 30.045177,
    "lng": 30.990791,
@@ -4312,14 +4362,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.045177&lon=30.990791&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_243",
    "hub": "الحافلات 43 (المطرية)",
    "nameEn": "Bus Stop 43 (Matareya)",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.126828,
    "lng": 31.316359,
@@ -4340,14 +4391,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.126828&lon=31.316359&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_65",
    "hub": "الحجاز (قسم العبور)",
    "nameEn": "Al Hegaz (Obour Police )",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "العبور",
+   "governorate": "القليوبية",
    "kind": "موقف",
    "lat": 30.23573,
    "lng": 31.471321,
@@ -4370,14 +4422,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.23573&lon=31.471321&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_4",
    "hub": "الحصري",
    "nameEn": "Hossary",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "السادس من أكتوبر",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 29.971684,
    "lng": 30.9457,
@@ -4421,14 +4474,15 @@
     "match": "name+150m",
     "nameRule": null,
     "endpoints": 6
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=29.971684&lon=30.9457&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_202",
    "hub": "الحوامدية",
    "nameEn": "Hawamdeyya",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "الجيزة",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 29.893931,
    "lng": 31.269657,
@@ -4447,14 +4501,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=29.893931&lon=31.269657&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_222",
    "hub": "الحي الثامن (مدينة نصر) - التبة",
    "nameEn": "8th District (Nasr City) - Al tabba",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "مدينة نصر",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.059867,
    "lng": 31.380246,
@@ -4473,14 +4528,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.059867&lon=31.380246&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_124",
    "hub": "الحي الحادي عشر (٦ أكتوبر)",
    "nameEn": "11th District (6th of October)",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "السادس من أكتوبر",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 29.962842,
    "lng": 30.901655,
@@ -4502,14 +4558,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=29.962842&lon=30.901655&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_54",
    "hub": "الحي السابع (مدينة نصر)",
    "nameEn": "7th District (Nasr City)",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.042961,
    "lng": 31.329274,
@@ -4555,14 +4612,15 @@
     "match": "normalised name+150m",
     "nameRule": null,
     "endpoints": 3
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.042961&lon=31.329274&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_70",
    "hub": "الحي السابع (٦ أكتوبر)",
    "nameEn": "7th District (6th of October)",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "السادس من أكتوبر",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 29.983605,
    "lng": 30.939171,
@@ -4584,14 +4642,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=29.983605&lon=30.939171&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_48",
    "hub": "الحي السادس - ٦ أكتوبر(السوق القديم)",
    "nameEn": "6th District - 6th of October (Al Souq Al Qadeem)",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "السادس من أكتوبر",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 29.931307,
    "lng": 30.915977,
@@ -4639,14 +4698,15 @@
     "match": "name-variant",
     "nameRule": null,
     "endpoints": 2
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=29.931307&lon=30.915977&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_40",
    "hub": "الحي العاشر (مدينة نصر)",
    "nameEn": "10th District (Nasr City)",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.047821,
    "lng": 31.380075,
@@ -4689,14 +4749,15 @@
     "match": "name+150m",
     "nameRule": null,
     "endpoints": 3
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.047821&lon=31.380075&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_3",
    "hub": "الحي العاشر (٦ أكتوبر)",
    "nameEn": "10th District (6th of October)",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "السادس من أكتوبر",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 29.963928,
    "lng": 30.914331,
@@ -4715,14 +4776,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=29.963928&lon=30.914331&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_205",
    "hub": "الخانكة",
    "nameEn": "Khanka",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "العبور",
+   "governorate": "القليوبية",
    "kind": "موقف",
    "lat": 30.22176,
    "lng": 31.365455,
@@ -4741,14 +4803,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.22176&lon=31.365455&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_27",
    "hub": "الدراسة",
    "nameEn": "Darrasa",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.047559,
    "lng": 31.270059,
@@ -4773,14 +4836,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.047559&lon=31.270059&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_33",
    "hub": "الرحاب - بوابة ١٣- 12",
    "nameEn": "Rehab - Gate 13 - 12",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.065005,
    "lng": 31.47524,
@@ -4802,14 +4866,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.065005&lon=31.47524&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_46",
    "hub": "الرحاب - بوابة ٦",
    "nameEn": "Rehab - Gate 6",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.053025,
    "lng": 31.490167,
@@ -4839,14 +4904,15 @@
     "match": "normalised-name+150m",
     "nameRule": "word order",
     "endpoints": 1
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.053025&lon=31.490167&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_9",
    "hub": "الرماية (مشعل الجديد)",
    "nameEn": "Remaya (New Mashaal)",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "الجيزة",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 29.991036,
    "lng": 31.132867,
@@ -4865,14 +4931,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=29.991036&lon=31.132867&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_45",
    "hub": "الزاوية الحمراء",
    "nameEn": "Al Zawya Al Hamra",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.097056,
    "lng": 31.264625,
@@ -4907,14 +4974,15 @@
     "match": "inside-published-polygon",
     "nameRule": null,
     "endpoints": 3
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.097056&lon=31.264625&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_233",
    "hub": "السلام (العاشر من رمضان الجديد)",
    "nameEn": "Al-Salam (10th of Ramadan)",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.153519,
    "lng": 31.41204,
@@ -4962,14 +5030,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.153519&lon=31.41204&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_192",
    "hub": "السلام إسكندرية",
    "nameEn": "Salam Alexandria",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "العبور",
+   "governorate": "القليوبية",
    "kind": "موقف",
    "lat": 30.185202,
    "lng": 31.420529,
@@ -4990,14 +5059,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.185202&lon=31.420529&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_274",
    "hub": "السيدة زينب",
    "nameEn": "Al Sayeda Zeinab",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.033063,
    "lng": 31.241747,
@@ -5027,14 +5097,15 @@
     "match": "name+150m",
     "nameRule": null,
     "endpoints": 1
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.033063&lon=31.241747&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_1",
    "hub": "السيدة عائشة",
    "nameEn": "Al Sayeda Aisha",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.025519,
    "lng": 31.256638,
@@ -5096,14 +5167,15 @@
     "match": "name+150m",
     "nameRule": null,
     "endpoints": 5
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.025519&lon=31.256638&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_162",
    "hub": "السيدة نفسية",
    "nameEn": "Al Sayeda Nafeesa",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.019995,
    "lng": 31.251378,
@@ -5128,14 +5200,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.019995&lon=31.251378&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_184",
    "hub": "الشارع الجديد (بهتيم)",
    "nameEn": "Al Shari' Al Gadeed  (Bahteem)",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "شبرا الخيمة",
+   "governorate": "القليوبية",
    "kind": "موقف",
    "lat": 30.135337,
    "lng": 31.271114,
@@ -5156,14 +5229,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.135337&lon=31.271114&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_15",
    "hub": "الشباب (العبور)",
    "nameEn": "Shabab (Obour)",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "العبور",
+   "governorate": "القليوبية",
    "kind": "موقف",
    "lat": 30.272895,
    "lng": 31.484625,
@@ -5198,14 +5272,16 @@
     "match": "name+150m",
     "nameRule": null,
     "endpoints": 3
-   }
+   },
+   "governorateSource": "https://ar.wikipedia.org/wiki/العبور_(مدينة)",
+   "governorateCheck": "Nominatim رجّع «مشتول السوق، الشرقية» لنقطة العبور، ومقالة «العبور (مدينة)» بتقول إنها في محافظة القليوبية؛ الوقفة الشقيقة «الحجاز (قسم العبور)» رجعت القليوبية من نفس الـreverse. المصدر المنشور هو اللي اتحكم."
   },
   {
    "id": "tfc_gcr_169",
    "hub": "الشرابية",
    "nameEn": "Sharabeya",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.079048,
    "lng": 31.261049,
@@ -5235,14 +5311,15 @@
     "match": "name+150m",
     "nameRule": null,
     "endpoints": 1
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.079048&lon=31.261049&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_6",
    "hub": "الشروق",
    "nameEn": "Al Shorouq",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.139007,
    "lng": 31.65407,
@@ -5264,14 +5341,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.139007&lon=31.65407&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_251",
    "hub": "الشيخ منصور",
    "nameEn": "Al Sheikh Mansour",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "شبرا الخيمة",
+   "governorate": "القليوبية",
    "kind": "موقف",
    "lat": 30.14752,
    "lng": 31.332842,
@@ -5293,14 +5371,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.14752&lon=31.332842&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_119",
    "hub": "الطوب الرملي",
    "nameEn": "Al Toub Al Ramly",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "مدينة نصر",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.039134,
    "lng": 31.359159,
@@ -5321,14 +5400,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.039134&lon=31.359159&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_92",
    "hub": "العباسية",
    "nameEn": "Abbasseya",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.073125,
    "lng": 31.285107,
@@ -5368,14 +5448,15 @@
     "match": "name+150m",
     "nameRule": null,
     "endpoints": 3
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.073125&lon=31.285107&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_69",
    "hub": "العبور",
    "nameEn": "Obour",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "العبور",
+   "governorate": "القليوبية",
    "kind": "موقف",
    "lat": 30.27108,
    "lng": 31.488206,
@@ -5413,14 +5494,16 @@
     "match": "normalised name+150m",
     "nameRule": null,
     "endpoints": 2
-   }
+   },
+   "governorateSource": "https://ar.wikipedia.org/wiki/العبور_(مدينة)",
+   "governorateCheck": "Nominatim رجّع «مشتول السوق، الشرقية» لنقطة العبور، ومقالة «العبور (مدينة)» بتقول إنها في محافظة القليوبية؛ الوقفة الشقيقة «الحجاز (قسم العبور)» رجعت القليوبية من نفس الـreverse. المصدر المنشور هو اللي اتحكم."
   },
   {
    "id": "tfc_gcr_158",
    "hub": "العتبة",
    "nameEn": "Attaba",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.051637,
    "lng": 31.249994,
@@ -5451,14 +5534,15 @@
     "match": "name+150m",
     "nameRule": null,
     "endpoints": 2
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.051637&lon=31.249994&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_273",
    "hub": "العمرانية",
    "nameEn": "Omraneyya",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "الجيزة",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 29.99441,
    "lng": 31.198455,
@@ -5479,14 +5563,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=29.99441&lon=31.198455&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_336",
    "hub": "العمرانية الجديدة",
    "nameEn": "Al Omraneyya Al Gadida",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "الجيزة",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 29.988234,
    "lng": 31.189416,
@@ -5517,14 +5602,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=29.988234&lon=31.189416&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_66",
    "hub": "الغاز (البنوك)",
    "nameEn": "Gas (Banks Area)",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.016048,
    "lng": 31.422335,
@@ -5545,14 +5631,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.016048&lon=31.422335&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_2",
    "hub": "القرية الذكية",
    "nameEn": "Smart Village",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "الشيخ زايد",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 30.064036,
    "lng": 31.02441,
@@ -5582,14 +5669,15 @@
     "match": "name+150m",
     "nameRule": null,
     "endpoints": 1
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.064036&lon=31.02441&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_228",
    "hub": "القصر العيني",
    "nameEn": "Qasr Al Einy",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.029177,
    "lng": 31.229684,
@@ -5618,14 +5706,15 @@
     "match": "normalised-name+150m",
     "nameRule": "definite article",
     "endpoints": 1
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.029177&lon=31.229684&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_110",
    "hub": "القطامية (المحمودية)",
    "nameEn": "Kattameya (Mahmoudeya)",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "مدينة القاهرة الجديدة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 29.974938,
    "lng": 31.39604,
@@ -5644,14 +5733,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=29.974938&lon=31.39604&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_77",
    "hub": "القلعة",
    "nameEn": "Qalaa",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.029757,
    "lng": 31.257854,
@@ -5675,14 +5765,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.029757&lon=31.257854&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_333",
    "hub": "القناطر الخيرية",
    "nameEn": "Al Qanatir Al Khayriyyah",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "شبرا الخيمة",
+   "governorate": "القليوبية",
    "kind": "موقف",
    "lat": 30.196179,
    "lng": 31.131479,
@@ -5707,14 +5798,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.196179&lon=31.131479&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_188",
    "hub": "القومية العربية",
    "nameEn": "Qawmeya Arabeya",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "الجيزة",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 30.095246,
    "lng": 31.202664,
@@ -5733,14 +5825,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.095246&lon=31.202664&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_226",
    "hub": "الكفر (برك الخيام)",
    "nameEn": "El Kafr (Birak Al Khiyam)",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "الجيزة",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 30.045677,
    "lng": 31.157342,
@@ -5773,14 +5866,15 @@
     "match": "name+150m",
     "nameRule": null,
     "endpoints": 1
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.045677&lon=31.157342&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_351",
    "hub": "الكنيسة (الكيان) - العاصمة الإدارية الجديدة",
    "nameEn": "Church (Kayan) - New Administrative Capital",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 29.930379,
    "lng": 31.622601,
@@ -5799,14 +5893,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=29.930379&lon=31.622601&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_246",
    "hub": "الكوربة",
    "nameEn": "Korba",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.09368,
    "lng": 31.324686,
@@ -5828,14 +5923,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.09368&lon=31.324686&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_263",
    "hub": "الكيلو أربعة و نص",
    "nameEn": "Kilo 4 & Half",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.078994,
    "lng": 31.380941,
@@ -5868,14 +5964,15 @@
     "match": "name-variant",
     "nameRule": null,
     "endpoints": 2
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.078994&lon=31.380941&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_259",
    "hub": "المؤسسة",
    "nameEn": "Moassasa",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "شبرا الخيمة",
+   "governorate": "القليوبية",
    "kind": "موقف",
    "lat": 30.122415,
    "lng": 31.244031,
@@ -5907,14 +6004,15 @@
     "match": "name+150m",
     "nameRule": null,
     "endpoints": 3
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.122415&lon=31.244031&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_51",
    "hub": "المتميز",
    "nameEn": "Al Motamayez",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "السادس من أكتوبر",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 29.982241,
    "lng": 30.978745,
@@ -5946,14 +6044,15 @@
     "match": "normalised name+150m",
     "nameRule": null,
     "endpoints": 1
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=29.982241&lon=30.978745&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_224",
    "hub": "المجزر (المريوطية)",
    "nameEn": "Al Magzar (Mariouteya)",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "الجيزة",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 29.978762,
    "lng": 31.159952,
@@ -5991,14 +6090,15 @@
     "match": "name+150m",
     "nameRule": null,
     "endpoints": 1
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=29.978762&lon=31.159952&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_26",
    "hub": "المحور مع اسكندرية صحراوي",
    "nameEn": "Mehwar & Alex Desert Rd",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "الشيخ زايد",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 30.046828,
    "lng": 31.052199,
@@ -6032,14 +6132,15 @@
     "match": "normalised-name+150m",
     "nameRule": "definite article",
     "endpoints": 2
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.046828&lon=31.052199&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_85",
    "hub": "المرج الجديد",
    "nameEn": "New Marg",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "شبرا الخيمة",
+   "governorate": "القليوبية",
    "kind": "موقف",
    "lat": 30.163324,
    "lng": 31.337651,
@@ -6086,14 +6187,15 @@
     "match": "name+150m",
     "nameRule": null,
     "endpoints": 5
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.163324&lon=31.337651&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_270",
    "hub": "المريوطية الطريق الدائري",
    "nameEn": "Marioteya & Ring Rd",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "الجيزة",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 30.009594,
    "lng": 31.137988,
@@ -6123,14 +6225,15 @@
     "match": "inside-published-polygon",
     "nameRule": null,
     "endpoints": 1
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.009594&lon=31.137988&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_89",
    "hub": "المسلة الجديدة (المطرية)",
    "nameEn": "Masallah Al Gadeda (Matareyya)",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.127858,
    "lng": 31.301137,
@@ -6152,14 +6255,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.127858&lon=31.301137&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_159",
    "hub": "المشير أحمد إسماعيل (شيراتون)",
    "nameEn": "Mosheer Ahmed Ismail (Sheraton)",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.092821,
    "lng": 31.371731,
@@ -6180,14 +6284,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.092821&lon=31.371731&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_35",
    "hub": "المصراوية",
    "nameEn": "Masraweya",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.025466,
    "lng": 31.475681,
@@ -6208,14 +6313,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.025466&lon=31.475681&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_88",
    "hub": "المطبعة",
    "nameEn": "Matbaa",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 29.974075,
    "lng": 31.247011,
@@ -6267,14 +6373,15 @@
     "match": "normalised name+150m",
     "nameRule": null,
     "endpoints": 2
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=29.974075&lon=31.247011&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_231",
    "hub": "الملك الصالح",
    "nameEn": "Al Malek Al Saleh",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.015854,
    "lng": 31.231707,
@@ -6304,14 +6411,15 @@
     "match": "name+150m",
     "nameRule": null,
     "endpoints": 2
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.015854&lon=31.231707&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_44",
    "hub": "الملوك",
    "nameEn": "Al Muluk",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "السادس من أكتوبر",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 29.942829,
    "lng": 30.919444,
@@ -6332,14 +6440,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=29.942829&lon=30.919444&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_130",
    "hub": "المماليك- المنيل (المقياس)",
    "nameEn": "Mamaleek -Manial (Meqyas)",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.009874,
    "lng": 31.226069,
@@ -6360,14 +6469,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.009874&lon=31.226069&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_352",
    "hub": "المنشية الجديدة",
    "nameEn": "Al Mansheya Al Jadeeda",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "الجيزة",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 30.015314,
    "lng": 31.14799,
@@ -6386,14 +6496,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.015314&lon=31.14799&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_76",
    "hub": "المنطقة الصناعية الثالثة",
    "nameEn": "Industrial Zone 3",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "السادس من أكتوبر",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 29.929655,
    "lng": 30.892163,
@@ -6415,14 +6526,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=29.929655&lon=30.892163&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_276",
    "hub": "المنيب",
    "nameEn": "Moneeb",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "الجيزة",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 29.983779,
    "lng": 31.212208,
@@ -6470,14 +6582,15 @@
     "match": "name+150m",
     "nameRule": null,
     "endpoints": 5
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=29.983779&lon=31.212208&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_91",
    "hub": "النزهة الجديدة (جراج جسر السويس)",
    "nameEn": "Al Nozha Al Gadida (Gesr El Suez Garage)",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.127403,
    "lng": 31.362382,
@@ -6508,14 +6621,15 @@
     "match": "normalised-name+150m",
     "nameRule": "bracketed qualifier on one side only",
     "endpoints": 1
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.127403&lon=31.362382&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_179",
    "hub": "الهرم العريش (سهل حمزة)",
    "nameEn": "Haram Areesh (Sahl Hamza)",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "الجيزة",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 29.994001,
    "lng": 31.159997,
@@ -6536,14 +6650,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=29.994001&lon=31.159997&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_55",
    "hub": "الهرم مريوطية",
    "nameEn": "Haram & Marioteya",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "الجيزة",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 29.990499,
    "lng": 31.149081,
@@ -6607,14 +6722,15 @@
     "match": "normalised-name+150m",
     "nameRule": "definite article",
     "endpoints": 3
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=29.990499&lon=31.149081&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_32",
    "hub": "الهرم مشعل",
    "nameEn": "Haram Mashaal",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "الجيزة",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 29.987644,
    "lng": 31.140458,
@@ -6651,14 +6767,15 @@
     "match": "name+150m",
     "nameRule": null,
     "endpoints": 3
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=29.987644&lon=31.140458&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_117",
    "hub": "الهضبة الوسطى (المقطم)",
    "nameEn": "Hadaba Wosta (Moqattam)",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.010553,
    "lng": 31.337167,
@@ -6689,14 +6806,15 @@
     "match": "inside-published-polygon",
     "nameRule": null,
     "endpoints": 1
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.010553&lon=31.337167&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_345",
    "hub": "الواحة (جراج المستقبل)",
    "nameEn": "Al Waha (Garage Al Mostaqbal)",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "مدينة نصر",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.037539,
    "lng": 31.372483,
@@ -6715,14 +6833,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.037539&lon=31.372483&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_154",
    "hub": "الوحدة أمبابة (البوهي)",
    "nameEn": "Al Wehda Imbaba (Al Bohi)",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "الجيزة",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 30.087301,
    "lng": 31.215183,
@@ -6744,14 +6863,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.087301&lon=31.215183&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_61",
    "hub": "الوراق",
    "nameEn": "Al Warraq",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "الجيزة",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 30.110643,
    "lng": 31.209523,
@@ -6770,14 +6890,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.110643&lon=31.209523&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_238",
    "hub": "الورشة (عزبة النخل)",
    "nameEn": "El Warsha (Ezbet Al Nakhl)",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "شبرا الخيمة",
+   "governorate": "القليوبية",
    "kind": "موقف",
    "lat": 30.14138,
    "lng": 31.343925,
@@ -6798,14 +6919,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.14138&lon=31.343925&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_232",
    "hub": "امبابة",
    "nameEn": "Imbaba",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "الجيزة",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 30.078432,
    "lng": 31.216659,
@@ -6842,14 +6964,15 @@
     "match": "normalised name+150m",
     "nameRule": null,
     "endpoints": 1
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.078432&lon=31.216659&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_191",
    "hub": "اول عباس",
    "nameEn": "Awwel Abbas",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "مدينة نصر",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.068305,
    "lng": 31.335969,
@@ -6870,14 +6993,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.068305&lon=31.335969&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_120",
    "hub": "بريد حلوان",
    "nameEn": "Helwan Post Office",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 29.84734,
    "lng": 31.332644,
@@ -6908,14 +7032,15 @@
     "match": "name+150m",
     "nameRule": null,
     "endpoints": 1
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=29.84734&lon=31.332644&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_208",
    "hub": "بشتيل",
    "nameEn": "Bashtil",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "الجيزة",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 30.083058,
    "lng": 31.189097,
@@ -6944,14 +7069,15 @@
     "match": "name+150m",
     "nameRule": null,
     "endpoints": 1
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.083058&lon=31.189097&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_239",
    "hub": "بشتيل البلد",
    "nameEn": "Bashtil El Balad",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "الجيزة",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 30.087279,
    "lng": 31.183092,
@@ -6983,14 +7109,15 @@
     "match": "name+150m",
     "nameRule": null,
     "endpoints": 2
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.087279&lon=31.183092&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_14",
    "hub": "بنزينة توتال (٦ أكتوبر)",
    "nameEn": "Total  (6th of October)",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "السادس من أكتوبر",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 29.93233,
    "lng": 30.877,
@@ -7011,14 +7138,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=29.93233&lon=30.877&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_358",
    "hub": "بنزينة وطنية المقطم",
    "nameEn": "Wataneya Moqatam",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 29.986931,
    "lng": 31.309186,
@@ -7039,14 +7167,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=29.986931&lon=31.309186&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_187",
    "hub": "بهتيم",
    "nameEn": "Bahtim Square",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "شبرا الخيمة",
+   "governorate": "القليوبية",
    "kind": "موقف",
    "lat": 30.141317,
    "lng": 31.277534,
@@ -7067,14 +7196,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.141317&lon=31.277534&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_137",
    "hub": "بولاق الدكرور",
    "nameEn": "Bulaq Al Dakrur",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "الجيزة",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 30.041948,
    "lng": 31.193746,
@@ -7111,14 +7241,15 @@
     "match": "normalised-name+150m",
     "nameRule": "definite article",
     "endpoints": 4
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.041948&lon=31.193746&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_334",
    "hub": "بيجام",
    "nameEn": "Bigam",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "شبرا الخيمة",
+   "governorate": "القليوبية",
    "kind": "موقف",
    "lat": 30.134354,
    "lng": 31.246191,
@@ -7149,14 +7280,15 @@
     "match": "name+150m",
     "nameRule": null,
     "endpoints": 1
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.134354&lon=31.246191&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_183",
    "hub": "ترعة الشابوري",
    "nameEn": "Al Shaboory Canal",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "شبرا الخيمة",
+   "governorate": "القليوبية",
    "kind": "موقف",
    "lat": 30.132317,
    "lng": 31.281683,
@@ -7178,14 +7310,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.132317&lon=31.281683&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_343",
    "hub": "جامع الكويتي - زهراء المعادي",
    "nameEn": "Kuwaiti Mosque - Zahraa Maadi",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 29.961477,
    "lng": 31.31464,
@@ -7204,14 +7337,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=29.961477&lon=31.31464&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_253",
    "hub": "جامعة القاهرة",
    "nameEn": "Cairo University",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "الجيزة",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 30.027607,
    "lng": 31.210888,
@@ -7230,14 +7364,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.027607&lon=31.210888&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_31",
    "hub": "جامعة المستقبل",
    "nameEn": "FUE",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.025829,
    "lng": 31.490589,
@@ -7266,14 +7401,15 @@
     "match": "name+150m",
     "nameRule": null,
     "endpoints": 1
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.025829&lon=31.490589&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_22",
    "hub": "جامعة حلوان (عين حلوان)",
    "nameEn": "Helwan University (Ain Helwan)",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 29.866246,
    "lng": 31.322022,
@@ -7292,14 +7428,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=29.866246&lon=31.322022&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_194",
    "hub": "جزيرة محمد",
    "nameEn": "Jazirat Mohamed",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "الجيزة",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 30.112304,
    "lng": 31.204265,
@@ -7320,14 +7457,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.112304&lon=31.204265&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_356",
    "hub": "جزيرة محمد (2)",
    "nameEn": "Jazirat Mohamed (2)",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "الجيزة",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 30.111106,
    "lng": 31.196777,
@@ -7346,14 +7484,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.111106&lon=31.196777&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_346",
    "hub": "حدائق الأهرام (البوابة الثانية)",
    "nameEn": "Hadayek AL Ahram (Second Gate)",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "الجيزة",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 29.964776,
    "lng": 31.108401,
@@ -7374,14 +7513,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=29.964776&lon=31.108401&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_138",
    "hub": "حدائق القبة",
    "nameEn": "Hadaek EL Kobba",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.086863,
    "lng": 31.290703,
@@ -7418,14 +7558,15 @@
     "match": "name+150m",
     "nameRule": null,
     "endpoints": 1
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.086863&lon=31.290703&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_172",
    "hub": "حدائق حلوان",
    "nameEn": "Hadayeq Helwan",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 29.892859,
    "lng": 31.29879,
@@ -7455,14 +7596,15 @@
     "match": "name+150m",
     "nameRule": null,
     "endpoints": 1
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=29.892859&lon=31.29879&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_49",
    "hub": "حلوان",
    "nameEn": "Helwan",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 29.853603,
    "lng": 31.331545,
@@ -7524,14 +7666,15 @@
     "match": "normalised name+150m",
     "nameRule": null,
     "endpoints": 2
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=29.853603&lon=31.331545&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_84",
    "hub": "حمادة امام",
    "nameEn": "Hamada Emam",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "السادس من أكتوبر",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 29.909386,
    "lng": 30.894402,
@@ -7552,14 +7695,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=29.909386&lon=30.894402&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_339",
    "hub": "حي الوزارات - العاصمة الإدارية الجديدة",
    "nameEn": "Wizarat District - New Administrative Capital",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.021558,
    "lng": 31.732917,
@@ -7580,14 +7724,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.021558&lon=31.732917&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_185",
    "hub": "خلوص",
    "nameEn": "Khosous",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "شبرا الخيمة",
+   "governorate": "القليوبية",
    "kind": "موقف",
    "lat": 30.161008,
    "lng": 31.32209,
@@ -7610,14 +7755,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.161008&lon=31.32209&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_281",
    "hub": "دار السلام",
    "nameEn": "Dar El Salam",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 29.984313,
    "lng": 31.240161,
@@ -7647,14 +7793,15 @@
     "match": "inside-published-polygon",
     "nameRule": null,
     "endpoints": 1
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=29.984313&lon=31.240161&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_108",
    "hub": "داندي مول",
    "nameEn": "Dandy Mall",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "الشيخ زايد",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 30.060557,
    "lng": 31.028726,
@@ -7688,14 +7835,15 @@
     "match": "name+150m",
     "nameRule": null,
     "endpoints": 2
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.060557&lon=31.028726&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_100",
    "hub": "دايو",
    "nameEn": "Daewoo",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "السادس من أكتوبر",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 29.919718,
    "lng": 30.889721,
@@ -7716,14 +7864,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=29.919718&lon=30.889721&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_271",
    "hub": "دقي",
    "nameEn": "Dokki",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "الجيزة",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 30.037449,
    "lng": 31.211343,
@@ -7742,14 +7891,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.037449&lon=31.211343&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_16",
    "hub": "دوران شبرا",
    "nameEn": "Dawaran Shubra",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.080591,
    "lng": 31.245956,
@@ -7772,14 +7922,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.080591&lon=31.245956&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_102",
    "hub": "دولسي",
    "nameEn": "Dolce",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "السادس من أكتوبر",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 29.935738,
    "lng": 30.924581,
@@ -7814,14 +7965,15 @@
     "match": "name+150m",
     "nameRule": null,
     "endpoints": 2
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=29.935738&lon=30.924581&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_150",
    "hub": "رمسيس",
    "nameEn": "Ramses",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.061501,
    "lng": 31.245275,
@@ -7860,14 +8012,15 @@
     "match": "name+150m",
     "nameRule": null,
     "endpoints": 3
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.061501&lon=31.245275&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_272",
    "hub": "روكسي",
    "nameEn": "Roxy",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.094088,
    "lng": 31.316288,
@@ -7898,14 +8051,15 @@
     "match": "name+150m",
     "nameRule": null,
     "endpoints": 1
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.094088&lon=31.316288&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_348",
    "hub": "زايد (مواصلات مصر)",
    "nameEn": "Zayed (MM)",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "الشيخ زايد",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 30.037536,
    "lng": 31.01034,
@@ -7927,14 +8081,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.037536&lon=31.01034&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_50",
    "hub": "زايد ٢٠٠٠",
    "nameEn": "Zayed 2000",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "الشيخ زايد",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 30.019487,
    "lng": 31.006564,
@@ -7955,14 +8110,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.019487&lon=31.006564&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_267",
    "hub": "زنين (أول العشرين)",
    "nameEn": "Znen (Awwel Al Eshreen)",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "الجيزة",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 30.030639,
    "lng": 31.18423,
@@ -8006,14 +8162,15 @@
     "match": "normalised-name+150m",
     "nameRule": "bracketed qualifier on one side only",
     "endpoints": 2
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.030639&lon=31.18423&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_143",
    "hub": "زهراء عين شمس",
    "nameEn": "Zahraa Ain Shams",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.136748,
    "lng": 31.337805,
@@ -8042,14 +8199,15 @@
     "match": "name+150m",
     "nameRule": null,
     "endpoints": 1
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.136748&lon=31.337805&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_109",
    "hub": "زهراء مدينة نصر",
    "nameEn": "Zahraa Madinet Nasr",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "مدينة نصر",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.052325,
    "lng": 31.406979,
@@ -8068,14 +8226,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.052325&lon=31.406979&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_330",
    "hub": "سراي القبة",
    "nameEn": "Saray Al Qobba",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.098695,
    "lng": 31.305355,
@@ -8097,14 +8256,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.098695&lon=31.305355&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_175",
    "hub": "سقارة",
    "nameEn": "Saqqara",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "الجيزة",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 29.850182,
    "lng": 31.231377,
@@ -8125,14 +8285,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=29.850182&lon=31.231377&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_186",
    "hub": "سلم الباسوس (الطريق الدائري)",
    "nameEn": "Al Bassous Steps (Ring Rd)",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "شبرا الخيمة",
+   "governorate": "القليوبية",
    "kind": "موقف",
    "lat": 30.145371,
    "lng": 31.211551,
@@ -8151,14 +8312,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.145371&lon=31.211551&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_204",
    "hub": "سوق العبور",
    "nameEn": "Obour Market",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "العبور",
+   "governorate": "القليوبية",
    "kind": "موقف",
    "lat": 30.168286,
    "lng": 31.46297,
@@ -8188,14 +8350,15 @@
     "match": "normalised name+150m",
     "nameRule": null,
     "endpoints": 1
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.168286&lon=31.46297&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_349",
    "hub": "سيتي ستارز",
    "nameEn": "City Stars",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "مدينة نصر",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.072565,
    "lng": 31.341743,
@@ -8214,14 +8377,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.072565&lon=31.341743&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_200",
    "hub": "شارع أبو الهول",
    "nameEn": "Abu Al Houl St",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "الجيزة",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 29.977464,
    "lng": 31.142928,
@@ -8242,14 +8406,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=29.977464&lon=31.142928&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_210",
    "hub": "شارع النصر",
    "nameEn": "Nasr St",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 29.975768,
    "lng": 31.281952,
@@ -8272,14 +8437,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=29.975768&lon=31.281952&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_255",
    "hub": "شارع بارجيل",
    "nameEn": "Barageel St",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "الجيزة",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 30.075226,
    "lng": 31.163676,
@@ -8312,14 +8478,15 @@
     "match": "name+150m",
     "nameRule": null,
     "endpoints": 2
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.075226&lon=31.163676&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_216",
    "hub": "شارع فيصل والدائري",
    "nameEn": "Faisal St & Ring Rd",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "الجيزة",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 29.993804,
    "lng": 31.146936,
@@ -8345,14 +8512,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=29.993804&lon=31.146936&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_265",
    "hub": "شبرامنت",
    "nameEn": "Shabramant",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "الجيزة",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 29.940026,
    "lng": 31.195693,
@@ -8385,14 +8553,15 @@
     "match": "name+150m",
     "nameRule": null,
     "endpoints": 2
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=29.940026&lon=31.195693&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_198",
    "hub": "صفط اللبن",
    "nameEn": "Saft Al Laban",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "الجيزة",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 30.031225,
    "lng": 31.168177,
@@ -8413,14 +8582,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.031225&lon=31.168177&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_42",
    "hub": "صقر قريش",
    "nameEn": "Saqr Quraish",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 29.985884,
    "lng": 31.287809,
@@ -8455,14 +8625,15 @@
     "match": "name+150m",
     "nameRule": null,
     "endpoints": 4
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=29.985884&lon=31.287809&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_355",
    "hub": "طريق القاهرة اسكندرية الزراعي",
    "nameEn": "Cairo Alexandria Agriculture Road",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "شبرا الخيمة",
+   "governorate": "القليوبية",
    "kind": "موقف",
    "lat": 30.14912,
    "lng": 31.22853,
@@ -8481,14 +8652,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.14912&lon=31.22853&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_242",
    "hub": "عبد الله الرفاعي",
    "nameEn": "Abdullah El Refaey",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "العبور",
+   "governorate": "القليوبية",
    "kind": "موقف",
    "lat": 30.160037,
    "lng": 31.355542,
@@ -8518,14 +8690,15 @@
     "match": "name+150m",
     "nameRule": null,
     "endpoints": 1
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.160037&lon=31.355542&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_29",
    "hub": "عبد المنعم رياض",
    "nameEn": "Abd Al Moneim Riad",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.049606,
    "lng": 31.232888,
@@ -8557,14 +8730,15 @@
     "match": "name+150m",
     "nameRule": null,
     "endpoints": 2
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.049606&lon=31.232888&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_266",
    "hub": "عبود",
    "nameEn": "Abboud",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "شبرا الخيمة",
+   "governorate": "القليوبية",
    "kind": "موقف",
    "lat": 30.106275,
    "lng": 31.254685,
@@ -8600,14 +8774,15 @@
     "match": "name+150m",
     "nameRule": null,
     "endpoints": 2
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.106275&lon=31.254685&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_167",
    "hub": "عرب الطوايله",
    "nameEn": "Arab Al Tawaila",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "شبرا الخيمة",
+   "governorate": "القليوبية",
    "kind": "موقف",
    "lat": 30.138871,
    "lng": 31.315361,
@@ -8642,14 +8817,15 @@
     "match": "name+150m",
     "nameRule": null,
     "endpoints": 1
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.138871&lon=31.315361&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_113",
    "hub": "عرب المعادي",
    "nameEn": "Arab Maadi",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 29.970157,
    "lng": 31.269683,
@@ -8683,14 +8859,15 @@
     "match": "name+150m",
     "nameRule": null,
     "endpoints": 3
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=29.970157&lon=31.269683&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_145",
    "hub": "عزبة النخل",
    "nameEn": "Ezbet Al Nakhl",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "شبرا الخيمة",
+   "governorate": "القليوبية",
    "kind": "موقف",
    "lat": 30.13917,
    "lng": 31.325161,
@@ -8722,14 +8899,15 @@
     "match": "name+150m",
     "nameRule": null,
     "endpoints": 2
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.13917&lon=31.325161&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_357",
    "hub": "عزبة خيرالله",
    "nameEn": "Ezbat Khairallah",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 29.992148,
    "lng": 31.251688,
@@ -8748,14 +8926,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=29.992148&lon=31.251688&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_327",
    "hub": "عمارة، بشتيل",
    "nameEn": "Omara, Bashtil",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "الجيزة",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 30.076535,
    "lng": 31.199405,
@@ -8774,14 +8953,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.076535&lon=31.199405&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_28",
    "hub": "عمرو بن العاص",
    "nameEn": "Amr Ibn El Aas",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.009253,
    "lng": 31.232327,
@@ -8803,14 +8983,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.009253&lon=31.232327&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_156",
    "hub": "غمرة",
    "nameEn": "Ghamra",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.068016,
    "lng": 31.264227,
@@ -8842,14 +9023,15 @@
     "match": "name+150m",
     "nameRule": null,
     "endpoints": 4
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.068016&lon=31.264227&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_249",
    "hub": "فايدة كامل",
    "nameEn": "Fayda Kamel",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 29.976121,
    "lng": 31.258111,
@@ -8888,14 +9070,15 @@
     "match": "name+150m",
     "nameRule": null,
     "endpoints": 2
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=29.976121&lon=31.258111&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_230",
    "hub": "فيصل طوابق",
    "nameEn": "Faisal Tawabek",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "الجيزة",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 29.998383,
    "lng": 31.159351,
@@ -8925,14 +9108,15 @@
     "match": "name+150m",
     "nameRule": null,
     "endpoints": 1
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=29.998383&lon=31.159351&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_203",
    "hub": "قسم الحدائق",
    "nameEn": "Qism El Hadayek",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.094031,
    "lng": 31.286231,
@@ -8962,14 +9146,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.094031&lon=31.286231&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_220",
    "hub": "قسم المرج",
    "nameEn": "Al Marg Police",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "شبرا الخيمة",
+   "governorate": "القليوبية",
    "kind": "موقف",
    "lat": 30.149433,
    "lng": 31.340973,
@@ -8992,14 +9177,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.149433&lon=31.340973&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_97",
    "hub": "قليوب",
    "nameEn": "Qalyoub",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "شبرا الخيمة",
+   "governorate": "القليوبية",
    "kind": "موقف",
    "lat": 30.18104,
    "lng": 31.199827,
@@ -9025,14 +9211,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.18104&lon=31.199827&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_153",
    "hub": "قليوب البلد",
    "nameEn": "Qalyoub El Balad",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "شبرا الخيمة",
+   "governorate": "القليوبية",
    "kind": "موقف",
    "lat": 30.181239,
    "lng": 31.207353,
@@ -9056,14 +9243,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.181239&lon=31.207353&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_344",
    "hub": "كارفور - المعادي",
    "nameEn": "Carrefour - Maadi",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 29.983695,
    "lng": 31.316516,
@@ -9082,14 +9270,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=29.983695&lon=31.316516&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_128",
    "hub": "كان كان الحي الثاني عشر (٦ أكتوبر)",
    "nameEn": "Can Can 12th District  (6th of October)",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "السادس من أكتوبر",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 29.955726,
    "lng": 30.896247,
@@ -9111,14 +9300,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=29.955726&lon=30.896247&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_149",
    "hub": "كرداسة",
    "nameEn": "Kerdasa",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "الجيزة",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 30.035659,
    "lng": 31.116606,
@@ -9157,14 +9347,15 @@
     "match": "normalised name+150m",
     "nameRule": null,
     "endpoints": 2
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.035659&lon=31.116606&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_240",
    "hub": "كفر الشرفا",
    "nameEn": "Kafr Al Shurafa",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.143474,
    "lng": 31.358414,
@@ -9195,14 +9386,15 @@
     "match": "name+150m",
     "nameRule": null,
     "endpoints": 1
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.143474&lon=31.358414&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_245",
    "hub": "كفر طهرمس",
    "nameEn": "Kafr Tohormos",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "الجيزة",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 30.016478,
    "lng": 31.17481,
@@ -9235,14 +9427,15 @@
     "match": "name+150m",
     "nameRule": null,
     "endpoints": 2
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.016478&lon=31.17481&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_247",
    "hub": "كلية البنات - جامعة الأزهر",
    "nameEn": "Koleyet Al Banat - Azhar University",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "مدينة نصر",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.054596,
    "lng": 31.325515,
@@ -9265,14 +9458,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.054596&lon=31.325515&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_235",
    "hub": "كلية البنات - جامعة عين شمس",
    "nameEn": "Koleyet Al Banat - Ain Shams University",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "مدينة نصر",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.080925,
    "lng": 31.327269,
@@ -9295,14 +9489,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.080925&lon=31.327269&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_335",
    "hub": "كلية الزراعة (جامعة القاهرة)",
    "nameEn": "Kolleyet Al Zeraah (Cairo University)",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "الجيزة",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 30.018945,
    "lng": 31.211892,
@@ -9333,14 +9528,15 @@
     "match": "normalised name+150m",
     "nameRule": null,
     "endpoints": 1
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.018945&lon=31.211892&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_248",
    "hub": "كلية الزراعة (جامعة عين شمس)",
    "nameEn": "Kolleyet Al Zeraah (Ain Shams University)",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "شبرا الخيمة",
+   "governorate": "القليوبية",
    "kind": "موقف",
    "lat": 30.113723,
    "lng": 31.248867,
@@ -9359,14 +9555,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.113723&lon=31.248867&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_221",
    "hub": "كلية فنون تطبيقية - جامعة القاهرة",
    "nameEn": "Applied Arts - Cairo University",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "الجيزة",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 30.029485,
    "lng": 31.208698,
@@ -9387,14 +9584,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.029485&lon=31.208698&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_135",
    "hub": "كنيسة القطامية",
    "nameEn": "Kattameya Church",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 29.982271,
    "lng": 31.416542,
@@ -9425,14 +9623,15 @@
     "match": "name+150m",
     "nameRule": null,
     "endpoints": 1
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=29.982271&lon=31.416542&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_211",
    "hub": "كوبري عرابي",
    "nameEn": "Orabi Bridge",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "شبرا الخيمة",
+   "governorate": "القليوبية",
    "kind": "موقف",
    "lat": 30.122111,
    "lng": 31.250469,
@@ -9463,14 +9662,15 @@
     "match": "name+150m",
     "nameRule": null,
     "endpoints": 2
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.122111&lon=31.250469&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_236",
    "hub": "لوتس (التجمع الخامس)",
    "nameEn": "Lotus  (5th Settlement)",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.026729,
    "lng": 31.499191,
@@ -9494,14 +9694,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.026729&lon=31.499191&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_121",
    "hub": "ليلة القدر",
    "nameEn": "Laylat Al Qadr",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "السادس من أكتوبر",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 29.946037,
    "lng": 30.904617,
@@ -9536,14 +9737,15 @@
     "match": "normalised name+150m",
     "nameRule": null,
     "endpoints": 3
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=29.946037&lon=30.904617&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_219",
    "hub": "مؤسسة الزكاة",
    "nameEn": "Moassaset Al Zakah",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "العبور",
+   "governorate": "القليوبية",
    "kind": "موقف",
    "lat": 30.166886,
    "lng": 31.383094,
@@ -9575,14 +9777,15 @@
     "match": "name+150m",
     "nameRule": null,
     "endpoints": 1
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.166886&lon=31.383094&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_258",
    "hub": "مترو الزهراء",
    "nameEn": "Zahraa Metro",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 29.995138,
    "lng": 31.231399,
@@ -9622,14 +9825,15 @@
     "match": "normalised-name+150m",
     "nameRule": "definite article",
     "endpoints": 2
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=29.995138&lon=31.231399&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_250",
    "hub": "مترو المعادي",
    "nameEn": "Maadi Metro",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 29.961057,
    "lng": 31.257619,
@@ -9661,14 +9865,15 @@
     "match": "name+150m",
     "nameRule": null,
     "endpoints": 2
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=29.961057&lon=31.257619&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_268",
    "hub": "مترو جامعة القاهرة",
    "nameEn": "Cairo University Metro",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "الجيزة",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 30.026302,
    "lng": 31.201181,
@@ -9700,14 +9905,15 @@
     "match": "name+150m",
     "nameRule": null,
     "endpoints": 3
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.026302&lon=31.201181&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_244",
    "hub": "مترو حلمية الزيتون",
    "nameEn": "Helmeyet El Zaitoun Metro",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.113135,
    "lng": 31.314304,
@@ -9741,14 +9947,15 @@
     "match": "name+150m",
     "nameRule": null,
     "endpoints": 2
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.113135&lon=31.314304&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_122",
    "hub": "مترو حلوان",
    "nameEn": "Helwan Metro",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 29.850168,
    "lng": 31.334565,
@@ -9779,14 +9986,15 @@
     "match": "name+150m",
     "nameRule": null,
     "endpoints": 1
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=29.850168&lon=31.334565&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_214",
    "hub": "مترو سعد زغلول",
    "nameEn": "Saad Zaghloul Metro",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.036523,
    "lng": 31.240417,
@@ -9816,14 +10024,15 @@
     "match": "name+150m",
     "nameRule": null,
     "endpoints": 1
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.036523&lon=31.240417&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_146",
    "hub": "مترو عين شمس",
    "nameEn": "Ain Shams Metro",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.131018,
    "lng": 31.321181,
@@ -9845,14 +10054,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.131018&lon=31.321181&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_79",
    "hub": "متسيان",
    "nameEn": "Motseian",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "الجيزة",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 30.016524,
    "lng": 31.204062,
@@ -9892,14 +10102,15 @@
     "match": "name+150m",
     "nameRule": null,
     "endpoints": 1
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.016524&lon=31.204062&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_212",
    "hub": "مجاوة ٣ (مدينة ١٥ مايو)",
    "nameEn": "Megawra 3 (15th of May)",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 29.832519,
    "lng": 31.379,
@@ -9930,14 +10141,15 @@
     "match": "name+150m",
     "nameRule": null,
     "endpoints": 1
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=29.832519&lon=31.379&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_213",
    "hub": "مجاورة ١١ (مدينة ١٥ مايو)",
    "nameEn": "Megawra 11 (15th of May)",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 29.81854,
    "lng": 31.363509,
@@ -9967,14 +10179,15 @@
     "match": "name-variant",
     "nameRule": null,
     "endpoints": 1
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=29.81854&lon=31.363509&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_87",
    "hub": "محطة المياه شروق",
    "nameEn": "Al Shorouq Water",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.16179,
    "lng": 31.621471,
@@ -9995,14 +10208,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.16179&lon=31.621471&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_104",
    "hub": "محكمة القاهرة الجديدة",
    "nameEn": "New Cairo Court",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.004495,
    "lng": 31.425707,
@@ -10035,14 +10249,15 @@
     "match": "name+150m",
     "nameRule": null,
     "endpoints": 2
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.004495&lon=31.425707&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_176",
    "hub": "محور ٢٦ يوليو مع الطريق الدائري",
    "nameEn": "26th of July & Ring Rd",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "الجيزة",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 30.061978,
    "lng": 31.173353,
@@ -10061,14 +10276,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.061978&lon=31.173353&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_241",
    "hub": "مخرج خصوص من الطريق الدائري",
    "nameEn": "Ring Rd Exit to Khosous",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "شبرا الخيمة",
+   "governorate": "القليوبية",
    "kind": "موقف",
    "lat": 30.158567,
    "lng": 31.30196,
@@ -10092,14 +10308,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.158567&lon=31.30196&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_86",
    "hub": "مدخل الشباب",
    "nameEn": "Al Shabab Entrance",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "مدينة القاهرة الجديدة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 29.986392,
    "lng": 31.418332,
@@ -10133,14 +10350,15 @@
     "match": "normalised-name+150m",
     "nameRule": "bracketed qualifier on one side only",
     "endpoints": 2
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=29.986392&lon=31.418332&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_78",
    "hub": "مدخل المستقبل",
    "nameEn": "Al Mostaqbal Entrance",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "السادس من أكتوبر",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 29.932838,
    "lng": 30.920722,
@@ -10185,14 +10403,15 @@
     "match": "name+150m",
     "nameRule": null,
     "endpoints": 2
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=29.932838&lon=30.920722&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_277",
    "hub": "مدينة البعوث الاسلامية",
    "nameEn": "Madinat Al Bo'oth Al Eslamyya",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.052141,
    "lng": 31.276896,
@@ -10213,14 +10432,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.052141&lon=31.276896&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_261",
    "hub": "مدينة الصلب (التبين)",
    "nameEn": "Madinat Al Solb  (Al Tibeen)",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 29.781603,
    "lng": 31.309536,
@@ -10241,14 +10461,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=29.781603&lon=31.309536&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_177",
    "hub": "مدينة الطلبة (إمبابة)",
    "nameEn": "Madinat Al Talaba (Imbaba)",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "الجيزة",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 30.070642,
    "lng": 31.20143,
@@ -10271,14 +10492,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.070642&lon=31.20143&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_136",
    "hub": "مدينة العاشر من رمضان",
    "nameEn": "10th of Ramadan City",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "العاشر من رمضان",
+   "governorate": "الشرقية",
    "kind": "موقف",
    "lat": 30.295686,
    "lng": 31.744002,
@@ -10314,14 +10536,15 @@
     "match": "name+150m",
     "nameRule": null,
     "endpoints": 3
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.295686&lon=31.744002&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_161",
    "hub": "مدينة النهضة",
    "nameEn": "Nahda City",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "العبور",
+   "governorate": "القليوبية",
    "kind": "موقف",
    "lat": 30.17067,
    "lng": 31.439949,
@@ -10368,14 +10591,15 @@
     "match": "normalised name+150m",
     "nameRule": null,
     "endpoints": 2
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.17067&lon=31.439949&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_207",
    "hub": "مدينة بدر",
    "nameEn": "Badr City",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.135354,
    "lng": 31.735203,
@@ -10394,14 +10618,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.135354&lon=31.735203&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_234",
    "hub": "مرور سقارة",
    "nameEn": "Saqqara Traffic Office",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "الجيزة",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 29.850815,
    "lng": 31.241674,
@@ -10432,14 +10657,15 @@
     "match": "normalised-name+150m",
     "nameRule": "definite article",
     "endpoints": 2
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=29.850815&lon=31.241674&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_269",
    "hub": "مزغونة",
    "nameEn": "Mazghuna",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "الجيزة",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 29.744833,
    "lng": 31.261251,
@@ -10462,14 +10688,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=29.744833&lon=31.261251&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_199",
    "hub": "مزلقان الدويقة",
    "nameEn": "Mazlaqan Al Deweqa",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.049474,
    "lng": 31.286795,
@@ -10499,14 +10726,15 @@
     "match": "name+150m",
     "nameRule": null,
     "endpoints": 1
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.049474&lon=31.286795&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_144",
    "hub": "مزلقان عين شمس",
    "nameEn": "Mazlaqan Ain Shams",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.13271,
    "lng": 31.323588,
@@ -10543,14 +10771,15 @@
     "match": "name+150m",
     "nameRule": null,
     "endpoints": 1
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.13271&lon=31.323588&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_215",
    "hub": "مساكن ألماظة",
    "nameEn": "Masaken Almaza",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.081965,
    "lng": 31.355269,
@@ -10571,14 +10800,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.081965&lon=31.355269&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_166",
    "hub": "مساكن الشروق",
    "nameEn": "Masaken Al Shorouq",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "مدينة نصر",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.070228,
    "lng": 31.368294,
@@ -10601,14 +10831,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.070228&lon=31.368294&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_62",
    "hub": "مساكن الوحدة",
    "nameEn": "Masaken Al Wehda",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "شبرا الخيمة",
+   "governorate": "القليوبية",
    "kind": "موقف",
    "lat": 30.119523,
    "lng": 31.258457,
@@ -10629,14 +10860,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.119523&lon=31.258457&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_39",
    "hub": "مساكن بدر (الشيخ زايد)",
    "nameEn": "Badr (Sheikh Zayed)",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "الشيخ زايد",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 30.055454,
    "lng": 30.959333,
@@ -10659,14 +10891,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.055454&lon=30.959333&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_171",
    "hub": "مساكن بيتشو",
    "nameEn": "Masaken Betcho",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 29.969201,
    "lng": 31.32979,
@@ -10690,14 +10923,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=29.969201&lon=31.32979&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_147",
    "hub": "مساكن حلمية الزيتون",
    "nameEn": "Masaken Helmeyet Al Zaitoun",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.117744,
    "lng": 31.327334,
@@ -10719,14 +10953,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.117744&lon=31.327334&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_337",
    "hub": "مساكن دهشور",
    "nameEn": "Masaken Dahshour",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "السادس من أكتوبر",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 29.891595,
    "lng": 31.064676,
@@ -10749,14 +10984,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=29.891595&lon=31.064676&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_63",
    "hub": "مساكن زينهم",
    "nameEn": "Masaken Zeinhom",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.022796,
    "lng": 31.244408,
@@ -10782,14 +11018,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.022796&lon=31.244408&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_75",
    "hub": "مساكن شيراتون",
    "nameEn": "Masaken Sheraton",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.105565,
    "lng": 31.385467,
@@ -10811,14 +11048,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.105565&lon=31.385467&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_107",
    "hub": "مساكن عثمان (6 أكتوبر)",
    "nameEn": "Masaken Othman (6th of October)",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "السادس من أكتوبر",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 29.922428,
    "lng": 30.94085,
@@ -10837,14 +11075,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=29.922428&lon=30.94085&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_225",
    "hub": "مساكن عثمان (عزبة النخل)",
    "nameEn": "Masaken Othman (Ezbet El Nakhl)",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "شبرا الخيمة",
+   "governorate": "القليوبية",
    "kind": "موقف",
    "lat": 30.141355,
    "lng": 31.32793,
@@ -10863,14 +11102,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.141355&lon=31.32793&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_103",
    "hub": "مساكن عين شمس",
    "nameEn": "Masaken Ain Shams",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.135605,
    "lng": 31.349967,
@@ -10903,14 +11143,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.135605&lon=31.349967&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_173",
    "hub": "مستشفي أحمد ماهر",
    "nameEn": "Ahmed Maher Hospital",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.039557,
    "lng": 31.250126,
@@ -10933,14 +11174,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.039557&lon=31.250126&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_36",
    "hub": "مستشفي الشيخ زايد العام",
    "nameEn": "Sheikh Zayed General Hospital",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "الشيخ زايد",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 30.040379,
    "lng": 31.008249,
@@ -10962,14 +11204,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.040379&lon=31.008249&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_7",
    "hub": "مسجد الروضة (العبور)",
    "nameEn": "Rawda Mosque  (Obour)",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "العبور",
+   "governorate": "القليوبية",
    "kind": "موقف",
    "lat": 30.241905,
    "lng": 31.481772,
@@ -10988,14 +11231,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.241905&lon=31.481772&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_80",
    "hub": "مسجد المصطفى",
    "nameEn": "Al Mostafa Mosque",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.006268,
    "lng": 31.454972,
@@ -11016,14 +11260,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.006268&lon=31.454972&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_190",
    "hub": "مسجد رابعة العدوية",
    "nameEn": "Rabaah Al Adaweya Mosque",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "مدينة نصر",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.067013,
    "lng": 31.324737,
@@ -11055,14 +11300,15 @@
     "match": "name+150m",
     "nameRule": null,
     "endpoints": 3
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.067013&lon=31.324737&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_209",
    "hub": "مسجد فلفل (بشتيل)",
    "nameEn": "Filfil Mosque (Bashtil)",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "الجيزة",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 30.082628,
    "lng": 31.192977,
@@ -11094,14 +11340,15 @@
     "match": "name+150m",
     "nameRule": null,
     "endpoints": 2
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.082628&lon=31.192977&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_133",
    "hub": "مسرة",
    "nameEn": "Masarra",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.073683,
    "lng": 31.240401,
@@ -11123,14 +11370,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.073683&lon=31.240401&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_139",
    "hub": "مسطرد",
    "nameEn": "Mostorod",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "شبرا الخيمة",
+   "governorate": "القليوبية",
    "kind": "موقف",
    "lat": 30.130111,
    "lng": 31.289399,
@@ -11166,14 +11414,15 @@
     "match": "inside-published-polygon",
     "nameRule": null,
     "endpoints": 3
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.130111&lon=31.289399&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_217",
    "hub": "مسطرد الدائري",
    "nameEn": "Mostorod Ring Rd",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "شبرا الخيمة",
+   "governorate": "القليوبية",
    "kind": "موقف",
    "lat": 30.163942,
    "lng": 31.303254,
@@ -11207,14 +11456,15 @@
     "match": "name+150m",
     "nameRule": null,
     "endpoints": 1
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.163942&lon=31.303254&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_94",
    "hub": "مطار القاهرة",
    "nameEn": "Cairo Airport",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.119082,
    "lng": 31.398267,
@@ -11233,14 +11483,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.119082&lon=31.398267&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_56",
    "hub": "مطار سفينكس",
    "nameEn": "Sphinx Airport",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "الشيخ زايد",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 30.078111,
    "lng": 30.918158,
@@ -11270,14 +11521,15 @@
     "match": "name+150m",
     "nameRule": null,
     "endpoints": 2
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.078111&lon=30.918158&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_189",
    "hub": "مظلات",
    "nameEn": "Mazallat",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "شبرا الخيمة",
+   "governorate": "القليوبية",
    "kind": "موقف",
    "lat": 30.103574,
    "lng": 31.246299,
@@ -11318,14 +11570,15 @@
     "match": "inside-published-polygon",
     "nameRule": null,
     "endpoints": 1
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.103574&lon=31.246299&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_38",
    "hub": "معدية حلوان",
    "nameEn": "Helwan Ferry",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 29.845469,
    "lng": 31.29485,
@@ -11344,14 +11597,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=29.845469&lon=31.29485&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_353",
    "hub": "منشية البكري",
    "nameEn": "Manshiyet Al Bakary",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "الجيزة",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 30.015292,
    "lng": 31.140159,
@@ -11370,14 +11624,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.015292&lon=31.140159&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_206",
    "hub": "منشية ناصر",
    "nameEn": "Manshiyat Nasser",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.041334,
    "lng": 31.275097,
@@ -11412,14 +11667,15 @@
     "match": "name+150m",
     "nameRule": null,
     "endpoints": 3
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.041334&lon=31.275097&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_82",
    "hub": "منيب كنيسة",
    "nameEn": "Moneeb Konayyesa",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "الجيزة",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 29.98519,
    "lng": 31.197806,
@@ -11451,14 +11707,15 @@
     "match": "normalised-name+150m",
     "nameRule": "definite article",
     "endpoints": 1
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=29.98519&lon=31.197806&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_229",
    "hub": "مهاجرين (عزبة النخل)",
    "nameEn": "Mohagreen (Ezbet Al Nakhl)",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "شبرا الخيمة",
+   "governorate": "القليوبية",
    "kind": "موقف",
    "lat": 30.141408,
    "lng": 31.337618,
@@ -11495,14 +11752,15 @@
     "match": "name+150m",
     "nameRule": null,
     "endpoints": 2
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.141408&lon=31.337618&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_118",
    "hub": "موقف الجامعة الأمريكية",
    "nameEn": "AUC Bus",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.009828,
    "lng": 31.523921,
@@ -11524,14 +11782,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.009828&lon=31.523921&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_326",
    "hub": "مول العرب",
    "nameEn": "Mall of Arabia",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "السادس من أكتوبر",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 29.996194,
    "lng": 30.963299,
@@ -11550,14 +11809,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=29.996194&lon=30.963299&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_111",
    "hub": "ميدان أرابيلا",
    "nameEn": "Arabella Square",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 29.985345,
    "lng": 31.430029,
@@ -11576,14 +11836,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=29.985345&lon=31.430029&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_237",
    "hub": "ميدان الاتحاد (المعادي)",
    "nameEn": "El Itihad Square (Maadi)",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 29.96531,
    "lng": 31.251387,
@@ -11602,14 +11863,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=29.96531&lon=31.251387&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_279",
    "hub": "ميدان الجيزة",
    "nameEn": "Giza Square",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "الجيزة",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 30.015412,
    "lng": 31.211573,
@@ -11659,14 +11921,15 @@
     "match": "normalised name+150m",
     "nameRule": null,
     "endpoints": 8
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.015412&lon=31.211573&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_72",
    "hub": "ميدان الحجاز",
    "nameEn": "Hegaz Square",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.110609,
    "lng": 31.346526,
@@ -11697,14 +11960,15 @@
     "match": "name+150m",
     "nameRule": null,
     "endpoints": 2
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.110609&lon=31.346526&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_52",
    "hub": "ميدان الحرية",
    "nameEn": "Horia Square",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 29.959519,
    "lng": 31.254018,
@@ -11735,14 +11999,15 @@
     "match": "normalised-name+150m",
     "nameRule": "bracketed qualifier on one side only",
     "endpoints": 1
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=29.959519&lon=31.254018&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_123",
    "hub": "ميدان الحمد",
    "nameEn": "Al Hamd Square",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "مدينة القاهرة الجديدة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.002103,
    "lng": 31.423148,
@@ -11767,14 +12032,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.002103&lon=31.423148&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_256",
    "hub": "ميدان الخلفاوي",
    "nameEn": "Khalafawy Square",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.098168,
    "lng": 31.245664,
@@ -11796,14 +12062,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.098168&lon=31.245664&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_116",
    "hub": "ميدان الرماية",
    "nameEn": "Remaya Square",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "الجيزة",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 29.9892,
    "lng": 31.128511,
@@ -11822,14 +12089,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=29.9892&lon=31.128511&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_53",
    "hub": "ميدان الساعة",
    "nameEn": "Al Sa'a Square",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "مدينة نصر",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.070004,
    "lng": 31.338527,
@@ -11861,14 +12129,15 @@
     "match": "name+150m",
     "nameRule": null,
     "endpoints": 2
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.070004&lon=31.338527&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_201",
    "hub": "ميدان السواح",
    "nameEn": "Al Sawah Square",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.107442,
    "lng": 31.283779,
@@ -11889,14 +12158,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.107442&lon=31.283779&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_10",
    "hub": "ميدان العمال",
    "nameEn": "Ommal Square",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "مدينة القاهرة الجديدة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 29.997087,
    "lng": 31.432137,
@@ -11934,14 +12204,15 @@
     "match": "normalised-name+150m",
     "nameRule": "bracketed qualifier on one side only",
     "endpoints": 2
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=29.997087&lon=31.432137&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_163",
    "hub": "ميدان الكيت كات",
    "nameEn": "Kit Kat Square",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "الجيزة",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 30.066328,
    "lng": 31.213559,
@@ -11976,14 +12247,15 @@
     "match": "normalised-name+150m",
     "nameRule": "definite article",
     "endpoints": 4
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.066328&lon=31.213559&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_342",
    "hub": "ميدان المبيضة - روض الفرج",
    "nameEn": "Mabyadah Square - Rod El Farag",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.083533,
    "lng": 31.237485,
@@ -12002,14 +12274,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.083533&lon=31.237485&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_99",
    "hub": "ميدان المطرية",
    "nameEn": "Matareya Square",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.115375,
    "lng": 31.30582,
@@ -12050,14 +12323,15 @@
     "match": "normalised name+150m",
     "nameRule": null,
     "endpoints": 1
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.115375&lon=31.30582&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_218",
    "hub": "ميدان باب الشعرية",
    "nameEn": "Bab Al Shaaria Square",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 30.05543,
    "lng": 31.25768,
@@ -12088,14 +12362,15 @@
     "match": "name+150m",
     "nameRule": null,
     "endpoints": 2
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.05543&lon=31.25768&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_34",
    "hub": "ميدان لبنان",
    "nameEn": "Lebanon Square",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "الجيزة",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 30.059495,
    "lng": 31.192015,
@@ -12127,14 +12402,15 @@
     "match": "name+150m",
     "nameRule": null,
     "endpoints": 2
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.059495&lon=31.192015&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_13",
    "hub": "ميدان ماجدة",
    "nameEn": "Magda Square",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "السادس من أكتوبر",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 29.975585,
    "lng": 30.9424,
@@ -12156,14 +12432,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=29.975585&lon=30.9424&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_227",
    "hub": "ناهيا",
    "nameEn": "Nahia",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "الجيزة",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 30.04592,
    "lng": 31.130052,
@@ -12194,14 +12471,15 @@
     "match": "name-variant",
     "nameRule": null,
     "endpoints": 2
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.04592&lon=31.130052&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_160",
    "hub": "نزلة قليوب",
    "nameEn": "Qalyoub Exit",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "شبرا الخيمة",
+   "governorate": "القليوبية",
    "kind": "موقف",
    "lat": 30.149614,
    "lng": 31.231616,
@@ -12238,14 +12516,15 @@
     "match": "name+150m",
     "nameRule": null,
     "endpoints": 1
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.149614&lon=31.231616&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_101",
    "hub": "هايبر ١",
    "nameEn": "Hyper 1",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "الشيخ زايد",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 30.028911,
    "lng": 31.022163,
@@ -12264,14 +12543,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.028911&lon=31.022163&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_178",
    "hub": "هرم طالبية",
    "nameEn": "Haram Talbeya",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "الجيزة",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 30.002026,
    "lng": 31.181319,
@@ -12292,14 +12572,15 @@
     "pageUrl": "https://www.cairo.gov.eg/media/zg1hqytj/minibuses_fares.pdf",
     "date": "2026-12-09",
     "note": "تعريفة محافظة القاهرة منشورة كجداول مصوّرة بلا طبقة نص، فمفيش رقم منقول في التطبيق."
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.002026&lon=31.181319&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_155",
    "hub": "وراق العرب (السيما)",
    "nameEn": "Warraq Al Arab (Cima)",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "الجيزة",
+   "governorate": "الجيزة",
    "kind": "موقف",
    "lat": 30.09552,
    "lng": 31.214729,
@@ -12332,14 +12613,15 @@
     "match": "normalised-name+150m",
     "nameRule": "bracketed qualifier on one side only",
     "endpoints": 1
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=30.09552&lon=31.214729&format=jsonv2&zoom=10"
   },
   {
    "id": "tfc_gcr_81",
    "hub": "١٥ مايو",
    "nameEn": "15th of May",
-   "city": "القاهرة الكبرى",
-   "governorate": "",
+   "city": "القاهرة",
+   "governorate": "القاهرة",
    "kind": "موقف",
    "lat": 29.81109,
    "lng": 31.378005,
@@ -12375,7 +12657,8 @@
     "match": "normalised-name+150m",
     "nameRule": "spelling/digits",
     "endpoints": 1
-   }
+   },
+   "governorateSource": "https://nominatim.openstreetmap.org/reverse?lat=29.81109&lon=31.378005&format=jsonv2&zoom=10"
   }
  ]
 }
