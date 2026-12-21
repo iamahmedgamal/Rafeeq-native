@@ -30,8 +30,8 @@ import java.time.format.DateTimeFormatter
  *   starts the day before because a train boarded after midnight belongs to the
  *   previous day's answer.
  * - GET https://obs.enr.gov.eg/api/v1/serviceTripPoints/obsStations — station names.
- * - Booking page (for the user, not the API):
- *   https://obs.enr.gov.eg/o-city/obs/enr/railway/en/booktickets
+ * - Booking page (for the user, not the API): the Arabic page, one source —
+ *   see [TrainsDesignLogic.RAILWAY_BOOKING].
  *
  * WARNING — undocumented API: ENR publishes no docs, no versioning promise and no
  * SLA for these endpoints. They work today; they can change shape or disappear

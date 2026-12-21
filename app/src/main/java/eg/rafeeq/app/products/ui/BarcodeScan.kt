@@ -1,5 +1,7 @@
 package eg.rafeeq.app.products.ui
 
+import eg.rafeeq.app.products.BarcodeDecoder
+
 import eg.rafeeq.app.i18n.ProductsSearchAssistantChrome
 
 import android.Manifest
@@ -38,12 +40,6 @@ import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
-import com.google.zxing.BarcodeFormat
-import com.google.zxing.BinaryBitmap
-import com.google.zxing.DecodeHintType
-import com.google.zxing.MultiFormatReader
-import com.google.zxing.PlanarYUVLuminanceSource
-import com.google.zxing.common.HybridBinarizer
 import eg.rafeeq.app.products.BarcodeLogic
 import eg.rafeeq.app.ui.kit.MutedText
 import eg.rafeeq.app.ui.kit.RfChip
@@ -192,96 +188,22 @@ private fun CameraPreview(onScan: (ScanOutcome) -> Unit, onError: () -> Unit = {
  */
 private fun decode(image: ImageProxy): ScanOutcome? = runCatching { decodeFrame(image) }.getOrNull()
 
-/** The Y plane as a packed luminance array, honouring rowStride (some devices pad each row). */
-private fun yPlane(image: ImageProxy): Triple<ByteArray, Int, Int>? {
+private fun decodeFrame(image: ImageProxy): ScanOutcome? {
     val plane = image.planes.firstOrNull() ?: return null
     val buffer = plane.buffer
-    val width = image.width
-    val height = image.height
-    if (width <= 0 || height <= 0) return null
-    val rowStride = plane.rowStride
-    val pixelStride = plane.pixelStride
-    val bytes = ByteArray(width * height)
-    if (rowStride == width && pixelStride == 1) {
-        if (buffer.remaining() < width * height) return null
-        buffer.get(bytes)
-        return Triple(bytes, width, height)
-    }
-    val row = ByteArray(rowStride)
-    for (y in 0 until height) {
-        val need = y * rowStride + rowStride
-        if (buffer.limit() < need) break
-        buffer.position(y * rowStride)
-        buffer.get(row, 0, minOf(rowStride, buffer.remaining()))
-        for (x in 0 until width) {
-            val at = x * pixelStride
-            if (at < rowStride) bytes[y * width + x] = row[at]
-        }
-    }
-    return Triple(bytes, width, height)
-}
-
-/** Rotate a packed luminance frame clockwise by 0/90/180/270 degrees. */
-private fun rotate(bytes: ByteArray, w: Int, h: Int, degrees: Int): Triple<ByteArray, Int, Int> = when (degrees % 360) {
-    90 -> {
-        val out = ByteArray(w * h)
-        for (y in 0 until h) for (x in 0 until w) out[(h - 1 - y) + x * h] = bytes[x + y * w]
-        Triple(out, h, w)
-    }
-    180 -> {
-        val out = ByteArray(w * h)
-        for (y in 0 until h) for (x in 0 until w) out[(w - 1 - x) + (h - 1 - y) * w] = bytes[x + y * w]
-        Triple(out, w, h)
-    }
-    270 -> {
-        val out = ByteArray(w * h)
-        for (y in 0 until h) for (x in 0 until w) out[y + (w - 1 - x) * h] = bytes[x + y * w]
-        Triple(out, h, w)
-    }
-    else -> Triple(bytes, w, h)
-}
-
-/**
- * قارئ واحد للفريمات كلها (مراجعة ٢١ ديسمبر): كان بيتبني MultiFormatReader جديد مع ByteArray جديد
- * لكل فريم — ٣٠ مرة في الثانية. القارئ مش بيحتفظ بحالة بين الفريمات، فالواحد ده كفاية.
- */
-private val ScanReader: MultiFormatReader = MultiFormatReader().apply {
-    setHints(
-        mapOf(
-            DecodeHintType.POSSIBLE_FORMATS to listOf(
-                // A QR first: the payload is what the person pointed the camera at.
-                BarcodeFormat.QR_CODE,
-                BarcodeFormat.EAN_13,
-                BarcodeFormat.UPC_A,
-                BarcodeFormat.EAN_8,
-                BarcodeFormat.ITF,
-                BarcodeFormat.CODE_128,
-            ),
-            DecodeHintType.TRY_HARDER to true,
-        ),
-    )
-}
-
-private fun decodeFrame(image: ImageProxy): ScanOutcome? {
-    val (raw, rw, rh) = yPlane(image) ?: return null
-    val rotation = image.imageInfo.rotationDegrees
-    // Upright first; a device that reports no rotation still gets the four orientations tried, because a phone held
-    // sideways is exactly when a QR stops being readable.
-    val attempts = if (rotation == 0) listOf(0, 90, 180, 270) else listOf(rotation)
-    for (degrees in attempts) {
-        val (bytes, width, height) = rotate(raw, rw, rh, degrees)
-        val text = runCatching {
-            val source = PlanarYUVLuminanceSource(bytes, width, height, 0, 0, width, height, false)
-            val bitmap = BinaryBitmap(HybridBinarizer(source))
-            ScanReader.decodeWithState(bitmap).text
-        }.getOrNull() ?: continue
-        val trimmed = text.trim()
-        if (trimmed.isEmpty()) continue
-        // A product barcode is a GTIN and keeps the product path; everything else is the person's own payload.
-        val gtin = BarcodeLogic.gtinOrNull(trimmed)
-        return if (gtin != null) ScanOutcome.Gtin(gtin) else ScanOutcome.Text(trimmed)
-    }
-    return null
+    val bytes = ByteArray(buffer.remaining())
+    buffer.get(bytes)
+    val text = BarcodeDecoder.decodeLuma(
+        bytes = bytes,
+        width = image.width,
+        height = image.height,
+        rowStride = plane.rowStride,
+        rotationDegrees = image.imageInfo.rotationDegrees,
+        pixelStride = plane.pixelStride,
+    ) ?: return null
+    // A product barcode is a GTIN and keeps the product path; everything else is the person's own payload.
+    val gtin = BarcodeLogic.gtinOrNull(text)
+    return if (gtin != null) ScanOutcome.Gtin(gtin) else ScanOutcome.Text(text)
 }
 
 /**
