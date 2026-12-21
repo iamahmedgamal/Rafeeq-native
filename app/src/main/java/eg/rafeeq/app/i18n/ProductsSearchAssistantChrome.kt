@@ -15,6 +15,33 @@ package eg.rafeeq.app.i18n
  */
 object ProductsSearchAssistantChrome {
     val en: Map<String, String> = mapOf(
+        // 21 Dec 2026 — شاشة نتيجة المسح (٢٨ مفتاح، من شات جي بي تي).
+        "نتيجة المسح" to "Scan result",
+        "مقاطَع" to "Boycotted",
+        "مش مقاطَع" to "Not boycotted",
+        "مش في الكتالوج" to "Not in the catalogue",
+        "كود غلط" to "Wrong code",
+        "كود مش مقروء" to "Unreadable code",
+        "المنتج ده مش في كتالوج رفيق" to "This product is not in Rafeeq's catalogue",
+        "مفيش حكم في الحالتين: الكود صح، بس مش عندنا عنه بيانات. مش معناها إنه سليم." to "No verdict either way: the code is valid, we just hold no data on it. That does not mean it is clear.",
+        "الباركود {code}" to "Barcode {code}",
+        "على إيه الحكم" to "What the verdict rests on",
+        "مصدر غير مسجّل" to "Source not recorded",
+        "تاريخ القراءة" to "Date read",
+        "تاريخ غير مسجّل" to "Date not recorded",
+        "أساس الحكم" to "Basis of the verdict",
+        "صفحة منشورة" to "A published page",
+        "قرار مسجّل، من غير صفحة منشورة" to "A recorded decision, with no published page",
+        "مفيش أساس مسجّل" to "No recorded basis",
+        "الحكم قايم على إن العلامة مش موجودة في القائمة المنشورة، مش على نص بيقولها." to "The verdict rests on the brand being absent from the published list, not on text that states it.",
+        "القرار ده مسجّل عندنا، ومفيش صفحة منشورة تقف وراه." to "This decision is recorded here, with no published page behind it.",
+        "الحكم ده من غير مصدر ولا تاريخ مسجّل — خده كإشارة، مش كدليل." to "This verdict has no recorded source or date — treat it as a signal, not proof.",
+        "مفيش تاريخ مسجّل لآخر قراءة، فمش عارفين الحكم ده لسه صح ولا لأ." to "No date is recorded for the last read, so we cannot say the verdict still holds.",
+        "ليه" to "Why",
+        "الحملة" to "Campaign",
+        "بدايل" to "Alternatives",
+        "افتح المنتج" to "Open the product",
+        "الحكم على المنتج من بيانات رفيق المؤرخة، مش رأي." to "The verdict comes from Rafeeq's dated data, not from opinion.",
         // 21 Dec 2026 — the QR path: a decoded payload that is not a product barcode.
         "المسح طلع مش باركود منتج" to "This scan is not a product barcode",
         "افتح اللينك" to "Open the link",

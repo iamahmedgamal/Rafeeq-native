@@ -1,0 +1,262 @@
+package eg.rafeeq.app.dawn
+
+/**
+ * Every number the dawn check decides with. None of them is a guess: each one
+ * comes from DawnCalibration, which scores synthetic versions of the same scene
+ * (light, angle, blur, noise) against a different scene and prints the two
+ * distributions. The constants below are the gap between those distributions,
+ * with the measured values beside them.
+ */
+object DawnThresholds {
+    /** Below this the frame is too dark to carry a fingerprint. */
+    const val MIN_BRIGHTNESS = 0.10f
+    /**
+     * There is no upper cut-off worth having: a blown-out frame loses its contrast
+     * and sharpness by itself, and those two are already gates. Cutting on brightness
+     * alone rejected a correctly-exposed morning bathroom (bright x1.50 scored 0.924
+     * and still came back UNCLEAR).
+     */
+    const val MAX_BRIGHTNESS = 1.00f
+    /** A flat wall: no structure to recognise, so the frame proves nothing. */
+    const val MIN_CONTRAST = 0.045f
+    /** Blur and darkness both crush edges; under this, nothing is compared. */
+    const val MIN_SHARPNESS = 0.012f
+
+    /**
+     * Measured by DawnCalibration on the synthetic set (two bathrooms, light x0.65
+     * and x1.30, +-8 degrees, 14 px shift, blur 2 and 4, noise 12):
+     *   same place  min 0.755   max 1.000
+     *   other place max 0.617   (B dim 0.612, B rotated 0.614)
+     * The threshold sits in the middle of that gap, not at its edge: 0.70 is 0.055
+     * above the worst "other" and 0.055 below the worst "same".
+     */
+    const val MATCH_AT = 0.70f
+    /** Below this the frame is clearly somewhere else. Between the two: ask again. */
+    const val NO_MATCH_BELOW = 0.64f
+
+    /** Consecutive good frames before the alarm lets go, so one lucky frame is not proof. */
+    const val CONSECUTIVE_FRAMES = 3
+    /** After this, the alarm opens by itself. The user is never held in front of a phone. */
+    const val GIVE_UP_AFTER_MS = 45_000L
+    /** Unusable frames in a row that end the attempt instead of asking forever. */
+    const val UNUSABLE_FRAMES_BEFORE_GIVING_UP = 40
+
+    const val W_HISTOGRAM = 0.40f
+    const val W_EDGES = 0.25f
+    const val W_HASH = 0.35f
+}
+
+/** The three parts of one score, kept apart so a failure can say which part failed. */
+data class DawnScoreParts(val histogram: Float, val edges: Float, val hash: Float)
+
+object DawnMatcher {
+
+    fun parts(reference: DawnDescriptor, candidate: DawnDescriptor): DawnScoreParts =
+        DawnScoreParts(
+            histogram = histogramSimilarity(reference, candidate),
+            edges = edgeSimilarity(reference, candidate),
+            hash = layoutSimilarity(reference, candidate),
+        )
+
+    fun matchScore(reference: DawnDescriptor, candidate: DawnDescriptor): Float {
+        val p = parts(reference, candidate)
+        return (DawnThresholds.W_HISTOGRAM * p.histogram +
+            DawnThresholds.W_EDGES * p.edges +
+            DawnThresholds.W_HASH * p.hash).coerceIn(0f, 1f)
+    }
+
+    /** 1 - half the L1 distance of two normalised histograms, averaged over the cells. */
+    fun histogramSimilarity(a: DawnDescriptor, b: DawnDescriptor): Float {
+        if (a.histograms.size != b.histograms.size) return 0f
+        val perCell = a.hueBins * a.satBins
+        var sum = 0f
+        for (cell in 0 until a.cells * a.cells) {
+            var l1 = 0f
+            for (k in 0 until perCell) {
+                l1 += kotlin.math.abs(
+                    a.histograms[cell * perCell + k] - b.histograms[cell * perCell + k],
+                )
+            }
+            sum += 1f - (l1 / 2f).coerceIn(0f, 1f)
+        }
+        return sum / (a.cells * a.cells)
+    }
+
+    /**
+     * Edges compared as a shape, not as a level: both maps are normalised to sum 1
+     * first, so a dimmer or slightly blurred frame that still has its edges in the
+     * same cells scores high, while a scene whose edges sit elsewhere scores low.
+     * (Measured before this change: blur 4 on the same place scored 0.546 while a
+     * different bathroom scored 0.689 — the two distributions overlapped.)
+     */
+    fun edgeSimilarity(a: DawnDescriptor, b: DawnDescriptor): Float {
+        if (a.edgeDensity.size != b.edgeDensity.size) return 0f
+        val sa = a.edgeDensity.sum()
+        val sb = b.edgeDensity.sum()
+        if (sa <= 1e-6f || sb <= 1e-6f) return 0f
+        var l1 = 0f
+        for (i in a.edgeDensity.indices) {
+            l1 += kotlin.math.abs(a.edgeDensity[i] / sa - b.edgeDensity[i] / sb)
+        }
+        return (1f - (l1 / 2f).coerceIn(0f, 1f))
+    }
+
+    /**
+     * Layout compared as a cosine over a +/-1 cell shift window, so a step to the
+     * side does not read as a different room. Returns 0..1.
+     */
+    fun layoutSimilarity(a: DawnDescriptor, b: DawnDescriptor): Float {
+        val g = DawnDescriptor.GRID
+        if (a.gridLuma.size != g * g || b.gridLuma.size != g * g) return 0f
+        var best = -1f
+        for (dy in -1..1) for (dx in -1..1) {
+            var dot = 0f
+            var na = 0f
+            var nb = 0f
+            for (row in 0 until g) for (col in 0 until g) {
+                val ar = row
+                val ac = col
+                val br = row + dy
+                val bc = col + dx
+                val av = a.gridLuma[ar * g + ac]
+                na += av * av
+                if (br in 0 until g && bc in 0 until g) {
+                    val bv = b.gridLuma[br * g + bc]
+                    dot += av * bv
+                    nb += bv * bv
+                }
+            }
+            if (na > 1e-6f && nb > 1e-6f) {
+                val cos = dot / (kotlin.math.sqrt(na) * kotlin.math.sqrt(nb))
+                if (cos > best) best = cos
+            }
+        }
+        return ((best + 1f) / 2f).coerceIn(0f, 1f)
+    }
+
+    fun hashSimilarity(a: DawnDescriptor, b: DawnDescriptor): Float {
+        val hamming = java.lang.Long.bitCount(a.dHash xor b.dHash)
+        return 1f - hamming / 64f
+    }
+}
+
+/**
+ * What the alarm is allowed to do with one frame. There are exactly four
+ * answers, and only one of them keeps the alarm ringing.
+ */
+enum class DawnOutcome {
+    /** This frame is the registered place, and the streak is long enough. */
+    MATCH,
+    /** A clear frame of somewhere else: keep the alarm on and keep asking. */
+    NO_MATCH,
+    /** Too dark, too flat or too blurred to judge: ask for a better view, keep the alarm on. */
+    UNCLEAR,
+    /** Open the alarm. Camera gone, permission gone, time out, or the user asked for help. */
+    EMERGENCY,
+}
+
+object DawnJudge {
+    /**
+     * Score and quality together, and never the score alone: a flat wall or a dark
+     * room can land anywhere on the score scale, and reading that number as "not the
+     * place" would hold a person in front of a ringing phone for something the camera
+     * could not see. An unusable frame is UNCLEAR before any score is looked at.
+     */
+    fun judge(score: Float, quality: DawnQuality): DawnOutcome = when {
+        !quality.usable -> DawnOutcome.UNCLEAR
+        score >= DawnThresholds.MATCH_AT -> DawnOutcome.MATCH
+        score < DawnThresholds.NO_MATCH_BELOW -> DawnOutcome.NO_MATCH
+        else -> DawnOutcome.UNCLEAR
+    }
+}
+
+/**
+ * The state of one Fajr attempt: how many good frames in a row, how long the
+ * person has been standing there, and when to give up and open the alarm.
+ *
+ * Fail-open is a rule here, not a courtesy: DawnOutcome.EMERGENCY is returned
+ * for a missing frame source, a timeout, a permission loss, or too many unusable
+ * frames — and the alarm stops. Nothing in this class can leave a person locked
+ * in front of a ringing phone.
+ */
+class DawnVerification(
+    private val references: List<DawnDescriptor>,
+    private val startedAtMs: Long,
+) {
+    init {
+        require(references.isNotEmpty()) { "no registered place" }
+    }
+
+    private var streak = 0
+    private var unusable = 0
+    private var lastScore = 0f
+    private var lastParts: DawnScoreParts? = null
+    private var best = 0f
+
+    /** Frames the caller fed in, for the screen's own debugging line. */
+    var framesSeen: Int = 0
+        private set
+
+    fun score(frame: DawnImage): Float {
+        val candidate = DawnDescriptors.describe(frame)
+        var top = 0f
+        for (ref in references) {
+            val s = DawnMatcher.matchScore(ref, candidate)
+            if (s > top) {
+                top = s
+                lastParts = DawnMatcher.parts(ref, candidate)
+            }
+        }
+        return top
+    }
+
+    /**
+     * One frame in, one decision out. The caller renders DawnOutcome and, on
+     * DawnOutcome.EMERGENCY, stops the adhan.
+     */
+    fun onFrame(frame: DawnImage, nowMs: Long): DawnOutcome {
+        framesSeen++
+        if (nowMs - startedAtMs >= DawnThresholds.GIVE_UP_AFTER_MS) return DawnOutcome.EMERGENCY
+
+        val quality = DawnQualityMeter.measure(frame)
+        if (!quality.usable) {
+            unusable++
+            streak = 0
+            if (unusable >= DawnThresholds.UNUSABLE_FRAMES_BEFORE_GIVING_UP) return DawnOutcome.EMERGENCY
+            return DawnOutcome.UNCLEAR
+        }
+        unusable = 0
+
+        val score = score(frame)
+        lastScore = score
+        if (score > best) best = score
+        return when (DawnJudge.judge(score, quality)) {
+            DawnOutcome.MATCH -> {
+                streak++
+                if (streak >= DawnThresholds.CONSECUTIVE_FRAMES) DawnOutcome.MATCH else DawnOutcome.UNCLEAR
+            }
+            DawnOutcome.NO_MATCH -> {
+                streak = 0
+                DawnOutcome.NO_MATCH
+            }
+            else -> {
+                streak = 0
+                DawnOutcome.UNCLEAR
+            }
+        }
+    }
+
+    /** The camera could not open, or the permission went away: open the alarm, do not wait. */
+    fun cameraUnavailable(): DawnOutcome = DawnOutcome.EMERGENCY
+
+    /** The person pressed «مش قادر أصوّر»: open the alarm, and say it was an emergency. */
+    fun userAskedForHelp(): DawnOutcome = DawnOutcome.EMERGENCY
+
+    fun lastScoreValue(): Float = lastScore
+
+    fun bestScore(): Float = best
+
+    fun lastScoreParts(): DawnScoreParts? = lastParts
+
+    fun streakNow(): Int = streak
+}

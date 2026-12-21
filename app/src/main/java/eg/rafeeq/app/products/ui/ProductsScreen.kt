@@ -113,6 +113,8 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
         }
     }
     val products = productsState ?: emptyList()
+    // نتيجة المسح اللي الشاشة بتعرضها؛ null = مفيش مسح مفتوح.
+    var scanFacts by remember { mutableStateOf<eg.rafeeq.app.products.ScanFacts?>(null) }
     var query by rememberSaveable { mutableStateOf("") }
     var classification by rememberSaveable { mutableStateOf(ProductLogic.CLASS_ALL) }
     var category by rememberSaveable { mutableStateOf(ProductLogic.CATEGORY_ALL) }
@@ -152,11 +154,14 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
 
     fun handleCode(raw: String) {
         selectedKey = null
-        when (val result = BarcodeLogic.lookup(products, raw)) {
+        val result = BarcodeLogic.lookup(products, raw)
+        // شاشة نتيجة المسح (٢١ ديسمبر): نتيجة القراءة بتتحوّل Facts مرة واحدة وتتعرض في شاشتها —
+        // بدل ما الكود الغلط أو غير المعروف يتكتب في سطر تحت الفاحص.
+        scanFacts = result.toScanFacts(raw)
+        when (result) {
             is BarcodeLogic.Lookup.Found -> {
                 unknownCode = null
                 lookupNote = null
-                selectedKey = productKey(result.product)
             }
             is BarcodeLogic.Lookup.Unknown -> {
                 unknownCode = result.code
@@ -197,6 +202,20 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
     // bottomClearance = false: the LazyColumn's own 96dp contentPadding
     // below is the one FAB clearance. With the scaffold's ~102dp stacked
     // on it the list ended in a ~198dp void.
+    val openFacts = scanFacts
+    if (openFacts != null) {
+        eg.rafeeq.app.products.ui.ScanResultScreen(
+            facts = openFacts,
+            onBack = { scanFacts = null },
+            onScanAgain = { scanFacts = null; scanning = true },
+            onOpenProduct = {
+                val product = products.firstOrNull { it.gtin != null && it.gtin == openFacts.code }
+                scanFacts = null
+                if (product != null) selectedKey = productKey(product)
+            },
+        )
+        return
+    }
     ScreenScaffold(ProductsSearchAssistantChrome.tr("دليل المنتجات"), nav, scroll = false, bottomClearance = false) {
         if (productsState == null) {
             LoadingState(ProductsSearchAssistantChrome.tr("بنجهّز المنتجات…"))
