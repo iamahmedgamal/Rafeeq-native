@@ -51,6 +51,31 @@ import eg.rafeeq.app.ui.theme.selectedBorder
 import eg.rafeeq.app.ui.theme.selectedFill
 import eg.rafeeq.app.ui.theme.selectedText
 import eg.rafeeq.app.util.HamzaFix
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.sp
+import eg.rafeeq.app.ui.theme.brandText
+import eg.rafeeq.app.ui.theme.mutedText
+import eg.rafeeq.app.ui.theme.subtleText
+import eg.rafeeq.trains.DesignCard
+import eg.rafeeq.trains.DesignSwitch
+import eg.rafeeq.trains.RunLine
+import eg.rafeeq.trains.SheetChip
+import eg.rafeeq.trains.TimeEnd
+import eg.rafeeq.trains.TrainListNote
+import eg.rafeeq.trains.TrainReturnCard
+import eg.rafeeq.trains.TrainRouteCard
+import eg.rafeeq.trains.TrainsDesignLogic
+import eg.rafeeq.trains.designDuration
 
 private const val SAVED_KEY = "rfq_metro_saved"
 private const val RECENT_KEY = "rfq_metro_recent"
@@ -70,84 +95,199 @@ private const val RECENT_KEY = "rfq_metro_recent"
     val route = remember(repo, from, to, includeLine4) { if (from.isNotEmpty() && to.isNotEmpty() && from != to) repo.data.solveMetroRoute(from, to, includeLine4) else null }
     LaunchedEffect(route) { if (route != null) store.set(RECENT_KEY, MiniJson.write(TransitModel.recordRecent(TransitModel.loadList(store.get(RECENT_KEY)), from, to))) }
     val uri = LocalUriHandler.current
-    Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
-        RfCard {
-            Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
-                // Solid Nile band, same as the other transit sections. No gradient,
-                // no dotted decoration: the title and one line are the whole header.
-                val p = LocalRafeeq.current
-                Box(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
-                        .background(p.nile)
-                        .padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.md),
+    CompositionLocalProvider(
+        LocalLayoutDirection provides LayoutDirection.Rtl
+    ) {
+    Column(
+        verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md),
+    ) {
+        val stationsAvailable = repo.metroStations.isNotEmpty()
+
+        if (stationsAvailable) {
+            TrainRouteCard(
+                fromName = from.ifEmpty {
+                    TransitServicesChrome.tr("محطة الركوب")
+                },
+                toName = to.ifEmpty {
+                    TransitServicesChrome.tr("محطة النزول")
+                },
+                nextLine = if (route != null) {
+                    TransitServicesChrome.tr(
+                        "مدة تقديرية: {minutes} دقيقة",
+                        mapOf("minutes" to route.minutes),
+                    )
+                } else {
+                    TransitServicesChrome.tr(
+                        "اختار محطة الركوب والنزول، وهنحسب المسار والأجرة وعدد المحطات."
+                    )
+                },
+                calendarIcon = false,
+                onPickFrom = { picker = "from" },
+                onPickTo = { picker = "to" },
+            )
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.Center,
+            ) {
+                TransitSwapButton(
+                    TransitServicesChrome.tr("بدّل المحطتين")
                 ) {
-                    Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
-                        Text(
-                            TransitServicesChrome.tr("المترو"),
-                            color = p.paper,
-                            fontWeight = FontWeight.Bold,
-                            fontSize = RafeeqType.title,
-                            lineHeight = RafeeqType.lineHeight(RafeeqType.title),
+                    val previousFrom = from
+                    from = to
+                    to = previousFrom
+                }
+            }
+        } else {
+            TrainListNote(
+                TransitServicesChrome.tr(
+                    "مفيش محطات مترو محفوظة على الجهاز، فمش هنقدر نحسب مسار من هنا. افتح «خريطة المترو» تحت واختار محطتك منها."
+                )
+            )
+        }
+
+        if (route != null) {
+            RouteSummary(
+                route = route,
+                repo = repo,
+                onExpense = {
+                    logExpense(
+                        store,
+                        TransitServicesChrome.tr(
+                            "مترو: {from} ← {to}",
+                            mapOf(
+                                "from" to from,
+                                "to" to to,
+                            ),
+                        ),
+                        route.fare.toDouble(),
+                    )
+                },
+                onSave = {
+                    saved = TransitModel.saveTrip(saved, route)
+                    store.set(SAVED_KEY, MiniJson.write(saved))
+                },
+                uri = { uri.openUri(it) },
+            )
+
+            TrainReturnCard(
+                fromName = from,
+                toName = to,
+                onGo = {
+                    val previousFrom = from
+                    from = to
+                    to = previousFrom
+                },
+            )
+        } else if (from.isNotEmpty() && from == to) {
+            TrainListNote(
+                TransitServicesChrome.tr(
+                    "محطة الركوب والنزول نفس المحطة. اختار محطتين مختلفتين."
+                )
+            )
+        } else if (from.isNotEmpty() && to.isNotEmpty()) {
+            TrainListNote(
+                TransitServicesChrome.tr(
+                    "مفيش مسار متاح بين المحطتين في الخريطة المحفوظة."
+                )
+            )
+        }
+
+        DesignCard {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 13.dp),
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp)
+                        .clickable { options = !options },
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(7.dp),
+                ) {
+                    Text(
+                        text = TransitServicesChrome.tr("خيارات إضافية"),
+                        fontSize = 13.sp,
+                        lineHeight = 18.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = LocalRafeeq.current.onCard,
+                        modifier = Modifier.weight(1f),
+                    )
+
+                    Box(
+                        Modifier.rotate(
+                            if (options) 180f else 0f
                         )
-                        Text(
-                            TransitServicesChrome.tr("اختار محطة الركوب والنزول، وهنحسب المسار والأجرة وعدد المحطات."),
-                            color = p.mint,
-                            fontSize = RafeeqType.caption,
-                            lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                    ) {
+                        Icon16(
+                            R.drawable.lucide_chevron_down,
+                            mutedColor(),
+                            14,
                         )
                     }
                 }
-                // Item 4: the station list is empty in this build, so the two pickers were two empty boxes asking to
-                // be pressed and answering with nothing. They leave the screen until there are stations to choose.
-                if (repo.metroStations.isEmpty()) {
-                    Muted(TransitServicesChrome.tr("مفيش محطات مترو محفوظة على الجهاز، فمش هنقدر نحسب مسار من هنا. افتح «خريطة المترو» تحت واختار محطتك منها."))
-                } else {
-                TransitSelectField(TransitServicesChrome.tr("محطة الركوب"), TransitServicesChrome.tr("اختر محطة"), repo.metroStations.map { T.strOr(it["name"]) }, selected = from, onSelect = { from = it }) { it }
-                // The one swap button (Muse, 2026-12-19), centred between the two fields.
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
-                    TransitSwapButton(TransitServicesChrome.tr("بدّل المحطتين")) { val t = from; from = to; to = t }
-                }
-                TransitSelectField(TransitServicesChrome.tr("محطة النزول"), TransitServicesChrome.tr("اختر محطة"), repo.metroStations.map { T.strOr(it["name"]) }, selected = to, onSelect = { to = it }) { it }
+
+                if (options) {
+                    Box(
+                        Modifier
+                            .fillMaxWidth()
+                            .height(1.dp)
+                            .background(LocalRafeeq.current.dividerLine)
+                    )
+
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp)
+                            .padding(vertical = 11.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(7.dp),
+                    ) {
+                        Text(
+                            text = TransitServicesChrome.tr(
+                                "تضمين محطات الخط الرابع (قيد التنفيذ: حدائق الأشجار - الهرم - الفسطاط)"
+                            ),
+                            fontSize = 13.sp,
+                            lineHeight = 18.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = LocalRafeeq.current.onCard,
+                            modifier = Modifier.weight(1f),
+                        )
+
+                        DesignSwitch(
+                            checked = includeLine4,
+                            onChange = { includeLine4 = it },
+                        )
+                    }
                 }
             }
         }
-        if (route != null) RouteSummary(route, repo, onExpense = { logExpense(store, TransitServicesChrome.tr("مترو: {from} ← {to}", mapOf("from" to (from), "to" to (to))), route.fare.toDouble()) }, onSave = { saved = TransitModel.saveTrip(saved, route); store.set(SAVED_KEY, MiniJson.write(saved)) }, uri = { uri.openUri(it) })
-        if (route == null && from.isNotEmpty() && from == to) Muted(TransitServicesChrome.tr("محطة الركوب والنزول نفس المحطة. اختار محطتين مختلفتين."))
-        RfCard {
-            // Full-width 52dp disclosure row: a small button left most of
-            // the card dead and did not read as expanding the card.
-            Row(
-                Modifier.fillMaxWidth().height(52.dp).clip(RoundedCornerShape(14.dp))
-                    .clickable { options = !options }
-                    .padding(horizontal = 12.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Text(TransitServicesChrome.tr("خيارات إضافية"), fontWeight = FontWeight.Bold, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), modifier = Modifier.weight(1f))
-                // Review, 20 Dec (item 4): this disclosure drew a solid "▾" glyph while every transit field
-                // drew a 14dp chevron, so the two openers on one screen had different shapes, sizes and edges
-                // (12dp sides here against 8dp). Same icon, same size, same side padding as SelectField, and
-                // it turns over when the block is open instead of swapping to another glyph.
-                Box(Modifier.rotate(if (options) 180f else 0f)) { Icon16(R.drawable.lucide_chevron_down, mutedColor(), 14) }
-            }
-            if (options) Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).toggleable(value = includeLine4, role = Role.Checkbox) { includeLine4 = it }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                androidx.compose.material3.Checkbox(includeLine4, null); Body(TransitServicesChrome.tr("تضمين محطات الخط الرابع (قيد التنفيذ: حدائق الأشجار - الهرم - الفسطاط)"), modifier = Modifier.weight(1f))
-            }
-        }
-        // Review, 20 Dec (item 13, still open until now): the four panel chips sized themselves to their own
-        // text, so the rows measured 105/163 and 111/115 and the block read as broken. Two rows of two equal
-        // columns instead: every chip is half the width minus the gap, whatever its label.
-        run {
-            val defs = listOf(
-                "calc" to TransitServicesChrome.tr("احسب تكلفة مشوارك"),
-                "subs" to TransitServicesChrome.tr("باقات المترو"),
-                "timeline" to TransitServicesChrome.tr("مسار الخطوط"),
-                "map" to TransitServicesChrome.tr("خريطة المترو"),
-            )
-            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(defs.subList(0, 2), defs.subList(2, 4)).forEach { pair ->
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        pair.forEach { (k, l) ->
-                            TChip(l, panel == k, modifier = Modifier.weight(1f)) { panel = if (panel == k) null else k }
+
+        val defs = listOf(
+            "calc" to TransitServicesChrome.tr("احسب تكلفة مشوارك"),
+            "subs" to TransitServicesChrome.tr("باقات المترو"),
+            "timeline" to TransitServicesChrome.tr("مسار الخطوط"),
+            "map" to TransitServicesChrome.tr("خريطة المترو"),
+        )
+
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(7.dp),
+        ) {
+            defs.chunked(2).forEach { pair ->
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(7.dp),
+                ) {
+                    pair.forEach { (key, label) ->
+                        SheetChip(
+                            text = label,
+                            selected = panel == key,
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            panel = if (panel == key) null else key
                         }
                     }
                 }
@@ -239,6 +379,7 @@ private const val RECENT_KEY = "rfq_metro_recent"
         // Polish (2026-12-10): the «التحقق والتفاصيل» disclosure lived here — sources live
         // only in «مصادر المعلومات» in «حسابي», where the metro fares and subscription guide
         // are listed. The freshness warning stays on the transit screen's own footer.
+    }
     }
     if (mapOpen) MetroMapDialog(
         repo,
