@@ -46,22 +46,29 @@ class ProductLogicTest {
             {"items":[
               {"gtin":"6221000000001","verdict":"yes","source":"https://example.org/a","basis":"source"},
               {"gtin":"6221000000002","verdict":"no","verdictBasis":"decision","sourceStatus":"absent"},
+              {"gtin":"6221000000004","verdict":"yes","source":"http://insecure.example/x"},
               {"gtin":"6221000000003","verdict":"maybe"},
               {"gtin":"12345","verdict":"yes"},
               {"verdict":"yes"}
             ]}
             """.trimIndent()
         )
-        assertEquals(setOf("6221000000001", "6221000000002"), pack.patches.keys)
+        // A row with no source, and a row whose source is not https, are refused: a verdict may never land on a
+        // row while its old citation stays, and the publisher applies the same condition.
+        assertEquals(setOf("6221000000001"), pack.patches.keys)
         assertEquals("yes", pack.patches["6221000000001"]?.verdict)
         assertEquals("source", pack.patches["6221000000001"]?.basis)
-        assertEquals("absent", pack.patches["6221000000002"]?.sourceStatus)
-        assertEquals(3, pack.skipped.size)
+        assertEquals(5, pack.skipped.size)
+        assertTrue(pack.skipped.any { it.contains("no https source") })
         assertTrue(pack.skipped.any { it.contains("maybe") })
         assertTrue(pack.skipped.any { it.contains("12345") })
         assertTrue(pack.skipped.any { it.contains("no gtin") })
         // A bare array is accepted too, and junk is not a crash.
-        assertEquals(1, ProductCatalog.parseVerdicts("""[{"gtin":"6221000000009","verdict":"no"}]""").patches.size)
+        assertEquals(
+            1,
+            ProductCatalog.parseVerdicts("""[{"gtin":"6221000000009","verdict":"no","source":"https://example.org/b"}]""")
+                .patches.size,
+        )
         assertTrue(ProductCatalog.parseVerdicts("not json").patches.isEmpty())
         assertTrue(ProductCatalog.parseVerdicts(null).patches.isEmpty())
     }

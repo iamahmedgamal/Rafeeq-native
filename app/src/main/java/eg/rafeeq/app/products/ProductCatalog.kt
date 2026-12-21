@@ -199,11 +199,18 @@ object ProductCatalog {
                 if (verdict != "yes" && verdict != "no") {
                     skipped += "$rawGtin: verdict «${row.str("verdict")}» is neither yes nor no"; continue
                 }
+                // The publisher refuses a row with no https source, and so must the reader: a verdict that arrives
+                // without one would rewrite the verdict while leaving the row's old citation in place — a boycott
+                // claim standing next to a page that says the opposite. Same condition as the publisher, literally.
+                val source = row.str("source")?.trim().orEmpty()
+                if (!source.startsWith("https://")) {
+                    skipped += "$rawGtin: no https source"; continue
+                }
                 patches[rawGtin] = ProductLogic.VerdictPatch(
                     verdict = verdict,
                     classification = row.str("classification"),
                     basis = row.str("verdictBasis") ?: row.str("basis"),
-                    source = row.str("source"),
+                    source = source,
                     reason = row.str("reason")?.let(::latinDigits),
                     verifiedAt = row.str("verifiedAt"),
                     sourceStatus = row.str("sourceStatus")?.lowercase()
