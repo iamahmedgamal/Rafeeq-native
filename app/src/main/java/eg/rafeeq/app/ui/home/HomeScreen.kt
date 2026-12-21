@@ -125,9 +125,10 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
             SearchField(onOpen = onSearch)
             val hijriLine = hijriText ?: DateText.hijriWords(now)
             val dateLine = DateText.todayLine(now) + " · " + hijriLine
-            var fxSheet by remember { mutableStateOf(false) }
+            // One press from home to «سفر وفلوس» (Ahmed, 22 Dec, Muse item 6): the dollar line used to open a
+            // sheet that then offered the screen — a step between the person and the thing they asked for.
             val fxStrip: @Composable () -> Unit = {
-                WeatherFxStrip(weather, usdRate, abroadActive, usdStale = usdStale, usdUpdatedAt = usdUpdatedAt, usdLoading = usdLoading, onFx = { fxSheet = true }, onPlace = { onOpen("worship") })
+                WeatherFxStrip(weather, usdRate, abroadActive, usdStale = usdStale, usdUpdatedAt = usdUpdatedAt, usdLoading = usdLoading, onFx = { onOpen("abroad") }, onPlace = { onOpen("worship") })
             }
             if (worshipActive) {
                 // No occasion/fast: weekday + Hijri (HomePrayerText.fallbackLine),
@@ -139,10 +140,6 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
             } else {
                 Text(dateLine, fontSize = RafeeqType.caption, fontWeight = FontWeight.Medium, color = sub)
                 fxStrip()
-            }
-            if (fxSheet) {
-                // The chip is one short line; the detail it asks for is a sheet, not a screen away.
-                FxDetailsSheet(usdRate = usdRate, updatedAt = usdUpdatedAt, onClose = { fxSheet = false }, onOpenAbroad = { onOpen("abroad") })
             }
             // Ahmed: «اسأل مجرب» is a clear, prominent section people notice — whole card clickable, one line.
             if ("community" !in disabledTabs) AskMojarrabCard(onClick = { onOpen("community") })

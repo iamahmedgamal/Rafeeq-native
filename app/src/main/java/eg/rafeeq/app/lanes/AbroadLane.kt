@@ -1,5 +1,6 @@
 package eg.rafeeq.app.lanes
 
+import androidx.compose.foundation.horizontalScroll
 import eg.rafeeq.app.ui.kit.RfTextAction
 import eg.rafeeq.app.ui.kit.RfButton
 import eg.rafeeq.app.i18n.ProTravelChrome
@@ -60,7 +61,8 @@ object AbroadLane : LaneEntry {
                 .padding(horizontal = 16.dp)
                 .padding(
                     top = 12.dp,
-                    bottom = 0f.dp,
+                    // AppHost reserves the FAB band once for every screen (Ahmed, 22 Dec).
+                    bottom = 0.dp,
                 ),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
@@ -73,28 +75,12 @@ object AbroadLane : LaneEntry {
             // The home dollar strip lands here («سفر وفلوس»), so the rates
             // themselves are the first thing on the screen — tapping the
             // dollar used to open only the visa-prep form (sweep tile).
-            FxRatesCard(services)
-
-            // The documented table the card was waiting for (19 Dec): what each country's money is called, and the
-            // day the table was read. A currency with no published symbol shows its name instead.
-            val countries = eg.rafeeq.app.abroad.Countries.all(androidx.compose.ui.platform.LocalContext.current)
-            if (countries.isNotEmpty()) {
-                SectionTitle(ProTravelChrome.tr("الدول وعملاتها"))
-                RfCard {
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        countries.forEach { row ->
-                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                Text(row.nameAr, Modifier.weight(1f), fontSize = RafeeqType.label, lineHeight = 20.sp,
-                                    fontWeight = FontWeight.SemiBold, color = if (dark) palette.paper else palette.ink)
-                                Text(row.money, fontSize = RafeeqType.label, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold,
-                                    color = if (dark) palette.mint else palette.brand)
-                                Spacer(Modifier.width(8.dp))
-                                Text(row.currencyCode, fontSize = RafeeqType.caption, lineHeight = 18.sp, color = palette.muted)
-                            }
-                        }
-                    }
-                }
+            var section by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(0) }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                eg.rafeeq.app.ui.kit.RfChip(ProTravelChrome.tr("العملات"), selected = section == 0, modifier = Modifier.weight(1f), onClick = { section = 0 })
+                eg.rafeeq.app.ui.kit.RfChip(ProTravelChrome.tr("السفر"), selected = section == 1, modifier = Modifier.weight(1f), onClick = { section = 1 })
             }
+            if (section == 0) FxRatesCard(services) else {
 
             SectionTitle(ProTravelChrome.tr("رايح فين؟"))
             OutlinedTextField(value = destination, onValueChange = { destination = it.take(60); attempted = false; showSummary = false },
@@ -152,6 +138,7 @@ object AbroadLane : LaneEntry {
                     MutedText(ProTravelChrome.tr("الغرض: {purpose}", mapOf("purpose" to ProTravelChrome.tr(purpose.label))), size = 12)
                     MutedText(ProTravelChrome.tr("الجنسية: مصرية — راجع شروط التأشيرة والإقامة حسب الغرض ومدة السفر من سفارة بلد الوجهة قبل الحجز."), size = 12)
                 }
+            }
             }
             Spacer(Modifier.height(96.dp)) // clear of the floating R button
         }
@@ -217,7 +204,7 @@ private fun FxRatesCard(services: AppServices) {
                 val convRate = eg.rafeeq.app.fx.ExchangeDisplay.rateValue(rates.optDouble(convCode).takeIf { it > 0 })
                 if (convRate != null) {
                     Spacer(Modifier.height(8.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         eg.rafeeq.app.fx.ExchangeRates.CODES.forEach { code ->
                             eg.rafeeq.app.ui.kit.RfChip(code, selected = convCode == code, onClick = { convCode = code })
                         }
@@ -232,8 +219,9 @@ private fun FxRatesCard(services: AppServices) {
                         modifier = Modifier.fillMaxWidth(), singleLine = true,
                         label = { Text(if (egpToForeign) ProTravelChrome.tr("المبلغ بالجنيه") else ProTravelChrome.tr("المبلغ بـ{currency}", mapOf("currency" to (labels[convCode]?.let { ProTravelChrome.tr(it) } ?: convCode)))) },
                     )
-                    RfTextAction(
-                        text = if (egpToForeign) ProTravelChrome.tr("حوّل من {currency} للجنيه", mapOf("currency" to (labels[convCode]?.let { ProTravelChrome.tr(it) } ?: convCode))) else ProTravelChrome.tr("حوّل من الجنيه لـ{currency}", mapOf("currency" to (labels[convCode]?.let { ProTravelChrome.tr(it) } ?: convCode))),
+                    eg.rafeeq.app.ui.kit.RfButtonSecondary(
+                        modifier = Modifier.fillMaxWidth(),
+                        text = "⇅  " + if (egpToForeign) ProTravelChrome.tr("حوّل من {currency} للجنيه", mapOf("currency" to (labels[convCode]?.let { ProTravelChrome.tr(it) } ?: convCode))) else ProTravelChrome.tr("حوّل من الجنيه لـ{currency}", mapOf("currency" to (labels[convCode]?.let { ProTravelChrome.tr(it) } ?: convCode))),
                         onClick = { egpToForeign = !egpToForeign },
                     )
                     amount.toDoubleOrNull()?.takeIf { it > 0 }?.let { value ->

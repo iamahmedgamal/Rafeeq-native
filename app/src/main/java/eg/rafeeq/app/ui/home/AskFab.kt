@@ -127,6 +127,17 @@ fun AskFab(scrollPx: Int, onClick: () -> Unit = {}, forceVisible: Boolean? = nul
     val density = LocalDensity.current
     // Hidden on arrival (see AskFabRule): the first viewport is read
     // uncovered; scroll up or a return to the top brings the button in.
+    // A slow, quiet pulse so the button reads as alive (Ahmed, 22 Dec: نبض «اسأل رفيق»). Two rules hold it in
+    // check: reduced motion means no movement at all (the project's rule), and the scale is small enough that
+    // the button never grows over a row it was clear of.
+    val pulse by androidx.compose.animation.core.rememberInfiniteTransition(label = "askfab-pulse").animateFloat(
+        initialValue = 1f, targetValue = if (eg.rafeeq.app.ui.kit.RafeeqMotion.reduced()) 1f else 1.04f,
+        animationSpec = androidx.compose.animation.core.infiniteRepeatable(
+            androidx.compose.animation.core.tween(1800),
+            androidx.compose.animation.core.RepeatMode.Reverse,
+        ),
+        label = "askfab-scale",
+    )
     val rule = remember { AskFabRule.State() }
     // Visible from the first frame (Muse, 20 Dec): the button is always floating, so the first viewport is no
     // longer reserved for reading uncovered - the bottom clearance keeps the content above it instead.
@@ -150,7 +161,7 @@ fun AskFab(scrollPx: Int, onClick: () -> Unit = {}, forceVisible: Boolean? = nul
         ) {
             // 48dp touch target; the 44dp visual circle is centred in it.
             Box(
-                Modifier.graphicsLayer { translationY = 64.dp.toPx() * t }.alpha(1f - t)
+                Modifier.graphicsLayer { translationY = 64.dp.toPx() * t; scaleX = pulse; scaleY = pulse }.alpha(1f - t)
                     .size(eg.rafeeq.app.ui.EdgeClearance.FAB_TOUCH_DP.dp)
                     .then(if (!shown && t > .99f) Modifier else Modifier.clickable(onClick = onClick))
                     // Hidden means gone for TalkBack too, not an invisible button.

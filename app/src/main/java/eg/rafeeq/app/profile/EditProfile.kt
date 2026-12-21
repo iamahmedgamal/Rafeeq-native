@@ -78,6 +78,13 @@ data class ProfileDraft(val displayName: String, val username: String, val avata
     }
 }
 
+/**
+ * Avatars that are objects, not faces (Muse, 22 Dec): a boat, a lantern, a palm, a crown and a helmet read as
+ * Material icons beside the drawn faces, so the picker hides them. Nothing is deleted from the data — someone who
+ * already chose one keeps it, and it still shows as the selected tile.
+ */
+private val NON_FACE_AVATARS = setOf("av_25", "av_26", "av_27", "av_28", "av_30")
+
 @Composable
 @OptIn(ExperimentalLayoutApi::class)
 fun EditProfileBody(
@@ -138,13 +145,13 @@ fun EditProfileBody(
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp), maxItemsInEachRow = 5) {
                 // The web's order (App.jsx:1068): the free avatars, then the dashboard's custom avatars, then the
                 // pro and vip ones. A custom avatar is the published image this member may carry, plus their own.
-                CommunityData.AVATARS.filter { !it.proOnly && !it.vipOnly }.forEach { a ->
+                CommunityData.AVATARS.filter { !it.proOnly && !it.vipOnly }.filter { it.id == av || it.id !in NON_FACE_AVATARS }.forEach { a ->
                     pickTile(selected = av == a.id, onClick = { prevAv = ""; av = a.id }) { AvatarView(a.id, frame, isPro = a.proOnly, size = "sm") }
                 }
                 catalog.customAvatarsFor(av).forEach { ca ->
                     pickTile(selected = av == ca.url, onClick = { prevAv = ""; av = ca.url }) { AvatarView(ca.url, frame, size = "sm") }
                 }
-                CommunityData.AVATARS.filter { it.proOnly || it.vipOnly }
+                CommunityData.AVATARS.filter { it.proOnly || it.vipOnly }.filter { it.id == av || it.id !in NON_FACE_AVATARS }
                     .filter { !it.vipOnly || it.id == av || it.id in ownedAvatars }
                     .forEach { a ->
                         val lk = !EditProfileLogic.allowed(a.proOnly, a.vipOnly, a.id in ownedAvatars, isPro)

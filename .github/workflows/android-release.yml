@@ -36,18 +36,18 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Set up Android SDK (platform 34, build-tools 34.0.0)
+      - name: Set up Android SDK (platform 36, build-tools 36.0.0)
         uses: android-actions/setup-android@v3
         with:
           cmdline-tools-version: "11076708"
           accept-android-sdk-licenses: true
-          packages: "platforms;android-34 build-tools;34.0.0 platform-tools"
+          packages: "platforms;android-36 build-tools;36.0.0 platform-tools"
 
       - name: Verify the SDK levels the app asks for
         run: |
-          test -d "$ANDROID_SDK_ROOT/platforms/android-34" || { echo "::error::platforms;android-34 is missing"; exit 1; }
-          test -d "$ANDROID_SDK_ROOT/build-tools/34.0.0" || { echo "::error::build-tools;34.0.0 is missing"; exit 1; }
-          echo "android-34 and build-tools 34.0.0 present under $ANDROID_SDK_ROOT"
+          test -d "$ANDROID_SDK_ROOT/platforms/android-36" || { echo "::error::platforms;android-36 is missing"; exit 1; }
+          test -d "$ANDROID_SDK_ROOT/build-tools/36.0.0" || { echo "::error::build-tools;36.0.0 is missing"; exit 1; }
+          echo "android-36 and build-tools 36.0.0 present under $ANDROID_SDK_ROOT"
 
       # The Firebase client config is NOT in the repo any more (main, 20 Dec): it was tracked in a public repo
       # while app/build.gradle.kts already assumed it was gitignored. The runner writes it from the repo secret,
@@ -129,7 +129,7 @@ jobs:
           EXPECTED_SIGNER_SHA256: 8bb2c35b779b56aa6c1957831ab12ed11aef40865dfeb79294f942cdb3d53c73
         run: |
           set -euo pipefail
-          apk=$(ls app/build/outputs/apk/release/*.apk | head -1)
+          apk=$(ls app/build/outputs/apk/website/release/*.apk | head -1)
           apksigner verify --print-certs "$apk" > "$RUNNER_TEMP/apk-certs.txt"
           actual=$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' "$RUNNER_TEMP/apk-certs.txt" | head -1 | tr '[:upper:]' '[:lower:]')
           if [ -z "$actual" ] || [ "$actual" != "$EXPECTED_SIGNER_SHA256" ]; then
@@ -142,7 +142,7 @@ jobs:
         id: apk
         run: |
           set -euo pipefail
-          src=$(ls app/build/outputs/apk/release/*.apk | head -1)
+          src=$(ls app/build/outputs/apk/website/release/*.apk | head -1)
           version=$(grep -o 'versionName = "[^"]*"' app/build.gradle.kts | head -1 | cut -d'"' -f2)
           out="rafeeq-${version}-signed.apk"
           cp "$src" "$out"
