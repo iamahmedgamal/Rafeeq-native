@@ -1245,7 +1245,7 @@ fun TrainCard(train: Train, viewModel: TrainsViewModel) {
                     if (priced.isEmpty()) TransitServicesChrome.tr("السعر على الموقع")
                     else priced.joinToString(" · ") {
                         TransitServicesChrome.tr(EnrStations.classAr(it.code)) + " " +
-                            ltr(TransitServicesChrome.tr("{fare} ج.م", mapOf("fare" to it.fareEgp!!.toInt())))
+                            TrainFare.text(it.fareEgp!!)
                     },
                     fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body),
                     fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis,
@@ -1478,7 +1478,7 @@ fun FareSourcesSection(trains: List<Train>, timetableOnly: List<Train>) {
                     Text(
                         TransitServicesChrome.tr(
                             "أرخص سعر في الصفحة دي: {fare} ج.م على قطار {number}",
-                            mapOf("fare" to ltr(fare.toInt().toString()), "number" to ltr(t.number)),
+                            mapOf("fare" to TrainFare.digits(fare), "number" to ltr(t.number)),
                         ),
                         fontSize = RafeeqType.caption,
                         lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
@@ -1488,7 +1488,7 @@ fun FareSourcesSection(trains: List<Train>, timetableOnly: List<Train>) {
                 perClass.forEach { (code, fare) ->
                     Text(
                         TransitServicesChrome.tr(EnrStations.classAr(code)) + " — " +
-                            ltr(TransitServicesChrome.tr("من {fare} ج.م", mapOf("fare" to ltr(fare.toInt().toString())))),
+                            TransitServicesChrome.tr("من {fare} ج.م", mapOf("fare" to TrainFare.digits(fare))),
                         fontSize = RafeeqType.caption,
                         lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
                     )

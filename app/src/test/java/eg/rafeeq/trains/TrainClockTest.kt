@@ -50,6 +50,19 @@ class TrainClockTest {
         assertEquals("7:38 AM", TrainClock.of("2026-12-21T07:38:00.000+02:00", english = true))
     }
 
+    @Test fun anArabicPhoneLocaleStillPrintsWesternDigits() {
+        // The formatter used to follow the device locale: on an Arabic phone the clock read «٩:٥٥ م». Ahmed's rule
+        // is Western digits everywhere (6 Dec), so the format is pinned to Locale.US (review, 21 Dec).
+        val before = java.util.Locale.getDefault()
+        try {
+            java.util.Locale.setDefault(java.util.Locale("ar", "EG"))
+            assertEquals("9:55 م", at(21, 55))
+            assertEquals("12:30 AM", at(0, 30, english = true))
+        } finally {
+            java.util.Locale.setDefault(before)
+        }
+    }
+
     @Test fun anUnreadableStampIsADashNotAGuess() {
         assertEquals("—", TrainClock.of("not a time"))
         assertEquals("—", TrainClock.of("not a time", english = true))
