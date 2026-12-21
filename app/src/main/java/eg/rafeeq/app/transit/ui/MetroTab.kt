@@ -426,7 +426,7 @@ private const val RECENT_KEY = "rfq_metro_recent"
             LazyColumn(Modifier.weight(1f)) {
                 items(list, key = { T.strOr(it["name"]) }) { s -> Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { onPick(T.strOr(s["name"])) }.padding(horizontal = 8.dp, vertical = 10.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Bold(HamzaFix.fixHamza(T.strOr(s["name"])) ?: T.strOr(s["name"]), 12, modifier = Modifier.weight(1f), maxLines = 2); Spacer(Modifier.width(6.dp)); Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) { T.jlist(s["lines"]).forEach { Dot(lineColorOf(it as? String)) } } } }
-                if (list.isEmpty()) item { Muted(TransitServicesChrome.tr("لا توجد محطة بهذا الاسم.")) }
+                if (list.isEmpty()) item { eg.rafeeq.app.ui.kit.EmptyState(TransitServicesChrome.tr("لا توجد محطة بهذا الاسم.")) }
             }
         }
     }

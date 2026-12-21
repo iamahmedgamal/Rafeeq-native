@@ -482,6 +482,7 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
             }
             if (products.isEmpty()) {
                 item {
+                    // The kit's empty state, not a private one (21 Dec): one shape for "nothing here".
                     EmptyProducts(
                         title = ProductsSearchAssistantChrome.tr("الدليل مش قابل للقراءة دلوقتي"),
                         body = ProductsSearchAssistantChrome.tr("ده مش معناه إن مفيش منتجات. جرّب تفتح القسم تاني، ولو استمرت المشكلة حدّث التطبيق."),

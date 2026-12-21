@@ -89,7 +89,11 @@ private fun httpsOk(u: String) = u.startsWith("https://")
         // dated price panel stay below it as they were.
         // The 22/11 Super Jet sample is gone: a dated sample of one day, printed as if it were the line today, was
         // the emptiest thing on this screen. The live board above it is the real answer.
-        if (catalogueOpen && idx.isEmpty()) RfCard { Muted(TransitServicesChrome.tr("مفيش شركة مطابقة للبحث ده. جرّب مدينة أو شركة تانية.")) }
+        // Empty is a state, not a card of muted text (21 Dec): the kit's EmptyState carries it.
+        if (catalogueOpen && idx.isEmpty()) eg.rafeeq.app.ui.kit.EmptyState(
+            TransitServicesChrome.tr("مفيش شركة مطابقة للبحث ده."),
+            TransitServicesChrome.tr("جرّب مدينة أو شركة تانية."),
+        )
         if (catalogueOpen) idx.forEach { i -> val it = all[i]
             RfCard { Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) { Bold(it.s("company"), 14, modifier = Modifier.weight(1f), maxLines = 2); Spacer(Modifier.width(6.dp)); if (it.s("badge").isNotEmpty()) SoftPill(TransitServicesChrome.tr(it.s("badge"))) }
                 Body(it.s("route"), 12, bold = true)
@@ -152,7 +156,9 @@ private fun httpsOk(u: String) = u.startsWith("https://")
                 Bold(title, 14)
                 SearchField(q, { q = it }, TransitServicesChrome.tr("ابحث باسم المكان..."))
                 SmallButton(TransitServicesChrome.tr("أي مكان (إلغاء الاختيار)"), { onPick("") })
-                if (shown.isEmpty()) Muted(TransitServicesChrome.tr("مفيش مكان بالاسم ده في خطوط النقل العام المسجلة."))
+                if (shown.isEmpty()) eg.rafeeq.app.ui.kit.EmptyState(
+                    TransitServicesChrome.tr("مفيش مكان بالاسم ده في خطوط النقل العام المسجلة."),
+                )
                 LazyColumn(Modifier.heightIn(max = 360.dp), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
                     items(shown.take(200)) { place ->
                         Text(place, Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(10.dp))
@@ -180,7 +186,13 @@ private fun httpsOk(u: String) = u.startsWith("https://")
 @Composable fun BusesTab(repo: TransitRepo) {
     val all = repo.publicBuses
     // No lines loaded = no section: an empty form over a reference paragraph reads as broken, not honest.
-    if (all.isEmpty()) { RfCard { Muted(TransitServicesChrome.tr("النقل العام مش متاح دلوقتي.")) }; return }
+    if (all.isEmpty()) {
+        eg.rafeeq.app.ui.kit.EmptyState(
+            TransitServicesChrome.tr("النقل العام مش متاح دلوقتي."),
+            TransitServicesChrome.tr("الملف بيتراجع — جرّب تفتح القسم تاني بعد شوية."),
+        )
+        return
+    }
     var q by rememberSaveable { mutableStateOf("") }
     var kind by rememberSaveable { mutableStateOf(PublicTransitLogic.KIND_ALL) }
     var from by rememberSaveable { mutableStateOf("") }
