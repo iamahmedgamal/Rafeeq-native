@@ -18,7 +18,9 @@ import androidx.compose.ui.unit.dp
 import eg.rafeeq.app.core.AppServices
 import eg.rafeeq.app.i18n.HomeProfileChrome
 import eg.rafeeq.app.ui.kit.MutedText
+import eg.rafeeq.app.ui.kit.RfButton
 import eg.rafeeq.app.ui.kit.RfCard
+import eg.rafeeq.app.ui.kit.RfTextAction
 import eg.rafeeq.app.ui.kit.ScreenScaffold
 import eg.rafeeq.app.ui.kit.SectionTitle
 import eg.rafeeq.app.ui.theme.RafeeqSpacing
@@ -89,9 +91,10 @@ fun SupportScreen(
                     if (onBack == null) Text(HomeProfileChrome.tr("تواصل معانا"), fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = scheme.onSurface)
                 }
                 Spacer(Modifier.width(RafeeqSpacing.sm))
-                Button(onClick = { newOpen = !newOpen; error = ""; savedNote = "" }, shape = RoundedCornerShape(12.dp)) {
-                    Text(HomeProfileChrome.tr(if (newOpen) "إلغاء" else "رسالة جديدة"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold)
-                }
+                RfButton(
+                    HomeProfileChrome.tr(if (newOpen) "إلغاء" else "رسالة جديدة"),
+                    { newOpen = !newOpen; error = ""; savedNote = "" },
+                )
             }
         }
 
@@ -100,7 +103,7 @@ fun SupportScreen(
             Spacer(Modifier.height(10.dp))
             RfCard {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    TextButton(onClick = { sel = null; draft = ""; replyNote = "" }) { Text(HomeProfileChrome.tr("رجوع"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold) }
+                    RfTextAction(HomeProfileChrome.tr("رجوع"), { sel = null; draft = ""; replyNote = "" })
                     Spacer(Modifier.weight(1f))
                     Text(supportHeading(cur.kind), Modifier.weight(1f).padding(horizontal = RafeeqSpacing.sm), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold, color = scheme.onSurface, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Spacer(Modifier.width(RafeeqSpacing.sm))
@@ -134,8 +137,9 @@ fun SupportScreen(
                             modifier = Modifier.weight(1f), textStyle = LocalTextStyle.current.copy(fontSize = RafeeqType.body)
                         )
                         Spacer(Modifier.width(RafeeqSpacing.sm))
-                        Button(
-                            onClick = {
+                        RfButton(
+                            HomeProfileChrome.tr("إرسال"),
+                            {
                                 if (draft.isNotBlank() && !sending) scope.launch {
                                     sending = true
                                     val outcome = ticketSource.reply(cur.id, draft, services.clock().toEpochMilli())
@@ -148,8 +152,8 @@ fun SupportScreen(
                                     sending = false
                                 }
                             },
-                            enabled = draft.isNotBlank() && !sending, shape = RoundedCornerShape(12.dp)
-                        ) { Text(HomeProfileChrome.tr("إرسال"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold) }
+                            enabled = draft.isNotBlank() && !sending,
+                        )
                     }
                     if (replyNote.isNotEmpty()) {
                         Spacer(Modifier.height(6.dp))
@@ -200,8 +204,9 @@ fun SupportScreen(
                     Text(HomeProfileChrome.tr(error), fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = scheme.error)
                     Spacer(Modifier.height(6.dp))
                 }
-                Button(
-                    onClick = {
+                RfButton(
+                    HomeProfileChrome.tr(if (sending) "بنبعت…" else "إرسال"),
+                    {
                         val bad = TicketRules.validate(name, email, text)
                         error = bad.orEmpty()
                         if (bad == null) {
@@ -226,8 +231,7 @@ fun SupportScreen(
                         }
                     },
                     enabled = !sending,
-                    shape = RoundedCornerShape(12.dp)
-                ) { Text(HomeProfileChrome.tr(if (sending) "بنبعت…" else "إرسال"), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold) }
+                )
             }
         }
 
@@ -256,7 +260,7 @@ fun SupportScreen(
             RfCard {
                 Text(HomeProfileChrome.tr((load as TicketLoad.Failed).message), fontSize = RafeeqType.caption, color = scheme.error)
                 Spacer(Modifier.height(6.dp))
-                TextButton(onClick = { revision++ }) { Text(HomeProfileChrome.tr("حاول تاني"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold) }
+                RfTextAction(HomeProfileChrome.tr("حاول تاني"), { revision++ })
             }
         } else if (tickets.isEmpty()) {
             RfCard {

@@ -104,7 +104,7 @@ object AbroadLane : LaneEntry {
                 Text(ProTravelChrome.tr("موقف التأشيرة"), fontWeight = FontWeight.Bold, color = if (dark) palette.paper else palette.ink)
                 Spacer(Modifier.height(6.dp))
                 Text(TravelPrep.statusLabel(destination), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = palette.brand)
-                MutedText(ProTravelChrome.tr("مش هنعرض إن البلد من غير تأشيرة أو إن التأشيرة عند الوصول إلا لما تكون عندنا شروط موثقة ومحدثة لنفس الجنسية والغرض."), size = 11)
+                MutedText(ProTravelChrome.tr("مش هنعرض إن البلد من غير تأشيرة أو إن التأشيرة عند الوصول إلا لما تكون عندنا شروط موثقة ومحدثة لنفس الجنسية والغرض."), size = 12)
             }
 
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -117,14 +117,14 @@ object AbroadLane : LaneEntry {
                     Checkbox(checked = checked[item.id] == true, onCheckedChange = { checked[item.id] = it })
                     Column(Modifier.weight(1f).padding(top = 10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         Text(ProTravelChrome.tr(item.title), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                        MutedText(ProTravelChrome.tr(item.note), size = 11)
+                        MutedText(ProTravelChrome.tr(item.note), size = 12)
                     }
                 }
             }
             RfCard {
                 Text(ProTravelChrome.tr("قبل ما تدفع"), fontWeight = FontWeight.Bold)
-                MutedText(ProTravelChrome.tr("اتواصل مع سفارة أو قنصلية بلد الوجهة، وراجع شركة الطيران. شروط التأشيرة ممكن تتغير، ومش موجود في النسخة دي جدول موثق لكل الدول."), size = 11)
-                MutedText(ProTravelChrome.tr("الجنسية المفترضة في الإرشاد: مصرية. لو جنسيتك مختلفة، لازم تتأكد من الشروط الخاصة بجواز سفرك."), size = 11)
+                MutedText(ProTravelChrome.tr("اتواصل مع سفارة أو قنصلية بلد الوجهة، وراجع شركة الطيران. شروط التأشيرة ممكن تتغير، ومش موجود في النسخة دي جدول موثق لكل الدول."), size = 12)
+                MutedText(ProTravelChrome.tr("الجنسية المفترضة في الإرشاد: مصرية. لو جنسيتك مختلفة، لازم تتأكد من الشروط الخاصة بجواز سفرك."), size = 12)
             }
             androidx.compose.material3.Button(onClick = {
                 attempted = true
@@ -136,7 +136,7 @@ object AbroadLane : LaneEntry {
                 RfCard {
                     Text(ProTravelChrome.tr("مراجعة سفرك إلى {destination}", mapOf("destination" to TravelPrep.cleanDestination(destination))), fontWeight = FontWeight.Bold)
                     MutedText(ProTravelChrome.tr("الغرض: {purpose}", mapOf("purpose" to ProTravelChrome.tr(purpose.label))), size = 12)
-                    MutedText(ProTravelChrome.tr("الجنسية: مصرية — راجع شروط التأشيرة والإقامة حسب الغرض ومدة السفر من سفارة بلد الوجهة قبل الحجز."), size = 11)
+                    MutedText(ProTravelChrome.tr("الجنسية: مصرية — راجع شروط التأشيرة والإقامة حسب الغرض ومدة السفر من سفارة بلد الوجهة قبل الحجز."), size = 12)
                 }
             }
             Spacer(Modifier.height(96.dp)) // clear of the floating R button
@@ -194,7 +194,7 @@ private fun FxRatesCard(services: AppServices) {
                         if (index != eg.rafeeq.app.fx.ExchangeRates.CODES.lastIndex) Divider(color = MaterialTheme.colorScheme.outline.copy(alpha = .25f))
                     }
                 }
-                if (result?.stale == true) MutedText(ProTravelChrome.tr("دي آخر أسعار وصلتنا، ممكن تكون اتغيرت."), size = 11)
+                if (result?.stale == true) MutedText(ProTravelChrome.tr("دي آخر أسعار وصلتنا، ممكن تكون اتغيرت."), size = 12)
                 // Converter for every listed currency, both directions, on the
                 // rounded rate the rows print (web parity). It was USD-only,
                 // one direction, and multiplied the raw four-decimal rate.

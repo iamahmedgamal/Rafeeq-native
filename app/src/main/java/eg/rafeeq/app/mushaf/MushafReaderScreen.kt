@@ -90,6 +90,7 @@ import android.util.LruCache
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import eg.rafeeq.app.ui.kit.RfButton
 import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.i18n.WorshipChrome
 import eg.rafeeq.app.ui.ltr
@@ -685,7 +686,7 @@ fun MushafReaderScreen(
                         modifier = Modifier.padding(horizontal = 24.dp),
                         fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body)
                     )
-                    Button(onClick = { reader.openPage(state.page) }) { Text(WorshipChrome.tr("حاول تاني")) }
+                    RfButton(WorshipChrome.tr("حاول تاني"), { reader.openPage(state.page) })
                 }
                 MushafReader.PageState.ERROR -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
@@ -693,7 +694,7 @@ fun MushafReaderScreen(
                         modifier = Modifier.padding(horizontal = 24.dp),
                         fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body)
                     )
-                    Button(onClick = { reader.openPage(state.page) }) { Text(WorshipChrome.tr("حاول تاني")) }
+                    RfButton(WorshipChrome.tr("حاول تاني"), { reader.openPage(state.page) })
                 }
                 MushafReader.PageState.READY -> {
                     val file = state.pageFile

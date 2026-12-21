@@ -1,5 +1,6 @@
 package eg.rafeeq.app.assistant.ui
 
+import eg.rafeeq.app.ui.kit.RfTextAction
 import eg.rafeeq.app.i18n.ProductsSearchAssistantChrome
 
 import androidx.compose.foundation.BorderStroke
@@ -244,8 +245,8 @@ fun AskRafeeqSheet(
         }
     }
     if (confirmDelete) AlertDialog(onDismissRequest = { confirmDelete = false }, text = { Text(ProductsSearchAssistantChrome.tr("تمسح كل المحادثات المحفوظة؟")) },
-        confirmButton = { TextButton(onClick = { confirmDelete = false; AssistantChat.save(services.store, emptyList()); chats = emptyList(); startNew(); scope.launch { try { backend.deleteConversations() } catch (_: Exception) {} } }) { Text(ProductsSearchAssistantChrome.tr("تمام")) } },
-        dismissButton = { TextButton(onClick = { confirmDelete = false }) { Text(ProductsSearchAssistantChrome.tr("إلغاء")) } })
+        confirmButton = { RfTextAction(ProductsSearchAssistantChrome.tr("تمام"), { confirmDelete = false; AssistantChat.save(services.store, emptyList()); chats = emptyList(); startNew(); scope.launch { try { backend.deleteConversations() } catch (_: Exception) {} } }) },
+        dismissButton = { RfTextAction(ProductsSearchAssistantChrome.tr("إلغاء"), { confirmDelete = false }) })
 }
 
 @Composable private fun IconBtn(res: Int, label: String, onClick: () -> Unit) {

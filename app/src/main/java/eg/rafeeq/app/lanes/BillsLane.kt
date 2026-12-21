@@ -76,11 +76,11 @@ object BillsLane : LaneEntry {
                     NumberField(ExpensesChrome.tr("القراءة السابقة"), previous, { previous = it; result = null }, Modifier.weight(1f))
                     NumberField(ExpensesChrome.tr("القراءة الحالية"), current, { current = it; result = null }, Modifier.weight(1f))
                 }
-                MutedText(ExpensesChrome.tr("الاستهلاك = القراءة الحالية − القراءة السابقة ({unit})", mapOf("unit" to ExpensesChrome.tr(utility.unit))), size = 11)
+                MutedText(ExpensesChrome.tr("الاستهلاك = القراءة الحالية − القراءة السابقة ({unit})", mapOf("unit" to ExpensesChrome.tr(utility.unit))), size = 12)
             } else {
                 RfCard {
                     Text(ExpensesChrome.tr("فاتورة شهرية"), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
-                    MutedText(ExpensesChrome.tr("هتدخل قيمة الباقة كسعر الوحدة، والكمية محسوبة شهر واحد."), size = 11)
+                    MutedText(ExpensesChrome.tr("هتدخل قيمة الباقة كسعر الوحدة، والكمية محسوبة شهر واحد."), size = 12)
                 }
             }
 
@@ -126,7 +126,7 @@ object BillsLane : LaneEntry {
                         BreakdownRow(ExpensesChrome.tr("مبالغ إضافية"), outcome.result.otherCharges)
                         BreakdownRow(ExpensesChrome.tr("الخصم"), -outcome.result.discount)
                     }
-                    MutedText(ExpensesChrome.tr("ده حساب استرشادي بناءً على الأرقام اللي دخلتها، مش مطالبة سداد ولا تعريفة رسمية."), size = 11)
+                    MutedText(ExpensesChrome.tr("ده حساب استرشادي بناءً على الأرقام اللي دخلتها، مش مطالبة سداد ولا تعريفة رسمية."), size = 12)
                 }
                 is InvoiceEstimate.Outcome.Invalid -> Text(ExpensesChrome.tr(outcome.reason), color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
                 null -> Unit

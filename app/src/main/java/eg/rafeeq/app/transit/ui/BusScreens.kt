@@ -91,6 +91,7 @@ import eg.rafeeq.app.ui.kit.RfButton
 import eg.rafeeq.app.ui.kit.RfButtonSecondary
 import eg.rafeeq.app.ui.kit.RfCard
 import eg.rafeeq.app.ui.kit.RfChip
+import eg.rafeeq.app.ui.kit.RfTextAction
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.RafeeqSpacing
@@ -345,14 +346,7 @@ fun BusBoardScreen(vm: BusViewModel) {
                                         ps.failedOperatorIds.joinToString(TransitServicesChrome.tr(" و")) { vm.operatorNameAr(it) } +
                                         TransitServicesChrome.tr(" ما اتحمّلتش دلوقتي، فمش داخلة في البحث ده."),
                                 )
-                                TextButton(onClick = { vm.loadPlaces() }) {
-                                    Text(
-                                        TransitServicesChrome.tr("جرّب تاني"),
-                                        fontWeight = FontWeight.Bold,
-                                        fontSize = RafeeqType.caption,
-                                        lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
-                                    )
-                                }
+                                RfTextAction(TransitServicesChrome.tr("جرّب تاني"), { vm.loadPlaces() })
                             }
                             // The two station fields and their directions
                             // buttons are one tight group (Mewiz, 2026-12-15):
@@ -530,15 +524,15 @@ fun BusBoardScreen(vm: BusViewModel) {
         DatePickerDialog(
             onDismissRequest = { showDatePicker = false },
             confirmButton = {
-                TextButton(onClick = {
+                RfTextAction(TransitServicesChrome.tr("اختار"), {
                     pickerState.selectedDateMillis?.let { ms ->
                         vm.setDate(Instant.ofEpochMilli(ms).atZone(CAIRO_ZONE).toLocalDate())
                     }
                     showDatePicker = false
-                }) { Text(TransitServicesChrome.tr("اختار"), fontWeight = FontWeight.Bold) }
+                })
             },
             dismissButton = {
-                TextButton(onClick = { showDatePicker = false }) { Text(TransitServicesChrome.tr("إلغاء"), fontWeight = FontWeight.Bold) }
+                RfTextAction(TransitServicesChrome.tr("إلغاء"), { showDatePicker = false })
             },
         ) { eg.rafeeq.app.ui.kit.ArabicDatePicker(state = pickerState) }
     }
@@ -553,20 +547,18 @@ fun BusBoardScreen(vm: BusViewModel) {
             title = { Text(TransitServicesChrome.tr("القيام بعد"), fontWeight = FontWeight.Bold, fontSize = RafeeqType.title) },
             text = { TimePicker(state = timeState) },
             confirmButton = {
-                TextButton(onClick = {
+                RfTextAction(TransitServicesChrome.tr("اختار"), {
                     departAfter = timeState.hour * 60 + timeState.minute
                     showTimePicker = false
-                }) { Text(TransitServicesChrome.tr("اختار"), fontWeight = FontWeight.Bold) }
+                })
             },
             dismissButton = {
                 Row {
-                    TextButton(onClick = {
+                    RfTextAction(TransitServicesChrome.tr("أي وقت"), {
                         departAfter = -1
                         showTimePicker = false
-                    }) { Text(TransitServicesChrome.tr("أي وقت"), fontWeight = FontWeight.Bold) }
-                    TextButton(onClick = { showTimePicker = false }) {
-                        Text(TransitServicesChrome.tr("إلغاء"), fontWeight = FontWeight.Bold)
-                    }
+                    })
+                    RfTextAction(TransitServicesChrome.tr("إلغاء"), { showTimePicker = false })
                 }
             },
         )
@@ -697,21 +689,9 @@ private fun BusPlacePickerRow(
                     horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs),
                     verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs),
                 ) {
-                    TextButton(onClick = { governorate = null }) {
-                        Text(
-                            TransitServicesChrome.tr("كل المحافظات"),
-                            fontWeight = if (governorate == null) FontWeight.Bold else FontWeight.Bold,
-                            fontSize = RafeeqType.caption,
-                        )
-                    }
+                    RfChip(TransitServicesChrome.tr("كل المحافظات"), selected = governorate == null) { governorate = null }
                     governorateIndex.governorates.forEach { group ->
-                        TextButton(onClick = { governorate = group.governorate }) {
-                            Text(
-                                group.governorate,
-                                fontWeight = if (governorate == group.governorate) FontWeight.Bold else FontWeight.Normal,
-                                fontSize = RafeeqType.caption,
-                            )
-                        }
+                        RfChip(group.governorate, selected = governorate == group.governorate) { governorate = group.governorate }
                     }
                 }
                 OutlinedTextField(

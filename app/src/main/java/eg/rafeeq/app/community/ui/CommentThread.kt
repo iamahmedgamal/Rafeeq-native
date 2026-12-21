@@ -15,6 +15,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import eg.rafeeq.app.ui.kit.RfButton
+import eg.rafeeq.app.ui.kit.RfChip
+import eg.rafeeq.app.ui.kit.RfTextAction
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.brandText
 import eg.rafeeq.app.ui.theme.goldSurface
@@ -69,10 +72,10 @@ private fun JMap.n(k: String) = Js.number(this[k]).let { if (it.isNaN()) 0 else 
             )
             // FlowRow: the long best-answer label wraps instead of crushing رد/حذف/إبلاغ.
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                if (!locked) TextButton({ replyTo = c; draft = if (c.s("authorUsername").isNotEmpty()) "@${c.s("authorUsername")} " else "" }) { Text(CommunityChrome.tr("رد"), fontSize = 12.sp, maxLines = 1, softWrap = false) }
-                if (isOwner || isAdmin) TextButton({ onBest(id) }) { Text(CommunityChrome.tr(if (best) "إزالة اختيار أفضل إجابة" else "اختيار أفضل إجابة"), fontSize = 12.sp, maxLines = 1, softWrap = false) }
-                if (CommunityDoc.isMine(c, myUid) || isAdmin) TextButton({ onDelete(id) }) { Text(CommunityChrome.tr("حذف"), fontSize = 12.sp, maxLines = 1, softWrap = false) }
-                TextButton({ onReport(id) }) { Text(CommunityChrome.tr("إبلاغ"), fontSize = 12.sp, maxLines = 1, softWrap = false) }
+                if (!locked) RfTextAction(CommunityChrome.tr("رد"), { replyTo = c; draft = if (c.s("authorUsername").isNotEmpty()) "@${c.s("authorUsername")} " else "" })
+                if (isOwner || isAdmin) RfTextAction(CommunityChrome.tr(if (best) "إزالة اختيار أفضل إجابة" else "اختيار أفضل إجابة"), { onBest(id) })
+                if (CommunityDoc.isMine(c, myUid) || isAdmin) RfTextAction(CommunityChrome.tr("حذف"), { onDelete(id) })
+                RfTextAction(CommunityChrome.tr("إبلاغ"), { onReport(id) })
             }
             th.replies[id].orEmpty().forEach { rc ->
                 val rcHighlighted = rc.s("id") == highlightCommentId
@@ -87,7 +90,8 @@ private fun JMap.n(k: String) = Js.number(this[k]).let { if (it.isNaN()) 0 else 
             if (replyTo?.s("id") == id) Row(Modifier.fillMaxWidth().padding(start = 28.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                 val target = replyTo
                 OutlinedTextField(draft, { draft = it }, Modifier.weight(1f), enabled = !replySending, placeholder = { Text(CommunityChrome.tr("رد على {username}...", mapOf("username" to target?.s("authorUsername")?.ifEmpty { target.s("authorName") }.orEmpty())), maxLines = 1, overflow = TextOverflow.Ellipsis) })
-                Button(
+                RfButton(
+                    CommunityChrome.tr("رد"),
                     {
                         replySending = true
                         onSubmit(id, draft) { success ->
@@ -97,14 +101,15 @@ private fun JMap.n(k: String) = Js.number(this[k]).let { if (it.isNaN()) 0 else 
                         }
                     },
                     enabled = ReplyDraft.canSend(draft, replySending)
-                ) { Text(CommunityChrome.tr("رد"), maxLines = 1, softWrap = false) }
+                )
             }
         }
         if (locked) Text(CommunityChrome.tr("تم إغلاق التعليقات على هذه المشاركة."), fontSize = 12.sp)
         else {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 OutlinedTextField(top, { top = it }, Modifier.weight(1f), enabled = !topSending, placeholder = { Text(CommunityChrome.tr("اكتب تعليقك أو منشن @username..."), maxLines = 1, overflow = TextOverflow.Ellipsis) })
-                Button(
+                RfButton(
+                    CommunityChrome.tr("رد"),
                     {
                         topSending = true
                         onSubmit(null, top) { success ->
@@ -113,7 +118,7 @@ private fun JMap.n(k: String) = Js.number(this[k]).let { if (it.isNaN()) 0 else 
                         }
                     },
                     enabled = ReplyDraft.canSend(top, topSending)
-                ) { Text(CommunityChrome.tr("رد"), maxLines = 1, softWrap = false) }
+                )
             }
         }
     }
@@ -134,8 +139,8 @@ private fun JMap.n(k: String) = Js.number(this[k]).let { if (it.isNaN()) 0 else 
         if (c.s("replyToUsername").isNotEmpty()) Text(CommunityChrome.tr("↩ رداً على @{username}", mapOf("username" to c.s("replyToUsername"))), fontSize = 12.sp, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
         Text(c.s("body"), fontSize = 12.sp)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            FilledTonalButton({ onVote(1) }, enabled = true) { Text("👍 ${c.n("likesCount")}${if (vote == 1) " ✓" else ""}", fontSize = 12.sp, maxLines = 1, softWrap = false) }
-            FilledTonalButton({ onVote(-1) }) { Text("👎 ${c.n("dislikesCount")}${if (vote == -1) " ✓" else ""}", fontSize = 12.sp, maxLines = 1, softWrap = false) }
+            RfChip("👍 ${c.n("likesCount")}${if (vote == 1) " ✓" else ""}", selected = vote == 1) { onVote(1) }
+            RfChip("👎 ${c.n("dislikesCount")}${if (vote == -1) " ✓" else ""}", selected = vote == -1) { onVote(-1) }
         }
     }
 }

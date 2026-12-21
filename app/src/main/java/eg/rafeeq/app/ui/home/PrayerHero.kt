@@ -196,14 +196,14 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                     Text(androidx.compose.ui.text.buildAnnotatedString {
                         pushStyle(androidx.compose.ui.text.SpanStyle(color = Color(0xFFF4B942))); append(parts[0]); pop()
                         if (parts.size > 1) { append(" · "); pushStyle(androidx.compose.ui.text.SpanStyle(color = Color.White)); append(parts[1]); pop() }
-                    }, fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth())
+                    }, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth())
                 }
             }
             if (dateLine != null && occasion != null) {
                 // Muse, 2026-12-19 (design decisions, item 1): the occasion line copies the Ramadan line's style
                 // exactly — size, weight, COLOUR and line height — instead of inventing a degree of its own. The
                 // gold/white split it used to carry made it a second headline next to the date.
-                Text(occasion, fontSize = 12.sp, lineHeight = 18.sp, fontWeight = FontWeight.Normal,
+                Text(occasion, fontSize = 12.sp, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Normal,
                     color = Color(0xFFBDE5D9).copy(alpha = 0.85f), maxLines = 1, overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.fillMaxWidth().padding(top = 2.dp))
             }
@@ -213,7 +213,7 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
             ramadanLine?.let { ramadan ->
                 // The Ramadan run-up stays (Ahmed approved it) but as a quiet second line: bold 13sp beside a
                 // bold live line read as a second headline competing with it.
-                Text(ramadan, fontSize = 12.sp, lineHeight = 18.sp, fontWeight = FontWeight.Normal,
+                Text(ramadan, fontSize = 12.sp, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Normal,
                     color = Color(0xFFBDE5D9).copy(alpha = 0.85f), maxLines = 1, overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.fillMaxWidth().padding(top = 2.dp))
             }
@@ -237,7 +237,7 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                     .padding(horizontal = 16.dp),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(HomeProfileChrome.tr("حاول تاني"), color = Color.White, fontSize = 14.sp, fontWeight = FontWeight.Bold, maxLines = 1)
+                Text(HomeProfileChrome.tr("حاول تاني"), color = Color.White, fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, maxLines = 1)
             }
             val today = java.time.LocalDate.now(PrayerCalendar.EGYPT).dayOfWeek
             val line = HomePrayerText.liveLine(fastingTitle, today) ?: dateLine
@@ -246,11 +246,11 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                 Text(androidx.compose.ui.text.buildAnnotatedString {
                     pushStyle(androidx.compose.ui.text.SpanStyle(color = Color(0xFFF4B942))); append(parts[0]); pop()
                     if (parts.size > 1) { append(" · "); pushStyle(androidx.compose.ui.text.SpanStyle(color = Color.White)); append(parts[1]); pop() }
-                }, fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                }, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.fillMaxWidth().padding(top = 12.dp))
             }
             ramadanLine?.let { ramadan ->
-                Text(ramadan, fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold,
+                Text(ramadan, fontSize = 13.sp, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold,
                     color = Color(0xFFBDE5D9), maxLines = 1, overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
             }

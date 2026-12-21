@@ -71,9 +71,9 @@ data class ProfileDraft(val displayName: String, val username: String, val avata
 @Composable private fun input(value: String, onChange: (String) -> Unit, ltr: Boolean = false, placeholder: String = "") {
     val dark = LocalIsDark.current
     Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(eg.rafeeq.app.ui.theme.rafeeqCard()).border(1.dp, pfLine(), RoundedCornerShape(12.dp)).padding(horizontal = 12.dp, vertical = 10.dp)) {
-        if (value.isEmpty() && placeholder.isNotEmpty()) Text(placeholder, fontSize = 14.sp, color = pfMuted(), style = TextStyle(textDirection = TextDirection.Ltr))
+        if (value.isEmpty() && placeholder.isNotEmpty()) Text(placeholder, fontSize = RafeeqType.body, color = pfMuted(), style = TextStyle(textDirection = TextDirection.Ltr))
         BasicTextField(value, onChange, Modifier.fillMaxWidth(), singleLine = true, cursorBrush = SolidColor(LocalRafeeq.current.brand),
-            textStyle = TextStyle(fontSize = 14.sp, color = pfInk(), textDirection = if (ltr) TextDirection.Ltr else TextDirection.Content))
+            textStyle = TextStyle(fontSize = RafeeqType.body, color = pfInk(), textDirection = if (ltr) TextDirection.Ltr else TextDirection.Content))
     }
 }
 
@@ -218,10 +218,10 @@ fun EditProfileBody(
                 PRO_NAME_COLORS.forEach { nc -> chip(HomeProfileChrome.tr(nc.label), color == nc.hex, color = if (nc.hex.isEmpty()) null else Color(android.graphics.Color.parseColor(nc.hex))) { color = nc.hex } }
             }
         }
-        if (localMsg.isNotEmpty()) Text(localMsg, fontSize = 12.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, color = p.danger)
-        if (message.isNotEmpty()) Text(message, fontSize = 12.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, color = p.brandText)
+        if (localMsg.isNotEmpty()) Text(localMsg, fontSize = 12.sp, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold, color = p.danger)
+        if (message.isNotEmpty()) Text(message, fontSize = 12.sp, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold, color = p.brandText)
         Box(Modifier.fillMaxWidth().heightIn(min = 50.dp).clip(RoundedCornerShape(12.dp)).background(p.brand).let { if (busy) it.alpha(0.6f) else it.clickable { if (name.isBlank()) localMsg = HomeProfileChrome.tr("اكتب الاسم الظاهر الأول.") else { localMsg = ""; onSave(ProfileDraft(name.trim(), user, shownAv, shownFrame, gen, if (isPro) color else "", shownBackground)) } } }.padding(vertical = 12.dp), contentAlignment = Alignment.Center) {
-            Text(if (busy) HomeProfileChrome.tr("جاري الحفظ...") else HomeProfileChrome.tr("حفظ"), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color.White)
+            Text(if (busy) HomeProfileChrome.tr("جاري الحفظ...") else HomeProfileChrome.tr("حفظ"), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = Color.White)
         }
     }
 }

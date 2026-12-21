@@ -110,9 +110,9 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
             title = { Text(ExpensesChrome.tr("تحذف الهدف؟"), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold) },
             text = { Text(ExpensesChrome.tr("«{title}» هيتمسح نهائي، ومفيش رجوع.", mapOf("title" to doomed.title)), fontSize = RafeeqType.caption) },
             confirmButton = {
-                TextButton(onClick = { deleteGoal(doomed); confirmDelete = null }) { Text(ExpensesChrome.tr("احذف")) }
+                RfTextAction(ExpensesChrome.tr("احذف"), { deleteGoal(doomed); confirmDelete = null })
             },
-            dismissButton = { TextButton(onClick = { confirmDelete = null }) { Text(ExpensesChrome.tr("إلغاء")) } }
+            dismissButton = { RfTextAction(ExpensesChrome.tr("إلغاء"), { confirmDelete = null }) }
         )
     }
 
@@ -218,16 +218,16 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
                 DatePickerDialog(
                     onDismissRequest = { showDuePicker = false },
                     confirmButton = {
-                        TextButton(onClick = {
+                        RfTextAction(ExpensesChrome.tr("اختار"), {
                             duePicker.selectedDateMillis?.let { ms ->
                                 val d = java.time.Instant.ofEpochMilli(ms).atZone(java.time.ZoneOffset.UTC).toLocalDate()
                                 dueText = "%02d/%02d/%04d".format(d.dayOfMonth, d.monthValue, d.year)
                                 dueError = ""
                             }
                             showDuePicker = false
-                        }) { Text(ExpensesChrome.tr("اختار"), fontWeight = FontWeight.Bold) }
+                        })
                     },
-                    dismissButton = { TextButton(onClick = { showDuePicker = false }) { Text(ExpensesChrome.tr("إلغاء"), fontWeight = FontWeight.Bold) } },
+                    dismissButton = { RfTextAction(ExpensesChrome.tr("إلغاء"), { showDuePicker = false }) },
                 ) { eg.rafeeq.app.ui.kit.ArabicDatePicker(state = duePicker) }
             }
             if (dueError.isNotEmpty()) {

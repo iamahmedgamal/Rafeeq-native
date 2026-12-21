@@ -1,6 +1,7 @@
 @file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 package eg.rafeeq.app.pro.ui
 
+import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.i18n.ProTravelChrome
 
 import androidx.compose.foundation.BorderStroke
@@ -154,29 +155,29 @@ fun RewardsCenter(
                 Box(Modifier.size(36.dp).clip(RoundedCornerShape(12.dp)).background(if (dark) p.brand.copy(alpha = 0.15f) else p.mintWash), contentAlignment = Alignment.Center) {
                     Icon(painterResource(R.drawable.lucide_trophy), null, Modifier.size(17.dp), tint = brand)
                 }
-                Text(ProTravelChrome.tr("المكافآت وترتيب المساهمين"), Modifier.weight(1f), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = ink)
+                Text(ProTravelChrome.tr("المكافآت وترتيب المساهمين"), Modifier.weight(1f), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = ink)
                 Icon(painterResource(R.drawable.lucide_chevron_down), null, Modifier.size(17.dp).rotate(if (opened) 180f else 0f), tint = ink)
             }
             if (opened) {
                 if (!authorized) {
-                    Text(ProTravelChrome.tr("سجّل دخول بجوجل عشان تتابع نقاطك."), fontSize = 14.sp, color = ink)
+                    Text(ProTravelChrome.tr("سجّل دخول بجوجل عشان تتابع نقاطك."), fontSize = RafeeqType.body, color = ink)
                 } else {
                     if (storeError) {
-                        Text(ProTravelChrome.tr("تعذر تحميل رصيدك والمكافآت. أعد التحميل قبل أي استبدال."), fontSize = 14.sp, lineHeight = 22.sp, color = ink)
+                        Text(ProTravelChrome.tr("تعذر تحميل رصيدك والمكافآت. أعد التحميل قبل أي استبدال."), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), color = ink)
                         Btn(ProTravelChrome.tr("إعادة التحميل"), brand, ink, false) { storeAttempt += 1 }
                         if (fallbackCatalog.isNotEmpty()) {
-                            Text(ProTravelChrome.tr("كتالوج المكافآت المنشور (للعرض بس لحد ما الاتصال يرجع):"), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = ink)
+                            Text(ProTravelChrome.tr("كتالوج المكافآت المنشور (للعرض بس لحد ما الاتصال يرجع):"), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = ink)
                             fallbackCatalog.forEach { row ->
                                 Surface(shape = RoundedCornerShape(12.dp), color = paper) {
                                     Column(Modifier.fillMaxWidth().padding(12.dp)) {
-                                        Text(rewardTitle(row), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = ink)
+                                        Text(rewardTitle(row), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = ink)
                                         Text(ProTravelChrome.tr("{days} يوم · {cost} نقطة", mapOf("days" to row.days, "cost" to row.cost)), fontSize = 12.sp, color = muted)
                                     }
                                 }
                             }
                         }
                     } else if (data == null) {
-                        Text(ProTravelChrome.tr("جاري تحميل رصيدك والمكافآت…"), fontSize = 14.sp, color = muted)
+                        Text(ProTravelChrome.tr("جاري تحميل رصيدك والمكافآت…"), fontSize = RafeeqType.body, color = muted)
                     }
                     data?.let { d ->
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -186,7 +187,7 @@ fun RewardsCenter(
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Checkbox(d.visible, onCheckedChange = { v -> submit({ api.setVisible(v) }) }, enabled = !busy,
                                 colors = CheckboxDefaults.colors(checkedColor = brand))
-                            Text(ProTravelChrome.tr("إظهار اسم المستخدم في الترتيب"), Modifier.weight(1f), fontSize = 14.sp, lineHeight = 22.sp, color = ink)
+                            Text(ProTravelChrome.tr("إظهار اسم المستخدم في الترتيب"), Modifier.weight(1f), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), color = ink)
                         }
                         if (d.rewards.isNotEmpty()) {
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -201,7 +202,7 @@ fun RewardsCenter(
                             Surface(shape = RoundedCornerShape(12.dp), color = paper) {
                                 Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                                     Column(Modifier.weight(1f)) {
-                                        Text(rewardTitle(row), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = ink)
+                                        Text(rewardTitle(row), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = ink)
                                         Text(ProTravelChrome.tr("{days} يوم · {cost} نقطة", mapOf("days" to row.days, "cost" to row.cost)), fontSize = 12.sp, color = muted)
                                     }
                                     val can = storeData.balance >= row.cost && storeData.xp >= row.minXp && !busy
@@ -216,7 +217,7 @@ fun RewardsCenter(
                             }
                         }
                     } else if (view == "store" && message.isEmpty()) {
-                        Text(ProTravelChrome.tr("جاري تحميل المتجر…"), fontSize = 14.sp, color = muted)
+                        Text(ProTravelChrome.tr("جاري تحميل المتجر…"), fontSize = RafeeqType.body, color = muted)
                     }
                     if (view == "board") {
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -225,13 +226,13 @@ fun RewardsCenter(
                         }
                         val rows = board
                         when {
-                            rows == null && message.isEmpty() -> Text(ProTravelChrome.tr("جاري تحميل الترتيب…"), fontSize = 14.sp, color = muted)
-                            rows.isNullOrEmpty() -> if (message.isEmpty()) Text(ProTravelChrome.tr("مفيش مساهمين ظاهرين في الفترة دي."), fontSize = 14.sp, color = muted) else Unit
+                            rows == null && message.isEmpty() -> Text(ProTravelChrome.tr("جاري تحميل الترتيب…"), fontSize = RafeeqType.body, color = muted)
+                            rows.isNullOrEmpty() -> if (message.isEmpty()) Text(ProTravelChrome.tr("مفيش مساهمين ظاهرين في الفترة دي."), fontSize = RafeeqType.body, color = muted) else Unit
                             else -> rows.forEachIndexed { i, r ->
                                 Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(paper).padding(8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                    Text("${i + 1}.", fontSize = 14.sp, color = ink)
-                                    Text("@${r.name}", Modifier.weight(1f), fontSize = 14.sp, color = ink, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, style = androidx.compose.ui.text.TextStyle(textDirection = TextDirection.Ltr))
-                                    Text("· ${r.xp} XP", fontSize = 14.sp, color = muted, style = androidx.compose.ui.text.TextStyle(textDirection = TextDirection.Ltr))
+                                    Text("${i + 1}.", fontSize = RafeeqType.body, color = ink)
+                                    Text("@${r.name}", Modifier.weight(1f), fontSize = RafeeqType.body, color = ink, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, style = androidx.compose.ui.text.TextStyle(textDirection = TextDirection.Ltr))
+                                    Text("· ${r.xp} XP", fontSize = RafeeqType.body, color = muted, style = androidx.compose.ui.text.TextStyle(textDirection = TextDirection.Ltr))
                                 }
                             }
                         }
@@ -239,7 +240,7 @@ fun RewardsCenter(
                 }
                 confirmRedeem?.let { row ->
                     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(paper).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(ProTravelChrome.tr("تأكد استبدال {cost} نقطة بـ«{title}»؟", mapOf("cost" to row.cost, "title" to rewardTitle(row))) + (data?.let { " " + ProTravelChrome.tr("رصيدك بعدها {points} نقطة.", mapOf("points" to it.balance - row.cost)) } ?: ""), fontSize = 14.sp, lineHeight = 22.sp, color = ink)
+                        Text(ProTravelChrome.tr("تأكد استبدال {cost} نقطة بـ«{title}»؟", mapOf("cost" to row.cost, "title" to rewardTitle(row))) + (data?.let { " " + ProTravelChrome.tr("رصيدك بعدها {points} نقطة.", mapOf("points" to it.balance - row.cost)) } ?: ""), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), color = ink)
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Btn(ProTravelChrome.tr("استبدال"), brand, ink, true, enabled = !busy) {
                                 val requestId = "redeem-" + row.id + "-" + System.currentTimeMillis()
@@ -250,7 +251,7 @@ fun RewardsCenter(
                         }
                     }
                 }
-                if (message.isNotEmpty()) Text(message, fontSize = 14.sp, color = ink)
+                if (message.isNotEmpty()) Text(message, fontSize = RafeeqType.body, color = ink)
             }
         }
     }
@@ -260,7 +261,7 @@ fun RewardsCenter(
 private fun Stat(label: String, value: String, bg: Color, ink: Color, muted: Color, modifier: Modifier = Modifier) {
     Column(modifier.clip(RoundedCornerShape(12.dp)).background(bg).padding(10.dp)) {
         Text(label, fontSize = 12.sp, color = muted)
-        Text(value, Modifier.padding(top = 4.dp), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = ink)
+        Text(value, Modifier.padding(top = 4.dp), fontSize = RafeeqType.heading, fontWeight = FontWeight.Bold, color = ink)
     }
 }
 
@@ -271,6 +272,6 @@ private fun Btn(label: String, brand: Color, ink: Color, selected: Boolean, enab
     val fg = if (selected) (if (dark) Color(0xFF06201C) else Color.White) else brand
     Surface(shape = RoundedCornerShape(12.dp), color = bg, border = BorderStroke(1.dp, if (selected) brand else brand.copy(alpha = 0.4f)),
         modifier = Modifier.heightIn(min = 48.dp).clickable(enabled = enabled, onClick = onClick)) {
-        Text(label, Modifier.padding(horizontal = 12.dp, vertical = 8.dp), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = if (enabled) fg else ink.copy(alpha = 0.4f))
+        Text(label, Modifier.padding(horizontal = 12.dp, vertical = 8.dp), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = if (enabled) fg else ink.copy(alpha = 0.4f))
     }
 }
