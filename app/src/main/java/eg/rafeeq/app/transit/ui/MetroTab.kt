@@ -5,6 +5,7 @@ import eg.rafeeq.app.i18n.TransitServicesChrome
 
 import eg.rafeeq.app.share.ShareCards
 import eg.rafeeq.app.share.ShareResultButton
+import eg.rafeeq.app.ui.fusion.FusionTokens
 import eg.rafeeq.app.ui.ltr
 
 import androidx.compose.foundation.Canvas
@@ -202,7 +203,7 @@ private const val RECENT_KEY = "rfq_metro_recent"
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .heightIn(min = 48.dp)
+                        .heightIn(min = FusionTokens.actionHeight)
                         .clickable { options = !options },
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(7.dp),
@@ -369,7 +370,7 @@ private const val RECENT_KEY = "rfq_metro_recent"
                     Body(TransitServicesChrome.tr("{from} {arrow} {to} ({fare} ج · {count} {stations})", mapOf("from" to T.strOr(t["from"]), "arrow" to routeArrow(), "to" to T.strOr(t["to"]), "fare" to T.strOr(t["fare"]), "count" to T.strOr(t["count"]), "stations" to TransitServicesChrome.tr(eg.rafeeq.app.i18n.ArabicCount.stations(T.strOr(t["count"]).toIntOrNull() ?: 0)))), 12, bold = true, modifier = Modifier.weight(1f))
                     // No decorative trash icon beside «حذف»: it looked
                     // tappable and did nothing.
-                    Spacer(Modifier.width(6.dp))
+                    Spacer(Modifier.width(8.dp))
                     SmallButton(TransitServicesChrome.tr("حذف"), { saved = saved.filter { x -> x["id"] != t["id"] }; store.set(SAVED_KEY, MiniJson.write(saved)) })
                 } } }
         }
