@@ -95,7 +95,7 @@ fun ProductSheetContent(
         // Share this verdict as a clean card with the download link.
         ShareResultButton(ProductsSearchAssistantChrome.tr("شارك بطاقة المنتج"), kind = "product") {
             ShareCards.product(
-                name = ProductLogic.displayName(product.name),
+                name = ProductLogic.productTitle(product),
                 // No settled verdict -> blank, and ShareCards omits the verdict row.
                 verdict = ProductSheetLogic.verdictLabel(product, Strings.lang == "en") ?: "",
                 category = ProductsSearchAssistantChrome.tr(ProductLogic.categoryLabel(product.category)),
@@ -122,7 +122,7 @@ fun ProductSheetContent(
                 target = eg.rafeeq.app.suggestions.SuggestionQueue.Target(
                     kind = "product",
                     id = product.id ?: product.gtin ?: "",
-                    label = ProductLogic.displayName(product.name),
+                    label = ProductLogic.productTitle(product),
                 ),
             )
         }
@@ -163,12 +163,14 @@ private fun SheetHeader(product: Product) {
             // alternatives) — seven sourced alternatives are one tap, not
             // seven external links down the page.
             SourcesIconButton(
-                title = ProductLogic.displayName(product.name),
+                title = ProductLogic.productTitle(product),
                 sources = productSources(product),
             )
         }
-        product.nameEn?.takeIf { it.isNotBlank() && it != product.name }
-            ?.let { MutedText(it) }
+        // The Latin name under the Arabic one — the same rule the directory row follows (Muse, 21 Dec: Arabic
+        // primary, Latin beneath). [ProductLogic.latinName] drops a code, so the supplier number that used to sit
+        // here («3316993OH») never reaches the screen again (review, 21 Dec).
+        ProductLogic.latinName(product)?.let { MutedText(it) }
         // No badge and no second sentence: a product with no verdict says its one fact in [verdictNote] below, and
         // the badge alone is what tells the two states apart (main, 20 Dec: «سيب سطر واحد بس … والفرق بين الحالتين
         // يبقى الشعار»). An extra «no sourced verdict yet» line said the same thing twice and brought the doubt back.
