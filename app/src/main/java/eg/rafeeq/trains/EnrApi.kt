@@ -62,7 +62,11 @@ object EnrEndpoints {
     const val SEARCH = "https://obs.enr.gov.eg/api/v1/tickets/search"
     const val TIMETABLE = "https://obs.enr.gov.eg/api/v1/trainWorkOrders/timeTable"
     const val STATIONS = "https://obs.enr.gov.eg/api/v1/serviceTripPoints/obsStations"
-    const val BOOKING_PAGE = "https://obs.enr.gov.eg/o-city/obs/enr/railway/en/booktickets"
+    /**
+     * صفحة الحجز الرسمية — **مصدر واحد** (مراجعة ٢١ ديسمبر): كانت `/en/` هنا و`/ar/` في شاشة القطارات،
+     * فنفس الرحلة بتفتح صفحتين مختلفتين. الصفحة العربية هي اللي المستخدم بيشوفها في التطبيق.
+     */
+    const val BOOKING_PAGE: String = eg.rafeeq.trains.TrainsDesignLogic.RAILWAY_BOOKING
 
     /** The official booking page for one route + date. `trainNumber` must NOT be added — it breaks the page. */
     fun bookingLink(from: EnrStation, to: EnrStation, date: LocalDate): String {

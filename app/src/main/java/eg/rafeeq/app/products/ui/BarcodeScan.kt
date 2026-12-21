@@ -241,6 +241,27 @@ private fun rotate(bytes: ByteArray, w: Int, h: Int, degrees: Int): Triple<ByteA
     else -> Triple(bytes, w, h)
 }
 
+/**
+ * قارئ واحد للفريمات كلها (مراجعة ٢١ ديسمبر): كان بيتبني MultiFormatReader جديد مع ByteArray جديد
+ * لكل فريم — ٣٠ مرة في الثانية. القارئ مش بيحتفظ بحالة بين الفريمات، فالواحد ده كفاية.
+ */
+private val ScanReader: MultiFormatReader = MultiFormatReader().apply {
+    setHints(
+        mapOf(
+            DecodeHintType.POSSIBLE_FORMATS to listOf(
+                // A QR first: the payload is what the person pointed the camera at.
+                BarcodeFormat.QR_CODE,
+                BarcodeFormat.EAN_13,
+                BarcodeFormat.UPC_A,
+                BarcodeFormat.EAN_8,
+                BarcodeFormat.ITF,
+                BarcodeFormat.CODE_128,
+            ),
+            DecodeHintType.TRY_HARDER to true,
+        ),
+    )
+}
+
 private fun decodeFrame(image: ImageProxy): ScanOutcome? {
     val (raw, rw, rh) = yPlane(image) ?: return null
     val rotation = image.imageInfo.rotationDegrees
@@ -252,22 +273,7 @@ private fun decodeFrame(image: ImageProxy): ScanOutcome? {
         val text = runCatching {
             val source = PlanarYUVLuminanceSource(bytes, width, height, 0, 0, width, height, false)
             val bitmap = BinaryBitmap(HybridBinarizer(source))
-            val reader = MultiFormatReader().apply {
-                setHints(
-                    mapOf(
-                        DecodeHintType.POSSIBLE_FORMATS to listOf(
-                            // A QR first: the payload is what the person pointed the camera at.
-                            BarcodeFormat.QR_CODE,
-                            BarcodeFormat.EAN_13,
-                            BarcodeFormat.UPC_A,
-                            BarcodeFormat.EAN_8,
-                            BarcodeFormat.ITF,
-                        ),
-                        DecodeHintType.TRY_HARDER to true,
-                    ),
-                )
-            }
-            reader.decodeWithState(bitmap).text
+            ScanReader.decodeWithState(bitmap).text
         }.getOrNull() ?: continue
         val trimmed = text.trim()
         if (trimmed.isEmpty()) continue

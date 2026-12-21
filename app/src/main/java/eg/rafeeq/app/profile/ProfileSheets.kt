@@ -141,7 +141,7 @@ fun SourcesSheetBody(
                         "total" to eg.rafeeq.trains.EnrStations.ALL.size,
                     ),
                 ),
-                HomeProfileChrome.tr("بوابة حجز السكة الحديد"), "https://obs.enr.gov.eg/o-city/obs/enr/railway/en/booktickets"
+                HomeProfileChrome.tr("بوابة حجز السكة الحديد"), eg.rafeeq.trains.TrainsDesignLogic.RAILWAY_BOOKING
             )
         } else {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
