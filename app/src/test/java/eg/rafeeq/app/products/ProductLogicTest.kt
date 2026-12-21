@@ -28,6 +28,84 @@ class ProductLogicTest {
         alternatives = alternatives,
     )
 
+    @Test fun aPatchThatMatchesNoRowIsReportedNotSwallowed() {
+        val rows = listOf(product(gtin = "111"))
+        val patches = mapOf(
+            "111" to ProductLogic.VerdictPatch(verdict = "no"),
+            "999" to ProductLogic.VerdictPatch(verdict = "yes"),
+        )
+        assertEquals(listOf("999"), ProductLogic.unmatchedGtins(rows, patches))
+        assertEquals(emptyList<String>(), ProductLogic.unmatchedGtins(rows, mapOf("111" to ProductLogic.VerdictPatch())))
+    }
+
+    @Test fun theVerdictPackRefusesWhatItCannotApply() {
+        // The refusal contract is the guard that keeps a wrong verdict off a screen: yes/no only, a real barcode only,
+        // and every refused row comes back with its reason instead of disappearing.
+        val pack = ProductCatalog.parseVerdicts(
+            """
+            {"items":[
+              {"gtin":"6221000000001","verdict":"yes","source":"https://example.org/a","basis":"source"},
+              {"gtin":"6221000000002","verdict":"no","verdictBasis":"decision","sourceStatus":"absent"},
+              {"gtin":"6221000000003","verdict":"maybe"},
+              {"gtin":"12345","verdict":"yes"},
+              {"verdict":"yes"}
+            ]}
+            """.trimIndent()
+        )
+        assertEquals(setOf("6221000000001", "6221000000002"), pack.patches.keys)
+        assertEquals("yes", pack.patches["6221000000001"]?.verdict)
+        assertEquals("source", pack.patches["6221000000001"]?.basis)
+        assertEquals("absent", pack.patches["6221000000002"]?.sourceStatus)
+        assertEquals(3, pack.skipped.size)
+        assertTrue(pack.skipped.any { it.contains("maybe") })
+        assertTrue(pack.skipped.any { it.contains("12345") })
+        assertTrue(pack.skipped.any { it.contains("no gtin") })
+        // A bare array is accepted too, and junk is not a crash.
+        assertEquals(1, ProductCatalog.parseVerdicts("""[{"gtin":"6221000000009","verdict":"no"}]""").patches.size)
+        assertTrue(ProductCatalog.parseVerdicts("not json").patches.isEmpty())
+        assertTrue(ProductCatalog.parseVerdicts(null).patches.isEmpty())
+    }
+    @Test fun aPublishedVerdictOverridesTheRowAndLeavesEverythingElseAlone() {
+        // The verdict pack is the one part of the catalogue that changes without a build (Ahmed, 21 Dec). It is
+        // applied by gtin over the merged rows: the row keeps its name, brand and category, and only the fields the
+        // pack actually carries move. A pack row that names nothing changes nothing.
+        val rows = listOf(
+            product(gtin = "111", classification = "listed"),
+            product(gtin = "222", classification = "reviewed"),
+            product(gtin = null, classification = "listed"),
+        )
+        val out = ProductLogic.applyVerdicts(
+            rows,
+            mapOf(
+                "111" to ProductLogic.VerdictPatch(
+                    verdict = "no", classification = "reviewed",
+                    basis = "decision", source = "https://example.org/row", verifiedAt = "2026-12-21",
+                ),
+                "222" to ProductLogic.VerdictPatch(),
+            ),
+        )
+        assertEquals(3, out.size)
+        assertEquals("no", out[0].verdict)
+        // The class follows the verdict: a row cleared to `no` must leave the boycott list it was on.
+        assertEquals("reviewed", out[0].classification)
+        assertEquals("https://example.org/row", out[0].source)
+        assertEquals("2026-12-21", out[0].verifiedAt)
+        assertEquals("كوكاكولا 330 مل", out[0].name)
+        // A patch with no fields, and a row with no gtin, come back exactly as they were.
+        assertEquals("no", out[1].verdict)
+        assertEquals("reviewed", out[1].classification)
+        // A `yes` verdict moves a row into the list, and the display-only sourceStatus rides along untouched.
+        val listed = ProductLogic.applyVerdicts(
+            listOf(product(gtin = "333", classification = "reviewed")),
+            mapOf("333" to ProductLogic.VerdictPatch(verdict = "yes", sourceStatus = "explicit")),
+        )
+        assertEquals("listed", listed[0].classification)
+        assertEquals("explicit", listed[0].sourceStatus)
+        assertEquals("yes", out[2].verdict)
+        // An empty pack is not a reason to rebuild the list.
+        assertEquals(rows, ProductLogic.applyVerdicts(rows, emptyMap()))
+    }
+
     @Test fun searchMatchesNameAliasBrandAndBarcode() {
         val coke = product()
         assertTrue(ProductLogic.matchesQuery(coke, "كوكاكولا"))
