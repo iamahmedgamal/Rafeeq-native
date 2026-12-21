@@ -74,10 +74,14 @@ class ProductsDirectoryCopyTest {
 
     @Test fun theArabicNameIsTheLineAndTheLatinNameSitsUnderIt() {
         val text = screen
+        // 21 Dec, screenshot review 3: the row is two lines — the Arabic name, then one muted line carrying the Latin
+        // name and the brand. It used to be three, with the brand on a line of its own.
         assertTrue(
             "the row must print the Latin name under the Arabic one",
-            text.contains("ProductLogic.latinName(product)?.let { MutedText(it) }"),
+            text.contains("ProductLogic.latinName(product),"),
         )
+        assertTrue("the subtitle line carries the Latin name and the brand", text.contains("if (subtitle.isNotBlank()) MutedText(subtitle)"))
+        assertTrue("the brand must not have a line of its own again", !text.contains("product.brand?.takeIf { it.isNotBlank() },\n                    product.origin"))
         val sheet = mainSource("eg/rafeeq/app/products/ui/ProductSheet.kt")
         assertTrue(sheet.contains("ProductLogic.latinName(product)?.let { MutedText(it) }"))
     }
