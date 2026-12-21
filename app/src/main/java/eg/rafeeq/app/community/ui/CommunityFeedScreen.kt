@@ -567,4 +567,4 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
 /** Single-line pill chip (kit RfChip wraps in tight rows). */
 @Composable private fun CChip(text: String, selected: Boolean, onClick: () -> Unit) =
     // No pill, no 50 radius, no unfloored height: a chip is RfAction's selected state (Muse, 22 Dec).
-    eg.rafeeq.app.ui.kit.RfAction(text, onClick, family = eg.rafeeq.app.ui.kit.RfActionFamily.Secondary, small = true, selected = selected)
+    eg.rafeeq.app.ui.kit.RfAction(text, onClick, family = eg.rafeeq.app.ui.kit.RfActionFamily.Secondary, small = true, chip = true, selected = selected)

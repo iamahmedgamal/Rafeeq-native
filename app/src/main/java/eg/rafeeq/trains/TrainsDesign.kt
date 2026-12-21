@@ -1141,7 +1141,7 @@ private fun SheetHeading(text: String) {
 @Composable
 internal fun SheetChip(text: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) =
     // A chip is a state of the one button (Muse, 22 Dec): 48dp floor and radius 13 from the kit, never 36/11.
-    eg.rafeeq.app.ui.kit.RfAction(text, onClick, modifier, family = eg.rafeeq.app.ui.kit.RfActionFamily.Secondary, small = true, selected = selected)
+    eg.rafeeq.app.ui.kit.RfAction(text, onClick, modifier, family = eg.rafeeq.app.ui.kit.RfActionFamily.Secondary, small = true, chip = true, selected = selected)
 
 @Composable
 private fun SheetButton(text: String, modifier: Modifier = Modifier, filled: Boolean, onClick: () -> Unit) {

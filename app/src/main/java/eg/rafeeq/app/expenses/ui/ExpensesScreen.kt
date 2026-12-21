@@ -63,7 +63,7 @@ private val CAT_ICONS = mapOf(
 @Composable
 private fun CatChip(label: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) =
     // Radius 13 and the 48 floor come from the kit; the 20dp pill was this screen's own (Muse, 22 Dec).
-    eg.rafeeq.app.ui.kit.RfAction(label, onClick, modifier, family = eg.rafeeq.app.ui.kit.RfActionFamily.Secondary, small = true, selected = selected)
+    eg.rafeeq.app.ui.kit.RfAction(label, onClick, modifier, family = eg.rafeeq.app.ui.kit.RfActionFamily.Secondary, small = true, chip = true, selected = selected)
 
 /** Built-in label, or the stored label when the id is a custom category. */
 private fun catLabel(id: String, custom: List<CustomCategories.Item>): String =

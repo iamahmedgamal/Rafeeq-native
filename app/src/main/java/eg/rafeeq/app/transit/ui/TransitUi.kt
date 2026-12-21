@@ -231,7 +231,7 @@ internal fun lineColorOf(line: String?): Color = when (line) { "line1" -> Color(
 /** Single-line pill chip (kit RfChip wraps inside tight rows). */
 /** A chip is a selected state of RfAction, not a component of its own (Muse, 22 Dec). */
 @Composable internal fun TChip(text: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) =
-    eg.rafeeq.app.ui.kit.RfAction(text, onClick, modifier, family = eg.rafeeq.app.ui.kit.RfActionFamily.Secondary, small = true, selected = selected)
+    eg.rafeeq.app.ui.kit.RfAction(text, onClick, modifier, family = eg.rafeeq.app.ui.kit.RfActionFamily.Secondary, small = true, chip = true, selected = selected)
 
 @Composable internal fun TChipWithIcon(text: String, selected: Boolean, modifier: Modifier = Modifier, maxLines: Int = 1, iconRes: Int?, onClick: () -> Unit) {
     val p = LocalRafeeq.current; val dark = LocalIsDark.current

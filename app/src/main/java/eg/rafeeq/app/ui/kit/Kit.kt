@@ -159,7 +159,7 @@ private fun pressScale(interaction: androidx.compose.foundation.interaction.Muta
  * The family is [RfActionFamily]; the size and the chip state are flags on the same call so a screen never
  * picks a number.
  */
-enum class RfActionFamily { Primary, Secondary, Quiet }
+enum class RfActionFamily { Primary, Secondary, Quiet, Danger }
 
 @Composable fun RfAction(
     text: String?,
@@ -167,6 +167,8 @@ enum class RfActionFamily { Primary, Secondary, Quiet }
     modifier: Modifier = Modifier,
     family: RfActionFamily = RfActionFamily.Primary,
     small: Boolean = false,
+    /** A chip is a state of this control, not a second component; it keeps Ahmed's 16dp sides at the 48dp height. */
+    chip: Boolean = false,
     selected: Boolean = false,
     enabled: Boolean = true,
     loading: Boolean = false,
@@ -180,7 +182,7 @@ enum class RfActionFamily { Primary, Secondary, Quiet }
     val scale = pressScale(interaction)
     val height = if (small) FusionTokens.minTarget else FusionTokens.actionHeight
     val radius = RoundedCornerShape(FusionTokens.actionRadius)
-    val hPad = if (small) 12.dp else 16.dp
+    val hPad = if (small && !chip) 12.dp else 16.dp
     val minW = if (small) 64.dp else 96.dp
     val iconSize = if (small) 16.dp else 18.dp
     val labelSize = if (small) RafeeqType.label else RafeeqType.body
@@ -197,6 +199,9 @@ enum class RfActionFamily { Primary, Secondary, Quiet }
         selected -> { fill = p.selectedFill; ink = p.selectedText; edge = p.selectedBorder; weight = FontWeight.Bold }
         family == RfActionFamily.Primary -> { fill = p.brand; ink = p.paper; edge = null; weight = FontWeight.SemiBold }
         family == RfActionFamily.Secondary -> { fill = p.cardSurface; ink = if (dark) p.paper else p.nile; edge = p.line; weight = FontWeight.SemiBold }
+        // Destructive: the danger role's ink on no fill, so «مسح الكل» reads as what it is without inventing
+        // a colour outside the palette (Muse, 22 Dec).
+        family == RfActionFamily.Danger -> { fill = Color.Transparent; ink = p.danger; edge = null; weight = FontWeight.SemiBold }
         else -> { fill = Color.Transparent; ink = p.brandText; edge = null; weight = FontWeight.SemiBold }
     }
     val dim = if (enabled && !loading) 1f else 0.6f

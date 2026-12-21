@@ -158,10 +158,13 @@ fun AskRafeeqSheet(
                 Column(Modifier.weight(1f)) {
                     Row(Modifier.fillMaxWidth().padding(start = RafeeqSpacing.lg, end = RafeeqSpacing.lg, top = RafeeqSpacing.lg, bottom = RafeeqSpacing.xs), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                         Text(ProductsSearchAssistantChrome.tr("محادثاتك"), Modifier.weight(1f, fill = false), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = if (dark) p.paper else p.nile, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
-                        if (chats.isNotEmpty()) TextButton(onClick = { confirmDelete = true; deleteNote = "" }, Modifier.heightIn(min = 48.dp)) {
-                            Icon(painterResource(R.drawable.lucide_trash_2), null, Modifier.size(13.dp), tint = p.danger); Spacer(Modifier.width(RafeeqSpacing.xs))
-                            Text(ProductsSearchAssistantChrome.tr("مسح الكل"), fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = p.danger, maxLines = 1, softWrap = false)
-                        }
+                        if (chats.isNotEmpty()) eg.rafeeq.app.ui.kit.RfAction(
+                            text = ProductsSearchAssistantChrome.tr("مسح الكل"),
+                            onClick = { confirmDelete = true; deleteNote = "" },
+                            family = eg.rafeeq.app.ui.kit.RfActionFamily.Danger,
+                            small = true,
+                            iconRes = R.drawable.lucide_trash_2,
+                        )
                     }
                     if (deleteNote.isNotEmpty()) Text(deleteNote, Modifier.fillMaxWidth().padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.xs), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.danger)
                     if (chats.isEmpty()) Column(Modifier.fillMaxWidth().padding(horizontal = RafeeqSpacing.lg, vertical = 32.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
