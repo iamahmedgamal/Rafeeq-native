@@ -331,7 +331,7 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
         // No Firebase in this build: an honest unavailable state, not an empty feed
         // with a composer that can never publish.
         ScreenScaffold(CommunityChrome.tr("المجتمع"), nav) {
-            EmptyState(CommunityChrome.tr("المجتمع غير متاح حاليًا"), CommunityChrome.tr("المشاركات والتعليقات محتاجة اتصال بخادم رفيق، وهو مش متاح في النسخة دي."))
+            EmptyState(CommunityChrome.tr("المجتمع غير متاح حاليًا"))
         }
         return
     }

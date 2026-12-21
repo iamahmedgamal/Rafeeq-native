@@ -9,6 +9,8 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.security.MessageDigest
 
 /**
@@ -43,11 +45,14 @@ class SyncEngine(
     private val silenced: (block: () -> Unit) -> Unit = { it() },
     /** Applies downloaded settings to the in-memory AppSettings (runs on Main). */
     private val applySettings: ((mode: String?, appTheme: String?, haptic: String?, lang: String?) -> Unit)? = null,
-    private val onEvent: ((SyncEvent) -> Unit)? = null
+    private val onEvent: ((SyncEvent) -> Unit)? = null,
+    private val debounceMs: Long = DEBOUNCE_MS
 ) {
     val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
+    private val passMutex = Mutex()
     private var debounceJob: Job? = null
+    private var scheduleGeneration = 0L
     private val pendingUploads = LinkedHashSet<String>()
 
     /** A local write happened in [docId]: stamp it and schedule a debounced upload.
@@ -74,21 +79,29 @@ class SyncEngine(
         }
         pendingUploads.add(docId)
         debounceJob?.cancel()
+        val generation = ++scheduleGeneration
         debounceJob = scope.launch {
-            delay(DEBOUNCE_MS)
-            val docs = synchronized(this@SyncEngine) {
-                pendingUploads.toList().also { pendingUploads.clear() }
-            }
-            val uid = backend.currentUid ?: return@launch
-            for (docId in docs) {
-                if (backend.currentUid != uid) break
-                syncDoc(docId, uid)
+            delay(debounceMs)
+            passMutex.withLock {
+                val docs = synchronized(this@SyncEngine) {
+                    // A superseded timer may have obtained the mutex just before cancellation.
+                    if (generation != scheduleGeneration) return@withLock
+                    // Only the waiting timer can be cancelled by the next edit.
+                    // Once it claims a batch, that batch must finish independently.
+                    debounceJob = null
+                    pendingUploads.toList().also { pendingUploads.clear() }
+                }
+                val uid = backend.currentUid ?: return@withLock
+                for (docId in docs) {
+                    if (backend.currentUid != uid) break
+                    syncDoc(docId, uid)
+                }
             }
         }
     }
 
     /** One full pass over every document, off the main thread. Never throws. */
-    suspend fun syncNow(): SyncReport {
+    suspend fun syncNow(): SyncReport = passMutex.withLock {
         // Pin the whole pass to one confirmed account. No uid = no writes, ever;
         // an account switch mid-pass aborts instead of writing across accounts.
         val uid = backend.currentUid
@@ -96,7 +109,7 @@ class SyncEngine(
             val report = SyncReport(SyncDocs.ALL.associateWith { SyncAction.UNAVAILABLE })
             onEvent?.invoke(SyncEvent(report))
             publishStatus(report, signedIn = false)
-            return report
+            return@withLock report
         }
         SyncOwner.bind(store, uid)
         // One read says which documents changed on the server since this phone last saw them (main, 20 Dec).
@@ -133,7 +146,7 @@ class SyncEngine(
         passConflicts.clear()
         onEvent?.invoke(SyncEvent(report))
         publishStatus(report, signedIn = true)
-        return report
+        report
     }
 
     private val passConflicts = ArrayList<SyncMerge.Conflict>()

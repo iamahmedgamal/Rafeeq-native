@@ -1,6 +1,7 @@
 package eg.rafeeq.app.lanes
 
 import eg.rafeeq.app.i18n.HomeProfileChrome
+import eg.rafeeq.app.i18n.TransitServicesChrome
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.background
@@ -79,6 +80,8 @@ object EmergencyLane : LaneEntry {
     )
 
     @Composable override fun Content(services: AppServices, nav: Nav, route: String?) {
+        val content = eg.rafeeq.app.datapacks.AppContentStore.current()
+        val rows = ROWS.map { base -> eg.rafeeq.app.datapacks.AppContentReaders.emergency(eg.rafeeq.app.datapacks.AppContentReaders.EmergencyText(base.name, base.number, base.desc), content) }
         val context = LocalContext.current
         val p = LocalRafeeq.current
         val dark = LocalIsDark.current
@@ -90,15 +93,15 @@ object EmergencyLane : LaneEntry {
             }
         }
 
-        ScreenScaffold("الطوارئ", nav) {
+        ScreenScaffold(TransitServicesChrome.tr("الطوارئ"), nav) {
             Text(
-                "اضغط على الرقم للاتصال على طول.",
+                TransitServicesChrome.tr("اضغط على الرقم للاتصال على طول."),
                 fontSize = RafeeqType.caption,
                 fontWeight = FontWeight.Medium,
                 color = p.mutedText,
             )
             // The three life-safety numbers first, large enough to hit under stress.
-            ROWS.take(3).forEach { row ->
+            rows.take(3).forEach { row ->
                 Row(
                     Modifier.fillMaxWidth().heightIn(min = 64.dp)
                         .clip(RoundedCornerShape(20.dp))
@@ -122,7 +125,7 @@ object EmergencyLane : LaneEntry {
                             fontSize = RafeeqType.title, fontWeight = FontWeight.Bold,
                         )
                         Text(
-                            row.desc, color = Color.White.copy(alpha = .85f),
+                            row.description, color = Color.White.copy(alpha = .85f),
                             fontSize = RafeeqType.caption, fontWeight = FontWeight.Medium,
                         )
                     }
@@ -132,9 +135,10 @@ object EmergencyLane : LaneEntry {
                         maxLines = 1, softWrap = false,
                     )
                 }
+                row.source?.let { eg.rafeeq.app.datapacks.ContentAttribution(it) }
             }
             // The rest of the documented list, same order as the web.
-            ROWS.drop(3).forEach { row ->
+            rows.drop(3).forEach { row ->
                 Row(
                     Modifier.fillMaxWidth().heightIn(min = 56.dp)
                         .clip(RoundedCornerShape(16.dp))
@@ -165,7 +169,7 @@ object EmergencyLane : LaneEntry {
                             fontSize = RafeeqType.body, fontWeight = FontWeight.Bold,
                         )
                         Text(
-                            row.desc, color = p.mutedText,
+                            row.description, color = p.mutedText,
                             fontSize = RafeeqType.caption, fontWeight = FontWeight.Medium,
                         )
                     }
@@ -176,9 +180,10 @@ object EmergencyLane : LaneEntry {
                         maxLines = 1, softWrap = false,
                     )
                 }
+                row.source?.let { eg.rafeeq.app.datapacks.ContentAttribution(it) }
             }
             Text(
-                "الأرقام من صفحات الجهات الرسمية، اتراجعت 8 ديسمبر 2026.",
+                TransitServicesChrome.tr("الأرقام من صفحات الجهات الرسمية، اتراجعت 8 ديسمبر 2026."),
                 fontSize = RafeeqType.caption,
                 color = p.mutedText,
                 modifier = Modifier.padding(top = RafeeqSpacing.xs),

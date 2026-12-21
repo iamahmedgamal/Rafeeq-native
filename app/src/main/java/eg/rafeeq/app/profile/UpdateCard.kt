@@ -54,7 +54,13 @@ data class UpdateManifest(val version: String, val build: Int, val apkUrl: Strin
  * is exactly the path that breaks a Play-signed app.
  */
 /** How the dashboard wants an available update presented (settings/app, read through the same API). */
-data class UpdatePolicy(val mode: String, val minSupportedBuild: Int) {
+data class UpdateReleaseNotes(val version: String, val build: Int, val apkUrl: String, val sha: String,
+                              val show: Boolean, val ar: String, val en: String) {
+    fun forManifest(m: UpdateManifest, english: Boolean): String =
+        if (show && version == m.version && build == m.build && apkUrl == m.apkUrl && sha == m.apkSha256)
+            (if (english) en else ar).take(4000) else ""
+}
+data class UpdatePolicy(val mode: String, val minSupportedBuild: Int, val notes: UpdateReleaseNotes? = null) {
     val mandatory: Boolean get() = mode == "mandatory"
     val silent: Boolean get() = mode == "silent"
     companion object { val DEFAULT = UpdatePolicy("optional", 0) }
@@ -89,7 +95,13 @@ object UpdateCheck {
         val mode = o.optString("updateMode")
         if (mode !in setOf("optional", "mandatory", "silent")) return UpdatePolicy.DEFAULT
         val min = if (o.opt("minSupportedBuild") is Number) o.optInt("minSupportedBuild", 0) else 0
-        return UpdatePolicy(mode, if (min > 0) min else 0)
+        val notes = o.optJSONObject("release")?.let { r ->
+            parse(r.put("packageName", PACKAGE), 0)?.let { manifest ->
+                UpdateReleaseNotes(manifest.version, manifest.build, manifest.apkUrl, manifest.apkSha256,
+                    r.optBoolean("showWhatsNew"), r.optString("notesAr"), r.optString("notesEn"))
+            }
+        }
+        return UpdatePolicy(mode, if (min > 0) min else 0, notes)
     }
 
     /** Whether this build is below the floor the dashboard published: the one case that blocks the app. */
@@ -269,10 +281,14 @@ fun UpdateCard(services: AppServices, currentBuild: Int = BuildConfig.VERSION_CO
     var found by remember { mutableStateOf<UpdateManifest?>(null) }
     var busy by remember { mutableStateOf(false) }
     var msg by remember { mutableStateOf("") }
+    var notes by remember { mutableStateOf<UpdateReleaseNotes?>(null) }
 
     LaunchedEffect(Unit) {
         val m = runCatching { UpdateCheck.newer(services.http, currentBuild) }.getOrNull() ?: return@LaunchedEffect
-        if (services.store.get(UpdateInstall.KEY_DOWNLOADED) != m.build.toString()) found = m
+        if (services.store.get(UpdateInstall.KEY_DOWNLOADED) != m.build.toString()) {
+            found = m
+            notes = UpdateCheck.policy(services.http).notes
+        }
     }
 
     val m = found
@@ -283,6 +299,7 @@ fun UpdateCard(services: AppServices, currentBuild: Int = BuildConfig.VERSION_CO
         if (m != null) {
             val mb = if (m.size > 0) " · ${"%.1f".format(m.size / 1048576.0)} ${HomeProfileChrome.tr("ميجا")}" else ""
             MutedText(HomeProfileChrome.tr("نسخة {m_version} نزلت على الموقع{mb}. التنزيل من جوه التطبيق والتثبيت بموافقتك.", mapOf("m_version" to (m.version), "mb" to (mb))))
+            notes?.forManifest(m, eg.rafeeq.app.i18n.Strings.lang == "en")?.takeIf { it.isNotBlank() }?.let { MutedText(it) }
             RfButton(if (busy) HomeProfileChrome.tr("بنزّل…") else HomeProfileChrome.tr("نزّل وثبّت"), enabled = !busy, onClick = {
                 busy = true
                 msg = HomeProfileChrome.tr("بنزّل النسخة… استنى شوية.")

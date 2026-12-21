@@ -13,6 +13,9 @@ import eg.rafeeq.app.transit.TransitRepo
 import eg.rafeeq.app.transit.TripPlanner
 import eg.rafeeq.app.ui.kit.RfCard
 
+// Booking is on the company's own site (superjet.com.eg); live seat counts come from the API on superjet-eg.com.
+private const val SuperJetBookingUrl = "https://superjet.com.eg"
+
 private fun tr(ar: String) = TransitServicesChrome.tr(ar)
 
 /**
@@ -76,9 +79,12 @@ private fun tr(ar: String) = TransitServicesChrome.tr(ar)
             }
         }
 
+        if (asked) UnifiedDepartures(from, to, atMinutes)
+
         if (nothing) Inner { Body(tr("مفيش طريق مسجل عندنا بين المكانين دول لسه. جرّب اسم مدينة أقرب أو محطة رئيسية.")) }
 
         if (asked && !nothing) {
+            Bold(tr("دليل المسارات المسجّلة"), 14)
             Bold("${tr("القطارات")} (${plan.trains.size})", 14)
             if (plan.trains.isEmpty()) Inner { Body(tr("مفيش قطار مسجل بيعدي على المكانين دول بالترتيب ده.")) }
             plan.trains.forEach { t ->
@@ -111,12 +117,14 @@ private fun tr(ar: String) = TransitServicesChrome.tr(ar)
                     val schedule = T.strOr(c["schedule"])
                     if (schedule.isNotEmpty()) Body(schedule)
                     val duration = T.strOr(c["duration"])
-                    if (duration.isNotEmpty()) Muted(duration)
+                    if (duration.isNotEmpty()) Muted(duration) else Muted(tr("المدة غير متاحة"))
+                    Muted(tr("المقاعد مش متاحة"))
                     val fare = T.strOr(c["fare"])
                     if (fare.isNotEmpty()) Body(fare)
                     val verified = T.strOr(c["scheduleVerifiedAt"])
                     if (verified.isNotEmpty()) Muted("${tr("اتسجل ليوم")} $verified")
-                    val url = T.strOr(c["url"])
+                    val sourceUrl = T.strOr(c["url"])
+                    val url = if (sourceUrl.startsWith("https://superjet.transport-ticket.com/")) SuperJetBookingUrl else sourceUrl
                     if (url.startsWith("https://")) {
                         SmallButton(tr("موقع الشركة والحجز"), onClick = { runCatching { uri.openUri(url) } })
                     }

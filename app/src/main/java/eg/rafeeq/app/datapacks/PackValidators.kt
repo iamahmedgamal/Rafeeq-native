@@ -15,6 +15,10 @@ object PackValidators {
     fun isValid(packId: String, json: JSONObject): Boolean = when (packId) {
         // Section flags / points / redeem catalog: same validation the
         // dashboard publish endpoint must run server-side.
+        // Every row refused is a damaged publish, not an empty one: it installs only when it still has a row to
+        // apply, or when it was published empty on purpose (AppContent.refused, the same rule as the web's
+        // appContentRefused). Otherwise the last good document stays live.
+        "appContent" -> AppContent.parse(json.toString())?.let { !it.refused() } == true
         "remote-config" -> remoteConfig(json) != null
         "prayerCard" -> eg.rafeeq.app.widget.PrayerCardBackground.isValidPack(json)
         "cardTemplates" -> eg.rafeeq.app.cards.PublishedDailyCards.isValidPack(json)

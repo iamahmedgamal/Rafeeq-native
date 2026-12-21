@@ -164,11 +164,14 @@ object ManualPro {
      */
     fun withPricingAmounts(cfg: ManualProConfig, pricing: JSONObject?): ManualProConfig {
         if (pricing == null) return cfg
-        val key = mapOf("monthly" to "monthlyEgp", "quarterly" to "quarterlyEgp", "yearly" to "yearlyEgp")
         val plans = cfg.plans.map { plan ->
-            val raw = pricing.opt(key[plan.id] ?: return@map plan)
-            val amount = (raw as? Number)?.toDouble() ?: return@map plan
-            if (amount > 0.0 && amount <= 100000.0) plan.copy(amount = amount) else plan
+            if (plan.id !in KNOWN_PLANS) return@map plan
+            fun price(suffix: String, fallback: Double): Double {
+                val amount = (pricing.opt(plan.id + suffix) as? Number)?.toDouble() ?: return fallback
+                return amount.takeIf { it.isFinite() && it > 0.0 && it <= 100000.0 &&
+                    java.math.BigDecimal.valueOf(it).stripTrailingZeros().scale() <= 2 } ?: fallback
+            }
+            plan.copy(amount = price("Egp", plan.amount), amountUsd = price("Usd", plan.amountUsd))
         }
         return cfg.copy(plans = plans)
     }
@@ -304,7 +307,7 @@ object ManualPaymentRules {
         val safeAmount = if (r.amount.isFinite()) r.amount else 0.0
         val amount = String.format(Locale.US, if (safeAmount == kotlin.math.floor(safeAmount)) "%.0f" else "%.2f", safeAmount)
         val parts = mutableListOf(ProTravelChrome.tr("طلب تفعيل Pro"), ProTravelChrome.tr(r.planLabel))
-        parts += "$amount ${ProTravelChrome.tr(ManualPro.CURRENCY_AR)}"
+        parts += if (r.currency == "USD") "$" + amount else "$amount ${ProTravelChrome.tr(ManualPro.CURRENCY_AR)}"
         if (r.methodLabel.isNotBlank()) parts += ProTravelChrome.tr(r.methodLabel)
         val paidDate = ProDateFormat.dmy(r.paidAtMs)
         if (paidDate.isNotEmpty()) parts += ProTravelChrome.tr("تاريخ التحويل {date}", mapOf("date" to paidDate))

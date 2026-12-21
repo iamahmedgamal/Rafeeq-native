@@ -166,7 +166,7 @@ fun SchoolsScaffold(
     ScreenScaffold(SchoolsCopy.TITLE, nav) {
         SectionSwitch(ui = ui, section = section, onSection = onSection)
         when (section) {
-            Section.WIZARD -> WizardBlock(ui, onFlow, onToggleDoc, ink, soft)
+            Section.WIZARD -> WizardBlock(ui, onFlow, onToggleDoc, ink, soft, nav)
             Section.PORTALS -> PortalsBlock(ink)
             Section.DIR -> DirectoryBlock(
                 ui, onRefresh, onAppend, onFilters, onNextPage, onOpenCard, onCloseCard, onRetryCard, onRetryCache, onNearest, onOpenMaps, ink, soft
@@ -491,9 +491,10 @@ private fun formatKm(km: Double?): String {
 }
 
 @Composable
-private fun WizardBlock(ui: SchoolsUi, onFlow: (String) -> Unit, onToggleDoc: (String, Int, String) -> Unit, ink: Color, soft: Color) {
+private fun WizardBlock(ui: SchoolsUi, onFlow: (String) -> Unit, onToggleDoc: (String, Int, String) -> Unit, ink: Color, soft: Color, nav: Nav) {
     val p = LocalRafeeq.current
-    val flow = ui.wizard.flow
+    val content = eg.rafeeq.app.datapacks.AppContentStore.current()
+    val flow = ui.wizard.flow?.let { eg.rafeeq.app.datapacks.AppContentReaders.schoolFlow(it, content) }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
         RfCard(Modifier.fillMaxWidth()) {
             SectionTitle(SchoolsCopy.FLOW_HEADING)
@@ -510,10 +511,16 @@ private fun WizardBlock(ui: SchoolsUi, onFlow: (String) -> Unit, onToggleDoc: (S
         if (flow != null) RfCard(Modifier.fillMaxWidth()) {
             Text(TransitServicesChrome.tr(flow.label), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold, color = ink)
             MutedText(TransitServicesChrome.tr(flow.age))
+            flow.contentSource?.let { eg.rafeeq.app.datapacks.ContentAttribution(it) }
             SectionTitle(SchoolsCopy.STEPS_HEADING)
             flow.steps.forEach { step -> MutedText("• " + TransitServicesChrome.tr(step)) }
             SectionTitle(SchoolsCopy.DOCS_HEADING)
             flow.docs.forEachIndexed { index, doc ->
+                if (doc.classification == "guidance") {
+                    MutedText(TransitServicesChrome.tr(doc.label))
+                    doc.contentSource?.let { eg.rafeeq.app.datapacks.ContentAttribution(it) }
+                    return@forEachIndexed
+                }
                 val checked = ui.wizard.isChecked(flow.id, index, doc.label)
                 Row(
                     Modifier.fillMaxWidth().heightIn(min = 48.dp)
@@ -530,6 +537,10 @@ private fun WizardBlock(ui: SchoolsUi, onFlow: (String) -> Unit, onToggleDoc: (S
                         color = if (checked) soft else ink,
                         textDecoration = if (checked) TextDecoration.LineThrough else null
                     )
+                }
+                doc.contentSource?.let { eg.rafeeq.app.datapacks.ContentAttribution(it) }
+                if (doc.contentSource != null) doc.serviceId?.let { id ->
+                    RfButton(TransitServicesChrome.tr("افتح تفاصيل الخدمة"), onClick = { nav.push("service:$id") })
                 }
             }
         }

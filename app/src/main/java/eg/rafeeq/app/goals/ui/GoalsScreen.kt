@@ -116,7 +116,7 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
         )
     }
 
-    ScreenScaffold("أهدافك", nav) {
+    ScreenScaffold(ExpensesChrome.tr("أهدافك"), nav) {
     Column(Modifier.fillMaxWidth()) { // ScreenScaffold already pads horizontally; a second 16dp squeezed every card
 
         // Header card: bg-nile, mint accent, white text (Goals.jsx:40-52).
@@ -302,7 +302,7 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
             RfChip(ExpensesChrome.tr("الشهر"), tab == "month") { tab = "month"; filter = "all" }
             RfChip(ExpensesChrome.tr("السنة"), tab == "year") { tab = "year"; filter = "all" }
             RfChip(ExpensesChrome.tr("قادم"), tab == "upcoming") { tab = "upcoming"; filter = "all" }
-            RfChip("الكل", tab == "all") { tab = "all"; filter = "all" }
+            RfChip(ExpensesChrome.tr("الكل"), tab == "all") { tab = "all"; filter = "all" }
         }
 
         Spacer(Modifier.height(12.dp))
@@ -312,9 +312,9 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
             FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 Text(ExpensesChrome.tr("قائمة أهدافك"), Modifier.weight(1f).align(Alignment.CenterVertically), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = ink)
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    RfChip("الكل", filter == "all") { filter = "all" }
-                    RfChip("لسه", filter == "active") { filter = "active" }
-                    RfChip("اتعملت", filter == "done") { filter = "done" }
+                    RfChip(ExpensesChrome.tr("الكل"), filter == "all") { filter = "all" }
+                    RfChip(ExpensesChrome.tr("لسه"), filter == "active") { filter = "active" }
+                    RfChip(ExpensesChrome.tr("اتعملت"), filter == "done") { filter = "done" }
                 }
             }
             Spacer(Modifier.height(10.dp))
@@ -329,7 +329,7 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
                         Spacer(Modifier.height(8.dp))
                         Text(
                             if (items.isNotEmpty()) ExpensesChrome.tr("مفيش أهداف في الفلتر ده")
-                            else "أهدافك المحفوظة على الجهاز مش قابلة للقراءة. ده مش معناه إن مفيش أهداف.",
+                            else ExpensesChrome.tr("أهدافك المحفوظة على الجهاز مش قابلة للقراءة. ده مش معناه إن مفيش أهداف."),
                             fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = ink
                         )
                         Spacer(Modifier.height(4.dp))

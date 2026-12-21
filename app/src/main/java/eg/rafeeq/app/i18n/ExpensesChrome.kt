@@ -16,11 +16,9 @@ object ExpensesChrome {
     val en: Map<String, String> = mapOf(
         "هدف النهاردة: {title}" to "Today's goal: {title}",
         "لسه مفتوح. خطوة واحدة النهاردة وخلاص." to "Still open. One step today is enough.",
-        "الشهر" to "Month",
         "السنة" to "Year",
         "قادم" to "Upcoming",
         "فات وقته" to "Overdue",
-        "النهارده" to "Today",
         "بعد كده" to "Later",
         "الفترة: الشهر" to "Period: month",
         "الفترة: السنة" to "Period: year",
@@ -108,14 +106,6 @@ object ExpensesChrome {
         "تقرير المصروفات الشهري PDF" to "Monthly expenses report (PDF)",
         "تصدير CSV وتقرير PDF شهري متاحين للمشتركين." to "CSV export and the monthly PDF report are available to subscribers.",
         "جاري تجهيز الملف..." to "Preparing the file…",
-        "تقرير مصروفاتي" to "My expenses report",
-        "الفترة: {start} إلى {end} (النهاية غير شاملة)" to "Period: {start} to {end} (end not included)",
-        "عدد المصروفات: {count} · الإجمالي: {total} جنيه" to "Expenses: {count} · Total: {total} EGP",
-        "أعلى من الفترة السابقة بـ {diff} جنيه (السابقة: {prev})" to "Higher than the previous period by {diff} EGP (previous: {prev})",
-        "أقل من الفترة السابقة بـ {diff} جنيه (السابقة: {prev})" to "Lower than the previous period by {diff} EGP (previous: {prev})",
-        "مفيش مصروفات مسجلة في الفترة السابقة للمقارنة" to "No expenses logged in the previous period to compare",
-        "حسب الفئة" to "By category",
-        "أكبر المصروفات" to "Biggest expenses",
         "التقرير اتجهز على جهازك." to "The report was prepared on your device.",
         "مقدرتش أحفظ على الجهاز. تأكد إن فيه مساحة فاضية." to "Couldn't save on this device. Make sure there's free space.",
         "مقدرتش أجهز الملف." to "Couldn't prepare the file.",
@@ -334,6 +324,7 @@ object ExpensesChrome {
         "فهمت" to "Got it",
         // 18 Dec 2026: local review keys missing from remote, merged over remote base.
         "التصنيف ده موجود قبل كده أو وصلت لآخر عدد من التصنيفات." to "This category already exists or you've reached the maximum number of categories.",
+        "الحفظ ما تمش. جرّب تاني." to "The save did not go through. Try again.",
     )
 
     /** Arabic source in, display text out: English only when the chosen language is English. */

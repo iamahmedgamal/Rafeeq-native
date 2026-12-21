@@ -62,6 +62,7 @@ $KOTLINC -nowarn -cp "$CP" -d /tmp/parity-gate.jar \
   app/src/main/java/eg/rafeeq/app/expenses/CustomCategories.kt app/src/main/java/eg/rafeeq/app/goals/GoalsStore.kt \
   app/src/main/java/eg/rafeeq/app/schools/SchoolsLogic.kt app/src/main/java/eg/rafeeq/app/schools/SchoolsJson.kt \
   app/src/main/java/eg/rafeeq/app/schools/SchoolsCache.kt app/src/main/java/eg/rafeeq/app/schools/SchoolsSource.kt \
+  app/src/main/java/eg/rafeeq/app/datapacks/AppContent.kt app/src/main/java/eg/rafeeq/app/transit/MiniJson.kt \
   app/src/main/java/eg/rafeeq/app/schools/ui/SchoolsCopy.kt app/src/main/java/eg/rafeeq/app/schools/ui/SchoolsFlows.kt \
   app/src/main/java/eg/rafeeq/app/schools/ui/SchoolsUi.kt app/src/main/java/eg/rafeeq/app/schools/ui/SchoolsLocation.kt app/src/main/java/eg/rafeeq/app/schools/ui/SchoolsStates.kt \
   app/src/main/java/eg/rafeeq/app/schools/ui/SchoolsLoader.kt app/src/main/java/eg/rafeeq/app/storage/KeyValueStore.kt \

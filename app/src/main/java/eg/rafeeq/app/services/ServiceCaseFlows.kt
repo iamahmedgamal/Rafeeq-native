@@ -51,6 +51,10 @@ data class ServiceVariant(
     val source: String? = null,
     val checkedAt: String? = null,
     val readAt: String? = null,
+    val duration: String? = null,
+    val publishedFees: Boolean = false,
+    val publishedName: Boolean = false,
+    val contentSources: List<eg.rafeeq.app.datapacks.ContentSource> = emptyList(),
 )
 
 data class ServiceCase(
@@ -317,5 +321,6 @@ object ServiceCaseFlows {
     )
 
     fun flowFor(serviceId: String): ServiceCaseFlow? = FLOWS[serviceId]
-    fun variantFor(serviceId: String, variantId: String): ServiceVariant? = VARIANTS[serviceId]?.firstOrNull { it.id == variantId }
+    fun variantFor(serviceId: String, variantId: String, content: eg.rafeeq.app.datapacks.AppContent = eg.rafeeq.app.datapacks.AppContent.EMPTY): ServiceVariant? =
+        eg.rafeeq.app.datapacks.AppContentReaders.variant(VARIANTS[serviceId]?.firstOrNull { it.id == variantId }, serviceId, content)
 }

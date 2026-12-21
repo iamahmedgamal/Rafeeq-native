@@ -202,7 +202,7 @@ object ProductsSearchAssistantChrome {
         "الفجر والظهر والعصر والمغرب والعشاء" to "Fajr, Dhuhr, Asr, Maghrib and Isha",
         "راديو القرآن" to "Quran radio",
         "ده سجل على مستوى العلامة، مش منتج بعينه." to "This is a brand-level record, not one specific product.",
-        "معندناش معلومات كفاية عن المنتج ده لسه. جرّب اسم تاني أو امسح الفلاتر." to "We don’t have enough information about this product yet. Try another name or clear the filters.",
+        "معندناش معلومات كفاية عن المنتج ده لسه. جرّب اسم تاني أو امسح الفلاتر." to "We do not have enough information about this product yet. Try another name or clear the filters.",
         "الباركود ده مش موجود في الدليل لسه — مفيش سجل موثق عندنا عنه." to "This barcode is not in the directory yet — we have no documented record of it.",
         "ده مش معناه إن مفيش منتجات. جرّب تفتح القسم تاني، ولو استمرت المشكلة حدّث التطبيق." to "This doesn’t mean there are no products. Try opening the section again, and if the problem continues, update the app.",
         "دوّر في كل رفيق" to "Search everything in Rafeeq",
@@ -385,6 +385,12 @@ object ProductsSearchAssistantChrome {
         "آخر تحديث لبيانات المنتج " to "Product data updated ",
         "عدم الظهور في الدليل مش معناه إن المنتج مش مقاطعة — معناه إن معندناش معلومات كفاية عنه لسه. جرّب اسم تاني أو امسح الفلاتر." to "Not appearing in the directory doesn’t mean the product is not boycotted — it means we don’t have enough information about it yet. Try another name or clear the filters.",
         "منتجات «معندناش معلومات كفاية لتحديد موقفها» (الاسم والباركود والعلامة) فيها معلومات من " to "Items marked as not having enough information to determine their boycott status (name, barcode, brand) contain information from ",
+        "الباركود ده مش موجود في الدليل لسه. عدم الظهور مش معناه إن المنتج مش مقاطعة، ومش معناه إنه مقاطعة — معناه إن مفيش سجل موثق عندنا عنه." to "This barcode is not in the directory yet. Not appearing does not mean the product is not boycotted, and does not mean it is — it means we have no documented record of it.",
+        "الباركود ده مش موجود في الدليل لسه. عدم الظهور مش معناه إن المنتج " to "This barcode is not in the guide yet. Not appearing does not mean the product ",
+        "مش مقاطعة، ومش معناه إنه مقاطعة — معناه إن مفيش سجل موثق عندنا عنه." to "is not boycotted, and does not mean it is boycotted — it means we have no verified record of it.",
+        "التغطية جزئية، والتصنيف غير المؤكد مش حكم بالمقاطعة أو عدمها." to "Coverage is partial, and an unconfirmed classification is not a ruling for or against a boycott.",
+        "القارئ" to "Reciter",
+        "معندناش براند متحقق للمنتج ده، فمقدرناش نقيّمه." to "We have no verified brand for this product, so we could not assess it.",
     )
 
     /** Arabic source in, display text out: English only when the chosen language is English. */

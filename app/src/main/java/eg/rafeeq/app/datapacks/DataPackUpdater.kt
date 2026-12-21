@@ -20,7 +20,7 @@ object DataPackUpdater {
 
     const val MANIFEST_PATH = "/data/manifest.json"
     private const val PREFS = "datapacks"
-    private const val KEY_LAST_CHECK = "last_check_ms"
+    private const val KEY_LAST_CHECK = "last_check_ms_app_content_v1"
 
     /** Fire-and-forget from MainActivity; safe to call on every start/resume. */
     fun checkAsync(context: Context, appVersionCode: Int) {

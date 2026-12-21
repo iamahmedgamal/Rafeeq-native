@@ -150,13 +150,15 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
             }
             if (pair.isNotEmpty()) BoxWithConstraints(Modifier.fillMaxWidth()) {
                 val scale = androidx.compose.ui.platform.LocalDensity.current.fontScale
-                val stack = maxWidth.value < 360f * scale.coerceAtLeast(1f)
+                val vaultWidth = vaultRowWidth()
+                val stack = maxWidth.value < 360f * scale.coerceAtLeast(1f) ||
+                    (maxWidth - RafeeqSpacing.md) / 2 < vaultWidth
                 val expense: @Composable (Modifier) -> Unit = { cell ->
                     ExpensesHomeCard(expensesToday, onClick = { onOpen("expenses") },
                         onAdd = { onOpen("expenses:add") }, modifier = cell)
                 }
                 val vault: @Composable (Modifier) -> Unit = { cell ->
-                    VaultHomeCard(onClick = { onOpen("vault") }, modifier = cell)
+                    VaultHomeCard(onClick = { onOpen("vault") }, modifier = cell, compact = maxWidth < vaultWidth)
                 }
                 if (stack || pair.size == 1) {
                     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
@@ -288,7 +290,6 @@ fun AskMojarrabCard(onClick: () -> Unit) {
         }
         Column(Modifier.weight(1f)) {
             Text(HomeProfileChrome.tr("اسأل مجرب"), fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = if (dark) Color.White else p.nile, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-            Text(HomeProfileChrome.tr("اسأل ناس جرّبت الخدمة قبلك"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Medium, color = if (dark) p.mint else p.brand, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         }
         ForwardChevron(tint = if (dark) p.mint else p.brand)
     }
@@ -329,30 +330,51 @@ fun ExpensesHomeCard(total: String?, onClick: () -> Unit, onAdd: () -> Unit = on
 
 /** Vault entry on Home, above the sections grid, so it is reachable without scrolling the grid. */
 @Composable
-fun VaultHomeCard(onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun VaultHomeCard(onClick: () -> Unit, modifier: Modifier = Modifier, compact: Boolean = false) {
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
     Row(modifier.clip(RoundedCornerShape(FusionTokens.panelRadius)).background(p.cardSurface)
-        .border(BorderStroke(1.dp, (if (dark) p.nightLine else p.line).copy(alpha = .58f)), RoundedCornerShape(FusionTokens.panelRadius))
-        .clickable(onClick = onClick).semantics { contentDescription = HomeProfileChrome.tr("الخزنة") }
-        // Full width, 16dp both sides, no side lane for the FAB (Ahmed,
-        // 2026-12-18: «مش عايز زحزحة والعرض يكون كامل»): the only FAB
-        // clearance anywhere is the bottom clearance at the end of the
-        // scroll. Guarded by VaultFabLaneTest.
-        .padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.sm),
-        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
-        Box(Modifier.size(40.dp).clip(RoundedCornerShape(FusionTokens.tileRadius)).background(if (dark) p.brand.copy(alpha = .25f) else p.mintWash), contentAlignment = Alignment.Center) {
-            Icon(painterResource(R.drawable.lucide_lock), null, tint = if (dark) p.mint else p.brand, modifier = Modifier.size(22.dp))
-        }
-        Column(Modifier.weight(1f)) {
-            Text(HomeProfileChrome.tr("الخزنة"), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = if (dark) Color.White else p.nile, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-            // One line, no mid-word break: with maxLines = 2 the narrow card split «مستنداتك» into «مستندات» and
-            // a lone «ك» on a third line (Ahmed's screenshot, 21 Dec). softWrap = false keeps the word whole and
-            // ellipsizes instead of breaking it.
-            Text(HomeProfileChrome.tr("مستنداتك"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Medium, color = p.mutedText, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-        }
-        ForwardChevron(tint = p.mutedText)
+            .border(BorderStroke(1.dp, (if (dark) p.nightLine else p.line).copy(alpha = .58f)), RoundedCornerShape(FusionTokens.panelRadius))
+            .clickable(onClick = onClick).semantics { contentDescription = HomeProfileChrome.tr("الخزنة") }
+            // Full width, 16dp both sides, no side lane for the FAB (Ahmed,
+            // 2026-12-18: «مش عايز زحزحة والعرض يكون كامل»): the only FAB
+            // clearance anywhere is the bottom clearance at the end of the
+            // scroll. Guarded by VaultFabLaneTest.
+            .padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.sm),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
+            if (!compact) Box(Modifier.size(40.dp).clip(RoundedCornerShape(FusionTokens.tileRadius)).background(if (dark) p.brand.copy(alpha = .25f) else p.mintWash), contentAlignment = Alignment.Center) {
+                Icon(painterResource(R.drawable.lucide_lock), null, tint = if (dark) p.mint else p.brand, modifier = Modifier.size(22.dp))
+            }
+            if (compact) {
+                Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                    VaultLabels(p.mutedText, if (dark) Color.White else p.nile)
+                }
+            } else {
+                Column(Modifier.weight(1f)) { VaultLabels(p.mutedText, if (dark) Color.White else p.nile) }
+            }
+            if (!compact) ForwardChevron(tint = p.mutedText)
     }
+}
+
+@Composable
+private fun vaultRowWidth(): androidx.compose.ui.unit.Dp {
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    val base = androidx.compose.material3.LocalTextStyle.current
+    val title = measurer.measure(HomeProfileChrome.tr("الخزنة"),
+        style = base.copy(fontSize = RafeeqType.body, fontWeight = FontWeight.Bold), softWrap = false)
+    val label = measurer.measure(HomeProfileChrome.tr("مستنداتك"),
+        style = base.copy(fontSize = RafeeqType.caption, fontWeight = FontWeight.Medium), softWrap = false)
+    val textWidth = with(androidx.compose.ui.platform.LocalDensity.current) {
+        maxOf(title.size.width, label.size.width).toDp()
+    }
+    return textWidth + RafeeqSpacing.lg * 2 + RafeeqSpacing.md * 2 + 40.dp + 18.dp + 2.dp
+}
+
+@Composable
+private fun VaultLabels(muted: Color, ink: Color) {
+    Text(HomeProfileChrome.tr("الخزنة"), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = ink)
+    Text(HomeProfileChrome.tr("مستنداتك"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Medium, color = muted)
+
 }
 
 /**

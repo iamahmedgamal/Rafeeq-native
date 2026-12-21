@@ -1,12 +1,13 @@
 name: build-check
 
-# Two ways in, both deliberate: a push to a build-check branch, so one push buys exactly one build, and the manual
+# Two ways in, both deliberate: a push to a build-check or finish review branch, so one push buys exactly one build, and the manual
 # button, so a run can be repeated without another commit. Nothing else fires it - no push to main, no pull request,
 # no schedule - because the minutes are the user's.
 on:
   push:
     branches:
       - "build-check/**"
+      - "finish-2026-12-21"
   workflow_dispatch:
     inputs:
       paparazzi:

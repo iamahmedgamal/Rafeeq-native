@@ -202,19 +202,30 @@ class TransportPriceBatchTest {
     }
 
     @Test fun thePublishedCompleteVerdictReachesTheReader() {
-        // The publisher's own `complete` is carried as it stands (main, 20 Dec): 20 December is published as
-        // incomplete and 21 as complete, for both kinds. A note that argues otherwise, or a reader that turns the
-        // field into null, is the fault - the data is in the file.
-        val trains20 = index.trainSet("2026-12-20")
-        val trains21 = index.trainSet("2026-12-21")
-        assertNotNull(trains20)
-        assertNotNull(trains21)
-        assertEquals(false, trains20!!.complete)
-        assertEquals(true, trains21!!.complete)
-        val buses20 = index.busSets.firstOrNull { it.date == "2026-12-20" }
-        val buses21 = index.busSets.firstOrNull { it.date == "2026-12-21" }
-        if (buses20 != null) assertEquals(false, buses20.complete)
-        if (buses21 != null) assertEquals(true, buses21.complete)
+        // The publisher's own `complete` is carried as it stands (main, 20 Dec). The days are read from the file,
+        // never written here: a day leaves the index with its chunks, so naming 20 and 21 December turned this red
+        // on that calendar change rather than on a reader that lost the field.
+        val raw = MiniJson.parse(indexText) as JMap
+        val rawTrainDays = ((raw["meta"] as? JMap)?.get("sets") as? JMap)?.get("trainsByDate") as? JMap
+            ?: error("the bundled index publishes no train sets")
+        assertTrue("the bundled index publishes at least one train day", rawTrainDays.keys.isNotEmpty())
+        for (date in rawTrainDays.keys.map { it.toString() }) {
+            assertEquals(
+                "$date train flag is the publisher's own",
+                (rawTrainDays[date] as? JMap)?.get("complete") as? Boolean,
+                index.trainSet(date)?.complete,
+            )
+        }
+        val rawBusSets = (raw["buses"] as? JMap)?.get("sets") as? JMap
+            ?: error("the bundled index publishes no bus sets")
+        assertTrue("the bundled index carries at least one bus day", index.busDates().isNotEmpty())
+        for (date in index.busDates()) {
+            assertEquals(
+                "$date bus flag is the publisher's own",
+                (rawBusSets[date] as? JMap)?.get("complete") as? Boolean,
+                index.busSets.firstOrNull { it.date == date }?.complete,
+            )
+        }
     }
 
     @Test fun theSnapshotKeyFollowsTheIndexBytes() {

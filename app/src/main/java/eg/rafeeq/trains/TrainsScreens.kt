@@ -328,7 +328,7 @@ fun TrainsScreen(
             // next step; an empty state telling the rider to choose stations
             // they already chose contradicted the card above it (73651db3).
             TrainsUiState.Idle -> if (from == null || to == null) {
-                item { EmptyState(title = TransitServicesChrome.tr("دور على قطار"), hint = TransitServicesChrome.tr("اختار محطة القيام ومحطة النزول ويوم السفر.")) }
+                item { EmptyState(title = TransitServicesChrome.tr("دور على قطار")) }
             }
             TrainsUiState.Loading -> item { LoadingState(label = TransitServicesChrome.tr("بنجيب رحلات اليوم من جدول السكة الحديد…")) }
             is TrainsUiState.Live -> {

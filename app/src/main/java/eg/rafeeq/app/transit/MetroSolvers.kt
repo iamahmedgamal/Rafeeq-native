@@ -10,6 +10,7 @@ data class BrtRoute(val from: String, val to: String, val count: Int, val fare: 
 data class LrtRoute(val networkName: String, val from: String, val to: String, val count: Int, val fare: Int?, val fareConfirmed: Boolean, val minutes: Int, val steps: List<Map<String, Any?>>, val interchangeStations: List<String>, val otherFareUnpublished: Boolean)
 
 class TransitData(val root: Map<String, Any?>) {
+    val evidence = TransitEvidence(root)
     private fun m(k: String): Map<String, Any?> = T.jmap(root[k])
     val metroLines get() = m("METRO_LINES")
     val brtStations: List<String> get() = T.jstrings(m("BRT_ROUTE")["stations"])
@@ -53,7 +54,7 @@ class TransitData(val root: Map<String, Any?>) {
         for (i in 1 until steps.size - 1) if (steps[i].line != steps[i + 1].line) inter.add(Interchange(steps[i].station, steps[i].line, steps[i + 1].line))
         val count = steps.size
         // Inclusive count (boarding + alighting), legacy definition — see MetroFare.
-        val fare = MetroFare.fareForCount(count)
+        val fare = evidence.band(count)?.regular ?: MetroFare.fareForCount(count)
         var run = 0.0
         for (i in 1 until steps.size) run += pace[steps[i].line] ?: 2.2
         val minutes = max(4, jsRound(run) + inter.size * 5)

@@ -929,3 +929,9 @@ app/src/test/java/eg/rafeeq/app/pro/PlanSavingTest.kt  # أرقام «أوفر �
 app/src/main/java/eg/rafeeq/app/profile/ProfileStaticCopy.kt  # سطر الخزنة في سياسة الخصوصية: «لا يمكن استرجاعها لو نسيت الرقم السري» بقى غلط بعد قرار أحمد (٢١ ديسمبر) إن الاسترجاع يبقى موجود — النص بيشرح حساب جوجل بدل ما يوعد بفقدان دائم
 app/src/main/java/eg/rafeeq/app/tutorial/TutorialData.kt  # عنوان درس الخزنة: «مستنداتك على جهازك بس» شيلت «بس» — الكذب في «بس/فقط»، والحقيقة إن المستندات متشفّرة على الجهاز
 app/src/main/java/eg/rafeeq/app/vault/VaultSetup.kt  # ملف جديد: إنشاء القفل بيسجّل الاسترجاع في نفس المكان (قرار أحمد ٢١ ديسمبر) — التسجيل كان بيتنادى في التستات بس، فزرار «نسيت الرقم السري؟» ما كانش بيظهر لحد
+app/src/main/java/eg/rafeeq/trains/TrainsScreens.kt  # جولة الحشو (٣) رجعت سطر «اختار محطة القيام…» في دمج — اتشال تاني والعنوان بس
+app/src/main/java/eg/rafeeq/app/community/ui/CommunityFeedScreen.kt  # جولة الحشو (٣) رجعت سطر «خادم رفيق مش متاح» في دمج 79537364 — اتشال تاني والعنوان بس
+app/src/main/java/eg/rafeeq/app/transit/ui/TripPlannerTab.kt  # الحجز على superjet.com.eg (موقع الشركة)، والمقاعد من superjet-eg.com/api
+app/src/main/java/eg/rafeeq/app/transit/ui/BusScreens.kt  # زرار حجز لوحة مقاعد سوبر جيت على superjet.com.eg زي باقي روابط الحجز
+app/src/main/java/eg/rafeeq/app/transit/bus/SuperJetOwnApi.kt  # BOOKING_SITE اتشال: نطاق الحجز مش نطاق الـAPI — الاستخدامين على DistribusionEndpoints.SUPERJET_BOOKING_SITE
+app/src/main/java/eg/rafeeq/app/transit/liveseats/SuperJetLiveSeats.kt  # ملف مالوش نسخة مختلفة عند ميوز قبل كده: bookingUrl بقى DistribusionEndpoints.SUPERJET_BOOKING_SITE

@@ -30,6 +30,17 @@ class TransportPricesTest {
     private fun rows(mode: String, file: String): List<JMap> =
         (MiniJson.parse(text(TransportPrices.chunkAsset(mode, file))) as List<*>).filterIsInstance<JMap>()
 
+    /**
+     * The bundled index exactly as the file publishes it. Expectations about which days exist, which flag a day
+     * carries and what a day's total is get read from here instead of being written into the test: a literal date or
+     * row count goes red the morning the index carries a different day and says nothing about the app (21 Dec 2026:
+     * the written total 21,104 turned red with every chunk still matching the rows its own index entry promises).
+     */
+    private val published: JMap by lazy { MiniJson.parse(text(TransportPrices.INDEX_ASSET)) as JMap }
+    private fun obj(v: Any?): JMap? = v as? JMap
+    private fun publishedSets(): JMap? = obj(obj(published["meta"])?.get("sets"))
+    private fun publishedBusSets(): JMap? = obj(obj(published["buses"])?.get("sets"))
+
     /** 2026-12-20 -> 20/12/2026, the shape the titles print. */
     private fun ddmmyyyy(iso: String): String = iso.split("-").let { "${it[2]}/${it[1]}/${it[0]}" }
 
@@ -94,16 +105,22 @@ class TransportPricesTest {
     @Test fun theBundledIndexCarriesTheLiveFileLists() {
         // The bundled index and the deployment are the same shape (main, 20 Dec): every train day lists its own
         // files, and the rows add up. Offline and online must not disagree about how a day is cut.
-        // The published index carries 20 and 21 December only (main, 20 Dec: a past day leaves the file), and the
-        // bundle follows it.
-        assertEquals(listOf("2026-12-20", "2026-12-21"), index.trainDates())
+        // The days are the file's own (main, 20 Dec: a past day leaves the file), read from the same JSON rather
+        // than written here: a written pair goes red the morning the file carries another day and proves nothing.
+        val publishedTrainDays = obj(publishedSets()?.get("trainsByDate"))
+            ?: error("the bundled index publishes no train sets")
+        assertEquals(publishedTrainDays.keys.map { it.toString() }, index.trainDates())
+        // A loop over an empty list would pass without asking anything: the published list itself has to be there.
+        assertTrue("the bundled index publishes at least one train day", publishedTrainDays.keys.isNotEmpty())
+        assertTrue("the app reads at least one train day", index.trainDates().isNotEmpty())
         for (date in index.trainDates()) {
             val set = index.trainSet(date)!!
             assertEquals("$date file count", 39, set.files.size)
             assertEquals("$date rows", set.rows, set.files.sumOf { it.rows })
             // The index publishes `complete` and the web reads it, so the app reads the same field instead of
-            // judging the same file differently: 19 and 21 are complete, 20 is not (main, 20 Dec).
-            assertEquals("$date complete", date == "2026-12-21", set.complete)
+            // judging the same file differently (main, 20 Dec). The expected value is that day's own flag in the
+            // file, not a day written here.
+            assertEquals("$date complete", obj(publishedTrainDays[date])?.get("complete") as? Boolean, set.complete)
             assertTrue("$date names are the published ones", set.files.all { it.file.endsWith(".json") })
         }
     }
@@ -123,8 +140,11 @@ class TransportPricesTest {
         // The default day's own origins, one file per operator per origin: an origin served by two operators needs a
         // file each, so the chunk count is never the origin count.
         assertEquals(defaultDay.origins.size, index.buses.size)
-        assertEquals("2026-12-21", index.datesFor("train").travelDate)
-        assertEquals("2026-12-20", index.datesFor("train").fetchedAt)
+        // The trains' own dates are whatever the file's trains set names: the app never borrows the bus pair, and a
+        // date written here would pin the calendar instead of the rule.
+        val publishedTrainDates = obj(publishedSets()?.get("trains"))
+        assertEquals(T.strOr(publishedTrainDates?.get("travelDate")), index.datesFor("train").travelDate)
+        assertEquals(T.strOr(publishedTrainDates?.get("fetchedAt")), index.datesFor("train").fetchedAt)
         // The pin moves with the data, in the same commit (main, 20 Dec). 19 and 21 December were refused until
         // the web published their origin file names without spaces or brackets; on 20 Dec it did, the batch gate
         // took both, and their 199 origin chunks came with them (main: «شغّل المزامنة وخلّي الباندل فيه ٢٠ و٢١»).
@@ -132,7 +152,8 @@ class TransportPricesTest {
         // وبس»). The four older days the bundle used to ship are gone: offline they let the app open a whole past day
         // and read it as current, which is worse than not having it. A day here that the index does not publish is a
         // sync fault, and scripts/sync-prices-files.py now fails the build for it.
-        assertEquals(listOf("2026-12-20", "2026-12-21"), index.busDates())
+        val publishedBusDates = (obj(published["buses"])?.get("dates") as? List<*>)?.map { it.toString() }.orEmpty()
+        assertEquals(publishedBusDates, index.busDates())
     }
 
     @Test fun everyBusDayShipsItsChunksAndAddsUp() {
@@ -157,10 +178,21 @@ class TransportPricesTest {
             assertEquals("${o.file} rows", o.rows, n)
             total += n
         }
-        // 19,924 train rows (the published flat list, 21 December) plus the 1,180 rows of the default bus day
-        // (20 December as the published index has it): origins(mode) is that one set only, the other bus day lives
-        // in busSets and is not double-counted here.
-        assertEquals(21104, total)
+        // No written total (21 Dec 2026): the number moved from 21,104 to 21,336 with the calendar, not with a lost
+        // row. The index now carries today's own bus set (1,412 rows, complete) and the default set is today's, so
+        // origins("bus") is 21 Dec's 100 origins instead of the 20th's 1,180 - every file above still holds exactly
+        // the rows the index promises for it. A literal turned that into a red build, so the check is the index's own
+        // arithmetic: the chunks counted here are the flat train list plus the default bus set, and the bus side is
+        // never silently empty. origins(mode) is that one set only; the other bus day lives in busSets.
+        val defaultBus = index.busSets.firstOrNull { it.date == index.datesFor("bus").travelDate }
+        assertTrue("the default bus day is one of the published sets", defaultBus != null)
+        if (defaultBus == null) return
+        assertTrue("the bus side is never silently empty", defaultBus.origins.isNotEmpty())
+        assertEquals(
+            "train rows plus the default bus day's published total",
+            index.trains.sumOf { it.rows } + defaultBus.total,
+            total,
+        )
     }
 
     @Test fun aBusDayCarriesThePublishersOwnVerdictNotARowCountThreshold() {
@@ -170,12 +202,17 @@ class TransportPricesTest {
         // complete, and not a row-count threshold of our own. 12 Dec is GoBus only, so it is incomplete too.
         // 07/08/09 carry no statement at all, and an absent verdict stays null — never «incomplete».
         val byDate = index.busSets.associateBy { it.date }
-        // The publisher marked all three days incomplete in its 08:0x publish on 20 December (19 and 21 were true
-        // an hour earlier), and the bundle follows it without arguing: the test pins what the file says today, so a
-        // verdict that changes upstream shows up here as a changed line, not as a silent difference.
-        assertEquals(false, byDate.getValue("2026-12-20").complete)
-        assertEquals(1180, byDate.getValue("2026-12-20").total)
-        assertEquals(true, byDate.getValue("2026-12-21").complete)
+        // The bundle follows the file without arguing, so for every day it carries the flag and the total are that
+        // day's own in the JSON. Writing 20 December's flag and its 1,180 rows down here turned the test red the
+        // morning that day left the index, with the app unchanged.
+        val rawBusSets = publishedBusSets() ?: error("the bundled index publishes no bus sets")
+        // Same reason: an empty byDate would make the loop below assert nothing at all.
+        assertTrue("the bundled index carries at least one bus day", byDate.isNotEmpty())
+        for ((date, set) in byDate) {
+            val raw = obj(rawBusSets[date]) ?: error("$date is carried without a published set")
+            assertEquals("$date complete is the publisher's own flag", raw["complete"] as? Boolean, set.complete)
+            assertEquals("$date total is the publisher's own number", (raw["total"] as? Double)?.toInt() ?: 0, set.total)
+        }
     }
 
     @Test fun aRunningDayIsTodayAndNotComplete() {

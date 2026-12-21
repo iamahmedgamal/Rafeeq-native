@@ -3,6 +3,8 @@ package eg.rafeeq.app.sync
 import eg.rafeeq.app.expenses.Json
 import eg.rafeeq.app.storage.KeyValueStore
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -97,5 +99,51 @@ class SyncEngineMergeWriteTest {
 
         assertEquals("a failed read writes nothing", 0, backend.writes)
         assertEquals("the account's document is untouched", keys("theme" to "dark"), backend.stored!!.payload)
+    }
+
+    @Test
+    fun `a new edit does not cancel a batch already uploading`() = runBlocking {
+        val values = java.util.concurrent.ConcurrentHashMap<String, String>()
+        val local = object : KeyValueStore {
+            override fun get(key: String): String? = values[key]
+            override fun set(key: String, value: String) { values[key] = value }
+            override fun remove(key: String) { values.remove(key) }
+            override fun keys(): Set<String> = values.keys.toSet()
+        }
+        val started = CompletableDeferred<Unit>()
+        val release = CompletableDeferred<Unit>()
+        val firstFinished = CompletableDeferred<Unit>()
+        val second = CompletableDeferred<String>()
+        val calls = java.util.concurrent.atomic.AtomicInteger()
+        val backend = object : SyncBackend {
+            override val available = true
+            override val currentUid = "uid-1"
+            override suspend fun download(docId: String, expectedUid: String): SyncEnvelope? = null
+            override suspend fun upload(docId: String, envelope: SyncEnvelope, expectedUid: String): Boolean {
+                if (calls.incrementAndGet() == 1) {
+                    started.complete(Unit)
+                    release.await()
+                    firstFinished.complete(Unit)
+                } else {
+                    check(firstFinished.isCompleted)
+                    second.complete(envelope.payload)
+                }
+                return true
+            }
+        }
+        val engine = SyncEngine(local, backend, null, debounceMs = 0)
+        try {
+            local.set("rfq_lang", "en")
+            engine.noteLocalChange(SyncDocs.SETTINGS, "rfq_lang")
+            withTimeout(5_000L) { started.await() }
+            local.set("rfq_lang", "ar")
+            engine.noteLocalChange(SyncDocs.SETTINGS, "rfq_lang")
+            release.complete(Unit)
+            val payload = withTimeout(5_000L) { second.await() }
+            assertEquals("ar", keysOf(payload)?.get("rfq_lang"))
+            assertEquals(2, calls.get())
+        } finally {
+            engine.stop()
+        }
     }
 }
