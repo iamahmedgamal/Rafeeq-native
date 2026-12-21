@@ -27,6 +27,7 @@ import eg.rafeeq.app.products.ScanFacts
 import eg.rafeeq.app.products.ScanResultLogic
 import eg.rafeeq.app.products.ScanTone
 import eg.rafeeq.app.products.ScanView
+import eg.rafeeq.app.ui.fusion.FusionTokens
 import eg.rafeeq.app.ui.kit.MutedText
 import eg.rafeeq.app.ui.kit.RfButton
 import eg.rafeeq.app.ui.kit.RfButtonSecondary
@@ -174,7 +175,7 @@ private fun VerdictPill(tone: ScanTone) {
     }
     Box(
         Modifier
-            .clip(RoundedCornerShape(8.dp))
+            .clip(RoundedCornerShape(FusionTokens.actionRadius))
             .background(fill)
             .padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.xs),
     ) {
@@ -254,6 +255,9 @@ private fun EvidenceRow(label: String, value: String, muted: Boolean) {
             lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
             fontWeight = if (muted) FontWeight.Normal else FontWeight.SemiBold,
             color = if (muted) p.subtleText else p.onCardText,
+            // A long source URL used to stretch the card and squeeze the row at 390dp.
+            maxLines = 3,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
             modifier = Modifier.weight(0.62f),
         )
     }

@@ -116,7 +116,11 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
     }
     val products = productsState ?: emptyList()
     // نتيجة المسح اللي الشاشة بتعرضها؛ null = مفيش مسح مفتوح.
-    var scanFacts by remember { mutableStateOf<eg.rafeeq.app.products.ScanFacts?>(null) }
+    // rememberSaveable, not remember (21 Dec review): a rotation dropped the result and left `scanning`
+    // true, so the camera reopened on its own with nothing to show.
+    var scanFacts by rememberSaveable(stateSaver = ScanFactsSaver) {
+        mutableStateOf<eg.rafeeq.app.products.ScanFacts?>(null)
+    }
     var query by rememberSaveable { mutableStateOf("") }
     var classification by rememberSaveable { mutableStateOf(ProductLogic.CLASS_ALL) }
     var category by rememberSaveable { mutableStateOf(ProductLogic.CATEGORY_ALL) }
@@ -205,25 +209,28 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
     // below is the one FAB clearance. With the scaffold's ~102dp stacked
     // on it the list ended in a ~198dp void.
     val openFacts = scanFacts
-    if (openFacts != null) {
-        eg.rafeeq.app.products.ui.ScanResultScreen(
-            facts = openFacts,
-            onBack = { scanFacts = null },
-            onScanAgain = { scanFacts = null; scanning = true },
-            onOpenProduct = {
-                val product = products.firstOrNull { it.gtin != null && it.gtin == openFacts.code }
-                scanFacts = null
-                if (product != null) selectedKey = productKey(product)
-            },
-        )
-        return
-    }
     ScreenScaffold(
         ProductsSearchAssistantChrome.tr("دليل المنتجات والبدائل"),
         nav,
         scroll = false,
         bottomClearance = false,
     ) {
+        if (openFacts != null) {
+            // Inside the scaffold, not before it (21 Dec review): returning above it dropped the bottom nav
+            // and left the floating R on its old state, so the button sat over the result.
+            androidx.activity.compose.BackHandler(onBack = { scanFacts = null })
+            eg.rafeeq.app.products.ui.ScanResultScreen(
+                facts = openFacts,
+                onBack = { scanFacts = null },
+                onScanAgain = { scanFacts = null; scanning = true },
+                onOpenProduct = {
+                    val product = products.firstOrNull { it.gtin != null && it.gtin == openFacts.code }
+                    scanFacts = null
+                    if (product != null) selectedKey = productKey(product)
+                },
+            )
+            return@ScreenScaffold
+        }
         if (productsState == null) {
             LoadingState(ProductsSearchAssistantChrome.tr("بنجهّز المنتجات…"))
             return@ScreenScaffold
@@ -886,3 +893,37 @@ private fun ProductSuggestCard(services: AppServices) {
         }
     }
 }
+
+/**
+ * [ScanFacts] across a rotation (21 Dec review). A list saver, because the class is a plain data class and
+ * every field is a String, Boolean or list of String — nothing here needs a Parcelable.
+ */
+private val ScanFactsSaver: androidx.compose.runtime.saveable.Saver<eg.rafeeq.app.products.ScanFacts?, List<Any?>> =
+    androidx.compose.runtime.saveable.listSaver(
+        save = { facts ->
+            if (facts == null) emptyList() else listOf(
+                facts.code, facts.productName, facts.productNameEn, facts.brand, facts.category,
+                facts.listed, facts.source, facts.verifiedAt, facts.verdictBasis, facts.sourceStatus,
+                facts.reason, facts.campaign, facts.campaignSource, facts.alternatives, facts.invalidReason,
+            )
+        },
+        restore = { v ->
+            if (v.isEmpty()) null else eg.rafeeq.app.products.ScanFacts(
+                code = v[0] as String,
+                productName = v[1] as String?,
+                productNameEn = v[2] as String?,
+                brand = v[3] as String?,
+                category = v[4] as String?,
+                listed = v[5] as Boolean?,
+                source = v[6] as String?,
+                verifiedAt = v[7] as String?,
+                verdictBasis = v[8] as String?,
+                sourceStatus = v[9] as String?,
+                reason = v[10] as String?,
+                campaign = v[11] as String?,
+                campaignSource = v[12] as String?,
+                alternatives = (v[13] as? List<*>)?.mapNotNull { it as? String } ?: emptyList(),
+                invalidReason = v[14] as String?,
+            )
+        },
+    )
