@@ -14,9 +14,17 @@ data class ContentOverride(val kind: String, val id: String, val rowId: String?,
     fun strings(key: String): List<String>? = (patch[key] as? List<*>)?.map { it as String }
 }
 
-class AppContent private constructor(private val rows: List<ContentOverride>) {
+class AppContent private constructor(private val rows: List<ContentOverride>, val rejected: Int = 0) {
     fun row(kind: String, id: String, rowId: String? = null): ContentOverride? =
         rows.lastOrNull { it.kind == kind && it.id == id && it.rowId == rowId }
+
+    /**
+     * A document that parsed but had every row refused is a damaged publish, not an empty one: installing it would
+     * replace the last good overrides with nothing, which is worse than refusing the publish. The web refuses to
+     * store exactly this document (appContent.js appContentRefused), and this is that rule on the install path.
+     * An explicitly empty document is a real publication and is not refused.
+     */
+    fun refused(): Boolean = rows.isEmpty() && rejected > 0
 
     companion object {
         val EMPTY = AppContent(emptyList())
@@ -50,66 +58,78 @@ class AppContent private constructor(private val rows: List<ContentOverride>) {
             if ((doc["schemaVersion"] as? Number)?.toDouble() != 1.0) return null
             val input = doc["items"] as? List<*> ?: return null
             if (input.size > 500) return null
-            val result = mutableListOf<ContentOverride>()
+            // One bad row costs that row, not the document. A supported row the validator refuses used to null the
+            // whole document here, so a publish the site accepted (it drops the row on its own, appContent.js
+            // filter(Boolean)) installed nothing on the device and every override vanished without a signal. The
+            // document is still refused whole for the document-level faults above - a schemaVersion that is not 1,
+            // an items that is not a list, more than 500 rows - and never for one row's shape.
+            val rows = ArrayList<ContentOverride>(input.size)
+            var rejected = 0
             for (raw in input) {
-                val item = obj(raw) ?: return null
-                val kind = item["kind"] as? String ?: return null
-                val fields = keys[kind] ?: continue
-                val variant = kind == "variants" || kind == "variantLogistics"
-                val id = (item[if (variant) "serviceId" else "itemId"] as? String)?.takeIf(idPattern::matches) ?: return null
-                val rowId = if (variant || kind == "schoolDocument")
-                    (item[if (variant) "variantId" else "rowId"] as? String)?.takeIf(idPattern::matches) ?: return null else null
-                val url = item["sourceUrl"] as? String ?: return null
-                val uri = runCatching { URI(url) }.getOrNull() ?: return null
-                val host = uri.host?.lowercase() ?: return null
-                if (!uri.scheme.equals("https", true) || uri.userInfo != null) return null
-                val date = item["sourceDate"] as? String ?: return null
-                val parsedDate = runCatching { LocalDate.parse(date) }.getOrNull() ?: return null
-                if (parsedDate.toString() != date || parsedDate > today) return null
-                val patch = obj(item["patch"]) ?: return null
-                if (patch.isEmpty() || !fields.containsAll(patch.keys)) return null
-                val normalized = linkedMapOf<String, Any?>()
-                for ((key, value) in patch) {
-                    normalized[key] = when (key) {
-                        "docs", "steps" -> {
-                            val list = value as? List<*> ?: return null
-                            if (list.isEmpty() || list.size > 20) return null
-                            list.map { clean(it) ?: return null }
-                        }
-                        "fees" -> {
-                            val list = value as? List<*> ?: return null
-                            if (list.isEmpty() || list.size > 12) return null
-                            list.map { rawFee ->
-                                val fee = obj(rawFee) ?: return null
-                                if (fee.keys != setOf("label", "price", "state")) return null
-                                val label = clean(fee["label"]) ?: return null
-                                val price = clean(fee["price"]) ?: return null
-                                val state = fee["state"] as? String ?: return null
-                                if (state !in feeStates) return null
-                                if (state == "current" && (!official(host) || (price != "بدون رسوم" && !pricePattern.matches(price)))) return null
-                                mapOf("label" to label, "price" to price, "state" to state)
-                            }
-                        }
-                        else -> clean(value) ?: return null
-                    }
-                }
-                if (kind == "schoolDocument") {
-                    if (normalized["text"] == null || normalized["classification"] !in setOf("document", "guidance")) return null
-                    if (normalized["classification"] == "guidance" && normalized.containsKey("serviceId")) return null
-                    if (normalized["serviceId"]?.let { !idPattern.matches(it as String) } == true) return null
-                }
-                if (kind == "emergencyNumbers") {
-                    if (!official(host) || !id.matches(Regex("em-[0-9]+"))) return null
-                    val number = id.removePrefix("em-")
-                    if (normalized.values.any { v -> Regex("[0-9]{3,}").findAll(v as String).any { it.value != number } }) return null
-                }
-                if (kind == "metroSubscription") {
-                    if (!official(host) && host != "mobilitycairo.com" && !host.endsWith(".mobilitycairo.com")) return null
-                    if (normalized["price"]?.let { !metroPrice.matches(it as String) } == true) return null
-                }
-                result += ContentOverride(kind, id, rowId, normalized, ContentSource(url, date))
+                val row = override(raw, today)
+                if (row == null) rejected++ else rows += row
             }
-            return AppContent(result)
+            return AppContent(rows, rejected)
+        }
+
+        /** One row, or null when this row does not match the contract. Never affects the other rows. */
+        private fun override(raw: Any?, today: LocalDate): ContentOverride? {
+            val item = obj(raw) ?: return null
+            val kind = item["kind"] as? String ?: return null
+            val fields = keys[kind] ?: return null
+            val variant = kind == "variants" || kind == "variantLogistics"
+            val id = (item[if (variant) "serviceId" else "itemId"] as? String)?.takeIf(idPattern::matches) ?: return null
+            val rowId = if (variant || kind == "schoolDocument")
+                (item[if (variant) "variantId" else "rowId"] as? String)?.takeIf(idPattern::matches) ?: return null else null
+            val url = item["sourceUrl"] as? String ?: return null
+            val uri = runCatching { URI(url) }.getOrNull() ?: return null
+            val host = uri.host?.lowercase() ?: return null
+            if (!uri.scheme.equals("https", true) || uri.userInfo != null) return null
+            val date = item["sourceDate"] as? String ?: return null
+            val parsedDate = runCatching { LocalDate.parse(date) }.getOrNull() ?: return null
+            if (parsedDate.toString() != date || parsedDate > today) return null
+            val patch = obj(item["patch"]) ?: return null
+            if (patch.isEmpty() || !fields.containsAll(patch.keys)) return null
+            val normalized = linkedMapOf<String, Any?>()
+            for ((key, value) in patch) {
+                normalized[key] = when (key) {
+                    "docs", "steps" -> {
+                        val list = value as? List<*> ?: return null
+                        if (list.isEmpty() || list.size > 20) return null
+                        list.map { clean(it) ?: return null }
+                    }
+                    "fees" -> {
+                        val list = value as? List<*> ?: return null
+                        if (list.isEmpty() || list.size > 12) return null
+                        list.map { rawFee ->
+                            val fee = obj(rawFee) ?: return null
+                            if (fee.keys != setOf("label", "price", "state")) return null
+                            val label = clean(fee["label"]) ?: return null
+                            val price = clean(fee["price"]) ?: return null
+                            val state = fee["state"] as? String ?: return null
+                            if (state !in feeStates) return null
+                            if (state == "current" && (!official(host) || (price != "بدون رسوم" && !pricePattern.matches(price)))) return null
+                            mapOf("label" to label, "price" to price, "state" to state)
+                        }
+                    }
+                    else -> clean(value) ?: return null
+                }
+            }
+            if (kind == "schoolDocument") {
+                if (normalized["text"] == null || normalized["classification"] !in setOf("document", "guidance")) return null
+                if (normalized["classification"] == "guidance" && normalized.containsKey("serviceId")) return null
+                if (normalized["serviceId"]?.let { !idPattern.matches(it as String) } == true) return null
+            }
+            if (kind == "emergencyNumbers") {
+                if (!official(host) || !id.matches(Regex("em-[0-9]+"))) return null
+                val number = id.removePrefix("em-")
+                if (normalized.values.any { v -> Regex("[0-9]{3,}").findAll(v as String).any { it.value != number } }) return null
+            }
+            if (kind == "metroSubscription") {
+                if (!official(host) && host != "mobilitycairo.com" && !host.endsWith(".mobilitycairo.com")) return null
+                if (normalized["price"]?.let { !metroPrice.matches(it as String) } == true) return null
+            }
+            return ContentOverride(kind, id, rowId, normalized, ContentSource(url, date))
         }
 
         // Same stable FNV-1a identifiers as web appContent.js and schoolContent.js.

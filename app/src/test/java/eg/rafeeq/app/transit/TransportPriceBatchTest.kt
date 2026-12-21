@@ -208,6 +208,7 @@ class TransportPriceBatchTest {
         val raw = MiniJson.parse(indexText) as JMap
         val rawTrainDays = ((raw["meta"] as? JMap)?.get("sets") as? JMap)?.get("trainsByDate") as? JMap
             ?: error("the bundled index publishes no train sets")
+        assertTrue("the bundled index publishes at least one train day", rawTrainDays.keys.isNotEmpty())
         for (date in rawTrainDays.keys.map { it.toString() }) {
             assertEquals(
                 "$date train flag is the publisher's own",
@@ -217,6 +218,7 @@ class TransportPriceBatchTest {
         }
         val rawBusSets = (raw["buses"] as? JMap)?.get("sets") as? JMap
             ?: error("the bundled index publishes no bus sets")
+        assertTrue("the bundled index carries at least one bus day", index.busDates().isNotEmpty())
         for (date in index.busDates()) {
             assertEquals(
                 "$date bus flag is the publisher's own",

@@ -110,6 +110,9 @@ class TransportPricesTest {
         val publishedTrainDays = obj(publishedSets()?.get("trainsByDate"))
             ?: error("the bundled index publishes no train sets")
         assertEquals(publishedTrainDays.keys.map { it.toString() }, index.trainDates())
+        // A loop over an empty list would pass without asking anything: the published list itself has to be there.
+        assertTrue("the bundled index publishes at least one train day", publishedTrainDays.keys.isNotEmpty())
+        assertTrue("the app reads at least one train day", index.trainDates().isNotEmpty())
         for (date in index.trainDates()) {
             val set = index.trainSet(date)!!
             assertEquals("$date file count", 39, set.files.size)
@@ -203,6 +206,8 @@ class TransportPricesTest {
         // day's own in the JSON. Writing 20 December's flag and its 1,180 rows down here turned the test red the
         // morning that day left the index, with the app unchanged.
         val rawBusSets = publishedBusSets() ?: error("the bundled index publishes no bus sets")
+        // Same reason: an empty byDate would make the loop below assert nothing at all.
+        assertTrue("the bundled index carries at least one bus day", byDate.isNotEmpty())
         for ((date, set) in byDate) {
             val raw = obj(rawBusSets[date]) ?: error("$date is carried without a published set")
             assertEquals("$date complete is the publisher's own flag", raw["complete"] as? Boolean, set.complete)
