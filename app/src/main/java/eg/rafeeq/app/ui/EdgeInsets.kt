@@ -34,10 +34,12 @@ object EdgeClearance {
     /**
      * FAB bottom offset above the navigation-bar inset. The tab bar is
      * ~58dp tall above its own nav padding (3 indicator + 8 + 19 icon +
-     * 4 + ~16 label + 8), so 84 leaves a ~26dp gap over the tab bar at
-     * any nav-bar height — gesture bar, 3-button, or none.
+     * 4 + ~16 label + 8). It was 84 (~26dp gap over the tab bar); Ahmed
+     * lowered it on 21 Dec because the button sat over a card's price chip
+     * in the trains list: 72 leaves a 14dp gap at any nav-bar height —
+     * gesture bar, 3-button, or none.
      */
-    const val FAB_BOTTOM_OFFSET_DP = 84f
+    const val FAB_BOTTOM_OFFSET_DP = 72f
     const val TAB_BAR_HEIGHT_DP = 58f
     const val FAB_GAP_ABOVE_TAB_BAR_DP = FAB_BOTTOM_OFFSET_DP - TAB_BAR_HEIGHT_DP
 
@@ -56,6 +58,14 @@ object EdgeClearance {
      * negative, never below the caller's minimum. Mirrors the formula
      * HomeScreen already uses with HomeModel.HomeLayout.bottomClearance.
      */
+    /**
+     * Bottom padding for a scrolling list that the FAB floats over: the
+     * button's offset plus its touch target plus a breathing gap, so the
+     * last row can be scrolled clear of it instead of sitting under it
+     * (Ahmed, 21 Dec: «المحتوى لازم يقدر يهرب منه»).
+     */
+    const val FAB_CONTENT_CLEARANCE_DP = FAB_BOTTOM_OFFSET_DP + FAB_TOUCH_DP + 24f
+
     fun contentBottomClearanceDp(scaffoldBottomPaddingDp: Float, minDp: Float): Float {
         val needed = FAB_BOTTOM_OFFSET_DP + FAB_TOUCH_DP + 32f
         return (needed - scaffoldBottomPaddingDp.coerceAtLeast(0f)).coerceAtLeast(minDp)
