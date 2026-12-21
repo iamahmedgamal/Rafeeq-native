@@ -91,6 +91,14 @@ internal val TRANSIT_SUBS = TRANSIT_MAIN_SUBS + TRANSIT_SECONDARY_SUBS
     // returns to this grid, instead of a section mounted under the grid. The scaffold's header and the section
     // chips belong to the sections view, so trains renders outside it and every other section keeps the grid.
     if (sub == "trains") {
+        // The trains screen owns its own scroller and publishes its offset, but it no longer sits under the
+        // scaffold that used to say so. Without this the shell keeps whatever range the previous screen left
+        // behind, decides the screen "fits", and the R button disappears from a screen the person is standing on
+        // (main, 21 Dec 2026 — the three design shots had no R at all).
+        androidx.compose.runtime.DisposableEffect(Unit) {
+            eg.rafeeq.app.ui.home.FabScroll.known.value = false
+            onDispose { }
+        }
         androidx.compose.material3.Surface(
             Modifier.fillMaxSize(),
             color = androidx.compose.material3.MaterialTheme.colorScheme.background,
