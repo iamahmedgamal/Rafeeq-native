@@ -201,7 +201,7 @@ class TrainTrackingService : Service() {
         val manager = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
         manager.createNotificationChannel(
             NotificationChannel(CHANNEL_TRIP, NotificationsChrome.trIn(this, "تتبّع الرحلات"), NotificationManager.IMPORTANCE_LOW).apply {
-                description = NotificationsChrome.trIn(this, "تنبيهات اقتراب المحطات أثناء رحلة قطار تتتبعها")
+                description = NotificationsChrome.trIn(this@TrainTrackingService, "تنبيهات اقتراب المحطات أثناء رحلة قطار تتتبعها")
             },
         )
     }
