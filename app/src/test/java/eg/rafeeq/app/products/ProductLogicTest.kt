@@ -28,6 +28,39 @@ class ProductLogicTest {
         alternatives = alternatives,
     )
 
+    @Test fun aPublishedVerdictOverridesTheRowAndLeavesEverythingElseAlone() {
+        // The verdict pack is the one part of the catalogue that changes without a build (Ahmed, 21 Dec). It is
+        // applied by gtin over the merged rows: the row keeps its name, brand and category, and only the fields the
+        // pack actually carries move. A pack row that names nothing changes nothing.
+        val rows = listOf(
+            product(gtin = "111", classification = "listed"),
+            product(gtin = "222", classification = "reviewed"),
+            product(gtin = null, classification = "listed"),
+        )
+        val out = ProductLogic.applyVerdicts(
+            rows,
+            mapOf(
+                "111" to ProductLogic.VerdictPatch(
+                    verdict = "no", classification = "reviewed",
+                    basis = "decision", source = "https://example.org/row", verifiedAt = "2026-12-21",
+                ),
+                "222" to ProductLogic.VerdictPatch(),
+            ),
+        )
+        assertEquals(3, out.size)
+        assertEquals("no", out[0].verdict)
+        assertEquals("reviewed", out[0].classification)
+        assertEquals("https://example.org/row", out[0].source)
+        assertEquals("2026-12-21", out[0].verifiedAt)
+        assertEquals("كوكاكولا 330 مل", out[0].name)
+        // A patch with no fields, and a row with no gtin, come back exactly as they were.
+        assertEquals("no", out[1].verdict)
+        assertEquals("reviewed", out[1].classification)
+        assertEquals("yes", out[2].verdict)
+        // An empty pack is not a reason to rebuild the list.
+        assertEquals(rows, ProductLogic.applyVerdicts(rows, emptyMap()))
+    }
+
     @Test fun searchMatchesNameAliasBrandAndBarcode() {
         val coke = product()
         assertTrue(ProductLogic.matchesQuery(coke, "كوكاكولا"))

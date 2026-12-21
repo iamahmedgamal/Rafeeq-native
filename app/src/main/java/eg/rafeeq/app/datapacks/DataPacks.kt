@@ -57,6 +57,10 @@ object DataPacks {
         // v2: the verdict file is now the generated union (6,670 rows, three states) instead of the 375-row
         // seed, so a dashboard diff installed against v1 must not shadow it.
         Pack("products", "data/products.json", bundledVersion = 2),
+        // Verdicts only, keyed by gtin: the one part of the catalogue that changes daily. Ahmed (21 Dec): a verdict
+        // edited on the dashboard must reach the app without a build — «نعدّل من الداشبورد وما نعطّلش اللانش». No
+        // bundled asset: the merged catalogue is the floor, and an absent pack leaves every row exactly as it is.
+        Pack("productVerdicts", null),
         // transitData ships in res/raw (a build-specific id, not an asset path), so this row carries no bundled
         // asset: a dashboard publish installs as a document and the loader falls back to res/raw when none has.
         Pack("transitData", null),
@@ -87,7 +91,7 @@ object DataPacks {
         // profileAssets and customAvatars were named here and are NOT in the live manifest (checked 19 Dec:
         // appContent, prayerCard, brandReference, services, cardTemplates, transitData), so the app was waiting for
         // two publishes that never come while dropping the two that do. They are out of the set.
-        "services", "transitData", "officesData", "appContent",
+        "services", "transitData", "officesData", "appContent", "productVerdicts",
     )
 
     // Server contract (server/_packs.js VERSION): 16–64 hex chars; published

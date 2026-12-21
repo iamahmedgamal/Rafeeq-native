@@ -79,6 +79,9 @@ object ProductCatalog {
      * dashboard diff could never reach the screen.
      */
     const val PACK_ID = "products"
+
+    /** The verdict-only pack (see DataPacks.REGISTRY): applied over the merged catalogue by gtin. */
+    const val VERDICT_PACK_ID = "productVerdicts"
     const val ASSET = "data/products.json"
 
     /**
@@ -108,6 +111,14 @@ object ProductCatalog {
         }
     }
 
+    /**
+     * Verdicts published from the dashboard, applied over the merged catalogue by gtin.
+     *
+     * The catalogue itself (2 MB of rows) stays a build asset: it is not what changes daily. The verdict is, and a
+     * verdict edited on the dashboard has to reach the app without a build (Ahmed, 21 Dec: «نعدّل من الداشبورد وما
+     * نعطّلش اللانش»). The pack carries verdicts only — gtin plus the fields a verdict is made of — so an absent or
+     * unreadable pack leaves every row exactly as the merged catalogue had it.
+     */
     private fun loadFresh(context: Context): List<Product> = runCatching {
         val text = eg.rafeeq.app.datapacks.DataPacks.readText(context, PACK_ID)
             ?: context.assets.open(ASSET).bufferedReader(Charsets.UTF_8).use { it.readText() }
@@ -118,8 +129,46 @@ object ProductCatalog {
             }.getOrNull()
             if (json == null) emptyList() else runCatching { parse(json) }.getOrDefault(emptyList())
         }
-        if (catalog.isEmpty()) seed else ProductMerge.merge(seed, catalog)
+        val merged = if (catalog.isEmpty()) seed else ProductMerge.merge(seed, catalog)
+        ProductLogic.applyVerdicts(merged, parseVerdicts(verdictPackText(context)))
     }.getOrDefault(emptyList())
+
+    /** The installed verdict pack, or null when the dashboard never published one. */
+    private fun verdictPackText(context: Context): String? = runCatching {
+        eg.rafeeq.app.datapacks.DataPacks.readInstalledText(context, VERDICT_PACK_ID)
+    }.getOrNull()
+
+    /**
+     * Rows of the verdict pack, keyed by gtin. Both on-disk shapes are accepted (a bare array, or the document
+     * envelope `{"items":[...]}`), a row without a gtin is skipped, and an unknown field is ignored — the pack is
+     * published by the dashboard, so the reader stays strict about the key it matches on and tolerant about the rest.
+     */
+    fun parseVerdicts(text: String?): Map<String, ProductLogic.VerdictPatch> {
+        if (text.isNullOrBlank()) return emptyMap()
+        return runCatching {
+            val body = text.trimStart()
+            val items = if (body.startsWith("[")) JSONArray(body) else {
+                JSONObject(body).optJSONArray("items") ?: JSONArray()
+            }
+            buildMap {
+                for (i in 0 until items.length()) {
+                    val row = items.optJSONObject(i) ?: continue
+                    val gtin = row.str("gtin")?.let(::latinDigits) ?: continue
+                    put(
+                        gtin,
+                        ProductLogic.VerdictPatch(
+                            verdict = row.str("verdict"),
+                            classification = row.str("classification"),
+                            basis = row.str("verdictBasis") ?: row.str("basis"),
+                            source = row.str("source"),
+                            reason = row.str("reason")?.let(::latinDigits),
+                            verifiedAt = row.str("verifiedAt"),
+                        ),
+                    )
+                }
+            }
+        }.getOrDefault(emptyMap())
+    }
 
     fun parse(text: String): List<Product> {
         // Two on-disk shapes, same rows: the data-pack envelope
@@ -198,6 +247,39 @@ object ProductCatalog {
 
 /** Pure directory logic — unit-tested without Android or org.json. */
 object ProductLogic {
+
+    /**
+     * One verdict as the dashboard publishes it. Every field is optional: the pack overrides only what it carries,
+     * so a row that names just a verdict keeps the catalogue's own basis and source rather than losing them.
+     */
+    data class VerdictPatch(
+        val verdict: String? = null,
+        val classification: String? = null,
+        val basis: String? = null,
+        val source: String? = null,
+        val reason: String? = null,
+        val verifiedAt: String? = null,
+    )
+
+    /**
+     * Applies published verdicts over the catalogue by gtin. Rows with no gtin, and rows the pack does not name,
+     * come back untouched — a verdict pack can change what a row says, never whether the row exists.
+     */
+    fun applyVerdicts(rows: List<Product>, patches: Map<String, VerdictPatch>): List<Product> {
+        if (patches.isEmpty()) return rows
+        return rows.map { row ->
+            val key = row.gtin?.trim()?.takeIf { it.isNotEmpty() } ?: return@map row
+            val patch = patches[key] ?: return@map row
+            row.copy(
+                verdict = patch.verdict ?: row.verdict,
+                classification = patch.classification ?: row.classification,
+                verdictBasis = patch.basis ?: row.verdictBasis,
+                source = patch.source ?: row.source,
+                reason = patch.reason ?: row.reason,
+                verifiedAt = patch.verifiedAt ?: row.verifiedAt,
+            )
+        }
+    }
 
     const val CLASS_ALL = "all"
     const val CLASS_LISTED = "listed"
