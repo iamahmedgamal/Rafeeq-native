@@ -259,7 +259,13 @@ object ProductLogic {
         // field (6223001062769 · 6223950644269 · 6224000738402 · 6225000128309, 21 Dec), and one brand field holds
         // a barcode too — none of them may reach the screen as a product name. A supplier's item number is not a
         // name either: «3316993OH» sat in the name field of 6221007038290 and read as the product (review, 21 Dec).
-        if (name.isNotEmpty() && !isCodeLike(name)) return name
+        if (name.isNotEmpty() && !isCodeLike(name)) {
+            // One brand, one spelling: the catalogue carries «Abu auf» in the name and «Abu Auf» in the brand, and
+            // the row printed both spellings on the same row (21 Dec screenshot). When the two are the same word,
+            // the brand field keeps the brand's own capitalisation.
+            val brand = (product.brand ?: "").trim()
+            return if (brand.isNotEmpty() && name.equals(brand, ignoreCase = true)) brand else name
+        }
         val brand = (product.brand ?: "").trim()
         val usableBrand = brand.isNotEmpty() && !isCodeLike(brand)
         return if (usableBrand) "منتج بدون اسم — " + brand else "منتج بدون اسم"

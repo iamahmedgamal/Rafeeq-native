@@ -458,7 +458,7 @@ private fun ChipScrollRow(state: LazyListState, content: LazyListScope.() -> Uni
         horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
         verticalAlignment = Alignment.CenterVertically,
         // Muse (21 Dec): the end of the row fades instead of cutting a chip mid-word.
-        modifier = Modifier.fadeHorizontalEdges(),
+        modifier = Modifier.fadeHorizontalEdges(state),
         content = content,
     )
 }

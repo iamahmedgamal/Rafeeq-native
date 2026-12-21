@@ -115,11 +115,16 @@ import eg.rafeeq.app.i18n.LanesChrome
  * Fade the ends of a horizontally scrolling row instead of cutting a chip at the screen edge (Muse, 21 Dec: «تلاشي عند
  * الحرف»). A chip clipped mid-word reads as a broken word; the same chip fading out reads as "there is more here".
  */
-fun Modifier.fadeHorizontalEdges(width: androidx.compose.ui.unit.Dp = 24.dp): Modifier = this.drawWithContent {
+fun Modifier.fadeHorizontalEdges(state: androidx.compose.foundation.lazy.LazyListState, width: androidx.compose.ui.unit.Dp = 24.dp): Modifier = this.drawWithContent {
     drawContent()
     val edge = width.toPx()
     if (edge <= 0f || size.width <= edge * 2) return@drawWithContent
-    drawRect(
+    // Only the side that has something behind it fades: at the start of the list the first chip must not be dimmed,
+    // and at the end the last one must not be. (21 Dec: the first version faded both edges always, so «الكل» carried
+    // a dark band at rest.)
+    val atStart = state.firstVisibleItemIndex == 0 && state.firstVisibleItemScrollOffset == 0
+    val atEnd = !state.canScrollForward
+    if (!atStart) drawRect(
         brush = androidx.compose.ui.graphics.Brush.horizontalGradient(
             0f to androidx.compose.ui.graphics.Color.Transparent,
             1f to androidx.compose.ui.graphics.Color.Black,
@@ -128,7 +133,7 @@ fun Modifier.fadeHorizontalEdges(width: androidx.compose.ui.unit.Dp = 24.dp): Mo
         size = androidx.compose.ui.geometry.Size(edge, size.height),
         blendMode = androidx.compose.ui.graphics.BlendMode.DstOut,
     )
-    drawRect(
+    if (!atEnd) drawRect(
         brush = androidx.compose.ui.graphics.Brush.horizontalGradient(
             0f to androidx.compose.ui.graphics.Color.Black,
             1f to androidx.compose.ui.graphics.Color.Transparent,

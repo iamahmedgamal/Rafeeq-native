@@ -37,6 +37,11 @@ class ProductTitleTest {
         assertEquals("منتج بدون اسم", ProductLogic.productTitle(product("", brand = "  ")))
     }
 
+    @Test fun theBrandKeepsItsOwnCapitalisation() {
+        // «Abu auf» in the name, «Abu Auf» in the brand: the row printed both spellings on one row.
+        assertEquals("Abu Auf", ProductLogic.productTitle(product("Abu auf", brand = "Abu Auf")))
+    }
+
     @Test fun aBarcodeInTheNameFieldIsNeverTheTitle() {
         // The four pack rows with no published name carry their own barcode in `name`.
         for (code in listOf("6223001062769", "6223950644269", "6224000738402", "6225000128309")) {
