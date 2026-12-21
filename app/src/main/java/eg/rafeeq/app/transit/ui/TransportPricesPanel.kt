@@ -93,8 +93,9 @@ fun TransportPricesPanel(
     Border {
         Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 10.dp)) {
             // The title is dated by this kind's own set: the kept scalar pair is the first BUS set, so the trains
-            // panel must never be labelled with it.
-            RfDisclosure(TransportPrices.title(kind, index.datesFor(kind).travelDate), initiallyOpen = initiallyOpen) {
+            // panel must never be labelled with it. `panelDatesFor` is that set, and for trains it prefers today when
+            // the index publishes today complete — otherwise the two panels in one app showed two travel days.
+            RfDisclosure(TransportPrices.title(kind, index.panelDatesFor(kind).travelDate), initiallyOpen = initiallyOpen) {
                 TransportPricesBody(kind, index, src, initialFrom, initialTo, initialBusDate, asyncRows = source == null)
             }
         }
@@ -181,7 +182,7 @@ fun TransportPricesView(
         // Item 13 (2026-12-09): no source links on this panel — sources live only in «مصادر المعلومات».
         // The sample note (freshness warning) stays.
         // Dated by this kind's own set, so a set read across two days prints its range, never one day.
-        Amber(TransportPrices.sampleNote(kind, index.datesFor(kind)))
+        Amber(TransportPrices.sampleNote(kind, index.panelDatesFor(kind)))
         // The bus day picker. Null (nothing picked) is the first set; trains carry one set, so they get no picker.
         val busDates = index.busDates()
         if (mode == "bus" && busDates.size > 1) {
