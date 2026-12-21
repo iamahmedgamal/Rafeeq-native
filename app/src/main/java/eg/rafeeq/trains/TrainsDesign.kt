@@ -733,12 +733,18 @@ fun StationsTimeline(stops: List<TrainStop>?, loading: Boolean) {
                             fontSize = 12.sp, lineHeight = 17.sp, fontWeight = FontWeight.Bold, color = p.onCard,
                             maxLines = 2, overflow = TextOverflow.Ellipsis,
                         )
+                        // First station: departure only. Last station: arrival only. In between: both. A terminus
+                        // has no other side, and printing it twice was a dead line on every trip (Muse, 21 Dec).
                         Row(
                             Modifier.padding(top = 3.dp),
                             horizontalArrangement = Arrangement.spacedBy(14.dp),
                         ) {
-                            StopTimeGroup(TransitServicesChrome.tr("وصول"), stop.arriveIso?.let { ltr(designTime(it)) })
-                            StopTimeGroup(TransitServicesChrome.tr("قيام"), stop.departIso?.let { ltr(designTime(it)) })
+                            if (!first || last) {
+                                StopTimeGroup(TransitServicesChrome.tr("وصول"), stop.arriveIso?.let { ltr(designTime(it)) })
+                            }
+                            if (!last || first) {
+                                StopTimeGroup(TransitServicesChrome.tr("قيام"), stop.departIso?.let { ltr(designTime(it)) })
+                            }
                         }
                         if (stop.standMin > 0) {
                             Text(
@@ -883,6 +889,10 @@ fun DesignFilterSheet(
     afterMinutes: Int?,
     availableOnly: Boolean,
     sort: TrainSort,
+    // A sort the board cannot honour is not offered: «الأرخص» with no fare anywhere and «الأسرع» with no
+    // duration anywhere are promises the data cannot keep (Muse, 21 Dec).
+    canSortByPrice: Boolean,
+    canSortBySpeed: Boolean,
     onDayPart: (DayPart?) -> Unit,
     onAfter: (Int?) -> Unit,
     onAvailable: (Boolean) -> Unit,
@@ -978,11 +988,15 @@ fun DesignFilterSheet(
                 SheetChip(TransitServicesChrome.tr("الأقرب في المغادرة"), sort == TrainSort.NEAREST, Modifier.weight(1f)) {
                     onSort(TrainSort.NEAREST)
                 }
-                SheetChip(TransitServicesChrome.tr("الأسرع"), sort == TrainSort.FASTEST, Modifier.weight(1f)) {
-                    onSort(TrainSort.FASTEST)
+                if (canSortBySpeed) {
+                    SheetChip(TransitServicesChrome.tr("الأسرع"), sort == TrainSort.FASTEST, Modifier.weight(1f)) {
+                        onSort(TrainSort.FASTEST)
+                    }
                 }
-                SheetChip(TransitServicesChrome.tr("الأرخص"), sort == TrainSort.CHEAPEST, Modifier.weight(1f)) {
-                    onSort(TrainSort.CHEAPEST)
+                if (canSortByPrice) {
+                    SheetChip(TransitServicesChrome.tr("الأرخص"), sort == TrainSort.CHEAPEST, Modifier.weight(1f)) {
+                        onSort(TrainSort.CHEAPEST)
+                    }
                 }
             }
             Spacer(Modifier.height(11.dp))

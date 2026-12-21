@@ -2889,6 +2889,27 @@ dump
 tap "فلترة" || log "design: مفيش شيب «فلترة»"
 sleep 8
 probe 73-trains-design-filter 'اعرض الرحلات|المتاح بس' 40 || log "PROBE FAILED 73-trains-design-filter: شيت الفلترة مافتحش"
+# 74: يوم لسه بيتباع — كارت فيه سعر ومقاعد (مش «في الجدول بس»)
+adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 5
+dump
+tap "بكرة" || log "design: مفيش شيب «بكرة»"
+sleep 25
+probe 74-trains-design-sale 'ج\.م|مقعد متاح|في الجدول بس|مفيش قطار' 60 || log "PROBE FAILED 74-trains-design-sale: مفيش كارت بسعر"
+# 75: نفس الشاشة في الوضع الفاتح
+set_lang light ar
+sleep 8
+clear_overlays || true
+navtab transit >/dev/null 2>&1 || log "design: تاب مواصلات مش اتفتح (فاتح)"
+clear_overlays || true
+sleep 45
+dump
+tap "القطارات" || log "design: مفيش شيب «القطارات» (فاتح)"
+sleep 20
+dump
+tap "اعرض القطارات" "اعرض" || log "design: مفيش «اعرض القطارات» (فاتح)"
+sleep 20
+probe 75-trains-design-light 'قطار [0-9]|مفيش قطار|في الجدول بس' 60 || log "PROBE FAILED 75-trains-design-light: شاشة القطارات الفاتحة ماجاتش"
+set_lang dark ar
 log "design done"
 }
 

@@ -310,7 +310,17 @@ fun TrainsScreen(
 
     val afterMinutes = after.takeIf { it >= 0 }
     val dayPart = DAY_PARTS.firstOrNull { it.key == dayPartKey }
-    val sortMode = runCatching { TrainSort.valueOf(sortName) }.getOrDefault(TrainSort.NEAREST)
+    val liveBoard = (state as? TrainsUiState.Live)?.board
+    // What the board can actually be sorted by: the sort row offers only these, and a sort that stops being
+    // supported falls back to the one that always is (Muse, 21 Dec).
+    val liveBoardHasFares = liveBoard?.let { b -> (b.onSale + b.timetableOnly).any { tr -> tr.classes.any { it.fareEgp != null } } } == true
+    val liveBoardHasDurations = liveBoard?.let { b -> (b.onSale + b.timetableOnly).any { it.durationMin > 0 } } == true
+    val wantedSort = runCatching { TrainSort.valueOf(sortName) }.getOrDefault(TrainSort.NEAREST)
+    val sortMode = when {
+        wantedSort == TrainSort.CHEAPEST && !liveBoardHasFares -> TrainSort.NEAREST
+        wantedSort == TrainSort.FASTEST && !liveBoardHasDurations -> TrainSort.NEAREST
+        else -> wantedSort
+    }
     val filterCount = TrainsDesignLogic.activeFilters(dayPart, afterMinutes, availableOnly)
     val dayLabel = when (TrainsDesignLogic.dayOffset(date, today)) {
         0 -> TransitServicesChrome.tr("النهاردة")
@@ -329,6 +339,8 @@ fun TrainsScreen(
             afterMinutes = afterMinutes,
             availableOnly = availableOnly,
             sort = sortMode,
+            canSortByPrice = liveBoardHasFares,
+            canSortBySpeed = liveBoardHasDurations,
             onDayPart = { dayPartKey = it?.key ?: "" },
             onAfter = { after = it ?: -1 },
             onAvailable = { viewModel.setAvailableOnly(it) },
@@ -385,7 +397,6 @@ fun TrainsScreen(
         )
     }
 
-    val liveBoard = (state as? TrainsUiState.Live)?.board
     val openTrain = liveBoard?.let { b ->
         (b.onSale + b.timetableOnly).firstOrNull { "${it.number}|${it.departIso}" == stationsKey }
     }
