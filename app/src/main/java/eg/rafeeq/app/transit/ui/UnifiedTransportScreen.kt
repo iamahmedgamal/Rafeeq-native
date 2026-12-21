@@ -150,6 +150,10 @@ private class UnifiedScreenRequest(
 @Composable
 fun UnifiedTransportScreen(
     modifier: Modifier = Modifier,
+    // الاختيار اللي جاي من مخطط الرحلة (أحمد، ٢١ ديسمبر ٢٠٢٦): نقطة بداية للنموذج، مش بحث تلقائي.
+    initialFrom: String = "",
+    initialTo: String = "",
+    initialDate: java.time.LocalDate? = null,
 ) {
     val engine = remember { UnifiedTransportEngine() }
 
@@ -161,6 +165,9 @@ fun UnifiedTransportScreen(
 
     UnifiedTransportScreen(
         engine = engine,
+        initialFrom = initialFrom,
+        initialTo = initialTo,
+        initialDate = initialDate,
         modifier = modifier,
     )
 }
@@ -175,6 +182,9 @@ fun UnifiedTransportScreen(
 fun UnifiedTransportScreen(
     engine: UnifiedTransportEngine,
     modifier: Modifier = Modifier,
+    initialFrom: String = "",
+    initialTo: String = "",
+    initialDate: java.time.LocalDate? = null,
 ) {
     CompositionLocalProvider(
         LocalLayoutDirection provides LayoutDirection.Rtl,
@@ -182,6 +192,9 @@ fun UnifiedTransportScreen(
         UnifiedTransportContent(
             engine = engine,
             modifier = modifier,
+            initialFrom = initialFrom,
+            initialTo = initialTo,
+            initialDate = initialDate,
         )
     }
 }
@@ -191,15 +204,18 @@ fun UnifiedTransportScreen(
 private fun UnifiedTransportContent(
     engine: UnifiedTransportEngine,
     modifier: Modifier = Modifier,
+    initialFrom: String = "",
+    initialTo: String = "",
+    initialDate: java.time.LocalDate? = null,
 ) {
     val p = LocalRafeeq.current
 
     var fromText by rememberSaveable {
-        mutableStateOf("")
+        mutableStateOf(initialFrom)
     }
 
     var toText by rememberSaveable {
-        mutableStateOf("")
+        mutableStateOf(initialTo)
     }
 
     var fromIsStop by rememberSaveable {
@@ -212,7 +228,7 @@ private fun UnifiedTransportContent(
 
     var dateIso by rememberSaveable {
         mutableStateOf(
-            LocalDate.now(CAIRO_ZONE).toString(),
+            (initialDate ?: LocalDate.now(CAIRO_ZONE)).toString(),
         )
     }
 
