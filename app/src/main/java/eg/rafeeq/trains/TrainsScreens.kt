@@ -1072,7 +1072,11 @@ fun FilterChips(
     // first, then «المتاح بس», then the departure-time chip when a time is set. The label is the card's own class
     // name (answer 6), so a chip can never name a class the card does not, and the row scrolls sideways instead
     // of wrapping — a second filter line pushed the first result down.
-    LazyRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
+    LazyRow(
+        horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
+        // Muse (21 Dec): a chip cut at the screen edge reads as a broken word — fade the ends instead.
+        modifier = eg.rafeeq.app.ui.kit.fadeHorizontalEdges(),
+    ) {
         if (classes.size > 1) {
             item { RfChip(text = TransitServicesChrome.tr("الكل"), selected = selectedClass.isEmpty(), onClick = { onSelectClass("") }) }
             items(classes, key = { it }) { code ->

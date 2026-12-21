@@ -21,6 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Brush
@@ -110,6 +111,35 @@ import eg.rafeeq.app.i18n.LanesChrome
  * Secondary action: same height as [RfButton] but quiet - a line and the ink, no fill. Legacy uses this for the
  * controls beside a primary one (السابقة and التالية beside تشغيل), so the primary reads as the one to press.
  */
+/**
+ * Fade the ends of a horizontally scrolling row instead of cutting a chip at the screen edge (Muse, 21 Dec: «تلاشي عند
+ * الحرف»). A chip clipped mid-word reads as a broken word; the same chip fading out reads as "there is more here".
+ */
+fun Modifier.fadeHorizontalEdges(width: androidx.compose.ui.unit.Dp = 24.dp): Modifier = this.drawWithContent {
+    drawContent()
+    val edge = width.toPx()
+    if (edge <= 0f || size.width <= edge * 2) return@drawWithContent
+    drawRect(
+        brush = androidx.compose.ui.graphics.Brush.horizontalGradient(
+            0f to androidx.compose.ui.graphics.Color.Transparent,
+            1f to androidx.compose.ui.graphics.Color.Black,
+            startX = 0f, endX = edge,
+        ),
+        size = androidx.compose.ui.geometry.Size(edge, size.height),
+        blendMode = androidx.compose.ui.graphics.BlendMode.DstOut,
+    )
+    drawRect(
+        brush = androidx.compose.ui.graphics.Brush.horizontalGradient(
+            0f to androidx.compose.ui.graphics.Color.Black,
+            1f to androidx.compose.ui.graphics.Color.Transparent,
+            startX = size.width - edge, endX = size.width,
+        ),
+        size = androidx.compose.ui.geometry.Size(edge, size.height),
+        topLeft = androidx.compose.ui.geometry.Offset(size.width - edge, 0f),
+        blendMode = androidx.compose.ui.graphics.BlendMode.DstOut,
+    )
+}
+
 /** Tertiary action: the ink and nothing else. Used where a second full button would compete with the primary one. */
 @Composable fun RfTextAction(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
     val p = LocalRafeeq.current

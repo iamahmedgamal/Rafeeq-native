@@ -456,6 +456,8 @@ private fun ChipScrollRow(state: LazyListState, content: LazyListScope.() -> Uni
         contentPadding = PaddingValues(start = RafeeqSpacing.xs, end = RafeeqSpacing.lg),
         horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
         verticalAlignment = Alignment.CenterVertically,
+        // Muse (21 Dec): the end of the row fades instead of cutting a chip mid-word.
+        modifier = eg.rafeeq.app.ui.kit.fadeHorizontalEdges(),
         content = content,
     )
 }
