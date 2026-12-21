@@ -1674,6 +1674,7 @@ object TransitServicesChrome {
         "قطار {no} · {route}" to "Train {no} · {route}",
         "{n} محطة · طول المسار {km} كم · يومياً 6 ص – 12 م (كل 5–10 د)" to "{n} stations · route length {km} km · daily 6 AM – 12 PM (every 5–10 min)",
         "التذكرة: {fare}" to "Ticket: {fare}",
+        "التذكرة: {fare} ج.م" to "Ticket: {fare} EGP",
         "الانطلاق: {time}" to "Departure: {time}",
         "العودة: {time}" to "Return: {time}",
         "المدة: {duration}" to "Duration: {duration}",
