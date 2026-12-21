@@ -33,6 +33,18 @@ class ProductTitleTest {
         assertEquals("منتج بدون اسم", ProductLogic.productTitle(product("", brand = "  ")))
     }
 
+    @Test fun aBarcodeInTheNameFieldIsNeverTheTitle() {
+        // The four pack rows with no published name carry their own barcode in `name`.
+        for (code in listOf("6223001062769", "6223950644269", "6224000738402", "6225000128309")) {
+            assertEquals("منتج بدون اسم", ProductLogic.productTitle(product(code, brand = "")))
+        }
+    }
+
+    @Test fun aBarcodeInTheBrandFieldIsNotABrand() {
+        // 6225000128309 stores its own barcode as the brand as well.
+        assertEquals("منتج بدون اسم", ProductLogic.productTitle(product("6225000128309", brand = "6225000128309")))
+    }
+
     @Test fun arabicIndicDigitsInTheNameStillComeOutLatin() {
         assertEquals("كوكاكولا ٣٣٠".let { "كوكاكولا 330" }, ProductLogic.productTitle(product("كوكاكولا ٣٣٠")))
     }

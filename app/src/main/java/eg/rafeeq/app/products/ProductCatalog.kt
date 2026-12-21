@@ -255,9 +255,13 @@ object ProductLogic {
      */
     fun productTitle(product: Product): String {
         val name = displayName(product.name).trim()
-        if (name.isNotEmpty()) return name
+        // A bare number is not a name (Ahmed, 6 Dec). Four barcodes in the pack carry their own code in the name
+        // field (6223001062769 · 6223950644269 · 6224000738402 · 6225000128309, 21 Dec), and one brand field holds
+        // a barcode too — none of them may reach the screen as a product name.
+        if (name.isNotEmpty() && !name.all { it in '0'..'9' }) return name
         val brand = (product.brand ?: "").trim()
-        return if (brand.isEmpty()) "منتج بدون اسم" else "منتج بدون اسم — " + brand
+        val usableBrand = brand.isNotEmpty() && !brand.all { it in '0'..'9' }
+        return if (usableBrand) "منتج بدون اسم — " + brand else "منتج بدون اسم"
     }
 
     /** Display name with Western digits (the digits rule: Arabic-Indic only in the Mushaf). */
