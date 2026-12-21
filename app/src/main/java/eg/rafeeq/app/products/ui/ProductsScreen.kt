@@ -2,6 +2,7 @@
 package eg.rafeeq.app.products.ui
 
 import eg.rafeeq.app.i18n.ProductsSearchAssistantChrome
+import eg.rafeeq.app.products.ProductSheetLogic
 import eg.rafeeq.app.ui.theme.mutedText
 
 import androidx.compose.foundation.background
@@ -217,7 +218,12 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
         )
         return
     }
-    ScreenScaffold(ProductsSearchAssistantChrome.tr("دليل المنتجات"), nav, scroll = false, bottomClearance = false) {
+    ScreenScaffold(
+        ProductsSearchAssistantChrome.tr("دليل المنتجات والبدائل"),
+        nav,
+        scroll = false,
+        bottomClearance = false,
+    ) {
         if (productsState == null) {
             LoadingState(ProductsSearchAssistantChrome.tr("بنجهّز المنتجات…"))
             return@ScreenScaffold
@@ -271,42 +277,107 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
                 val reviewedCount = ProductLogic.countFor(countBase, ProductLogic.CLASS_REVIEWED)
                 val remainderCount = ProductLogic.countFor(countBase, CLASS_UNCLASSIFIED)
                 Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
+                    OutlinedTextField(
+                        value = query,
+                        onValueChange = {
+                            query = it
+                            if (lookupNote != null || unknownCode != null) {
+                                lookupNote = null
+                                unknownCode = null
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        placeholder = {
+                            Text(
+                                ProductsSearchAssistantChrome.tr(
+                                    "دوّر باسم المنتج أو العلامة التجارية"
+                                ),
+                                fontSize = RafeeqType.body,
+                                lineHeight = RafeeqType.lineHeight(
+                                    RafeeqType.body
+                                ),
+                                maxLines = 1,
+                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                            )
+                        },
+                        leadingIcon = {
+                            Icon(
+                                painterResource(R.drawable.lucide_search),
+                                contentDescription = null,
+                            )
+                        },
+                        trailingIcon = if (query.isNotEmpty()) {
+                            {
+                                androidx.compose.material3.TextButton(
+                                    onClick = {
+                                        query = ""
+                                        lookupNote = null
+                                        unknownCode = null
+                                    },
+                                ) {
+                                    Text(
+                                        ProductsSearchAssistantChrome.tr("مسح"),
+                                        fontSize = RafeeqType.caption,
+                                        lineHeight = RafeeqType.lineHeight(
+                                            RafeeqType.caption
+                                        ),
+                                        fontWeight = FontWeight.Bold,
+                                        color = LocalRafeeq.current.brandText,
+                                    )
+                                }
+                            }
+                        } else {
+                            null
+                        },
+                        shape = RoundedCornerShape(12.dp),
+                        keyboardOptions = KeyboardOptions(
+                            keyboardType = KeyboardType.Text,
+                        ),
+                    )
+
                     Row(
+                        modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
+                        horizontalArrangement = Arrangement.spacedBy(
+                            RafeeqSpacing.sm
+                        ),
                     ) {
-                        OutlinedTextField(
-                            value = query, onValueChange = { query = it },
-                            modifier = Modifier.weight(1f), singleLine = true,
-                            placeholder = { Text(ProductsSearchAssistantChrome.tr("اسم المنتج أو العلامة أو الباركود"), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) },
-                            leadingIcon = {
-                                Icon(painterResource(R.drawable.lucide_search), contentDescription = null)
-                            },
-                            shape = RoundedCornerShape(12.dp),
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
+                        Text(
+                            ProductsSearchAssistantChrome.tr(
+                                "{n} نتيجة",
+                                mapOf("n" to results.size),
+                            ),
+                            fontSize = RafeeqType.caption,
+                            lineHeight = RafeeqType.lineHeight(
+                                RafeeqType.caption
+                            ),
+                            color = LocalRafeeq.current.mutedText,
+                            maxLines = 1,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                            modifier = Modifier.weight(1f),
                         )
+
                         if (!scanning) {
-                            RfChip(ProductsSearchAssistantChrome.tr(BarcodeLogic.SCAN_BUTTON), selected = false) {
+                            RfChip(
+                                ProductsSearchAssistantChrome.tr(
+                                    BarcodeLogic.SCAN_BUTTON
+                                ),
+                                selected = false,
+                            ) {
+                                lookupNote = null
+                                unknownCode = null
                                 scanning = true
                             }
                         }
                     }
+
                     if (scanning) {
                         BarcodeScanner(
                             onCode = { code -> handleCode(code) },
                             onClose = { scanning = false },
                         )
                     }
-                    // The one counter line: results only, one line, never
-                    // wrapped — the verdict totals are on the chips below.
-                    Text(
-                        ProductsSearchAssistantChrome.tr("{n} نتيجة", mapOf("n" to results.size)),
-                        fontSize = RafeeqType.caption,
-                        lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
-                        color = LocalRafeeq.current.mutedText,
-                        maxLines = 1,
-                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                    )
                     ChipScrollRow(filterListState) {
                         item {
                             RfChip(
@@ -505,42 +576,137 @@ private fun productKey(product: Product): String =
  * row keeps the height it had before the badge moved.
  */
 @Composable
-private fun ProductCard(product: Product, showVerdict: Boolean, onClick: () -> Unit) {
+private fun ProductCard(
+    product: Product,
+    showVerdict: Boolean,
+    onClick: () -> Unit,
+) {
+    val subtitle = remember(product) {
+        ProductLogic.guideSubtitle(product)
+    }
+
+    val alternatives = remember(product) {
+        if (ProductSheetLogic.verdictIsBoycott(product)) {
+            ProductLogic.guideAlternatives(product)
+        } else {
+            emptyList()
+        }
+    }
+
     eg.rafeeq.app.ui.fusion.DirectoryEntry(onClick = onClick) {
-        Row(
-            Modifier.fillMaxWidth().heightIn(min = FusionTokens.rowMinHeight),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.md),
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
         ) {
-            // 64dp, not the 48dp logo slot: at 48 the photo was a stamp in a
-            // row that is 65dp tall, so the card read as half empty (item 8).
-            ProductImage(product, size = 64.dp)
-            Column(
-                Modifier.weight(1f),
-                verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs),
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = FusionTokens.rowMinHeight),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(
+                    RafeeqSpacing.md
+                ),
             ) {
-                // Muse (21 Dec, verbatim): «(أ) على نفس سطر الاسم شمالًا» — the badge rides the name's own line and
-                // sits flush at the row's start (the left in Arabic), not in a column of its own. It is inside the
-                // name line, so the row keeps its old height instead of growing a slot.
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        ProductLogic.productTitle(product), fontSize = RafeeqType.body,
-                        fontWeight = FontWeight.SemiBold,
-                        lineHeight = RafeeqType.lineHeight(RafeeqType.body),
-                        modifier = Modifier.weight(1f),
-                    )
-                    if (showVerdict) ProductVerdictBadge(product)
+                ProductImage(
+                    product,
+                    size = 64.dp,
+                )
+
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(
+                        RafeeqSpacing.xs
+                    ),
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(
+                            RafeeqSpacing.xs
+                        ),
+                    ) {
+                        Text(
+                            text = ProductLogic.productTitle(product),
+                            fontSize = RafeeqType.body,
+                            fontWeight = FontWeight.SemiBold,
+                            lineHeight = RafeeqType.lineHeight(
+                                RafeeqType.body
+                            ),
+                            modifier = Modifier.weight(1f),
+                        )
+
+                        if (showVerdict) {
+                            ProductVerdictBadge(product)
+                        }
+                    }
+
+                    if (subtitle != null) {
+                        Text(
+                            text = subtitle,
+                            fontSize = RafeeqType.caption,
+                            lineHeight = RafeeqType.lineHeight(
+                                RafeeqType.caption
+                            ),
+                            color = LocalRafeeq.current.mutedText,
+                            maxLines = 2,
+                            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                        )
+                    }
                 }
-                // Two lines, not three (Muse, 21 Dec, screenshot review 3): the Arabic name, then one muted line
-                // that carries the Latin name and the brand. The brand used to have a line of its own, which made a
-                // row of three short lines where two say the same thing. [ProductLogic.latinName] refuses a code,
-                // so a supplier's item number never becomes a subtitle, and the category is the section heading
-                // above the group (answer 2), never a fact on the row.
-                val subtitle = listOfNotNull(
-                    ProductLogic.latinName(product),
-                    product.brand?.takeIf { it.isNotBlank() },
-                ).distinctBy { it.trim().lowercase() }.joinToString(" · ")
-                if (subtitle.isNotBlank()) MutedText(subtitle)
+            }
+
+            if (alternatives.isNotEmpty()) {
+                ProductCardAlternatives(alternatives)
+            }
+        }
+    }
+}
+
+@Composable
+private fun ProductCardAlternatives(
+    layers: List<ProductLogic.AlternativesLayer>,
+) {
+    val p = LocalRafeeq.current
+
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
+    ) {
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .height(1.dp)
+                .background(p.mutedText.copy(alpha = 0.20f)),
+        )
+
+        layers.forEach { layer ->
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                verticalArrangement = Arrangement.spacedBy(
+                    RafeeqSpacing.xs
+                ),
+            ) {
+                Text(
+                    text = ProductsSearchAssistantChrome.tr(layer.label),
+                    fontSize = RafeeqType.caption,
+                    lineHeight = RafeeqType.lineHeight(
+                        RafeeqType.caption
+                    ),
+                    fontWeight = FontWeight.Bold,
+                    color = p.brandText,
+                )
+
+                Text(
+                    text = layer.items.joinToString(" · ") {
+                        ProductLogic.displayName(it.name).trim()
+                    },
+                    fontSize = RafeeqType.body,
+                    lineHeight = RafeeqType.lineHeight(
+                        RafeeqType.body
+                    ),
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
         }
     }

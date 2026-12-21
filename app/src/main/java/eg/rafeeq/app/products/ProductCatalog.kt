@@ -411,28 +411,35 @@ object ProductLogic {
      */
     fun productTitle(product: Product): String {
         val name = displayName(product.name).trim()
-        // A bare number is not a name (Ahmed, 6 Dec). Four barcodes in the pack carry their own code in the name
-        // field (6223001062769 · 6223950644269 · 6224000738402 · 6225000128309, 21 Dec), and one brand field holds
-        // a barcode too — none of them may reach the screen as a product name. A supplier's item number is not a
-        // name either: «3316993OH» sat in the name field of 6221007038290 and read as the product (review, 21 Dec).
-        if (name.isNotEmpty() && !isCodeLike(name)) {
-            // One brand, one spelling: the catalogue carries «Abu auf» in the name and «Abu Auf» in the brand, and
-            // the row printed both spellings on the same row (21 Dec screenshot). When the two are the same word,
-            // the brand field keeps the brand's own capitalisation.
-            val brand = (product.brand ?: "").trim()
-            return if (brand.isNotEmpty() && name.equals(brand, ignoreCase = true)) brand else name
+        val brand = displayBrand(product)
+
+        val numericName =
+            name.isNotEmpty() &&
+                name.none { it.isLetter() } &&
+                BarcodeLogic.clean(name).isNotEmpty()
+
+        if (
+            name.isNotEmpty() &&
+            !isCodeLike(name) &&
+            !numericName
+        ) {
+            return if (
+                brand != null &&
+                name.equals(brand, ignoreCase = true)
+            ) {
+                brand
+            } else {
+                name
+            }
         }
-        val brand = (product.brand ?: "").trim()
-        val usableBrand = brand.isNotEmpty() && !isCodeLike(brand)
-        return if (usableBrand) "منتج بدون اسم — " + brand else "منتج بدون اسم"
+
+        return if (brand != null) {
+            "منتج بدون اسم — $brand"
+        } else {
+            "منتج بدون اسم"
+        }
     }
 
-    /**
-     * A value that is really a code, not a name: a bare number, or one unspaced token that mixes digits with
-     * letters — a supplier's item number such as «3316993OH» (review, 21 Dec: it was printed as a product name,
-     * and again as its English name under it). Short brand marks that carry a digit are names and stay: «V8»,
-     * «7up», «u5».
-     */
     fun isCodeLike(value: String?): Boolean {
         val text = value?.trim().orEmpty()
         if (text.isEmpty()) return false
@@ -466,6 +473,82 @@ object ProductLogic {
     }
 
     /** Display name with Western digits (the digits rule: Arabic-Indic only in the Mushaf). */
+    fun displayBrand(product: Product): String? {
+        val brand = displayName(product.brand.orEmpty()).trim()
+        if (brand.isEmpty()) return null
+        if (isCodeLike(brand)) return null
+
+        val digits = BarcodeLogic.clean(brand)
+
+        if (digits.isNotEmpty() && brand.none { it.isLetter() }) {
+            return null
+        }
+
+        val gtin = BarcodeLogic.clean(product.gtin)
+
+        if (
+            gtin.isNotEmpty() &&
+            digits.isNotEmpty() &&
+            brand.none { it.isLetter() } &&
+            BarcodeLogic.canonical(digits) == BarcodeLogic.canonical(gtin)
+        ) {
+            return null
+        }
+
+        return brand
+    }
+
+    fun guideSubtitle(product: Product): String? {
+        val title = productTitle(product).trim()
+        val name = displayName(product.name).trim()
+        val hasUsableName = name.isNotEmpty() && !isCodeLike(name)
+
+        return listOfNotNull(
+            latinName(product),
+            displayBrand(product)?.takeIf { hasUsableName },
+        )
+            .map { it.trim() }
+            .filter { it.isNotEmpty() }
+            .filterNot { it.equals(title, ignoreCase = true) }
+            .distinctBy { it.lowercase() }
+            .joinToString(" · ")
+            .takeIf { it.isNotEmpty() }
+    }
+
+    fun guideAlternatives(product: Product): List<AlternativesLayer> {
+        if (!matchesClassification(product, CLASS_LISTED)) {
+            return emptyList()
+        }
+
+        if (product.verdict != "yes") {
+            return emptyList()
+        }
+
+        return alternativesLayers(product).mapNotNull { layer ->
+            val items = layer.items
+                .filter { alternative ->
+                    val name = displayName(alternative.name).trim()
+
+                    name.isNotEmpty() &&
+                        !name.equals("null", ignoreCase = true) &&
+                        !isCodeLike(name) &&
+                        name.any { it.isLetter() }
+                }
+                .distinctBy {
+                    displayName(it.name).trim().lowercase()
+                }
+
+            if (items.isEmpty()) {
+                null
+            } else {
+                AlternativesLayer(
+                    label = layer.label,
+                    items = items,
+                )
+            }
+        }
+    }
+
     fun displayName(name: String): String = name.map { ch ->
         when (ch) {
             in '٠'..'٩' -> '0' + (ch - '٠')

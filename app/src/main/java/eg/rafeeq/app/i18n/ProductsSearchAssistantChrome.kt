@@ -225,6 +225,8 @@ object ProductsSearchAssistantChrome {
         "دليل الخدمات الحكومية" to "Government services directory",
         "دليل المدارس" to "Schools directory",
         "دليل المنتجات" to "Products directory",
+        "دليل المنتجات والبدائل" to "Products and alternatives guide",
+        "دوّر باسم المنتج أو العلامة التجارية" to "Search by product or brand name",
         // 18 Dec 2026: the two search subtitles that were the only display text missing from this dictionary. The
         // fifth argument of a SearchItem is its keyword line, which stays Arabic because it matches Arabic queries.
         "بوصلة القبلة والكعبة" to "Qibla compass and the Kaaba",

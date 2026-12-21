@@ -78,6 +78,10 @@ fun ProductSheetContent(
     // sheet with initialType="edit" (ProductSheet.jsx:133). Null in a build with no Firebase config.
     suggestions: eg.rafeeq.app.suggestions.SuggestionWiring? = null,
 ) {
+    androidx.activity.compose.BackHandler(
+        onBack = onBack,
+    )
+
     Column(
         Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
             // No horizontal padding here: the sheet's only host is
@@ -208,7 +212,11 @@ internal fun ProductVerdictBadge(product: Product) {
 
 @Composable
 private fun FactRows(product: Product) {
-    val rows = ProductSheetLogic.rows(product)
+    val visibleProduct = product.copy(
+        brand = ProductLogic.displayBrand(product),
+    )
+
+    val rows = ProductSheetLogic.rows(visibleProduct)
     if (rows.isEmpty()) return
     RfCard {
         // Labels are chrome (dictionary); values are record data and stay
