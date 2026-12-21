@@ -11,11 +11,13 @@ import android.net.NetworkCapabilities
  * الافتراضي لما الشبكة مش معروفة: false (بيتعامل كمحاسَب)، عشان التنزيل الكبير ما يمشيش
  * من غير سؤال لو الحالة مش واضحة.
  */
-fun isUnmeteredConnection(context: Context): Boolean = try {
-    val manager = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
-    val network = manager?.activeNetwork ?: return false
-    val caps = manager.getNetworkCapabilities(network) ?: return false
-    caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED)
-} catch (_: Exception) {
-    false
+fun isUnmeteredConnection(context: Context): Boolean {
+    return try {
+        val manager = context.getSystemService(Context.CONNECTIVITY_SERVICE) as? ConnectivityManager
+        val network = manager?.activeNetwork
+        val caps = if (network == null) null else manager.getNetworkCapabilities(network)
+        caps?.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED) ?: false
+    } catch (_: Exception) {
+        false
+    }
 }
