@@ -835,9 +835,9 @@ private fun BusOperatorGroupSection(
                                     horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs),
                                     verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs),
                                 ) {
-                                    TChip(TransitServicesChrome.tr("كل الساعات"), hour == null, maxLines = 1) { hour = null }
+                                    TChip(TransitServicesChrome.tr("كل الساعات"), hour == null) { hour = null }
                                     hours.forEach { h ->
-                                        TChip(TransitServicesChrome.tr("{hour} · {n}", mapOf("hour" to ltr("${h.hour}"), "n" to ltr("${h.count}"))), hour == h.hour, maxLines = 1) {
+                                        TChip(TransitServicesChrome.tr("{hour} · {n}", mapOf("hour" to ltr("${h.hour}"), "n" to ltr("${h.count}"))), hour == h.hour) {
                                             hour = if (hour == h.hour) null else h.hour
                                         }
                                     }

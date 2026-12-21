@@ -103,12 +103,13 @@ internal fun isUnifiedTransportRoute(route: String?): Boolean = route == UNIFIED
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == LayoutDirection.Rtl
-                    IconButton(onClick = { nav.back() }) {
-                        Icon(
-                            painter = painterResource(if (rtl) R.drawable.lucide_chevron_right else R.drawable.lucide_chevron_left),
-                            contentDescription = TransitServicesChrome.tr("رجوع"),
-                        )
-                    }
+                    eg.rafeeq.app.ui.kit.RfAction(
+                        text = TransitServicesChrome.tr("رجوع"),
+                        onClick = { nav.back() },
+                        family = eg.rafeeq.app.ui.kit.RfActionFamily.Quiet,
+                        iconOnly = true,
+                        iconRes = if (rtl) R.drawable.lucide_chevron_right else R.drawable.lucide_chevron_left,
+                    )
                     Text(
                         text = TransitServicesChrome.tr("المواصلات"),
                         fontSize = RafeeqType.title, fontWeight = FontWeight.Bold,

@@ -81,22 +81,13 @@ internal fun money(v: Any?): String = java.text.DecimalFormat("#,##0.###", java.
     val p = LocalRafeeq.current
     Text(text, modifier.clip(RoundedCornerShape(50)).background(p.brand.copy(alpha = 0.12f)).padding(horizontal = 12.dp, vertical = 6.dp), fontSize = RafeeqType.caption, lineHeight = 18.sp, fontWeight = FontWeight.Bold, color = p.brandText, maxLines = 2, overflow = TextOverflow.Ellipsis)
 }
-@Composable internal fun SmallButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, filled: Boolean = false, enabled: Boolean = true) {
-    val p = LocalRafeeq.current
-    // A real button tile: 14dp sides, 48dp minimum height (touch floor), centred label
-    // that wraps instead of squeezing («احسب تكلفة مشوارك» family).
-    Box(
-        modifier.heightIn(min = 48.dp).widthIn(min = 48.dp).clip(RoundedCornerShape(12.dp))
-            .background(if (filled) p.brand else p.brand.copy(alpha = 0.10f))
-            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 10.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(text, fontSize = RafeeqType.caption, lineHeight = 18.sp, fontWeight = FontWeight.Bold,
-            color = if (filled) Color.White else p.brandText, maxLines = 2,
-            overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-    }
-}
+/** A small RfAction (Muse, 22 Dec): the transit lane draws no button of its own. */
+@Composable internal fun SmallButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, filled: Boolean = false, enabled: Boolean = true) =
+    eg.rafeeq.app.ui.kit.RfAction(
+        text, onClick, modifier,
+        family = if (filled) eg.rafeeq.app.ui.kit.RfActionFamily.Primary else eg.rafeeq.app.ui.kit.RfActionFamily.Quiet,
+        small = true, enabled = enabled,
+    )
 
 @Composable internal fun SearchField(value: String, onChange: (String) -> Unit, placeholder: String, modifier: Modifier = Modifier) {
     OutlinedTextField(value, onChange, singleLine = true, textStyle = androidx.compose.ui.text.TextStyle(fontSize = RafeeqType.caption, lineHeight = 18.sp),
@@ -238,7 +229,9 @@ internal fun lineColorOf(line: String?): Color = when (line) { "line1" -> Color(
 ) { content() }
 
 /** Single-line pill chip (kit RfChip wraps inside tight rows). */
-@Composable internal fun TChip(text: String, selected: Boolean, modifier: Modifier = Modifier, maxLines: Int = 1, onClick: () -> Unit) = TChipWithIcon(text, selected, modifier, maxLines, null, onClick)
+/** A chip is a selected state of RfAction, not a component of its own (Muse, 22 Dec). */
+@Composable internal fun TChip(text: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) =
+    eg.rafeeq.app.ui.kit.RfAction(text, onClick, modifier, family = eg.rafeeq.app.ui.kit.RfActionFamily.Secondary, small = true, selected = selected)
 
 @Composable internal fun TChipWithIcon(text: String, selected: Boolean, modifier: Modifier = Modifier, maxLines: Int = 1, iconRes: Int?, onClick: () -> Unit) {
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
