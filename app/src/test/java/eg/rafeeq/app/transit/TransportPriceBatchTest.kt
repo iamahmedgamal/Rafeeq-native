@@ -130,9 +130,12 @@ class TransportPriceBatchTest {
     @Test fun theShippedChunksAreTheChunksTheirIndexNames() {
         // train-01.json was the 19 December chunk and left the bundle with that day (main, 20 Dec); the flat list the
         // screens read names train-1221-* now, so the shipped chunk under test is that one.
-        val train = TransportPriceBatch.originFor(index, "train", "train-1221-01.json")
+        // The flat list names the day the header describes; asking for a fixed 1221 file went null the morning
+        // the header moved to 22 December (21 Dec 2026). The file comes from the index now.
+        val trainFile = index.trains.first().file
+        val train = TransportPriceBatch.originFor(index, "train", trainFile)
         assertNotNull(train)
-        assertTrue(TransportPriceBatch.chunkOk(train!!.second, train.first, rows("train", "train-1221-01.json")))
+        assertTrue(TransportPriceBatch.chunkOk(train!!.second, train.first, rows("train", trainFile)))
 
         val busFile = index.busSets.first().origins.first().file
         val bus = TransportPriceBatch.originFor(index, "bus", busFile)
@@ -141,8 +144,9 @@ class TransportPriceBatchTest {
     }
 
     @Test fun aChunkThatIsNotTheBatchItsIndexDescribesIsRefused() {
-        val train = TransportPriceBatch.originFor(index, "train", "train-1221-01.json")!!
-        val shipped = rows("train", "train-1221-01.json")
+        val trainFile = index.trains.first().file
+        val train = TransportPriceBatch.originFor(index, "train", trainFile)!!
+        val shipped = rows("train", trainFile)
 
         // One row short: a truncated download.
         assertFalse(TransportPriceBatch.chunkOk(train.second, train.first, shipped.drop(1)))
