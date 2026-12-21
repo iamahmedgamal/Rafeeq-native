@@ -94,6 +94,7 @@ import eg.rafeeq.app.ui.theme.statusBadgeBorder
 import eg.rafeeq.app.ui.theme.statusBadgeFill
 import eg.rafeeq.app.ui.theme.statusBadgeText
 import eg.rafeeq.app.ui.theme.mutedText
+import eg.rafeeq.app.ui.theme.subtleText
 import eg.rafeeq.app.ui.theme.selectedFill
 import eg.rafeeq.app.ui.theme.selectedText
 import eg.rafeeq.app.ui.theme.dividerLine
@@ -276,6 +277,7 @@ private fun bookTrain(context: Context, train: Train) {
  * and back from the stops returns to the list. Back from the list is the tab's back — the caller's, which returns
  * to the transport sections.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TrainsScreen(
     viewModel: TrainsViewModel,
@@ -302,6 +304,8 @@ fun TrainsScreen(
     var stationsKey by rememberSaveable { mutableStateOf("") }
     // The search card is the entry point until a board exists; after that the route card is the route.
     var showSearch by rememberSaveable { mutableStateOf(true) }
+    // Any day at all: the three chips are the quick path, this sheet is the rest of the calendar.
+    var datePickerOpen by rememberSaveable { mutableStateOf(false) }
     var recent by remember { mutableStateOf(RecentTrainSearches.read(context)) }
 
     val afterMinutes = after.takeIf { it >= 0 }
@@ -331,6 +335,40 @@ fun TrainsScreen(
             onSort = { sortName = it.name },
             onDismiss = { filterOpen = false },
         )
+    }
+    if (datePickerOpen) {
+        val pickerState = rememberDatePickerState(
+            initialSelectedDateMillis = date.atStartOfDay(CAIRO_ZONE).toInstant().toEpochMilli(),
+            selectableDates = object : SelectableDates {
+                override fun isSelectableDate(utcTimeMillis: Long): Boolean {
+                    val d = Instant.ofEpochMilli(utcTimeMillis).atZone(CAIRO_ZONE).toLocalDate()
+                    return !d.isBefore(today)
+                }
+            },
+        )
+        ModalBottomSheet(onDismissRequest = { datePickerOpen = false }) {
+            Column(
+                Modifier.fillMaxWidth().padding(horizontal = RafeeqSpacing.lg),
+                verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
+            ) {
+                Text(
+                    TransitServicesChrome.tr("يوم السفر"),
+                    fontWeight = FontWeight.Bold, fontSize = RafeeqType.title,
+                    lineHeight = RafeeqType.lineHeight(RafeeqType.title),
+                )
+                eg.rafeeq.app.ui.kit.ArabicDatePicker(state = pickerState)
+                RfButton(
+                    text = TransitServicesChrome.tr("اختار"),
+                    onClick = {
+                        pickerState.selectedDateMillis?.let { ms ->
+                            viewModel.setRoute(from, to, Instant.ofEpochMilli(ms).atZone(CAIRO_ZONE).toLocalDate())
+                        }
+                        datePickerOpen = false
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        }
     }
     if (pickSide.isNotEmpty()) {
         StationSheet(
@@ -490,7 +528,13 @@ fun TrainsScreen(
                 }
                 is TrainsUiState.Live -> {
                     if (s.cachedNote != null) item { RfCard { MutedText(TransitServicesChrome.tr(s.cachedNote)) } }
-                    item { TrainCountRow(count = shown.size + timetableShown.size, date = s.board.date) }
+                    item {
+                        TrainCountRow(
+                            count = shown.size + timetableShown.size,
+                            date = s.board.date,
+                            onClick = { datePickerOpen = true },
+                        )
+                    }
                     if (shown.isEmpty() && timetableShown.isEmpty() && (s.board.onSale.isNotEmpty() || s.board.timetableOnly.isNotEmpty())) {
                         item {
                             EmptyState(

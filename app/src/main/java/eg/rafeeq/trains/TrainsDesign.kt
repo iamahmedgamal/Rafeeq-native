@@ -359,9 +359,13 @@ fun TrainDayChips(
     }
 }
 
-/** "قطار واحد · 22 ديسمبر": what the list holds and which day it holds it for, on one line. */
+/**
+ * "قطار واحد · 22 ديسمبر": what the list holds and which day it holds it for, on one line. The line is also the
+ * way to any other day (main, 21 Dec 2026): tapping it opens the date picker, so the three day chips stay the
+ * quick path and a date outside them is still reachable. The line itself does not change.
+ */
 @Composable
-fun TrainCountRow(count: Int, date: LocalDate) {
+fun TrainCountRow(count: Int, date: LocalDate, onClick: (() -> Unit)? = null) {
     val p = LocalRafeeq.current
     val day = eg.rafeeq.app.transit.DateFormat.travelDay(date, LocalDate.now(CAIRO_ZONE))
     val trains = TransitServicesChrome.tr(
@@ -378,7 +382,11 @@ fun TrainCountRow(count: Int, date: LocalDate) {
         "$trains · $day",
         fontSize = 12.sp, lineHeight = 17.sp, fontWeight = FontWeight.Medium,
         color = p.mutedText,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 15.dp).padding(top = 11.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .then(if (onClick != null) Modifier.clickable { onClick() } else Modifier)
+            .padding(horizontal = 15.dp)
+            .padding(top = 11.dp, bottom = 2.dp),
     )
 }
 
