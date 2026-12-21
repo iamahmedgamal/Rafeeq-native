@@ -15,6 +15,11 @@ package eg.rafeeq.app.i18n
  */
 object TransitServicesChrome {
     val en: Map<String, String> = mapOf(
+        "مدة تقديرية: {minutes} دقيقة" to "Estimated time: {minutes} min",
+        "مفيش مسار متاح بين المحطتين في الخريطة المحفوظة." to "No route between the two stations in the saved map.",
+        "من مكان لمكان — قطارات وأتوبيسات" to "Place to place — trains and buses",
+        "الوصول يوم {date}" to "Arrival on {date}",
+        "المقاعد المتبقية: {count}" to "Seats left: {count}",
         // 21 Dec 2026 — the locked trains design (screens s1–s4): the route card, the day chips, the train card's
         // fare and seats, the return card, the stops timeline, the station sheet and the filter sheet.
         "من {fare}" to "From {fare}",

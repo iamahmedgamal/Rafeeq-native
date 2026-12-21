@@ -15,6 +15,9 @@ package eg.rafeeq.app.i18n
  */
 object ProductsSearchAssistantChrome {
     val en: Map<String, String> = mapOf(
+        "مفيش حكم: الكود صح، بس مش عندنا عنه بيانات. مش معناها إنه سليم." to "No verdict: the code is valid, but we hold no data on it. That does not mean it is safe.",
+        "افتح المصدر" to "Open the source",
+        "بدايل من سجل المراجعة — مش تقييم حالي" to "Alternatives from the review record — not a current rating",
         // 21 Dec 2026 — شاشة نتيجة المسح (٢٨ مفتاح، من شات جي بي تي).
         "نتيجة المسح" to "Scan result",
         "مقاطَع" to "Boycotted",

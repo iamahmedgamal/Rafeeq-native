@@ -10,6 +10,21 @@ package eg.rafeeq.app.i18n
  */
 object WorshipChrome {
     val en: Map<String, String> = mapOf(
+        "التلاوة المسموعة — القارئ" to "Audio recitation — reciter",
+        "قائمة القراء من mp3quran — تلاوة متصلة للسورة مع تظليل الآية" to "Reciters from mp3quran — continuous surah audio with verse highlighting",
+        "تعذر تحميل قائمة القراء" to "Could not load the reciter list",
+        "بيتم تحميل القائمة…" to "Loading the list…",
+        "اختر القارئ" to "Choose the reciter",
+        "الرواية" to "Narration",
+        "مسح صوت السورة" to "Delete the surah audio",
+        "اتمسح من الجهاز" to "Deleted from the device",
+        "بيتنزّل…" to "Downloading…",
+        "تحميل صوت السورة" to "Download the surah audio",
+        "مفيش صوت للسورة دي عند القارئ ده" to "No audio for this surah from this reciter",
+        "اتحمّل · {size}" to "Downloaded · {size}",
+        "اتلغى" to "Canceled",
+        "الحجم {size} — اضغط تاني للتنزيل على البيانات" to "Size {size} — tap again to download on mobile data",
+        "المصدر مش بيقول الحجم — اضغط تاني للتنزيل" to "The source does not state a size — tap again to download",
         // Notification text is looked up with a runtime variable (`WorshipChrome.tr(text)` in NotifReceiver), so the
         // key-presence guard cannot see it: these five were the only Arabic notification strings left without an
         // entry (scan of app/.../notif/, comments excluded, 20 Dec).
