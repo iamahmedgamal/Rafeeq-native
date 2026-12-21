@@ -207,6 +207,7 @@ jobs:
             mushaf1) LIST=scripts/expected-mushaf1.txt ;;
             review4) LIST=scripts/expected-review4.txt ;;
             mushaf2) LIST=scripts/expected-mushaf2.txt ;;
+            mushaf3) LIST=scripts/expected-mushaf3.txt ;;
             d1a) LIST=scripts/expected-d1a.txt ;;
             d1b) LIST=scripts/expected-d1b.txt ;;
             d1c) LIST=scripts/expected-d1c.txt ;;
