@@ -430,8 +430,7 @@ class UnifiedMergeTest {
             trip(
                 operator = BusOperatorIds.SUPERJET,
                 seats = null,
-                bookedOut = f
-alse,
+                bookedOut = false,
             ),
         )
 
