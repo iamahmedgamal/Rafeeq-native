@@ -338,7 +338,7 @@
       "alexAswan": {
        "SGL": 160,
        "DBL": 120,
-       "CHL": 110
+       "CHL": 120
       }
      },
      "elite": {
@@ -349,7 +349,7 @@
       },
       "alexAswan": {
        "SGL": 200,
-       "DBL": 135,
+       "DBL": 130,
        "CHL": 130
       }
      }
