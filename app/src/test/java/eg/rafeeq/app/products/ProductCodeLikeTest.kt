@@ -25,11 +25,15 @@ class ProductCodeLikeTest {
         assertFalse(ProductLogic.isCodeLike("7up"))
         assertFalse(ProductLogic.isCodeLike("u5"))
         assertFalse(ProductLogic.isCodeLike("B12"))
+        // A lowercase letter means a person wrote it: a size, not a supplier number.
+        assertFalse(ProductLogic.isCodeLike("750ml"))
     }
 
     @Test fun aSupplierItemNumberIsACode() {
         assertTrue(ProductLogic.isCodeLike("3316993OH"))
         assertTrue(ProductLogic.isCodeLike("6221007038290"))
+        assertTrue(ProductLogic.isCodeLike("6221033000711"))
+        assertTrue(ProductLogic.isCodeLike("6222002300023"))
     }
 
     @Test fun anEmailIsACode() {

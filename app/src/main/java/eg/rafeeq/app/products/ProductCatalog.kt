@@ -284,7 +284,9 @@ object ProductLogic {
         // code, while «HYALO4», «V8», «7up», «u5» and «B12» are names with a digit in them.
         val digits = text.count { it in '0'..'9' }
         val letters = text.count { it.isLetter() }
-        return text.length >= 5 && digits >= 2 && letters >= 2
+        // No lowercase letter: «3316993OH» is a supplier number, while «750ml» is a size written the way a person
+        // writes it. Both the app and the web use this rule — one rule, two surfaces.
+        return text.length >= 5 && digits >= 2 && letters >= 2 && text.none { it.isLowerCase() }
     }
 
     /**
