@@ -373,6 +373,23 @@ class TransportPricesTest {
         assertNull(TransportPrices.seatsAvailable(mapOf("seatsAvailable" to -1.0)))
     }
 
+    @Test fun theTrainPanelOpensOnTodayWhenTheIndexCarriesIt() {
+        // Two panels in one app showed two travel days: buses on today's set and trains on the newest complete day,
+        // while the published `dateScope` promises «the default is today when the index holds today». The panel's own
+        // date now follows today; `datesFor` must not, because the price batch names its chunk files from it and a
+        // flat list naming 22's files cannot be looked up as 21's.
+        val today = java.time.LocalDate.now().toString()
+        val todays = index.trainSets.firstOrNull { it.date == today && it.complete == true }
+        if (todays != null) {
+            assertEquals(today, index.panelDatesFor("train").travelDate)
+            assertEquals(todays.fetchedAt, index.panelDatesFor("train").fetchedAt)
+        } else {
+            assertEquals(index.trainsDates.travelDate, index.panelDatesFor("train").travelDate)
+        }
+        assertEquals(index.trainsDates, index.datesFor("train"))
+        assertEquals(index.busesDates, index.panelDatesFor("bus"))
+    }
+
     @Test fun theEnglishStationLineOnlyExistsForBusRowsThatCarryEnglishNames() {
         assertNull(TransportPrices.stationEnLine("train", headerTrainRows().first()))
         assertNull(TransportPrices.stationEnLine("bus", mapOf("origin" to "Cairo", "destination" to "Sohag")))
