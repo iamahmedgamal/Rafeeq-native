@@ -31,7 +31,7 @@ on:
         # Each phase is sized to finish inside the 15-minute step cap at the rate the harness actually
         # captures (~2 shots a minute): night 18, sheets 16, mushaf 3, english 2, day split into day1/day2 at
         # 16 each. «all» is 69 shots, does not fit, and is kept only for a deliberate overrun.
-        description: "all | targeted | day1 | day2 | mushaf1 | mushaf2 | review4 | night1 | night2 | english | enlight | sheets1 | sheets2 | delta | checklist | caseflows | prices | terminals | papers | avatar | proof | proof2 | proof3 | proof4 | before1 | pstates | pstates2 | srcsheet"
+        description: "all | targeted | design | day1 | day2 | mushaf1 | mushaf2 | review4 | night1 | night2 | english | enlight | sheets1 | sheets2 | delta | checklist | caseflows | prices | terminals | papers | avatar | proof | proof2 | proof3 | proof4 | before1 | pstates | pstates2 | srcsheet"
         required: false
         default: "all"
       app_sha:
@@ -196,6 +196,7 @@ jobs:
           case "${{ inputs.shots }}" in
             targeted) LIST=scripts/expected-targeted.txt ;;
             day) LIST=scripts/expected-day.txt ;;
+            design) LIST=scripts/expected-design.txt ;;
             day1) LIST=scripts/expected-day1.txt ;;
             day2) LIST=scripts/expected-day2.txt ;;
             mushaf) LIST=scripts/expected-mushaf.txt ;;

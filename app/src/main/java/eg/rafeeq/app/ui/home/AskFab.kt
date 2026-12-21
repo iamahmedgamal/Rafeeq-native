@@ -213,14 +213,13 @@ object FabScroll {
 fun AskFabHost(services: eg.rafeeq.app.core.AppServices, hidden: Boolean, scrollVisible: Boolean = false) {
     var askOpen by remember { mutableStateOf(false) }
     val imeBottom = WindowInsets.ime.getBottom(LocalDensity.current)
-    // A screen whose content fits the viewport has nothing to scroll, so the button has no job there and stays
-    // away (main, 20 Dec). The range is only trusted while a screen that publishes one is composed; a LazyColumn
-    // screen publishes none, and there the rule's own scroll observations decide as before.
-    val fits = FabScroll.known.value && FabScroll.maxPx.value == 0
+    // One rule for every screen (Ahmed, 21 Dec): visible at rest, gone on a scroll down, back on a scroll up,
+    // and never on a timer. A screen whose content fits the viewport is "at rest" by definition, so it shows the
+    // button too — the old "fits, so stay away" exception is removed; the bottom clearance keeps content above it.
     if (!hidden && !askOpen && imeBottom == 0) {
         AskFab(
             scrollPx = FabScroll.px.value, onClick = { askOpen = true },
-            forceVisible = if (fits) false else scrollVisible, scrollable = !fits,
+            forceVisible = scrollVisible, scrollable = true,
         )
     }
     // The guide is read only when the assistant is opened, off the main

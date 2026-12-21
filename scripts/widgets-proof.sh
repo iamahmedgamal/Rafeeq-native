@@ -2852,8 +2852,70 @@ metro_phase() {
   log "metro done"
 }
 
+design_phase() {
+# ============ شاشات القطارات بالتصميم المقفول (٢١ ديسمبر) ============
+# الشاشة بقت شاشة مستقلة (main، ٤:٢١): شريطها ٥٢dp وعنوانها «القطارات»، والرجوع بيرجع لشبكة الأقسام.
+# الأربع لقطات هي الأربع شاشات اللي أحمد قفل تصميمها: النتائج، تايم لاين المحطات، شيت المحطة، شيت الفلترة.
+# التوقيت (main، ٤:٢٥): الشاشة بتترسم متأخر — ٤٥ ثانية بعد الدخول على التاب، و٢٠ ثانية بعد كل ضغطة تنقّل.
+# ومفيش خطوة لقطات جوه شرط ضغط: الضغطة اللي بتفشل بتتكتب في اللوج، والبروب بيتنفّذ بعدها بمهلته الكاملة،
+# عشان فشل ضغطة ما يبقاش فشل لقطة من غير سبب مكتوب.
+adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 14
+clear_overlays || true
+navtab transit >/dev/null 2>&1 || hard_fail "transit" "تاب مواصلات مش اتفتح"
+clear_overlays || true
+sleep 45
+dump
+tap "القطارات" || log "design: مفيش شيب «القطارات» — الشاشة مش مفتوحة"
+sleep 20
+dump
+log "design trains top: $(texts | cut -c1-260)"
+tap "اعرض القطارات" "اعرض" || log "design: مفيش زرار «اعرض القطارات»"
+sleep 20
+probe 70-trains-design-results 'قطار [0-9]|مفيش قطار|في الجدول بس|مفيش رحلات' 60 || log "PROBE FAILED 70-trains-design-results: النتائج ماجاتش في المهلة"
+fabcheck 70-trains-design-results || true
+tap "عرض المحطات" || log "design: مفيش «عرض المحطات» على الكارت"
+sleep 15
+probe 71-trains-design-stops 'توقف|قيام|المواعيد من جدول' 60 || log "PROBE FAILED 71-trains-design-stops: تايم لاين المحطات مافتحش"
+# الرجوع بسهم الشريط نفسه: زر الرجوع النظامي بيقفل التطبيق من هنا (الشاشة مش مسار في الـnav)
+tap "رجوع" >/dev/null 2>&1 || true
+sleep 6
+dump
+tap "القاهرة" || log "design: مفيش «القاهرة» في كارت المسار"
+sleep 8
+probe 72-trains-design-station 'محطة القيام|أبوتشت' 40 || log "PROBE FAILED 72-trains-design-station: شيت المحطة مافتحش"
+adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 5
+dump
+tap "فلترة" || log "design: مفيش شيب «فلترة»"
+sleep 8
+probe 73-trains-design-filter 'اعرض الرحلات|المتاح بس' 40 || log "PROBE FAILED 73-trains-design-filter: شيت الفلترة مافتحش"
+# 74: يوم لسه بيتباع — كارت فيه سعر ومقاعد (مش «في الجدول بس»)
+adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 5
+dump
+tap "بكرة" || log "design: مفيش شيب «بكرة»"
+sleep 25
+probe 74-trains-design-sale 'ج\.م|مقعد متاح|في الجدول بس|مفيش قطار' 60 || log "PROBE FAILED 74-trains-design-sale: مفيش كارت بسعر"
+# 75: نفس الشاشة في الوضع الفاتح
+set_lang light ar
+sleep 8
+clear_overlays || true
+navtab transit >/dev/null 2>&1 || log "design: تاب مواصلات مش اتفتح (فاتح)"
+clear_overlays || true
+sleep 45
+dump
+tap "القطارات" || log "design: مفيش شيب «القطارات» (فاتح)"
+sleep 20
+dump
+tap "اعرض القطارات" "اعرض" || log "design: مفيش «اعرض القطارات» (فاتح)"
+sleep 20
+probe 75-trains-design-light 'قطار [0-9]|مفيش قطار|في الجدول بس' 60 || log "PROBE FAILED 75-trains-design-light: شاشة القطارات الفاتحة ماجاتش"
+set_lang dark ar
+log "design done"
+}
+
 case "${PHASE:-all}" in
   day) day_phase ;;
+  design) design_phase ;;
   mushaf) mushaf_phase ;;
   night) night_phase ;;
   english) english_phase ;;

@@ -50,20 +50,16 @@ class TrainsScreenCopyTest {
         assertEquals(0, count(text, "الزحام (تقرير ركاب مؤكد)"))
     }
 
-    @Test fun theFilterSitsWithTheFiltersAndSaysWhatItDoesToBothSections() {
+    @Test fun theFilterSitsInOneSheetAndSaysWhatItDoesToBothSections() {
         val text = source()
-        // One control holds every filter (answer 5): the sheet, opened by the «فلترة» button. The inline chip row
-        // that used to sit on the screen is gone with it, so the filters are in one place and one place only.
+        // One control holds every filter (answer 5): the sheet, opened by the «فلترة» chip. The locked design of
+        // 21 Dec keeps that shape — the chip sits at the end of the day row and carries the count — and drops the
+        // class filter from it, because the class is named on the card's own header.
         assertTrue("every filter must live in one sheet", text.contains("fun TrainFilterSheet("))
+        assertTrue("the sheet the screen opens is the design's", text.contains("DesignFilterSheet("))
         assertEquals("the separate class row must be gone", 0, count(text, "fun ClassChips("))
-        // The button says how many filters are on, so a filter can never hide trains without saying so.
-        assertTrue("the filter button must carry the active count", text.contains("activeFilterCount"))
-        // The line under the filters says the truth about what they can reach: the class filter and «المتاح بس»
-        // hide the timetable-only trains, because their class and their seats cannot be verified from a reply.
-        assertTrue(
-            "the line must say what each filter can reach",
-            text.contains("قطارات الجدول مخفية لأن الدرجة أو التوافر مش مؤكدين"),
-        )
+        // The chip says how many filters are on, so a filter can never hide trains without saying so.
+        assertTrue("the filter chip must carry the active count", text.contains("filterCount"))
         assertEquals("the false claim must be gone", 0, count(text, "الفلتر بيسري على القسمين"))
         // 9: whatever a filter hid is still counted, in words, for both sections.
         assertTrue(text.contains("قطارات مخفية بالفلتر"))

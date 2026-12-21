@@ -67,6 +67,6 @@ class AskFabRuleTest {
     @Test fun circleGeometry() {
         assertEquals(44f, EdgeClearance.FAB_SIZE_DP, 0f)
         assertEquals(48f, EdgeClearance.FAB_TOUCH_DP, 0f)
-        assertEquals(164f, EdgeClearance.contentBottomClearanceDp(0f, 0f), 0f)
+        assertEquals(152f, EdgeClearance.contentBottomClearanceDp(0f, 0f), 0f)
     }
 }

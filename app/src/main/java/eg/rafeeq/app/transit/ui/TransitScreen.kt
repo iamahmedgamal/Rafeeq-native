@@ -87,7 +87,30 @@ internal val TRANSIT_SUBS = TRANSIT_MAIN_SUBS + TRANSIT_SECONDARY_SUBS
     // card scrolls clear of the Ask FAB. Leaving the scaffold's 96dp on as well stacked the two, and the list's
     // viewport stopped 96dp above the tab bar — a card cut mid-word over a blank band (review, 20 Dec: content
     // ended at 623.7dp with 106dp of nothing under it). Clearance is counted once, by whoever owns the scroll.
-    ScreenScaffold(TransitServicesChrome.tr("المواصلات"), nav, scroll = (sub != "trains"), bottomClearance = (sub != "trains")) {
+    // Trains is its own screen now (Ahmed, 21 Dec 2026 — the locked design): its own 52dp bar and a back that
+    // returns to this grid, instead of a section mounted under the grid. The scaffold's header and the section
+    // chips belong to the sections view, so trains renders outside it and every other section keeps the grid.
+    if (sub == "trains") {
+        // The trains screen owns its own scroller and publishes its offset, but it no longer sits under the
+        // scaffold that used to say so. Without this the shell keeps whatever range the previous screen left
+        // behind, decides the screen "fits", and the R button disappears from a screen the person is standing on
+        // (main, 21 Dec 2026 — the three design shots had no R at all).
+        androidx.compose.runtime.DisposableEffect(Unit) {
+            eg.rafeeq.app.ui.home.FabScroll.known.value = false
+            onDispose { }
+        }
+        androidx.compose.material3.Surface(
+            Modifier.fillMaxSize(),
+            color = androidx.compose.material3.MaterialTheme.colorScheme.background,
+            contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground,
+        ) {
+            SectionGuard("trains") {
+                eg.rafeeq.trains.TrainsScreenHost(onBack = { sub = "metro" })
+            }
+        }
+        return
+    }
+    ScreenScaffold(TransitServicesChrome.tr("المواصلات"), nav) {
         // All eight sections stay visible in exactly three rows, every chip the same weight (Muse, 2026-12-19:
         // «شيل 1.85× وخليهم متساويين»). The old 1.85x on «المواقف» bought it one line at the price of two chips
         // that were visibly narrower than their neighbours in the same grid; the long label wraps to two lines
@@ -129,39 +152,6 @@ internal val TRANSIT_SUBS = TRANSIT_MAIN_SUBS + TRANSIT_SECONDARY_SUBS
                 sub = if (sub == "planner") "metro" else "planner"
             }
         }
-        if (sub == "trains") {
-            // CRASH FIX (sweep 07-trains, process died): TrainsScreen is a
-            // LazyColumn with fillMaxSize. Mounting it inside this screen's
-            // verticalScroll Column measured it with infinite max height —
-            // IllegalStateException at layout time, which SectionGuard's
-            // composition-time runCatching cannot catch, so the whole app
-            // died to the launcher. The trains section therefore gets a
-            // bounded height (weight in a non-scrolling Column) and its
-            // LazyColumn is the one scroller. Do not move it back inside
-            // the verticalScroll branch below.
-            // The banner and the chips are the list's own first item now, so they scroll away and the trains get
-            // the whole screen (Muse, 20 Dec). They used to be a fixed band above a Box that owned the rest, which
-            // left the list a short window under a fixed block — Ahmed: «القايمة فوق ثابتة، فبعمل سكرول في الجزء
-            // الصغير اللي من تحت ده بس».
-            // Bounded height, not an unbounded scroll: the trains list is the one scroller and a fillMaxSize
-            // LazyColumn inside a scroll measures with infinite max height and throws (07-trains died to the
-            // launcher). weight(1f) inside this non-scrolling Column is what keeps that true.
-            Box(Modifier.weight(1f)) {
-                SectionGuard(sub) {
-                    eg.rafeeq.trains.TrainsScreenHost(
-                        header = {
-                            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                                plannerBanner()
-                                sectionGrid()
-                            }
-                        },
-                    )
-                }
-            }
-            // No fixed footer here: it sat over the second train card and cut it (video 2026-12-14). The
-            // «الأسعار والمواعيد قد تتغير» line is the last item inside the trains list, so it scrolls with the
-            // cards instead of covering them.
-        } else {
         // Full width: the scaffold's 16dp on both sides, no side lane and no
         // sideways shift for the floating R. Its bottom clearance is off for
         // this screen; the one clearance is the spacer at the end of this
@@ -209,7 +199,6 @@ internal val TRANSIT_SUBS = TRANSIT_MAIN_SUBS + TRANSIT_SECONDARY_SUBS
             // «مصادر المعلومات» in «حسابي». The generic warning stays; the pointer opens it.
             MutedText(TransitServicesChrome.tr("الأسعار والمواعيد قد تتغير — اتأكد قبل السفر."))
             // No clearance spacer here any more: ScreenScaffold's bottomClearance owns it (see above).
-        }
         }
     }
 }

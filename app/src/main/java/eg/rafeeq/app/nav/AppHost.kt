@@ -61,9 +61,11 @@ fun AppHost(services: AppServices, nav: NavState = remember { NavState() }, init
     // While the first-visit guide is open the Ask pill hides: it floats over the
     // Scaffold content, and the guide's «فهمت» row is exactly where it sits.
     var tutorialOpen by remember { mutableStateOf(false) }
-    // Same scroll rule outside home as on it (AskFabRule): hidden on
-    // arrival so the first viewport is read uncovered, hide on scroll
-    // down, back on scroll up or on returning to the top. The shell
+    // Same scroll rule outside home as on it (AskFabRule): visible on
+    // arrival (Ahmed, 20 Dec rule restated 21 Dec: «يظهر وهو واقف، يختفي
+    // لما ينزل، يرجع لما يطلع، ومفيش تايمر» — the button is in the design,
+    // so a fresh install has to see it without scrolling first), hide on
+    // scroll down, back on scroll up or on returning to the top. The shell
     // observes nested-scroll deltas without consuming any, so every
     // screen's own scroller (plain column or LazyColumn) drives the one
     // button. Deltas accumulate in dp inside the rule — the old per-event
@@ -71,7 +73,7 @@ fun AppHost(services: AppServices, nav: NavState = remember { NavState() }, init
     // auto-return: the old 600ms return re-covered the exact text the
     // user had stopped to read (4bba0ded review: subscription upload
     // paragraph, LRT fare, account permissions card, products card).
-    var askScrollVisible by remember { mutableStateOf(false) }
+    var askScrollVisible by remember { mutableStateOf(true) }
     val askFabRule = remember { eg.rafeeq.app.ui.home.AskFabRule.State() }
     val fabDensity = androidx.compose.ui.platform.LocalDensity.current.density
     val askScrollConnection = remember(fabDensity) {
@@ -86,15 +88,9 @@ fun AppHost(services: AppServices, nav: NavState = remember { NavState() }, init
             }
         }
     }
-    // Every arrival starts hidden, tab or pushed route alike.
-    LaunchedEffect(cur.tab, cur.route) { askFabRule.reset(); askScrollVisible = false }
-    // A screen whose content fits without scrolling shows the button at
-    // once: its 96dp bottom clearance leaves it floating under the last
-    // row, over nothing. Only a measured, currently-composed plain-scroll
-    // screen may claim that (FabScroll.known); LazyColumn screens stay
-    // hidden until the first scroll up.
-    val fabFitsScreen = eg.rafeeq.app.ui.home.FabScroll.known.value &&
-        eg.rafeeq.app.ui.home.FabScroll.maxPx.value == 0
+    // Every arrival starts visible, tab or pushed route alike: the rule is a
+    // scroll rule, not an arrival rule, and there is no timed auto-return.
+    LaunchedEffect(cur.tab, cur.route) { askFabRule.reset(); askScrollVisible = true }
     BackHandler(enabled = nav.canGoBack) { nav.back() }
     // legacy mounts the offline banner in the shell, above every tab (App.jsx:1392), and it hides itself online
     // The crash report needs to know where the person was; the shell is the one place that always knows.
@@ -173,7 +169,7 @@ fun AppHost(services: AppServices, nav: NavState = remember { NavState() }, init
         if (cur.tab != "perms" && !mushafReaderOpen) AskFabHost(
             services,
             hidden = tutorialOpen || !remote.isEnabled("ask", health) || cur.tab == "home",
-            scrollVisible = askScrollVisible || fabFitsScreen,
+            scrollVisible = askScrollVisible,
         )
     }
     }
