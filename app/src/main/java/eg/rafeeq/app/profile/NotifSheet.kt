@@ -148,7 +148,12 @@ private fun formatAdhanSeconds(seconds: Int): String = "${seconds / 60}:${(secon
     val ok = Regex("^([01]\\d|2[0-3])$").matches(hh) && Regex("^[0-5]\\d$").matches(mm)
     androidx.compose.ui.window.Dialog(onDismissRequest = onDismiss) {
         Surface(shape = RoundedCornerShape(20.dp), color = pfCard()) {
-            Column(Modifier.padding(RafeeqSpacing.lg), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
+            // The buttons are the last row and must not sit under the system bar (Muse, 22 Dec): the row is
+            // inside the dialog's own inset padding, 16dp under it, and both controls are the kit's 50dp.
+            Column(
+                Modifier.navigationBarsPadding().padding(RafeeqSpacing.lg).padding(bottom = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md),
+            ) {
                 Text(title, fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = pfInk())
                 Row(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalAlignment = Alignment.CenterVertically) {
                     OutlinedTextField(hh, { hh = it.filter(Char::isDigit).take(2) }, Modifier.width(72.dp), singleLine = true, textStyle = TextStyle(textDirection = TextDirection.Ltr))

@@ -756,19 +756,19 @@ fun ValueChip(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
 @Composable fun PrayerProgressBar(elapsedFraction: Float, modifier: Modifier = Modifier, description: String? = null, onPhoto: Boolean = false) {
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
-    // On the photograph and on night cards the bright Sun/Mint pair reads;
-    // on light paper it measured ~1.6:1 / ~1.3:1 and the bar vanished, so
-    // the light card takes the deeper twins of the same hues (goldDeep for
-    // elapsed, brand for remaining). Meaning never changes with the theme.
-    val elapsedColor = if (onPhoto || dark) Color(0xFFF4B942) else p.goldText
-    val remainingColor = if (onPhoto || dark) Color(0xFFBDE5D9) else p.brand
+    // One colour for the elapsed share and a quiet track (Muse, 22 Dec: «لون واحد منقضي + مسار خفيف»).
+    // The gold/mint pair read as two meanings - orange reads as a warning and fights the card's gold - and
+    // what is left is already said by the track and the numeric countdown. 4dp at radius 2, elapsed in the
+    // brand role, the rest as the line at 30%.
+    val elapsedColor = p.brand
+    val trackColor = p.line.copy(alpha = 0.30f)
     val elapsed = elapsedFraction.coerceIn(0f, 1f)
     // One bar, two tones (Muse, 2026-12-19: «التقدّم يبدو شريطين»). It used to be a Row of two rounded pills
     // with a 3dp gap, so the elapsed and remaining halves read as two separate bars with a hole between them,
     // and neither ended where the other began. Now it is one rounded track with the elapsed share drawn over
     // it: the fill grows from the start edge, the join is a clean edge, and the shape is one bar at any value.
     Box(
-        modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(50)).background(remainingColor)
+        modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(2.dp)).background(trackColor)
             .semantics {
                 // Always a description (21 Dec, Claude pass): a progress bar with no label reads as "6%".
                 contentDescription = description ?: KitStrings.prayerProgress

@@ -347,21 +347,16 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
                 maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
             )
             Spacer(Modifier.width(8.dp))
-            // «غيّر المكان» is a real bordered button, not bare text inside
-            // a whole-row tap target. Fusion floor: a 48dp target.
-            Box(
-                Modifier.heightIn(min = FusionTokens.minTarget).clip(RoundedCornerShape(12.dp))
-                    .border(1.dp, if (LocalIsDark.current) p.nightLine else p.line, RoundedCornerShape(12.dp))
-                    .clickable { controlsOpen = !controlsOpen }
-                    .semantics { contentDescription = if (controlsOpen) WorshipChrome.tr("اقفل") else WorshipChrome.tr("غيّر المكان") }
-                    .padding(horizontal = 12.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(if (controlsOpen) WorshipChrome.tr("اقفل") else WorshipChrome.tr("غيّر المكان"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = onAccent(), maxLines = 1, softWrap = false)
-                    Text(if (controlsOpen) "▴" else "▾", fontSize = RafeeqType.caption, color = onAccent())
-                }
-            }
+            // «غيّر المكان» is the kit's small secondary action with the place mark on it (Muse, 22 Dec):
+            // 48dp, radius 13, icon 16, label 13/600. It sat on the date's line as bare text with a ▾ glyph;
+            // the mark makes it a control at a glance and the row keeps one shape.
+            eg.rafeeq.app.ui.kit.RfAction(
+                text = if (controlsOpen) WorshipChrome.tr("اقفل") else WorshipChrome.tr("غيّر المكان"),
+                onClick = { controlsOpen = !controlsOpen },
+                family = eg.rafeeq.app.ui.kit.RfActionFamily.Secondary,
+                small = true,
+                iconRes = R.drawable.lucide_map_pin,
+            )
         }
         if (controlsOpen) {
         // 1.2 place picker, in the web app's own shape (Worship.jsx:1449-1485): a country select that always shows,
