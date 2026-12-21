@@ -166,6 +166,15 @@ class MainActivity : ComponentActivity() {
     // re-download them.
     // The trains module's daily refresh (saved routes only, Wi-Fi only) + weekly summary.
     eg.rafeeq.trains.TrainsAutomations.scheduleAll(applicationContext)
+    // The account record the dashboard reads. It was written from the profile lane's sign-in button only, so an
+    // install that signed in and never opened that screen had no `native` row and a frozen appVersion. Written
+    // here, every open, for whoever is already signed in; the sign-in path keeps its own call.
+    eg.rafeeq.app.core.SessionRecord.recordOnOpen(
+      applicationContext,
+      services.auth,
+      appVersion = BuildConfig.VERSION_NAME,
+      appBuild = BuildConfig.VERSION_CODE.toString(),
+    )
     setContent {
       val st = services.settings
       // A locked colour theme has to render for a Pro account, so this reads the live answer from the account rather
