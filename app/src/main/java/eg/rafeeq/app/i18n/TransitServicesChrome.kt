@@ -1508,14 +1508,14 @@ object TransitServicesChrome {
         // Services Arabic-source labels (2026-12-17): EN-only captions over researched
         // content that stays in its Arabic source wording; gated on Strings.lang en
         // in ServicesScreen, so these Arabic keys are never shown in Arabic mode.
-        "أسماء الخدمات والمكاتب والتصنيفات — المصدر بالعربية" to "Service, office and category names - source in Arabic",
-        "اسم الخدمة وبيانات التقديم — المصدر بالعربية" to "Service name and application details - source in Arabic",
-        "تفاصيل الحالة — المصدر بالعربية" to "Case details - source in Arabic",
-        "التنبيه — المصدر بالعربية" to "The notice - source in Arabic",
+        "أسماء الخدمات والمكاتب والتصنيفات — المصدر بالعربية" to "Service names, offices and categories — Arabic source",
+        "اسم الخدمة وبيانات التقديم — المصدر بالعربية" to "Service name and how to apply — Arabic source",
+        "تفاصيل الحالة — المصدر بالعربية" to "Case details — Arabic source",
+        "التنبيه — المصدر بالعربية" to "Notice — Arabic source",
         "قائمة الأوراق — المصدر بالعربية" to "Document list — Arabic source",
-        "خطوات التنفيذ — المصدر بالعربية" to "Steps - source in Arabic",
-        "أنواع الرسوم وقيمها — المصدر بالعربية" to "Fee types and amounts - source in Arabic",
-        "الملاحظات — المصدر بالعربية" to "Notes - source in Arabic",
+        "خطوات التنفيذ — المصدر بالعربية" to "Steps — Arabic source",
+        "أنواع الرسوم وقيمها — المصدر بالعربية" to "Fee types and amounts — Arabic source",
+        "الملاحظات — المصدر بالعربية" to "Notes — Arabic source",
         // 18 Dec 2026: the microbus fare suggestion labels and refusals (MicrobusFareSuggest).
         "سجّل دخولك الأول عشان تقترح أجرة" to "Sign in first to suggest a fare",
         "اختار الخط الأول" to "Choose the line first",
