@@ -89,9 +89,6 @@ internal fun isUnifiedTransportRoute(route: String?): Boolean = route == UNIFIED
     // حالة صفحة المواصلات بتتحفظ وهي متغطية بشاشة مرفوعة (البحث الموحّد): القسم المختار نفسه
     // عايش برّه فرع الوجهة، فالسكرول والاختيار بيرجعوا زي ما كانوا.
     val transportStateHolder = rememberSaveableStateHolder()
-    // الاختيار اللي المستخدم عمله في مخطط الرحلة. مش نموذج بحث تاني وبيتبعت زي ما هو.
-    var plannerFrom by rememberSaveable { mutableStateOf("") }
-    var plannerTo by rememberSaveable { mutableStateOf("") }
 
     if (isUnifiedTransportRoute(initialSub)) {
         // الشاشة الموحّدة عندها LazyColumn بتاعها: لازم تاخد ارتفاع محدود، مش عمود السكرول بتاع المواصلات.
@@ -121,8 +118,8 @@ internal fun isUnifiedTransportRoute(route: String?): Boolean = route == UNIFIED
                 }
                 UnifiedTransportScreen(
                     modifier = Modifier.weight(1f).fillMaxWidth(),
-                    initialFrom = if (sub == "planner") plannerFrom else "",
-                    initialTo = if (sub == "planner") plannerTo else "",
+                    initialFrom = "",
+                    initialTo = "",
                     initialDate = null,
                 )
             }
@@ -190,8 +187,14 @@ internal fun isUnifiedTransportRoute(route: String?): Boolean = route == UNIFIED
                                     iconRes = when (k) {
                                         "metro" -> R.drawable.ic_transport_metro
                                         "trains" -> R.drawable.ic_transport_train
-                                        "lrt", "monorail" -> R.drawable.ic_transport_lrt
-                                        "buses", "intercity", "brt", "stands" -> R.drawable.ic_transport_bus
+                                        // Each section carries its own mark: four sections sharing one bus icon
+                                        // (and two sharing one LRT icon) read as four doors to the same room.
+                                        "lrt" -> R.drawable.ic_transport_lrt
+                                        "monorail" -> R.drawable.lucide_tram_front
+                                        "buses" -> R.drawable.ic_transport_bus
+                                        "intercity" -> R.drawable.lucide_bus_front
+                                        "brt" -> R.drawable.lucide_route
+                                        "stands" -> R.drawable.lucide_map_pin
                                         else -> null
                                     }
                                 ) { sub = k }
@@ -199,14 +202,6 @@ internal fun isUnifiedTransportRoute(route: String?): Boolean = route == UNIFIED
                         }
                     }
                 }
-            }
-        }
-        // Trip-planner banner above the grid in EVERY tab, trains included,
-        // at a fixed 48dp: it used to exist only outside trains, so switching
-        // tabs jumped the whole chip grid by its height (56dp measured).
-        val plannerBanner: @Composable () -> Unit = {
-            TripPlannerBanner(selected = sub == "planner") {
-                sub = if (sub == "planner") "metro" else "planner"
             }
         }
         // Full width: the scaffold's 16dp on both sides, no side lane and no
@@ -217,7 +212,6 @@ internal fun isUnifiedTransportRoute(route: String?): Boolean = route == UNIFIED
         // clear of the button.
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             UnifiedTransportBanner(onClick = { openUnifiedTransport(nav) })
-            plannerBanner()
             sectionGrid()
             // Each section fails alone: a broken source shows its own
             // honest fallback, the section (and screen) never goes empty.
@@ -226,13 +220,6 @@ internal fun isUnifiedTransportRoute(route: String?): Boolean = route == UNIFIED
             if (repo == null) {
                 LoadingState(TransitServicesChrome.tr("بنجهّز المواصلات…"))
             } else when (sub) {
-                "planner" -> TripPlannerTab(
-                    repo = repo,
-                    onSelectionChanged = { from, to ->
-                        plannerFrom = from
-                        plannerTo = to
-                    }
-                )
                 "metro" -> MetroTab(repo, services.store)
                 "buses" -> BusesTab(repo)
                 "stands" -> {
@@ -294,48 +281,6 @@ private fun SectionGuard(sectionKey: String, content: @Composable () -> Unit) {
                 TransitServicesChrome.tr("حصلت مشكلة في تحميل القسم ده. جرّب قسم تاني أو ارجع بعد شوية.")
             )
         }
-    }
-}
-
-/**
- * Trip-planner entry (Ahmed, 17 Dec 2026): one destination, every recorded
- * way there, above the section grid without joining it. Fixed 48dp in every
- * tab so the grid never jumps. The old SmallButton wore brand teal text on a
- * 10% brand wash — 2.9:1 on dark, reading as disabled; now mint on Nile
- * Night (dark) / nile on the mint wash (light), both above 4.5:1, with a
- * direction chevron so it reads as an entry, not a heading.
- */
-@Composable
-private fun TripPlannerBanner(selected: Boolean, onClick: () -> Unit) {
-    val p = LocalRafeeq.current
-    val dark = LocalIsDark.current
-    val fill = when {
-        selected -> p.brand
-        dark -> p.nile
-        else -> p.actionSoft
-    }
-    val ink = when {
-        selected -> Color.White
-        dark -> p.mint
-        else -> p.nile
-    }
-    Row(
-        Modifier.fillMaxWidth().height(48.dp).clip(RoundedCornerShape(14.dp))
-            .background(fill).clickable(onClick = onClick)
-            .padding(horizontal = 16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            TransitServicesChrome.tr("مخطط رحلة — عايز تروح فين؟"),
-            color = ink, fontWeight = FontWeight.Bold, fontSize = 13.sp,
-            lineHeight = 19.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
-        )
-        val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == LayoutDirection.Rtl
-        Icon(
-            painterResource(if (rtl) R.drawable.lucide_chevron_left else R.drawable.lucide_chevron_right),
-            contentDescription = null, tint = ink, modifier = Modifier.size(18.dp),
-        )
     }
 }
 

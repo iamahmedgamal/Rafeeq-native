@@ -1,5 +1,6 @@
 package eg.rafeeq.trains
 
+import androidx.compose.foundation.layout.widthIn
 import eg.rafeeq.app.R
 import eg.rafeeq.app.i18n.Strings
 import eg.rafeeq.app.i18n.TransitServicesChrome
@@ -659,8 +660,11 @@ fun DesignTrainCard(
 @Composable
 internal fun TimeEnd(label: String, time: String, station: String, alignEnd: Boolean, plusDay: Boolean) {
     val p = LocalRafeeq.current
+    // 110dp was fixed: at 320dp width, or with the font scaled up, the station name was
+    // clipped and could not borrow a pixel from the middle column. It now flexes inside
+    // 96..120dp, and the middle column (weight 1f) absorbs the rest.
     Column(
-        Modifier.width(110.dp),
+        Modifier.widthIn(min = 96.dp, max = 120.dp),
         horizontalAlignment = if (alignEnd) Alignment.End else Alignment.Start,
     ) {
         Text(label, fontSize = 12.sp, lineHeight = 15.sp, fontWeight = FontWeight.Normal, color = p.mutedText, maxLines = 1)

@@ -224,6 +224,12 @@ private fun httpsOk(u: String) = u.startsWith("https://")
             }
         }
         if (idx.isEmpty()) RfCard { Muted(TransitServicesChrome.tr("مفيش خط مسجل بيعدّي على المكانين دول بالترتيب ده. جرّب مكان واحد بس أو امسح البحث.")) }
+        // One fare line above the list (reviewer item 8): the unverified/unpublished sentence is the
+        // same for every row that lacks a source, so it printed on all 60 cards and said nothing new
+        // 60 times. It is stated once here; a row only carries a pill when it has a real amount.
+        if (idx.take(shownCount).none { FareDisplayLogic.publicFare(all[it]).state == FareDisplayLogic.State.VERIFIED }) {
+            Muted(FareDisplayLogic.publicFare(all[idx.first()]).label)
+        }
         idx.take(shownCount).forEach { i -> val b = all[i]
             RfCard {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -239,7 +245,6 @@ private fun httpsOk(u: String) = u.startsWith("https://")
                 val fareDisplay = FareDisplayLogic.publicFare(b)
                         androidx.compose.foundation.layout.FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
                     if (fareDisplay.state == FareDisplayLogic.State.VERIFIED) GoldPill(fareDisplay.label)
-                    else SoftPill(fareDisplay.label)
                     Row(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
                         if (b.s("from").isNotEmpty()) SmallButton(TransitServicesChrome.tr("خرائط البداية"), { uri.openUri(PublicTransitLogic.mapsSearchUrl(b.s("from"))) })
                         if (b.s("to").isNotEmpty()) SmallButton(TransitServicesChrome.tr("خرائط النهاية"), { uri.openUri(PublicTransitLogic.mapsSearchUrl(b.s("to"))) })
