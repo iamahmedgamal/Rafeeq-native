@@ -99,7 +99,6 @@ import eg.rafeeq.app.util.FailureText
 import java.time.Instant
 import java.time.LocalDate
 import java.time.OffsetDateTime
-import java.time.format.DateTimeFormatter
 
 /**
  * Trains screens (Compose).
@@ -159,21 +158,10 @@ import java.time.format.DateTimeFormatter
  *   "الأجرة غير متاحة حاليًا" instead of showing a number.
  */
 
-private val TIME_FORMAT = DateTimeFormatter.ofPattern("HH:mm")
 
-private fun timeOf(iso: String): String = runCatching {
-    OffsetDateTime.parse(iso).atZoneSameInstant(CAIRO_ZONE).format(TIME_FORMAT)
-}.getOrDefault("—")
-
-/**
- * «8:00 ص» / «10:30 م»: the clock a person reads on a ticket, not the 24-hour one (Muse, 19 Dec, on the
- * compact transit mock). The Arabic marker is the app's own: ص before noon, م after it.
- */
-private fun timeOf12(iso: String): String = runCatching {
-    val t = OffsetDateTime.parse(iso).atZoneSameInstant(CAIRO_ZONE)
-    val h12 = if (t.hour % 12 == 0) 12 else t.hour % 12
-    "%d:%02d %s".format(h12, t.minute, if (t.hour < 12) "ص" else "م")
-}.getOrDefault("—")
+// One clock for the whole screen (Muse, 19 Dec): the ticket clock in TrainClock, used by the cards, the timetable
+// rows and the read stamp alike. The screen used to print 24-hour times in the timetable section only.
+private fun timeOf12(iso: String): String = TrainClock.of(iso)
 
 private fun isNextDay(train: Train): Boolean {
     val dep = runCatching { OffsetDateTime.parse(train.departIso).toLocalDate() }.getOrNull()
@@ -1307,8 +1295,8 @@ fun TrainCard(train: Train, viewModel: TrainsViewModel) {
                                 Spacer(Modifier.size(RafeeqSpacing.xs))
                                 Text(
                                     listOfNotNull(
-                                        stop.arriveIso?.let { TransitServicesChrome.tr("وصول {arrival}", mapOf("arrival" to ltr(timeOf(it)))) },
-                                        stop.departIso?.let { TransitServicesChrome.tr("قيام {departure}", mapOf("departure" to ltr(timeOf(it)))) },
+                                        stop.arriveIso?.let { TransitServicesChrome.tr("وصول {arrival}", mapOf("arrival" to ltr(timeOf12(it)))) },
+                                        stop.departIso?.let { TransitServicesChrome.tr("قيام {departure}", mapOf("departure" to ltr(timeOf12(it)))) },
                                         if (stop.standMin > 0) TransitServicesChrome.tr("وقوف {minutes} دقيقة", mapOf("minutes" to stop.standMin)) else null,
                                     ).joinToString(" · "),
                                     fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
@@ -1368,7 +1356,7 @@ fun TrainCard(train: Train, viewModel: TrainsViewModel) {
                                 } else {
                                     "قراءة الساعة {time} · المقاعد ممكن تتغيّر بعدها، فاتأكد وقت الحجز."
                                 },
-                                mapOf("time" to ltr(answer.readAt.atZone(CAIRO_ZONE).format(TIME_FORMAT))),
+                                mapOf("time" to ltr(TrainClock.of(answer.readAt.atZone(TrainClock.CAIRO)))),
                             ),
                             fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
                         )
@@ -1425,12 +1413,12 @@ fun TimetableOnlyCard(train: Train) {
                 run {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(ltr(timeOf(train.departIso)), fontSize = RafeeqType.title, lineHeight = RafeeqType.lineHeight(RafeeqType.title), fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                            Text(ltr(timeOf12(train.departIso)), fontSize = RafeeqType.title, lineHeight = RafeeqType.lineHeight(RafeeqType.title), fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                             Text(TransitServicesChrome.tr("قيام"), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.mutedText)
                         }
                         Text(if (LocalLayoutDirection.current == LayoutDirection.Rtl) " ← " else " → ", fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), color = p.mutedText)
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(ltr(timeOf(train.arriveIso)), fontSize = RafeeqType.title, lineHeight = RafeeqType.lineHeight(RafeeqType.title), fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
+                            Text(ltr(timeOf12(train.arriveIso)), fontSize = RafeeqType.title, lineHeight = RafeeqType.lineHeight(RafeeqType.title), fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false)
                             Text(TransitServicesChrome.tr("وصول"), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.mutedText)
                         }
                     }
