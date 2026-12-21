@@ -99,6 +99,33 @@ object TrainsDesignLogic {
     const val SLEEPER_MARKET = "market://details?id=com.ernst.app"
     const val SLEEPER_STORE = "https://play.google.com/store/apps/details?id=com.ernst.app"
 
+    /** الأبجدية العربية بترتيبها المعروف — المرجع الوحيد لترتيب أسماء المحطات. */
+    private const val ARABIC_ORDER = "ابتثجحخدذرزسشصضطظعغفقكلمنهوي"
+
+    /**
+     * مفتاح ترتيب عربي لاسم محطة (أحمد، 21 ديسمبر 2026): «ال» التعريف في أول الاسم مش بتفرق، و«أ/إ/آ/ا»
+     * حرف واحد، و«ة/ه» و«ى/ي/ئ» و«ؤ/و» كمان — عشان الترتيب يطلع أبجدي عربي حقيقي، مش ترتيب أكواد الحروف
+     * اللي كان بيدّي أبوتشت · أسوان · أسيوط · الأقصر · إدفو · الإسكندرية · إسنا (شكل عشوائي).
+     */
+    fun arabicSortKey(raw: String): String {
+        var name = raw.trim()
+        if (name.length > 2 && name.startsWith("ال")) name = name.substring(2)
+        val key = StringBuilder()
+        for (ch in name) {
+            if (ch.isWhitespace()) continue
+            val letter = when (ch) {
+                'أ', 'إ', 'آ', 'ٱ', 'ٲ', 'ٳ' -> 'ا'
+                'ة' -> 'ه'
+                'ى', 'ئ' -> 'ي'
+                'ؤ' -> 'و'
+                else -> ch
+            }
+            val rank = ARABIC_ORDER.indexOf(letter)
+            if (rank >= 0) key.append(rank.toString().padStart(2, '0')) else key.append("99").append(letter)
+        }
+        return key.toString()
+    }
+
     /**
      * The sleeper is not sold on the railway's booking site (the site has no sleeper fare at all), so a sleeper
      * goes to the operator's app. Decided from the class label the booking reply supplied — never from the train
@@ -583,7 +610,8 @@ fun DesignTrainCard(
                 ) {
                     Row(
                         Modifier
-                            .then(if (train.onSale) Modifier else Modifier.fillMaxWidth())
+                            // وزن، مش عرض كامل: زر الحجز لازم ياخد مكانه الأول، وإلا fillMaxWidth بيقفله
+                            .then(if (train.onSale) Modifier else Modifier.weight(1f))
                             .clip(RoundedCornerShape(9.dp))
                             .clickable { onStations() }
                             .padding(horizontal = 7.dp)
@@ -848,7 +876,7 @@ fun StationSheet(
     // Arabic order, not the English one the catalogue happens to be stored in: «ال» is ignored when comparing, so
     // الإسكندرية files under إ and not at the top (main, 21 Dec 2026).
     val matches = remember(query) {
-        EnrStations.search(query).sortedWith(compareBy { it.displayName().trim().removePrefix("ال") })
+        EnrStations.search(query).sortedWith(compareBy { TrainsDesignLogic.arabicSortKey(it.displayName()) })
     }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
