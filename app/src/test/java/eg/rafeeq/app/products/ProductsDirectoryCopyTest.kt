@@ -1,0 +1,84 @@
+package eg.rafeeq.app.products
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+
+/**
+ * Muse's five answers on the products directory (21 December), pinned in the screen's own source: the verdict badge
+ * hides inside its own filter, the category is a heading and not a row fact, the chips are whole with no arrow over
+ * the text, the row's image is the brand's mark or its letters (never a barcode), and the Arabic name is the line
+ * with the Latin one under it.
+ *
+ * What it does NOT do: it does not prove the row looks right. The render is the human check.
+ */
+class ProductsDirectoryCopyTest {
+
+    private fun mainSource(relative: String): String {
+        val roots = listOf("src/main/java", "app/src/main/java")
+        val root = roots.map { File(it) }.firstOrNull { it.isDirectory }
+            ?: error("no main source root found from ${File("").absolutePath}")
+        return File(root, relative).readText()
+    }
+
+    private val screen get() = mainSource("eg/rafeeq/app/products/ui/ProductsScreen.kt")
+
+    private fun count(haystack: String, needle: String): Int =
+        Regex(Regex.escape(needle)).findAll(haystack).count()
+
+    @Test fun theBadgeHidesInsideItsOwnFilter() {
+        val text = screen
+        assertTrue(
+            "the badge must be drawn only where the verdict is not the filter itself",
+            text.contains("classification != ProductLogic.CLASS_LISTED && classification != ProductLogic.CLASS_REVIEWED"),
+        )
+        assertEquals(
+            "every badge must go through showVerdict",
+            0,
+            count(text, "                ProductVerdictBadge(product)"),
+        )
+        assertTrue(text.contains("if (showVerdict) ProductVerdictBadge(product)"))
+    }
+
+    @Test fun theCategoryIsAHeadingNotARowFact() {
+        val text = screen
+        assertEquals(
+            "the category must not ride the product row",
+            0,
+            count(text, "ProductLogic.categoryLabel(product.category)"),
+        )
+        // It is still the browsing list's heading, which is the one place it belongs.
+        assertTrue(text.contains("ProductsSearchAssistantChrome.tr(ProductLogic.categoryLabel(key))"))
+    }
+
+    @Test fun theChipsAreWholeAndNoArrowSitsOverTheText() {
+        val text = screen
+        assertEquals("the chevron overlay must be gone", 0, count(text, "lucide_chevron_right"))
+        assertEquals("the fade over the chips must be gone", 0, count(text, "Brush.horizontalGradient"))
+        assertTrue(text.contains("private fun ChipScrollRow(state: LazyListState, content: LazyListScope.() -> Unit)"))
+    }
+
+    @Test fun theRowShowsTheBrandsMarkOrItsLettersAndNeverABarcode() {
+        val image = mainSource("eg/rafeeq/app/products/ui/ProductImage.kt")
+        assertTrue(
+            "the placeholder must come from the brand, not the product name's digits",
+            image.contains("ProductImageLogic.brandInitials(product.brand, ProductLogic.displayName(product.name))"),
+        )
+        val logic = mainSource("eg/rafeeq/app/products/ProductImageLogic.kt")
+        val candidates = logic.substringAfter("fun candidates(").substringBefore("\n    /**")
+        assertEquals("no product photo may be a candidate", 0, count(candidates, "bundledGtinPath"))
+        assertEquals("no product photo may be a candidate", 0, count(candidates, "bundledPackPhotoPath"))
+        assertTrue(candidates.contains("bundledBrandLogoPath(remote)"))
+    }
+
+    @Test fun theArabicNameIsTheLineAndTheLatinNameSitsUnderIt() {
+        val text = screen
+        assertTrue(
+            "the row must print the Latin name under the Arabic one",
+            text.contains("ProductLogic.latinName(product)?.let { MutedText(it) }"),
+        )
+        val sheet = mainSource("eg/rafeeq/app/products/ui/ProductSheet.kt")
+        assertTrue(sheet.contains("ProductLogic.latinName(product)?.let { MutedText(it) }"))
+    }
+}

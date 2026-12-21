@@ -29,11 +29,9 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -47,7 +45,6 @@ import kotlinx.coroutines.launch
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
@@ -192,6 +189,9 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
     // Keep the catalogue position when a product detail replaces the list.
     val directoryState = rememberLazyListState()
     val counts = remember(products) { ProductLogic.categoryCounts(products) }
+    // Muse (21 Dec, answer 1): «مش مقاطعة» inside the «مش مقاطعة» filter says nothing the chip has not already
+    // said, so the badge is drawn only where the verdict is not the filter itself — «الكل» and «باقي المنتجات».
+    val showVerdict = classification != ProductLogic.CLASS_LISTED && classification != ProductLogic.CLASS_REVIEWED
 
     // bottomClearance = false: the LazyColumn's own 96dp contentPadding
     // below is the one FAB clearance. With the scaffold's ~102dp stacked
@@ -405,7 +405,7 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
                         group,
                         key = { index, product -> "$key:${productKey(product)}:$index" },
                     ) { _, product ->
-                        ProductCard(product) { selectedKey = productKey(product) }
+                        ProductCard(product, showVerdict) { selectedKey = productKey(product) }
                     }
                 }
             } else {
@@ -413,7 +413,7 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
                     results,
                     key = { index, product -> "${productKey(product)}:$index" },
                 ) { _, product ->
-                    ProductCard(product) { selectedKey = productKey(product) }
+                    ProductCard(product, showVerdict) { selectedKey = productKey(product) }
                 }
             }
             item {
@@ -443,85 +443,21 @@ private fun ChipDivider() {
 }
 
 /**
- * One scrolling chip row that says so: while more chips are off-screen
- * at the end edge, a fade into the page background plus a chevron in
- * its own opaque circle sit at that edge; once scrolled, a plain fade
- * marks the start edge too. The chevron used to be drawn bare over the
- * cut chip's own letters («سناكس» with an arrow through it, screenshot
- * review 2026-12-18) — the opaque circle hides the letters behind it
- * and the gradient fades the chip out before it, so the arrow reads as
- * "more this way", never as part of the word. End padding lets the
- * last chip scroll fully into view with a margin instead of stopping
- * flush against the edge. Fixed 48dp overlay height, not
- * fillMaxHeight: inside a LazyColumn item the height constraint is the
- * whole viewport, so filling it would blow the item up to screen
- * height; 48dp matches the chip's own minimum height.
+ * The verdict and category chips, in one row that scrolls sideways (Muse, 21 Dec, answer 3: chips shown whole,
+ * with no arrow over the text). The fade and the chevron in an opaque circle that used to sit at the end edge are
+ * gone: the chevron covered the last chip's own number («مش مقاطعة 3689» read as «39», screenshot review 18 Dec),
+ * and reserving a 44dp band for it only bought a gap. A chip is now drawn whole or not at all, and the row's own
+ * edge is the scroll cue.
  */
 @Composable
 private fun ChipScrollRow(state: LazyListState, content: LazyListScope.() -> Unit) {
-    Box {
-        LazyRow(
-            state = state,
-            // The row stops short of the chevron's band (main, 20 Dec): a chip used to run under the round chevron, so
-            // «مش مقاطعة 3689» read as «39» — the number was right and the arrow was covering it. contentPadding alone
-            // did NOT fix it (measured: the chip at the viewport edge is clipped whether or not the content is padded,
-            // because the row is not scrolled to its end); reserving the band in the row's own width does, and the
-            // chevron then sits in empty space instead of on a number.
-            modifier = Modifier.padding(end = 44.dp),
-            contentPadding = PaddingValues(end = RafeeqSpacing.xl),
-            horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
-            verticalAlignment = Alignment.CenterVertically,
-            content = content,
-        )
-        val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
-        val fade = MaterialTheme.colorScheme.background
-        if (state.canScrollBackward) {
-            Box(
-                Modifier.align(Alignment.CenterStart)
-                    .width(32.dp).height(48.dp)
-                    .background(
-                        Brush.horizontalGradient(
-                            if (rtl) listOf(fade.copy(alpha = 0f), fade)
-                            else listOf(fade, fade.copy(alpha = 0f)),
-                        ),
-                    ),
-            )
-        }
-        if (state.canScrollForward) {
-            Box(
-                Modifier.align(Alignment.CenterEnd)
-                    .width(48.dp).height(48.dp)
-                    .background(
-                        Brush.horizontalGradient(
-                            if (rtl) listOf(fade, fade.copy(alpha = 0f))
-                            else listOf(fade.copy(alpha = 0f), fade),
-                        ),
-                    ),
-                contentAlignment = Alignment.CenterEnd,
-            ) {
-                Box(
-                    Modifier.size(28.dp)
-                        .background(fade, CircleShape)
-                        .border(
-                            1.dp,
-                            LocalRafeeq.current.mutedText.copy(alpha = 0.4f),
-                            CircleShape,
-                        ),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(
-                        painterResource(
-                            if (rtl) R.drawable.lucide_chevron_left
-                            else R.drawable.lucide_chevron_right,
-                        ),
-                        contentDescription = null,
-                        tint = LocalRafeeq.current.brandText,
-                        modifier = Modifier.size(18.dp),
-                    )
-                }
-            }
-        }
-    }
+    LazyRow(
+        state = state,
+        contentPadding = PaddingValues(start = RafeeqSpacing.xs, end = RafeeqSpacing.lg),
+        horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
+        verticalAlignment = Alignment.CenterVertically,
+        content = content,
+    )
 }
 
 /** Stable selection key across rotation/process death. */
@@ -546,7 +482,7 @@ private fun productKey(product: Product): String =
  * row keeps the height it had before the badge moved.
  */
 @Composable
-private fun ProductCard(product: Product, onClick: () -> Unit) {
+private fun ProductCard(product: Product, showVerdict: Boolean, onClick: () -> Unit) {
     eg.rafeeq.app.ui.fusion.DirectoryEntry(onClick = onClick) {
         Row(
             Modifier.fillMaxWidth().heightIn(min = FusionTokens.rowMinHeight),
@@ -570,12 +506,16 @@ private fun ProductCard(product: Product, onClick: () -> Unit) {
                         lineHeight = RafeeqType.lineHeight(RafeeqType.body),
                         modifier = Modifier.weight(1f),
                     )
-                    ProductVerdictBadge(product)
+                    if (showVerdict) ProductVerdictBadge(product)
                 }
+                // Muse (21 Dec, answer 5): the Arabic name is the line, the Latin name sits under it — and only
+                // when the record carries one that is a name. [ProductLogic.latinName] refuses a code, so a
+                // supplier's item number never becomes a subtitle.
+                ProductLogic.latinName(product)?.let { MutedText(it) }
+                // The category is a section heading now, not a fact on every row (answer 2: «أكل» عنوان فقط): in
+                // the browsing list it is the heading above the group, and the category chips are one tap away.
                 val meta = listOfNotNull(
                     product.brand?.takeIf { it.isNotBlank() },
-                    ProductLogic.categoryLabel(product.category).takeIf { it.isNotBlank() }
-                        ?.let { ProductsSearchAssistantChrome.tr(it) },
                     product.origin?.takeIf { it.isNotBlank() },
                 ).distinctBy { it.trim().lowercase() }.joinToString(" · ")
                 if (meta.isNotBlank()) {
