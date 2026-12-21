@@ -3,8 +3,6 @@ package eg.rafeeq.app.pro.ui
 import eg.rafeeq.app.i18n.ProTravelChrome
 
 import android.app.Activity
-import android.content.Context
-import android.content.ContextWrapper
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -186,15 +184,6 @@ class ProPaywallController(
     }
 }
 
-private fun Context.findActivity(): Activity? {
-    var ctx: Context? = this
-    while (ctx is ContextWrapper) {
-        if (ctx is Activity) return ctx
-        ctx = ctx.baseContext
-    }
-    return null
-}
-
 @Composable
 fun ProPaywallScreen(
     gateway: BillingGateway,
@@ -203,6 +192,8 @@ fun ProPaywallScreen(
 ) {
     val p = LocalRafeeq.current
     val context = LocalContext.current
+    // Same rule as the wall: LocalContext is a configuration context, so the Activity has to come from the host.
+    val host = eg.rafeeq.app.ui.theme.LocalHostActivity.current
     val scope = rememberCoroutineScope()
     val controller = remember(gateway, store) { ProPaywallController(gateway, store) }
     val entitlement by controller.entitlement.collectAsState()
@@ -285,7 +276,7 @@ fun ProPaywallScreen(
                             enabled = !busy,
                             modifier = Modifier.fillMaxWidth().heightIn(min = FusionTokens.actionHeight),
                             onClick = {
-                                val activity = context.findActivity()
+                                val activity = resolveHostActivity(host, context)
                                 if (activity == null) {
                                     scope.launch { controller.load() } // never a silent dead button
                                 } else {

@@ -3,8 +3,6 @@ package eg.rafeeq.app.pro.ui
 import eg.rafeeq.app.i18n.ProTravelChrome
 
 import android.app.Activity
-import android.content.Context
-import android.content.ContextWrapper
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -15,12 +13,6 @@ import eg.rafeeq.app.pro.PlayPlan
 import eg.rafeeq.app.pro.billing.PlayBillingGateway
 import eg.rafeeq.app.pro.billing.PurchaseOutcome
 import eg.rafeeq.app.ui.kit.rememberProState
-
-private fun Context.findActivity(): Activity? = when (this) {
-    is Activity -> this
-    is ContextWrapper -> baseContext.findActivity()
-    else -> null
-}
 
 /** Adapter: the wall sells through the same Play gateway as the paywall, never a dead card. */
 private class WallPlayBilling(
@@ -57,9 +49,12 @@ fun ProWall(services: AppServices, title: String, description: String) {
     val state = rememberProState(services)
     val request = rememberProRequest(services)
     val context = LocalContext.current
-    val billing = remember(context) {
+    // The Activity comes from LocalHostActivity first: LocalContext is a configuration context here, so the old
+    // context walk returned null and `buy` threw «تعذر فتح الدفع دلوقتي» instead of opening Play billing.
+    val host = eg.rafeeq.app.ui.theme.LocalHostActivity.current
+    val billing = remember(context, host) {
         if (!eg.rafeeq.app.BuildConfig.PLAY_BUILD) eg.rafeeq.app.pro.NoPlayBilling
-        else WallPlayBilling(PlayBillingGateway(context)) { context.findActivity() }
+        else WallPlayBilling(PlayBillingGateway(context)) { resolveHostActivity(host, context) }
     }
     LaunchedEffect(state.resolved) { if (!state.pro && !eg.rafeeq.app.BuildConfig.PLAY_BUILD) request.load() }
     ProGate(
