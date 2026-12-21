@@ -189,16 +189,18 @@ private fun SheetHeader(product: Product) {
     }
 }
 
+/**
+ * The one verdict badge in the app: red for boycott, green for not-boycotted, 10dp, white ink.
+ *
+ * Extracted (21 Dec, Claude pass) so the scan-result screen draws the same badge instead of building a
+ * second one at 8dp. [ProductVerdictBadge] is the product-shaped caller; the scan screen has a verdict
+ * with no Product, so it passes the label straight in.
+ */
 @Composable
-internal fun ProductVerdictBadge(product: Product) {
-    // Ahmed (relayed 2026-12-19): yes/no with source only. No settled
-    // verdict -> no badge at all, and no empty row left behind (the
-    // parents' spacedBy arrangement simply has one child fewer).
-    val label = ProductSheetLogic.verdictLabel(product, Strings.lang == "en") ?: return
-    val listed = ProductSheetLogic.verdictIsBoycott(product)
+internal fun VerdictBadge(label: String, boycott: Boolean) {
     Box(
         Modifier.clip(RoundedCornerShape(10.dp))
-            .background(if (listed) Color(0xFFB42318) else Color(0xFF11643E))
+            .background(if (boycott) Color(0xFFB42318) else Color(0xFF11643E))
             .padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.xs),
     ) {
         Text(
@@ -208,6 +210,15 @@ internal fun ProductVerdictBadge(product: Product) {
             lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
         )
     }
+}
+
+@Composable
+internal fun ProductVerdictBadge(product: Product) {
+    // Ahmed (relayed 2026-12-19): yes/no with source only. No settled
+    // verdict -> no badge at all, and no empty row left behind (the
+    // parents' spacedBy arrangement simply has one child fewer).
+    val label = ProductSheetLogic.verdictLabel(product, Strings.lang == "en") ?: return
+    VerdictBadge(label, ProductSheetLogic.verdictIsBoycott(product))
 }
 
 @Composable

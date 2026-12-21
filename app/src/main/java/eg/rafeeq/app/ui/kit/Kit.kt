@@ -1,7 +1,10 @@
 package eg.rafeeq.app.ui.kit
 
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -21,6 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.rotate
@@ -28,6 +32,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -113,6 +118,8 @@ import eg.rafeeq.app.i18n.LanesChrome
 @Composable
 private fun pressScale(interaction: androidx.compose.foundation.interaction.MutableInteractionSource, pressedAt: Float = 0.98f): androidx.compose.runtime.State<Float> {
     val pressed by interaction.collectIsPressedAsState()
+    // Reduced motion means no movement at all, not a shorter animation (21 Dec, Claude pass).
+    if (RafeeqMotion.reduced()) return remember { androidx.compose.runtime.mutableStateOf(1f) }
     // State, not .value (21 Dec, Claude pass): reading the value here re-composed the button on every
     // animation frame; the scale is read inside graphicsLayer instead, so only the layer updates.
     return animateFloatAsState(
@@ -203,12 +210,17 @@ fun Modifier.fadeHorizontalEdges(state: androidx.compose.foundation.lazy.LazyLis
         interactionSource = interaction,
         modifier = modifier.heightIn(min = FusionTokens.actionHeight).graphicsLayer { scaleX = scale.value; scaleY = scale.value },
         shape = RoundedCornerShape(FusionTokens.actionRadius),
-        border = BorderStroke(1.dp, p.line),
-        colors = ButtonDefaults.outlinedButtonColors(contentColor = ink)
+        // Same hairline token the cards use, so a secondary button does not read as a different material
+        // in dark mode; and a disabled one fades instead of keeping full-strength ink (21 Dec, Claude pass).
+        border = BorderStroke(1.dp, if (LocalIsDark.current) p.nightLine else p.line),
+        colors = ButtonDefaults.outlinedButtonColors(
+            contentColor = ink,
+            disabledContentColor = p.mutedText,
+        )
     ) { Text(text, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis) }
 }
 
-@Composable fun RfChip(text: String, selected: Boolean, onClick: () -> Unit) {
+@Composable fun RfChip(text: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
     // A chosen chip is a state, not a button: the wash, the border and the weight carry it, so a row of chips never
     // reads as a row of primary actions. The fill and border come from the selected family, never from [action].
@@ -220,7 +232,9 @@ fun Modifier.fadeHorizontalEdges(state: androidx.compose.foundation.lazy.LazyLis
     val animatedFill by animateColorAsState(fill, RafeeqMotion.spec(RafeeqMotion.FAST), label = "rfchip-fill")
     val chipInteraction = remember { MutableInteractionSource() }
     val chipScale = pressScale(chipInteraction, pressedAt = 0.97f)
-    Surface(onClick = onClick, interactionSource = chipInteraction, modifier = Modifier.heightIn(min = 48.dp).graphicsLayer { scaleX = chipScale; scaleY = chipScale }.semantics(mergeDescendants = true) { this.selected = selected }, shape = RoundedCornerShape(50), color = animatedFill, border = BorderStroke(if (selected) 1.5.dp else 1.dp, edge)) {
+    // 48dp is the one chip height (the comment below still said 38dp from the old padding): the target
+    // is the accessibility floor, and a caller can pass a weight without this fighting it.
+    Surface(onClick = onClick, enabled = enabled, interactionSource = chipInteraction, modifier = modifier.heightIn(min = 48.dp).graphicsLayer { scaleX = chipScale; scaleY = chipScale }.semantics(mergeDescendants = true) { this.selected = selected }, shape = RoundedCornerShape(50), color = animatedFill, border = BorderStroke(if (selected) 1.5.dp else 1.dp, edge)) {
         // One line, never wrapped: a chip that wraps inside a tight row turns into a circle and clips in RTL.
         // 16dp sides / 10dp top-bottom (38dp tall): at 12/6 the label sat
         // against the tile edge — the squeezed-tile complaint.
@@ -245,7 +259,9 @@ fun ValueChip(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
     val dark = LocalIsDark.current
     Surface(
         onClick = onClick,
-        modifier = modifier.heightIn(min = 48.dp).semantics(mergeDescendants = true) {},
+        modifier = modifier.heightIn(min = 48.dp).semantics(mergeDescendants = true) {
+            role = androidx.compose.ui.semantics.Role.Button
+        },
         shape = RoundedCornerShape(12.dp),
         color = if (dark) p.nightLine.copy(alpha = 0.25f) else p.mintWash,
         border = BorderStroke(1.dp, if (dark) p.nightLine else p.line),
@@ -257,8 +273,8 @@ fun ValueChip(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
             Text(
                 text,
                 modifier = Modifier.weight(1f),
-                fontSize = 13.sp,
-                lineHeight = 17.sp,
+                fontSize = RafeeqType.label,
+                lineHeight = RafeeqType.lineHeight(RafeeqType.label),
                 fontWeight = FontWeight.Bold,
                 color = if (muted) p.mutedText else (if (dark) p.paper else p.nile),
                 maxLines = 2,
@@ -293,7 +309,22 @@ fun ValueChip(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
         ) {
             // legacy draws Loader2 with a spin animation; a still frame has no animation, so the glyph is the honest
             // thing to photograph, and on the phone the spinner is the same icon turning
-            Icon(painterResource(R.drawable.lucide_loader_2), null, tint = p.brandText, modifier = Modifier.size(18.dp))
+            // A real spin (21 Dec, Claude pass): a still loader glyph reads as a broken icon. Reduced
+            // motion freezes it at its start angle instead of animating.
+            val reduceMotion = RafeeqMotion.reduced()
+            val spin = if (reduceMotion) 0f else {
+                val t = rememberInfiniteTransition(label = "loader")
+                t.animateFloat(
+                    initialValue = 0f,
+                    targetValue = 360f,
+                    animationSpec = infiniteRepeatable(tween(900, easing = LinearEasing)),
+                    label = "loader-angle",
+                ).value
+            }
+            Icon(
+                painterResource(R.drawable.lucide_loader_2), null, tint = p.brandText,
+                modifier = Modifier.size(18.dp).graphicsLayer { rotationZ = spin },
+            )
             Spacer(Modifier.width(RafeeqSpacing.sm))
             Text(label ?: eg.rafeeq.app.i18n.HomeProfileChrome.tr("جاري التحميل..."), fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = p.subtleText)
         }
@@ -310,13 +341,28 @@ fun ValueChip(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
 /** The shimmer without the animation: the same three stops, so a still frame shows the shape the phone shows. */
 @Composable private fun SkeletonBlock(modifier: Modifier) {
     val p = LocalRafeeq.current
+    // A shimmer that actually travels (21 Dec, Claude pass): the gradient was static, so the "skeleton"
+    // was a grey box. The band slides across and freezes under reduced motion.
+    val shift = if (RafeeqMotion.reduced()) 0f else {
+        val t = rememberInfiniteTransition(label = "skeleton")
+        t.animateFloat(
+            initialValue = -1f,
+            targetValue = 2f,
+            animationSpec = infiniteRepeatable(tween(1200, easing = LinearEasing)),
+            label = "skeleton-shift",
+        ).value
+    }
     Box(
-        modifier.background(
-            Brush.horizontalGradient(
-                0f to p.nile.copy(alpha = 0.06f), 0.5f to p.brand.copy(alpha = 0.12f), 1f to p.nile.copy(alpha = 0.06f)
-            ),
-            RoundedCornerShape(FusionTokens.panelRadius)
-        )
+        modifier.drawWithCache {
+            val brush = Brush.horizontalGradient(
+                0f to p.nile.copy(alpha = 0.06f),
+                0.5f to p.brand.copy(alpha = 0.12f),
+                1f to p.nile.copy(alpha = 0.06f),
+                startX = shift * size.width,
+                endX = (shift + 1f) * size.width,
+            )
+            onDrawBehind { drawRoundRect(brush, cornerRadius = androidx.compose.ui.geometry.CornerRadius(FusionTokens.panelRadius.toPx())) }
+        }
     )
 }
 /** Legacy EmptyState (StateViews.jsx:70): a bordered card with the inbox icon, the title, the description, an action. */
@@ -457,8 +503,13 @@ fun ValueChip(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
             Box(
                 Modifier.size(FusionTokens.logoSize)
                     .then(
-                        if (nav != null) Modifier.clickable { nav.open("home") }
-                            .semantics(mergeDescendants = true) { contentDescription = HomeProfileChrome.tr("الرئيسية") }
+                        if (nav != null) Modifier.clickable(
+                            onClickLabel = HomeProfileChrome.tr("الرئيسية"),
+                        ) { nav.open("home") }
+                            .semantics(mergeDescendants = true) {
+                                role = androidx.compose.ui.semantics.Role.Button
+                                contentDescription = HomeProfileChrome.tr("الرئيسية")
+                            }
                         else Modifier
                     ),
                 contentAlignment = Alignment.Center,
@@ -474,7 +525,11 @@ fun ValueChip(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
             // and back arrow off the row.
             Text(
                 title,
-                Modifier.weight(1f).padding(start = RafeeqSpacing.sm),
+                // The screen's own title is a heading, so TalkBack can jump to it instead of reading the
+                // header as three unlabelled lines (21 Dec, Claude pass).
+                Modifier.weight(1f).padding(start = RafeeqSpacing.sm).semantics {
+                    heading()
+                },
                 fontSize = RafeeqType.title,
                 lineHeight = RafeeqType.lineHeight(RafeeqType.title),
                 fontWeight = FontWeight.Bold,
@@ -551,11 +606,16 @@ fun ValueChip(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
     Box(
         modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(50)).background(remainingColor)
             .semantics {
-                if (description != null) contentDescription = description
+                // Always a description (21 Dec, Claude pass): a progress bar with no label reads as "6%".
+                contentDescription = description ?: KitStrings.prayerProgress
                 progressBarRangeInfo = ProgressBarRangeInfo(elapsed, 0f..1f)
             },
     ) {
-        if (elapsed > 0f) Box(Modifier.fillMaxHeight().fillMaxWidth(elapsed).background(elapsedColor))
+        // A floor of 2dp, so a prayer that has just started still shows a mark instead of a hairline that
+        // reads as zero. widthIn, not fillMaxWidth(fraction), because a fraction of 1% is under a pixel.
+        if (elapsed > 0f) Box(
+            Modifier.fillMaxHeight().fillMaxWidth(elapsed).widthIn(min = 2.dp).background(elapsedColor),
+        )
     }
 }
 
@@ -599,12 +659,23 @@ fun ValueChip(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
     val open = openState.value
     Column(Modifier.fillMaxWidth().padding(vertical = 2.dp)) {
         Row(
-            Modifier.fillMaxWidth().heightIn(min = FusionTokens.minTarget).clip(RoundedCornerShape(8.dp)).clickable { openState.value = !openState.value }.padding(vertical = 6.dp),
+            Modifier.fillMaxWidth().heightIn(min = FusionTokens.minTarget).clip(RoundedCornerShape(8.dp))
+                .clickable(
+                    onClickLabel = if (open) KitStrings.collapse else KitStrings.expand,
+                ) { openState.value = !openState.value }
+                // A disclosure is a button that reports whether it is open (21 Dec, Claude pass): without
+                // role and expanded state TalkBack read a plain line of text.
+                .semantics {
+                    role = androidx.compose.ui.semantics.Role.Button
+                    this.stateDescription = if (open) KitStrings.expanded else KitStrings.collapsed
+                }
+                .padding(vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(title, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = if (LocalIsDark.current) LocalRafeeq.current.paper else LocalRafeeq.current.nile, modifier = Modifier.weight(1f))
             androidx.compose.material3.Icon(
-                painterResource(R.drawable.lucide_arrow_down), contentDescription = null,
+                // Same chevron as ValueChip: two disclosure affordances used two different arrows.
+                painterResource(R.drawable.lucide_chevron_down), contentDescription = null,
                 modifier = Modifier.size(14.dp).rotate(if (open) 180f else 0f),
                 tint = if (LocalIsDark.current) LocalRafeeq.current.paper else LocalRafeeq.current.nile
             )
@@ -627,3 +698,11 @@ fun ValueChip(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
     }
 }
 
+/** The two words a disclosure needs, in the app's own language. */
+private object KitStrings {
+    const val expand = "افتح"
+    const val collapse = "اقفل"
+    const val expanded = "مفتوح"
+    const val collapsed = "مقفول"
+    const val prayerProgress = "تقدّم الوقت بين الصلاتين"
+}

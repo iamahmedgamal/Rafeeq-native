@@ -1,6 +1,9 @@
 package eg.rafeeq.app.ui.home
 
 import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.ui.graphics.ColorFilter
 import eg.rafeeq.app.ui.kit.RafeeqMotion
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.runtime.remember
@@ -66,10 +69,12 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
     // colour, so the loudest colour on every screen is still the screen's own primary action.
     val pal = eg.rafeeq.app.ui.theme.LocalRafeeq.current
     val primary = if (eg.rafeeq.app.ui.theme.LocalIsDark.current) pal.mint else pal.selectedText
-    Surface(color = MaterialTheme.colorScheme.surface, tonalElevation = 0.dp) {
+    // Kit tokens, not the Material roles (21 Dec, Claude pass): surface/outline carried Material's own greys
+    // into an app that has its own paper and hairline, so the bar read as a slightly different material.
+    Surface(color = eg.rafeeq.app.ui.theme.LocalRafeeq.current.paper, tonalElevation = 0.dp) {
         Column {
-            HorizontalDivider(color = MaterialTheme.colorScheme.outline)
-            Row(Modifier.fillMaxWidth().navigationBarsPadding()) {
+            HorizontalDivider(color = pal.dividerLine)
+            Row(Modifier.fillMaxWidth().navigationBarsPadding().selectableGroup()) {
                 tabs.forEach { t ->
                     val active = t.id == selected
                     // 60% ink measured 4.01:1 on the paper card; the muted role is the same grey at full strength (7.0:1).
@@ -85,7 +90,8 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
                         animationSpec = RafeeqMotion.spec(RafeeqMotion.FAST),
                         label = "tab-fill",
                     )
-                    // The chosen tab's icon lifts 6% and settles back; a press on any tab dips 4%.
+                    // The chosen tab's icon lifts 6% and settles back; a press on any tab drops it to 0.96 — which is 4%
+                    // below rest and about 9% below the lifted state it starts from when the tab is already chosen.
                     val pressedInteraction = remember { MutableInteractionSource() }
                     val pressed by pressedInteraction.collectIsPressedAsState()
                     val iconScale by animateFloatAsState(
@@ -111,8 +117,15 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
                         // clip before clickable (21 Dec, Claude pass): the ripple used to fill the whole
                         // square cell instead of the rounded tint it belongs to.
                         .clip(RoundedCornerShape(12.dp))
-                        .clickable(interactionSource = pressedInteraction, indication = LocalIndication.current) { onSelect(t.id) }
-                        .semantics(mergeDescendants = true) { role = Role.Tab; this.selected = active }
+                        // selectable, not clickable (21 Dec, Claude pass): a tab carries its own selected
+                        // state, so TalkBack says "selected" instead of leaving it to a bare role.
+                        .selectable(
+                            selected = active,
+                            interactionSource = pressedInteraction,
+                            indication = LocalIndication.current,
+                            role = Role.Tab,
+                        ) { onSelect(t.id) }
+                        .semantics(mergeDescendants = true) { this.selected = active }
                         .padding(horizontal = 2.dp, vertical = 4.dp)
                         .background(fill),
                         horizontalAlignment = Alignment.CenterHorizontally) {
@@ -127,18 +140,31 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
                             // An unknown icon now draws nothing, which is visible in a screenshot.
                             else -> null
                         }
-                        if (paths != null) Icon(
-                            LucideStroke.icon(paths, LucideStroke.strokeFor(active), tint),
-                            null,
-                            tint = Color.Unspecified,
-                            modifier = Modifier.size(22.dp).graphicsLayer { scaleX = iconScale; scaleY = iconScale }
-                        )
+                        // The stroke was rebuilt inside composition on every animated frame of the tint
+                        // (21 Dec, Claude pass). It is remembered per icon and the colour rides a ColorFilter,
+                        // so the tint animation no longer allocates an ImageVector per frame.
+                        val iconFilter = remember(tint) { ColorFilter.tint(tint) }
+                        if (paths != null) {
+                            val painter = remember(paths, active) {
+                                androidx.compose.ui.graphics.vector.rememberVectorPainter(
+                                    LucideStroke.icon(paths, LucideStroke.strokeFor(active), Color.Black),
+                                )
+                            }
+                            Icon(
+                                painter,
+                                null,
+                                tint = Color.Unspecified,
+                                colorFilter = iconFilter,
+                                modifier = Modifier.size(22.dp).graphicsLayer { scaleX = iconScale; scaleY = iconScale },
+                            )
+                        }
                         Spacer(Modifier.height(4.dp))
-                        // Item 13 (Muse, 20 Dec): the bar is chrome, not content, so its labels stay 12dp
-                        // whatever the font scale is. At 130% «خلّص ورقك» and «الرئيسية» were clipped; pinned to
-                        // 12dp all five names draw whole. The labels are also spoken by TalkBack, so nothing
-                        // depends on reading them at this size.
-                        val labelSize = with(LocalDensity.current) { 12.dp.toSp() }
+                        // Item 13 (Muse, 20 Dec): the bar is chrome, not content, so its labels are pinned —
+                        // but pinned flat they ignored a person who enlarged their text at all. The cap is now
+                        // 12dp at normal scale and 1.3x at most (21 Dec, Claude pass), which is where
+                        // «خلّص ورقك» and «الرئيسية» still draw whole instead of clipping.
+                        val fontScale = LocalDensity.current.fontScale
+                        val labelSize = with(LocalDensity.current) { (12.dp * fontScale.coerceIn(1f, 1.3f)).toSp() }
                         Text(t.label, color = tint, fontSize = labelSize, fontWeight = if (active) FontWeight.Bold else FontWeight.Medium, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                         Spacer(Modifier.height(4.dp))
                     }
