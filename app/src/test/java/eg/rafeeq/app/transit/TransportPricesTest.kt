@@ -1,6 +1,7 @@
 package eg.rafeeq.app.transit
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -371,6 +372,20 @@ class TransportPricesTest {
         assertNull(TransportPrices.seatsAvailable(mapOf("seatsAvailable" to null)))
         assertNull(TransportPrices.seatsAvailable(emptyMap()))
         assertNull(TransportPrices.seatsAvailable(mapOf("seatsAvailable" to -1.0)))
+    }
+
+    @Test fun theTrainPanelShowsTheDayItsTitleNames() {
+        // A green title test once hid a lying screen (review, 21 Dec): the panel said today and loaded the newest
+        // published day's files. So the promise is checked as a pair — the day in the title and the day the listed
+        // files belong to — never the title alone.
+        val day = index.panelDatesFor("train").travelDate
+        val origins = index.origins("train")
+        assertTrue("the trains panel lists nothing", origins.isNotEmpty())
+        for (origin in origins) {
+            val resolved = TransportPriceBatch.originFor(index, "train", origin.file)
+            assertNotNull("file ${origin.file} resolves to no set", resolved)
+            assertEquals("file ${origin.file} belongs to another day", day, resolved!!.second.travelDate)
+        }
     }
 
     @Test fun theTrainPanelOpensOnTodayWhenTheIndexCarriesIt() {
