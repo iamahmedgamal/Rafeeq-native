@@ -88,7 +88,7 @@ android {
       // and the Play build stays one ahead (playVersionCode 461 -> 462).
       // 462 (main, 21 Dec): v2.12.0-build461 is published with versionCode 461, so a build from this head carried
       // the same number and would install over nothing. The site build takes 462 and the Play build 463.
-      versionCode = 462
+      versionCode = 463
       buildConfigField("boolean", "PLAY_BUILD", "false")
     }
     create("play") {
