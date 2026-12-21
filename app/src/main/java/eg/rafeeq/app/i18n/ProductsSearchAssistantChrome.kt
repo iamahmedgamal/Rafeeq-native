@@ -15,6 +15,13 @@ package eg.rafeeq.app.i18n
  */
 object ProductsSearchAssistantChrome {
     val en: Map<String, String> = mapOf(
+        // 21 Dec 2026 — the QR path: a decoded payload that is not a product barcode.
+        "المسح طلع مش باركود منتج" to "This scan is not a product barcode",
+        "افتح اللينك" to "Open the link",
+        "انسخ" to "Copy",
+        "اتنسخ" to "Copied",
+        "امسح تاني" to "Scan again",
+        "وجّه الكاميرا على الباركود أو الـQR وهيلقطه لوحده." to "Point the camera at the barcode or the QR and it will be read on its own.",
         " (ومعاه مشروعيه الشقيقين: " to " (and its sister projects: ",
         " · {seconds} ث" to " · {seconds} s",
         " الإرشاد ده من دليل رفيق المحفوظ." to " This guidance is from Rafeeq’s saved guide.",
