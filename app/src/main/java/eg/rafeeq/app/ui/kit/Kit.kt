@@ -33,6 +33,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -164,9 +166,11 @@ fun Modifier.fadeHorizontalEdges(state: androidx.compose.foundation.lazy.LazyLis
     val fadeStart = if (rtl) !atEnd else !atStart
     val fadeEnd = if (rtl) !atStart else !atEnd
     if (fadeStart) drawRect(
+        // DstOut erases where the brush is opaque: the OUTER edge must be black and the inner edge
+        // transparent, or the fade is a hard cut one pixel inside the row (21 Dec, Claude pass).
         brush = androidx.compose.ui.graphics.Brush.horizontalGradient(
-            0f to androidx.compose.ui.graphics.Color.Transparent,
-            1f to androidx.compose.ui.graphics.Color.Black,
+            0f to androidx.compose.ui.graphics.Color.Black,
+            1f to androidx.compose.ui.graphics.Color.Transparent,
             startX = 0f, endX = edge,
         ),
         size = androidx.compose.ui.geometry.Size(edge, size.height),
@@ -174,8 +178,8 @@ fun Modifier.fadeHorizontalEdges(state: androidx.compose.foundation.lazy.LazyLis
     )
     if (fadeEnd) drawRect(
         brush = androidx.compose.ui.graphics.Brush.horizontalGradient(
-            0f to androidx.compose.ui.graphics.Color.Black,
-            1f to androidx.compose.ui.graphics.Color.Transparent,
+            0f to androidx.compose.ui.graphics.Color.Transparent,
+            1f to androidx.compose.ui.graphics.Color.Black,
             startX = size.width - edge, endX = size.width,
         ),
         size = androidx.compose.ui.geometry.Size(edge, size.height),

@@ -4,6 +4,7 @@ import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import eg.rafeeq.app.ui.kit.RafeeqMotion
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.runtime.remember
@@ -16,6 +17,7 @@ import eg.rafeeq.app.i18n.HomeProfileChrome
 import eg.rafeeq.app.i18n.Strings
 
 import eg.rafeeq.app.ui.fusion.FusionTokens
+import eg.rafeeq.app.ui.theme.dividerLine
 import eg.rafeeq.app.ui.theme.selectedFill
 import eg.rafeeq.app.ui.theme.selectedText
 import eg.rafeeq.app.ui.theme.mutedText
@@ -116,9 +118,10 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
                     Column(Modifier.weight(1f).heightIn(min = FusionTokens.minTarget)
                         // clip before clickable (21 Dec, Claude pass): the ripple used to fill the whole
                         // square cell instead of the rounded tint it belongs to.
+                        // padding BEFORE clip (21 Dec, Claude pass): with clip first the tint was a rounded
+                        // rectangle with its corners cut, not the pill it is meant to be.
+                        .padding(horizontal = 2.dp, vertical = 4.dp)
                         .clip(RoundedCornerShape(12.dp))
-                        // selectable, not clickable (21 Dec, Claude pass): a tab carries its own selected
-                        // state, so TalkBack says "selected" instead of leaving it to a bare role.
                         .selectable(
                             selected = active,
                             interactionSource = pressedInteraction,
@@ -126,7 +129,6 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
                             role = Role.Tab,
                         ) { onSelect(t.id) }
                         .semantics(mergeDescendants = true) { this.selected = active }
-                        .padding(horizontal = 2.dp, vertical = 4.dp)
                         .background(fill),
                         horizontalAlignment = Alignment.CenterHorizontally) {
                         Spacer(Modifier.height(4.dp))
@@ -140,21 +142,17 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
                             // An unknown icon now draws nothing, which is visible in a screenshot.
                             else -> null
                         }
-                        // The stroke was rebuilt inside composition on every animated frame of the tint
-                        // (21 Dec, Claude pass). It is remembered per icon and the colour rides a ColorFilter,
-                        // so the tint animation no longer allocates an ImageVector per frame.
-                        val iconFilter = remember(tint) { ColorFilter.tint(tint) }
+                        // The vector was rebuilt inside composition on every animated frame of the tint
+                        // (21 Dec, Claude pass). The ImageVector is remembered per icon; the painter is built
+                        // from it and the colour still rides Icon's own tint.
                         if (paths != null) {
-                            val painter = remember(paths, active) {
-                                androidx.compose.ui.graphics.vector.rememberVectorPainter(
-                                    LucideStroke.icon(paths, LucideStroke.strokeFor(active), Color.Black),
-                                )
+                            val vector = remember(paths, active) {
+                                LucideStroke.icon(paths, LucideStroke.strokeFor(active), Color.Black)
                             }
                             Icon(
-                                painter,
+                                rememberVectorPainter(vector),
                                 null,
-                                tint = Color.Unspecified,
-                                colorFilter = iconFilter,
+                                tint = tint,
                                 modifier = Modifier.size(22.dp).graphicsLayer { scaleX = iconScale; scaleY = iconScale },
                             )
                         }

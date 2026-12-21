@@ -107,7 +107,7 @@ private fun VerdictCard(view: ScanView) {
         // Announced politely when the card appears: a person who scanned a code hears the verdict without
         // hunting for it (21 Dec, Claude pass).
         Box(
-            Modifier.semantics {
+            Modifier.semantics(mergeDescendants = true) {
                 liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite
             },
         ) {
@@ -273,9 +273,12 @@ private fun EvidenceRow(label: String, value: String, muted: Boolean, link: Stri
             fontWeight = if (muted) FontWeight.Normal else FontWeight.SemiBold,
             color = if (muted) p.subtleText else p.onCardText,
             // A Latin URL inside an Arabic column flipped the whole row (21 Dec, Claude pass): the value
-            // keeps the paragraph direction and starts at the row's edge.
-            textDirection = androidx.compose.ui.text.style.TextDirection.ContentOrRtl,
-            textAlign = androidx.compose.ui.text.style.TextAlign.Start,
+            // keeps the paragraph direction and starts at the row's edge. Text has no textDirection
+            // parameter, so it rides the style.
+            style = androidx.compose.material3.LocalTextStyle.current.copy(
+                textDirection = androidx.compose.ui.text.style.TextDirection.ContentOrRtl,
+                textAlign = androidx.compose.ui.text.style.TextAlign.Start,
+            ),
             // A long source URL used to stretch the card and squeeze the row at 390dp.
             maxLines = 3,
             overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
@@ -303,17 +306,22 @@ private fun WhyCard(view: ScanView) {
                 color = p.onCardText,
             )
         }
-        if (view.campaign != null) {
+        // Local vals before the null checks: a delegated view property cannot smart-cast, and reading it
+        // twice is two reads of the same fact.
+        val campaign = view.campaign
+        val campaignSource = view.campaignSource
+        if (campaign != null) {
             EvidenceRow(
                 label = ProductsSearchAssistantChrome.tr("الحملة"),
-                value = view.campaign,
+                value = campaign,
                 muted = false,
             )
-            view.campaignSource?.let {
+            if (campaignSource != null) {
                 EvidenceRow(
                     label = ProductsSearchAssistantChrome.tr("مصدر الحملة"),
-                    value = it,
+                    value = campaignSource,
                     muted = false,
+                    link = campaignSource,
                 )
             }
         }
