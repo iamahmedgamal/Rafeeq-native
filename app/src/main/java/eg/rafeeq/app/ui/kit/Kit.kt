@@ -220,7 +220,9 @@ fun Modifier.fadeHorizontalEdges(state: androidx.compose.foundation.lazy.LazyLis
     ) { Text(text, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis) }
 }
 
-@Composable fun RfChip(text: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
+// onClick stays last (21 Dec): every call site passes it as a trailing lambda, and a parameter after it
+// silently captured the lambda as `enabled`.
+@Composable fun RfChip(text: String, selected: Boolean, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) {
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
     // A chosen chip is a state, not a button: the wash, the border and the weight carry it, so a row of chips never
     // reads as a row of primary actions. The fill and border come from the selected family, never from [action].
