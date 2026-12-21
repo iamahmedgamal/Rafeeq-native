@@ -104,6 +104,34 @@ object NotifChannels {
     fun toneChannelId(toneId: String, vib: Boolean): String =
         withVibSuffix(TONES.firstOrNull { it.first == toneId }?.third ?: TONES[0].third, vib)
 
+    /**
+     * True once [ensure] has run in this process. Channels live in the system, not in the app process, so one
+     * pass per process is enough: the twenty writes below only have to happen again after the app is restarted
+     * (or on a build that adds a channel), never on every notification.
+     */
+    @Volatile
+    private var ensured = false
+
+    /**
+     * [ensure], at most once per process, for the paths that must be sure the channel exists before they post.
+     *
+     * Channels used to be created only inside a scheduling pass ([PrayerScheduler.schedule],
+     * [AdviceScheduler.schedule], the daily notifier), so an install whose plan was empty — no cached calendar,
+     * every prayer off — had no channels at all, and Android 8+ drops a notification whose channel does not
+     * exist without telling the app. Every post path now calls this first.
+     */
+    fun ensureOnce(ctx: Context) {
+        if (ensured) return
+        try {
+            ensure(ctx)
+            ensured = true
+        } catch (e: Exception) {
+            // A channel that could not be created must never stop the notification that asked for it, and the next
+            // call tries again.
+            android.util.Log.w("RafeeqNotif", "could not create notification channels", e)
+        }
+    }
+
     /** Creates the adhan and tone channels (both vibration variants). No-op below Android 8. */
     fun ensure(ctx: Context) {
         if (Build.VERSION.SDK_INT < 26) return

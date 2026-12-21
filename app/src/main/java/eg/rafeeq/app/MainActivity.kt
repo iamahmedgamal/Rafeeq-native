@@ -32,6 +32,10 @@ class MainActivity : ComponentActivity() {
     super.onCreate(b)
     // Installed before the first screen exists, so a crash on the very first frame is still written down.
     eg.rafeeq.app.core.CrashReports.install(this)
+    // The prayer channels used to be created only inside a scheduling pass, so an install whose plan came out empty
+    // had no channels at all — and Android 8+ drops a notification whose channel does not exist without telling the
+    // app anything. They exist before anything can post now; the call is idempotent and costs one pass per process.
+    try { eg.rafeeq.app.notif.NotifChannels.ensureOnce(applicationContext) } catch (e: Exception) { }
     val location = AndroidLocationProvider(applicationContext) {
       CompletableDeferred<Boolean>().also { pending = it; askLocation.launch(arrayOf(android.Manifest.permission.ACCESS_COARSE_LOCATION, android.Manifest.permission.ACCESS_FINE_LOCATION)) }.await()
     }
@@ -220,10 +224,58 @@ class MainActivity : ComponentActivity() {
     // Resume-time sync, at most every 15 minutes (see SyncBootstrap): this is what
     // picks up a restore after a sign-in that happened after launch.
     SyncBootstrap.maybeSyncOnResume()
+    // The alarm window is seven days long and was rebuilt only when the activity was CREATED. An app that stays in
+    // memory and is opened from recents for ten days never rebuilds it: the window runs out, the phone goes silent,
+    // and the only other refill is a six-hourly WorkManager job an OEM battery manager is free to skip. Resume is the
+    // one moment the app is certainly running, so the window is rebuilt here too — ReplanGuard drops a repeat inside
+    // the same minute, and a pass that finds the same plan costs nothing.
+    Thread {
+      try {
+        eg.rafeeq.app.notif.NotifReplan.fromStore(
+          applicationContext,
+          eg.rafeeq.app.storage.PrefsStore(applicationContext),
+          System.currentTimeMillis(),
+        )
+      } catch (e: Exception) { }
+    }.start()
+    askNotificationPermissionOnce()
     // Widgets are snapshots: refresh both whenever the app comes forward so
     // expenses saved in the app and the prayer snapshot never sit stale.
     try { eg.rafeeq.app.widget.ExpensesWidgetProvider.refreshAll(applicationContext) } catch (e: Exception) { }
     Thread { try { eg.rafeeq.app.widget.PrayerCardBackground.sync(applicationContext) } catch (e: Exception) { } }.start()
     try { eg.rafeeq.app.widget.PrayerWidgetProvider.refreshAll(applicationContext) } catch (e: Exception) { }
+  }
+
+  /**
+   * Asks for POST_NOTIFICATIONS once per install, on Android 13+, from the activity that owns the launcher.
+   *
+   * The first-run permissions screen asks too, but it only ever appears when `rfq_perms_done` is unset — and an
+   * install that upgraded from the previous app carries that flag already. Those phones were never asked at all:
+   * Android 13+ posts nothing without the permission, so every prayer, reminder and alert arrived as silence, and
+   * nothing in the app said the question had never been put. Asked once here, the answer is the user's; the prayer
+   * screen still shows its amber notice when the answer is no.
+   */
+  private fun askNotificationPermissionOnce() {
+    if (android.os.Build.VERSION.SDK_INT < 33) return
+    if (checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED) return
+    try {
+      val store = eg.rafeeq.app.storage.PrefsStore(applicationContext)
+      if (store.get(ASKED_NOTIF_PERMISSION_KEY) != null) return
+      // The first-run screen asks on its own, with the rest of the permissions and the reason for each: while it is
+      // up it owns the question, and it counts as this install's one ask — so a refusal there is never asked again.
+      if (eg.rafeeq.app.tutorial.PermsGate.shouldShow(store)) {
+        store.set(ASKED_NOTIF_PERMISSION_KEY, "1")
+        return
+      }
+      askNotif.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+      // Marked only after the prompt actually went out: a launch that throws (an activity that is not resumed yet)
+      // must not cost this install its one question.
+      store.set(ASKED_NOTIF_PERMISSION_KEY, "1")
+    } catch (e: Exception) { }
+  }
+
+  private companion object {
+    /** One question per install: a second system prompt after a refusal is never shown anyway. */
+    const val ASKED_NOTIF_PERMISSION_KEY = "rfq_notif_permission_asked"
   }
 }
