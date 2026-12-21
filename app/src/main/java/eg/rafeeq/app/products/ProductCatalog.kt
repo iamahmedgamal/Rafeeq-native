@@ -248,6 +248,18 @@ object ProductLogic {
         }
     }
 
+    /**
+     * The name a screen prints. A record whose name is empty must not draw a blank line: the person still needs to
+     * know what the row is, and a barcode or a supplier code is never a product name (Ahmed, 6 Dec: no number stands
+     * in for a name; 21 Dec: «منتج بدون اسم — {brand}»). One function, so every screen says it the same way.
+     */
+    fun productTitle(product: Product): String {
+        val name = displayName(product.name).trim()
+        if (name.isNotEmpty()) return name
+        val brand = (product.brand ?: "").trim()
+        return if (brand.isEmpty()) "منتج بدون اسم" else "منتج بدون اسم — " + brand
+    }
+
     /** Display name with Western digits (the digits rule: Arabic-Indic only in the Mushaf). */
     fun displayName(name: String): String = name.map { ch ->
         when (ch) {

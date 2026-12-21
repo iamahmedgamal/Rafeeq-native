@@ -155,7 +155,7 @@ private fun SheetHeader(product: Product) {
         ) {
             ProductImage(product, size = 72.dp)
             Text(
-                ProductLogic.displayName(product.name), fontSize = RafeeqType.title,
+                ProductLogic.productTitle(product), fontSize = RafeeqType.title,
                 fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f),
                 lineHeight = RafeeqType.lineHeight(RafeeqType.title),
             )

@@ -565,7 +565,7 @@ private fun ProductCard(product: Product, onClick: () -> Unit) {
                 // name line, so the row keeps its old height instead of growing a slot.
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        ProductLogic.displayName(product.name), fontSize = RafeeqType.body,
+                        ProductLogic.productTitle(product), fontSize = RafeeqType.body,
                         fontWeight = FontWeight.SemiBold,
                         lineHeight = RafeeqType.lineHeight(RafeeqType.body),
                         modifier = Modifier.weight(1f),
