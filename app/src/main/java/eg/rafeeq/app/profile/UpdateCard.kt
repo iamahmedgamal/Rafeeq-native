@@ -1,5 +1,7 @@
 package eg.rafeeq.app.profile
 
+import eg.rafeeq.app.ui.theme.RafeeqType
+
 import eg.rafeeq.app.i18n.HomeProfileChrome
 
 import android.content.Context
@@ -420,14 +422,14 @@ fun UpdateBanner(services: AppServices, currentBuild: Int = BuildConfig.VERSION_
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(HomeProfileChrome.tr("فيه تحديث جديد"), fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                    Text("  v${m.version}", fontSize = 12.sp)
+                    Text(HomeProfileChrome.tr("فيه تحديث جديد"), fontSize = RafeeqType.label, fontWeight = FontWeight.Bold)
+                    Text("  v${m.version}", fontSize = RafeeqType.caption)
                 }
                 MutedText(HomeProfileChrome.tr("اختياري، نزّله وقت ما تحب."))
             }
             Text(
                 HomeProfileChrome.tr("بعدين"),
-                fontSize = 12.sp,
+                fontSize = RafeeqType.caption,
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.clickable {
                     services.store.set(UpdateInstall.KEY_DISMISSED, m.build.toString())

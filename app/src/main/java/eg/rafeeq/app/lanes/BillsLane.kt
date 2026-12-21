@@ -66,7 +66,7 @@ object BillsLane : LaneEntry {
                 // FlowRow: at large font scales the chips wrap instead of clipping off the right edge.
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
                     InvoiceEstimate.Utility.entries.forEach { item ->
-                        FilterChip(selected = utility == item, onClick = { utility = item; result = null }, label = { Text(ExpensesChrome.tr(item.label), fontSize = 12.sp, maxLines = 1) })
+                        FilterChip(selected = utility == item, onClick = { utility = item; result = null }, label = { Text(ExpensesChrome.tr(item.label), fontSize = RafeeqType.caption, maxLines = 1) })
                     }
                 }
             }
@@ -129,7 +129,7 @@ object BillsLane : LaneEntry {
                     }
                     MutedText(ExpensesChrome.tr("ده حساب استرشادي بناءً على الأرقام اللي دخلتها، مش مطالبة سداد ولا تعريفة رسمية."), size = 11)
                 }
-                is InvoiceEstimate.Outcome.Invalid -> Text(ExpensesChrome.tr(outcome.reason), color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
+                is InvoiceEstimate.Outcome.Invalid -> Text(ExpensesChrome.tr(outcome.reason), color = MaterialTheme.colorScheme.error, fontSize = RafeeqType.caption)
                 null -> Unit
             }
             Spacer(Modifier.height(96.dp)) // clear of the floating R button
@@ -139,14 +139,14 @@ object BillsLane : LaneEntry {
 
 @Composable private fun NumberField(label: String, value: String, onValue: (String) -> Unit, modifier: Modifier = Modifier) {
     OutlinedTextField(value = value, onValueChange = { raw -> onValue(raw.filter { it.isDigit() || it in ".,،٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹" }.take(14)) },
-        modifier = modifier.fillMaxWidth(), label = { Text(label, Modifier.padding(end = 8.dp), fontSize = 12.sp, lineHeight = 18.sp) }, singleLine = true,
+        modifier = modifier.fillMaxWidth(), label = { Text(label, Modifier.padding(end = 8.dp), fontSize = RafeeqType.caption, lineHeight = 18.sp) }, singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
 }
 
 @Composable private fun BreakdownRow(label: String, amount: Double) {
     Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-        Text(label, fontSize = 12.sp)
-        Text(ExpensesChrome.tr("{amount} ج.م", mapOf("amount" to money(amount))), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+        Text(label, fontSize = RafeeqType.caption)
+        Text(ExpensesChrome.tr("{amount} ج.م", mapOf("amount" to money(amount))), fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold)
     }
 }
 

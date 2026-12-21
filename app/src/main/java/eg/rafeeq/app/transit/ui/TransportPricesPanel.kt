@@ -1,5 +1,7 @@
 package eg.rafeeq.app.transit.ui
 
+import eg.rafeeq.app.ui.theme.RafeeqType
+
 import eg.rafeeq.app.i18n.TransitServicesChrome
 
 import androidx.compose.foundation.layout.Arrangement
@@ -228,7 +230,7 @@ private fun TransportPriceRow(mode: String, r: JMap) {
                 // The operator publishes these names in English only; legacy pins the line to ltr so the arrow reads.
                 CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                     Text(
-                        line, Modifier.fillMaxWidth(), fontSize = 12.sp, lineHeight = 18.sp, color = mutedColor(),
+                        line, Modifier.fillMaxWidth(), fontSize = RafeeqType.caption, lineHeight = 18.sp, color = mutedColor(),
                         textAlign = TextAlign.End
                     )
                 }

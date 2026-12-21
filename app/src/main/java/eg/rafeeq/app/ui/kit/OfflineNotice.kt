@@ -1,5 +1,7 @@
 package eg.rafeeq.app.ui.kit
 
+import eg.rafeeq.app.ui.theme.RafeeqType
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -70,7 +72,7 @@ fun OfflineNotice(offline: Boolean, healthFeatures: Boolean = false, startExpand
         ) {
             Icon(painterResource(R.drawable.lucide_wifi_off), null, tint = amberInk, modifier = Modifier.size(15.dp))
             Spacer(Modifier.width(8.dp))
-            Text(HomeProfileChrome.tr(OfflineCopy.banner), Modifier.weight(1f), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = amberInk)
+            Text(HomeProfileChrome.tr(OfflineCopy.banner), Modifier.weight(1f), fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = amberInk)
         }
         Row(
             Modifier.background(amberBg, RoundedCornerShape(50)).clickable { open = !open }
@@ -79,7 +81,7 @@ fun OfflineNotice(offline: Boolean, healthFeatures: Boolean = false, startExpand
         ) {
             Icon(painterResource(R.drawable.lucide_wifi_off), null, tint = amberInk, modifier = Modifier.size(12.dp))
             Spacer(Modifier.width(4.dp))
-            Text(HomeProfileChrome.tr(OfflineCopy.toggle), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = amberInk)
+            Text(HomeProfileChrome.tr(OfflineCopy.toggle), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = amberInk)
             Icon(
                 painterResource(if (open) R.drawable.lucide_chevron_up else R.drawable.lucide_chevron_down), null,
                 tint = amberInk, modifier = Modifier.size(12.dp)
@@ -90,11 +92,11 @@ fun OfflineNotice(offline: Boolean, healthFeatures: Boolean = false, startExpand
                 Modifier.fillMaxWidth().background(amberBg.copy(alpha = 0.6f), RoundedCornerShape(16.dp))
                     .padding(12.dp)
             ) {
-                Text(HomeProfileChrome.tr(OfflineCopy.worksTitle), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (dark) androidx.compose.ui.graphics.Color(0xFFA7F3D0) else androidx.compose.ui.graphics.Color(0xFF064E3B))
+                Text(HomeProfileChrome.tr(OfflineCopy.worksTitle), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = if (dark) androidx.compose.ui.graphics.Color(0xFFA7F3D0) else androidx.compose.ui.graphics.Color(0xFF064E3B))
                 Spacer(Modifier.height(4.dp))
                 Chips(OfflineEssentials.worksFor(healthFeatures), strong = true, dark = dark)
                 Spacer(Modifier.height(8.dp))
-                Text(HomeProfileChrome.tr(OfflineCopy.needsTitle), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (dark) androidx.compose.ui.graphics.Color(0xFFFDE68A) else androidx.compose.ui.graphics.Color(0xFF78350F))
+                Text(HomeProfileChrome.tr(OfflineCopy.needsTitle), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = if (dark) androidx.compose.ui.graphics.Color(0xFFFDE68A) else androidx.compose.ui.graphics.Color(0xFF78350F))
                 Spacer(Modifier.height(4.dp))
                 Chips(OfflineEssentials.needsNet, strong = false, dark = dark)
             }
@@ -112,7 +114,7 @@ private fun Chips(items: List<OfflineItem>, strong: Boolean, dark: Boolean) {
     ) {
         items.forEach { item ->
             Text(
-                HomeProfileChrome.tr(item.label), fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+                HomeProfileChrome.tr(item.label), fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold,
                 color = when {
                     dark && strong -> androidx.compose.ui.graphics.Color(0xFFDFE9E6)
                     dark -> androidx.compose.ui.graphics.Color(0xFFC4D6D2)

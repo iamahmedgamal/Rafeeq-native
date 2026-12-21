@@ -38,9 +38,9 @@ import eg.rafeeq.app.ui.theme.selectedText
 @Composable
 fun PfGroup(title: String?, modifier: Modifier = Modifier, note: String? = null, content: @Composable ColumnScope.() -> Unit) {
     Column(modifier.fillMaxWidth().padding(bottom = 20.dp)) {
-        if (title != null) Text(title, Modifier.padding(start = 4.dp, end = 4.dp, bottom = 8.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = pfMuted())
+        if (title != null) Text(title, Modifier.padding(start = 4.dp, end = 4.dp, bottom = 8.dp), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pfMuted())
         Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), color = pfCard(), border = BorderStroke(1.dp, pfLine())) { Column(content = content) }
-        if (note != null) Text(note, Modifier.padding(start = 4.dp, end = 4.dp, top = 6.dp), fontSize = 12.sp, lineHeight = 20.sp, color = pfMuted())
+        if (note != null) Text(note, Modifier.padding(start = 4.dp, end = 4.dp, top = 6.dp), fontSize = RafeeqType.caption, lineHeight = 20.sp, color = pfMuted())
     }
 }
 
@@ -54,9 +54,9 @@ fun PfRow(icon: Int, label: String, onClick: () -> Unit, hint: String? = null, d
             }
             Column(Modifier.weight(1f)) {
                 Text(label, fontSize = RafeeqType.body, lineHeight = 22.sp, fontWeight = FontWeight.SemiBold, color = if (danger) (if (dark) Color(0xFFFDA4AF) else Color(0xFFBE123C)) else pfInk(), maxLines = 2, overflow = TextOverflow.Ellipsis)
-                if (!hint.isNullOrEmpty()) Text(hint, fontSize = 12.sp, lineHeight = 18.sp, color = pfMuted(), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                if (!hint.isNullOrEmpty()) Text(hint, fontSize = RafeeqType.caption, lineHeight = 18.sp, color = pfMuted(), maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
-            if (badge > 0) Text("$badge", Modifier.clip(RoundedCornerShape(50)).background(p.brand).padding(horizontal = 8.dp, vertical = 2.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White)
+            if (badge > 0) Text("$badge", Modifier.clip(RoundedCornerShape(50)).background(p.brand).padding(horizontal = 8.dp, vertical = 2.dp), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = Color.White)
             // One row template: icon, title, description, then either the row's own control (a switch) or the
             // chevron that says the row opens something. A row with a switch used to be a different component
             // with no icon and no description, so it did not line up with the rows above and below it.
@@ -85,7 +85,7 @@ fun PfSegment(value: String, onChange: (String) -> Unit, options: List<Triple<St
             Row(Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).background(if (sel) (if (dark) p.night2 else p.selectedOnFill) else Color.Transparent).clickable { onChange(k) }.padding(vertical = 8.dp),
                 horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                 if (ic != null) { Icon(painterResource(ic), null, Modifier.size(14.dp), tint = if (sel) (if (dark) p.mint else p.selectedText) else (if (dark) Color(0xFFC4D6D2) else Color(0xFF40565B))); Spacer(Modifier.width(6.dp)) }
-                Text(l, Modifier.weight(1f, fill = false), fontSize = 12.sp, fontWeight = if (sel) FontWeight.Bold else FontWeight.Bold, color = if (sel) (if (dark) p.mint else p.selectedText) else (if (dark) Color(0xFFC4D6D2) else Color(0xFF40565B)), maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                Text(l, Modifier.weight(1f, fill = false), fontSize = RafeeqType.caption, fontWeight = if (sel) FontWeight.Bold else FontWeight.Bold, color = if (sel) (if (dark) p.mint else p.selectedText) else (if (dark) Color(0xFFC4D6D2) else Color(0xFF40565B)), maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
             }
         }
         // An action that belongs to this control rides inside the track, after a hairline, and never wears the

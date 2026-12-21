@@ -143,8 +143,8 @@ fun OfficesScreen(
                 OutlinedTextField(
                     value = query,
                     onValueChange = { resetFilters(newQuery = it) },
-                    label = { Text(OfficesCopy.SEARCH_LABEL, fontSize = 12.sp) },
-                    placeholder = { Text(OfficesCopy.SEARCH_HINT, fontSize = 12.sp) },
+                    label = { Text(OfficesCopy.SEARCH_LABEL, fontSize = RafeeqType.caption) },
+                    placeholder = { Text(OfficesCopy.SEARCH_HINT, fontSize = RafeeqType.caption) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )

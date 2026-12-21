@@ -60,12 +60,12 @@ data class ProfileDraft(val displayName: String, val username: String, val avata
     Text(text + if (pro) " ★" else "", fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = pfMuted(), maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 64.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
 }
 
-@Composable private fun fieldLabel(t: String) = Text(t, Modifier.padding(bottom = 4.dp), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = pfMuted())
+@Composable private fun fieldLabel(t: String) = Text(t, Modifier.padding(bottom = 4.dp), fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = pfMuted())
 
 @Composable private fun chip(text: String, sel: Boolean, locked: Boolean = false, color: Color? = null, onClick: () -> Unit) {
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
     Box(Modifier.clip(RoundedCornerShape(12.dp)).background(if (sel) p.brand else if (dark) p.night else p.paper).heightIn(min = 48.dp).clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 6.dp).let { if (locked) it.alpha(0.4f) else it }) {
-        Text(text, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (sel) Color.White else color ?: if (dark) Color(0xFFC4D6D2) else Color(0xFF40565B), maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+        Text(text, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = if (sel) Color.White else color ?: if (dark) Color(0xFFC4D6D2) else Color(0xFF40565B), maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
     }
 }
 
@@ -123,14 +123,14 @@ fun EditProfileBody(
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
             AvatarView(prevAv.ifEmpty { shownAv }, prevFrame.ifEmpty { shownFrame }, isPro = isPro || previewing, size = "md")
             if (previewing) Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(HomeProfileChrome.tr("معاينة بس. متاحة للمشتركين."), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (dark) p.brass else Color(0xFF8A6A2B))
-                Text(HomeProfileChrome.tr("إلغاء المعاينة"), Modifier.heightIn(min = 48.dp).clickable { prevAv = ""; prevFrame = "" }.padding(horizontal = 8.dp, vertical = 12.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (dark) p.brass else Color(0xFF8A6A2B), textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline)
+                Text(HomeProfileChrome.tr("معاينة بس. متاحة للمشتركين."), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = if (dark) p.brass else Color(0xFF8A6A2B))
+                Text(HomeProfileChrome.tr("إلغاء المعاينة"), Modifier.heightIn(min = 48.dp).clickable { prevAv = ""; prevFrame = "" }.padding(horizontal = 8.dp, vertical = 12.dp), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = if (dark) p.brass else Color(0xFF8A6A2B), textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline)
             }
         }
         Column { fieldLabel(HomeProfileChrome.tr("الاسم الظاهر للناس")); input(name, { name = it }) }
         Column {
             fieldLabel(HomeProfileChrome.tr("اسم المستخدم")); input(user, { user = EditProfileLogic.normalizeUsername(it) }, ltr = true, placeholder = "username")
-            Text(HomeProfileChrome.tr("الاسم المخصص من الإدارة هيفضل محفوظ طالما ما غيّرتوش. اختيار اسم جديد يخضع للحدود العادية."), Modifier.padding(top = 4.dp), fontSize = 12.sp, color = pfMuted())
+            Text(HomeProfileChrome.tr("الاسم المخصص من الإدارة هيفضل محفوظ طالما ما غيّرتوش. اختيار اسم جديد يخضع للحدود العادية."), Modifier.padding(top = 4.dp), fontSize = RafeeqType.caption, color = pfMuted())
         }
         Column { fieldLabel(HomeProfileChrome.tr("النوع")); FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { CommunityData.GENDERS.forEach { g -> chip(g.label, gen == g.id) { gen = g.id } } } }
         Column {
@@ -219,8 +219,8 @@ fun EditProfileBody(
                 PRO_NAME_COLORS.forEach { nc -> chip(HomeProfileChrome.tr(nc.label), color == nc.hex, color = if (nc.hex.isEmpty()) null else Color(android.graphics.Color.parseColor(nc.hex))) { color = nc.hex } }
             }
         }
-        if (localMsg.isNotEmpty()) Text(localMsg, fontSize = 12.sp, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold, color = p.danger)
-        if (message.isNotEmpty()) Text(message, fontSize = 12.sp, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold, color = p.brandText)
+        if (localMsg.isNotEmpty()) Text(localMsg, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold, color = p.danger)
+        if (message.isNotEmpty()) Text(message, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold, color = p.brandText)
         Box(Modifier.fillMaxWidth().heightIn(min = 50.dp).clip(RoundedCornerShape(12.dp)).background(p.brand).let { if (busy) it.alpha(0.6f) else it.clickable { if (name.isBlank()) localMsg = HomeProfileChrome.tr("اكتب الاسم الظاهر الأول.") else { localMsg = ""; onSave(ProfileDraft(name.trim(), user, shownAv, shownFrame, gen, if (isPro) color else "", shownBackground)) } } }.padding(vertical = 12.dp), contentAlignment = Alignment.Center) {
             Text(if (busy) HomeProfileChrome.tr("جاري الحفظ...") else HomeProfileChrome.tr("حفظ"), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = Color.White)
         }

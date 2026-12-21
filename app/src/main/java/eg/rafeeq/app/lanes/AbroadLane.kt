@@ -84,12 +84,12 @@ object AbroadLane : LaneEntry {
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         countries.forEach { row ->
                             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                Text(row.nameAr, Modifier.weight(1f), fontSize = 13.sp, lineHeight = 20.sp,
+                                Text(row.nameAr, Modifier.weight(1f), fontSize = RafeeqType.label, lineHeight = 20.sp,
                                     fontWeight = FontWeight.SemiBold, color = if (dark) palette.paper else palette.ink)
-                                Text(row.money, fontSize = 13.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold,
+                                Text(row.money, fontSize = RafeeqType.label, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold,
                                     color = if (dark) palette.mint else palette.brand)
                                 Spacer(Modifier.width(8.dp))
-                                Text(row.currencyCode, fontSize = 12.sp, lineHeight = 18.sp, color = palette.muted)
+                                Text(row.currencyCode, fontSize = RafeeqType.caption, lineHeight = 18.sp, color = palette.muted)
                             }
                         }
                     }
@@ -99,14 +99,14 @@ object AbroadLane : LaneEntry {
             SectionTitle(ProTravelChrome.tr("رايح فين؟"))
             OutlinedTextField(value = destination, onValueChange = { destination = it.take(60); attempted = false; showSummary = false },
                 modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text(ProTravelChrome.tr("اسم البلد")) }, placeholder = { Text(ProTravelChrome.tr("مثال: ألمانيا")) })
-            if (attempted) TravelPrep.destinationError(destination)?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 12.sp) }
+            if (attempted) TravelPrep.destinationError(destination)?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = RafeeqType.caption) }
 
             SectionTitle(ProTravelChrome.tr("غرض السفر"))
             RfCard {
                 TravelPrep.Purpose.entries.forEachIndexed { index, item ->
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         RadioButton(selected = purpose == item, onClick = { purpose = item })
-                        Text(ProTravelChrome.tr(item.label), Modifier.weight(1f), fontSize = 13.sp, lineHeight = 20.sp)
+                        Text(ProTravelChrome.tr(item.label), Modifier.weight(1f), fontSize = RafeeqType.label, lineHeight = 20.sp)
                     }
                     if (index != TravelPrep.Purpose.entries.lastIndex) Divider(color = MaterialTheme.colorScheme.outline.copy(alpha = .25f))
                 }
@@ -122,13 +122,13 @@ object AbroadLane : LaneEntry {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 SectionTitle(ProTravelChrome.tr("قائمة تجهز بيها السفر"))
                 Spacer(Modifier.weight(1f))
-                Text("$done / ${TravelPrep.checklist.size}", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text("$done / ${TravelPrep.checklist.size}", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold)
             }
             TravelPrep.checklist.forEach { item ->
                 Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.Top) {
                     Checkbox(checked = checked[item.id] == true, onCheckedChange = { checked[item.id] = it })
                     Column(Modifier.weight(1f).padding(top = 10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text(ProTravelChrome.tr(item.title), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
+                        Text(ProTravelChrome.tr(item.title), fontSize = RafeeqType.label, fontWeight = FontWeight.SemiBold)
                         MutedText(ProTravelChrome.tr(item.note), size = 12)
                     }
                 }
@@ -193,7 +193,7 @@ private fun FxRatesCard(services: AppServices) {
                     val rate = rates.optDouble(code).takeIf { it > 0 }
                     if (rate != null) {
                         Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text(labels[code]?.let { ProTravelChrome.tr(it) } ?: code, Modifier.weight(1f), fontSize = 13.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, color = if (dark) palette.paper else palette.ink)
+                            Text(labels[code]?.let { ProTravelChrome.tr(it) } ?: code, Modifier.weight(1f), fontSize = RafeeqType.label, lineHeight = 20.sp, fontWeight = FontWeight.Bold, color = if (dark) palette.paper else palette.ink)
                             // The equation is LTR («1 USD = 54.40 جنيه»);
                             // in the RTL row it rendered backwards
                             // («جنيه USD = 54.40 1», sweep #26), so isolate
@@ -201,7 +201,7 @@ private fun FxRatesCard(services: AppServices) {
                             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                                 Text(
                                     "1 $code = " + String.format(java.util.Locale.US, "%.2f", rate) + " " + ProTravelChrome.tr("جنيه"),
-                                    fontSize = 13.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, color = palette.brand,
+                                    fontSize = RafeeqType.label, lineHeight = 20.sp, fontWeight = FontWeight.Bold, color = palette.brand,
                                 )
                             }
                         }

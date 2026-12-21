@@ -308,7 +308,7 @@ private fun UnifiedTransportBanner(onClick: () -> Unit) {
             text = TransitServicesChrome.tr("من مكان لمكان — قطارات وأتوبيسات"),
             color = ink,
             fontWeight = FontWeight.Bold,
-            fontSize = 13.sp,
+            fontSize = RafeeqType.label,
             lineHeight = 19.5.sp,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,

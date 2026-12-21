@@ -1,5 +1,7 @@
 package eg.rafeeq.app.share
 
+import eg.rafeeq.app.ui.theme.RafeeqType
+
 import eg.rafeeq.app.i18n.ExpensesChrome
 import android.content.Context
 import android.content.Intent
@@ -298,13 +300,13 @@ fun ShareResultButton(
     ) {
         Text(
             if (busy) ExpensesChrome.tr("جاري تجهيز الكارت…") else label,
-            fontSize = 13.sp, lineHeight = 19.sp, fontWeight = FontWeight.Bold, color = p.actionSoftText,
+            fontSize = RafeeqType.label, lineHeight = 19.sp, fontWeight = FontWeight.Bold, color = p.actionSoftText,
         )
     }
     if (failed) {
         Text(
             ExpensesChrome.tr("الكارت ما اتجهزش. جرّب تاني."),
-            fontSize = 12.sp, lineHeight = 18.sp, color = p.brandText,
+            fontSize = RafeeqType.caption, lineHeight = 18.sp, color = p.brandText,
             modifier = Modifier.padding(top = 4.dp),
         )
     }

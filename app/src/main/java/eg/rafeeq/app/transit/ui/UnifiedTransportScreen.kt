@@ -663,7 +663,7 @@ private fun UnifiedSearchForm(
                             "القطارات وأتوبيسات السفر في بحث واحد.",
                         ),
                         color = p.paper,
-                        fontSize = 13.sp,
+                        fontSize = RafeeqType.label,
                         lineHeight = 20.sp,
                     )
                 }
@@ -736,7 +736,7 @@ private fun UnifiedSearchForm(
                 Text(
                     text = unifiedTr("يوم السفر"),
                     color = p.mutedText,
-                    fontSize = 13.sp,
+                    fontSize = RafeeqType.label,
                     lineHeight = 20.sp,
                 )
 
@@ -1007,7 +1007,7 @@ private fun UnifiedResultsHeading(
                     text = unifiedTr(
                         "الرحلات بتظهر أول ما كل شركة ترد.",
                     ),
-                    fontSize = 13.sp,
+                    fontSize = RafeeqType.label,
                     lineHeight = 20.sp,
                     color = p.calmCardAccent,
                     modifier = Modifier.weight(1f),
@@ -1019,7 +1019,7 @@ private fun UnifiedResultsHeading(
                     "النتائج مش كاملة — راجع حالة كل جهة تحت.",
                 ),
                 color = p.warningTime,
-                fontSize = 13.sp,
+                fontSize = RafeeqType.label,
                 lineHeight = 20.sp,
                 fontWeight = FontWeight.Bold,
             )
@@ -1163,7 +1163,7 @@ private fun UnifiedOperatorStateRow(
                     Text(
                         text = statusLabel,
                         color = statusColor,
-                        fontSize = 13.sp,
+                        fontSize = RafeeqType.label,
                         lineHeight = 20.sp,
                         fontWeight = FontWeight.Bold,
                     )
@@ -1178,7 +1178,7 @@ private fun UnifiedOperatorStateRow(
                 Text(
                     text = issue.messageAr,
                     color = p.warningTime,
-                    fontSize = 13.sp,
+                    fontSize = RafeeqType.label,
                     lineHeight = 22.sp,
                 )
             }
@@ -1447,7 +1447,7 @@ private fun UnifiedDepartureCard(
                         "مقدرناش نفتح موقع الحجز. جرّب تاني.",
                     ),
                     color = p.warningTime,
-                    fontSize = 13.sp,
+                    fontSize = RafeeqType.label,
                     lineHeight = 20.sp,
                 )
             }
@@ -1529,7 +1529,7 @@ private fun UnifiedTimeColumn(
         Text(
             text = label,
             color = p.mutedText,
-            fontSize = 12.sp,
+            fontSize = RafeeqType.caption,
             lineHeight = 19.sp,
         )
 
@@ -1571,7 +1571,7 @@ private fun UnifiedFare(
                 unifiedTr("السعر")
             },
             color = p.mutedText,
-            fontSize = 12.sp,
+            fontSize = RafeeqType.caption,
             lineHeight = 19.sp,
         )
 
@@ -1691,7 +1691,7 @@ private fun UnifiedOperatorBadge(
         Text(
             text = text,
             color = p.statusBadgeText,
-            fontSize = 13.sp,
+            fontSize = RafeeqType.label,
             lineHeight = 20.sp,
             fontWeight = FontWeight.Bold,
         )
@@ -1716,7 +1716,7 @@ private fun UnifiedModePill(
         Text(
             text = text,
             color = p.calmCardAccent,
-            fontSize = 12.sp,
+            fontSize = RafeeqType.caption,
             lineHeight = 20.sp,
             fontWeight = FontWeight.Bold,
         )
@@ -1741,7 +1741,7 @@ private fun UnifiedNoticePill(
         Text(
             text = text,
             color = p.goldText,
-            fontSize = 13.sp,
+            fontSize = RafeeqType.label,
             lineHeight = 20.sp,
             fontWeight = FontWeight.Bold,
         )
@@ -1773,7 +1773,7 @@ private fun UnifiedMutedText(
     Text(
         text = text,
         color = p.mutedText,
-        fontSize = 13.sp,
+        fontSize = RafeeqType.label,
         lineHeight = 22.sp,
         modifier = modifier,
     )

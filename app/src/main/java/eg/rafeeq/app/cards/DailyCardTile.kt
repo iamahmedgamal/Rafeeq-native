@@ -59,7 +59,7 @@ fun DailyCardTile(card: DailyCard, onClick: (() -> Unit)? = null, onShare: (() -
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(
-                DailyCardLabel.kindLabel(card), fontSize = 12.sp,
+                DailyCardLabel.kindLabel(card), fontSize = RafeeqType.caption,
                 fontWeight = FontWeight.Bold, color = p.calmCardAccent,
                 modifier = Modifier.weight(1f),
             )
@@ -104,7 +104,7 @@ fun DailyCardTile(card: DailyCard, onClick: (() -> Unit)? = null, onShare: (() -
                         painterResource(R.drawable.lucide_share_2), null,
                         tint = p.calmCardAccent, modifier = Modifier.size(16.dp),
                     )
-                    Text(HomeProfileChrome.tr("مشاركة"), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.calmCardAccent)
+                    Text(HomeProfileChrome.tr("مشاركة"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.calmCardAccent)
                 }
             }
         }

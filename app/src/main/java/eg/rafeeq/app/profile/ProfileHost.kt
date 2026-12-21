@@ -147,7 +147,7 @@ fun ProfileHost(
                     Text(if (driveToo) "☑" else "☐", fontSize = RafeeqType.title, modifier = Modifier.padding(end = 8.dp))
                     Text(
                         HomeProfileChrome.tr("امسح كمان مجلد Rafiq Vault من درايفي. سايبه زي ما هو لو ما اخترتهوش: ملفات درايفك ملكك."),
-                        fontSize = 12.sp, lineHeight = 22.sp
+                        fontSize = RafeeqType.caption, lineHeight = 22.sp
                     )
                 }
             }

@@ -90,7 +90,7 @@ private fun SourceLink(text: String, url: String, color: androidx.compose.ui.gra
     ) {
         Text(
             isolate(text), Modifier.weight(1f, fill = false),
-            fontSize = 12.sp, lineHeight = 24.sp, fontWeight = FontWeight.Bold,
+            fontSize = RafeeqType.caption, lineHeight = 24.sp, fontWeight = FontWeight.Bold,
             color = color, textDecoration = TextDecoration.Underline,
             style = TextStyle(textDirection = TextDirection.ContentOrLtr)
         )
@@ -120,7 +120,7 @@ fun AllSourcesSheetBody(onClose: () -> Unit, openUrl: (String) -> Unit) {
     val rows = rowsState
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         if (rows == null) {
-            Text(HomeProfileChrome.tr("بنجهّز المصادر…"), fontSize = 12.sp, color = muted)
+            Text(HomeProfileChrome.tr("بنجهّز المصادر…"), fontSize = RafeeqType.caption, color = muted)
         } else {
             val bodyPages = rows.count { it.page != null && ServiceSourceMap.catalogueName(ServiceSourceMap.hostOf(it.page!!.url)).isEmpty() }
             val cataloguePages = rows.count { it.page != null && ServiceSourceMap.catalogueName(ServiceSourceMap.hostOf(it.page!!.url)).isNotEmpty() }
@@ -128,17 +128,17 @@ fun AllSourcesSheetBody(onClose: () -> Unit, openUrl: (String) -> Unit) {
             val feeCount = rows.sumOf { row -> row.service.fees.count { it.sourceUrl.isNotBlank() || it.sourceDate != null || feeState(it) != null } }
             Text(
                 HomeProfileChrome.tr("الخدمات الحكومية: {bodyPages} خدمة ليها صفحة على موقع الجهة · {cataloguePages} صفحتها على بوابة أو دليل بس · {lineCount} سطر موثّق · {feeCount} رسم ليه صفحة أو تاريخ", mapOf("bodyPages" to (bodyPages), "cataloguePages" to (cataloguePages), "lineCount" to (lineCount), "feeCount" to (feeCount))),
-                fontSize = 12.sp, lineHeight = 24.sp, color = muted
+                fontSize = RafeeqType.caption, lineHeight = 24.sp, color = muted
             )
             OutlinedTextField(
                 value = query, onValueChange = { query = it },
-                placeholder = { Text(HomeProfileChrome.tr("دوّر على خدمة، موقع، أو سطر"), fontSize = 12.sp) },
+                placeholder = { Text(HomeProfileChrome.tr("دوّر على خدمة، موقع، أو سطر"), fontSize = RafeeqType.caption) },
                 singleLine = true, modifier = Modifier.fillMaxWidth()
             )
-            Text(HomeProfileChrome.tr("الرابط مش تأكيد إن الرسم ساري."), fontSize = 12.sp, color = muted)
+            Text(HomeProfileChrome.tr("الرابط مش تأكيد إن الرسم ساري."), fontSize = RafeeqType.caption, color = muted)
             val term = query.trim().lowercase()
             val shown = if (term.isEmpty()) rows else rows.filter { it.haystack().contains(term) }
-            if (shown.isEmpty()) Text(HomeProfileChrome.tr("مفيش حاجة بالبحث ده."), fontSize = 12.sp, color = muted)
+            if (shown.isEmpty()) Text(HomeProfileChrome.tr("مفيش حاجة بالبحث ده."), fontSize = RafeeqType.caption, color = muted)
             shown.forEach { row ->
                 val expanded = expandedId == row.service.id
                 Surface(
@@ -152,16 +152,16 @@ fun AllSourcesSheetBody(onClose: () -> Unit, openUrl: (String) -> Unit) {
                                 .clickable { expandedId = if (expanded) null else row.service.id },
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            Text(row.service.name, Modifier.weight(1f).padding(end = 8.dp), fontSize = 12.sp, lineHeight = 24.sp, fontWeight = FontWeight.Bold, color = ink)
+                            Text(row.service.name, Modifier.weight(1f).padding(end = 8.dp), fontSize = RafeeqType.caption, lineHeight = 24.sp, fontWeight = FontWeight.Bold, color = ink)
                             Column(horizontalAlignment = androidx.compose.ui.Alignment.End) {
                                 Text(
                                     row.page?.let { isolate(ServiceSourceMap.hostOf(it.url)) } ?: HomeProfileChrome.tr("مفيش صفحة"),
-                                    fontSize = 12.sp, color = muted, style = TextStyle(textDirection = TextDirection.ContentOrLtr)
+                                    fontSize = RafeeqType.caption, color = muted, style = TextStyle(textDirection = TextDirection.ContentOrLtr)
                                 )
                                 row.page?.let { page ->
                                     Text(
                                         if (ServiceSourceMap.isDate(page.readDate)) HomeProfileChrome.tr("اتقرأت ") + ServiceSourceMap.arDate(page.readDate) else HomeProfileChrome.tr("مفيش تاريخ قراءة"),
-                                        fontSize = 12.sp, color = muted
+                                        fontSize = RafeeqType.caption, color = muted
                                     )
                                 }
                             }
@@ -180,18 +180,18 @@ fun AllSourcesSheetBody(onClose: () -> Unit, openUrl: (String) -> Unit) {
                                 Text(
                                     (if (catalogue.isNotEmpty()) "$catalogue (${isolate(host)})" else isolate(host)) + " · " +
                                         if (ServiceSourceMap.isDate(page.readDate)) HomeProfileChrome.tr("اتقرأت ") + ServiceSourceMap.arDate(page.readDate) else HomeProfileChrome.tr("مفيش تاريخ قراءة"),
-                                    fontSize = 12.sp, color = muted
+                                    fontSize = RafeeqType.caption, color = muted
                                 )
                             } else {
                                 Text(
                                     if (row.sourced) HomeProfileChrome.tr("مفيش صفحة منشورة بتشرح الخدمة دي. كل رقم تحت معاه الصفحة اللي اتقرأ منها.")
                                     else HomeProfileChrome.tr("مفيش صفحة منشورة للخدمة دي، ومفيش مصدر تاني في السجل."),
-                                    fontSize = 12.sp, lineHeight = 24.sp, color = muted
+                                    fontSize = RafeeqType.caption, lineHeight = 24.sp, color = muted
                                 )
                             }
-                            if (row.note.isNotBlank()) Text(row.note, fontSize = 12.sp, lineHeight = 24.sp, color = muted)
+                            if (row.note.isNotBlank()) Text(row.note, fontSize = RafeeqType.caption, lineHeight = 24.sp, color = muted)
                             if (row.lines.isNotEmpty()) {
-                                Text(HomeProfileChrome.tr("سطور الأوراق والصفحة اللي بتنشرها ({row_lines_size})", mapOf("row_lines_size" to (row.lines.size))), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink)
+                                Text(HomeProfileChrome.tr("سطور الأوراق والصفحة اللي بتنشرها ({row_lines_size})", mapOf("row_lines_size" to (row.lines.size))), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = ink)
                                 row.lines.forEachIndexed { lineIndex, line ->
                                     Column(
                                         Modifier.fillMaxWidth()
@@ -199,20 +199,20 @@ fun AllSourcesSheetBody(onClose: () -> Unit, openUrl: (String) -> Unit) {
                                             .padding(8.dp)
                                     ) {
                                         if (lineIndex > 0) HorizontalDivider(color = pfLine(), modifier = Modifier.padding(bottom = 8.dp))
-                                        Text(line.text, fontSize = 12.sp, lineHeight = 24.sp, color = ink)
+                                        Text(line.text, fontSize = RafeeqType.caption, lineHeight = 24.sp, color = ink)
                                         if (line.sources.isNotEmpty()) {
                                             line.sources.forEach { src ->
                                                 SourceLink(ServiceSourceMap.hostOf(src.url), src.url, link, openUrl)
                                             }
                                         } else {
-                                            Text(HomeProfileChrome.tr("مفيش صفحة مسجلة للسطر ده"), fontSize = 12.sp, color = muted)
+                                            Text(HomeProfileChrome.tr("مفيش صفحة مسجلة للسطر ده"), fontSize = RafeeqType.caption, color = muted)
                                         }
                                     }
                                 }
                             }
                             val fees = row.service.fees.filter { it.sourceUrl.isNotBlank() || it.sourceDate != null || feeState(it) != null }
                             if (fees.isNotEmpty()) {
-                                Text(HomeProfileChrome.tr("الرسوم ومنين اتقرأت ({fees_size})", mapOf("fees_size" to (fees.size))), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink)
+                                Text(HomeProfileChrome.tr("الرسوم ومنين اتقرأت ({fees_size})", mapOf("fees_size" to (fees.size))), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = ink)
                                 // One page, one sentence: a repeated state explanation prints once (web feeSources).
                                 val said = mutableSetOf<String>()
                                 fees.forEachIndexed { feeIndex, fee ->
@@ -222,16 +222,16 @@ fun AllSourcesSheetBody(onClose: () -> Unit, openUrl: (String) -> Unit) {
                                     Column {
                                         if (feeIndex > 0) HorizontalDivider(color = pfLine(), modifier = Modifier.padding(vertical = 4.dp))
                                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                                            Text(fee.label.ifBlank { HomeProfileChrome.tr("رسم") }, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink)
-                                            if (fee.sourceUrl.isNotBlank()) SourceLink(ServiceSourceMap.hostOf(fee.sourceUrl), fee.sourceUrl, link, openUrl) else Text(HomeProfileChrome.tr("مفيش صفحة"), fontSize = 12.sp, color = muted)
+                                            Text(fee.label.ifBlank { HomeProfileChrome.tr("رسم") }, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = ink)
+                                            if (fee.sourceUrl.isNotBlank()) SourceLink(ServiceSourceMap.hostOf(fee.sourceUrl), fee.sourceUrl, link, openUrl) else Text(HomeProfileChrome.tr("مفيش صفحة"), fontSize = RafeeqType.caption, color = muted)
                                             Text(
                                                 fee.sourceDate?.takeIf { ServiceSourceMap.isDate(it) }
                                                     ?.let { HomeProfileChrome.tr("مُراجع ") + ServiceSourceMap.arDate(it) } ?: HomeProfileChrome.tr("مفيش تاريخ"),
-                                                fontSize = 12.sp, color = muted
+                                                fontSize = RafeeqType.caption, color = muted
                                             )
                                         }
                                         state?.let { (badge, line) ->
-                                            Text("$badge — $line", fontSize = 12.sp, lineHeight = 24.sp, color = muted)
+                                            Text("$badge — $line", fontSize = RafeeqType.caption, lineHeight = 24.sp, color = muted)
                                         }
                                     }
                                 }

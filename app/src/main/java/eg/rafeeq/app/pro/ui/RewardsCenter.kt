@@ -171,7 +171,7 @@ fun RewardsCenter(
                                 Surface(shape = RoundedCornerShape(12.dp), color = paper) {
                                     Column(Modifier.fillMaxWidth().padding(12.dp)) {
                                         Text(rewardTitle(row), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = ink)
-                                        Text(ProTravelChrome.tr("{days} يوم · {cost} نقطة", mapOf("days" to row.days, "cost" to row.cost)), fontSize = 12.sp, color = muted)
+                                        Text(ProTravelChrome.tr("{days} يوم · {cost} نقطة", mapOf("days" to row.days, "cost" to row.cost)), fontSize = RafeeqType.caption, color = muted)
                                     }
                                 }
                             }
@@ -203,14 +203,14 @@ fun RewardsCenter(
                                 Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                                     Column(Modifier.weight(1f)) {
                                         Text(rewardTitle(row), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = ink)
-                                        Text(ProTravelChrome.tr("{days} يوم · {cost} نقطة", mapOf("days" to row.days, "cost" to row.cost)), fontSize = 12.sp, color = muted)
+                                        Text(ProTravelChrome.tr("{days} يوم · {cost} نقطة", mapOf("days" to row.days, "cost" to row.cost)), fontSize = RafeeqType.caption, color = muted)
                                     }
                                     val can = storeData.balance >= row.cost && storeData.xp >= row.minXp && !busy
                                     Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                         Btn(ProTravelChrome.tr("استبدال"), brand, ink, false, enabled = can) { confirmRedeem = row }
                                         if (!can && !busy) Text(
                                             if (storeData.balance < row.cost) ProTravelChrome.tr("ناقصك {points} نقطة", mapOf("points" to row.cost - storeData.balance)) else ProTravelChrome.tr("محتاج سمعة {xp}", mapOf("xp" to row.minXp)),
-                                            fontSize = 12.sp, color = muted,
+                                            fontSize = RafeeqType.caption, color = muted,
                                         )
                                     }
                                 }
@@ -260,7 +260,7 @@ fun RewardsCenter(
 @Composable
 private fun Stat(label: String, value: String, bg: Color, ink: Color, muted: Color, modifier: Modifier = Modifier) {
     Column(modifier.clip(RoundedCornerShape(12.dp)).background(bg).padding(10.dp)) {
-        Text(label, fontSize = 12.sp, color = muted)
+        Text(label, fontSize = RafeeqType.caption, color = muted)
         Text(value, Modifier.padding(top = 4.dp), fontSize = RafeeqType.heading, fontWeight = FontWeight.Bold, color = ink)
     }
 }

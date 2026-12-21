@@ -99,7 +99,7 @@ fun SearchSheet(context: Context, onOpen: (String) -> Unit, onClose: () -> Unit,
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(
                         value = q, onValueChange = { q = it.take(120) }, singleLine = true,
-                        placeholder = { Text(ProductsSearchAssistantChrome.tr("خدمة، محطة، أتوبيس، طوارئ، سورة…"), fontSize = 13.sp) },
+                        placeholder = { Text(ProductsSearchAssistantChrome.tr("خدمة، محطة، أتوبيس، طوارئ، سورة…"), fontSize = RafeeqType.label) },
                         trailingIcon = if (q.isNotEmpty()) {{ RfTextAction(ProductsSearchAssistantChrome.tr("مسح"), { q = "" }) }} else null,
                         modifier = Modifier.weight(1f).focusRequester(focus)
                     )
@@ -110,7 +110,7 @@ fun SearchSheet(context: Context, onOpen: (String) -> Unit, onClose: () -> Unit,
                     q.isBlank() -> Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text(
                             ProductsSearchAssistantChrome.tr("اكتب اسم خدمة حكومية، منتج، محطة، أتوبيس، ميكروباص، رقم طوارئ، مدرسة، أو سورة."),
-                            fontSize = 13.sp, color = sub
+                            fontSize = RafeeqType.label, color = sub
                         )
                         // A blank box with one instruction line is a wall for a first-time user:
                         // three real starting points, each a query the index actually answers.
@@ -141,7 +141,7 @@ fun SearchSheet(context: Context, onOpen: (String) -> Unit, onClose: () -> Unit,
                         result.groups.forEach { group ->
                             item {
                                 Text(
-                                    ProductsSearchAssistantChrome.tr(group.name), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.brandText,
+                                    ProductsSearchAssistantChrome.tr(group.name), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brandText,
                                     modifier = Modifier.padding(top = 10.dp, bottom = 4.dp)
                                 )
                             }
@@ -150,7 +150,7 @@ fun SearchSheet(context: Context, onOpen: (String) -> Unit, onClose: () -> Unit,
                         if (result.nearest.isNotEmpty()) {
                             item {
                                 Text(
-                                    ProductsSearchAssistantChrome.tr("يمكن تقصد"), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.brandText,
+                                    ProductsSearchAssistantChrome.tr("يمكن تقصد"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brandText,
                                     modifier = Modifier.padding(top = 10.dp, bottom = 4.dp)
                                 )
                             }
@@ -173,7 +173,7 @@ private fun SearchRow(hit: SearchItem, ink: Color, sub: Color, onOpen: (String) 
     ) {
         Text(ProductsSearchAssistantChrome.tr(hit.title), fontSize = RafeeqType.label, fontWeight = FontWeight.SemiBold, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
         if (hit.subtitle.isNotEmpty()) {
-            Text(ProductsSearchAssistantChrome.tr(hit.subtitle), fontSize = 12.sp, color = sub, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(ProductsSearchAssistantChrome.tr(hit.subtitle), fontSize = RafeeqType.caption, color = sub, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }

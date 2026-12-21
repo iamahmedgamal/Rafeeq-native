@@ -49,16 +49,16 @@ private fun JMap.n(k: String) = Js.number(this[k]).let { if (it.isNaN()) 0.0 els
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(profile.s("displayName").ifEmpty { CommunityChrome.tr("مستخدم رفيق") }, Modifier.weight(1f, fill = false), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = ink, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
-                    if (health && pro) Text("PRO", Modifier.clip(RoundedCornerShape(4.dp)).background(pal.nile).padding(horizontal = 4.dp, vertical = 1.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = pal.brass, maxLines = 1, softWrap = false)
+                    if (health && pro) Text("PRO", Modifier.clip(RoundedCornerShape(4.dp)).background(pal.nile).padding(horizontal = 4.dp, vertical = 1.dp), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.brass, maxLines = 1, softWrap = false)
                 }
-                if (profile.s("username").isNotEmpty()) Text("@${profile.s("username")}", fontSize = 12.sp, color = Color(0xFF8FA8AC), maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                if (profile.s("username").isNotEmpty()) Text("@${profile.s("username")}", fontSize = RafeeqType.caption, color = Color(0xFF8FA8AC), maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                 Row(Modifier.clip(RoundedCornerShape(50)).background(pal.brand.copy(alpha = 0.12f)).padding(horizontal = 8.dp, vertical = 4.dp),
                     horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                     RankInsignia(tier.id, 20.dp)
-                    Text(CommunityChrome.tr(tier.label) + " · " + ltr(CommunityProfile.formatPoints(profile["points"] ?: 0.0)), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = pal.brand, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                    Text(CommunityChrome.tr(tier.label) + " · " + ltr(CommunityProfile.formatPoints(profile["points"] ?: 0.0)), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.brand, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                 }
             }
-            Text(CommunityChrome.tr("إغلاق"), Modifier.clickable(onClick = onClose).padding(4.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = pal.brand, maxLines = 1, softWrap = false)
+            Text(CommunityChrome.tr("إغلاق"), Modifier.clickable(onClick = onClose).padding(4.dp), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.brand, maxLines = 1, softWrap = false)
         }
         Spacer(Modifier.height(12.dp))
         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(if (dark) pal.night else pal.paper).padding(vertical = 8.dp)) {
@@ -74,7 +74,7 @@ private fun JMap.n(k: String) = Js.number(this[k]).let { if (it.isNaN()) 0.0 els
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 badges.forEach { b ->
                     Text(CommunityChrome.tr(b.label(health)), Modifier.clip(RoundedCornerShape(50)).background(if (dark) pal.brand.copy(alpha = 0.18f) else pal.paper).padding(horizontal = 10.dp, vertical = 4.dp),
-                        fontSize = 12.sp, fontWeight = FontWeight.Bold, color = pal.brand, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                        fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.brand, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                 }
             }
         }
@@ -87,8 +87,8 @@ private fun JMap.n(k: String) = Js.number(this[k]).let { if (it.isNaN()) 0.0 els
                 val title = up.s("title").ifEmpty { up.s("body").take(80) }.ifEmpty { CommunityChrome.tr("مشاركة") }
                 Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(if (dark) pal.night else pal.paper).padding(horizontal = 10.dp, vertical = 6.dp),
                     verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Text(title, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
-                    Text(ltr(CommunityChrome.tr("{n} إعجاب", mapOf("n" to up.n("likesCount").toInt()))) + " · " + ltr(CommunityChrome.tr("{n} تعليق", mapOf("n" to up.n("commentsCount").toInt()))), fontSize = 12.sp, color = sub, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                    Text(title, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = ink, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                    Text(ltr(CommunityChrome.tr("{n} إعجاب", mapOf("n" to up.n("likesCount").toInt()))) + " · " + ltr(CommunityChrome.tr("{n} تعليق", mapOf("n" to up.n("commentsCount").toInt()))), fontSize = RafeeqType.caption, color = sub, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                 }
             }
         }
@@ -98,6 +98,6 @@ private fun JMap.n(k: String) = Js.number(this[k]).let { if (it.isNaN()) 0.0 els
 @Composable private fun Stat(label: String, value: Int, color: Color, modifier: Modifier = Modifier) {
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         Text("$value", fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = color, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
-        Text(label, fontSize = 12.sp, color = Color(0xFF5E787D), maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+        Text(label, fontSize = RafeeqType.caption, color = Color(0xFF5E787D), maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
     }
 }

@@ -1046,7 +1046,7 @@ fun RecentTripsSection(trips: List<Pair<EnrStation, EnrStation>>, onPick: (EnrSt
     Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
         Text(
             TransitServicesChrome.tr("آخر مشاويرك"),
-            fontSize = 12.sp,
+            fontSize = RafeeqType.caption,
             lineHeight = 16.sp,
             color = p.mutedText,
             modifier = Modifier.padding(top = RafeeqSpacing.md),
@@ -1079,7 +1079,7 @@ fun RecentTripsSection(trips: List<Pair<EnrStation, EnrStation>>, onPick: (EnrSt
                             TransitServicesChrome.tr("قطار") + " · " +
                                 TransitServicesChrome.tr("{from} ← {to}", mapOf("from" to from.displayName(), "to" to to.displayName())),
                             modifier = Modifier.weight(1f),
-                            fontSize = 13.sp,
+                            fontSize = RafeeqType.label,
                             lineHeight = 17.sp,
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
@@ -1117,7 +1117,7 @@ fun StationPickerRow(label: String, station: EnrStation?, onPick: (EnrStation) -
         // interaction — the station sheet still carries its own directions row for a station already chosen.
         Text(
             label,
-            fontSize = 12.sp,
+            fontSize = RafeeqType.caption,
             lineHeight = 16.sp,
             color = p.mutedText,
             modifier = Modifier.padding(bottom = 4.dp),
@@ -1420,7 +1420,7 @@ fun DayBoardHeader(
                 TextButton(onClick = it, modifier = Modifier.heightIn(min = 48.dp)) {
                     Text(
                         TransitServicesChrome.tr("تعديل"),
-                        fontSize = 13.sp,
+                        fontSize = RafeeqType.label,
                         fontWeight = FontWeight.Bold,
                         color = LocalRafeeq.current.brandText,
                     )

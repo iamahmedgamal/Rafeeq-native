@@ -55,8 +55,8 @@ import androidx.compose.foundation.border
 @Composable internal fun Body(text: String, size: Int = 12, color: Color = tx(), modifier: Modifier = Modifier, bold: Boolean = false, maxLines: Int = Int.MAX_VALUE) =
     Text(text, modifier, fontSize = size.sp, color = color, lineHeight = (size * 1.5f).sp, fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal, maxLines = maxLines, overflow = TextOverflow.Ellipsis)
 @Composable internal fun Muted(text: String, modifier: Modifier = Modifier, maxLines: Int = Int.MAX_VALUE) =
-    Text(text, modifier, fontSize = 12.sp, color = mutedColor(), lineHeight = 18.sp, maxLines = maxLines, overflow = TextOverflow.Ellipsis)
-@Composable internal fun Amber(text: String, modifier: Modifier = Modifier) = Text(text, modifier, fontSize = 12.sp, color = amberText(), lineHeight = 18.sp)
+    Text(text, modifier, fontSize = RafeeqType.caption, color = mutedColor(), lineHeight = 18.sp, maxLines = maxLines, overflow = TextOverflow.Ellipsis)
+@Composable internal fun Amber(text: String, modifier: Modifier = Modifier) = Text(text, modifier, fontSize = RafeeqType.caption, color = amberText(), lineHeight = 18.sp)
 
 /** One number format for the transit screens: thousands separated, Western digits (Ahmed's digits rule). */
 internal fun money(v: Any?): String = java.text.DecimalFormat("#,##0.###", java.text.DecimalFormatSymbols(java.util.Locale.ENGLISH)).format(eg.rafeeq.app.transit.T.number(v))
@@ -75,11 +75,11 @@ internal fun money(v: Any?): String = java.text.DecimalFormat("#,##0.###", java.
 @Composable internal fun BrandPill(text: String, modifier: Modifier = Modifier) {
     // Pills breathe (12dp sides) and may wrap to a second line instead of
     // ellipsising a fare/label away inside a tight row.
-    Text(text, modifier.clip(RoundedCornerShape(50)).background(LocalRafeeq.current.brand).padding(horizontal = 12.dp, vertical = 6.dp), fontSize = 12.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis)
+    Text(text, modifier.clip(RoundedCornerShape(50)).background(LocalRafeeq.current.brand).padding(horizontal = 12.dp, vertical = 6.dp), fontSize = RafeeqType.caption, lineHeight = 18.sp, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis)
 }
 @Composable internal fun SoftPill(text: String, modifier: Modifier = Modifier) {
     val p = LocalRafeeq.current
-    Text(text, modifier.clip(RoundedCornerShape(50)).background(p.brand.copy(alpha = 0.12f)).padding(horizontal = 12.dp, vertical = 6.dp), fontSize = 12.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold, color = p.brandText, maxLines = 2, overflow = TextOverflow.Ellipsis)
+    Text(text, modifier.clip(RoundedCornerShape(50)).background(p.brand.copy(alpha = 0.12f)).padding(horizontal = 12.dp, vertical = 6.dp), fontSize = RafeeqType.caption, lineHeight = 18.sp, fontWeight = FontWeight.Bold, color = p.brandText, maxLines = 2, overflow = TextOverflow.Ellipsis)
 }
 @Composable internal fun SmallButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, filled: Boolean = false, enabled: Boolean = true) {
     val p = LocalRafeeq.current
@@ -92,15 +92,15 @@ internal fun money(v: Any?): String = java.text.DecimalFormat("#,##0.###", java.
             .padding(horizontal = 14.dp, vertical = 10.dp),
         contentAlignment = Alignment.Center
     ) {
-        Text(text, fontSize = 12.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold,
+        Text(text, fontSize = RafeeqType.caption, lineHeight = 18.sp, fontWeight = FontWeight.Bold,
             color = if (filled) Color.White else p.brandText, maxLines = 2,
             overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }
 }
 
 @Composable internal fun SearchField(value: String, onChange: (String) -> Unit, placeholder: String, modifier: Modifier = Modifier) {
-    OutlinedTextField(value, onChange, singleLine = true, textStyle = androidx.compose.ui.text.TextStyle(fontSize = 12.sp, lineHeight = 18.sp),
-        placeholder = { Text(placeholder, fontSize = 12.sp, color = mutedColor()) },
+    OutlinedTextField(value, onChange, singleLine = true, textStyle = androidx.compose.ui.text.TextStyle(fontSize = RafeeqType.caption, lineHeight = 18.sp),
+        placeholder = { Text(placeholder, fontSize = RafeeqType.caption, color = mutedColor()) },
         // One field shape across the transit screens (Muse, 2026-12-19, item 7:
         // «٣ أشكال لحقل الاختيار»): radius 12 and a 48dp floor, the same as
         // SelectField. The search box was a 14dp M3 field sitting next to a
@@ -128,12 +128,12 @@ internal fun money(v: Any?): String = java.text.DecimalFormat("#,##0.###", java.
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text(label, fontSize = 12.sp, lineHeight = 18.sp,
+        Text(label, fontSize = RafeeqType.caption, lineHeight = 18.sp,
             color = if (chosen) p.selectedText else mutedColor(), maxLines = 1)
-        Text(value.ifEmpty { placeholder }, fontSize = 12.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold,
+        Text(value.ifEmpty { placeholder }, fontSize = RafeeqType.caption, lineHeight = 18.sp, fontWeight = FontWeight.Bold,
             color = if (chosen) p.selectedText else tx(), maxLines = 2, overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f))
-        Text("▾", color = if (chosen) p.selectedText else mutedColor(), fontWeight = FontWeight.Bold, fontSize = 12.sp)
+        Text("▾", color = if (chosen) p.selectedText else mutedColor(), fontWeight = FontWeight.Bold, fontSize = RafeeqType.caption)
     }
 }
 
@@ -193,7 +193,7 @@ internal fun money(v: Any?): String = java.text.DecimalFormat("#,##0.###", java.
         if (title.isNotEmpty()) {
             Text(
                 title,
-                fontSize = 12.sp,
+                fontSize = RafeeqType.caption,
                 lineHeight = 16.sp,
                 color = p.mutedText,
                 modifier = Modifier.padding(bottom = 4.dp),
@@ -208,7 +208,7 @@ internal fun money(v: Any?): String = java.text.DecimalFormat("#,##0.###", java.
     var open by remember { mutableStateOf(false) }
     Box(modifier) {
         Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp)).background(paperBg()).clickable(role = Role.Button) { open = true }.padding(horizontal = 12.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(label(selected), fontSize = 12.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold, color = tx(), modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(label(selected), fontSize = RafeeqType.caption, lineHeight = 18.sp, fontWeight = FontWeight.Bold, color = tx(), modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
             Spacer(Modifier.width(8.dp))
             Icon16(R.drawable.lucide_chevron_down, mutedColor(), 14)
         }
@@ -217,7 +217,7 @@ internal fun money(v: Any?): String = java.text.DecimalFormat("#,##0.###", java.
         // floor of five rows (240dp) makes it a list; the ceiling keeps it on one screen and the
         // popup still flips above the field when the field sits low.
         DropdownMenu(expanded = open, onDismissRequest = { open = false }, modifier = Modifier.widthIn(min = 220.dp, max = 320.dp).heightIn(min = 240.dp, max = 400.dp)) {
-            options.forEach { o -> DropdownMenuItem(text = { Text(label(o), fontSize = 12.sp, lineHeight = 18.sp, maxLines = 2, overflow = TextOverflow.Ellipsis) }, onClick = { onSelect(o); open = false }) }
+            options.forEach { o -> DropdownMenuItem(text = { Text(label(o), fontSize = RafeeqType.caption, lineHeight = 18.sp, maxLines = 2, overflow = TextOverflow.Ellipsis) }, onClick = { onSelect(o); open = false }) }
         }
     }
 }

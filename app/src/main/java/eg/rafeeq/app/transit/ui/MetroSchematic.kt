@@ -1,5 +1,7 @@
 package eg.rafeeq.app.transit.ui
 
+import eg.rafeeq.app.ui.theme.RafeeqType
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -96,7 +98,7 @@ fun MetroSchematic(
                     Spacer(Modifier.width(8.dp))
                     Text(
                         name,
-                        fontSize = 12.sp,
+                        fontSize = RafeeqType.caption,
                         lineHeight = 16.sp,
                         fontWeight = FontWeight.Bold,
                         color = p.mutedText,
@@ -148,7 +150,7 @@ fun MetroSchematic(
         }
         Text(
             TransitServicesChrome.tr("النقط الكبيرة محطات تبادلية — اضغط على أي محطة لاختيارها."),
-            fontSize = 12.sp,
+            fontSize = RafeeqType.caption,
             lineHeight = 16.sp,
             color = p.mutedText,
         )
@@ -182,7 +184,7 @@ private fun StationStop(name: String, colour: Color, interchange: Boolean, onCli
         Spacer(Modifier.height(4.dp))
         Text(
             name,
-            fontSize = 12.sp,
+            fontSize = RafeeqType.caption,
             lineHeight = 15.sp,
             textAlign = TextAlign.Center,
             // Muse, 20 Dec: the ring carries «interchange», one meaning in one colour — the brand green that used
