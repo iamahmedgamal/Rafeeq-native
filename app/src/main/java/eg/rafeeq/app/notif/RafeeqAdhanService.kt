@@ -58,6 +58,10 @@ class RafeeqAdhanService : Service() {
     private fun startAdhan(intent: Intent) {
         // A service started by an alarm is a fresh process: nothing has loaded the saved language yet.
         NotificationsChrome.syncLang(this)
+        // One player for all audio (Muse, 22 Dec): the adhan interrupts listening, stops it and removes its
+        // row. It is not resumed afterwards - whether the recitation comes back on its own is Ahmed's call
+        // and is still open, so nothing resumes it here.
+        runCatching { eg.rafeeq.app.worship.ui.ListenPlaybackService.stop(this) }
         releasePlayer()
         startIntent = intent
         val rawName = intent.getStringExtra(EXTRA_RAW)?.takeIf { it.isNotEmpty() }

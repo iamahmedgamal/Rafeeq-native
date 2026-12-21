@@ -204,6 +204,9 @@ private fun FxRatesCard(services: AppServices) {
                 val convRate = eg.rafeeq.app.fx.ExchangeDisplay.rateValue(rates.optDouble(convCode).takeIf { it > 0 })
                 if (convRate != null) {
                     Spacer(Modifier.height(8.dp))
+                    // Currency codes are 3-letter ISO labels in fixed-width pills, so no chip is cut mid-word;
+                    // twelve of them never fit 320dp, which is why the row scrolls.
+                    // edge-gate: allow short fixed-width ISO codes, nothing to slice mid-word
                     Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         eg.rafeeq.app.fx.ExchangeRates.CODES.forEach { code ->
                             eg.rafeeq.app.ui.kit.RfChip(code, selected = convCode == code, onClick = { convCode = code })

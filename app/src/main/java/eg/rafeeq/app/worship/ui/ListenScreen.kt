@@ -138,6 +138,9 @@ fun ListenScreen(services: AppServices, player: ListenPlayer = SilentPlayer, sta
             playing = false
             surahLoading = false
             player.stop()
+            // A stop that leaves the state and the row behind says «بيتشغّل دلوقتي» over silence (Muse, 22 Dec).
+            ListenPlayback.clear()
+            eg.rafeeq.app.worship.ui.ListenPlaybackService.stop(servicesContext())
             error = WorshipChrome.tr("التلاوة الكاملة مش متاحة للقارئ ده حالياً. جرّب قارئ تاني.")
             return
         }
