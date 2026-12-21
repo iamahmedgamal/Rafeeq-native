@@ -190,6 +190,12 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
             // a typo) renders as plain text, never a door to a stub screen.
             if (liveBanner != null && liveBanner.text.isNotEmpty()) LiveBannerCard(liveBanner.text, liveBanner.target.takeIf { it in eg.rafeeq.app.nav.NavTargets.banner && it !in disabledTabs }, onOpen)
 
+            // Prominent cards above are the doors to community/expenses/vault;
+            // repeating them as grid tiles only crowds the sections.
+            val gridCards = cards.filter { it.id !in setOf("community", "expenses", "vault") }
+            // No heading over an empty grid (21 Dec): with every section removed the title drew on its own,
+            // pinned to the bottom edge of the screen.
+            if (gridCards.isNotEmpty() || edit) {
             @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
             FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
                 // Full width, no side lane for the FAB (Ahmed, 2026-12-18:
@@ -221,10 +227,8 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
             if (groupTitle.isNotEmpty()) Text(groupTitle, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = sub, modifier = Modifier.padding(horizontal = 2.dp))
             if (edit) Text(HomeProfileChrome.tr("اضغط مطوّل على أي قسم واسحبه للمكان اللي تحبه."), fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = sub, modifier = Modifier.padding(horizontal = 2.dp))
 
-            // Prominent cards above are the doors to community/expenses/vault;
-            // repeating them as grid tiles only crowds the sections.
-            val gridCards = cards.filter { it.id !in setOf("community", "expenses", "vault") }
             if (edit) EditGrid(gridCards, onReorder = { onSaveOrder(it); onOrderHintSeen() }) else HomeCardGrid(gridCards, onOpen = onOpen)
+            }
 
             dailyCard?.let { if (HomeRules.showDailyCard(true, isNewUser, today.any, edit)) DailyCardTile(it, onClick = { onOpen("cards") }) }
             if (HomeRules.showTour(isNewUser, edit)) Row(Modifier.align(Alignment.CenterHorizontally).heightIn(min = FusionTokens.minTarget).clip(RoundedCornerShape(50)).clickable(onClick = onTour).padding(horizontal = RafeeqSpacing.lg),

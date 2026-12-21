@@ -53,7 +53,17 @@ object AbroadLane : LaneEntry {
         val palette = LocalRafeeq.current
         val done = TravelPrep.checklist.count { checked[it.id] == true }
 
-        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        // The floating R sat on the amount field and the result line (21 Dec): the column ended with 12dp
+        // and no clearance, so the same EdgeClearance formula the home screen uses now ends it.
+        Column(
+            Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp)
+                .padding(
+                    top = 12.dp,
+                    bottom = eg.rafeeq.app.ui.EdgeClearance.contentBottomClearanceDp(0f, 16f).dp,
+                ),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 MutedText(ProTravelChrome.tr("العملات والسفر"), size = 12)
                 Text(ProTravelChrome.tr("سفر وفلوس"), fontSize = RafeeqType.heading, lineHeight = RafeeqType.lineHeight(RafeeqType.heading), fontWeight = FontWeight.Bold, color = if (dark) palette.paper else palette.ink)

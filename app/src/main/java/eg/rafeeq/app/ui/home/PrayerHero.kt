@@ -1,5 +1,7 @@
 package eg.rafeeq.app.ui.home
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.border
 import eg.rafeeq.app.i18n.HomeProfileChrome
 
 import androidx.compose.foundation.Image
@@ -266,6 +268,12 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
             Modifier.fillMaxWidth()
                 .clip(RoundedCornerShape(FusionTokens.panelRadius))
                 .background(if (LocalIsDark.current) p.night else p.cardSurface)
+                // In dark the strip's fill IS the screen colour, so the weather and dollar line floated with
+                // no edge at all (21 Dec, Ahmed's video). One hairline, the same token the cards use.
+                .border(
+                    BorderStroke(1.dp, p.nightLine),
+                    RoundedCornerShape(FusionTokens.panelRadius),
+                )
                 .padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.sm),
         ) { footer() }
     }
