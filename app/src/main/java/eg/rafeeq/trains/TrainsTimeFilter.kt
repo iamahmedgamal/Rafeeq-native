@@ -30,7 +30,7 @@ fun filterByDepartAfter(trains: List<Train>, afterMinutes: Int?): List<Train> {
 
 /** Minutes-of-day → "HH:mm" (Western digits, as every time in the app). */
 fun formatMinutesOfDay(minutes: Int): String =
-    "%02d:%02d".format(minutes / 60, minutes % 60)
+    String.format(java.util.Locale.US, "%02d:%02d", minutes / 60, minutes % 60)
 
 /**
  * How the board is ordered — the sort chip's three options (Muse, 20 Dec).
@@ -41,10 +41,28 @@ fun formatMinutesOfDay(minutes: Int): String =
  */
 enum class TrainSort { NEAREST, FASTEST, CHEAPEST }
 
-fun sortTrains(trains: List<Train>, sort: TrainSort): List<Train> = when (sort) {
+fun classesForFilter(classes: List<TrainClassAvailability>, selectedClass: String): List<TrainClassAvailability> =
+    if (selectedClass.isEmpty()) classes else classes.filter { it.code == selectedClass }
+
+fun matchesClassAndAvailability(
+    classes: List<TrainClassAvailability>, selectedClass: String, availableOnly: Boolean,
+    availabilityKnown: Boolean = true,
+): Boolean {
+    val matching = classesForFilter(classes, selectedClass)
+    if (selectedClass.isNotEmpty() && matching.isEmpty()) return false
+    return !availableOnly || (availabilityKnown && matching.any { it.availability() == ClassAvailability.AVAILABLE })
+}
+
+fun showTimetableRows(selectedClass: String, availableOnly: Boolean): Boolean =
+    selectedClass.isEmpty() && !availableOnly
+
+fun lowestFareForFilter(classes: List<TrainClassAvailability>, selectedClass: String): Double? =
+    classesForFilter(classes, selectedClass).mapNotNull { it.fareEgp }.minOrNull()
+
+fun sortTrains(trains: List<Train>, sort: TrainSort, selectedClass: String = ""): List<Train> = when (sort) {
     TrainSort.NEAREST -> trains.sortedBy { departMinutesOfDay(it.departIso) ?: Int.MAX_VALUE }
     TrainSort.FASTEST -> trains.sortedBy { it.durationMin }
-    TrainSort.CHEAPEST -> trains.sortedBy { t -> t.classes.mapNotNull { it.fareEgp }.minOrNull() ?: Double.MAX_VALUE }
+    TrainSort.CHEAPEST -> trains.sortedBy { t -> lowestFareForFilter(t.classes, selectedClass) ?: Double.MAX_VALUE }
 }
 
 /**

@@ -184,15 +184,22 @@ private fun openUrl(context: Context, url: String) {
  * coordinates goes as a name search — Maps resolves it, we claim no pin.
  * Same handoff shape as MetroTab's station buttons.
  */
+private fun hasVerifiedMapPin(station: EnrStation): Boolean {
+    val lat = station.latitude ?: return false
+    val lon = station.longitude ?: return false
+    return station.hasVerifiedCoordinates && lat.isFinite() && lon.isFinite() &&
+        lat in -90.0..90.0 && lon in -180.0..180.0 && !(lat == 0.0 && lon == 0.0)
+}
+
 private fun openStationDirections(context: Context, station: EnrStation) {
-    val destination = if (station.hasVerifiedCoordinates &&
-        station.latitude != null && station.longitude != null
-    ) {
+    val destination = if (hasVerifiedMapPin(station)) {
         "${station.latitude},${station.longitude}"
     } else {
         Uri.encode(TransitServicesChrome.tr("محطة قطار {station}", mapOf("station" to station.displayName())))
     }
-    openUrl(context, "https://www.google.com/maps/dir/?api=1&destination=$destination")
+    val url = if (hasVerifiedMapPin(station)) "https://www.google.com/maps/dir/?api=1&destination=$destination"
+        else "https://www.google.com/maps/search/?api=1&query=$destination"
+    openUrl(context, url)
 }
 
 
@@ -249,6 +256,24 @@ fun TrainsScreen(
     val sortMode = runCatching { TrainSort.valueOf(sortName) }.getOrDefault(TrainSort.NEAREST)
     var dayPartKey by rememberSaveable { mutableStateOf("") }
     val dayPart = DAY_PARTS.firstOrNull { it.key == dayPartKey }
+    var filterOpen by rememberSaveable { mutableStateOf(false) }
+    val activeFilterCount = listOf(selectedClass.isNotEmpty(), availableOnly, afterMinutes != null, dayPart != null).count { it }
+    val clearFilters: () -> Unit = {
+        viewModel.setClassFilter("")
+        viewModel.setAvailableOnly(false)
+        departAfter = -1
+        dayPartKey = ""
+    }
+    if (filterOpen) {
+        TrainFilterSheet(
+            classes = classes, selectedClass = selectedClass, onSelectClass = { viewModel.setClassFilter(it) },
+            availableOnly = availableOnly, onAvailable = { viewModel.setAvailableOnly(it) },
+            afterMinutes = afterMinutes, onAfter = { departAfter = it ?: -1 },
+            dayPart = dayPart, onDayPart = { dayPartKey = it?.key ?: "" },
+            sort = sortMode, onSort = { sortName = it.name }, onClear = clearFilters,
+            onDismiss = { filterOpen = false },
+        )
+    }
     fun matchesQuery(train: Train): Boolean {
         val q = numberQuery.trim()
         if (q.isEmpty()) return true
@@ -331,14 +356,14 @@ fun TrainsScreen(
                 // video, 2026-12-14).
                 val shown = sortTrains(
                     filterByDayPart(filterByDepartAfter(s.board.onSale, afterMinutes), dayPart).filter { train ->
-                        (selectedClass.isEmpty() || train.classes.any { it.code == selectedClass }) &&
-                            (!availableOnly || train.totalSeats > 0) && matchesQuery(train)
+                        matchesClassAndAvailability(train.classes, selectedClass, availableOnly,
+                            availabilityKnown = s.cachedNote == null) && matchesQuery(train)
                     },
-                    sortMode,
+                    sortMode, selectedClass,
                 )
                 val timetableShown = sortTrains(
                     filterByDayPart(filterByDepartAfter(s.board.timetableOnly, afterMinutes), dayPart)
-                        .filter { matchesQuery(it) },
+                        .filter { showTimetableRows(selectedClass, availableOnly) && matchesQuery(it) },
                     sortMode,
                 )
                 item {
@@ -367,39 +392,29 @@ fun TrainsScreen(
                 )
             }
         }
-                // One row of filters (Muse, 21 Dec, answer 5: «المتاح بس» مع الفلاتر): the class chips, the
-                // available-only chip and the departure-time chip scroll sideways together, in one row.
-                // Every filter on the screen in ONE row (Muse, 21 Dec, answer 5: «المتاح بس» مع الفلاتر).
-                // The line under it is the truth about what each filter can reach (review, 21 Dec, second pass):
-                // a timetable row carries no class and no seat count, so the class filter and «المتاح بس» cannot
-                // apply to it — the screen used to claim the filter ran over both sections, which it does not.
                 item {
-                    FilterChips(
-                        classes = classes,
-                        selectedClass = selectedClass,
-                        onSelectClass = { viewModel.setClassFilter(it) },
-                        availableOnly = availableOnly,
-                        onToggleAvailableOnly = { viewModel.setAvailableOnly(!availableOnly) },
-                        afterMinutes = afterMinutes,
-                        onClearDepartAfter = { departAfter = -1 },
-                    )
-                    if (availableOnly || afterMinutes != null || selectedClass.isNotEmpty() || dayPart != null) {
-                        MutedText(
-                            TransitServicesChrome.tr(
-                                "الدرجة و«المتاح بس» بيخصوا القطارات اللي ليها رد حجز: قطارات الجدول مالهاش درجات ولا مقاعد في الرد، فبتفضل ظاهرة. الوقت ونوع اليوم والبحث بيسروا على القسمين، واللي بيتشيل بيظهر في العدّاد فوق."
-                            )
+                    Row(
+                        Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        RfButtonSecondary(
+                            text = (if (Strings.lang == "en") "Filters" else "فلترة") +
+                                if (activeFilterCount > 0) " ($activeFilterCount)" else "",
+                            onClick = { filterOpen = true },
+                            modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                         )
+                        if (activeFilterCount > 0) {
+                            TextButton(onClick = clearFilters, modifier = Modifier.heightIn(min = 48.dp)) {
+                                Text(if (Strings.lang == "en") "Clear" else "مسح")
+                            }
+                        }
+                    }
+                    if (selectedClass.isNotEmpty() || availableOnly) {
+                        MutedText(if (Strings.lang == "en") "Timetable-only trains are hidden because class or availability cannot be verified."
+                            else "قطارات الجدول مخفية لأن الدرجة أو التوافر مش مؤكدين.")
                     }
                 }
-                // availableOnly hides sold-out trains (totalSeats == 0 for every
-                // class). A train missing from the answer is not in onSale at all:
-                // it is Uncertain, shown under the timetable heading, never
-                // filtered or labelled as sold out. The time filter is the
-                // rider's own choice and is stated above with one-tap clear.
-                // A board with nothing bookable needs no second card here: the day counter above already says
-                // «0 للبيع · 12 في الجدول بس», and the timetable heading below says what those rows are. The card
-                // that used to sit here repeated both lines word for word (Muse, 21 Dec, answers 1–3).
-                if (shown.isEmpty() && timetableShown.isEmpty() && s.board.onSale.isNotEmpty()) {
+                if (shown.isEmpty() && timetableShown.isEmpty() && (s.board.onSale.isNotEmpty() || s.board.timetableOnly.isNotEmpty())) {
                     item {
                         EmptyState(
                             title = TransitServicesChrome.tr("مفيش قطار بالاختيارات دي"),
@@ -412,7 +427,7 @@ fun TrainsScreen(
                     }
                 }
                 items(shown, key = { "${it.number}|${it.departIso}" }) { train ->
-                    TrainCard(train = train, viewModel = viewModel)
+                    TrainCard(train = train, viewModel = viewModel, selectedClass = selectedClass)
                 }
                 if (timetableShown.isNotEmpty()) {
                     item { TimetableOnlyHeader() }
@@ -438,7 +453,7 @@ fun TrainsScreen(
                 }
                 // Item 18 (Muse, 20 Dec): the collapsed fare + sources section, and the warning line stays
                 // outside it, always on screen, right after.
-                item { FareSourcesSection(trains = shown, timetableOnly = timetableShown) }
+                item { FareSourcesSection(trains = shown, timetableOnly = timetableShown, selectedClass = selectedClass) }
             }
             is TrainsUiState.Empty -> item {
                 EmptyState(
@@ -471,8 +486,17 @@ fun TrainsScreen(
                 }
                 s.cachedBoard?.let { board ->
                     item { RfCard { MutedText(TransitServicesChrome.tr("دي آخر نسخة محفوظة من جدول اليوم — قد تكون قديمة.")) } }
-                    items(filterByDepartAfter(board.onSale, afterMinutes), key = { "${it.number}|${it.departIso}" }) { train ->
-                        TrainCard(train = train, viewModel = viewModel)
+                    val cachedShown = sortTrains(
+                        filterByDayPart(filterByDepartAfter(board.onSale, afterMinutes), dayPart).filter {
+                            matchesClassAndAvailability(it.classes, selectedClass, availableOnly, availabilityKnown = false) && matchesQuery(it)
+                        }, sortMode, selectedClass,
+                    )
+                    item {
+                        RfButtonSecondary(text = if (Strings.lang == "en") "Filters ($activeFilterCount)" else "فلترة ($activeFilterCount)", onClick = { filterOpen = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp))
+                    }
+                    if (availableOnly) item { MutedText(if (Strings.lang == "en") "No fresh seat readings." else "مفيش قراءة حديثة للمقاعد.") }
+                    items(cachedShown, key = { "${it.number}|${it.departIso}" }) { train ->
+                        TrainCard(train = train, viewModel = viewModel, selectedClass = selectedClass)
                     }
                 }
             }
@@ -665,7 +689,7 @@ fun TrainsSearchCard(
                 text = TransitServicesChrome.tr("اعرض القطارات"),
                 onClick = { onRouteChange(from, to, date); onSearch() },
                 enabled = from != null && to != null && from.id != to?.id,
-                modifier = Modifier.fillMaxWidth().padding(top = 10.dp).heightIn(min = 50.dp),
+                modifier = Modifier.fillMaxWidth().padding(top = 12.dp).heightIn(min = 48.dp),
             )
         }
     }
@@ -740,7 +764,7 @@ fun TrainsSearchCard(
                         }
                         showDatePicker = false
                     },
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 50.dp),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                 )
                 Spacer(Modifier.height(RafeeqSpacing.md))
             }
@@ -781,12 +805,12 @@ fun TrainsSearchCard(
                             onDepartAfterChange(timeState.hour * 60 + timeState.minute)
                             showTimePicker = false
                         },
-                        modifier = Modifier.weight(1f).heightIn(min = 50.dp),
+                        modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                     )
                     RfButtonSecondary(
                         text = TransitServicesChrome.tr("أي وقت"),
                         onClick = { onDepartAfterChange(null); showTimePicker = false },
-                        modifier = Modifier.weight(1f).heightIn(min = 50.dp),
+                        modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                     )
                 }
                 Spacer(Modifier.height(RafeeqSpacing.md))
@@ -925,7 +949,7 @@ fun StationPickerRow(label: String, station: EnrStation?, onPick: (EnrStation) -
             modifier = Modifier.padding(bottom = 4.dp),
         )
         Row(
-            Modifier.fillMaxWidth().heightIn(min = 52.dp).clip(RoundedCornerShape(12.dp))
+            Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp))
                 .background(p.actionSoft),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -955,7 +979,7 @@ fun StationPickerRow(label: String, station: EnrStation?, onPick: (EnrStation) -
                 // (tree on the 44-station-sheet run: handle ends y=1344, title starts y=1410, density 2).
                 // No extra top padding: the sheet already puts its own gap under the handle, and the date and sort
                 // sheets in this file carry none either - this one matches them.
-                Column(Modifier.fillMaxWidth().padding(horizontal = RafeeqSpacing.md)) {
+                Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
                     // The colour was `p.ink`, which in this theme is darker than the sheet's own surface: the title
                     // read as a washed-out teal strip and looked cut (shots on 420e7154, d7a2ce0b, 344a0520 and
                     // 1102ce4f). The padding and the height cap changed nothing because the geometry was fine.
@@ -980,7 +1004,7 @@ fun StationPickerRow(label: String, station: EnrStation?, onPick: (EnrStation) -
                                 }
                             }
                         } else null,
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp),
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                     )
                     // Result count is always stated, so a narrowed list never reads as the whole catalogue.
                     Text(
@@ -1007,7 +1031,7 @@ fun StationPickerRow(label: String, station: EnrStation?, onPick: (EnrStation) -
                             items(matches, key = { it.id }) { candidate ->
                                 val isSelected = candidate.id == station?.id
                                 Row(
-                                    Modifier.fillMaxWidth().heightIn(min = 52.dp)
+                                    Modifier.fillMaxWidth().heightIn(min = 48.dp)
                                         .clip(RoundedCornerShape(10.dp))
                                         .background(if (isSelected) p.selectedFill else Color.Transparent)
                                         .semantics { selected = isSelected }
@@ -1054,6 +1078,71 @@ fun StationPickerRow(label: String, station: EnrStation?, onPick: (EnrStation) -
                     Spacer(Modifier.height(96.dp))
                 }
             }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@Composable
+private fun TrainFilterSheet(
+    classes: List<String>, selectedClass: String, onSelectClass: (String) -> Unit,
+    availableOnly: Boolean, onAvailable: (Boolean) -> Unit,
+    afterMinutes: Int?, onAfter: (Int?) -> Unit,
+    dayPart: DayPart?, onDayPart: (DayPart?) -> Unit,
+    sort: TrainSort, onSort: (TrainSort) -> Unit, onClear: () -> Unit, onDismiss: () -> Unit,
+) {
+    val english = Strings.lang == "en"
+    var showExactTime by rememberSaveable { mutableStateOf(false) }
+    ModalBottomSheet(onDismissRequest = onDismiss) {
+        Column(
+            Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp).padding(bottom = 32.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(if (english) "Filters" else "فلترة", Modifier.weight(1f), fontWeight = FontWeight.Bold, fontSize = RafeeqType.title)
+                TextButton(onClick = onClear, modifier = Modifier.heightIn(min = 48.dp)) { Text(if (english) "Clear all" else "مسح الكل") }
+            }
+            Text(if (english) "Class" else "الدرجة", fontWeight = FontWeight.Bold)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                RfChip(text = if (english) "All" else "الكل", selected = selectedClass.isEmpty(), onClick = { onSelectClass("") })
+                classes.distinct().forEach { code ->
+                    RfChip(text = TransitServicesChrome.tr(EnrStations.classAr(code)), selected = selectedClass == code, onClick = { onSelectClass(code) })
+                }
+            }
+            Text(if (english) "Departure time" else "وقت القيام", fontWeight = FontWeight.Bold)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                RfChip(text = if (english) "Any time" else "أي وقت", selected = dayPart == null && afterMinutes == null, onClick = { onDayPart(null); onAfter(null) })
+                DAY_PARTS.forEach { part -> RfChip(text = TransitServicesChrome.tr(part.labelAr), selected = dayPart?.key == part.key, onClick = { onDayPart(if (dayPart?.key == part.key) null else part) }) }
+            }
+            RfButtonSecondary(
+                text = afterMinutes?.let { TransitServicesChrome.tr("القيام بعد {time}", mapOf("time" to ltr(formatMinutesOfDay(it)))) }
+                    ?: TransitServicesChrome.tr("القيام بعد"),
+                onClick = { showExactTime = !showExactTime }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+            )
+            if (showExactTime) {
+                val initial = afterMinutes ?: 480
+                val time = rememberTimePickerState(initialHour = initial / 60, initialMinute = initial % 60, is24Hour = true)
+                TimePicker(state = time)
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    RfButton(text = TransitServicesChrome.tr("اختار"), onClick = { onAfter(time.hour * 60 + time.minute); showExactTime = false }, modifier = Modifier.weight(1f).heightIn(min = 48.dp))
+                    RfButtonSecondary(text = if (english) "Clear time" else "مسح الوقت", onClick = { onAfter(null); showExactTime = false }, modifier = Modifier.weight(1f).heightIn(min = 48.dp))
+                }
+            }
+            RfChip(text = TransitServicesChrome.tr("المتاح بس"), selected = availableOnly, onClick = { onAvailable(!availableOnly) })
+            Text(if (english) "Sort" else "الترتيب", fontWeight = FontWeight.Bold)
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                TrainSort.values().forEach { option ->
+                    val label = when (option) {
+                        TrainSort.NEAREST -> "الأقرب في المغادرة"
+                        TrainSort.FASTEST -> "الأسرع"
+                        TrainSort.CHEAPEST -> "الأرخص"
+                    }
+                    RfChip(text = TransitServicesChrome.tr(label), selected = sort == option, onClick = { onSort(option) })
+                }
+            }
+            MutedText(if (english) "Train types are not supplied by the booking source." else "نوع القطار مش متاح من مصدر الحجز.")
+            RfButton(text = if (english) "Show results" else "اعرض النتائج", onClick = onDismiss, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp))
         }
     }
 }
@@ -1194,7 +1283,7 @@ fun TimetableOnlyHeader() {
 /** One bookable train: times biggest, then class rows, then actions. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-fun TrainCard(train: Train, viewModel: TrainsViewModel) {
+fun TrainCard(train: Train, viewModel: TrainsViewModel, selectedClass: String = "") {
     val p = LocalRafeeq.current
     val context = LocalContext.current
     val seatChecks by viewModel.seatChecks.collectAsState()
@@ -1206,7 +1295,7 @@ fun TrainCard(train: Train, viewModel: TrainsViewModel) {
     RfCard {
         Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
             FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
-                verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 // Reading direction follows the language: in Arabic the
                 // departure sits at the right (start) and the arrow points
                 // left to arrival; in English departure is left, arrow
@@ -1232,7 +1321,7 @@ fun TrainCard(train: Train, viewModel: TrainsViewModel) {
                     Modifier.clip(RoundedCornerShape(999.dp))
                         .background(p.statusBadgeFill)
                         .border(1.dp, p.statusBadgeBorder, RoundedCornerShape(999.dp))
-                        .padding(horizontal = 10.dp, vertical = 3.dp),
+                        .padding(horizontal = 8.dp, vertical = 4.dp),
                 ) {
                     Text(
                         TransitServicesChrome.tr("قطار {number}", mapOf("number" to ltr(train.number))),
@@ -1263,7 +1352,7 @@ fun TrainCard(train: Train, viewModel: TrainsViewModel) {
             // after it, in the same order for every class. The old line put the fare in one column and the
             // class names in another, and RTL read them as two different tickets.
             run {
-                val priced = train.classes.filter { it.fareEgp != null }
+                val priced = classesForFilter(train.classes, selectedClass).filter { it.fareEgp != null }
                 Text(
                     if (priced.isEmpty()) TransitServicesChrome.tr("السعر على الموقع")
                     else priced.joinToString(" · ") {
@@ -1289,14 +1378,18 @@ fun TrainCard(train: Train, viewModel: TrainsViewModel) {
                 // «غير مؤكد» whenever the train is missing from the answer or the check failed.
                 when (answer) {
                     is SeatAvailability.Known -> Column {
-                        if (answer.classes.all { it.availability() == ClassAvailability.SOLD_OUT }) {
+                        val matching = classesForFilter(answer.classes, selectedClass)
+                        if (matching.isEmpty()) {
+                            MutedText(if (Strings.lang == "en") "Availability unconfirmed for this class." else "التوافر غير مؤكد للدرجة دي.")
+                        }
+                        if (matching.isNotEmpty() && matching.all { it.availability() == ClassAvailability.SOLD_OUT }) {
                             Text(
                                 TransitServicesChrome.tr("نفدت — مفيش مقاعد في الدرجات دي للقطار ده على الخط والتاريخ ده."),
                                 fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold,
                                 lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
                             )
                         }
-                        answer.classes.forEach { row ->
+                        matching.forEach { row ->
                             Text(
                                 "${TransitServicesChrome.tr(EnrStations.classAr(row.code))}: ${classSeatAr(row)}",
                                 fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold,
@@ -1391,7 +1484,8 @@ fun TrainCard(train: Train, viewModel: TrainsViewModel) {
                                         modifier = Modifier.height(48.dp),
                                     ) {
                                         Text(
-                                            TransitServicesChrome.tr("الخريطة"),
+                                            if (hasVerifiedMapPin(station)) TransitServicesChrome.tr("الخريطة")
+                                            else if (Strings.lang == "en") "Search map" else "بحث بالخريطة",
                                             fontWeight = FontWeight.Bold,
                                             fontSize = RafeeqType.caption,
                                         )
@@ -1459,17 +1553,17 @@ fun TimetableOnlyCard(train: Train) {
  * than no box.
  */
 @Composable
-fun FareSourcesSection(trains: List<Train>, timetableOnly: List<Train>) {
+fun FareSourcesSection(trains: List<Train>, timetableOnly: List<Train>, selectedClass: String = "") {
     val p = LocalRafeeq.current
     val ctx = LocalContext.current
-    val priced = trains.filter { t -> t.classes.any { it.fareEgp != null } }
+    val priced = trains.filter { lowestFareForFilter(it.classes, selectedClass) != null }
     val sources = trains.map { it.source }.distinctBy { it.labelAr + "|" + it.readAt }
     if (priced.isEmpty() && sources.isEmpty()) return
     var open by rememberSaveable { mutableStateOf(false) }
 
     // Cheapest fare per class across the whole board, so the section answers "what does AC 2 cost today?".
     val perClass: List<Pair<String, Double>> = buildMap<String, Double> {
-        for (t in priced) for (c in t.classes) {
+        for (t in priced) for (c in classesForFilter(t.classes, selectedClass)) {
             val fare = c.fareEgp ?: continue
             val seen = this[c.code]
             if (seen == null || fare < seen) this[c.code] = fare
@@ -1497,9 +1591,9 @@ fun FareSourcesSection(trains: List<Train>, timetableOnly: List<Train>) {
                 )
             }
             if (open) {
-                val cheapest = priced.minByOrNull { t -> t.classes.mapNotNull { it.fareEgp }.min() }
+                val cheapest = priced.minByOrNull { t -> lowestFareForFilter(t.classes, selectedClass) ?: Double.MAX_VALUE }
                 cheapest?.let { t ->
-                    val fare = t.classes.mapNotNull { it.fareEgp }.min()
+                    val fare = lowestFareForFilter(t.classes, selectedClass) ?: return@let
                     Text(
                         TransitServicesChrome.tr(
                             "أرخص سعر في الصفحة دي: {fare} ج.م على قطار {number}",
@@ -1513,7 +1607,7 @@ fun FareSourcesSection(trains: List<Train>, timetableOnly: List<Train>) {
                 perClass.forEach { (code, fare) ->
                     Text(
                         TransitServicesChrome.tr(EnrStations.classAr(code)) + " — " +
-                            TransitServicesChrome.tr("من {fare} ج.م", mapOf("fare" to TrainFare.digits(fare))),
+                            (if (Strings.lang == "en") "From " else "من ") + TrainFare.text(fare),
                         fontSize = RafeeqType.caption,
                         lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
                     )
