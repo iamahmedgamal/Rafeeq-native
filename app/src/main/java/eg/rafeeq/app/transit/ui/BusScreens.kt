@@ -751,7 +751,10 @@ private fun BusPlacePickerRow(
                 }
                 }
                 if (matches.isEmpty()) {
-                    BusMuted(TransitServicesChrome.tr("مفيش محطة بالاسم ده في قوائم الشركات."))
+                    eg.rafeeq.app.ui.kit.EmptyState(
+                        TransitServicesChrome.tr("مفيش محطة بالاسم ده في قوائم الشركات."),
+                        TransitServicesChrome.tr("جرّب اسم مدينة أو جزء من الاسم."),
+                    )
                 } else if (matches.size > shown.size) {
                     BusMuted(TransitServicesChrome.tr("{n} {stations} كمان — كمّل الكتابة عشان تضيّق النتيجة.", mapOf("n" to (matches.size - shown.size), "stations" to TransitServicesChrome.tr(eg.rafeeq.app.i18n.ArabicCount.stations(matches.size - shown.size)))))
                 }

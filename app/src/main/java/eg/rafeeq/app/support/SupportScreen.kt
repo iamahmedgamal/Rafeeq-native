@@ -258,7 +258,11 @@ fun SupportScreen(
         if (!showList) {
             // nothing below an open thread
         } else if (load == null) {
-            RfCard { MutedText(HomeProfileChrome.tr("جاري تحميل سجل المحادثات…")) }
+            // Loading has its own component (21 Dec): a card of grey text read as an empty record.
+            eg.rafeeq.app.ui.kit.LoadingState(
+                HomeProfileChrome.tr("جاري تحميل سجل المحادثات…"),
+                skeletons = false,
+            )
         } else if (load is TicketLoad.Failed) {
             RfCard {
                 Text(HomeProfileChrome.tr((load as TicketLoad.Failed).message), fontSize = RafeeqType.caption, color = scheme.error)
@@ -266,11 +270,10 @@ fun SupportScreen(
                 RfTextAction(HomeProfileChrome.tr("حاول تاني"), { revision++ })
             }
         } else if (tickets.isEmpty()) {
-            RfCard {
-                Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(HomeProfileChrome.tr("لسه مفيش محادثات."), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = scheme.onSurface)
-                }
-            }
+            eg.rafeeq.app.ui.kit.EmptyState(
+                HomeProfileChrome.tr("لسه مفيش محادثات."),
+                HomeProfileChrome.tr("ابعت أول رسالة وهنرد عليك هنا."),
+            )
         } else {
             for (t in tickets) {
                 RfCard(Modifier.clickable { sel = t.id; newOpen = false; replyNote = "" }) {
