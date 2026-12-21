@@ -197,9 +197,12 @@ class TransportPricesTest {
         assertTrue("the default bus day is one of the published sets", defaultBus != null)
         if (defaultBus == null) return
         assertTrue("the bus side is never silently empty", defaultBus.origins.isNotEmpty())
+        // The train side is the set the panel lists, not the flat list: since 21 Dec the panel reads the dated set
+        // for the day its title names, and the flat list is only its fallback. Summing the flat list here counted a
+        // different day than the chunks above, which is exactly the mismatch this assertion exists to catch.
         assertEquals(
             "train rows plus the default bus day's published total",
-            index.trains.sumOf { it.rows } + defaultBus.total,
+            index.origins("train").sumOf { it.rows } + defaultBus.total,
             total,
         )
     }
