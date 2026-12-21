@@ -278,8 +278,6 @@ private fun decodeFrame(image: ImageProxy): ScanOutcome? {
     return null
 }
 
-}
-
 /**
  * A decoded payload that is not a product barcode: shown exactly as it came, with the one action that fits it.
  * A link offers «افتح اللينك» — the person presses it, we never open it for them; anything else offers «انسخ»
