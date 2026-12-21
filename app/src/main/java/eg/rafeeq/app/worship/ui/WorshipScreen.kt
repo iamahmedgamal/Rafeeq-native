@@ -126,6 +126,10 @@ fun WorshipScreen(services: AppServices, nav: Nav, onOpenQibla: (() -> Unit)? = 
                 verticalArrangement = Arrangement.spacedBy(FusionTokens.gap),
             ) {
                 PrayersScreen(services, onOpenQibla = onOpenQibla, onOpenPage = { readerPage = it; tab = "quran" })
+                // The floating «اسأل رفيق» button is not allowed to sit over text (Ahmed, 22 Dec: it cut
+                // «المغرب» to «غرب» in the times card). The last row of this tab now reserves the button's
+                // own zone, so it always scrolls clear of it.
+                Spacer(Modifier.height(eg.rafeeq.app.ui.EdgeClearance.FAB_CONTENT_CLEARANCE_DP.dp))
             }
             "adhkar" -> AdhkarScreen(services)
             "tasbih" -> TasbihScreen(services)

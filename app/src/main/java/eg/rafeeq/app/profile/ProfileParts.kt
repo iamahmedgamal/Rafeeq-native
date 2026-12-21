@@ -149,7 +149,10 @@ fun PfSheetPanel(title: String, onClose: () -> Unit, modifier: Modifier = Modifi
 @Composable
 fun PfSheet(open: Boolean, title: String, onClose: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
     if (!open) return
-    androidx.compose.ui.window.Dialog(onDismissRequest = onClose, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
+    // decorFitsSystemWindows = false (Ahmed, 22 Dec: «وزرار حفظ متقطع تحت حرف الشاشة»): inside a Dialog the
+        // window insets read as zero unless the window stops fitting them itself, so statusBarsPadding() and
+        // navigationBarsPadding() below were no-ops and the panel's last row sat under the gesture area.
+        androidx.compose.ui.window.Dialog(onDismissRequest = onClose, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         // The sheet window is edge-to-edge: without these two the panel sat against the status
         // bar at the top and its last row (the domain line) slid under the navigation bar
         // (Muse, 2026-12-19: «شيت المصادر لازق بشريط النظام والدومين متغطي»). Insets go on the
