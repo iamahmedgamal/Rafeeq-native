@@ -132,7 +132,15 @@ fun SourcesSheetBody(
         if (trainsEntriesNow == null) {
             S(
                 HomeProfileChrome.tr("القطارات والمواصلات"),
-                HomeProfileChrome.tr("المقاعد والأسعار وجدول اليوم من بوابة حجز السكة الحديد الرسمية (ENR). إحداثيات 25 من 39 محطة مؤكدة من قائمة المحطات الكبرى؛ الباقي بلا إحداثيات مؤكدة بعد. تقارير الركاب عن الزحام والمقاعد تقارير من المستخدمين بعد مراجعة، مش مصدر رسمي."),
+                HomeProfileChrome.tr(
+                    "المقاعد والأسعار وجدول اليوم من بوابة حجز السكة الحديد الرسمية (ENR). إحداثيات {stations} من {total} محطة مؤكدة من قائمة المحطات الكبرى؛ الباقي بلا إحداثيات مؤكدة بعد. تقارير الركاب عن الزحام والمقاعد تقارير من المستخدمين بعد مراجعة، مش مصدر رسمي.",
+                    // The two numbers come from the station catalogue, never typed: a station that gains or
+                    // loses a verified coordinate moves this sentence with it.
+                    mapOf(
+                        "stations" to eg.rafeeq.trains.EnrStations.ALL.count { it.hasVerifiedCoordinates },
+                        "total" to eg.rafeeq.trains.EnrStations.ALL.size,
+                    ),
+                ),
                 HomeProfileChrome.tr("بوابة حجز السكة الحديد"), "https://obs.enr.gov.eg/o-city/obs/enr/railway/en/booktickets"
             )
         } else {
