@@ -132,6 +132,26 @@ object UpdateCheck {
     }
 }
 
+/**
+ * Where the update button must send a person, decided by how this copy was installed (main, 21 Dec).
+ *
+ * A copy that came from Google Play cannot be updated by our APK: Play re-signs the app with the app-signing key,
+ * so the upload-key APK we publish on the site does not match the installed signature and Android refuses the
+ * install — after an 18 MB download. A Play copy therefore opens the store listing, and every other copy keeps the
+ * APK the site publishes. Pure, so both branches are unit-testable without a phone.
+ */
+enum class UpdateTarget { STORE, APK }
+
+object UpdateRoute {
+    /** Google Play's own installer package, the value `getInstallSourceInfo` reports for a store install. */
+    const val PLAY_PACKAGE = "com.android.vending"
+    const val MARKET = "market://details?id="
+    const val STORE_WEB = "https://play.google.com/store/apps/details?id="
+
+    fun targetFor(installerPackage: String?): UpdateTarget =
+        if (installerPackage == PLAY_PACKAGE) UpdateTarget.STORE else UpdateTarget.APK
+}
+
 /** Download, fingerprint check, and the hand-off to the system installer. Nothing here installs silently. */
 object UpdateInstall {
     /** Which manifest build was already downloaded and handed over, so the card goes quiet afterwards. */
@@ -246,6 +266,36 @@ object UpdateInstall {
      */
     enum class Outcome { STARTED, NEEDS_PERMISSION, FAILED }
 
+    /**
+     * The package that installed this copy, or null when the system does not say. `getInstallSourceInfo` needs
+     * API 30; below that the deprecated call answers the same question, and a failure is "unknown", which keeps
+     * the APK path rather than sending a sideloaded copy to a store it never came from.
+     */
+    fun installSource(ctx: Context): String? = runCatching {
+        val pm = ctx.packageManager
+        if (android.os.Build.VERSION.SDK_INT >= 30) {
+            pm.getInstallSourceInfo(ctx.packageName).installingPackageName
+        } else {
+            @Suppress("DEPRECATION")
+            pm.getInstallerPackageName(ctx.packageName)
+        }
+    }.getOrNull()
+
+    /** True when the store owns this copy's updates. */
+    fun fromPlay(ctx: Context): Boolean = UpdateRoute.targetFor(installSource(ctx)) == UpdateTarget.STORE
+
+    /**
+     * The store listing, opened in the Play app when it is there and in the browser when it is not. Never a silent
+     * no-op: if neither opens, the person sees nothing happen, which is why the web link is the second try.
+     */
+    fun openStore(ctx: Context) {
+        val market = Intent(Intent.ACTION_VIEW, Uri.parse(UpdateRoute.MARKET + UpdateCheck.PACKAGE))
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        val web = Intent(Intent.ACTION_VIEW, Uri.parse(UpdateRoute.STORE_WEB + UpdateCheck.PACKAGE))
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        if (runCatching { ctx.startActivity(market) }.isFailure) runCatching { ctx.startActivity(web) }
+    }
+
     fun install(ctx: Context, f: File): Outcome = try {
         if (!ctx.packageManager.canRequestPackageInstalls()) {
             ctx.startActivity(
@@ -301,6 +351,7 @@ fun UpdateCard(services: AppServices, currentBuild: Int = BuildConfig.VERSION_CO
             MutedText(HomeProfileChrome.tr("نسخة {m_version} نزلت على الموقع{mb}. التنزيل من جوه التطبيق والتثبيت بموافقتك.", mapOf("m_version" to (m.version), "mb" to (mb))))
             notes?.forManifest(m, eg.rafeeq.app.i18n.Strings.lang == "en")?.takeIf { it.isNotBlank() }?.let { MutedText(it) }
             RfButton(if (busy) HomeProfileChrome.tr("بنزّل…") else HomeProfileChrome.tr("نزّل وثبّت"), enabled = !busy, onClick = {
+                if (UpdateInstall.fromPlay(ctx)) { UpdateInstall.openStore(ctx); return@RfButton }
                 busy = true
                 msg = HomeProfileChrome.tr("بنزّل النسخة… استنى شوية.")
                 scope.launch {
@@ -384,6 +435,7 @@ fun UpdateBanner(services: AppServices, currentBuild: Int = BuildConfig.VERSION_
                 }.padding(horizontal = 10.dp, vertical = 8.dp),
             )
             RfButton(if (pct != null) "${pct}%" else HomeProfileChrome.tr("حدّث"), enabled = pct == null, onClick = {
+                if (UpdateInstall.fromPlay(ctx)) { UpdateInstall.openStore(ctx); return@RfButton }
                 pct = 0
                 notice = ""
                 scope.launch {
@@ -455,6 +507,7 @@ fun MandatoryUpdateGate(services: AppServices, currentBuild: Int = BuildConfig.V
             if (m != null) {
                 MutedText(HomeProfileChrome.tr("النسخة الجديدة: v{m_version}", mapOf("m_version" to (m.version))))
                 RfButton(if (pct != null) HomeProfileChrome.tr("جاري التحميل {pct}%", mapOf("pct" to (pct))) else HomeProfileChrome.tr("حدّث دلوقتي"), enabled = pct == null, onClick = {
+                    if (UpdateInstall.fromPlay(ctx)) { UpdateInstall.openStore(ctx); return@RfButton }
                     pct = 0
                     notice = ""
                     scope.launch {
