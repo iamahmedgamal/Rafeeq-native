@@ -1,5 +1,6 @@
 package eg.rafeeq.app.lanes
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import eg.rafeeq.app.ui.kit.RfTextAction
 import eg.rafeeq.app.ui.kit.RfButton
@@ -24,7 +25,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -77,10 +80,10 @@ object AbroadLane : LaneEntry {
             // dollar used to open only the visa-prep form (sweep tile).
             var section by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(0) }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                eg.rafeeq.app.ui.kit.RfChip(ProTravelChrome.tr("العملات"), selected = section == 0, modifier = Modifier.weight(1f), onClick = { section = 0 })
+                eg.rafeeq.app.ui.kit.RfChip(ProTravelChrome.tr("ذهب وعملات"), selected = section == 0, modifier = Modifier.weight(1f), onClick = { section = 0 })
                 eg.rafeeq.app.ui.kit.RfChip(ProTravelChrome.tr("السفر"), selected = section == 1, modifier = Modifier.weight(1f), onClick = { section = 1 })
             }
-            if (section == 0) FxRatesCard(services) else {
+            if (section == 0) { FxRatesCard(services); GoldCard(services) } else {
 
             SectionTitle(ProTravelChrome.tr("رايح فين؟"))
             OutlinedTextField(value = destination, onValueChange = { destination = it.take(60); attempted = false; showSummary = false },
@@ -238,6 +241,77 @@ private fun FxRatesCard(services: AppServices) {
                     }
                 }
             }
+        }
+    }
+}
+
+/**
+ * Gold prices from Daleelak's public feed (the source the website already reads), under the FX card in the same
+ * section. Ahmed's rule: no number without a source. The feed is taken whole or not at all - a stale, aging,
+ * non-competitive or internally inconsistent feed draws a plate with no number instead of a doubtful one.
+ */
+@Composable
+private fun GoldCard(services: AppServices) {
+    val dark = LocalIsDark.current
+    val palette = LocalRafeeq.current
+    val uri = LocalUriHandler.current
+    var result by remember { mutableStateOf<eg.rafeeq.app.fx.GoldResult?>(null) }
+    var loaded by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        result = eg.rafeeq.app.fx.GoldLoader.load(System.currentTimeMillis(),
+            cache = eg.rafeeq.app.fx.GoldWiring.cache(services.store),
+            backend = eg.rafeeq.app.fx.GoldWiring.backend(services.http, services.auth)
+        )
+        loaded = true
+    }
+    SectionTitle(ProTravelChrome.tr("أسعار الذهب"))
+    RfCard {
+        val r = result
+        when {
+            r == null && !loaded -> MutedText(ProTravelChrome.tr("بنجيب أسعار الذهب…"), size = 12)
+            r == null -> MutedText(ProTravelChrome.tr("أسعار الذهب مش متاحة دلوقتي. مش بنعرض رقم من غير مصدر موثق."), size = 12)
+            else -> {
+                val quotes = r.snapshot.quotes
+                quotes.forEachIndexed { index, quote ->
+                    Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            ProTravelChrome.tr(quote.label) + if (quote.id == "GOLDPOUND-EGP") "" else " · " + ProTravelChrome.tr("الجرام"),
+                            Modifier.weight(1f), fontSize = RafeeqType.label, lineHeight = 20.sp, fontWeight = FontWeight.Bold,
+                            color = if (dark) palette.paper else palette.ink,
+                        )
+                        Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            PriceLine(ProTravelChrome.tr("بتشتري"), quote.buy, palette.brand)
+                            PriceLine(ProTravelChrome.tr("بتبيع"), quote.sell, if (dark) palette.paper else palette.ink)
+                        }
+                    }
+                    if (index != quotes.lastIndex) Divider(color = MaterialTheme.colorScheme.outline.copy(alpha = .25f))
+                }
+                val day = runCatching {
+                    java.time.LocalDate.parse(r.snapshot.asOf).format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy", java.util.Locale.US))
+                }.getOrDefault(r.snapshot.asOf)
+                MutedText(ProTravelChrome.tr("أسعار تجار في مصر، مش السعر العالمي. الأسعار ليوم {day}.", mapOf("day" to day)), size = 12)
+                if (r.stale) MutedText(ProTravelChrome.tr("دي آخر أسعار وصلتنا، ممكن تكون اتغيرت."), size = 12)
+                // Daleelak's licence asks for a visible link to the source next to the prices.
+                Text(
+                    ProTravelChrome.tr("المصدر: دليلك · getdaleelak.com"),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { runCatching { uri.openUri("https://getdaleelak.com") } },
+                    fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = palette.brand,
+                )
+            }
+        }
+    }
+}
+
+/** One side of a gold row: the word, then the amount isolated LTR so an Arabic row never reverses it. */
+@Composable
+private fun PriceLine(label: String, value: Double, color: Color) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        MutedText(label, size = 11)
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            Text(
+                String.format(java.util.Locale.US, "%,.2f", value) + " " + ProTravelChrome.tr("ج.م"),
+                fontSize = RafeeqType.label, lineHeight = 20.sp, fontWeight = FontWeight.Bold, color = color,
+            )
         }
     }
 }

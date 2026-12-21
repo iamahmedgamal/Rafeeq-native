@@ -66,12 +66,24 @@ class AndroidLocationProvider(private val context: Context, private val askUser:
         val last = providers.mapNotNull { runCatching { lm.getLastKnownLocation(it) }.getOrNull() }.maxByOrNull { it.time }
         if (last != null && System.currentTimeMillis() - last.time < 10 * 60_000L) return last.toFix()
         if (Build.VERSION.SDK_INT >= 30 && providers.isNotEmpty()) {
-            val fresh = suspendCancellableCoroutine<Location?> { cont ->
-                val signal = CancellationSignal()
-                cont.invokeOnCancellation { signal.cancel() }
-                try {
-                    lm.getCurrentLocation(providers.first(), signal, Executors.newSingleThreadExecutor()) { cont.resume(it) }
-                } catch (e: Exception) { cont.resume(null) }
+            val fresh = kotlinx.coroutines.withTimeoutOrNull(10_000L) {
+                suspendCancellableCoroutine<Location?> { cont ->
+                    val signal = CancellationSignal()
+                    val executor = Executors.newSingleThreadExecutor()
+                    cont.invokeOnCancellation {
+                        signal.cancel()
+                        executor.shutdownNow()
+                    }
+                    try {
+                        lm.getCurrentLocation(providers.first(), signal, executor) { loc ->
+                            executor.shutdown()
+                            if (cont.isActive) cont.resume(loc)
+                        }
+                    } catch (e: Exception) {
+                        executor.shutdown()
+                        if (cont.isActive) cont.resume(null)
+                    }
+                }
             }
             if (fresh != null) return fresh.toFix()
         }

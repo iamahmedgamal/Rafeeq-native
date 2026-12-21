@@ -88,8 +88,11 @@ object MiniJson {
         sb.append('"')
     }
 
+    private const val MAX_DEPTH = 64
+
     private class Parser(private val s: String) {
         private var i = 0
+        private var depth = 0
         fun atEnd(): Boolean = i >= s.length
         fun skipWs() { while (i < s.length && s[i].isWhitespace()) i++ }
 
@@ -113,6 +116,8 @@ object MiniJson {
         }
 
         private fun obj(): Map<String, Any?> {
+            if (++depth > MAX_DEPTH) throw IllegalArgumentException("max depth")
+            try {
             i++ // {
             val out = LinkedHashMap<String, Any?>()
             skipWs()
@@ -129,9 +134,12 @@ object MiniJson {
                 expect('}')
                 return out
             }
+            } finally { depth-- }
         }
 
         private fun arr(): List<Any?> {
+            if (++depth > MAX_DEPTH) throw IllegalArgumentException("max depth")
+            try {
             i++ // [
             val out = ArrayList<Any?>()
             skipWs()
@@ -144,6 +152,7 @@ object MiniJson {
                 expect(']')
                 return out
             }
+            } finally { depth-- }
         }
 
         private fun str(): String {

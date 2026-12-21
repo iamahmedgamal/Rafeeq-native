@@ -32,9 +32,10 @@ class MainActivity : ComponentActivity() {
     val waiters = synchronized(pendingLocation) { pendingLocation.toList().also { pendingLocation.clear() } }
     waiters.forEach { it.complete(granted) }
   }
-  private var pendingNotif: CompletableDeferred<Boolean>? = null
+  private val pendingNotif = java.util.ArrayDeque<CompletableDeferred<Boolean>>()
   private val askNotif = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-    pendingNotif?.complete(granted); pendingNotif = null
+    val waiters = synchronized(pendingNotif) { pendingNotif.toList().also { pendingNotif.clear() } }
+    waiters.forEach { it.complete(granted) }
   }
   override fun onCreate(b: Bundle?) {
     super.onCreate(b)
@@ -89,7 +90,10 @@ class MainActivity : ComponentActivity() {
       // DENIED and offers the route to system settings.
       notifPermission = eg.rafeeq.app.core.AndroidNotifPermission(applicationContext) {
         if (android.os.Build.VERSION.SDK_INT < 33) false
-        else CompletableDeferred<Boolean>().also { pendingNotif = it; askNotif.launch(android.Manifest.permission.POST_NOTIFICATIONS) }.await()
+        else CompletableDeferred<Boolean>().also { d ->
+          synchronized(pendingNotif) { pendingNotif.addLast(d) }
+          askNotif.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+        }.await()
       },
       audio = eg.rafeeq.app.core.AndroidAudioEngine(applicationContext),
       // The khatma reminder is the app's only repeating local notification. It had no implementation, so the control

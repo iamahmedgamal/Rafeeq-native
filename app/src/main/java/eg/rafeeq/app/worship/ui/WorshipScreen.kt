@@ -11,6 +11,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
@@ -98,11 +99,13 @@ fun WorshipScreen(services: AppServices, nav: Nav, onOpenQibla: (() -> Unit)? = 
     ScreenScaffold(WorshipChrome.tr("العبادات"), nav) {
         // One scrolling row: wrapping left «المسبحة» alone on a second line (video,
         // 2026-12-14). The row scrolls instead, so every tab keeps its full label.
-        Row(
-            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()) // edge-gate: allow worship tabs scroll horizontally so every tab keeps its full name instead of «المسبحة» alone on a second row; the half-visible chip at the edge is the scroll cue
-                .semantics { contentDescription = WorshipChrome.tr("أقسام العبادات") },
+        // Muse (brief 464, item 5, final call 22 Dec): ONE WRAPPED ROW - a FlowRow, not a LazyRow and no
+        // horizontal scroll. Every tab is visible, on a second line if the width needs it, and nothing is
+        // cut at the frame edge or faded. This supersedes the LazyRow + fadeHorizontalEdges attempt.
+        FlowRow(
+            Modifier.fillMaxWidth().semantics { contentDescription = WorshipChrome.tr("أقسام العبادات") },
             horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             TABS.forEach { (id, label) ->
                 RfChip(label, selected = tab == id, onClick = { tab = id })

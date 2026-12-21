@@ -35,6 +35,13 @@
     <service android:name=".notif.RafeeqAdhanService" android:foregroundServiceType="mediaPlayback" android:exported="false"/>
     <!-- Radio/surah background playback: mediaPlayback foreground service with a stop action. -->
     <service android:name=".worship.ui.ListenPlaybackService" android:foregroundServiceType="mediaPlayback" android:exported="false"/>
+    <!-- FCM push receiver (Muse #8, 22 Dec): receives what the dashboard/backend send through api/notify.js.
+         Without this entry nothing in the app listens for a message, which is why Ahmed saw no notifications. -->
+    <service android:name=".sync.RafeeqMessagingService" android:exported="false">
+      <intent-filter>
+        <action android:name="com.google.firebase.MESSAGING_EVENT"/>
+      </intent-filter>
+    </service>
     <!-- Exact-time adhan alarm: AlarmManager fires this receiver; inside the 15-minute grace it starts the service,
          otherwise it posts the plain prayer notification. No intent filter — the PendingIntent is explicit, so
          nothing outside the app can fire it. -->

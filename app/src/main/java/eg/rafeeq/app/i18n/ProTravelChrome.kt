@@ -11,6 +11,21 @@ package eg.rafeeq.app.i18n
  */
 object ProTravelChrome {
     val en: Map<String, String> = mapOf(
+        // Gold in «سفر وفلوس» (Muse brief 464, main 22 Dec): the section is gold and currencies now, and every
+        // number carries its source and its day. Keys are the Arabic source strings, as everywhere in this file.
+        "ذهب وعملات" to "Gold and currencies",
+        "أسعار الذهب" to "Gold prices",
+        "بنجيب أسعار الذهب…" to "Fetching gold prices…",
+        "أسعار الذهب مش متاحة دلوقتي. مش بنعرض رقم من غير مصدر موثق." to "Gold prices are not available right now. We do not show a number without a verified source.",
+        "بتشتري" to "You pay",
+        "بتبيع" to "You get",
+        "الجرام" to "per gram",
+        "عيار 24" to "24K",
+        "عيار 21" to "21K",
+        "عيار 18" to "18K",
+        "الجنيه الذهب" to "Gold pound",
+        "أسعار تجار في مصر، مش السعر العالمي. الأسعار ليوم {day}." to "Dealer prices in Egypt, not the world price. Prices for {day}.",
+        "المصدر: دليلك · getdaleelak.com" to "Source: Daleelak · getdaleelak.com",
         "تعذّر تأكيد السعر. راجع الاتصال وجرّب تاني." to "Could not confirm the price. Check your connection and retry.",
         "الأسعار اتغيرت. راجع الباقة والإيصال قبل الإرسال." to "Prices changed. Review your plan and receipt before submitting.",
         // 17 Dec 2026: the Play-only subscription note, keyed by the whole sentence.
