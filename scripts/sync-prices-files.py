@@ -406,6 +406,11 @@ def main() -> int:
 
     # Every content-describing note is ours; only the publisher's own source/reason text stays hand-written.
     generated = set(generated_notes)
+    # The per-day bus notes are written above, from the sets this file carries - so they are ours even on the first
+    # sync that writes one. The key does not exist in the published index yet, and comparing it as if the publisher
+    # owned it failed the whole sync with «meta.bus1222Note: differs from the published index» (21 Dec 2026), which
+    # also meant the orphan sweep had already deleted chunks the index still named.
+    generated |= {f"bus{date[5:7]}{date[8:10]}Note" for date in local_bus if isinstance(local_bus.get(date), dict)}
     for key in set(local.get("meta") or {}) | set(live.get("meta") or {}):
         if key in generated:
             continue
