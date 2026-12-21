@@ -229,7 +229,7 @@ fun SubscriptionCard(
                                 }
                                 if (onAndroid && playEnabled) {
                                     if (plans.isEmpty() && !loadingPlans) {
-                                        RfTextAction(ProTravelChrome.tr("الباقات مش متاحة دلوقتي. حاول تاني")) { retry++ }
+                                        RfTextAction(ProTravelChrome.tr("الباقات مش متاحة دلوقتي. حاول تاني"), onClick = { retry++ })
                                     } else if (plans.isEmpty()) Text(ProTravelChrome.tr("جاري تحميل الباقات من جوجل بلاي..."), fontSize = RafeeqType.caption, color = muted)
                                     plans.chunked(2).forEach { planRow ->
                                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
