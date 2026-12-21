@@ -108,10 +108,12 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
                     // must not ellipsize for the tint's sake — the label's own 2dp
                     // side padding moves to the column, so its width is unchanged.
                     Column(Modifier.weight(1f).heightIn(min = FusionTokens.minTarget)
+                        // clip before clickable (21 Dec, Claude pass): the ripple used to fill the whole
+                        // square cell instead of the rounded tint it belongs to.
+                        .clip(RoundedCornerShape(12.dp))
                         .clickable(interactionSource = pressedInteraction, indication = LocalIndication.current) { onSelect(t.id) }
                         .semantics(mergeDescendants = true) { role = Role.Tab; this.selected = active }
                         .padding(horizontal = 2.dp, vertical = 4.dp)
-                        .clip(RoundedCornerShape(12.dp))
                         .background(fill),
                         horizontalAlignment = Alignment.CenterHorizontally) {
                         Spacer(Modifier.height(4.dp))
@@ -121,9 +123,11 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
                             R.drawable.lucide_train -> LucidePaths.train
                             R.drawable.lucide_book_open -> LucidePaths.book_open
                             R.drawable.lucide_baby -> LucidePaths.baby
-                            else -> LucidePaths.user
+                            // No else (21 Dec, Claude pass): a new tab silently borrowed the account icon.
+                            // An unknown icon now draws nothing, which is visible in a screenshot.
+                            else -> null
                         }
-                        Icon(
+                        if (paths != null) Icon(
                             LucideStroke.icon(paths, LucideStroke.strokeFor(active), tint),
                             null,
                             tint = Color.Unspecified,

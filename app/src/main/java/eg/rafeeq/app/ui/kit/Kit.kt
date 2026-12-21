@@ -86,7 +86,7 @@ import eg.rafeeq.app.i18n.LanesChrome
         val pressed by interaction.collectIsPressedAsState()
         val scale by animateFloatAsState(if (pressed) 0.985f else 1f, RafeeqMotion.spec(RafeeqMotion.PRESS), label = "rfcard-press")
         Surface(onClick = onClick, interactionSource = interaction,
-            modifier = modifier.fillMaxWidth().graphicsLayer { scaleX = scale; scaleY = scale },
+            modifier = modifier.fillMaxWidth().graphicsLayer { scaleX = scale.value; scaleY = scale.value },
             color = rafeeqCard(), border = border, shape = shape) { body() }
     } else {
         Surface(modifier = modifier.fillMaxWidth(), color = rafeeqCard(), border = border, shape = shape) { body() }
@@ -111,13 +111,15 @@ import eg.rafeeq.app.i18n.LanesChrome
  * off gets the end state and no movement at all.
  */
 @Composable
-private fun pressScale(interaction: androidx.compose.foundation.interaction.MutableInteractionSource, pressedAt: Float = 0.98f): Float {
+private fun pressScale(interaction: androidx.compose.foundation.interaction.MutableInteractionSource, pressedAt: Float = 0.98f): androidx.compose.runtime.State<Float> {
     val pressed by interaction.collectIsPressedAsState()
+    // State, not .value (21 Dec, Claude pass): reading the value here re-composed the button on every
+    // animation frame; the scale is read inside graphicsLayer instead, so only the layer updates.
     return animateFloatAsState(
         targetValue = if (pressed) pressedAt else 1f,
         animationSpec = RafeeqMotion.spec(RafeeqMotion.PRESS),
         label = "rf-press",
-    ).value
+    )
 }
 
 /** Primary button: bg-brand, white text, Fusion action 50dp at radius 13. */
@@ -125,7 +127,7 @@ private fun pressScale(interaction: androidx.compose.foundation.interaction.Muta
     // The press is answered in the shape itself: a 2% settle on the button, the ripple underneath it untouched.
     val interaction = remember { MutableInteractionSource() }
     val scale = pressScale(interaction)
-    Button(onClick = onClick, enabled = enabled, contentPadding = contentPadding, interactionSource = interaction, modifier = modifier.heightIn(min = FusionTokens.actionHeight).graphicsLayer { scaleX = scale; scaleY = scale }, shape = RoundedCornerShape(FusionTokens.actionRadius), colors = ButtonDefaults.buttonColors(containerColor = LocalRafeeq.current.brand, contentColor = LocalRafeeq.current.paper, disabledContainerColor = LocalRafeeq.current.selectedFill, disabledContentColor = LocalRafeeq.current.mutedText)) { Text(text, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis) }
+    Button(onClick = onClick, enabled = enabled, contentPadding = contentPadding, interactionSource = interaction, modifier = modifier.heightIn(min = FusionTokens.actionHeight).graphicsLayer { scaleX = scale.value; scaleY = scale.value }, shape = RoundedCornerShape(FusionTokens.actionRadius), colors = ButtonDefaults.buttonColors(containerColor = LocalRafeeq.current.brand, contentColor = LocalRafeeq.current.paper, disabledContainerColor = LocalRafeeq.current.selectedFill, disabledContentColor = LocalRafeeq.current.mutedText)) { Text(text, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis) }
 }
 /**
  * Secondary action: same height as [RfButton] but quiet - a line and the ink, no fill. Legacy uses this for the
@@ -135,7 +137,12 @@ private fun pressScale(interaction: androidx.compose.foundation.interaction.Muta
  * Fade the ends of a horizontally scrolling row instead of cutting a chip at the screen edge (Muse, 21 Dec: «تلاشي عند
  * الحرف»). A chip clipped mid-word reads as a broken word; the same chip fading out reads as "there is more here".
  */
-fun Modifier.fadeHorizontalEdges(state: androidx.compose.foundation.lazy.LazyListState, width: androidx.compose.ui.unit.Dp = 24.dp): Modifier = this.drawWithContent {
+fun Modifier.fadeHorizontalEdges(state: androidx.compose.foundation.lazy.LazyListState, width: androidx.compose.ui.unit.Dp = 24.dp): Modifier =
+    this
+        // DstOut needs its own layer: without it the destination is the window, and the "fade" erased
+        // whatever sat behind the row (21 Dec, Claude pass).
+        .graphicsLayer(compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen)
+        .drawWithContent {
     drawContent()
     val edge = width.toPx()
     if (edge <= 0f || size.width <= edge * 2) return@drawWithContent
@@ -144,7 +151,12 @@ fun Modifier.fadeHorizontalEdges(state: androidx.compose.foundation.lazy.LazyLis
     // a dark band at rest.)
     val atStart = state.firstVisibleItemIndex == 0 && state.firstVisibleItemScrollOffset == 0
     val atEnd = !state.canScrollForward
-    if (!atStart) drawRect(
+    // RTL (21 Dec, Claude pass): the list starts on the right, so the "start" fade belongs at the right
+    // edge. Before this, an Arabic row faded the wrong side and dimmed the chip the eye starts from.
+    val rtl = layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl
+    val fadeStart = if (rtl) !atEnd else !atStart
+    val fadeEnd = if (rtl) !atStart else !atEnd
+    if (fadeStart) drawRect(
         brush = androidx.compose.ui.graphics.Brush.horizontalGradient(
             0f to androidx.compose.ui.graphics.Color.Transparent,
             1f to androidx.compose.ui.graphics.Color.Black,
@@ -153,7 +165,7 @@ fun Modifier.fadeHorizontalEdges(state: androidx.compose.foundation.lazy.LazyLis
         size = androidx.compose.ui.geometry.Size(edge, size.height),
         blendMode = androidx.compose.ui.graphics.BlendMode.DstOut,
     )
-    if (!atEnd) drawRect(
+    if (fadeEnd) drawRect(
         brush = androidx.compose.ui.graphics.Brush.horizontalGradient(
             0f to androidx.compose.ui.graphics.Color.Black,
             1f to androidx.compose.ui.graphics.Color.Transparent,
@@ -163,14 +175,14 @@ fun Modifier.fadeHorizontalEdges(state: androidx.compose.foundation.lazy.LazyLis
         topLeft = androidx.compose.ui.geometry.Offset(size.width - edge, 0f),
         blendMode = androidx.compose.ui.graphics.BlendMode.DstOut,
     )
-}
+        }
 
 /** Tertiary action: the ink and nothing else. Used where a second full button would compete with the primary one. */
 @Composable fun RfTextAction(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
     val p = LocalRafeeq.current
     val interaction = remember { MutableInteractionSource() }
     val scale = pressScale(interaction, pressedAt = 0.99f)
-    TextButton(onClick = onClick, enabled = enabled, interactionSource = interaction, modifier = modifier.heightIn(min = FusionTokens.actionHeight).graphicsLayer { scaleX = scale; scaleY = scale }) {
+    TextButton(onClick = onClick, enabled = enabled, interactionSource = interaction, modifier = modifier.heightIn(min = FusionTokens.actionHeight).graphicsLayer { scaleX = scale.value; scaleY = scale.value }) {
         Text(
             text, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
             fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
@@ -189,7 +201,7 @@ fun Modifier.fadeHorizontalEdges(state: androidx.compose.foundation.lazy.LazyLis
         enabled = enabled,
         contentPadding = contentPadding,
         interactionSource = interaction,
-        modifier = modifier.heightIn(min = FusionTokens.actionHeight).graphicsLayer { scaleX = scale; scaleY = scale },
+        modifier = modifier.heightIn(min = FusionTokens.actionHeight).graphicsLayer { scaleX = scale.value; scaleY = scale.value },
         shape = RoundedCornerShape(FusionTokens.actionRadius),
         border = BorderStroke(1.dp, p.line),
         colors = ButtonDefaults.outlinedButtonColors(contentColor = ink)
@@ -270,7 +282,7 @@ fun ValueChip(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
 @Composable fun LoadingState(label: String? = null, skeletons: Boolean = true) {
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
-    Column(Modifier.fillMaxWidth().padding(RafeeqSpacing.lg), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
         Row(
             Modifier.fillMaxWidth()
                 .background(rafeeqCard(), RoundedCornerShape(FusionTokens.panelRadius))
@@ -312,7 +324,7 @@ fun ValueChip(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
     Column(
-        Modifier.fillMaxWidth().padding(RafeeqSpacing.lg)
+        Modifier.fillMaxWidth()
             .background(rafeeqCard(), RoundedCornerShape(FusionTokens.panelRadius))
             .border(1.dp, if (dark) p.nightLine else p.line, RoundedCornerShape(FusionTokens.panelRadius))
             .padding(RafeeqSpacing.xl),
@@ -357,7 +369,7 @@ fun ValueChip(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
     val dark = LocalIsDark.current
     val coral = p.failure
     Column(
-        Modifier.fillMaxWidth().padding(RafeeqSpacing.lg)
+        Modifier.fillMaxWidth()
             .background(rafeeqCard(), RoundedCornerShape(FusionTokens.panelRadius))
             .border(1.dp, coral.copy(alpha = if (dark) 0.3f else 0.4f), RoundedCornerShape(FusionTokens.panelRadius))
             .padding(RafeeqSpacing.xl),
