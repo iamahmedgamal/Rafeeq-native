@@ -492,7 +492,11 @@ fun TrainsScreen(
             sortMode,
         )
     }.orEmpty()
-    val nextDeparture = shown.minByOrNull { departMinutesOfDay(it.departIso) ?: Int.MAX_VALUE }
+    // The line under the route says when the first train on THIS screen leaves — the timetable rows included, or
+    // it says there is none only when the list really is empty (main, 21 Dec 2026: shot 70 said «مفيش قيام» over
+    // eighteen timetable-only trains, because it read the on-sale list alone).
+    val nextDeparture = (shown + timetableShown)
+        .minByOrNull { departMinutesOfDay(it.departIso) ?: Int.MAX_VALUE }
 
     Column(Modifier.fillMaxSize()) {
         TrainsTopBar(TransitServicesChrome.tr("القطارات"), onBack)
@@ -549,6 +553,9 @@ fun TrainsScreen(
                     }
                     items(shown, key = { "c-${it.number}|${it.departIso}" }) { train ->
                         val key = "${train.number}|${train.departIso}"
+                        // «61 محطة» is part of the card, so the stops are fetched as the card comes into view
+                        // instead of waiting for a tap on «عرض المحطات» (main, 21 Dec 2026).
+                        androidx.compose.runtime.LaunchedEffect(key) { viewModel.loadStops(train) }
                         DesignTrainCard(
                             train = train,
                             selectedClass = selectedClass,
@@ -559,6 +566,7 @@ fun TrainsScreen(
                     }
                     items(timetableShown, key = { "t-${it.number}|${it.departIso}" }) { train ->
                         val key = "${train.number}|${train.departIso}"
+                        androidx.compose.runtime.LaunchedEffect(key) { viewModel.loadStops(train) }
                         DesignTrainCard(
                             train = train,
                             selectedClass = selectedClass,

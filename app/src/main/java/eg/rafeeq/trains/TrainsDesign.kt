@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -519,16 +520,19 @@ fun DesignTrainCard(
                 Row(
                     Modifier.fillMaxWidth().padding(horizontal = 7.dp).padding(vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
+                    // One action fills the footer; two share it. A single button hanging at one edge read as a
+                    // half-drawn row (main, 21 Dec 2026).
+                    horizontalArrangement = if (train.onSale) Arrangement.SpaceBetween else Arrangement.Center,
                 ) {
                     Row(
                         Modifier
+                            .then(if (train.onSale) Modifier else Modifier.fillMaxWidth())
                             .clip(RoundedCornerShape(9.dp))
                             .clickable { onStations() }
                             .padding(horizontal = 7.dp)
                             .heightIn(min = 44.dp),
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        horizontalArrangement = if (train.onSale) Arrangement.spacedBy(6.dp) else Arrangement.Center,
                     ) {
                         Text(
                             TransitServicesChrome.tr("عرض المحطات"),
@@ -691,7 +695,11 @@ fun StationsTimeline(stops: List<TrainStop>?, loading: Boolean) {
             stops.forEachIndexed { index, stop ->
                 val first = index == 0
                 val last = index == stops.lastIndex
-                Row(Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min)) {
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .height(androidx.compose.foundation.layout.IntrinsicSize.Min),
+                ) {
                     Canvas(Modifier.width(13.dp).fillMaxHeight()) {
                         val cx = size.width / 2f
                         val top = if (first) 12.dp.toPx() + 5.5.dp.toPx() else 0f
@@ -703,6 +711,8 @@ fun StationsTimeline(stops: List<TrainStop>?, loading: Boolean) {
                         drawCircle(p.card, 5.5.dp.toPx(), Offset(cx, cy))
                         drawCircle(p.brandText, 5.5.dp.toPx() - 1.5.dp.toPx(), Offset(cx, cy), style = Stroke(width = 3.dp.toPx()))
                     }
+                    // The mock's `.stn{gap:11px}`: without it the station name sits on the ring.
+                    Spacer(Modifier.width(11.dp))
                     Column(
                         Modifier
                             .weight(1f)
@@ -888,7 +898,10 @@ fun DesignFilterSheet(
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
                 .padding(horizontal = 15.dp)
-                .padding(bottom = 18.dp),
+                .padding(bottom = 18.dp)
+                // The sheet draws to the bottom edge, and the system navigation bar sat on top of «اعرض
+                // الرحلات» (main, 21 Dec 2026 — shot 73). The inset is the bar's own height.
+                .navigationBarsPadding(),
         ) {
             Text(
                 TransitServicesChrome.tr("فلترة الرحلات"),
