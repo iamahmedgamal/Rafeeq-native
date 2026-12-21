@@ -143,12 +143,15 @@ fun SupportScreen(
                                 if (draft.isNotBlank() && !sending) scope.launch {
                                     sending = true
                                     val outcome = ticketSource.reply(cur.id, draft, services.clock().toEpochMilli())
-                                    load = outcome
-                                    // Only a loaded list proves the reply landed; a failure keeps the draft.
+                                    // Only a loaded list replaces what is on screen (21 Dec): assigning the
+                                    // failure to `load` erased the conversation the person was reading.
                                     if (outcome is TicketLoad.Loaded) {
+                                        load = outcome
                                         draft = ""
                                         replyNote = if (ticketSource.sends) TicketRules.SENT_NOTE else TicketRules.LOCAL_NOTE
-                                    } else replyNote = (outcome as TicketLoad.Failed).message
+                                    } else {
+                                        replyNote = (outcome as TicketLoad.Failed).message
+                                    }
                                     sending = false
                                 }
                             },

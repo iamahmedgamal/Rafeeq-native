@@ -543,8 +543,11 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
             Spacer(Modifier.height(RafeeqSpacing.sm))
             if (commentsLoading) LoadingState(CommunityGate.LOADING_COMMENTS)
             else if (commentsError.isNotEmpty()) ErrorState(commentsError, onRetry = onRetryComments)
-            else if (comments.isEmpty()) MutedText(CommunityChrome.tr("لسه مفيش تعليقات على المشاركة دي. ابدأ إنت."))
             else CommentThread(
+                // The thread renders even with no comments (21 Dec): it owns the compose field and the send
+                // button, so an empty post had no way to receive its first comment. The empty line lives in
+                // the thread's own list area.
+                // (the "no comments yet" sentence moved inside CommentThread)
                 post = p, comments = comments, myVotes = commentVotes, isAdmin = false, myUid = myUid,
                 highlightCommentId = highlightCommentId,
                 onVote = { commentId, v -> onVoteComment(commentId, v) },

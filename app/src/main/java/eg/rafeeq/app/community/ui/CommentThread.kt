@@ -61,6 +61,13 @@ private fun JMap.n(k: String) = Js.number(this[k]).let { if (it.isNaN()) 0 else 
         }
     }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        // The empty line moved here (21 Dec): the thread is now always drawn so its compose field exists,
+        // and this is the one place that says the post has no comments yet.
+        if (th.roots.isEmpty()) {
+            eg.rafeeq.app.ui.kit.MutedText(
+                eg.rafeeq.app.i18n.CommunityChrome.tr("لسه مفيش تعليقات على المشاركة دي. ابدأ إنت."),
+            )
+        }
         th.roots.forEach { c ->
             // Firestore writes bestAnswerId; acceptedCommentId is the older map key.
             val id = c.s("id"); val best = id.isNotEmpty() && (post.s("bestAnswerId") == id || post.s("acceptedCommentId") == id)
