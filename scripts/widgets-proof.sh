@@ -2852,8 +2852,58 @@ metro_phase() {
   log "metro done"
 }
 
+design_phase() {
+# ============ شاشات القطارات بالتصميم المقفول (٢١ ديسمبر) ============
+# الشاشة بقت شاشة مستقلة (main، ٤:٢١): شريطها ٥٢dp وعنوانها «القطارات»، والرجوع بيرجع لشبكة الأقسام.
+# الأربع لقطات هي الأربع شاشات اللي أحمد قفل تصميمها: النتائج، تايم لاين المحطات، شيت المحطة، شيت الفلترة.
+adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 12
+clear_overlays || true
+navtab transit >/dev/null 2>&1 || hard_fail "transit" "تاب مواصلات مش اتفتح"
+clear_overlays || true
+sleep 2
+if tap "القطارات"; then
+  sleep 4; dump
+  log "trains top: $(texts | cut -c1-300)"
+  if tap "اعرض القطارات" "اعرض"; then
+    sleep 14
+    probe 70-trains-design-results 'قطار [0-9]|مفيش قطار|في الجدول بس|مفيش رحلات' 30 || log "PROBE FAILED 70: النتائج ماجاتش"
+    fabcheck 70-trains-design-results || true
+    if tap "عرض المحطات"; then
+      sleep 10
+      probe 71-trains-design-stops 'توقف|قيام|المواعيد من جدول' 30 || log "PROBE FAILED 71: تايم لاين المحطات مافتحش"
+      # الرجوع من شاشة المحطات بسهم الشريط نفسه (زر الرجوع النظامي بيقفل التطبيق من هنا)
+      tap "رجوع" >/dev/null 2>&1 || true; sleep 4
+    else
+      log "SKIPPED 71-trains-design-stops (no عرض المحطات)"
+    fi
+    dump
+    if tap "القاهرة"; then
+      sleep 4
+      probe 72-trains-design-station 'دوّر على محطة' 20 || log "PROBE FAILED 72: شيت المحطة مافتحش"
+      adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 3
+    else
+      log "SKIPPED 72-trains-design-station (no القاهرة)"
+    fi
+    dump
+    if tap "فلترة"; then
+      sleep 4
+      probe 73-trains-design-filter 'اعرض الرحلات|المتاح بس' 20 || log "PROBE FAILED 73: شيت الفلترة مافتحش"
+    else
+      log "SKIPPED 73-trains-design-filter (no فلترة)"
+    fi
+  else
+    log "SKIPPED 70-trains-design-results (no اعرض القطارات)"
+  fi
+else
+  log "SKIPPED design phase (no القطارات chip)"
+fi
+log "design done"
+}
+
 case "${PHASE:-all}" in
   day) day_phase ;;
+  design) design_phase ;;
   mushaf) mushaf_phase ;;
   night) night_phase ;;
   english) english_phase ;;

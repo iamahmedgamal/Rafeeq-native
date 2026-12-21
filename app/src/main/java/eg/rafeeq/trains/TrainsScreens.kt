@@ -32,6 +32,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DatePicker
@@ -222,294 +223,353 @@ private fun SwapGlyph(color: Color) {
 }
 
 /** Entry point: the trains tab. */
-@OptIn(ExperimentalLayoutApi::class)
+/** The trains screen's own 52dp bar (design s1): the back chevron at the start, then the title. */
+@Composable
+private fun TrainsTopBar(title: String, onBack: (() -> Unit)?) {
+    val p = LocalRafeeq.current
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    Row(
+        Modifier.fillMaxWidth().height(52.dp).padding(horizontal = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        if (onBack != null) {
+            Icon(
+                painterResource(if (rtl) R.drawable.lucide_chevron_right else R.drawable.lucide_chevron_left),
+                contentDescription = TransitServicesChrome.tr("رجوع"),
+                tint = p.subtleText,
+                modifier = Modifier.size(24.dp).clip(CircleShape).clickable { onBack() },
+            )
+        }
+        Text(
+            title,
+            fontSize = 18.sp,
+            lineHeight = 25.sp,
+            fontWeight = FontWeight.ExtraBold,
+            color = p.onCard,
+            maxLines = 1,
+            letterSpacing = (-0.2).sp,
+        )
+    }
+}
+
+/** «احجز أونلاين»: the railway page for a normal train, the operator's own app for a sleeper. */
+private fun bookTrain(context: Context, train: Train) {
+    when (TrainsDesignLogic.bookTarget(train)) {
+        BookTarget.RAILWAY -> openUrl(context, TrainsDesignLogic.RAILWAY_BOOKING)
+        BookTarget.SLEEPER_APP -> {
+            val market = Intent(Intent.ACTION_VIEW, Uri.parse(TrainsDesignLogic.SLEEPER_MARKET))
+            if (runCatching { context.startActivity(market) }.isFailure) openUrl(context, TrainsDesignLogic.SLEEPER_STORE)
+        }
+    }
+}
+
+/**
+ * The trains tab, drawn to the locked design (Ahmed, 21 Dec 2026 — screens s1–s4).
+ *
+ * One route, one day, one list. The route card is the only place the two stations live and the two day chips are
+ * the search itself: picking one reloads the board for that day. Everything the card shows about money, seats,
+ * classes and the booking destination comes from the booking reply through [TrainsDesignLogic]; a train the reply
+ * does not price keeps its card and says so instead of carrying a number.
+ *
+ * The screen owns its own 52dp bar (the design's own header): «القطارات» over the list, «قطار 80» over the stops,
+ * and back from the stops returns to the list. Back from the list is the tab's back — the caller's, which returns
+ * to the transport sections.
+ */
 @Composable
 fun TrainsScreen(
     viewModel: TrainsViewModel,
-    // The transit tab's section chips and planner banner, drawn as the list's first item so they scroll away with
-    // the trains instead of holding a fixed band above a short window (Muse, 20 Dec: «الشرايط تتحرك مع السكرول —
-    // متفضلش ثابتة. المحتوى ياخد المساحة»). Null in the standalone entry point, which has no chips to show.
-    header: (@Composable () -> Unit)? = null,
+    onBack: (() -> Unit)? = null,
 ) {
     val state by viewModel.uiState.collectAsState()
     val from by viewModel.from.collectAsState()
     val to by viewModel.to.collectAsState()
     val date by viewModel.date.collectAsState()
-    val classes by viewModel.classesPresent.collectAsState()
     val selectedClass by viewModel.selectedClass.collectAsState()
     val availableOnly by viewModel.availableOnly.collectAsState()
+    val stopsMap by viewModel.stops.collectAsState()
     val context = LocalContext.current
+    val today = remember { LocalDate.now(CAIRO_ZONE) }
+
     // Departure-time filter (minutes-of-day, Cairo); -1 = any time.
-    var departAfter by rememberSaveable { mutableStateOf(-1) }
-    val afterMinutes = departAfter.takeIf { it >= 0 }
-    // Item 17 (Muse, 20 Dec): a thin search line in the card itself, not a sheet, so it stays with the
-    // rest of the search. It matches the train number or either station's name on the train's own row.
-    var numberQuery by rememberSaveable { mutableStateOf("") }
-    // Items 4 and 15: the order and the part of the day, both chosen from the card's own sheets.
-    // Item 7 (Muse, 20 Dec): once a board is on screen the search card folds away and the day summary stays;
-    // «تعديل» reopens the same card in place. One card, never a second copy and never a sheet.
-    var editing by rememberSaveable { mutableStateOf(true) }
-    // Item 6 (Muse, 20 Dec, option أ): the last two routes actually searched, shown above the card. Tapping one
-    // fills the search and stops - it never searches on its own.
-    var recent by remember { mutableStateOf(RecentTrainSearches.read(context)) }
-    var sortName by rememberSaveable { mutableStateOf(TrainSort.NEAREST.name) }
-    val sortMode = runCatching { TrainSort.valueOf(sortName) }.getOrDefault(TrainSort.NEAREST)
+    var after by rememberSaveable { mutableStateOf(-1) }
     var dayPartKey by rememberSaveable { mutableStateOf("") }
-    val dayPart = DAY_PARTS.firstOrNull { it.key == dayPartKey }
+    var sortName by rememberSaveable { mutableStateOf(TrainSort.NEAREST.name) }
     var filterOpen by rememberSaveable { mutableStateOf(false) }
-    val activeFilterCount = listOf(selectedClass.isNotEmpty(), availableOnly, afterMinutes != null, dayPart != null).count { it }
-    val clearFilters: () -> Unit = {
-        viewModel.setClassFilter("")
-        viewModel.setAvailableOnly(false)
-        departAfter = -1
-        dayPartKey = ""
+    // Which side the station sheet is choosing, "" when it is closed.
+    var pickSide by rememberSaveable { mutableStateOf("") }
+    // The train whose stops screen is open (its "$number|$departIso" key), "" for the list.
+    var stationsKey by rememberSaveable { mutableStateOf("") }
+    // The search card is the entry point until a board exists; after that the route card is the route.
+    var showSearch by rememberSaveable { mutableStateOf(true) }
+    var recent by remember { mutableStateOf(RecentTrainSearches.read(context)) }
+
+    val afterMinutes = after.takeIf { it >= 0 }
+    val dayPart = DAY_PARTS.firstOrNull { it.key == dayPartKey }
+    val sortMode = runCatching { TrainSort.valueOf(sortName) }.getOrDefault(TrainSort.NEAREST)
+    val filterCount = TrainsDesignLogic.activeFilters(dayPart, afterMinutes, availableOnly)
+    val dayLabel = when (TrainsDesignLogic.dayOffset(date, today)) {
+        0 -> TransitServicesChrome.tr("النهاردة")
+        1 -> TransitServicesChrome.tr("بكرة")
+        2 -> TransitServicesChrome.tr("بعد بكرة")
+        else -> eg.rafeeq.app.transit.DateFormat.travelDay(date, today)
     }
+
     if (filterOpen) {
-        TrainFilterSheet(
-            // The provider's own Arabic class label, per class code seen on this board: the sheet names the class the
-            // way the booking reply names it instead of a table written here (the source is the only authority on
-            // what a class is called, and it is Arabic already).
-            classes = classes,
-            classNames = (state as? TrainsUiState.Live)?.board?.onSale.orEmpty()
-                .flatMap { it.classes }.associate { it.code to EnrStations.classAr(it) },
-            selectedClass = selectedClass, onSelectClass = { viewModel.setClassFilter(it) },
-            availableOnly = availableOnly, onAvailable = { viewModel.setAvailableOnly(it) },
-            afterMinutes = afterMinutes, onAfter = { departAfter = it ?: -1 },
-            dayPart = dayPart, onDayPart = { dayPartKey = it?.key ?: "" },
-            sort = sortMode, onSort = { sortName = it.name }, onClear = clearFilters,
+        DesignFilterSheet(
+            dayLabel = TransitServicesChrome.tr("رحلات {day} · {date}", mapOf(
+                "day" to dayLabel,
+                "date" to eg.rafeeq.app.transit.DateFormat.travelDay(date, today),
+            )),
+            dayPart = dayPart,
+            afterMinutes = afterMinutes,
+            availableOnly = availableOnly,
+            sort = sortMode,
+            onDayPart = { dayPartKey = it?.key ?: "" },
+            onAfter = { after = it ?: -1 },
+            onAvailable = { viewModel.setAvailableOnly(it) },
+            onSort = { sortName = it.name },
             onDismiss = { filterOpen = false },
         )
     }
-    fun matchesQuery(train: Train): Boolean {
-        val q = numberQuery.trim()
-        if (q.isEmpty()) return true
-        val digits = q.filter { it.isDigit() }
-        val hitNumber = digits.isNotEmpty() && train.number.contains(digits)
-        val hitStation = q.length >= 2 &&
-            (train.from.displayName().contains(q) || train.to.displayName().contains(q))
-        return hitNumber || hitStation
+    if (pickSide.isNotEmpty()) {
+        StationSheet(
+            label = if (pickSide == "from") TransitServicesChrome.tr("محطة القيام") else TransitServicesChrome.tr("محطة النزول"),
+            current = if (pickSide == "from") from else to,
+            onPick = { picked ->
+                val f = if (pickSide == "from") picked else from
+                val t = if (pickSide == "to") picked else to
+                // The board refuses a route whose two ends are the same station, so the sheet does not offer it.
+                if (f != null && t != null && f.id != t.id) viewModel.setRoute(f, t, date)
+                pickSide = ""
+            },
+            onDismiss = { pickSide = "" },
+        )
     }
 
-    // The trains list is its own scroller (the transit scaffold hands it the whole area), so it
-    // reports its own offset to the Ask FAB — otherwise the button keeps covering the first card's
-    // arrival time. The bundle's rewrite dropped this; it is an approved fix, so it stays.
+    val liveBoard = (state as? TrainsUiState.Live)?.board
+    val openTrain = liveBoard?.let { b ->
+        (b.onSale + b.timetableOnly).firstOrNull { "${it.number}|${it.departIso}" == stationsKey }
+    }
+
+    // ── The stops of one train (design s2) ────────────────────────────────────
+    if (openTrain != null) {
+        val key = "${openTrain.number}|${openTrain.departIso}"
+        val stops = stopsMap[key]
+        val countText = TrainsDesignLogic.stationsCountText(stops)
+        Column(Modifier.fillMaxSize()) {
+            TrainsTopBar(
+                TransitServicesChrome.tr("قطار {number}", mapOf("number" to ltr(openTrain.number))),
+                onBack = { stationsKey = "" },
+            )
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 110.dp),
+            ) {
+                item {
+                    TrainRouteCard(
+                        fromName = openTrain.from.displayName(),
+                        toName = openTrain.to.displayName(),
+                        nextLine = TransitServicesChrome.tr("جدول {date}", mapOf(
+                            "date" to eg.rafeeq.app.transit.DateFormat.travelDay(openTrain.date, today),
+                        )) + (countText?.let { " · $it" } ?: ""),
+                        calendarIcon = true,
+                        onPickFrom = null,
+                        onPickTo = null,
+                    )
+                }
+                item { StationsTimeline(stops = stops, loading = stops == null) }
+                item {
+                    TrainListNote(
+                        TransitServicesChrome.tr("المواعيد من جدول السكة الحديد الرسمي — اتأكد قبل السفر."),
+                    )
+                }
+            }
+        }
+        return
+    }
+
+    // ── The search, until a board exists ──────────────────────────────────────
+    if (showSearch) {
+        Column(Modifier.fillMaxSize()) {
+            TrainsTopBar(TransitServicesChrome.tr("القطارات"), onBack)
+            LazyColumn(
+                modifier = Modifier.fillMaxSize(),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 110.dp),
+                verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md),
+            ) {
+                item {
+                    TrainsSearchCard(
+                        from = from, to = to, date = date,
+                        departAfter = afterMinutes,
+                        onRouteChange = { f, t, d -> viewModel.setRoute(f, t, d) },
+                        onSwap = { viewModel.swapStations() },
+                        onDepartAfterChange = { after = it ?: -1 },
+                        dayPart = dayPart,
+                        onDayPartChange = { dayPartKey = it?.key ?: "" },
+                        sort = sortMode,
+                        onSortChange = { sortName = it.name },
+                        onSearch = {
+                            showSearch = false
+                            RecentTrainSearches.record(context, from?.id, to?.id)
+                            recent = RecentTrainSearches.read(context)
+                        },
+                    )
+                }
+                if (recent.isNotEmpty()) {
+                    item {
+                        RecentTripsSection(
+                            trips = recent,
+                            onPick = { f, t ->
+                                viewModel.fillRoute(f, t, date)
+                                showSearch = true
+                            },
+                        )
+                    }
+                }
+            }
+        }
+        return
+    }
+
+    // ── The board (design s1) ─────────────────────────────────────────────────
     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
     androidx.compose.runtime.LaunchedEffect(listState) {
         androidx.compose.runtime.snapshotFlow { listState.firstVisibleItemIndex * 2000 + listState.firstVisibleItemScrollOffset }
             .collect { eg.rafeeq.app.ui.home.FabScroll.px.value = it }
     }
-    // Hosted inside the transit scaffold, which already pads 16dp — an own
-    // horizontal lg here double-padded and clipped the right edge.
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        state = listState,
-        // 16dp left the last row under the bottom tab bar (its chip was cut
-        // in half, Mewiz 2026-12-15). 110dp clears the bar plus the system
-        // navigation inset.
-        // No start lane: a 64dp start pad here narrowed the whole list
-        // (search card, header and every train card) and left an empty
-        // gutter on the start side in Ahmed's 2026-12-17 screenshot.
-        // The floating Ask button hides on scroll and the 110dp bottom
-        // pad lets the last row scroll clear of it and the tab bar.
-        contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 110.dp),
-        verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md),
-    ) {
-        if (header != null) item(key = "transit-header") { header() }
-        // The card is on screen until a board is: the tab opens on the search, and the summary takes over once
-        // there are results. «اعرض القطارات» folds it back; «تعديل» on the route line reopens it.
-        val cardFolded = state is TrainsUiState.Live && !editing
-        item {
-            androidx.compose.animation.AnimatedVisibility(
-                visible = !cardFolded,
-                enter = androidx.compose.animation.expandVertically(eg.rafeeq.app.ui.kit.RafeeqMotion.spec(eg.rafeeq.app.ui.kit.RafeeqMotion.FAST)),
-                exit = androidx.compose.animation.shrinkVertically(eg.rafeeq.app.ui.kit.RafeeqMotion.spec(eg.rafeeq.app.ui.kit.RafeeqMotion.PRESS)),
-            ) {
-                TrainsSearchCard(
-                    from = from, to = to, date = date,
-                    departAfter = afterMinutes,
-                    onRouteChange = { f, t, d -> viewModel.setRoute(f, t, d) },
-                    onSwap = { viewModel.swapStations() },
-                    onDepartAfterChange = { departAfter = it ?: -1 },
-                    numberQuery = numberQuery,
-                    onNumberQueryChange = { numberQuery = it },
-                    dayPart = dayPart,
-                    onDayPartChange = { dayPartKey = it?.key ?: "" },
-                    sort = sortMode,
-                    onSortChange = { sortName = it.name },
-                    onSearch = {
-                        editing = false
-                        RecentTrainSearches.record(context, from?.id, to?.id)
-                        recent = RecentTrainSearches.read(context)
-                    },
-                )
-            }
-        }
-        when (val s = state) {
-            // With both stations chosen the search card's own button is the
-            // next step; an empty state telling the rider to choose stations
-            // they already chose contradicted the card above it (73651db3).
-            TrainsUiState.Idle -> if (from == null || to == null) {
-                item { EmptyState(title = TransitServicesChrome.tr("دور على قطار")) }
-            }
-            TrainsUiState.Loading -> item { LoadingState(label = TransitServicesChrome.tr("بنجيب رحلات اليوم من جدول السكة الحديد…")) }
-            is TrainsUiState.Live -> {
-                if (s.cachedNote != null) item { RfCard { MutedText(TransitServicesChrome.tr(s.cachedNote)) } }
-                // The header counts the rows actually shown below it, after
-                // the rider's own filters — never the whole board. It used
-                // to print the board totals (157 in the day, 31 on sale)
-                // over the two timetable rows a filter had left visible,
-                // so the numbers matched nothing on screen (Ahmed's
-                // video, 2026-12-14).
-                val shown = sortTrains(
-                    filterByDayPart(filterByDepartAfter(s.board.onSale, afterMinutes), dayPart).filter { train ->
-                        matchesClassAndAvailability(train.classes, selectedClass, availableOnly,
-                            availabilityKnown = s.cachedNote == null) && matchesQuery(train)
-                    },
-                    sortMode, selectedClass,
-                )
-                val timetableShown = sortTrains(
-                    filterByDayPart(filterByDepartAfter(s.board.timetableOnly, afterMinutes), dayPart)
-                        .filter { showTimetableRows(selectedClass, availableOnly) && matchesQuery(it) },
-                    sortMode,
-                )
-                item {
-                    DayBoardHeader(
-                        fromName = s.board.from.displayName(),
-                        toName = s.board.to.displayName(),
-                        date = s.board.date,
-                        onSaleShown = shown.size,
-                        timetableShown = timetableShown.size,
-                        hiddenByFilter = (s.board.onSale.size - shown.size) +
-                            (s.board.timetableOnly.size - timetableShown.size),
-                        onEdit = { editing = true },
-                    )
-                }
-                // Item 16 (Muse, 20 Dec): the class row belongs with the results, not above the header — it now
-                // sits under the day counters and above the filter row, and «الكل» is its first chip and the
-                // default, so the row never opens on a filtered board.
-                if (recent.isNotEmpty()) {
+    val board = liveBoard
+    val shown = board?.let {
+        sortTrains(
+            filterByDayPart(filterByDepartAfter(it.onSale, afterMinutes), dayPart).filter { train ->
+                matchesClassAndAvailability(train.classes, selectedClass, availableOnly, availabilityKnown = (state as? TrainsUiState.Live)?.cachedNote == null)
+            },
+            sortMode, selectedClass,
+        )
+    }.orEmpty()
+    val timetableShown = board?.let {
+        sortTrains(
+            filterByDayPart(filterByDepartAfter(it.timetableOnly, afterMinutes), dayPart)
+                .filter { showTimetableRows(selectedClass, availableOnly) },
+            sortMode,
+        )
+    }.orEmpty()
+    val nextDeparture = shown.minByOrNull { departMinutesOfDay(it.departIso) ?: Int.MAX_VALUE }
+
+    Column(Modifier.fillMaxSize()) {
+        TrainsTopBar(TransitServicesChrome.tr("القطارات"), onBack)
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            state = listState,
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 110.dp),
+        ) {
             item {
-                RecentTripsSection(
-                    trips = recent,
-                    onPick = { f, t ->
-                        viewModel.fillRoute(f, t, date)
-                        editing = true
-                    },
+                TrainRouteCard(
+                    fromName = (from ?: board?.from)?.displayName() ?: "",
+                    toName = (to ?: board?.to)?.displayName() ?: "",
+                    nextLine = nextDeparture?.let {
+                        TransitServicesChrome.tr("أقرب قيام") + ": " + ltr(timeOf12(it.departIso))
+                    } ?: TransitServicesChrome.tr("مفيش قيام معروض في اليوم ده"),
+                    calendarIcon = false,
+                    onPickFrom = { pickSide = "from" },
+                    onPickTo = { pickSide = "to" },
                 )
             }
-        }
-                item {
-                    Row(
-                        Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        RfButtonSecondary(
-                            text = (if (Strings.lang == "en") "Filters" else "فلترة") +
-                                if (activeFilterCount > 0) " ($activeFilterCount)" else "",
-                            onClick = { filterOpen = true },
-                            modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-                        )
-                        if (activeFilterCount > 0) {
-                            TextButton(onClick = clearFilters, modifier = Modifier.heightIn(min = 48.dp)) {
-                                Text(if (Strings.lang == "en") "Clear" else "مسح")
-                            }
+            item {
+                TrainDayChips(
+                    date = date,
+                    today = today,
+                    filterCount = filterCount,
+                    onPickDay = { day -> viewModel.setRoute(from, to, day) },
+                    onFilter = { filterOpen = true },
+                )
+            }
+            when (val s = state) {
+                TrainsUiState.Idle, TrainsUiState.Loading -> item {
+                    LoadingState(label = TransitServicesChrome.tr("بنجيب رحلات اليوم من جدول السكة الحديد…"))
+                }
+                is TrainsUiState.Live -> {
+                    if (s.cachedNote != null) item { RfCard { MutedText(TransitServicesChrome.tr(s.cachedNote)) } }
+                    item { TrainCountRow(count = shown.size + timetableShown.size, date = s.board.date) }
+                    if (shown.isEmpty() && timetableShown.isEmpty() && (s.board.onSale.isNotEmpty() || s.board.timetableOnly.isNotEmpty())) {
+                        item {
+                            EmptyState(
+                                title = TransitServicesChrome.tr("مفيش قطار بالاختيارات دي"),
+                                hint = if (afterMinutes != null) {
+                                    TransitServicesChrome.tr("مفيش قيام بعد {time} بالاختيارات دي — جرّب وقت بدري أو شيل الفلتر.", mapOf("time" to ltr(formatMinutesOfDay(afterMinutes))))
+                                } else {
+                                    TransitServicesChrome.tr("جرّب تشيل الفلتر أو تغيّر اليوم.")
+                                },
+                            )
                         }
                     }
-                    if (selectedClass.isNotEmpty() || availableOnly) {
-                        MutedText(if (Strings.lang == "en") "Timetable-only trains are hidden because class or availability cannot be verified."
-                            else "قطارات الجدول مخفية لأن الدرجة أو التوافر مش مؤكدين.")
-                    }
-                }
-                if (shown.isEmpty() && timetableShown.isEmpty() && (s.board.onSale.isNotEmpty() || s.board.timetableOnly.isNotEmpty())) {
-                    item {
-                        EmptyState(
-                            title = TransitServicesChrome.tr("مفيش قطار بالاختيارات دي"),
-                            hint = if (afterMinutes != null) {
-                                TransitServicesChrome.tr("مفيش قيام بعد {time} بالاختيارات دي — جرّب وقت بدري أو شيل الفلتر.", mapOf("time" to ltr(formatMinutesOfDay(afterMinutes))))
-                            } else {
-                                TransitServicesChrome.tr("جرّب تشيل الفلتر أو تغيّر الدرجة.")
-                            },
+                    items(shown, key = { "c-${it.number}|${it.departIso}" }) { train ->
+                        val key = "${train.number}|${train.departIso}"
+                        DesignTrainCard(
+                            train = train,
+                            selectedClass = selectedClass,
+                            stops = stopsMap[key],
+                            onStations = { viewModel.loadStops(train); stationsKey = key },
+                            onBook = { bookTrain(context, train) },
                         )
                     }
-                }
-                items(shown, key = { "${it.number}|${it.departIso}" }) { train ->
-                    TrainCard(train = train, viewModel = viewModel, selectedClass = selectedClass)
-                }
-                if (timetableShown.isNotEmpty()) {
-                    item { TimetableOnlyHeader() }
-                    items(timetableShown, key = { "tt-${it.number}|${it.departIso}" }) { train ->
-                        TimetableOnlyCard(train = train)
+                    items(timetableShown, key = { "t-${it.number}|${it.departIso}" }) { train ->
+                        val key = "${train.number}|${train.departIso}"
+                        DesignTrainCard(
+                            train = train,
+                            selectedClass = selectedClass,
+                            stops = stopsMap[key],
+                            onStations = { viewModel.loadStops(train); stationsKey = key },
+                            onBook = {},
+                        )
                     }
-                }
-                if (s.board.skippedUnreconciled > 0) {
-                    item {
-                        RfCard {
-                            MutedText(TransitServicesChrome.tr("{count} قطار في اليوم ده ماقدرناش نقرا مقاعده من الرد، فمش معروض هنا.", mapOf("count" to s.board.skippedUnreconciled)))
+                    if (s.board.skippedUnreconciled > 0) {
+                        item {
+                            TrainListNote(TransitServicesChrome.tr("{count} قطار في اليوم ده ماقدرناش نقرا مقاعده من الرد، فمش معروض هنا.", mapOf("count" to ltr(s.board.skippedUnreconciled.toString()))))
                         }
                     }
+                    item {
+                        TrainReturnCard(
+                            fromName = s.board.from.displayName(),
+                            toName = s.board.to.displayName(),
+                            onGo = { viewModel.setRoute(s.board.to, s.board.from, s.board.date) },
+                        )
+                    }
+                    item { TrainListNote(TransitServicesChrome.tr("دي كل الرحلات المتاحة على المسار ده في الجدول")) }
                 }
-                item {
-                    RfButtonSecondary(
-                        text = TransitServicesChrome.tr("الحجز الرسمي للخط والتاريخ ده"),
-                        onClick = {
-                            openUrl(context, EnrEndpoints.bookingLink(s.board.from, s.board.to, s.board.date))
+                is TrainsUiState.Empty -> item {
+                    EmptyState(
+                        title = TransitServicesChrome.tr("مفيش قطارات معروضة للبيع"),
+                        hint = TransitServicesChrome.tr(s.messageAr),
+                        action = {
+                            RfButtonSecondary(
+                                text = TransitServicesChrome.tr("افتح الحجز الرسمي"),
+                                onClick = { openUrl(context, s.bookingUrl) },
+                                modifier = Modifier.fillMaxWidth(),
+                            )
                         },
-                        modifier = Modifier.fillMaxWidth(),
                     )
                 }
-                // Item 18 (Muse, 20 Dec): the collapsed fare + sources section, and the warning line stays
-                // outside it, always on screen, right after.
-                item { FareSourcesSection(trains = shown, timetableOnly = timetableShown, selectedClass = selectedClass) }
-            }
-            is TrainsUiState.Empty -> item {
-                EmptyState(
-                    title = TransitServicesChrome.tr("مفيش قطارات معروضة للبيع"),
-                    hint = TransitServicesChrome.tr(s.messageAr),
-                    action = {
+                is TrainsUiState.Failed -> {
+                    item {
+                        ErrorState(
+                            message = TransitServicesChrome.tr("مش عارف دلوقتي"),
+                            description = TransitServicesChrome.tr(s.messageAr),
+                            onRetry = { viewModel.loadBoard() },
+                            retryLabel = TransitServicesChrome.tr("جرّب تاني"),
+                        )
+                    }
+                    item {
                         RfButtonSecondary(
                             text = TransitServicesChrome.tr("افتح الحجز الرسمي"),
                             onClick = { openUrl(context, s.bookingUrl) },
                             modifier = Modifier.fillMaxWidth(),
                         )
-                    },
-                )
-            }
-            is TrainsUiState.Failed -> {
-                item {
-                    ErrorState(
-                        message = TransitServicesChrome.tr("مش عارف دلوقتي"),
-                        description = TransitServicesChrome.tr(s.messageAr),
-                        onRetry = { viewModel.loadBoard() },
-                        retryLabel = TransitServicesChrome.tr("جرّب تاني"),
-                    )
-                }
-                item {
-                    RfButtonSecondary(
-                        text = TransitServicesChrome.tr("افتح الحجز الرسمي"),
-                        onClick = { openUrl(context, s.bookingUrl) },
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                }
-                s.cachedBoard?.let { board ->
-                    item { RfCard { MutedText(TransitServicesChrome.tr("دي آخر نسخة محفوظة من جدول اليوم — قد تكون قديمة.")) } }
-                    val cachedShown = sortTrains(
-                        filterByDayPart(filterByDepartAfter(board.onSale, afterMinutes), dayPart).filter {
-                            matchesClassAndAvailability(it.classes, selectedClass, availableOnly, availabilityKnown = false) && matchesQuery(it)
-                        }, sortMode, selectedClass,
-                    )
-                    item {
-                        RfButtonSecondary(text = if (Strings.lang == "en") "Filters ($activeFilterCount)" else "فلترة ($activeFilterCount)", onClick = { filterOpen = true }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp))
-                    }
-                    if (availableOnly) item { MutedText(if (Strings.lang == "en") "No fresh seat readings." else "مفيش قراءة حديثة للمقاعد.") }
-                    items(cachedShown, key = { "${it.number}|${it.departIso}" }) { train ->
-                        TrainCard(train = train, viewModel = viewModel, selectedClass = selectedClass)
                     }
                 }
             }
+            item { TrainListNote(TransitServicesChrome.tr("الأسعار والمواعيد قد تتغير — اتأكد قبل السفر.")) }
         }
-        // Last scrolling item, not a fixed footer under the list: the fixed
-        // line sat over the second card and cut it (video 2026-12-14).
-        item { MutedText(TransitServicesChrome.tr("الأسعار والمواعيد قد تتغير — اتأكد قبل السفر.")) }
     }
 }
 
