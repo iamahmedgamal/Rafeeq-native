@@ -178,14 +178,8 @@ fun SchoolsScaffold(
         // 2026-12-14): FAB offset + size + gap, minus the tab-bar height
         // the scaffold already applied. ScreenScaffold adds the same
         // clearance under this column; this spacer is the list's own.
-        Spacer(
-            Modifier.height(
-                eg.rafeeq.app.ui.EdgeClearance
-                    .contentBottomClearanceDp(
-                        eg.rafeeq.app.ui.EdgeClearance.TAB_BAR_HEIGHT_DP, 16f,
-                    ).dp,
-            ),
-        )
+        // The FAB band is reserved once in AppHost (Ahmed, 22 Dec), so this list adds no second reserve.
+        Spacer(Modifier.height(0.dp))
     }
 }
 

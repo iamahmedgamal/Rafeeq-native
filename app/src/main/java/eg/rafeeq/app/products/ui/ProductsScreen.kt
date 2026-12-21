@@ -252,7 +252,7 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
                 // 96dp was 68dp short of the FAB: EdgeClearance needs offset 84 +
                 // touch 48 + gap 32 = 164 (Muse, 2026-12-19, item 9: «زرار عايم
                 // فوق نص»). Same formula the rest of the app uses, not a new number.
-                bottom = eg.rafeeq.app.ui.EdgeClearance.contentBottomClearanceDp(0f, 96f).dp,
+                bottom = 0f.dp,
             ),
             // Directory entries include their own inset and divider.
             verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),

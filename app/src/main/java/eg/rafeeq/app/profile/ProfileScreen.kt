@@ -206,7 +206,9 @@ fun ProfileScreen(
         // above this spacer where the standalone column adds none — so
         // the spacer itself is 72dp there, 84dp standalone, never a
         // stacked 108-120dp void under the last line.
-        Spacer(Modifier.height(if (nav != null) 72.dp else 84.dp))
+        // AppHost reserves the FAB band once for every screen (Ahmed, 22 Dec); a second reserve here was the
+        // «فراغ ميت» Muse listed. Standalone hosting (nav == null) keeps a small breath only.
+        Spacer(Modifier.height(if (nav != null) 0.dp else 16.dp))
     }
     // No FAB lane and no sideways shift (Ahmed, 2026-12-18): content keeps
     // its full width with 16dp on both sides in either frame, and the one

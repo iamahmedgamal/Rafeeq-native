@@ -60,7 +60,7 @@ object AbroadLane : LaneEntry {
                 .padding(horizontal = 16.dp)
                 .padding(
                     top = 12.dp,
-                    bottom = eg.rafeeq.app.ui.EdgeClearance.contentBottomClearanceDp(0f, 16f).dp,
+                    bottom = 0f.dp,
                 ),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {

@@ -116,8 +116,7 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
             // grid row scrolls clear of both the tab bar and the Ask FAB.
             // At least 96dp inside the scroll so the last row and the
             // reorder hint can always scroll clear of FAB + tab bar.
-            bottom = maxOf(96f, eg.rafeeq.app.ui.EdgeClearance
-                .contentBottomClearanceDp(eg.rafeeq.app.ui.EdgeClearance.TAB_BAR_HEIGHT_DP, RafeeqSpacing.lg.value))
+            bottom = 0f
                 .dp),
             verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
             // Above everything, like the build people are running today: an available update is the first

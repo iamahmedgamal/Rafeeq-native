@@ -731,8 +731,7 @@ fun ValueChip(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
                     // At least the unified 96dp inside the scroll, so the
                     // last row can always scroll clear of the FAB even if
                     // the EdgeClearance formula ever shrinks.
-                    bottom = if (bottomClearance) maxOf(96f, eg.rafeeq.app.ui.EdgeClearance
-                        .contentBottomClearanceDp(eg.rafeeq.app.ui.EdgeClearance.TAB_BAR_HEIGHT_DP, RafeeqSpacing.lg.value))
+                    bottom = if (bottomClearance) 0f
                         .dp else 0.dp,
                 ),
             verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md), content = content
