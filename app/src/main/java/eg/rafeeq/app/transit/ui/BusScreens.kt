@@ -807,9 +807,16 @@ private fun BusOperatorGroupSection(
                             }
                         }
                         shown.isEmpty() -> RfCard {
+                            // Two different empties (21 Dec): with no filter the old line still said "no
+                            // departure after 00:00 — try an earlier time or clear the filter", which named
+                            // a filter that was not set.
                             BusMuted(
-                                TransitServicesChrome.tr("مفيش قيام بعد {time} عند {company} في اليوم ده — ", mapOf("time" to (formatMinutesOfDay(afterMinutes ?: 0)), "company" to (group.nameAr))) +
-                                    TransitServicesChrome.tr("جرّب وقت بدري أو شيل الفلتر."),
+                                if (afterMinutes != null) {
+                                    TransitServicesChrome.tr("مفيش قيام بعد {time} عند {company} في اليوم ده — ", mapOf("time" to (formatMinutesOfDay(afterMinutes)), "company" to (group.nameAr))) +
+                                        TransitServicesChrome.tr("جرّب وقت بدري أو شيل الفلتر.")
+                                } else {
+                                    TransitServicesChrome.tr("مفيش قيام عند {company} في اليوم ده حسب القراءة الحالية — ده مش معناه إن الخط موقوف.", mapOf("company" to (group.nameAr)))
+                                },
                             )
                         }
                         else -> {

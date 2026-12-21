@@ -121,7 +121,7 @@ fun SearchSheet(context: Context, onOpen: (String) -> Unit, onClose: () -> Unit,
                         }
                     }
                     items == null -> Text(ProductsSearchAssistantChrome.tr("بنجهّز دليل البحث…"), color = sub)
-                    items?.isEmpty() == true -> Text(ProductsSearchAssistantChrome.tr("الدليل مش متاح دلوقتي. اقفل البحث وافتحه تاني."), color = sub)
+                    items?.isEmpty() == true -> Text(ProductsSearchAssistantChrome.tr("الدليل مش متاح دلوقتي. جرّب تاني بعد شوية."), color = sub)
                     result == null -> Text(ProductsSearchAssistantChrome.tr("بندوّر…"), color = sub)
                     result.isEmpty && result.nearest.isEmpty() -> Text(
                         ProductsSearchAssistantChrome.tr("ملقيناش حاجة اسمها «{q}». جرّب كلمة أقصر أو جزء من الاسم.", mapOf("q" to q)),

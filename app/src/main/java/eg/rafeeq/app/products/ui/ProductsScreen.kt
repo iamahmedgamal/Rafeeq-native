@@ -383,6 +383,7 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
                         BarcodeScanner(
                             onCode = { code -> handleCode(code) },
                             onClose = { scanning = false },
+                            onManualEntry = { scanning = false; manualOpen = true },
                         )
                     }
                     ChipScrollRow(filterListState) {

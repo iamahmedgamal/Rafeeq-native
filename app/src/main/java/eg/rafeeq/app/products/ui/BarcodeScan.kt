@@ -71,7 +71,7 @@ sealed interface ScanOutcome {
 }
 
 @Composable
-fun BarcodeScanner(onCode: (String) -> Unit, onClose: () -> Unit) {
+fun BarcodeScanner(onCode: (String) -> Unit, onClose: () -> Unit, onManualEntry: (() -> Unit)? = null) {
     val context = LocalContext.current
     var granted by rememberSaveable {
         mutableStateOf(
@@ -105,8 +105,12 @@ fun BarcodeScanner(onCode: (String) -> Unit, onClose: () -> Unit) {
             MutedText(ProductsSearchAssistantChrome.tr("وجّه الكاميرا على الباركود أو الـQR وهيلقطه لوحده."))
             scannedText?.let { raw -> ScannedTextCard(raw = raw, onDismiss = { scannedText = null }) }
         } else if (granted) {
-            // A black preview with «وجّه الكاميرا» is a dead control; say it failed and keep manual entry.
-            MutedText(ProductsSearchAssistantChrome.tr("الكاميرا ما اشتغلتش على الجهاز ده. اكتب الباركود يدويًا تحت."))
+            // A black preview with «وجّه الكاميرا» is a dead control; say it failed and give the way out
+            // (21 Dec): the message used to point at a manual field that was collapsed.
+            MutedText(ProductsSearchAssistantChrome.tr("الكاميرا ما اشتغلتش على الجهاز ده."))
+            if (onManualEntry != null) {
+                RfChip(ProductsSearchAssistantChrome.tr("اكتب الباركود يدويًا"), selected = false) { onManualEntry() }
+            }
         } else {
             MutedText(
                 if (asked) BarcodeLogic.CAMERA_DENIED
