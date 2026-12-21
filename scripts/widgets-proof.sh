@@ -1120,6 +1120,28 @@ clear_overlays || true
 # الحزمة (android-native.patch) بتعدّل HomeScreen · PrayerHero · WeatherFxStrip · ProductsScreen ·
 # ServicesScreen · Fusion · ExpensesScreen · VaultScreen · WorshipScreen. الشاشات اللي ليها مسار
 # تنقّل واضح بتتصوّر هنا؛ Fusion وشريط الطقس مكوّنات جوه الرئيسية مش شاشات، فمش بيتصوّروا لوحدهم.
+# vault-recovery: زرار «نسيت الرقم السري؟» على شاشة قفل الخزنة (قرار أحمد، ٢١ ديسمبر: القفل بيفضل،
+# والاسترجاع موجود). الزرار بيظهر لما البناء يقدر يثبت حساب — وبناء الـCI فيه إعداد Firebase، فبيظهر.
+# الرن بيبدأ من غير رقم سري، فبيعيّن واحد: ده اللي بيوصل لشاشة القفل اللي عليها الزرار.
+if phase_allows vault-recovery; then
+  clear_overlays || true
+  if goto "الخزنة"; then
+    sleep 2; dump
+    if grep -qF "عيّن رقم سري للخزنة" /tmp/ui.xml 2>/dev/null; then
+      tapclass EditText >/dev/null 2>&1 || true; sleep 1
+      type_text 482915 || true
+      tap "تأكيد الرقم" >/dev/null 2>&1 || true; sleep 1
+      type_text 482915 || true
+      tap "فعّل القفل" >/dev/null 2>&1 || true; sleep 4
+      # الرجوع للكارت من جديد: الحالة اللي بنصوّرها هي المقفولة، مش الخزنة المفتوحة بعد التفعيل.
+      goto "الخزنة" >/dev/null 2>&1 || true; sleep 2
+    fi
+    probe vault-recovery 'نسيت الرقم السري' 20 || true
+    shot vault-recovery || true
+  else
+    log "PROBE FAILED vault-recovery: مفيش كارت الخزنة"
+  fi
+fi
 if phase_allows review-vault; then
   clear_overlays || true
   if goto "الخزنة"; then
