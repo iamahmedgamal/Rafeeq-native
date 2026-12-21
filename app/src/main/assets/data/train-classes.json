@@ -1,0 +1,176 @@
+{
+ "note": "درجات قطارات سكك حديد مصر كما تنشرها الهيئة في واجهة الحجز الرسمية بتاعتها، من ملف صاحب الداتا docs/data/train-classes-2026-12-21.json (21 ديسمبر 2026). الاسم العربي والعربي الإنجليزي من localizationMap بتاع الهيئة نفسه، وعدد المقاعد من تكوين العربات اللي الهيئة بترجّعه (seats_count)، والسعر من ردّ الحجز الرسمي لنفس اليوم. اللي ملهوش مصدر منشور بيفضل فاضي — مفيش رقم مخمّن.",
+ "meta": {
+  "readAt": "2026-12-21",
+  "operator": "الهيئة القومية لسكك حديد مصر (ENR)",
+  "sourceKind": "official",
+  "source": "https://obs.enr.gov.eg/api/v1/tickets/search?from=606534187276566625&to=606535384603557938&transfers=false&with_reservations=true&without_reservations=false&skip_places_information=false&departureDate=2026-12-21&searchMode=WEB&project=enr",
+  "sourceWhat": "نفس رابط الحجز اللي التطبيق بيقرأ منه الأسعار والمقاعد، بصلاحية skip_places_information=false عشان يرجع تكوين العربات: لكل عربة seats_count وcoach_rows وcoach_cols وcoachClass.localizationMap.ar.",
+  "rule": "الدرجة بتتسجّل كاملة (اسم + مقاعد + سعر بمصدر) أو متنزلش. مفيش سعر مخمّن ومفيش مقاعد مخمّنة.",
+  "counts": {
+   "classesOnPortal": 5,
+   "classesWithSeatsPerCoach": 4,
+   "classesWithPortalFare": 5,
+   "classesNotOnPortal": [
+    "نوم",
+    "ثالثة عادية محسنة (تحيا مصر)"
+   ],
+   "referenceRoutes": 2
+  },
+  "faresNote": "الأسعار هنا مرجعية على مسارين بس، لنفس يوم القراءة (2026-12-21)، ومصدرها ردّ الحجز الرسمي. سعر أي قطار على أي مسار بيبقى في صفوف train-*.json نفسها في startFrom (أقل سعر اتشاف للمسار والدرجة في اليوم ده، من غير الخدمات الإضافية).",
+  "seatsNote": "عدد المقاعد خاصية العربية مش القطار: نفس الدرجة ليها نفس التكوين على كل القطارات اللي بتشيلها. اتأكد من 3 مسارات مختلفة على الأقل قبل ما يتكتب."
+ },
+ "referenceRoutes": {
+  "cairoAlexandria": {
+   "from": "القاهره",
+   "to": "الاسكندريه",
+   "date": "2026-12-21",
+   "source": "https://obs.enr.gov.eg/api/v1/tickets/search?from=606534187276566625&to=606535384603557938&transfers=false&with_reservations=true&without_reservations=false&skip_places_information=false&departureDate=2026-12-21&searchMode=WEB&project=enr"
+  },
+  "cairoAswan": {
+   "from": "القاهره",
+   "to": "اسوان",
+   "date": "2026-12-21",
+   "source": "https://obs.enr.gov.eg/api/v1/tickets/search?from=606534187276566625&to=606535392467877956&transfers=false&with_reservations=true&without_reservations=false&skip_places_information=false&departureDate=2026-12-21&searchMode=WEB&project=enr"
+  }
+ },
+ "classes": [
+  {
+   "code": "AC 1",
+   "ar": "أولى مكيفة",
+   "en": "AC 1",
+   "seatsPerCoach": 44,
+   "coachRows": 3,
+   "seatsEvidence": "seats_count=44 في تكوين العربات على 3 قطارات/3 مسارات مختلفة (21 ديسمبر 2026).",
+   "fares": {
+    "cairoAlexandria": 220,
+    "cairoAswan": 490
+   },
+   "fareKind": "official",
+   "note": "نفس الدرجة على القطارات «خاص» (VIP) بتساوي 220 القاهرة–الإسكندرية و490 القاهرة–أسوان في ردّ الهيئة. تالجو ليها سعرها لوحدها (شوف trainTiers)."
+  },
+  {
+   "code": "AC 2",
+   "ar": "ثانية مكيفة",
+   "en": "AC 2",
+   "seatsPerCoach": 60,
+   "coachRows": 4,
+   "seatsEvidence": "seats_count=60 في تكوين العربات على 3 قطارات/3 مسارات مختلفة (21 ديسمبر 2026).",
+   "fares": {
+    "cairoAlexandria": 170,
+    "cairoAswan": 320
+   },
+   "fareKind": "official",
+   "note": "على قطارات «خاص» الهيئة بترجّع للدرجة دي سعرين (170 و200 القاهرة–الإسكندرية): 200 هو اللي التعريفة المنشورة بتسميه «ثانية VIP». فالـVIP فرق مستوى قطار مش كود درجة."
+  },
+  {
+   "code": "AC 3",
+   "ar": "ثالثة مكيفة",
+   "en": "AC 3",
+   "seatsPerCoach": 88,
+   "coachRows": null,
+   "seatsEvidence": "seats_count=88 في تكوين العربات على 4 قطارات/4 مسارات مختلفة (21 ديسمبر 2026).",
+   "fares": {
+    "cairoAlexandria": 90,
+    "cairoAswan": 250
+   },
+   "fareKind": "official",
+   "note": "دي الدرجة اللي بتشيل العربات الروسية (صفقة 1300 عربة) والعربات الإسبانية المكيفة مع بعض — «الروسي» و«الإسباني» أنواع عربات جوّه نفس الدرجة، مش درجتين بسعرين. على قطارات «خاص» الهيئة بترجّع 140 القاهرة–الإسكندرية لنفس الدرجة."
+  },
+  {
+   "code": "GA 2",
+   "ar": "ثالثة تهوية",
+   "en": "GA 2",
+   "seatsPerCoach": 88,
+   "seatsVariant": 78,
+   "coachRows": 4,
+   "seatsEvidence": "seats_count=88 في 9 عربات، و78 في عربتين أقدم، على 5 مسارات (21 ديسمبر 2026). الاسم العربي من localizationMap.ar للهيئة: «ثالثة تهوية» مش «درجة تانية عادية».",
+   "fares": {
+    "cairoAlexandria": 65,
+    "cairoAswan": 150
+   },
+   "fareKind": "official",
+   "note": "أرخص درجة على الشبكة، وبتشيل قطارات «تحيا مصر» المطوّرة كمان."
+  },
+  {
+   "code": "PRIMUM VIP",
+   "ar": "PRI VIP",
+   "en": "PRIMUM VIP",
+   "seatsPerCoach": null,
+   "seatsEvidence": null,
+   "fares": {
+    "cairoAlexandria": 300,
+    "cairoAswan": 700
+   },
+   "fareKind": "official",
+   "note": "الاسم العربي اللي الهيئة نفسها بترجّعه هو «PRI VIP» (مش «درجة أولى VIP»). عدد المقاعد لسه مش متأكد: ردود قطارات الـVIP اللي فيها الدرجة دي اتقطعت قبل ما توصل لتكوين عربياتها، فبيتسيب فاضي لحد ما يتقرأ كامل."
+  }
+ ],
+ "trainTiers": [
+  {
+   "type": "خاص",
+   "ar": "خاص (VIP)",
+   "what": "مستوى قطار مش درجة. عربياته من نفس درجات الهيئة (أولى/ثانية/ثالثة مكيفة) + عربيات خاصة.",
+   "faresCairoAlexandria": {
+    "أولى مكيفة": 220,
+    "ثانية مكيفة": "170 و200",
+    "ثالثة مكيفة": 140,
+    "PRI VIP": 300
+   },
+   "faresCairoAswan": {
+    "أولى مكيفة": 490,
+    "ثانية مكيفة": "320 و550",
+    "PRI VIP": 700
+   },
+   "fareKind": "official"
+  },
+  {
+   "type": "تالجو",
+   "ar": "تالجو",
+   "what": "قطار تالجو الإسباني الفاخر. الهيئة بتبيعه بدرجتين (أولى وثانية مكيفة) بس بعربيات تالجو، فسعرها مختلف وأغلى من نفس الدرجة على قطار عادي.",
+   "faresCairoAlexandria": {
+    "أولى مكيفة": 500,
+    "ثانية مكيفة": 300
+   },
+   "faresCairoAswan": {
+    "أولى مكيفة": 1000,
+    "ثانية مكيفة": 750
+   },
+   "seatsPerCoach": null,
+   "seatsNote": "عدد مقاعد عربية تالجو مش مقروء من مصدر منشور؛ القطار 15 عربة (5 أولى + 8 ثانية + بوفيه + قوى) حسب دستور 24 ديسمبر 2022، وده مش عدد مقاعد. بيتسيب فاضي.",
+   "fareKind": "official"
+  },
+  {
+   "type": "ثالثة مكيفة بحري",
+   "ar": "ثالثة مكيفة (وجه بحري)",
+   "what": "نفس درجة AC 3 على خطوط الوجه البحري. اسم النوع من الهيئة، مش درجة زيادة.",
+   "faresCairoAlexandria": {
+    "ثالثة مكيفة": 90
+   },
+   "fareKind": "official"
+  }
+ ],
+ "notOnBookingPortal": [
+  {
+   "ar": "نوم",
+   "en": "Sleeping cars",
+   "operator": "أبيلا مصر (Abela) — بتشغّل عربيات النوم لحساب الهيئة",
+   "seatsPerCoach": null,
+   "cabinsPerCar": 10,
+   "bedsPerCabin": 2,
+   "why": "قطارات النوم مش بتتباع على واجهة حجز الهيئة (obs.enr.gov.eg)، فمفيش لها صف واحد في train-*.json. عشان تدخل التطبيق محتاجة صفوف بمواعيدها ووقفاتها من مصدر أبيلا نفسه، مش من الهيئة.",
+   "sources": {
+    "prices": "https://sleep.abelatrains.com/",
+    "cabins": "https://thearabposts.com/nile-valley-by-rail-a-timeless-egyptian-experience/ (13 عربة نوم، 10 كبائن مزدوجة في العربية — مصدر ثانوي، محتاج تأكيد من أبيلا)"
+   },
+   "status": "بره الداتا لحد ما مواعيدها ووقفاتها وأسعارها تتقرأ من أبيلا"
+  },
+  {
+   "ar": "ثالثة عادية محسنة (تحيا مصر)",
+   "en": "Improver third class (Tahya Misr)",
+   "seatsPerCoach": null,
+   "why": "551 قطار تحيا مصر موجودين في src/data/tahyaMisrTrains.js بمواعيدهم ووقفاتهم من جدول تشغيل الهيئة، بس السعر مكتوب «غير مؤكد» لأن الجدول مش بينشر تعريفة ومعظمهم مش بيتباع أونلاين.",
+   "status": "القطارات موجودة؛ السعر لسه من غير مصدر"
+  }
+ ]
+}
