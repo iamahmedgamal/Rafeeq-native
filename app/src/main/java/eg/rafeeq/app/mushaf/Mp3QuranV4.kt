@@ -158,6 +158,13 @@ class Mp3QuranV4(
                 ?: Outcome.Failed("رد غير مفهوم من مصدر الصوت")
         }
 
+    /**
+     * جسم توقيتات الآيات كما رجع من المصدر (نص). مخزن الصوت بيحتفظ بالنص ده عشان المشغل
+     * الأوفلاين يعيد تحليله من غير شبكة — [ayahTimings] بيرجّع المحلّل.
+     */
+    fun ayahTimingsJson(recitationCode: String, surah: Int): String? =
+        getText(ayahTimingsUrl(recitationCode, surah))
+
     fun ayahTimings(recitationCode: String, surah: Int): Outcome<List<AyahSpan>> =
         fetch(ayahTimingsUrl(recitationCode, surah), ::parseAyahTimings)
 

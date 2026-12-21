@@ -201,6 +201,18 @@ private class MushafModuleCacheAdapter(
     }
 }
 
+/**
+ * اللي محتاجاه شاشة المصحف من موديول الصوت المسموع (mp3quran v4): الكتالوج والمخزن والمشغل.
+ * صغير عن قصد — الشاشة ما بتشوفش الموديول كله.
+ */
+class MushafAudioAccess(
+    val catalog: Mp3QuranCatalog,
+    val store: SurahAudioStore,
+    val player: TimedSurahPlayer,
+    val api: Mp3QuranV4,
+    val http: MushafHttp,
+)
+
 /** The built Mushaf graph: one instance per worship tab, built once and remembered. */
 class MushafModule private constructor(
     val settings: MushafSettings,
@@ -234,6 +246,8 @@ class MushafModule private constructor(
     val timedPlayer: TimedSurahPlayer,
     /** صوت السورة أوفلاين: تنزيل، حالة، مسح، وحجم. */
     val surahAudio: SurahAudioStore,
+    private val recitationApi: Mp3QuranV4,
+    private val http: MushafHttp,
 ) {
     /**
      * True once this module has attempted the ayahinfo fetch (success
@@ -270,6 +284,9 @@ class MushafModule private constructor(
         ayahinfoFetchAttempted = true
         return archive.fetchAyahinfoDb()
     }
+
+    /** المدخل اللي بيتبعت لشاشة المصحف. */
+    fun audio(): MushafAudioAccess = MushafAudioAccess(recitationCatalog, surahAudio, timedPlayer, recitationApi, http)
 
     companion object {
         fun create(context: Context, services: AppServices): MushafModule {
@@ -335,6 +352,8 @@ class MushafModule private constructor(
                 recitationCatalog = recitationCatalog,
                 timedPlayer = timedPlayer,
                 surahAudio = surahAudio,
+                recitationApi = recitationApi,
+                http = http,
             )
         }
     }

@@ -129,7 +129,7 @@ fun WorshipScreen(services: AppServices, nav: Nav, onOpenQibla: (() -> Unit)? = 
             }
             "adhkar" -> AdhkarScreen(services)
             "tasbih" -> TasbihScreen(services)
-            "quran" -> MushafScreen(services, onOpenPage = { readerPage = it }, cache = mushafModule.downloadCache, bookmarksVersion = bookmarksVersion)
+            "quran" -> MushafScreen(services, onOpenPage = { readerPage = it }, cache = mushafModule.downloadCache, bookmarksVersion = bookmarksVersion, audio = mushafModule.audio())
             "listen" -> ListenScreen(services, player = remember { ListenPlayback.obtain(context) })
             else -> Text("", color = onInk())
         }
