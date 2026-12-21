@@ -361,7 +361,7 @@ internal fun ServiceListCard(service: GovernmentService, reminder: (@Composable 
                 // «مصادر المعلومات» in «حسابي». The card keeps the place of submission instead.
                 if (service.office.isNotBlank()) Text(service.office, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = eg.rafeeq.app.ui.theme.LocalRafeeq.current.mutedText)
             }
-            Spacer(Modifierwidth(12.dp))
+            Spacer(Modifier.width(12.dp))
             Icon(painterResource(if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl) R.drawable.lucide_chevron_left else R.drawable.lucide_chevron_right), contentDescription = null, modifier = Modifier.size(24.dp), tint = p.brandText)
         }
         reminder?.invoke()
@@ -567,7 +567,7 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
                                 Box(Modifier.size(24.dp).background(p.brand.copy(alpha = .12f), RoundedCornerShape(8.dp)), contentAlignment = Alignment.Center) {
                                     Text("${index + 1}", color = p.brandText, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold)
                                 }
-                                Spacer(Modifierwidth(8.dp))
+                                Spacer(Modifier.width(8.dp))
                                 Text(step, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), modifier = Modifier.weight(1f))
                             }
                         }
@@ -960,7 +960,7 @@ private fun ChecklistCard(
                                         Box(Modifier.size(24.dp).background(p.brand.copy(alpha = .12f), RoundedCornerShape(8.dp)), contentAlignment = Alignment.Center) {
                                             Text("${index + 1}", color = p.brandText, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold)
                                         }
-                                        Spacer(Modifierwidth(8.dp))
+                                        Spacer(Modifier.width(8.dp))
                                         Text(step, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), modifier = Modifier.weight(1f))
                                     }
                                 }

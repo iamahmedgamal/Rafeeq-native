@@ -222,7 +222,7 @@ fun VaultRecoveryScreen(
                     visualTransformation = PasswordVisualTransformation(),
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword)
                 )
-                Spacer(Modifierheight(8.dp))
+                Spacer(Modifier.height(8.dp))
                 OutlinedTextField(
                     value = confirmPin,
                     onValueChange = { confirmPin = it.filter { ch -> ch.isDigit() }.take(12); error = "" },
@@ -245,7 +245,7 @@ fun VaultRecoveryScreen(
                 MutedText(notice)
             }
             if (error.isNotEmpty()) {
-                Spacer(Modifierheight(8.dp))
+                Spacer(Modifier.height(8.dp))
                 Text(error, fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = onAccent())
             }
         }

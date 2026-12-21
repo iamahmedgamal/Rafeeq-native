@@ -137,7 +137,7 @@ fun ManualProBlock(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             RadioMark(selected)
-                            Spacer(Modifierwidth(12.dp))
+                            Spacer(Modifier.width(12.dp))
                             // Both routes sit on the same white plate. The plate carries the card
                             // line as its border: on the light theme a borderless white plate on a
                             // white card is invisible, so PayPal (a transparent vector) looked
@@ -157,7 +157,7 @@ fun ManualProBlock(
                                     modifier = Modifier.fillMaxSize().padding(6.dp)
                                 )
                             }
-                            Spacer(Modifierwidth(12.dp))
+                            Spacer(Modifier.width(12.dp))
                             Column(Modifier.weight(1f).padding(end = 8.dp)) {
                                 Text(ProTravelChrome.tr(r.label), fontSize = 13.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, color = mpInk())
                                 Text(if (selected) ProTravelChrome.tr("مختارة") else ProTravelChrome.tr("اضغط للاختيار"), fontSize = 12.sp, color = mpMuted())
@@ -198,7 +198,7 @@ fun ManualProBlock(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         RadioMark(selected)
-                        Spacer(Modifierwidth(12.dp))
+                        Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f).padding(end = 8.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 Text(ProTravelChrome.tr(pl.label), fontSize = 13.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, color = mpInk())
@@ -280,7 +280,7 @@ fun ManualProBlock(
                         tint = if (shot == null) p.brandText else mpMuted(),
                         modifier = Modifier.size(20.dp),
                     )
-                    Spacer(Modifierwidth(12.dp))
+                    Spacer(Modifier.width(12.dp))
                     Text(
                         shot?.let { ProTravelChrome.tr("الصورة جاهزة · {size}", mapOf("size" to ManualPaymentRules.bytesLabel(it.bytes))) } ?: ProTravelChrome.tr("ارفع صورة التحويل"),
                         Modifier.weight(1f).padding(end = 8.dp),

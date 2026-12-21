@@ -93,7 +93,7 @@ fun MetroSchematic(
                 // line box's middle, and it stays there however far the title wraps.
                 Row(verticalAlignment = Alignment.Top) {
                     Box(Modifier.padding(top = 3.dp).size(10.dp).clip(CircleShape).background(colour))
-                    Spacer(Modifier.width(6.dp))
+                    Spacer(Modifier.width(8.dp))
                     Text(
                         name,
                         fontSize = 12.sp,

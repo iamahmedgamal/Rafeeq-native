@@ -108,23 +108,23 @@ fun ProfileHost(
         RfCard {
             SectionTitle(HomeProfileChrome.tr("طلب حذف الحساب"))
             MutedText(HomeProfileChrome.tr("حسابك وبياناتك على الجهاز زي ما هما لحد يوم التنفيذ."))
-            Spacer(Modifierheight(8.dp))
+            Spacer(Modifier.height(8.dp))
             // One sentence, owned by the tested object (main, 20 Dec): the same outcome used to be written twice,
             // here and in AccountDeletionRequest.outcomeTextAr, so the two could drift apart.
             MutedText(AccountDeletionRequest.outcomeTextAr(deleteOutcome.requestSent))
-            Spacer(Modifierheight(8.dp))
+            Spacer(Modifier.height(8.dp))
             MutedText(HomeProfileChrome.tr("المستندات اللي في الخزنة على الجهاز ما اتمسحتش، هي مش مربوطة بالحساب."))
-            Spacer(Modifierheight(8.dp))
+            Spacer(Modifier.height(8.dp))
             // A paid subscription is Google's, not the account's: deleting the account does not end it, and a
             // person who thinks it does keeps paying for something they can no longer use.
             MutedText(HomeProfileChrome.tr("لو عندك اشتراك مدفوع في رفيق من Google Play، حذف الحساب مش بيلغيه. الغيه من Play Store ← الاشتراكات."))
-            Spacer(Modifierheight(12.dp))
+            Spacer(Modifier.height(12.dp))
             if (onDeleteDriveBackup != null) {
-                Spacer(Modifierheight(8.dp))
+                Spacer(Modifier.height(8.dp))
                 MutedText(HomeProfileChrome.tr("نسخة الخزنة في درايفك مش بتتمسح مع الحساب. ملفات درايفك ملكك، فسايبينها زي ما هي إلا لو قلت."))
                 RfButtonSecondary(HomeProfileChrome.tr("امسح مجلد Rafiq Vault من درايفي"), onClick = { onDeleteDriveBackup() })
             }
-            Spacer(Modifierheight(8.dp))
+            Spacer(Modifier.height(8.dp))
             RfButton(HomeProfileChrome.tr("صفحة حذف الحساب"), onClick = { actions.openUrl(AccountDeletion.PAGE) })
             Spacer(Modifier.height(8.dp))
             RfButtonSecondary(HomeProfileChrome.tr("ابعت الطلب بالإيميل"), onClick = { actions.openUrl(AccountDeletion.mailto()) })

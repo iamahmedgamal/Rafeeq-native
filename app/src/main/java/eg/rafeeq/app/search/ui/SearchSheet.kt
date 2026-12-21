@@ -104,7 +104,7 @@ fun SearchSheet(context: Context, onOpen: (String) -> Unit, onClose: () -> Unit,
                     )
                     RfTextAction(ProductsSearchAssistantChrome.tr("إغلاق"), onClose)
                 }
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(12.dp))
                 when {
                     q.isBlank() -> Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text(

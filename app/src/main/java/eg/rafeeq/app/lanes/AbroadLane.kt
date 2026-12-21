@@ -104,7 +104,7 @@ object AbroadLane : LaneEntry {
 
             RfCard {
                 Text(ProTravelChrome.tr("موقف التأشيرة"), fontWeight = FontWeight.Bold, color = if (dark) palette.paper else palette.ink)
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(8.dp))
                 Text(TravelPrep.statusLabel(destination), fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = palette.brand)
                 MutedText(ProTravelChrome.tr("مش هنعرض إن البلد من غير تأشيرة أو إن التأشيرة عند الوصول إلا لما تكون عندنا شروط موثقة ومحدثة لنفس الجنسية والغرض."), size = 12)
             }

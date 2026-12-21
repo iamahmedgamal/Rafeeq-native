@@ -265,7 +265,7 @@ fun NotifSheetBody(
                 Row(Modifier.clip(RoundedCornerShape(12.dp)).clickable { if (previewPlaying) actions.stopAdhan() else actions.previewAdhan() }.padding(horizontal = 10.dp, vertical = RafeeqSpacing.sm),
                     verticalAlignment = Alignment.CenterVertically) {
                     Icon(painterResource(R.drawable.lucide_volume_2), null, Modifier.size(14.dp), tint = pfInk())
-                    Spacer(Modifier.width(6.dp))
+                    Spacer(Modifier.width(8.dp))
                     Text(if (previewPlaying) HomeProfileChrome.tr("إيقاف") else HomeProfileChrome.tr("اسمع"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pfInk(), maxLines = 1)
                 }
             }

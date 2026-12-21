@@ -125,7 +125,7 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
         ) {
             Text(ExpensesChrome.tr("أهدافك وإنجازاتك"), fontSize = RafeeqType.heading, fontWeight = FontWeight.Bold, color = p.paper)
             if (items.isNotEmpty()) {
-                Spacer(Modifierheight(16.dp))
+                Spacer(Modifier.height(16.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Column(Modifier.weight(1f)) {
                         Row(verticalAlignment = Alignment.Bottom) {
@@ -158,7 +158,7 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
                     fontSize = RafeeqType.caption, color = p.paper.copy(alpha = 0.65f)
                 )
             } else {
-                Spacer(Modifierheight(16.dp))
+                Spacer(Modifier.height(16.dp))
                 Text(
                     ExpensesChrome.tr("لسه ما حددتش أهداف. ابدأ بهدف واحد صغير تحت، وكل خطوة هتفرق."),
                     fontSize = RafeeqType.caption, lineHeight = 24.sp, color = p.paper.copy(alpha = 0.8f)
@@ -172,10 +172,10 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
         RfCard {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(painterResource(R.drawable.lucide_plus), null, Modifier.size(17.dp), tint = p.brandText)
-                Spacer(Modifierwidth(8.dp))
+                Spacer(Modifier.width(8.dp))
                 Text(ExpensesChrome.tr("ضيف هدف جديد"), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = ink)
             }
-            Spacer(Modifierheight(12.dp))
+            Spacer(Modifier.height(12.dp))
             OutlinedTextField(
                 value = title,
                 onValueChange = { if (it.length <= 100) title = it },
@@ -189,14 +189,14 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
                     RfChip(cat, selected = category == cat, onClick = { category = cat })
                 }
             }
-            Spacer(Modifierheight(8.dp))
+            Spacer(Modifier.height(8.dp))
             // The period decides which list the goal lands in. «الشهر» is the default: most goals are monthly.
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 RfChip(ExpensesChrome.tr("الفترة: الشهر"), period == "month") { period = "month" }
                 RfChip(ExpensesChrome.tr("الفترة: السنة"), period == "year") { period = "year" }
                 RfChip(ExpensesChrome.tr("الفترة: مفتوح"), period == "open") { period = "open" }
             }
-            Spacer(Modifierheight(8.dp))
+            Spacer(Modifier.height(8.dp))
             // Item 13: this was a placeholder and a cursor in an empty box, so it read as decoration rather than a
             // field. It has a label and a calendar that opens a real picker now; the masked form still types.
             var showDuePicker by remember { mutableStateOf(false) }
@@ -234,7 +234,7 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
                 Spacer(Modifier.height(4.dp))
                 Text(dueError, fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = p.danger)
             }
-            Spacer(Modifierheight(8.dp))
+            Spacer(Modifier.height(8.dp))
             // The reminder is the same daily alarm the khatma reminder uses, so it survives a reboot; the screen only
             // decides which goals are armed (see GoalReminders: never a finished goal).
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -257,7 +257,7 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
                 Spacer(Modifier.height(4.dp))
                 Text(reminderError, fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = p.danger)
             }
-            Spacer(Modifierheight(12.dp))
+            Spacer(Modifier.height(12.dp))
             // Item 32: the button was grey and silent. It says what it is waiting for instead of being a dead control.
             if (title.isBlank()) {
                 Text(ExpensesChrome.tr("اكتب اسم الهدف الأول عشان «إضافة الهدف» يتفعّل."), fontSize = RafeeqType.caption, color = p.mutedText)
@@ -317,7 +317,7 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
                     RfChip(ExpensesChrome.tr("اتعملت"), filter == "done") { filter = "done" }
                 }
             }
-            Spacer(Modifierheight(12.dp))
+            Spacer(Modifier.height(12.dp))
             // A first-run empty list is already said once, in the header card above, and saying it twice makes the
             // screen look unsure it is empty. This card speaks only when it has a different fact: a filter with no
             // matches, or a store that could not be read (which is not the same as "no goals" and must never look
@@ -355,7 +355,7 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
                         }
                         if (group != shownGroup) {
                             shownGroup = group
-                            Spacer(Modifierheight(8.dp))
+                            Spacer(Modifier.height(8.dp))
                             Text(
                                 ExpensesChrome.tr(group),
                                 fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold,
@@ -428,10 +428,10 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
         RfCard {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(painterResource(R.drawable.lucide_trophy), null, Modifier.size(17.dp), tint = p.brass)
-                Spacer(Modifierwidth(8.dp))
+                Spacer(Modifier.width(8.dp))
                 Text(ExpensesChrome.tr("إنجازاتك"), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = ink)
             }
-            Spacer(Modifierheight(12.dp))
+            Spacer(Modifier.height(12.dp))
             for (row in GoalsStore.MILESTONES.chunked(2)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     for (m in row) {

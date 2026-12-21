@@ -115,7 +115,7 @@ internal fun MetroMapDialog(
         ) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Bold(TransitServicesChrome.tr("خريطة المترو"), 16, modifier = Modifier.weight(1f), maxLines = 2)
-                Spacer(Modifier.width(6.dp))
+                Spacer(Modifier.width(8.dp))
                 SmallButton(TransitServicesChrome.tr("إغلاق"), onClose)
             }
             // No station data in this build means no search box promising

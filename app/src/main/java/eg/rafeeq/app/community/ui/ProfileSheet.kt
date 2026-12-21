@@ -60,7 +60,7 @@ private fun JMap.n(k: String) = Js.number(this[k]).let { if (it.isNaN()) 0.0 els
             }
             Text(CommunityChrome.tr("إغلاق"), Modifier.clickable(onClick = onClose).padding(4.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = pal.brand, maxLines = 1, softWrap = false)
         }
-        Spacer(Modifierheight(12.dp))
+        Spacer(Modifier.height(12.dp))
         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(if (dark) pal.night else pal.paper).padding(vertical = 8.dp)) {
             Stat(CommunityChrome.tr("مشاركات"), profile.n("postsCount").toInt(), pal.brand, Modifier.weight(1f))
             Stat(CommunityChrome.tr("تعليقات"), profile.n("commentsCount").toInt(), pal.brand, Modifier.weight(1f))
@@ -69,7 +69,7 @@ private fun JMap.n(k: String) = Js.number(this[k]).let { if (it.isNaN()) 0.0 els
         @Suppress("UNCHECKED_CAST") val badgeIds = (profile["badges"] as? List<Any?>) ?: emptyList()
         val badges = badgeIds.mapNotNull { id -> CommunityData.BADGES[Js.str(id)] }
         if (badges.isNotEmpty()) {
-            Spacer(Modifierheight(12.dp))
+            Spacer(Modifier.height(12.dp))
             // FlowRow: badges wrap inside the sheet instead of scrolling off its edge.
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 badges.forEach { b ->
@@ -80,9 +80,9 @@ private fun JMap.n(k: String) = Js.number(this[k]).let { if (it.isNaN()) 0.0 els
         }
         @Suppress("UNCHECKED_CAST") val posts = (profile["posts"] as? List<JMap>) ?: emptyList()
         if (posts.isNotEmpty()) {
-            Spacer(Modifierheight(12.dp))
+            Spacer(Modifier.height(12.dp))
             MutedText(CommunityChrome.tr("آخر المشاركات:"), size = 12)
-            Spacer(Modifierheight(8.dp))
+            Spacer(Modifier.height(8.dp))
             posts.forEach { up ->
                 val title = up.s("title").ifEmpty { up.s("body").take(80) }.ifEmpty { CommunityChrome.tr("مشاركة") }
                 Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(if (dark) pal.night else pal.paper).padding(horizontal = 10.dp, vertical = 6.dp),

@@ -404,7 +404,7 @@ private fun SchoolRow(row: School, marked: Boolean, km: Double?, onCard: () -> U
                 if (subtitle.isNotBlank()) MutedText(subtitle)
             }
             if (marked && km != null) {
-                Spacer(Modifierwidth(8.dp))
+                Spacer(Modifier.width(8.dp))
                 Text(TransitServicesChrome.tr("{km} كم", mapOf("km" to formatKm(km))), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = p.brandText, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
@@ -528,7 +528,7 @@ private fun WizardBlock(ui: SchoolsUi, onFlow: (String) -> Unit, onToggleDoc: (S
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(if (checked) "☑" else "☐", fontSize = RafeeqType.title, color = if (checked) p.brand else soft)
-                    Spacer(Modifierwidth(8.dp))
+                    Spacer(Modifier.width(8.dp))
                     Text(
                         TransitServicesChrome.tr(doc.label),
                         fontSize = RafeeqType.caption,
@@ -560,7 +560,7 @@ private fun PortalsBlock(ink: Color) {
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(TransitServicesChrome.tr(HamzaFix.fixHamza(portal.name) ?: portal.name), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = ink, modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis)
-                Spacer(Modifierwidth(8.dp))
+                Spacer(Modifier.width(8.dp))
                 Text(TransitServicesChrome.tr("افتح ↗"), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = p.brandText, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }

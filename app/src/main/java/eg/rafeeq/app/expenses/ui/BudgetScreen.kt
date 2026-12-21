@@ -139,7 +139,7 @@ fun BudgetPanel(
     // Smart entry: typed or dictated sentence, parsed by SmartExpense (BudgetPanel.jsx:104-120).
     RfCard {
         MutedText(if (voiceAvailable) ExpensesChrome.tr("اكتب أو انطق المصروف وهيتسجل لوحده") else ExpensesChrome.tr("اكتب المصروف وهيتسجل لوحده"))
-        Spacer(Modifierheight(8.dp))
+        Spacer(Modifier.height(8.dp))
         OutlinedTextField(
             value = smartText,
             onValueChange = { smartText = it.take(200) },
@@ -175,11 +175,11 @@ fun BudgetPanel(
             RfButton(text = ExpensesChrome.tr("+ تسجيل"), onClick = { addSmart(smartText) })
         }
         if (voiceMsg.isNotEmpty()) {
-            Spacer(Modifierheight(8.dp))
+            Spacer(Modifier.height(8.dp))
             Text(voiceMsg, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brandText)
         }
     }
-    Spacer(Modifierheight(12.dp))
+    Spacer(Modifier.height(12.dp))
     RfCard {
         SectionTitle(ExpensesChrome.tr("الميزانية الشهرية والحركات"))
         MutedText(ExpensesChrome.tr("الحركات بتتحفظ على الجهاز ده."))
@@ -195,7 +195,7 @@ fun BudgetPanel(
             singleLine = true,
             placeholder = { Text("0", fontSize = RafeeqType.title) }
         )
-        Spacer(Modifierheight(8.dp))
+        Spacer(Modifier.height(8.dp))
         MutedText(ExpensesChrome.tr("الشهر: {month}", mapOf("month" to ExpensesLog.fmtMonth(month))))
         Spacer(Modifier.height(RafeeqSpacing.sm))
         Text(
@@ -284,7 +284,7 @@ fun BudgetPanel(
     val cairoDate = now.atZone(BudgetTotals.CAIRO)
     val monthLabel = "${ExpensesChrome.tr(AR_MONTHS[cairoDate.monthValue - 1])} ${cairoDate.year}"
 
-    Spacer(Modifierheight(12.dp))
+    Spacer(Modifier.height(12.dp))
     RfCard {
         SectionTitle(ExpensesChrome.tr("ميزانية البيت والفواتير الشهرية الموحدة"))
         Text(ExpensesChrome.tr("تقدير الشهر مع الفواتير: {total} ج.م", mapOf("total" to estimate)), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brandText)
@@ -366,7 +366,7 @@ fun BudgetPanel(
     }
 
     if (budget.rows.isNotEmpty()) {
-        Spacer(Modifierheight(12.dp))
+        Spacer(Modifier.height(12.dp))
         RfCard {
             SectionTitle(ExpensesChrome.tr("الحركات"))
             for (row in budget.rows.take(visibleEntries)) {
@@ -414,7 +414,7 @@ fun BudgetPanel(
                 }
             }
             if (budget.rows.size > visibleEntries) {
-                Spacer(Modifierheight(8.dp))
+                Spacer(Modifier.height(8.dp))
                 RfButton(
                     text = ExpensesChrome.tr("اعرض حركات أقدم ({count})", mapOf("count" to budget.rows.size - visibleEntries)),
                     onClick = { visibleEntries += 20 }

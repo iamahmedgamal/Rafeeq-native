@@ -82,7 +82,7 @@ class ExpenseQuickAddActivity : ComponentActivity() {
                             modifier = Modifier.fillMaxWidth().focusRequester(amountFocus)
                         )
                         if (error.isNotEmpty()) {
-                            Spacer(Modifierheight(8.dp))
+                            Spacer(Modifier.height(8.dp))
                             Text(error, color = androidx.compose.material3.MaterialTheme.colorScheme.error)
                         }
                         Spacer(Modifier.height(12.dp))

@@ -353,7 +353,7 @@ private fun httpsOk(u: String) = u.startsWith("https://")
                     Inner {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                             Body(destination, 12, bold = true, modifier = Modifier.weight(1f), maxLines = 2)
-                            Spacer(Modifier.width(6.dp))
+                            Spacer(Modifier.width(8.dp))
                             SmallButton(TransitServicesChrome.tr("الوجهة على الخرائط"), { uri.openUri(PublicTransitLogic.mapsSearchUrl(destination)) })
                         }
                     }

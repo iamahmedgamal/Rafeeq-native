@@ -154,7 +154,7 @@ fun PaperGuideScreen(service: GovernmentService, caseId: String?, index: Int, ca
                             ) {
                                 Text("${stepIndex + 1}", color = p.brandText, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold)
                             }
-                            Spacer(Modifier.width(9.dp))
+                            Spacer(Modifier.width(8.dp))
                             Text(step, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), modifier = Modifier.weight(1f))
                         }
                     }

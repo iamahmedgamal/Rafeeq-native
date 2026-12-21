@@ -271,7 +271,7 @@ private fun OfficeRow(row: Office, marked: Boolean, km: Double?, onCard: () -> U
                 if (subtitle.isNotBlank()) MutedText(subtitle)
                 if (row.address.isNotBlank()) MutedText(row.address)
             }
-            Spacer(Modifier.width(6.dp))
+            Spacer(Modifier.width(8.dp))
             Column(horizontalAlignment = Alignment.End) {
                 // Source badge (Ahmed): official, more than one source, or a single
                 // unofficial source («غير رسمي», muted amber). A row with no source

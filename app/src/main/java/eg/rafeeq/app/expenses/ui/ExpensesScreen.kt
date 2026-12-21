@@ -238,7 +238,7 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
             } else {
             Row(verticalAlignment = Alignment.Bottom) {
                 Text(ExpensesLog.fmtMoney(sum.spent), fontSize = RafeeqType.display, fontWeight = FontWeight.Bold, color = onAccent())
-                Spacer(Modifierwidth(8.dp))
+                Spacer(Modifier.width(8.dp))
                 MutedText(ExpensesChrome.tr("ج.م"))
             }
             if (period != null) MutedText(ExpensesChrome.tr("من {start} لحد {end}", mapOf("start" to ExpensesLog.fmtDay(period.start), "end" to ExpensesLog.fmtDay(lastDay))))
@@ -268,7 +268,7 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
                 }
             }
             if (daily.any { it.total > 0 }) {
-                Spacer(Modifierheight(12.dp))
+                Spacer(Modifier.height(12.dp))
                 MutedText(ExpensesChrome.tr("آخر 7 أيام"))
                 Spacer(Modifier.height(4.dp))
                 // A real axis (main, 19 Dec): the scale is printed once at the top of the plot, the bars stand on a
@@ -332,7 +332,7 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
             }
         }
 
-        Spacer(Modifierheight(12.dp))
+        Spacer(Modifier.height(12.dp))
 
         RfCard {
             if (editingId.isNotEmpty()) MutedText(ExpensesChrome.tr("بتعدّل مصروف مسجّل"))
@@ -370,7 +370,7 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
                     }
                     repeat(3 - catRow.size) { Spacer(Modifier.weight(1f)) }
                 }
-                Spacer(Modifierheight(8.dp))
+                Spacer(Modifier.height(8.dp))
             }
             if (customCats.isNotEmpty()) {
                 for (catRow in customCats.chunked(3)) {
@@ -380,7 +380,7 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
                         }
                         repeat(3 - catRow.size) { Spacer(Modifier.weight(1f)) }
                     }
-                    Spacer(Modifierheight(8.dp))
+                    Spacer(Modifier.height(8.dp))
                 }
             }
             MutedText(ExpensesChrome.tr("إضافة تصنيف مخصص"))
@@ -411,7 +411,7 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
                     }
                 })
             }
-            Spacer(Modifierheight(8.dp))
+            Spacer(Modifier.height(8.dp))
             Spacer(Modifier.height(8.dp))
             OutlinedTextField(
                 value = note,
@@ -421,7 +421,7 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
                 placeholder = { Text(ExpensesChrome.tr("ملحوظة (اختياري)"), fontSize = RafeeqType.body) }
             )
             if (error.isNotEmpty()) {
-                Spacer(Modifierheight(8.dp))
+                Spacer(Modifier.height(8.dp))
                 Text(error, fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = p.danger)
             }
             Spacer(Modifier.height(8.dp))
@@ -433,7 +433,7 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
             }
             RfButton(label, onClick = { submit() })
             if (editingId.isNotEmpty()) {
-                Spacer(Modifierheight(8.dp))
+                Spacer(Modifier.height(8.dp))
                 RfButton(ExpensesChrome.tr("إلغاء التعديل"), onClick = { cancelEdit() })
             }
         }
@@ -441,7 +441,7 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
         // The log comes straight after the chart, before the category breakdown (main, 19 Dec): the number, the
         // week, then what was actually spent — the three things a person opens this screen for, above the fold.
         if (!startAdd) {
-        Spacer(Modifierheight(12.dp))
+        Spacer(Modifier.height(12.dp))
         RfCard {
             SectionTitle(ExpensesChrome.tr("آخر المصروفات"))
             val visible = sum.rows.take(shown)
@@ -466,7 +466,7 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         CatIcon(r.category, 17)
-                        Spacer(Modifierwidth(8.dp))
+                        Spacer(Modifier.width(8.dp))
                         Column(Modifier.weight(1f)) {
                             Text(r.note.ifBlank { catLabel(r.category, customCats) }, fontSize = RafeeqType.body, fontWeight = FontWeight.SemiBold, color = onInk())
                             if (r.note.isNotBlank()) MutedText(catLabel(r.category, customCats))
@@ -502,7 +502,7 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
         }
         }
         if (!startAdd && sum.cats.isNotEmpty()) {
-            Spacer(Modifierheight(12.dp))
+            Spacer(Modifier.height(12.dp))
             RfCard {
                 SectionTitle(ExpensesChrome.tr("راحت فين؟"))
                 for (c in sum.cats) {
@@ -527,12 +527,12 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
 
 
         if (!startAdd) {
-        Spacer(Modifierheight(12.dp))
+        Spacer(Modifier.height(12.dp))
         ExpensesExportCard(services = services, rows = rows, period = period, todayKey = todayKey)
         }
 
         if (!startAdd) {
-        Spacer(Modifierheight(12.dp))
+        Spacer(Modifier.height(12.dp))
         BudgetPanel(
             services = services,
             entries = rows,
@@ -541,7 +541,7 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
         )
         }
 
-        Spacer(Modifierheight(12.dp))
+        Spacer(Modifier.height(12.dp))
         // Explicit bottom padding inside the scroll: the save button (and the
         // last card) can scroll fully clear of the tab bar instead of ending
         // cut underneath it.
