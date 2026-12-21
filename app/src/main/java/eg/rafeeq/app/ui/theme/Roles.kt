@@ -85,10 +85,11 @@ fun RafeeqPalette.withDarkerCardBorder(): RafeeqPalette =
 
 val RafeeqPalette.mutedText: Color get() = muted
 val RafeeqPalette.subtleText: Color get() = readable(subtle, cardSurface)
-// The card surface is the card, not the page (21 Dec, Muse): `if (card == White) paper` returned the light
-// page colour, so on every light theme a card sat on its own colour and the border was the only thing left
-// — the «الكارت = الصفحة» Ahmed saw. The dark side is unchanged: there `card` is night2 and `paper` is text.
-val RafeeqPalette.cardSurface: Color get() = card
+// Muse's 21 Dec item called this a bug ("card = page"), but the paper card is a deliberate, tested decision
+// (Instinct items 15/17/20, CardContrastTest: "no light card is pure white" + every grey's 4.5:1 floor on it).
+// Whitening the card broke both gates, so the rule stands and the fix for «الكارت = الصفحة» has to be the page
+// tone, not the card: that is a palette decision, not a token rename.
+val RafeeqPalette.cardSurface: Color get() = if (card == Color.White) paper else card
 val RafeeqPalette.onCardText: Color get() = onCard
 val RafeeqPalette.dividerLine: Color get() = divider
 val RafeeqPalette.goldText: Color get() = goldDeep
