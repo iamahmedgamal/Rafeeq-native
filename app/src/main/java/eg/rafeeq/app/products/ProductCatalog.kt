@@ -274,11 +274,17 @@ object ProductLogic {
     fun isCodeLike(value: String?): Boolean {
         val text = value?.trim().orEmpty()
         if (text.isEmpty()) return false
+        // Arabic means a name, whatever digits are glued to it: «داجستيف250غ» and «كوكيز18قطعه» are products, and
+        // the older rule hid them behind «منتج بدون اسم» because a size was written without a space (21 Dec).
+        if (text.any { it in '\u0600'..'\u06FF' }) return false
         if (text.all { it in '0'..'9' }) return true
-        val oneToken = text.none { it.isWhitespace() }
-        val hasDigit = text.any { it in '0'..'9' }
-        val hasLetter = text.any { it.isLetter() }
-        return oneToken && hasDigit && hasLetter && text.length >= 6
+        if (text.any { it.isWhitespace() }) return false
+        if (text.contains('@')) return true
+        // A supplier's item number: one token, at least five characters, and at least two of each — «3316993OH» is a
+        // code, while «HYALO4», «V8», «7up», «u5» and «B12» are names with a digit in them.
+        val digits = text.count { it in '0'..'9' }
+        val letters = text.count { it.isLetter() }
+        return text.length >= 5 && digits >= 2 && letters >= 2
     }
 
     /**

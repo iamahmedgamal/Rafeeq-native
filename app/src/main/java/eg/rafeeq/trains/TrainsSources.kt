@@ -107,16 +107,9 @@ class DefaultTrainsSourcesProvider(
         }
         entries += SourceEntry(
             titleAr = "إحداثيات محطات القطارات",
-            detailAr = "18 من 39 محطة بإحداثيات مؤكدة من قائمة المحطات الكبرى؛ الباقي بلا إحداثيات مؤكدة بعد",
+            detailAr = "25 من 39 محطة بإحداثيات مؤكدة من قائمة المحطات الكبرى؛ الباقي بلا إحداثيات مؤكدة بعد",
             url = null,
             readAt = null,
-        )
-        entries += SourceEntry(
-            titleAr = "تقارير الركاب عن الزحام والمقاعد",
-            detailAr = "تقارير من المستخدمين بعد مراجعة — ليست مصدرًا رسميًا",
-            url = null,
-            readAt = null,
-            isUserReport = true,
         )
         return entries
     }
