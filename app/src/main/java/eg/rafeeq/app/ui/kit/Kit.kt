@@ -103,9 +103,29 @@ import eg.rafeeq.app.i18n.LanesChrome
     Text(text, modifier = modifier, fontSize = scaled, lineHeight = RafeeqType.lineHeight(scaled), color = LocalRafeeq.current.mutedText)
 }
 
+
+/**
+ * Press feedback for every kit control, one place: a 2% settle over [RafeeqMotion.PRESS] and back.
+ * Not a bounce and not a shadow change — premium is quiet (Muse, 21 Dec: «كل ضغطة ترد»). Reduced
+ * motion turns the animation into a snap through [RafeeqMotion.spec], so a phone with animations
+ * off gets the end state and no movement at all.
+ */
+@Composable
+private fun pressScale(interaction: androidx.compose.foundation.interaction.MutableInteractionSource, pressedAt: Float = 0.98f): Float {
+    val pressed by interaction.collectIsPressedAsState()
+    return animateFloatAsState(
+        targetValue = if (pressed) pressedAt else 1f,
+        animationSpec = RafeeqMotion.spec(RafeeqMotion.PRESS),
+        label = "rf-press",
+    ).value
+}
+
 /** Primary button: bg-brand, white text, Fusion action 50dp at radius 13. */
 @Composable fun RfButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, contentPadding: androidx.compose.foundation.layout.PaddingValues = ButtonDefaults.ContentPadding) {
-    Button(onClick = onClick, enabled = enabled, contentPadding = contentPadding, modifier = modifier.heightIn(min = FusionTokens.actionHeight), shape = RoundedCornerShape(FusionTokens.actionRadius), colors = ButtonDefaults.buttonColors(containerColor = LocalRafeeq.current.brand, contentColor = LocalRafeeq.current.paper, disabledContainerColor = LocalRafeeq.current.selectedFill, disabledContentColor = LocalRafeeq.current.mutedText)) { Text(text, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis) }
+    // The press is answered in the shape itself: a 2% settle on the button, the ripple underneath it untouched.
+    val interaction = remember { MutableInteractionSource() }
+    val scale = pressScale(interaction)
+    Button(onClick = onClick, enabled = enabled, contentPadding = contentPadding, interactionSource = interaction, modifier = modifier.heightIn(min = FusionTokens.actionHeight).graphicsLayer { scaleX = scale; scaleY = scale }, shape = RoundedCornerShape(FusionTokens.actionRadius), colors = ButtonDefaults.buttonColors(containerColor = LocalRafeeq.current.brand, contentColor = LocalRafeeq.current.paper, disabledContainerColor = LocalRafeeq.current.selectedFill, disabledContentColor = LocalRafeeq.current.mutedText)) { Text(text, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis) }
 }
 /**
  * Secondary action: same height as [RfButton] but quiet - a line and the ink, no fill. Legacy uses this for the
@@ -148,7 +168,9 @@ fun Modifier.fadeHorizontalEdges(state: androidx.compose.foundation.lazy.LazyLis
 /** Tertiary action: the ink and nothing else. Used where a second full button would compete with the primary one. */
 @Composable fun RfTextAction(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
     val p = LocalRafeeq.current
-    TextButton(onClick = onClick, enabled = enabled, modifier = modifier.heightIn(min = FusionTokens.actionHeight)) {
+    val interaction = remember { MutableInteractionSource() }
+    val scale = pressScale(interaction, pressedAt = 0.99f)
+    TextButton(onClick = onClick, enabled = enabled, interactionSource = interaction, modifier = modifier.heightIn(min = FusionTokens.actionHeight).graphicsLayer { scaleX = scale; scaleY = scale }) {
         Text(
             text, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
             fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
@@ -160,11 +182,14 @@ fun Modifier.fadeHorizontalEdges(state: androidx.compose.foundation.lazy.LazyLis
 @Composable fun RfButtonSecondary(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, contentPadding: androidx.compose.foundation.layout.PaddingValues = ButtonDefaults.ContentPadding) {
     val p = LocalRafeeq.current
     val ink = if (LocalIsDark.current) p.paper else p.ink
+    val interaction = remember { MutableInteractionSource() }
+    val scale = pressScale(interaction)
     OutlinedButton(
         onClick = onClick,
         enabled = enabled,
         contentPadding = contentPadding,
-        modifier = modifier.heightIn(min = FusionTokens.actionHeight),
+        interactionSource = interaction,
+        modifier = modifier.heightIn(min = FusionTokens.actionHeight).graphicsLayer { scaleX = scale; scaleY = scale },
         shape = RoundedCornerShape(FusionTokens.actionRadius),
         border = BorderStroke(1.dp, p.line),
         colors = ButtonDefaults.outlinedButtonColors(contentColor = ink)
@@ -181,7 +206,9 @@ fun Modifier.fadeHorizontalEdges(state: androidx.compose.foundation.lazy.LazyLis
     val edge = if (selected) p.selectedBorder else (if (dark) p.nightLine else p.line)
     val label = if (selected) p.selectedText else (if (dark) p.paper else p.nile)
     val animatedFill by animateColorAsState(fill, RafeeqMotion.spec(RafeeqMotion.FAST), label = "rfchip-fill")
-    Surface(onClick = onClick, modifier = Modifier.heightIn(min = 48.dp).semantics(mergeDescendants = true) { this.selected = selected }, shape = RoundedCornerShape(50), color = animatedFill, border = BorderStroke(if (selected) 1.5.dp else 1.dp, edge)) {
+    val chipInteraction = remember { MutableInteractionSource() }
+    val chipScale = pressScale(chipInteraction, pressedAt = 0.97f)
+    Surface(onClick = onClick, interactionSource = chipInteraction, modifier = Modifier.heightIn(min = 48.dp).graphicsLayer { scaleX = chipScale; scaleY = chipScale }.semantics(mergeDescendants = true) { this.selected = selected }, shape = RoundedCornerShape(50), color = animatedFill, border = BorderStroke(if (selected) 1.5.dp else 1.dp, edge)) {
         // One line, never wrapped: a chip that wraps inside a tight row turns into a circle and clips in RTL.
         // 16dp sides / 10dp top-bottom (38dp tall): at 12/6 the label sat
         // against the tile edge — the squeezed-tile complaint.

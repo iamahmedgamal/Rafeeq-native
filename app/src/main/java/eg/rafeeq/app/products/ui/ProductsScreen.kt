@@ -897,33 +897,39 @@ private fun ProductSuggestCard(services: AppServices) {
 /**
  * [ScanFacts] across a rotation (21 Dec review). A list saver, because the class is a plain data class and
  * every field is a String, Boolean or list of String — nothing here needs a Parcelable.
+ *
+ * Every read is a safe cast with a length check: a bundle written by an older build must degrade to "no
+ * result" instead of throwing ClassCastException or IndexOutOfBounds in a restored activity.
  */
-private val ScanFactsSaver: androidx.compose.runtime.saveable.Saver<eg.rafeeq.app.products.ScanFacts?, List<Any?>> =
+private val ScanFactsSaver: androidx.compose.runtime.saveable.Saver<eg.rafeeq.app.products.ScanFacts?, Any> =
     androidx.compose.runtime.saveable.listSaver(
         save = { facts ->
-            if (facts == null) emptyList() else listOf(
+            if (facts == null) emptyList<Any?>() else listOf(
                 facts.code, facts.productName, facts.productNameEn, facts.brand, facts.category,
                 facts.listed, facts.source, facts.verifiedAt, facts.verdictBasis, facts.sourceStatus,
                 facts.reason, facts.campaign, facts.campaignSource, facts.alternatives, facts.invalidReason,
             )
         },
-        restore = { v ->
-            if (v.isEmpty()) null else eg.rafeeq.app.products.ScanFacts(
-                code = v[0] as String,
-                productName = v[1] as String?,
-                productNameEn = v[2] as String?,
-                brand = v[3] as String?,
-                category = v[4] as String?,
-                listed = v[5] as Boolean?,
-                source = v[6] as String?,
-                verifiedAt = v[7] as String?,
-                verdictBasis = v[8] as String?,
-                sourceStatus = v[9] as String?,
-                reason = v[10] as String?,
-                campaign = v[11] as String?,
-                campaignSource = v[12] as String?,
+        restore = { raw ->
+            val v = raw as? List<*> ?: return@listSaver null
+            if (v.size < 15) return@listSaver null
+            val code = v[0] as? String ?: return@listSaver null
+            eg.rafeeq.app.products.ScanFacts(
+                code = code,
+                productName = v[1] as? String,
+                productNameEn = v[2] as? String,
+                brand = v[3] as? String,
+                category = v[4] as? String,
+                listed = v[5] as? Boolean,
+                source = v[6] as? String,
+                verifiedAt = v[7] as? String,
+                verdictBasis = v[8] as? String,
+                sourceStatus = v[9] as? String,
+                reason = v[10] as? String,
+                campaign = v[11] as? String,
+                campaignSource = v[12] as? String,
                 alternatives = (v[13] as? List<*>)?.mapNotNull { it as? String } ?: emptyList(),
-                invalidReason = v[14] as String?,
+                invalidReason = v[14] as? String,
             )
         },
     )

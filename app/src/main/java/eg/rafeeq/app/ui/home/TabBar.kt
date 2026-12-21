@@ -1,5 +1,14 @@
 package eg.rafeeq.app.ui.home
 
+import androidx.compose.foundation.LocalIndication
+import eg.rafeeq.app.ui.kit.RafeeqMotion
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.animateColorAsState
 import eg.rafeeq.app.i18n.HomeProfileChrome
 import eg.rafeeq.app.i18n.Strings
 
@@ -64,7 +73,30 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
                 tabs.forEach { t ->
                     val active = t.id == selected
                     // 60% ink measured 4.01:1 on the paper card; the muted role is the same grey at full strength (7.0:1).
-                    val tint = if (active) primary else pal.mutedText
+                    // The move between the two is animated so a tab change reads as a change of place, not a jump
+                    // (21 Dec). With reduce motion on, RafeeqMotion.spec collapses it to a snap.
+                    val tint by androidx.compose.animation.animateColorAsState(
+                        targetValue = if (active) primary else pal.mutedText,
+                        animationSpec = RafeeqMotion.spec(RafeeqMotion.FAST),
+                        label = "tab-tint",
+                    )
+                    val fill by androidx.compose.animation.animateColorAsState(
+                        targetValue = if (active) pal.selectedFill else Color.Transparent,
+                        animationSpec = RafeeqMotion.spec(RafeeqMotion.FAST),
+                        label = "tab-fill",
+                    )
+                    // The chosen tab's icon lifts 6% and settles back; a press on any tab dips 4%.
+                    val pressedInteraction = remember { MutableInteractionSource() }
+                    val pressed by pressedInteraction.collectIsPressedAsState()
+                    val iconScale by animateFloatAsState(
+                        targetValue = when {
+                            pressed -> 0.96f
+                            active -> 1.06f
+                            else -> 1f
+                        },
+                        animationSpec = RafeeqMotion.spec(RafeeqMotion.PRESS),
+                        label = "tab-icon",
+                    )
                     // Role + selected state for TalkBack: without them the
                     // five tabs read as plain text and nothing announced
                     // which section the person was standing in.
@@ -75,11 +107,12 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
                     // 320dp each tab is 64dp and «Paperwork»/«خلّص ورقك»
                     // must not ellipsize for the tint's sake — the label's own 2dp
                     // side padding moves to the column, so its width is unchanged.
-                    Column(Modifier.weight(1f).heightIn(min = FusionTokens.minTarget).clickable { onSelect(t.id) }
+                    Column(Modifier.weight(1f).heightIn(min = FusionTokens.minTarget)
+                        .clickable(interactionSource = pressedInteraction, indication = LocalIndication.current) { onSelect(t.id) }
                         .semantics(mergeDescendants = true) { role = Role.Tab; this.selected = active }
                         .padding(horizontal = 2.dp, vertical = 4.dp)
                         .clip(RoundedCornerShape(12.dp))
-                        .background(if (active) pal.selectedFill else Color.Transparent),
+                        .background(fill),
                         horizontalAlignment = Alignment.CenterHorizontally) {
                         Spacer(Modifier.height(4.dp))
                         val paths = when (t.icon) {
@@ -94,7 +127,7 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
                             LucideStroke.icon(paths, LucideStroke.strokeFor(active), tint),
                             null,
                             tint = Color.Unspecified,
-                            modifier = Modifier.size(22.dp)
+                            modifier = Modifier.size(22.dp).graphicsLayer { scaleX = iconScale; scaleY = iconScale }
                         )
                         Spacer(Modifier.height(4.dp))
                         // Item 13 (Muse, 20 Dec): the bar is chrome, not content, so its labels stay 12dp
