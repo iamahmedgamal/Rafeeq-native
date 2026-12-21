@@ -1,5 +1,6 @@
 package eg.rafeeq.app.profile
 
+import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.i18n.HomeProfileChrome
 
 import androidx.compose.foundation.BorderStroke
@@ -141,7 +142,7 @@ fun SourcesSheetBody(
                         "total" to eg.rafeeq.trains.EnrStations.ALL.size,
                     ),
                 ),
-                HomeProfileChrome.tr("بوابة حجز السكة الحديد"), eg.rafeeq.trains.TrainsDesignLogic.RAILWAY_BOOKING
+                HomeProfileChrome.tr("بوابة حجز السكة الحديد"), "https://obs.enr.gov.eg/o-city/obs/enr/railway/en/booktickets"
             )
         } else {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -195,7 +196,7 @@ fun SourcesSheetBody(
             HomeProfileChrome.tr("دليلك، بيانات الأسعار"), "https://getdaleelak.com/ar/api"
         )
         Text(HomeProfileChrome.tr("وقت التحديث هو وقت بيانات المصدر، مش وقت فتحك للتطبيق. السعر للمعلومة فقط، وليس توصية بالشراء أو البيع. اتأكد من البنك أو التاجر قبل أي معاملة."), fontSize = 12.sp, lineHeight = 28.sp, color = c)
-        Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(LocalRafeeq.current.brand).clickable(onClick = onClose).padding(vertical = 8.dp), contentAlignment = Alignment.Center) { Text(HomeProfileChrome.tr("رجوع لحسابي"), fontSize = 14.sp, color = Color.White) }
+        Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(LocalRafeeq.current.brand).clickable(onClick = onClose).padding(vertical = 8.dp), contentAlignment = Alignment.Center) { Text(HomeProfileChrome.tr("رجوع لحسابي"), fontSize = RafeeqType.label, color = Color.White) }
     }
 }
 
@@ -233,8 +234,8 @@ fun PrivacySheetBody(onClose: () -> Unit, openUrl: (String) -> Unit, siteOrigin:
         Notice(HomeProfileChrome.tr(ProfileStaticCopy.PRIVACY_IDENTITY))
         ProfileStaticCopy.privacySections(eg.rafeeq.app.BuildConfig.PLAY_BUILD).forEach { s ->
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(HomeProfileChrome.tr(s.title), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = ink)
-                s.paragraphs.forEach { Text(HomeProfileChrome.tr(it.replace(AccountDeletion.EMAIL, "{AccountDeletion_EMAIL}"), mapOf("AccountDeletion_EMAIL" to AccountDeletion.EMAIL)), fontSize = 12.sp, lineHeight = 28.sp, color = c) }
+                Text(HomeProfileChrome.tr(s.title), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = ink)
+                s.paragraphs.forEach { Text(HomeProfileChrome.tr(it.replace(AccountDeletion.EMAIL, "{AccountDeletion_EMAIL}"), mapOf("AccountDeletion_EMAIL" to AccountDeletion.EMAIL)), fontSize = 12.sp, lineHeight = RafeeqType.lineHeight(RafeeqType.body), color = c) }
             }
         }
         Row(Modifier.clickable { openUrl(if (eg.rafeeq.app.BuildConfig.PLAY_BUILD) "$siteOrigin/privacy-play.html" else "$siteOrigin/privacy.html") }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {

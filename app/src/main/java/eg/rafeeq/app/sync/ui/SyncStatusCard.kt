@@ -1,5 +1,6 @@
 package eg.rafeeq.app.sync.ui
 
+import eg.rafeeq.app.ui.kit.RfTextAction
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -96,12 +97,6 @@ fun VaultPinWarningCard(onAcknowledge: () -> Unit, modifier: Modifier = Modifier
             lineHeight = RafeeqType.lineHeight(RafeeqType.body),
             color = palette.mutedText
         )
-        TextButton(onClick = onAcknowledge) {
-            Text(
-                HomeProfileChrome.tr("فهمت، هحفظ الرقم في مكان آمن"),
-                fontSize = RafeeqType.body,
-                fontWeight = FontWeight.Bold
-            )
-        }
+        RfTextAction(HomeProfileChrome.tr("فهمت، هحفظ الرقم في مكان آمن"), onAcknowledge)
     }
 }

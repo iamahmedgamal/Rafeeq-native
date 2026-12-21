@@ -1,5 +1,6 @@
 package eg.rafeeq.app.profile
 
+import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.i18n.HomeProfileChrome
 
 import androidx.compose.foundation.BorderStroke
@@ -244,6 +245,6 @@ fun AllSourcesSheetBody(onClose: () -> Unit, openUrl: (String) -> Unit) {
             Modifier.fillMaxWidth().background(p.brand, RoundedCornerShape(12.dp))
                 .clickable(onClick = onClose).padding(vertical = 8.dp),
             contentAlignment = androidx.compose.ui.Alignment.Center
-        ) { Text(HomeProfileChrome.tr("رجوع لحسابي"), fontSize = 14.sp, color = androidx.compose.ui.graphics.Color.White) }
+        ) { Text(HomeProfileChrome.tr("رجوع لحسابي"), fontSize = RafeeqType.label, color = androidx.compose.ui.graphics.Color.White) }
     }
 }

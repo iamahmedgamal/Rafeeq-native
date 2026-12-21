@@ -1,5 +1,6 @@
 package eg.rafeeq.app.products.ui
 
+import eg.rafeeq.app.ui.kit.RfTextAction
 import eg.rafeeq.app.i18n.ProductsSearchAssistantChrome
 import eg.rafeeq.app.i18n.Strings
 
@@ -90,7 +91,7 @@ fun ProductSheetContent(
             ),
         verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md),
     ) {
-        TextButton(onClick = onBack) { Text(ProductsSearchAssistantChrome.tr("رجوع للدليل")) }
+        RfTextAction(ProductsSearchAssistantChrome.tr("رجوع للدليل"), onBack)
         SheetHeader(product)
         // Share this verdict as a clean card with the download link.
         ShareResultButton(ProductsSearchAssistantChrome.tr("شارك بطاقة المنتج"), kind = "product") {
@@ -324,9 +325,7 @@ private fun ReportCard(product: Product, reporter: ProductReporter?) {
 
 @Composable
 private fun ReportButton(onClick: () -> Unit) {
-    TextButton(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
-        Text(ProductsSearchAssistantChrome.tr(ProductSheetLogic.REPORT_BUTTON))
-    }
+    RfTextAction(ProductsSearchAssistantChrome.tr(ProductSheetLogic.REPORT_BUTTON), onClick, Modifier.fillMaxWidth())
 }
 
 private fun ProductReporter.Outcome.stateKey(): String = when (this) {

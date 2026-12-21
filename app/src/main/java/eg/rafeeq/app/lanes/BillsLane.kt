@@ -1,6 +1,7 @@
 @file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 package eg.rafeeq.app.lanes
 
+import eg.rafeeq.app.ui.theme.RafeeqType
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
@@ -55,7 +56,7 @@ object BillsLane : LaneEntry {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 MutedText(ExpensesChrome.tr("حاسبة الفواتير"), size = 12)
-                Text(ExpensesChrome.tr("احسبها قبل ما تدفع"), fontSize = 23.sp, fontWeight = FontWeight.Bold, color = if (dark) palette.paper else palette.ink)
+                Text(ExpensesChrome.tr("احسبها قبل ما تدفع"), fontSize = RafeeqType.heading, fontWeight = FontWeight.Bold, color = if (dark) palette.paper else palette.ink)
                 MutedText(ExpensesChrome.tr("اكتب التعريفة والرسوم من فاتورتك؛ رفيق مش بيفترض أسعار من عنده."), size = 12)
             }
 
@@ -76,11 +77,11 @@ object BillsLane : LaneEntry {
                     NumberField(ExpensesChrome.tr("القراءة السابقة"), previous, { previous = it; result = null }, Modifier.weight(1f))
                     NumberField(ExpensesChrome.tr("القراءة الحالية"), current, { current = it; result = null }, Modifier.weight(1f))
                 }
-                MutedText(ExpensesChrome.tr("الاستهلاك = القراءة الحالية − القراءة السابقة ({unit})", mapOf("unit" to ExpensesChrome.tr(utility.unit))), size = 12)
+                MutedText(ExpensesChrome.tr("الاستهلاك = القراءة الحالية − القراءة السابقة ({unit})", mapOf("unit" to ExpensesChrome.tr(utility.unit))), size = 11)
             } else {
                 RfCard {
                     Text(ExpensesChrome.tr("فاتورة شهرية"), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
-                    MutedText(ExpensesChrome.tr("هتدخل قيمة الباقة كسعر الوحدة، والكمية محسوبة شهر واحد."), size = 12)
+                    MutedText(ExpensesChrome.tr("هتدخل قيمة الباقة كسعر الوحدة، والكمية محسوبة شهر واحد."), size = 11)
                 }
             }
 
@@ -119,14 +120,14 @@ object BillsLane : LaneEntry {
                 is InvoiceEstimate.Outcome.Valid -> {
                     RfCard {
                         MutedText(ExpensesChrome.tr("الإجمالي التقديري"), size = 12)
-                        Text(ExpensesChrome.tr("{amount} ج.م", mapOf("amount" to money(outcome.result.total))), fontSize = 30.sp, fontWeight = FontWeight.Bold, color = palette.brand)
+                        Text(ExpensesChrome.tr("{amount} ج.م", mapOf("amount" to money(outcome.result.total))), fontSize = RafeeqType.display, fontWeight = FontWeight.Bold, color = palette.brand)
                         Divider(Modifier.padding(vertical = 8.dp), color = MaterialTheme.colorScheme.outline.copy(alpha = .45f))
                         BreakdownRow(ExpensesChrome.tr("الاستهلاك ({usage} {unit})", mapOf("usage" to money(outcome.result.usage), "unit" to ExpensesChrome.tr(utility.unit))), outcome.result.consumption)
                         BreakdownRow(ExpensesChrome.tr("رسوم ثابتة"), outcome.result.fixedCharges)
                         BreakdownRow(ExpensesChrome.tr("مبالغ إضافية"), outcome.result.otherCharges)
                         BreakdownRow(ExpensesChrome.tr("الخصم"), -outcome.result.discount)
                     }
-                    MutedText(ExpensesChrome.tr("ده حساب استرشادي بناءً على الأرقام اللي دخلتها، مش مطالبة سداد ولا تعريفة رسمية."), size = 12)
+                    MutedText(ExpensesChrome.tr("ده حساب استرشادي بناءً على الأرقام اللي دخلتها، مش مطالبة سداد ولا تعريفة رسمية."), size = 11)
                 }
                 is InvoiceEstimate.Outcome.Invalid -> Text(ExpensesChrome.tr(outcome.reason), color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
                 null -> Unit

@@ -1,5 +1,6 @@
 package eg.rafeeq.app.community.ui
 
+import eg.rafeeq.app.ui.theme.RafeeqType
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -47,7 +48,7 @@ private fun JMap.n(k: String) = Js.number(this[k]).let { if (it.isNaN()) 0.0 els
             AvatarView(profile.s("avatarId"), profile.s("frameId").ifEmpty { "default" }, official, pro, "lg")
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(profile.s("displayName").ifEmpty { CommunityChrome.tr("مستخدم رفيق") }, Modifier.weight(1f, fill = false), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = ink, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                    Text(profile.s("displayName").ifEmpty { CommunityChrome.tr("مستخدم رفيق") }, Modifier.weight(1f, fill = false), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = ink, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                     if (health && pro) Text("PRO", Modifier.clip(RoundedCornerShape(4.dp)).background(pal.nile).padding(horizontal = 4.dp, vertical = 1.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = pal.brass, maxLines = 1, softWrap = false)
                 }
                 if (profile.s("username").isNotEmpty()) Text("@${profile.s("username")}", fontSize = 12.sp, color = Color(0xFF8FA8AC), maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
@@ -59,7 +60,7 @@ private fun JMap.n(k: String) = Js.number(this[k]).let { if (it.isNaN()) 0.0 els
             }
             Text(CommunityChrome.tr("إغلاق"), Modifier.clickable(onClick = onClose).padding(4.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = pal.brand, maxLines = 1, softWrap = false)
         }
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifierheight(12.dp))
         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(if (dark) pal.night else pal.paper).padding(vertical = 8.dp)) {
             Stat(CommunityChrome.tr("مشاركات"), profile.n("postsCount").toInt(), pal.brand, Modifier.weight(1f))
             Stat(CommunityChrome.tr("تعليقات"), profile.n("commentsCount").toInt(), pal.brand, Modifier.weight(1f))
@@ -68,7 +69,7 @@ private fun JMap.n(k: String) = Js.number(this[k]).let { if (it.isNaN()) 0.0 els
         @Suppress("UNCHECKED_CAST") val badgeIds = (profile["badges"] as? List<Any?>) ?: emptyList()
         val badges = badgeIds.mapNotNull { id -> CommunityData.BADGES[Js.str(id)] }
         if (badges.isNotEmpty()) {
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifierheight(12.dp))
             // FlowRow: badges wrap inside the sheet instead of scrolling off its edge.
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 badges.forEach { b ->
@@ -79,9 +80,9 @@ private fun JMap.n(k: String) = Js.number(this[k]).let { if (it.isNaN()) 0.0 els
         }
         @Suppress("UNCHECKED_CAST") val posts = (profile["posts"] as? List<JMap>) ?: emptyList()
         if (posts.isNotEmpty()) {
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifierheight(12.dp))
             MutedText(CommunityChrome.tr("آخر المشاركات:"), size = 12)
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifierheight(8.dp))
             posts.forEach { up ->
                 val title = up.s("title").ifEmpty { up.s("body").take(80) }.ifEmpty { CommunityChrome.tr("مشاركة") }
                 Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(if (dark) pal.night else pal.paper).padding(horizontal = 10.dp, vertical = 6.dp),
@@ -96,7 +97,7 @@ private fun JMap.n(k: String) = Js.number(this[k]).let { if (it.isNaN()) 0.0 els
 
 @Composable private fun Stat(label: String, value: Int, color: Color, modifier: Modifier = Modifier) {
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        Text("$value", fontSize = 14.sp, fontWeight = FontWeight.Bold, color = color, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+        Text("$value", fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = color, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
         Text(label, fontSize = 12.sp, color = Color(0xFF5E787D), maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
     }
 }

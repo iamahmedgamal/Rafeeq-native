@@ -1,5 +1,6 @@
 package eg.rafeeq.app.profile
 
+import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.i18n.HomeProfileChrome
 
 import androidx.compose.foundation.clickable
@@ -107,23 +108,23 @@ fun ProfileHost(
         RfCard {
             SectionTitle(HomeProfileChrome.tr("طلب حذف الحساب"))
             MutedText(HomeProfileChrome.tr("حسابك وبياناتك على الجهاز زي ما هما لحد يوم التنفيذ."))
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifierheight(8.dp))
             // One sentence, owned by the tested object (main, 20 Dec): the same outcome used to be written twice,
             // here and in AccountDeletionRequest.outcomeTextAr, so the two could drift apart.
             MutedText(AccountDeletionRequest.outcomeTextAr(deleteOutcome.requestSent))
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifierheight(8.dp))
             MutedText(HomeProfileChrome.tr("المستندات اللي في الخزنة على الجهاز ما اتمسحتش، هي مش مربوطة بالحساب."))
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifierheight(8.dp))
             // A paid subscription is Google's, not the account's: deleting the account does not end it, and a
             // person who thinks it does keeps paying for something they can no longer use.
             MutedText(HomeProfileChrome.tr("لو عندك اشتراك مدفوع في رفيق من Google Play، حذف الحساب مش بيلغيه. الغيه من Play Store ← الاشتراكات."))
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifierheight(12.dp))
             if (onDeleteDriveBackup != null) {
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifierheight(8.dp))
                 MutedText(HomeProfileChrome.tr("نسخة الخزنة في درايفك مش بتتمسح مع الحساب. ملفات درايفك ملكك، فسايبينها زي ما هي إلا لو قلت."))
                 RfButtonSecondary(HomeProfileChrome.tr("امسح مجلد Rafiq Vault من درايفي"), onClick = { onDeleteDriveBackup() })
             }
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifierheight(8.dp))
             RfButton(HomeProfileChrome.tr("صفحة حذف الحساب"), onClick = { actions.openUrl(AccountDeletion.PAGE) })
             Spacer(Modifier.height(8.dp))
             RfButtonSecondary(HomeProfileChrome.tr("ابعت الطلب بالإيميل"), onClick = { actions.openUrl(AccountDeletion.mailto()) })
@@ -141,7 +142,7 @@ fun ProfileHost(
         extra = if (!hasDriveBackup) null else {
             {
                 Row(Modifier.fillMaxWidth().clickable { driveToo = !driveToo }, verticalAlignment = Alignment.CenterVertically) {
-                    Text(if (driveToo) "☑" else "☐", fontSize = 16.sp, modifier = Modifier.padding(end = 8.dp))
+                    Text(if (driveToo) "☑" else "☐", fontSize = RafeeqType.title, modifier = Modifier.padding(end = 8.dp))
                     Text(
                         HomeProfileChrome.tr("امسح كمان مجلد Rafiq Vault من درايفي. سايبه زي ما هو لو ما اخترتهوش: ملفات درايفك ملكك."),
                         fontSize = 12.sp, lineHeight = 22.sp

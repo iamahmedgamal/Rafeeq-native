@@ -56,7 +56,7 @@ object AbroadLane : LaneEntry {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 MutedText(ProTravelChrome.tr("العملات والسفر"), size = 12)
-                Text(ProTravelChrome.tr("سفر وفلوس"), fontSize = 24.sp, lineHeight = 34.sp, fontWeight = FontWeight.Bold, color = if (dark) palette.paper else palette.ink)
+                Text(ProTravelChrome.tr("سفر وفلوس"), fontSize = RafeeqType.heading, lineHeight = RafeeqType.lineHeight(RafeeqType.heading), fontWeight = FontWeight.Bold, color = if (dark) palette.paper else palette.ink)
                 MutedText(ProTravelChrome.tr("أسعار العملات، وتجهيز ورقك قبل السفر."), size = 12)
             }
 
@@ -235,7 +235,7 @@ private fun FxRatesCard(services: AppServices) {
                         Text(
                             String.format(java.util.Locale.US, "%,.2f", value) + (if (egpToForeign) " " + ProTravelChrome.tr("جنيه") + " = " else " " + (labels[convCode]?.let { ProTravelChrome.tr(it) } ?: convCode) + " = ") +
                                 String.format(java.util.Locale.US, "%,.2f", converted) + (if (egpToForeign) " " + (labels[convCode]?.let { ProTravelChrome.tr(it) } ?: convCode) else " " + ProTravelChrome.tr("جنيه")),
-                            fontSize = 14.sp, lineHeight = 22.sp, fontWeight = FontWeight.Bold,
+                            fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold,
                             color = if (dark) palette.paper else palette.ink,
                         )
                     }

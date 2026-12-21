@@ -436,7 +436,7 @@ fun BusBoardScreen(vm: BusViewModel) {
                             // field and button never share one flat colour.
                             val canSearch = vm.canSearch()
                             Box(
-                                Modifier.fillMaxWidth().height(52.dp).clip(RoundedCornerShape(14.dp))
+                                Modifier.fillMaxWidth().height(FusionTokens.actionHeight).clip(RoundedCornerShape(14.dp))
                                     .background(if (canSearch) p.brand else if (LocalIsDark.current) p.night2 else p.paper)
                                     .then(if (canSearch) Modifier else Modifier.border(1.dp, p.dividerLine, RoundedCornerShape(14.dp)))
                                     .clickable(enabled = canSearch) { vm.loadBoard() },

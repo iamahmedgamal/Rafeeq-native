@@ -1,5 +1,6 @@
 package eg.rafeeq.app.core
 
+import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.i18n.LanesChrome
 import android.content.Intent
 import androidx.compose.foundation.background
@@ -144,7 +145,7 @@ fun CrashBanner(modifier: Modifier = Modifier) {
                 androidx.compose.foundation.layout.Column(Modifier.padding(16.dp)) {
                     androidx.compose.material3.Text(
                         LanesChrome.tr("تقرير الإغلاق"),
-                        fontSize = 14.sp, fontWeight = FontWeight.Bold, color = pal.ink,
+                        fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = pal.ink,
                     )
                     androidx.compose.foundation.layout.Spacer(Modifier.size(8.dp))
                     androidx.compose.foundation.rememberScrollState().let { scroll ->

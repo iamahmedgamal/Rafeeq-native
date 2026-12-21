@@ -1,5 +1,6 @@
 package eg.rafeeq.app.community.ui
 
+import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.ui.ltr
 
 import androidx.compose.foundation.background
@@ -42,7 +43,7 @@ import kotlinx.coroutines.launch
                         fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (sel) Color.White else Color(0xFF40565B)) }
             }
             OutlinedTextField(text, { if (it.length <= ReportDraft.MAX) { text = it; if (state == "short") state = "idle" } }, Modifier.fillMaxWidth(), minLines = 4,
-                placeholder = { Text(CommunityChrome.tr("إيه اللي حصل؟ ماتكتبش بياناتك الشخصية."), fontSize = 14.sp) })
+                placeholder = { Text(CommunityChrome.tr("إيه اللي حصل؟ ماتكتبش بياناتك الشخصية."), fontSize = RafeeqType.body) })
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Text(ltr("${text.length}/${ReportDraft.MAX}"), fontSize = 12.sp, color = Color(0xFF40565B))
                 Btn(CommunityChrome.tr(if (state == "sending") "جاري الإرسال…" else "إرسال"), p.brand, Color.White, Modifier, enabled = state != "sending") {

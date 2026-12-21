@@ -1,5 +1,7 @@
 package eg.rafeeq.app.transit.ui
 
+import eg.rafeeq.app.ui.fusion.FusionTokens
+import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.i18n.TransitServicesChrome
 
 import androidx.compose.foundation.background
@@ -100,7 +102,7 @@ internal fun isUnifiedTransportRoute(route: String?): Boolean = route == UNIFIED
         ) {
             Column(Modifier.fillMaxSize()) {
                 Row(
-                    modifier = Modifier.fillMaxWidth().height(52.dp).padding(horizontal = 4.dp),
+                    modifier = Modifier.fillMaxWidth().height(FusionTokens.actionHeight).padding(horizontal = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == LayoutDirection.Rtl
@@ -112,7 +114,7 @@ internal fun isUnifiedTransportRoute(route: String?): Boolean = route == UNIFIED
                     }
                     Text(
                         text = TransitServicesChrome.tr("المواصلات"),
-                        fontSize = 16.sp, fontWeight = FontWeight.Bold,
+                        fontSize = RafeeqType.title, fontWeight = FontWeight.Bold,
                         maxLines = 1, overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f),
                     )

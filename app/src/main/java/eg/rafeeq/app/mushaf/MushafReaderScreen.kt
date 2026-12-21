@@ -91,7 +91,6 @@ import android.util.LruCache
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import eg.rafeeq.app.ui.kit.RfButton
 import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.i18n.WorshipChrome
 import eg.rafeeq.app.ui.ltr
@@ -494,7 +493,7 @@ fun MushafReaderScreen(
                     OutlinedButton(
                         onClick = onRetryAyahinfo,
                         colors = outlinedColors,
-                        shape = RoundedCornerShape(13.dp),
+                        shape = RoundedCornerShape(FusionTokens.actionRadius),
                         border = androidx.compose.foundation.BorderStroke(1.dp, colors.accentText.copy(alpha = 0.55f)),
                         contentPadding = PaddingValues(horizontal = 12.dp),
                         modifier = Modifier.heightIn(min = 48.dp),
@@ -687,7 +686,7 @@ fun MushafReaderScreen(
                         modifier = Modifier.padding(horizontal = 24.dp),
                         fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body)
                     )
-                    RfButton(WorshipChrome.tr("حاول تاني"), { reader.openPage(state.page) })
+                    Button(onClick = { reader.openPage(state.page) }, shape = RoundedCornerShape(FusionTokens.actionRadius)) { Text(WorshipChrome.tr("حاول تاني")) }
                 }
                 MushafReader.PageState.ERROR -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
@@ -695,7 +694,7 @@ fun MushafReaderScreen(
                         modifier = Modifier.padding(horizontal = 24.dp),
                         fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body)
                     )
-                    RfButton(WorshipChrome.tr("حاول تاني"), { reader.openPage(state.page) })
+                    Button(onClick = { reader.openPage(state.page) }, shape = RoundedCornerShape(FusionTokens.actionRadius)) { Text(WorshipChrome.tr("حاول تاني")) }
                 }
                 MushafReader.PageState.READY -> {
                     val file = state.pageFile
@@ -829,7 +828,7 @@ fun MushafReaderScreen(
                     .padding(horizontal = 12.dp, vertical = 6.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Button(onClick = { reader.playAyahAt(first) }) {
+                Button(onClick = { reader.playAyahAt(first) }, shape = RoundedCornerShape(FusionTokens.actionRadius)) {
                     Text(WorshipChrome.tr("استمع من هنا"))
                 }
                 if (tafsir != null) {
@@ -838,20 +837,23 @@ fun MushafReaderScreen(
                             tafsirTargetIndex = first
                             tafsirOpen = true
                         },
-                        colors = outlinedColors
+                        colors = outlinedColors,
+                        shape = RoundedCornerShape(FusionTokens.actionRadius),
                     ) {
                         Text(WorshipChrome.tr("تفسير"))
                     }
                 }
                 OutlinedButton(
                     onClick = { shareAyahs(context, ayahs, selectionRange) },
-                    colors = outlinedColors
+                    colors = outlinedColors,
+                    shape = RoundedCornerShape(FusionTokens.actionRadius),
                 ) {
                     Text(WorshipChrome.tr("مشاركة"))
                 }
                 OutlinedButton(
                     onClick = { copyAyahs(context, ayahs, selectionRange) },
-                    colors = outlinedColors
+                    colors = outlinedColors,
+                    shape = RoundedCornerShape(FusionTokens.actionRadius),
                 ) {
                     Text(WorshipChrome.tr("نسخ"))
                 }
@@ -1040,7 +1042,8 @@ fun MushafReaderScreen(
                     OutlinedButton(
                         onClick = { reader.openPage(resume.page) },
                         colors = outlinedColors,
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(FusionTokens.actionRadius),
                     ) {
                         Text(WorshipChrome.tr("كمّل من هنا — صفحة {page}", mapOf("page" to (resume.page))))
                     }
@@ -1150,7 +1153,7 @@ private fun TafsirSheet(
                         if (tafsir.edition.id == ed.id) {
                             // Selected edition: pressing re-reads it (a
                             // refresh), never a dead button.
-                            Button(onClick = { tafsir.load(state.page) }) {
+                            Button(onClick = { tafsir.load(state.page) }, shape = RoundedCornerShape(FusionTokens.actionRadius)) {
                                 Text(ed.nameAr)
                             }
                         } else {
@@ -1159,7 +1162,8 @@ private fun TafsirSheet(
                                     tafsir.edition = ed
                                     tafsir.load(state.page)
                                 },
-                                colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.accentText)
+                                colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.accentText),
+                                shape = RoundedCornerShape(FusionTokens.actionRadius),
                             ) {
                                 Text(ed.nameAr)
                             }
@@ -1266,9 +1270,6 @@ private fun androidx.compose.foundation.layout.RowScope.StripButton(
         onClick = onClick,
         enabled = enabled,
         modifier = Modifier.weight(1f),
-        // Shape only: the reader keeps its own palette (owner, 21 Dec) — the corner radius is
-        // the app's so a control strip reads as the same family as every other action.
-        shape = RoundedCornerShape(FusionTokens.actionRadius),
         contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 4.dp, vertical = 6.dp),
         colors = ButtonDefaults.outlinedButtonColors(contentColor = tint)
     ) {

@@ -1,5 +1,6 @@
 package eg.rafeeq.app.pro.ui
 
+import eg.rafeeq.app.ui.fusion.FusionTokens
 import eg.rafeeq.app.i18n.ProTravelChrome
 
 import androidx.compose.foundation.BorderStroke
@@ -96,8 +97,8 @@ fun ManualProBlock(
     val ready = plan != null && route != null && shot != null && !busy && !sent
 
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (showTitle) Text(ProTravelChrome.tr(ManualPro.TITLE), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = mpInk())
-        Text(ProTravelChrome.tr(ManualPro.HOW), fontSize = 12.sp, lineHeight = 20.sp, color = mpMuted())
+        if (showTitle) Text(ProTravelChrome.tr(ManualPro.TITLE), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = mpInk())
+        Text(ProTravelChrome.tr(ManualPro.HOW), fontSize = 12.sp, lineHeight = RafeeqType.lineHeight(RafeeqType.body), color = mpMuted())
         if (config != null && config.note.isNotBlank()) {
             Text(ProTravelChrome.tr(config.note), fontSize = 12.sp, lineHeight = 20.sp, color = mpMuted())
         }
@@ -136,7 +137,7 @@ fun ManualProBlock(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             RadioMark(selected)
-                            Spacer(Modifier.width(10.dp))
+                            Spacer(Modifierwidth(12.dp))
                             // Both routes sit on the same white plate. The plate carries the card
                             // line as its border: on the light theme a borderless white plate on a
                             // white card is invisible, so PayPal (a transparent vector) looked
@@ -156,7 +157,7 @@ fun ManualProBlock(
                                     modifier = Modifier.fillMaxSize().padding(6.dp)
                                 )
                             }
-                            Spacer(Modifier.width(10.dp))
+                            Spacer(Modifierwidth(12.dp))
                             Column(Modifier.weight(1f).padding(end = 8.dp)) {
                                 Text(ProTravelChrome.tr(r.label), fontSize = 13.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, color = mpInk())
                                 Text(if (selected) ProTravelChrome.tr("مختارة") else ProTravelChrome.tr("اضغط للاختيار"), fontSize = 12.sp, color = mpMuted())
@@ -197,7 +198,7 @@ fun ManualProBlock(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         RadioMark(selected)
-                        Spacer(Modifier.width(10.dp))
+                        Spacer(Modifierwidth(12.dp))
                         Column(Modifier.weight(1f).padding(end = 8.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 Text(ProTravelChrome.tr(pl.label), fontSize = 13.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, color = mpInk())
@@ -279,7 +280,7 @@ fun ManualProBlock(
                         tint = if (shot == null) p.brandText else mpMuted(),
                         modifier = Modifier.size(20.dp),
                     )
-                    Spacer(Modifier.width(10.dp))
+                    Spacer(Modifierwidth(12.dp))
                     Text(
                         shot?.let { ProTravelChrome.tr("الصورة جاهزة · {size}", mapOf("size" to ManualPaymentRules.bytesLabel(it.bytes))) } ?: ProTravelChrome.tr("ارفع صورة التحويل"),
                         Modifier.weight(1f).padding(end = 8.dp),
@@ -315,8 +316,8 @@ fun ManualProBlock(
                 // below it (measured x=48–929 against cards at 48–1121 in the screenshot).
                 // FAB clearance belongs to the scroll container's bottom padding — the
                 // dedicated screen already ends with a 96dp spacer — not to this button.
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp), // 48dp touch floor, like every other action
-                shape = RoundedCornerShape(12.dp), contentPadding = PaddingValues(0.dp),
+                modifier = Modifier.fillMaxWidth().heightIn(min = FusionTokens.actionHeight), // the kit's action height, like every other action
+                shape = RoundedCornerShape(FusionTokens.actionRadius), contentPadding = PaddingValues(0.dp),
                 colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent, disabledContainerColor = Color.Transparent)
             ) {
                 Box(
@@ -374,7 +375,7 @@ fun ManualProScreen(request: ProRequest, onBack: () -> Unit) {
             // No weighted spacer: it squeezed the title into half the row
             // and broke «Pro» onto its own line (sweep #26). The title
             // takes the rest of the row and stays on one line.
-            Text(ProTravelChrome.tr(ManualPro.TITLE), Modifier.weight(1f), fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.Bold, color = mpInk(), maxLines = 1)
+            Text(ProTravelChrome.tr(ManualPro.TITLE), Modifier.weight(1f), fontSize = RafeeqType.title, lineHeight = RafeeqType.lineHeight(RafeeqType.title), fontWeight = FontWeight.Bold, color = mpInk(), maxLines = 1)
         }
         // HOW is printed once, inside the block below — not again here.
         ManualProBlock(

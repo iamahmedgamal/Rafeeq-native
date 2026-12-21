@@ -1,5 +1,6 @@
 package eg.rafeeq.app.pro.ui
 
+import eg.rafeeq.app.ui.kit.RfTextAction
 import eg.rafeeq.app.i18n.ProTravelChrome
 
 import androidx.compose.foundation.BorderStroke
@@ -228,9 +229,7 @@ fun SubscriptionCard(
                                 }
                                 if (onAndroid && playEnabled) {
                                     if (plans.isEmpty() && !loadingPlans) {
-                                        androidx.compose.material3.TextButton(onClick = { retry++ }) {
-                                            Text(ProTravelChrome.tr("الباقات مش متاحة دلوقتي. حاول تاني"))
-                                        }
+                                        RfTextAction(ProTravelChrome.tr("الباقات مش متاحة دلوقتي. حاول تاني")) { retry++ }
                                     } else if (plans.isEmpty()) Text(ProTravelChrome.tr("جاري تحميل الباقات من جوجل بلاي..."), fontSize = RafeeqType.caption, color = muted)
                                     plans.chunked(2).forEach { planRow ->
                                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

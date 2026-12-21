@@ -247,7 +247,7 @@ fun VaultScreen(
                     )
                     if (mismatch) Text(VaultChrome.tr("الرقمين مش زي بعض"), color = onAccent())
                     if (error.isNotEmpty()) {
-                        Spacer(Modifier.height(6.dp))
+                        Spacer(Modifierheight(8.dp))
                         Text(error, fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = onAccent())
                     }
                     Spacer(Modifier.height(8.dp))
@@ -284,7 +284,7 @@ fun VaultScreen(
                         visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword)
                     )
                     if (error.isNotEmpty()) {
-                        Spacer(Modifier.height(6.dp))
+                        Spacer(Modifierheight(8.dp))
                         Text(error, fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = onAccent())
                     }
                     Spacer(Modifier.height(8.dp))
@@ -426,7 +426,7 @@ fun VaultScreen(
                         }
                     )
                     if (error.isNotEmpty()) {
-                        Spacer(Modifier.height(6.dp))
+                        Spacer(Modifierheight(8.dp))
                         Text(error, fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = onAccent())
                     }
                     Spacer(Modifier.height(8.dp))
@@ -619,9 +619,9 @@ fun VaultScreen(
                 if (backupName.isNotEmpty()) {
                     Spacer(Modifier.height(8.dp))
                     MutedText(VaultChrome.tr(VaultChrome.tr("النسخة: {name}. الاستيراد لخزنة فارغة فقط. اقفل صفحات رفيق القديمة المفتوحة قبل الاستيراد. الملف هيتراجع بالكامل قبل حفظ أي مستند، ومش بيتبعت لأي سيرفر."), mapOf("name" to backupName)))
-                    Spacer(Modifier.height(6.dp))
+                    Spacer(Modifierheight(8.dp))
                     MutedText(VaultChrome.tr("لو النسخة مشفرة، اكتب رقمها السري الأصلي هنا على جهازك. النسخة غير المشفرة لا تحتاج رقمًا، ولو خزنتك مقفولة بالفعل هتحتفظ بقفلها الحالي. النسخة المشفرة بتستخدم قفل النسخة الأصلي."))
-                    Spacer(Modifier.height(6.dp))
+                    Spacer(Modifierheight(8.dp))
                     MutedText(VaultChrome.tr("الرقم السري الأصلي للنسخة المشفرة"))
                     OutlinedTextField(
                         value = backupPin,
@@ -695,7 +695,7 @@ fun VaultScreen(
                     }
                 }
                 if (notice.isNotEmpty()) {
-                    Spacer(Modifier.height(6.dp))
+                    Spacer(Modifierheight(8.dp))
                     Text(notice, fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = onAccent())
                 }
                 if (proWall) {
@@ -783,7 +783,7 @@ fun VaultScreen(
                         val expiryText = (row["expiry"] as? String)?.let { WorshipDateFormat.isoToDmy(it) }
                         Text(docTitle, fontSize = RafeeqType.body, fontWeight = FontWeight.SemiBold, color = onInk())
                         MutedText(VaultChrome.tr(VaultChrome.tr("{cat} · {count} صورة"), mapOf("cat" to VaultChrome.tr(docCat), "count" to count)) + if (!expiryText.isNullOrBlank()) VaultChrome.tr(VaultChrome.tr(" · ينتهي {date}"), mapOf("date" to expiryText)) else "")
-                        Spacer(Modifier.height(6.dp))
+                        Spacer(Modifierheight(8.dp))
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(
                                 VaultChrome.tr("عرض"),

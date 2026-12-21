@@ -1,5 +1,7 @@
 package eg.rafeeq.app.pro.ui
 
+import eg.rafeeq.app.ui.theme.RafeeqType
+import eg.rafeeq.app.ui.fusion.FusionTokens
 import eg.rafeeq.app.i18n.ProTravelChrome
 
 import androidx.compose.foundation.BorderStroke
@@ -48,7 +50,7 @@ fun ProLimitCard(text: String, health: Boolean, onSeePro: () -> Unit, modifier: 
             Icon(painterResource(R.drawable.lucide_sparkles), null, Modifier.padding(top = 4.dp).size(15.dp), tint = GOLD)
             Text(text, Modifier.weight(1f), fontSize = 12.sp, lineHeight = 24.sp, fontWeight = FontWeight.Bold, color = ink())
         }
-        Button(onClick = onSeePro, Modifier.padding(top = 8.dp).heightIn(min = 48.dp), shape = RoundedCornerShape(12.dp), contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+        Button(onClick = onSeePro, Modifier.padding(top = 8.dp).heightIn(min = FusionTokens.actionHeight), shape = RoundedCornerShape(FusionTokens.actionRadius), contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
             colors = ButtonDefaults.buttonColors(containerColor = p.brand, contentColor = Color.White)) {
             Text(if (health) ProTravelChrome.tr("شوف رفيق Pro") else ProTravelChrome.tr("شوف المزايا"), fontSize = 12.sp, fontWeight = FontWeight.Bold)
         }
@@ -68,8 +70,8 @@ fun ProGate(isPro: Boolean, loading: Boolean, title: String = ProTravelChrome.tr
                 Box(Modifier.size(48.dp).background(GOLD.copy(alpha = 0.15f), RoundedCornerShape(16.dp)), contentAlignment = Alignment.Center) {
                     Icon(painterResource(R.drawable.lucide_lock), null, Modifier.size(22.dp), tint = GOLD)
                 }
-                Text(ProTravelChrome.tr("{title} — متاحة لباقة Pro", mapOf("title" to ProTravelChrome.tr(title))), Modifier.padding(top = 12.dp), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = ink(), textAlign = TextAlign.Center)
-                if (description.isNotEmpty()) Text(description, Modifier.padding(top = 4.dp).widthIn(max = 384.dp), fontSize = 12.sp, lineHeight = 24.sp, color = slate600(), textAlign = TextAlign.Center)
+                Text(ProTravelChrome.tr("{title} — متاحة لباقة Pro", mapOf("title" to ProTravelChrome.tr(title))), Modifier.padding(top = 12.dp), fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = ink(), textAlign = TextAlign.Center)
+                if (description.isNotEmpty()) Text(description, Modifier.padding(top = 4.dp).widthIn(max = 384.dp), fontSize = 12.sp, lineHeight = RafeeqType.lineHeight(RafeeqType.title), color = slate600(), textAlign = TextAlign.Center)
                 MutedText(ProTravelChrome.tr("بياناتك المحلية المحفوظة سابقاً آمنة ولن تُحذف، وستظهر فور تفعيل اشتراك Pro."), Modifier.padding(top = 8.dp))
             }
         }
@@ -86,7 +88,7 @@ fun ProUpsellCard(policy: ProPolicy, health: Boolean, onSubscribe: () -> Unit, o
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(painterResource(R.drawable.lucide_badge_check), null, Modifier.size(18.dp), tint = BRASS)
-                    Text(ProTravelChrome.tr("رفيق Pro"), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = if (dark) Color.White else p.nile)
+                    Text(ProTravelChrome.tr("رفيق Pro"), fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = if (dark) Color.White else p.nile)
                 }
                 IconButton(onClick = onDismiss, Modifier.size(48.dp)) { Icon(painterResource(R.drawable.lucide_x), ProTravelChrome.tr("إغلاق"), Modifier.size(16.dp)) }
             }
@@ -94,12 +96,12 @@ fun ProUpsellCard(policy: ProPolicy, health: Boolean, onSubscribe: () -> Unit, o
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 ProCopy.benefits(policy.proDocuments, health).forEach { Text("• $it", fontSize = 12.sp, lineHeight = 24.sp, color = slate600()) }
             }
-            Button(onClick = onSubscribe, Modifier.fillMaxWidth().heightIn(min = 48.dp), shape = RoundedCornerShape(12.dp), contentPadding = PaddingValues(0.dp), colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent)) {
-                Box(Modifier.fillMaxWidth().heightIn(min = 48.dp).background(Brush.linearGradient(listOf(p.nile, p.brand)), RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
+            Button(onClick = onSubscribe, Modifier.fillMaxWidth().heightIn(min = FusionTokens.actionHeight), shape = RoundedCornerShape(FusionTokens.actionRadius), contentPadding = PaddingValues(0.dp), colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent)) {
+                Box(Modifier.fillMaxWidth().heightIn(min = FusionTokens.actionHeight).background(Brush.linearGradient(listOf(p.nile, p.brand)), RoundedCornerShape(FusionTokens.actionRadius)), contentAlignment = Alignment.Center) {
                     Text(ProTravelChrome.tr("شوف الباقات"), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White)
                 }
             }
-            TextButton(onClick = onDismiss, Modifier.fillMaxWidth().heightIn(min = 48.dp), shape = RoundedCornerShape(12.dp),
+            TextButton(onClick = onDismiss, Modifier.fillMaxWidth().heightIn(min = FusionTokens.actionHeight), shape = RoundedCornerShape(FusionTokens.actionRadius),
                 colors = ButtonDefaults.textButtonColors(containerColor = if (dark) p.night else p.paper, contentColor = slate600())) {
                 Text(ProTravelChrome.tr("مش دلوقتي"), fontSize = 12.sp, fontWeight = FontWeight.Bold)
             }

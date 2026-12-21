@@ -268,17 +268,17 @@ fun ListenScreen(services: AppServices, player: ListenPlayer = SilentPlayer, sta
             RfButtonSecondary(WorshipChrome.tr("التالية"), onClick = { playSurah(stepSurah(surah, 1)) }, modifier = Modifier.weight(1f), contentPadding = tight)
         }
         if (playing) {
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifierheight(8.dp))
             MutedText(WorshipChrome.tr("بيتشغّل دلوقتي: {name}", mapOf("name" to (current?.name ?: ""))))
         }
         if (error.isNotEmpty()) {
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifierheight(8.dp))
             Text(error, fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = p.failure)
             RfButtonSecondary(WorshipChrome.tr("حاول تاني"), onClick = { playSurah(surah) })
         }
     }
 
-    Spacer(Modifier.height(10.dp))
+    Spacer(Modifierheight(12.dp))
     // Worship.jsx:1442-1460 - a centred card: the radio tile, the title, the sentence about lock-screen
     // controls, then the play button whose own label carries the loading state, then the server switch.
     RfCard {
@@ -290,11 +290,11 @@ fun ListenScreen(services: AppServices, player: ListenPlayer = SilentPlayer, sta
             ) {
                 Icon(painterResource(R.drawable.lucide_radio), null, Modifier.size(28.dp), tint = p.brandText)
             }
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifierheight(12.dp))
             Text(WorshipChrome.tr("إذاعة القرآن الكريم من القاهرة"), fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = p.onCardText)
             Spacer(Modifier.height(RafeeqSpacing.xs))
             MutedText(WorshipChrome.tr("بث مباشر."))
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifierheight(16.dp))
             RfButton(
                 if (radioLoading) WorshipChrome.tr("جاري التشغيل… اضغط للإلغاء")
                 else if (radioPlaying) WorshipChrome.tr("إيقاف مؤقت") else WorshipChrome.tr("تشغيل البث المباشر"),

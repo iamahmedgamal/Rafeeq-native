@@ -100,7 +100,7 @@ fun SupportScreen(
 
         val cur = tickets.firstOrNull { it.id == sel }
         if (cur != null) {
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifierheight(12.dp))
             RfCard {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     RfTextAction(HomeProfileChrome.tr("رجوع"), { sel = null; draft = ""; replyNote = "" })
@@ -109,7 +109,7 @@ fun SupportScreen(
                     Spacer(Modifier.width(RafeeqSpacing.sm))
                     StatusBadge(cur)
                 }
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifierheight(8.dp))
                 val messages = listOf(ThreadMessage("user", cur.text, cur.tsMs, cur.localOnly)) + cur.thread
                 for (m in messages) {
                     Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = if (m.by == "staff") Arrangement.Start else Arrangement.End) {
@@ -156,7 +156,7 @@ fun SupportScreen(
                         )
                     }
                     if (replyNote.isNotEmpty()) {
-                        Spacer(Modifier.height(6.dp))
+                        Spacer(Modifierheight(8.dp))
                         MutedText(HomeProfileChrome.tr(replyNote))
                     }
                 }
@@ -166,7 +166,7 @@ fun SupportScreen(
         // An open thread is the screen: the form and the list would only repeat what it already shows.
         val showList = cur == null
         if (showList && newOpen) {
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifierheight(12.dp))
             RfCard {
                 // The kind picker is legacy's <select>, in its own order (App.jsx:886).
                 ExposedDropdownMenuBox(expanded = kindMenu, onExpandedChange = { kindMenu = it }) {
@@ -199,10 +199,10 @@ fun SupportScreen(
                     placeholder = { Text(HomeProfileChrome.tr("اكتب رسالتك..."), fontSize = RafeeqType.body) },
                     modifier = Modifier.fillMaxWidth(), textStyle = LocalTextStyle.current.copy(fontSize = RafeeqType.body)
                 )
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifierheight(12.dp))
                 if (error.isNotEmpty()) {
                     Text(HomeProfileChrome.tr(error), fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = scheme.error)
-                    Spacer(Modifier.height(6.dp))
+                    Spacer(Modifierheight(8.dp))
                 }
                 RfButton(
                     HomeProfileChrome.tr(if (sending) "بنبعت…" else "إرسال"),
@@ -245,7 +245,7 @@ fun SupportScreen(
         }
 
         if (showList && savedNote.isNotEmpty()) {
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifierheight(12.dp))
             Text(HomeProfileChrome.tr(savedNote), fontSize = RafeeqType.caption, color = scheme.onSurfaceVariant)
         }
 
@@ -259,7 +259,7 @@ fun SupportScreen(
         } else if (load is TicketLoad.Failed) {
             RfCard {
                 Text(HomeProfileChrome.tr((load as TicketLoad.Failed).message), fontSize = RafeeqType.caption, color = scheme.error)
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifierheight(8.dp))
                 RfTextAction(HomeProfileChrome.tr("حاول تاني"), { revision++ })
             }
         } else if (tickets.isEmpty()) {

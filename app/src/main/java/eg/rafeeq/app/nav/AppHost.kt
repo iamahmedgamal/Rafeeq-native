@@ -1,5 +1,6 @@
 package eg.rafeeq.app.nav
 
+import eg.rafeeq.app.ui.kit.RfButton
 import eg.rafeeq.app.i18n.HomeProfileChrome
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.background
@@ -194,8 +195,6 @@ private fun DisabledSectionScreen(remote: RemoteConfig, tab: String, onHome: () 
             style = MaterialTheme.typography.bodyMedium,
         )
         androidx.compose.foundation.layout.Spacer(Modifier.height(16.dp))
-        androidx.compose.material3.Button(onClick = onHome) {
-            androidx.compose.material3.Text(HomeProfileChrome.tr("ارجع للرئيسية"))
-        }
+        RfButton(HomeProfileChrome.tr("ارجع للرئيسية"), onHome)
     }
 }

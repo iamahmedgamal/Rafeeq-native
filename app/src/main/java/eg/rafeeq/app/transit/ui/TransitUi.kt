@@ -209,7 +209,7 @@ internal fun money(v: Any?): String = java.text.DecimalFormat("#,##0.###", java.
     Box(modifier) {
         Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp)).background(paperBg()).clickable(role = Role.Button) { open = true }.padding(horizontal = 12.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
             Text(label(selected), fontSize = 12.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold, color = tx(), modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Spacer(Modifier.width(6.dp))
+            Spacer(Modifierwidth(8.dp))
             Icon16(R.drawable.lucide_chevron_down, mutedColor(), 14)
         }
         // The station picker opened as a two-row strip (Muse, 2026-12-19): the popup was only as

@@ -1,5 +1,6 @@
 package eg.rafeeq.app.transit.ui
 
+import eg.rafeeq.app.ui.fusion.FusionTokens
 import eg.rafeeq.app.i18n.TransitServicesChrome
 
 import androidx.compose.animation.core.LinearEasing
@@ -68,7 +69,7 @@ private fun httpsOk(u: String) = u.startsWith("https://")
         RfCard {
             val p = LocalRafeeq.current
             Row(
-                Modifier.fillMaxWidth().height(52.dp).clip(RoundedCornerShape(14.dp))
+                Modifier.fillMaxWidth().height(FusionTokens.actionHeight).clip(RoundedCornerShape(14.dp))
                     .clickable { catalogueOpen = !catalogueOpen }
                     .padding(horizontal = RafeeqSpacing.sm),
                 verticalAlignment = Alignment.CenterVertically,

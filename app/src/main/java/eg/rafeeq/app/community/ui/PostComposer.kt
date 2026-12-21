@@ -1,5 +1,6 @@
 package eg.rafeeq.app.community.ui
 
+import eg.rafeeq.app.ui.kit.RfButton
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.horizontalScroll
@@ -41,15 +42,15 @@ import kotlinx.coroutines.launch
         OutlinedTextField(body, { body = it }, Modifier.fillMaxWidth(), placeholder = { Text(CommunityChrome.tr("اكتب البوست هنا...")) }, minLines = 3)
         if (!isPro) Text(CommunityChrome.tr("تقدر تعدّل البوست أول 15 دقيقة بعد النشر."), fontSize = 12.sp)
         if (isAdmin) Row { Checkbox(official, { official = it }); Text(CommunityChrome.tr("النشر كحساب «رفيق» الرسمي الموثّق"), fontSize = 12.sp) }
-        Button(onClick = {
+        RfButton(text = CommunityChrome.tr(if (busy) "جاري النشر..." else "نشر المشاركة"), onClick = {
             val err = PostDraft.error(title, body)
-            if (err != null) { onMessage(err); return@Button }
+            if (err != null) { onMessage(err); return@RfButton }
             busy = true; onMessage("")
             scope.launch {
                 val r = repo.createPost(room, tag, title.trim(), body.trim(), isAdmin && official)
                 busy = false
                 if (r == null) onDone() else onMessage(r)
             }
-        }, enabled = !busy && PostDraft.bodyReady(body), modifier = Modifier.fillMaxWidth()) { Text(CommunityChrome.tr(if (busy) "جاري النشر..." else "نشر المشاركة")) }
+        }, enabled = !busy && PostDraft.bodyReady(body), modifier = Modifier.fillMaxWidth())
     }
 }
