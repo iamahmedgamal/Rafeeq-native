@@ -182,7 +182,9 @@ fun NotifSheetBody(
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
     var timeEdit by rememberSaveable { mutableStateOf<String?>(null) }
     var openSmart by rememberSaveable { mutableStateOf<String?>(null) }
-    var undoPrefs by rememberSaveable { mutableStateOf<NotifPrefs?>(null) }
+    // remember, not rememberSaveable (21 Dec, Muse): NotifPrefs is not Parcelable; it is a 6-second undo
+    // snapshot, so losing it on rotation costs nothing.
+    var undoPrefs by remember { mutableStateOf<NotifPrefs?>(null) }
     var undoMessage by rememberSaveable { mutableStateOf("") }
     // The undo line is a few seconds, not a dialog: quiet control, loud confirmation, then it goes.
     LaunchedEffect(undoPrefs) { if (undoPrefs != null) { kotlinx.coroutines.delay(6000); undoPrefs = null } }

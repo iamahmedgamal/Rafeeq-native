@@ -51,7 +51,9 @@ fun SupportScreen(
 ) {
     val store = services.store
     val ticketSource: TicketSource = source ?: remember(store) { LocalTicketSource(store) }
-    var load by rememberSaveable { mutableStateOf<TicketLoad?>(null) }
+    // remember, not rememberSaveable (21 Dec, Muse): TicketLoad is a sealed class of maps and carries no
+    // Parcelable/Serializable, so saving it threw on the first rotation. The list reloads from the effect below.
+    var load by remember { mutableStateOf<TicketLoad?>(null) }
     var revision by rememberSaveable { mutableStateOf(0) }
     LaunchedEffect(ticketSource, revision) { load = null; load = ticketSource.load() }
     val tickets = (load as? TicketLoad.Loaded)?.items.orEmpty()

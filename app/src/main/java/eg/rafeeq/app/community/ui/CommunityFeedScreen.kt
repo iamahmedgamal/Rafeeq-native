@@ -120,8 +120,10 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
     var commentsError by rememberSaveable { mutableStateOf("") }
     var commentVotes by remember { mutableStateOf<Map<String, Int>>(emptyMap()) }
     var profileUid by rememberSaveable { mutableStateOf<String?>(null) }
-    var profile by rememberSaveable { mutableStateOf<JMap?>(null) }
-    var reportTarget by rememberSaveable { mutableStateOf<ReportTarget?>(null) }
+    // remember, not rememberSaveable (21 Dec, Muse): JMap is not Parcelable, so saving it threw on rotation.
+    var profile by remember { mutableStateOf<JMap?>(null) }
+    // remember, not rememberSaveable (21 Dec, Muse): ReportTarget is not Parcelable, so saving it threw on rotation.
+    var reportTarget by remember { mutableStateOf<ReportTarget?>(null) }
     var reportReason by remember { mutableStateOf(REPORT_REASONS.first().first) }
     var reportSending by rememberSaveable { mutableStateOf(false) }
     var reportError by rememberSaveable { mutableStateOf("") }
@@ -130,7 +132,8 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
     var editBody by rememberSaveable { mutableStateOf("") }
     var editBusy by rememberSaveable { mutableStateOf(false) }
     var editError by rememberSaveable { mutableStateOf("") }
-    var deleteTarget by rememberSaveable { mutableStateOf<DeleteTarget?>(null) }
+    // remember, not rememberSaveable (21 Dec, Muse): DeleteTarget is not Parcelable, so saving it threw on rotation.
+    var deleteTarget by remember { mutableStateOf<DeleteTarget?>(null) }
     var deleting by rememberSaveable { mutableStateOf(false) }
     var deleteError by rememberSaveable { mutableStateOf("") }
     var savedMode by rememberSaveable { mutableStateOf(false) }
