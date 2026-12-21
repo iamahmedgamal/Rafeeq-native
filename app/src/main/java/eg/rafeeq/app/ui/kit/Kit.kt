@@ -757,9 +757,9 @@ fun ValueChip(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
 
 /** The two words a disclosure needs, in the app's own language. */
 private object KitStrings {
-    const val expand = "افتح"
-    const val collapse = "اقفل"
-    const val expanded = "مفتوح"
-    const val collapsed = "مقفول"
-    const val prayerProgress = "تقدّم الوقت بين الصلاتين"
+    val expand get() = HomeProfileChrome.tr("افتح")
+    val collapse get() = HomeProfileChrome.tr("اقفل")
+    val expanded get() = HomeProfileChrome.tr("مفتوح")
+    val collapsed get() = HomeProfileChrome.tr("مقفول")
+    val prayerProgress get() = HomeProfileChrome.tr("تقدّم الوقت بين الصلاتين")
 }

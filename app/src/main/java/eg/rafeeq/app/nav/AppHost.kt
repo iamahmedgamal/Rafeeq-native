@@ -40,11 +40,38 @@ class NavState : Nav {
     override fun back() { if (stack.size > 1) stack.removeAt(stack.lastIndex) }
     override val canGoBack get() = stack.size > 1
     // «بيتك» is removed from both builds (Ahmed, 13 Dec 2026); a stale family target is not whitelisted and open() ignores it.
-    companion object { val TABS = setOf("home", "services", "transit", "worship", "profile") }
+    companion object {
+        val TABS = setOf("home", "services", "transit", "worship", "profile")
+
+        /**
+         * The stack survives rotation and process death (21 Dec, Muse): AppHost held it in a plain `remember`,
+         * so a rotation dropped the person back on home. Each entry saves as "tab|route" — a String list needs
+         * no Parcelable — and a stack that restores empty falls back to home rather than crashing on last().
+         */
+        val Saver: androidx.compose.runtime.saveable.Saver<NavState, List<String>> =
+            androidx.compose.runtime.saveable.Saver(
+                save = { n -> n.stack.map { d -> d.tab + "|" + (d.route ?: "") } },
+                restore = { saved ->
+                    NavState().also { n ->
+                        n.stack.clear()
+                        saved.forEach { item ->
+                            val tab = item.substringBefore('|')
+                            val route = item.substringAfter('|', "").takeIf { it.isNotEmpty() }
+                            if (tab.isNotEmpty()) n.stack.add(Dest(tab, route))
+                        }
+                        if (n.stack.isEmpty()) n.stack.add(Dest("home", null))
+                    }
+                },
+            )
+    }
 }
 
 @Composable
-fun AppHost(services: AppServices, nav: NavState = remember { NavState() }, initialRoute: String? = null, routeRequest: String? = null) {
+fun AppHost(
+    services: AppServices,
+    nav: NavState = androidx.compose.runtime.saveable.rememberSaveable(saver = NavState.Saver) { NavState() },
+    initialRoute: String? = null, routeRequest: String? = null,
+) {
     // Widget deep links land on their own screen, not home. Only known
     // section ids are honoured; anything else stays on home.
     val knownRoutes = setOf("worship", "expenses")

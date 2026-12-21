@@ -676,6 +676,9 @@ object WorshipChrome {
         "من 604 (" to "of 604 (",
         "من مصحف المدينة..." to "from the Madinah Mushaf...",
         "وقت العصر —" to "Asr time -",
+        // 21 Dec 2026: the states added in this pass, so the English build says them in English too.
+        "تعذّر جلب التفسير حالياً — تأكد من الاتصال بالإنترنت وحاول تاني." to "Couldn't fetch the tafsir right now — check your internet connection and try again.",
+        "مقدرتش أمسح الملف — جرّب تاني" to "Couldn't delete the file — try again",
     )
 
     /** Arabic source in, display text out: English only when the chosen language is English. */

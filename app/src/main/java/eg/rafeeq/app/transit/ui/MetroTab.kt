@@ -97,7 +97,7 @@ private const val RECENT_KEY = "rfq_metro_recent"
     LaunchedEffect(route) { if (route != null) store.set(RECENT_KEY, MiniJson.write(TransitModel.recordRecent(TransitModel.loadList(store.get(RECENT_KEY)), from, to))) }
     val uri = LocalUriHandler.current
     CompositionLocalProvider(
-        LocalLayoutDirection provides LayoutDirection.Rtl
+        LocalLayoutDirection provides androidx.compose.ui.platform.LocalLayoutDirection.current
     ) {
     Column(
         verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md),

@@ -130,9 +130,16 @@ private fun CameraPreview(onScan: (ScanOutcome) -> Unit, onError: () -> Unit = {
     val lifecycleOwner = LocalLifecycleOwner.current
     val executor = remember { Executors.newSingleThreadExecutor() }
     var delivered by remember { mutableStateOf(false) }
+    // The bound provider, so leaving the screen releases the camera (21 Dec, Muse): nothing unbound it, so the
+    // session stayed bound to the lifecycle after the sheet closed and the camera was never handed back.
+    val providerRef = remember { arrayOfNulls<ProcessCameraProvider>(1) }
 
     DisposableEffect(Unit) {
-        onDispose { executor.shutdown() }
+        onDispose {
+            runCatching { providerRef[0]?.unbindAll() }
+            providerRef[0] = null
+            executor.shutdown()
+        }
     }
 
     AndroidView(
@@ -163,6 +170,7 @@ private fun CameraPreview(onScan: (ScanOutcome) -> Unit, onError: () -> Unit = {
                     }
                     image.close()
                 }
+                providerRef[0] = provider
                 runCatching {
                     provider.unbindAll()
                     provider.bindToLifecycle(

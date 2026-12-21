@@ -430,6 +430,13 @@ object ProductsSearchAssistantChrome {
         "التغطية جزئية، والتصنيف غير المؤكد مش حكم بالمقاطعة أو عدمها." to "Coverage is partial, and an unconfirmed classification is not a ruling for or against a boycott.",
         "القارئ" to "Reciter",
         "معندناش براند متحقق للمنتج ده، فمقدرناش نقيّمه." to "We have no verified brand for this product, so we could not assess it.",
+        // 21 Dec 2026: the states added in this pass, so the English build says them in English too.
+        "الكاميرا ما اشتغلتش على الجهاز ده." to "The camera didn't work on this device.",
+        "اكتب الباركود يدويًا" to "Type the barcode by hand",
+        "الدليل مش متاح دلوقتي." to "The guide isn't available right now.",
+        "جرّب تاني بعد شوية." to "Try again in a moment.",
+        "ملقيناش حاجة اسمها «{q}»." to "We found nothing called «{q}».",
+        "جرّب كلمة أقصر أو جزء من الاسم." to "Try a shorter word or part of the name.",
     )
 
     /** Arabic source in, display text out: English only when the chosen language is English. */

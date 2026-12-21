@@ -284,8 +284,10 @@ object ProfileLane : LaneEntry {
             prayersOn = prefs.prayers.values.count { it != "off" }, silentAdhan = prefs.adhanStyle == "silent",
             versionName = eg.rafeeq.app.BuildConfig.VERSION_NAME, buildNo = eg.rafeeq.app.BuildConfig.VERSION_CODE.toString(),
             notifPrefs = prefs, notifPolicy = policy, remoteAudio = remote,
-            editInitial = user?.let { ProfileDraft(it.communityName.ifEmpty { it.displayName ?: "" }, it.username, it.avatarId, it.frameId, "unspecified", it.nameColor, it.backgroundId) },
+            editInitial = user?.let { ProfileDraft(it.communityName.ifEmpty { it.displayName ?: "" }, it.username, it.avatarId, it.frameId, it.gender, it.nameColor, it.backgroundId) },
             editBusy = editBusy, editMessage = editMsg,
+            ownedAvatars = user?.ownedAvatars ?: emptySet(), ownedFrames = user?.ownedFrames ?: emptySet(),
+            grantedThemes = user?.grantedThemes ?: emptySet(),
             onSaveProfile = { d ->
                 if (user != null && !editBusy) scope.launch {
                     editBusy = true; editMsg = ""

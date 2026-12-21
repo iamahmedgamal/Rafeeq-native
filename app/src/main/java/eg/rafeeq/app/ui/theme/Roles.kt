@@ -85,7 +85,10 @@ fun RafeeqPalette.withDarkerCardBorder(): RafeeqPalette =
 
 val RafeeqPalette.mutedText: Color get() = muted
 val RafeeqPalette.subtleText: Color get() = readable(subtle, cardSurface)
-val RafeeqPalette.cardSurface: Color get() = if (card == Color.White) paper else card
+// The card surface is the card, not the page (21 Dec, Muse): `if (card == White) paper` returned the light
+// page colour, so on every light theme a card sat on its own colour and the border was the only thing left
+// — the «الكارت = الصفحة» Ahmed saw. The dark side is unchanged: there `card` is night2 and `paper` is text.
+val RafeeqPalette.cardSurface: Color get() = card
 val RafeeqPalette.onCardText: Color get() = onCard
 val RafeeqPalette.dividerLine: Color get() = divider
 val RafeeqPalette.goldText: Color get() = goldDeep

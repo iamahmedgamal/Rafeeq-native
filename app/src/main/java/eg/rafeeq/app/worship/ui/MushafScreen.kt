@@ -110,6 +110,9 @@ fun MushafScreen(
     var audioBusy by remember { mutableStateOf(false) }
     var audioError by remember { mutableStateOf(false) }
     var audioNote by remember { mutableStateOf("") }
+    // The URL the person already said "download anyway" to (21 Dec, Muse). Without it the second press re-ran the
+    // same decision and asked again, so on mobile data over 20 MB the download was impossible.
+    var audioConfirmedUrl by remember { mutableStateOf<String?>(null) }
     val surah = (resume?.surahNum ?: 1).coerceIn(1, 114)
     LaunchedEffect(settingsOpen, audio) {
         if (!settingsOpen || audio == null || apiReciters.isNotEmpty()) return@LaunchedEffect
@@ -364,8 +367,8 @@ fun MushafScreen(
                     RfButtonSecondary(WorshipChrome.tr("مسح صوت السورة"), enabled = !audioBusy, onClick = {
                         scope.launch {
                             audioBusy = true
-                            withContext(Dispatchers.IO) { audio.store.delete(code!!, surah) }
-                            audioNote = WorshipChrome.tr("اتمسح من الجهاز")
+                            val gone = withContext(Dispatchers.IO) { audio.store.delete(code!!, surah) }
+                            audioNote = if (gone) WorshipChrome.tr("اتمسح من الجهاز") else WorshipChrome.tr("مقدرتش أمسح الملف — جرّب تاني")
                             audioBusy = false
                         }
                     })
@@ -390,8 +393,11 @@ fun MushafScreen(
                                     eg.rafeeq.app.mushaf.HttpRangeSizeProbe().sizeBytes(url)
                                 }
                                 val unmetered = isUnmeteredConnection(context)
-                                when (eg.rafeeq.app.mushaf.DownloadPolicy.decide(size, unmetered)) {
+                                val decision = eg.rafeeq.app.mushaf.DownloadPolicy.decide(size, unmetered)
+                                val confirmed = audioConfirmedUrl == url
+                                when (if (confirmed) eg.rafeeq.app.mushaf.DownloadPolicy.Decision.START else decision) {
                                     eg.rafeeq.app.mushaf.DownloadPolicy.Decision.START -> {
+                                        audioConfirmedUrl = null
                                         val timings = withContext(Dispatchers.IO) { audio.api.ayahTimingsJson(chosen, surah) }
                                         val result = withContext(Dispatchers.IO) {
                                             audio.store.download(chosen, surah, url, timings ?: "", audio.http)
@@ -406,6 +412,7 @@ fun MushafScreen(
                                     }
                                     else -> {
                                         // مقاس معروف/مش معروف على بيانات: بنقوله الحجم ونسيبه هو يقرر.
+                                        audioConfirmedUrl = url
                                         audioNote = if (size != null) {
                                             WorshipChrome.tr("الحجم {size} — اضغط تاني للتنزيل على البيانات", mapOf("size" to eg.rafeeq.app.mushaf.DownloadPolicy.formatSize(size)))
                                         } else {

@@ -37,6 +37,8 @@ fun ProfileHost(
     onNotifChange: (NotifPrefs) -> Unit = {}, notifActions: NotifActions = NoNotifActions,
     notifMessage: String = "", notifPreviewPlaying: Boolean = false, notifTestBusy: Boolean = false,
     editInitial: ProfileDraft? = null, editBusy: Boolean = false, editMessage: String = "", onSaveProfile: (ProfileDraft) -> Unit = {},
+    /** What this person already owns, so an earned avatar or frame is not drawn as locked (21 Dec, Muse). */
+    ownedAvatars: Set<String> = emptySet(), ownedFrames: Set<String> = emptySet(),
     onSubscribe: () -> Unit = {},
     unreadSupport: Int = 0, onOpenSupport: (() -> Unit)? = null, onOpenPermissions: () -> Unit = {}, onOpenFamily: () -> Unit = {}, accountTools: (@Composable () -> Unit)? = null,
     signInBusy: Boolean = false, signInError: String = "", rewardsLive: Boolean = false,
@@ -82,7 +84,7 @@ fun ProfileHost(
             adhanChoice = adhanChoice, onAdhanChange = onAdhanChange, adhanPreviewId = adhanPreviewId, rawExists = rawExists,
             adhanStatus = adhanStatus)
     }
-    if (editInitial != null) PfSheet(sheet == "edit", HomeProfileChrome.tr("تعديل البروفايل"), { sheet = null }) { EditProfileBody(editInitial, isPro, editBusy, editMessage, onSave = onSaveProfile, onOpenPro = onSubscribe) }
+    if (editInitial != null) PfSheet(sheet == "edit", HomeProfileChrome.tr("تعديل البروفايل"), { sheet = null }) { EditProfileBody(editInitial, isPro, editBusy, editMessage, ownedAvatars = ownedAvatars, ownedFrames = ownedFrames, onSave = onSaveProfile, onOpenPro = onSubscribe) }
     PfSheet(sheet == "themes", HomeProfileChrome.tr("ثيمات الألوان"), { sheet = null }) {
         ThemesSheetBody(
             appTheme, isPro, grantedThemes, themeMsg,

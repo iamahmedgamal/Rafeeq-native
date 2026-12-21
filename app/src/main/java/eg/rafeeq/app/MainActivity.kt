@@ -18,12 +18,18 @@ class MainActivity : ComponentActivity() {
     setIntent(intent)
     widgetRoute.value = intent.getStringExtra("rafeeq_route")
   }
-  private var pending: CompletableDeferred<Boolean>? = null
+  // A queue, not one field (21 Dec, Muse): a second location request overwrote the first deferred, so the
+  // first await never came back. Any result now settles every waiter, since the system dialog is shared.
+  private val pendingLocation = java.util.ArrayDeque<CompletableDeferred<Boolean>>()
   private var googlePicker: eg.rafeeq.app.core.AndroidGooglePicker? = null
   private val googleSignIn = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
     googlePicker?.deliver(r.data)
   }
-  private val askLocation = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { r -> pending?.complete(r.values.any { it }) }
+  private val askLocation = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { r ->
+    val granted = r.values.any { it }
+    val waiters = synchronized(pendingLocation) { pendingLocation.toList().also { pendingLocation.clear() } }
+    waiters.forEach { it.complete(granted) }
+  }
   private var pendingNotif: CompletableDeferred<Boolean>? = null
   private val askNotif = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
     pendingNotif?.complete(granted); pendingNotif = null
@@ -37,7 +43,10 @@ class MainActivity : ComponentActivity() {
     // app anything. They exist before anything can post now; the call is idempotent and costs one pass per process.
     try { eg.rafeeq.app.notif.NotifChannels.ensureOnce(applicationContext) } catch (e: Exception) { }
     val location = AndroidLocationProvider(applicationContext) {
-      CompletableDeferred<Boolean>().also { pending = it; askLocation.launch(arrayOf(android.Manifest.permission.ACCESS_COARSE_LOCATION, android.Manifest.permission.ACCESS_FINE_LOCATION)) }.await()
+      CompletableDeferred<Boolean>().also { d ->
+        synchronized(pendingLocation) { pendingLocation.addLast(d) }
+        askLocation.launch(arrayOf(android.Manifest.permission.ACCESS_COARSE_LOCATION, android.Manifest.permission.ACCESS_FINE_LOCATION))
+      }.await()
     }
     // The account picker exists only when the app has a Firebase config; without one the sign-in row hides itself.
     val picker: eg.rafeeq.app.core.GooglePicker = try {

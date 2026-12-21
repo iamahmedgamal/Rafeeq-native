@@ -190,7 +190,9 @@ fun UnifiedTransportScreen(
     initialDate: java.time.LocalDate? = null,
 ) {
     CompositionLocalProvider(
-        LocalLayoutDirection provides LayoutDirection.Rtl,
+        // The app direction, not a forced RTL (21 Dec, Muse): forcing Rtl here laid out the English build
+        // right-to-left. Theme.kt already provides Ltr for lang == "en" and Rtl otherwise.
+        LocalLayoutDirection provides androidx.compose.ui.platform.LocalLayoutDirection.current,
     ) {
         UnifiedTransportContent(
             engine = engine,
