@@ -9,7 +9,7 @@
   "rule": "الدرجة بتتسجّل كاملة (اسم + مقاعد + سعر بمصدر) أو متنزلش. مفيش سعر مخمّن ومفيش مقاعد مخمّنة.",
   "counts": {
    "classesOnPortal": 5,
-   "classesWithSeatsPerCoach": 4,
+   "classesWithSeatsPerCoach": 5,
    "classesWithPortalFare": 5,
    "classesNotOnPortal": [
     "نوم",
@@ -18,7 +18,8 @@
    "referenceRoutes": 2
   },
   "faresNote": "الأسعار هنا مرجعية على مسارين بس، لنفس يوم القراءة (2026-12-21)، ومصدرها ردّ الحجز الرسمي. سعر أي قطار على أي مسار بيبقى في صفوف train-*.json نفسها في startFrom (أقل سعر اتشاف للمسار والدرجة في اليوم ده، من غير الخدمات الإضافية).",
-  "seatsNote": "عدد المقاعد خاصية العربية مش القطار: نفس الدرجة ليها نفس التكوين على كل القطارات اللي بتشيلها. اتأكد من 3 مسارات مختلفة على الأقل قبل ما يتكتب."
+  "seatsNote": "عدد المقاعد خاصية العربية مش القطار: نفس الدرجة ليها نفس التكوين على كل القطارات اللي بتشيلها. اتأكد من 3 مسارات مختلفة على الأقل قبل ما يتكتب.",
+  "readAt2": "2026-12-21 (تحديث: مقاعد VIP والتالجو والنوم)"
  },
  "referenceRoutes": {
   "cairoAlexandria": {
@@ -96,14 +97,17 @@
    "code": "PRIMUM VIP",
    "ar": "PRI VIP",
    "en": "PRIMUM VIP",
-   "seatsPerCoach": null,
-   "seatsEvidence": null,
+   "seatsPerCoach": 47,
+   "seatsEvidence": "seats_count=47 في 10 عربات على 5 قطارات (2011 · 997 · 996 · 2010 · 905) من تكوين عربات الهيئة نفسه، وعربة واحدة على القطار 1091 بـ44 مقعد. القراءة 22 ديسمبر 2026 من واجهة الحجز الرسمية بصلاحية skip_places_information=true (بترجّع تكوين العربات من غير خرطة المقاعد).",
    "fares": {
     "cairoAlexandria": 300,
     "cairoAswan": 700
    },
    "fareKind": "official",
-   "note": "الاسم العربي اللي الهيئة نفسها بترجّعه هو «PRI VIP» (مش «درجة أولى VIP»). عدد المقاعد لسه مش متأكد: ردود قطارات الـVIP اللي فيها الدرجة دي اتقطعت قبل ما توصل لتكوين عربياتها، فبيتسيب فاضي لحد ما يتقرأ كامل."
+   "note": "الاسم العربي اللي الهيئة نفسها بترجّعه هو «PRI VIP». عدد المقاعد اتقرأ من تكوين عربيات الهيئة: 47 في العربية، و44 في العربية الوحيدة على القطار 1091.",
+   "seatsVariant": 44,
+   "coachRows": null,
+   "seatsSource": "https://obs.enr.gov.eg/api/v1/tickets/search?transfers=false&with_reservations=true&without_reservations=false&skip_places_information=true&searchMode=WEB&project=enr&departureDate=2026-12-22"
   }
  ],
  "trainTiers": [
@@ -136,9 +140,24 @@
     "أولى مكيفة": 1000,
     "ثانية مكيفة": 750
    },
-   "seatsPerCoach": null,
-   "seatsNote": "عدد مقاعد عربية تالجو مش مقروء من مصدر منشور؛ القطار 15 عربة (5 أولى + 8 ثانية + بوفيه + قوى) حسب دستور 24 ديسمبر 2022، وده مش عدد مقاعد. بيتسيب فاضي.",
-   "fareKind": "official"
+   "seatsPerCoach": {
+    "أولى مكيفة": 27,
+    "ثانية مكيفة": 42
+   },
+   "seatsNote": "دي أرقام عربيات تالجو الحقيقية، مش أرقام العربية المكيفة العادية (44/60) — عشان كده تالجو أغلى مع إنها نفس اسم الدرجة.",
+   "fareKind": "official",
+   "seatsVariants": {
+    "أولى مكيفة": 32,
+    "ثانية مكيفة": 44
+   },
+   "coachesPerTrain": {
+    "2023": 13,
+    "2025": 11,
+    "2027": 13,
+    "2031": 3
+   },
+   "seatsEvidence": "اتقرأ من تكوين عربيات الهيئة نفسها: القطارات 2023 · 2025 · 2027 (القاهرة–الإسكندرية) و2031 (أسوان–القاهرة). أولى التالجو 27 مقعد/عربية (وعربة واحدة بـ32 على 2023 و2027)، وثانية التالجو 42 مقعد/عربية (وفيه عربيات 44). القراءة 22 ديسمبر 2026.",
+   "seatsSource": "https://obs.enr.gov.eg/api/v1/tickets/search?transfers=false&with_reservations=true&without_reservations=false&skip_places_information=true&searchMode=WEB&project=enr&departureDate=2026-12-22"
   },
   {
    "type": "ثالثة مكيفة بحري",
@@ -156,14 +175,15 @@
    "en": "Sleeping cars",
    "operator": "أبيلا مصر (Abela) — بتشغّل عربيات النوم لحساب الهيئة",
    "seatsPerCoach": null,
-   "cabinsPerCar": 10,
+   "cabinsPerCar": null,
    "bedsPerCabin": 2,
-   "why": "قطارات النوم مش بتتباع على واجهة حجز الهيئة (obs.enr.gov.eg)، فمفيش لها صف واحد في train-*.json. عشان تدخل التطبيق محتاجة صفوف بمواعيدها ووقفاتها من مصدر أبيلا نفسه، مش من الهيئة.",
+   "why": "قطارات النوم ليها مشغّل مستقل (أبيلا) وموقع حجز مستقل. البيانات الكاملة (أسعار 2026 الرسمية + الجدول بكل محطة + لينك الحجز) في sleepingTrains.",
    "sources": {
-    "prices": "https://sleep.abelatrains.com/",
-    "cabins": "https://thearabposts.com/nile-valley-by-rail-a-timeless-egyptian-experience/ (13 عربة نوم، 10 كبائن مزدوجة في العربية — مصدر ثانوي، محتاج تأكيد من أبيلا)"
+    "prices": "https://sleep.abelatrains.com/files/train_price_list_and_statins_new2.pdf",
+    "timetable": "https://abelatrains.com/api/Station/GetTrain-schedule/?date=2026-12-21",
+    "booking": "https://www.abelatrains.com/"
    },
-   "status": "بره الداتا لحد ما مواعيدها ووقفاتها وأسعارها تتقرأ من أبيلا"
+   "status": "دخلت الداتا في sleepingTrains"
   },
   {
    "ar": "ثالثة عادية محسنة (تحيا مصر)",
@@ -171,6 +191,1305 @@
    "seatsPerCoach": null,
    "why": "551 قطار تحيا مصر موجودين في src/data/tahyaMisrTrains.js بمواعيدهم ووقفاتهم من جدول تشغيل الهيئة، بس السعر مكتوب «غير مؤكد» لأن الجدول مش بينشر تعريفة ومعظمهم مش بيتباع أونلاين.",
    "status": "القطارات موجودة؛ السعر لسه من غير مصدر"
+  }
+ ],
+ "sleepingTrains": {
+  "operator": "أبيلا مصر (Abela Trains Services Egypt) — بتشغّل عربات النوم لحساب الهيئة القومية لسكك حديد مصر",
+  "why": "قطارات النوم مش بتتباع على بوابة حجز الهيئة (obs.enr.gov.eg) — ليها مشغّل وموقع حجز مستقلين.",
+  "sources": {
+   "priceListPdf": "https://sleep.abelatrains.com/files/train_price_list_and_statins_new2.pdf",
+   "priceListPublished": "2026-10-12",
+   "priceListWhat": "قائمة أسعار 2026 الرسمية من موقع أبيلا نفسه: ثلاث فئات مسافرين × عربيات عادية/إيليت × داخل/خارج المواسم.",
+   "timetableApi": "https://abelatrains.com/api/Station/GetTrain-schedule/?date=2026-12-21",
+   "timetableWhat": "نفس الجدول اللي موقع الحجز بيرسمه، بيرجّع كل قطار وكل محطة بوقتها.",
+   "timetableSummerApi": "https://abelatrains.com/api/Station/GetTrain-schedule/?date=2026-07-15",
+   "bookingLinkRemoved": "https://www.abelatrains.com/ — اتشال من الداتا: واجهة البحث فتحت بس مطلعتش ولا رحلة (البوابة رجّعت booking.search.noData من غير ما تبعت طلب رحلات أصلًا)، ومفيش لقطة تثبت إنها بتوصل لنتيجة. الحجز بالخط الساخن.",
+   "hotline": "16086",
+   "hotlineNote": "الحجز والاستعلام — رقم، مش لينك.",
+   "email": "info@abelatrains.com"
+  },
+  "priceBasis": "للفرد، شامل العشاء والفطار.",
+  "cabinCodes": {
+   "SGL": "كبينة فردي",
+   "DBL": "كبينة مزدوج — السعر للفرد",
+   "CHL": "تذكرة طفل"
+  },
+  "childPolicy": "من 4 إلى 9 سنوات.",
+  "prices": {
+   "egyptian": {
+    "currency": "EGP",
+    "offSeason": {
+     "regular": {
+      "cairoAswan": {
+       "SGL": 1950,
+       "DBL": 1300,
+       "CHL": 1200
+      },
+      "alexAswan": {
+       "SGL": 2550,
+       "DBL": 1700,
+       "CHL": 1600
+      }
+     },
+     "elite": {
+      "cairoAswan": {
+       "SGL": 2700,
+       "DBL": 1800,
+       "CHL": 1700
+      },
+      "alexAswan": {
+       "SGL": 3300,
+       "DBL": 2200,
+       "CHL": 2100
+      }
+     }
+    },
+    "peak": {
+     "regular": {
+      "cairoAswan": {
+       "SGL": 2175,
+       "DBL": 1450,
+       "CHL": 1450
+      },
+      "alexAswan": {
+       "SGL": 2775,
+       "DBL": 1850,
+       "CHL": 1850
+      }
+     },
+     "elite": {
+      "cairoAswan": {
+       "SGL": 3100,
+       "DBL": 2050,
+       "CHL": 2050
+      },
+      "alexAswan": {
+       "SGL": 3400,
+       "DBL": 2350,
+       "CHL": 2350
+      }
+     }
+    }
+   },
+   "arab": {
+    "currency": "EGP",
+    "offSeason": {
+     "regular": {
+      "cairoAswan": {
+       "SGL": 2850,
+       "DBL": 1900,
+       "CHL": 1800
+      },
+      "alexAswan": {
+       "SGL": 3300,
+       "DBL": 2200,
+       "CHL": 2100
+      }
+     },
+     "elite": {
+      "cairoAswan": {
+       "SGL": 3450,
+       "DBL": 2300,
+       "CHL": 2200
+      },
+      "alexAswan": {
+       "SGL": 3750,
+       "DBL": 2500,
+       "CHL": 2400
+      }
+     }
+    },
+    "peak": {
+     "regular": {
+      "cairoAswan": {
+       "SGL": 3000,
+       "DBL": 2000,
+       "CHL": 2000
+      },
+      "alexAswan": {
+       "SGL": 3300,
+       "DBL": 2200,
+       "CHL": 2200
+      }
+     },
+     "elite": {
+      "cairoAswan": {
+       "SGL": 3750,
+       "DBL": 2500,
+       "CHL": 2500
+      },
+      "alexAswan": {
+       "SGL": 4050,
+       "DBL": 2700,
+       "CHL": 2700
+      }
+     }
+    }
+   },
+   "foreign": {
+    "currency": "USD",
+    "offSeason": {
+     "regular": {
+      "cairoAswan": {
+       "SGL": 150,
+       "DBL": 110,
+       "CHL": 105
+      },
+      "alexAswan": {
+       "SGL": 160,
+       "DBL": 120,
+       "CHL": 110
+      }
+     },
+     "elite": {
+      "cairoAswan": {
+       "SGL": 170,
+       "DBL": 125,
+       "CHL": 120
+      },
+      "alexAswan": {
+       "SGL": 200,
+       "DBL": 135,
+       "CHL": 130
+      }
+     }
+    },
+    "peak": {
+     "regular": {
+      "cairoAswan": {
+       "SGL": 165,
+       "DBL": 125,
+       "CHL": 125
+      },
+      "alexAswan": {
+       "SGL": 175,
+       "DBL": 135,
+       "CHL": 135
+      }
+     },
+     "elite": {
+      "cairoAswan": {
+       "SGL": 185,
+       "DBL": 135,
+       "CHL": 135
+      },
+      "alexAswan": {
+       "SGL": 210,
+       "DBL": 150,
+       "CHL": 150
+      }
+     }
+    }
+   }
+  },
+  "peakSeasons": {
+   "egyptianAndArab": [
+    {
+     "name": "نصف العام الدراسي",
+     "from": "2026-01-22",
+     "to": "2026-02-06"
+    },
+    {
+     "name": "عيد الفطر",
+     "from": "2026-03-12",
+     "to": "2026-03-30"
+    },
+    {
+     "name": "عيد الأضحى",
+     "from": "2026-05-19",
+     "to": "2026-06-07"
+    },
+    {
+     "name": "الموسم الصيفي",
+     "from": "2026-07-01",
+     "to": "2026-08-31"
+    },
+    {
+     "name": "الكريسماس",
+     "from": "2026-12-10",
+     "to": "2026-12-31"
+    }
+   ],
+   "foreign": [
+    {
+     "name": "تعامد الشمس 1",
+     "from": "2026-02-20",
+     "to": "2026-02-28"
+    },
+    {
+     "name": "تعامد الشمس 2",
+     "from": "2026-10-20",
+     "to": "2026-10-31"
+    },
+    {
+     "name": "الكريسماس",
+     "from": "2026-12-10",
+     "to": "2026-12-31"
+    }
+   ]
+  },
+  "todaySeason": "21 ديسمبر 2026 داخل موسم الكريسماس (10–31 ديسمبر) — الأسعار السارية هي أسعار الذروة.",
+  "coachClassesOnBookingSite": {
+   "1": "سرير عادي (Bed Standard)",
+   "6": "سرير إيليت (Bed Elite)",
+   "4": "مقاعد",
+   "5": "TOP VIP",
+   "7": "ديوان"
+  },
+  "trains": [
+   {
+    "trainNumber": "1072",
+    "fromAr": "صعيد مصر",
+    "toAr": "اسوان",
+    "fromEn": "Upper Egypt",
+    "toEn": "Aswan",
+    "stops": [
+     {
+      "stationAr": "صعيد مصر",
+      "stationEn": "Upper Egypt",
+      "time": "22:20"
+     },
+     {
+      "stationAr": "اسيوط",
+      "stationEn": "Asyut",
+      "time": "03:30"
+     },
+     {
+      "stationAr": "سوهاج",
+      "stationEn": "Sohag",
+      "time": "05:00"
+     },
+     {
+      "stationAr": "قنا",
+      "stationEn": "Qena",
+      "time": "07:00"
+     },
+     {
+      "stationAr": "الاقصر",
+      "stationEn": "Luxor",
+      "time": "08:10"
+     },
+     {
+      "stationAr": "اسوان",
+      "stationEn": "Aswan",
+      "time": "11:15"
+     }
+    ]
+   },
+   {
+    "trainNumber": "1084",
+    "fromAr": "صعيد مصر",
+    "toAr": "اسوان",
+    "fromEn": "Upper Egypt",
+    "toEn": "Aswan",
+    "stops": [
+     {
+      "stationAr": "صعيد مصر",
+      "stationEn": "Upper Egypt",
+      "time": "20:35"
+     },
+     {
+      "stationAr": "الجيزه",
+      "stationEn": "Giza",
+      "time": "21:00"
+     },
+     {
+      "stationAr": "اسيوط",
+      "stationEn": "Asyut",
+      "time": "01:50"
+     },
+     {
+      "stationAr": "قنا",
+      "stationEn": "Qena",
+      "time": "05:15"
+     },
+     {
+      "stationAr": "الاقصر",
+      "stationEn": "Luxor",
+      "time": "06:50"
+     },
+     {
+      "stationAr": "ادفو",
+      "stationEn": "Edfu",
+      "time": "08:23"
+     },
+     {
+      "stationAr": "اسوان",
+      "stationEn": "Aswan",
+      "time": "09:55"
+     }
+    ]
+   },
+   {
+    "trainNumber": "1085",
+    "fromAr": "اسوان",
+    "toAr": "صعيد مصر",
+    "fromEn": "Aswan",
+    "toEn": "Upper Egypt",
+    "stops": [
+     {
+      "stationAr": "اسوان",
+      "stationEn": "Aswan",
+      "time": "19:00"
+     },
+     {
+      "stationAr": "ادفو",
+      "stationEn": "Edfu",
+      "time": "20:26"
+     },
+     {
+      "stationAr": "الاقصر",
+      "stationEn": "Luxor",
+      "time": "22:05"
+     },
+     {
+      "stationAr": "قنا",
+      "stationEn": "Qena",
+      "time": "23:06"
+     },
+     {
+      "stationAr": "اسيوط",
+      "stationEn": "Asyut",
+      "time": "02:30"
+     },
+     {
+      "stationAr": "الجيزه",
+      "stationEn": "Giza",
+      "time": "07:10"
+     },
+     {
+      "stationAr": "صعيد مصر",
+      "stationEn": "Upper Egypt",
+      "time": "07:30"
+     }
+    ]
+   },
+   {
+    "trainNumber": "1086",
+    "fromAr": "صعيد مصر",
+    "toAr": "اسوان",
+    "fromEn": "Upper Egypt",
+    "toEn": "Aswan",
+    "stops": [
+     {
+      "stationAr": "صعيد مصر",
+      "stationEn": "Upper Egypt",
+      "time": "19:20"
+     },
+     {
+      "stationAr": "الجيزه",
+      "stationEn": "Giza",
+      "time": "20:00"
+     },
+     {
+      "stationAr": "اسيوط",
+      "stationEn": "Asyut",
+      "time": "00:55"
+     },
+     {
+      "stationAr": "سوهاج",
+      "stationEn": "Sohag",
+      "time": "02:20"
+     },
+     {
+      "stationAr": "جرجا",
+      "stationEn": "Girga",
+      "time": "02:50"
+     },
+     {
+      "stationAr": "نجع حمادي",
+      "stationEn": "Nag Hammadi",
+      "time": "03:45"
+     },
+     {
+      "stationAr": "قنا",
+      "stationEn": "Qena",
+      "time": "04:35"
+     },
+     {
+      "stationAr": "الاقصر",
+      "stationEn": "Luxor",
+      "time": "05:35"
+     },
+     {
+      "stationAr": "اسنا",
+      "stationEn": "Isna",
+      "time": "06:15"
+     },
+     {
+      "stationAr": "ادفو",
+      "stationEn": "Edfu",
+      "time": "07:05"
+     },
+     {
+      "stationAr": "كلابشه",
+      "stationEn": "Kalabsha",
+      "time": "07:40"
+     },
+     {
+      "stationAr": "كوم امبو",
+      "stationEn": "Kom Ombo",
+      "time": "08:00"
+     },
+     {
+      "stationAr": "اسوان",
+      "stationEn": "Aswan",
+      "time": "08:35"
+     }
+    ]
+   },
+   {
+    "trainNumber": "1087",
+    "fromAr": "اسوان",
+    "toAr": "صعيد مصر",
+    "fromEn": "Aswan",
+    "toEn": "Upper Egypt",
+    "stops": [
+     {
+      "stationAr": "اسوان",
+      "stationEn": "Aswan",
+      "time": "20:15"
+     },
+     {
+      "stationAr": "كوم امبو",
+      "stationEn": "Kom Ombo",
+      "time": "20:50"
+     },
+     {
+      "stationAr": "كلابشه",
+      "stationEn": "Kalabsha",
+      "time": "21:05"
+     },
+     {
+      "stationAr": "ادفو",
+      "stationEn": "Edfu",
+      "time": "21:40"
+     },
+     {
+      "stationAr": "اسنا",
+      "stationEn": "Isna",
+      "time": "22:30"
+     },
+     {
+      "stationAr": "الاقصر",
+      "stationEn": "Luxor",
+      "time": "23:15"
+     },
+     {
+      "stationAr": "قنا",
+      "stationEn": "Qena",
+      "time": "00:20"
+     },
+     {
+      "stationAr": "نجع حمادي",
+      "stationEn": "Nag Hammadi",
+      "time": "01:10"
+     },
+     {
+      "stationAr": "جرجا",
+      "stationEn": "Girga",
+      "time": "02:00"
+     },
+     {
+      "stationAr": "سوهاج",
+      "stationEn": "Sohag",
+      "time": "02:30"
+     },
+     {
+      "stationAr": "اسيوط",
+      "stationEn": "Asyut",
+      "time": "03:55"
+     },
+     {
+      "stationAr": "الجيزه",
+      "stationEn": "Giza",
+      "time": "09:10"
+     },
+     {
+      "stationAr": "صعيد مصر",
+      "stationEn": "Upper Egypt",
+      "time": "09:40"
+     }
+    ]
+   },
+   {
+    "trainNumber": "1088",
+    "fromAr": "الاسكندريه",
+    "toAr": "اسوان",
+    "fromEn": "Alexandria",
+    "toEn": "Aswan",
+    "stops": [
+     {
+      "stationAr": "الاسكندريه",
+      "stationEn": "Alexandria",
+      "time": "19:20"
+     },
+     {
+      "stationAr": "سيدى جابر",
+      "stationEn": "Sidi Gaber",
+      "time": "19:33"
+     },
+     {
+      "stationAr": "صعيد مصر",
+      "stationEn": "Upper Egypt",
+      "time": "22:20"
+     },
+     {
+      "stationAr": "الجيزه",
+      "stationEn": "Giza",
+      "time": "22:50"
+     },
+     {
+      "stationAr": "اسيوط",
+      "stationEn": "Asyut",
+      "time": "04:05"
+     },
+     {
+      "stationAr": "سوهاج",
+      "stationEn": "Sohag",
+      "time": "05:50"
+     },
+     {
+      "stationAr": "قنا",
+      "stationEn": "Qena",
+      "time": "07:55"
+     },
+     {
+      "stationAr": "الاقصر",
+      "stationEn": "Luxor",
+      "time": "09:00"
+     },
+     {
+      "stationAr": "ادفو",
+      "stationEn": "Edfu",
+      "time": "10:30"
+     },
+     {
+      "stationAr": "كوم امبو",
+      "stationEn": "Kom Ombo",
+      "time": "11:19"
+     },
+     {
+      "stationAr": "اسوان",
+      "stationEn": "Aswan",
+      "time": "12:00"
+     }
+    ]
+   },
+   {
+    "trainNumber": "1089",
+    "fromAr": "اسوان",
+    "toAr": "الاسكندريه",
+    "fromEn": "Aswan",
+    "toEn": "Alexandria",
+    "stops": [
+     {
+      "stationAr": "اسوان",
+      "stationEn": "Aswan",
+      "time": "19:40"
+     },
+     {
+      "stationAr": "كوم امبو",
+      "stationEn": "Kom Ombo",
+      "time": "20:21"
+     },
+     {
+      "stationAr": "ادفو",
+      "stationEn": "Edfu",
+      "time": "21:08"
+     },
+     {
+      "stationAr": "الاقصر",
+      "stationEn": "Luxor",
+      "time": "22:45"
+     },
+     {
+      "stationAr": "قنا",
+      "stationEn": "Qena",
+      "time": "23:40"
+     },
+     {
+      "stationAr": "سوهاج",
+      "stationEn": "Sohag",
+      "time": "01:50"
+     },
+     {
+      "stationAr": "اسيوط",
+      "stationEn": "Asyut",
+      "time": "03:15"
+     },
+     {
+      "stationAr": "الجيزه",
+      "stationEn": "Giza",
+      "time": "08:10"
+     },
+     {
+      "stationAr": "صعيد مصر",
+      "stationEn": "Upper Egypt",
+      "time": "08:40"
+     },
+     {
+      "stationAr": "سيدى جابر",
+      "stationEn": "Sidi Gaber",
+      "time": "11:13"
+     },
+     {
+      "stationAr": "الاسكندريه",
+      "stationEn": "Alexandria",
+      "time": "11:20"
+     }
+    ]
+   },
+   {
+    "trainNumber": "1091",
+    "fromAr": "اسوان",
+    "toAr": "القاهره",
+    "fromEn": "Aswan",
+    "toEn": "Cairo",
+    "stops": [
+     {
+      "stationAr": "اسوان",
+      "stationEn": "Aswan",
+      "time": "16:50"
+     },
+     {
+      "stationAr": "كوم امبو",
+      "stationEn": "Kom Ombo",
+      "time": "17:34"
+     },
+     {
+      "stationAr": "ادفو",
+      "stationEn": "Edfu",
+      "time": "18:26"
+     },
+     {
+      "stationAr": "الاقصر",
+      "stationEn": "Luxor",
+      "time": "20:00"
+     },
+     {
+      "stationAr": "قنا",
+      "stationEn": "Qena",
+      "time": "20:50"
+     },
+     {
+      "stationAr": "سوهاج",
+      "stationEn": "Sohag",
+      "time": "22:45"
+     },
+     {
+      "stationAr": "اسيوط",
+      "stationEn": "Asyut",
+      "time": "00:05"
+     },
+     {
+      "stationAr": "الجيزه",
+      "stationEn": "Giza",
+      "time": "04:25"
+     },
+     {
+      "stationAr": "صعيد مصر",
+      "stationEn": "Upper Egypt",
+      "time": "04:37"
+     },
+     {
+      "stationAr": "القاهره",
+      "stationEn": "Cairo",
+      "time": "04:50"
+     }
+    ]
+   },
+   {
+    "trainNumber": "1092",
+    "fromAr": "القاهره",
+    "toAr": "اسوان",
+    "fromEn": "Cairo",
+    "toEn": "Aswan",
+    "stops": [
+     {
+      "stationAr": "القاهره",
+      "stationEn": "Cairo",
+      "time": "22:40"
+     },
+     {
+      "stationAr": "صعيد مصر",
+      "stationEn": "Upper Egypt",
+      "time": "22:56"
+     },
+     {
+      "stationAr": "الجيزه",
+      "stationEn": "Giza",
+      "time": "23:10"
+     },
+     {
+      "stationAr": "اسيوط",
+      "stationEn": "Asyut",
+      "time": "03:45"
+     },
+     {
+      "stationAr": "الاقصر",
+      "stationEn": "Luxor",
+      "time": "07:30"
+     },
+     {
+      "stationAr": "اسوان",
+      "stationEn": "Aswan",
+      "time": "10:10"
+     }
+    ]
+   },
+   {
+    "trainNumber": "1093",
+    "fromAr": "الاقصر",
+    "toAr": "صعيد مصر",
+    "fromEn": "Luxor",
+    "toEn": "Upper Egypt",
+    "stops": [
+     {
+      "stationAr": "الاقصر",
+      "stationEn": "Luxor",
+      "time": "21:30"
+     },
+     {
+      "stationAr": "اسيوط",
+      "stationEn": "Asyut",
+      "time": "01:30"
+     },
+     {
+      "stationAr": "الجيزه",
+      "stationEn": "Giza",
+      "time": "05:50"
+     },
+     {
+      "stationAr": "صعيد مصر",
+      "stationEn": "Upper Egypt",
+      "time": "06:00"
+     }
+    ]
+   },
+   {
+    "trainNumber": "82",
+    "fromAr": "صعيد مصر",
+    "toAr": "اسوان",
+    "fromEn": "Upper Egypt",
+    "toEn": "Aswan",
+    "stops": [
+     {
+      "stationAr": "صعيد مصر",
+      "stationEn": "Upper Egypt",
+      "time": "21:10"
+     },
+     {
+      "stationAr": "الجيزه",
+      "stationEn": "Giza",
+      "time": "21:40"
+     },
+     {
+      "stationAr": "اسيوط",
+      "stationEn": "Asyut",
+      "time": "02:30"
+     },
+     {
+      "stationAr": "سوهاج",
+      "stationEn": "Sohag",
+      "time": "04:05"
+     },
+     {
+      "stationAr": "جرجا",
+      "stationEn": "Girga",
+      "time": "04:35"
+     },
+     {
+      "stationAr": "نجع حمادي",
+      "stationEn": "Nag Hammadi",
+      "time": "05:40"
+     },
+     {
+      "stationAr": "قنا",
+      "stationEn": "Qena",
+      "time": "06:40"
+     },
+     {
+      "stationAr": "الاقصر",
+      "stationEn": "Luxor",
+      "time": "07:50"
+     },
+     {
+      "stationAr": "اسنا",
+      "stationEn": "Isna",
+      "time": "08:35"
+     },
+     {
+      "stationAr": "ادفو",
+      "stationEn": "Edfu",
+      "time": "09:30"
+     },
+     {
+      "stationAr": "كلابشه",
+      "stationEn": "Kalabsha",
+      "time": "10:10"
+     },
+     {
+      "stationAr": "كوم امبو",
+      "stationEn": "Kom Ombo",
+      "time": "10:30"
+     },
+     {
+      "stationAr": "اسوان",
+      "stationEn": "Aswan",
+      "time": "11:10"
+     }
+    ]
+   },
+   {
+    "trainNumber": "83",
+    "fromAr": "اسوان",
+    "toAr": "صعيد مصر",
+    "fromEn": "Aswan",
+    "toEn": "Upper Egypt",
+    "stops": [
+     {
+      "stationAr": "اسوان",
+      "stationEn": "Aswan",
+      "time": "16:20"
+     },
+     {
+      "stationAr": "كوم امبو",
+      "stationEn": "Kom Ombo",
+      "time": "17:05"
+     },
+     {
+      "stationAr": "كلابشه",
+      "stationEn": "Kalabsha",
+      "time": "17:20"
+     },
+     {
+      "stationAr": "ادفو",
+      "stationEn": "Edfu",
+      "time": "18:00"
+     },
+     {
+      "stationAr": "اسنا",
+      "stationEn": "Isna",
+      "time": "18:50"
+     },
+     {
+      "stationAr": "الاقصر",
+      "stationEn": "Luxor",
+      "time": "19:45"
+     },
+     {
+      "stationAr": "قنا",
+      "stationEn": "Qena",
+      "time": "20:40"
+     },
+     {
+      "stationAr": "نجع حمادي",
+      "stationEn": "Nag Hammadi",
+      "time": "21:35"
+     },
+     {
+      "stationAr": "جرجا",
+      "stationEn": "Girga",
+      "time": "22:20"
+     },
+     {
+      "stationAr": "سوهاج",
+      "stationEn": "Sohag",
+      "time": "22:55"
+     },
+     {
+      "stationAr": "اسيوط",
+      "stationEn": "Asyut",
+      "time": "00:20"
+     },
+     {
+      "stationAr": "الجيزه",
+      "stationEn": "Giza",
+      "time": "05:10"
+     },
+     {
+      "stationAr": "صعيد مصر",
+      "stationEn": "Upper Egypt",
+      "time": "05:30"
+     }
+    ]
+   },
+   {
+    "trainNumber": "84",
+    "fromAr": "صعيد مصر",
+    "toAr": "اسوان",
+    "fromEn": "Upper Egypt",
+    "toEn": "Aswan",
+    "stops": [
+     {
+      "stationAr": "صعيد مصر",
+      "stationEn": "Upper Egypt",
+      "time": "19:20"
+     },
+     {
+      "stationAr": "الجيزه",
+      "stationEn": "Giza",
+      "time": "19:50"
+     },
+     {
+      "stationAr": "اسيوط",
+      "stationEn": "Asyut",
+      "time": "00:45"
+     },
+     {
+      "stationAr": "قنا",
+      "stationEn": "Qena",
+      "time": "04:10"
+     },
+     {
+      "stationAr": "الاقصر",
+      "stationEn": "Luxor",
+      "time": "05:15"
+     },
+     {
+      "stationAr": "ادفو",
+      "stationEn": "Edfu",
+      "time": "06:50"
+     },
+     {
+      "stationAr": "اسوان",
+      "stationEn": "Aswan",
+      "time": "08:15"
+     }
+    ]
+   },
+   {
+    "trainNumber": "85",
+    "fromAr": "اسوان",
+    "toAr": "صعيد مصر",
+    "fromEn": "Aswan",
+    "toEn": "Upper Egypt",
+    "stops": [
+     {
+      "stationAr": "اسوان",
+      "stationEn": "Aswan",
+      "time": "20:20"
+     },
+     {
+      "stationAr": "ادفو",
+      "stationEn": "Edfu",
+      "time": "21:48"
+     },
+     {
+      "stationAr": "الاقصر",
+      "stationEn": "Luxor",
+      "time": "23:30"
+     },
+     {
+      "stationAr": "قنا",
+      "stationEn": "Qena",
+      "time": "00:30"
+     },
+     {
+      "stationAr": "اسيوط",
+      "stationEn": "Asyut",
+      "time": "04:10"
+     },
+     {
+      "stationAr": "الجيزه",
+      "stationEn": "Giza",
+      "time": "09:10"
+     },
+     {
+      "stationAr": "صعيد مصر",
+      "stationEn": "Upper Egypt",
+      "time": "09:30"
+     }
+    ]
+   },
+   {
+    "trainNumber": "86",
+    "fromAr": "صعيد مصر",
+    "toAr": "اسوان",
+    "fromEn": "Upper Egypt",
+    "toEn": "Aswan",
+    "stops": [
+     {
+      "stationAr": "صعيد مصر",
+      "stationEn": "Upper Egypt",
+      "time": "19:45"
+     },
+     {
+      "stationAr": "الجيزه",
+      "stationEn": "Giza",
+      "time": "20:15"
+     },
+     {
+      "stationAr": "اسيوط",
+      "stationEn": "Asyut",
+      "time": "01:05"
+     },
+     {
+      "stationAr": "سوهاج",
+      "stationEn": "Sohag",
+      "time": "02:40"
+     },
+     {
+      "stationAr": "نجع حمادي",
+      "stationEn": "Nag Hammadi",
+      "time": "04:00"
+     },
+     {
+      "stationAr": "قنا",
+      "stationEn": "Qena",
+      "time": "04:55"
+     },
+     {
+      "stationAr": "قوص",
+      "stationEn": "Qus",
+      "time": "05:30"
+     },
+     {
+      "stationAr": "الاقصر",
+      "stationEn": "Luxor",
+      "time": "06:10"
+     },
+     {
+      "stationAr": "اسنا",
+      "stationEn": "Isna",
+      "time": "06:50"
+     },
+     {
+      "stationAr": "ادفو",
+      "stationEn": "Edfu",
+      "time": "07:40"
+     },
+     {
+      "stationAr": "كلابشه",
+      "stationEn": "Kalabsha",
+      "time": "08:20"
+     },
+     {
+      "stationAr": "كوم امبو",
+      "stationEn": "Kom Ombo",
+      "time": "08:40"
+     },
+     {
+      "stationAr": "دراو",
+      "stationEn": "Daraw",
+      "time": "08:55"
+     },
+     {
+      "stationAr": "اسوان",
+      "stationEn": "Aswan",
+      "time": "09:25"
+     }
+    ]
+   },
+   {
+    "trainNumber": "87",
+    "fromAr": "اسوان",
+    "toAr": "صعيد مصر",
+    "fromEn": "Aswan",
+    "toEn": "Upper Egypt",
+    "stops": [
+     {
+      "stationAr": "اسوان",
+      "stationEn": "Aswan",
+      "time": "17:15"
+     },
+     {
+      "stationAr": "دراو",
+      "stationEn": "Daraw",
+      "time": "17:40"
+     },
+     {
+      "stationAr": "كوم امبو",
+      "stationEn": "Kom Ombo",
+      "time": "18:00"
+     },
+     {
+      "stationAr": "كلابشه",
+      "stationEn": "Kalabsha",
+      "time": "18:15"
+     },
+     {
+      "stationAr": "ادفو",
+      "stationEn": "Edfu",
+      "time": "18:55"
+     },
+     {
+      "stationAr": "اسنا",
+      "stationEn": "Isna",
+      "time": "19:40"
+     },
+     {
+      "stationAr": "الاقصر",
+      "stationEn": "Luxor",
+      "time": "20:35"
+     },
+     {
+      "stationAr": "قوص",
+      "stationEn": "Qus",
+      "time": "21:00"
+     },
+     {
+      "stationAr": "قنا",
+      "stationEn": "Qena",
+      "time": "21:35"
+     },
+     {
+      "stationAr": "نجع حمادي",
+      "stationEn": "Nag Hammadi",
+      "time": "22:25"
+     },
+     {
+      "stationAr": "سوهاج",
+      "stationEn": "Sohag",
+      "time": "23:50"
+     },
+     {
+      "stationAr": "اسيوط",
+      "stationEn": "Asyut",
+      "time": "01:15"
+     },
+     {
+      "stationAr": "الجيزه",
+      "stationEn": "Giza",
+      "time": "06:05"
+     },
+     {
+      "stationAr": "صعيد مصر",
+      "stationEn": "Upper Egypt",
+      "time": "06:25"
+     }
+    ]
+   }
+  ],
+  "seasonalTrains": [
+   {
+    "trainNumber": "773",
+    "fromAr": "القاهره",
+    "toAr": "مرسي مطروح",
+    "fromEn": "Cairo",
+    "toEn": "Marsa Matrouh",
+    "stops": [
+     {
+      "stationAr": "القاهره",
+      "stationEn": "Cairo",
+      "time": "22:05"
+     },
+     {
+      "stationAr": "طنطا",
+      "stationEn": "Tanta",
+      "time": "23:19"
+     },
+     {
+      "stationAr": "محرم بيك",
+      "stationEn": "Moharam Bek",
+      "time": "01:08"
+     },
+     {
+      "stationAr": "مطار برج العرب",
+      "stationEn": "Burj Al Arab Airport",
+      "time": "02:00"
+     },
+     {
+      "stationAr": "الحمام",
+      "stationEn": "El Hamam",
+      "time": "02:37"
+     },
+     {
+      "stationAr": "العلمين",
+      "stationEn": "El Alamein",
+      "time": "03:17"
+     },
+     {
+      "stationAr": "الضبعه",
+      "stationEn": "El Dabaa",
+      "time": "04:00"
+     },
+     {
+      "stationAr": "مرسي مطروح",
+      "stationEn": "Marsa Matrouh",
+      "time": "05:40"
+     }
+    ],
+    "seasonal": "صيفي — ظاهر في جدول 15 يوليو 2026 ومش في جدول 21 ديسمبر"
+   },
+   {
+    "trainNumber": "774",
+    "fromAr": "مرسي مطروح",
+    "toAr": "القاهره",
+    "fromEn": "Marsa Matrouh",
+    "toEn": "Cairo",
+    "stops": [
+     {
+      "stationAr": "مرسي مطروح",
+      "stationEn": "Marsa Matrouh",
+      "time": "22:20"
+     },
+     {
+      "stationAr": "الضبعه",
+      "stationEn": "El Dabaa",
+      "time": "00:04"
+     },
+     {
+      "stationAr": "العلمين",
+      "stationEn": "El Alamein",
+      "time": "00:50"
+     },
+     {
+      "stationAr": "الحمام",
+      "stationEn": "El Hamam",
+      "time": "01:26"
+     },
+     {
+      "stationAr": "محرم بيك",
+      "stationEn": "Moharam Bek",
+      "time": "02:50"
+     },
+     {
+      "stationAr": "طنطا",
+      "stationEn": "Tanta",
+      "time": "04:27"
+     },
+     {
+      "stationAr": "القاهره",
+      "stationEn": "Cairo",
+      "time": "05:35"
+     }
+    ],
+    "seasonal": "صيفي — ظاهر في جدول 15 يوليو 2026 ومش في جدول 21 ديسمبر"
+   }
+  ],
+  "notFound": [
+   {
+    "field": "cabinsPerCar",
+    "what": "عدد الكبائن في عربة النوم",
+    "tried": [
+     "قائمة الأسعار الرسمية PDF (4 صفحات) — مفيش عدد كبائن",
+     "موقع الحجز: واجهة البحث اترسمت فاضية في المتصفح، وendpoint الرحلات api/trip/AvalibleTripNew رجّع [] لكل الدرجات والتواريخ اللي جربتها",
+     "بحث رسمي (enr.gov.eg) — مفيش صفحة مواصفات لعربات النوم",
+     "موقع أبيلا وصفحة الميديا — مواصفات عامة بدون عدد"
+    ],
+    "decision": "سايبها فاضية. الرقم الشائع (10 كبائن مزدوجة) مصدره مش رسمي، ومش هينزل من غير مصدر."
+   }
+  ]
+ },
+ "notFound": [
+  {
+   "field": "تحيا مصر (ثالثة عادية محسنة) — السعر",
+   "tried": [
+    "جدول تشغيل الهيئة الرسمي (مفيش تعريفة)",
+    "بوابة الحجز (القطارات مش معروضة للبيع أونلاين)"
+   ],
+   "decision": "السعر فاضي — مفيش تعريفة منشورة."
+  },
+  {
+   "field": "عربات النوم — عدد الكبائن في العربية",
+   "tried": [
+    "قائمة أسعار أبيلا PDF",
+    "API الحجز (رحلات)",
+    "enr.gov.eg"
+   ],
+   "decision": "فاضي — مفيش مصدر رسمي منشور."
   }
  ]
 }
