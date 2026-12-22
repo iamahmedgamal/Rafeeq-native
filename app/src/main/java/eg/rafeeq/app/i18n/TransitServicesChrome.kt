@@ -32,6 +32,7 @@ object TransitServicesChrome {
         "مفيش قطارات" to "No trains",
         "في الجدول بس — مفيش رد حجز بسعر أو مقاعد." to "Timetable only — no booking reply with a fare or seats.",
         "احجز أونلاين" to "Book online",
+        "احجز أونلاين ↗" to "Book online ↗",
         "+1 يوم" to "+1 day",
         "راجع من {to} لـ{from}؟" to "Coming back from {to} to {from}?",
         "شوف رحلات العودة" to "See return trips",

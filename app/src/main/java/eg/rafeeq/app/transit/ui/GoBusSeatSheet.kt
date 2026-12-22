@@ -264,7 +264,7 @@ fun GoBusSeatSheet(
                         text = if (chosenSeats.isEmpty()) {
                             TransitServicesChrome.tr("اختار كرسي الأول")
                         } else {
-                            TransitServicesChrome.tr("كمّل الحجز عند جو باص")
+                            TransitServicesChrome.tr("احجز أونلاين ↗")
                         },
                         enabled = chosenSeats.isNotEmpty(),
                         modifier = Modifier.fillMaxWidth(),

@@ -645,7 +645,7 @@ fun DesignTrainCard(
                                 modifier = Modifier.size(15.dp),
                             )
                             Text(
-                                TransitServicesChrome.tr("احجز أونلاين"),
+                                TransitServicesChrome.tr("احجز أونلاين ↗"),
                                 fontSize = 12.sp, lineHeight = RafeeqType.lineHeight(12.sp), fontWeight = FontWeight.Bold,
                                 color = p.brandText, maxLines = 1,
                             )

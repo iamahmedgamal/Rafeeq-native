@@ -1396,7 +1396,7 @@ private fun UnifiedDepartureCard(
             when (booking.kind) {
                 UnifiedBooking.Kind.BOOK -> {
                     RfButton(
-                        text = unifiedTr("احجز رسميًا ↗"),
+                        text = unifiedTr("احجز أونلاين ↗"),
                         onClick = {
                             openBooking()
                         },

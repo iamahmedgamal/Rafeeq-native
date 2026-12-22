@@ -808,7 +808,7 @@ private fun BusOperatorGroupSection(
                                     TransitServicesChrome.tr("مفيش رحلات للخط ده في اليوم ده حسب الشركة — ده مش معناه إن الخط موقوف."),
                                 )
                                 RfButtonSecondary(
-                                    text = TransitServicesChrome.tr("احجز من موقع الشركة ↗"),
+                                    text = TransitServicesChrome.tr("احجز أونلاين ↗"),
                                     onClick = { uri.openUri(state.bookUrl) },
                                     modifier = Modifier.fillMaxWidth(),
                                 )
@@ -877,7 +877,7 @@ private fun BusOperatorGroupSection(
                             RfButtonSecondary(text = TransitServicesChrome.tr("جرّب تاني"), onClick = { vm.loadBoard() })
                             if (state.bookUrl.isNotEmpty()) {
                                 RfButtonSecondary(
-                                    text = TransitServicesChrome.tr("احجز من موقع الشركة ↗"),
+                                    text = TransitServicesChrome.tr("احجز أونلاين ↗"),
                                     onClick = { uri.openUri(state.bookUrl) },
                                 )
                             }
@@ -1038,9 +1038,9 @@ private fun LiveBusTripCard(trip: BusTrip, bookUrl: String, companyNameAr: Strin
                 verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
             ) {
                 if (trip.bookable && !isSnapshot) {
-                    RfButton(text = TransitServicesChrome.tr("احجز رسميًا ↗"), onClick = { uri.openUri(bookUrl) })
+                    RfButton(text = TransitServicesChrome.tr("احجز أونلاين ↗"), onClick = { uri.openUri(bookUrl) })
                 } else if (isSnapshot) {
-                    RfButtonSecondary(text = TransitServicesChrome.tr("موقع الشركة ↗"), onClick = { uri.openUri(bookUrl) })
+                    RfButtonSecondary(text = TransitServicesChrome.tr("احجز أونلاين ↗"), onClick = { uri.openUri(bookUrl) })
                 }
                 if (trip.operator == BusOperatorIds.GOBUS && trip.tripDataId != null) {
                     RfButtonSecondary(

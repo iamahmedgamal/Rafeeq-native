@@ -227,7 +227,7 @@ internal fun UnifiedDepartures(from: String, to: String, after: Int?) {
                         }
                     }
                     Muted(label("وقت القراءة") + " · " + row.readAt.replace('T', ' '))
-                    if (row.link.startsWith("https://")) SmallButton(label("موقع الشركة والحجز"), onClick = {
+                    if (row.link.startsWith("https://")) SmallButton(label("احجز أونلاين ↗"), onClick = {
                         runCatching { uri.openUri(row.link) }.onFailure {
                             android.widget.Toast.makeText(ctx, label("تعذر فتح الرابط"), android.widget.Toast.LENGTH_SHORT).show()
                         }
