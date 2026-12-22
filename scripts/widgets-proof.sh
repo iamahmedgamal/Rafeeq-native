@@ -3492,6 +3492,12 @@ bottom_phase() {
   fabcheck 'اسأل رفيق' >/dev/null 2>&1 || true
   sleep 4; dump
   raw_shot 101-assistant-header-13
+  # ٩) نفس الرئيسية عند ١٫٣× بس كانفس أطول ٦٠px (main, 22 Dec): لو القص راح، الهارنس هو اللي بيقص
+  # مش التطبيق. بنغيّر ارتفاع الـwm مؤقتًا وبعدين نرجّعه زي ما كان.
+  adb shell wm size 1170x2592 >/dev/null 2>&1; sleep 3
+  restart_home; sleep 4; clear_overlays || true; sleep 2; scroll_to_end 16; sleep 2
+  raw_shot 95c-home-end-13-tall
+  adb shell wm size 1170x2532 >/dev/null 2>&1; sleep 2
   adb shell settings put system font_scale 1.0 >/dev/null 2>&1
   log "bottom_phase: done"
 }
