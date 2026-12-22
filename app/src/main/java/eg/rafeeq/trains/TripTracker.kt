@@ -143,13 +143,6 @@ object TripTracker {
         }
         return null
     }
-}
-
-/** Mutable de-duplication state, held by the service (one trip at a time). */
-class TrackerState {
-    var lastApproachingStopId: String? = null
-    var lastArrivedStopId: String? = null
-    var lastDelayReportedMin: Int? = null
     /**
      * An ENR time as an Instant, whatever shape it arrived in (review, 22 Dec). The board's times come with an
      * offset ("+02:00"), and `Instant.parse` only reads the UTC shape; the fallbacks read the offset form and then a
@@ -167,6 +160,13 @@ class TrackerState {
         return null
     }
 
+}
+
+/** Mutable de-duplication state, held by the service (one trip at a time). */
+class TrackerState {
+    var lastApproachingStopId: String? = null
+    var lastArrivedStopId: String? = null
+    var lastDelayReportedMin: Int? = null
 }
 
 data class TrackerEvaluation(val position: LivePosition, val events: List<TripUpdate>)
