@@ -11,7 +11,7 @@ plugins { id("com.android.application"); id("org.jetbrains.kotlin.android"); id(
 // The Play build is playVersionCode + 1 and must stay ahead of the site build, or someone who updated from the
 // store runs older code than someone who updated from the site — and neither of them can tell. 453 left Play at
 // 454 while the site was at 459 (main, 19 Dec).
-val playVersionCode = 470
+val playVersionCode = 471
 
 val googleServicesFile = file("google-services.json")
 val webClientId: String = if (googleServicesFile.exists()) {
@@ -100,7 +100,9 @@ android {
       // chrome. Site 469, Play flavour one ahead (playVersionCode 469 -> 470).
       // 470 (22 Dec): the Mushaf reader owns the whole window — the shell drops its status-bar padding while the
       // reader is open, so the page no longer starts below a 50dp pure-black strip. Site 470, Play 471.
-      versionCode = 470
+      // 471 (22 Dec): the Mushaf reader paints the window's own background with the page ground while it is open,
+      // so the strip the hidden bars leave behind is the page colour on every API, not the theme's black.
+      versionCode = 471
       buildConfigField("boolean", "PLAY_BUILD", "false")
     }
     create("play") {

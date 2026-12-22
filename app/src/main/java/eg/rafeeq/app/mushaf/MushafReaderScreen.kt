@@ -375,7 +375,7 @@ fun MushafReaderScreen(
     // insets padding at all, so the page image fills the physical screen
     // and nothing is eaten at the edges; only the chrome rows pad for the
     // bars (zero while hidden, correct if a swipe reveals them).
-    eg.rafeeq.app.ui.ImmersiveSystemBars()
+    eg.rafeeq.app.ui.ImmersiveSystemBars(background = colors.bg)
     // Opaque surface over the worship tab (see ReaderColors): nothing
     // underneath may show through, in any mode, chrome shown or hidden.
     androidx.compose.material3.Surface(

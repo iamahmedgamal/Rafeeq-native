@@ -9,6 +9,7 @@ import android.view.WindowInsets
 import android.view.WindowInsetsController
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import eg.rafeeq.app.ui.theme.LocalHostActivity
 
@@ -104,7 +105,7 @@ object EdgeClearance {
  * minSdk 26: WindowInsetsController from API 30, legacy flags below.
  */
 @Composable
-fun ImmersiveSystemBars() {
+fun ImmersiveSystemBars(background: androidx.compose.ui.graphics.Color? = null) {
     val context = LocalContext.current
     // The Activity has to come from LocalHostActivity, not from LocalContext.
     //
@@ -149,6 +150,12 @@ fun ImmersiveSystemBars() {
                 }
             }
             if (api30) controller?.systemBarsBehavior = WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            // The window's own background, not just the bars (22 Dec): with the bars hidden on API 34 the strip they
+            // used to occupy showed the theme's window background, pure black over a #091D20 page (measured: rows
+            // 0-135 of 61-mushaf were (0,0,0)). Theme.kt sets the decor colour only from API 35, so this is the one
+            // place that covers every version the app runs on. Restored on dispose so the rest of the app is untouched.
+            val previousDecor = if (background != null) window.decorView.background else null
+            if (background != null) window.decorView.setBackgroundColor(background.toArgb())
             hideBars()
             val focusListener = android.view.ViewTreeObserver.OnWindowFocusChangeListener { focused ->
                 if (focused) hideBars()
@@ -161,6 +168,7 @@ fun ImmersiveSystemBars() {
             onDispose {
                 window.decorView.viewTreeObserver.removeOnWindowFocusChangeListener(focusListener)
                 lifecycleOwner.lifecycle.removeObserver(resumeObserver)
+                if (background != null) window.decorView.background = previousDecor
                 if (api30) {
                     controller?.show(WindowInsets.Type.statusBars() or WindowInsets.Type.navigationBars())
                 } else {
