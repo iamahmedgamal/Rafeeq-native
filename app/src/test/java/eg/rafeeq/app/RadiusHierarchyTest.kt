@@ -83,6 +83,32 @@ class RadiusHierarchyTest {
         )
     }
 
+    /**
+     * The bar radius is bound to a bar, not to a number: every site that uses it must carry a height of 8dp or less
+     * on the same line. That is the context a source scan can actually check - the general rule «a radius of half
+     * the height on something that is not a pill» needs the laid-out size, which a source scan cannot see.
+     */
+    @Test fun theBarRadiusOnlySitsOnABar() {
+        val roots = listOf(File("src/main/java"), File("app/src/main/java")).filter { it.isDirectory }
+        val height = Regex("""height\((\d+)\.dp\)""")
+        val offenders = mutableListOf<String>()
+        roots.forEach { root ->
+            root.walkTopDown().filter { it.isFile && it.extension == "kt" }.forEach { file ->
+                file.readLines().forEachIndexed { i, line ->
+                    if (!line.contains("RafeeqRadius.bar")) return@forEachIndexed
+                    val h = height.find(line)?.groupValues?.get(1)?.toInt()
+                    if (h == null || h > 8) offenders += "${file.path}:${i + 1} -> ${line.trim().take(120)}"
+                }
+            }
+        }
+        assertTrue(
+            "RafeeqRadius.bar on something that is not a bar of 8dp or less:
+" + offenders.joinToString("
+"),
+            offenders.isEmpty(),
+        )
+    }
+
     @Test fun theHierarchyStillHasItsFiveSteps() {
         val roots = listOf(File("src/main/java"), File("app/src/main/java")).filter { it.isDirectory }
         val scales = roots.flatMap { root ->
@@ -96,5 +122,11 @@ class RadiusHierarchyTest {
                 Regex("""val\s+$name\s*=\s*$dp\.dp""").containsMatchIn(src),
             )
         }
+        // The bar's own radius: half of a 6dp bar, so its ends are rounded ends and not a capsule. It is not a
+        // step of the corner scale, and it is the only radius outside it that has a name.
+        assertTrue(
+            "RafeeqRadius.bar must be 3dp",
+            Regex("""val\s+bar\s*=\s*3\.dp""").containsMatchIn(src),
+        )
     }
 }

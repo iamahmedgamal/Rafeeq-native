@@ -74,6 +74,12 @@ object RafeeqRadius {
     val sheet = 24.dp
     /** The old name for the control role, kept so existing call sites keep reading. */
     val field = control
+    /**
+     * A progress bar's own radius (main, 22 Dec). Not a step on the corner scale: a bar 6dp tall is a rectangle with
+     * rounded ends, and 3dp is half its height. The scale's smallest step would make it a capsule, which is a
+     * different shape - so the bar keeps its own name instead of a raw number nobody can date.
+     */
+    val bar = 3.dp
 }
 
 object RafeeqSpacing {

@@ -258,7 +258,7 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
                     else ExpensesChrome.tr("الميزانية {limit} · عدّيتها بـ{over} ج.م", mapOf("limit" to "\u2066${ExpensesLog.fmtMoney(budgetLimit)}\u2069", "over" to "\u2066${ExpensesLog.fmtMoney(-remaining)}\u2069"))
                 )
                 Spacer(Modifier.height(4.dp))
-                Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(RafeeqRadius.small)).background(if (dark) p.night else p.mintWash)) {
+                Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(RafeeqRadius.bar)).background(if (dark) p.night else p.mintWash)) {
                     Box(Modifier.fillMaxHeight().fillMaxWidth(pct / 100f).background(if (pct >= 90) p.danger else p.brand))
                 }
             }
@@ -511,7 +511,7 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
                         Text(ExpensesChrome.tr("{amount} ج.م", mapOf("amount" to "\u2066${ExpensesLog.fmtMoney(c.total)}\u2069")), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = onInk())
                     }
                     Spacer(Modifier.height(4.dp))
-                    Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(RafeeqRadius.small)).background(if (dark) p.night else p.mintWash)) {
+                    Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(RafeeqRadius.bar)).background(if (dark) p.night else p.mintWash)) {
                         val frac = maxOf(4, Math.round(c.total / maxCat * 100)).coerceIn(0, 100) / 100f
                         Box(Modifier.fillMaxHeight().fillMaxWidth(frac).background(p.brand))
                     }

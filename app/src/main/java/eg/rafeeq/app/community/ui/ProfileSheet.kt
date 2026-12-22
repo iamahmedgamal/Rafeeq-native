@@ -50,6 +50,8 @@ private fun JMap.n(k: String) = Js.number(this[k]).let { if (it.isNaN()) 0.0 els
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(profile.s("displayName").ifEmpty { CommunityChrome.tr("مستخدم رفيق") }, Modifier.weight(1f, fill = false), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = ink, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                    // A badge, so its corners are a capsule on purpose (main, 22 Dec): a short badge with square
+                    // corners reads as a rectangle that lost its shape. small is the chip step.
                     if (health && pro) Text("PRO", Modifier.clip(RoundedCornerShape(RafeeqRadius.small)).background(pal.nile).padding(horizontal = 4.dp, vertical = 1.dp), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.brass, maxLines = 1, softWrap = false)
                 }
                 if (profile.s("username").isNotEmpty()) Text("@${profile.s("username")}", fontSize = RafeeqType.caption, color = if (dark) pal.muted else pal.subtle, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)

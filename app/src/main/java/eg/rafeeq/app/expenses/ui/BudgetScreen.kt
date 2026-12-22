@@ -273,7 +273,7 @@ fun BudgetPanel(
         if (pct != null) {
             Spacer(Modifier.height(RafeeqSpacing.sm))
             Box(
-                Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(RafeeqRadius.small))
+                Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(RafeeqRadius.bar))
                     .semantics { contentDescription = ExpensesChrome.tr("المصروف من الميزانية") }
                     .background(if (dark) p.nightLine else p.line)
             ) {
