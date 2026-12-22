@@ -273,6 +273,33 @@ class UnifiedTransportEngine(
                 emit(current())
             }
 
+            /*
+             * Whatever was already buffered when the deadline hit is still an answer (review, 22 Dec): the loop
+             * broke on remainingMs <= 0 and left events sitting in the UNLIMITED channel, so an operator that had
+             * finished in time was marked TIMED_OUT below. Drain the channel before anyone is marked.
+             */
+            while (true) {
+                val next = events.tryReceive().getOrNull() ?: break
+
+                val previous = states[next.operatorId] ?: continue
+
+                if (previous.status != UnifiedOperatorStatus.LOADING) continue
+
+                states[next.operatorId] = if (
+                    next.status == UnifiedOperatorStatus.FAILED &&
+                    previous.departures.isNotEmpty()
+                ) {
+                    previous.copy(
+                        status = UnifiedOperatorStatus.PARTIAL,
+                        issues = previous.issues + next.issues,
+                    )
+                } else {
+                    next
+                }
+
+                emit(current())
+            }
+
             var changed = false
 
             for ((id, result) in states.toMap()) {
