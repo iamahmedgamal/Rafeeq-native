@@ -281,7 +281,8 @@ fun TrainRouteCard(
                             .then(if (onPickFrom != null) Modifier.clickable { onPickFrom() } else Modifier)
                             .padding(vertical = 2.dp),
                     )
-                    Text("←", fontSize = 13.sp, lineHeight = RafeeqType.lineHeight(13.sp), color = p.brandText)
+                    // From -> to follows reading direction: left in Arabic, right in English.
+                    Text(if (LocalLayoutDirection.current == LayoutDirection.Rtl) "←" else "→", fontSize = 13.sp, lineHeight = RafeeqType.lineHeight(13.sp), color = p.brandText)
                     Text(
                         toName,
                         fontSize = 14.sp, lineHeight = RafeeqType.lineHeight(14.sp), fontWeight = FontWeight.ExtraBold,
@@ -294,7 +295,8 @@ fun TrainRouteCard(
                     )
                     if (onPickTo != null) StationCaret(p.subtleText)
                 }
-                Box(Modifier.fillMaxWidth().height(1.dp).background(p.dividerLine))
+                // Divider inset to the card's 13dp content edge, not edge-to-edge.
+                Box(Modifier.fillMaxWidth().padding(horizontal = 13.dp).height(1.dp).background(p.dividerLine))
                 // The whole line is the date control at a 48dp target; the calendar glyph alone was a 20dp
                 // tap target (lane B, 22 Dec). The glyph stays as the cue, the row carries the action.
                 Row(
@@ -309,7 +311,9 @@ fun TrainRouteCard(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(7.dp),
                 ) {
-                    Icon(
+                    // No duplicate calendar: when the date button at the end
+                    // already carries it, the leading slot stays empty.
+                    if (!(calendarIcon && onPickDate != null)) Icon(
                         painterResource(if (calendarIcon) R.drawable.rf_calendar else R.drawable.rf_clock),
                         contentDescription = null,
                         tint = p.mutedText,
