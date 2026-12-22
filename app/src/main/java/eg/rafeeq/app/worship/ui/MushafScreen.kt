@@ -424,7 +424,13 @@ fun MushafScreen(
             }
             // The «اسأل رفيق» pill floats over this sheet and covered the size line (main, 22 Dec, shots 77/78). The
             // band the shell reserves for the pill is the space this card needs under its last line.
-            Spacer(Modifier.height(eg.rafeeq.app.ui.EdgeClearance.FAB_BAND_DP.dp))
+            Spacer(
+                Modifier.height(
+                    (eg.rafeeq.app.ui.EdgeClearance.FAB_BOTTOM_OFFSET_DP +
+                        eg.rafeeq.app.ui.EdgeClearance.FAB_TOUCH_DP -
+                        eg.rafeeq.app.ui.EdgeClearance.TAB_BAR_HEIGHT_DP).dp
+                )
+            )
         }
     }
 
