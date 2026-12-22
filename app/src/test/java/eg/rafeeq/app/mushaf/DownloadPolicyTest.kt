@@ -53,10 +53,10 @@ class DownloadPolicyTest {
     }
 
     @Test fun theSizeReadsWithWesternDigits() {
-        assertEquals("182.5 ميجا", DownloadPolicy.formatSize(191_343_486))
-        assertEquals("115.1 ميجا", DownloadPolicy.formatSize(120_641_555))
-        assertEquals("2 ميجا", DownloadPolicy.formatSize(2L * 1024 * 1024))
-        assertEquals("913 كيلو", DownloadPolicy.formatSize(935_074))
+        assertEquals("182.5 م.ب", DownloadPolicy.formatSize(191_343_486))
+        assertEquals("115.1 م.ب", DownloadPolicy.formatSize(120_641_555))
+        assertEquals("2 م.ب", DownloadPolicy.formatSize(2L * 1024 * 1024))
+        assertEquals("913 ك.ب", DownloadPolicy.formatSize(935_074))
         assertEquals("512 بايت", DownloadPolicy.formatSize(512))
         assertEquals("", DownloadPolicy.formatSize(null))
         assertEquals("", DownloadPolicy.formatSize(0))

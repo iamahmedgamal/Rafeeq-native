@@ -50,7 +50,7 @@ object DownloadPolicy {
     /**
      * A size as the app shows it: Western digits (the app's rule outside the
      * Quran), one decimal only where it helps, and a unit word.
-     * 191343486 -> "182.5 ميجا", 935074 -> "913 كيلو", null -> "".
+     * 191343486 -> "182.5 م.ب", 935074 -> "913 ك.ب", null -> "".
      */
     fun formatSize(sizeBytes: Long?): String {
         val bytes = sizeBytes ?: return ""
@@ -62,9 +62,9 @@ object DownloadPolicy {
                 val value = bytes / mb
                 val rounded = Math.round(value * 10.0) / 10.0
                 val text = if (rounded % 1.0 == 0.0) rounded.toLong().toString() else rounded.toString()
-                "$text ميجا"
+                "$text م.ب"
             }
-            bytes >= kb -> "${Math.round(bytes / kb)} كيلو"
+            bytes >= kb -> "${Math.round(bytes / kb)} ك.ب"
             else -> "$bytes بايت"
         }
     }
