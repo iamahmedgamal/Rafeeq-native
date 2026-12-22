@@ -118,7 +118,7 @@ fun TutorialHost(
         // Not a Dialog (report39): a dialog window covers the tab bar and
         // eats the tab tap. AppHost bounds the overlay above the tab bar.
         // Keep the section visible for context; TutorialPanel owns its opaque surface.
-        val backdrop = Color.Black.copy(alpha = 0.60f)
+        val backdrop = Color.Black.copy(alpha = 0.78f)
         Box(modifier.fillMaxSize().background(backdrop).clickable { open = false }, contentAlignment = Alignment.BottomCenter) {
             TutorialPanel(data, { open = false }, Modifier.widthIn(max = 448.dp).clickable(enabled = false) {})
         }
