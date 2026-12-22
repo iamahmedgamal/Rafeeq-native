@@ -44,7 +44,10 @@ class AvatarFaceShotTest {
         return "data:image/jpeg;base64," + Base64.encodeToString(out.toByteArray(), Base64.NO_WRAP)
     }
 
-    private val custom = dataUriJpeg(128, 128, 0xFFB45309.toInt())
+    // A getter, not an initialiser: a property initialiser runs while the test instance is built, before the
+    // Paparazzi rule has started layoutlib, and Bitmap.createBitmap returns null there (NPE at this line in
+    // avatar-shot #10). The same call inside the snapshot body is the one that works.
+    private val custom: String get() = dataUriJpeg(128, 128, 0xFFB45309.toInt())
 
     private fun catalogWith(image: String): ProfileCatalog = ProfileCatalog(
         listOf(
