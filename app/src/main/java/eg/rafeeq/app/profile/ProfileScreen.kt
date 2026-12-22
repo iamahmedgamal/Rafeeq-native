@@ -83,6 +83,18 @@ fun ProfileScreen(
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
     // The body is one lambda so both frames render exactly the same content.
     val body: @Composable ColumnScope.() -> Unit = {
+        // The build number sits under the account card, not at the foot of the page (main, 22 Dec): the first support
+        // question is «أي نسخة؟», and the line at the bottom was never on screen without a scroll - the 82-account
+        // frame of 475 did not contain it at all.
+        Text(
+            "Rafeeq v$versionName · build $buildNo",
+            Modifier.fillMaxWidth().padding(bottom = RafeeqSpacing.sm),
+            fontSize = RafeeqType.caption,
+            lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+            textAlign = TextAlign.Center,
+            color = pfMuted(),
+            style = TextStyle(textDirection = TextDirection.Ltr),
+        )
         // pf-account
         Box(Modifier.padding(bottom = 20.dp)) {
             if (user != null) SignedInCard(user, tierPoints, referralInvitee, referralInviter, shareMessage, shareUrl, actions, message, rewardsLive, onEdit = { onOpenSheet("edit") })
@@ -203,7 +215,7 @@ fun ProfileScreen(
                 color = p.danger,
             )
         }
-        Text("Rafeeq v$versionName · build $buildNo", Modifier.fillMaxWidth().padding(bottom = RafeeqSpacing.md), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), textAlign = TextAlign.Center, color = pfMuted(), style = TextStyle(textDirection = TextDirection.Ltr))
+
         // Inside the scroll, in both frames: the one FAB clearance,
         // 96dp in total. The version line's own 12dp bottom padding is
         // part of it, and the scaffold frame adds its column's 12dp gap

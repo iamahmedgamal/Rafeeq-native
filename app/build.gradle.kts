@@ -8,10 +8,12 @@ plugins { id("com.android.application"); id("org.jetbrains.kotlin.android"); id(
 // whose Google sign-in cannot work.
 // The number already published on Play. The site build carries it, the Play build carries the next one; see the
 // channel note in the android block.
-// The Play build is playVersionCode + 1 and must stay ahead of the site build, or someone who updated from the
-// store runs older code than someone who updated from the site — and neither of them can tell. 453 left Play at
-// 454 while the site was at 459 (main, 19 Dec).
-val playVersionCode = 475
+// One number for both channels (main, 22 Dec). The old rule kept the Play build one ahead, which reads as a safety
+// margin and is the opposite: Android refuses to install a lower versionCode over a higher one, so a Play build at
+// 476 made the site build at 475 un-installable for exactly the people who came from the store. The published pair
+// 465/464 is that defect happening, not an old artifact. Both flavours carry playVersionCode now, and it moves once
+// per release; a Play upload still needs the next number, which is what bumping this line gives it.
+val playVersionCode = 476
 
 val googleServicesFile = file("google-services.json")
 val webClientId: String = if (googleServicesFile.exists()) {
@@ -113,12 +115,12 @@ android {
       // 475 (22 Dec): the plan-4 batch — monochrome icon, 82% sheets, splash, prayer alert text, one row for
       // notifications and permissions, line-height tokens, six touch targets, and the digits test. Site 475, Play
       // flavour one ahead (476).
-      versionCode = 475
+      versionCode = playVersionCode
       buildConfigField("boolean", "PLAY_BUILD", "false")
     }
     create("play") {
       dimension = "channel"
-      versionCode = playVersionCode + 1
+      versionCode = playVersionCode
       buildConfigField("boolean", "PLAY_BUILD", "true")
     }
   }
