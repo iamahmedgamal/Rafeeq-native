@@ -3017,8 +3017,43 @@ fi
 log "mushafaudio done"
 }
 
+v475_phase() {
+# ٢٢ ديسمبر، طلب أحمد عبر main: نسخة جاهزة على هاش واحد — الرئيسية بثلاث مظاهر (فاتح/غامق/أسود)،
+# المواصلات، حسابي، والتقويم. المصحف مرحلة لوحده (mushaf) لأن القارئ بيرسم على canvas ومساره مختلف.
+# نفس الشاشة بتتقلب بالإعداد، فالتلاتة بيتصوّروا بنفس الطريقة اللي night_phase بيستخدمها: كتابة
+# المفتاح theme في rafeeq_local.xml وإعادة تشغيل التطبيق، والبروب بيتأكد إن الشاشة هي هي.
+set_theme light
+probe 80-home-light 'الخزنة' 20 || true
+# المواصلات من الشريحة، مش من حالة سابقة: transit_home بيرجّع التاب لحالته الأولى.
+navtab transit >/dev/null 2>&1 || true
+transit_home || true
+probe 81-transit 'مخطط رحلة|قطار العاصمة' 20 'مواصلات' || true
+# التقويم هو منتقي التاريخ اللي أحمد سأل عنه («الأيام فوق بعضها»): بيطلع من «يوم السفر» في حاسبة
+# القطارات، فالطريق ليه هو نفس طريق day_phase — ومن غير اللفة دي اللقطة بتبقى شاشة تانية.
+dump
+tap "القطارات" >/dev/null 2>&1 || true; sleep 4; clear_overlays || true
+adb shell input swipe 585 1700 585 700 400 >/dev/null 2>&1; sleep 2
+tap "اعرض القطارات" "اعرض" >/dev/null 2>&1 || true; sleep 4; clear_overlays || true; dump
+if grep -qE 'يوم السفر|اختر التاريخ|Select date' /tmp/ui.xml 2>/dev/null; then
+  tap "يوم السفر" >/dev/null 2>&1 || true; sleep 3; clear_overlays || true
+  adb exec-out screencap -p > "$OUT/46-date-picker.png" 2>/dev/null || true
+  log "46-date-picker: اللقطة اتاخدت"
+else
+  log "46-date-picker: «يوم السفر» مش على الشاشة — مفيش لقطة"
+fi
+restart_home
+navtab account >/dev/null 2>&1 || true
+probe 82-account 'حسابي|الاشتراك' 20 || true
+set_theme dark
+probe 83-home-dark 'الخزنة' 20 || true
+set_theme amoled
+probe 84-home-amoled 'الخزنة' 20 || true
+log "v475 done"
+}
+
 case "${PHASE:-all}" in
   day) day_phase ;;
+  v475) v475_phase ;;
   design) design_phase ;;
   mushafaudio) mushafaudio_phase ;;
   mushaf) mushaf_phase ;;

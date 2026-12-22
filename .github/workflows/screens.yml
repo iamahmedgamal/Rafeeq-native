@@ -201,6 +201,8 @@ jobs:
             # The svc phase (one shot of «خلص ورقك»): without this line the check fell back to the 69-name master
             # list, so a run that captured its shot and passed its probe was still marked red (run 50992100782).
             svc) LIST=scripts/expected-svc.txt ;;
+            # 475: six screens on one hash, each name listed so a missing one is red, not silent.
+            v475) LIST=scripts/expected-v475.txt ;;
             day2) LIST=scripts/expected-day2.txt ;;
             mushaf) LIST=scripts/expected-mushaf.txt ;;
             night) LIST=scripts/expected-night.txt ;;
