@@ -119,7 +119,7 @@ object DataPackUpdater {
      * A failed check retries in half an hour, not on the next resume and not after the whole interval: the old code
      * left the stamp unwritten, which reads as "retry immediately" (review, 7.5).
      */
-    private fun stampRetry(prefs: android.content.SharedPreferences, now: Long) {
+    private fun stampRetry(prefs: eg.rafeeq.app.storage.SealedPrefs, now: Long) {
         prefs.putLong(KEY_LAST_CHECK, now - DataPackLogic.CHECK_INTERVAL_MS + 30 * 60_000L)
     }
 
