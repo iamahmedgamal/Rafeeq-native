@@ -37,7 +37,7 @@ private val GOLD = Color(0xFFF4B942)
 private val BRASS = Color(0xFFF4B942)
 
 @Composable private fun ink() = if (LocalIsDark.current) Color(0xFFE5E7EB) else LocalRafeeq.current.ink
-@Composable private fun slate600() = if (LocalIsDark.current) Color(0xFFC4D6D2) else Color(0xFF40565B)
+@Composable private fun slate600() = if (LocalIsDark.current) LocalRafeeq.current.subtle else LocalRafeeq.current.muted
 
 /** ProLimitCard: shown inline when a Free limit is reached. Never blocks anything. */
 @Composable

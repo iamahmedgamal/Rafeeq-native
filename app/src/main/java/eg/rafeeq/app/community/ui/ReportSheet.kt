@@ -58,15 +58,15 @@ data class ReportTarget(val postId: String, val commentId: String? = null, val t
         if (error.isNotEmpty()) { Spacer(Modifier.height(8.dp)); Text(error, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = Color(0xFFB91C1C)) }
         Spacer(Modifier.height(12.dp))
         Text(CommunityChrome.tr(if (sending) "جاري الإرسال…" else "إرسال البلاغ"),
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(if (sending) Color(0xFFF87171) else Color(0xFFDC2626))
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(if (sending) pal.dangerFill.copy(alpha = .6f) else pal.dangerFill)
                 .clickable(enabled = !sending, onClick = onSend).padding(vertical = 10.dp),
             fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = Color.White, textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 1, softWrap = false)
         Spacer(Modifier.height(8.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (canBlock) Text(CommunityChrome.tr("حظر المستخدم"),
-                Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).border(1.dp, Color(0xFFFDA4AF), RoundedCornerShape(12.dp))
+                Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).border(1.dp, pal.danger, RoundedCornerShape(12.dp))
                     .clickable(enabled = !sending, onClick = onBlock).padding(vertical = 10.dp),
-                fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = Color(0xFFBE123C), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+                fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.danger, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
             Text(CommunityChrome.tr("إلغاء"),
                 Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).background(if (dark) pal.night else pal.paper)
                     .clickable(enabled = !sending, onClick = onCancel).padding(vertical = 10.dp),

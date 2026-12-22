@@ -120,7 +120,7 @@ internal fun DrawScope.drawGlyph(shape: String, fg: Color, accent: Color) {
         "gold" -> Triple(2.dp, p.brass, false)
         "flame" -> Triple(2.dp, Color(0xFFF59E0B), false)
         "vip_royal" -> Triple(2.dp, Color(0xFF8B5CF6), false)
-        else -> Triple(1.dp, if (LocalIsDark.current) p.nightLine else Color(0xFFDFE9E6), false)
+        else -> Triple(1.dp, if (LocalIsDark.current) p.nightLine else p.hairlineSoft, false)
     }
 }
 
