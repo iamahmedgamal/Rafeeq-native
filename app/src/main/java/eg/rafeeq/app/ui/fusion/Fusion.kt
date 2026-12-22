@@ -84,42 +84,7 @@ object FusionTokens {
     val minTarget = 48.dp
 }
 
-/** The Fusion panel: card surface, hairline, radius 18, 16dp inside. */
-@Composable
-fun FusionPanel(
-    modifier: Modifier = Modifier,
-    onClick: (() -> Unit)? = null,
-    contentDescription: String? = null,
-    contentSpacing: Dp = RafeeqSpacing.sm,
-    content: @Composable ColumnScope.() -> Unit,
-) {
-    val p = LocalRafeeq.current
-    val dark = LocalIsDark.current
-    val shape = RoundedCornerShape(FusionTokens.panelRadius)
-    val border = BorderStroke(1.dp, (if (dark) p.nightLine else p.line).copy(alpha = .60f))
-    val body: @Composable () -> Unit = {
-        Column(
-            Modifier.fillMaxWidth().padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.md),
-            verticalArrangement = Arrangement.spacedBy(contentSpacing),
-            content = content,
-        )
-    }
-    if (onClick != null) {
-        Surface(
-            onClick = onClick,
-            modifier = modifier.fillMaxWidth().heightIn(min = FusionTokens.minTarget)
-                .semantics(mergeDescendants = true) {
-                    role = Role.Button
-                    if (contentDescription != null) this.contentDescription = contentDescription
-                },
-            color = rafeeqCard(),
-            border = border,
-            shape = shape,
-        ) { body() }
-    } else {
-        Surface(modifier = modifier.fillMaxWidth(), color = rafeeqCard(), border = border, shape = shape) { body() }
-    }
-}
+
 
 /**
  * One Fusion list row (`.line`): at least 65dp, title over a muted subtitle,

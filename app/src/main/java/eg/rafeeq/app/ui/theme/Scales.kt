@@ -64,7 +64,7 @@ object RafeeqType {
 object RafeeqRadius {
     val small = 8.dp
     val field = 12.dp
-    val card = 12.dp
+    val card = 16.dp
     val sheet = 24.dp
 }
 

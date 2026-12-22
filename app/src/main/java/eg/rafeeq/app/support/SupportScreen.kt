@@ -119,7 +119,7 @@ fun SupportScreen(
                             Box(
                                 Modifier.background(
                                     if (m.by == "staff") scheme.surfaceVariant else scheme.primary,
-                                    RoundedCornerShape(14.dp)
+                                    RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.card)
                                 ).padding(horizontal = 10.dp, vertical = 7.dp)
                             ) {
                                 Text(m.text, fontSize = RafeeqType.body, color = if (m.by == "staff") scheme.onSurface else scheme.onPrimary)

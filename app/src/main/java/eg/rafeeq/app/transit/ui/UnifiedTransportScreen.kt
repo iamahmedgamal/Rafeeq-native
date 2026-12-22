@@ -76,7 +76,6 @@ import eg.rafeeq.app.transit.unified.UnifiedSearchResult
 import eg.rafeeq.app.transit.unified.UnifiedSeats
 import eg.rafeeq.app.transit.unified.UnifiedTransportEngine
 import eg.rafeeq.app.transit.unified.UnifiedTripPayload
-import eg.rafeeq.app.ui.fusion.FusionPanel
 import eg.rafeeq.app.ui.kit.ArabicDatePicker
 import eg.rafeeq.app.ui.kit.RfButton
 import eg.rafeeq.app.ui.kit.RfButtonSecondary
@@ -641,7 +640,7 @@ private fun UnifiedSearchForm(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(14.dp))
+                    .clip(RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.card))
                     .background(p.nile)
                     .padding(
                         horizontal = RafeeqSpacing.md,
@@ -718,12 +717,12 @@ private fun UnifiedSearchForm(
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 52.dp)
-                    .clip(RoundedCornerShape(14.dp))
+                    .clip(RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.card))
                     .background(p.actionSoft)
                     .border(
                         width = 1.dp,
                         color = p.dividerLine,
-                        shape = RoundedCornerShape(14.dp),
+                        shape = RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.card),
                     )
                     .clickable(
                         role = Role.Button,
@@ -783,7 +782,7 @@ private fun UnifiedSearchForm(
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 54.dp)
-                    .clip(RoundedCornerShape(14.dp))
+                    .clip(RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.card))
                     .background(
                         if (hasBothInputs) {
                             p.brand
@@ -798,7 +797,7 @@ private fun UnifiedSearchForm(
                             Modifier.border(
                                 width = 1.dp,
                                 color = p.dividerLine,
-                                shape = RoundedCornerShape(14.dp),
+                                shape = RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.card),
                             )
                         },
                     )
@@ -845,36 +844,15 @@ private fun UnifiedPlaceField(
             RafeeqSpacing.xs,
         ),
     ) {
-        OutlinedTextField(
+        // The kit's field, not a raw OutlinedTextField (main, 22 Dec): the unified search is the screen that gets
+        // RfField first, so its radius, label and placeholder come from one place instead of being retyped here.
+        eg.rafeeq.app.ui.kit.RfField(
             value = text,
             onValueChange = onTextChanged,
             modifier = Modifier.fillMaxWidth(),
+            label = label,
+            placeholder = if (isStop) unifiedTr("اسم المحطة") else unifiedTr("اسم المدينة"),
             singleLine = true,
-            shape = RoundedCornerShape(14.dp),
-            textStyle = TextStyle(
-                fontSize = RafeeqType.body,
-                lineHeight = RafeeqType.lineHeight(RafeeqType.body),
-                textDirection = TextDirection.ContentOrRtl,
-            ),
-            label = {
-                Text(
-                    text = label,
-                    fontSize = RafeeqType.label,
-                    lineHeight = RafeeqType.lineHeight(RafeeqType.label),
-                )
-            },
-            placeholder = {
-                Text(
-                    text = if (isStop) {
-                        unifiedTr("اسم المحطة")
-                    } else {
-                        unifiedTr("اسم المدينة")
-                    },
-                    color = p.mutedText,
-                    fontSize = RafeeqType.label,
-                    lineHeight = RafeeqType.lineHeight(RafeeqType.label),
-                )
-            },
         )
 
         Row(
@@ -1209,7 +1187,7 @@ private fun UnifiedDepartureCard(
         }
     }
 
-    FusionPanel {
+    eg.rafeeq.app.ui.kit.RfCard {
         Column(
             modifier = Modifier.fillMaxWidth(),
             verticalArrangement = Arrangement.spacedBy(

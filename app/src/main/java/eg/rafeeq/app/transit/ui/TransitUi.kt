@@ -259,7 +259,7 @@ internal fun lineColorOf(line: String?): Color = when (line) { "line1" -> Color(
     // 14dp corners, not a full pill: the cards/fields around the chips sit
     // at 12-16dp, and a lone pill row read as a different design language.
     // 48dp minimum height is the touch floor Ahmed settled on.
-    Surface(onClick = onClick, modifier = modifier.heightIn(min = 48.dp).semantics { this.selected = selected }, shape = RoundedCornerShape(14.dp), color = fill,
+    Surface(onClick = onClick, modifier = modifier.heightIn(min = 48.dp).semantics { this.selected = selected }, shape = RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.card), color = fill,
         border = BorderStroke(if (selected) 1.5.dp else 1.dp, if (selected) (if (dark) p.mint else p.selectedBorder) else if (dark) p.nightLine else p.line)) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center, modifier = if (iconRes != null) Modifier.fillMaxHeight() else Modifier) {
             val tint = if (selected) (if (dark) Color.White else p.selectedText) else if (dark) Color(0xFFD7E3E0) else p.ink

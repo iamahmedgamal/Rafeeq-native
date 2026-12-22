@@ -54,7 +54,6 @@ import eg.rafeeq.app.ui.theme.Alexandria
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.fusion.FusionLineRow
-import eg.rafeeq.app.ui.fusion.FusionPanel
 import eg.rafeeq.app.ui.fusion.FusionTokens
 import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.ui.theme.brandText
@@ -158,7 +157,7 @@ fun WorshipScreen(services: AppServices, nav: Nav, onOpenQibla: (() -> Unit)? = 
 private fun QiblaEntryCard(onOpenQibla: () -> Unit) {
     val p = LocalRafeeq.current
     // Fusion line row (>=65dp, 16dp sides) on the panel surface: radius
-    // 18, card colour, hairline — the same surface FusionPanel draws.
+    // the card colour and hairline RfCard draws.
     FusionLineRow(
         title = WorshipChrome.tr("اتجاه القبلة"),
         subtitle = WorshipChrome.tr("افتح البوصلة واعرف اتجاه الكعبة من مكانك."),
@@ -603,7 +602,7 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
     // Zero gap inside the times panel: six 52dp rows (not 65dp — six
     // Fusion rows made the panel 390dp+ of mostly air) stack directly,
     // the next-prayer wash carrying the separation.
-    if (anyShownTime) FusionPanel(modifier = Modifier.fillMaxWidth(), contentSpacing = 0.dp) {
+    if (anyShownTime) eg.rafeeq.app.ui.kit.RfCard(modifier = Modifier.fillMaxWidth()) {
         // The table says which day it is (review, 19 Dec): after Isha the next day is the one a person is looking
         // for, and a table of six times with no day on it cannot be checked against anything.
         val tableDay = state.today?.dateKey
@@ -876,7 +875,7 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
                 val fill = if (on) p.brand else (if (LocalIsDark.current) p.night else p.paper)
                 val tint = if (on) p.paper else onInk()
                 Column(
-                    Modifier.weight(1f).clip(RoundedCornerShape(14.dp))
+                    Modifier.weight(1f).clip(RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.card))
                         .background(fill)
                         .clickable {
                             val day = (log[state.todayKey] ?: emptyMap()).toMutableMap()

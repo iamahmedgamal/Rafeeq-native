@@ -589,7 +589,7 @@ private fun productKey(product: Product): String =
  * with source, «غير مؤكد» forbidden) and stays in the list and search as-is.
  * The barcode lives on the sheet, not cluttering every card.
  *
- * Fusion measurements: FusionPanel surface (radius 18, 16dp sides), the
+ * Fusion measurements: the card surface (RfCard, the app radius), the
  * 48dp / radius-12 logo slot, a >=65dp row, 12dp gaps. [ProductImage]'s own tile
  * already switches to dark Nile for light artwork, so no second white slot.
  *

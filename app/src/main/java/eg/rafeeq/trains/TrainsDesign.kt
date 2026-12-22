@@ -384,9 +384,9 @@ fun TrainDayChips(
                 Modifier
                     .weight(1f)
                     .height(36.dp)
-                    .clip(RoundedCornerShape(11.dp))
+                    .clip(RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.field))
                     .background(if (on) p.brand else p.card)
-                    .border(1.dp, if (on) p.brand else p.dividerLine, RoundedCornerShape(11.dp))
+                    .border(1.dp, if (on) p.brand else p.dividerLine, RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.field))
                     .clickable { onPickDay(day) },
                 contentAlignment = Alignment.Center,
             ) {
@@ -403,9 +403,9 @@ fun TrainDayChips(
         Row(
             Modifier
                 .height(36.dp)
-                .clip(RoundedCornerShape(11.dp))
+                .clip(RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.field))
                 .background(p.card)
-                .border(1.dp, p.dividerLine, RoundedCornerShape(11.dp))
+                .border(1.dp, p.dividerLine, RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.field))
                 .clickable { onFilter() }
                 .padding(horizontal = 11.dp),
             verticalAlignment = Alignment.CenterVertically,
@@ -892,9 +892,9 @@ fun StationSheet(
                 Modifier
                     .fillMaxWidth()
                     .height(48.dp)
-                    .clip(RoundedCornerShape(11.dp))
+                    .clip(RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.field))
                     .background(p.card)
-                    .border(1.dp, p.dividerLine, RoundedCornerShape(11.dp))
+                    .border(1.dp, p.dividerLine, RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.field))
                     .padding(horizontal = 11.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(7.dp),
@@ -1113,7 +1113,7 @@ fun DesignFilterSheet(
                     Modifier
                         .weight(if (activeFilters > 0) 1.4f else 1f)
                         .height(48.dp)
-                        .clip(RoundedCornerShape(11.dp))
+                        .clip(RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.field))
                         .background(p.brand)
                         .clickable { onDismiss() },
                     contentAlignment = Alignment.Center,
@@ -1150,9 +1150,9 @@ private fun SheetButton(text: String, modifier: Modifier = Modifier, filled: Boo
     Box(
         modifier
             .height(44.dp)
-            .clip(RoundedCornerShape(11.dp))
+            .clip(RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.field))
             .background(if (filled) p.brand else p.card)
-            .border(1.dp, if (filled) p.brand else p.dividerLine, RoundedCornerShape(11.dp))
+            .border(1.dp, if (filled) p.brand else p.dividerLine, RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.field))
             .clickable { onClick() },
         contentAlignment = Alignment.Center,
     ) {

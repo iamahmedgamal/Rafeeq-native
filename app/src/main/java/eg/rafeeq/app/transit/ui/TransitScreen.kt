@@ -299,7 +299,7 @@ private fun UnifiedTransportBanner(onClick: () -> Unit) {
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 48.dp)
-            .clip(RoundedCornerShape(14.dp))
+            .clip(RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.card))
             .background(fill)
             .clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 12.dp),

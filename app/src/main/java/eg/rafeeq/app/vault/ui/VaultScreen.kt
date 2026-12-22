@@ -27,7 +27,6 @@ import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.core.AppServices
 import eg.rafeeq.app.nav.Nav
 import eg.rafeeq.app.ui.kit.*
-import eg.rafeeq.app.ui.fusion.FusionPanel
 import eg.rafeeq.app.ui.fusion.FusionTokens
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
@@ -192,7 +191,7 @@ fun VaultScreen(
 
     ScreenScaffold(VaultChrome.tr("الخزنة"), nav) {
         if (docsUnreadable) {
-            FusionPanel {
+            eg.rafeeq.app.ui.kit.RfCard {
                 SectionTitle(VaultChrome.tr("ملف مستندات الخزنة مش قابل للقراءة"))
                 MutedText(
                     VaultChrome.tr(VaultChrome.tr("الملف المحفوظ على الجهاز تالف أو مش بالشكل المتوقع، فمش هنعتبر الخزنة فاضية. مفيش حاجة اتمسحت ومفيش حاجة اتكتبت فوق الملف. احتفظ بنسختك الاحتياطية أو نسخة درايف، ومتحاولش تضيف أو تستورد مستندات لحد ما الملف يتراجع."))
@@ -758,7 +757,7 @@ fun VaultScreen(
             Spacer(Modifier.height(FusionTokens.gap))
             if (shownDocs.isEmpty()) {
                 // Vault.jsx:665 - one centred card, with no «مستنداتك» title above it.
-                FusionPanel {
+                eg.rafeeq.app.ui.kit.RfCard {
                     Text(
                         VaultChrome.tr("الخزنة فاضية"),
                         fontSize = RafeeqType.body,

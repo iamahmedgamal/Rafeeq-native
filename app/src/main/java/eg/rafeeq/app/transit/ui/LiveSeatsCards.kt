@@ -35,7 +35,6 @@ import eg.rafeeq.app.transit.liveseats.LiveFreshness
 import eg.rafeeq.app.transit.liveseats.LiveSeatsResult
 import eg.rafeeq.app.transit.liveseats.LiveTrip
 import eg.rafeeq.app.transit.liveseats.SeatsState
-import eg.rafeeq.app.ui.fusion.FusionPanel
 import eg.rafeeq.app.ui.fusion.FusionTokens
 import eg.rafeeq.app.ui.fusion.FusionTripCard
 import eg.rafeeq.app.ui.kit.MutedText
@@ -255,10 +254,10 @@ fun LiveSeatsBoardCard(
             }
         }
         when {
-            effective == LiveFreshness.UNAVAILABLE -> FusionPanel {
+            effective == LiveFreshness.UNAVAILABLE -> eg.rafeeq.app.ui.kit.RfCard {
                 MutedText(TransitServicesChrome.tr("المقاعد الحية مش متاحة دلوقتي — الحجز من موقع المشغل."))
             }
-            result.trips.isEmpty() -> FusionPanel {
+            result.trips.isEmpty() -> eg.rafeeq.app.ui.kit.RfCard {
                 MutedText(TransitServicesChrome.tr("مفيش رحلات راجعة للخط والتاريخ ده. جرّب محطة تانية أو تاريخ تاني."))
             }
             else -> result.trips.forEach { trip ->

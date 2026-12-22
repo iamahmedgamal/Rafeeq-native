@@ -39,7 +39,6 @@ import eg.rafeeq.app.ui.kit.LoadingState
 import eg.rafeeq.app.ui.kit.MutedText
 import eg.rafeeq.app.ui.kit.RfButton
 import eg.rafeeq.app.ui.kit.RfButtonSecondary
-import eg.rafeeq.app.ui.fusion.FusionPanel
 import eg.rafeeq.app.ui.fusion.FusionTokens
 import eg.rafeeq.app.ui.kit.ScreenScaffold
 import eg.rafeeq.app.ui.kit.SectionTitle
@@ -238,7 +237,7 @@ fun ProPaywallScreen(
         when (state) {
             PaywallState.Loading -> LoadingState(ProTravelChrome.tr("بنجيب الأسعار من جوجل بلاي…"))
 
-            PaywallState.AlreadyPro -> FusionPanel {
+            PaywallState.AlreadyPro -> eg.rafeeq.app.ui.kit.RfCard {
                 SectionTitle(ProTravelChrome.tr("Pro شغال على حسابك"))
                 entitlement.sources.forEach { source ->
                     MutedText(ProPaywallCopy.sourceLabelAr(source), size = 13)
@@ -247,7 +246,7 @@ fun ProPaywallScreen(
 
             is PaywallState.Products -> {
                 state.products.forEach { product ->
-                    FusionPanel {
+                    eg.rafeeq.app.ui.kit.RfCard {
                         Row(Modifier.fillMaxWidth()) {
                             Column(Modifier.weight(1f)) {
                                 Text(
@@ -292,7 +291,7 @@ fun ProPaywallScreen(
                 }
             }
 
-            is PaywallState.Unavailable -> FusionPanel {
+            is PaywallState.Unavailable -> eg.rafeeq.app.ui.kit.RfCard {
                 // Muse's copy (17 Dec), verbatim: the store path says what to check and where
                 // restore lives, instead of a dead end. Two buttons only - retry and restore.
                 SectionTitle(ProTravelChrome.tr("مش قادرين نوصل لجوجل بلاي دلوقتي"))

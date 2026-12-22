@@ -347,7 +347,7 @@ fun ExpensesHomeCard(total: String?, onClick: () -> Unit, onAdd: () -> Unit = on
         Box(Modifier.size(48.dp)
             .clickable(interactionSource = addInteraction, indication = androidx.compose.foundation.LocalIndication.current, onClick = onAdd)
             .semantics { contentDescription = HomeProfileChrome.tr("سجّل مصروف") }, contentAlignment = Alignment.Center) {
-            Box(Modifier.size(44.dp).graphicsLayer { scaleX = addScale; scaleY = addScale }.clip(RoundedCornerShape(14.dp)).background(p.brand), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(44.dp).graphicsLayer { scaleX = addScale; scaleY = addScale }.clip(RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.card)).background(p.brand), contentAlignment = Alignment.Center) {
                 Text("+", fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = Color.White)
             }
         }

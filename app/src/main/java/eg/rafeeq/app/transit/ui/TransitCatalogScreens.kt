@@ -69,7 +69,7 @@ private fun httpsOk(u: String) = u.startsWith("https://")
         RfCard {
             val p = LocalRafeeq.current
             Row(
-                Modifier.fillMaxWidth().height(FusionTokens.actionHeight).clip(RoundedCornerShape(14.dp))
+                Modifier.fillMaxWidth().height(FusionTokens.actionHeight).clip(RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.card))
                     .clickable { catalogueOpen = !catalogueOpen }
                     .padding(horizontal = RafeeqSpacing.sm),
                 verticalAlignment = Alignment.CenterVertically,

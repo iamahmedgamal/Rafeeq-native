@@ -357,7 +357,7 @@ private fun Field(value: String, onChange: (String) -> Unit, placeholder: String
         value, onChange, Modifier.fillMaxWidth(), singleLine = true,
         textStyle = TextStyle(fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption)),
         placeholder = { Text(placeholder, fontSize = RafeeqType.caption, color = mutedColor()) },
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.card),
         colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = LocalRafeeq.current.brand, unfocusedBorderColor = lineColor())
     )
 }
@@ -368,7 +368,7 @@ private fun NotesField(value: String, onChange: (String) -> Unit, placeholder: S
         value, onChange, Modifier.fillMaxWidth(), minLines = 2, maxLines = 4,
         textStyle = TextStyle(fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption)),
         placeholder = { Text(placeholder, fontSize = RafeeqType.caption, color = mutedColor()) },
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.card),
         colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = LocalRafeeq.current.brand, unfocusedBorderColor = lineColor())
     )
 }

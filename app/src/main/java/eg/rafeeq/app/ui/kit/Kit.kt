@@ -265,7 +265,13 @@ enum class RfActionFamily { Primary, Secondary, Quiet, Danger }
     // The press is answered in the shape itself: a 2% settle on the button, the ripple underneath it untouched.
     val interaction = remember { MutableInteractionSource() }
     val scale = pressScale(interaction)
-    Button(onClick = onClick, enabled = enabled, contentPadding = contentPadding, interactionSource = interaction, modifier = modifier.heightIn(min = FusionTokens.actionHeight).graphicsLayer { scaleX = scale.value; scaleY = scale.value }, shape = RoundedCornerShape(FusionTokens.actionRadius), colors = ButtonDefaults.buttonColors(containerColor = LocalRafeeq.current.brand, contentColor = LocalRafeeq.current.paper, disabledContainerColor = LocalRafeeq.current.selectedFill, disabledContentColor = LocalRafeeq.current.mutedText)) { Text(text, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis) }
+    // The one haptic in the app's kit, and it belongs to the primary action (main, 22 Dec): a tick on the button
+    // that commits something, none on the quiet controls beside it - a phone that buzzes for every tap says nothing.
+    val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
+    Button(onClick = {
+        if (enabled) haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
+        onClick()
+    }, enabled = enabled, contentPadding = contentPadding, interactionSource = interaction, modifier = modifier.heightIn(min = FusionTokens.actionHeight).graphicsLayer { scaleX = scale.value; scaleY = scale.value }, shape = RoundedCornerShape(FusionTokens.actionRadius), colors = ButtonDefaults.buttonColors(containerColor = LocalRafeeq.current.brand, contentColor = LocalRafeeq.current.paper, disabledContainerColor = LocalRafeeq.current.selectedFill, disabledContentColor = LocalRafeeq.current.mutedText)) { Text(text, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis) }
 }
 /**
  * Secondary action: same height as [RfButton] but quiet - a line and the ink, no fill. Legacy uses this for the
@@ -922,5 +928,41 @@ fun RfSpinner(size: Int = 20, color: Color? = null, stroke: Int = 2) {
         modifier = Modifier.size(size.dp),
         color = color ?: p.brand,
         strokeWidth = stroke.dp,
+    )
+}
+
+/**
+ * The app's text field (main, 22 Dec): one field component, so the radius, the label colour and the text style come
+ * from the kit instead of being retyped at every search box. It is used on the unified search screen first - the rest
+ * of the app's fields keep their own layouts until they are moved deliberately, not by a sweep.
+ */
+@Composable
+fun RfField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    label: String? = null,
+    placeholder: String? = null,
+    singleLine: Boolean = true,
+    enabled: Boolean = true,
+    leading: (@Composable () -> Unit)? = null,
+    trailing: (@Composable () -> Unit)? = null,
+) {
+    val p = LocalRafeeq.current
+    androidx.compose.material3.OutlinedTextField(
+        value = value,
+        onValueChange = onValueChange,
+        modifier = modifier,
+        singleLine = singleLine,
+        enabled = enabled,
+        shape = RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.field),
+        textStyle = androidx.compose.ui.text.TextStyle(
+            fontSize = RafeeqType.body,
+            lineHeight = RafeeqType.lineHeight(RafeeqType.body),
+        ),
+        label = label?.let { { Text(it, fontSize = RafeeqType.label) } },
+        placeholder = placeholder?.let { { Text(it, fontSize = RafeeqType.body, color = p.mutedText) } },
+        leadingIcon = leading,
+        trailingIcon = trailing,
     )
 }

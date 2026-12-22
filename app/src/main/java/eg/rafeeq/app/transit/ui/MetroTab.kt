@@ -446,7 +446,7 @@ private const val RECENT_KEY = "rfq_metro_recent"
         // the next row (video 2026-12-14). Own background + vertical
         // padding + full 1.5x line heights keep every glyph inside.
         Row(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp))
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.card))
                 .background(p.brand.copy(alpha = 0.06f))
                 .padding(horizontal = 6.dp, vertical = 10.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),

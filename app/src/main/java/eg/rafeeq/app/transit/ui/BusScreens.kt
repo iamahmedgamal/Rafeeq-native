@@ -87,7 +87,6 @@ import eg.rafeeq.app.transit.bus.busPlaceLabel
 import eg.rafeeq.app.transit.bus.buildGovernorateIndex
 import eg.rafeeq.app.transit.bus.filterBusTripsByDepartAfter
 import eg.rafeeq.app.transit.bus.normaliseBusPlaceName
-import eg.rafeeq.app.ui.fusion.FusionPanel
 import eg.rafeeq.app.ui.fusion.FusionTokens
 import eg.rafeeq.app.ui.kit.RfButton
 import eg.rafeeq.app.ui.kit.RfButtonSecondary
@@ -281,9 +280,9 @@ fun BusBoardScreen(vm: BusViewModel) {
                 // list. Now one 48dp field naming the filter and its value,
                 // with a chevron; the company row opens under it.
                 Row(
-                    Modifier.fillMaxWidth().height(48.dp).clip(RoundedCornerShape(14.dp))
+                    Modifier.fillMaxWidth().height(48.dp).clip(RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.card))
                         .background(p.actionSoft)
-                        .border(1.dp, p.dividerLine, RoundedCornerShape(14.dp))
+                        .border(1.dp, p.dividerLine, RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.card))
                         .clickable { companiesOpen = !companiesOpen }
                         .padding(horizontal = RafeeqSpacing.md),
                     verticalAlignment = Alignment.CenterVertically,
@@ -444,9 +443,9 @@ fun BusBoardScreen(vm: BusViewModel) {
                             // field and button never share one flat colour.
                             val canSearch = vm.canSearch()
                             Box(
-                                Modifier.fillMaxWidth().height(FusionTokens.actionHeight).clip(RoundedCornerShape(14.dp))
+                                Modifier.fillMaxWidth().height(FusionTokens.actionHeight).clip(RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.card))
                                     .background(if (canSearch) p.brand else if (LocalIsDark.current) p.night2 else p.paper)
-                                    .then(if (canSearch) Modifier else Modifier.border(1.dp, p.dividerLine, RoundedCornerShape(14.dp)))
+                                    .then(if (canSearch) Modifier else Modifier.border(1.dp, p.dividerLine, RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.card)))
                                     .clickable(enabled = canSearch) { vm.loadBoard() },
                                 contentAlignment = Alignment.Center,
                             ) {
@@ -946,7 +945,7 @@ private fun LiveBusTripCard(trip: BusTrip, bookUrl: String, companyNameAr: Strin
     /** A seat that changed between opening the map and confirming it; null when nothing is wrong. */
     var seatNotice by remember(trip.id) { mutableStateOf<String?>(null) }
     val isSnapshot = trip.originKind == BusTripOrigin.SNAPSHOT
-    FusionPanel {
+    eg.rafeeq.app.ui.kit.RfCard {
         Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
             // FlowRow: two 28sp times + «اليوم التالي» + the company pill
             // cannot all breathe on one 393dp line — the pill wraps under
