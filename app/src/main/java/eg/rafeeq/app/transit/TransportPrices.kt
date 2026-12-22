@@ -86,6 +86,14 @@ object TransportPrices {
         val complete: Boolean? = null,
     )
 
+    /**
+     * Today in Cairo, as a date string. The prices are read at midnight and a day rolls over before the nightly read
+     * finishes, so "today" has to be computed when the screen opens, never taken from the file's stored scalar
+     * (main, 22 Dec). Extracted so a test can state the day instead of depending on the calendar.
+     */
+    fun cairoToday(): String =
+        runCatching { java.time.LocalDate.now(java.time.ZoneId.of("Africa/Cairo")).toString() }.getOrNull().orEmpty()
+
     data class Index(
         val travelDate: String,
         val fetchedAt: String,
@@ -169,7 +177,7 @@ object TransportPrices {
          * is judged beyond what the file already says.
          */
         fun busDayRunning(day: String): Boolean {
-            val today = runCatching { java.time.LocalDate.now(java.time.ZoneId.of("Africa/Cairo")).toString() }.getOrNull().orEmpty()
+            val today = todayOverride ?: cairoToday()
             val set = busSets.firstOrNull { it.date == day } ?: return false
             return day == today && set.complete != true
         }
@@ -199,7 +207,7 @@ object TransportPrices {
     } ?: emptyList()
 
     /** The snapshot index, or null when the asset is not the shape this panel reads. */
-    fun index(root: Any?): Index? {
+    fun index(root: Any?, todayOverride: String? = null): Index? {
         val r = root as? JMap ?: return null
         val meta = r["meta"] as? JMap ?: return null
         val sets = meta["sets"] as? JMap

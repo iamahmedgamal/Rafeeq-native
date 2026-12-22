@@ -71,9 +71,9 @@ object TransportPriceBatch {
      * The index text as the panel reads it, or null when it is not that shape. The size check comes first: an
      * HTML error page dressed up as JSON, or a truncated body, is refused before any parser sees it.
      */
-    fun parseIndex(text: String): TransportPrices.Index? {
+    fun parseIndex(text: String, today: String? = null): TransportPrices.Index? {
         if (text.isBlank() || text.length > MAX_BYTES) return null
-        return TransportPrices.index(MiniJson.parse(text))
+        return TransportPrices.index(MiniJson.parse(text), today)
     }
 
     /**
