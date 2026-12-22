@@ -133,7 +133,7 @@ fun GoBusSeatSheet(
                 Column(
                     Modifier.fillMaxWidth()
                         .fillMaxHeight(0.85f)
-                        .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
+                        .clip(RoundedCornerShape(topStart = RafeeqRadius.sheet, topEnd = RafeeqRadius.sheet))
                         .background(p.cardSurface)
                         .navigationBarsPadding()
                         .padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.md),

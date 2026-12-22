@@ -132,7 +132,7 @@ fun AskRafeeqSheet(
     ModalBottomSheet(
         onDismissRequest = onClose,
         sheetState = sheetState,
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        shape = RoundedCornerShape(topStart = RafeeqRadius.sheet, topEnd = RafeeqRadius.sheet),
         containerColor = sheetBg,
         contentColor = ink,
         scrimColor = p.nile.copy(alpha = 0.55f),
@@ -186,12 +186,12 @@ fun AskRafeeqSheet(
                 LazyColumn(Modifier.weight(1f).fillMaxWidth().background(if (dark) p.night else p.paper), state = listState, contentPadding = PaddingValues(horizontal = 14.dp, vertical = RafeeqSpacing.lg), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
                     itemsIndexed(messages) { idx, m ->
                         if (m.role == "user") Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                            Box(Modifier.fillMaxWidth(0.82f).wrapContentWidth(Alignment.End).background(p.brand, RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp, bottomStart = 20.dp, bottomEnd = 6.dp)).padding(horizontal = 14.dp, vertical = 10.dp)) { Text(m.text, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), color = p.paper) }
+                            Box(Modifier.fillMaxWidth(0.82f).wrapContentWidth(Alignment.End).background(p.brand, RoundedCornerShape(topStart = RafeeqRadius.card, topEnd = RafeeqRadius.card, bottomStart = RafeeqRadius.card, bottomEnd = RafeeqRadius.small)).padding(horizontal = 14.dp, vertical = 10.dp)) { Text(m.text, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), color = p.paper) }
                         } else Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
                             RafeeqAvatar(28)
                             Column(Modifier.fillMaxWidth(0.82f)) {
                                 Surface(color = if (m.error) (if (dark) p.failureSurface.copy(alpha = 0.4f) else p.failureSurface) else (eg.rafeeq.app.ui.theme.rafeeqCard()),
-                                    shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp, bottomStart = 6.dp, bottomEnd = 20.dp), border = if (m.error) BorderStroke(1.dp, p.failureBorder) else null) {
+                                    shape = RoundedCornerShape(topStart = RafeeqRadius.card, topEnd = RafeeqRadius.card, bottomStart = RafeeqRadius.small, bottomEnd = RafeeqRadius.card), border = if (m.error) BorderStroke(1.dp, p.failureBorder) else null) {
                                     Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
                                         Text(m.text, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), color = if (m.error) (p.failureText) else ink)
                                         if (m.note != null) { HorizontalDivider(Modifier.padding(top = 6.dp), color = line); Text(m.note, Modifier.padding(top = 6.dp), fontSize = RafeeqType.caption, color = muted) }

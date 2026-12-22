@@ -44,6 +44,7 @@ import eg.rafeeq.app.ui.theme.cardSurface
 import eg.rafeeq.app.ui.theme.dividerLine
 import eg.rafeeq.app.ui.theme.mutedText
 import eg.rafeeq.app.ui.theme.onCardText
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 /** One readable source: a human label and the page it came from. */
 data class SourceEntry(val label: String, val url: String)
@@ -103,7 +104,7 @@ fun SourcesSheet(title: String, sources: List<SourceEntry>, onDismiss: () -> Uni
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        shape = RoundedCornerShape(topStart = RafeeqRadius.sheet, topEnd = RafeeqRadius.sheet),
         containerColor = p.cardSurface,
         contentColor = p.onCardText,
     ) {
