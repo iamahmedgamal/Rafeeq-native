@@ -165,7 +165,11 @@ private fun CameraPreview(onScan: (ScanOutcome) -> Unit, onError: () -> Unit = {
                     if (!delivered) {
                         decode(image)?.let { outcome ->
                             delivered = true
-                            previewView.post { onScan(outcome) }
+                            // Release camera hardware immediately on first match instead of waiting for dispose (Item #7).
+                            previewView.post {
+                                runCatching { providerRef[0]?.unbindAll() }
+                                onScan(outcome)
+                            }
                         }
                     }
                     image.close()

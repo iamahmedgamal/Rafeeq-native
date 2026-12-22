@@ -88,7 +88,7 @@ interface BillingGateway {
     val availability: StateFlow<BillingAvailability>
     suspend fun connect()
     suspend fun queryProducts(): List<BillingProduct>
-    suspend fun launchPurchase(activity: Activity, productId: String): PurchaseOutcome
+    suspend fun launchPurchase(activity: Activity, productId: String, obfuscatedAccountId: String? = null): PurchaseOutcome
     suspend fun queryOwnedPurchases(): List<OwnedPurchase>
     suspend fun acknowledge(purchaseToken: String): Boolean
 }
@@ -215,7 +215,7 @@ class PlayBillingGateway(context: Context) : BillingGateway {
         }
     }
 
-    override suspend fun launchPurchase(activity: Activity, productId: String): PurchaseOutcome {
+    override suspend fun launchPurchase(activity: Activity, productId: String, obfuscatedAccountId: String?): PurchaseOutcome {
         if (!PlayBillingConfig.isConfigured)
             return PurchaseOutcome.Failed(-1, "Play Billing not configured")
         // A second flow would overwrite pendingPurchase and leave the first
@@ -237,6 +237,11 @@ class PlayBillingGateway(context: Context) : BillingGateway {
             pendingPurchase = { outcome -> if (cont.isActive) cont.resume(outcome) }
             cont.invokeOnCancellation { pendingPurchase = null }
             val builder = BillingFlowParams.newBuilder()
+                .apply {
+                    if (!obfuscatedAccountId.isNullOrBlank()) {
+                        setObfuscatedAccountId(obfuscatedAccountId)
+                    }
+                }
                 .setProductDetailsParamsList(
                     listOf(
                         BillingFlowParams.ProductDetailsParams.newBuilder()

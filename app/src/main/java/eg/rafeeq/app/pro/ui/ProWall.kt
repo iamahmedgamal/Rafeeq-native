@@ -10,6 +10,7 @@ import androidx.compose.ui.platform.LocalContext
 import eg.rafeeq.app.core.AppServices
 import eg.rafeeq.app.pro.PlayBilling
 import eg.rafeeq.app.pro.PlayPlan
+import eg.rafeeq.app.pro.billing.HttpPlayVerifier
 import eg.rafeeq.app.pro.billing.PlayBillingGateway
 import eg.rafeeq.app.pro.billing.PurchaseOutcome
 import eg.rafeeq.app.ui.kit.rememberProState
@@ -17,6 +18,8 @@ import eg.rafeeq.app.ui.kit.rememberProState
 /** Adapter: the wall sells through the same Play gateway as the paywall, never a dead card. */
 private class WallPlayBilling(
     private val gateway: PlayBillingGateway,
+    private val verifier: HttpPlayVerifier,
+    private val accountId: () -> String?,
     private val activity: () -> Activity?,
 ) : PlayBilling {
     override val available: Boolean get() = eg.rafeeq.app.BuildConfig.PLAY_BUILD
@@ -24,10 +27,14 @@ private class WallPlayBilling(
         gateway.queryProducts().map { PlayPlan(it.productId, it.productId, it.formattedPrice) }
     override suspend fun buy(plan: PlayPlan): String? {
         val act = activity() ?: throw IllegalStateException(ProTravelChrome.tr("تعذر فتح الدفع دلوقتي"))
-        return when (val outcome = gateway.launchPurchase(act, plan.productId)) {
+        return when (val outcome = gateway.launchPurchase(act, plan.productId, accountId())) {
             is PurchaseOutcome.Success -> {
-                if (!outcome.purchase.acknowledged) gateway.acknowledge(outcome.purchase.purchaseToken)
-                null
+                val verified = verifier.verify(outcome.purchase.purchaseToken, plan.productId)
+                // Server acknowledges via Play Developer API first; client ack is only a safety fallback.
+                if (verified.ackPending && !outcome.purchase.acknowledged) {
+                    try { gateway.acknowledge(outcome.purchase.purchaseToken) } catch (_: Exception) { }
+                }
+                verified.expiresAt
             }
             // Pending is not activated: the card shows the still-confirming line.
             PurchaseOutcome.Pending -> throw IllegalStateException(
@@ -37,11 +44,17 @@ private class WallPlayBilling(
             is PurchaseOutcome.Failed -> throw IllegalStateException(ProTravelChrome.tr("تعذر إتمام الشراء دلوقتي"))
         }
     }
-    override suspend fun restore(): String? =
-        if (gateway.queryOwnedPurchases().any { purchase ->
-                purchase.productIds.any { it in eg.rafeeq.app.pro.billing.PlayBillingConfig.PRO_PRODUCT_IDS }
-            }
-        ) "" else null
+    override suspend fun restore(): String? {
+        val owned = gateway.queryOwnedPurchases().firstOrNull { purchase ->
+            purchase.productIds.any { it in eg.rafeeq.app.pro.billing.PlayBillingConfig.PRO_PRODUCT_IDS }
+        } ?: return null
+        val productId = owned.productIds.firstOrNull { it in eg.rafeeq.app.pro.billing.PlayBillingConfig.PRO_PRODUCT_IDS }
+        val verified = verifier.verify(owned.purchaseToken, productId)
+        if (verified.ackPending && !owned.acknowledged) {
+            try { gateway.acknowledge(owned.purchaseToken) } catch (_: Exception) { }
+        }
+        return verified.expiresAt
+    }
 }
 
 @Composable
@@ -54,7 +67,12 @@ fun ProWall(services: AppServices, title: String, description: String) {
     val host = eg.rafeeq.app.ui.theme.LocalHostActivity.current
     val billing = remember(context, host) {
         if (!eg.rafeeq.app.BuildConfig.PLAY_BUILD) eg.rafeeq.app.pro.NoPlayBilling
-        else WallPlayBilling(PlayBillingGateway(context)) { resolveHostActivity(host, context) }
+        else WallPlayBilling(
+            gateway = PlayBillingGateway(context),
+            verifier = HttpPlayVerifier(services.http, services.auth),
+            accountId = { services.auth.user?.uid },
+            activity = { resolveHostActivity(host, context) },
+        )
     }
     LaunchedEffect(state.resolved) { if (!state.pro && !eg.rafeeq.app.BuildConfig.PLAY_BUILD) request.load() }
     ProGate(
