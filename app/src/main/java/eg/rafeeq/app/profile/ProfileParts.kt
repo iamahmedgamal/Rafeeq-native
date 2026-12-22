@@ -32,7 +32,7 @@ import eg.rafeeq.app.ui.theme.selectedText
 
 @Composable fun pfLine() = if (LocalIsDark.current) LocalRafeeq.current.nightLine else LocalRafeeq.current.line
 @Composable fun pfInk() = if (LocalIsDark.current) Color.White else LocalRafeeq.current.nile
-@Composable fun pfMuted() = if (LocalIsDark.current) Color(0xFF8FA8AC) else Color(0xFF40565B)
+@Composable fun pfMuted() = eg.rafeeq.app.ui.theme.LocalRafeeq.current.muted
 @Composable fun pfCard() = eg.rafeeq.app.ui.theme.rafeeqCard()
 
 @Composable
@@ -49,11 +49,11 @@ fun PfRow(icon: Int, label: String, onClick: () -> Unit, hint: String? = null, d
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
     Column {
         Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Box(Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(if (danger) (if (dark) Color(0x66881337) else Color(0xFFFFF1F2)) else if (dark) p.brand.copy(alpha = 0.15f) else p.mintWash), contentAlignment = Alignment.Center) {
-                Icon(painterResource(icon), null, Modifier.size(17.dp), tint = if (danger) (if (dark) Color(0xFFFDA4AF) else Color(0xFFB91C1C)) else if (dark) p.brandLight else p.brand)
+            Box(Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(if (danger) (if (dark) Color(0x66881337) else p.failureWash) else if (dark) p.brand.copy(alpha = 0.15f) else p.mintWash), contentAlignment = Alignment.Center) {
+                Icon(painterResource(icon), null, Modifier.size(17.dp), tint = if (danger) p.danger else if (dark) p.brandLight else p.brand)
             }
             Column(Modifier.weight(1f)) {
-                Text(label, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.SemiBold, color = if (danger) (if (dark) Color(0xFFFDA4AF) else Color(0xFFBE123C)) else pfInk(), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(label, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.SemiBold, color = if (danger) p.danger else pfInk(), maxLines = 2, overflow = TextOverflow.Ellipsis)
                 if (!hint.isNullOrEmpty()) Text(hint, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = pfMuted(), maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
             if (badge > 0) Text("$badge", Modifier.clip(RoundedCornerShape(50)).background(p.brand).padding(horizontal = 8.dp, vertical = 2.dp), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = Color.White)
@@ -115,7 +115,7 @@ fun PfSheetPanel(title: String, onClose: () -> Unit, modifier: Modifier = Modifi
     val scrollState = androidx.compose.foundation.rememberScrollState()
     Surface(modifier.fillMaxWidth().heightIn(max = pfSheetMaxHeight()), shape = RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp), color = pfCard()) {
         Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp)) {
-            Box(Modifier.align(Alignment.CenterHorizontally).padding(bottom = 8.dp).size(width = 40.dp, height = 6.dp).clip(RoundedCornerShape(50)).background(if (dark) p.nightLine else Color(0xFFDFE9E6)))
+            Box(Modifier.align(Alignment.CenterHorizontally).padding(bottom = 8.dp).size(width = 40.dp, height = 6.dp).clip(RoundedCornerShape(50)).background(if (dark) p.nightLine else p.hairlineSoft))
             Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Text(title, Modifier.weight(1f).padding(end = 8.dp), fontSize = RafeeqType.title, lineHeight = RafeeqType.lineHeight(RafeeqType.title), fontWeight = FontWeight.Bold, color = pfInk(), maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Box(
