@@ -352,12 +352,23 @@ class SyncEngine(
             return SyncAction.UP_TO_DATE
         }
         if (!state.firstSyncDone) {
-            // Both sides hold pre-sync data: the device in hand wins (see class note) - for the keys it holds. Keys only
-            // the account has are still carried through the merge below rather than deleted by the first upload.
+            // Both sides hold pre-sync data: the merge decides per key. A key the user edited here carries its own
+            // stamp and wins; a key with no stamp at all goes to the account, because "now" made this device win
+            // every key the app itself wrote before the first sync (onboarding choices, toggles, a chosen city) and
+            // upload it over the account's value (review, 22 Dec, REGRESSION 3). Keys only the account has are
+            // carried through the merge rather than deleted by the first upload.
             if (readFailed) return SyncAction.FAILED
             val toSend = mergedForUpload(docId, localPayload, uid, state, remote) ?: return SyncAction.FAILED
+            // The merged payload is what both sides now hold, so it is written here too: uploading it without
+            // applying it left the phone showing its own value while the account held the merged one, and the next
+            // pass uploaded the phone's copy again.
+            if (toSend != localPayload &&
+                !applyRemote(docId, SyncEnvelope(updatedAt = remote.updatedAt, payload = toSend))
+            ) {
+                return SyncAction.FAILED
+            }
             return if (upload(docId, toSend, uid, stamps)) {
-                markUploaded(docId, localHash)
+                markUploaded(docId, sha256Hex(toSend))
                 SyncMeta.update(store, docId) { it.copy(firstSyncDone = true) }
                 SyncAction.FIRST_SYNC_LOCAL_WIN
             } else {
