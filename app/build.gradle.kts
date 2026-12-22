@@ -11,7 +11,7 @@ plugins { id("com.android.application"); id("org.jetbrains.kotlin.android"); id(
 // The Play build is playVersionCode + 1 and must stay ahead of the site build, or someone who updated from the
 // store runs older code than someone who updated from the site — and neither of them can tell. 453 left Play at
 // 454 while the site was at 459 (main, 19 Dec).
-val playVersionCode = 474
+val playVersionCode = 475
 
 val googleServicesFile = file("google-services.json")
 val webClientId: String = if (googleServicesFile.exists()) {
@@ -110,7 +110,10 @@ android {
       // 474 (22 Dec): the voice expense button works. RECORD_AUDIO is declared (the recogniser needs it) and asked
       // at the tap; the screen now says which thing happened — heard, refused, no on-device recogniser, or nothing
       // captured — instead of «تعذر التقاط الصوت» for all four. Site 474, Play flavour one ahead (475).
-      versionCode = 474
+      // 475 (22 Dec): the plan-4 batch — monochrome icon, 82% sheets, splash, prayer alert text, one row for
+      // notifications and permissions, line-height tokens, six touch targets, and the digits test. Site 475, Play
+      // flavour one ahead (476).
+      versionCode = 475
       buildConfigField("boolean", "PLAY_BUILD", "false")
     }
     create("play") {
