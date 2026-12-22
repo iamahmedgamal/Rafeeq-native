@@ -43,7 +43,7 @@ import kotlinx.coroutines.launch
         OutlinedTextField(title, { title = it }, Modifier.fillMaxWidth(), placeholder = { Text(CommunityChrome.tr("العنوان (اختياري)")) }, singleLine = true)
         OutlinedTextField(body, { body = it }, Modifier.fillMaxWidth(), placeholder = { Text(CommunityChrome.tr("اكتب البوست هنا...")) }, minLines = 3)
         if (!isPro) Text(CommunityChrome.tr("تقدر تعدّل البوست أول 15 دقيقة بعد النشر."), fontSize = RafeeqType.caption)
-        if (isAdmin) Row { Checkbox(official, { official = it }); Text(CommunityChrome.tr("النشر كحساب «رفيق» الرسمي الموثّق"), fontSize = RafeeqType.caption) }
+        if (isAdmin) Row { eg.rafeeq.app.ui.kit.RfCheckbox(official, { official = it }); Text(CommunityChrome.tr("النشر كحساب «رفيق» الرسمي الموثّق"), fontSize = RafeeqType.caption) }
         RfButton(text = CommunityChrome.tr(if (busy) "جاري النشر..." else "نشر المشاركة"), onClick = {
             val err = PostDraft.error(title, body)
             if (err != null) { onMessage(err); return@RfButton }

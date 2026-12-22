@@ -973,11 +973,7 @@ private fun UnifiedResultsHeading(
                     RafeeqSpacing.sm,
                 ),
             ) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(16.dp),
-                    color = p.calmCardAccent,
-                    strokeWidth = 2.dp,
-                )
+                eg.rafeeq.app.ui.kit.RfSpinner(size = 16, color = p.calmCardAccent)
 
                 Text(
                     text = unifiedTr(
@@ -1129,11 +1125,7 @@ private fun UnifiedOperatorStateRow(
                         operator.status ==
                         UnifiedOperatorStatus.LOADING
                     ) {
-                        CircularProgressIndicator(
-                            modifier = Modifier.size(15.dp),
-                            color = statusColor,
-                            strokeWidth = 2.dp,
-                        )
+                        eg.rafeeq.app.ui.kit.RfSpinner(size = 15, color = statusColor)
                     }
 
                     Text(

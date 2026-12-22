@@ -718,7 +718,7 @@ fun MushafReaderScreen(
                         )
                     } else {
                         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                            CircularProgressIndicator(color = colors.accentText)
+                            eg.rafeeq.app.ui.kit.RfSpinner(color = colors.accentText)
                             Text(WorshipChrome.tr("جارٍ تحميل الصفحة…"), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body))
                         }
                     }

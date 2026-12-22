@@ -263,7 +263,7 @@ fun BudgetPanel(
             },
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Checkbox(checked = alertOn, onCheckedChange = { next ->
+            eg.rafeeq.app.ui.kit.RfCheckbox(checked = alertOn, onCheckedChange = { next ->
                 alertOn = next
                 kv.set(ALERT_KEY, if (next) "1" else "0")
             })

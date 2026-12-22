@@ -194,7 +194,12 @@ fun AppHost(
                     // Calm tab transition: a short fade, no slide, no bounce.
                     // Keyed by tab only, so moving inside a section (routes,
                     // sheets, the Mushaf reader) never re-animates or resets.
+                    // Scroll and field state survive a tab switch (main, 22 Dec): without a holder the content is
+                    // disposed on every switch, so coming back to a tab landed at the top of a list the person had
+                    // already scrolled. Keyed by tab, so each tab keeps its own.
+                    val tabStates = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
                     androidx.compose.animation.Crossfade(targetState = cur.tab, animationSpec = eg.rafeeq.app.ui.kit.RafeeqMotion.spec(eg.rafeeq.app.ui.kit.RafeeqMotion.BASE), label = "tab-fade") { tab ->
+                        tabStates.SaveableStateProvider(tab) {
                         if (tab == "home") {
                             // A home target can carry a route: «expenses:add» means the expenses lane with the
                             // add route. Handing the whole string to nav.open made it a tab id nobody routes,
@@ -247,6 +252,7 @@ fun AppHost(
                             ) { r ->
                                 Routes.entries[tab]?.Content(services, nav, r) ?: StubScreen(tab, nav)
                             }
+                        }
                         }
                     }
                 }

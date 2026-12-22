@@ -890,3 +890,37 @@ private object KitStrings {
     val collapsed get() = HomeProfileChrome.tr("مقفول")
     val prayerProgress get() = HomeProfileChrome.tr("تقدّم الوقت بين الصلاتين")
 }
+
+/**
+ * The app's checkbox (main, 22 Dec). Material's default drew its own checked colour, so a tick in this app was the one
+ * control that did not belong to the palette. [onCheckedChange] is nullable on purpose: a checkbox that only reports
+ * state (a read-only summary row) passes null, exactly as Material's own signature allows.
+ */
+@Composable
+fun RfCheckbox(checked: Boolean, onCheckedChange: ((Boolean) -> Unit)?, modifier: Modifier = Modifier, enabled: Boolean = true) {
+    val p = LocalRafeeq.current
+    androidx.compose.material3.Checkbox(
+        checked = checked,
+        onCheckedChange = onCheckedChange,
+        modifier = modifier,
+        enabled = enabled,
+        colors = androidx.compose.material3.CheckboxDefaults.colors(
+            checkedColor = p.brand,
+            checkmarkColor = Color.White,
+            uncheckedColor = p.mutedText,
+            disabledCheckedColor = p.brand.copy(alpha = 0.38f),
+            disabledUncheckedColor = p.mutedText.copy(alpha = 0.38f),
+        ),
+    )
+}
+
+/** The one spinner (main, 22 Dec): a raw CircularProgressIndicator drew Material's own colour in five places. */
+@Composable
+fun RfSpinner(size: Int = 20, color: Color? = null, stroke: Int = 2) {
+    val p = LocalRafeeq.current
+    androidx.compose.material3.CircularProgressIndicator(
+        modifier = Modifier.size(size.dp),
+        color = color ?: p.brand,
+        strokeWidth = stroke.dp,
+    )
+}

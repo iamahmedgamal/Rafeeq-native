@@ -115,7 +115,7 @@ object AbroadLane : LaneEntry {
             }
             TravelPrep.checklist.forEach { item ->
                 Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.Top) {
-                    Checkbox(checked = checked[item.id] == true, onCheckedChange = { checked[item.id] = it })
+                    eg.rafeeq.app.ui.kit.RfCheckbox(checked = checked[item.id] == true, onCheckedChange = { checked[item.id] = it })
                     Column(Modifier.weight(1f).padding(top = 10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         Text(ProTravelChrome.tr(item.title), fontSize = RafeeqType.label, fontWeight = FontWeight.SemiBold)
                         MutedText(ProTravelChrome.tr(item.note), size = 12)

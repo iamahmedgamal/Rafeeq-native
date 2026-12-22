@@ -529,7 +529,7 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
                                         },
                                     contentAlignment = Alignment.Center,
                                 ) {
-                                    Checkbox(checked = checked, onCheckedChange = null)
+                                    eg.rafeeq.app.ui.kit.RfCheckbox(checked = checked, onCheckedChange = null)
                                 }
                                 Spacer(Modifier.width(RafeeqSpacing.xs))
                                 Row(
@@ -932,7 +932,7 @@ private fun ChecklistCard(
                                                 .toggleable(value = checked, role = Role.Checkbox) { onToggleDoc(key, !checked) },
                                             contentAlignment = Alignment.Center,
                                         ) {
-                                            Checkbox(checked = checked, onCheckedChange = null)
+                                            eg.rafeeq.app.ui.kit.RfCheckbox(checked = checked, onCheckedChange = null)
                                         }
                                         Spacer(Modifier.width(RafeeqSpacing.xs))
                                         Row(
