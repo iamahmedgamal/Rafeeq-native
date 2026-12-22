@@ -6,7 +6,10 @@ import org.json.JSONObject
 val LIVE_CARD_IDS = listOf("community","services","transit","vault","worship","bills","schools","abroad","emergency","goals","products","cards","expenses")
 val LIVE_SECTION_IDS = LIVE_CARD_IDS + listOf("inbox","profile","suggest","ask")
 val LIVE_STATES = listOf("active","maintenance","hidden")
-private val ALWAYS_VISIBLE = setOf("emergency","services","worship")
+// A card the app cannot lose (review, 8.1): REMOTE_ALWAYS_ENABLED already treats profile as unhideable, and the
+// guard only covered the `hidden` flag - a publish with state:"hidden" on emergency, services or worship passed
+// validation and took the card off Home for every user, which the pack contract forbids.
+private val ALWAYS_VISIBLE = setOf("emergency","services","worship","profile")
 
 data class LiveCardRow(
     val id: String, val hidden: Boolean, val state: String?, val maintenance: String, val maintenanceEn: String,
@@ -30,7 +33,9 @@ fun liveConfiguration(raw: JSONObject?): LiveConfig? {
         val row = arr!!.optJSONObject(i) ?: continue
         val id = row.optString("id")
         if (id !in LIVE_SECTION_IDS || !used.add(id)) continue
-        val st = row.opt("state") as? String
+        // State is guarded as well as hidden (review, 8.1): a locked id falls back to the guarded hidden path, so
+        // neither "state":"hidden" nor "state":"maintenance" can reach a card the app must always show.
+        val st = (row.opt("state") as? String)?.takeIf { id !in ALWAYS_VISIBLE }
         val state = if (st in LIVE_STATES) st else null
         cards += LiveCardRow(
             id, row.optBoolean("hidden", false) && id !in ALWAYS_VISIBLE, state,
