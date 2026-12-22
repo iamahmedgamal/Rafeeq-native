@@ -322,6 +322,12 @@ object HomeProfileChrome {
         "الإشعارات مش مفعّلة" to "Notifications are off",
         "اسمح" to "Allow",
         "أذونات التطبيق" to "App permissions",
+        // 22 Dec 2026, plan 4.1: the two rows became one, and the groups say what they hold.
+        "الإشعارات والأذونات" to "Notifications and permissions",
+        "التنبيهات والأذونات" to "Alerts and permissions",
+        "شغّالة · الموقع والإشعارات والبطارية" to "On · location, notifications and battery",
+        "محتاجة إذن · الموقع والإشعارات والبطارية" to "Needs permission · location, notifications and battery",
+        "المظهر واللغة" to "Appearance and language",
         "الموقع والإشعارات والبطارية" to "Location, notifications and battery",
         "المظهر والاهتزاز" to "Appearance and vibration",
         "المظهر" to "Appearance",

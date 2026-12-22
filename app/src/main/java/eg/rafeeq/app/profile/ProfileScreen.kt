@@ -93,8 +93,8 @@ fun ProfileScreen(
         PfGroup(null) {
             PfRow(R.drawable.lucide_wallet, HomeProfileChrome.tr("باقات Pro"), onOpenPackages, hint = HomeProfileChrome.tr("الاشتراك والمزايا"), last = true)
         }
-        // pf-notif
-        PfGroup(null) {
+        // pf-notif — the group now says what it is (plan 4.1): the prayer alerts and the permissions behind them.
+        PfGroup(HomeProfileChrome.tr("التنبيهات والأذونات")) {
             PfRow(R.drawable.lucide_bell, HomeProfileChrome.tr("تنبيهات الصلاة"), { onOpenSheet("notif") }, hint = HomeProfileChrome.tr("{prayersOn} من 5 صلوات · {mode}", mapOf("prayersOn" to prayersOn, "mode" to HomeProfileChrome.tr(if (silentAdhan) "صامت" else "تنبيه صوتي باسم الصلاة"))))
             // The row states the real permission, read from the system and re-read on return
             // from settings — it used to claim «مش مفعّلة» even when notifications were on.
@@ -114,11 +114,15 @@ fun ProfileScreen(
             // opens the system screen; the state re-reads on return.
             // Same row template as its neighbours: icon, title, description, then the control. The state is
             // written in the description as well as shown by the switch, so it is never colour alone.
+            // One row, not two (plan 4.1): «الإشعارات» and «أذونات التطبيق» opened the same screen with the same
+            // handler — two doors into one room, and the switch on the first read as if it were the only permission
+            // that mattered. The state is the real one, read from the system and re-read on return, and it says the
+            // thing the person needs to know: working, or waiting for a permission.
             PfRow(
                 icon = R.drawable.lucide_bell,
-                label = HomeProfileChrome.tr("الإشعارات"),
+                label = HomeProfileChrome.tr("الإشعارات والأذونات"),
                 onClick = onOpenPermissions,
-                hint = if (notifOn) HomeProfileChrome.tr("مفعّلة") else HomeProfileChrome.tr("مش مفعّلة"),
+                hint = if (notifOn) HomeProfileChrome.tr("شغّالة · الموقع والإشعارات والبطارية") else HomeProfileChrome.tr("محتاجة إذن · الموقع والإشعارات والبطارية"),
                 showChevron = false,
                 trailing = {
                     // No contentDescription: the row's description already says the state and the switch
@@ -128,10 +132,10 @@ fun ProfileScreen(
                         onCheckedChange = { onOpenPermissions() },
                     )
                 },
+                last = true,
             )
-            PfRow(R.drawable.lucide_shield_check, HomeProfileChrome.tr("أذونات التطبيق"), onOpenPermissions, hint = HomeProfileChrome.tr("الموقع والإشعارات والبطارية"), last = true)
         }
-        PfGroup(HomeProfileChrome.tr("المظهر والاهتزاز")) {
+        PfGroup(HomeProfileChrome.tr("المظهر واللغة")) {
             Column(Modifier.fillMaxWidth().padding(RafeeqSpacing.lg), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
                 Text(HomeProfileChrome.tr("المظهر"), fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = pfMuted())
                 // «تلقائي» is the sliders (system setting), not the smartphone outline:
