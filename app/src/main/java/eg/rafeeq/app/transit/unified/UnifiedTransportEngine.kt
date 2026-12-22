@@ -68,8 +68,6 @@ class UnifiedTransportEngine(
     private val workers =
         CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
-    private val busPermits = Semaphore(maxParallelBusPairs)
-    private val railPermits = Semaphore(maxParallelRailPairs)
 
     init {
         require(searchTimeoutMs > 0)
@@ -198,12 +196,19 @@ class UnifiedTransportEngine(
             }
         }
 
+        // Permits belong to THIS search (review, 22 Dec): they were engine fields, so a search the user abandoned
+        // kept its permits while a blocking read finished - HttpURLConnection keeps going after cancellation, up to
+        // the read timeout - and the next search queued behind a dead one until its own deadline. Per search, a
+        // stale one cannot starve a new one.
+        val busPermits = Semaphore(maxParallelBusPairs)
+        val railPermits = Semaphore(maxParallelRailPairs)
+
         try {
             val railInitial =
                 states.getValue(UnifiedOperatorIds.ENR)
 
             start(railInitial) {
-                readRail(query, railInitial, ::publish)
+                readRail(query, railInitial, ::publish, railPermits)
             }
 
             busProviders.forEach { provider ->
@@ -216,6 +221,7 @@ class UnifiedTransportEngine(
                         query,
                         initial,
                         ::publish,
+                        busPermits,
                     )
                 }
             }
@@ -387,6 +393,7 @@ class UnifiedTransportEngine(
         query: UnifiedSearchQuery,
         initial: UnifiedOperatorResult,
         publish: (UnifiedOperatorResult) -> Unit,
+        busPermits: Semaphore,
     ) {
         val operatorId = provider.descriptor.id
 
@@ -628,6 +635,7 @@ class UnifiedTransportEngine(
         query: UnifiedSearchQuery,
         initial: UnifiedOperatorResult,
         publish: (UnifiedOperatorResult) -> Unit,
+        railPermits: Semaphore,
     ) {
         val from =
             UnifiedPlaceMatcher.matchRail(query.from)
