@@ -38,6 +38,13 @@ object DataPackUpdater {
         // static /data/manifest.json is a 404 on the deployment — reading only it meant
         // no dashboard pack ever reached a native device.
         val apiManifest = http.getJson("/api/account?action=pack_manifest")
+        // A failed manifest call backs off instead of retrying on every resume (review, 7.5): the stamp stayed
+        // unwritten on failure, so an outage - or one malformed dashboard value - turned into a manifest call plus
+        // pack calls on every start and resume of every user, against a function endpoint rather than the CDN.
+        if (apiManifest == null) {
+            stampRetry(prefs, now)
+            return 0
+        }
         val apiPacks = apiManifest?.optJSONObject("packs")
         if (apiPacks != null) {
             var installedApi = 0
@@ -59,7 +66,7 @@ object DataPackUpdater {
             }
             // Stamp only when nothing failed: a failed pack retries next start
             // instead of waiting out the whole check interval.
-            if (failedApi == 0) prefs.putLong(KEY_LAST_CHECK, now)
+            if (failedApi == 0) prefs.putLong(KEY_LAST_CHECK, now) else stampRetry(prefs, now)
             if (installedApi > 0) {
                 try { eg.rafeeq.app.widget.PrayerCardBackground.sync(context) } catch (_: Exception) { }
             }
@@ -107,4 +114,13 @@ object DataPackUpdater {
             packs = packs,
         )
     }.getOrNull()
+
+    /**
+     * A failed check retries in half an hour, not on the next resume and not after the whole interval: the old code
+     * left the stamp unwritten, which reads as "retry immediately" (review, 7.5).
+     */
+    private fun stampRetry(prefs: android.content.SharedPreferences, now: Long) {
+        prefs.putLong(KEY_LAST_CHECK, now - DataPackLogic.CHECK_INTERVAL_MS + 30 * 60_000L)
+    }
+
 }
