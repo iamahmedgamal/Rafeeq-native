@@ -194,7 +194,7 @@ fun AskFab(
                         .border(1.dp, if (dark) p.mint else p.brandDeep, CircleShape),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Image(painterResource(R.drawable.ic_rafeeq_logo), null, Modifier.size(22.dp).border(2.dp, if (dark) p.night2 else Color.White, CircleShape).clip(CircleShape))
+                    Image(painterResource(R.drawable.ic_rafeeq_logo), null, Modifier.size(24.dp).border(2.dp, if (dark) p.night2 else Color.White, CircleShape).clip(CircleShape))
                 }
             }
         }
