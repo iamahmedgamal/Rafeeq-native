@@ -168,7 +168,7 @@ fun RewardsCenter(
                         if (fallbackCatalog.isNotEmpty()) {
                             Text(ProTravelChrome.tr("كتالوج المكافآت المنشور (للعرض بس لحد ما الاتصال يرجع):"), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = ink)
                             fallbackCatalog.forEach { row ->
-                                Surface(shape = RoundedCornerShape(12.dp), color = paper) {
+                                Surface(shape = RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.control), color = paper) {
                                     Column(Modifier.fillMaxWidth().padding(12.dp)) {
                                         Text(rewardTitle(row), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = ink)
                                         Text(ProTravelChrome.tr("{days} يوم · {cost} نقطة", mapOf("days" to row.days, "cost" to row.cost)), fontSize = RafeeqType.caption, color = muted)
@@ -198,7 +198,7 @@ fun RewardsCenter(
                     val storeData = data
                     if (view == "store" && storeData != null) {
                         storeData.rewards.forEach { row ->
-                            Surface(shape = RoundedCornerShape(12.dp), color = paper) {
+                            Surface(shape = RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.control), color = paper) {
                                 Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                                     Column(Modifier.weight(1f)) {
                                         Text(rewardTitle(row), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = ink)
@@ -269,7 +269,7 @@ private fun Btn(label: String, brand: Color, ink: Color, selected: Boolean, enab
     val dark = LocalIsDark.current
     val bg = if (selected) brand else Color.Transparent
     val fg = if (selected) (if (dark) Color(0xFF06201C) else Color.White) else brand
-    Surface(shape = RoundedCornerShape(12.dp), color = bg, border = BorderStroke(1.dp, if (selected) brand else brand.copy(alpha = 0.4f)),
+    Surface(shape = RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.control), color = bg, border = BorderStroke(1.dp, if (selected) brand else brand.copy(alpha = 0.4f)),
         modifier = Modifier.heightIn(min = 48.dp).clickable(enabled = enabled, onClick = onClick)) {
         Text(label, Modifier.padding(horizontal = 12.dp, vertical = 8.dp), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = if (enabled) fg else ink.copy(alpha = 0.4f))
     }

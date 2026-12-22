@@ -213,7 +213,7 @@ fun OfficialSheetBody(onClose: () -> Unit, openUrl: (String) -> Unit, siteOrigin
         Text(HomeProfileChrome.tr("البوابات التالية مراجع عامة؛ وجود الرابط لا يؤكد حداثة الرسوم أو الإجراءات."), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = c)
         ProfileStaticCopy.OFFICIAL_SOURCES.chunked(1).forEach { (row) ->
             val (d, ar, enName) = row
-            Surface(Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable { openUrl("https://$d/") }, shape = RoundedCornerShape(12.dp), color = Color.Transparent, border = BorderStroke(1.dp, pfLine())) {
+            Surface(Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable { openUrl("https://$d/") }, shape = RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.control), color = Color.Transparent, border = BorderStroke(1.dp, pfLine())) {
                 Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Column(Modifier.weight(1f)) {
                         Text(if (eg.rafeeq.app.i18n.Strings.lang == "en") enName else ar, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = link)

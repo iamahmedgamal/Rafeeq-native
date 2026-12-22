@@ -177,7 +177,7 @@ fun SuggestionSheet(
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
                 label = { Text(SuggestionsChrome.tr("اسم المنتج"), fontSize = RafeeqType.caption) },
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.control),
             )
             OutlinedTextField(
                 value = gtin,
@@ -185,7 +185,7 @@ fun SuggestionSheet(
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
                 label = { Text(SuggestionsChrome.tr("الباركود (اختياري)"), fontSize = RafeeqType.caption) },
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.control),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
             )
         }
@@ -202,7 +202,7 @@ fun SuggestionSheet(
                     fontSize = RafeeqType.body,
                 )
             },
-            shape = RoundedCornerShape(12.dp),
+            shape = RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.control),
         )
         val message = when {
             state.startsWith("problem:") -> state.removePrefix("problem:")

@@ -176,12 +176,3 @@ private fun SystemBars(dark: Boolean, background: androidx.compose.ui.graphics.C
  * rest of the app used 12dp — two corner languages on one screen. This object puts them all on [RafeeqRadius]; a screen
  * that wants another shape still passes one explicitly, which is how the sheets keep their 24dp top corners.
  */
-private val rafeeqShapes = Shapes(
-    // Material's text fields and chips read extraSmall/small, cards and buttons read medium/large, sheets read
-    // extraLarge - so each slot is filled with the role it is used for.
-    extraSmall = RoundedCornerShape(RafeeqRadius.field),
-    small = RoundedCornerShape(RafeeqRadius.field),
-    medium = RoundedCornerShape(RafeeqRadius.card),
-    large = RoundedCornerShape(RafeeqRadius.card),
-    extraLarge = RoundedCornerShape(RafeeqRadius.sheet),
-)

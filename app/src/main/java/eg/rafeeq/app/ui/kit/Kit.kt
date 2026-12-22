@@ -438,7 +438,7 @@ fun ValueChip(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
         modifier = modifier.heightIn(min = 48.dp).graphicsLayer { scaleX = valueScale.value; scaleY = valueScale.value }.semantics(mergeDescendants = true) {
             role = androidx.compose.ui.semantics.Role.Button
         },
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.control),
         color = if (dark) p.nightLine.copy(alpha = 0.25f) else p.mintWash,
         border = BorderStroke(1.dp, if (dark) p.nightLine else p.line),
     ) {

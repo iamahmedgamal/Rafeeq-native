@@ -57,15 +57,23 @@ object RafeeqType {
 }
 
 /**
- * The app's corner radii (main, 22 Dec). Before this there was no token, so 12dp was retyped in dozens of files and
- * the outliers (8, 11, 14, 16) were invisible; a radius that is a decision belongs in one place.
- *   small — a chip or a small control · field/card — a field, a card, a sheet row · sheet — a sheet or a hero card.
+ * The app's corner radii (main, 22 Dec), as the hierarchy the review settled: 24 modal/sheet, 18 main card, 16
+ * ticket or list row, 13 control inside a card, 8 chip or badge. The rule that keeps them consistent is geometric:
+ * the inner radius is the outer one minus the padding, which is why a control is always a step below its card.
  */
 object RafeeqRadius {
+    /** A chip or a badge. */
     val small = 8.dp
-    val field = 12.dp
-    val card = 16.dp
+    /** A control inside a card - a field, a button, a segment. Always one step below the surface holding it. */
+    val control = 13.dp
+    /** A ticket or a list row: a repeated item, or a card sitting on a main card. */
+    val row = 16.dp
+    /** A main card. */
+    val card = 18.dp
+    /** A temporary surface: a modal or a sheet. */
     val sheet = 24.dp
+    /** The old name for the control role, kept so existing call sites keep reading. */
+    val field = control
 }
 
 object RafeeqSpacing {

@@ -330,7 +330,7 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
                         } else {
                             null
                         },
-                        shape = RoundedCornerShape(12.dp),
+                        shape = RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.control),
                         keyboardOptions = KeyboardOptions(
                             keyboardType = KeyboardType.Text,
                         ),
@@ -462,7 +462,7 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
                                 onValueChange = { manualCode = it },
                                 modifier = Modifier.weight(1f).fillMaxHeight(), singleLine = true,
                                 label = { Text(ProductsSearchAssistantChrome.tr(BarcodeLogic.MANUAL_LABEL)) },
-                                shape = RoundedCornerShape(12.dp),
+                                shape = RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.control),
                                 keyboardOptions = KeyboardOptions(
                                     keyboardType = KeyboardType.Number,
                                 ),
@@ -778,7 +778,7 @@ private fun UnknownBarcodeCard(
             value = name, onValueChange = { name = it },
             modifier = Modifier.fillMaxWidth(), singleLine = true,
             label = { Text(ProductsSearchAssistantChrome.tr(BarcodeLogic.UNKNOWN_NAME_LABEL)) },
-            shape = RoundedCornerShape(12.dp),
+            shape = RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.control),
         )
         if (reporter == null) {
             MutedText(ProductsSearchAssistantChrome.tr(eg.rafeeq.app.products.ProductSheetLogic.REPORT_UNAVAILABLE))
@@ -858,18 +858,18 @@ private fun ProductSuggestCard(services: AppServices) {
                     OutlinedTextField(
                         value = name, onValueChange = { name = it.take(100) },
                         modifier = Modifier.fillMaxWidth(), singleLine = true,
-                        label = { Text(ProductsSearchAssistantChrome.tr("اسم المنتج")) }, shape = RoundedCornerShape(12.dp),
+                        label = { Text(ProductsSearchAssistantChrome.tr("اسم المنتج")) }, shape = RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.control),
                     )
                     OutlinedTextField(
                         value = source, onValueChange = { source = it.take(500) },
                         modifier = Modifier.fillMaxWidth(), singleLine = true,
-                        label = { Text(ProductsSearchAssistantChrome.tr("رابط المصدر (HTTPS)")) }, shape = RoundedCornerShape(12.dp),
+                        label = { Text(ProductsSearchAssistantChrome.tr("رابط المصدر (HTTPS)")) }, shape = RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.control),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
                     )
                     OutlinedTextField(
                         value = gtin, onValueChange = { gtin = it.take(14) },
                         modifier = Modifier.fillMaxWidth(), singleLine = true,
-                        label = { Text(ProductsSearchAssistantChrome.tr("الباركود لو موجود")) }, shape = RoundedCornerShape(12.dp),
+                        label = { Text(ProductsSearchAssistantChrome.tr("الباركود لو موجود")) }, shape = RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.control),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                     )
                     RfButton(

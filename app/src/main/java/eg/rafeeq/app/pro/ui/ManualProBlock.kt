@@ -105,7 +105,7 @@ fun ManualProBlock(
 
         if (sent) {
             Surface(
-                shape = RoundedCornerShape(12.dp), color = p.brand.copy(alpha = 0.10f),
+                shape = RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.control), color = p.brand.copy(alpha = 0.10f),
                 border = BorderStroke(1.dp, p.brand.copy(alpha = 0.40f))
             ) {
                 Text(
@@ -125,7 +125,7 @@ fun ManualProBlock(
                 routes.forEach { r ->
                     val selected = r.id == methodId
                     Surface(
-                        shape = RoundedCornerShape(12.dp),
+                        shape = RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.control),
                         color = if (selected) p.brand.copy(alpha = if (dark) 0.18f else 0.08f) else mpPaper(),
                         border = BorderStroke(1.dp, if (selected) p.selectedBorder else mpLine()),
                         modifier = Modifier.fillMaxWidth()
@@ -186,7 +186,7 @@ fun ManualProBlock(
             plans.forEach { pl ->
                 val selected = pl.id == planId
                 Surface(
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.control),
                     color = if (selected) p.brand.copy(alpha = if (dark) 0.18f else 0.08f) else mpPaper(),
                     border = BorderStroke(1.dp, if (selected) p.selectedBorder else mpLine()),
                     modifier = Modifier.fillMaxWidth()
@@ -250,7 +250,7 @@ fun ManualProBlock(
             Text(ProTravelChrome.tr("3 · صورة التحويل"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = mpInk())
             // The screenshot. One image, the transfer itself.
             Surface(
-                shape = RoundedCornerShape(12.dp), color = mpPaper(), border = BorderStroke(1.dp, mpLine()),
+                shape = RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.control), color = mpPaper(), border = BorderStroke(1.dp, mpLine()),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(

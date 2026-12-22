@@ -98,7 +98,7 @@ internal fun money(v: Any?): String = java.text.DecimalFormat("#,##0.###", java.
         // «٣ أشكال لحقل الاختيار»): radius 12 and a 48dp floor, the same as
         // SelectField. The search box was a 14dp M3 field sitting next to a
         // 12dp picker, so the two read as different controls.
-        shape = RoundedCornerShape(12.dp), modifier = modifier.fillMaxWidth().heightIn(min = 48.dp),
+        shape = RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.control), modifier = modifier.fillMaxWidth().heightIn(min = 48.dp),
         colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = LocalRafeeq.current.brand, unfocusedBorderColor = lineColor()))
 }
 

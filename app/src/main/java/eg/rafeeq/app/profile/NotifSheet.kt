@@ -399,7 +399,7 @@ fun NotifSheetBody(
             }
         }
 
-        Surface(shape = RoundedCornerShape(12.dp), color = if (dark) p.night else p.paper) {
+        Surface(shape = RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.control), color = if (dark) p.night else p.paper) {
             Text(
                 HomeProfileChrome.tr("مواقيت الصلاة وتذكيراتك اللي ضبطتها بنفسك بتوصل طول ما الإشعارات مسموحة والتطبيق مش موقّف من إعدادات الموبايل. ") + if (policy.enabled)
                     HomeProfileChrome.tr("النصائح والتذكيرات الاختيارية بتتوقف في ساعات الهدوء، وبحد أقصى {policy_maxPerDay} في اليوم.", mapOf("policy_maxPerDay" to (policy.maxPerDay)))
@@ -427,7 +427,7 @@ fun NotifSheetBody(
         }
 
         if (isNative) {
-            Surface(shape = RoundedCornerShape(12.dp), color = if (dark) p.night else p.paper) {
+            Surface(shape = RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.control), color = if (dark) p.night else p.paper) {
                 Column(Modifier.fillMaxWidth().padding(horizontal = RafeeqSpacing.md, vertical = RafeeqSpacing.sm)) {
                     Text(HomeProfileChrome.tr("لو موبايلك على «عدم الإزعاج»، أندرويد بيكتم تنبيه الصلاة زي أي إشعار. افتح إعدادات الإشعارات واختار قناة الصلاة وفعّل «تجاوز عدم الإزعاج» (الاسم بيختلف حسب الموبايل)."), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = mutedText)
                     Box(Modifier.padding(top = RafeeqSpacing.sm).clip(RoundedCornerShape(8.dp)).background(p.brand).clickable { actions.openNotifSettings() }.padding(horizontal = RafeeqSpacing.md, vertical = 6.dp)) {
@@ -451,7 +451,7 @@ fun NotifSheetBody(
             Text(if (testBusy) HomeProfileChrome.tr("جاري الاختبار...") else HomeProfileChrome.tr("جرّب تنبيه الصلاة بعد 5 ثواني"), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = if (testBusy) p.paper.copy(alpha = 0.6f) else p.paper)
         }
         if (message.isNotEmpty()) {
-            Surface(shape = RoundedCornerShape(12.dp), color = if (dark) p.brand.copy(alpha = 0.15f) else p.mintWash.copy(alpha = 0.7f)) {
+            Surface(shape = RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.control), color = if (dark) p.brand.copy(alpha = 0.15f) else p.mintWash.copy(alpha = 0.7f)) {
                 Text(message, Modifier.fillMaxWidth().padding(horizontal = RafeeqSpacing.md, vertical = RafeeqSpacing.sm), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = if (dark) p.mint else p.nile)
             }
         }

@@ -142,7 +142,7 @@ fun AllSourcesSheetBody(onClose: () -> Unit, openUrl: (String) -> Unit) {
             shown.forEach { row ->
                 val expanded = expandedId == row.service.id
                 Surface(
-                    Modifier.fillMaxWidth(), shape = RoundedCornerShape(12.dp),
+                    Modifier.fillMaxWidth(), shape = RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.control),
                     color = androidx.compose.ui.graphics.Color.Transparent,
                     border = BorderStroke(1.dp, pfLine())
                 ) {

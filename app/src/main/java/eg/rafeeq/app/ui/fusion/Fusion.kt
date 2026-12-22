@@ -69,18 +69,18 @@ import eg.rafeeq.app.ui.theme.rafeeqCard
 object FusionTokens {
     val pageMargin = 16.dp
     val gap = 12.dp
-    val panelRadius = 18.dp
-    val ticketRadius = 16.dp
-    val tileRadius = 16.dp
+    val panelRadius = eg.rafeeq.app.ui.theme.RafeeqRadius.card
+    val ticketRadius = eg.rafeeq.app.ui.theme.RafeeqRadius.row
+    val tileRadius = eg.rafeeq.app.ui.theme.RafeeqRadius.row
     val tileIcon = 51.dp
-    val actionRadius = 13.dp
+    val actionRadius = eg.rafeeq.app.ui.theme.RafeeqRadius.control
     /** The 8dp radius 21 places already used by hand: a chip, a small tile, an inline badge. A deliberate shape,
      * not a drifting one, so it earns a name instead of being rounded to 13 or 16. */
-    val smallRadius = 8.dp
+    val smallRadius = eg.rafeeq.app.ui.theme.RafeeqRadius.small
     val actionHeight = 50.dp
     val rowMinHeight = 65.dp
     val logoSize = 48.dp
-    val logoRadius = 12.dp
+    val logoRadius = eg.rafeeq.app.ui.theme.RafeeqRadius.control
     val minTarget = 48.dp
 }
 
