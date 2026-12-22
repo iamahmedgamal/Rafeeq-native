@@ -4,6 +4,12 @@ import androidx.compose.ui.graphics.Color
 import eg.rafeeq.app.ui.theme.RafeeqThemes
 import eg.rafeeq.app.ui.theme.cardBorder
 import eg.rafeeq.app.ui.theme.selectedBorder
+import eg.rafeeq.app.ui.theme.selectedFill
+import eg.rafeeq.app.ui.theme.selectedText
+import eg.rafeeq.app.ui.theme.brandText
+import eg.rafeeq.app.ui.theme.mutedText
+import eg.rafeeq.app.ui.theme.goldText
+import eg.rafeeq.app.ui.theme.failure
 import eg.rafeeq.app.ui.theme.subtleText
 import eg.rafeeq.app.ui.theme.withDarkWash
 import eg.rafeeq.app.ui.theme.withDarkerCardBorder
@@ -115,4 +121,24 @@ class ThemeContrastTest {
             assertEquals("$name: dark border unchanged", p.nightLine, p.forDark().withDarkerCardBorder().nightLine)
         }
     }
+    @Test
+    fun actionAndMaterialFallbackPairsStayReadableInAllModes() {
+        for ((name, base) in RafeeqThemes.all) {
+            val light = base.withDarkerCardBorder()
+            val dark = base.forDark().withDarkWash()
+            val amoled = base.copy(night = Color.Black, night2 = Color(0xFF0A0A0A), nightLine = Color(0xFF262626)).forDark().withDarkWash()
+            for ((mode, p) in listOf("light" to light, "dark" to dark, "amoled" to amoled)) {
+                val label = "$name/$mode"
+                val onAccent = if (mode == "light") p.paper else p.night
+                check(label, "primary", onAccent, if (mode == "light") p.brand else p.brandLight, "primary")
+                check(label, "secondary", onAccent, p.brandText, "secondary")
+                check(label, "tertiary", onAccent, p.goldText, "tertiary")
+                check(label, "error", onAccent, p.failure, "error")
+                check(label, "selected", p.selectedText, p.selectedFill, "selected")
+                check(label, "disabled", p.mutedText, p.surfaceMuted, "disabled fill")
+            }
+        }
+        assertTrue("control contrast under its minimum:\n$failures", failures.isEmpty())
+    }
+
 }
