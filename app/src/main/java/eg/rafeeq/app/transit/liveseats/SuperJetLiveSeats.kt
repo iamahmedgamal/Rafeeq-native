@@ -280,15 +280,16 @@ object SuperJetStationPairs {
         val from = resolveCity(cities, fromToken) ?: return emptyList()
         val to = resolveCity(cities, toToken) ?: return emptyList()
         if (from.id == to.id) return emptyList()
-        val out = ArrayList<Pair<SuperJetStation, SuperJetStation>>()
-        for (a in from.stations) {
-            for (b in to.stations) {
-                if (out.size >= maxPairs) return out
-                if (a.id.isEmpty() || b.id.isEmpty()) continue
-                out += a to b
-            }
-        }
-        return out
+        val froms = from.stations.filter { it.id.isNotEmpty() }
+        val tos = to.stations.filter { it.id.isNotEmpty() }
+        // Diagonal order, not row-major (review, 22 Dec): the cap used to be applied while walking the grid row by
+        // row, so a 14-station city asked against a 4-station one spent all 20 calls on the first five origin
+        // stations and never asked the rest. The missing departures are exactly the ones that board at the stations
+        // nobody asked about (Ramses, Torgoman, Abdel Moneim Riad), and the board still looked whole. Sorting by the
+        // sum of the two indices spreads the calls across BOTH lists before the cap bites.
+        return froms.flatMap { a -> tos.map { b -> a to b } }
+            .sortedBy { (a, b) -> froms.indexOf(a) + tos.indexOf(b) }
+            .take(maxPairs)
     }
 }
 
