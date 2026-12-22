@@ -32,9 +32,14 @@ class BusApiTest {
             "https://go-bus.com/search?from=8&to=18&typeTrip=1",
             BusEndpoints.gobusBookUrl("8", "18"),
         )
-        // No date: the page rewrites firstDate from its own stored search on load (measured in a browser, 22 Dec),
-        // so a date in the link would be dropped - the sheet shows the date instead of promising it.
-        assertTrue(!BusEndpoints.gobusBookUrl("8", "18").contains("firstDate"))
+        // With a date the link repeats the exact shape GoBus writes into its own address bar after the traveller
+        // picks a day: firstDate=2026-12-23T00:00:00.000Z (read from the browser, 22 Dec).
+        assertEquals(
+            "https://go-bus.com/search?from=8&to=18&typeTrip=1&firstDate=2026-12-23T00:00:00.000Z",
+            BusEndpoints.gobusBookUrl("8", "18", "2026-12-23"),
+        )
+        // A malformed date never reaches the link.
+        assertTrue(!BusEndpoints.gobusBookUrl("8", "18", "23/12/2026").contains("firstDate"))
         assertEquals("https://go-bus.com", BusEndpoints.gobusBookUrl("", "18"))
     }
 
