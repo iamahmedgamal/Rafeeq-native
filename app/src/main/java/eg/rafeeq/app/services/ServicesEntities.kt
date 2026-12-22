@@ -52,9 +52,20 @@ data class ServiceEntity(
     val firstServiceId: String?
         get() = if (opens) procedures.firstOrNull()?.firstServiceId else cardOptions.firstOrNull()?.serviceId
 
-    /** The card's one description line: the choices themselves, never an invented sentence about the service. */
+    /**
+     * The card's one description line: the choices themselves, never an invented sentence about the service.
+     *
+     * One choice whose label is the entity's own name is not a description (main, 22 Dec, list item 5): the card
+     * read «التأمين الصحي الشامل» over «التسجيل في التأمين الصحي الشامل», the title said twice. A single choice
+     * that carries the name adds nothing, so the line is dropped and the card shows the title and its badge alone -
+     * an empty line is better than a tautology. Two or more choices always show, because then the line is the list.
+     */
     val summary: String
-        get() = (if (opens) procedures.map { it.name } else cardOptions.map { it.label }).joinToString(" · ")
+        get() {
+            val parts = if (opens) procedures.map { it.name } else cardOptions.map { it.label }
+            if (parts.size == 1 && parts[0].contains(name.trim())) return ""
+            return parts.joinToString(" · ")
+        }
 
     /** Search covers the name and every way people actually type it. */
     fun matches(needle: String): Boolean {
