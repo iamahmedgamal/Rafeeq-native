@@ -102,9 +102,14 @@ class CardContrastTest {
     }
 
     @Test
-    fun `no light card is pure white`() {
+    fun `the light card is white and the paper is not`() {
+        // Reversed on muse's ruling (main, 22 Dec): the white card is the design, not the defect. The page is
+        // porcelain (#F4F7F6) and the card on it is pure white, which is what lifts the card off the page - so the
+        // pin that demanded a non-white card was holding a decision nobody made. What still has to hold is the pair:
+        // the card is white, and it is a different tone from the paper it sits on, or the card has no edge.
         for ((name, light) in RafeeqThemes.all) {
-            assertTrue("$name still paints a card #FFFFFF", light.cardSurface != Color(0xFFFFFFFF))
+            assertTrue("$name paints a card that is not white", light.cardSurface == Color(0xFFFFFFFF))
+            assertTrue("$name paints a card the same tone as its paper", light.cardSurface != light.paper)
         }
     }
 }

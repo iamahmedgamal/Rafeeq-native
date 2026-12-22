@@ -46,7 +46,7 @@ class HomeTimeTest {
         assertEquals("عيد الفطر · تالت يوم", HomeTime.occasion("03-10-1448",false,null,resolved=true))
         assertEquals("عيد أضحى مبارك · كل عام بخير", HomeTime.occasion("10-12-1448",false,null,resolved=true))
         assertEquals("عيد الأضحى · رابع يوم", HomeTime.occasion("13-12-1448",false,null,resolved=true))
-        assertEquals("جمعة مباركة · لا تنسَ سورة الكهف", HomeTime.occasion("",true,null))
+        assertEquals("جمعة مباركة · متنساش سورة الكهف", HomeTime.occasion("",true,null))
     }
     @Test fun tomorrowAndNationalAndPriority() {
         assertEquals("غدًا يوم عرفة · يكفّر سنتين",
@@ -89,7 +89,7 @@ class HomeTimeTest {
         assertNull(HomeTime.occasion("09-12-1448", false, null))
         assertNull(HomeTime.occasion("29-09-1448", false, null, tomorrowHijri = "01-10-1448"))
         // Friday line still shows on an unsettled Friday.
-        assertEquals("جمعة مباركة · لا تنسَ سورة الكهف", HomeTime.occasion("01-10-1448", true, null))
+        assertEquals("جمعة مباركة · متنساش سورة الكهف", HomeTime.occasion("01-10-1448", true, null))
     }
 
     @Test fun fastingReminderEndsAtMaghrib() {

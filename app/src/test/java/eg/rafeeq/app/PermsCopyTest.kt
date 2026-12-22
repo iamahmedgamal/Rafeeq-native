@@ -39,7 +39,7 @@ class PermsCopyTest {
 
     @Test fun theIntroKeepsLegacysSkipLine() {
         assertEquals(
-            "شوية ظبط سريع عشان الخدمات المهمة تشتغل صح. تقدر تتخطى دلوقتي وترجع لهم في أي وقت من «حسابي».",
+            "شوية ضبط سريع عشان الخدمات المهمة تشتغل صح. تقدر تتخطى دلوقتي وترجع لهم في أي وقت من «حسابي».",
             PermsCopy.intro
         )
     }
