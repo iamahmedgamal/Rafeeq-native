@@ -112,44 +112,77 @@ fun ProfileScreen(
         // pf-notif — the group now says what it is (plan 4.1): the prayer alerts and the permissions behind them.
         PfGroup(HomeProfileChrome.tr("التنبيهات والأذونات")) {
             PfRow(R.drawable.rf_bell, HomeProfileChrome.tr("تنبيهات الصلاة"), { onOpenSheet("notif") }, hint = HomeProfileChrome.tr("{prayersOn} من 5 صلوات · {mode}", mapOf("prayersOn" to prayersOn, "mode" to HomeProfileChrome.tr(if (silentAdhan) "صامت" else "تنبيه صوتي باسم الصلاة"))))
-            // The row states the real permission, read from the system and re-read on return
-            // from settings — it used to claim «مش مفعّلة» even when notifications were on.
-            val notifCtx = androidx.compose.ui.platform.LocalContext.current
-            var notifOn by remember { mutableStateOf(androidx.core.app.NotificationManagerCompat.from(notifCtx).areNotificationsEnabled()) }
-            val notifView = androidx.compose.ui.platform.LocalView.current
-            DisposableEffect(notifView) {
-                val listener = android.view.ViewTreeObserver.OnWindowFocusChangeListener { focused ->
-                    if (focused) notifOn = androidx.core.app.NotificationManagerCompat.from(notifCtx).areNotificationsEnabled()
-                }
-                notifView.viewTreeObserver.addOnWindowFocusChangeListener(listener)
-                onDispose { notifView.viewTreeObserver.removeOnWindowFocusChangeListener(listener) }
+            // One row per permission, in the locked order (location, then
+            // notifications, then battery), each switch stating the real
+            // system answer and re-read on return from settings — the old
+            // single combined switch claimed «شغّالة» from the notification
+            // answer alone while location or battery could still be off.
+            // Android owns every one of these answers, so a flip opens the
+            // permissions screen, which asks again or sends a permanently
+            // refused permission to the system settings; the button under
+            // the rows is that system door directly, never a dead switch.
+            val permCtx = androidx.compose.ui.platform.LocalContext.current
+            fun readPerms(): Triple<Boolean, Boolean, Boolean> {
+                val loc = permCtx.checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED ||
+                    permCtx.checkSelfPermission(android.Manifest.permission.ACCESS_COARSE_LOCATION) == android.content.pm.PackageManager.PERMISSION_GRANTED
+                val notif = androidx.core.app.NotificationManagerCompat.from(permCtx).areNotificationsEnabled()
+                val pm = permCtx.getSystemService(android.content.Context.POWER_SERVICE) as? android.os.PowerManager
+                val battery = pm?.isIgnoringBatteryOptimizations(permCtx.packageName) == true
+                return Triple(loc, notif, battery)
             }
-            // Fusion line row (>=65dp); the whole row opens the same system
-            // screen the switch does. A real switch, not an empty lane where
-            // one is expected: Android owns the permission, so flipping it
-            // opens the system screen; the state re-reads on return.
-            // Same row template as its neighbours: icon, title, description, then the control. The state is
-            // written in the description as well as shown by the switch, so it is never colour alone.
-            // One row, not two (plan 4.1): «الإشعارات» and «أذونات التطبيق» opened the same screen with the same
-            // handler — two doors into one room, and the switch on the first read as if it were the only permission
-            // that mattered. The state is the real one, read from the system and re-read on return, and it says the
-            // thing the person needs to know: working, or waiting for a permission.
-            PfRow(
-                icon = R.drawable.rf_bell,
-                label = HomeProfileChrome.tr("الإشعارات والأذونات"),
-                onClick = onOpenPermissions,
-                hint = if (notifOn) HomeProfileChrome.tr("شغّالة · الموقع والإشعارات والبطارية") else HomeProfileChrome.tr("محتاجة إذن · الموقع والإشعارات والبطارية"),
-                showChevron = false,
-                trailing = {
-                    // No contentDescription: the row's description already says the state and the switch
-                    // announces checked itself — a CD here read the same sentence twice.
-                    Switch(
-                        checked = notifOn,
-                        onCheckedChange = { onOpenPermissions() },
-                    )
-                },
+            var perms by remember { mutableStateOf(readPerms()) }
+            val permView = androidx.compose.ui.platform.LocalView.current
+            DisposableEffect(permView) {
+                val listener = android.view.ViewTreeObserver.OnWindowFocusChangeListener { focused ->
+                    if (focused) perms = readPerms()
+                }
+                permView.viewTreeObserver.addOnWindowFocusChangeListener(listener)
+                onDispose { permView.viewTreeObserver.removeOnWindowFocusChangeListener(listener) }
+            }
+            PfPermRow(
+                icon = R.drawable.rf_transport_map_pin,
+                label = HomeProfileChrome.tr("الموقع (GPS)"),
+                reason = HomeProfileChrome.tr("عشان مواقيت الصلاة والطقس يتظبطوا على مكانك بالظبط."),
+                granted = perms.first,
+                onOpen = onOpenPermissions,
+            )
+            PfPermRow(
+                icon = R.drawable.rf_bell_ring,
+                label = HomeProfileChrome.tr("الإشعارات"),
+                reason = HomeProfileChrome.tr("عشان يوصلك تنبيه الصلاة وتنبيهاتك المهمة في معادها."),
+                granted = perms.second,
+                onOpen = onOpenPermissions,
+            )
+            PfPermRow(
+                icon = R.drawable.rf_battery_charging,
+                label = HomeProfileChrome.tr("توفير البطارية"),
+                reason = if (perms.third) HomeProfileChrome.tr("بطارية رفيق من غير قيود — تنبيه الصلاة والتنبيهات هتوصل في معادها.")
+                else HomeProfileChrome.tr("هيفتحلك إعدادات التطبيق: ادخل على «البطارية» وخلّيها «بدون قيود» عشان تنبيه الصلاة والتنبيهات ما تتأخرش."),
+                granted = perms.third,
+                onOpen = onOpenPermissions,
                 last = true,
             )
+            // The system door, full width under the rows: a permission
+            // refused for good can only change there.
+            Box(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 16.dp)) {
+                eg.rafeeq.app.ui.kit.RfAction(
+                    text = HomeProfileChrome.tr("أذونات التطبيق"),
+                    onClick = {
+                        try {
+                            permCtx.startActivity(
+                                android.content.Intent(
+                                    android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                    android.net.Uri.fromParts("package", permCtx.packageName, null),
+                                ).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK)
+                            )
+                        } catch (_: Exception) {
+                            onOpenPermissions()
+                        }
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                    family = eg.rafeeq.app.ui.kit.RfActionFamily.Secondary,
+                )
+            }
         }
         PfGroup(HomeProfileChrome.tr("المظهر واللغة")) {
             Column(Modifier.fillMaxWidth().padding(RafeeqSpacing.lg), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {

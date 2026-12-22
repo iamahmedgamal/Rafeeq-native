@@ -7,6 +7,7 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.clickable
@@ -62,7 +63,9 @@ import eg.rafeeq.app.ui.kit.SectionTitle
 import eg.rafeeq.app.ui.fusion.FusionTokens
 import eg.rafeeq.app.ui.theme.RafeeqSpacing
 import eg.rafeeq.app.ui.theme.RafeeqType
+import eg.rafeeq.app.ui.theme.actionSoft
 import eg.rafeeq.app.ui.theme.brandText
+import eg.rafeeq.app.ui.theme.dividerLine
 import eg.rafeeq.app.ui.theme.goldText
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
@@ -352,6 +355,47 @@ internal fun ServiceListCard(service: GovernmentService, reminder: (@Composable 
     }
 }
 
+/**
+ * One of the two doors inside a service page («قائمة الأوراق» / «دليل مواقع
+ * المكاتب», Ahmed 22 Dec: they stay, they are not deleted). A bare secondary
+ * button said neither what was behind it nor that it opened anything, so the
+ * box carries its icon, what it holds, and the forward chevron — the same
+ * chevron direction rule as the directory rows: left in Arabic, right in
+ * English, never fixed.
+ */
+@Composable
+private fun ServiceDoorBox(iconRes: Int, title: String, description: String, onClick: () -> Unit) {
+    val p = LocalRafeeq.current
+    Surface(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) {},
+        shape = RoundedCornerShape(RafeeqRadius.row),
+        color = Color.Transparent,
+        border = BorderStroke(1.dp, p.dividerLine),
+    ) {
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = 72.dp).padding(horizontal = 16.dp, vertical = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                Modifier.size(48.dp).clip(RoundedCornerShape(RafeeqRadius.control)).background(p.actionSoft),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(painterResource(iconRes), contentDescription = null, modifier = Modifier.size(22.dp), tint = p.brandText)
+            }
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(title, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)
+                Text(description, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.mutedText)
+            }
+            Icon(
+                painterResource(if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl) R.drawable.rf_chevron_left else R.drawable.rf_chevron_right),
+                contentDescription = null, modifier = Modifier.size(24.dp), tint = p.brandText,
+            )
+        }
+    }
+}
+
 @Composable
 @OptIn(
     androidx.compose.foundation.layout.ExperimentalLayoutApi::class,
@@ -431,17 +475,22 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
                     // instead of a button that opens an empty directory.
                     ServiceOfficeSection(services, service.id, service.name)
                     // The two doors the directory used to carry on its face, where they belong: inside the page of
-                    // the service the person is actually reading.
-                    Row(horizontalArrangement = Arrangement.spacedBy(FusionTokens.gap)) {
-                        RfButtonSecondary(
-                            TransitServicesChrome.tr("قائمة الأوراق"),
+                    // the service the person is actually reading. They stay (Ahmed, 22 Dec) — each one now says
+                    // what is behind it, with its icon and chevron, instead of two bare half-width buttons.
+                    // Both descriptions are strings already in TransitServicesChrome (the checklist's own
+                    // line and the offices search hint): no new copy, and the i18n files are not touched.
+                    Column(verticalArrangement = Arrangement.spacedBy(FusionTokens.gap)) {
+                        ServiceDoorBox(
+                            iconRes = R.drawable.rf_services_file_text,
+                            title = TransitServicesChrome.tr("قائمة الأوراق"),
+                            description = TransitServicesChrome.tr("كل الأوراق والخطوات والرسوم في مكان واحد — علّم على اللي جهّزته."),
                             onClick = { nav.push("services-checklist") },
-                            modifier = Modifier.weight(1f).heightIn(min = FusionTokens.actionHeight),
                         )
-                        RfButtonSecondary(
-                            TransitServicesChrome.tr("دليل مواقع المكاتب"),
+                        ServiceDoorBox(
+                            iconRes = R.drawable.rf_transport_map_pin,
+                            title = TransitServicesChrome.tr("دليل مواقع المكاتب"),
+                            description = TransitServicesChrome.tr("ابحث باسم المكتب أو المحافظة أو العنوان..."),
                             onClick = { nav.open("offices") },
-                            modifier = Modifier.weight(1f).heightIn(min = FusionTokens.actionHeight),
                         )
                     }
                     Spacer(Modifier.height(RafeeqSpacing.sm))

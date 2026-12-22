@@ -3,8 +3,8 @@ package eg.rafeeq.app.tutorial
 import eg.rafeeq.app.ui.theme.RafeeqType
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -17,6 +17,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -27,6 +30,7 @@ import eg.rafeeq.app.core.PermState
 import eg.rafeeq.app.i18n.HomeProfileChrome
 import eg.rafeeq.app.ui.kit.RfButton
 import eg.rafeeq.app.ui.kit.RfButtonSecondary
+import eg.rafeeq.app.ui.theme.dividerLine
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.mutedText
 import eg.rafeeq.app.ui.theme.RafeeqRadius
@@ -126,27 +130,87 @@ fun FirstRunPermissions(
     showWelcome: Boolean = false
 ) {
     val scheme = MaterialTheme.colorScheme
+    val p = LocalRafeeq.current
     // Two steps, no scroll (2026-12-16): step 1 location + notifications,
     // step 2 battery + exact alarm. Four rows on one sheet forced a scroll
     // on short phones and buried the start button below the fold.
     var step by remember { mutableStateOf(if (showWelcome) 0 else 1) }
     val hasStep2 = batteryOk != null || exactOk != null
+    // The bar counts the permission steps only — the welcome copy itself
+    // promises «خطوتين ضبط سريع» (two setup steps), and the dictionary string
+    // already in HomeProfileChrome says «خطوة {n} من 2», so no new copy and
+    // no i18n edit. On the welcome the segments sit unfilled (the journey
+    // ahead, not a step taken); step 1 fills the first, step 2 both. With
+    // no second step there is one segment and, as before, no step text.
+    val totalSteps = if (hasStep2) 2 else 1
+    val filledSteps = step.coerceIn(0, totalSteps)
+    val stepText = if (step > 0 && hasStep2) HomeProfileChrome.tr(PermsCopy.stepOf, mapOf("n" to step)) else null
+    // No dead thirds (visual 19): the card used to float between two equal
+    // weighted spacers at 28-67% of the screen with its two buttons pushed
+    // ~60dp apart by SpaceBetween. The identity sits at the top, the card
+    // takes the middle and scrolls inside itself on a short phone, and the
+    // action row is pinned above the navigation bar with 16dp under it.
     Column(
-        Modifier.fillMaxSize().background(scheme.background).padding(horizontal = 20.dp, vertical = 24.dp)
+        Modifier.fillMaxSize().background(scheme.background)
+            .statusBarsPadding().navigationBarsPadding()
+            .padding(horizontal = 16.dp).padding(top = 16.dp, bottom = 16.dp)
     ) {
-        // Equal spacers, and the card centred horizontally with a width cap
-        // (Muse, 2026-12-19, item 4: «فراغ ميت وغير سيمتري»). The old pair was
-        // 1f above and 1.2f below, so the sheet sat off-centre by a fifth of
-        // the free space on every phone, and on a tablet the card stretched
-        // edge to edge under a 20dp inset.
-        Spacer(Modifier.weight(1f))
-        Column(
-            Modifier.fillMaxWidth().widthIn(max = 480.dp).align(Alignment.CenterHorizontally)
-                .background(scheme.surface, RoundedCornerShape(RafeeqRadius.card)).padding(16.dp)
+        Row(
+            Modifier.fillMaxWidth().widthIn(max = 480.dp).align(Alignment.CenterHorizontally),
+            verticalAlignment = Alignment.Top
         ) {
+            Image(painterResource(R.drawable.ic_rafeeq_logo), null, Modifier.size(48.dp).clip(RoundedCornerShape(RafeeqRadius.row)))
+            Spacer(Modifier.width(12.dp))
+            // Top-aligned with 10dp above the bar, so bar and words sit
+            // centred against the 48dp logo and nothing moves when the
+            // words appear on step 1 (bar 4 + gap 6 + caption ~18 < 48).
+            Column(Modifier.weight(1f).padding(top = 10.dp)) {
+                // One colour, 4dp: a filled segment per permission step
+                // reached, the rest in the hairline role. The words stay
+                // for the reader who cannot see the bar; where there are
+                // no words (welcome, single step) the bar is decorative
+                // and cleared from the semantics tree instead of reading
+                // as an unlabelled progress node.
+                Row(
+                    Modifier.fillMaxWidth().then(
+                        stepText?.let { label ->
+                            Modifier.semantics(mergeDescendants = true) { contentDescription = label }
+                        } ?: Modifier.clearAndSetSemantics {}
+                    ),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    repeat(totalSteps) { i ->
+                        Box(
+                            Modifier.weight(1f).height(4.dp).clip(RoundedCornerShape(50))
+                                .background(if (i < filledSteps) p.brand else p.dividerLine)
+                        )
+                    }
+                }
+                if (stepText != null) Text(
+                    stepText,
+                    fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold,
+                    color = p.mutedText, modifier = Modifier.padding(top = 6.dp)
+                )
+            }
+        }
+        Spacer(Modifier.height(16.dp))
+        // The card takes the middle of the screen and its content is centred
+        // in it, so the free space is split around the words instead of
+        // pooling under them; on a short phone or at 130% type the same
+        // column scrolls inside the card and the action row stays pinned.
+        BoxWithConstraints(
+            Modifier.weight(1f).fillMaxWidth().widthIn(max = 480.dp).align(Alignment.CenterHorizontally)
+                .background(scheme.surface, RoundedCornerShape(RafeeqRadius.card))
+        ) {
+            val cardHeight = maxHeight
+            // A fresh scroll per step: step 2 must not open where step 1 was left.
+            val cardScroll = remember(step) { androidx.compose.foundation.ScrollState(0) }
+            Column(Modifier.fillMaxSize().verticalScroll(cardScroll)) {
+                Column(
+                    Modifier.fillMaxWidth().heightIn(min = cardHeight).padding(16.dp),
+                    verticalArrangement = Arrangement.Center
+                ) {
             if (step == 0) {
-                Image(painterResource(R.drawable.ic_rafeeq_logo), null, Modifier.size(64.dp).clip(RoundedCornerShape(RafeeqRadius.row)))
-                Spacer(Modifier.height(16.dp))
                 Text(HomeProfileChrome.tr(PermsCopy.welcomeTitle), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = scheme.onSurface)
                 Text(
                     HomeProfileChrome.tr(PermsCopy.welcomeValue), fontSize = 15.sp, lineHeight = 24.sp, fontWeight = FontWeight.SemiBold,
@@ -154,21 +218,15 @@ fun FirstRunPermissions(
                 )
                 Text(
                     HomeProfileChrome.tr(PermsCopy.welcomeNote), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
-                    color = eg.rafeeq.app.ui.theme.LocalRafeeq.current.mutedText,
+                    color = p.mutedText,
                     modifier = Modifier.padding(top = 6.dp, bottom = 8.dp)
                 )
             } else {
             Text(HomeProfileChrome.tr(PermsCopy.title), fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = scheme.onSurface, textAlign = TextAlign.Start)
             Text(
-                HomeProfileChrome.tr(PermsCopy.intro), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = eg.rafeeq.app.ui.theme.LocalRafeeq.current.mutedText,
+                HomeProfileChrome.tr(PermsCopy.intro), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.mutedText,
                 modifier = Modifier.padding(top = 4.dp, bottom = 8.dp)
             )
-            if (hasStep2) {
-                Text(
-                    HomeProfileChrome.tr(PermsCopy.stepOf, mapOf("n" to step)), fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold,
-                    color = eg.rafeeq.app.ui.theme.LocalRafeeq.current.mutedText
-                )
-            }
             if (step == 1 || !hasStep2) {
                 PermRow(
                     PermsCopy.locationTitle, PermsCopy.locationNote, loc == PermState.GRANTED,
@@ -199,19 +257,21 @@ fun FirstRunPermissions(
                 }
             }
             }
-            Row(Modifier.fillMaxWidth().padding(top = 12.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                if (step == 0) {
-                    RfButtonSecondary(HomeProfileChrome.tr(PermsCopy.skip), onClose)
-                } else if (step == 2 && hasStep2) {
-                    RfButtonSecondary(HomeProfileChrome.tr(PermsCopy.back), { step = 1 })
-                } else {
-                    RfButtonSecondary(HomeProfileChrome.tr(PermsCopy.skip), onClose)
                 }
-                if (step == 0) RfButton(HomeProfileChrome.tr(PermsCopy.setupPerms), { step = 1 })
-                else if (step == 1 && hasStep2) RfButton(HomeProfileChrome.tr(PermsCopy.next), { step = 2 })
-                else RfButton(HomeProfileChrome.tr(PermsCopy.start), onClose)
             }
         }
-        Spacer(Modifier.weight(1f))
+        Row(
+            Modifier.fillMaxWidth().widthIn(max = 480.dp).align(Alignment.CenterHorizontally).padding(top = 12.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically
+        ) {
+            if (step == 2 && hasStep2) {
+                RfButtonSecondary(HomeProfileChrome.tr(PermsCopy.back), { step = 1 }, Modifier.weight(1f))
+            } else {
+                RfButtonSecondary(HomeProfileChrome.tr(PermsCopy.skip), onClose, Modifier.weight(1f))
+            }
+            if (step == 0) RfButton(HomeProfileChrome.tr(PermsCopy.setupPerms), { step = 1 }, Modifier.weight(1f))
+            else if (step == 1 && hasStep2) RfButton(HomeProfileChrome.tr(PermsCopy.next), { step = 2 }, Modifier.weight(1f))
+            else RfButton(HomeProfileChrome.tr(PermsCopy.start), onClose, Modifier.weight(1f))
+        }
     }
 }

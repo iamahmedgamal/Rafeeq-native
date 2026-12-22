@@ -98,7 +98,10 @@ fun ManualProBlock(
     val ready = plan != null && route != null && shot != null && !busy && !sent
 
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (showTitle) Text(ProTravelChrome.tr(ManualPro.TITLE), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = mpInk())
+        // The one manual-subscription title (lane A, 22 Dec): section
+        // title 17/600, and the card around it no longer prints a second
+        // formulation above this one.
+        if (showTitle) Text(ProTravelChrome.tr(ManualPro.TITLE), fontSize = RafeeqType.title, lineHeight = RafeeqType.lineHeight(RafeeqType.title), fontWeight = FontWeight.SemiBold, color = mpInk())
         Text(ProTravelChrome.tr(ManualPro.HOW), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = mpMuted())
         if (config != null && config.note.isNotBlank()) {
             Text(ProTravelChrome.tr(config.note), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = mpMuted())

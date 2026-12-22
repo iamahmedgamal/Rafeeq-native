@@ -68,6 +68,7 @@ import kotlinx.coroutines.launch
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import eg.rafeeq.app.i18n.HomeProfileChrome
 import eg.rafeeq.app.i18n.WorshipChrome
 import eg.rafeeq.app.ui.theme.RafeeqRadius
 
@@ -96,14 +97,14 @@ fun WorshipScreen(services: AppServices, nav: Nav, onOpenQibla: (() -> Unit)? = 
     val context = LocalContext.current
     val mushafModule = remember(services, context) { eg.rafeeq.app.mushaf.MushafModule.create(context, services) }
     Box(Modifier.fillMaxSize()) {
-    ScreenScaffold(WorshipChrome.tr("العبادات"), nav) {
+    ScreenScaffold(HomeProfileChrome.tr("صلاتك"), nav) {
         // One scrolling row: wrapping left «المسبحة» alone on a second line (video,
         // 2026-12-14). The row scrolls instead, so every tab keeps its full label.
         // Muse (brief 464, item 5, final call 22 Dec): ONE WRAPPED ROW - a FlowRow, not a LazyRow and no
         // horizontal scroll. Every tab is visible, on a second line if the width needs it, and nothing is
         // cut at the frame edge or faded. This supersedes the LazyRow + fadeHorizontalEdges attempt.
         FlowRow(
-            Modifier.fillMaxWidth().semantics { contentDescription = WorshipChrome.tr("أقسام العبادات") },
+            Modifier.fillMaxWidth().semantics { contentDescription = HomeProfileChrome.tr("صلاتك") },
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {

@@ -25,7 +25,7 @@ object HomeModel {
         Base("products", HomeProfileChrome.tr("دليل المنتجات"), HomeProfileChrome.tr("ابحث بالاسم أو الباركود"), R.drawable.rf_services_shopping_bag),
         Base("services", HomeProfileChrome.tr("خلّص ورقك"), HomeProfileChrome.tr("الأوراق والرسوم وأقرب مكتب"), R.drawable.rf_services_landmark),
         Base("transit", HomeProfileChrome.tr("أروح إزاي؟"), HomeProfileChrome.tr("مترو وباصات وقطارات في مكان واحد"), R.drawable.rf_transport_train),
-        Base("worship", HomeProfileChrome.tr("صلاتك ومصحفك"), HomeProfileChrome.tr("مصحف أوفلاين بعد أول تحميل، مواقيت، وأذكار"), R.drawable.rf_prayer_book_open),
+        Base("worship", HomeProfileChrome.tr("صلاتك"), HomeProfileChrome.tr("مصحف أوفلاين بعد أول تحميل، مواقيت، وأذكار"), R.drawable.rf_prayer_book_open),
     ) + listOf(
         // «بيتك» is removed from both builds (Ahmed, 13 Dec 2026): no home tile in Play or website.
         Base("bills", HomeProfileChrome.tr("فاتورتك بكام؟"), HomeProfileChrome.tr("حاسبة شرائح الكهرباء والمياه"), R.drawable.rf_zap),
@@ -42,7 +42,7 @@ object HomeModel {
     private fun i18n(health: Boolean): Map<String, String> = mapOf(
         "card_services_t" to HomeProfileChrome.tr("خلّص ورقك"), "card_services_d" to HomeProfileChrome.tr("الأوراق والرسوم وأقرب مكتب"),
         "card_transit_t" to HomeProfileChrome.tr("أروح إزاي؟"), "card_transit_d" to HomeProfileChrome.tr("مترو وباصات وقطارات في مكان واحد"),
-        "card_worship_t" to HomeProfileChrome.tr("صلاتك ومصحفك"), "card_worship_d" to HomeProfileChrome.tr("مصحف أوفلاين، مواقيت، وأذكار"),
+        "card_worship_t" to HomeProfileChrome.tr("صلاتك"), "card_worship_d" to HomeProfileChrome.tr("مصحف أوفلاين، مواقيت، وأذكار"),
         "card_community_t" to HomeProfileChrome.tr("اسأل مجرب"), "card_community_d" to HomeProfileChrome.tr("تجارب الناس ونصائح حقيقية"),
         "card_products_t" to HomeProfileChrome.tr("دليل المنتجات"), "card_products_d" to HomeProfileChrome.tr("ابحث بالاسم أو الباركود وراجع المصادر المتاحة"),
         "card_cards_t" to HomeProfileChrome.tr("بطاقة اليوم"), "card_cards_d" to HomeProfileChrome.tr("بطاقة جديدة كل يوم، احفظها وابعتها"),

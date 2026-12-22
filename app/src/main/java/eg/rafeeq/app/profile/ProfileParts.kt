@@ -74,6 +74,48 @@ fun PfRow(icon: Int, label: String, onClick: () -> Unit, hint: String? = null, d
     }
 }
 
+/**
+ * One permission, one row, one switch (lane A, 22 Dec): the combined
+ * «الإشعارات والأذونات» switch read as if notifications were the only
+ * permission that mattered, and its state said nothing about location or
+ * battery. Tile 48 with a 22 icon, name 15/600, the reason under it at 13,
+ * switch at the logical end, 1dp divider between rows — no box in a box.
+ * The switch mirrors the system answer the caller read; flipping it (or
+ * tapping the row) goes where Android lets the answer change, because the
+ * app cannot grant or revoke a permission itself.
+ */
+@Composable
+fun PfPermRow(icon: Int, label: String, reason: String, granted: Boolean, onOpen: () -> Unit, last: Boolean = false) {
+    val p = LocalRafeeq.current; val dark = LocalIsDark.current
+    Column {
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(onClick = onOpen)
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Box(
+                Modifier.size(48.dp).clip(RoundedCornerShape(RafeeqRadius.control))
+                    .background(if (dark) p.brand.copy(alpha = 0.15f) else p.mintWash),
+                contentAlignment = Alignment.Center
+            ) { Icon(painterResource(icon), null, Modifier.size(22.dp), tint = if (dark) p.brandLight else p.brand) }
+            Column(Modifier.weight(1f)) {
+                Text(label, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.SemiBold, color = pfInk(), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(reason, fontSize = RafeeqType.label, lineHeight = RafeeqType.lineHeight(RafeeqType.label), color = pfMuted(), maxLines = 3, overflow = TextOverflow.Ellipsis)
+            }
+            // The switch carries the permission's name for TalkBack: the
+            // row's texts are separate nodes, so without it the switch
+            // announced only its checked state, unnamed.
+            Switch(
+                checked = granted,
+                onCheckedChange = { onOpen() },
+                modifier = Modifier.semantics { contentDescription = label },
+            )
+        }
+        if (!last) HorizontalDivider(color = pfLine())
+    }
+}
+
 /** options: (key, label, optional icon). */
 @Composable
 fun PfSegment(value: String, onChange: (String) -> Unit, options: List<Triple<String, String, Int?>>, trailing: (@Composable () -> Unit)? = null) {

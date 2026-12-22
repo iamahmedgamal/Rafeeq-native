@@ -207,11 +207,16 @@ fun SubscriptionCard(
                     }
                     if (showPayment) {
                         Surface(shape = RoundedCornerShape(FusionTokens.ticketRadius), color = paper, border = BorderStroke(1.dp, lineC)) {
-                            Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Text(
+                            // Card on its content + 16 (lane A, 22 Dec), not 12 with dead air around it.
+                            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                // One title formulation for the manual route: the block below
+                                // carries «الاشتراك اليدوي في رفيق Pro» at 17/600, so this card
+                                // prints no competing «اشترك في رفيق Pro» / «جدّد أو مدّد
+                                // اشتراكك» above it. Play and closed states keep their own line.
+                                if (!manualAvailable) Text(
                                     if (playEnabled) { if (isPro) ProTravelChrome.tr("جدّد أو مدّد رفيق Pro عبر جوجل بلاي") else ProTravelChrome.tr("اشترك في رفيق Pro عبر جوجل بلاي") }
-                                    else if (manualAvailable) { if (isPro) ProTravelChrome.tr("جدّد أو مدّد اشتراكك") else ProTravelChrome.tr("اشترك في رفيق Pro") } else ProTravelChrome.tr("الاشتراك مش مفتوح لسه"),
-                                    fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = ink
+                                    else ProTravelChrome.tr("الاشتراك مش مفتوح لسه"),
+                                    fontSize = RafeeqType.title, lineHeight = RafeeqType.lineHeight(RafeeqType.title), fontWeight = FontWeight.SemiBold, color = ink
                                 )
                                 if (!playEnabled) {
                                     if (manualAvailable) {

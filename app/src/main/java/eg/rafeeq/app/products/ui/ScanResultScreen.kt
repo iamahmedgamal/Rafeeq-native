@@ -104,12 +104,18 @@ private fun VerdictCard(view: ScanView) {
     RfCard {
         // Announced politely when the card appears: a person who scanned a code hears the verdict without
         // hunting for it (21 Dec, Claude pass).
-        Box(
-            Modifier.semantics(mergeDescendants = true) {
-                liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite
-            },
-        ) {
-            VerdictPill(view.tone)
+        // No verdict, no badge (locked rule; audit A32): a product with no
+        // ruling gets the title and the honesty note below, never a pill
+        // that reads as a third verdict. The live region only wraps a real
+        // badge or the invalid-code status.
+        if (view.tone != ScanTone.NOT_IN_CATALOGUE) {
+            Box(
+                Modifier.semantics(mergeDescendants = true) {
+                    liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite
+                },
+            ) {
+                VerdictPill(view.tone)
+            }
         }
         val name = view.productName ?: view.productNameEn
         Text(
@@ -157,15 +163,14 @@ private fun VerdictCard(view: ScanView) {
 @Composable
 private fun VerdictPill(tone: ScanTone) {
     // The two real verdicts draw the app's one badge (21 Dec, Claude pass): a hand-built 8dp pill was a
-    // second badge in the same app. A tone that is not a verdict gets the neutral pill below instead of a
-    // verdict colour, so "no data" never looks like a ruling.
+    // second badge in the same app. No verdict draws nothing here (the caller
+    // does not even compose this for NOT_IN_CATALOGUE); only an unreadable
+    // code keeps a neutral status pill, because that is an error state,
+    // not a ruling about the product.
     when (tone) {
         ScanTone.LISTED -> VerdictBadge(ProductsSearchAssistantChrome.tr("مقاطَع"), boycott = true)
         ScanTone.REVIEWED -> VerdictBadge(ProductsSearchAssistantChrome.tr("مش مقاطَع"), boycott = false)
-        ScanTone.NOT_IN_CATALOGUE -> NeutralPill(
-            ProductsSearchAssistantChrome.tr("مش في الكتالوج"),
-            LocalRafeeq.current.mutedText,
-        )
+        ScanTone.NOT_IN_CATALOGUE -> Unit
         ScanTone.INVALID -> NeutralPill(
             ProductsSearchAssistantChrome.tr("كود غلط"),
             LocalRafeeq.current.warningTime,
