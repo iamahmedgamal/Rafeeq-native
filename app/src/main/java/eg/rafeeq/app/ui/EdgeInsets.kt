@@ -150,6 +150,12 @@ fun ImmersiveSystemBars(background: androidx.compose.ui.graphics.Color? = null) 
                         View.SYSTEM_UI_FLAG_LAYOUT_STABLE
                 }
             }
+            // Hiding the bars is not enough on its own below API 35: the app never enables edge-to-edge, so the
+            // window is laid out BELOW the status bar, and hiding the bar leaves a hole where the system paints its
+            // own black — measured on the API 34 emulator, 22 Dec: rows 0-135 of 61-mushaf were (0,0,0) over a
+            // #091D20 page, and painting the decor changed nothing because the window does not cover that strip at
+            // all. The window lays out behind the bars while the reader is composed, and is put back when it closes.
+            androidx.core.view.WindowCompat.setDecorFitsSystemWindows(window, false)
             if (api30) controller?.systemBarsBehavior = WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
             // The window's own background, not just the bars (22 Dec): with the bars hidden on API 34 the strip they
             // used to occupy showed the theme's window background, pure black over a #091D20 page (measured: rows
@@ -170,6 +176,8 @@ fun ImmersiveSystemBars(background: androidx.compose.ui.graphics.Color? = null) 
                 window.decorView.viewTreeObserver.removeOnWindowFocusChangeListener(focusListener)
                 lifecycleOwner.lifecycle.removeObserver(resumeObserver)
                 if (background != null) window.decorView.background = previousDecor
+                // Back to the layout every other screen expects: the window fits the system bars again.
+                androidx.core.view.WindowCompat.setDecorFitsSystemWindows(window, true)
                 if (api30) {
                     controller?.show(WindowInsets.Type.statusBars() or WindowInsets.Type.navigationBars())
                 } else {
