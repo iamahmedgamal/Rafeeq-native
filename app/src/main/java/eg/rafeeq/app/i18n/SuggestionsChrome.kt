@@ -69,7 +69,7 @@ object SuggestionsChrome {
         "الباركود ده مبلغ عنه قبل كده وهو في قائمة المراجعة." to "This barcode was reported before and is already in the review queue.",
         // The sheet spells it «قايمة» and the dictionary only had «قائمة», so the English lookup missed and the
         // Arabic showed through in the English build (main, 22 Dec).
-        "الباركود ده مبلغ عنه قبل كده وهو في قايمة المراجعة.""This barcode was reported before and is already in the review queue.",
+        "الباركود ده مبلغ عنه قبل كده وهو في قايمة المراجعة." to "This barcode was reported before and is already in the review queue.",
     )
 
     /** One Arabic line with `{name}` placeholders filled, in the interface language. */
