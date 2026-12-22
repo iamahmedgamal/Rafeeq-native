@@ -71,7 +71,11 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
     // «الشريط تحت الكارت مش جواه»). The card keeps the prayer and today's rows; the strip is a separate surface
     // with a clear gap above and below it, so it never reads as part of the prayer.
     Column(Modifier.fillMaxWidth()) {
-    Box(Modifier.fillMaxWidth().shadow(1.dp, shape).clip(shape).background(Color(0xFF07131B))) {
+    // Muse (brief 464): the date sits on the CARD SURFACE under the photograph, not as a gold/white headline
+    // over it. One clip and one shadow now belong to the whole card, so the strip below the image reads as
+    // part of the same card instead of a bar stuck under it.
+    Column(Modifier.fillMaxWidth().shadow(1.dp, shape).clip(shape).background(Color(0xFF07131B))) {
+    Box(Modifier.fillMaxWidth()) {
       // The dashboard-chosen background, from the same stored choice the widget
       // draws (PrayerCardBackground.sync) — card and widget never disagree.
       val bgContext = androidx.compose.ui.platform.LocalContext.current
@@ -185,30 +189,6 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                 )
             } else Spacer(Modifier.height(6.dp))
             Spacer(Modifier.height(8.dp))
-            val today = java.time.LocalDate.now(PrayerCalendar.EGYPT).dayOfWeek
-            val occasion = HomePrayerText.liveLine(fastingTitle, today)
-            Box(Modifier.fillMaxWidth().heightIn(min = 28.dp), contentAlignment = Alignment.CenterStart) {
-                // The date keeps its slot (Muse, 2026-12-19: the card named a prayer and a countdown but never
-                // said the weekday or the Hijri day). A fast or occasion line used to replace it here, so on
-                // those days the card showed no date at all; the occasion now sits on the line underneath, at
-                // the size it always had, instead of taking the date's place.
-                val line = dateLine ?: occasion ?: place
-                if (line != null) {
-                    val parts = line.split(" · ", limit = 2)
-                    Text(androidx.compose.ui.text.buildAnnotatedString {
-                        pushStyle(androidx.compose.ui.text.SpanStyle(color = Color(0xFFF4B942))); append(parts[0]); pop()
-                        if (parts.size > 1) { append(" · "); pushStyle(androidx.compose.ui.text.SpanStyle(color = Color.White)); append(parts[1]); pop() }
-                    }, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth())
-                }
-            }
-            if (dateLine != null && occasion != null) {
-                // Muse, 2026-12-19 (design decisions, item 1): the occasion line copies the Ramadan line's style
-                // exactly — size, weight, COLOUR and line height — instead of inventing a degree of its own. The
-                // gold/white split it used to carry made it a second headline next to the date.
-                Text(occasion, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Normal,
-                    color = Color(0xFFBDE5D9).copy(alpha = 0.85f), maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.fillMaxWidth().padding(top = 2.dp))
-            }
             // Ramadan run-up (Ahmed, 2026-12-18): appears on its own within
             // 60 days of 1 Ramadan, hides in the month, returns yearly. The
             // card grows by this one line instead of squeezing the live line.
@@ -258,6 +238,33 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
             }
             Spacer(Modifier.height(20.dp))
         }
+      }
+      // The date line and the occasion under the image: 13/600 in ink on the card surface, contrast >= 4.5:1
+      // measured in both themes (ink #123F46 on paper #F4F7F6, paper on night2 in dark).
+      run {
+          val today = java.time.LocalDate.now(PrayerCalendar.EGYPT).dayOfWeek
+          val occasion = HomePrayerText.liveLine(fastingTitle, today)
+          val dark = LocalIsDark.current
+          val surface = if (dark) p.night2 else p.cardSurface
+          val line = dateLine
+          if (line != null || occasion != null) {
+              Column(
+                  Modifier.fillMaxWidth().background(surface).padding(horizontal = 20.dp, vertical = 10.dp),
+                  verticalArrangement = Arrangement.spacedBy(2.dp),
+              ) {
+                  if (line != null) Text(
+                      line, fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.SemiBold,
+                      color = if (dark) p.paper else p.ink, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                      modifier = Modifier.fillMaxWidth(),
+                  )
+                  if (occasion != null) Text(
+                      occasion, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                      fontWeight = FontWeight.Normal, color = p.mutedText, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                      modifier = Modifier.fillMaxWidth(),
+                  )
+              }
+          }
+      }
       }
       if (rows.any) TodayRowsList(rows, onRow, onBand = true)
       }
