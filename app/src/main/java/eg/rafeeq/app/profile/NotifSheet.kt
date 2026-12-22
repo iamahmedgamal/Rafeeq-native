@@ -101,7 +101,7 @@ private fun formatAdhanSeconds(seconds: Int): String = "${seconds / 60}:${(secon
 @Composable private fun AdhanPickRow(label: String, note: String, selected: Boolean, previewing: Boolean, onPreview: (() -> Unit)?, onPick: (() -> Unit)?) {
     Row(
         Modifier.fillMaxWidth()
-            .then(if (onPick != null) Modifier.semantics { selected = selected }.clickable(role = Role.RadioButton) { onPick() } else Modifier)
+            .then(if (onPick != null) Modifier.semantics { this.selected = selected }.clickable(role = Role.RadioButton) { onPick() } else Modifier)
             .padding(horizontal = RafeeqSpacing.md, vertical = RafeeqSpacing.sm),
         horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically
     ) {
