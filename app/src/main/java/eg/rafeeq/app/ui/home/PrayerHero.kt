@@ -75,7 +75,7 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
     // not the placement - a white band (cardFill in light) beside a #F4F7F6 page read as the page. So the strip is
     // now the card's own material: the same 0xFF07131B the card is drawn on, one clip and one shadow for both, and
     // the card's own secondary-text treatment (white for the line, the same mint 85% the occasion already uses).
-    Column(Modifier.fillMaxWidth().shadow(1.dp, shape).clip(shape).background(Color(0xFF07131B))) {
+    Column(Modifier.fillMaxWidth().shadow(1.dp, shape).clip(shape).background(p.night)) {
     Box(Modifier.fillMaxWidth()) {
       // The dashboard-chosen background, from the same stored choice the widget
       // draws (PrayerCardBackground.sync) — card and widget never disagree.
@@ -169,7 +169,7 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
             Text(
                 HomeTime.countdown(nowMs, target).padStart(8, '0'),
                 fontSize = RafeeqType.heading, lineHeight = RafeeqType.lineHeight(RafeeqType.heading),
-                fontWeight = FontWeight.SemiBold, color = Color(0xFFBDE5D9),
+                fontWeight = FontWeight.SemiBold, color = p.mint,
                 style = androidx.compose.ui.text.TextStyle(
                     textDirection = androidx.compose.ui.text.style.TextDirection.Ltr,
                     fontFeatureSettings = "tnum",
@@ -197,7 +197,7 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                 // The Ramadan run-up stays (Ahmed approved it) but as a quiet second line: bold 13sp beside a
                 // bold live line read as a second headline competing with it.
                 Text(ramadan, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Normal,
-                    color = Color(0xFFBDE5D9).copy(alpha = 0.85f), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    color = p.mint.copy(alpha = 0.85f), maxLines = 1, overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.fillMaxWidth().padding(top = 2.dp))
             }
             Spacer(Modifier.height(12.dp))
@@ -227,14 +227,14 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
             if (line != null) {
                 val parts = line.split(" · ", limit = 2)
                 Text(androidx.compose.ui.text.buildAnnotatedString {
-                    pushStyle(androidx.compose.ui.text.SpanStyle(color = Color(0xFFF4B942))); append(parts[0]); pop()
+                    pushStyle(androidx.compose.ui.text.SpanStyle(color = p.brass)); append(parts[0]); pop()
                     if (parts.size > 1) { append(" · "); pushStyle(androidx.compose.ui.text.SpanStyle(color = Color.White)); append(parts[1]); pop() }
                 }, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.fillMaxWidth().padding(top = 12.dp))
             }
             ramadanLine?.let { ramadan ->
                 Text(ramadan, fontSize = RafeeqType.label, lineHeight = RafeeqType.lineHeight(RafeeqType.label), fontWeight = FontWeight.Bold,
-                    color = Color(0xFFBDE5D9), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    color = p.mint, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
             }
             Spacer(Modifier.height(20.dp))
@@ -245,13 +245,13 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
           val occasion = HomePrayerText.liveLine(fastingTitle, today)
           if (dateLine != null || occasion != null) {
               Column(
-                  Modifier.fillMaxWidth().background(Color(0xFF07131B)).padding(horizontal = 20.dp, vertical = 10.dp),
+                  Modifier.fillMaxWidth().background(p.night).padding(horizontal = 20.dp, vertical = 10.dp),
                   verticalArrangement = Arrangement.spacedBy(2.dp),
               ) {
                   dateLine?.let { day -> Text(day, fontSize = 13.sp, lineHeight = RafeeqType.lineHeight(13.sp), fontWeight = FontWeight.SemiBold,
                       color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth()) }
                   occasion?.let { line -> Text(line, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
-                      fontWeight = FontWeight.Normal, color = Color(0xFFBDE5D9).copy(alpha = .85f), maxLines = 1,
+                      fontWeight = FontWeight.Normal, color = p.mint.copy(alpha = .85f), maxLines = 1,
                       overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth()) }
               }
           }
