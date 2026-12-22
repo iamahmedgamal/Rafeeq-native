@@ -183,7 +183,9 @@ fun remoteConfig(raw: JSONObject?): RemoteConfig? {
     // live-control `cards` array; liveConfiguration() already validates it
     // (unknown/duplicate ids dropped, always-visible sections unhideable).
     // Absent or empty = no dashboard order, bundled behaviour stands.
-    val live = liveConfiguration(raw)?.takeIf { it.cards.isNotEmpty() }
+    // A banner with no card order is still a publish (review, 8.3): takeIf on the card list alone dropped the
+    // whole LiveConfig, so an announcement published without a card order never showed.
+    val live = liveConfiguration(raw)?.takeIf { it.cards.isNotEmpty() || it.banner.showOnSite }
 
     return RemoteConfig(sections, points, catalog, live)
 }
