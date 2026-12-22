@@ -3,6 +3,7 @@ package eg.rafeeq.app
 import eg.rafeeq.app.ui.EdgeClearance
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
@@ -21,13 +22,25 @@ import java.io.File
  */
 class FabBandReservationTest {
 
-    /** 72 (pill bottom offset) + 48 (touch target) - 58 (tab bar) = the strip the pill actually covers. */
+    /**
+     * The band is the pill's own footprint: its 48dp touch target plus the 4dp gap it keeps above the bar.
+     *
+     * It used to be 72 + 48 - 58 = 62, the pill's offset above a FIXED tab-bar height. That constant is a fallback
+     * now - the real bar is measured from the composed one, and at a 1.3x font scale it is about 62dp - so the old
+     * formula reserved 10dp more than the pill covers and left that as a strip under the content (main's
+     * reviewer, 22 Dec). The band must not read TAB_BAR_HEIGHT_DP at all, which is what the second assertion
+     * pins: the number stays 52 whatever that fallback becomes.
+     */
     @Test fun bandIsThePillHeightAboveTheBar() {
-        assertEquals(62f, EdgeClearance.FAB_BAND_DP, 0f)
+        assertEquals(52f, EdgeClearance.FAB_BAND_DP, 0f)
         assertEquals(
-            EdgeClearance.FAB_BOTTOM_OFFSET_DP + EdgeClearance.FAB_TOUCH_DP - EdgeClearance.TAB_BAR_HEIGHT_DP,
+            EdgeClearance.FAB_TOUCH_DP + EdgeClearance.FAB_GAP_DP,
             EdgeClearance.FAB_BAND_DP,
             0f,
+        )
+        assertNotEquals(
+            EdgeClearance.FAB_BOTTOM_OFFSET_DP + EdgeClearance.FAB_TOUCH_DP - EdgeClearance.TAB_BAR_HEIGHT_DP,
+            EdgeClearance.FAB_BAND_DP,
         )
     }
 
