@@ -379,7 +379,7 @@ fun MushafReaderScreen(
     // on the night page (dark on dark in Ahmed's video).
     val outlinedColors = ButtonDefaults.outlinedButtonColors(
         contentColor = colors.accentText,
-        disabledContentColor = colors.ink.copy(alpha = 0.6f)
+        disabledContentColor = colors.ink.copy(alpha = 0.38f)
     )
     val ayahs = state.meta?.ayahs.orEmpty()
     // Ahmed: Mushaf is literal full-screen — system bars hidden while the
@@ -746,7 +746,7 @@ fun MushafReaderScreen(
                         modifier = Modifier.padding(horizontal = 24.dp),
                         fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body)
                     )
-                    Button(onClick = { reader.openPage(state.page) }, shape = RoundedCornerShape(FusionTokens.actionRadius), colors = colors.primaryButtonColors(), modifier = Modifier.heightIn(min = FusionTokens.actionHeight)) { Text(WorshipChrome.tr("حاول تاني")) }
+                    Button(onClick = { reader.openPage(state.page) }, shape = RoundedCornerShape(FusionTokens.actionRadius), colors = colors.primaryButtonColors(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp), modifier = Modifier.heightIn(min = FusionTokens.actionHeight)) { Text(WorshipChrome.tr("حاول تاني"), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false) }
                 }
                 MushafReader.PageState.ERROR -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
@@ -754,7 +754,7 @@ fun MushafReaderScreen(
                         modifier = Modifier.padding(horizontal = 24.dp),
                         fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body)
                     )
-                    Button(onClick = { reader.openPage(state.page) }, shape = RoundedCornerShape(FusionTokens.actionRadius), colors = colors.primaryButtonColors(), modifier = Modifier.heightIn(min = FusionTokens.actionHeight)) { Text(WorshipChrome.tr("حاول تاني")) }
+                    Button(onClick = { reader.openPage(state.page) }, shape = RoundedCornerShape(FusionTokens.actionRadius), colors = colors.primaryButtonColors(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp), modifier = Modifier.heightIn(min = FusionTokens.actionHeight)) { Text(WorshipChrome.tr("حاول تاني"), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false) }
                 }
                 MushafReader.PageState.READY -> {
                     val file = state.pageFile
@@ -904,8 +904,8 @@ fun MushafReaderScreen(
                     .padding(horizontal = 12.dp, vertical = 6.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Button(onClick = { reader.playAyahAt(first) }, shape = RoundedCornerShape(FusionTokens.actionRadius), colors = colors.primaryButtonColors(), modifier = Modifier.heightIn(min = FusionTokens.actionHeight)) {
-                    Text(WorshipChrome.tr("استمع من هنا"))
+                Button(onClick = { reader.playAyahAt(first) }, shape = RoundedCornerShape(FusionTokens.actionRadius), colors = colors.primaryButtonColors(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp), modifier = Modifier.heightIn(min = FusionTokens.actionHeight)) {
+                    Text(WorshipChrome.tr("استمع من هنا"), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
                 }
                 if (tafsir != null) {
                     OutlinedButton(
@@ -1238,15 +1238,15 @@ private fun TafsirSheet(
             FlowRow(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.SpaceBetween,
-                verticalArrangement = Arrangement.spacedBy(6.dp)
+                verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     for (ed in MushafTafsirRepository.EDITIONS) {
                         if (tafsir.edition.id == ed.id) {
                             // Selected edition: pressing re-reads it (a
                             // refresh), never a dead button.
-                            Button(onClick = { tafsir.load(state.page) }, shape = RoundedCornerShape(FusionTokens.actionRadius), colors = colors.primaryButtonColors(), modifier = Modifier.heightIn(min = FusionTokens.actionHeight)) {
-                                Text(ed.nameAr)
+                            Button(onClick = { tafsir.load(state.page) }, shape = RoundedCornerShape(percent = 50), colors = colors.primaryButtonColors(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp), modifier = Modifier.heightIn(min = FusionTokens.minTarget)) {
+                                Text(ed.nameAr, fontSize = RafeeqType.label, lineHeight = RafeeqType.lineHeight(RafeeqType.label), fontWeight = FontWeight.ExtraBold, maxLines = 1, softWrap = false)
                             }
                         } else {
                             OutlinedButton(
@@ -1255,20 +1255,21 @@ private fun TafsirSheet(
                                     tafsir.load(state.page)
                                 },
                                 colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.accentText),
-                                shape = RoundedCornerShape(FusionTokens.actionRadius),
+                                shape = RoundedCornerShape(percent = 50),
                                 border = androidx.compose.foundation.BorderStroke(1.dp, colors.accentText.copy(alpha = 0.55f)),
+                                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp),
                                 modifier = Modifier.heightIn(min = FusionTokens.minTarget),
                             ) {
-                                Text(ed.nameAr)
+                                Text(ed.nameAr, fontSize = RafeeqType.label, lineHeight = RafeeqType.lineHeight(RafeeqType.label), fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
                             }
                         }
                     }
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(
                         onClick = { reader.openPage(state.page - 1) },
                         enabled = state.page > 1,
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.accentText, disabledContentColor = colors.ink.copy(alpha = 0.6f)),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.accentText, disabledContentColor = colors.ink.copy(alpha = 0.38f)),
                         shape = RoundedCornerShape(FusionTokens.actionRadius),
                         border = androidx.compose.foundation.BorderStroke(1.dp, colors.accentText.copy(alpha = 0.55f)),
                         modifier = Modifier.heightIn(min = FusionTokens.minTarget),
@@ -1278,7 +1279,7 @@ private fun TafsirSheet(
                     OutlinedButton(
                         onClick = { reader.openPage(state.page + 1) },
                         enabled = state.page < MushafConfig.TOTAL_PAGES,
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.accentText, disabledContentColor = colors.ink.copy(alpha = 0.6f)),
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.accentText, disabledContentColor = colors.ink.copy(alpha = 0.38f)),
                         shape = RoundedCornerShape(FusionTokens.actionRadius),
                         border = androidx.compose.foundation.BorderStroke(1.dp, colors.accentText.copy(alpha = 0.55f)),
                         modifier = Modifier.heightIn(min = FusionTokens.minTarget),
@@ -1305,9 +1306,10 @@ private fun TafsirSheet(
                     Button(
                         onClick = { tafsir.load(state.page) },
                         shape = RoundedCornerShape(FusionTokens.actionRadius),
+                        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp),
                         modifier = Modifier.padding(bottom = 24.dp).heightIn(min = FusionTokens.actionHeight),
                         colors = colors.primaryButtonColors(),
-                    ) { Text(WorshipChrome.tr("حاول تاني")) }
+                    ) { Text(WorshipChrome.tr("حاول تاني"), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false) }
                 }
                 is MushafTafsirRepository.State.Ready -> {
                     LazyColumn(
@@ -1335,7 +1337,7 @@ private fun TafsirSheet(
                                     if (ayahIndex >= 0) {
                                         OutlinedButton(
                                             onClick = { reader.playAyahAt(ayahIndex) },
-                                            colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.accentText, disabledContentColor = colors.ink.copy(alpha = 0.6f)),
+                                            colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.accentText, disabledContentColor = colors.ink.copy(alpha = 0.38f)),
                                             shape = RoundedCornerShape(FusionTokens.actionRadius),
                                             border = androidx.compose.foundation.BorderStroke(1.dp, colors.accentText.copy(alpha = 0.55f)),
                                             modifier = Modifier.heightIn(min = FusionTokens.minTarget),
@@ -1389,7 +1391,7 @@ private fun androidx.compose.foundation.layout.RowScope.StripButton(
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(16.dp))
-            Text(label, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), maxLines = 1, softWrap = false)
+            Text(label, fontSize = RafeeqType.label, lineHeight = RafeeqType.lineHeight(RafeeqType.label), fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
         }
     }
 }
