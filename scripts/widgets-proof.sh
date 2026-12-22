@@ -2450,22 +2450,24 @@ seat3_phase() {
     sleep 3; clear_overlays || true
     dump
     log "seat3[$th]: entry tree — $(grep -o 'text="[^"]\{2,24\}"' /tmp/ui.xml | head -8 | tr '\n' ' ')"
-    # The bus side of the planner: its own chip carries the word for buses.
-    tap 'أتوبيس|باص|Bus' >/dev/null 2>&1 || log "seat3[$th]: مفيش شيب أتوبيس في الشجرة"
+    # The chips on this screen are المترو · القطارات · سوبر جيت · النقل العام · مواقف وميكروباص · الترددي BRT ·
+    # قطار العاصمة - read from this run's own tree on 22 Dec, after a first attempt guessed «أتوبيس» and found
+    # nothing. The bus board is «النقل العام».
+    tap 'النقل العام' >/dev/null 2>&1 || hard_fail seat3 "شيب النقل العام مش موجود"
+    sleep 4; dump
+    log "seat3[$th]: bus board — $(grep -o 'text="[^"]\{2,24\}"' /tmp/ui.xml | head -12 | tr '\n' ' ')"
+    # From and to by name from the board's own station list: `input text` cannot carry Arabic, so the picker is
+    # tapped rather than typed.
+    tap 'اختار محطة|السفر من|من ' >/dev/null 2>&1 || log "seat3[$th]: خانة «من» مش موجودة"
     sleep 3; dump
-    # From and to, typed in Latin: the field takes ASCII only.
-    tap 'من|From' >/dev/null 2>&1 || true
-    type_text Cairo 3 >/dev/null 2>&1 || true
-    sleep 2; dump
-    tapfirst '^Cairo' 700 >/dev/null 2>&1 || log "seat3[$th]: اقتراح القاهرة مش موجود"
+    tapfirst 'القاهرة' 700 >/dev/null 2>&1 || log "seat3[$th]: القاهرة مش في القايمة"
     sleep 2
-    tap 'إلى|To' >/dev/null 2>&1 || true
-    type_text Alexandria 3 >/dev/null 2>&1 || true
-    sleep 2; dump
-    tapfirst '^Alexandria' 700 >/dev/null 2>&1 || log "seat3[$th]: اقتراح الإسكندرية مش موجود"
+    tap 'اختار محطة|إلى|الوصول' >/dev/null 2>&1 || true
+    sleep 3; dump
+    tapfirst 'الإسكندرية' 700 >/dev/null 2>&1 || log "seat3[$th]: الإسكندرية مش في القايمة"
     sleep 2
-    tap 'دوّر|ابحث|Search' >/dev/null 2>&1 || log "seat3[$th]: زرار البحث مش موجود"
-    sleep 6; dump
+    tap 'دوّر|ابحث|اعرض الرحلات' >/dev/null 2>&1 || log "seat3[$th]: زرار البحث مش موجود"
+    sleep 8; dump
     # A GoBus card, then its seat sheet.
     tapfirst '^جو باص' 900 >/dev/null 2>&1 || tapfirst 'جو باص' 900 >/dev/null 2>&1 || log "seat3[$th]: كارت جو باص مش موجود"
     sleep 3; dump
