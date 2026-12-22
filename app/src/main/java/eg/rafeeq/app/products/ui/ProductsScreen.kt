@@ -438,11 +438,15 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
                         enter = androidx.compose.animation.expandVertically(
                             animationSpec = eg.rafeeq.app.ui.kit.RafeeqMotion.spec(eg.rafeeq.app.ui.kit.RafeeqMotion.BASE),
                             expandFrom = Alignment.Top,
-                        ) + androidx.compose.animation.fadeIn(),
+                        ) + androidx.compose.animation.fadeIn(
+                            animationSpec = eg.rafeeq.app.ui.kit.RafeeqMotion.spec(eg.rafeeq.app.ui.kit.RafeeqMotion.BASE),
+                        ),
                         exit = androidx.compose.animation.shrinkVertically(
                             animationSpec = eg.rafeeq.app.ui.kit.RafeeqMotion.spec(eg.rafeeq.app.ui.kit.RafeeqMotion.BASE),
                             shrinkTowards = Alignment.Top,
-                        ) + androidx.compose.animation.fadeOut(),
+                        ) + androidx.compose.animation.fadeOut(
+                            animationSpec = eg.rafeeq.app.ui.kit.RafeeqMotion.spec(eg.rafeeq.app.ui.kit.RafeeqMotion.BASE),
+                        ),
                     ) {
                         // Field and button share one height, at least the
                         // field's natural 56dp (IntrinsicSize.Min lets the

@@ -187,8 +187,8 @@ fun AskFab(
                 Box(
                     Modifier.size(eg.rafeeq.app.ui.EdgeClearance.FAB_SIZE_DP.dp)
                         .shadow(8.dp, CircleShape).clip(CircleShape)
-                        .background(Color(0xFF123F46))
-                        .border(1.dp, if (dark) p.mint else Color(0xFF0F766E), CircleShape),
+                        .background(p.ink)
+                        .border(1.dp, if (dark) p.mint else p.brandDeep, CircleShape),
                     contentAlignment = Alignment.Center,
                 ) {
                     Image(painterResource(R.drawable.ic_rafeeq_logo), null, Modifier.size(22.dp).border(2.dp, if (dark) p.night2 else Color.White, CircleShape).clip(CircleShape))

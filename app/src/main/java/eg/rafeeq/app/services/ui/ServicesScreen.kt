@@ -5,6 +5,7 @@ import eg.rafeeq.app.i18n.TransitServicesChrome
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.background
 import androidx.compose.ui.draw.clip
@@ -288,7 +289,17 @@ private fun ServiceDirectory(catalog: List<GovernmentService>, services: AppServ
                     }
                     items(rows, key = { it.id }) { service ->
                         Column {
-                            AnimatedVisibility(visible = entered, enter = fadeIn() + slideInVertically(initialOffsetY = { 4 })) {
+                            AnimatedVisibility(
+                                visible = entered,
+                                // The six default-spec reveals (22 Dec): fadeIn()/slideInVertically() carry their own
+                                // 300ms spec, so reduce motion never reached them. They pass through spec() now.
+                                enter = fadeIn(animationSpec = eg.rafeeq.app.ui.kit.RafeeqMotion.spec(eg.rafeeq.app.ui.kit.RafeeqMotion.BASE)) +
+                                    slideInVertically(
+                                        animationSpec = eg.rafeeq.app.ui.kit.RafeeqMotion.spec(eg.rafeeq.app.ui.kit.RafeeqMotion.BASE),
+                                        initialOffsetY = { 4 },
+                                    ),
+                                exit = fadeOut(animationSpec = eg.rafeeq.app.ui.kit.RafeeqMotion.spec(eg.rafeeq.app.ui.kit.RafeeqMotion.BASE)),
+                            ) {
                                 ServiceListCard(service) { nav.push("service:${service.id}") }
                             }
                         }
@@ -298,7 +309,17 @@ private fun ServiceDirectory(catalog: List<GovernmentService>, services: AppServ
             items(filtered, key = { it.id }) { service ->
                 // A lazy item is not a ColumnScope, and AnimatedVisibility here is the ColumnScope overload.
                 Column {
-                    AnimatedVisibility(visible = entered, enter = fadeIn() + slideInVertically(initialOffsetY = { 4 })) {
+                    AnimatedVisibility(
+                                visible = entered,
+                                // The six default-spec reveals (22 Dec): fadeIn()/slideInVertically() carry their own
+                                // 300ms spec, so reduce motion never reached them. They pass through spec() now.
+                                enter = fadeIn(animationSpec = eg.rafeeq.app.ui.kit.RafeeqMotion.spec(eg.rafeeq.app.ui.kit.RafeeqMotion.BASE)) +
+                                    slideInVertically(
+                                        animationSpec = eg.rafeeq.app.ui.kit.RafeeqMotion.spec(eg.rafeeq.app.ui.kit.RafeeqMotion.BASE),
+                                        initialOffsetY = { 4 },
+                                    ),
+                                exit = fadeOut(animationSpec = eg.rafeeq.app.ui.kit.RafeeqMotion.spec(eg.rafeeq.app.ui.kit.RafeeqMotion.BASE)),
+                            ) {
                         ServiceListCard(service) { nav.push("service:${service.id}") }
                     }
                 }
@@ -850,7 +871,16 @@ private fun ChecklistCard(
                 )
             }
         }
-        AnimatedVisibility(visible = expanded) {
+        AnimatedVisibility(
+            visible = expanded,
+            // A reveal with no spec at all: the default 300ms and no reduce-motion path (22 Dec).
+            enter = fadeIn(animationSpec = eg.rafeeq.app.ui.kit.RafeeqMotion.spec(eg.rafeeq.app.ui.kit.RafeeqMotion.BASE)) +
+                slideInVertically(
+                    animationSpec = eg.rafeeq.app.ui.kit.RafeeqMotion.spec(eg.rafeeq.app.ui.kit.RafeeqMotion.BASE),
+                    initialOffsetY = { 8 },
+                ),
+            exit = fadeOut(animationSpec = eg.rafeeq.app.ui.kit.RafeeqMotion.spec(eg.rafeeq.app.ui.kit.RafeeqMotion.BASE)),
+        ) {
             Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
                 HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = .45f))
                 if (flow != null) {

@@ -34,7 +34,7 @@ data class DeleteTarget(val postId: String, val commentId: String? = null, val t
     RfCard(Modifier.fillMaxWidth()) {
         Text(prompt.title, fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = ink, maxLines = 1, softWrap = false)
         Spacer(Modifier.height(8.dp))
-        Text(prompt.message, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = if (dark) Color(0xFFC4D6D2) else Color(0xFF40565B))
+        Text(prompt.message, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = if (dark) pal.subtle else pal.muted)
         if (error.isNotEmpty()) { Spacer(Modifier.height(8.dp)); Text(error, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = pal.danger) }
         Spacer(Modifier.height(12.dp))
         Text(if (busy) CommunityChrome.tr("جاري الحذف…") else prompt.confirmText,

@@ -39,7 +39,7 @@ import java.time.format.DateTimeFormatter
 
 /* Bodies of the sources, official and privacy sheets (App.jsx 744-765, OfficialSources.jsx). Play variant. */
 
-@Composable private fun body() = if (LocalIsDark.current) Color(0xFFC4D6D2) else Color(0xFF40565B)
+@Composable private fun body() = if (LocalIsDark.current) LocalRafeeq.current.subtle else LocalRafeeq.current.muted
 @Composable private fun link() = if (LocalIsDark.current) LocalRafeeq.current.mint else LocalRafeeq.current.brand
 
 @Composable private fun BackButton(onClose: () -> Unit, modifier: Modifier = Modifier) {
