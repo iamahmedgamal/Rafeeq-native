@@ -43,6 +43,29 @@ object EdgeClearance {
     const val TAB_BAR_HEIGHT_DP = 58f
     const val FAB_GAP_ABOVE_TAB_BAR_DP = FAB_BOTTOM_OFFSET_DP - TAB_BAR_HEIGHT_DP
 
+    /**
+     * The band the shell reserves above the tab bar so no row can sit under the floating pill: the pill's
+     * bottom offset plus its touch target, minus the bar the offset is measured from (72 + 48 - 58 = 62dp).
+     * One number, one place — the shell and the tests read it here.
+     */
+    const val FAB_BAND_DP = FAB_BOTTOM_OFFSET_DP + FAB_TOUCH_DP - TAB_BAR_HEIGHT_DP
+
+    /**
+     * Whether a screen reserves [FAB_BAND_DP] at all (Ahmed, 22 Dec: a strip under the content).
+     *
+     * The reservation exists for exactly one reason — the floating «اسأل رفيق» pill must not sit over the last
+     * row of a scroller — so it belongs exactly where that pill is composed, no more: home draws its own pill
+     * inside its own scroll, the permissions intro has none, the Mushaf reader is a full-screen page the pill
+     * must not shrink, a dashboard-disabled «ask» section has nothing to float, and the first-visit guide
+     * covers the pill while it is open. Everywhere else the band is reserved.
+     */
+    fun fabBandReserved(
+        tab: String,
+        mushafReaderOpen: Boolean,
+        askEnabled: Boolean,
+        tutorialOpen: Boolean,
+    ): Boolean = tab != "perms" && tab != "home" && !mushafReaderOpen && askEnabled && !tutorialOpen
+
     /** Absolute FAB bottom edge distance from the physical screen bottom. */
     fun fabBottomDp(navBarInsetDp: Float): Float =
         navBarInsetDp.coerceAtLeast(0f) + FAB_BOTTOM_OFFSET_DP

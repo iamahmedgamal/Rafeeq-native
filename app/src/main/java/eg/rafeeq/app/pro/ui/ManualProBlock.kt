@@ -98,9 +98,9 @@ fun ManualProBlock(
 
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         if (showTitle) Text(ProTravelChrome.tr(ManualPro.TITLE), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = mpInk())
-        Text(ProTravelChrome.tr(ManualPro.HOW), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.body), color = mpMuted())
+        Text(ProTravelChrome.tr(ManualPro.HOW), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = mpMuted())
         if (config != null && config.note.isNotBlank()) {
-            Text(ProTravelChrome.tr(config.note), fontSize = RafeeqType.caption, lineHeight = 20.sp, color = mpMuted())
+            Text(ProTravelChrome.tr(config.note), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = mpMuted())
         }
 
         if (sent) {
@@ -116,10 +116,10 @@ fun ManualProBlock(
         } else {
             if (config == null) {
                 // Still loading: «الدفع مش متاح» here was a false alarm on every open.
-                Text(ProTravelChrome.tr("جاري تحميل الباقات..."), fontSize = RafeeqType.caption, lineHeight = 20.sp, color = mpMuted())
+                Text(ProTravelChrome.tr("جاري تحميل الباقات..."), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = mpMuted())
             } else if (routes.isEmpty()) {
                 // No links from the dashboard yet: say that, and show no button that goes nowhere.
-                Text(ProTravelChrome.tr(ManualPro.ROUTES_MISSING), fontSize = RafeeqType.caption, lineHeight = 20.sp, color = p.warning)
+                Text(ProTravelChrome.tr(ManualPro.ROUTES_MISSING), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.warning)
             } else {
                 Text(ProTravelChrome.tr("1 · ادفع بالطريقة اللي تناسبك"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = mpInk())
                 routes.forEach { r ->
@@ -291,13 +291,13 @@ fun ManualProBlock(
                     }
                 }
             }
-            if (shotMsg.isNotEmpty()) Text(shotMsg, fontSize = RafeeqType.caption, lineHeight = 20.sp, color = p.danger)
+            if (shotMsg.isNotEmpty()) Text(shotMsg, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.danger)
 
             // The request is reviewed by hand and nothing here activates anything. Said before the button rather than
             // after the tap, so nobody pays expecting the feature to unlock the moment they submit.
             Text(
                 ProTravelChrome.tr("الطلب بيتبعت للمراجعة، وبنفعّل رفيق Pro على حسابك بعد ما نتأكد من التحويل. التفعيل مش فوري."),
-                fontSize = RafeeqType.caption, lineHeight = 20.sp, color = mpMuted()
+                fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = mpMuted()
             )
 
             if (!busy && !ready) {
@@ -325,7 +325,7 @@ fun ManualProBlock(
             )
         }
 
-        if (result.isNotEmpty()) Text(result, fontSize = RafeeqType.caption, lineHeight = 20.sp, color = p.danger)
+        if (result.isNotEmpty()) Text(result, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.danger)
     }
 }
 

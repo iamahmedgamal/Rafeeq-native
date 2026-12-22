@@ -92,7 +92,7 @@ private fun PermRow(
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(HomeProfileChrome.tr(title), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = scheme.onSurface)
-            Text(HomeProfileChrome.tr(note), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.body), color = eg.rafeeq.app.ui.theme.LocalRafeeq.current.mutedText, modifier = Modifier.padding(top = 2.dp))
+            Text(HomeProfileChrome.tr(note), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = eg.rafeeq.app.ui.theme.LocalRafeeq.current.mutedText, modifier = Modifier.padding(top = 2.dp))
             if (!granted && action != null) {
                 Spacer(Modifier.height(8.dp))
                 RfButton(HomeProfileChrome.tr(if (busy) PermsCopy.busy else action), onAction, Modifier.fillMaxWidth(), enabled = !busy)
@@ -152,14 +152,14 @@ fun FirstRunPermissions(
                     color = scheme.onSurface, modifier = Modifier.padding(top = 8.dp)
                 )
                 Text(
-                    HomeProfileChrome.tr(PermsCopy.welcomeNote), fontSize = RafeeqType.caption, lineHeight = 20.sp,
+                    HomeProfileChrome.tr(PermsCopy.welcomeNote), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
                     color = eg.rafeeq.app.ui.theme.LocalRafeeq.current.mutedText,
                     modifier = Modifier.padding(top = 6.dp, bottom = 8.dp)
                 )
             } else {
             Text(HomeProfileChrome.tr(PermsCopy.title), fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = scheme.onSurface, textAlign = TextAlign.Start)
             Text(
-                HomeProfileChrome.tr(PermsCopy.intro), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.title), color = eg.rafeeq.app.ui.theme.LocalRafeeq.current.mutedText,
+                HomeProfileChrome.tr(PermsCopy.intro), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = eg.rafeeq.app.ui.theme.LocalRafeeq.current.mutedText,
                 modifier = Modifier.padding(top = 4.dp, bottom = 8.dp)
             )
             if (hasStep2) {

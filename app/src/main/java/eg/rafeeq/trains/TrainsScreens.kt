@@ -245,7 +245,7 @@ private fun TrainsTopBar(title: String, onBack: (() -> Unit)?) {
         Text(
             title,
             fontSize = 18.sp,
-            lineHeight = 25.sp,
+            lineHeight = RafeeqType.lineHeight(18.sp),
             fontWeight = FontWeight.ExtraBold,
             color = p.onCard,
             maxLines = 1,
@@ -1036,7 +1036,7 @@ fun RecentTripsSection(trips: List<Pair<EnrStation, EnrStation>>, onPick: (EnrSt
         Text(
             TransitServicesChrome.tr("آخر مشاويرك"),
             fontSize = RafeeqType.caption,
-            lineHeight = 16.sp,
+            lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
             color = p.mutedText,
             modifier = Modifier.padding(top = RafeeqSpacing.md),
         )
@@ -1069,7 +1069,7 @@ fun RecentTripsSection(trips: List<Pair<EnrStation, EnrStation>>, onPick: (EnrSt
                                 TransitServicesChrome.tr("{from} ← {to}", mapOf("from" to from.displayName(), "to" to to.displayName())),
                             modifier = Modifier.weight(1f),
                             fontSize = RafeeqType.label,
-                            lineHeight = 17.sp,
+                            lineHeight = RafeeqType.lineHeight(RafeeqType.label),
                             fontWeight = FontWeight.Bold,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -1107,7 +1107,7 @@ fun StationPickerRow(label: String, station: EnrStation?, onPick: (EnrStation) -
         Text(
             label,
             fontSize = RafeeqType.caption,
-            lineHeight = 16.sp,
+            lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
             color = p.mutedText,
             modifier = Modifier.padding(bottom = 4.dp),
         )

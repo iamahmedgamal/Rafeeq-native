@@ -140,7 +140,7 @@ fun SeatsChip(seats: Int?, standing: Int? = null) {
         Text(
             label,
             fontSize = RafeeqType.caption,
-            lineHeight = 15.sp,
+            lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
             fontWeight = FontWeight.ExtraBold,
             color = ink,
             maxLines = 1,

@@ -83,7 +83,7 @@ fun DailyCardTile(card: DailyCard, onClick: (() -> Unit)? = null, onShare: (() -
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text(
-                DailyCardLabel.attribution(card), fontSize = RafeeqType.caption, lineHeight = 16.sp,
+                DailyCardLabel.attribution(card), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
                 fontWeight = FontWeight.Medium, color = p.calmCardMuted,
                 modifier = Modifier.weight(1f),
             )

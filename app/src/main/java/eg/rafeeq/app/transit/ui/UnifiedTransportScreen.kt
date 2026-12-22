@@ -1179,7 +1179,7 @@ private fun UnifiedOperatorStateRow(
                     text = issue.messageAr,
                     color = p.warningTime,
                     fontSize = RafeeqType.label,
-                    lineHeight = 22.sp,
+                    lineHeight = RafeeqType.lineHeight(RafeeqType.label),
                 )
             }
 
@@ -1530,7 +1530,7 @@ private fun UnifiedTimeColumn(
             text = label,
             color = p.mutedText,
             fontSize = RafeeqType.caption,
-            lineHeight = 19.sp,
+            lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
         )
 
         if (time != null) {
@@ -1572,7 +1572,7 @@ private fun UnifiedFare(
             },
             color = p.mutedText,
             fontSize = RafeeqType.caption,
-            lineHeight = 19.sp,
+            lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
         )
 
         Row(
@@ -1717,7 +1717,7 @@ private fun UnifiedModePill(
             text = text,
             color = p.calmCardAccent,
             fontSize = RafeeqType.caption,
-            lineHeight = 20.sp,
+            lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
             fontWeight = FontWeight.Bold,
         )
     }
@@ -1755,7 +1755,7 @@ private fun UnifiedHeading(
     Text(
         text = text,
         fontSize = 17.sp,
-        lineHeight = 26.sp,
+        lineHeight = RafeeqType.lineHeight(17.sp),
         fontWeight = FontWeight.Bold,
         modifier = Modifier.semantics {
             heading()
@@ -1774,7 +1774,7 @@ private fun UnifiedMutedText(
         text = text,
         color = p.mutedText,
         fontSize = RafeeqType.label,
-        lineHeight = 22.sp,
+        lineHeight = RafeeqType.lineHeight(RafeeqType.label),
         modifier = modifier,
     )
 }

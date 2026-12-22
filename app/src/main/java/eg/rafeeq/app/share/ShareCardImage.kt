@@ -300,7 +300,7 @@ fun ShareResultButton(
     ) {
         Text(
             if (busy) ExpensesChrome.tr("جاري تجهيز الكارت…") else label,
-            fontSize = RafeeqType.label, lineHeight = 19.sp, fontWeight = FontWeight.Bold, color = p.actionSoftText,
+            fontSize = RafeeqType.label, lineHeight = RafeeqType.lineHeight(RafeeqType.label), fontWeight = FontWeight.Bold, color = p.actionSoftText,
         )
     }
     if (failed) {

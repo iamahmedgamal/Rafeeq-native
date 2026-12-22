@@ -211,7 +211,7 @@ private const val RECENT_KEY = "rfq_metro_recent"
                     Text(
                         text = TransitServicesChrome.tr("خيارات إضافية"),
                         fontSize = RafeeqType.label,
-                        lineHeight = 18.sp,
+                        lineHeight = RafeeqType.lineHeight(RafeeqType.label),
                         fontWeight = FontWeight.SemiBold,
                         color = LocalRafeeq.current.onCard,
                         modifier = Modifier.weight(1f),
@@ -255,7 +255,7 @@ private const val RECENT_KEY = "rfq_metro_recent"
                                 "تضمين محطات الخط الرابع (قيد التنفيذ: حدائق الأشجار - الهرم - الفسطاط)"
                             ),
                             fontSize = RafeeqType.label,
-                            lineHeight = 18.sp,
+                            lineHeight = RafeeqType.lineHeight(RafeeqType.label),
                             fontWeight = FontWeight.SemiBold,
                             color = LocalRafeeq.current.onCard,
                             modifier = Modifier.weight(1f),

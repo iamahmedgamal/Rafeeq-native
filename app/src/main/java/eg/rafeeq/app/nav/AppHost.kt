@@ -150,38 +150,55 @@ fun AppHost(
         Scaffold(containerColor = MaterialTheme.colorScheme.background, bottomBar = {
             if (!mushafReaderOpen) RafeeqTabBar(legacyTabs(disabledIds), selected = if (cur.tab in NavState.TABS) cur.tab else nav.stack.firstOrNull { it.tab in NavState.TABS && it.tab != "home" }?.tab ?: "home", onSelect = { nav.open(it) })
         }) { pad ->
-            // The floating «اسأل رفيق» button reserves its band once, here, for every screen (Ahmed, 22 Dec:
-            // «الحجز يبقى على مستوى الـAppHost مش على كل شاشة لوحدها»). Its top edge sits
+            // The floating «اسأل رفيق» button reserves its band once, here, and only where it is composed
+            // (Ahmed, 22 Dec: «الحجز يبقى على مستوى الـAppHost مش على كل شاشة لوحدها»). Its top edge sits
             // FAB_BOTTOM_OFFSET + FAB_TOUCH - TAB_BAR above the tab bar, so the content viewport ends there and
             // no scroller can carry a row under the button. Per-screen reserves stay as they are; this is the
-            // guarantee that holds even on a screen nobody remembered to pad.
-            val fabBandDp = (eg.rafeeq.app.ui.EdgeClearance.FAB_BOTTOM_OFFSET_DP
-                + eg.rafeeq.app.ui.EdgeClearance.FAB_TOUCH_DP
-                - eg.rafeeq.app.ui.EdgeClearance.TAB_BAR_HEIGHT_DP).coerceAtLeast(0f).dp
-            Box(Modifier.padding(pad).padding(bottom = fabBandDp).fillMaxSize().nestedScroll(askScrollConnection).background(MaterialTheme.colorScheme.background)) {
-                // Calm tab transition: a short fade, no slide, no bounce.
-                // Keyed by tab only, so moving inside a section (routes,
-                // sheets, the Mushaf reader) never re-animates or resets.
-                androidx.compose.animation.Crossfade(targetState = cur.tab, animationSpec = eg.rafeeq.app.ui.kit.RafeeqMotion.spec(eg.rafeeq.app.ui.kit.RafeeqMotion.BASE), label = "tab-fade") { tab ->
-                    if (tab == "home") {
-                        // A home target can carry a route: «expenses:add» means the expenses lane with the
-                        // add route. Handing the whole string to nav.open made it a tab id nobody routes,
-                        // so the button landed on a stub screen instead.
-                        eg.rafeeq.app.ui.home.HomeRoute(services, onOpen = { target ->
-                            // A service detail target is «service:<id>» (search, aliases); the lane is
-                            // «services» and ServicesScreen reads the whole route. Splitting it like
-                            // «expenses:add» would open a «service» tab that does not exist.
-                            if (target.startsWith("service:")) nav.open("services", target)
-                            else {
-                                val cut = target.indexOf(':')
-                                if (cut > 0) nav.open(target.substring(0, cut), target.substring(cut + 1)) else nav.open(target)
-                            }
-                        }, onTab = { nav.open(it) })
+            // guarantee that holds even on a screen nobody remembered to pad — and it is a guarantee about the
+            // pill, so a screen without the pill does not pay for it.
+            val fabBandDp = eg.rafeeq.app.ui.EdgeClearance.FAB_BAND_DP.dp
+            // The band is reserved exactly where the pill is composed below, read from one place, so a screen
+            // without the pill keeps the whole viewport: home draws its own pill inside its own scroll, the
+            // permissions intro has none, the Mushaf reader is a full-screen page the pill must not shrink, a
+            // dashboard-disabled «ask» section has nothing to float, and the first-visit guide covers it.
+            // It used to be reserved on every screen at once, and on the night Mushaf that left a strip of the
+            // wrong surface under the page (Ahmed, 22 Dec: «شريط أبيض تحت»).
+            val askPillHere = eg.rafeeq.app.ui.EdgeClearance.fabBandReserved(
+                tab = cur.tab,
+                mushafReaderOpen = mushafReaderOpen,
+                askEnabled = remote.isEnabled("ask", health),
+                tutorialOpen = tutorialOpen,
+            )
+            Column(Modifier.padding(pad).fillMaxSize()) {
+                Box(Modifier.weight(1f).fillMaxWidth().nestedScroll(askScrollConnection).background(MaterialTheme.colorScheme.background)) {
+                    // Calm tab transition: a short fade, no slide, no bounce.
+                    // Keyed by tab only, so moving inside a section (routes,
+                    // sheets, the Mushaf reader) never re-animates or resets.
+                    androidx.compose.animation.Crossfade(targetState = cur.tab, animationSpec = eg.rafeeq.app.ui.kit.RafeeqMotion.spec(eg.rafeeq.app.ui.kit.RafeeqMotion.BASE), label = "tab-fade") { tab ->
+                        if (tab == "home") {
+                            // A home target can carry a route: «expenses:add» means the expenses lane with the
+                            // add route. Handing the whole string to nav.open made it a tab id nobody routes,
+                            // so the button landed on a stub screen instead.
+                            eg.rafeeq.app.ui.home.HomeRoute(services, onOpen = { target ->
+                                // A service detail target is «service:<id>» (search, aliases); the lane is
+                                // «services» and ServicesScreen reads the whole route. Splitting it like
+                                // «expenses:add» would open a «service» tab that does not exist.
+                                if (target.startsWith("service:")) nav.open("services", target)
+                                else {
+                                    val cut = target.indexOf(':')
+                                    if (cut > 0) nav.open(target.substring(0, cut), target.substring(cut + 1)) else nav.open(target)
+                                }
+                            }, onTab = { nav.open(it) })
+                        }
+                        else if (!remote.isEnabled(tab, health)) DisabledSectionScreen(remote, tab) { nav.open("home") }
+                        else if (tab == "inbox") eg.rafeeq.app.inbox.InboxScreen(services, nav)
+                        else Routes.entries[tab]?.Content(services, nav, if (tab == cur.tab) cur.route else null) ?: StubScreen(tab, nav)
                     }
-                    else if (!remote.isEnabled(tab, health)) DisabledSectionScreen(remote, tab) { nav.open("home") }
-                    else if (tab == "inbox") eg.rafeeq.app.inbox.InboxScreen(services, nav)
-                    else Routes.entries[tab]?.Content(services, nav, if (tab == cur.tab) cur.route else null) ?: StubScreen(tab, nav)
                 }
+                // The reserved band paints the tab bar's own surface, the same expression the bar itself uses,
+                // so it can never read as a strip of another material under the content: it is the top of the
+                // bar, not a gap above it. Same colour, no new token, nothing invented.
+                if (askPillHere) Spacer(Modifier.fillMaxWidth().height(fabBandDp).background(eg.rafeeq.app.ui.home.tabBarSurface()))
             }
             // Bounded to the Scaffold content padding: the guide overlay stops
             // above the tab bar, so the tabs stay visible and tappable while it

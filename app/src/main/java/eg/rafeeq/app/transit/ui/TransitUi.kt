@@ -185,7 +185,7 @@ internal fun money(v: Any?): String = java.text.DecimalFormat("#,##0.###", java.
             Text(
                 title,
                 fontSize = RafeeqType.caption,
-                lineHeight = 16.sp,
+                lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
                 color = p.mutedText,
                 modifier = Modifier.padding(bottom = 4.dp),
             )

@@ -233,7 +233,7 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                     modifier = Modifier.fillMaxWidth().padding(top = 12.dp))
             }
             ramadanLine?.let { ramadan ->
-                Text(ramadan, fontSize = RafeeqType.label, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold,
+                Text(ramadan, fontSize = RafeeqType.label, lineHeight = RafeeqType.lineHeight(RafeeqType.label), fontWeight = FontWeight.Bold,
                     color = Color(0xFFBDE5D9), maxLines = 1, overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
             }
@@ -248,7 +248,7 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                   Modifier.fillMaxWidth().background(Color(0xFF07131B)).padding(horizontal = 20.dp, vertical = 10.dp),
                   verticalArrangement = Arrangement.spacedBy(2.dp),
               ) {
-                  dateLine?.let { day -> Text(day, fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.SemiBold,
+                  dateLine?.let { day -> Text(day, fontSize = 13.sp, lineHeight = RafeeqType.lineHeight(13.sp), fontWeight = FontWeight.SemiBold,
                       color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth()) }
                   occasion?.let { line -> Text(line, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
                       fontWeight = FontWeight.Normal, color = Color(0xFFBDE5D9).copy(alpha = .85f), maxLines = 1,

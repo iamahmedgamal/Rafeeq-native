@@ -90,7 +90,7 @@ private fun SourceLink(text: String, url: String, color: androidx.compose.ui.gra
     ) {
         Text(
             isolate(text), Modifier.weight(1f, fill = false),
-            fontSize = RafeeqType.caption, lineHeight = 24.sp, fontWeight = FontWeight.Bold,
+            fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold,
             color = color, textDecoration = TextDecoration.Underline,
             style = TextStyle(textDirection = TextDirection.ContentOrLtr)
         )
@@ -128,7 +128,7 @@ fun AllSourcesSheetBody(onClose: () -> Unit, openUrl: (String) -> Unit) {
             val feeCount = rows.sumOf { row -> row.service.fees.count { it.sourceUrl.isNotBlank() || it.sourceDate != null || feeState(it) != null } }
             Text(
                 HomeProfileChrome.tr("الخدمات الحكومية: {bodyPages} خدمة ليها صفحة على موقع الجهة · {cataloguePages} صفحتها على بوابة أو دليل بس · {lineCount} سطر موثّق · {feeCount} رسم ليه صفحة أو تاريخ", mapOf("bodyPages" to (bodyPages), "cataloguePages" to (cataloguePages), "lineCount" to (lineCount), "feeCount" to (feeCount))),
-                fontSize = RafeeqType.caption, lineHeight = 24.sp, color = muted
+                fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = muted
             )
             OutlinedTextField(
                 value = query, onValueChange = { query = it },
@@ -152,7 +152,7 @@ fun AllSourcesSheetBody(onClose: () -> Unit, openUrl: (String) -> Unit) {
                                 .clickable { expandedId = if (expanded) null else row.service.id },
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
-                            Text(row.service.name, Modifier.weight(1f).padding(end = 8.dp), fontSize = RafeeqType.caption, lineHeight = 24.sp, fontWeight = FontWeight.Bold, color = ink)
+                            Text(row.service.name, Modifier.weight(1f).padding(end = 8.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = ink)
                             Column(horizontalAlignment = androidx.compose.ui.Alignment.End) {
                                 Text(
                                     row.page?.let { isolate(ServiceSourceMap.hostOf(it.url)) } ?: HomeProfileChrome.tr("مفيش صفحة"),
@@ -186,10 +186,10 @@ fun AllSourcesSheetBody(onClose: () -> Unit, openUrl: (String) -> Unit) {
                                 Text(
                                     if (row.sourced) HomeProfileChrome.tr("مفيش صفحة منشورة بتشرح الخدمة دي. كل رقم تحت معاه الصفحة اللي اتقرأ منها.")
                                     else HomeProfileChrome.tr("مفيش صفحة منشورة للخدمة دي، ومفيش مصدر تاني في السجل."),
-                                    fontSize = RafeeqType.caption, lineHeight = 24.sp, color = muted
+                                    fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = muted
                                 )
                             }
-                            if (row.note.isNotBlank()) Text(row.note, fontSize = RafeeqType.caption, lineHeight = 24.sp, color = muted)
+                            if (row.note.isNotBlank()) Text(row.note, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = muted)
                             if (row.lines.isNotEmpty()) {
                                 Text(HomeProfileChrome.tr("سطور الأوراق والصفحة اللي بتنشرها ({row_lines_size})", mapOf("row_lines_size" to (row.lines.size))), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = ink)
                                 row.lines.forEachIndexed { lineIndex, line ->
@@ -199,7 +199,7 @@ fun AllSourcesSheetBody(onClose: () -> Unit, openUrl: (String) -> Unit) {
                                             .padding(8.dp)
                                     ) {
                                         if (lineIndex > 0) HorizontalDivider(color = pfLine(), modifier = Modifier.padding(bottom = 8.dp))
-                                        Text(line.text, fontSize = RafeeqType.caption, lineHeight = 24.sp, color = ink)
+                                        Text(line.text, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = ink)
                                         if (line.sources.isNotEmpty()) {
                                             line.sources.forEach { src ->
                                                 SourceLink(ServiceSourceMap.hostOf(src.url), src.url, link, openUrl)
@@ -231,7 +231,7 @@ fun AllSourcesSheetBody(onClose: () -> Unit, openUrl: (String) -> Unit) {
                                             )
                                         }
                                         state?.let { (badge, line) ->
-                                            Text("$badge — $line", fontSize = RafeeqType.caption, lineHeight = 24.sp, color = muted)
+                                            Text("$badge — $line", fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = muted)
                                         }
                                     }
                                 }

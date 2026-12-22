@@ -64,6 +64,18 @@ fun legacyTabs(disabledIds: Set<String> = emptySet()) = buildList {
     add(Tab("profile", if (en) "Account" else HomeProfileChrome.tr("حسابي"), R.drawable.lucide_user))
 }.filter { it.id !in disabledIds }
 
+/**
+ * The bar's own surface: night in dark mode, paper in light. It is one function because the bar is no longer the
+ * only thing painting it — the shell reserves a band above the bar for the floating pill, and that band carries
+ * this same colour so it reads as part of the bar rather than a strip of a different material under the content
+ * (Ahmed, 22 Dec: «شريط أبيض تحت»). Two call sites, one expression, so they cannot drift apart.
+ */
+@Composable
+fun tabBarSurface(): Color {
+    val pal = eg.rafeeq.app.ui.theme.LocalRafeeq.current
+    return if (eg.rafeeq.app.ui.theme.LocalIsDark.current) pal.night else pal.paper
+}
+
 /** Fusion nav: equal-width tabs, the active one on a selectedFill tint at radius 12 (no top indicator — one signal, not two), border-top hairline. */
 @Composable
 fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit = {}) {
@@ -76,7 +88,7 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
     // Dark gets the night surface, not paper (21 Dec, ChatGPT review): `paper` is the LIGHT surface, so in
     // dark mode the tab bar was a light strip under a black screen.
     Surface(
-        color = if (eg.rafeeq.app.ui.theme.LocalIsDark.current) pal.night else pal.paper,
+        color = tabBarSurface(),
         tonalElevation = 0.dp,
     ) {
         Column {

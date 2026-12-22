@@ -131,7 +131,7 @@ fun SubscriptionCard(
                                 // The expiry is only stated when it is known: «حتى» with nothing after it is a
                                 // claim about a date nobody read.
                                 status?.expiresAt?.let { append(" ·\u00A0" + ProTravelChrome.tr("حتى") + "\u00A0\u2066"); append(SubscriptionLogic.fmtDate(it)); append("\u2069") }
-                            }, fontSize = RafeeqType.caption, lineHeight = 20.sp, fontWeight = FontWeight.Bold, color = ink)
+                            }, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = ink)
                             else -> Text(if (status?.tier == "expired") ProTravelChrome.tr("انتهت باقة Pro") else ProTravelChrome.tr("الباقة الأساسية"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = ink)
                         }
                     }
@@ -150,9 +150,9 @@ fun SubscriptionCard(
                     // comparison. Those exist to sell a subscription he already has.
                     if (!isPro) Surface(shape = RoundedCornerShape(FusionTokens.ticketRadius), color = paper) {
                         Column(Modifier.fillMaxWidth().padding(12.dp)) {
-                            Text(ProTravelChrome.tr("مزايا رفيق Pro:"), fontSize = RafeeqType.caption, lineHeight = 24.sp, fontWeight = FontWeight.Bold, color = ink)
-                            ProCopy.benefits(policy.proDocuments, false).forEach { Text("• $it", fontSize = RafeeqType.caption, lineHeight = 24.sp, color = slate) }
-                            if (viaFamily) Text(ProTravelChrome.tr("• Pro مفتوح لك من اشتراك الأسرة اللي انت عضو فيه، فمش محتاج تدفع ولا تشترك لوحدك."), Modifier.padding(top = 4.dp), fontSize = RafeeqType.caption, lineHeight = 24.sp, fontWeight = FontWeight.Bold, color = p.brandText)
+                            Text(ProTravelChrome.tr("مزايا رفيق Pro:"), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = ink)
+                            ProCopy.benefits(policy.proDocuments, false).forEach { Text("• $it", fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = slate) }
+                            if (viaFamily) Text(ProTravelChrome.tr("• Pro مفتوح لك من اشتراك الأسرة اللي انت عضو فيه، فمش محتاج تدفع ولا تشترك لوحدك."), Modifier.padding(top = 4.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = p.brandText)
                         }
                     }
                     if (!isPro) {
@@ -198,7 +198,7 @@ fun SubscriptionCard(
                                 if (status?.isExpiringSoon == true) Surface(Modifier.padding(top = 8.dp), shape = RoundedCornerShape(FusionTokens.actionRadius), color = p.brass.copy(alpha = 0.15f)) {
                                     Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                         Icon(painterResource(R.drawable.lucide_alert_triangle), null, Modifier.size(14.dp), tint = p.goldDeep)
-                                        Text(ProTravelChrome.tr("اشتراكك قرب ينتهي خلال {days}. جدّد أو مدّد من الباقات اللي تحت.", mapOf("days" to daysLeftAr(status?.daysRemaining ?: 0))), Modifier.weight(1f), fontSize = RafeeqType.caption, lineHeight = 20.sp, fontWeight = FontWeight.Bold, color = p.goldDeep)
+                                        Text(ProTravelChrome.tr("اشتراكك قرب ينتهي خلال {days}. جدّد أو مدّد من الباقات اللي تحت.", mapOf("days" to daysLeftAr(status?.daysRemaining ?: 0))), Modifier.weight(1f), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = p.goldDeep)
                                     }
                                 }
                             }
@@ -223,7 +223,7 @@ fun SubscriptionCard(
                                         // that a purchase can be made here. Pro features stay locked, which is the truth.
                                         Text(
                                             ProTravelChrome.tr("مفيش اشتراك متاح للشرا دلوقتي، ومش هيتخصم منك أي مبلغ. أول ما يفتح هتلاقي الباقات هنا."),
-                                            fontSize = RafeeqType.caption, lineHeight = 20.sp, color = muted
+                                            fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = muted
                                         )
                                     }
                                 }
@@ -245,7 +245,7 @@ fun SubscriptionCard(
                                                     } finally { playBusy = false; playGuard.set(false) }
                                                 }
                                             }.padding(horizontal = 12.dp, vertical = 10.dp), contentAlignment = Alignment.Center) {
-                                                Text("${SubscriptionLogic.planLabel(plan.id)} · \u2066${plan.priceString}\u2069", fontSize = RafeeqType.caption, lineHeight = 20.sp, fontWeight = FontWeight.Bold, color = p.paper)
+                                                Text("${SubscriptionLogic.planLabel(plan.id)} · \u2066${plan.priceString}\u2069", fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = p.paper)
                                             }
                                         }
                                         if (planRow.size == 1) Spacer(Modifier.weight(1f))
@@ -262,7 +262,7 @@ fun SubscriptionCard(
                                             } finally { playBusy = false; playGuard.set(false) }
                                         }
                                     }.padding(vertical = 8.dp), contentAlignment = Alignment.Center) { Text(ProTravelChrome.tr("استرجاع اشتراكي"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = slate) }
-                                    Text(ProTravelChrome.tr("الدفع والتجديد والإلغاء بيتم من جوجل بلاي. تقدر تلغي في أي وقت من اشتراكاتك في Google Play."), fontSize = RafeeqType.caption, lineHeight = 20.sp, color = muted)
+                                    Text(ProTravelChrome.tr("الدفع والتجديد والإلغاء بيتم من جوجل بلاي. تقدر تلغي في أي وقت من اشتراكاتك في Google Play."), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = muted)
                                 } else if (playEnabled) {
                                     Row(Modifier.heightIn(min = FusionTokens.minTarget).clip(RoundedCornerShape(FusionTokens.actionRadius)).background(p.brand).clickable2 { onOpenPlayStore() }.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                         Icon(painterResource(R.drawable.lucide_external_link), null, Modifier.size(13.dp), tint = p.paper)

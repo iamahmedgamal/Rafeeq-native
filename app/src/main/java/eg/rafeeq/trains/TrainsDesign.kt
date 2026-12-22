@@ -68,6 +68,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.time.LocalDate
+import eg.rafeeq.app.ui.theme.RafeeqType
 
 /**
  * The trains screens, drawn to the locked design (Ahmed, 21 Dec 2026, screens s1–s4).
@@ -282,7 +283,7 @@ fun TrainRouteCard(
                     if (onPickFrom != null) StationCaret(p.subtleText)
                     Text(
                         fromName,
-                        fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.ExtraBold,
+                        fontSize = 14.sp, lineHeight = RafeeqType.lineHeight(14.sp), fontWeight = FontWeight.ExtraBold,
                         color = p.onCard, maxLines = 1, overflow = TextOverflow.Ellipsis,
                         modifier = Modifier
                             .weight(1f, fill = false)
@@ -290,10 +291,10 @@ fun TrainRouteCard(
                             .then(if (onPickFrom != null) Modifier.clickable { onPickFrom() } else Modifier)
                             .padding(vertical = 2.dp),
                     )
-                    Text("←", fontSize = 13.sp, lineHeight = 18.sp, color = p.brandText)
+                    Text("←", fontSize = 13.sp, lineHeight = RafeeqType.lineHeight(13.sp), color = p.brandText)
                     Text(
                         toName,
-                        fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.ExtraBold,
+                        fontSize = 14.sp, lineHeight = RafeeqType.lineHeight(14.sp), fontWeight = FontWeight.ExtraBold,
                         color = p.onCard, maxLines = 1, overflow = TextOverflow.Ellipsis,
                         modifier = Modifier
                             .weight(1f, fill = false)
@@ -317,7 +318,7 @@ fun TrainRouteCard(
                     )
                     Text(
                         nextLine,
-                        fontSize = 12.sp, lineHeight = 17.sp, fontWeight = FontWeight.SemiBold,
+                        fontSize = 12.sp, lineHeight = RafeeqType.lineHeight(12.sp), fontWeight = FontWeight.SemiBold,
                         color = p.subtleText, maxLines = 2, overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false),
                     )
@@ -391,7 +392,7 @@ fun TrainDayChips(
             ) {
                 Text(
                     label,
-                    fontSize = 12.sp, lineHeight = 17.sp,
+                    fontSize = 12.sp, lineHeight = RafeeqType.lineHeight(12.sp),
                     fontWeight = if (on) FontWeight.Bold else FontWeight.SemiBold,
                     color = if (on) p.paper else p.mutedText,
                     maxLines = 1,
@@ -413,7 +414,7 @@ fun TrainDayChips(
             FilterGlyph(p.subtleText)
             Text(
                 TransitServicesChrome.tr("فلترة"),
-                fontSize = 12.sp, lineHeight = 17.sp, fontWeight = FontWeight.Bold, color = p.subtleText, maxLines = 1,
+                fontSize = 12.sp, lineHeight = RafeeqType.lineHeight(12.sp), fontWeight = FontWeight.Bold, color = p.subtleText, maxLines = 1,
             )
             // The count appears only when there is one: a brass «0» was the loudest thing on the row and said
             // nothing (Muse, 21 Dec).
@@ -428,7 +429,7 @@ fun TrainDayChips(
                 ) {
                     Text(
                         ltr(filterCount.toString()),
-                        fontSize = 12.sp, lineHeight = 14.sp, fontWeight = FontWeight.ExtraBold,
+                        fontSize = 12.sp, lineHeight = RafeeqType.lineHeight(12.sp), fontWeight = FontWeight.ExtraBold,
                         color = Color(0xFF1A1200), maxLines = 1,
                     )
                 }
@@ -460,7 +461,7 @@ fun TrainCountRow(count: Int, date: LocalDate, onClick: (() -> Unit)? = null) {
     )
     Text(
         "$trains · $day",
-        fontSize = 12.sp, lineHeight = 17.sp, fontWeight = FontWeight.Medium,
+        fontSize = 12.sp, lineHeight = RafeeqType.lineHeight(12.sp), fontWeight = FontWeight.Medium,
         color = p.mutedText,
         modifier = Modifier
             .fillMaxWidth()
@@ -511,20 +512,20 @@ fun DesignTrainCard(
                 ) {
                     Text(
                         TransitServicesChrome.tr("قطار {number}", mapOf("number" to ltr(train.number))),
-                        fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.ExtraBold, color = p.onCard,
+                        fontSize = 14.sp, lineHeight = RafeeqType.lineHeight(14.sp), fontWeight = FontWeight.ExtraBold, color = p.onCard,
                         maxLines = 1,
                     )
                     if (departed) {
                         Text(
                             TransitServicesChrome.tr("قامت"),
-                            fontSize = 12.sp, lineHeight = 17.sp, fontWeight = FontWeight.Bold,
+                            fontSize = 12.sp, lineHeight = RafeeqType.lineHeight(12.sp), fontWeight = FontWeight.Bold,
                             color = p.mutedText, maxLines = 1,
                         )
                     }
                     if (!classLabel.isNullOrBlank()) {
                         Text(
                             TransitServicesChrome.tr(classLabel),
-                            fontSize = 12.sp, lineHeight = 17.sp, fontWeight = FontWeight.SemiBold,
+                            fontSize = 12.sp, lineHeight = RafeeqType.lineHeight(12.sp), fontWeight = FontWeight.SemiBold,
                             color = p.subtleText, maxLines = 1, overflow = TextOverflow.Ellipsis,
                         )
                     }
@@ -548,7 +549,7 @@ fun DesignTrainCard(
                     ) {
                         Text(
                             designDuration(train.durationMin),
-                            fontSize = 12.sp, lineHeight = 15.sp, color = p.mutedText, maxLines = 1,
+                            fontSize = 12.sp, lineHeight = RafeeqType.lineHeight(12.sp), color = p.mutedText, maxLines = 1,
                         )
                         Spacer(Modifier.height(4.dp))
                         RunLine(ring = p.brandText, dot = p.brandText, bar = p.dividerLine, fill = p.card)
@@ -556,7 +557,7 @@ fun DesignTrainCard(
                             Spacer(Modifier.height(3.dp))
                             Text(
                                 stationCount,
-                                fontSize = 12.sp, lineHeight = 14.sp, color = p.mutedText,
+                                fontSize = 12.sp, lineHeight = RafeeqType.lineHeight(12.sp), color = p.mutedText,
                                 maxLines = 1, textAlign = TextAlign.Center,
                             )
                         }
@@ -586,7 +587,7 @@ fun DesignTrainCard(
                             ) {
                                 Text(
                                     price,
-                                    fontSize = 12.sp, lineHeight = 17.sp, fontWeight = FontWeight.ExtraBold,
+                                    fontSize = 12.sp, lineHeight = RafeeqType.lineHeight(12.sp), fontWeight = FontWeight.ExtraBold,
                                     color = p.brandText, maxLines = 1,
                                 )
                             }
@@ -594,7 +595,7 @@ fun DesignTrainCard(
                         if (seats != null) {
                             Text(
                                 seats,
-                                fontSize = 12.sp, lineHeight = 15.sp, fontWeight = FontWeight.Medium,
+                                fontSize = 12.sp, lineHeight = RafeeqType.lineHeight(12.sp), fontWeight = FontWeight.Medium,
                                 color = p.mutedText, maxLines = 1,
                             )
                         }
@@ -622,10 +623,10 @@ fun DesignTrainCard(
                     ) {
                         Text(
                             TransitServicesChrome.tr("عرض المحطات"),
-                            fontSize = 12.sp, lineHeight = 17.sp, fontWeight = FontWeight.Bold, color = p.subtleText,
+                            fontSize = 12.sp, lineHeight = RafeeqType.lineHeight(12.sp), fontWeight = FontWeight.Bold, color = p.subtleText,
                             maxLines = 1,
                         )
-                        Text("›", fontSize = 14.sp, lineHeight = 18.sp, color = p.subtleText)
+                        Text("›", fontSize = 14.sp, lineHeight = RafeeqType.lineHeight(14.sp), color = p.subtleText)
                     }
                     run {
                         Row(
@@ -645,7 +646,7 @@ fun DesignTrainCard(
                             )
                             Text(
                                 TransitServicesChrome.tr("احجز أونلاين"),
-                                fontSize = 12.sp, lineHeight = 17.sp, fontWeight = FontWeight.Bold,
+                                fontSize = 12.sp, lineHeight = RafeeqType.lineHeight(12.sp), fontWeight = FontWeight.Bold,
                                 color = p.brandText, maxLines = 1,
                             )
                         }
@@ -667,22 +668,22 @@ internal fun TimeEnd(label: String, time: String, station: String, alignEnd: Boo
         Modifier.widthIn(min = 96.dp, max = 120.dp),
         horizontalAlignment = if (alignEnd) Alignment.End else Alignment.Start,
     ) {
-        Text(label, fontSize = 12.sp, lineHeight = 15.sp, fontWeight = FontWeight.Normal, color = p.mutedText, maxLines = 1)
+        Text(label, fontSize = 12.sp, lineHeight = RafeeqType.lineHeight(12.sp), fontWeight = FontWeight.Normal, color = p.mutedText, maxLines = 1)
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
-                time, fontSize = 14.sp, lineHeight = 20.sp, fontWeight = FontWeight.ExtraBold, color = p.onCard,
+                time, fontSize = 14.sp, lineHeight = RafeeqType.lineHeight(14.sp), fontWeight = FontWeight.ExtraBold, color = p.onCard,
                 maxLines = 1, softWrap = false,
             )
             if (plusDay) {
                 Text(
                     TransitServicesChrome.tr("+1 يوم"),
-                    fontSize = 12.sp, lineHeight = 14.sp, fontWeight = FontWeight.Bold, color = p.brass,
+                    fontSize = 12.sp, lineHeight = RafeeqType.lineHeight(12.sp), fontWeight = FontWeight.Bold, color = p.brass,
                     maxLines = 1, softWrap = false,
                 )
             }
         }
         Text(
-            station, fontSize = 12.sp, lineHeight = 17.sp, fontWeight = FontWeight.Medium, color = p.subtleText,
+            station, fontSize = 12.sp, lineHeight = RafeeqType.lineHeight(12.sp), fontWeight = FontWeight.Medium, color = p.subtleText,
             maxLines = 1, overflow = TextOverflow.Ellipsis,
             textAlign = if (alignEnd) TextAlign.End else TextAlign.Start,
             modifier = Modifier.fillMaxWidth(),
@@ -740,17 +741,17 @@ fun TrainReturnCard(fromName: String, toName: String, onGo: () -> Unit) {
     ) {
         Text(
             TransitServicesChrome.tr("راجع من {to} لـ{from}؟", mapOf("to" to toName, "from" to fromName)),
-            fontSize = 12.sp, lineHeight = 17.sp, fontWeight = FontWeight.Bold, color = p.subtleText,
+            fontSize = 12.sp, lineHeight = RafeeqType.lineHeight(12.sp), fontWeight = FontWeight.Bold, color = p.subtleText,
             maxLines = 2, overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),
         )
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
             Text(
                 TransitServicesChrome.tr("شوف رحلات العودة"),
-                fontSize = 12.sp, lineHeight = 17.sp, fontWeight = FontWeight.Bold, color = p.brandText,
+                fontSize = 12.sp, lineHeight = RafeeqType.lineHeight(12.sp), fontWeight = FontWeight.Bold, color = p.brandText,
                 maxLines = 1, softWrap = false,
             )
-            Text("‹", fontSize = 13.sp, lineHeight = 17.sp, color = p.brandText)
+            Text("‹", fontSize = 13.sp, lineHeight = RafeeqType.lineHeight(13.sp), color = p.brandText)
         }
     }
 }
@@ -761,7 +762,7 @@ fun TrainListNote(text: String) {
     val p = LocalRafeeq.current
     Text(
         text,
-        fontSize = 12.sp, lineHeight = 15.sp, color = p.mutedText, textAlign = TextAlign.Center,
+        fontSize = 12.sp, lineHeight = RafeeqType.lineHeight(12.sp), color = p.mutedText, textAlign = TextAlign.Center,
         modifier = Modifier.fillMaxWidth().padding(horizontal = 15.dp).padding(top = 10.dp),
     )
 }
@@ -819,7 +820,7 @@ fun StationsTimeline(stops: List<TrainStop>?, loading: Boolean) {
                     ) {
                         Text(
                             stop.station?.displayName() ?: TransitServicesChrome.tr("محطة"),
-                            fontSize = 12.sp, lineHeight = 17.sp, fontWeight = FontWeight.Bold, color = p.onCard,
+                            fontSize = 12.sp, lineHeight = RafeeqType.lineHeight(12.sp), fontWeight = FontWeight.Bold, color = p.onCard,
                             maxLines = 2, overflow = TextOverflow.Ellipsis,
                         )
                         // First station: departure only. Last station: arrival only. In between: both. A terminus
@@ -838,7 +839,7 @@ fun StationsTimeline(stops: List<TrainStop>?, loading: Boolean) {
                         if (stop.standMin > 0) {
                             Text(
                                 TransitServicesChrome.tr("توقف {minutes} د", mapOf("minutes" to ltr(stop.standMin.toString()))),
-                                fontSize = 12.sp, lineHeight = 15.sp, color = p.mutedText,
+                                fontSize = 12.sp, lineHeight = RafeeqType.lineHeight(12.sp), color = p.mutedText,
                                 modifier = Modifier.padding(top = 2.dp),
                             )
                         }
@@ -853,10 +854,10 @@ fun StationsTimeline(stops: List<TrainStop>?, loading: Boolean) {
 private fun StopTimeGroup(label: String, value: String?) {
     val p = LocalRafeeq.current
     Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.Bottom) {
-        Text(label, fontSize = 12.sp, lineHeight = 15.sp, fontWeight = FontWeight.Medium, color = p.mutedText, maxLines = 1)
+        Text(label, fontSize = 12.sp, lineHeight = RafeeqType.lineHeight(12.sp), fontWeight = FontWeight.Medium, color = p.mutedText, maxLines = 1)
         Text(
             value ?: "—",
-            fontSize = 12.sp, lineHeight = 17.sp, fontWeight = FontWeight.SemiBold, color = p.subtleText, maxLines = 1,
+            fontSize = 12.sp, lineHeight = RafeeqType.lineHeight(12.sp), fontWeight = FontWeight.SemiBold, color = p.subtleText, maxLines = 1,
         )
     }
 }
@@ -885,7 +886,7 @@ fun StationSheet(
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         Column(Modifier.fillMaxWidth().padding(horizontal = 15.dp).padding(bottom = 18.dp)) {
-            Text(label, fontSize = 15.sp, lineHeight = 21.sp, fontWeight = FontWeight.ExtraBold, color = p.onCard)
+            Text(label, fontSize = 15.sp, lineHeight = RafeeqType.lineHeight(15.sp), fontWeight = FontWeight.ExtraBold, color = p.onCard)
             Spacer(Modifier.height(11.dp))
             Row(
                 Modifier
@@ -908,7 +909,7 @@ fun StationSheet(
                     if (query.isEmpty()) {
                         Text(
                             TransitServicesChrome.tr("دوّر على محطة"),
-                            fontSize = 13.sp, lineHeight = 18.sp, color = p.mutedText, maxLines = 1,
+                            fontSize = 13.sp, lineHeight = RafeeqType.lineHeight(13.sp), color = p.mutedText, maxLines = 1,
                         )
                     }
                     BasicTextField(
@@ -927,7 +928,7 @@ fun StationSheet(
             if (matches.isEmpty()) {
                 Text(
                     TransitServicesChrome.tr("مفيش محطة بالاسم ده في الحجز الرسمي."),
-                    fontSize = 12.sp, lineHeight = 17.sp, color = p.mutedText,
+                    fontSize = 12.sp, lineHeight = RafeeqType.lineHeight(12.sp), color = p.mutedText,
                     modifier = Modifier.padding(vertical = 13.dp),
                 )
             } else {
@@ -947,7 +948,7 @@ fun StationSheet(
                             ) {
                                 Text(
                                     candidate.displayName(),
-                                    fontSize = 13.sp, lineHeight = 18.sp,
+                                    fontSize = 13.sp, lineHeight = RafeeqType.lineHeight(13.sp),
                                     fontWeight = if (isSelected) FontWeight.ExtraBold else FontWeight.SemiBold,
                                     color = if (isSelected) p.brandText else p.onCard,
                                     maxLines = 1, overflow = TextOverflow.Ellipsis,
@@ -955,7 +956,7 @@ fun StationSheet(
                                 )
                                 Text(
                                     ltr(candidate.en),
-                                    fontSize = 12.sp, lineHeight = 15.sp, color = p.mutedText, maxLines = 1,
+                                    fontSize = 12.sp, lineHeight = RafeeqType.lineHeight(12.sp), color = p.mutedText, maxLines = 1,
                                 )
                             }
                             Box(Modifier.fillMaxWidth().height(1.dp).background(p.dividerLine))
@@ -1015,10 +1016,10 @@ fun DesignFilterSheet(
         ) {
             Text(
                 TransitServicesChrome.tr("فلترة الرحلات"),
-                fontSize = 15.sp, lineHeight = 21.sp, fontWeight = FontWeight.ExtraBold, color = p.onCard,
+                fontSize = 15.sp, lineHeight = RafeeqType.lineHeight(15.sp), fontWeight = FontWeight.ExtraBold, color = p.onCard,
             )
             Spacer(Modifier.height(11.dp))
-            Text(dayLabel, fontSize = 12.sp, lineHeight = 17.sp, color = p.mutedText)
+            Text(dayLabel, fontSize = 12.sp, lineHeight = RafeeqType.lineHeight(12.sp), color = p.mutedText)
             Spacer(Modifier.height(11.dp))
             SheetHeading(TransitServicesChrome.tr("وقت القيام"))
             // Two rows of three, the way the mock lays the time chips out.
@@ -1080,7 +1081,7 @@ fun DesignFilterSheet(
             ) {
                 Text(
                     TransitServicesChrome.tr("المتاح بس"),
-                    fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.SemiBold, color = p.onCard,
+                    fontSize = 13.sp, lineHeight = RafeeqType.lineHeight(13.sp), fontWeight = FontWeight.SemiBold, color = p.onCard,
                 )
                 DesignSwitch(availableOnly) { onAvailable(it) }
             }
@@ -1119,7 +1120,7 @@ fun DesignFilterSheet(
                 ) {
                     Text(
                         TransitServicesChrome.tr("اعرض الرحلات ({count})", mapOf("count" to ltr(resultCount.toString()))),
-                        fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold, color = p.paper,
+                        fontSize = 13.sp, lineHeight = RafeeqType.lineHeight(13.sp), fontWeight = FontWeight.Bold, color = p.paper,
                     )
                 }
             }
@@ -1133,7 +1134,7 @@ private fun SheetHeading(text: String) {
     val p = LocalRafeeq.current
     Text(
         text,
-        fontSize = 12.sp, lineHeight = 17.sp, fontWeight = FontWeight.Bold, color = p.mutedText,
+        fontSize = 12.sp, lineHeight = RafeeqType.lineHeight(12.sp), fontWeight = FontWeight.Bold, color = p.mutedText,
         modifier = Modifier.padding(bottom = 7.dp),
     )
 }
@@ -1157,7 +1158,7 @@ private fun SheetButton(text: String, modifier: Modifier = Modifier, filled: Boo
     ) {
         Text(
             text,
-            fontSize = 12.sp, lineHeight = 17.sp, fontWeight = FontWeight.Bold,
+            fontSize = 12.sp, lineHeight = RafeeqType.lineHeight(12.sp), fontWeight = FontWeight.Bold,
             color = if (filled) p.paper else p.subtleText, maxLines = 1,
         )
     }

@@ -1,0 +1,83 @@
+package eg.rafeeq.app
+
+import eg.rafeeq.app.ui.EdgeClearance
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.io.File
+
+/**
+ * The band above the tab bar belongs to the floating «اسأل رفيق» pill, so it is reserved exactly where the pill
+ * is drawn and it paints the bar's own surface.
+ *
+ * Ahmed, 22 Dec: a strip showed under the content. Two things made it possible. The shell reserved the band on
+ * every screen, including the full-screen Mushaf page the pill is not even composed on, and the band painted
+ * `MaterialTheme.colorScheme.background` while the bar under it painted its own kit surface — two expressions
+ * for one strip of screen, free to disagree.
+ *
+ * The arithmetic is asserted here, the decision is asserted here, and the two source shapes that caused the
+ * defect are refused by name so they cannot come back.
+ */
+class FabBandReservationTest {
+
+    /** 72 (pill bottom offset) + 48 (touch target) - 58 (tab bar) = the strip the pill actually covers. */
+    @Test fun bandIsThePillHeightAboveTheBar() {
+        assertEquals(62f, EdgeClearance.FAB_BAND_DP, 0f)
+        assertEquals(
+            EdgeClearance.FAB_BOTTOM_OFFSET_DP + EdgeClearance.FAB_TOUCH_DP - EdgeClearance.TAB_BAR_HEIGHT_DP,
+            EdgeClearance.FAB_BAND_DP,
+            0f,
+        )
+    }
+
+    @Test fun aPlainTabWithThePillReservesTheBand() {
+        assertTrue(EdgeClearance.fabBandReserved("services", mushafReaderOpen = false, askEnabled = true, tutorialOpen = false))
+        assertTrue(EdgeClearance.fabBandReserved("transit", mushafReaderOpen = false, askEnabled = true, tutorialOpen = false))
+        assertTrue(EdgeClearance.fabBandReserved("worship", mushafReaderOpen = false, askEnabled = true, tutorialOpen = false))
+    }
+
+    @Test fun homeKeepsItsOwnPillSoTheShellReservesNothing() {
+        assertFalse(EdgeClearance.fabBandReserved("home", mushafReaderOpen = false, askEnabled = true, tutorialOpen = false))
+    }
+
+    @Test fun thePermissionsIntroHasNoPill() {
+        assertFalse(EdgeClearance.fabBandReserved("perms", mushafReaderOpen = false, askEnabled = true, tutorialOpen = false))
+    }
+
+    /** The reader is a full-screen page: it was the screen where the band showed as a light strip under the page. */
+    @Test fun theMushafReaderKeepsTheWholeViewport() {
+        assertFalse(EdgeClearance.fabBandReserved("worship", mushafReaderOpen = true, askEnabled = true, tutorialOpen = false))
+    }
+
+    @Test fun aDisabledAskSectionHasNothingToFloat() {
+        assertFalse(EdgeClearance.fabBandReserved("services", mushafReaderOpen = false, askEnabled = false, tutorialOpen = false))
+    }
+
+    @Test fun theGuideCoversThePillSoTheBandIsNotReserved() {
+        assertFalse(EdgeClearance.fabBandReserved("services", mushafReaderOpen = false, askEnabled = true, tutorialOpen = true))
+    }
+
+    private fun source(path: String): String {
+        val roots = listOf("src/main/java", "app/src/main/java")
+        val root = roots.map { File(it) }.firstOrNull { it.isDirectory }
+            ?: error("no main source root found from ${File("").absolutePath}")
+        return File(root, path).readText()
+    }
+
+    /** One expression for the bar and the band: the shell paints the band with the bar's own surface. */
+    @Test fun theBandPaintsTheTabBarSurface() {
+        val appHost = source("eg/rafeeq/app/nav/AppHost.kt")
+        val tabBar = source("eg/rafeeq/app/ui/home/TabBar.kt")
+        assertTrue("AppHost must paint the reserved band with tabBarSurface()", appHost.contains("tabBarSurface()"))
+        assertTrue("RafeeqTabBar must paint itself with the same tabBarSurface()", tabBar.contains("color = tabBarSurface()"))
+        assertTrue(
+            "the band is reserved behind a condition, never unconditionally",
+            appHost.contains("if (askPillHere) Spacer("),
+        )
+        assertFalse(
+            "the band must not be an always-on padding that paints the screen background",
+            appHost.contains("padding(bottom = fabBandDp).fillMaxSize()"),
+        )
+    }
+}

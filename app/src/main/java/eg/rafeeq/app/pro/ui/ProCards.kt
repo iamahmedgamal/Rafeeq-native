@@ -48,7 +48,7 @@ fun ProLimitCard(text: String, health: Boolean, onSeePro: () -> Unit, modifier: 
     Column(Modifier.padding(12.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
             Icon(painterResource(R.drawable.lucide_sparkles), null, Modifier.padding(top = 4.dp).size(15.dp), tint = GOLD)
-            Text(text, Modifier.weight(1f), fontSize = RafeeqType.caption, lineHeight = 24.sp, fontWeight = FontWeight.Bold, color = ink())
+            Text(text, Modifier.weight(1f), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = ink())
         }
         eg.rafeeq.app.ui.kit.RfAction(if (health) ProTravelChrome.tr("شوف رفيق Pro") else ProTravelChrome.tr("شوف المزايا"), onSeePro, Modifier.padding(top = 8.dp), family = eg.rafeeq.app.ui.kit.RfActionFamily.Primary)
     }
@@ -68,7 +68,7 @@ fun ProGate(isPro: Boolean, loading: Boolean, title: String = ProTravelChrome.tr
                     Icon(painterResource(R.drawable.lucide_lock), null, Modifier.size(22.dp), tint = GOLD)
                 }
                 Text(ProTravelChrome.tr("{title} — متاحة لباقة Pro", mapOf("title" to ProTravelChrome.tr(title))), Modifier.padding(top = 12.dp), fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = ink(), textAlign = TextAlign.Center)
-                if (description.isNotEmpty()) Text(description, Modifier.padding(top = 4.dp).widthIn(max = 384.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.title), color = slate600(), textAlign = TextAlign.Center)
+                if (description.isNotEmpty()) Text(description, Modifier.padding(top = 4.dp).widthIn(max = 384.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = slate600(), textAlign = TextAlign.Center)
                 MutedText(ProTravelChrome.tr("بياناتك المحلية المحفوظة سابقاً آمنة ولن تُحذف، وستظهر فور تفعيل اشتراك Pro."), Modifier.padding(top = 8.dp))
             }
         }
@@ -91,7 +91,7 @@ fun ProUpsellCard(policy: ProPolicy, health: Boolean, onSubscribe: () -> Unit, o
             }
             Text(ProTravelChrome.tr("الميزة دي ضمن رفيق Pro. الاشتراك من «حسابي»:"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = ink())
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                ProCopy.benefits(policy.proDocuments, health).forEach { Text("• $it", fontSize = RafeeqType.caption, lineHeight = 24.sp, color = slate600()) }
+                ProCopy.benefits(policy.proDocuments, health).forEach { Text("• $it", fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = slate600()) }
             }
             // The gradient goes (Muse, 22 Dec: «إزالة تدرجات»): the one primary action, in the brand role.
             eg.rafeeq.app.ui.kit.RfAction(ProTravelChrome.tr("شوف الباقات"), onSubscribe, Modifier.fillMaxWidth(), family = eg.rafeeq.app.ui.kit.RfActionFamily.Primary)

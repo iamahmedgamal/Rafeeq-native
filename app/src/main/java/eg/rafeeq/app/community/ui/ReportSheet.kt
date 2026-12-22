@@ -55,7 +55,7 @@ data class ReportTarget(val postId: String, val commentId: String? = null, val t
                 }
             }
         }
-        if (error.isNotEmpty()) { Spacer(Modifier.height(8.dp)); Text(error, fontSize = RafeeqType.caption, lineHeight = 20.sp, color = Color(0xFFB91C1C)) }
+        if (error.isNotEmpty()) { Spacer(Modifier.height(8.dp)); Text(error, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = Color(0xFFB91C1C)) }
         Spacer(Modifier.height(12.dp))
         Text(CommunityChrome.tr(if (sending) "جاري الإرسال…" else "إرسال البلاغ"),
             Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(if (sending) Color(0xFFF87171) else Color(0xFFDC2626))

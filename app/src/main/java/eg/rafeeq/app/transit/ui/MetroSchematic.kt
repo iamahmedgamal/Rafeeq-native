@@ -99,7 +99,7 @@ fun MetroSchematic(
                     Text(
                         name,
                         fontSize = RafeeqType.caption,
-                        lineHeight = 16.sp,
+                        lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
                         fontWeight = FontWeight.Bold,
                         color = p.mutedText,
                         maxLines = 2,
@@ -151,7 +151,7 @@ fun MetroSchematic(
         Text(
             TransitServicesChrome.tr("النقط الكبيرة محطات تبادلية — اضغط على أي محطة لاختيارها."),
             fontSize = RafeeqType.caption,
-            lineHeight = 16.sp,
+            lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
             color = p.mutedText,
         )
     }
@@ -185,7 +185,7 @@ private fun StationStop(name: String, colour: Color, interchange: Boolean, onCli
         Text(
             name,
             fontSize = RafeeqType.caption,
-            lineHeight = 15.sp,
+            lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
             textAlign = TextAlign.Center,
             // Muse, 20 Dec: the ring carries «interchange», one meaning in one colour — the brand green that used
             // to mark interchange names is gone. The NAME stays in the standard ink, though, because the line

@@ -310,7 +310,7 @@ private fun UnifiedTransportBanner(onClick: () -> Unit) {
             color = ink,
             fontWeight = FontWeight.Bold,
             fontSize = RafeeqType.label,
-            lineHeight = 19.5.sp,
+            lineHeight = RafeeqType.lineHeight(RafeeqType.label),
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f),

@@ -35,6 +35,13 @@ object CommunityProfile {
         return free[uid.sumOf { it.code } % free.size]
     }
     fun getAvatarById(id: String?) = CommunityData.AVATARS.find { it.id == id } ?: CommunityData.AVATARS[0]
+    /**
+     * The built-in avatar for this value, or null when the value is not one of them (a studio asset id, a custom
+     * avatar's data URI, an id from a newer build). The picker and the community sheets keep [getAvatarById]'s
+     * default — they are choosing among built-ins — but a profile header must not: there, "not found" means
+     * "this member's picture is not a built-in", not "draw the first one".
+     */
+    fun avatarOrNull(id: String?) = CommunityData.AVATARS.find { it.id == id }
     fun getFrameById(id: String?) = CommunityData.FRAMES.find { it.id == id } ?: CommunityData.FRAMES[0]
     fun tierForPoints(points: Any? = 0): Tier {
         var p = Js.number(points); if (p.isNaN()) p = 0.0

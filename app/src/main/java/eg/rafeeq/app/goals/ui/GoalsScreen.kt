@@ -161,7 +161,7 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
                 Spacer(Modifier.height(16.dp))
                 Text(
                     ExpensesChrome.tr("لسه ما حددتش أهداف. ابدأ بهدف واحد صغير تحت، وكل خطوة هتفرق."),
-                    fontSize = RafeeqType.caption, lineHeight = 24.sp, color = p.paper.copy(alpha = 0.8f)
+                    fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.paper.copy(alpha = 0.8f)
                 )
             }
         }
@@ -456,7 +456,7 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
                             Spacer(Modifier.height(8.dp))
                             Text(m.title, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = if (unlocked) ink else soft)
                             Spacer(Modifier.height(2.dp))
-                            Text(m.detail, fontSize = RafeeqType.caption, lineHeight = 20.sp, color = soft)
+                            Text(m.detail, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = soft)
                         }
                     }
                 }

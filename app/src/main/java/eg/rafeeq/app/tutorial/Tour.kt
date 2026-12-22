@@ -56,7 +56,7 @@ fun TourPanel(step: Int, onClose: () -> Unit, onStep: (Int) -> Unit, modifier: M
         Column(Modifier.padding(24.dp)) {
             Text(HomeProfileChrome.tr("جولة سريعة ({n} / {total})", mapOf("n" to step.coerceIn(0, TourData.STEPS.lastIndex) + 1, "total" to TourData.STEPS.size)), Modifier.padding(bottom = 4.dp), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brandText)
             Text(HomeProfileChrome.tr(cur.title), Modifier.padding(bottom = 8.dp), fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = ink)
-            Text(HomeProfileChrome.tr(cur.desc), Modifier.padding(bottom = 20.dp), fontSize = RafeeqType.body, lineHeight = 28.sp, color = p.mutedText)
+            Text(HomeProfileChrome.tr(cur.desc), Modifier.padding(bottom = 20.dp), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), color = p.mutedText)
             // 44dp targets with a button role: these were 12sp text with
             // 8dp padding (~32dp tall, no semantics) — the first controls a
             // new user ever taps were the smallest in the app.
