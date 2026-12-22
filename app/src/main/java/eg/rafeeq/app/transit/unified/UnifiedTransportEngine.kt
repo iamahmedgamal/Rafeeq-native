@@ -502,7 +502,12 @@ class UnifiedTransportEngine(
                                 )
                             }
                         } catch (cancelled: CancellationException) {
-                            throw cancelled
+                            // Only OUR cancellation aborts the operator (review, 22 Dec): TimeoutCancellation is a
+                            // CancellationException too, so one slow pair rethrown from here killed the whole
+                            // operator job and every pair that had already answered was lost. ensureActive() asks
+                            // whether this coroutine is really cancelled; if it is not, the pair simply failed.
+                            kotlinx.coroutines.currentCoroutineContext().ensureActive()
+                            null
                         } catch (_: Exception) {
                             null
                         }
@@ -674,7 +679,9 @@ class UnifiedTransportEngine(
                 try {
                     enrApi.fetchTimetable(query.date)
                 } catch (cancelled: CancellationException) {
-                    throw cancelled
+                    // Same rule for the timetable read (review, 22 Dec).
+                    kotlinx.coroutines.currentCoroutineContext().ensureActive()
+                    null
                 } catch (_: Exception) {
                     null
                 }
@@ -693,7 +700,12 @@ class UnifiedTransportEngine(
                                 )
                             }
                         } catch (cancelled: CancellationException) {
-                            throw cancelled
+                            // Only OUR cancellation aborts the operator (review, 22 Dec): TimeoutCancellation is a
+                            // CancellationException too, so one slow pair rethrown from here killed the whole
+                            // operator job and every pair that had already answered was lost. ensureActive() asks
+                            // whether this coroutine is really cancelled; if it is not, the pair simply failed.
+                            kotlinx.coroutines.currentCoroutineContext().ensureActive()
+                            null
                         } catch (_: Exception) {
                             null
                         }
