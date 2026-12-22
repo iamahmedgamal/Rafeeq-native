@@ -144,15 +144,17 @@ fun AskRafeeqSheet(
         windowInsets = WindowInsets.navigationBars,
     ) {
         Column(Modifier.fillMaxWidth().height(sheetH)) {
-            Row(Modifier.fillMaxWidth().padding(horizontal = RafeeqSpacing.lg, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
+            Row(Modifier.fillMaxWidth().padding(horizontal = RafeeqSpacing.lg, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
                 Box { RafeeqAvatar(38); Box(Modifier.align(Alignment.BottomEnd).size(12.dp).background(p.action, CircleShape).border(2.dp, sheetBg, CircleShape)) }
                 Column(Modifier.weight(1f)) {
                     Text(ProductsSearchAssistantChrome.tr("رفيق"), fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = if (dark) p.paper else p.nile, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
-                    Text(if (busy) ProductsSearchAssistantChrome.tr("بيكتب…") else meta?.let { AssistantChat.remainingLine(it.first, it.second) } ?: ProductsSearchAssistantChrome.tr("اسأل عن ورقك ومشاويرك"), fontSize = RafeeqType.caption, color = muted, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                    Text(if (busy) ProductsSearchAssistantChrome.tr("بيكتب…") else meta?.let { AssistantChat.remainingLine(it.first, it.second) } ?: ProductsSearchAssistantChrome.tr("اسأل عن ورقك ومشاويرك"), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = muted, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 }
-                IconBtn(R.drawable.rf_history, ProductsSearchAssistantChrome.tr("المحادثات")) { view = if (view == "history") "chat" else "history" }
-                IconBtn(R.drawable.rf_plus, ProductsSearchAssistantChrome.tr("محادثة جديدة")) { startNew() }
-                IconBtn(R.drawable.rf_x, ProductsSearchAssistantChrome.tr("إغلاق"), onClick = onClose)
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    IconBtn(R.drawable.rf_history, ProductsSearchAssistantChrome.tr("المحادثات")) { view = if (view == "history") "chat" else "history" }
+                    IconBtn(R.drawable.rf_plus, ProductsSearchAssistantChrome.tr("محادثة جديدة")) { startNew() }
+                    IconBtn(R.drawable.rf_x, ProductsSearchAssistantChrome.tr("إغلاق"), onClick = onClose)
+                }
             }
             HorizontalDivider(color = line)
             if (view == "history") {
