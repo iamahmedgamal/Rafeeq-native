@@ -27,6 +27,7 @@ import eg.rafeeq.app.ui.kit.LoadingState
 import eg.rafeeq.app.ui.kit.MutedText
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 /*
  * Ports of ProLimitCard.jsx, ProGate.jsx, ProUpsell.jsx (dialog, lock icon, banner).
@@ -43,7 +44,7 @@ private val BRASS = Color(0xFFF4B942)
 @Composable
 fun ProLimitCard(text: String, health: Boolean, onSeePro: () -> Unit, modifier: Modifier = Modifier) {
     val p = LocalRafeeq.current
-    val shape = RoundedCornerShape(16.dp)
+    val shape = RoundedCornerShape(RafeeqRadius.row)
     Surface(modifier.fillMaxWidth(), color = GOLD.copy(alpha = 0.10f), shape = shape, border = BorderStroke(1.dp, GOLD.copy(alpha = 0.40f))) {
     Column(Modifier.padding(12.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
@@ -62,9 +63,9 @@ fun ProGate(isPro: Boolean, loading: Boolean, title: String = ProTravelChrome.tr
     if (isPro) { content(); return }
     val dark = LocalIsDark.current; val p = LocalRafeeq.current
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Surface(color = eg.rafeeq.app.ui.theme.rafeeqCard(), shape = RoundedCornerShape(24.dp), border = BorderStroke(1.dp, GOLD.copy(alpha = if (dark) 0.30f else 0.40f)), modifier = Modifier.fillMaxWidth()) {
+        Surface(color = eg.rafeeq.app.ui.theme.rafeeqCard(), shape = RoundedCornerShape(RafeeqRadius.sheet), border = BorderStroke(1.dp, GOLD.copy(alpha = if (dark) 0.30f else 0.40f)), modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Box(Modifier.size(48.dp).background(GOLD.copy(alpha = 0.15f), RoundedCornerShape(16.dp)), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(48.dp).background(GOLD.copy(alpha = 0.15f), RoundedCornerShape(RafeeqRadius.row)), contentAlignment = Alignment.Center) {
                     Icon(painterResource(R.drawable.lucide_lock), null, Modifier.size(20.dp), tint = GOLD)
                 }
                 Text(ProTravelChrome.tr("{title} — متاحة لباقة Pro", mapOf("title" to ProTravelChrome.tr(title))), Modifier.padding(top = 12.dp), fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = ink(), textAlign = TextAlign.Center)
@@ -80,7 +81,7 @@ fun ProGate(isPro: Boolean, loading: Boolean, title: String = ProTravelChrome.tr
 @Composable
 fun ProUpsellCard(policy: ProPolicy, health: Boolean, onSubscribe: () -> Unit, onDismiss: () -> Unit) {
     val dark = LocalIsDark.current; val p = LocalRafeeq.current
-    Surface(color = eg.rafeeq.app.ui.theme.rafeeqCard(), shape = RoundedCornerShape(24.dp), shadowElevation = 1.dp, modifier = Modifier.widthIn(max = 384.dp).fillMaxWidth()) {
+    Surface(color = eg.rafeeq.app.ui.theme.rafeeqCard(), shape = RoundedCornerShape(RafeeqRadius.sheet), shadowElevation = 1.dp, modifier = Modifier.widthIn(max = 384.dp).fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {

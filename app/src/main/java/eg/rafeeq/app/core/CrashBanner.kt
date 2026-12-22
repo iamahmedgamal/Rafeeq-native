@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import java.io.File
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 /**
  * One line, once, after the app closed itself last time: «التطبيق قفل المرة اللي فاتت. تشارك التفاصيل؟»
@@ -65,8 +66,8 @@ fun CrashBanner(modifier: Modifier = Modifier) {
     // video, 2026-12-14).
     Row(
         modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)
-            .clip(RoundedCornerShape(16.dp)).background(pal.nile)
-            .border(1.dp, pal.brass, RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(RafeeqRadius.row)).background(pal.nile)
+            .border(1.dp, pal.brass, RoundedCornerShape(RafeeqRadius.row))
             .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -141,7 +142,7 @@ fun CrashBanner(modifier: Modifier = Modifier) {
     if (showReport) {
         val report = remember(pending) { CrashReports.text(ctx, pending) }
         androidx.compose.ui.window.Dialog(onDismissRequest = { showReport = false }) {
-            androidx.compose.material3.Surface(shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp), color = pal.cardSurface) {
+            androidx.compose.material3.Surface(shape = androidx.compose.foundation.shape.RoundedCornerShape(RafeeqRadius.row), color = pal.cardSurface) {
                 androidx.compose.foundation.layout.Column(Modifier.padding(16.dp)) {
                     androidx.compose.material3.Text(
                         LanesChrome.tr("تقرير الإغلاق"),

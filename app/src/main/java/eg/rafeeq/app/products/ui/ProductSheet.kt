@@ -56,6 +56,7 @@ import eg.rafeeq.app.ui.theme.dividerLine
 import eg.rafeeq.app.ui.theme.selectedFill
 import eg.rafeeq.app.ui.theme.selectedText
 import kotlinx.coroutines.launch
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 /**
  * Full product sheet — batch 2, replacing the batch-1 summary dialog.
@@ -199,7 +200,7 @@ private fun SheetHeader(product: Product) {
 @Composable
 internal fun VerdictBadge(label: String, boycott: Boolean) {
     Box(
-        Modifier.clip(RoundedCornerShape(10.dp))
+        Modifier.clip(RoundedCornerShape(RafeeqRadius.small))
             .background(if (boycott) Color(0xFFB42318) else Color(0xFF11643E))
             .padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.xs),
     ) {

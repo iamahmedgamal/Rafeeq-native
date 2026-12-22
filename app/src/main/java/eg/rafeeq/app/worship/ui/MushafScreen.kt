@@ -35,6 +35,7 @@ import eg.rafeeq.app.worship.*
 import eg.rafeeq.app.ui.theme.RafeeqSpacing
 import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.i18n.WorshipChrome
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 /** Page files and the offline store. The seam the download block talks to; in production the caller
  * passes [eg.rafeeq.app.mushaf.MushafModule.downloadCache], the adapter over the Mushaf module's real
@@ -471,7 +472,7 @@ fun MushafScreen(
                 matches.forEach { s ->
                     val pg = MushafIndex.SURAH_START_PAGES.getOrNull(s.number - 1) ?: 1
                     Row(
-                        Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).border(1.dp, p.line, RoundedCornerShape(16.dp))
+                        Modifier.weight(1f).clip(RoundedCornerShape(RafeeqRadius.row)).border(1.dp, p.line, RoundedCornerShape(RafeeqRadius.row))
                             .clickable { openPage(pg) }.padding(horizontal = RafeeqSpacing.md, vertical = 10.dp),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {

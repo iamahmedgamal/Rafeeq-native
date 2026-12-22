@@ -40,6 +40,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.net.HttpURLConnection
 import java.net.URL
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 /**
  * The brand's own mark, and nothing else (Muse, 21 Dec, answer 4: «لوجو رسمي أو حرف براند فقط»): the bundled mark
@@ -58,7 +59,7 @@ import java.net.URL
 @Composable
 fun ProductImage(product: Product, size: Dp = 56.dp) {
     val p = LocalRafeeq.current
-    val shape = RoundedCornerShape(12.dp)
+    val shape = RoundedCornerShape(RafeeqRadius.control)
     val assets = androidx.compose.ui.platform.LocalContext.current.assets
     val mark = product.brand?.let { bundledMarks[it] }
     val candidates = remember(product.gtin, product.imageUrl, mark) {

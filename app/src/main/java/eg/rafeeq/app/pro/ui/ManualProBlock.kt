@@ -38,6 +38,7 @@ import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.brandText
 import eg.rafeeq.app.ui.theme.selectedBorder
 import kotlinx.coroutines.launch
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 /*
  * The manual Pro flow, on the account screen where the subscription card already lives: the three plans, the two
@@ -147,7 +148,7 @@ fun ManualProBlock(
                             // «إنستاباي» and put the PayPal mark on the InstaPay row.
                             val isPaypal = r.id.contains("paypal", true) || r.label.contains("PayPal", true) || r.label.contains("باي بال")
                             Surface(
-                                shape = RoundedCornerShape(10.dp), color = Color.White,
+                                shape = RoundedCornerShape(RafeeqRadius.small), color = Color.White,
                                 border = BorderStroke(1.dp, mpLine()),
                                 modifier = Modifier.size(42.dp)
                             ) {
@@ -212,7 +213,7 @@ fun ManualProBlock(
                                     plans, pl, methodId?.contains("paypal", true) == true,
                                 )
                                 if (saving > 0) {
-                                    Surface(shape = RoundedCornerShape(8.dp), color = p.brand.copy(alpha = if (dark) 0.28f else 0.14f)) {
+                                    Surface(shape = RoundedCornerShape(RafeeqRadius.small), color = p.brand.copy(alpha = if (dark) 0.28f else 0.14f)) {
                                         Text(
                                             ProTravelChrome.tr("أوفر {percent}٪", mapOf("percent" to saving)),
                                             Modifier.padding(horizontal = 6.dp, vertical = 2.dp),

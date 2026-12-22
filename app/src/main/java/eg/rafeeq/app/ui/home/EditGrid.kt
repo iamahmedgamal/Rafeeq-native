@@ -36,6 +36,7 @@ import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.RafeeqSpacing
 import eg.rafeeq.app.ui.theme.RafeeqType
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 /**
  * The home's one grid system: ALL tiles equal size, 3 columns, icon + title,
@@ -80,7 +81,7 @@ fun HomeGridTileContent(c: HomeCard, showCheck: Boolean) {
     val g = HomeModel.HomeGrid
     Box(Modifier.fillMaxWidth().heightIn(min = g.minHeight).padding(RafeeqSpacing.sm)) {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
-            Box(Modifier.size(g.iconTile).clip(RoundedCornerShape(12.dp)).background(if (dark) p.brand.copy(alpha = .30f) else p.mint.copy(alpha = .70f)), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(g.iconTile).clip(RoundedCornerShape(RafeeqRadius.control)).background(if (dark) p.brand.copy(alpha = .30f) else p.mint.copy(alpha = .70f)), contentAlignment = Alignment.Center) {
                 Icon(painterResource(c.icon), null, tint = if (dark) p.mint else p.nile, modifier = Modifier.size(g.icon))
             }
             Text(c.title, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = if (dark) Color.White else p.nile,

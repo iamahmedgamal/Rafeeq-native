@@ -19,6 +19,7 @@ import eg.rafeeq.app.ui.kit.RfCard
 import eg.rafeeq.app.i18n.CommunityChrome
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 /** Legacy REPORT_REASONS (Community.jsx 34-39). Keys go to the report action, labels are what the user picks. */
 val REPORT_REASONS: List<Pair<String, String>> = listOf(
@@ -46,9 +47,9 @@ data class ReportTarget(val postId: String, val commentId: String? = null, val t
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             REPORT_REASONS.forEach { (key, label) ->
                 val on = reason == key
-                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(RafeeqRadius.control))
                     .background(if (on) pal.brand.copy(alpha = 0.10f) else (if (dark) pal.night else pal.paper))
-                    .border(1.dp, if (on) pal.brand else (if (dark) pal.nightLine else pal.line), RoundedCornerShape(12.dp))
+                    .border(1.dp, if (on) pal.brand else (if (dark) pal.nightLine else pal.line), RoundedCornerShape(RafeeqRadius.control))
                     .clickable(enabled = !sending) { onReason(key) }.padding(horizontal = 12.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically) {
                     Text(CommunityChrome.tr(label), fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = if (on) pal.brand else ink)
@@ -58,17 +59,17 @@ data class ReportTarget(val postId: String, val commentId: String? = null, val t
         if (error.isNotEmpty()) { Spacer(Modifier.height(8.dp)); Text(error, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = Color(0xFFB91C1C)) }
         Spacer(Modifier.height(12.dp))
         Text(CommunityChrome.tr(if (sending) "جاري الإرسال…" else "إرسال البلاغ"),
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(if (sending) pal.dangerFill.copy(alpha = .6f) else pal.dangerFill)
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(RafeeqRadius.control)).background(if (sending) pal.dangerFill.copy(alpha = .6f) else pal.dangerFill)
                 .clickable(enabled = !sending, onClick = onSend).padding(vertical = 10.dp),
             fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = Color.White, textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 1, softWrap = false)
         Spacer(Modifier.height(8.dp))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (canBlock) Text(CommunityChrome.tr("حظر المستخدم"),
-                Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).border(1.dp, pal.danger, RoundedCornerShape(12.dp))
+                Modifier.weight(1f).clip(RoundedCornerShape(RafeeqRadius.control)).border(1.dp, pal.danger, RoundedCornerShape(RafeeqRadius.control))
                     .clickable(enabled = !sending, onClick = onBlock).padding(vertical = 10.dp),
                 fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.danger, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
             Text(CommunityChrome.tr("إلغاء"),
-                Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).background(if (dark) pal.night else pal.paper)
+                Modifier.weight(1f).clip(RoundedCornerShape(RafeeqRadius.control)).background(if (dark) pal.night else pal.paper)
                     .clickable(enabled = !sending, onClick = onCancel).padding(vertical = 10.dp),
                 fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = ink, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
         }

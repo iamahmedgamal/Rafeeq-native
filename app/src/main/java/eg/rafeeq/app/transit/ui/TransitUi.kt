@@ -38,6 +38,7 @@ import eg.rafeeq.app.ui.theme.selectedFill
 import eg.rafeeq.app.ui.theme.brandText
 import eg.rafeeq.app.ui.theme.selectedText
 import androidx.compose.foundation.border
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 /** Small shared pieces for the transit lane. Colors follow the legacy tokens through the theme palette. */
 /** Route arrow follows layout direction: «from ← to» in Arabic, "from → to" in English. */
@@ -67,7 +68,7 @@ internal fun money(v: Any?): String = java.text.DecimalFormat("#,##0.###", java.
 
 /** Rounded inner block (bg-paper, 16dp radius). */
 @Composable internal fun Inner(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
-    val m = modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(paperBg())
+    val m = modifier.fillMaxWidth().clip(RoundedCornerShape(RafeeqRadius.row)).background(paperBg())
         .let { if (onClick != null) it.heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onClick) else it }
     // 12dp sides: at 8dp the text sat against the tile edge («الخط زنق
     // في البلاطة», Ahmed on the transport tiles).
@@ -114,9 +115,9 @@ internal fun money(v: Any?): String = java.text.DecimalFormat("#,##0.###", java.
     val p = LocalRafeeq.current
     val chosen = value.isNotEmpty()
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp))
+        Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(RafeeqRadius.control))
             .background(if (chosen) p.selectedFill else paperBg())
-            .border(1.dp, if (chosen) p.selectedBorder else lineColor(), RoundedCornerShape(12.dp))
+            .border(1.dp, if (chosen) p.selectedBorder else lineColor(), RoundedCornerShape(RafeeqRadius.control))
             .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 12.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -200,7 +201,7 @@ internal fun money(v: Any?): String = java.text.DecimalFormat("#,##0.###", java.
 @Composable internal fun SelectField(options: List<String>, selected: String, onSelect: (String) -> Unit, label: (String) -> String, modifier: Modifier = Modifier) {
     var open by remember { mutableStateOf(false) }
     Box(modifier) {
-        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp)).background(paperBg()).clickable(role = Role.Button) { open = true }.padding(horizontal = 12.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(RafeeqRadius.control)).background(paperBg()).clickable(role = Role.Button) { open = true }.padding(horizontal = 12.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
             Text(label(selected), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = tx(), modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
             Spacer(Modifier.width(8.dp))
             Icon16(R.drawable.lucide_chevron_down, mutedColor(), 14)
@@ -227,7 +228,7 @@ internal fun lineColorOf(line: String?): Color = when (line) { "line1" -> Color(
 @Composable internal fun Border(content: @Composable () -> Unit) = Surface(
     color = if (LocalIsDark.current) LocalRafeeq.current.night2 else Color.White,
     border = BorderStroke(1.dp, lineColor()),
-    shape = RoundedCornerShape(16.dp)
+    shape = RoundedCornerShape(RafeeqRadius.row)
 ) { content() }
 
 /** Single-line pill chip (kit RfChip wraps inside tight rows). */

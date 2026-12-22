@@ -43,6 +43,7 @@ import eg.rafeeq.app.ui.theme.mutedText
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.worship.WorshipDateFormat
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 private const val SHOW_STEP = 25
 private val DAYS = (1..28).toList()
@@ -257,7 +258,7 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
                     else ExpensesChrome.tr("الميزانية {limit} · عدّيتها بـ{over} ج.م", mapOf("limit" to "\u2066${ExpensesLog.fmtMoney(budgetLimit)}\u2069", "over" to "\u2066${ExpensesLog.fmtMoney(-remaining)}\u2069"))
                 )
                 Spacer(Modifier.height(4.dp))
-                Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)).background(if (dark) p.night else p.mintWash)) {
+                Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(RafeeqRadius.small)).background(if (dark) p.night else p.mintWash)) {
                     Box(Modifier.fillMaxHeight().fillMaxWidth(pct / 100f).background(if (pct >= 90) p.danger else p.brand))
                 }
             }
@@ -284,7 +285,7 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
                         val h = if (maxDaily <= 0) 1 else Math.round(plotDp * (day.total / maxDaily)).toInt().coerceAtLeast(if (day.total > 0) 2 else 1)
                         Box(
                             Modifier.weight(1f).height(h.dp)
-                                .clip(RoundedCornerShape(4.dp))
+                                .clip(RoundedCornerShape(RafeeqRadius.small))
                                 // A light column at 1.5:1 on white is not a column (review, 19 Dec): the light theme
                                 // draws them at 45% brand with a brand hairline, so every bar has an edge.
                                 .background(if (day.date == todayKey) p.brand else if (dark) p.nightLine else p.brand.copy(alpha = 0.45f))
@@ -292,7 +293,7 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
                                     if (dark) Modifier else Modifier.border(
                                         1.dp,
                                         if (day.date == todayKey) p.brand else p.brand.copy(alpha = 0.6f),
-                                        RoundedCornerShape(4.dp),
+                                        RoundedCornerShape(RafeeqRadius.small),
                                     )
                                 )
                         )
@@ -510,7 +511,7 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
                         Text(ExpensesChrome.tr("{amount} ج.م", mapOf("amount" to "\u2066${ExpensesLog.fmtMoney(c.total)}\u2069")), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = onInk())
                     }
                     Spacer(Modifier.height(4.dp))
-                    Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)).background(if (dark) p.night else p.mintWash)) {
+                    Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(RafeeqRadius.small)).background(if (dark) p.night else p.mintWash)) {
                         val frac = maxOf(4, Math.round(c.total / maxCat * 100)).coerceIn(0, 100) / 100f
                         Box(Modifier.fillMaxHeight().fillMaxWidth(frac).background(p.brand))
                     }

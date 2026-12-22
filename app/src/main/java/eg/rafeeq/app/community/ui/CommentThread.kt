@@ -26,6 +26,7 @@ import eg.rafeeq.app.ui.theme.goldSurface
 import eg.rafeeq.app.community.*
 import eg.rafeeq.app.i18n.CommunityChrome
 import eg.rafeeq.app.transit.JMap
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 private fun JMap.s(k: String) = if (this[k] == null) "" else Js.str(this[k])
 private fun JMap.n(k: String) = Js.number(this[k]).let { if (it.isNaN()) 0 else it.toInt() }
@@ -137,8 +138,8 @@ private fun JMap.n(k: String) = Js.number(this[k]).let { if (it.isNaN()) 0 else 
 @Composable private fun Comment(c: JMap, vote: Int, best: Boolean = false, highlighted: Boolean = false, modifier: Modifier = Modifier, onVote: (Int) -> Unit) {
     val pal = LocalRafeeq.current
     val frame = if (highlighted) {
-        modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(pal.goldSurface)
-            .border(1.dp, pal.brass, RoundedCornerShape(12.dp)).padding(8.dp)
+        modifier.fillMaxWidth().clip(RoundedCornerShape(RafeeqRadius.control)).background(pal.goldSurface)
+            .border(1.dp, pal.brass, RoundedCornerShape(RafeeqRadius.control)).padding(8.dp)
     } else modifier.fillMaxWidth()
     Column(frame, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {

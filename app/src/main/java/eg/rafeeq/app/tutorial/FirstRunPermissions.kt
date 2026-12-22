@@ -29,6 +29,7 @@ import eg.rafeeq.app.ui.kit.RfButton
 import eg.rafeeq.app.ui.kit.RfButtonSecondary
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.mutedText
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 /**
  * The copy of the first-run permissions screen, legacy components/FirstRunPermissions.jsx.
@@ -85,7 +86,7 @@ private fun PermRow(
         Box(
             Modifier.size(40.dp).background(
                 if (granted) scheme.primary.copy(alpha = 0.14f) else scheme.onSurface.copy(alpha = 0.08f),
-                RoundedCornerShape(12.dp)
+                RoundedCornerShape(RafeeqRadius.control)
             ),
             contentAlignment = Alignment.Center
         ) { Icon(painterResource(icon), null, tint = if (granted) scheme.primary else scheme.onSurface, modifier = Modifier.size(20.dp)) }
@@ -141,10 +142,10 @@ fun FirstRunPermissions(
         Spacer(Modifier.weight(1f))
         Column(
             Modifier.fillMaxWidth().widthIn(max = 480.dp).align(Alignment.CenterHorizontally)
-                .background(scheme.surface, RoundedCornerShape(20.dp)).padding(16.dp)
+                .background(scheme.surface, RoundedCornerShape(RafeeqRadius.card)).padding(16.dp)
         ) {
             if (step == 0) {
-                Image(painterResource(R.drawable.ic_rafeeq_logo), null, Modifier.size(64.dp).clip(RoundedCornerShape(16.dp)))
+                Image(painterResource(R.drawable.ic_rafeeq_logo), null, Modifier.size(64.dp).clip(RoundedCornerShape(RafeeqRadius.row)))
                 Spacer(Modifier.height(16.dp))
                 Text(HomeProfileChrome.tr(PermsCopy.welcomeTitle), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = scheme.onSurface)
                 Text(

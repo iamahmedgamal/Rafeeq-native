@@ -43,6 +43,7 @@ import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.ui.theme.mutedText
 import eg.rafeeq.app.worship.WorshipDateFormat
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 /**
  * أهدافك وإنجازاتك, ported from src/components/Goals.jsx (2.10.53).
@@ -123,7 +124,7 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
 
         // Header card: bg-nile, mint accent, white text (Goals.jsx:40-52).
         Column(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(p.nile).padding(20.dp)
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(RafeeqRadius.sheet)).background(p.nile).padding(20.dp)
         ) {
             Text(ExpensesChrome.tr("أهدافك وإنجازاتك"), fontSize = RafeeqType.heading, fontWeight = FontWeight.Bold, color = p.paper)
             if (items.isNotEmpty()) {
@@ -143,7 +144,7 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
                 }
                 Spacer(Modifier.height(12.dp))
                 Box(
-                    Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp))
+                    Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(RafeeqRadius.small))
                         .background(p.paper.copy(alpha = 0.15f))
                 ) {
                     Box(
@@ -441,7 +442,7 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
                     for (m in row) {
                         val unlocked = stats.done >= m.count
                         Column(
-                            Modifier.weight(1f).clip(RoundedCornerShape(16.dp))
+                            Modifier.weight(1f).clip(RoundedCornerShape(RafeeqRadius.row))
                                 .background(
                                     if (unlocked) p.brass.copy(alpha = 0.1f)
                                     else if (dark) p.night2 else p.paper

@@ -45,6 +45,7 @@ import eg.rafeeq.app.ui.theme.goldSurface
 import eg.rafeeq.app.ui.theme.goldText
 import eg.rafeeq.app.ui.theme.mutedText
 import eg.rafeeq.app.ui.theme.subtleText
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 private const val BLOCKED_KEY = "rfq_blocked_uids"
 private fun readBlocked(store: KeyValueStore): Set<String> =
@@ -476,7 +477,7 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
     // A deep-linked post is ringed in brass so the eye lands on it after
     // the scroll; pinned keeps its ring, everything else the hairline.
     val border = if (highlighted || p["pinned"] == true) pal.brass else if (dark) pal.nightLine else pal.line
-    RfCard(focusModifier.border(if (highlighted) 2.dp else 1.dp, border, RoundedCornerShape(24.dp))) {
+    RfCard(focusModifier.border(if (highlighted) 2.dp else 1.dp, border, RoundedCornerShape(RafeeqRadius.sheet))) {
         Row(Modifier.fillMaxWidth().clickable(onClick = onOpenProfile), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
             AvatarView(p.s("authorAvatar"), p.s("authorFrame"), official, p["authorIsPro"] == true, "sm")
             Column(Modifier.weight(1f)) {
@@ -500,9 +501,9 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
         // Tag + one combined status pill on their own row: «مثبت مغلق»
         // squeezed into the author meta line crowded it (video 2026-12-14).
         Row(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalAlignment = Alignment.CenterVertically) {
-            Text("#" + CommunityChrome.tr(tag.label), Modifier.clip(RoundedCornerShape(6.dp)).background(pal.brand.copy(alpha = 0.12f)).padding(horizontal = 6.dp, vertical = 2.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = pal.brand, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+            Text("#" + CommunityChrome.tr(tag.label), Modifier.clip(RoundedCornerShape(RafeeqRadius.small)).background(pal.brand.copy(alpha = 0.12f)).padding(horizontal = 6.dp, vertical = 2.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = pal.brand, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
             val status = listOfNotNull(if (p["pinned"] == true) CommunityChrome.tr("مثبت") else null, if (p["locked"] == true) CommunityChrome.tr("مغلق") else null).joinToString(" · ")
-            if (status.isNotEmpty()) Text(status, Modifier.clip(RoundedCornerShape(6.dp)).background(pal.goldSurface).padding(horizontal = 6.dp, vertical = 2.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = pal.goldText, maxLines = 1, softWrap = false)
+            if (status.isNotEmpty()) Text(status, Modifier.clip(RoundedCornerShape(RafeeqRadius.small)).background(pal.goldSurface).padding(horizontal = 6.dp, vertical = 2.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = pal.goldText, maxLines = 1, softWrap = false)
         }
         Spacer(Modifier.height(RafeeqSpacing.sm))
         if (editing) {
@@ -513,9 +514,9 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
                     placeholder = { Text(CommunityChrome.tr("اكتب المشاركة"), fontSize = RafeeqType.caption) }, textStyle = androidx.compose.ui.text.TextStyle(fontSize = RafeeqType.caption))
                 if (editError.isNotEmpty()) Text(editError, fontSize = RafeeqType.caption, color = pal.failure)
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(CommunityChrome.tr("حفظ"), Modifier.clip(RoundedCornerShape(12.dp)).background(pal.brand).clickable(enabled = !editBusy, onClick = onSaveEdit).padding(horizontal = RafeeqSpacing.md, vertical = 6.dp),
+                    Text(CommunityChrome.tr("حفظ"), Modifier.clip(RoundedCornerShape(RafeeqRadius.control)).background(pal.brand).clickable(enabled = !editBusy, onClick = onSaveEdit).padding(horizontal = RafeeqSpacing.md, vertical = 6.dp),
                         fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.paper)
-                    Text(CommunityChrome.tr("إلغاء"), Modifier.clip(RoundedCornerShape(12.dp)).background(if (dark) pal.night else pal.paper).clickable(enabled = !editBusy, onClick = onCancelEdit).padding(horizontal = RafeeqSpacing.md, vertical = 6.dp),
+                    Text(CommunityChrome.tr("إلغاء"), Modifier.clip(RoundedCornerShape(RafeeqRadius.control)).background(if (dark) pal.night else pal.paper).clickable(enabled = !editBusy, onClick = onCancelEdit).padding(horizontal = RafeeqSpacing.md, vertical = 6.dp),
                         fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = if (dark) pal.paper else pal.nile)
                 }
             }

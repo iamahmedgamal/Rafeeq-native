@@ -43,6 +43,7 @@ import eg.rafeeq.app.ui.theme.brandText
 import eg.rafeeq.app.ui.theme.mutedText
 import eg.rafeeq.app.ui.theme.onCardText
 import eg.rafeeq.app.ui.theme.rafeeqCard
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 /**
  * Rafeeq Fusion (Ahmed-approved design package, 2026-12-18), adapted to the
@@ -260,7 +261,7 @@ fun DirectoryEntry(onClick: () -> Unit, content: @Composable ColumnScope.() -> U
     Column(Modifier.fillMaxWidth()) {
         Column(
             Modifier.fillMaxWidth().heightIn(min = FusionTokens.minTarget)
-                .clip(RoundedCornerShape(12.dp))
+                .clip(RoundedCornerShape(RafeeqRadius.control))
                 .clickable(role = Role.Button, onClick = onClick)
                 .padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.sm),
             content = content,

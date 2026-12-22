@@ -102,6 +102,7 @@ import kotlinx.coroutines.withContext
 import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.i18n.WorshipChrome
 import eg.rafeeq.app.ui.ltr
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 /**
  * Opaque reader colours per mode (the legacy reader palette). The reader
@@ -421,7 +422,7 @@ fun MushafReaderScreen(
                     // label read as a caption, not a button (2026-12-18).
                     Row(
                         modifier = Modifier.heightIn(min = 48.dp)
-                            .border(1.dp, colors.accentText.copy(alpha = 0.55f), RoundedCornerShape(12.dp))
+                            .border(1.dp, colors.accentText.copy(alpha = 0.55f), RoundedCornerShape(RafeeqRadius.control))
                             .combinedClickable(onClick = onClose)
                             .padding(horizontal = 12.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -455,7 +456,7 @@ fun MushafReaderScreen(
                 )
                 Row(
                     modifier = Modifier.heightIn(min = 48.dp)
-                        .border(1.dp, colors.accentText.copy(alpha = 0.55f), RoundedCornerShape(12.dp))
+                        .border(1.dp, colors.accentText.copy(alpha = 0.55f), RoundedCornerShape(RafeeqRadius.control))
                         .combinedClickable(onClick = {
                         val next = when (mode) {
                             MushafSettings.ReaderMode.DAY -> MushafSettings.ReaderMode.SEPIA

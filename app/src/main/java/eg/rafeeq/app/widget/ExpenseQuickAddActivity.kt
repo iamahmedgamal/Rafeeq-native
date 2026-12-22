@@ -42,6 +42,7 @@ import eg.rafeeq.app.ui.theme.RafeeqTheme
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 /**
  * Quick-add popup from the expenses widget: amount, category, date.
@@ -67,7 +68,7 @@ class ExpenseQuickAddActivity : ComponentActivity() {
                 var saving by remember { mutableStateOf(false) }
                 val amountFocus = androidx.compose.runtime.remember { FocusRequester() }
                 LaunchedEffect(Unit) { amountFocus.requestFocus() }
-                Surface(shape = androidx.compose.foundation.shape.RoundedCornerShape(20.dp)) {
+                Surface(shape = androidx.compose.foundation.shape.RoundedCornerShape(RafeeqRadius.card)) {
                     Column(Modifier.fillMaxWidth().navigationBarsPadding().imePadding().padding(20.dp)) {
                         Text(ExpensesChrome.tr("سجّل مصروف"), style = androidx.compose.material3.MaterialTheme.typography.titleLarge, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
                         Spacer(Modifier.height(12.dp))

@@ -46,6 +46,7 @@ import eg.rafeeq.app.ui.theme.statusBadgeText
 import eg.rafeeq.app.ui.theme.selectedBorder
 import eg.rafeeq.app.ui.theme.selectedFill
 import eg.rafeeq.app.ui.theme.selectedText
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 private fun JMap.s(k: String) = T.strOr(this[k])
 private fun httpsOk(u: String) = u.startsWith("https://")
@@ -120,7 +121,7 @@ private fun httpsOk(u: String) = u.startsWith("https://")
 @Composable private fun TransitBand(title: String, subtitle: String) {
     val p = LocalRafeeq.current
     Box(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(RafeeqRadius.control))
             .background(p.nile)
             .padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.md),
     ) {
@@ -151,7 +152,7 @@ private fun httpsOk(u: String) = u.startsWith("https://")
         if (needle.isEmpty()) places else places.filter { Catalog.searchKey(it).contains(needle) }
     }
     Dialog(onDismissRequest = onClose) {
-        Surface(shape = RoundedCornerShape(16.dp), color = paperBg()) {
+        Surface(shape = RoundedCornerShape(RafeeqRadius.row), color = paperBg()) {
             Column(Modifier.padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.md), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
                 Bold(title, 14)
                 SearchField(q, { q = it }, TransitServicesChrome.tr("ابحث باسم المكان..."))
@@ -161,7 +162,7 @@ private fun httpsOk(u: String) = u.startsWith("https://")
                 )
                 LazyColumn(Modifier.heightIn(max = 360.dp), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
                     items(shown.take(200)) { place ->
-                        Text(place, Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(10.dp))
+                        Text(place, Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(RafeeqRadius.small))
                             .clickable { onPick(place) }.padding(RafeeqSpacing.sm)
                             .wrapContentHeight(Alignment.CenterVertically),
                             fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body),

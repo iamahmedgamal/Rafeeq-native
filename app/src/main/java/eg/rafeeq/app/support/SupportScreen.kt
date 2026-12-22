@@ -28,6 +28,7 @@ import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.ui.theme.action
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.goldText
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 /**
  * 1.7 support portal, the half that needs no server: the new-ticket form with legacy's own validation, and the
@@ -321,7 +322,7 @@ fun StatusBadge(t: LocalTicket) {
         TicketTone.NEUTRAL -> MaterialTheme.colorScheme.surfaceVariant
     }
     Box(
-        Modifier.background(bg, RoundedCornerShape(10.dp)).padding(horizontal = RafeeqSpacing.sm, vertical = 3.dp)
+        Modifier.background(bg, RoundedCornerShape(RafeeqRadius.small)).padding(horizontal = RafeeqSpacing.sm, vertical = 3.dp)
     ) {
         Text(label, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = tone, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }

@@ -66,6 +66,7 @@ import eg.rafeeq.app.ui.theme.brandText
 import eg.rafeeq.app.ui.theme.goldText
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 @Composable
 fun ServicesScreen(services: AppServices, nav: Nav, route: String?) {
@@ -584,7 +585,7 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
                         ArabicSourceLabel("خطوات التنفيذ — المصدر بالعربية")
                         steps.forEachIndexed { index, step ->
                             Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.Top) {
-                                Box(Modifier.size(24.dp).background(p.brand.copy(alpha = .12f), RoundedCornerShape(8.dp)), contentAlignment = Alignment.Center) {
+                                Box(Modifier.size(24.dp).background(p.brand.copy(alpha = .12f), RoundedCornerShape(RafeeqRadius.small)), contentAlignment = Alignment.Center) {
                                     Text("${index + 1}", color = p.brandText, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold)
                                 }
                                 Spacer(Modifier.width(8.dp))
@@ -851,12 +852,12 @@ private fun ChecklistCard(
                 if (docs.isNotEmpty()) {
                     Box(
                         Modifier.fillMaxWidth().height(6.dp)
-                            .background(if (dark) p.nightLine else p.line, RoundedCornerShape(3.dp))
+                            .background(if (dark) p.nightLine else p.line, RoundedCornerShape(RafeeqRadius.small))
                     ) {
                         Box(
                             Modifier.fillMaxWidth(doneCount.toFloat() / docs.size).height(6.dp)
                                 .align(Alignment.CenterStart)
-                                .background(p.brand, RoundedCornerShape(3.dp))
+                                .background(p.brand, RoundedCornerShape(RafeeqRadius.small))
                         )
                     }
                 }
@@ -986,7 +987,7 @@ private fun ChecklistCard(
                             Column {
                                 steps.forEachIndexed { index, step ->
                                     Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.Top) {
-                                        Box(Modifier.size(24.dp).background(p.brand.copy(alpha = .12f), RoundedCornerShape(8.dp)), contentAlignment = Alignment.Center) {
+                                        Box(Modifier.size(24.dp).background(p.brand.copy(alpha = .12f), RoundedCornerShape(RafeeqRadius.small)), contentAlignment = Alignment.Center) {
                                             Text("${index + 1}", color = p.brandText, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold)
                                         }
                                         Spacer(Modifier.width(8.dp))

@@ -77,6 +77,7 @@ import eg.rafeeq.trains.TrainReturnCard
 import eg.rafeeq.trains.TrainRouteCard
 import eg.rafeeq.trains.TrainsDesignLogic
 import eg.rafeeq.trains.designDuration
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 private const val SAVED_KEY = "rfq_metro_saved"
 private const val RECENT_KEY = "rfq_metro_recent"
@@ -413,8 +414,8 @@ private const val RECENT_KEY = "rfq_metro_recent"
         val pal = LocalRafeeq.current
         Column(
             Modifier.fillMaxWidth().padding(horizontal = 16.dp)
-                .clip(RoundedCornerShape(24.dp)).background(pal.cardSurface)
-                .border(1.dp, pal.dividerLine, RoundedCornerShape(24.dp))
+                .clip(RoundedCornerShape(RafeeqRadius.sheet)).background(pal.cardSurface)
+                .border(1.dp, pal.dividerLine, RoundedCornerShape(RafeeqRadius.sheet))
                 .padding(horizontal = 12.dp, vertical = 16.dp).heightIn(max = 560.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {

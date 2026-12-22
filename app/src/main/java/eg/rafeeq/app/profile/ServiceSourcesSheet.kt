@@ -32,6 +32,7 @@ import eg.rafeeq.app.services.ServiceSourceEntry
 import eg.rafeeq.app.services.ServiceSourceMap
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 /**
  * «كل المصادر» — the government-services section of web `SourcesPage.jsx`, line by line:
@@ -195,7 +196,7 @@ fun AllSourcesSheetBody(onClose: () -> Unit, openUrl: (String) -> Unit) {
                                 row.lines.forEachIndexed { lineIndex, line ->
                                     Column(
                                         Modifier.fillMaxWidth()
-                                            .background(if (dark) p.night else p.paper, RoundedCornerShape(8.dp))
+                                            .background(if (dark) p.night else p.paper, RoundedCornerShape(RafeeqRadius.small))
                                             .padding(8.dp)
                                     ) {
                                         if (lineIndex > 0) HorizontalDivider(color = pfLine(), modifier = Modifier.padding(bottom = 8.dp))
@@ -242,7 +243,7 @@ fun AllSourcesSheetBody(onClose: () -> Unit, openUrl: (String) -> Unit) {
             }
         }
         Box(
-            Modifier.fillMaxWidth().background(p.brand, RoundedCornerShape(12.dp))
+            Modifier.fillMaxWidth().background(p.brand, RoundedCornerShape(RafeeqRadius.control))
                 .clickable(onClick = onClose).padding(vertical = 8.dp),
             contentAlignment = androidx.compose.ui.Alignment.Center
         ) { Text(HomeProfileChrome.tr("رجوع لحسابي"), fontSize = RafeeqType.label, color = androidx.compose.ui.graphics.Color.White) }

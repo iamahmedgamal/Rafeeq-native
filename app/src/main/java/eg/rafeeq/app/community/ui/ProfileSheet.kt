@@ -24,6 +24,7 @@ import eg.rafeeq.app.ui.kit.MutedText
 import eg.rafeeq.app.ui.kit.RfCard
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 private fun JMap.s(k: String) = if (this[k] == null) "" else Js.str(this[k])
 private fun JMap.n(k: String) = Js.number(this[k]).let { if (it.isNaN()) 0.0 else it }
@@ -49,7 +50,7 @@ private fun JMap.n(k: String) = Js.number(this[k]).let { if (it.isNaN()) 0.0 els
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(profile.s("displayName").ifEmpty { CommunityChrome.tr("مستخدم رفيق") }, Modifier.weight(1f, fill = false), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = ink, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
-                    if (health && pro) Text("PRO", Modifier.clip(RoundedCornerShape(4.dp)).background(pal.nile).padding(horizontal = 4.dp, vertical = 1.dp), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.brass, maxLines = 1, softWrap = false)
+                    if (health && pro) Text("PRO", Modifier.clip(RoundedCornerShape(RafeeqRadius.small)).background(pal.nile).padding(horizontal = 4.dp, vertical = 1.dp), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.brass, maxLines = 1, softWrap = false)
                 }
                 if (profile.s("username").isNotEmpty()) Text("@${profile.s("username")}", fontSize = RafeeqType.caption, color = if (dark) pal.muted else pal.subtle, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                 Row(Modifier.clip(RoundedCornerShape(50)).background(pal.brand.copy(alpha = 0.12f)).padding(horizontal = 8.dp, vertical = 4.dp),
@@ -62,7 +63,7 @@ private fun JMap.n(k: String) = Js.number(this[k]).let { if (it.isNaN()) 0.0 els
             Text(CommunityChrome.tr("إغلاق"), Modifier.heightIn(min = eg.rafeeq.app.ui.fusion.FusionTokens.minTarget).clickable(onClick = onClose).padding(horizontal = 12.dp, vertical = 4.dp).wrapContentHeight(Alignment.CenterVertically), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.brand, maxLines = 1, softWrap = false)
         }
         Spacer(Modifier.height(12.dp))
-        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(if (dark) pal.night else pal.paper).padding(vertical = 8.dp)) {
+        Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(RafeeqRadius.row)).background(if (dark) pal.night else pal.paper).padding(vertical = 8.dp)) {
             Stat(CommunityChrome.tr("مشاركات"), profile.n("postsCount").toInt(), pal.brand, Modifier.weight(1f))
             Stat(CommunityChrome.tr("تعليقات"), profile.n("commentsCount").toInt(), pal.brand, Modifier.weight(1f))
             Stat(CommunityChrome.tr("أفضل إجابة"), profile.n("bestAnswersCount").toInt(), pal.brass, Modifier.weight(1f))
@@ -86,7 +87,7 @@ private fun JMap.n(k: String) = Js.number(this[k]).let { if (it.isNaN()) 0.0 els
             Spacer(Modifier.height(8.dp))
             posts.forEach { up ->
                 val title = up.s("title").ifEmpty { up.s("body").take(80) }.ifEmpty { CommunityChrome.tr("مشاركة") }
-                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(if (dark) pal.night else pal.paper).padding(horizontal = 10.dp, vertical = 6.dp),
+                Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(RafeeqRadius.control)).background(if (dark) pal.night else pal.paper).padding(horizontal = 10.dp, vertical = 6.dp),
                     verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(title, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = ink, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                     Text(ltr(CommunityChrome.tr("{n} إعجاب", mapOf("n" to up.n("likesCount").toInt()))) + " · " + ltr(CommunityChrome.tr("{n} تعليق", mapOf("n" to up.n("commentsCount").toInt()))), fontSize = RafeeqType.caption, color = sub, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)

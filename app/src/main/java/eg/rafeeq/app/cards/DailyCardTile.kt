@@ -35,6 +35,7 @@ import eg.rafeeq.app.ui.theme.calmCardAccent
 import eg.rafeeq.app.ui.theme.calmCardMuted
 import eg.rafeeq.app.ui.theme.calmCardText
 import eg.rafeeq.app.ui.theme.dividerLine
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 /**
  * بطاقة اليوم: calm mint-wash card (Ahmed, 2026-12-14 — no yellow header over
@@ -50,7 +51,7 @@ import eg.rafeeq.app.ui.theme.dividerLine
 @Composable
 fun DailyCardTile(card: DailyCard, onClick: (() -> Unit)? = null, onShare: (() -> Unit)? = null) {
     val p = LocalRafeeq.current
-    val shape = RoundedCornerShape(20.dp)
+    val shape = RoundedCornerShape(RafeeqRadius.card)
     Column(
         Modifier.fillMaxWidth().clip(shape).background(p.calmCard)
             .border(1.dp, p.dividerLine, shape)
@@ -68,7 +69,7 @@ fun DailyCardTile(card: DailyCard, onClick: (() -> Unit)? = null, onShare: (() -
             // a lone word on the second line.
             Image(
                 painterResource(R.drawable.ic_rafeeq_logo), null,
-                modifier = Modifier.size(24.dp).clip(RoundedCornerShape(6.dp)),
+                modifier = Modifier.size(24.dp).clip(RoundedCornerShape(RafeeqRadius.small)),
             )
         }
         Spacer(Modifier.height(4.dp))

@@ -123,6 +123,7 @@ import eg.rafeeq.app.ui.ltr
 import eg.rafeeq.app.transit.bus.busDepartureHours
 import eg.rafeeq.app.transit.bus.busDepartMinutesOfDay
 import eg.rafeeq.app.transit.bus.busTimelessCount
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 /**
  * Live intercity-bus board («سوبر جيت»), mounted at the top of the
@@ -244,7 +245,7 @@ fun BusBoardScreen(vm: BusViewModel) {
             Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
                 // Solid Nile band, same as the other transit sections.
                 Box(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+                    Modifier.fillMaxWidth().clip(RoundedCornerShape(RafeeqRadius.control))
                         .background(p.nile)
                         // Was vertical = md: the band plus the section grid
                         // and the company row left no room for the fields
@@ -396,9 +397,9 @@ fun BusBoardScreen(vm: BusViewModel) {
                                 // information, not as choices.
                                 Row(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalAlignment = Alignment.CenterVertically) {
                                     Row(
-                                        Modifier.weight(1.4f).height(48.dp).clip(RoundedCornerShape(12.dp))
+                                        Modifier.weight(1.4f).height(48.dp).clip(RoundedCornerShape(RafeeqRadius.control))
                                             .background(p.actionSoft)
-                                            .border(1.dp, p.dividerLine, RoundedCornerShape(12.dp))
+                                            .border(1.dp, p.dividerLine, RoundedCornerShape(RafeeqRadius.control))
                                             .clickable { showDatePicker = true }
                                             .padding(horizontal = RafeeqSpacing.sm),
                                         verticalAlignment = Alignment.CenterVertically,
@@ -414,9 +415,9 @@ fun BusBoardScreen(vm: BusViewModel) {
                                         Icon(painterResource(R.drawable.lucide_chevron_down), contentDescription = null, tint = p.brandText, modifier = Modifier.size(16.dp))
                                     }
                                     Row(
-                                        Modifier.weight(1f).height(48.dp).clip(RoundedCornerShape(12.dp))
+                                        Modifier.weight(1f).height(48.dp).clip(RoundedCornerShape(RafeeqRadius.control))
                                             .background(p.actionSoft)
-                                            .border(1.dp, p.dividerLine, RoundedCornerShape(12.dp))
+                                            .border(1.dp, p.dividerLine, RoundedCornerShape(RafeeqRadius.control))
                                             .clickable { showTimePicker = true }
                                             .padding(horizontal = RafeeqSpacing.sm),
                                         verticalAlignment = Alignment.CenterVertically,
@@ -635,7 +636,7 @@ private fun BusPlacePickerRow(
         // It is a sibling 48dp target beside the field now: same line, no extra row, no nesting.
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Box(
-            Modifier.weight(1f).height(48.dp).clip(RoundedCornerShape(12.dp))
+            Modifier.weight(1f).height(48.dp).clip(RoundedCornerShape(RafeeqRadius.control))
                 .background(p.actionSoft)
                 .clickable { expanded = !expanded }.padding(horizontal = RafeeqSpacing.sm),
             contentAlignment = Alignment.CenterStart,
@@ -671,7 +672,7 @@ private fun BusPlacePickerRow(
             // its own edge, so it reads and behaves as a button beside the field, never as part of it.
             Box(
                 Modifier.padding(start = RafeeqSpacing.xs).height(48.dp).widthIn(min = 48.dp)
-                    .clip(RoundedCornerShape(12.dp)).background(p.actionSoft)
+                    .clip(RoundedCornerShape(RafeeqRadius.control)).background(p.actionSoft)
                     .clickable(role = androidx.compose.ui.semantics.Role.Button) { onDirections() }
                     .padding(horizontal = RafeeqSpacing.sm),
                 contentAlignment = Alignment.Center,

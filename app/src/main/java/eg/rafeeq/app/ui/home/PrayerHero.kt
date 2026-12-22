@@ -44,6 +44,7 @@ import eg.rafeeq.app.ui.theme.mutedText
 import eg.rafeeq.app.worship.PrayerCalendar
 import eg.rafeeq.app.worship.RamadanCountdown
 import eg.rafeeq.app.worship.WorshipHelpers
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 /**
  * Prayer card on the licensed Al-Azhar night photograph
@@ -213,7 +214,7 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
             // a 48dp-minimum button with its own label, separate from the fasting
             // line below it.
             if (noTimesFailed) Box(
-                Modifier.padding(top = 10.dp).heightIn(min = FusionTokens.minTarget).clip(RoundedCornerShape(12.dp))
+                Modifier.padding(top = 10.dp).heightIn(min = FusionTokens.minTarget).clip(RoundedCornerShape(RafeeqRadius.control))
                     .background(Color.White.copy(alpha = .16f))
                     .clickable(onClick = onClick)
                     .semantics(mergeDescendants = true) { role = androidx.compose.ui.semantics.Role.Button }

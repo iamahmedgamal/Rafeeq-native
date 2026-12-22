@@ -48,6 +48,7 @@ import eg.rafeeq.app.ui.theme.statusBadgeFill
 import eg.rafeeq.app.ui.theme.statusBadgeText
 import eg.rafeeq.app.ui.theme.subtleText
 import eg.rafeeq.app.ui.theme.warningTime
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 /**
  * The screen a scanned barcode deserves: the verdict, and beside it what the
@@ -176,7 +177,7 @@ private fun VerdictPill(tone: ScanTone) {
 private fun NeutralPill(label: String, ink: androidx.compose.ui.graphics.Color) {
     Box(
         Modifier
-            .clip(RoundedCornerShape(10.dp))
+            .clip(RoundedCornerShape(RafeeqRadius.small))
             .background(LocalRafeeq.current.selectedFill)
             .padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.xs),
     ) {
@@ -335,7 +336,7 @@ private fun WhyCard(view: ScanView) {
                         Modifier
                             .padding(top = 7.dp)
                             .size(4.dp)
-                            .clip(RoundedCornerShape(2.dp))
+                            .clip(RoundedCornerShape(RafeeqRadius.small))
                             .background(p.goldText),
                     )
                     Text(

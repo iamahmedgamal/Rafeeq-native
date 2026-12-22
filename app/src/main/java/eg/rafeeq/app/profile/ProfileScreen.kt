@@ -45,6 +45,7 @@ import eg.rafeeq.app.ui.theme.goldSurface
 import eg.rafeeq.app.ui.theme.goldText
 import eg.rafeeq.app.ui.theme.onCardText
 import eg.rafeeq.app.ui.theme.premium
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 /** Seams the Profile page talks to. The live Firebase auth, share sheet and clipboard come later; defaults do nothing. */
 interface ProfileActions {
@@ -273,7 +274,7 @@ private fun SignedOutCard(actions: ProfileActions, busy: Boolean, error: String,
         // Compact card: the signed-out state is one action, not a hero. The icon tile, the gap above the
         // button and the inner padding were sized for a splash screen and left the card mostly empty.
         Column(Modifier.padding(RafeeqSpacing.lg), horizontalAlignment = Alignment.CenterHorizontally) {
-            Box(Modifier.padding(bottom = RafeeqSpacing.sm).size(40.dp).clip(RoundedCornerShape(12.dp)).background(if (dark) p.brand.copy(alpha = 0.15f) else p.mintWash), contentAlignment = Alignment.Center) { Icon(painterResource(R.drawable.lucide_user), null, Modifier.size(20.dp), tint = p.brandText) }
+            Box(Modifier.padding(bottom = RafeeqSpacing.sm).size(40.dp).clip(RoundedCornerShape(RafeeqRadius.control)).background(if (dark) p.brand.copy(alpha = 0.15f) else p.mintWash), contentAlignment = Alignment.Center) { Icon(painterResource(R.drawable.lucide_user), null, Modifier.size(20.dp), tint = p.brandText) }
             Text(HomeProfileChrome.tr("سجّل دخولك"), fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = pfInk())
             Spacer(Modifier.height(RafeeqSpacing.md))
             Surface(Modifier.fillMaxWidth().heightIn(min = 50.dp).clickable(enabled = !busy) { actions.signInWithGoogle() }, shape = RoundedCornerShape(FusionTokens.actionRadius), color = rafeeqCard(), border = BorderStroke(1.dp, if (busy) pfLine() else p.brand.copy(alpha = 0.45f))) {

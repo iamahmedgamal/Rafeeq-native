@@ -69,6 +69,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.time.LocalDate
 import eg.rafeeq.app.ui.theme.RafeeqType
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 /**
  * The trains screens, drawn to the locked design (Ahmed, 21 Dec 2026, screens s1–s4).
@@ -234,7 +235,7 @@ internal fun FilterGlyph(color: Color, sizeDp: Int = 15) {
 
 // ── Shared bits ───────────────────────────────────────────────────────────────
 
-private val CardShape = RoundedCornerShape(15.dp)
+private val CardShape = RoundedCornerShape(RafeeqRadius.row)
 
 /** The mock's card: surface, 1dp line, 15dp radius, no shadow, 15dp side margins and 6dp between cards. */
 @Composable
@@ -287,7 +288,7 @@ fun TrainRouteCard(
                         color = p.onCard, maxLines = 1, overflow = TextOverflow.Ellipsis,
                         modifier = Modifier
                             .weight(1f, fill = false)
-                            .clip(RoundedCornerShape(6.dp))
+                            .clip(RoundedCornerShape(RafeeqRadius.small))
                             .then(if (onPickFrom != null) Modifier.clickable { onPickFrom() } else Modifier)
                             .padding(vertical = 2.dp),
                     )
@@ -298,7 +299,7 @@ fun TrainRouteCard(
                         color = p.onCard, maxLines = 1, overflow = TextOverflow.Ellipsis,
                         modifier = Modifier
                             .weight(1f, fill = false)
-                            .clip(RoundedCornerShape(6.dp))
+                            .clip(RoundedCornerShape(RafeeqRadius.small))
                             .then(if (onPickTo != null) Modifier.clickable { onPickTo() } else Modifier)
                             .padding(vertical = 2.dp),
                     )
@@ -422,7 +423,7 @@ fun TrainDayChips(
                 Box(
                     Modifier
                         .heightIn(min = 16.dp)
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(RoundedCornerShape(RafeeqRadius.small))
                         .background(p.brass)
                         .padding(horizontal = 4.dp),
                     contentAlignment = Alignment.Center,
@@ -580,9 +581,9 @@ fun DesignTrainCard(
                         if (price != null) {
                             Box(
                                 Modifier
-                                    .clip(RoundedCornerShape(8.dp))
+                                    .clip(RoundedCornerShape(RafeeqRadius.small))
                                     .background(p.brandText.copy(alpha = 0.10f))
-                                    .border(1.dp, p.brandText.copy(alpha = 0.25f), RoundedCornerShape(8.dp))
+                                    .border(1.dp, p.brandText.copy(alpha = 0.25f), RoundedCornerShape(RafeeqRadius.small))
                                     .padding(horizontal = 8.dp, vertical = 3.dp),
                             ) {
                                 Text(
@@ -614,7 +615,7 @@ fun DesignTrainCard(
                         Modifier
                             // وزن، مش عرض كامل: زر الحجز لازم ياخد مكانه الأول، وإلا fillMaxWidth بيقفله
                             .then(if (train.onSale) Modifier else Modifier.weight(1f))
-                            .clip(RoundedCornerShape(9.dp))
+                            .clip(RoundedCornerShape(RafeeqRadius.small))
                             .clickable { onStations() }
                             .padding(horizontal = 7.dp)
                             .heightIn(min = 40.dp),
@@ -631,7 +632,7 @@ fun DesignTrainCard(
                     run {
                         Row(
                             Modifier
-                                .clip(RoundedCornerShape(9.dp))
+                                .clip(RoundedCornerShape(RafeeqRadius.small))
                                 .clickable { onBook() }
                                 .padding(horizontal = 7.dp)
                                 .heightIn(min = 40.dp),

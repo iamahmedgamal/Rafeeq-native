@@ -45,6 +45,7 @@ import eg.rafeeq.app.ui.theme.selectedText
 import eg.rafeeq.app.util.HamzaFix
 import kotlinx.coroutines.launch
 import eg.rafeeq.app.ui.theme.brandText
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 /**
  * دليل المدارس, built to docs/benchmark-spec.md (lane F). Strings live in SchoolsCopy, state in
@@ -358,14 +359,14 @@ private fun AreaChipRow(selected: String, options: List<String>, onPick: (String
             ) {
                 Box(
                     Modifier
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(RoundedCornerShape(RafeeqRadius.control))
                         .background(if (isSelected) p.selectedFill else Color.Transparent)
                         .border(
                             BorderStroke(
                                 if (isSelected) 1.5.dp else 1.dp,
                                 if (isSelected) p.selectedBorder else if (dark) p.nightLine else p.line
                             ),
-                            RoundedCornerShape(12.dp)
+                            RoundedCornerShape(RafeeqRadius.control)
                         )
                         .padding(horizontal = 16.dp, vertical = 10.dp)
                 ) {

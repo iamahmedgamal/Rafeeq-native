@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 /** Port of components/ui/ConfirmModal.jsx. The panel is separate so screenshot tests can render it (Paparazzi does not draw dialogs). */
 @Composable
@@ -39,15 +40,15 @@ fun ConfirmPanel(title: String, message: String, onConfirm: () -> Unit, onCancel
     /** The action cannot run yet - a required answer is missing. The confirm greys out and says why through [error]. */
     confirmEnabled: Boolean = true) {
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
-    Surface(modifier.widthIn(max = 384.dp).fillMaxWidth(), shape = RoundedCornerShape(24.dp), color = eg.rafeeq.app.ui.theme.rafeeqCard(), shadowElevation = 1.dp) {
+    Surface(modifier.widthIn(max = 384.dp).fillMaxWidth(), shape = RoundedCornerShape(RafeeqRadius.sheet), color = eg.rafeeq.app.ui.theme.rafeeqCard(), shadowElevation = 1.dp) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Text(title, fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = if (dark) Color.White else p.nile)
             Text(message, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = if (dark) p.subtle else p.muted)
             extra?.invoke()
-            if (error.isNotEmpty()) Text(error, Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(if (dark) Color(0x66881337) else p.failureWash).padding(8.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.failureDeep)
+            if (error.isNotEmpty()) Text(error, Modifier.fillMaxWidth().clip(RoundedCornerShape(RafeeqRadius.control)).background(if (dark) Color(0x66881337) else p.failureWash).padding(8.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.failureDeep)
             val confirmFill = when { busy -> (if (danger) p.dangerFill else p.brand).copy(alpha = .6f); !confirmEnabled -> (if (danger) p.dangerFill else p.brand).copy(alpha = .38f); danger -> p.dangerFill; else -> p.brand }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Box(Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).background(confirmFill).heightIn(min = 48.dp)
+                Box(Modifier.weight(1f).clip(RoundedCornerShape(RafeeqRadius.row)).background(confirmFill).heightIn(min = 48.dp)
                     .semantics { role = Role.Button; if (busy) stateDescription = UiKitChrome.tr("جاري التنفيذ…") }
                     .clickable(enabled = !busy && confirmEnabled, onClick = onConfirm).padding(horizontal = 12.dp, vertical = 10.dp), contentAlignment = Alignment.Center) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -57,7 +58,7 @@ fun ConfirmPanel(title: String, message: String, onConfirm: () -> Unit, onCancel
                         Text(if (busy) UiKitChrome.tr("جاري التنفيذ…") else confirmText, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = Color.White)
                     }
                 }
-                Box(Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).background(if (dark) p.night else p.surfaceMuted).heightIn(min = 48.dp).semantics { role = Role.Button }.clickable(enabled = !busy, onClick = onCancel).padding(horizontal = 12.dp, vertical = 10.dp), contentAlignment = Alignment.Center) { Text(cancelText, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = if (dark) p.hairlineSoft else p.inkMuted) }
+                Box(Modifier.weight(1f).clip(RoundedCornerShape(RafeeqRadius.row)).background(if (dark) p.night else p.surfaceMuted).heightIn(min = 48.dp).semantics { role = Role.Button }.clickable(enabled = !busy, onClick = onCancel).padding(horizontal = 12.dp, vertical = 10.dp), contentAlignment = Alignment.Center) { Text(cancelText, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = if (dark) p.hairlineSoft else p.inkMuted) }
             }
         }
     }
@@ -91,7 +92,7 @@ fun RfPickerDialog(
     if (!open) return
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
     Dialog(onDismissRequest = onDismiss) {
-        Surface(Modifier.widthIn(max = 384.dp).fillMaxWidth(), shape = RoundedCornerShape(24.dp),
+        Surface(Modifier.widthIn(max = 384.dp).fillMaxWidth(), shape = RoundedCornerShape(RafeeqRadius.sheet),
             color = eg.rafeeq.app.ui.theme.rafeeqCard(), shadowElevation = 1.dp) {
             Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 Text(title, fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = if (dark) Color.White else p.nile)

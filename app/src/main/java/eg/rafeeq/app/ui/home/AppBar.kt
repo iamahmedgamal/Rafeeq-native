@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.R
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 /** App.jsx:1368-1388 home header. Logo 34dp (rounded 28%), name «رفيق» 16sp bold, bell in a 48dp round touch target. No Pro badge: Pro identity lives in «حسابي» only. Item 7 (2026-12-09): the logo is the way home, like the Facebook logo — it returns to the home tab from anywhere it appears. */
 @Composable
@@ -39,7 +40,7 @@ fun HomeAppBar(unreadInbox: Int = 0, showInbox: Boolean = true, onBell: () -> Un
     val dark = LocalIsDark.current
     val iconTint = if (dark) Color(0xFFE4ECEA) else p.nile
     Row(Modifier.fillMaxWidth().background(if (dark) p.night else p.paper).padding(horizontal = 16.dp).padding(top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-        Row(Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).clickable(onClick = onHome).semantics { contentDescription = HomeProfileChrome.tr("الرئيسية") }.padding(end = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(Modifier.weight(1f).clip(RoundedCornerShape(RafeeqRadius.control)).clickable(onClick = onHome).semantics { contentDescription = HomeProfileChrome.tr("الرئيسية") }.padding(end = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Image(painterResource(R.drawable.ic_rafeeq_logo), contentDescription = HomeProfileChrome.tr("شعار رفيق"), modifier = Modifier.size(34.dp).clip(RoundedCornerShape(28)).then(if (dark) Modifier.border(1.dp, p.nightLine, RoundedCornerShape(28)) else Modifier))
             Text(HomeProfileChrome.tr("رفيق"), fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = if (dark) Color.White else p.nile, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
@@ -62,7 +63,7 @@ fun HomeAppBar(unreadInbox: Int = 0, showInbox: Boolean = true, onBell: () -> Un
 fun SearchField(value: String = "", onChange: (String) -> Unit = {}, onOpen: (() -> Unit)? = null) {
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
-    val shape = RoundedCornerShape(16.dp)
+    val shape = RoundedCornerShape(RafeeqRadius.row)
     Row(
         Modifier.fillMaxWidth().shadow(1.dp, shape).clip(shape).background(eg.rafeeq.app.ui.theme.rafeeqCard()).border(BorderStroke(1.dp, if (dark) p.nightLine else p.line), shape).padding(horizontal = 12.dp).defaultMinSize(minHeight = 48.dp)
             // With a search screen behind it the box is a tap target, not a field that swallows typing and does nothing.

@@ -27,6 +27,7 @@ import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.mutedText
 import eg.rafeeq.app.ui.theme.selectedOnFill
 import eg.rafeeq.app.ui.theme.selectedText
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 /* Ports of PfGroup, PfRow, PfSegment from App.jsx 381-403. */
 
@@ -39,7 +40,7 @@ import eg.rafeeq.app.ui.theme.selectedText
 fun PfGroup(title: String?, modifier: Modifier = Modifier, note: String? = null, content: @Composable ColumnScope.() -> Unit) {
     Column(modifier.fillMaxWidth().padding(bottom = 20.dp)) {
         if (title != null) Text(title, Modifier.padding(start = 4.dp, end = 4.dp, bottom = 8.dp), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pfMuted())
-        Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), color = pfCard(), border = BorderStroke(1.dp, pfLine())) { Column(content = content) }
+        Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(RafeeqRadius.card), color = pfCard(), border = BorderStroke(1.dp, pfLine())) { Column(content = content) }
         if (note != null) Text(note, Modifier.padding(start = 4.dp, end = 4.dp, top = 6.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = pfMuted())
     }
 }
@@ -49,7 +50,7 @@ fun PfRow(icon: Int, label: String, onClick: () -> Unit, hint: String? = null, d
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
     Column {
         Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Box(Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(if (danger) (if (dark) Color(0x66881337) else p.failureWash) else if (dark) p.brand.copy(alpha = 0.15f) else p.mintWash), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(44.dp).clip(RoundedCornerShape(RafeeqRadius.control)).background(if (danger) (if (dark) Color(0x66881337) else p.failureWash) else if (dark) p.brand.copy(alpha = 0.15f) else p.mintWash), contentAlignment = Alignment.Center) {
                 Icon(painterResource(icon), null, Modifier.size(16.dp), tint = if (danger) p.danger else if (dark) p.brandLight else p.brand)
             }
             Column(Modifier.weight(1f)) {
@@ -77,7 +78,7 @@ fun PfRow(icon: Int, label: String, onClick: () -> Unit, hint: String? = null, d
 @Composable
 fun PfSegment(value: String, onChange: (String) -> Unit, options: List<Triple<String, String, Int?>>, trailing: (@Composable () -> Unit)? = null) {
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(if (dark) p.night else p.paper).padding(4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(RafeeqRadius.row)).background(if (dark) p.night else p.paper).padding(4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         options.forEach { (k, l, ic) ->
             val sel = value == k
             // The chosen segment of a segmented control may fill solidly - it is one control, not a row of

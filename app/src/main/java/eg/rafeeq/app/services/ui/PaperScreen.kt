@@ -39,6 +39,7 @@ import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.ui.theme.brandText
 import eg.rafeeq.app.ui.theme.mutedText
 import eg.rafeeq.app.ui.theme.goldText
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 /**
  * One paper on its own page: where it comes from, how it is issued, and what it costs (19 Dec 2026).
@@ -149,7 +150,7 @@ fun PaperGuideScreen(service: GovernmentService, caseId: String?, index: Int, ca
                     facts.steps.forEachIndexed { stepIndex, step ->
                         Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.Top) {
                             Box(
-                                Modifier.size(24.dp).background(p.brand.copy(alpha = .12f), RoundedCornerShape(8.dp)),
+                                Modifier.size(24.dp).background(p.brand.copy(alpha = .12f), RoundedCornerShape(RafeeqRadius.small)),
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Text("${stepIndex + 1}", color = p.brandText, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold)

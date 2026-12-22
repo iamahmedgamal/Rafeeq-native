@@ -102,6 +102,7 @@ import eg.rafeeq.app.util.FailureText
 import java.time.Instant
 import java.time.LocalDate
 import java.time.OffsetDateTime
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 /**
  * Trains screens (Compose).
@@ -707,7 +708,7 @@ fun TrainsSearchCard(
         Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
             // Solid Nile band, same as the other transit sections.
             Box(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(RafeeqRadius.control))
                     .background(p.nile)
                     .padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.md),
             ) {
@@ -752,7 +753,7 @@ fun TrainsSearchCard(
             Row(
                 Modifier.fillMaxWidth()
                     .heightIn(min = 48.dp)
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(RoundedCornerShape(RafeeqRadius.control))
                     .background(p.actionSoft)
                     .padding(horizontal = RafeeqSpacing.sm),
                 verticalAlignment = Alignment.CenterVertically,
@@ -1052,7 +1053,7 @@ fun RecentTripsSection(trips: List<Pair<EnrStation, EnrStation>>, onPick: (EnrSt
                     ) {
                         Box(
                             Modifier.size(32.dp)
-                                .clip(RoundedCornerShape(10.dp))
+                                .clip(RoundedCornerShape(RafeeqRadius.small))
                                 .background(p.mintWash),
                             contentAlignment = Alignment.Center,
                         ) {
@@ -1112,7 +1113,7 @@ fun StationPickerRow(label: String, station: EnrStation?, onPick: (EnrStation) -
             modifier = Modifier.padding(bottom = 4.dp),
         )
         Row(
-            Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp))
+            Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(RafeeqRadius.control))
                 .background(p.actionSoft),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -1193,7 +1194,7 @@ fun StationPickerRow(label: String, station: EnrStation?, onPick: (EnrStation) -
                                 val isSelected = candidate.id == station?.id
                                 Row(
                                     Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                                        .clip(RoundedCornerShape(10.dp))
+                                        .clip(RoundedCornerShape(RafeeqRadius.small))
                                         .background(if (isSelected) p.selectedFill else Color.Transparent)
                                         .semantics { selected = isSelected }
                                         .clickable { onPick(candidate); expanded = false; query = "" }

@@ -28,6 +28,7 @@ import eg.rafeeq.app.ui.theme.brandText
 import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 /* Edit-profile sheet (App.jsx 610-642), Play build. Studio assets, backgrounds and custom avatars ARE ported
    (ProfileCatalog / ProfileAssets.kt, read through LocalProfileCatalog); this line used to say they were not. */
@@ -52,7 +53,7 @@ data class ProfileDraft(val displayName: String, val username: String, val avata
  *  48dp square so the tap target clears the grid's minimum even though the avatar inside is 36dp. */
 @Composable private fun pickTile(selected: Boolean, locked: Boolean = false, onClick: () -> Unit, content: @Composable () -> Unit) {
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
-    Box(Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp).clip(RoundedCornerShape(12.dp)).let { if (selected) it.background(if (dark) p.brand.copy(alpha = 0.15f) else p.mintWash).border(2.dp, p.brand, RoundedCornerShape(12.dp)) else it }
+    Box(Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp).clip(RoundedCornerShape(RafeeqRadius.control)).let { if (selected) it.background(if (dark) p.brand.copy(alpha = 0.15f) else p.mintWash).border(2.dp, p.brand, RoundedCornerShape(RafeeqRadius.control)) else it }
         .clickable(onClick = onClick).padding(4.dp).let { if (locked) it.alpha(0.4f) else it }, contentAlignment = Alignment.Center) { content() }
 }
 
@@ -64,14 +65,14 @@ data class ProfileDraft(val displayName: String, val username: String, val avata
 
 @Composable private fun chip(text: String, sel: Boolean, locked: Boolean = false, color: Color? = null, onClick: () -> Unit) {
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
-    Box(Modifier.clip(RoundedCornerShape(12.dp)).background(if (sel) p.brand else if (dark) p.night else p.paper).heightIn(min = 48.dp).clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 6.dp).let { if (locked) it.alpha(0.4f) else it }) {
+    Box(Modifier.clip(RoundedCornerShape(RafeeqRadius.control)).background(if (sel) p.brand else if (dark) p.night else p.paper).heightIn(min = 48.dp).clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 6.dp).let { if (locked) it.alpha(0.4f) else it }) {
         Text(text, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = if (sel) Color.White else color ?: if (dark) p.subtle else p.muted, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
     }
 }
 
 @Composable private fun input(value: String, onChange: (String) -> Unit, ltr: Boolean = false, placeholder: String = "") {
     val dark = LocalIsDark.current
-    Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(eg.rafeeq.app.ui.theme.rafeeqCard()).border(1.dp, pfLine(), RoundedCornerShape(12.dp)).padding(horizontal = 12.dp, vertical = 10.dp)) {
+    Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(RafeeqRadius.control)).background(eg.rafeeq.app.ui.theme.rafeeqCard()).border(1.dp, pfLine(), RoundedCornerShape(RafeeqRadius.control)).padding(horizontal = 12.dp, vertical = 10.dp)) {
         if (value.isEmpty() && placeholder.isNotEmpty()) Text(placeholder, fontSize = RafeeqType.body, color = pfMuted(), style = TextStyle(textDirection = TextDirection.Ltr))
         BasicTextField(value, onChange, Modifier.fillMaxWidth(), singleLine = true, cursorBrush = SolidColor(LocalRafeeq.current.brand),
             textStyle = TextStyle(fontSize = RafeeqType.body, color = pfInk(), textDirection = if (ltr) TextDirection.Ltr else TextDirection.Content))
@@ -207,11 +208,11 @@ fun EditProfileBody(
                 chip(HomeProfileChrome.tr("الافتراضية"), background.isEmpty()) { background = "" }
                 studioBackgrounds.forEach { a ->
                     val lk = a.proOnly && !isPro
-                    Box(Modifier.clip(RoundedCornerShape(12.dp)).let { if (background == a.id) it.border(2.dp, p.brand, RoundedCornerShape(12.dp)) else it }
+                    Box(Modifier.clip(RoundedCornerShape(RafeeqRadius.control)).let { if (background == a.id) it.border(2.dp, p.brand, RoundedCornerShape(RafeeqRadius.control)) else it }
                         .clickable { if (lk) onOpenPro() else background = a.id }.padding(4.dp).let { if (lk) it.alpha(0.4f) else it }) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             val img = catalog.image(a.id, "background")
-                            Box(Modifier.width(96.dp).height(32.dp).clip(RoundedCornerShape(8.dp)).background(p.paper)) {
+                            Box(Modifier.width(96.dp).height(32.dp).clip(RoundedCornerShape(RafeeqRadius.small)).background(p.paper)) {
                                 if (img != null) androidx.compose.foundation.Image(img, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
                             }
                             studioName(a.name, a.proOnly)
@@ -228,7 +229,7 @@ fun EditProfileBody(
         }
         if (localMsg.isNotEmpty()) Text(localMsg, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = p.danger)
         if (message.isNotEmpty()) Text(message, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = p.brandText)
-        Box(Modifier.fillMaxWidth().heightIn(min = 50.dp).clip(RoundedCornerShape(12.dp)).background(p.brand).let { if (busy) it.alpha(0.6f) else it.clickable { if (name.isBlank()) localMsg = HomeProfileChrome.tr("اكتب الاسم الظاهر الأول.") else { localMsg = ""; onSave(ProfileDraft(name.trim(), user, shownAv, shownFrame, gen, if (isPro) color else "", shownBackground)) } } }.padding(vertical = 12.dp), contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxWidth().heightIn(min = 50.dp).clip(RoundedCornerShape(RafeeqRadius.control)).background(p.brand).let { if (busy) it.alpha(0.6f) else it.clickable { if (name.isBlank()) localMsg = HomeProfileChrome.tr("اكتب الاسم الظاهر الأول.") else { localMsg = ""; onSave(ProfileDraft(name.trim(), user, shownAv, shownFrame, gen, if (isPro) color else "", shownBackground)) } } }.padding(vertical = 12.dp), contentAlignment = Alignment.Center) {
             Text(if (busy) HomeProfileChrome.tr("جاري الحفظ...") else HomeProfileChrome.tr("حفظ"), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = Color.White)
         }
     }

@@ -34,6 +34,7 @@ import eg.rafeeq.app.ui.theme.brandText
 import eg.rafeeq.app.ui.theme.subtleText
 import eg.rafeeq.app.ui.fusion.FusionTokens
 import kotlinx.coroutines.launch
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 /**
  * Port of components/SubscriptionCard.jsx for the Play build only (IS_PLAY_BUILD, HEALTH_FEATURES off): the legacy hides every manual
@@ -181,7 +182,7 @@ fun SubscriptionCard(
                     }
                     Text(ProCopy.dataNote(policy, false), fontSize = RafeeqType.caption, color = ink)
                     }
-                    if (grace) Surface(shape = RoundedCornerShape(8.dp), color = paper) { Text(ProTravelChrome.tr("مهلة التجديد المؤقتة بتنتهي {date}", mapOf("date" to eg.rafeeq.app.assistant.DmyTime.format(renewalGraceExpiresMs))), Modifier.fillMaxWidth().padding(8.dp), fontSize = RafeeqType.caption, color = ink) }
+                    if (grace) Surface(shape = RoundedCornerShape(RafeeqRadius.small), color = paper) { Text(ProTravelChrome.tr("مهلة التجديد المؤقتة بتنتهي {date}", mapOf("date" to eg.rafeeq.app.assistant.DmyTime.format(renewalGraceExpiresMs))), Modifier.fillMaxWidth().padding(8.dp), fontSize = RafeeqType.caption, color = ink) }
                     if (isPro) {
                         Surface(shape = RoundedCornerShape(FusionTokens.ticketRadius), color = paper, border = BorderStroke(1.dp, lineC)) {
                             Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {

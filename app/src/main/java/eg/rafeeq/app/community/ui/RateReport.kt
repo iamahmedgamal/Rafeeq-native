@@ -23,6 +23,7 @@ import eg.rafeeq.app.ui.kit.RfCard
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import kotlinx.coroutines.launch
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 /** Port of RateReport.jsx. onSubmitReport must throw on failure (shows the retry message). Sending happens behind the caller's interface. */
 @Composable fun RateReport(rateUrl: String = "", onRateFallback: (() -> Unit)? = null, onSubmitReport: suspend (ReportDraft.Payload) -> Unit, appVersion: String = "") {
@@ -54,12 +55,12 @@ import kotlinx.coroutines.launch
             if (state == "short") Text(CommunityChrome.tr("اكتب كلمتين على الأقل عشان نفهم المشكلة."), fontSize = RafeeqType.caption, color = if (dark) p.warning else Color(0xFF92400E))
             if (state == "failed") Text(CommunityChrome.tr("البلاغ ما اتبعتش. اتأكد من النت وجرّب تاني، وكلامك لسه موجود."), fontSize = RafeeqType.caption, color = p.danger)
         }
-        if (state == "sent") Text(CommunityChrome.tr("وصلنا بلاغك، شكراً ليك."), Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(if (dark) p.brand.copy(alpha = 0.15f) else p.mintWash.copy(alpha = 0.6f)).padding(10.dp), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = ink)
+        if (state == "sent") Text(CommunityChrome.tr("وصلنا بلاغك، شكراً ليك."), Modifier.fillMaxWidth().clip(RoundedCornerShape(RafeeqRadius.control)).background(if (dark) p.brand.copy(alpha = 0.15f) else p.mintWash.copy(alpha = 0.6f)).padding(10.dp), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = ink)
     }
 }
 
 @Composable private fun Btn(label: String, bg: Color, fg: Color, modifier: Modifier, enabled: Boolean = true, onClick: () -> Unit) {
-    Box(modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(16.dp)).background(bg).clickable(enabled = enabled, onClick = onClick).padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
+    Box(modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(RafeeqRadius.row)).background(bg).clickable(enabled = enabled, onClick = onClick).padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
         Text(label, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = fg)
     }
 }

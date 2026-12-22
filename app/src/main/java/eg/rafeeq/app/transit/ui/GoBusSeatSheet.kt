@@ -67,6 +67,7 @@ import eg.rafeeq.app.ui.theme.failure
 import eg.rafeeq.app.ui.theme.mutedText
 import eg.rafeeq.app.ui.theme.onCardText
 import java.math.BigDecimal
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 /** How many seats one family can take in one go. */
 private const val MAX_SEATS = 6
@@ -444,7 +445,7 @@ private fun SeatSkeleton() {
                 repeat(4) {
                     Box(
                         Modifier.size(44.dp)
-                            .clip(RoundedCornerShape(12.dp))
+                            .clip(RoundedCornerShape(RafeeqRadius.control))
                             .background(p.dividerLine.copy(alpha = 0.35f)),
                     )
                 }

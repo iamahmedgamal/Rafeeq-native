@@ -43,6 +43,7 @@ import androidx.compose.ui.semantics.semantics
 import eg.rafeeq.app.R
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 data class Tab(val id: String, val label: String, @DrawableRes val icon: Int)
 
@@ -146,7 +147,7 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
                         // padding BEFORE clip (21 Dec, Claude pass): with clip first the tint was a rounded
                         // rectangle with its corners cut, not the pill it is meant to be.
                         .padding(horizontal = 2.dp, vertical = 4.dp)
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(RoundedCornerShape(RafeeqRadius.control))
                         .selectable(
                             selected = active,
                             interactionSource = pressedInteraction,

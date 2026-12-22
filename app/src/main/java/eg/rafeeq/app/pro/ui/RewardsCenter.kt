@@ -31,6 +31,7 @@ import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.R
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 /**
  * Port of components/RewardsCenter.jsx: a collapsed section on the profile that shows the signed-in member's
@@ -149,10 +150,10 @@ fun RewardsCenter(
         }
     }
 
-    Surface(modifier.fillMaxWidth(), shape = RoundedCornerShape(16.dp), color = eg.rafeeq.app.ui.theme.rafeeqCard(), border = BorderStroke(1.dp, line)) {
+    Surface(modifier.fillMaxWidth(), shape = RoundedCornerShape(RafeeqRadius.row), color = eg.rafeeq.app.ui.theme.rafeeqCard(), border = BorderStroke(1.dp, line)) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { opened = !opened }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                Box(Modifier.size(36.dp).clip(RoundedCornerShape(12.dp)).background(if (dark) p.brand.copy(alpha = 0.15f) else p.mintWash), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(36.dp).clip(RoundedCornerShape(RafeeqRadius.control)).background(if (dark) p.brand.copy(alpha = 0.15f) else p.mintWash), contentAlignment = Alignment.Center) {
                     Icon(painterResource(R.drawable.lucide_trophy), null, Modifier.size(16.dp), tint = brand)
                 }
                 Text(ProTravelChrome.tr("المكافآت وترتيب المساهمين"), Modifier.weight(1f), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = ink)
@@ -228,7 +229,7 @@ fun RewardsCenter(
                             rows == null && message.isEmpty() -> Text(ProTravelChrome.tr("جاري تحميل الترتيب…"), fontSize = RafeeqType.body, color = muted)
                             rows.isNullOrEmpty() -> if (message.isEmpty()) Text(ProTravelChrome.tr("مفيش مساهمين ظاهرين في الفترة دي."), fontSize = RafeeqType.body, color = muted) else Unit
                             else -> rows.forEachIndexed { i, r ->
-                                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(paper).padding(8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(RafeeqRadius.small)).background(paper).padding(8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                     Text("${i + 1}.", fontSize = RafeeqType.body, color = ink)
                                     Text("@${r.name}", Modifier.weight(1f), fontSize = RafeeqType.body, color = ink, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, style = androidx.compose.ui.text.TextStyle(textDirection = TextDirection.Ltr))
                                     Text("· ${r.xp} XP", fontSize = RafeeqType.body, color = muted, style = androidx.compose.ui.text.TextStyle(textDirection = TextDirection.Ltr))
@@ -238,7 +239,7 @@ fun RewardsCenter(
                     }
                 }
                 confirmRedeem?.let { row ->
-                    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(paper).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(RafeeqRadius.control)).background(paper).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(ProTravelChrome.tr("تأكد استبدال {cost} نقطة بـ«{title}»؟", mapOf("cost" to row.cost, "title" to rewardTitle(row))) + (data?.let { " " + ProTravelChrome.tr("رصيدك بعدها {points} نقطة.", mapOf("points" to it.balance - row.cost)) } ?: ""), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), color = ink)
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Btn(ProTravelChrome.tr("استبدال"), brand, ink, true, enabled = !busy) {
@@ -258,7 +259,7 @@ fun RewardsCenter(
 
 @Composable
 private fun Stat(label: String, value: String, bg: Color, ink: Color, muted: Color, modifier: Modifier = Modifier) {
-    Column(modifier.clip(RoundedCornerShape(12.dp)).background(bg).padding(10.dp)) {
+    Column(modifier.clip(RoundedCornerShape(RafeeqRadius.control)).background(bg).padding(10.dp)) {
         Text(label, fontSize = RafeeqType.caption, color = muted)
         Text(value, Modifier.padding(top = 4.dp), fontSize = RafeeqType.heading, fontWeight = FontWeight.Bold, color = ink)
     }

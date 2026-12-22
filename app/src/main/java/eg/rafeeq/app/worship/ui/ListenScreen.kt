@@ -34,6 +34,7 @@ import eg.rafeeq.app.ui.theme.onCardText
 import eg.rafeeq.app.ui.theme.RafeeqSpacing
 import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.i18n.WorshipChrome
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 /** Playback. The live implementation owns the audio session and the media notification; until it exists nothing plays. */
 interface ListenPlayer {
@@ -287,7 +288,7 @@ fun ListenScreen(services: AppServices, player: ListenPlayer = SilentPlayer, sta
     RfCard {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
             Box(
-                Modifier.size(64.dp).clip(RoundedCornerShape(18.dp))
+                Modifier.size(64.dp).clip(RoundedCornerShape(RafeeqRadius.card))
                     .background(if (LocalIsDark.current) p.brand.copy(alpha = 0.2f) else p.mintWash),
                 contentAlignment = Alignment.Center
             ) {

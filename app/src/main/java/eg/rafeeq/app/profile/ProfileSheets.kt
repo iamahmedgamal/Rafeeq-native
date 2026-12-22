@@ -36,6 +36,7 @@ import eg.rafeeq.trains.SourceEntry
 import eg.rafeeq.trains.TrainsSourcesProvider
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 /* Bodies of the sources, official and privacy sheets (App.jsx 744-765, OfficialSources.jsx). Play variant. */
 
@@ -43,14 +44,14 @@ import java.time.format.DateTimeFormatter
 @Composable private fun link() = if (LocalIsDark.current) LocalRafeeq.current.mint else LocalRafeeq.current.brand
 
 @Composable private fun BackButton(onClose: () -> Unit, modifier: Modifier = Modifier) {
-    Box(modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(LocalRafeeq.current.brand).clickable(onClick = onClose).padding(vertical = 10.dp), contentAlignment = Alignment.Center) {
+    Box(modifier.fillMaxWidth().clip(RoundedCornerShape(RafeeqRadius.control)).background(LocalRafeeq.current.brand).clickable(onClick = onClose).padding(vertical = 10.dp), contentAlignment = Alignment.Center) {
         Text(HomeProfileChrome.tr("رجوع لحسابي"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = Color.White)
     }
 }
 
 @Composable private fun Notice(text: String) {
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
-    Surface(shape = RoundedCornerShape(16.dp), color = if (dark) p.brand.copy(alpha = 0.15f) else p.mintWash.copy(alpha = 0.6f)) {
+    Surface(shape = RoundedCornerShape(RafeeqRadius.row), color = if (dark) p.brand.copy(alpha = 0.15f) else p.mintWash.copy(alpha = 0.6f)) {
         Text(text, Modifier.fillMaxWidth().padding(12.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = if (dark) p.mint else p.nile)
     }
 }
@@ -196,7 +197,7 @@ fun SourcesSheetBody(
             HomeProfileChrome.tr("دليلك، بيانات الأسعار"), "https://getdaleelak.com/ar/api"
         )
         Text(HomeProfileChrome.tr("وقت التحديث هو وقت بيانات المصدر، مش وقت فتحك للتطبيق. السعر للمعلومة فقط، وليس توصية بالشراء أو البيع. اتأكد من البنك أو التاجر قبل أي معاملة."), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = c)
-        Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(LocalRafeeq.current.brand).clickable(onClick = onClose).padding(vertical = 8.dp), contentAlignment = Alignment.Center) { Text(HomeProfileChrome.tr("رجوع لحسابي"), fontSize = RafeeqType.label, color = Color.White) }
+        Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(RafeeqRadius.control)).background(LocalRafeeq.current.brand).clickable(onClick = onClose).padding(vertical = 8.dp), contentAlignment = Alignment.Center) { Text(HomeProfileChrome.tr("رجوع لحسابي"), fontSize = RafeeqType.label, color = Color.White) }
     }
 }
 
@@ -205,7 +206,7 @@ fun OfficialSheetBody(onClose: () -> Unit, openUrl: (String) -> Unit, siteOrigin
     val p = LocalRafeeq.current; val dark = LocalIsDark.current; val c = body(); val link = link()
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Notice(HomeProfileChrome.tr(ProfileStaticCopy.INDEPENDENCE_AR))
-        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(16.dp)).background(if (dark) p.brand else p.nile).clickable { openUrl("$siteOrigin/official-sources-play.html") }.padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(RafeeqRadius.row)).background(if (dark) p.brand else p.nile).clickable { openUrl("$siteOrigin/official-sources-play.html") }.padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Icon(painterResource(R.drawable.lucide_landmark), null, Modifier.size(16.dp), tint = Color.White)
             Text(HomeProfileChrome.tr("جميع المصادر والمراجع المدمجة"), Modifier.weight(1f), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = Color.White)
             Icon(painterResource(R.drawable.lucide_external_link), null, Modifier.size(16.dp), tint = Color.White)
@@ -272,7 +273,7 @@ fun ThemesSheetBody(
                         animationSpec = eg.rafeeq.app.ui.kit.RafeeqMotion.spec(eg.rafeeq.app.ui.kit.RafeeqMotion.FAST),
                         label = "theme-frame-ink",
                     )
-                    Surface(Modifier.weight(1f).clickable { if (locked) { wall = true; onLockedTap() } else onPick(th.id) }, shape = RoundedCornerShape(16.dp), color = Color.Transparent,
+                    Surface(Modifier.weight(1f).clickable { if (locked) { wall = true; onLockedTap() } else onPick(th.id) }, shape = RoundedCornerShape(RafeeqRadius.row), color = Color.Transparent,
                         border = BorderStroke(frameWidth, frameInk)) {
                         Row(Modifier.padding(12.dp).let { if (locked) it.alpha(0.6f) else it }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             Box(Modifier.size(28.dp).clip(androidx.compose.foundation.shape.CircleShape).background(androidx.compose.ui.graphics.Brush.linearGradient(th.preview.map { Color(it) }.let { if (it.size == 1) listOf(it[0], it[0]) else it })))

@@ -69,6 +69,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import eg.rafeeq.app.i18n.WorshipChrome
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 /** The five sub-tabs, in the legacy order (Worship.jsx:1116-1117). */
 private val TABS get() = listOf(
@@ -637,7 +638,7 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
             Row(
                 Modifier.fillMaxWidth()
                     .heightIn(min = 52.dp)
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(RoundedCornerShape(RafeeqRadius.control))
                     .background(if (isNext) p.mintWash.copy(alpha = if (LocalIsDark.current) 0.18f else 0.55f) else Color.Transparent)
                     .padding(horizontal = 8.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -772,7 +773,7 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
             MutedText(WorshipChrome.tr("تذكير يومي اختياري"))
             Box(
                 Modifier.widthIn(min = FusionTokens.minTarget).heightIn(min = FusionTokens.minTarget)
-                    .clip(RoundedCornerShape(10.dp)).border(1.dp, p.line, RoundedCornerShape(10.dp))
+                    .clip(RoundedCornerShape(RafeeqRadius.small)).border(1.dp, p.line, RoundedCornerShape(RafeeqRadius.small))
                     .clickable { pickTime = true }.padding(horizontal = 10.dp, vertical = 6.dp),
                 contentAlignment = Alignment.Center
             ) {
@@ -926,7 +927,7 @@ private fun MonthGrid(log: Map<String, Map<String, Boolean>>, todayKey: String) 
                         else -> onInk()
                     }
                     Box(
-                        Modifier.weight(1f).height(34.dp).clip(RoundedCornerShape(8.dp)).background(color),
+                        Modifier.weight(1f).height(34.dp).clip(RoundedCornerShape(RafeeqRadius.small)).background(color),
                         contentAlignment = Alignment.Center
                     ) {
                         Text("${cell.day}", fontSize = RafeeqType.caption, color = textColor, textAlign = TextAlign.Center)

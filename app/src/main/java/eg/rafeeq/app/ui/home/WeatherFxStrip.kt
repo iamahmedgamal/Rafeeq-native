@@ -25,6 +25,7 @@ import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.RafeeqSpacing
 import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.ui.theme.mutedText
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 data class WeatherNow(val city: String, val tempC: Int, val label: String, val stale: Boolean = false)
 
@@ -52,7 +53,7 @@ fun WeatherFxStrip(weather: WeatherNow?, usdRate: Double?, abroadActive: Boolean
     val rate = dollarLine(fxLabel, usdUpdatedAt, usdLoading)
     val weatherCell: @Composable (Modifier) -> Unit = { cell ->
         if (entry != null && city != null) {
-            Row(cell.heightIn(min = 48.dp).clip(RoundedCornerShape(8.dp)).clickable(onClick = onPlace),
+            Row(cell.heightIn(min = 48.dp).clip(RoundedCornerShape(RafeeqRadius.small)).clickable(onClick = onPlace),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 Icon(painterResource(R.drawable.lucide_cloud_sun), null, tint = p.brandText, modifier = Modifier.size(16.dp))
                 val place = WeatherLatin.display(city, english) { HomeProfileChrome.tr(it) }
@@ -64,7 +65,7 @@ fun WeatherFxStrip(weather: WeatherNow?, usdRate: Double?, abroadActive: Boolean
         }
     }
     val fxCell: @Composable () -> Unit = {
-        Box(Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(8.dp)).clickable(onClick = onFx)
+        Box(Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(RafeeqRadius.small)).clickable(onClick = onFx)
             .padding(horizontal = RafeeqSpacing.xs), contentAlignment = Alignment.Center) {
             Text(rate, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
                 fontWeight = FontWeight.SemiBold, color = if (fxLabel.isNotEmpty()) fxColor else ink.copy(alpha = .80f))

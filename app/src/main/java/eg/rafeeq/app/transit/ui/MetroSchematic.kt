@@ -39,6 +39,7 @@ import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.RafeeqSpacing
 import eg.rafeeq.app.ui.theme.brandText
 import eg.rafeeq.app.ui.theme.mutedText
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 /**
  * The metro as a schematic, not a map (Muse, 20 Dec): one horizontal strip per line, a dot per station, the
@@ -108,7 +109,7 @@ fun MetroSchematic(
                 }
                 Box(
                     Modifier.fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(RoundedCornerShape(RafeeqRadius.control))
                         .background(p.mintWash),
                 ) {
                     // Review, 20 Dec (items 1 and 2): the bar was padded 24dp on each side and sized to the
@@ -121,7 +122,7 @@ fun MetroSchematic(
                             .padding(vertical = RafeeqSpacing.sm)
                             .padding(top = 6.dp)
                             .height(4.dp)
-                            .clip(RoundedCornerShape(2.dp))
+                            .clip(RoundedCornerShape(RafeeqRadius.small))
                             .background(colour),
                     )
                     // A metro line is wider than a 320dp frame by nature; the strip is the content, and

@@ -31,6 +31,7 @@ import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.ui.theme.cardSurface
 import eg.rafeeq.app.ui.theme.mutedText
 import eg.rafeeq.app.ui.theme.onCardText
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 /** First-visit guide state, under the legacy keys `rfq_tut_<tab>`. */
 object TutorialState {
@@ -73,7 +74,7 @@ fun TutorialPanel(t: Tutorial, onDismiss: () -> Unit, modifier: Modifier = Modif
                     }
                 }
             }
-            Box(Modifier.fillMaxWidth().padding(top = 20.dp).clip(RoundedCornerShape(16.dp)).background(p.brand).clickable(onClick = onDismiss).padding(vertical = 14.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.fillMaxWidth().padding(top = 20.dp).clip(RoundedCornerShape(RafeeqRadius.row)).background(p.brand).clickable(onClick = onDismiss).padding(vertical = 14.dp), contentAlignment = Alignment.Center) {
                 Text(ExpensesChrome.tr("فهمت"), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold, color = Color.White)
             }
         }

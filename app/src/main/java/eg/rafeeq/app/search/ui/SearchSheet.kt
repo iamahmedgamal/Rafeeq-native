@@ -53,6 +53,7 @@ import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.ui.theme.brandText
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 /**
  * The home search box, one screen over everything the app holds on the phone: services, metro and train stations,
@@ -168,7 +169,7 @@ private fun SearchRow(hit: SearchItem, ink: Color, sub: Color, onOpen: (String) 
     Column(
         Modifier.fillMaxWidth().heightIn(min = 48.dp)
             .clickable { onClose(); onOpen(hit.target) }
-            .background(Color.Transparent, RoundedCornerShape(12.dp))
+            .background(Color.Transparent, RoundedCornerShape(RafeeqRadius.control))
             .padding(horizontal = 6.dp, vertical = 12.dp)
     ) {
         Text(ProductsSearchAssistantChrome.tr(hit.title), fontSize = RafeeqType.label, fontWeight = FontWeight.SemiBold, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis)

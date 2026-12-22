@@ -42,6 +42,7 @@ import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.ui.theme.brandText
 import eg.rafeeq.app.ui.theme.cardSurface
 import eg.rafeeq.app.ui.theme.mutedText
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 /**
  * «الطوارئ» — the full native emergency screen (Muse, 17 Dec).
@@ -104,7 +105,7 @@ object EmergencyLane : LaneEntry {
             rows.take(3).forEach { row ->
                 Row(
                     Modifier.fillMaxWidth().heightIn(min = 64.dp)
-                        .clip(RoundedCornerShape(20.dp))
+                        .clip(RoundedCornerShape(RafeeqRadius.card))
                         .background(p.emergency)
                         .clickable { dial(row.number) }
                         .semantics {
@@ -141,7 +142,7 @@ object EmergencyLane : LaneEntry {
             rows.drop(3).forEach { row ->
                 Row(
                     Modifier.fillMaxWidth().heightIn(min = 56.dp)
-                        .clip(RoundedCornerShape(16.dp))
+                        .clip(RoundedCornerShape(RafeeqRadius.row))
                         .background(p.cardSurface)
                         .clickable { dial(row.number) }
                         .semantics {
@@ -153,7 +154,7 @@ object EmergencyLane : LaneEntry {
                     horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.md),
                 ) {
                     Box(
-                        Modifier.size(44.dp).clip(RoundedCornerShape(12.dp))
+                        Modifier.size(44.dp).clip(RoundedCornerShape(RafeeqRadius.control))
                             .background(if (dark) p.brand.copy(alpha = .25f) else p.mintWash),
                         contentAlignment = Alignment.Center,
                     ) {

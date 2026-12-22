@@ -54,6 +54,7 @@ import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 /**
  * Renders a [ShareCards.Spec] as the same clean dark card the web draws
@@ -280,7 +281,7 @@ fun ShareResultButton(
         modifier
             .fillMaxWidth()
             .heightIn(min = 48.dp)
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(RafeeqRadius.control))
             // A 10% brand wash on the dark surface measured 1.09:1 against the card - a button nobody can see
             // as a button (review, 20 Dec). actionSoft/actionSoftText is the pair the app already uses for a
             // secondary action (the «الخريطة» button), so the fill comes from the palette, not from a new colour.

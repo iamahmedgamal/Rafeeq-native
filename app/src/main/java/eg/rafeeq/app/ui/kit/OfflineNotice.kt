@@ -19,6 +19,7 @@ import eg.rafeeq.app.R
 import eg.rafeeq.app.core.Connectivity
 import eg.rafeeq.app.i18n.HomeProfileChrome
 import eg.rafeeq.app.ui.theme.LocalIsDark
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 /**
  * The offline banner and its details, legacy components/OfflineModeNotice.jsx. Two lists, both from
@@ -68,7 +69,7 @@ fun OfflineNotice(offline: Boolean, healthFeatures: Boolean = false, startExpand
     var open by remember { mutableStateOf(startExpanded) }
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(
-            Modifier.fillMaxWidth().background(amberBg, RoundedCornerShape(16.dp)).padding(horizontal = 14.dp, vertical = 10.dp),
+            Modifier.fillMaxWidth().background(amberBg, RoundedCornerShape(RafeeqRadius.row)).padding(horizontal = 14.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             Icon(painterResource(R.drawable.lucide_wifi_off), null, tint = amberInk, modifier = Modifier.size(16.dp))
@@ -90,7 +91,7 @@ fun OfflineNotice(offline: Boolean, healthFeatures: Boolean = false, startExpand
         }
         if (open) {
             Column(
-                Modifier.fillMaxWidth().background(amberBg.copy(alpha = 0.6f), RoundedCornerShape(16.dp))
+                Modifier.fillMaxWidth().background(amberBg.copy(alpha = 0.6f), RoundedCornerShape(RafeeqRadius.row))
                     .padding(12.dp)
             ) {
                 Text(HomeProfileChrome.tr(OfflineCopy.worksTitle), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.offlineInk)

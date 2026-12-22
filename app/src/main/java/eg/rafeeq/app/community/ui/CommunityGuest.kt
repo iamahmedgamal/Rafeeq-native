@@ -36,6 +36,7 @@ import eg.rafeeq.app.ui.theme.selectedText
 import eg.rafeeq.app.ui.theme.selectedFill
 import eg.rafeeq.app.ui.theme.onCardText
 import eg.rafeeq.app.ui.theme.mutedText
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 /**
  * The community's guest state (Muse, 2026-12-19): a community mark rather than an inbox, one sentence and its
@@ -57,7 +58,7 @@ fun CommunityGuest(signInBusy: Boolean, onSignIn: () -> Unit) {
     ) {
         Surface(
             Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(18.dp),
+            shape = RoundedCornerShape(RafeeqRadius.card),
             color = rafeeqCard(),
             border = BorderStroke(1.dp, if (dark) p.nightLine else p.line),
         ) {

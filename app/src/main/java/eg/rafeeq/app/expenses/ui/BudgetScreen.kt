@@ -37,6 +37,7 @@ import eg.rafeeq.app.ui.theme.brandText
 import eg.rafeeq.app.ui.theme.onCardText
 import eg.rafeeq.app.ui.theme.RafeeqSpacing
 import eg.rafeeq.app.ui.theme.RafeeqType
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 /** Legacy storage keys, all from BudgetPanel.jsx. */
 private const val LIMIT_KEY = "rfq_monthly_budget_limit"
@@ -272,7 +273,7 @@ fun BudgetPanel(
         if (pct != null) {
             Spacer(Modifier.height(RafeeqSpacing.sm))
             Box(
-                Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp))
+                Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(RafeeqRadius.small))
                     .semantics { contentDescription = ExpensesChrome.tr("المصروف من الميزانية") }
                     .background(if (dark) p.nightLine else p.line)
             ) {

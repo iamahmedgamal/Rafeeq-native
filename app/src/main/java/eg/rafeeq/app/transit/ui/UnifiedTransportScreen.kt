@@ -106,6 +106,7 @@ import java.time.LocalDateTime
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
 import java.util.Locale
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 private fun unifiedTr(ar: String): String =
     TransitServicesChrome.tr(ar)
@@ -1559,7 +1560,7 @@ private fun UnifiedSeatLabel(
         is UnifiedSeats.Count -> {
             Box(
                 modifier = Modifier
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(RoundedCornerShape(RafeeqRadius.control))
                     .background(p.actionSoft)
                     .padding(
                         horizontal = RafeeqSpacing.md,
@@ -1677,7 +1678,7 @@ private fun UnifiedNoticePill(
 
     Box(
         modifier = Modifier
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(RafeeqRadius.control))
             .background(p.goldSurface)
             .padding(
                 horizontal = RafeeqSpacing.md,
