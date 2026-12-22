@@ -10,6 +10,14 @@ on:
       app_sha:
         description: "App hash the shot belongs to (stamped on the artifact name)"
         required: true
+      test_filter:
+        description: "Test class filter for the record run"
+        type: string
+        default: "*ProfileShotTest*"
+      artifact_glob:
+        description: "Snapshot glob to upload, relative to app/src/test/snapshots/images"
+        type: string
+        default: "*pf_header_studio_*.png"
 
 jobs:
   shot:
@@ -31,12 +39,12 @@ jobs:
       # record, not verify: a missing golden is recorded, not compared, so no earlier golden has to exist.
       # Only this one class runs; the rest of the shot set stays out of the run.
       - name: record the header shot
-        run: gradle :app:recordPaparazziWebsiteDebug -Ppaparazzi=true --tests '*ProfileShotTest*' --stacktrace
+        run: gradle :app:recordPaparazziWebsiteDebug -Ppaparazzi=true --tests '${{ inputs.test_filter }}' --stacktrace
 
       # Paparazzi names a golden <package>_<Class>_<snapshot>.png, so the glob carries the class name.
       - name: upload the shot
         uses: actions/upload-artifact@v4
         with:
           name: avatar-header-shot-${{ inputs.app_sha }}
-          path: app/src/test/snapshots/images/*pf_header_studio_*.png
+          path: app/src/test/snapshots/images/${{ inputs.artifact_glob }}
           if-no-files-found: error
