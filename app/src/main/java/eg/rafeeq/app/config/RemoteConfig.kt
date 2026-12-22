@@ -127,7 +127,10 @@ fun remoteConfig(raw: JSONObject?): RemoteConfig? {
                 enabled = enabled || id in REMOTE_ALWAYS_ENABLED,
                 state = if (id in REMOTE_ALWAYS_ENABLED) "active" else state,
                 maintenance = row.boundedText("maintenance", 180),
-                title = row.boundedText("title", 65),
+                // A retired name must not come back through a section title (review, 8.2): labels() blocked it
+                // for cards and the dashboard title path did not, so an old publish like «ورقك ومصالحك» returned
+                // as a Home tile name.
+                title = row.boundedText("title", 65).takeUnless { it.isBannedLabel() } ?: "",
             )
         }
     }
