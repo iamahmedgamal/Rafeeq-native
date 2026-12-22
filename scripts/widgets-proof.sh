@@ -3137,7 +3137,9 @@ else
   shot 97-voice-permission || log "voice: لقطة 97 ماخدتش"
   log "97: الشجرة بعد الضغط: $(texts | cut -c1-200)"
   # لو الحوار ظهر، بنرفضه؛ ولو ماظهرش، الرفض اللي فوق كفاية والمكالمة بترجّع Denied
-  tap "Don't allow" "Deny" "رفض" "مش دلوقتي" >/dev/null 2>&1 || true
+  # حوار النظام بيطلع بالإنجليزي وبحروف كبيرة وأبوستروفى منحنية: «DON’T ALLOW» (رن 51056272742 ساب الحوار
+  # مفتوح لأنه كان بيدوّر على "Don't allow" بالشكل العادي، فالتطبيق ماوصلوش رفض أصلًا).
+  tap "DON’T ALLOW" "DON'T ALLOW" "Don’t allow" "Don't allow" "Deny" "رفض" "مش دلوقتي" >/dev/null 2>&1 || true
   # الرسالة مش بتيجي في نفس الثانية: مستمع الصوت بيرجع بعد ما النظام يقفل الطلب. بنستنى لحد دقيقة
   # ونطبع اللي على الشاشة في كل محاولة بدل ما نحكم من دامب واحد.
   found=0
@@ -3145,7 +3147,7 @@ else
     dump
     if grep -qF 'الإذن مرفوض' /tmp/ui.xml; then found=1; break; fi
     # حوار النظام ممكن يظهر متأخر؛ بنرفضه في كل محاولة
-    tap "Don't allow" "Deny" "رفض" "مش دلوقتي" >/dev/null 2>&1 || true
+    tap "DON’T ALLOW" "DON'T ALLOW" "Don’t allow" "Don't allow" "Deny" "رفض" "مش دلوقتي" >/dev/null 2>&1 || true
     sleep 3
   done
   if [ "$found" = 1 ]; then
@@ -3242,17 +3244,10 @@ for route in 1 2; do
   tapfirst '^قطار العاصمة$' >/dev/null 2>&1 || tap "قطار العاصمة" >/dev/null 2>&1 || true
   sleep 4; clear_overlays || true; dump
   log "picker: محاولة $route بعد «قطار العاصمة»: $(texts | cut -c1-200)"
-  if grep -qF 'بدّل المحطتين' /tmp/ui.xml; then
-    adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 3; clear_overlays || true; dump
-    log "picker: كنا على اختيار المحطات، رجعنا: $(texts | cut -c1-160)"
-  elif grep -qE 'حاسبة رحلات' /tmp/ui.xml; then
-    tap "حاسبة رحلات قطار العاصمة (LRT)" "حاسبة رحلات" >/dev/null 2>&1 || true
-    sleep 4; clear_overlays || true; dump
-    log "picker: دخلنا الحاسبة: $(texts | cut -c1-160)"
-    if grep -qF 'بدّل المحطتين' /tmp/ui.xml; then
-      adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 3; clear_overlays || true; dump
-    fi
-  fi
+  # نفس مسار day_phase: بعد «قطار العاصمة» بتيجي BACK واحدة قبل البحث عن الحقل. المحاولات اللي فاتت كانت
+  # بتدوس على عنوان «حاسبة رحلات» وتفضل على نفس الشاشة من غير الـBACK، فالحقل ما ظهرش (رن 51057151122).
+  adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2; clear_overlays || true; dump
+  log "picker: محاولة $route بعد BACK: $(texts | cut -c1-200)"
   if find_date_field; then reached=1; break; fi
   log "picker: محاولة $route مالقيتش الحقل — الشاشة: $(texts | cut -c1-200)"
 done
