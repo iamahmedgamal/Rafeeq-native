@@ -65,16 +65,10 @@ fun DailyCardTile(card: DailyCard, onClick: (() -> Unit)? = null, onShare: (() -
                 fontWeight = FontWeight.Bold, color = p.calmCardAccent,
                 modifier = Modifier.weight(1f),
             )
-            // The logo lives up here, not in the footer: beside the
-            // attribution it squeezed the source line until it wrapped with
-            // a lone word on the second line. The ayah card (kind devotional)
-            // carries no logo (P3 item 5, 22 Dec); dua and advice keep it.
-            if (card.kind != "devotional") {
-                Image(
-                    painterResource(R.drawable.ic_rafeeq_logo), null,
-                    modifier = Modifier.size(24.dp).clip(RoundedCornerShape(RafeeqRadius.small)),
-                )
-            }
+            // No logo on the card at all (main + Muse's shared list, 22 Dec): the ayah card lost it first, and the
+            // advice card kept one that read as a second brand mark next to the header's. The card is already inside
+            // رفيق and its attribution says so; a mark in the corner adds a second voice to a card that is meant to
+            // be the text, not the app.
         }
         Spacer(Modifier.height(4.dp))
         // Full text, never truncated: a dua cut at 3 lines with an ellipsis is a
