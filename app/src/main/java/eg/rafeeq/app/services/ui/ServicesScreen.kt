@@ -353,7 +353,12 @@ internal fun ServiceListCard(service: GovernmentService, reminder: (@Composable 
 }
 
 @Composable
-@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@OptIn(
+    androidx.compose.foundation.layout.ExperimentalLayoutApi::class,
+    // The dated reminder's DatePickerDialog is Material3 experimental API (fbd26020). Compiling without this opt-in
+    // is a hard error, not a warning, which is why the first green run after that commit never happened.
+    androidx.compose.material3.ExperimentalMaterial3Api::class,
+)
 private fun ServiceDetail(service: GovernmentService, services: AppServices, nav: Nav) {
     val p = LocalRafeeq.current
     val context2 = androidx.compose.ui.platform.LocalContext.current
