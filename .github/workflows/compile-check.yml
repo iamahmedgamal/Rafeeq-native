@@ -39,6 +39,10 @@ jobs:
           # row with "missing from the repo" while GET /repos/.../actions/secrets showed GOOGLE_SERVICES_JSON present
           # at repo level (updated 15 Dec) and the repo has no environments at all - so "missing" was the one thing
           # that could not have been true, and the message sent everyone looking in the wrong place.
+          # The length, never the value (main, 22 Dec): 0 means the secret really arrives empty, and anything
+          # above 0 means it arrived and something else failed - which is the difference between a broken secret
+          # and a broken step, and the one number that tells them apart.
+          echo "secret length: ${#GOOGLE_SERVICES_JSON}"
           if [ -z "${GOOGLE_SERVICES_JSON:-}" ]; then
             echo "::error::GOOGLE_SERVICES_JSON resolved EMPTY for this run: event=$GITHUB_EVENT_NAME ref=$GITHUB_REF sha=$GITHUB_SHA workflow=$GITHUB_WORKFLOW. The secret exists at repo level, and repo secrets are readable on push and workflow_dispatch in this repository, so an empty value here means the secret's stored value is blank or GitHub did not deliver it to this job - not that it is absent."
             echo "secrets present in this job: $(env | grep -c '^GOOGLE_' || true) GOOGLE_* variable(s)"
