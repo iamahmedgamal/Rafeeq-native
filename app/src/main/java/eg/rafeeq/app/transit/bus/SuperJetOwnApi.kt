@@ -348,24 +348,35 @@ class SuperJetSeatCache(
     private data class Entry(val trips: List<BusTrip>, val fetchedAt: Instant)
 
     private val entries = HashMap<String, Entry>()
-    private var lastRequestAt: Instant? = null
-    private var inFlight = false
+    // One lock around the whole check-and-fetch (review, 22 Dec): HashMap, the host clock and the single-flight flag
+    // were read and written from whichever coroutine called board(), so two searches at once could both fetch and
+    // race the map. The mutex is coroutine-aware, so the wait below does not hold a thread.
+    private val lock = kotlinx.coroutines.sync.Mutex()
+    private var lastHostRequestAt: Instant? = null
 
     suspend fun board(fromStationId: String, toStationId: String, date: LocalDate): CachedSeatBoard {
         val key = "$fromStationId>$toStationId@$date"
+        // Fast path without the lock: a live entry is read-only.
+        entries[key]?.let { e ->
+            val age = now().toEpochMilli() - e.fetchedAt.toEpochMilli()
+            if (age in 0..LIVE_WINDOW_MS) return CachedSeatBoard(e.trips, e.fetchedAt, SeatFreshness.LIVE)
+        }
+        return lock.withLock {
+        val t0 = now()
         val cached = entries[key]
+        if (cached != null) {
+            val age = t0.toEpochMilli() - cached.fetchedAt.toEpochMilli()
+            if (age in 0..LIVE_WINDOW_MS) return@withLock CachedSeatBoard(cached.trips, cached.fetchedAt, SeatFreshness.LIVE)
+        }
+        // Politeness is a WAIT, not a refusal (review, 22 Dec): the 5s interval used to answer UNAVAILABLE for a
+        // different pair asked inside it, which the screen showed as "seats not available" while the API was fine.
+        val lastHost = lastHostRequestAt
+        if (lastHost != null) {
+            val waitMs = MIN_INTERVAL_MS - (now().toEpochMilli() - lastHost.toEpochMilli())
+            if (waitMs > 0) kotlinx.coroutines.delay(waitMs)
+        }
         val t = now()
-        if (cached != null && t.toEpochMilli() - cached.fetchedAt.toEpochMilli() <= LIVE_WINDOW_MS) {
-            return CachedSeatBoard(cached.trips, cached.fetchedAt, SeatFreshness.LIVE)
-        }
-        val last = lastRequestAt
-        val tooSoon = last != null && t.toEpochMilli() - last.toEpochMilli() < MIN_INTERVAL_MS
-        if (inFlight || tooSoon) {
-            return cached?.let { CachedSeatBoard(it.trips, it.fetchedAt, SeatFreshness.STALE) }
-                ?: CachedSeatBoard(emptyList(), t, SeatFreshness.UNAVAILABLE)
-        }
-        inFlight = true
-        lastRequestAt = t
+        lastHostRequestAt = t
         val fresh = try {
             fetch(fromStationId, toStationId, date)
         } catch (e: kotlinx.coroutines.CancellationException) {
@@ -374,8 +385,6 @@ class SuperJetSeatCache(
             throw e
         } catch (e: Exception) {
             null
-        } finally {
-            inFlight = false
         }
         return when {
             fresh == null ->
@@ -390,6 +399,7 @@ class SuperJetSeatCache(
                 entries[key] = Entry(fresh, t)
                 CachedSeatBoard(fresh, t, SeatFreshness.LIVE)
             }
+        }
         }
     }
 
