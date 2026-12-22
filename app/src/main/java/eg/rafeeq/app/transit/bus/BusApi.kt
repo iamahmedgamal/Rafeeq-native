@@ -282,7 +282,7 @@ class BusApi(
             operator = operator,
             map = BusSeatMap(
                 seats = counts.seats, total = counts.total, free = counts.free,
-                taken = counts.taken, unknown = counts.unknown,
+                taken = counts.taken, offline = counts.offline, unknown = counts.unknown,
                 readAtMillis = readAt.toEpochMilli(), sourceUrl = url,
             ),
             readAt = readAt, sourceUrl = url,

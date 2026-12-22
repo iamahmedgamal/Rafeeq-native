@@ -157,24 +157,85 @@ data class BusTrip(
     }
 }
 
-/** One seat on a GoBus seat map. `taken`: true = booked, false = free, null = unknown (never counted as free). */
+/**
+ * A seat's state, as the operator's own answer supports it.
+ *
+ * GoBus publishes no legend for its `Status` field, so the reservation id decides first: a seat that carries a
+ * reservation id is taken whatever its status says. With no reservation, `Status 0` is free to book online and
+ * `Status 3` is free but not sold online. Everything else is unknown, and an unknown seat is never counted as
+ * free and never selectable.
+ *
+ * Measured on 45 live trips (8 routes, two dates, 22 Dec): `Status 2` always carried a reservation id (305 seats),
+ * `Status 1` appeared on two seats and both carried one, and `Status 3` came both ways — 16 seats with no
+ * reservation on one trip, and reserved seats on another. That is why the state is read from `ResID`, not `Status`.
+ */
+enum class BusSeatState {
+    /** Free and sold online: selectable. */
+    FREE,
+    /** A reservation id is on it: not selectable. */
+    TAKEN,
+    /** Free but the operator does not sell it online: shown, not selectable. */
+    OFFLINE,
+    /** A status this build has no evidence for: shown as «مش معروض», never counted, never selectable. */
+    UNKNOWN,
+}
+
+/**
+ * One seat on a GoBus seat map, drawn where the operator draws it.
+ *
+ * [posX]/[posY] are the operator's own drawing coordinates — the map is drawn from them, never from a grid, because
+ * the buses differ (2+1, 2+2, a toilet/door/TV block in the middle leaves a hole) and a grid would put seats where
+ * the bus has none.
+ */
 data class BusSeat(
     val no: Int,
     val row: Int?,
     val col: Int?,
     val priceEgp: Double?,
-    val taken: Boolean?,
-)
+    val state: BusSeatState,
+    val posX: Int? = null,
+    val posY: Int? = null,
+    val status: Int? = null,
+) {
+    /** Only a free, online seat can be chosen. */
+    val selectable: Boolean get() = state == BusSeatState.FREE
+}
 
 data class BusSeatMap(
     val seats: List<BusSeat>,
     val total: Int,
+    /** Free and sold online. */
     val free: Int,
     val taken: Int,
+    /** Free but not sold online. */
+    val offline: Int,
     val unknown: Int,
     val readAtMillis: Long,
     val sourceUrl: String,
-)
+) {
+    /** Free in the operator's own sense: bookable online plus the ones it does not list online. */
+    val available: Int get() = free + offline
+
+    val minX: Int? get() = seats.mapNotNull { it.posX }.minOrNull()
+    val maxX: Int? get() = seats.mapNotNull { it.posX }.maxOrNull()
+    val minY: Int? get() = seats.mapNotNull { it.posY }.minOrNull()
+    val maxY: Int? get() = seats.mapNotNull { it.posY }.maxOrNull()
+
+    /** True when the operator's answer carries the coordinates the map needs. Without them there is no map. */
+    val drawable: Boolean
+        get() = (minX ?: 0) < (maxX ?: 0) && (minY ?: 0) <= (maxY ?: 0)
+}
+
+/**
+ * The number to print above the grid: the operator's own [remainChairs], and only while the grid agrees with it.
+ *
+ * No count rule reproduces `RemainChairs` on every trip — measured on 45 live trips, the best one (free plus
+ * offline, without the driver row) still disagreed on 4, one of them by four seats. So the grid is the fact and the
+ * number is an extra: it appears only when the two agree, and otherwise there is no number at all rather than a
+ * number the screen invented (main, 22 Dec).
+ */
+fun honestSeatCount(remainChairs: Int?, map: BusSeatMap?): Int? =
+    if (map != null && remainChairs != null && remainChairs >= 0 && remainChairs == map.available) remainChairs else null
 
 /** Availability of one bus trip — the same three states as trains, and the same rule: missing ≠ sold out. */
 fun BusTrip.availability(): BusAvailability = when {

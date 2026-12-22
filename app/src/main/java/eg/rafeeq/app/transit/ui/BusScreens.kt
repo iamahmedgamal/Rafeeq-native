@@ -943,6 +943,8 @@ private fun LiveBusTripCard(trip: BusTrip, bookUrl: String, companyNameAr: Strin
     val seatMaps by vm.seatMaps.collectAsState()
     val seatBusy by vm.seatMapBusy.collectAsState()
     var seatsOpen by rememberSaveable(trip.id) { mutableStateOf(false) }
+    /** A seat that changed between opening the map and confirming it; null when nothing is wrong. */
+    var seatNotice by remember(trip.id) { mutableStateOf<String?>(null) }
     val isSnapshot = trip.originKind == BusTripOrigin.SNAPSHOT
     FusionPanel {
         Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
@@ -1063,66 +1065,46 @@ private fun LiveBusTripCard(trip: BusTrip, bookUrl: String, companyNameAr: Strin
                     )
                 }
             }
+            // The map is its own sheet now (main, 22 Dec): the card keeps the trip, the sheet keeps the coach.
+            // Confirming reads the map again before the handoff, so the seat named on the way to GoBus is a seat
+            // that was still free a moment ago; a seat taken in the meantime says so instead of opening a booking
+            // for it.
             if (seatsOpen) {
-                when {
-                    seatBusy.contains(trip.id) -> BusMuted(TransitServicesChrome.tr("جارٍ قراءة خريطة المقاعد…"))
-                    else -> when (val map = seatMaps[trip.id]) {
-                        null -> BusMuted(TransitServicesChrome.tr("اضغط تاني لو الخريطة ما ظهرتش."))
-                        is BusSeatMapResult.Failed -> {
-                            Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
-                                BusMuted(TransitServicesChrome.tr("خريطة المقاعد ما اتقرتش — جرّب تاني."))
-                                RfButtonSecondary(
-                                    text = TransitServicesChrome.tr("جرّب تاني"),
-                                    onClick = { vm.loadSeatMap(trip) },
+                GoBusSeatSheet(
+                    trip = trip,
+                    companyNameAr = companyNameAr,
+                    map = (seatMaps[trip.id] as? BusSeatMapResult.Ok)?.map,
+                    busy = seatBusy.contains(trip.id),
+                    failed = seatMaps[trip.id] is BusSeatMapResult.Failed,
+                    notice = seatNotice,
+                    onRetry = {
+                        seatNotice = null
+                        vm.loadSeatMap(trip)
+                    },
+                    onConfirm = { seat ->
+                        seatNotice = null
+                        vm.reloadSeatMapThen(trip) { answer ->
+                            val fresh = (answer as? BusSeatMapResult.Ok)?.map?.seats?.firstOrNull { it.no == seat.no }
+                            when {
+                                fresh == null -> seatNotice = TransitServicesChrome.tr("مش قادر أتأكد من الكرسي دلوقتي — جرّب تاني.")
+                                fresh.selectable -> {
+                                    seatsOpen = false
+                                    runCatching { uri.openUri(bookUrl) }
+                                }
+                                else -> seatNotice = TransitServicesChrome.tr(
+                                    "الكرسي {n} اتاخد وإحنا فاتحين — الشبكة اتحدّثت، اختار غيره.",
+                                    mapOf("n" to seat.no),
                                 )
                             }
                         }
-                        is BusSeatMapResult.Ok -> BusSeatMapView(map.map)
-                    }
-                }
+                    },
+                    onDismiss = {
+                        seatsOpen = false
+                        seatNotice = null
+                    },
+                )
             }
         }
     }
 }
 
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun BusSeatMapView(map: BusSeatMap) {
-    val p = LocalRafeeq.current
-    Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
-        BusMuted(
-            TransitServicesChrome.tr("فاضي: {free} من {total} مقعد", mapOf("free" to (map.free), "total" to (map.total))) +
-                (if (map.unknown > 0) TransitServicesChrome.tr(" · {unknown} يتأكد وقت الحجز", mapOf("unknown" to (map.unknown))) else ""),
-        )
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs),
-            verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs),
-        ) {
-            map.seats
-                .sortedWith(compareBy({ it.row ?: Int.MAX_VALUE }, { it.col ?: Int.MAX_VALUE }, { it.no }))
-                .forEach { seat ->
-                    val (bg, fg) = when (seat.taken) {
-                        false -> p.actionSoft to p.actionSoftText
-                        true -> p.actionSoft.copy(alpha = 0.4f) to p.mutedText
-                        null -> p.goldSurface to p.goldText
-                    }
-                    Box(
-                        Modifier.size(30.dp).clip(RoundedCornerShape(8.dp)).background(bg)
-                            .semantics { contentDescription = TransitServicesChrome.tr(
-                                when (seat.taken) {
-                                    false -> "مقعد {n} فاضي"; true -> "مقعد {n} محجوز"; null -> "مقعد {n} — الشركة مش ناشرة حالة الحجز"
-                                }, mapOf("n" to seat.no)) },
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text(
-                            seat.no.toString(),
-                            fontSize = RafeeqType.caption,
-                            fontWeight = if (seat.taken == false) FontWeight.Bold else FontWeight.Normal,
-                            color = fg,
-                        )
-                    }
-                }
-        }
-        BusMuted(TransitServicesChrome.tr("المقاعد دي لحظة القراءة بس — ممكن تتغير. الأخضر فاضي، والرمادي محجوز، والذهبي يتأكد وقت الحجز."))
-    }
-}

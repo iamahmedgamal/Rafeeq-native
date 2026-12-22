@@ -269,15 +269,14 @@ object BusNormalizers {
     }
 
     /**
-     * GoBus's seat map for one trip: a row per seat with a number, a grid
-     * position and a price. The operator publishes no legend for its
-     * Status field, so a seat is called taken only when the answer
-     * carries a reservation id for it, free only when it carries none
-     * and the status is zero, and unknown otherwise. An unknown seat is
-     * never counted as free, and a missing seat list is a failure rather
-     * than an empty bus. Seat numbering starts at 1, and GoBus also sends
-     * a row 0 at grid 0/0: that row is the driver's seat, and counting it
-     * would overstate the bus by one.
+     * GoBus's seat map for one trip: a row per seat with a number, the operator's own drawing coordinates, a price
+     * and a reservation id. The operator publishes no legend for its Status field, so the state is read from the
+     * reservation id first — a seat carrying one is taken whatever its status says — then from the status: 0 is free
+     * and sold online, 3 is free but not sold online, anything else is unknown (see [BusSeatState]).
+     *
+     * An unknown seat is never counted as free, and a missing seat list is a failure rather than an empty bus. Seat
+     * numbering starts at 1, and GoBus also sends a row 0 at grid 0/-1: that row is the front of the bus, not a seat
+     * for sale, and counting it would overstate the bus by one.
      */
     fun normalizeGoBusSeats(payload: Any?): GoBusSeatCounts? {
         val rows = asList(payload) ?: return null
@@ -289,19 +288,34 @@ object BusNormalizers {
             if (seatNo < 1) continue
             val reservation = safeInt(row["ResID"]) ?: 0
             val status = safeInt(row["Status"])
-            val taken = if (reservation > 0) true else if (status == 0) false else null
+            val state = when {
+                reservation > 0 -> BusSeatState.TAKEN
+                status == 0 -> BusSeatState.FREE
+                status == 3 -> BusSeatState.OFFLINE
+                else -> BusSeatState.UNKNOWN
+            }
             seats += BusSeat(
                 no = seatNo,
                 row = safeInt(row["row"]),
                 col = safeInt(row["col"]),
                 priceEgp = positiveEgp(row["SeatPrice"]),
-                taken = taken,
+                state = state,
+                posX = safeInt(row["PosX"]),
+                posY = safeInt(row["PosY"]),
+                status = status,
             )
         }
         if (seats.isEmpty()) return null
-        val countOf = { state: Boolean? -> seats.count { it.taken == state } }
+        val countOf = { state: BusSeatState -> seats.count { it.state == state } }
         // Pure counts only: the read time + source URL are attached by BusApi.readBusSeats, never invented here.
-        return GoBusSeatCounts(seats = seats, total = seats.size, free = countOf(false), taken = countOf(true), unknown = countOf(null))
+        return GoBusSeatCounts(
+            seats = seats,
+            total = seats.size,
+            free = countOf(BusSeatState.FREE),
+            taken = countOf(BusSeatState.TAKEN),
+            offline = countOf(BusSeatState.OFFLINE),
+            unknown = countOf(BusSeatState.UNKNOWN),
+        )
     }
 }
 
@@ -311,5 +325,6 @@ data class GoBusSeatCounts(
     val total: Int,
     val free: Int,
     val taken: Int,
+    val offline: Int,
     val unknown: Int,
 )
