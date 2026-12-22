@@ -3475,6 +3475,22 @@ bottom_phase() {
   restart_home; sleep 5
   navtab paper || true; sleep 3; clear_overlays || true; sleep 2; scroll_to_end 10
   sleep 2; raw_shot 99-button-two-lines
+  # ٦) نفس نهاية الشاشات التلاتة عند ١٫٣× (main, 22 Dec: الإثبات لازم عند ١× و١٫٣×).
+  restart_home; sleep 4; clear_overlays || true; sleep 2; scroll_to_end 16; sleep 2
+  raw_shot 95b-home-end-13
+  navtab paper || true; sleep 3; clear_overlays || true; sleep 2; scroll_to_end 14; sleep 2
+  raw_shot 96b-papers-end-13
+  navtab transit || true; sleep 3; clear_overlays || true; sleep 2; scroll_to_end 14; sleep 2
+  raw_shot 97b-transit-end-13
+  # ٧) «تلقائي» في المواصلات عند ١٫٣×: النص اللي main شافه بيتقص، واللقطة هي اللي تقرر.
+  chip_tap 'تلقائي|Auto' >/dev/null 2>&1 || true
+  sleep 3; dump
+  raw_shot 100-transit-auto-13
+  # ٨) هيدر المساعد عند ١٫٣×.
+  restart_home; sleep 4; clear_overlays || true; sleep 2
+  fabcheck 'اسأل رفيق' >/dev/null 2>&1 || true
+  sleep 4; dump
+  raw_shot 101-assistant-header-13
   adb shell settings put system font_scale 1.0 >/dev/null 2>&1
   log "bottom_phase: done"
 }
