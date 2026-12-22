@@ -158,7 +158,15 @@ fun AskFab(scrollPx: Int, onClick: () -> Unit = {}, forceVisible: Boolean? = nul
         // and the gap over the tab bar live in EdgeClearance, unit-tested.
         Box(
             Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.navigationBars)
-                .padding(bottom = eg.rafeeq.app.ui.EdgeClearance.FAB_BOTTOM_OFFSET_DP.dp, end = 16.dp),
+                // The pill stands IN the band the shell reserves above the tab bar, not above it: 72 - 62 = 10dp of
+                // bottom padding puts its 48dp touch target inside the 62dp band (7dp clear at each end), so it can
+                // never sit on a card again — it used to float 72dp above the content, which is where the
+                // «مصروفات» card's own line was (Ahmed, 22 Dec: 60-home light, 71-night-home dark).
+                .padding(
+                    bottom = (eg.rafeeq.app.ui.EdgeClearance.FAB_BOTTOM_OFFSET_DP -
+                        eg.rafeeq.app.ui.EdgeClearance.FAB_BAND_DP).dp,
+                    end = 16.dp,
+                ),
             contentAlignment = Alignment.BottomEnd,
         ) {
             // 48dp touch target; the 44dp visual circle is centred in it.

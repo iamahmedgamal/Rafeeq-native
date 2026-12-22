@@ -54,18 +54,19 @@ object EdgeClearance {
     /**
      * Whether a screen reserves [FAB_BAND_DP] at all (Ahmed, 22 Dec: a strip under the content).
      *
-     * The reservation exists for exactly one reason — the floating «اسأل رفيق» pill must not sit over the last
-     * row of a scroller — so it belongs exactly where that pill is composed, no more: home draws its own pill
-     * inside its own scroll, the permissions intro has none, the Mushaf reader is a full-screen page the pill
-     * must not shrink, a dashboard-disabled «ask» section has nothing to float, and the first-visit guide
-     * covers the pill while it is open. Everywhere else the band is reserved.
+     * The reservation exists for exactly one reason — the floating «اسأل رفيق» pill must not sit over content — so
+     * it belongs exactly where that pill is drawn: home draws its own pill and reserves the same band, the
+     * permissions intro has none, the Mushaf reader is a full-screen page the pill must not shrink, a
+     * dashboard-disabled «ask» section has nothing to float, and the first-visit guide covers the pill while it is
+     * open. The band is also what the pill stands in (see AskFab): with the band reserved, the pill sits between the
+     * content and the tab bar instead of on top of a card (Ahmed, 22 Dec, 60-home and 71-night-home).
      */
     fun fabBandReserved(
         tab: String,
         mushafReaderOpen: Boolean,
         askEnabled: Boolean,
         tutorialOpen: Boolean,
-    ): Boolean = tab != "perms" && tab != "home" && !mushafReaderOpen && askEnabled && !tutorialOpen
+    ): Boolean = tab != "perms" && !mushafReaderOpen && askEnabled && !tutorialOpen
 
     /** Absolute FAB bottom edge distance from the physical screen bottom. */
     fun fabBottomDp(navBarInsetDp: Float): Float =

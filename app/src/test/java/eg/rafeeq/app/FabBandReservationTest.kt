@@ -37,8 +37,13 @@ class FabBandReservationTest {
         assertTrue(EdgeClearance.fabBandReserved("worship", mushafReaderOpen = false, askEnabled = true, tutorialOpen = false))
     }
 
-    @Test fun homeKeepsItsOwnPillSoTheShellReservesNothing() {
-        assertFalse(EdgeClearance.fabBandReserved("home", mushafReaderOpen = false, askEnabled = true, tutorialOpen = false))
+    /**
+     * Home reserves the band too (22 Dec): the pill stands inside it. Leaving home out is what put the pill on top
+     * of the «مصروفات» card — home's own pill is positioned from the content's bottom edge, so with no band there
+     * was nothing between the content and the tab bar for it to stand in.
+     */
+    @Test fun homeReservesTheBandItsOwnPillStandsIn() {
+        assertTrue(EdgeClearance.fabBandReserved("home", mushafReaderOpen = false, askEnabled = true, tutorialOpen = false))
     }
 
     @Test fun thePermissionsIntroHasNoPill() {

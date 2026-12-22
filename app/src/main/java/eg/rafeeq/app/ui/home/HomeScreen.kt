@@ -116,11 +116,10 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
             // grid row scrolls clear of both the tab bar and the Ask FAB.
             // At least 96dp inside the scroll so the last row and the
             // reorder hint can always scroll clear of FAB + tab bar.
-            // The clearance the formula asks for, actually applied. It read `bottom = 0f.dp` while the comment
-            // above still described the rule, so the last cards ran under the floating «اسأل رفيق» pill and the
-            // pill covered the «مصروفات» card's own line in both modes (measured on the emulator, 22 Dec:
-            // 60-home light and 71-night-home dark). FAB offset + touch + gap: one constant, no new number.
-            bottom = eg.rafeeq.app.ui.EdgeClearance.FAB_CONTENT_CLEARANCE_DP.dp),
+            // The clearance is the shell's band now, not padding inside this scroll: home reserves the same 62dp
+            // band every other screen does, and the pill stands inside it (AskFab). Padding here could not fix the
+            // overlap anyway — at scroll 0 it just makes the scroll longer while the card stays under the pill.
+            bottom = 0f.dp),
             verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
             // Above everything, like the build people are running today: an available update is the first
             // thing on the screen, and it disappears for good once it is dismissed or installed.
