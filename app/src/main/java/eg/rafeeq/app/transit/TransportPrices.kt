@@ -298,7 +298,11 @@ object TransportPrices {
             // day, otherwise the newest day at all. Requiring `complete` here put the app on 21 December while the
             // web opened on 20, the same person seeing two different days in two places. The published index is
             // the single source of truth for which days exist and what each one holds; this only picks one.
-            val today = runCatching { java.time.LocalDate.now(java.time.ZoneId.of("Africa/Cairo")).toString() }.getOrNull().orEmpty()
+            // todayOverride first (main, 22 Dec, diagnostic build 51196374278): this line computed the real Cairo
+            // day and ignored the override the rest of the class honours, so a test that stated the day was answered
+            // about today instead - and on a night when the file carries today, the override never got a say.
+            val today = todayOverride
+                ?: runCatching { java.time.LocalDate.now(java.time.ZoneId.of("Africa/Cairo")).toString() }.getOrNull().orEmpty()
             val firstBus = busSets.firstOrNull { it.date == today }
                 ?: busSets.filter { it.complete == true }.maxByOrNull { it.travelDate }
                 ?: busSets.maxByOrNull { it.travelDate } ?: busSets.firstOrNull()

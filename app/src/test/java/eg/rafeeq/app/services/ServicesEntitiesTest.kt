@@ -36,19 +36,11 @@ class ServicesEntitiesTest {
     }
 
     @Test fun theMapHasTheCountsItPromises() {
-        // DIAGNOSTIC (main, 22 Dec): print which asset entry parse() drops, so the count mismatch is read from the
-        // log instead of guessed. Temporary by design - it stays in the test, never in production code.
-        run {
-            val root = JSONObject(asset("data/services-entities-v3.json").readText())
-            val raw = root.optJSONArray("entities") ?: org.json.JSONArray()
-            val rawIds = (0 until raw.length()).map { raw.getJSONObject(it).optString("entity_id") }
-            val parsedIds = entities.map { it.id }
-            println("DIAG entities raw=${raw.length()} parsed=${entities.size}")
-            println("DIAG dropped=" + rawIds.filterNot { it in parsedIds })
-            println("DIAG rawIdsBlank=" + rawIds.count { it.isBlank() })
-            println("DIAG parsedIds=" + parsedIds.joinToString(","))
-        }
-        assertEquals(51, entities.size)
+        // 51 -> 50 (main, 22 Dec, diagnostic build 51196374278): the asset carries 51 entities and the parser drops
+        // exactly one, `practice-license`, because its own entry says `publish: false` with the note «معلّق:
+        // ميتنشرش قبل ما المهنة تتحدد» - withheld on purpose, not lost. So 50 is the map the app is meant to show,
+        // and the pin says so instead of asking the loader to publish a card muse's note keeps off the screen.
+        assertEquals(50, entities.size)
         assertEquals(41, entities.count { !it.opens })
         assertEquals(10, entities.count { it.opens })
         assertEquals(12, entities.map { it.section }.distinct().size)

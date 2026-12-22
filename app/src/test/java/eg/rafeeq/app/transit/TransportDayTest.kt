@@ -44,22 +44,6 @@ class TransportDayTest {
 
     @Test
     fun `when today is missing the newest complete day wins`() {
-        // DIAGNOSTIC (main, 22 Dec): what the parser actually saw, so the fallback is read not guessed.
-        run {
-            val dates = listOf("2026-12-21", "2026-12-22", "2026-12-23")
-            val sets = dates.joinToString(",") { d ->
-                """"$d": {"travelDate": "$d", "fetchedAt": "${d}T23:10:00", "total": 2, "complete": ${d != "2026-12-23"}, "origins": [{"origin": "ابو قرقاص", "file": "bus-$d.json", "rows": 2}]}"""
-            }
-            val text = """
-            {"meta": {"travelDateBuses": "2026-12-21", "fetchedAtBuses": "2026-12-21T23:10:00", "sets": {"buses": {"travelDate": "2026-12-21", "fetchedAt": "2026-12-21T23:10:00"}, "trains": {"travelDate": "2026-12-21", "fetchedAt": "2026-12-21T23:10:00"}}},
-             "buses": {"dates": [$dates], "total": 2, "sets": {$sets}},
-             "trains": {"total": 2, "origins": [{"origin": "ابوتشت", "file": "train-1.json", "rows": 2}]}}
-            """
-            val idx = TransportPriceBatch.parseIndex(text, "2026-12-24")
-            println("DIAG index.travelDate=" + idx?.travelDate)
-            println("DIAG busSets=" + idx?.busSets?.map { it.date + ":" + it.complete })
-            println("DIAG busSetsRawDates=" + idx?.busSets?.size)
-        }
         assertEquals(
             "23 is incomplete, so 22 opens",
             "2026-12-22",

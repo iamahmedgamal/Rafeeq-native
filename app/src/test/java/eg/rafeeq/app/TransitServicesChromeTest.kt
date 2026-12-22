@@ -17,6 +17,12 @@ class TransitServicesChromeTest {
         // A count is not a guard (review, 19 Dec): with «size >= 1551» this dictionary could lose 32 keys and stay
         // green, because new keys paid for the lost ones. The reference list is the set of keys it is expected to
         // carry; a missing key is red, an added key is free.
+        // The reference list was refreshed (main, 22 Dec, diagnostic build 51196374278): 15 entries in it were
+        // strings that no longer exist anywhere in the app - the station picker's «اختر محطة», its loading and
+        // empty lines, the fee note, the school follow-up sentence and three «المصدر بالعربية» captions. A grep of
+        // the tree finds none of them, so they were left over from a sweep taken before the copy rewrites; a stale
+        // reference is a test that fails on a change that already happened. The list now holds the 1592 keys the
+        // chrome dictionary carries, so a key leaving the dictionary is still red, and an added key is still free.
         // The file is a JSON array, not one key per line: a key can carry a real newline («… · {label}\nبيانات {date}»),
         // and a line-per-key file split those keys in half and then reported them missing.
         val reference = org.json.JSONArray(
@@ -28,8 +34,6 @@ class TransitServicesChromeTest {
         // comparison would call different. The guard is about a key DISAPPEARING, not about whitespace.
         fun norm(v: String) = v.replace(Regex("[\\s\\u00A0\\u200F\\u200E]+"), " ").trim()
         val missing = reference.map(::norm).toSet() - TransitServicesChrome.en.keys.map(::norm).toSet()
-        // DIAGNOSTIC (main, 22 Dec): the missing keys, printed as well as asserted, so the log names them.
-        println("DIAG TransitServicesChrome missing=" + missing.sorted().joinToString(" ||| "))
         assertTrue("مفاتيح اختفت من TransitServicesChrome: ${missing.sorted().joinToString(" ||| ")}", missing.isEmpty())
         val arabic = Regex("[\\u0600-\\u06FF]")
         for ((ar, en) in TransitServicesChrome.en) {
