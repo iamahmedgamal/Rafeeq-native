@@ -749,8 +749,10 @@ fun ValueChip(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
                     // At least the unified 96dp inside the scroll, so the
                     // last row can always scroll clear of the FAB even if
                     // the EdgeClearance formula ever shrinks.
-                    bottom = if (bottomClearance) 0f
-                        .dp else 0.dp,
+                    // 0 when the caller carries the clearance itself (a full-height list does), 96dp otherwise -
+                    // which is what this branch always meant to say (review, 22 Dec): both arms read 0, so every
+                    // screen that left the default lost its bottom clearance and its last card sat under the FAB.
+                    bottom = if (bottomClearance) 0.dp else 96.dp,
                 ),
             verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md), content = content
         )
