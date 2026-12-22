@@ -15,6 +15,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
@@ -88,7 +89,9 @@ fun ProfileScreen(
         // frame of 475 did not contain it at all.
         Text(
             "Rafeeq v$versionName · build $buildNo",
-            Modifier.fillMaxWidth().padding(bottom = RafeeqSpacing.sm),
+            // A permanent address, not a one-off probe (main, 22 Dec): the harness can find this line by name on any
+            // run, and a testTag says nothing to TalkBack, so the screen is unchanged for the person reading it.
+            Modifier.fillMaxWidth().testTag("profile-version").padding(bottom = RafeeqSpacing.sm),
             fontSize = RafeeqType.caption,
             lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
             textAlign = TextAlign.Center,

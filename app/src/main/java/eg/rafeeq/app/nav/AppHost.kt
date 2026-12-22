@@ -9,6 +9,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
@@ -188,7 +190,10 @@ fun AppHost(
             // the pill was painted over by it — the tree had it at [978,2016][1122,2160] and the frame showed the
             // band's colour. Nothing inside the content can be drawn above a sibling of the content, so the pill is
             // a sibling: same numbers, same bounds, one place that draws it and nothing drawing over it.
-            Box(Modifier.padding(pad).fillMaxSize()) {
+            // testTagsAsResourceId exposes Modifier.testTag as a resource-id in the accessibility tree, so the
+            // harness can find a named element (the version line first). It adds nothing for a person using the
+            // screen - TalkBack reads the text, not the tag.
+            Box(Modifier.padding(pad).fillMaxSize().semantics { testTagsAsResourceId = true }) {
             Column(Modifier.fillMaxSize()) {
                 Box(Modifier.weight(1f).fillMaxWidth().nestedScroll(askScrollConnection).background(MaterialTheme.colorScheme.background)) {
                     // Calm tab transition: a short fade, no slide, no bounce.
