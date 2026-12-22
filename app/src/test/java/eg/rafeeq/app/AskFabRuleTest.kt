@@ -63,10 +63,10 @@ class AskFabRuleTest {
     }
 
     // Ahmed (recorded 7 Dec, confirmed 13 Dec): circular R logo, 44dp
-    // visual, 48dp touch; clearance reserves offset+touch+gap = 164.
+    // visual inside a 48dp touch target. (The old "clearance = 164" line here counted a 72dp offset that no
+    // longer exists: the pill is placed from the measured bar and the band is the touch target plus the gap.)
     @Test fun circleGeometry() {
         assertEquals(44f, EdgeClearance.FAB_SIZE_DP, 0f)
         assertEquals(48f, EdgeClearance.FAB_TOUCH_DP, 0f)
-        assertEquals(152f, EdgeClearance.contentBottomClearanceDp(0f, 0f), 0f)
     }
 }

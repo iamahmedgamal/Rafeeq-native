@@ -20,12 +20,4 @@ class EdgeInsetsTest {
     @Test fun aNegativeMeasurementNeverPullsThePillDown() {
         assertEquals(EdgeClearance.FAB_GAP_DP, EdgeClearance.fabBottomPaddingDp(-10f), 0.001f)
     }
-
-    @Test fun contentClearanceSubtractsScaffoldPadding() {
-        // Needed total 72+48+32=152 (44dp visual circle in a 48dp touch target); scaffold applied tab bar+nav.
-        assertEquals(152f, EdgeClearance.contentBottomClearanceDp(0f, 16f), 0.001f)
-        assertEquals(70f, EdgeClearance.contentBottomClearanceDp(82f, 16f), 0.001f)
-        // Scaffold padding beyond the need never goes negative or below min.
-        assertEquals(16f, EdgeClearance.contentBottomClearanceDp(300f, 16f), 0.001f)
-    }
 }

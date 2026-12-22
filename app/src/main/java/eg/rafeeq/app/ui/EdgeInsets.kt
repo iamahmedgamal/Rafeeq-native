@@ -36,15 +36,6 @@ object EdgeClearance {
     const val FAB_TOUCH_DP = 48f
 
     /**
-     * FAB bottom offset above the navigation-bar inset. The tab bar is
-     * ~58dp tall above its own nav padding (3 indicator + 8 + 19 icon +
-     * 4 + ~16 label + 8). It was 84 (~26dp gap over the tab bar); Ahmed
-     * lowered it on 21 Dec because the button sat over a card's price chip
-     * in the trains list: 72 leaves a 14dp gap at any nav-bar height —
-     * gesture bar, 3-button, or none.
-     */
-    const val FAB_BOTTOM_OFFSET_DP = 72f
-    /**
      * The bar's height only as a FALLBACK: the real number is measured from the composed bar (TabBarMetrics), because
      * the bar's height is its content and its labels are capped at 1.3x. At 1.3x the bar is about 62dp, so a pill
      * placed from this constant would sit on it (main's reviewer, 22 Dec). Nothing in the layout reads this except
@@ -98,25 +89,6 @@ object EdgeClearance {
         var heightPx by androidx.compose.runtime.mutableIntStateOf(0)
     }
 
-    /**
-     * Scroll-content bottom padding so the last row can scroll clear of
-     * the FAB: FAB offset + size + breathing gap, minus whatever bottom
-     * padding the Scaffold already applied (tab bar + nav inset). Never
-     * negative, never below the caller's minimum. Mirrors the formula
-     * HomeScreen already uses with HomeModel.HomeLayout.bottomClearance.
-     */
-    /**
-     * Bottom padding for a scrolling list that the FAB floats over: the
-     * button's offset plus its touch target plus a breathing gap, so the
-     * last row can be scrolled clear of it instead of sitting under it
-     * (Ahmed, 21 Dec: «المحتوى لازم يقدر يهرب منه»).
-     */
-    const val FAB_CONTENT_CLEARANCE_DP = FAB_BOTTOM_OFFSET_DP + FAB_TOUCH_DP + 24f
-
-    fun contentBottomClearanceDp(scaffoldBottomPaddingDp: Float, minDp: Float): Float {
-        val needed = FAB_BOTTOM_OFFSET_DP + FAB_TOUCH_DP + 32f
-        return (needed - scaffoldBottomPaddingDp.coerceAtLeast(0f)).coerceAtLeast(minDp)
-    }
 }
 
 /**

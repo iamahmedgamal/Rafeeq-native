@@ -38,10 +38,9 @@ class FabBandReservationTest {
             EdgeClearance.FAB_BAND_DP,
             0f,
         )
-        assertNotEquals(
-            EdgeClearance.FAB_BOTTOM_OFFSET_DP + EdgeClearance.FAB_TOUCH_DP - EdgeClearance.TAB_BAR_HEIGHT_DP,
-            EdgeClearance.FAB_BAND_DP,
-        )
+        // 62 was 72 + 48 - 58: the pill's offset above a FIXED bar height. Those constants are gone (the offset
+        // and the function that read it were dead in the app), so the old number is pinned as a number.
+        assertNotEquals(62f, EdgeClearance.FAB_BAND_DP)
     }
 
     @Test fun aPlainTabWithThePillReservesTheBand() {
