@@ -36,6 +36,18 @@ class ServicesEntitiesTest {
     }
 
     @Test fun theMapHasTheCountsItPromises() {
+        // DIAGNOSTIC (main, 22 Dec): print which asset entry parse() drops, so the count mismatch is read from the
+        // log instead of guessed. Temporary by design - it stays in the test, never in production code.
+        run {
+            val root = JSONObject(asset("data/services-entities-v3.json").readText())
+            val raw = root.optJSONArray("entities") ?: org.json.JSONArray()
+            val rawIds = (0 until raw.length()).map { raw.getJSONObject(it).optString("entity_id") }
+            val parsedIds = entities.map { it.id }
+            println("DIAG entities raw=${raw.length()} parsed=${entities.size}")
+            println("DIAG dropped=" + rawIds.filterNot { it in parsedIds })
+            println("DIAG rawIdsBlank=" + rawIds.count { it.isBlank() })
+            println("DIAG parsedIds=" + parsedIds.joinToString(","))
+        }
         assertEquals(51, entities.size)
         assertEquals(41, entities.count { !it.opens })
         assertEquals(10, entities.count { it.opens })

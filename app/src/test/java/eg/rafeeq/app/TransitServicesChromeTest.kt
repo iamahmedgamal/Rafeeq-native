@@ -28,6 +28,8 @@ class TransitServicesChromeTest {
         // comparison would call different. The guard is about a key DISAPPEARING, not about whitespace.
         fun norm(v: String) = v.replace(Regex("[\\s\\u00A0\\u200F\\u200E]+"), " ").trim()
         val missing = reference.map(::norm).toSet() - TransitServicesChrome.en.keys.map(::norm).toSet()
+        // DIAGNOSTIC (main, 22 Dec): the missing keys, printed as well as asserted, so the log names them.
+        println("DIAG TransitServicesChrome missing=" + missing.sorted().joinToString(" ||| "))
         assertTrue("مفاتيح اختفت من TransitServicesChrome: ${missing.sorted().joinToString(" ||| ")}", missing.isEmpty())
         val arabic = Regex("[\\u0600-\\u06FF]")
         for ((ar, en) in TransitServicesChrome.en) {
