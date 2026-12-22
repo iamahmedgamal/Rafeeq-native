@@ -1,0 +1,720 @@
+[
+ {
+  "route": "القاهرة عبد المنعم رياض→الإسكندرية محرم بك",
+  "date": "23/12/2026",
+  "time": "0:210",
+  "td": 3436757,
+  "sd": 21804201,
+  "remain": 52,
+  "total": 56,
+  "seats": 57,
+  "statuses": {
+   "3": 17,
+   "2": 4,
+   "0": 36
+  },
+  "resid_nonzero": 4,
+  "driver_rows": 1
+ },
+ {
+  "route": "القاهرة عبد المنعم رياض→الإسكندرية محرم بك",
+  "date": "23/12/2026",
+  "time": "0:210",
+  "td": 3433653,
+  "sd": 21792550,
+  "remain": 18,
+  "total": 37,
+  "seats": 38,
+  "statuses": {
+   "0": 19,
+   "2": 19
+  },
+  "resid_nonzero": 19,
+  "driver_rows": 1
+ },
+ {
+  "route": "القاهرة عبد المنعم رياض→الإسكندرية محرم بك",
+  "date": "23/12/2026",
+  "time": "0:210",
+  "td": 3534636,
+  "sd": 22402115,
+  "remain": 31,
+  "total": 37,
+  "seats": 38,
+  "statuses": {
+   "2": 6,
+   "0": 32
+  },
+  "resid_nonzero": 6,
+  "driver_rows": 1
+ },
+ {
+  "route": "القاهرة عبد المنعم رياض→الإسكندرية محرم بك",
+  "date": "24/12/2026",
+  "time": "0:210",
+  "td": 3433286,
+  "sd": 21790348,
+  "remain": 60,
+  "total": 61,
+  "seats": 62,
+  "statuses": {
+   "0": 61,
+   "2": 1
+  },
+  "resid_nonzero": 1,
+  "driver_rows": 1
+ },
+ {
+  "route": "القاهرة عبد المنعم رياض→الإسكندرية محرم بك",
+  "date": "24/12/2026",
+  "time": "0:210",
+  "td": 3436758,
+  "sd": 21804209,
+  "remain": 55,
+  "total": 56,
+  "seats": 57,
+  "statuses": {
+   "3": 17,
+   "0": 40
+  },
+  "resid_nonzero": 1,
+  "driver_rows": 1
+ },
+ {
+  "route": "القاهرة عبد المنعم رياض→الإسكندرية محرم بك",
+  "date": "24/12/2026",
+  "time": "0:210",
+  "td": 3433654,
+  "sd": 21792556,
+  "remain": 29,
+  "total": 37,
+  "seats": 38,
+  "statuses": {
+   "2": 8,
+   "0": 30
+  },
+  "resid_nonzero": 8,
+  "driver_rows": 1
+ },
+ {
+  "route": "القاهرة→الإسكندرية سيدي جابر",
+  "date": "23/12/2026",
+  "time": "6:210",
+  "td": 3497226,
+  "sd": 22179473,
+  "remain": 13,
+  "total": 13,
+  "seats": 14,
+  "statuses": {
+   "0": 14
+  },
+  "resid_nonzero": 0,
+  "driver_rows": 1
+ },
+ {
+  "route": "القاهرة→الإسكندرية سيدي جابر",
+  "date": "23/12/2026",
+  "time": "6:210",
+  "td": 3497227,
+  "sd": 22179474,
+  "remain": 11,
+  "total": 13,
+  "seats": 14,
+  "statuses": {
+   "2": 2,
+   "0": 12
+  },
+  "resid_nonzero": 1,
+  "driver_rows": 1
+ },
+ {
+  "route": "القاهرة→الإسكندرية سيدي جابر",
+  "date": "23/12/2026",
+  "time": "6:210",
+  "td": 3497277,
+  "sd": 22209235,
+  "remain": 9,
+  "total": 14,
+  "seats": 15,
+  "statuses": {
+   "2": 5,
+   "0": 10
+  },
+  "resid_nonzero": 4,
+  "driver_rows": 1
+ },
+ {
+  "route": "القاهرة→الإسكندرية سيدي جابر",
+  "date": "24/12/2026",
+  "time": "6:210",
+  "td": 3500221,
+  "sd": 22191488,
+  "remain": 12,
+  "total": 13,
+  "seats": 14,
+  "statuses": {
+   "2": 1,
+   "0": 13
+  },
+  "resid_nonzero": 1,
+  "driver_rows": 1
+ },
+ {
+  "route": "القاهرة→الإسكندرية سيدي جابر",
+  "date": "24/12/2026",
+  "time": "6:210",
+  "td": 3500222,
+  "sd": 22191489,
+  "remain": 13,
+  "total": 13,
+  "seats": 14,
+  "statuses": {
+   "0": 14
+  },
+  "resid_nonzero": 0,
+  "driver_rows": 1
+ },
+ {
+  "route": "القاهرة→الإسكندرية سيدي جابر",
+  "date": "24/12/2026",
+  "time": "6:210",
+  "td": 3500223,
+  "sd": 22191490,
+  "remain": 10,
+  "total": 14,
+  "seats": 15,
+  "statuses": {
+   "0": 11,
+   "2": 4
+  },
+  "resid_nonzero": 4,
+  "driver_rows": 1
+ },
+ {
+  "route": "القاهرة→الغردقة",
+  "date": "23/12/2026",
+  "time": "0:420",
+  "td": 3470543,
+  "sd": 21978407,
+  "remain": 26,
+  "total": 61,
+  "seats": 62,
+  "statuses": {
+   "2": 30,
+   "0": 27,
+   "1": 2,
+   "3": 3
+  },
+  "resid_nonzero": 35,
+  "driver_rows": 1
+ },
+ {
+  "route": "القاهرة→الغردقة",
+  "date": "23/12/2026",
+  "time": "0:420",
+  "td": 3470951,
+  "sd": 21980893,
+  "remain": 12,
+  "total": 56,
+  "seats": 57,
+  "statuses": {
+   "3": 17,
+   "2": 40
+  },
+  "resid_nonzero": 44,
+  "driver_rows": 1
+ },
+ {
+  "route": "القاهرة→الغردقة",
+  "date": "23/12/2026",
+  "time": "0:420",
+  "td": 3493401,
+  "sd": 22163305,
+  "remain": 30,
+  "total": 49,
+  "seats": 50,
+  "statuses": {
+   "2": 19,
+   "0": 31
+  },
+  "resid_nonzero": 19,
+  "driver_rows": 1
+ },
+ {
+  "route": "القاهرة→الغردقة",
+  "date": "24/12/2026",
+  "time": "0:420",
+  "td": 3470544,
+  "sd": 21978416,
+  "remain": 42,
+  "total": 49,
+  "seats": 50,
+  "statuses": {
+   "3": 4,
+   "2": 3,
+   "0": 43
+  },
+  "resid_nonzero": 7,
+  "driver_rows": 1
+ },
+ {
+  "route": "القاهرة→الغردقة",
+  "date": "24/12/2026",
+  "time": "0:420",
+  "td": 3470952,
+  "sd": 21980899,
+  "remain": 42,
+  "total": 56,
+  "seats": 57,
+  "statuses": {
+   "3": 17,
+   "2": 18,
+   "0": 22
+  },
+  "resid_nonzero": 18,
+  "driver_rows": 1
+ },
+ {
+  "route": "القاهرة→الغردقة",
+  "date": "24/12/2026",
+  "time": "0:420",
+  "td": 3493402,
+  "sd": 22163317,
+  "remain": 39,
+  "total": 49,
+  "seats": 50,
+  "statuses": {
+   "0": 40,
+   "2": 10
+  },
+  "resid_nonzero": 10,
+  "driver_rows": 1
+ },
+ {
+  "route": "القاهرة→مرسى مطروح",
+  "date": "23/12/2026",
+  "time": "6:420",
+  "td": 3495968,
+  "sd": 22179666,
+  "remain": 11,
+  "total": 13,
+  "seats": 14,
+  "statuses": {
+   "2": 2,
+   "0": 12
+  },
+  "resid_nonzero": 1,
+  "driver_rows": 1
+ },
+ {
+  "route": "القاهرة→مرسى مطروح",
+  "date": "23/12/2026",
+  "time": "6:420",
+  "td": 3497266,
+  "sd": 22179667,
+  "remain": 11,
+  "total": 13,
+  "seats": 14,
+  "statuses": {
+   "0": 12,
+   "2": 2
+  },
+  "resid_nonzero": 1,
+  "driver_rows": 1
+ },
+ {
+  "route": "القاهرة→مرسى مطروح",
+  "date": "23/12/2026",
+  "time": "6:420",
+  "td": 3497242,
+  "sd": 22179668,
+  "remain": 14,
+  "total": 14,
+  "seats": 14,
+  "statuses": {
+   "0": 14
+  },
+  "resid_nonzero": 0,
+  "driver_rows": 1
+ },
+ {
+  "route": "القاهرة→مرسى مطروح",
+  "date": "24/12/2026",
+  "time": "6:420",
+  "td": 3497276,
+  "sd": 22191603,
+  "remain": 13,
+  "total": 13,
+  "seats": 14,
+  "statuses": {
+   "0": 14
+  },
+  "resid_nonzero": 0,
+  "driver_rows": 1
+ },
+ {
+  "route": "القاهرة→مرسى مطروح",
+  "date": "24/12/2026",
+  "time": "6:420",
+  "td": 3500252,
+  "sd": 22191604,
+  "remain": 12,
+  "total": 13,
+  "seats": 14,
+  "statuses": {
+   "2": 1,
+   "0": 13
+  },
+  "resid_nonzero": 0,
+  "driver_rows": 1
+ },
+ {
+  "route": "القاهرة→مرسى مطروح",
+  "date": "24/12/2026",
+  "time": "6:420",
+  "td": 3499593,
+  "sd": 22191605,
+  "remain": 13,
+  "total": 14,
+  "seats": 14,
+  "statuses": {
+   "0": 13,
+   "2": 1
+  },
+  "resid_nonzero": 1,
+  "driver_rows": 1
+ },
+ {
+  "route": "القاهرة→سفاجا",
+  "date": "23/12/2026",
+  "time": "0:420",
+  "td": 3493276,
+  "sd": 22162300,
+  "remain": 18,
+  "total": 37,
+  "seats": 38,
+  "statuses": {
+   "2": 19,
+   "0": 19
+  },
+  "resid_nonzero": 19,
+  "driver_rows": 1
+ },
+ {
+  "route": "القاهرة→سفاجا",
+  "date": "23/12/2026",
+  "time": "0:420",
+  "td": 3493463,
+  "sd": 22164049,
+  "remain": 45,
+  "total": 49,
+  "seats": 50,
+  "statuses": {
+   "0": 46,
+   "2": 4
+  },
+  "resid_nonzero": 4,
+  "driver_rows": 1
+ },
+ {
+  "route": "القاهرة→سفاجا",
+  "date": "24/12/2026",
+  "time": "0:420",
+  "td": 3493277,
+  "sd": 22162309,
+  "remain": 30,
+  "total": 37,
+  "seats": 38,
+  "statuses": {
+   "2": 7,
+   "0": 31
+  },
+  "resid_nonzero": 7,
+  "driver_rows": 1
+ },
+ {
+  "route": "القاهرة→سفاجا",
+  "date": "24/12/2026",
+  "time": "0:420",
+  "td": 3493464,
+  "sd": 22164061,
+  "remain": 44,
+  "total": 49,
+  "seats": 50,
+  "statuses": {
+   "2": 6,
+   "0": 44
+  },
+  "resid_nonzero": 6,
+  "driver_rows": 1
+ },
+ {
+  "route": "الجيزة→الإسكندرية محرم بك",
+  "date": "23/12/2026",
+  "time": "0:210",
+  "td": 3433653,
+  "sd": 21792552,
+  "remain": 18,
+  "total": 37,
+  "seats": 38,
+  "statuses": {
+   "0": 19,
+   "2": 19
+  },
+  "resid_nonzero": 19,
+  "driver_rows": 1
+ },
+ {
+  "route": "الجيزة→الإسكندرية محرم بك",
+  "date": "23/12/2026",
+  "time": "0:210",
+  "td": 3487753,
+  "sd": 22130856,
+  "remain": 34,
+  "total": 37,
+  "seats": 38,
+  "statuses": {
+   "2": 3,
+   "0": 35
+  },
+  "resid_nonzero": 3,
+  "driver_rows": 1
+ },
+ {
+  "route": "الجيزة→الإسكندرية محرم بك",
+  "date": "24/12/2026",
+  "time": "0:210",
+  "td": 3433286,
+  "sd": 21790350,
+  "remain": 60,
+  "total": 61,
+  "seats": 62,
+  "statuses": {
+   "0": 61,
+   "2": 1
+  },
+  "resid_nonzero": 1,
+  "driver_rows": 1
+ },
+ {
+  "route": "الجيزة→الإسكندرية محرم بك",
+  "date": "24/12/2026",
+  "time": "0:210",
+  "td": 3433654,
+  "sd": 21792558,
+  "remain": 29,
+  "total": 37,
+  "seats": 38,
+  "statuses": {
+   "2": 8,
+   "0": 30
+  },
+  "resid_nonzero": 8,
+  "driver_rows": 1
+ },
+ {
+  "route": "الجيزة→الإسكندرية محرم بك",
+  "date": "24/12/2026",
+  "time": "0:210",
+  "td": 3487754,
+  "sd": 22130862,
+  "remain": 35,
+  "total": 37,
+  "seats": 38,
+  "statuses": {
+   "2": 2,
+   "0": 36
+  },
+  "resid_nonzero": 2,
+  "driver_rows": 1
+ },
+ {
+  "route": "الغردقة→القاهرة",
+  "date": "23/12/2026",
+  "time": "0:420",
+  "td": 3470512,
+  "sd": 21978169,
+  "remain": 50,
+  "total": 61,
+  "seats": 62,
+  "statuses": {
+   "2": 11,
+   "0": 51
+  },
+  "resid_nonzero": 11,
+  "driver_rows": 1
+ },
+ {
+  "route": "الغردقة→القاهرة",
+  "date": "23/12/2026",
+  "time": "0:420",
+  "td": 3470450,
+  "sd": 21977836,
+  "remain": 20,
+  "total": 37,
+  "seats": 38,
+  "statuses": {
+   "2": 17,
+   "0": 21
+  },
+  "resid_nonzero": 17,
+  "driver_rows": 1
+ },
+ {
+  "route": "الغردقة→القاهرة",
+  "date": "23/12/2026",
+  "time": "0:420",
+  "td": 3484054,
+  "sd": 22104594,
+  "remain": 46,
+  "total": 49,
+  "seats": 50,
+  "statuses": {
+   "0": 47,
+   "2": 3
+  },
+  "resid_nonzero": 3,
+  "driver_rows": 1
+ },
+ {
+  "route": "الغردقة→القاهرة",
+  "date": "24/12/2026",
+  "time": "0:420",
+  "td": 3470513,
+  "sd": 21978173,
+  "remain": 44,
+  "total": 49,
+  "seats": 50,
+  "statuses": {
+   "2": 5,
+   "0": 45
+  },
+  "resid_nonzero": 5,
+  "driver_rows": 1
+ },
+ {
+  "route": "الغردقة→القاهرة",
+  "date": "24/12/2026",
+  "time": "0:420",
+  "td": 3470451,
+  "sd": 21977842,
+  "remain": 27,
+  "total": 37,
+  "seats": 38,
+  "statuses": {
+   "0": 28,
+   "2": 10
+  },
+  "resid_nonzero": 10,
+  "driver_rows": 1
+ },
+ {
+  "route": "الغردقة→القاهرة",
+  "date": "24/12/2026",
+  "time": "0:420",
+  "td": 3484055,
+  "sd": 22104598,
+  "remain": 49,
+  "total": 49,
+  "seats": 50,
+  "statuses": {
+   "0": 50
+  },
+  "resid_nonzero": 0,
+  "driver_rows": 1
+ },
+ {
+  "route": "شرم الشيخ→القاهرة",
+  "date": "23/12/2026",
+  "time": "6:420",
+  "td": 3494595,
+  "sd": 22177391,
+  "remain": 11,
+  "total": 13,
+  "seats": 14,
+  "statuses": {
+   "0": 12,
+   "2": 2
+  },
+  "resid_nonzero": 1,
+  "driver_rows": 1
+ },
+ {
+  "route": "شرم الشيخ→القاهرة",
+  "date": "23/12/2026",
+  "time": "6:420",
+  "td": 3494450,
+  "sd": 22177392,
+  "remain": 7,
+  "total": 13,
+  "seats": 14,
+  "statuses": {
+   "2": 6,
+   "0": 8
+  },
+  "resid_nonzero": 6,
+  "driver_rows": 1
+ },
+ {
+  "route": "شرم الشيخ→القاهرة",
+  "date": "23/12/2026",
+  "time": "6:420",
+  "td": 3494451,
+  "sd": 22177393,
+  "remain": 8,
+  "total": 13,
+  "seats": 14,
+  "statuses": {
+   "2": 5,
+   "0": 9
+  },
+  "resid_nonzero": 5,
+  "driver_rows": 1
+ },
+ {
+  "route": "شرم الشيخ→القاهرة",
+  "date": "24/12/2026",
+  "time": "6:420",
+  "td": 3495082,
+  "sd": 22191472,
+  "remain": 13,
+  "total": 13,
+  "seats": 14,
+  "statuses": {
+   "0": 14
+  },
+  "resid_nonzero": 0,
+  "driver_rows": 1
+ },
+ {
+  "route": "شرم الشيخ→القاهرة",
+  "date": "24/12/2026",
+  "time": "6:420",
+  "td": 3495083,
+  "sd": 22191473,
+  "remain": 12,
+  "total": 13,
+  "seats": 14,
+  "statuses": {
+   "2": 1,
+   "0": 13
+  },
+  "resid_nonzero": 0,
+  "driver_rows": 1
+ },
+ {
+  "route": "شرم الشيخ→القاهرة",
+  "date": "24/12/2026",
+  "time": "6:420",
+  "td": 3495084,
+  "sd": 22191474,
+  "remain": 13,
+  "total": 13,
+  "seats": 14,
+  "statuses": {
+   "0": 14
+  },
+  "resid_nonzero": 0,
+  "driver_rows": 1
+ }
+]
