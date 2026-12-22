@@ -242,6 +242,14 @@ fun AskFabHost(services: eg.rafeeq.app.core.AppServices, hidden: Boolean, scroll
         AskFab(
             scrollPx = FabScroll.px.value, onClick = { askOpen = true },
             forceVisible = scrollVisible, scrollable = true,
+            // The host's Box is the whole shell, and the tab bar is drawn inside it, so a pill aligned to the
+            // bottom edge sat on the bar and covered «الرئيسية» on «حسابي» (main, 22 Dec, from the 475 account
+            // frame). Home's pill stands 4dp above the bar inside the reserved band; this is the same place, so the
+            // button is in one spot on every screen. AskFab already counts the nav inset once.
+            modifier = Modifier.padding(
+                end = 16.dp,
+                bottom = (eg.rafeeq.app.ui.EdgeClearance.TAB_BAR_HEIGHT_DP + 4f).dp,
+            ),
         )
     }
     // The guide is read only when the assistant is opened, off the main
