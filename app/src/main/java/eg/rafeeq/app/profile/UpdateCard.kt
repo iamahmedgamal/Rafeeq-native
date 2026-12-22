@@ -495,13 +495,20 @@ fun MandatoryUpdateGate(services: AppServices, currentBuild: Int = BuildConfig.V
     var retry by remember { mutableStateOf(0) }
 
     LaunchedEffect(retry) {
+        // The wall lifts before anything is asked (review, 7.9): blocking was set and never cleared, so a floor the
+        // dashboard later lifted - or a retry whose policy call failed - left a full-screen wall with no message
+        // until the process restarted.
+        blocking = false
         val policy = UpdateCheck.policy(services.http)
         if (!policy.mandatory && !UpdateCheck.mustUpdate(policy, currentBuild)) return@LaunchedEffect
+        // Nothing installable means no wall (review, 7.2): a policy published before its asset existed, a typo in
+        // the manifest, or one flaky request used to lock every sideloaded user out of the app, prayer times
+        // included - the opposite of the rule this file states in its own comments.
         val found = runCatching { UpdateCheck.newer(services.http, currentBuild) }.getOrNull()
-        if (!UpdateCheck.blocksApp(policy, currentBuild, found != null)) return@LaunchedEffect
+            ?: return@LaunchedEffect
+        if (!UpdateCheck.blocksApp(policy, currentBuild, true)) return@LaunchedEffect
         blocking = true
         manifest = found
-        if (manifest == null) notice = HomeProfileChrome.tr("التحديث مش متاح دلوقتي. جرّب تفتح التطبيق تاني بعد شوية.")
     }
 
     if (!blocking) return
