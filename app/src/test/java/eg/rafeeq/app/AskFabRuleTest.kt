@@ -17,28 +17,33 @@ class AskFabRuleTest {
         assertTrue(s.onScroll(scrollDp = 10f, deltaDp = 10f))
     }
 
-    @Test fun scrollDownNeverHides() {
+    // Muse's ruling (main, 22 Dec) restores the locked rule the four tests below used to deny: the button hides on a
+    // 24dp scroll DOWN and comes back on a 24dp scroll UP, in both the offset path and the shell's delta-only path.
+    // The 20 Dec "always visible" stub is what these tests were pinning; the rule in AskFabRule.State never changed,
+    // so the tests move to it rather than the code moving back.
+    @Test fun scrollDownPastThresholdHides() {
         val s = AskFabRule.State()
         var scroll = 0f
-        repeat(10) { scroll += 6f; s.onScroll(scrollDp = scroll, deltaDp = 6f) }
-        assertTrue(s.visible)
-        assertTrue(s.onScroll(scrollDp = 3000f, deltaDp = 3000f))
-        assertTrue(s.visible)
+        repeat(4) { scroll += 6f; s.onScroll(scrollDp = scroll, deltaDp = 6f) }
+        assertFalse("four 6dp steps make 24dp down, and that hides it", s.visible)
     }
 
-    @Test fun scrollUpNeverHides() {
+    @Test fun scrollUpPastThresholdBringsItBack() {
         val s = AskFabRule.State()
-        assertTrue(s.onScroll(scrollDp = 300f, deltaDp = 300f))
-        assertTrue(s.onScroll(scrollDp = 290f, deltaDp = -10f))
-        assertTrue(s.onScroll(scrollDp = 0f, deltaDp = -290f))
+        s.onScroll(scrollDp = 400f, deltaDp = 400f)
+        assertFalse("scrolling down hides it", s.visible)
+        var scroll = 400f
+        repeat(3) { scroll -= 8f; s.onScroll(scrollDp = scroll, deltaDp = -8f) }
+        assertTrue("three 8dp steps up make 24dp and bring it back", s.visible)
     }
 
-    @Test fun jitterAndStopKeepItVisible() {
+    @Test fun jitterAndStopKeepTheStateItWasIn() {
         val s = AskFabRule.State()
-        assertTrue(s.onScroll(scrollDp = 300f, deltaDp = 300f))
-        assertTrue(s.onScroll(scrollDp = 300f, deltaDp = 0f))
-        assertTrue(s.onScroll(scrollDp = 303f, deltaDp = 3f))
-        assertTrue(s.onScroll(scrollDp = 300f, deltaDp = -3f))
+        assertTrue(s.onScroll(scrollDp = 10f, deltaDp = 10f))
+        assertTrue(s.onScroll(scrollDp = 10f, deltaDp = 0f))
+        assertTrue(s.onScroll(scrollDp = 13f, deltaDp = 3f))
+        assertTrue("a reversal resets the run, so 22dp down and 3dp up is not 24 down", s.onScroll(scrollDp = 10f, deltaDp = -3f))
+        assertTrue(s.visible)
     }
 
     @Test fun aScreenWhoseContentFitsStillShowsTheButton() {
@@ -50,13 +55,13 @@ class AskFabRuleTest {
         assertTrue(s.visible)
     }
 
-    @Test fun deltaOnlyShellPathStaysVisible() {
+    @Test fun deltaOnlyShellPathFollowsTheSameRule() {
         val s = AskFabRule.State()
         assertTrue(s.onDelta(10f))
-        assertTrue(s.onDelta(200f))
-        assertTrue(s.onDelta(-10f))
-        assertTrue(s.onDelta(-200f))
-        assertTrue(s.onDelta(-5f, atTop = true))
+        assertTrue(s.onDelta(12f))
+        assertFalse("24dp down the delta-only path hides it too", s.onDelta(2f))
+        assertFalse(s.onDelta(-10f))
+        assertTrue("24dp up brings it back", s.onDelta(-14f))
         s.reset()
         assertTrue(s.visible)
         assertTrue(s.onDelta(-5f, atTop = true))

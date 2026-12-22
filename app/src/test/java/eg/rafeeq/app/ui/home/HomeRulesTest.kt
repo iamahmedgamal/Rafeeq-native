@@ -24,15 +24,14 @@ class HomeRulesTest {
         assertFalse(HomeRules.showTour(isNewUser = true, edit = true))
     }
 
-    @Test fun fabStaysVisibleThroughEveryScroll() {
-        // Muse's decision (20 Dec, through main): the button floats on every screen, so the home rule that used to
-        // hide it on arrival and on scroll down is gone. The same commit that removed it moves this test.
+    @Test fun fabFollowsTheScrollRuleOnHomeToo() {
+        // Muse's ruling (main, 22 Dec): the button hides on a 24dp scroll down and returns on 24dp up, on home as on
+        // every other screen. The 20 Dec "always visible" stub this test used to pin is gone with the ruling.
         val s = AskFabRule.State()
-        assertTrue(s.onScroll(scrollDp = 0f, deltaDp = 0f))
-        assertTrue(s.onScroll(scrollDp = 300f, deltaDp = 300f))
-        assertTrue(s.onScroll(scrollDp = 260f, deltaDp = -40f))
-        assertTrue(s.onScroll(scrollDp = 260f, deltaDp = 0f))
-        assertTrue(s.onScroll(scrollDp = 320f, deltaDp = 57f))
-        assertTrue(s.onScroll(scrollDp = 0f, deltaDp = -320f))
+        assertTrue("visible on arrival", s.onScroll(scrollDp = 0f, deltaDp = 0f))
+        assertFalse("300dp down hides it", s.onScroll(scrollDp = 300f, deltaDp = 300f))
+        assertTrue("a 40dp scroll up brings it back", s.onScroll(scrollDp = 260f, deltaDp = -40f))
+        assertTrue("a stop changes nothing", s.onScroll(scrollDp = 260f, deltaDp = 0f))
+        assertTrue("returning to the top shows it", s.onScroll(scrollDp = 0f, deltaDp = -320f))
     }
 }
