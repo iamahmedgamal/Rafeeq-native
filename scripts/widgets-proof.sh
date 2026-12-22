@@ -3210,6 +3210,10 @@ dump
 tapfirst '^قطار العاصمة$' >/dev/null 2>&1 || tap "قطار العاصمة" >/dev/null 2>&1 || true
 sleep 4; clear_overlays || true; dump
 log "picker: بعد «قطار العاصمة»: $(texts | cut -c1-200)"
+# «قطار العاصمة» بيدخل على شاشة اختيار المحطات («بدّل المحطتين»)، و«يوم السفر» على الشاشة اللي قبلها —
+# نفس اللي day_phase بيعمله: BACK مرة، وبعدها الحقل. رن 51052831284 وقف على «بدّل المحطتين».
+adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 3; clear_overlays || true; dump
+log "picker: بعد BACK: $(texts | cut -c1-200)"
 found=0
 for attempt in 1 2 3; do
   dump
