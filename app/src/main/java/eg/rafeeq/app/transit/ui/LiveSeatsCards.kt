@@ -126,11 +126,10 @@ fun SeatsChip(seats: Int?, standing: Int? = null) {
     val label = seatsChipLabel(seats, standing) ?: return
     val p = LocalRafeeq.current
     val standingOnly = seats == 0 && (standing ?: 0) > 0
-    val soldOut = false // zero never reaches here now; kept so the colour roles below stay exhaustive
     val low = seats != null && seats in 1..9
-    val fill = when { soldOut -> p.failureSurface; low -> p.goldSurface; else -> p.statusBadgeFill }
-    val edge = when { soldOut -> p.failureBorder; low -> p.goldText; else -> p.statusBadgeBorder }
-    val ink = when { soldOut -> p.failureText; low -> p.goldText; else -> p.statusBadgeText }
+    val fill = if (low) p.goldSurface else p.statusBadgeFill
+    val edge = if (low) p.goldText else p.statusBadgeBorder
+    val ink = if (low) p.goldText else p.statusBadgeText
     // Muse's measurements (20 Dec): 24dp tall, 999 radius, 10dp sides, 12sp at weight 800.
     Box(
         Modifier.heightIn(min = 24.dp)
