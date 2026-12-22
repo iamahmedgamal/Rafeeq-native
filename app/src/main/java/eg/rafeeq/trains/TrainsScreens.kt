@@ -1706,10 +1706,30 @@ fun TimetableOnlyCard(train: Train) {
                 Spacer(Modifier.weight(1f))
                 Text(TransitServicesChrome.tr("قطار {number}", mapOf("number" to ltr(train.number))), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            // No «في الجدول بس» badge on the card (P3, 22 Dec): it duplicated
-            // the one explanation the list already carries under the trains,
-            // and a badge repeated on every timetable card said the same fact
-            // once per card. The card still never shows a price or seats.
+            // «في الجدول بس» (muse, 22 Dec): the badge is back on the card. It was taken off earlier the same day
+            // as a duplicate of the list's own explanation, and muse's ruling is the other way: a row that carries
+            // no price and no seats has to name why by itself, because a card is read alone when it is scrolled
+            // to. Pill at height 26 - the shape the number badge beside it already uses - so the two read as one
+            // family. The card still never shows a price or seats.
+            Box(
+                Modifier.padding(top = 6.dp)
+                    .height(26.dp)
+                    .clip(RoundedCornerShape(999.dp))
+                    .background(p.statusBadgeFill)
+                    .border(1.dp, p.statusBadgeBorder, RoundedCornerShape(999.dp))
+                    .padding(horizontal = 8.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(
+                    TransitServicesChrome.tr("في الجدول بس"),
+                    fontSize = RafeeqType.caption,
+                    lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                    fontWeight = FontWeight.Bold,
+                    color = p.statusBadgeText,
+                    maxLines = 1,
+                    softWrap = false,
+                )
+            }
         }
     }
 }

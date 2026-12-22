@@ -84,7 +84,13 @@ fun RafeeqPalette.withDarkerCardBorder(): RafeeqPalette =
     if (card == Color.White) copy(line = cardBorder, divider = cardBorder) else this
 
 val RafeeqPalette.mutedText: Color get() = muted
-val RafeeqPalette.subtleText: Color get() = readable(subtle, cardSurface)
+/**
+ * Muse's ruling (22 Dec): subtle text is measured on the light PAPER, not on the white card, and the 4.5 floor
+ * stays. White is lighter than the paper, so a value stepped against white cleared the card and landed at
+ * 4.32-4.49 on the page it actually sits on - the gate was passing on the easier background. In light the step is
+ * taken against [paper]; dark keeps stepping against the card it sits on, which is where dark text lives.
+ */
+val RafeeqPalette.subtleText: Color get() = readable(subtle, if (card == Color.White) paper else cardSurface)
 // One card rule, the same one cardFill (Surfaces.kt) already paints and ThemeChoiceTest already holds:
 // Porcelain paper page, white card in light (Muse, 21 Dec), night2 in dark. This role used to return `paper`
 // in light, so screens on cardSurface painted the card the page's own colour while screens on rafeeqCard()

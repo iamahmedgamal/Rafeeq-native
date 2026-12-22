@@ -44,7 +44,7 @@ object HomePrayerText {
             // alef — and there is no second output form. The bare-alef spellings stay in the match only because
             // reminders stored by an older build carry them as input; dropping that match would take the line off
             // a reminder the person already has. Nothing new is ever composed with the bare-alef form.
-            "غدًا $dayName", "غدًا $dayName", "صيام غدًا $dayName", "صيام غدًا $dayName" ->
+            "غدًا $dayName", "غداً $dayName", "صيام غدًا $dayName", "صيام غداً $dayName" ->
                 HomeProfileChrome.tr("صيام غدًا {dayName} · سُنة مستحبة", mapOf("dayName" to (HomeProfileChrome.tr(dayName))))
             "صيام $dayName" ->
                 HomeProfileChrome.tr("صيام {dayName} · سُنة مستحبة", mapOf("dayName" to (HomeProfileChrome.tr(dayName))))
