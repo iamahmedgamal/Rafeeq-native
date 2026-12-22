@@ -376,6 +376,12 @@ fun MushafReaderScreen(
     // and nothing is eaten at the edges; only the chrome rows pad for the
     // bars (zero while hidden, correct if a swipe reveals them).
     eg.rafeeq.app.ui.ImmersiveSystemBars(background = colors.bg)
+    // The shell paints this behind the reader, so any strip the reader's own surface does not reach is the page
+    // colour instead of whatever the shell had there. Published while composed, cleared on the way out.
+    androidx.compose.runtime.DisposableEffect(colors.bg) {
+        eg.rafeeq.app.mushaf.MushafReaderVisibility.setGround(colors.bg)
+        onDispose { eg.rafeeq.app.mushaf.MushafReaderVisibility.setGround(null) }
+    }
     // Opaque surface over the worship tab (see ReaderColors): nothing
     // underneath may show through, in any mode, chrome shown or hidden.
     androidx.compose.material3.Surface(

@@ -370,7 +370,18 @@ object MushafReaderVisibility {
     var open by mutableStateOf(false)
         private set
 
+    /**
+     * The ground the reader is painting right now (page colour, per reading mode), so the shell can paint the same
+     * colour behind it. The reader's own surface starts below a strip the shell paints, and on the emulator that
+     * strip was pure black over a #091D20 page: 135 rows of 61-mushaf on builds 470, 471 and 472, after three
+     * different guesses at the cause. One colour, published by the screen that knows it.
+     */
+    var ground by mutableStateOf<androidx.compose.ui.graphics.Color?>(null)
+        private set
+
     internal fun set(value: Boolean) { open = value }
+
+    internal fun setGround(value: androidx.compose.ui.graphics.Color?) { ground = value }
 }
 
 /**

@@ -138,7 +138,14 @@ fun AppHost(
     // that nothing painted — pure black over a #091D20 page (measured on the emulator, 22 Dec: rows 0-150 of
     // 61-mushaf were (0,0,0) while the page was (9,29,32)). The padding is dropped only while the reader is open;
     // every other screen keeps the single top insets owner it has always had.
-    Column(Modifier.fillMaxSize().then(if (mushafReaderOpen) Modifier else Modifier.statusBarsPadding())) {
+    // While the reader is open the shell paints the reader's own ground, so no strip of the shell's background can
+    // show above or below the page. Every other screen keeps the shell's background.
+    val shellGround = eg.rafeeq.app.mushaf.MushafReaderVisibility.ground ?: MaterialTheme.colorScheme.background
+    Column(
+        Modifier.fillMaxSize()
+            .then(if (mushafReaderOpen) Modifier else Modifier.statusBarsPadding())
+            .background(shellGround)
+    ) {
     eg.rafeeq.app.core.CrashBanner()
     eg.rafeeq.app.ui.kit.OfflineNoticeHost(services.connectivity, services.flags.healthFeatures)
     // The dashboard can mark a build as no longer supported; that wall sits above every tab, in the shell, so no
