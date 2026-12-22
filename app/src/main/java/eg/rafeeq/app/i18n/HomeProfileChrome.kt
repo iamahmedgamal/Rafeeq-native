@@ -69,6 +69,7 @@ object HomeProfileChrome {
         "الأوراق والرسوم وأقرب مكتب" to "Documents, fees and the nearest office",
         "أروح إزاي؟" to "How do I get there?",
         "مترو، ترددي، وقطارات" to "Metro, BRT and trains",
+        "مترو وباصات وقطارات في مكان واحد" to "Metro, buses and trains in one place",
         "صلاتك ومصحفك" to "Your prayer and your Mushaf",
         "مصحف أوفلاين بعد أول تحميل، مواقيت، وأذكار" to "Offline Mushaf after the first download, prayer times and adhkar",
         "فاتورتك بكام؟" to "How much is your bill?",

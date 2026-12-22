@@ -24,7 +24,7 @@ object HomeModel {
         // point and opens the real CardsLane screen; a second tile would duplicate it.
         Base("products", HomeProfileChrome.tr("دليل المنتجات"), HomeProfileChrome.tr("ابحث بالاسم أو الباركود"), R.drawable.lucide_shopping_bag),
         Base("services", HomeProfileChrome.tr("خلّص ورقك"), HomeProfileChrome.tr("الأوراق والرسوم وأقرب مكتب"), R.drawable.lucide_landmark),
-        Base("transit", HomeProfileChrome.tr("أروح إزاي؟"), HomeProfileChrome.tr("مترو، ترددي، وقطارات"), R.drawable.lucide_train),
+        Base("transit", HomeProfileChrome.tr("أروح إزاي؟"), HomeProfileChrome.tr("مترو وباصات وقطارات في مكان واحد"), R.drawable.lucide_train),
         Base("worship", HomeProfileChrome.tr("صلاتك ومصحفك"), HomeProfileChrome.tr("مصحف أوفلاين بعد أول تحميل، مواقيت، وأذكار"), R.drawable.lucide_book_open),
     ) + listOf(
         // «بيتك» is removed from both builds (Ahmed, 13 Dec 2026): no home tile in Play or website.
@@ -41,7 +41,7 @@ object HomeModel {
     /** i18nData.js ar card_<id>_t / _d, the strings the user actually sees. */
     private fun i18n(health: Boolean): Map<String, String> = mapOf(
         "card_services_t" to HomeProfileChrome.tr("خلّص ورقك"), "card_services_d" to HomeProfileChrome.tr("الأوراق والرسوم وأقرب مكتب"),
-        "card_transit_t" to HomeProfileChrome.tr("أروح إزاي؟"), "card_transit_d" to HomeProfileChrome.tr("مترو، ترددي، وقطارات"),
+        "card_transit_t" to HomeProfileChrome.tr("أروح إزاي؟"), "card_transit_d" to HomeProfileChrome.tr("مترو وباصات وقطارات في مكان واحد"),
         "card_worship_t" to HomeProfileChrome.tr("صلاتك ومصحفك"), "card_worship_d" to HomeProfileChrome.tr("مصحف أوفلاين، مواقيت، وأذكار"),
         "card_community_t" to HomeProfileChrome.tr("اسأل مجرب"), "card_community_d" to HomeProfileChrome.tr("تجارب الناس ونصائح حقيقية"),
         "card_products_t" to HomeProfileChrome.tr("دليل المنتجات"), "card_products_d" to HomeProfileChrome.tr("ابحث بالاسم أو الباركود وراجع المصادر المتاحة"),

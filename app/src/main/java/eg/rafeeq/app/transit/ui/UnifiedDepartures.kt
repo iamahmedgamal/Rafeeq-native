@@ -3,6 +3,7 @@ package eg.rafeeq.app.transit.ui
 import android.content.Context
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
@@ -21,6 +22,9 @@ private data class Departure(
     val operator: String, val origin: String, val destination: String, val time: String,
     val minutes: Int?, val price: Double?, val seats: Int?, val link: String, val readAt: String,
     val trainClasses: List<TrainClassAvailability> = emptyList(),
+    /** The live bus trip behind this row, when there is one. It carries the seat-map keys and the station pins, so the
+     *  same seat sheet and the same directions the operator card offers work here too (main, 22 Dec). */
+    val trip: BusTrip? = null,
 )
 private data class SearchResult(val date: LocalDate, val rows: List<Departure>, val partial: Boolean)
 private val cairoZone = ZoneId.of("Africa/Cairo")
@@ -109,7 +113,7 @@ private suspend fun searchDay(ctx: Context, from: String, to: String, date: Loca
                     trip.durationMin?.takeIf { it > 0 },
                     trip.fareEgp?.takeIf { direct && it.isFinite() && it > 0 },
                     trip.seatsLeft?.takeIf { it >= 0 && java.time.Duration.between(board.readAt, java.time.Instant.now()).seconds in 0..120 }, board.bookUrl,
-                    board.readAt.atZone(cairoZone).toLocalDateTime().withNano(0).toString())
+                    board.readAt.atZone(cairoZone).toLocalDateTime().withNano(0).toString(), trip = trip)
             }
         }
         if (incomplete && rows.isEmpty()) null else rows.distinct()
@@ -123,6 +127,9 @@ private suspend fun searchDay(ctx: Context, from: String, to: String, date: Loca
 internal fun UnifiedDepartures(from: String, to: String, after: Int?) {
     val ctx = LocalContext.current
     val uri = LocalUriHandler.current
+    // The same repository the operator card reads: one source for the seat map, not a second one built for this screen.
+    val repo = remember(ctx.applicationContext) { BusWiring.repository(ctx.applicationContext) }
+    val scope = rememberCoroutineScope()
     val prefs = remember(ctx.applicationContext) { ctx.applicationContext.getSharedPreferences("transport_departures", Context.MODE_PRIVATE) }
     var selectedDay by remember { mutableStateOf(prefs.getInt("day_offset", 0).coerceIn(0, 2)) }
     var today by remember { mutableStateOf(LocalDate.now(cairoZone)) }
@@ -225,9 +232,101 @@ internal fun UnifiedDepartures(from: String, to: String, after: Int?) {
                             android.widget.Toast.makeText(ctx, label("تعذر فتح الرابط"), android.widget.Toast.LENGTH_SHORT).show()
                         }
                     })
+                    // The trip behind the row, when the operator gave one: the same seat sheet and the same station
+                    // directions the operator's own card offers, on the unified card too (main, 22 Dec).
+                    row.trip?.let { trip ->
+                        if (trip.operator == BusOperatorIds.GOBUS && trip.tripDataId != null) {
+                            var seatsOpen by remember(trip.id) { mutableStateOf(false) }
+                            var seatMap by remember(trip.id) { mutableStateOf<BusSeatMap?>(null) }
+                            var seatBusy by remember(trip.id) { mutableStateOf(false) }
+                            var seatFailed by remember(trip.id) { mutableStateOf(false) }
+                            var seatNotice by remember(trip.id) { mutableStateOf<String?>(null) }
+                            var seatRequest by remember(trip.id) { mutableStateOf(0) }
+                            LaunchedEffect(seatsOpen, seatRequest) {
+                                if (!seatsOpen) return@LaunchedEffect
+                                seatBusy = true
+                                seatFailed = false
+                                val answer = withContext(Dispatchers.IO) { repo.seatMap(trip) }
+                                seatMap = (answer as? BusSeatMapResult.Ok)?.map
+                                seatFailed = answer !is BusSeatMapResult.Ok
+                                seatBusy = false
+                            }
+                            SmallButton(
+                                label(if (seatsOpen) "اخفي خريطة المقاعد" else "خريطة المقاعد"),
+                                onClick = { seatsOpen = !seatsOpen },
+                            )
+                            if (seatsOpen) GoBusSeatSheet(
+                                trip = trip,
+                                companyNameAr = row.operator,
+                                map = seatMap,
+                                busy = seatBusy,
+                                failed = seatFailed,
+                                notice = seatNotice,
+                                onRetry = { seatNotice = null; seatRequest++ },
+                                onConfirm = { seats ->
+                                    seatNotice = null
+                                    // Read the map again before the handoff, exactly as the operator card does: the
+                                    // seat named on the way to GoBus is one that was still free a moment ago.
+                                    scope.launch {
+                                        val answer = withContext(Dispatchers.IO) { repo.seatMap(trip) }
+                                        val fresh = (answer as? BusSeatMapResult.Ok)?.map
+                                        val gone = seats.firstOrNull { picked ->
+                                            fresh?.seats?.firstOrNull { it.no == picked.no }?.selectable != true
+                                        }
+                                        when {
+                                            fresh == null -> seatNotice = TransitServicesChrome.tr("مش قادر أتأكد من الكراسي دلوقتي — جرّب تاني.")
+                                            gone == null -> {
+                                                seatsOpen = false
+                                                runCatching { uri.openUri(row.link) }.onFailure {
+                                                    android.widget.Toast.makeText(ctx, label("تعذر فتح الرابط"), android.widget.Toast.LENGTH_SHORT).show()
+                                                }
+                                            }
+                                            else -> seatNotice = TransitServicesChrome.tr(
+                                                "الكرسي {n} اتاخد وإحنا فاتحين — الشبكة اتحدّثت، اختار غيره.",
+                                                mapOf("n" to gone.no),
+                                            )
+                                        }
+                                    }
+                                },
+                                onDismiss = { seatsOpen = false },
+                            )
+                        }
+                        if (trip.fromName.isNotBlank() && trip.fromName != "؟") {
+                            SmallButton(label("اتجاه محطة القيام"), onClick = {
+                                openPlaceDirections(ctx, trip.fromName, trip.fromLatitude, trip.fromLongitude)
+                            })
+                        }
+                        if (trip.toName.isNotBlank() && trip.toName != "؟") {
+                            SmallButton(label("اتجاه محطة النزول"), onClick = {
+                                openPlaceDirections(ctx, trip.toName, trip.toLatitude, trip.toLongitude)
+                            })
+                        }
+                    }
                 }
             }
             if (rows.size > limit) SmallButton(label("عرض المزيد"), onClick = { limit += 12 })
+        }
+        // Every operator that has no public API is a row of its own, not a silence: the traveller sees the company
+        // exists on this corridor and gets its own booking site (or the hotline) instead of a number nobody can read
+        // (main, 22 Dec).
+        Muted(label("شركات تانية على نفس الخط"))
+        BusOperators.handoffs().forEach { provider ->
+            val d = provider.descriptor
+            Inner {
+                Bold(d.nameAr, 14)
+                d.handoffReasonAr?.takeIf { it.isNotBlank() }?.let { Muted(it) }
+                val site = d.siteUrl
+                if (!site.isNullOrBlank()) SmallButton(label("احجز عندها"), onClick = {
+                    runCatching { uri.openUri(site) }.onFailure {
+                        android.widget.Toast.makeText(ctx, label("تعذر فتح الرابط"), android.widget.Toast.LENGTH_SHORT).show()
+                    }
+                })
+                d.dialNumber?.takeIf { it.isNotBlank() }?.let { number ->
+                    SmallButton(label("اتصل بـ {number}", mapOf("number" to number)), onClick = {
+                        openUrl(ctx, "tel:$number")
+                    })
+                }
+            }
         }
     }
 }

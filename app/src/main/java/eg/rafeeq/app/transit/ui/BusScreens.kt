@@ -160,7 +160,7 @@ private fun fmtEgp(v: Double): String {
     return f.format(v)
 }
 
-private fun openUrl(context: Context, url: String) {
+internal fun openUrl(context: Context, url: String) {
     runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url))) }
 }
 
