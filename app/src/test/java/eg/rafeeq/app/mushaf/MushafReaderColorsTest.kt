@@ -84,14 +84,14 @@ class MushafReaderColorsTest {
 
     @Test
     fun transportTilesKeepBreathingPadding() {
+        // Lane B, 22 Dec: the 72dp section tiles are gone; the transport picker is the selection chip
+        // (RfAction small+chip), whose 48dp height and 16dp sides live in the kit — the squeezed-label
+        // complaint («الخط زنق في البلاطة») is answered by the chip spec, not by a tile of its own.
+        val screen = source("eg/rafeeq/app/transit/ui/TransitScreen.kt")
+        assertTrue("picker must be selection chips", screen.contains("chip = true"))
+        assertTrue("no 72dp tiles in the picker", !screen.contains("height(72.dp)"))
         val ui = source("eg/rafeeq/app/transit/ui/TransitUi.kt")
-        // Grid tiles wrap to two lines and, since 21 Dec, also carry a 24dp icon above the label: their sides went
-        // 6dp -> 8dp with that icon, and the tile is 72dp tall so the icon and two lines fit. The single-line chip
-        // keeps the 16dp Ahmed asked for («الخط زنق في البلاطة» was the single-line label against the pill edge),
-        // so the guard now reads the icon tile's value and still refuses anything tighter on the one-line chip.
-        assertTrue("TChip sides must stay 16dp on the single-line chip", ui.contains("horizontal = if (maxLines > 1) 8.dp else 16.dp"))
-        // Muse, 2026-12-17: the chip is a 48dp touch target; it was 44. The 16dp sides stay.
-        assertTrue("TChip must keep a 48dp minimum height", ui.contains("heightIn(min = 48.dp)"))
+        assertTrue("the tile component must stay deleted", !ui.contains("TChipWithIcon"))
         val metro = source("eg/rafeeq/app/transit/ui/MetroTab.kt")
         assertTrue(
             "calc chip must answer even with no route chosen",

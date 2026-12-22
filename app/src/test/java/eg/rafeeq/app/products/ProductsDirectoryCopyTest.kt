@@ -61,7 +61,10 @@ class ProductsDirectoryCopyTest {
         val text = screen
         assertEquals("the chevron overlay must be gone", 0, count(text, "lucide_chevron_right"))
         assertEquals("the fade over the chips must be gone", 0, count(text, "Brush.horizontalGradient"))
-        assertTrue(text.contains("private fun ChipScrollRow(state: LazyListState, content: LazyListScope.() -> Unit)"))
+        // Lane B, 22 Dec: the category chips wrap in a FlowRow like the verdict chips, so no filter
+        // sits clipped at the edge behind a fade; the scrolling row itself must stay gone.
+        assertTrue("category chips must wrap, not scroll", text.contains("counts.forEach { (key, count) ->"))
+        assertEquals("the scrolling chip row must be gone", 0, count(text, "ChipScrollRow"))
     }
 
     @Test fun theRowShowsTheBrandsMarkOrItsLettersAndNeverABarcode() {

@@ -35,34 +35,36 @@
         android:paddingTop="6dp"
         android:paddingBottom="6dp">
 
-        <LinearLayout
+        <!-- Place alone, centred: the clock at one end and the place at the
+             other competed with the prayer in a 2x2 (lane C). The clock
+             view stays, gone, for the provider's shared fill code. -->
+        <TextView
+            android:id="@+id/widget_clock"
+            android:textDirection="ltr"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:maxLines="1"
+            android:textColor="#FFFFFF"
+            android:textSize="11sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/widget_place"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layoutDirection="rtl"
-            android:orientation="horizontal">
+            android:ellipsize="end"
+            android:gravity="center"
+            android:maxLines="1"
+            android:textColor="#E7F1EC"
+            android:textSize="11sp" />
 
-            <TextView
-                android:id="@+id/widget_clock"
-                android:textDirection="ltr"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:maxLines="1"
-                android:textColor="#FFFFFF"
-                android:textSize="11sp"
-                android:textStyle="bold" />
-
-            <TextView
-                android:id="@+id/widget_place"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="6dp"
-                android:layout_weight="1"
-                android:ellipsize="end"
-                android:gravity="end"
-                android:maxLines="1"
-                android:textColor="#E7F1EC"
-                android:textSize="10sp" />
-        </LinearLayout>
+        <!-- Spacer above the hero as well as below it: the content used to
+             hug the top and leave ~130dp of dead middle on a tall cell. -->
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
 
         <TextView
             android:id="@+id/widget_next_label"
@@ -73,7 +75,7 @@
             android:ellipsize="end"
             android:maxLines="2"
             android:textColor="#FFFFFF"
-            android:textSize="12sp"
+            android:textSize="14sp"
             android:textStyle="bold" />
 
         <TextView
@@ -81,7 +83,7 @@
             android:textDirection="ltr"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_gravity="start"
+            android:layout_gravity="center_horizontal"
             android:layout_marginTop="2dp"
             android:background="@drawable/rafeeq_widget_time_capsule"
             android:includeFontPadding="false"
@@ -91,18 +93,18 @@
             android:paddingTop="2dp"
             android:paddingBottom="2dp"
             android:textColor="#123F46"
-            android:textSize="20sp"
+            android:textSize="24sp"
             android:textStyle="bold" />
 
         <TextView
             android:id="@+id/widget_countdown"
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
             android:gravity="center"
             android:maxLines="2"
             android:textColor="#BDE5D9"
-            android:textSize="10sp"
+            android:textSize="12sp"
             android:textStyle="bold" />
 
         <Chronometer
@@ -137,8 +139,9 @@
             android:layout_marginTop="3dp"
             android:ellipsize="end"
             android:maxLines="1"
+            android:gravity="center"
             android:textColor="#A9C6BD"
-            android:textSize="8sp" />
+            android:textSize="10sp" />
 
         <TextView
             android:id="@+id/widget_note"

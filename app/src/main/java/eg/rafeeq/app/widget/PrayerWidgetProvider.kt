@@ -453,6 +453,19 @@ class PrayerWidgetProvider : AppWidgetProvider() {
             // status bar; prayer times keep the place's zone. A Cairo widget on a
             // UTC device read 2:12 under a 12:12 status bar (Instinct screenshot).
             views.setTextViewText(R.id.widget_clock, rowTimeText(clockText(now, TimeZone.getDefault())))
+            // Lane C (22 Dec): the 4x2 carried seven competing facts - clock,
+            // place, Hijri, next prayer, countdown, six-time strip, progress
+            // and a Gregorian date. The clock duplicates the status bar and
+            // the Gregorian line duplicates the Hijri one, so on DEFAULT
+            // both step aside and the hero + strip own the card. The 2x2
+            // drops the clock too: one prayer, centred, nothing at the ends
+            // competing with it. ROW/TALL keep theirs (room to spare).
+            if (size == WidgetSize.DEFAULT || size == WidgetSize.SMALL) {
+                views.setViewVisibility(R.id.widget_clock, View.GONE)
+            }
+            if (size == WidgetSize.DEFAULT) {
+                views.setViewVisibility(R.id.widget_gregorian, View.GONE)
+            }
             // The widget carries Rafeeq's own identity, not a photograph (Muse, 19 Dec): a widget sits on someone's
             // home screen next to their own wallpaper, and a picture inside it competed with it. The home card keeps
             // the dashboard-chosen background; only the widget draws the brand gradient.
@@ -500,7 +513,7 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                         // the Gregorian date steps aside for the season.
                         views.setViewVisibility(
                             R.id.widget_gregorian,
-                            if (size == WidgetSize.TALL && ramadanLabel() != null) View.GONE else View.VISIBLE
+                            if (size == WidgetSize.DEFAULT || (size == WidgetSize.TALL && ramadanLabel() != null)) View.GONE else View.VISIBLE
                         )
                     }
                     if (size == WidgetSize.TALL) {

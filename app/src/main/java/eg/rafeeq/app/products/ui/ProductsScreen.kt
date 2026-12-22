@@ -25,10 +25,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -64,7 +60,6 @@ import eg.rafeeq.app.products.FirestoreProductReporter
 import eg.rafeeq.app.products.ProductLogic
 import eg.rafeeq.app.products.ProductReporter
 import eg.rafeeq.app.ui.kit.LoadingState
-import eg.rafeeq.app.ui.kit.fadeHorizontalEdges
 import eg.rafeeq.app.ui.kit.MutedText
 import eg.rafeeq.app.ui.kit.RfCard
 import eg.rafeeq.app.ui.kit.RfButton
@@ -198,7 +193,6 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
         if (classification == ProductLogic.CLASS_ALL) countBase
         else ProductLogic.filter(products, query, classification, category)
     }
-    val filterListState = rememberLazyListState()
     // Keep the catalogue position when a product detail replaces the list.
     val directoryState = rememberLazyListState()
     val counts = remember(products) { ProductLogic.categoryCounts(products) }
@@ -263,9 +257,8 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
                 // product sat at the fold even after scan moved beside
                 // search). Search + scan share one row, the counter is
                 // ONE line, and the verdict chips and category chips
-                // share ONE scrolling row (ChipScrollRow: fade + chevron
-                // at the end edge while more chips are off-screen, so a
-                // chip cut mid-word is never the only scroll cue). The
+                // wrap in FlowRows so every filter is visible whole —
+                // none clipped at an edge (lane B, 22 Dec). The
                 // verdict counts ride on the chips themselves
                 // (listed + reviewed + remainder = the «الكل» chip), so
                 // the counts still add up in the open. The remainder
@@ -409,21 +402,24 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
                             classification == CLASS_UNCLASSIFIED,
                         ) { classification = CLASS_UNCLASSIFIED }
                     }
-                    ChipScrollRow(filterListState) {
-                        item { ChipDivider() }
-                        item {
-                            RfChip(
-                                ProductsSearchAssistantChrome.tr(BarcodeLogic.MANUAL_LABEL),
-                                selected = manualOpen,
-                            ) { manualOpen = !manualOpen }
+                    // The category chips wrap the same way (lane B, 22 Dec): in the scrolling row the
+                    // last categories sat clipped at the edge behind a fade, so a filter a person
+                    // could not see read as a filter that does not exist. Wrapped, every category is
+                    // on screen whole; the manual-entry chip leads the row as before, with no divider
+                    // boxes between groups.
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = RafeeqSpacing.xs),
+                        horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
+                        verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
+                    ) {
+                        RfChip(
+                            ProductsSearchAssistantChrome.tr(BarcodeLogic.MANUAL_LABEL),
+                            selected = manualOpen,
+                        ) { manualOpen = !manualOpen }
+                        RfChip(ProductsSearchAssistantChrome.tr("كل التصنيفات"), category == ProductLogic.CATEGORY_ALL) {
+                            category = ProductLogic.CATEGORY_ALL
                         }
-                        item { ChipDivider() }
-                        item {
-                            RfChip(ProductsSearchAssistantChrome.tr("كل التصنيفات"), category == ProductLogic.CATEGORY_ALL) {
-                                category = ProductLogic.CATEGORY_ALL
-                            }
-                        }
-                        items(counts, key = { it.first }) { (key, count) ->
+                        counts.forEach { (key, count) ->
                             RfChip(
                                 ProductsSearchAssistantChrome.tr(ProductLogic.categoryLabel(key)),
                                 category == key,
@@ -545,35 +541,6 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
         }
     }
 
-}
-
-/** Hairline between chip groups inside [ChipScrollRow]. */
-@Composable
-private fun ChipDivider() {
-    Box(
-        Modifier.width(1.dp).height(24.dp)
-            .background(LocalRafeeq.current.mutedText.copy(alpha = 0.4f)),
-    )
-}
-
-/**
- * The verdict and category chips, in one row that scrolls sideways (Muse, 21 Dec, answer 3: chips shown whole,
- * with no arrow over the text). The fade and the chevron in an opaque circle that used to sit at the end edge are
- * gone: the chevron covered the last chip's own number («مش مقاطعة 3689» read as «39», screenshot review 18 Dec),
- * and reserving a 44dp band for it only bought a gap. A chip is now drawn whole or not at all, and the row's own
- * edge is the scroll cue.
- */
-@Composable
-private fun ChipScrollRow(state: LazyListState, content: LazyListScope.() -> Unit) {
-    LazyRow(
-        state = state,
-        contentPadding = PaddingValues(start = RafeeqSpacing.xs, end = RafeeqSpacing.lg),
-        horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
-        verticalAlignment = Alignment.CenterVertically,
-        // Muse (21 Dec): the end of the row fades instead of cutting a chip mid-word.
-        modifier = Modifier.fadeHorizontalEdges(state),
-        content = content,
-    )
 }
 
 /** Stable selection key across rotation/process death. */

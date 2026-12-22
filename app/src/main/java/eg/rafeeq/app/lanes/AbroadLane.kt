@@ -1,7 +1,7 @@
 package eg.rafeeq.app.lanes
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import eg.rafeeq.app.ui.kit.RfTextAction
 import eg.rafeeq.app.ui.kit.RfButton
 import eg.rafeeq.app.i18n.ProTravelChrome
@@ -42,6 +42,7 @@ import eg.rafeeq.app.ui.kit.SectionTitle
 import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
+import eg.rafeeq.app.ui.theme.selectedFill
 
 /** Lane G — travel preparation. Visa eligibility is never guessed without a verified country ruleset. */
 object AbroadLane : LaneEntry {
@@ -97,7 +98,8 @@ object AbroadLane : LaneEntry {
                         RadioButton(selected = purpose == item, onClick = { purpose = item })
                         Text(ProTravelChrome.tr(item.label), Modifier.weight(1f), fontSize = RafeeqType.label, lineHeight = RafeeqType.lineHeight(RafeeqType.label))
                     }
-                    if (index != TravelPrep.Purpose.entries.lastIndex) Divider(color = MaterialTheme.colorScheme.outline.copy(alpha = .25f))
+                    // Inset past the radio (48dp) to the label's own edge.
+                    if (index != TravelPrep.Purpose.entries.lastIndex) Divider(Modifier.padding(start = 48.dp), color = MaterialTheme.colorScheme.outline.copy(alpha = .25f))
                 }
             }
 
@@ -179,10 +181,20 @@ private fun FxRatesCard(services: AppServices) {
             rates == null && !loaded -> MutedText(ProTravelChrome.tr("بنجيب الأسعار…"), size = 12)
             rates == null -> MutedText(ProTravelChrome.tr("الأسعار مش متاحة دلوقتي. جرّب تاني بعد شوية."), size = 12)
             else -> {
+                // One selector, not two: the rate rows are the converter's
+                // currency choice (tap a row), so the separate code-chip row
+                // that repeated the same six currencies is gone (lane C).
+                var convCode by remember { mutableStateOf("USD") }
                 eg.rafeeq.app.fx.ExchangeRates.CODES.forEachIndexed { index, code ->
                     val rate = rates.optDouble(code).takeIf { it > 0 }
                     if (rate != null) {
-                        Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Row(
+                            Modifier.fillMaxWidth()
+                                .then(if (convCode == code) Modifier.background(palette.selectedFill, androidx.compose.foundation.shape.RoundedCornerShape(13.dp)) else Modifier)
+                                .clickable { convCode = code }
+                                .padding(horizontal = 8.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
                             Text(labels[code]?.let { ProTravelChrome.tr(it) } ?: code, Modifier.weight(1f), fontSize = RafeeqType.label, lineHeight = RafeeqType.lineHeight(RafeeqType.label), fontWeight = FontWeight.Bold, color = if (dark) palette.paper else palette.ink)
                             // The equation is LTR («1 USD = 54.40 جنيه»);
                             // in the RTL row it rendered backwards
@@ -202,19 +214,10 @@ private fun FxRatesCard(services: AppServices) {
                 // Converter for every listed currency, both directions, on the
                 // rounded rate the rows print (web parity). It was USD-only,
                 // one direction, and multiplied the raw four-decimal rate.
-                var convCode by remember { mutableStateOf("USD") }
                 var egpToForeign by remember { mutableStateOf(false) }
                 val convRate = eg.rafeeq.app.fx.ExchangeDisplay.rateValue(rates.optDouble(convCode).takeIf { it > 0 })
                 if (convRate != null) {
                     Spacer(Modifier.height(8.dp))
-                    // Currency codes are 3-letter ISO labels in fixed-width pills, so no chip is cut mid-word;
-                    // twelve of them never fit 320dp, which is why the row scrolls.
-                    // edge-gate: allow short fixed-width ISO codes, nothing to slice mid-word
-                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        eg.rafeeq.app.fx.ExchangeRates.CODES.forEach { code ->
-                            eg.rafeeq.app.ui.kit.RfChip(code, selected = convCode == code, onClick = { convCode = code })
-                        }
-                    }
                     OutlinedTextField(
                         value = amount,
                         onValueChange = { input ->

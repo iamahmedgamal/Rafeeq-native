@@ -15,6 +15,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.Box
@@ -65,6 +66,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import java.time.LocalDate
@@ -218,21 +222,6 @@ internal fun designDuration(minutes: Int): String {
     }
 }
 
-// ── Icons the mock draws ──────────────────────────────────────────────────────
-
-/** The three-line filter glyph (the mock's svg), drawn so it inherits the row's colour. */
-@Composable
-internal fun FilterGlyph(color: Color, sizeDp: Int = 15) {
-    Canvas(Modifier.size(sizeDp.dp)) {
-        val w = this.size.width
-        val h = this.size.height
-        val stroke = 1.8.dp.toPx()
-        drawLine(color, Offset(w * 0.12f, h * 0.25f), Offset(w * 0.88f, h * 0.25f), stroke, StrokeCap.Round)
-        drawLine(color, Offset(w * 0.25f, h * 0.5f), Offset(w * 0.75f, h * 0.5f), stroke, StrokeCap.Round)
-        drawLine(color, Offset(w * 0.4f, h * 0.75f), Offset(w * 0.6f, h * 0.75f), stroke, StrokeCap.Round)
-    }
-}
-
 // ── Shared bits ───────────────────────────────────────────────────────────────
 
 private val CardShape = RoundedCornerShape(RafeeqRadius.row)
@@ -277,7 +266,7 @@ fun TrainRouteCard(
         DesignCard {
             Column {
                 Row(
-                    Modifier.fillMaxWidth().padding(horizontal = 13.dp).padding(vertical = 11.dp),
+                    Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = 13.dp).padding(vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
@@ -306,8 +295,17 @@ fun TrainRouteCard(
                     if (onPickTo != null) StationCaret(p.subtleText)
                 }
                 Box(Modifier.fillMaxWidth().height(1.dp).background(p.dividerLine))
+                // The whole line is the date control at a 48dp target; the calendar glyph alone was a 20dp
+                // tap target (lane B, 22 Dec). The glyph stays as the cue, the row carries the action.
                 Row(
-                    Modifier.fillMaxWidth().padding(horizontal = 13.dp).padding(top = 8.dp, bottom = 9.dp),
+                    Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                        .then(
+                            if (onPickDate != null) Modifier
+                                .clickable(role = Role.Button) { onPickDate() }
+                                .semantics { contentDescription = TransitServicesChrome.tr("اختار اليوم") }
+                            else Modifier,
+                        )
+                        .padding(horizontal = 13.dp).padding(vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(7.dp),
                 ) {
@@ -326,13 +324,9 @@ fun TrainRouteCard(
                     if (onPickDate != null) {
                         Icon(
                             painterResource(R.drawable.rf_calendar),
-                            contentDescription = TransitServicesChrome.tr("اختار اليوم"),
+                            contentDescription = null,
                             tint = p.brandText,
-                            modifier = Modifier
-                                .size(20.dp)
-                                .clip(CircleShape)
-                                .clickable { onPickDate() }
-                                .padding(2.dp),
+                            modifier = Modifier.size(20.dp),
                         )
                     }
                 }
@@ -357,8 +351,9 @@ private fun StationCaret(color: Color) {
 
 /**
  * The three days the board answers for, and the filter that narrows it. A chip is the search: tapping one reloads
- * the board for that day through the same route the card owns, and the badge states how many filters are on.
+ * the board for that day through the same route the card owns, and an active filter reads as the selected chip with its count in the label.
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun TrainDayChips(
     date: LocalDate,
@@ -367,86 +362,57 @@ fun TrainDayChips(
     onPickDay: (LocalDate) -> Unit,
     onFilter: () -> Unit,
 ) {
-    val p = LocalRafeeq.current
     val selected = TrainsDesignLogic.dayOffset(date, today)
     val days = listOf(
         TransitServicesChrome.tr("النهاردة") to today,
         TransitServicesChrome.tr("بكرة") to today.plusDays(1),
         TransitServicesChrome.tr("بعد بكرة") to today.plusDays(2),
     )
-    Row(
-        Modifier.fillMaxWidth().padding(horizontal = 15.dp).padding(top = 11.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(7.dp),
+    // One chip shape for the days and the filter (lane B, 22 Dec): the days were 36dp field-radius boxes
+    // with a solid brand fill and the filter a second box with a brass count badge — two shapes, both
+    // under the 48dp floor. RfAction small+chip is the selection chip everywhere else (48, padding 16,
+    // pill from the kit, selected = wash + 1.5 border + heavier weight). An active filter reads as the
+    // selected state and carries its count in the label; no badge box of its own.
+    // Wrapping, not squeezing: three weighted chips plus the filter at 320dp left each day ~59dp, and
+    // «بعد بكرة» ellipsised inside its own chip. The days keep an equal 88dp floor and the filter wraps
+    // under them only when the row truly runs out (320dp / EN / large font).
+    androidx.compose.foundation.layout.FlowRow(
+        Modifier.fillMaxWidth().padding(horizontal = 15.dp).padding(top = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         days.forEachIndexed { index, (label, day) ->
-            val on = selected == index
-            Box(
-                Modifier
-                    .weight(1f)
-                    .height(36.dp)
-                    .clip(RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.field))
-                    .background(if (on) p.brand else p.card)
-                    .border(1.dp, if (on) p.brand else p.dividerLine, RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.field))
-                    .clickable { onPickDay(day) },
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    label,
-                    fontSize = 12.sp, lineHeight = RafeeqType.lineHeight(12.sp),
-                    fontWeight = if (on) FontWeight.Bold else FontWeight.SemiBold,
-                    color = if (on) p.paper else p.mutedText,
-                    maxLines = 1,
-                )
-            }
-        }
-        // The filter chip states how many filters are on, in brass, the way the mock draws it.
-        Row(
-            Modifier
-                .height(36.dp)
-                .clip(RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.field))
-                .background(p.card)
-                .border(1.dp, p.dividerLine, RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.field))
-                .clickable { onFilter() }
-                .padding(horizontal = 11.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            FilterGlyph(p.subtleText)
-            Text(
-                TransitServicesChrome.tr("فلترة"),
-                fontSize = 12.sp, lineHeight = RafeeqType.lineHeight(12.sp), fontWeight = FontWeight.Bold, color = p.subtleText, maxLines = 1,
+            eg.rafeeq.app.ui.kit.RfAction(
+                label,
+                onClick = { onPickDay(day) },
+                modifier = Modifier.widthIn(min = 88.dp),
+                family = eg.rafeeq.app.ui.kit.RfActionFamily.Secondary,
+                small = true,
+                chip = true,
+                selected = selected == index,
             )
-            // The count appears only when there is one: a brass «0» was the loudest thing on the row and said
-            // nothing (Muse, 21 Dec).
-            if (filterCount > 0) {
-                Box(
-                    Modifier
-                        .heightIn(min = 16.dp)
-                        .clip(RoundedCornerShape(RafeeqRadius.small))
-                        .background(p.brass)
-                        .padding(horizontal = 4.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        ltr(filterCount.toString()),
-                        fontSize = 12.sp, lineHeight = RafeeqType.lineHeight(12.sp), fontWeight = FontWeight.ExtraBold,
-                        color = Color(0xFF1A1200), maxLines = 1,
-                    )
-                }
-            }
         }
+        eg.rafeeq.app.ui.kit.RfAction(
+            if (filterCount > 0) {
+                TransitServicesChrome.tr("فلترة") + " (" + ltr(filterCount.toString()) + ")"
+            } else {
+                TransitServicesChrome.tr("فلترة")
+            },
+            onClick = onFilter,
+            family = eg.rafeeq.app.ui.kit.RfActionFamily.Secondary,
+            small = true,
+            chip = true,
+            selected = filterCount > 0,
+        )
     }
 }
 
 /**
- * "قطار واحد · 22 ديسمبر": what the list holds and which day it holds it for, on one line. The line is also the
- * way to any other day (main, 21 Dec 2026): tapping it opens the date picker, so the three day chips stay the
- * quick path and a date outside them is still reachable. The line itself does not change.
+ * «18 قطارًا · 22 ديسمبر»: the count and the absolute day in one phrase. The board folds it into the route
+ * card's line instead of spending a fifth block on it before the first train (lane B, 22 Dec); the wording
+ * lives here so the card and any standalone row can never disagree.
  */
-@Composable
-fun TrainCountRow(count: Int, date: LocalDate, onClick: (() -> Unit)? = null) {
-    val p = LocalRafeeq.current
+internal fun trainCountText(count: Int, date: LocalDate): String {
     // The date itself, not the relative word: the day chips above already say «النهاردة» / «بكرة», and the line
     // read «18 قطارًا · النهارده» (main, 21 Dec 2026 — shot 70).
     val day = eg.rafeeq.app.transit.DateFormat.travelDayShort(date)
@@ -460,8 +426,15 @@ fun TrainCountRow(count: Int, date: LocalDate, onClick: (() -> Unit)? = null) {
         },
         mapOf("count" to ltr(count.toString())),
     )
+    return "$trains · $day"
+}
+
+/** The standalone count line, kept for surfaces that have no route card to fold it into. */
+@Composable
+fun TrainCountRow(count: Int, date: LocalDate, onClick: (() -> Unit)? = null) {
+    val p = LocalRafeeq.current
     Text(
-        "$trains · $day",
+        trainCountText(count, date),
         fontSize = 12.sp, lineHeight = RafeeqType.lineHeight(12.sp), fontWeight = FontWeight.Medium,
         color = p.mutedText,
         modifier = Modifier
@@ -1019,45 +992,48 @@ fun DesignFilterSheet(
                 TransitServicesChrome.tr("فلترة الرحلات"),
                 fontSize = 15.sp, lineHeight = RafeeqType.lineHeight(15.sp), fontWeight = FontWeight.ExtraBold, color = p.onCard,
             )
-            Spacer(Modifier.height(11.dp))
+            Spacer(Modifier.height(12.dp))
             Text(dayLabel, fontSize = 12.sp, lineHeight = RafeeqType.lineHeight(12.sp), color = p.mutedText)
-            Spacer(Modifier.height(11.dp))
+            Spacer(Modifier.height(12.dp))
             SheetHeading(TransitServicesChrome.tr("وقت القيام"))
-            // Two rows of three, the way the mock lays the time chips out.
+            // The mock's two rows of three, wrapping instead of squeezing (lane B, 22 Dec): three
+            // weighted chips at 320dp in English left «Afternoon» ellipsised inside its chip. An 88dp
+            // floor keeps the grid even where it fits and lets the last chip wrap where it does not.
             val anyTime = dayPart == null && afterMinutes == null
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                SheetChip(TransitServicesChrome.tr("أي وقت"), anyTime, Modifier.weight(1f)) {
+            androidx.compose.foundation.layout.FlowRow(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                SheetChip(TransitServicesChrome.tr("أي وقت"), anyTime, Modifier.widthIn(min = 88.dp)) {
                     onDayPart(null); onAfter(null); exactTime = false
                 }
-                SheetChip(TransitServicesChrome.tr("فجرًا"), dayPart?.key == "fajr", Modifier.weight(1f)) {
+                SheetChip(TransitServicesChrome.tr("فجرًا"), dayPart?.key == "fajr", Modifier.widthIn(min = 88.dp)) {
                     onDayPart(DAY_PARTS[0]); onAfter(null); exactTime = false
                 }
-                SheetChip(TransitServicesChrome.tr("صباحًا"), dayPart?.key == "morning", Modifier.weight(1f)) {
+                SheetChip(TransitServicesChrome.tr("صباحًا"), dayPart?.key == "morning", Modifier.widthIn(min = 88.dp)) {
                     onDayPart(DAY_PARTS[1]); onAfter(null); exactTime = false
                 }
-            }
-            Spacer(Modifier.height(7.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                SheetChip(TransitServicesChrome.tr("بعد الظهر"), dayPart?.key == "afternoon", Modifier.weight(1f)) {
+                SheetChip(TransitServicesChrome.tr("بعد الظهر"), dayPart?.key == "afternoon", Modifier.widthIn(min = 88.dp)) {
                     onDayPart(DAY_PARTS[2]); onAfter(null); exactTime = false
                 }
-                SheetChip(TransitServicesChrome.tr("مساءً"), dayPart?.key == "evening", Modifier.weight(1f)) {
+                SheetChip(TransitServicesChrome.tr("مساءً"), dayPart?.key == "evening", Modifier.widthIn(min = 88.dp)) {
                     onDayPart(DAY_PARTS[3]); onAfter(null); exactTime = false
                 }
-                SheetChip(TransitServicesChrome.tr("اختار وقت"), afterMinutes != null, Modifier.weight(1f)) {
+                SheetChip(TransitServicesChrome.tr("اختار وقت"), afterMinutes != null, Modifier.widthIn(min = 88.dp)) {
                     exactTime = !exactTime
                     if (!exactTime) onAfter(null)
                 }
             }
             if (exactTime) {
-                Spacer(Modifier.height(11.dp))
+                Spacer(Modifier.height(12.dp))
                 val initial = afterMinutes ?: 480
                 val time = androidx.compose.material3.rememberTimePickerState(
                     initialHour = initial / 60, initialMinute = initial % 60, is24Hour = true,
                 )
                 androidx.compose.material3.TimePicker(state = time)
-                Spacer(Modifier.height(7.dp))
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                Spacer(Modifier.height(8.dp))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     SheetButton(
                         TransitServicesChrome.tr("اختار الوقت"), Modifier.weight(1f), filled = true,
                     ) {
@@ -1073,7 +1049,7 @@ fun DesignFilterSheet(
                     }
                 }
             }
-            Spacer(Modifier.height(11.dp))
+            Spacer(Modifier.height(12.dp))
             // The availability switch, and the sort that was on this screen before the design and stays.
             if (canFilterAvailability) Row(
                 Modifier.fillMaxWidth().heightIn(min = 48.dp),
@@ -1087,10 +1063,10 @@ fun DesignFilterSheet(
                 DesignSwitch(availableOnly) { onAvailable(it) }
             }
             if (canSortBySpeed || canSortByPrice) {
-                Spacer(Modifier.height(11.dp))
+                Spacer(Modifier.height(12.dp))
                 SheetHeading(TransitServicesChrome.tr("الترتيب"))
             }
-            androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(7.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
+            androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 SheetChip(TransitServicesChrome.tr("الأقرب في المغادرة"), sort == TrainSort.NEAREST) {
                     onSort(TrainSort.NEAREST)
                 }
@@ -1105,25 +1081,19 @@ fun DesignFilterSheet(
                     }
                 }
             }
-            Spacer(Modifier.height(11.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+            Spacer(Modifier.height(12.dp))
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (activeFilters > 0) {
                     SheetButton(TransitServicesChrome.tr("مسح الكل"), Modifier.weight(1f), filled = false, onClick = onClearAll)
                 }
-                Box(
-                    Modifier
-                        .weight(if (activeFilters > 0) 1.4f else 1f)
-                        .height(48.dp)
-                        .clip(RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.field))
-                        .background(p.brand)
-                        .clickable { onDismiss() },
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Text(
-                        TransitServicesChrome.tr("اعرض الرحلات ({count})", mapOf("count" to ltr(resultCount.toString()))),
-                        fontSize = 13.sp, lineHeight = RafeeqType.lineHeight(13.sp), fontWeight = FontWeight.Bold, color = p.paper,
-                    )
-                }
+                // The sheet's one primary action is the kit action (50, radius 13, padding 16), not a
+                // field-radius box of its own (lane B, 22 Dec).
+                eg.rafeeq.app.ui.kit.RfAction(
+                    TransitServicesChrome.tr("اعرض الرحلات ({count})", mapOf("count" to ltr(resultCount.toString()))),
+                    onClick = onDismiss,
+                    modifier = Modifier.weight(if (activeFilters > 0) 1.4f else 1f),
+                    family = eg.rafeeq.app.ui.kit.RfActionFamily.Primary,
+                )
             }
         }
     }
@@ -1136,7 +1106,7 @@ private fun SheetHeading(text: String) {
     Text(
         text,
         fontSize = 12.sp, lineHeight = RafeeqType.lineHeight(12.sp), fontWeight = FontWeight.Bold, color = p.mutedText,
-        modifier = Modifier.padding(bottom = 7.dp),
+        modifier = Modifier.padding(bottom = 8.dp),
     )
 }
 
@@ -1146,43 +1116,41 @@ internal fun SheetChip(text: String, selected: Boolean, modifier: Modifier = Mod
     eg.rafeeq.app.ui.kit.RfAction(text, onClick, modifier, family = eg.rafeeq.app.ui.kit.RfActionFamily.Secondary, small = true, chip = true, selected = selected)
 
 @Composable
-private fun SheetButton(text: String, modifier: Modifier = Modifier, filled: Boolean, onClick: () -> Unit) {
-    val p = LocalRafeeq.current
-    Box(
-        modifier
-            .height(44.dp)
-            .clip(RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.field))
-            .background(if (filled) p.brand else p.card)
-            .border(1.dp, if (filled) p.brand else p.dividerLine, RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.field))
-            .clickable { onClick() },
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            text,
-            fontSize = 12.sp, lineHeight = RafeeqType.lineHeight(12.sp), fontWeight = FontWeight.Bold,
-            color = if (filled) p.paper else p.subtleText, maxLines = 1,
-        )
-    }
-}
+private fun SheetButton(text: String, modifier: Modifier = Modifier, filled: Boolean, onClick: () -> Unit) =
+    // A sheet action is the kit action at the small size (48, radius 13, padding 12), never a 44dp
+    // field-radius box under the touch floor (lane B, 22 Dec).
+    eg.rafeeq.app.ui.kit.RfAction(
+        text, onClick, modifier,
+        family = if (filled) eg.rafeeq.app.ui.kit.RfActionFamily.Primary else eg.rafeeq.app.ui.kit.RfActionFamily.Secondary,
+        small = true,
+    )
 
 /** The mock's 40×24 switch: brand when on, hairline when off, and the knob at the start side when it is on. */
 @Composable
 internal fun DesignSwitch(checked: Boolean, onChange: (Boolean) -> Unit) {
     val p = LocalRafeeq.current
+    // The track keeps the mock's 40x24, the target around it is 48 (lane B, 22 Dec): a 24dp-tall tap
+    // target is under the floor wherever this switch sits, metro included.
     Box(
         Modifier
-            .size(40.dp, 24.dp)
-            .clip(CircleShape)
-            .background(if (checked) p.brand else p.dividerLine)
-            .clickable { onChange(!checked) },
+            .size(48.dp)
+            .toggleable(value = checked, role = Role.Switch) { onChange(it) },
+        contentAlignment = Alignment.Center,
     ) {
         Box(
             Modifier
-                .align(if (checked) Alignment.CenterStart else Alignment.CenterEnd)
-                .padding(3.dp)
-                .size(18.dp)
+                .size(40.dp, 24.dp)
                 .clip(CircleShape)
-                .background(p.paper),
-        )
+                .background(if (checked) p.brand else p.dividerLine),
+        ) {
+            Box(
+                Modifier
+                    .align(if (checked) Alignment.CenterStart else Alignment.CenterEnd)
+                    .padding(3.dp)
+                    .size(18.dp)
+                    .clip(CircleShape)
+                    .background(p.paper),
+            )
+        }
     }
 }

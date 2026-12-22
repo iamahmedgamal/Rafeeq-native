@@ -170,7 +170,7 @@ fun AskRafeeqSheet(
                         )
                     }
                     if (deleteNote.isNotEmpty()) Text(deleteNote, Modifier.fillMaxWidth().padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.xs), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.danger)
-                    if (chats.isEmpty()) Column(Modifier.fillMaxWidth().padding(horizontal = RafeeqSpacing.lg, vertical = 32.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
+                    if (chats.isEmpty()) Column(Modifier.fillMaxWidth().padding(horizontal = RafeeqSpacing.lg, vertical = 24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
                         Box(Modifier.size(44.dp).background(if (dark) p.night else p.paper, RoundedCornerShape(RafeeqRadius.row)), contentAlignment = Alignment.Center) { Icon(painterResource(R.drawable.rf_history), null, Modifier.size(20.dp), tint = if (dark) p.mint else p.brand) }
                         Text(ProductsSearchAssistantChrome.tr("لسه مفيش محادثات محفوظة."), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = if (dark) p.paper else p.nile)
                     } else LazyColumn(Modifier.weight(1f, fill = false)) {
@@ -179,7 +179,7 @@ fun AskRafeeqSheet(
                                 Text(c.title.ifEmpty { ProductsSearchAssistantChrome.tr("محادثة") }, fontSize = RafeeqType.body, fontWeight = FontWeight.SemiBold, color = if (dark) p.paper else p.nile, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                                 Text(ltr(DmyTime.format(c.updatedAt)) + " · " + ltr(ProductsSearchAssistantChrome.tr("{n} رسالة", mapOf("n" to c.messages.size))), Modifier.padding(top = 2.dp), fontSize = RafeeqType.caption, color = muted, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                             }
-                            HorizontalDivider(color = line)
+                            HorizontalDivider(Modifier.padding(horizontal = RafeeqSpacing.lg), color = line)
                         }
                     }
                     Text(ProductsSearchAssistantChrome.tr("المحادثات بتتحفظ على جهازك. لو داخل بحساب جوجل بتتحفظ كمان في حسابك عشان تكمّل بعدين، وتقدر تمسحها في أي وقت."), Modifier.padding(start = RafeeqSpacing.lg, end = RafeeqSpacing.lg, top = RafeeqSpacing.sm, bottom = 20.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.mutedText)

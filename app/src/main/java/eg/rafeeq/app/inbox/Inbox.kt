@@ -14,6 +14,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -144,9 +146,10 @@ fun InboxBody(msgs: List<InboxMsg>, nowSeconds: Long, onOpenMsg: (InboxMsg) -> U
             Text(HomeProfileChrome.tr("رسائل وإشعارات من رفيق"), Modifier.padding(bottom = 12.dp), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = ink)
             if (msgs.isNotEmpty()) {
                 msgs.forEachIndexed { i, m ->
-                    if (i > 0) HorizontalDivider(color = p.dividerLine)
+                    // Inset to the row's own content edge (8dp), not the card edge.
+                    if (i > 0) HorizontalDivider(Modifier.padding(start = 8.dp), color = p.dividerLine)
                     Row(Modifier.fillMaxWidth().let { if (m.actionable) it.clickable { onOpenMsg(m) } else it }
-                        .padding(horizontal = if (m.actionable) 8.dp else 4.dp, vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                        .padding(horizontal = 8.dp, vertical = 12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         Column(Modifier.weight(1f)) {
                             Text(m.title, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold, color = ink)
                             Text(m.body, Modifier.padding(top = 2.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = bodyColor)
@@ -154,11 +157,15 @@ fun InboxBody(msgs: List<InboxMsg>, nowSeconds: Long, onOpenMsg: (InboxMsg) -> U
                                 .filter { it.isNotEmpty() }.joinToString(" · ")
                             if (meta.isNotEmpty()) Text(meta, Modifier.padding(top = 2.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = sub)
                         }
-                        if (m.actionable) Icon(painterResource(R.drawable.rf_chevron_left), null, Modifier.padding(top = 4.dp).size(16.dp), tint = p.brandText)
+                        // Forward chevron follows the layout: left in Arabic, right in English - never fixed.
+                        if (m.actionable) Icon(
+                            painterResource(if (LocalLayoutDirection.current == LayoutDirection.Rtl) R.drawable.rf_chevron_left else R.drawable.rf_chevron_right),
+                            null, Modifier.padding(top = 2.dp).size(20.dp), tint = p.brandText,
+                        )
                     }
                 }
             } else {
-                Column(Modifier.fillMaxWidth().padding(vertical = 32.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(Modifier.fillMaxWidth().padding(vertical = 24.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Box(Modifier.size(44.dp).clip(RoundedCornerShape(RafeeqRadius.row)).background(if (dark) p.night else p.paper), contentAlignment = Alignment.Center) {
                         Icon(painterResource(R.drawable.rf_bell), null, Modifier.size(20.dp), tint = if (dark) p.mint else p.brand)
                     }

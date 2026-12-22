@@ -9,7 +9,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
@@ -69,6 +68,7 @@ internal fun openUnifiedTransport(nav: Nav) {
 
 internal fun isUnifiedTransportRoute(route: String?): Boolean = route == UNIFIED_TRANSPORT_ROUTE
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable fun TransitScreen(nav: Nav, services: AppServices, initialSub: String? = null,
                               transitCommunity: TransitCommunityRepository? = null) {
     val ctx = LocalContext.current
@@ -166,42 +166,41 @@ internal fun isUnifiedTransportRoute(route: String?): Boolean = route == UNIFIED
     }
     transportStateHolder.SaveableStateProvider("transit") {
     ScreenScaffold(TransitServicesChrome.tr("المواصلات"), nav) {
-        // All eight sections stay visible in exactly three rows, every chip the same weight (Muse, 2026-12-19:
-        // «شيل 1.85× وخليهم متساويين»). The old 1.85x on «المواقف» bought it one line at the price of two chips
-        // that were visibly narrower than their neighbours in the same grid; the long label wraps to two lines
-        // inside an equal chip instead, which is what the other long labels already do.
+        // All eight sections stay visible, in their fixed order, metro first (Ahmed, 2026-12-15/19).
         val sectionGrid: @Composable () -> Unit = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(
-                    TRANSIT_MAIN_SUBS.take(3),
-                    TRANSIT_MAIN_SUBS.drop(3),
-                    TRANSIT_SECONDARY_SUBS
-                ).forEach { row ->
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        row.forEach { (k, l) ->
-                            Box(Modifier.weight(1f)) {
-                                TChipWithIcon(
-                                    TransitServicesChrome.tr(l),
-                                    sub == k,
-                                    Modifier.fillMaxWidth().height(72.dp),
-                                    maxLines = 2,
-                                    iconRes = when (k) {
-                                        "metro" -> R.drawable.ic_transport_metro
-                                        "trains" -> R.drawable.ic_transport_train
-                                        // Each section carries its own mark: four sections sharing one bus icon
-                                        // (and two sharing one LRT icon) read as four doors to the same room.
-                                        "lrt" -> R.drawable.ic_transport_lrt
-                                        "monorail" -> R.drawable.rf_transport_tram_front
-                                        "buses" -> R.drawable.ic_transport_bus
-                                        "intercity" -> R.drawable.rf_transport_bus_front
-                                        "brt" -> R.drawable.rf_transport_route
-                                        "stands" -> R.drawable.rf_transport_map_pin
-                                        else -> null
-                                    }
-                                ) { sub = k }
-                            }
-                        }
-                    }
+            // One picker shape (lane B, 22 Dec): the eight sections were 72dp icon tiles in 3/2/3 rows —
+            // the middle row's two tiles wider than their neighbours — beside pill chips inside the
+            // sections and field-radius boxes elsewhere: three shapes for one act of choosing. They are
+            // now the selection chip the rest of the app uses (RfAction small+chip: 48, padding 16, pill
+            // from the kit, selected = wash + 1.5 border + heavier weight), icon included, in the same
+            // fixed order, wrapping instead of clipping at 320dp or a large font. The banner above stays
+            // a card: it is an entrance to another screen, not a section choice.
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                TRANSIT_SUBS.forEach { (k, l) ->
+                    RfAction(
+                        text = TransitServicesChrome.tr(l),
+                        onClick = { sub = k },
+                        family = RfActionFamily.Secondary,
+                        small = true,
+                        chip = true,
+                        selected = sub == k,
+                        iconRes = when (k) {
+                            "metro" -> R.drawable.ic_transport_metro
+                            "trains" -> R.drawable.ic_transport_train
+                            // Each section carries its own mark: four sections sharing one bus icon
+                            // (and two sharing one LRT icon) read as four doors to the same room.
+                            "lrt" -> R.drawable.ic_transport_lrt
+                            "monorail" -> R.drawable.rf_transport_tram_front
+                            "buses" -> R.drawable.ic_transport_bus
+                            "intercity" -> R.drawable.rf_transport_bus_front
+                            "brt" -> R.drawable.rf_transport_route
+                            "stands" -> R.drawable.rf_transport_map_pin
+                            else -> null
+                        },
+                    )
                 }
             }
         }
@@ -301,7 +300,7 @@ private fun UnifiedTransportBanner(onClick: () -> Unit) {
             .heightIn(min = 48.dp)
             .clip(RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.card))
             .background(fill)
-            .clickable(onClick = onClick)
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -321,7 +320,7 @@ private fun UnifiedTransportBanner(onClick: () -> Unit) {
             painter = painterResource(if (rtl) R.drawable.rf_chevron_left else R.drawable.rf_chevron_right),
             contentDescription = null,
             tint = ink,
-            modifier = Modifier.size(16.dp),
+            modifier = Modifier.size(20.dp),
         )
     }
 }

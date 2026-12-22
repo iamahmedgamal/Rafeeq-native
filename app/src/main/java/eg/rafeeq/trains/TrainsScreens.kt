@@ -555,7 +555,14 @@ fun TrainsScreen(
                         is TrainsUiState.Failed -> TransitServicesChrome.tr("مش عارف دلوقتي")
                         is TrainsUiState.Empty -> TransitServicesChrome.tr("مفيش قطارات معروضة للبيع")
                         is TrainsUiState.Live -> nextDeparture?.let {
-                            TransitServicesChrome.tr("أقرب قيام") + ": " + designTime(it.departIso)
+                            // Count and absolute day ride on this line (trainCountText) instead of a
+                            // separate block before the first train (lane B, 22 Dec: five blocks stood
+                            // between the top bar and the first card).
+                            TransitServicesChrome.tr("أقرب قيام") + ": " + designTime(it.departIso) +
+                                " · " + trainCountText(
+                                    (shown + timetableShown).count { t -> !hasDeparted(t) },
+                                    routeState.board.date,
+                                )
                         } ?: when {
                             shown.isEmpty() && timetableShown.isEmpty() && (routeState.board.onSale.isNotEmpty() || routeState.board.timetableOnly.isNotEmpty()) ->
                                 TransitServicesChrome.tr("مفيش قطار بالاختيارات دي")
@@ -584,14 +591,9 @@ fun TrainsScreen(
                     LoadingState(label = TransitServicesChrome.tr("جاري التحميل…"))
                 }
                 is TrainsUiState.Live -> {
-                    if (s.cachedNote != null) item { RfCard { MutedText(TransitServicesChrome.tr(s.cachedNote)) } }
-                    item {
-                        TrainCountRow(
-                            count = (shown + timetableShown).count { !hasDeparted(it) },
-                            date = s.board.date,
-                            onClick = { datePickerOpen = true },
-                        )
-                    }
+                    // A stale-data note stays before the trains it describes, as a plain line — a card
+                    // box around one sentence was one more block to scroll past (lane B, 22 Dec).
+                    if (s.cachedNote != null) item { TrainListNote(TransitServicesChrome.tr(s.cachedNote)) }
                     if (shown.isEmpty() && timetableShown.isEmpty() && (s.board.onSale.isNotEmpty() || s.board.timetableOnly.isNotEmpty())) {
                         item {
                             EmptyState(
@@ -601,15 +603,6 @@ fun TrainsScreen(
                                 } else {
                                     TransitServicesChrome.tr("جرّب تشيل الفلتر أو تغيّر اليوم.")
                                 },
-                            )
-                        }
-                    }
-                    if (timetableShown.isNotEmpty()) {
-                        item {
-                            TrainListNote(
-                                TransitServicesChrome.tr(
-                                    "القطارات اللي في الجدول بس ملهاش سعر ولا مقاعد في رد الحجز — السعر والمقاعد على صفحة الحجز الرسمية.",
-                                ),
                             )
                         }
                     }
@@ -638,6 +631,18 @@ fun TrainsScreen(
                             onStations = { viewModel.loadStops(train); stationsKey = key },
                             onBook = { bookTrain(context, train) },
                         )
+                    }
+                    // The timetable-only explanation sits under the trains, not above the first one: the
+                    // cards themselves already carry no price or seats, and the note is still on the
+                    // screen the moment a person wonders why (lane B, 22 Dec).
+                    if (timetableShown.isNotEmpty()) {
+                        item {
+                            TrainListNote(
+                                TransitServicesChrome.tr(
+                                    "القطارات اللي في الجدول بس ملهاش سعر ولا مقاعد في رد الحجز — السعر والمقاعد على صفحة الحجز الرسمية.",
+                                ),
+                            )
+                        }
                     }
                     if (s.board.skippedUnreconciled > 0) {
                         item {
