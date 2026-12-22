@@ -1,0 +1,52 @@
+# The transport index is published by the web every night at 00:01 Cairo (its `transport-open-day` job), and this
+# tree bundles a copy of it. Until now nothing brought that copy forward, so the sync gate went red every single day
+# on a difference nobody had caused - and a gate that is red every morning is a gate people learn to ignore.
+#
+# This runs at 00:15 Cairo - 14 minutes after the web's job, deliberately, so the publish it reads is the finished
+# one - syncs the index, commits it, and only then asks the gate whether the tree matches what was published.
+#
+# Order matters and is the whole point: write, then check. A red here now means the sync itself failed, not that
+# yesterday's data is still sitting in the tree.
+name: Rafeeq — sync the transport index
+on:
+  schedule:
+    # 22:15 UTC = 00:15 Africa/Cairo (UTC+2). After the web's 00:01 transport-open-day job.
+    - cron: '15 22 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: prices-sync
+  cancel-in-progress: false
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fix/claude-pass
+          fetch-depth: 0
+      - name: set up python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: sync the index from the published files
+        run: |
+          set -euo pipefail
+          python3 scripts/sync-prices-files.py
+      - name: commit what changed, if anything did
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- app/src/main/assets/data/transportPrices.index.json; then
+            echo "index unchanged - nothing to commit"
+            exit 0
+          fi
+          git config user.name "rafeeq-prices-bot"
+          git config user.email "prices@rafeeq.eg"
+          git add app/src/main/assets/data/transportPrices.index.json
+          git commit -m "prices: nightly sync of the transport index (web transport-open-day, 00:01 Cairo)"
+          git push origin HEAD:fix/claude-pass
+      - name: the tree matches what was published, day for day
+        run: |
+          set -euo pipefail
+          python3 scripts/sync-prices-files.py --check
