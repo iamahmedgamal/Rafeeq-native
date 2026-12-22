@@ -219,11 +219,16 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
                                 t.label,
                                 color = tint,
                                 fontSize = fit.first.sp,
-                                lineHeight = (fit.first * 1.2f).sp,
+                                // No lineHeight here (22 Dec). A flat 1.2x multiplier is shorter than the font's own
+                                // ascent+descent, so at a large scale the line box clipped the Arabic descenders:
+                                // «الرئيسي» lost its ي, «مواصلا» its ت, and the whole row looked shaved at the
+                                // bottom edge. The font's natural line height always contains its own glyphs.
                                 fontWeight = labelWeight,
                                 maxLines = if (fit.second) 1 else 2,
                                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                                overflow = androidx.compose.ui.text.style.TextOverflow.Clip,
+                                // Visible, not Clip: the label must never be cut to prove it fits. If it ever needs
+                                // more room than the cell, that is a layout bug to see in a screenshot, not to hide.
+                                overflow = androidx.compose.ui.text.style.TextOverflow.Visible,
                             )
                         }
                         Spacer(Modifier.height(4.dp))

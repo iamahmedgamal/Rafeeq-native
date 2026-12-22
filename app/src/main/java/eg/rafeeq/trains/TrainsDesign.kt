@@ -285,7 +285,7 @@ fun TrainRouteCard(
                     Text(
                         fromName,
                         fontSize = 14.sp, lineHeight = RafeeqType.lineHeight(14.sp), fontWeight = FontWeight.ExtraBold,
-                        color = p.onCard, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        color = p.onCard, maxLines = 2, overflow = TextOverflow.Ellipsis,
                         modifier = Modifier
                             .weight(1f, fill = false)
                             .clip(RoundedCornerShape(RafeeqRadius.small))
@@ -296,7 +296,7 @@ fun TrainRouteCard(
                     Text(
                         toName,
                         fontSize = 14.sp, lineHeight = RafeeqType.lineHeight(14.sp), fontWeight = FontWeight.ExtraBold,
-                        color = p.onCard, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        color = p.onCard, maxLines = 2, overflow = TextOverflow.Ellipsis,
                         modifier = Modifier
                             .weight(1f, fill = false)
                             .clip(RoundedCornerShape(RafeeqRadius.small))
