@@ -3454,15 +3454,17 @@ bottom_phase() {
   sleep 2; raw_shot 95-home-end
   # ٢) آخر كارت في «خلص ورقك»
   navtab paper || hard_fail bottom "تاب ورقك مش اتفتح"
-  sleep 3; scroll_to_end 14
+  sleep 3; clear_overlays || true; sleep 2
+  scroll_to_end 14
   sleep 2; raw_shot 96-papers-end
   # ٣) آخر كارت في المواصلات
   navtab transit || hard_fail bottom "تاب مواصلات مش اتفتح"
-  sleep 3; scroll_to_end 14
+  sleep 3; clear_overlays || true; sleep 2
+  scroll_to_end 14
   sleep 2; raw_shot 97-transit-end
   # ٤) التيتوريال مفتوح: نشيل علامة «شافه» من الستور (الملف بيتكتب من أول وجديد بالـ٣ مفاتيح بس)،
   # والتطبيق يفتح على الرئيسية فاللوحة تظهر — ومن غير clear_overlays، لأن اللوحة هي الموضوع.
-  adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+  adb shell pm clear "$PKG" >/dev/null 2>&1; sleep 2
   printf '%s' '<?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><string name="rfq_perms_done">1</string><string name="theme">light</string><string name="rfq_lang">ar</string></map>' > /tmp/rafeeq_local.xml
   adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null 2>&1
   adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml >/dev/null 2>&1
@@ -3471,7 +3473,7 @@ bottom_phase() {
   # ٥) زرار عربي بسطرين: تكبير الخط ١٫٣ (نفس الحد اللي البار بيتقاس عنده) على شاشة فيها أزرار أساسية.
   adb shell settings put system font_scale 1.3 >/dev/null 2>&1
   restart_home; sleep 5
-  navtab paper || true; sleep 3; scroll_to_end 10
+  navtab paper || true; sleep 3; clear_overlays || true; sleep 2; scroll_to_end 10
   sleep 2; raw_shot 99-button-two-lines
   adb shell settings put system font_scale 1.0 >/dev/null 2>&1
   log "bottom_phase: done"
