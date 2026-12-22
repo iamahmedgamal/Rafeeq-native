@@ -224,6 +224,60 @@ data class BusSeatMap(
     /** True when the operator's answer carries the coordinates the map needs. Without them there is no map. */
     val drawable: Boolean
         get() = (minX ?: 0) < (maxX ?: 0) && (minY ?: 0) <= (maxY ?: 0)
+
+    /**
+     * The distance between two rows of seats in the operator's own units. Read from the answer rather than assumed:
+     * GoBus steps 40 units down and 60 across, and the two are not equal, which is exactly why a fixed 48dp seat
+     * overlaps its neighbour on a 360dp screen (measured: 41.3dp of room for a 48dp seat at 360, 34.7dp at 320).
+     */
+    val rowStep: Int
+        get() = seats.mapNotNull { it.posY }.distinct().sorted()
+            .zipWithNext { a, b -> b - a }.filter { it > 0 }.minOrNull() ?: 40
+}
+
+/** Where one seat lands: its own size, the dp per source unit, the room between rows, and the touch target. */
+data class SeatGeometry(
+    val seatDp: Float,
+    val scaleDpPerUnit: Float,
+    val rowPitchDp: Float,
+    val touchDp: Float,
+)
+
+/**
+ * Sizes the seats from the operator's own pitch instead of assuming a 48dp seat fits.
+ *
+ * A seat is only as big as the room between two rows allows, minus a hairline gap; the touch target stays at least
+ * as large as the row allows, up to 44dp, and the visual seat is centred inside it. On the real map (40 units
+ * between rows, 240 across) this gives 48dp at 412 wide, about 43.5dp at 360 and about 37.7dp at 320 - where a fixed
+ * 48dp seat overlapped its neighbour by 28% (main, 22 Dec).
+ */
+fun seatGeometry(
+    widthDp: Float,
+    colSpanUnits: Int,
+    rowStepUnits: Int,
+    gapDp: Float = 4f,
+    maxSeatDp: Float = 48f,
+    minSeatDp: Float = 26f,
+): SeatGeometry {
+    val cols = colSpanUnits.coerceAtLeast(1)
+    val rows = rowStepUnits.coerceAtLeast(1)
+    var seat = maxSeatDp
+    var scale = (widthDp - 32f - seat) / cols
+    repeat(6) {
+        scale = (widthDp - 32f - seat) / cols
+        val fitted = (scale * rows - gapDp).coerceIn(minSeatDp, maxSeatDp)
+        val settled = kotlin.math.abs(fitted - seat) < 0.05f
+        seat = fitted
+        if (settled) return@repeat
+    }
+    scale = (widthDp - 32f - seat) / cols
+    val pitch = scale * rows
+    return SeatGeometry(
+        seatDp = seat,
+        scaleDpPerUnit = scale,
+        rowPitchDp = pitch,
+        touchDp = minOf(44f, pitch),
+    )
 }
 
 /**

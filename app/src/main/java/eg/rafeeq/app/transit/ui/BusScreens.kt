@@ -76,6 +76,7 @@ import eg.rafeeq.app.transit.bus.BusOperatorIds
 import eg.rafeeq.app.transit.bus.BusOperatorKind
 import eg.rafeeq.app.transit.bus.BusSeatMap
 import eg.rafeeq.app.transit.bus.BusSeatMapResult
+import eg.rafeeq.app.transit.bus.honestSeatCount
 import eg.rafeeq.app.transit.bus.BusTrip
 import eg.rafeeq.app.transit.bus.BusTripOrigin
 import eg.rafeeq.app.transit.bus.BusViewModel
@@ -1022,13 +1023,15 @@ private fun LiveBusTripCard(trip: BusTrip, bookUrl: String, companyNameAr: Strin
                     )
                     else -> BusMuted(TransitServicesChrome.tr("السعر غير مذكور"))
                 }
-                SeatsChip(
-                    when (val availability = trip.availability()) {
-                        is BusAvailability.Available -> availability.seatsRemaining
-                        BusAvailability.SoldOut -> 0
-                        is BusAvailability.Uncertain -> null
-                    },
-                )
+                // One rule in both places (main, 22 Dec): once the map is read for this trip, the operator's count
+                // shows only if the grid agrees with it - the card must not keep a number the sheet refused to print.
+                val gridMap = (seatMaps[trip.id] as? BusSeatMapResult.Ok)?.map
+                val operatorCount = when (val availability = trip.availability()) {
+                    is BusAvailability.Available -> availability.seatsRemaining
+                    BusAvailability.SoldOut -> 0
+                    is BusAvailability.Uncertain -> null
+                }
+                SeatsChip(if (gridMap != null && honestSeatCount(trip.seatsLeft, gridMap) == null) null else operatorCount)
             }
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
@@ -1081,19 +1084,22 @@ private fun LiveBusTripCard(trip: BusTrip, bookUrl: String, companyNameAr: Strin
                         seatNotice = null
                         vm.loadSeatMap(trip)
                     },
-                    onConfirm = { seat ->
+                    onConfirm = { seats ->
                         seatNotice = null
                         vm.reloadSeatMapThen(trip) { answer ->
-                            val fresh = (answer as? BusSeatMapResult.Ok)?.map?.seats?.firstOrNull { it.no == seat.no }
+                            val fresh = (answer as? BusSeatMapResult.Ok)?.map
+                            val gone = seats.firstOrNull { picked ->
+                                fresh?.seats?.firstOrNull { it.no == picked.no }?.selectable != true
+                            }
                             when {
-                                fresh == null -> seatNotice = TransitServicesChrome.tr("مش قادر أتأكد من الكرسي دلوقتي — جرّب تاني.")
-                                fresh.selectable -> {
+                                fresh == null -> seatNotice = TransitServicesChrome.tr("مش قادر أتأكد من الكراسي دلوقتي — جرّب تاني.")
+                                gone == null -> {
                                     seatsOpen = false
                                     runCatching { uri.openUri(bookUrl) }
                                 }
                                 else -> seatNotice = TransitServicesChrome.tr(
                                     "الكرسي {n} اتاخد وإحنا فاتحين — الشبكة اتحدّثت، اختار غيره.",
-                                    mapOf("n" to seat.no),
+                                    mapOf("n" to gone.no),
                                 )
                             }
                         }
