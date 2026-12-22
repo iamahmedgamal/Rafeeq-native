@@ -391,7 +391,7 @@ private fun TransitSectionTile(
                 painter = painterResource(iconRes),
                 contentDescription = null,
                 tint = if (selected) p.selectedText else p.nile,
-                modifier = Modifier.size(22.dp),
+                modifier = Modifier.size(24.dp),
             )
             Spacer(Modifier.height(4.dp))
         }

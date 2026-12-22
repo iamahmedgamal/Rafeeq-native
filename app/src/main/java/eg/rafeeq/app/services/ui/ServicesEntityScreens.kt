@@ -35,6 +35,7 @@ import eg.rafeeq.app.ui.kit.SectionTitle
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.RafeeqRadius
+import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.ui.theme.RafeeqSpacing
 import eg.rafeeq.app.ui.theme.brandText
 import eg.rafeeq.app.ui.theme.selectedFill
@@ -78,7 +79,7 @@ internal fun EntityCard(entity: ServiceEntity, onClick: () -> Unit) {
                 Text(
                     entity.name,
                     fontSize = 16.sp,
-                    lineHeight = 24.sp,
+                    lineHeight = RafeeqType.lineHeight(16.sp),
                     fontWeight = FontWeight.SemiBold,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
@@ -86,7 +87,7 @@ internal fun EntityCard(entity: ServiceEntity, onClick: () -> Unit) {
                 if (entity.summary.isNotBlank()) Text(
                     entity.summary,
                     fontSize = 13.sp,
-                    lineHeight = 20.sp,
+                    lineHeight = RafeeqType.lineHeight(13.sp),
                     color = p.mutedText,
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
@@ -97,7 +98,7 @@ internal fun EntityCard(entity: ServiceEntity, onClick: () -> Unit) {
                 Text(
                     entity.choices.toString(),
                     fontSize = 13.sp,
-                    lineHeight = 20.sp,
+                    lineHeight = RafeeqType.lineHeight(13.sp),
                     fontWeight = FontWeight.SemiBold,
                     color = p.brandText,
                     modifier = Modifier
@@ -121,7 +122,7 @@ private fun ProcedureCard(name: String, onClick: () -> Unit) {
             Text(
                 name,
                 fontSize = 16.sp,
-                lineHeight = 24.sp,
+                lineHeight = RafeeqType.lineHeight(16.sp),
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
@@ -180,7 +181,7 @@ internal fun ServiceEntityPage(entity: ServiceEntity, nav: Nav) {
         Text(
             entity.name,
             fontSize = 20.sp,
-            lineHeight = 28.sp,
+            lineHeight = RafeeqType.lineHeight(20.sp),
             fontWeight = FontWeight.ExtraBold,
         )
         Text(
@@ -189,7 +190,7 @@ internal fun ServiceEntityPage(entity: ServiceEntity, nav: Nav) {
                 mapOf("count" to entity.choices),
             ),
             fontSize = 13.sp,
-            lineHeight = 20.sp,
+            lineHeight = RafeeqType.lineHeight(13.sp),
             color = p.mutedText,
         )
         Spacer(Modifier.heightIn(min = 4.dp))

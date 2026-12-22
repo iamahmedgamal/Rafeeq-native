@@ -382,7 +382,7 @@ private fun ServiceDoorBox(iconRes: Int, title: String, description: String, onC
                 Modifier.size(48.dp).clip(RoundedCornerShape(RafeeqRadius.control)).background(p.actionSoft),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(painterResource(iconRes), contentDescription = null, modifier = Modifier.size(22.dp), tint = p.brandText)
+                Icon(painterResource(iconRes), contentDescription = null, modifier = Modifier.size(20.dp), tint = p.brandText)
             }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(title, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface)

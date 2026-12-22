@@ -47,6 +47,7 @@ import eg.rafeeq.app.nav.Nav
 import eg.rafeeq.app.ui.kit.MutedText
 import eg.rafeeq.app.ui.kit.RfCard
 import eg.rafeeq.app.ui.kit.SectionTitle
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
@@ -202,7 +203,7 @@ private fun FxRatesCard(services: AppServices) {
                     if (rate != null) {
                         Row(
                             Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                                .then(if (convCode == code) Modifier.background(palette.selectedFill, androidx.compose.foundation.shape.RoundedCornerShape(13.dp)) else Modifier)
+                                .then(if (convCode == code) Modifier.background(palette.selectedFill, androidx.compose.foundation.shape.RoundedCornerShape(RafeeqRadius.control)) else Modifier)
                                 .semantics { selected = convCode == code }
                                 .clickable(role = Role.RadioButton) { convCode = code }
                                 .padding(horizontal = 8.dp, vertical = 12.dp),

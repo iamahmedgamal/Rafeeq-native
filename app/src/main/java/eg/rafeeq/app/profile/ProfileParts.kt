@@ -99,7 +99,7 @@ fun PfPermRow(icon: Int, label: String, reason: String, granted: Boolean, onOpen
                 Modifier.size(48.dp).clip(RoundedCornerShape(RafeeqRadius.control))
                     .background(if (dark) p.brand.copy(alpha = 0.15f) else p.mintWash),
                 contentAlignment = Alignment.Center
-            ) { Icon(painterResource(icon), null, Modifier.size(22.dp), tint = if (dark) p.brandLight else p.brand) }
+            ) { Icon(painterResource(icon), null, Modifier.size(20.dp), tint = if (dark) p.brandLight else p.brand) }
             Column(Modifier.weight(1f)) {
                 Text(label, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.SemiBold, color = pfInk(), maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text(reason, fontSize = RafeeqType.label, lineHeight = RafeeqType.lineHeight(RafeeqType.label), color = pfMuted(), maxLines = 3, overflow = TextOverflow.Ellipsis)
