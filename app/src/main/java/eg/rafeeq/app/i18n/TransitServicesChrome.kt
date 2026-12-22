@@ -2036,6 +2036,9 @@ object TransitServicesChrome {
         "الملف بيتراجع — جرّب تفتح القسم تاني بعد شوية." to "The file is being reviewed — try opening the section again in a moment.",
         "بنجهّز المواقف…" to "Preparing the stands…",
         "الشركة مش بتنشر عدد الكراسي · الاختيار من الخريطة" to "The operator does not publish the seat count · pick from the map",
+        "أسماء الخدمات والمكاتب والتصنيفات — المصدر بالعربية" to "Service names, offices and categories — Arabic source",
+        "اسم الخدمة وبيانات التقديم — المصدر بالعربية" to "Service name and how to apply — Arabic source",
+        "تفاصيل الحالة — المصدر بالعربية" to "Case details — Arabic source",
     )
 
     /** Arabic source in, display text out: English only when the chosen language is English. */
