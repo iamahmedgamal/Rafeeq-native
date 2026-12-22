@@ -140,9 +140,17 @@ object TransportPrices {
          */
         fun panelDatesFor(kind: String): Dates = if (kind == "train") todayTrainDates ?: trainsDates else busesDates
 
+        /** Dates must come from the selected set, never the default day's snapshot. */
+        fun selectedDates(kind: String, busDate: String?): Dates? {
+            if (modeOf(kind) == "train" || busDate.isNullOrEmpty()) return panelDatesFor(kind)
+            return busSets.firstOrNull { it.date == busDate }?.let {
+                Dates(it.travelDate, it.fetchedAt, it.fetchedFrom, it.fetchedTo)
+            }
+        }
+
         /** Today's train set as dates, when the index publishes today as a complete set; null otherwise. */
         private val todayTrainDates: Dates? = runCatching {
-            val today = java.time.LocalDate.now().toString()
+            val today = java.time.LocalDate.now(java.time.ZoneId.of("Africa/Cairo")).toString()
             trainSets.firstOrNull { it.date == today && it.complete == true }?.let { set ->
                 Dates(set.travelDate.ifEmpty { set.date }, set.fetchedAt, set.fetchedFrom, set.fetchedTo)
             }
@@ -161,7 +169,7 @@ object TransportPrices {
          * is judged beyond what the file already says.
          */
         fun busDayRunning(day: String): Boolean {
-            val today = runCatching { java.time.LocalDate.now().toString() }.getOrNull().orEmpty()
+            val today = runCatching { java.time.LocalDate.now(java.time.ZoneId.of("Africa/Cairo")).toString() }.getOrNull().orEmpty()
             val set = busSets.firstOrNull { it.date == day } ?: return false
             return day == today && set.complete != true
         }
@@ -274,7 +282,7 @@ object TransportPrices {
             // day, otherwise the newest day at all. Requiring `complete` here put the app on 21 December while the
             // web opened on 20, the same person seeing two different days in two places. The published index is
             // the single source of truth for which days exist and what each one holds; this only picks one.
-            val today = runCatching { java.time.LocalDate.now().toString() }.getOrNull().orEmpty()
+            val today = runCatching { java.time.LocalDate.now(java.time.ZoneId.of("Africa/Cairo")).toString() }.getOrNull().orEmpty()
             val firstBus = busSets.firstOrNull { it.date == today }
                 ?: busSets.filter { it.complete == true }.maxByOrNull { it.travelDate }
                 ?: busSets.maxByOrNull { it.travelDate } ?: busSets.firstOrNull()
