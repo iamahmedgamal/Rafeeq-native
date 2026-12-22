@@ -809,11 +809,13 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
             val picker = androidx.compose.material3.rememberTimePickerState(
                 initialHour = start.hour, initialMinute = start.minute, is24Hour = true
             )
-            androidx.compose.material3.AlertDialog(
-                onDismissRequest = { pickTime = false },
-                title = { Text(WorshipChrome.tr("وقت التذكير اليومي"), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold) },
-                text = { androidx.compose.material3.TimePicker(state = picker) },
-                confirmButton = {
+            // A picker is not a confirmation: the app's picker panel, not Material's AlertDialog (main, 22 Dec).
+            eg.rafeeq.app.ui.kit.RfPickerDialog(
+                open = pickTime,
+                title = WorshipChrome.tr("وقت التذكير اليومي"),
+                onDismiss = { pickTime = false },
+                content = { androidx.compose.material3.TimePicker(state = picker) },
+                actions = {
                     Text(
                         WorshipChrome.tr("تم"),
                         fontSize = RafeeqType.body,
@@ -830,10 +832,8 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
                             pickTime = false
                         }.padding(horizontal = 8.dp, vertical = 8.dp).wrapContentHeight(Alignment.CenterVertically)
                     )
-                },
-                dismissButton = {
                     Text(WorshipChrome.tr("إلغاء"), fontSize = RafeeqType.body, modifier = Modifier.widthIn(min = FusionTokens.minTarget).heightIn(min = FusionTokens.minTarget).clickable { pickTime = false }.padding(8.dp).wrapContentHeight(Alignment.CenterVertically))
-                }
+                },
             )
         }
     }

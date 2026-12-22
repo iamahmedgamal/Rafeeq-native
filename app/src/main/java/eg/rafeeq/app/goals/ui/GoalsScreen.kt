@@ -104,15 +104,17 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
     val ink = if (dark) p.paper else p.ink
     val soft = if (dark) p.paper.copy(alpha = 0.7f) else p.ink.copy(alpha = 0.6f)
 
+    // The app's own confirm, not Material's (main, 22 Dec).
     confirmDelete?.let { doomed ->
-        AlertDialog(
-            onDismissRequest = { confirmDelete = null },
-            title = { Text(ExpensesChrome.tr("تحذف الهدف؟"), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold) },
-            text = { Text(ExpensesChrome.tr("«{title}» هيتمسح نهائي، ومفيش رجوع.", mapOf("title" to doomed.title)), fontSize = RafeeqType.caption) },
-            confirmButton = {
-                RfTextAction(ExpensesChrome.tr("احذف"), { deleteGoal(doomed); confirmDelete = null })
-            },
-            dismissButton = { RfTextAction(ExpensesChrome.tr("إلغاء"), { confirmDelete = null }) }
+        eg.rafeeq.app.ui.kit.ConfirmModal(
+            open = true,
+            title = ExpensesChrome.tr("تحذف الهدف؟"),
+            message = ExpensesChrome.tr("«{title}» هيتمسح نهائي، ومفيش رجوع.", mapOf("title" to doomed.title)),
+            confirmText = ExpensesChrome.tr("احذف"),
+            cancelText = ExpensesChrome.tr("إلغاء"),
+            danger = true,
+            onConfirm = { deleteGoal(doomed); confirmDelete = null },
+            onCancel = { confirmDelete = null },
         )
     }
 

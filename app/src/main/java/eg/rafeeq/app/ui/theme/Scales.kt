@@ -56,6 +56,18 @@ object RafeeqType {
     }
 }
 
+/**
+ * The app's corner radii (main, 22 Dec). Before this there was no token, so 12dp was retyped in dozens of files and
+ * the outliers (8, 11, 14, 16) were invisible; a radius that is a decision belongs in one place.
+ *   small — a chip or a small control · field/card — a field, a card, a sheet row · sheet — a sheet or a hero card.
+ */
+object RafeeqRadius {
+    val small = 8.dp
+    val field = 12.dp
+    val card = 12.dp
+    val sheet = 24.dp
+}
+
 object RafeeqSpacing {
     val xs = 4.dp
     val sm = 8.dp

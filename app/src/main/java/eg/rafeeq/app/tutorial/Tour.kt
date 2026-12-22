@@ -52,7 +52,7 @@ fun TourPanel(step: Int, onClose: () -> Unit, onStep: (Int) -> Unit, modifier: M
     val dark = LocalIsDark.current
     val cur = TourData.STEPS[step.coerceIn(0, TourData.STEPS.lastIndex)]
     val ink = p.onCardText
-    Surface(modifier.widthIn(max = 384.dp).fillMaxWidth(), shape = RoundedCornerShape(24.dp), color = eg.rafeeq.app.ui.theme.rafeeqCard(), shadowElevation = 12.dp) {
+    Surface(modifier.widthIn(max = 384.dp).fillMaxWidth(), shape = RoundedCornerShape(24.dp), color = eg.rafeeq.app.ui.theme.rafeeqCard(), shadowElevation = 1.dp) {
         Column(Modifier.padding(24.dp)) {
             Text(HomeProfileChrome.tr("جولة سريعة ({n} / {total})", mapOf("n" to step.coerceIn(0, TourData.STEPS.lastIndex) + 1, "total" to TourData.STEPS.size)), Modifier.padding(bottom = 4.dp), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brandText)
             Text(HomeProfileChrome.tr(cur.title), Modifier.padding(bottom = 8.dp), fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = ink)

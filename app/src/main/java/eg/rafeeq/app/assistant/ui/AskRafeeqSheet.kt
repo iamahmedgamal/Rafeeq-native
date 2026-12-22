@@ -251,8 +251,15 @@ fun AskRafeeqSheet(
             }
         }
     }
-    if (confirmDelete) AlertDialog(onDismissRequest = { confirmDelete = false }, text = { Text(ProductsSearchAssistantChrome.tr("تمسح كل المحادثات المحفوظة؟")) },
-        confirmButton = { RfTextAction(ProductsSearchAssistantChrome.tr("تمام"), {
+    // The app's own confirm, not Material's (main, 22 Dec): one dialog shape across the app.
+    eg.rafeeq.app.ui.kit.ConfirmModal(
+        open = confirmDelete,
+        message = ProductsSearchAssistantChrome.tr("تمسح كل المحادثات المحفوظة؟"),
+        confirmText = ProductsSearchAssistantChrome.tr("تمام"),
+        cancelText = ProductsSearchAssistantChrome.tr("إلغاء"),
+        danger = true,
+        onCancel = { confirmDelete = false },
+        onConfirm = {
             confirmDelete = false
             scope.launch {
                 // Server first, so the line below can say which copy is gone (21 Dec, Muse).
@@ -260,8 +267,8 @@ fun AskRafeeqSheet(
                 AssistantChat.save(services.store, emptyList()); chats = emptyList(); startNew()
                 deleteNote = if (serverGone) "" else ProductsSearchAssistantChrome.tr("المحادثات على الجهاز اتمسحت. اللي محفوظ على السيرفر لسه — جرّب تاني لما النت يرجع.")
             }
-        }) },
-        dismissButton = { RfTextAction(ProductsSearchAssistantChrome.tr("إلغاء"), { confirmDelete = false }) })
+        },
+    )
 }
 
 @Composable private fun IconBtn(res: Int, label: String, onClick: () -> Unit) =

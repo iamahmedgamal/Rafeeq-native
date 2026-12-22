@@ -550,24 +550,23 @@ fun BusBoardScreen(vm: BusViewModel) {
             initialMinute = (afterMinutes ?: (8 * 60)) % 60,
             is24Hour = true,
         )
-        AlertDialog(
-            onDismissRequest = { showTimePicker = false },
-            title = { Text(TransitServicesChrome.tr("القيام بعد"), fontWeight = FontWeight.Bold, fontSize = RafeeqType.title) },
-            text = { TimePicker(state = timeState) },
-            confirmButton = {
+        // A picker is not a confirmation, so it is the app's picker panel, not a ConfirmModal and not Material's
+        // AlertDialog (main, 22 Dec).
+        eg.rafeeq.app.ui.kit.RfPickerDialog(
+            open = showTimePicker,
+            title = TransitServicesChrome.tr("القيام بعد"),
+            onDismiss = { showTimePicker = false },
+            content = { TimePicker(state = timeState) },
+            actions = {
                 RfTextAction(TransitServicesChrome.tr("اختار"), {
                     departAfter = timeState.hour * 60 + timeState.minute
                     showTimePicker = false
                 })
-            },
-            dismissButton = {
-                Row {
-                    RfTextAction(TransitServicesChrome.tr("أي وقت"), {
-                        departAfter = -1
-                        showTimePicker = false
-                    })
-                    RfTextAction(TransitServicesChrome.tr("إلغاء"), { showTimePicker = false })
-                }
+                RfTextAction(TransitServicesChrome.tr("أي وقت"), {
+                    departAfter = -1
+                    showTimePicker = false
+                })
+                RfTextAction(TransitServicesChrome.tr("إلغاء"), { showTimePicker = false })
             },
         )
     }

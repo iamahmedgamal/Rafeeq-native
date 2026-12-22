@@ -39,7 +39,7 @@ fun ConfirmPanel(title: String, message: String, onConfirm: () -> Unit, onCancel
     /** The action cannot run yet - a required answer is missing. The confirm greys out and says why through [error]. */
     confirmEnabled: Boolean = true) {
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
-    Surface(modifier.widthIn(max = 384.dp).fillMaxWidth(), shape = RoundedCornerShape(24.dp), color = eg.rafeeq.app.ui.theme.rafeeqCard(), shadowElevation = 12.dp) {
+    Surface(modifier.widthIn(max = 384.dp).fillMaxWidth(), shape = RoundedCornerShape(24.dp), color = eg.rafeeq.app.ui.theme.rafeeqCard(), shadowElevation = 1.dp) {
         Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             Text(title, fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = if (dark) Color.White else p.nile)
             Text(message, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = if (dark) p.subtle else p.muted)
@@ -71,4 +71,33 @@ fun ConfirmModal(open: Boolean, title: String = UiKitChrome.tr("تأكيد ال�
     // A dialog that closes on an outside tap while the action is running would leave the person unsure whether it
     // happened, so the dismiss is refused while busy.
     Dialog(onDismissRequest = { if (!busy) onCancel() }) { ConfirmPanel(title, message, onConfirm, onCancel, confirmText = confirmText, cancelText = cancelText, danger = danger, error = error, extra = extra, busy = busy, confirmEnabled = confirmEnabled) }
+}
+
+/**
+ * The app's own dialog for a picker (main, 22 Dec).
+ *
+ * The two time pickers were Material AlertDialogs, so they wore Material's shape, colours and text buttons while every
+ * other dialog in the app wore the app's. Same panel as [ConfirmPanel]: the picker is the content, the panel's buttons
+ * are the actions. A picker is not a confirmation, which is why it is not a [ConfirmModal].
+ */
+@Composable
+fun RfPickerDialog(
+    open: Boolean,
+    title: String,
+    onDismiss: () -> Unit,
+    content: @Composable ColumnScope.() -> Unit,
+    actions: @Composable RowScope.() -> Unit,
+) {
+    if (!open) return
+    val p = LocalRafeeq.current; val dark = LocalIsDark.current
+    Dialog(onDismissRequest = onDismiss) {
+        Surface(Modifier.widthIn(max = 384.dp).fillMaxWidth(), shape = RoundedCornerShape(24.dp),
+            color = eg.rafeeq.app.ui.theme.rafeeqCard(), shadowElevation = 1.dp) {
+            Column(Modifier.padding(20.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                Text(title, fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = if (dark) Color.White else p.nile)
+                content()
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) { actions() }
+            }
+        }
+    }
 }

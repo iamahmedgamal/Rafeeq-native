@@ -80,7 +80,7 @@ fun ProGate(isPro: Boolean, loading: Boolean, title: String = ProTravelChrome.tr
 @Composable
 fun ProUpsellCard(policy: ProPolicy, health: Boolean, onSubscribe: () -> Unit, onDismiss: () -> Unit) {
     val dark = LocalIsDark.current; val p = LocalRafeeq.current
-    Surface(color = eg.rafeeq.app.ui.theme.rafeeqCard(), shape = RoundedCornerShape(24.dp), shadowElevation = 12.dp, modifier = Modifier.widthIn(max = 384.dp).fillMaxWidth()) {
+    Surface(color = eg.rafeeq.app.ui.theme.rafeeqCard(), shape = RoundedCornerShape(24.dp), shadowElevation = 1.dp, modifier = Modifier.widthIn(max = 384.dp).fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {

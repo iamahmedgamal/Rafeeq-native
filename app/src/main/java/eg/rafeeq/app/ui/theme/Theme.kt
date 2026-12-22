@@ -1,6 +1,7 @@
 package eg.rafeeq.app.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.graphics.toArgb
@@ -11,6 +12,7 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.PlatformTextStyle
@@ -132,7 +134,7 @@ fun RafeeqTheme(theme: String = "auto", forceDark: Boolean = false, amoled: Bool
         CompositionLocalProvider(
             LocalRafeeq provides p, LocalIsDark provides dark,
             eg.rafeeq.app.profile.LocalProfileCatalog provides profileCatalog,
-        ) { MaterialTheme(colorScheme = scheme, typography = typo, content = content) }
+        ) { MaterialTheme(colorScheme = scheme, typography = typo, shapes = rafeeqShapes, content = content) }
     }
 }
 
@@ -166,3 +168,18 @@ private fun SystemBars(dark: Boolean, background: androidx.compose.ui.graphics.C
         }
     }
 }
+
+/**
+ * Material's shape slots, filled from the app's own radii (main, 22 Dec).
+ *
+ * 68 text fields and every button, chip and card that lets Material pick a shape drew Material's 4dp default while the
+ * rest of the app used 12dp — two corner languages on one screen. This object puts them all on [RafeeqRadius]; a screen
+ * that wants another shape still passes one explicitly, which is how the sheets keep their 24dp top corners.
+ */
+private val rafeeqShapes = Shapes(
+    extraSmall = RoundedCornerShape(RafeeqRadius.small),
+    small = RoundedCornerShape(RafeeqRadius.field),
+    medium = RoundedCornerShape(RafeeqRadius.card),
+    large = RoundedCornerShape(RafeeqRadius.field),
+    extraLarge = RoundedCornerShape(RafeeqRadius.sheet),
+)
