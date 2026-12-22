@@ -109,7 +109,7 @@ object EmergencyLane : LaneEntry {
                         .clickable { dial(row.number) }
                         .semantics {
                             role = Role.Button
-                            contentDescription = HomeProfileChrome.tr("اتصال بـ {name}، {number}", mapOf("name" to row.name, "number" to row.number))
+                            contentDescription = HomeProfileChrome.tr("اتصال بـ {name}، {number}", mapOf("name" to TransitServicesChrome.tr(row.name), "number" to row.number))
                         }
                         .padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.md),
                     verticalAlignment = Alignment.CenterVertically,
@@ -121,11 +121,11 @@ object EmergencyLane : LaneEntry {
                     )
                     Column(Modifier.weight(1f)) {
                         Text(
-                            row.name, color = Color.White,
+                            TransitServicesChrome.tr(row.name), color = Color.White,
                             fontSize = RafeeqType.title, fontWeight = FontWeight.Bold,
                         )
                         Text(
-                            row.description, color = Color.White.copy(alpha = .85f),
+                            TransitServicesChrome.tr(row.description), color = Color.White.copy(alpha = .85f),
                             fontSize = RafeeqType.caption, fontWeight = FontWeight.Medium,
                         )
                     }
@@ -146,7 +146,7 @@ object EmergencyLane : LaneEntry {
                         .clickable { dial(row.number) }
                         .semantics {
                             role = Role.Button
-                            contentDescription = HomeProfileChrome.tr("اتصال بـ {name}، {number}", mapOf("name" to row.name, "number" to row.number))
+                            contentDescription = HomeProfileChrome.tr("اتصال بـ {name}، {number}", mapOf("name" to TransitServicesChrome.tr(row.name), "number" to row.number))
                         }
                         .padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.sm),
                     verticalAlignment = Alignment.CenterVertically,
@@ -164,12 +164,12 @@ object EmergencyLane : LaneEntry {
                     }
                     Column(Modifier.weight(1f)) {
                         Text(
-                            row.name,
+                            TransitServicesChrome.tr(row.name),
                             color = if (dark) Color.White else p.nile,
                             fontSize = RafeeqType.body, fontWeight = FontWeight.Bold,
                         )
                         Text(
-                            row.description, color = p.mutedText,
+                            TransitServicesChrome.tr(row.description), color = p.mutedText,
                             fontSize = RafeeqType.caption, fontWeight = FontWeight.Medium,
                         )
                     }
