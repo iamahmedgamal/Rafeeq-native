@@ -207,7 +207,7 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
                                     width = measurer.measure(
                                         androidx.compose.ui.text.AnnotatedString(t.label),
                                         style = androidx.compose.ui.text.TextStyle(fontSize = size.sp, fontWeight = labelWeight),
-                                    ).size.width
+                                    ).size.width.toFloat()
                                     if (width <= avail) break
                                     size -= 0.5f
                                 }
