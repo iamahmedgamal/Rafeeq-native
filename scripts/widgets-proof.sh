@@ -3218,31 +3218,52 @@ transit_home || true
 sleep 3; clear_overlays || true
 # منتقي التاريخ على شاشة حاسبة المونوريل (LRT)، مش على «القطارات»: day_phase بيوصلها بـ«قطار العاصمة» ثم
 # «حاسبة رحلات»، والرنّين اللي فاتوا كانوا بيدوّروا على شيب «القطارات» فمش بيوصلوا. بنمشي نفس الطريق بالظبط.
-restart_home
-transit_home || true
-scroll_top
-dump
-tapfirst '^قطار العاصمة$' >/dev/null 2>&1 || tap "قطار العاصمة" >/dev/null 2>&1 || true
-sleep 4; clear_overlays || true; dump
-log "picker: بعد «قطار العاصمة»: $(texts | cut -c1-200)"
-# «قطار العاصمة» بيدخل على شاشة اختيار المحطات («بدّل المحطتين»)، و«يوم السفر» على الشاشة اللي قبلها —
-# نفس اللي day_phase بيعمله: BACK مرة، وبعدها الحقل. رن 51052831284 وقف على «بدّل المحطتين».
-adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 3; clear_overlays || true; dump
-log "picker: بعد BACK: $(texts | cut -c1-200)"
-found=0
-for attempt in 1 2 3; do
+# الشاشة بتوصل بثلاث حالات مختلفة حسب وين الضغطة وقعت، فمفيش BACK أعمى (رن 51054998413: الضغطة مادخلتش
+# أصلًا، والـBACK اللي بعدها رجّعنا للرئيسية والحقل مكانش هناك). بنقرا الشجرة وبعدها نقرر:
+#   «بدّل المحطتين»        = شاشة اختيار المحطات، والحقل على اللي قبلها → BACK مرة
+#   «حاسبة رحلات … (LRT)»  = آسامي/بطاقة الحاسبة على شاشة المواصلات → دوس عليها
+#   «يوم السفر»            = إحنا في المكان الصح
+find_date_field() {
+  local i
+  for i in 1 2 3 4; do
+    dump
+    grep -qE 'يوم السفر|اختر التاريخ|Select date' /tmp/ui.xml 2>/dev/null && return 0
+    adb shell input swipe 585 1800 585 900 400 >/dev/null 2>&1; sleep 2
+  done
   dump
-  if grep -qE 'يوم السفر|اختر التاريخ|Select date' /tmp/ui.xml 2>/dev/null; then found=1; break; fi
-  adb shell input swipe 585 1800 585 900 400 >/dev/null 2>&1; sleep 2
+  grep -qE 'يوم السفر|اختر التاريخ|Select date' /tmp/ui.xml 2>/dev/null
+}
+reached=0
+for route in 1 2; do
+  restart_home
+  transit_home || true
+  scroll_top
+  dump
+  tapfirst '^قطار العاصمة$' >/dev/null 2>&1 || tap "قطار العاصمة" >/dev/null 2>&1 || true
+  sleep 4; clear_overlays || true; dump
+  log "picker: محاولة $route بعد «قطار العاصمة»: $(texts | cut -c1-200)"
+  if grep -qF 'بدّل المحطتين' /tmp/ui.xml; then
+    adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 3; clear_overlays || true; dump
+    log "picker: كنا على اختيار المحطات، رجعنا: $(texts | cut -c1-160)"
+  elif grep -qE 'حاسبة رحلات' /tmp/ui.xml; then
+    tap "حاسبة رحلات قطار العاصمة (LRT)" "حاسبة رحلات" >/dev/null 2>&1 || true
+    sleep 4; clear_overlays || true; dump
+    log "picker: دخلنا الحاسبة: $(texts | cut -c1-160)"
+    if grep -qF 'بدّل المحطتين' /tmp/ui.xml; then
+      adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 3; clear_overlays || true; dump
+    fi
+  fi
+  if find_date_field; then reached=1; break; fi
+  log "picker: محاولة $route مالقيتش الحقل — الشاشة: $(texts | cut -c1-200)"
 done
-if [ "$found" = 1 ]; then
+if [ "$reached" = 1 ]; then
   tap "يوم السفر" "اختر التاريخ" >/dev/null 2>&1 || true; sleep 4; clear_overlays || true
-  adb exec-out screencap -p > "$OUT/46-date-picker.png" 2>/dev/null || true
+  shot 46-date-picker || log "picker: لقطة 46 ماخدتش"
+  keep 46-date-picker
   log "46-date-picker: اللقطة اتاخدت"
 else
-  log "46-date-picker: «يوم السفر» مش في الشجرة — الشاشة: $(texts | cut -c1-240)"
+  log "PROBE FAILED 46-date-picker: «يوم السفر» مش في الشجرة بعد محاولتين — الشاشة: $(texts | cut -c1-240)"
 fi
-[ -s "$OUT/46-date-picker.png" ] || log "PROBE FAILED 46-date-picker: مفيش ملف اتكتب"
 }
 
 v475_phase() {
