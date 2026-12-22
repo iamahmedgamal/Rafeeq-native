@@ -98,12 +98,22 @@ fun PfSegment(value: String, onChange: (String) -> Unit, options: List<Triple<St
     }
 }
 
+/**
+ * How tall a profile sheet may get: a fraction of the screen, not a fixed 640dp (plan 4.2). The fixed number was
+ * generous on a 360dp-wide phone and a band of empty panel on a tall one, and the host capped it a second time —
+ * two owners of one height. 82% leaves the status bar and a strip of the screen visible above the sheet, which is
+ * what makes it read as a sheet rather than a new page.
+ */
+@Composable
+fun pfSheetMaxHeight(): androidx.compose.ui.unit.Dp =
+    (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp * 0.82f).dp
+
 /** The sheet panel itself (rendered directly in screenshot tests). */
 @Composable
 fun PfSheetPanel(title: String, onClose: () -> Unit, modifier: Modifier = Modifier, scrollable: Boolean = true, content: @Composable ColumnScope.() -> Unit) {
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
     val scrollState = androidx.compose.foundation.rememberScrollState()
-    Surface(modifier.fillMaxWidth().heightIn(max = 640.dp), shape = RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp), color = pfCard()) {
+    Surface(modifier.fillMaxWidth().heightIn(max = pfSheetMaxHeight()), shape = RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp), color = pfCard()) {
         Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp)) {
             Box(Modifier.align(Alignment.CenterHorizontally).padding(bottom = 8.dp).size(width = 40.dp, height = 6.dp).clip(RoundedCornerShape(50)).background(if (dark) p.nightLine else Color(0xFFDFE9E6)))
             Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -164,7 +174,8 @@ fun PfSheet(open: Boolean, title: String, onClose: () -> Unit, content: @Composa
         // sheet. The insets only move the panel; they must not shrink the
         // dismiss area, or the sheet traps the user (main, 2026-12-19).
         Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f)).clickable(onClick = onClose).statusBarsPadding().navigationBarsPadding(), contentAlignment = Alignment.BottomCenter) {
-            PfSheetPanel(title, onClose, Modifier.heightIn(max = 640.dp).clickable(enabled = false) {}, content = content)
+            // The panel owns its own maximum now; a second cap here only fought it.
+            PfSheetPanel(title, onClose, Modifier.clickable(enabled = false) {}, content = content)
         }
     }
 }
