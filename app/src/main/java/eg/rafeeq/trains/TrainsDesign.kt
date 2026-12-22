@@ -312,7 +312,7 @@ fun TrainRouteCard(
                     horizontalArrangement = Arrangement.spacedBy(7.dp),
                 ) {
                     Icon(
-                        painterResource(if (calendarIcon) R.drawable.lucide_calendar else R.drawable.lucide_clock),
+                        painterResource(if (calendarIcon) R.drawable.rf_calendar else R.drawable.rf_clock),
                         contentDescription = null,
                         tint = p.mutedText,
                         modifier = Modifier.size(16.dp),
@@ -325,7 +325,7 @@ fun TrainRouteCard(
                     )
                     if (onPickDate != null) {
                         Icon(
-                            painterResource(R.drawable.lucide_calendar),
+                            painterResource(R.drawable.rf_calendar),
                             contentDescription = TransitServicesChrome.tr("اختار اليوم"),
                             tint = p.brandText,
                             modifier = Modifier
@@ -640,7 +640,7 @@ fun DesignTrainCard(
                             horizontalArrangement = Arrangement.spacedBy(6.dp),
                         ) {
                             Icon(
-                                painterResource(R.drawable.lucide_ticket),
+                                painterResource(R.drawable.rf_transport_ticket),
                                 contentDescription = null,
                                 tint = p.brandText,
                                 modifier = Modifier.size(16.dp),
@@ -901,7 +901,7 @@ fun StationSheet(
                 horizontalArrangement = Arrangement.spacedBy(7.dp),
             ) {
                 Icon(
-                    painterResource(R.drawable.lucide_search),
+                    painterResource(R.drawable.rf_search),
                     contentDescription = null,
                     tint = p.mutedText,
                     modifier = Modifier.size(16.dp),

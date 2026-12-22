@@ -204,7 +204,7 @@ internal fun money(v: Any?): String = java.text.DecimalFormat("#,##0.###", java.
         Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(RafeeqRadius.control)).background(paperBg()).clickable(role = Role.Button) { open = true }.padding(horizontal = 12.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
             Text(label(selected), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = tx(), modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
             Spacer(Modifier.width(8.dp))
-            Icon16(R.drawable.lucide_chevron_down, mutedColor(), 14)
+            Icon16(R.drawable.rf_chevron_down, mutedColor(), 14)
         }
         // The station picker opened as a two-row strip (Muse, 2026-12-19): the popup was only as
         // tall as the room under the anchor, so a list of every station read as two options. A

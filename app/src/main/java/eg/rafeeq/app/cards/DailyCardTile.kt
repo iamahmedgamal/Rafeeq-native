@@ -102,7 +102,7 @@ fun DailyCardTile(card: DailyCard, onClick: (() -> Unit)? = null, onShare: (() -
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     Icon(
-                        painterResource(R.drawable.lucide_share_2), null,
+                        painterResource(R.drawable.rf_share_2), null,
                         tint = p.calmCardAccent, modifier = Modifier.size(16.dp),
                     )
                     Text(HomeProfileChrome.tr("مشاركة"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.calmCardAccent)

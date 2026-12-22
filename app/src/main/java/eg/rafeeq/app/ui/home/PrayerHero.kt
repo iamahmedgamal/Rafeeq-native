@@ -290,7 +290,7 @@ fun TodayRowsList(rows: TodayRows, onRow: (String) -> Unit, onBand: Boolean = fa
     val sub = if (onBand) p.mint else p.mutedText
     val calmInk = if (onBand || dark) p.mint else p.brandText
     val items = buildList<Triple<String, Int, Pair<Color, Pair<String, String?>>>> {
-        rows.trip?.let { add(Triple("services", R.drawable.lucide_file_text, calmInk to (HomeProfileChrome.tr("مشوار قادم") to it.name?.takeIf { n -> n.isNotEmpty() }))) }
+        rows.trip?.let { add(Triple("services", R.drawable.rf_services_file_text, calmInk to (HomeProfileChrome.tr("مشوار قادم") to it.name?.takeIf { n -> n.isNotEmpty() }))) }
     }
     Column(Modifier.fillMaxWidth().then(if (onBand) Modifier.background(p.nile.copy(alpha = .35f)) else Modifier)) {
         items.forEachIndexed { i, (target, icon, rest) ->
@@ -302,7 +302,7 @@ fun TodayRowsList(rows: TodayRows, onRow: (String) -> Unit, onBand: Boolean = fa
                     append(rest.second.first)
                     rest.second.second?.let { extra -> append(" "); pushStyle(androidx.compose.ui.text.SpanStyle(fontSize = RafeeqType.caption, fontWeight = FontWeight.Normal, color = sub)); append("· $extra"); pop() }
                 }, fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-                Icon(painterResource(if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl) R.drawable.lucide_chevron_left else R.drawable.lucide_chevron_right), null, tint = sub, modifier = Modifier.size(12.dp))
+                Icon(painterResource(if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl) R.drawable.rf_chevron_left else R.drawable.rf_chevron_right), null, tint = sub, modifier = Modifier.size(12.dp))
             }
         }
     }

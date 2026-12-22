@@ -173,7 +173,7 @@ internal fun DrawScope.drawGlyph(shape: String, fg: Color, accent: Color) {
             // not a built-in: a neutral person mark on the card's own wash says "no picture", instead of the
             // cat, the panda or whichever animal av_1 happens to be.
             AvatarFaceLogic.Face.Placeholder -> Icon(
-                painterResource(R.drawable.lucide_user), contentDescription = null,
+                painterResource(R.drawable.rf_account_user), contentDescription = null,
                 modifier = Modifier.fillMaxSize().padding(dim * 0.24f), tint = p.mutedText,
             )
         }

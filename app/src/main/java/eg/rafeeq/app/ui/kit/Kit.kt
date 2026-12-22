@@ -459,7 +459,7 @@ fun ValueChip(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
             )
             Spacer(Modifier.size(4.dp))
             Icon(
-                painterResource(R.drawable.lucide_chevron_down),
+                painterResource(R.drawable.rf_chevron_down),
                 contentDescription = null,
                 tint = if (muted) p.mutedText else (if (dark) p.paper else p.nile),
                 modifier = Modifier.size(12.dp),
@@ -499,7 +499,7 @@ fun ValueChip(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
                 ).value
             }
             Icon(
-                painterResource(R.drawable.lucide_loader_2), null, tint = p.brandText,
+                painterResource(R.drawable.rf_loader_2), null, tint = p.brandText,
                 modifier = Modifier.size(16.dp).graphicsLayer { rotationZ = spin },
             )
             Spacer(Modifier.width(RafeeqSpacing.sm))
@@ -554,7 +554,7 @@ fun ValueChip(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)
     ) {
-        Box(Modifier.size(44.dp).clip(androidx.compose.foundation.shape.CircleShape).background(p.selectedFill), contentAlignment = Alignment.Center) { Icon(painterResource(R.drawable.lucide_inbox), null, tint = p.selectedText, modifier = Modifier.size(20.dp)) }
+        Box(Modifier.size(44.dp).clip(androidx.compose.foundation.shape.CircleShape).background(p.selectedFill), contentAlignment = Alignment.Center) { Icon(painterResource(R.drawable.rf_community_inbox), null, tint = p.selectedText, modifier = Modifier.size(20.dp)) }
         Text(title, fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, color = p.onCardText)
         if (hint != null) Text(
             hint, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), textAlign = TextAlign.Center,
@@ -599,7 +599,7 @@ fun ValueChip(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)
     ) {
-        Icon(painterResource(R.drawable.lucide_alert_circle), null, tint = coral, modifier = Modifier.size(24.dp))
+        Icon(painterResource(R.drawable.rf_alert_circle), null, tint = coral, modifier = Modifier.size(24.dp))
         Text(message, fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, color = p.onCardText)
         if (description != null) Text(
             description, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), textAlign = TextAlign.Center,
@@ -666,7 +666,7 @@ fun ValueChip(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
             // (into the screen) on the English UI.
             if (goBack != null) IconButton(onClick = goBack) {
                 Icon(
-                    painterResource(if (LocalLayoutDirection.current == LayoutDirection.Rtl) R.drawable.lucide_chevron_right else R.drawable.lucide_chevron_left),
+                    painterResource(if (LocalLayoutDirection.current == LayoutDirection.Rtl) R.drawable.rf_chevron_right else R.drawable.rf_chevron_left),
                     contentDescription = HomeProfileChrome.tr("رجوع"),
                 )
             }
@@ -853,7 +853,7 @@ fun ValueChip(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
             Text(title, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = if (LocalIsDark.current) LocalRafeeq.current.paper else LocalRafeeq.current.nile, modifier = Modifier.weight(1f))
             androidx.compose.material3.Icon(
                 // Same chevron as ValueChip: two disclosure affordances used two different arrows.
-                painterResource(R.drawable.lucide_chevron_down), contentDescription = null,
+                painterResource(R.drawable.rf_chevron_down), contentDescription = null,
                 modifier = Modifier.size(16.dp).rotate(if (open) 180f else 0f),
                 tint = if (LocalIsDark.current) LocalRafeeq.current.paper else LocalRafeeq.current.nile
             )

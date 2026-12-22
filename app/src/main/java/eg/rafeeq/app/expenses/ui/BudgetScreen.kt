@@ -444,7 +444,7 @@ fun BudgetPanel(
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
-                            painterResource(R.drawable.lucide_x),
+                            painterResource(R.drawable.rf_x),
                             contentDescription = null,
                             modifier = Modifier.size(16.dp),
                             tint = p.dangerSoft

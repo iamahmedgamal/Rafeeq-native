@@ -303,7 +303,7 @@ fun BusBoardScreen(vm: BusViewModel) {
                         label = "bus-companies-turn",
                     )
                     Icon(
-                        painterResource(R.drawable.lucide_chevron_down),
+                        painterResource(R.drawable.rf_chevron_down),
                         contentDescription = null, tint = p.brandText,
                         modifier = Modifier.size(16.dp).rotate(companiesTurn),
                     )
@@ -412,7 +412,7 @@ fun BusBoardScreen(vm: BusViewModel) {
                                             maxLines = 1, overflow = TextOverflow.Ellipsis,
                                             modifier = Modifier.weight(1f),
                                         )
-                                        Icon(painterResource(R.drawable.lucide_chevron_down), contentDescription = null, tint = p.brandText, modifier = Modifier.size(16.dp))
+                                        Icon(painterResource(R.drawable.rf_chevron_down), contentDescription = null, tint = p.brandText, modifier = Modifier.size(16.dp))
                                     }
                                     Row(
                                         Modifier.weight(1f).height(48.dp).clip(RoundedCornerShape(RafeeqRadius.control))
@@ -430,7 +430,7 @@ fun BusBoardScreen(vm: BusViewModel) {
                                             maxLines = 1, overflow = TextOverflow.Ellipsis,
                                             modifier = Modifier.weight(1f),
                                         )
-                                        Icon(painterResource(R.drawable.lucide_chevron_down), contentDescription = null, tint = p.brandText, modifier = Modifier.size(16.dp))
+                                        Icon(painterResource(R.drawable.rf_chevron_down), contentDescription = null, tint = p.brandText, modifier = Modifier.size(16.dp))
                                     }
                                 }
                             // The disabled reason sits ABOVE the button, in
@@ -661,7 +661,7 @@ private fun BusPlacePickerRow(
                 // Selection chevron: the field opens a picker, and now it
                 // says so (screenshot review 2026-12-17).
                 Icon(
-                    painterResource(if (expanded) R.drawable.lucide_chevron_up else R.drawable.lucide_chevron_down),
+                    painterResource(if (expanded) R.drawable.rf_chevron_up else R.drawable.rf_chevron_down),
                     contentDescription = null, tint = p.brandText,
                     modifier = Modifier.size(16.dp),
                 )

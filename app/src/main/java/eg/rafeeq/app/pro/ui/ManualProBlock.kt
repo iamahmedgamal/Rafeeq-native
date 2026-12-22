@@ -277,7 +277,7 @@ fun ManualProBlock(
                     // single 12sp line in a full-width row left ~70% of the button
                     // empty (Muse, 2026-12-19, item 6).
                     Icon(
-                        painterResource(R.drawable.lucide_upload), contentDescription = null,
+                        painterResource(R.drawable.rf_upload), contentDescription = null,
                         tint = if (shot == null) p.brandText else mpMuted(),
                         modifier = Modifier.size(20.dp),
                     )

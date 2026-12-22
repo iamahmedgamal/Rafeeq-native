@@ -84,7 +84,7 @@ fun SourcesIconButton(
     var open by remember { mutableStateOf(false) }
     IconButton(onClick = { open = true }, modifier = modifier.size(48.dp)) {
         Icon(
-            painterResource(R.drawable.lucide_book_text),
+            painterResource(R.drawable.rf_prayer_book_text),
             contentDescription = UiKitChrome.tr("المصادر"),
             tint = LocalRafeeq.current.brandText,
             modifier = Modifier.size(20.dp),
@@ -138,7 +138,7 @@ fun SourcesSheet(title: String, sources: List<SourceEntry>, onDismiss: () -> Uni
                 }
                 IconButton(onClick = onDismiss, modifier = Modifier.size(48.dp)) {
                     Icon(
-                        painterResource(R.drawable.lucide_x),
+                        painterResource(R.drawable.rf_x),
                         contentDescription = UiKitChrome.tr("إغلاق"),
                         tint = p.mutedText,
                         modifier = Modifier.size(20.dp),
@@ -172,7 +172,7 @@ fun SourcesSheet(title: String, sources: List<SourceEntry>, onDismiss: () -> Uni
                         }
                         Spacer(Modifier.width(RafeeqSpacing.md))
                         Icon(
-                            painterResource(R.drawable.lucide_external_link),
+                            painterResource(R.drawable.rf_external_link),
                             contentDescription = null,
                             tint = p.brandText,
                             modifier = Modifier.size(20.dp),

@@ -311,7 +311,7 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
                         },
                         leadingIcon = {
                             Icon(
-                                painterResource(R.drawable.lucide_search),
+                                painterResource(R.drawable.rf_search),
                                 contentDescription = null,
                             )
                         },
@@ -742,7 +742,7 @@ private fun EmptyProducts(title: String, body: String) {
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Icon(
-            painterResource(R.drawable.lucide_search), contentDescription = null,
+            painterResource(R.drawable.rf_search), contentDescription = null,
             // brandText, not brand: brand is a palette field (no import
             // needed), but on the night background it measures ~3.2:1;
             // brandText is the same hue at readable strength both themes.

@@ -64,8 +64,8 @@ fun PfRow(icon: Int, label: String, onClick: () -> Unit, hint: String? = null, d
             if (trailing != null) trailing() else if (showChevron) Icon(
                 painterResource(
                     if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl)
-                        eg.rafeeq.app.R.drawable.lucide_chevron_left
-                    else eg.rafeeq.app.R.drawable.lucide_chevron_right
+                        eg.rafeeq.app.R.drawable.rf_chevron_left
+                    else eg.rafeeq.app.R.drawable.rf_chevron_right
                 ),
                 null, Modifier.size(16.dp), tint = pfInk().copy(alpha = 0.6f)
             )
@@ -130,7 +130,7 @@ fun PfSheetPanel(title: String, onClose: () -> Unit, modifier: Modifier = Modifi
                             .background(if (dark) p.night else p.paper),
                         contentAlignment = Alignment.Center
                     ) {
-                        Icon(painterResource(eg.rafeeq.app.R.drawable.lucide_x), null, Modifier.size(16.dp), tint = p.mutedText)
+                        Icon(painterResource(eg.rafeeq.app.R.drawable.rf_x), null, Modifier.size(16.dp), tint = p.mutedText)
                     }
                 }
             }

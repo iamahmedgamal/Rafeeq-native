@@ -147,7 +147,7 @@ fun EditGrid(cards: List<HomeCard>, onReorder: (List<String>) -> Unit, previewDr
                                 .semantics { contentDescription = HomeProfileChrome.tr("اسحب للترتيب") },
                             contentAlignment = Alignment.Center
                         ) {
-                            Icon(painterResource(R.drawable.lucide_chevrons_up_down), null, tint = if (dark) p.mint else p.nile, modifier = Modifier.size(16.dp))
+                            Icon(painterResource(R.drawable.rf_chevrons_up_down), null, tint = if (dark) p.mint else p.nile, modifier = Modifier.size(16.dp))
                         }
                     }
                 }
@@ -167,7 +167,7 @@ fun EditGrid(cards: List<HomeCard>, onReorder: (List<String>) -> Unit, previewDr
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(2.dp)
     ) {
-        Icon(painterResource(R.drawable.lucide_eye), null, tint = Color.White, modifier = Modifier.size(12.dp))
-        Icon(painterResource(R.drawable.lucide_check), null, tint = Color.White, modifier = Modifier.size(12.dp))
+        Icon(painterResource(R.drawable.rf_eye), null, tint = Color.White, modifier = Modifier.size(12.dp))
+        Icon(painterResource(R.drawable.rf_check), null, tint = Color.White, modifier = Modifier.size(12.dp))
     }
 }

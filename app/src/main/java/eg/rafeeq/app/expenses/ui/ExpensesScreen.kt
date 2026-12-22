@@ -50,14 +50,14 @@ private val DAYS = (1..28).toList()
 
 /** The legacy category icons are lucide components; the foundation ships them as drawables. */
 private val CAT_ICONS = mapOf(
-    "Utensils" to R.drawable.lucide_utensils,
-    "Bus" to R.drawable.lucide_bus,
-    "ShoppingBag" to R.drawable.lucide_shopping_bag,
-    "Home" to R.drawable.lucide_house,
-    "Pill" to R.drawable.lucide_pill,
-    "Baby" to R.drawable.lucide_baby,
-    "PartyPopper" to R.drawable.lucide_party_popper,
-    "Package" to R.drawable.lucide_package
+    "Utensils" to R.drawable.rf_expenses_utensils,
+    "Bus" to R.drawable.rf_transport_bus,
+    "ShoppingBag" to R.drawable.rf_services_shopping_bag,
+    "Home" to R.drawable.rf_expenses_house,
+    "Pill" to R.drawable.rf_expenses_pill,
+    "Baby" to R.drawable.rf_expenses_baby,
+    "PartyPopper" to R.drawable.rf_expenses_party_popper,
+    "Package" to R.drawable.rf_services_package
 )
 
 /** The legacy category control is a three-column grid of pill buttons (Expenses.jsx:193), not a scroll row. */
@@ -72,7 +72,7 @@ private fun catLabel(id: String, custom: List<CustomCategories.Item>): String =
 
 @Composable
 private fun CatIcon(id: String, size: Int = 16) {
-    val res = CAT_ICONS[ExpensesLog.catOf(id).icon] ?: R.drawable.lucide_package
+    val res = CAT_ICONS[ExpensesLog.catOf(id).icon] ?: R.drawable.rf_services_package
     Icon(painterResource(res), contentDescription = null, modifier = Modifier.size(size.dp))
 }
 
@@ -203,7 +203,7 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 MutedText(ExpensesChrome.tr("صرفت الشهر ده"))
                 Row(Modifier.heightIn(min = eg.rafeeq.app.ui.fusion.FusionTokens.minTarget).clickable { settings = !settings }, verticalAlignment = Alignment.CenterVertically) {
-                    Icon(painterResource(R.drawable.lucide_settings_2), contentDescription = ExpensesChrome.tr("إعدادات بداية الشهر"), modifier = Modifier.size(16.dp))
+                    Icon(painterResource(R.drawable.rf_account_settings_2), contentDescription = ExpensesChrome.tr("إعدادات بداية الشهر"), modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
                     MutedText(ExpensesChrome.tr("إعدادات بداية الشهر"))
                 }
@@ -470,7 +470,7 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
                         Spacer(Modifier.width(2.dp))
                         Box(Modifier.size(48.dp).clickable { startEdit(r) }.semantics(mergeDescendants = true) { contentDescription = ExpensesChrome.tr("عدّل المصروف") }, contentAlignment = Alignment.Center) {
                             Icon(
-                                painterResource(R.drawable.lucide_pencil),
+                                painterResource(R.drawable.rf_pencil),
                                 contentDescription = null,
                                 modifier = Modifier.size(16.dp)
                             )
@@ -484,7 +484,7 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
                         ) {
                             // Legacy swaps the aria-label to "اضغط تاني للحذف" and shows no extra text.
                             Icon(
-                                painterResource(R.drawable.lucide_trash_2),
+                                painterResource(R.drawable.rf_trash_2),
                                 contentDescription = null,
                                 modifier = Modifier.size(16.dp),
                                 tint = if (asking) p.dangerSoft else onInk()

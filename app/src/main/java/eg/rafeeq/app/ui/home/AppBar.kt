@@ -46,11 +46,11 @@ fun HomeAppBar(unreadInbox: Int = 0, showInbox: Boolean = true, onBell: () -> Un
         }
         // App.jsx header: the support icon only appears while there are unread support messages.
         if (unreadSupport > 0) Box(Modifier.size(48.dp).clip(CircleShape).clickable(onClick = onSupport).semantics { contentDescription = HomeProfileChrome.tr("الرسائل والدعم") }, contentAlignment = Alignment.Center) {
-            Icon(painterResource(R.drawable.lucide_message_square), null, tint = iconTint, modifier = Modifier.size(16.dp))
+            Icon(painterResource(R.drawable.rf_community_message_square), null, tint = iconTint, modifier = Modifier.size(16.dp))
             Box(Modifier.align(Alignment.TopEnd).padding(top = 8.dp, end = 8.dp).size(8.dp).clip(CircleShape).background(p.dangerFill))
         }
         if (showInbox) Box(Modifier.size(48.dp).clip(CircleShape).clickable(onClick = onBell).semantics { contentDescription = HomeProfileChrome.tr("الإشعارات والأخبار") }, contentAlignment = Alignment.Center) {
-            Icon(painterResource(R.drawable.lucide_bell), null, tint = iconTint, modifier = Modifier.size(20.dp))
+            Icon(painterResource(R.drawable.rf_bell), null, tint = iconTint, modifier = Modifier.size(20.dp))
             if (unreadInbox > 0) Box(Modifier.align(Alignment.TopEnd).padding(top = 4.dp, end = 4.dp).defaultMinSize(16.dp, 16.dp).clip(CircleShape).background(p.dangerFill).border(2.dp, if (dark) p.night else p.paper, CircleShape).padding(horizontal = 4.dp), contentAlignment = Alignment.Center) {
                 Text(if (unreadInbox > 9) "9+" else unreadInbox.toString(), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = Color.White)
             }
@@ -70,7 +70,7 @@ fun SearchField(value: String = "", onChange: (String) -> Unit = {}, onOpen: (()
             .then(if (onOpen != null) Modifier.clickable(role = androidx.compose.ui.semantics.Role.Button) { onOpen() } else Modifier),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Icon(painterResource(R.drawable.lucide_search), null, tint = if (dark) p.mint else p.brand, modifier = Modifier.size(16.dp))
+        Icon(painterResource(R.drawable.rf_search), null, tint = if (dark) p.mint else p.brand, modifier = Modifier.size(16.dp))
         Box(Modifier.weight(1f).padding(vertical = 8.dp), contentAlignment = Alignment.CenterStart) {
             BasicTextField(value, onChange, singleLine = true, readOnly = onOpen != null, textStyle = TextStyle(fontSize = RafeeqType.body, fontWeight = FontWeight.Medium, color = if (dark) Color.White else p.ink), modifier = Modifier.fillMaxWidth().semantics { contentDescription = HomeProfileChrome.tr("البحث في رفيق") })
             // «مدرسة» was dropped from the placeholder the app inherited (legacy GlobalSearch: «خدمة، مدرسة،
@@ -85,7 +85,7 @@ fun SearchField(value: String = "", onChange: (String) -> Unit = {}, onOpen: (()
         if (onOpen != null) Icon(
             painterResource(
                 if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl)
-                    R.drawable.lucide_chevron_left else R.drawable.lucide_chevron_right
+                    R.drawable.rf_chevron_left else R.drawable.rf_chevron_right
             ),
             contentDescription = HomeProfileChrome.tr("افتح البحث"),
             tint = p.muted,

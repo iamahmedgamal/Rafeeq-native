@@ -55,7 +55,7 @@ fun WeatherFxStrip(weather: WeatherNow?, usdRate: Double?, abroadActive: Boolean
         if (entry != null && city != null) {
             Row(cell.heightIn(min = 48.dp).clip(RoundedCornerShape(RafeeqRadius.small)).clickable(onClick = onPlace),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                Icon(painterResource(R.drawable.lucide_cloud_sun), null, tint = p.brandText, modifier = Modifier.size(16.dp))
+                Icon(painterResource(R.drawable.rf_cloud_sun), null, tint = p.brandText, modifier = Modifier.size(16.dp))
                 val place = WeatherLatin.display(city, english) { HomeProfileChrome.tr(it) }
                 val condition = WeatherLatin.display(entry.label, english) { HomeProfileChrome.tr(it) }
                 Text("$place ${entry.tempC}° $condition" + if (entry.stale) HomeProfileChrome.tr(" · آخر قراءة") else "",

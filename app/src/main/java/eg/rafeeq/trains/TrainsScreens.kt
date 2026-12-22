@@ -237,7 +237,7 @@ private fun TrainsTopBar(title: String, onBack: (() -> Unit)?) {
     ) {
         if (onBack != null) {
             Icon(
-                painterResource(if (rtl) R.drawable.lucide_chevron_right else R.drawable.lucide_chevron_left),
+                painterResource(if (rtl) R.drawable.rf_chevron_right else R.drawable.rf_chevron_left),
                 contentDescription = TransitServicesChrome.tr("رجوع"),
                 tint = p.subtleText,
                 modifier = Modifier.size(24.dp).clip(CircleShape).clickable { onBack() },
@@ -759,7 +759,7 @@ fun TrainsSearchCard(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(
-                    painterResource(R.drawable.lucide_search),
+                    painterResource(R.drawable.rf_search),
                     contentDescription = null,
                     tint = p.actionSoftText,
                     modifier = Modifier.size(16.dp),
@@ -792,7 +792,7 @@ fun TrainsSearchCard(
                     },
                 )
                 if (numberQuery.isNotEmpty()) {
-                    eg.rafeeq.app.ui.kit.RfAction(text = TransitServicesChrome.tr("امسح البحث"), onClick = { onNumberQueryChange("") }, family = eg.rafeeq.app.ui.kit.RfActionFamily.Quiet, iconOnly = true, iconRes = R.drawable.lucide_x)
+                    eg.rafeeq.app.ui.kit.RfAction(text = TransitServicesChrome.tr("امسح البحث"), onClick = { onNumberQueryChange("") }, family = eg.rafeeq.app.ui.kit.RfActionFamily.Quiet, iconOnly = true, iconRes = R.drawable.rf_x)
                 }
             }
             // The travel date is a real picker, not display-only text:
@@ -1011,7 +1011,7 @@ fun TrainsSearchCard(
                         )
                         if (sort == mode) {
                             Icon(
-                                painterResource(R.drawable.lucide_check),
+                                painterResource(R.drawable.rf_check),
                                 contentDescription = null,
                                 tint = LocalRafeeq.current.brand,
                                 modifier = Modifier.size(16.dp),
@@ -1058,7 +1058,7 @@ fun RecentTripsSection(trips: List<Pair<EnrStation, EnrStation>>, onPick: (EnrSt
                             contentAlignment = Alignment.Center,
                         ) {
                             Icon(
-                                painterResource(R.drawable.lucide_train),
+                                painterResource(R.drawable.rf_transport_train),
                                 contentDescription = null,
                                 tint = p.brandText,
                                 modifier = Modifier.size(16.dp),
@@ -1076,7 +1076,7 @@ fun RecentTripsSection(trips: List<Pair<EnrStation, EnrStation>>, onPick: (EnrSt
                             overflow = TextOverflow.Ellipsis,
                         )
                         Icon(
-                            painterResource(R.drawable.lucide_chevron_left),
+                            painterResource(R.drawable.rf_chevron_left),
                             contentDescription = null,
                             tint = p.mutedText,
                             modifier = Modifier.size(16.dp),
@@ -1753,7 +1753,7 @@ fun FareSourcesSection(trains: List<Train>, timetableOnly: List<Train>, selected
                     lineHeight = RafeeqType.lineHeight(RafeeqType.body),
                 )
                 Icon(
-                    painterResource(if (open) R.drawable.lucide_chevron_up else R.drawable.lucide_chevron_down),
+                    painterResource(if (open) R.drawable.rf_chevron_up else R.drawable.rf_chevron_down),
                     contentDescription = TransitServicesChrome.tr(if (open) "اقفل" else "افتح"),
                     tint = p.mutedText,
                     modifier = Modifier.size(16.dp),

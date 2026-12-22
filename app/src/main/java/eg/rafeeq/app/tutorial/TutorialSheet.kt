@@ -60,7 +60,7 @@ fun TutorialPanel(t: Tutorial, onDismiss: () -> Unit, modifier: Modifier = Modif
                 }
                 Box(Modifier.size(48.dp).clickable(onClick = onDismiss).semantics(mergeDescendants = true) { contentDescription = HomeProfileChrome.tr("إغلاق") }, contentAlignment = Alignment.Center) {
                     Box(Modifier.size(40.dp).clip(CircleShape).background(if (dark) p.night else p.paper), contentAlignment = Alignment.Center) {
-                        Icon(painterResource(R.drawable.lucide_x), null, Modifier.size(16.dp), tint = p.mutedText)
+                        Icon(painterResource(R.drawable.rf_x), null, Modifier.size(16.dp), tint = p.mutedText)
                     }
                 }
             }

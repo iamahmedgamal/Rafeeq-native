@@ -117,7 +117,7 @@ object EmergencyLane : LaneEntry {
                     horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.md),
                 ) {
                     Icon(
-                        painterResource(R.drawable.lucide_phone), null,
+                        painterResource(R.drawable.rf_services_phone), null,
                         tint = Color.White, modifier = Modifier.size(24.dp),
                     )
                     Column(Modifier.weight(1f)) {
@@ -159,7 +159,7 @@ object EmergencyLane : LaneEntry {
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(
-                            painterResource(R.drawable.lucide_phone), null,
+                            painterResource(R.drawable.rf_services_phone), null,
                             tint = p.brandText, modifier = Modifier.size(20.dp),
                         )
                     }

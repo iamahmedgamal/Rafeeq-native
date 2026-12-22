@@ -73,7 +73,7 @@ fun CommunityGuest(signInBusy: Boolean, onSignIn: () -> Unit) {
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
-                        painterResource(R.drawable.lucide_message_circle_users), null,
+                        painterResource(R.drawable.rf_community_message_circle), null,
                         tint = p.selectedText, modifier = Modifier.size(24.dp),
                     )
                 }

@@ -154,10 +154,10 @@ fun RewardsCenter(
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { opened = !opened }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Box(Modifier.size(36.dp).clip(RoundedCornerShape(RafeeqRadius.control)).background(if (dark) p.brand.copy(alpha = 0.15f) else p.mintWash), contentAlignment = Alignment.Center) {
-                    Icon(painterResource(R.drawable.lucide_trophy), null, Modifier.size(16.dp), tint = brand)
+                    Icon(painterResource(R.drawable.rf_account_trophy), null, Modifier.size(16.dp), tint = brand)
                 }
                 Text(ProTravelChrome.tr("المكافآت وترتيب المساهمين"), Modifier.weight(1f), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = ink)
-                Icon(painterResource(R.drawable.lucide_chevron_down), null, Modifier.size(16.dp).rotate(if (opened) 180f else 0f), tint = ink)
+                Icon(painterResource(R.drawable.rf_chevron_down), null, Modifier.size(16.dp).rotate(if (opened) 180f else 0f), tint = ink)
             }
             if (opened) {
                 if (!authorized) {

@@ -100,7 +100,7 @@ private fun PermRow(
             }
         }
         if (granted) Icon(
-            painterResource(R.drawable.lucide_check_circle_2), null, tint = scheme.primary,
+            painterResource(R.drawable.rf_check_circle_2), null, tint = scheme.primary,
             modifier = Modifier.padding(top = 8.dp, start = 8.dp).size(16.dp)
         )
     }
@@ -172,11 +172,11 @@ fun FirstRunPermissions(
             if (step == 1 || !hasStep2) {
                 PermRow(
                     PermsCopy.locationTitle, PermsCopy.locationNote, loc == PermState.GRANTED,
-                    PermsCopy.actionLabel(RowKind.LOCATION, loc), busyLocation, onAskLocation, R.drawable.lucide_map_pin
+                    PermsCopy.actionLabel(RowKind.LOCATION, loc), busyLocation, onAskLocation, R.drawable.rf_transport_map_pin
                 )
                 PermRow(
                     PermsCopy.notifTitle, PermsCopy.notifNote, notif == PermState.GRANTED,
-                    PermsCopy.actionLabel(RowKind.NOTIFICATIONS, notif), busyNotif, onAskNotifications, R.drawable.lucide_bell_ring
+                    PermsCopy.actionLabel(RowKind.NOTIFICATIONS, notif), busyNotif, onAskNotifications, R.drawable.rf_bell_ring
                 )
             } else {
                 if (batteryOk != null) {
@@ -184,7 +184,7 @@ fun FirstRunPermissions(
                         PermsCopy.batteryTitle,
                         if (batteryOk) PermsCopy.batteryOkNote else PermsCopy.batteryRestrictedNote,
                         batteryOk, if (batteryOk) null else PermsCopy.openSettings, false, onOpenSettings,
-                        R.drawable.lucide_battery_charging
+                        R.drawable.rf_battery_charging
                     )
                 }
                 // Android 14+ does not grant exact alarms by default. Without this row the app simply fired late and
@@ -194,7 +194,7 @@ fun FirstRunPermissions(
                         PermsCopy.exactTitle,
                         if (exactOk) PermsCopy.exactOkNote else PermsCopy.exactNote,
                         exactOk, if (exactOk) null else PermsCopy.openSettings, false, onAskExact,
-                        R.drawable.lucide_alarm_clock
+                        R.drawable.rf_alarm_clock
                     )
                 }
             }

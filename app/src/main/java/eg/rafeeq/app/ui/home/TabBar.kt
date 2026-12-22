@@ -59,11 +59,11 @@ fun legacyTabs(disabledIds: Set<String> = emptySet()) = buildList {
     // clipped in the five equal tab slots (Instinct screenshot, 17 Dec 2026).
     // Full forms stay everywhere else; only the tab bar shortens.
     val en = Strings.lang == "en"
-    add(Tab("home", if (en) "Home" else HomeProfileChrome.tr("الرئيسية"), R.drawable.lucide_home))
-    add(Tab("services", if (en) "Paperwork" else HomeProfileChrome.tr("خلّص ورقك"), R.drawable.lucide_landmark))
-    add(Tab("transit", if (en) "Transit" else HomeProfileChrome.tr("مواصلات"), R.drawable.lucide_train))
-    add(Tab("worship", if (en) "Prayer" else HomeProfileChrome.tr("صلاتك"), R.drawable.lucide_book_open))
-    add(Tab("profile", if (en) "Account" else HomeProfileChrome.tr("حسابي"), R.drawable.lucide_user))
+    add(Tab("home", if (en) "Home" else HomeProfileChrome.tr("الرئيسية"), R.drawable.rf_home))
+    add(Tab("services", if (en) "Paperwork" else HomeProfileChrome.tr("خلّص ورقك"), R.drawable.rf_services_landmark))
+    add(Tab("transit", if (en) "Transit" else HomeProfileChrome.tr("مواصلات"), R.drawable.rf_transport_train))
+    add(Tab("worship", if (en) "Prayer" else HomeProfileChrome.tr("صلاتك"), R.drawable.rf_prayer_book_open))
+    add(Tab("profile", if (en) "Account" else HomeProfileChrome.tr("حسابي"), R.drawable.rf_account_user))
 }.filter { it.id !in disabledIds }
 
 /**
@@ -159,14 +159,14 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
                         horizontalAlignment = Alignment.CenterHorizontally) {
                         Spacer(Modifier.height(4.dp))
                         val paths = when (t.icon) {
-                            R.drawable.lucide_home -> LucidePaths.home
-                            R.drawable.lucide_landmark -> LucidePaths.landmark
-                            R.drawable.lucide_train -> LucidePaths.train
-                            R.drawable.lucide_book_open -> LucidePaths.book_open
-                            R.drawable.lucide_baby -> LucidePaths.baby
+                            R.drawable.rf_home -> LucidePaths.home
+                            R.drawable.rf_services_landmark -> LucidePaths.landmark
+                            R.drawable.rf_transport_train -> LucidePaths.train
+                            R.drawable.rf_prayer_book_open -> LucidePaths.book_open
+                            R.drawable.rf_expenses_baby -> LucidePaths.baby
                             // The account tab's own icon (21 Dec): without this line the fifth tab had no
                             // icon at all and its label sat higher than the other four.
-                            R.drawable.lucide_user -> LucidePaths.user
+                            R.drawable.rf_account_user -> LucidePaths.user
                             // No else (21 Dec, Claude pass): a new tab silently borrowed the account icon.
                             // An unknown icon now draws nothing, which is visible in a screenshot.
                             else -> null

@@ -166,7 +166,7 @@ private fun ServiceDirectory(catalog: List<GovernmentService>, services: AppServ
             value = query, onValueChange = { query = it }, modifier = Modifier.fillMaxWidth(),
             singleLine = true, shape = RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.control),
             placeholder = { Text(TransitServicesChrome.tr("دوّر على خدمة أو إجراء"), fontSize = RafeeqType.caption) },
-            leadingIcon = { Icon(painterResource(R.drawable.lucide_search), contentDescription = TransitServicesChrome.tr("بحث"), modifier = Modifier.size(20.dp)) }
+            leadingIcon = { Icon(painterResource(R.drawable.rf_search), contentDescription = TransitServicesChrome.tr("بحث"), modifier = Modifier.size(20.dp)) }
         )
         }
         // Removal list v3, item 6: the entry card used to sit under the search field even while a search was
@@ -183,7 +183,7 @@ private fun ServiceDirectory(catalog: List<GovernmentService>, services: AppServ
                     Icon(
                         painterResource(
                             if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl)
-                                R.drawable.lucide_chevron_left else R.drawable.lucide_chevron_right
+                                R.drawable.rf_chevron_left else R.drawable.rf_chevron_right
                         ),
                         contentDescription = null, modifier = Modifier.size(24.dp), tint = p.brandText,
                     )
@@ -383,7 +383,7 @@ internal fun ServiceListCard(service: GovernmentService, reminder: (@Composable 
                 if (service.office.isNotBlank()) Text(service.office, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = eg.rafeeq.app.ui.theme.LocalRafeeq.current.mutedText)
             }
             Spacer(Modifier.width(12.dp))
-            Icon(painterResource(if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl) R.drawable.lucide_chevron_left else R.drawable.lucide_chevron_right), contentDescription = null, modifier = Modifier.size(24.dp), tint = p.brandText)
+            Icon(painterResource(if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl) R.drawable.rf_chevron_left else R.drawable.rf_chevron_right), contentDescription = null, modifier = Modifier.size(24.dp), tint = p.brandText)
         }
         reminder?.invoke()
     }
@@ -547,7 +547,7 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
                                     )
                                     Spacer(Modifier.width(RafeeqSpacing.xs))
                                     Icon(
-                                        painterResource(if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl) R.drawable.lucide_chevron_left else R.drawable.lucide_chevron_right),
+                                        painterResource(if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl) R.drawable.rf_chevron_left else R.drawable.rf_chevron_right),
                                         contentDescription = TransitServicesChrome.tr("فتح"),
                                         modifier = Modifier.size(16.dp), tint = p.mutedText,
                                     )
@@ -710,7 +710,7 @@ private fun ServiceChecklistScreen(catalog: List<GovernmentService>, services: A
             value = query, onValueChange = { query = it }, modifier = Modifier.fillMaxWidth(),
             singleLine = true, shape = RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.control),
             placeholder = { Text(TransitServicesChrome.tr("دوّر على خدمة أو إجراء"), fontSize = RafeeqType.caption) },
-            leadingIcon = { Icon(painterResource(R.drawable.lucide_search), contentDescription = TransitServicesChrome.tr("بحث"), modifier = Modifier.size(20.dp)) }
+            leadingIcon = { Icon(painterResource(R.drawable.rf_search), contentDescription = TransitServicesChrome.tr("بحث"), modifier = Modifier.size(20.dp)) }
         )
         }
         item {
@@ -865,7 +865,7 @@ private fun ChecklistCard(
             Spacer(Modifier.width(RafeeqSpacing.sm))
             Box(Modifier.size(FusionTokens.minTarget), contentAlignment = Alignment.Center) {
                 Icon(
-                    painterResource(if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl) R.drawable.lucide_chevron_left else R.drawable.lucide_chevron_right),
+                    painterResource(if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl) R.drawable.rf_chevron_left else R.drawable.rf_chevron_right),
                     contentDescription = null,
                     modifier = Modifier.size(24.dp).rotate(if (expanded) 90f else -90f),
                     tint = p.brandText,
@@ -950,7 +950,7 @@ private fun ChecklistCard(
                                             )
                                             Spacer(Modifier.width(RafeeqSpacing.xs))
                                             Icon(
-                                                painterResource(if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl) R.drawable.lucide_chevron_left else R.drawable.lucide_chevron_right),
+                                                painterResource(if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl) R.drawable.rf_chevron_left else R.drawable.rf_chevron_right),
                                                 contentDescription = TransitServicesChrome.tr("فتح"),
                                                 modifier = Modifier.size(16.dp), tint = p.mutedText,
                                             )

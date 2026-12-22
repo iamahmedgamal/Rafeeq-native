@@ -108,7 +108,7 @@ internal fun isUnifiedTransportRoute(route: String?): Boolean = route == UNIFIED
                         onClick = { nav.back() },
                         family = eg.rafeeq.app.ui.kit.RfActionFamily.Quiet,
                         iconOnly = true,
-                        iconRes = if (rtl) R.drawable.lucide_chevron_right else R.drawable.lucide_chevron_left,
+                        iconRes = if (rtl) R.drawable.rf_chevron_right else R.drawable.rf_chevron_left,
                     )
                     Text(
                         text = TransitServicesChrome.tr("المواصلات"),
@@ -191,11 +191,11 @@ internal fun isUnifiedTransportRoute(route: String?): Boolean = route == UNIFIED
                                         // Each section carries its own mark: four sections sharing one bus icon
                                         // (and two sharing one LRT icon) read as four doors to the same room.
                                         "lrt" -> R.drawable.ic_transport_lrt
-                                        "monorail" -> R.drawable.lucide_tram_front
+                                        "monorail" -> R.drawable.rf_transport_tram_front
                                         "buses" -> R.drawable.ic_transport_bus
-                                        "intercity" -> R.drawable.lucide_bus_front
-                                        "brt" -> R.drawable.lucide_route
-                                        "stands" -> R.drawable.lucide_map_pin
+                                        "intercity" -> R.drawable.rf_transport_bus_front
+                                        "brt" -> R.drawable.rf_transport_route
+                                        "stands" -> R.drawable.rf_transport_map_pin
                                         else -> null
                                     }
                                 ) { sub = k }
@@ -318,7 +318,7 @@ private fun UnifiedTransportBanner(onClick: () -> Unit) {
         Spacer(Modifier.width(8.dp))
         val rtl = androidx.compose.ui.platform.LocalLayoutDirection.current == LayoutDirection.Rtl
         Icon(
-            painter = painterResource(if (rtl) R.drawable.lucide_chevron_left else R.drawable.lucide_chevron_right),
+            painter = painterResource(if (rtl) R.drawable.rf_chevron_left else R.drawable.rf_chevron_right),
             contentDescription = null,
             tint = ink,
             modifier = Modifier.size(16.dp),

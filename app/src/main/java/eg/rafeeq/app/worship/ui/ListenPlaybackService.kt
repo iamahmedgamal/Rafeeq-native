@@ -196,13 +196,13 @@ class ListenPlaybackService : Service() {
             PendingIntent.getActivity(this, 1, it, PendingIntent.FLAG_IMMUTABLE)
         }
         val toggle = action(
-            if (playing) R.drawable.lucide_pause else R.drawable.lucide_play,
+            if (playing) R.drawable.rf_prayer_pause else R.drawable.rf_prayer_play,
             if (playing) WorshipChrome.tr("إيقاف مؤقت") else WorshipChrome.tr("تشغيل"),
             Intent(this, ListenPlaybackService::class.java).setAction(if (playing) ACTION_PAUSE else ACTION_RESUME),
             if (playing) 2 else 3,
         )
         val stop = action(
-            R.drawable.lucide_x, WorshipChrome.tr("إيقاف"),
+            R.drawable.rf_x, WorshipChrome.tr("إيقاف"),
             Intent(this, ListenPlaybackService::class.java).setAction(ACTION_STOP), 1,
         )
         val builder = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(this, CHANNEL)

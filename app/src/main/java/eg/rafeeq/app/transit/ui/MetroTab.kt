@@ -228,7 +228,7 @@ private const val RECENT_KEY = "rfq_metro_recent"
                         Modifier.rotate(optionsTurn)
                     ) {
                         Icon16(
-                            R.drawable.lucide_chevron_down,
+                            R.drawable.rf_chevron_down,
                             mutedColor(),
                             14,
                         )

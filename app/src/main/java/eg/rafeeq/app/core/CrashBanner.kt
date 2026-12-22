@@ -118,7 +118,7 @@ fun CrashBanner(modifier: Modifier = Modifier) {
             modifier = Modifier.clickable { showReport = true }.padding(start = 12.dp),
         )
         androidx.compose.material3.Icon(
-            androidx.compose.ui.res.painterResource(eg.rafeeq.app.R.drawable.lucide_x),
+            androidx.compose.ui.res.painterResource(eg.rafeeq.app.R.drawable.rf_x),
             contentDescription = LanesChrome.tr("إغلاق"),
             tint = Color.White.copy(alpha = 0.8f),
             modifier = Modifier.clickable {

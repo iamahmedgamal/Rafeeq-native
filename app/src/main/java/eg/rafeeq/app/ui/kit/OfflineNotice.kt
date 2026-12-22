@@ -72,7 +72,7 @@ fun OfflineNotice(offline: Boolean, healthFeatures: Boolean = false, startExpand
             Modifier.fillMaxWidth().background(amberBg, RoundedCornerShape(RafeeqRadius.row)).padding(horizontal = 14.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(painterResource(R.drawable.lucide_wifi_off), null, tint = amberInk, modifier = Modifier.size(16.dp))
+            Icon(painterResource(R.drawable.rf_wifi_off), null, tint = amberInk, modifier = Modifier.size(16.dp))
             Spacer(Modifier.width(8.dp))
             Text(HomeProfileChrome.tr(OfflineCopy.banner), Modifier.weight(1f), fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = amberInk)
         }
@@ -81,11 +81,11 @@ fun OfflineNotice(offline: Boolean, healthFeatures: Boolean = false, startExpand
                 .padding(horizontal = 12.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(painterResource(R.drawable.lucide_wifi_off), null, tint = amberInk, modifier = Modifier.size(12.dp))
+            Icon(painterResource(R.drawable.rf_wifi_off), null, tint = amberInk, modifier = Modifier.size(12.dp))
             Spacer(Modifier.width(4.dp))
             Text(HomeProfileChrome.tr(OfflineCopy.toggle), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = amberInk)
             Icon(
-                painterResource(if (open) R.drawable.lucide_chevron_up else R.drawable.lucide_chevron_down), null,
+                painterResource(if (open) R.drawable.rf_chevron_up else R.drawable.rf_chevron_down), null,
                 tint = amberInk, modifier = Modifier.size(12.dp)
             )
         }

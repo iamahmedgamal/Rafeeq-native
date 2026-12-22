@@ -95,7 +95,7 @@ private fun SourceLink(text: String, url: String, color: androidx.compose.ui.gra
             color = color, textDecoration = TextDecoration.Underline,
             style = TextStyle(textDirection = TextDirection.ContentOrLtr)
         )
-        Icon(painterResource(R.drawable.lucide_external_link), null, Modifier.size(12.dp), tint = color)
+        Icon(painterResource(R.drawable.rf_external_link), null, Modifier.size(12.dp), tint = color)
     }
 }
 
@@ -167,7 +167,7 @@ fun AllSourcesSheetBody(onClose: () -> Unit, openUrl: (String) -> Unit) {
                                 }
                             }
                             Icon(
-                                painterResource(if (expanded) R.drawable.lucide_chevron_up else R.drawable.lucide_chevron_down),
+                                painterResource(if (expanded) R.drawable.rf_chevron_up else R.drawable.rf_chevron_down),
                                 null, Modifier.size(16.dp), tint = muted
                             )
                         }

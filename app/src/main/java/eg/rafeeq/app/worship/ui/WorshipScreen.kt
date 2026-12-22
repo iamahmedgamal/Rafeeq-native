@@ -182,7 +182,7 @@ private fun QiblaEntryCard(onOpenQibla: () -> Unit) {
         },
         trailing = {
             // AutoMirrored forward chevron: left in Arabic, right in English.
-            Icon(painterResource(if (LocalLayoutDirection.current == LayoutDirection.Rtl) R.drawable.lucide_chevron_left else R.drawable.lucide_chevron_right), null, tint = onAccent(), modifier = Modifier.size(20.dp))
+            Icon(painterResource(if (LocalLayoutDirection.current == LayoutDirection.Rtl) R.drawable.rf_chevron_left else R.drawable.rf_chevron_right), null, tint = onAccent(), modifier = Modifier.size(20.dp))
         },
     )
 }
@@ -358,7 +358,7 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
                 onClick = { controlsOpen = !controlsOpen },
                 family = eg.rafeeq.app.ui.kit.RfActionFamily.Secondary,
                 small = true,
-                iconRes = R.drawable.lucide_map_pin,
+                iconRes = R.drawable.rf_transport_map_pin,
             )
         }
         if (controlsOpen) {
@@ -617,7 +617,7 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
             }
         }
         Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Icon(painterResource(R.drawable.lucide_clock), null, Modifier.size(16.dp), tint = onAccent())
+            Icon(painterResource(R.drawable.rf_clock), null, Modifier.size(16.dp), tint = onAccent())
             Text(WorshipChrome.tr("مواقيت الصلاة"), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = onInk())
             if (!dayLabel.isNullOrBlank()) Text(dayLabel, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = onInk().copy(alpha = 0.7f), modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.End, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         }
@@ -858,7 +858,7 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
                     Text(WorshipChrome.tr("كمّل وردك"), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = onInk())
                     Text(wirdLabel, fontSize = RafeeqType.caption, color = onInk().copy(alpha = 0.6f), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                 }
-                Icon(painterResource(if (LocalLayoutDirection.current == LayoutDirection.Rtl) R.drawable.lucide_chevron_left else R.drawable.lucide_chevron_right), null, tint = onAccent(), modifier = Modifier.size(16.dp))
+                Icon(painterResource(if (LocalLayoutDirection.current == LayoutDirection.Rtl) R.drawable.rf_chevron_left else R.drawable.rf_chevron_right), null, tint = onAccent(), modifier = Modifier.size(16.dp))
             }
         }
     }
@@ -889,7 +889,7 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     Icon(
-                        painterResource(if (on) R.drawable.lucide_check_circle_2 else R.drawable.lucide_circle),
+                        painterResource(if (on) R.drawable.rf_check_circle_2 else R.drawable.rf_expenses_circle),
                         contentDescription = null, modifier = Modifier.size(16.dp), tint = if (on) p.paper else line
                     )
                     // Two lines, not one: five cells share the row, and a 12sp «المغرب» in a fifth of 320dp
@@ -1093,7 +1093,7 @@ private fun AdhkarBody(services: AppServices, initialAllCategories: Boolean = fa
                 // A mis-tap on a religious counter has to be correctable, so the reset is always there and
                 // does its work without a confirmation dialog.
                 Icon(
-                    painterResource(R.drawable.lucide_rotate_ccw), contentDescription = WorshipChrome.tr("إعادة"),
+                    painterResource(R.drawable.rf_prayer_rotate_ccw), contentDescription = WorshipChrome.tr("إعادة"),
                     // 48dp target, 18dp glyph (15dp padding inside).
                     modifier = Modifier.size(FusionTokens.minTarget).clickable {
                         counts = counts + (d.id to 0)
@@ -1133,7 +1133,7 @@ fun TasbihScreen(services: AppServices) {
                 // Legacy's control is a <select> (Worship.jsx:1421); three chips did not fit the header at
                 // 320dp and pushed the reset off the card.
                 Icon(
-                    painterResource(R.drawable.lucide_rotate_ccw), contentDescription = WorshipChrome.tr("تصفير"),
+                    painterResource(R.drawable.rf_prayer_rotate_ccw), contentDescription = WorshipChrome.tr("تصفير"),
                     modifier = Modifier.size(FusionTokens.minTarget).clickable {
                         count = 0
                         kv.set(WorshipCache.TASBEEH_COUNT_KEY, "0")

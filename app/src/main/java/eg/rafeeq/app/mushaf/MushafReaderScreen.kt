@@ -431,8 +431,8 @@ fun MushafReaderScreen(
                         Icon(
                             painterResource(
                                 if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl)
-                                    eg.rafeeq.app.R.drawable.lucide_chevron_right
-                                else eg.rafeeq.app.R.drawable.lucide_chevron_left
+                                    eg.rafeeq.app.R.drawable.rf_chevron_right
+                                else eg.rafeeq.app.R.drawable.rf_chevron_left
                             ),
                             contentDescription = null,
                             tint = colors.accentText,
@@ -473,9 +473,9 @@ fun MushafReaderScreen(
                     Icon(
                         painterResource(
                             when (mode) {
-                                MushafSettings.ReaderMode.DAY -> eg.rafeeq.app.R.drawable.lucide_sun
-                                MushafSettings.ReaderMode.SEPIA -> eg.rafeeq.app.R.drawable.lucide_book_open
-                                MushafSettings.ReaderMode.NIGHT -> eg.rafeeq.app.R.drawable.lucide_moon
+                                MushafSettings.ReaderMode.DAY -> eg.rafeeq.app.R.drawable.rf_prayer_sun
+                                MushafSettings.ReaderMode.SEPIA -> eg.rafeeq.app.R.drawable.rf_prayer_book_open
+                                MushafSettings.ReaderMode.NIGHT -> eg.rafeeq.app.R.drawable.rf_prayer_moon
                             }
                         ),
                         contentDescription = null,
@@ -534,7 +534,7 @@ fun MushafReaderScreen(
                         modifier = Modifier.heightIn(min = 48.dp),
                     ) {
                         Icon(
-                            painterResource(eg.rafeeq.app.R.drawable.lucide_download),
+                            painterResource(eg.rafeeq.app.R.drawable.rf_prayer_download),
                             contentDescription = null,
                             tint = colors.accentText,
                             modifier = Modifier.size(16.dp),
@@ -1028,22 +1028,22 @@ fun MushafReaderScreen(
                         androidx.compose.ui.unit.LayoutDirection.Rtl
                     StripButton(
                         WorshipChrome.tr("السابق"),
-                        if (isRtl) eg.rafeeq.app.R.drawable.lucide_chevron_right
-                        else eg.rafeeq.app.R.drawable.lucide_chevron_left,
+                        if (isRtl) eg.rafeeq.app.R.drawable.rf_chevron_right
+                        else eg.rafeeq.app.R.drawable.rf_chevron_left,
                         enabled = state.page > 1, tint = colors.ink
                     ) { reader.previousPage() }
                     StripButton(
                         WorshipChrome.tr("التالي"),
-                        if (isRtl) eg.rafeeq.app.R.drawable.lucide_chevron_left
-                        else eg.rafeeq.app.R.drawable.lucide_chevron_right,
+                        if (isRtl) eg.rafeeq.app.R.drawable.rf_chevron_left
+                        else eg.rafeeq.app.R.drawable.rf_chevron_right,
                         enabled = state.page < MushafConfig.TOTAL_PAGES, tint = colors.ink
                     ) { reader.nextPage() }
                     StripButton(
                         if (state.isPlaying) WorshipChrome.tr("إيقاف") else WorshipChrome.tr("استماع"),
-                        if (state.isPlaying) eg.rafeeq.app.R.drawable.lucide_pause else eg.rafeeq.app.R.drawable.lucide_play,
+                        if (state.isPlaying) eg.rafeeq.app.R.drawable.rf_prayer_pause else eg.rafeeq.app.R.drawable.rf_prayer_play,
                         enabled = state.isPlaying || ayahs.isNotEmpty(), tint = colors.ink
                     ) { reader.togglePlayback() }
-                    StripButton(WorshipChrome.tr("تفسير"), eg.rafeeq.app.R.drawable.lucide_book_open,
+                    StripButton(WorshipChrome.tr("تفسير"), eg.rafeeq.app.R.drawable.rf_prayer_book_open,
                         enabled = tafsir != null, tint = colors.ink) {
                         tafsirTargetIndex = state.activeAyahIndex
                         tafsirOpen = true
@@ -1065,9 +1065,9 @@ fun MushafReaderScreen(
                     )
                 }
                 if (moreControlsOpen) Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    StripButton(if (ayahsVisible) WorshipChrome.tr("إخفاء") else WorshipChrome.tr("آيات"), eg.rafeeq.app.R.drawable.lucide_eye,
+                    StripButton(if (ayahsVisible) WorshipChrome.tr("إخفاء") else WorshipChrome.tr("آيات"), eg.rafeeq.app.R.drawable.rf_eye,
                         enabled = ayahs.isNotEmpty(), tint = colors.ink) { ayahsVisible = !ayahsVisible }
-                    StripButton(WorshipChrome.tr("من الأول"), eg.rafeeq.app.R.drawable.lucide_refresh_cw,
+                    StripButton(WorshipChrome.tr("من الأول"), eg.rafeeq.app.R.drawable.rf_refresh_cw,
                         enabled = !state.isPlaying && ayahs.isNotEmpty(), tint = colors.ink) { reader.playFromPageStart() }
                     // The bookmark star's colour moves instead of snapping (21 Dec).
                     val starTint by androidx.compose.animation.animateColorAsState(
@@ -1077,12 +1077,12 @@ fun MushafReaderScreen(
                     )
                     StripButton(
                         if (markedPages.contains(state.page)) WorshipChrome.tr("معلّمة") else WorshipChrome.tr("علامة"),
-                        eg.rafeeq.app.R.drawable.lucide_star,
+                        eg.rafeeq.app.R.drawable.rf_prayer_star,
                         tint = starTint
                     ) {
                         markedPages = eg.rafeeq.app.worship.WirdResumeReader.toggleBookmark(bookmarkStore, state.page)
                     }
-                    StripButton(WorshipChrome.tr("سطوع"), eg.rafeeq.app.R.drawable.lucide_sun,
+                    StripButton(WorshipChrome.tr("سطوع"), eg.rafeeq.app.R.drawable.rf_prayer_sun,
                         tint = if (brightnessOpen) colors.accentText else colors.ink) { brightnessOpen = !brightnessOpen }
                 }
                 // Brightness: 50–100, step 5, % shown. Behind «سطوع», so the strip stays two rows.

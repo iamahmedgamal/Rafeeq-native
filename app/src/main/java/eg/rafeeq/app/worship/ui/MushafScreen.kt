@@ -289,7 +289,7 @@ fun MushafScreen(
                 RfButton(WorshipChrome.tr("تحميل المصحف كاملاً"), enabled = !busy, onClick = { dlStart = 1; dlTotal = Khatma.TOTAL_PAGES; done = 0; failed = 0; busy = true })
                 if (busy) RfButtonSecondary(WorshipChrome.tr("إيقاف"), onClick = { busy = false })
                 if (cached > 0 && !busy) {
-                    eg.rafeeq.app.ui.kit.RfAction(text = WorshipChrome.tr("مسح الكاش"), onClick = { cache.clear(); cached = 0 }, family = eg.rafeeq.app.ui.kit.RfActionFamily.Quiet, iconOnly = true, iconRes = eg.rafeeq.app.R.drawable.lucide_trash_2)
+                    eg.rafeeq.app.ui.kit.RfAction(text = WorshipChrome.tr("مسح الكاش"), onClick = { cache.clear(); cached = 0 }, family = eg.rafeeq.app.ui.kit.RfActionFamily.Quiet, iconOnly = true, iconRes = eg.rafeeq.app.R.drawable.rf_trash_2)
                 }
             }
             if (dlTotal > 0) {

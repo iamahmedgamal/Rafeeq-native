@@ -154,13 +154,13 @@ fun InboxBody(msgs: List<InboxMsg>, nowSeconds: Long, onOpenMsg: (InboxMsg) -> U
                                 .filter { it.isNotEmpty() }.joinToString(" · ")
                             if (meta.isNotEmpty()) Text(meta, Modifier.padding(top = 2.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = sub)
                         }
-                        if (m.actionable) Icon(painterResource(R.drawable.lucide_chevron_left), null, Modifier.padding(top = 4.dp).size(16.dp), tint = p.brandText)
+                        if (m.actionable) Icon(painterResource(R.drawable.rf_chevron_left), null, Modifier.padding(top = 4.dp).size(16.dp), tint = p.brandText)
                     }
                 }
             } else {
                 Column(Modifier.fillMaxWidth().padding(vertical = 32.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Box(Modifier.size(44.dp).clip(RoundedCornerShape(RafeeqRadius.row)).background(if (dark) p.night else p.paper), contentAlignment = Alignment.Center) {
-                        Icon(painterResource(R.drawable.lucide_bell), null, Modifier.size(20.dp), tint = if (dark) p.mint else p.brand)
+                        Icon(painterResource(R.drawable.rf_bell), null, Modifier.size(20.dp), tint = if (dark) p.mint else p.brand)
                     }
                     Text(
                         if (broken) HomeProfileChrome.tr("الإشعارات المحفوظة على الجهاز مش قابلة للقراءة. مش معناها إن مفيش رسائل، معناها إننا مش قادرين نقراها.")

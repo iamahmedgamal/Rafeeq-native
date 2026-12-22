@@ -759,7 +759,7 @@ private fun UnifiedSearchForm(
 
                 Icon(
                     painter = painterResource(
-                        R.drawable.lucide_chevron_down,
+                        R.drawable.rf_chevron_down,
                     ),
                     contentDescription = null,
                     tint = p.brandText,
