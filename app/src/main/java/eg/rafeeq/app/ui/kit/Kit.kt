@@ -63,6 +63,12 @@ import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.RafeeqSpacing
 import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.ui.theme.failure
+import eg.rafeeq.app.ui.theme.dangerActionBorder
+import eg.rafeeq.app.ui.theme.dangerActionFill
+import eg.rafeeq.app.ui.theme.dangerActionText
+import eg.rafeeq.app.ui.theme.statusBadgeBorder
+import eg.rafeeq.app.ui.theme.statusBadgeFill
+import eg.rafeeq.app.ui.theme.statusBadgeText
 import eg.rafeeq.app.ui.theme.goldSurface
 import eg.rafeeq.app.ui.theme.goldText
 import eg.rafeeq.app.ui.theme.mutedText
@@ -114,8 +120,17 @@ import eg.rafeeq.app.ui.theme.RafeeqRadius
     Text(text, modifier = modifier.fillMaxWidth(), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = if (dark) p.paper else p.nile, maxLines = 1, overflow = TextOverflow.Ellipsis)
 }
 @Composable fun MutedText(text: String, modifier: Modifier = Modifier, size: Int = 12) {
-    // size is a scale step: 11/12 -> caption, 13/14 -> body, 15/16 -> title, 18/20 -> heading.
-    val scaled = when (size) { 11 -> RafeeqType.caption; 13, 14 -> RafeeqType.body; 15, 16 -> RafeeqType.title; 18, 20 -> RafeeqType.heading; else -> RafeeqType.caption }
+    // size is a scale step, and the map is monotonic: asking for a bigger
+    // size never returns a smaller one (17 used to fall into else -> caption,
+    // so 15/16 rendered 17sp and 17 rendered 12sp). Existing callers pass
+    // 11-14 and keep exactly the step they render today.
+    val scaled = when {
+        size <= 12 -> RafeeqType.caption
+        size <= 14 -> RafeeqType.body
+        size <= 17 -> RafeeqType.title
+        size <= 20 -> RafeeqType.heading
+        else -> RafeeqType.display
+    }
     Text(text, modifier = modifier, fontSize = scaled, lineHeight = RafeeqType.lineHeight(scaled), color = LocalRafeeq.current.mutedText)
 }
 
@@ -146,13 +161,14 @@ private fun pressScale(interaction: androidx.compose.foundation.interaction.Muta
  *
  * It replaces every raw Material button, IconButton, FilterChip and local substitute, and the chip is a
  * *state* of it, not a second component. The numbers are the spec's, not a choice made here:
- *  - two heights only: 50dp normal, 48dp small (48 is the touch floor, never lower);
- *  - one radius, 13dp, normal/small/chip alike — no pill, no 12/14/11/20/16;
- *  - horizontal padding 16 normal / 12 small; height is a minimum so text can grow;
- *  - min width 96 normal / 64 small; icon-only is a 48x48 square inside a 48 target;
- *  - label: kit type scale, up to two lines except compact chips; actual font padding retained;
+ *  - two heights only: 50dp normal, 48dp small and chip (48 is the touch floor, never lower);
+ *  - shape by function: an action is radius 13, a selection chip is a pill — no 12/14/11/20/16;
+ *  - horizontal padding 16 normal and chip / 12 small, no vertical padding; height is a minimum so text can grow;
+ *  - min width 96 normal / 64 small and chip; icon-only is a 48x48 square inside a 48 target;
+ *  - label: 15/600 normal, 13/600 small and chip (800 when the chip is chosen), one line with ellipsis;
  *  - icon 18 normal / 16 small, one 8dp gap, logical direction;
- *  - three colour families from the roles (primary / secondary / quiet); selected is a state, not a fourth;
+ *  - colour families from the roles (primary / secondary / quiet / danger: light red wash, deep red text,
+ *    1dp border); selected is a state, not another family;
  *  - pressed: 0.98 scale in 90ms plus 8% dim; disabled: muted surface and text, no border; loading: an
  *    18dp spinner keeps the width and the press is locked.
  *
@@ -180,12 +196,14 @@ enum class RfActionFamily { Primary, Secondary, Quiet, Danger }
     val dark = LocalIsDark.current
     val interaction = remember { MutableInteractionSource() }
     val scale = pressScale(interaction)
-    val height = if (small || iconOnly) FusionTokens.minTarget else FusionTokens.actionHeight
-    val radius = RoundedCornerShape(FusionTokens.actionRadius)
+    val height = if (small || chip || iconOnly) FusionTokens.minTarget else FusionTokens.actionHeight
+    // Shape by function (2026-12-22): action r13, selection chip pill. The 52dp action and the r13 chip are cancelled.
+    val radius = if (chip) RoundedCornerShape(percent = 50) else RoundedCornerShape(FusionTokens.actionRadius)
     val hPad = if (small && !chip) 12.dp else 16.dp
-    val minW = if (small) 64.dp else 96.dp
+    val minW = if (small || chip) 64.dp else 96.dp
     val iconSize = if (small) 16.dp else 18.dp
-    val labelSize = if (small) RafeeqType.label else RafeeqType.body
+    val labelSize = if (small || chip) RafeeqType.label else RafeeqType.body
+    val pressed by interaction.collectIsPressedAsState()
     val lineH = RafeeqType.lineHeight(labelSize)
 
     // Three families, and selected is a state on top of them: the wash + border + heavier weight, never a
@@ -196,12 +214,12 @@ enum class RfActionFamily { Primary, Secondary, Quiet, Danger }
     val weight: FontWeight
     when {
         !enabled -> { fill = p.surfaceMuted; ink = p.mutedText; edge = null; weight = FontWeight.SemiBold }
-        selected -> { fill = p.selectedFill; ink = p.selectedText; edge = p.selectedBorder; weight = FontWeight.Bold }
+        selected -> { fill = p.selectedFill; ink = p.selectedText; edge = p.selectedBorder; weight = FontWeight.ExtraBold }
         family == RfActionFamily.Primary -> { fill = p.brand; ink = p.paper; edge = null; weight = FontWeight.SemiBold }
         family == RfActionFamily.Secondary -> { fill = p.cardSurface; ink = if (dark) p.paper else p.nile; edge = if (dark) p.nightLine else p.line; weight = FontWeight.SemiBold }
-        // Destructive: the danger role's ink on no fill, so «مسح الكل» reads as what it is without inventing
-        // a colour outside the palette (Muse, 22 Dec).
-        family == RfActionFamily.Danger -> { fill = Color.Transparent; ink = p.danger; edge = null; weight = FontWeight.SemiBold }
+        // Danger (2026-12-22): a light red wash, deep red text and a 1dp border — the rose roles, so the
+        // wash/text/border flip together in dark instead of a bare red word on the page.
+        family == RfActionFamily.Danger -> { fill = p.dangerActionFill; ink = p.dangerActionText; edge = p.dangerActionBorder; weight = FontWeight.SemiBold }
         else -> { fill = Color.Transparent; ink = p.brandText; edge = null; weight = FontWeight.SemiBold }
     }
 
@@ -209,7 +227,7 @@ enum class RfActionFamily { Primary, Secondary, Quiet, Danger }
         modifier = modifier
             .heightIn(min = height)
             .then(if (iconOnly) Modifier.size(height) else Modifier.widthIn(min = minW))
-            .graphicsLayer { scaleX = scale.value; scaleY = scale.value }
+            .graphicsLayer { scaleX = scale.value; scaleY = scale.value; alpha = if (pressed && enabled && !loading) 0.92f else 1f }
             .clip(radius)
             .background(fill)
             .then(if (edge != null) Modifier.border(if (selected) 1.5.dp else 1.dp, edge, radius) else Modifier)
@@ -225,7 +243,7 @@ enum class RfActionFamily { Primary, Secondary, Quiet, Danger }
                 if (chip || selected) this.selected = selected
                 if (!enabled || loading) disabled()
             }
-            .padding(horizontal = if (iconOnly) 0.dp else hPad, vertical = if (iconOnly) 0.dp else 6.dp),
+            .padding(horizontal = if (iconOnly) 0.dp else hPad, vertical = 0.dp),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -249,8 +267,8 @@ enum class RfActionFamily { Primary, Secondary, Quiet, Danger }
                 lineHeight = lineH,
                 fontWeight = weight,
                 color = ink,
-                maxLines = if (chip) 1 else 2,
-                softWrap = !chip,
+                maxLines = 1,
+                softWrap = false,
                 overflow = TextOverflow.Ellipsis,
                 textAlign = TextAlign.Center,
             )
@@ -258,7 +276,7 @@ enum class RfActionFamily { Primary, Secondary, Quiet, Danger }
     }
 }
 
-@Composable fun RfButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, contentPadding: androidx.compose.foundation.layout.PaddingValues = ButtonDefaults.ContentPadding) {
+@Composable fun RfButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, contentPadding: androidx.compose.foundation.layout.PaddingValues = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = 0.dp)) {
     // The press is answered in the shape itself: a 2% settle on the button, the ripple underneath it untouched.
     val interaction = remember { MutableInteractionSource() }
     val scale = pressScale(interaction)
@@ -268,7 +286,7 @@ enum class RfActionFamily { Primary, Secondary, Quiet, Danger }
     Button(onClick = {
         if (enabled) haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
         onClick()
-    }, enabled = enabled, contentPadding = contentPadding, interactionSource = interaction, modifier = modifier.heightIn(min = FusionTokens.actionHeight).graphicsLayer { scaleX = scale.value; scaleY = scale.value }, shape = RoundedCornerShape(FusionTokens.actionRadius), colors = ButtonDefaults.buttonColors(containerColor = LocalRafeeq.current.brand, contentColor = LocalRafeeq.current.paper, disabledContainerColor = LocalRafeeq.current.selectedFill, disabledContentColor = LocalRafeeq.current.mutedText)) { Text(text, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis) }
+    }, enabled = enabled, contentPadding = contentPadding, interactionSource = interaction, modifier = modifier.heightIn(min = FusionTokens.actionHeight).graphicsLayer { scaleX = scale.value; scaleY = scale.value }, shape = RoundedCornerShape(FusionTokens.actionRadius), colors = ButtonDefaults.buttonColors(containerColor = LocalRafeeq.current.brand, contentColor = LocalRafeeq.current.paper, disabledContainerColor = LocalRafeeq.current.surfaceMuted, disabledContentColor = LocalRafeeq.current.mutedText)) { Text(text, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis) }
 }
 /**
  * Secondary action: same height as [RfButton] but quiet - a line and the ink, no fill. Legacy uses this for the
@@ -325,16 +343,16 @@ fun Modifier.fadeHorizontalEdges(state: androidx.compose.foundation.lazy.LazyLis
     val p = LocalRafeeq.current
     val interaction = remember { MutableInteractionSource() }
     val scale = pressScale(interaction, pressedAt = 0.99f)
-    TextButton(onClick = onClick, enabled = enabled, interactionSource = interaction, modifier = modifier.heightIn(min = FusionTokens.actionHeight).graphicsLayer { scaleX = scale.value; scaleY = scale.value }, shape = RoundedCornerShape(FusionTokens.actionRadius), colors = ButtonDefaults.textButtonColors(contentColor = p.brandText, disabledContentColor = p.mutedText)) {
+    TextButton(onClick = onClick, enabled = enabled, interactionSource = interaction, contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = 0.dp), modifier = modifier.heightIn(min = FusionTokens.actionHeight).graphicsLayer { scaleX = scale.value; scaleY = scale.value }, shape = RoundedCornerShape(FusionTokens.actionRadius), colors = ButtonDefaults.textButtonColors(contentColor = p.brandText, disabledContentColor = p.mutedText)) {
         Text(
-            text, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
-            fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
+            text, fontSize = RafeeqType.label, lineHeight = RafeeqType.lineHeight(RafeeqType.label),
+            fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis,
             color = if (enabled) p.brandText else p.mutedText,
         )
     }
 }
 
-@Composable fun RfButtonSecondary(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, contentPadding: androidx.compose.foundation.layout.PaddingValues = ButtonDefaults.ContentPadding) {
+@Composable fun RfButtonSecondary(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, contentPadding: androidx.compose.foundation.layout.PaddingValues = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = 0.dp)) {
     val p = LocalRafeeq.current
     val ink = if (LocalIsDark.current) p.paper else p.ink
     val interaction = remember { MutableInteractionSource() }
@@ -353,7 +371,7 @@ fun Modifier.fadeHorizontalEdges(state: androidx.compose.foundation.lazy.LazyLis
             contentColor = ink,
             disabledContentColor = p.mutedText,
         )
-    ) { Text(text, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis) }
+    ) { Text(text, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis) }
 }
 
 @Composable fun RfChip(text: String, selected: Boolean, onClick: () -> Unit) {
@@ -379,10 +397,9 @@ fun Modifier.fadeHorizontalEdges(state: androidx.compose.foundation.lazy.LazyLis
     val chipScale = pressScale(chipInteraction, pressedAt = 0.97f)
     // 48dp is the one chip height (the comment below still said 38dp from the old padding): the target
     // is the accessibility floor, and a caller can pass a weight without this fighting it.
-    Surface(onClick = onClick, enabled = enabled, interactionSource = chipInteraction, modifier = modifier.heightIn(min = 48.dp).graphicsLayer { scaleX = chipScale.value; scaleY = chipScale.value }.semantics(mergeDescendants = true) { this.selected = selected }, shape = RoundedCornerShape(FusionTokens.actionRadius), color = animatedFill, border = BorderStroke(if (selected && enabled) 1.5.dp else 1.dp, edge)) {
+    Surface(onClick = onClick, enabled = enabled, interactionSource = chipInteraction, modifier = modifier.widthIn(min = 64.dp).heightIn(min = 48.dp).graphicsLayer { scaleX = chipScale.value; scaleY = chipScale.value }.semantics(mergeDescendants = true) { this.selected = selected }, shape = RoundedCornerShape(percent = 50), color = animatedFill, border = BorderStroke(if (selected && enabled) 1.5.dp else 1.dp, edge)) {
         // One line, never wrapped: a chip that wraps inside a tight row turns into a circle and clips in RTL.
-        // 16dp sides / 10dp top-bottom (38dp tall): at 12/6 the label sat
-        // against the tile edge — the squeezed-tile complaint.
+        // Selection chip (2026-12-22): 48dp pill, 16dp sides, 13/600 and 800 when chosen.
         // Muse, 20 Dec (item 3): a chosen chip was carried by colour alone. The label's weight now differs too -
         // ExtraBold when chosen, Medium when not - so the state survives a colour-blind eye and a low-contrast
         // screen, and the 1.5dp border stays as the second, non-colour cue.
@@ -393,22 +410,52 @@ fun Modifier.fadeHorizontalEdges(state: androidx.compose.foundation.lazy.LazyLis
             animationSpec = RafeeqMotion.spec(RafeeqMotion.FAST),
             label = "rfchip-weight",
         )
+        Box(Modifier.heightIn(min = 48.dp).padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
         Text(
             text,
-            Modifier.padding(horizontal = RafeeqSpacing.lg, vertical = 10.dp),
-            fontSize = RafeeqType.caption,
-            lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+            fontSize = RafeeqType.label,
+            lineHeight = RafeeqType.lineHeight(RafeeqType.label),
             // FontWeight takes an Int, so the interpolated weight is rounded here.
             fontWeight = androidx.compose.ui.text.font.FontWeight(
                 (
-                    androidx.compose.ui.text.font.FontWeight.Medium.weight +
-                        (androidx.compose.ui.text.font.FontWeight.ExtraBold.weight - androidx.compose.ui.text.font.FontWeight.Medium.weight) * weightShift
+                    androidx.compose.ui.text.font.FontWeight.SemiBold.weight +
+                        (androidx.compose.ui.text.font.FontWeight.ExtraBold.weight - androidx.compose.ui.text.font.FontWeight.SemiBold.weight) * weightShift
                     ).toInt(),
             ),
             maxLines = 1,
             softWrap = false,
             overflow = TextOverflow.Ellipsis,
             color = label,
+        )
+        }
+    }
+}
+
+/**
+ * A status badge: 26dp pill, 8dp sides, and no onClick in its signature, so it can never be pressed
+ * (shape by function, 2026-12-22 — a pressable badge is a 48dp selection chip instead). Neutral
+ * status roles, never the danger wash: a badge that repeats on every row must not read as an error.
+ */
+@Composable fun RfStatusBadge(text: String, modifier: Modifier = Modifier) {
+    val p = LocalRafeeq.current
+    Box(
+        modifier = modifier
+            .heightIn(min = 26.dp)
+            .clip(RoundedCornerShape(percent = 50))
+            .background(p.statusBadgeFill)
+            .border(1.dp, p.statusBadgeBorder, RoundedCornerShape(percent = 50))
+            .padding(horizontal = 8.dp, vertical = 2.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text,
+            fontSize = RafeeqType.caption,
+            lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+            fontWeight = FontWeight.SemiBold,
+            color = p.statusBadgeText,
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }

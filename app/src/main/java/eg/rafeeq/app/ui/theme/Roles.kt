@@ -122,6 +122,20 @@ val RafeeqPalette.failureText: Color get() = failureDeep
 val RafeeqPalette.failureBorder: Color get() = failureLine
 
 /**
+ * The Danger action (shape by function, 2026-12-22): a light red wash, deep red text and a 1dp
+ * border. It is the rose scale above under the action's name, so the three parts flip together in
+ * dark (rose-950 wash, rose-100 text) and no screen invents its own red. The edge is the midpoint
+ * of the rose hairline and the deep text: the hairline alone (rose-200 on paper, 1.31:1; rose-900
+ * on night, 1.82:1) does not mark the control's boundary, and the midpoint measures 3.26:1 on the
+ * light paper and 4.95:1 on night. Not
+ * [destructive], which is the solid fill of a delete confirm, and not [failure], which is an error
+ * message: this is a pressable control that destroys something.
+ */
+val RafeeqPalette.dangerActionFill: Color get() = failureSurface
+val RafeeqPalette.dangerActionText: Color get() = failureText
+val RafeeqPalette.dangerActionBorder: Color get() = lerp(failureBorder, failureText, 0.5f)
+
+/**
  * The calm card (daily card, product placeholder): the mint wash, with its own text tokens. The wash follows the
  * theme — light mint on the light palettes, Nile Night (#123F46) on the dark ones ([withDarkWash]) — so the card is a tinted
  * surface in both, never a light block on a dark page. Text is dark ink on the light wash and paper on the dark
