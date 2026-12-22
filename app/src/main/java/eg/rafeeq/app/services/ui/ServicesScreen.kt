@@ -186,28 +186,6 @@ private fun ServiceDirectory(catalog: List<GovernmentService>, services: AppServ
             leadingIcon = { Icon(painterResource(R.drawable.rf_search), contentDescription = TransitServicesChrome.tr("بحث"), modifier = Modifier.size(20.dp)) }
         )
         }
-        // Removal list v3, item 6: the entry card used to sit under the search field even while a search was
-        // running, so it stood above «ملقيناش خدمة بالاسم ده» and read as a result. A search shows results only;
-        // the door is part of the directory, and it comes back the moment the field is empty.
-        if (query.isBlank()) item {
-        RfCard(onClick = { nav.push("services-checklist") }) {
-            Row(Modifier.fillMaxWidth().heightIn(min = FusionTokens.minTarget), verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                    Text(TransitServicesChrome.tr("قائمة الأوراق"), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold)
-                }
-                Spacer(Modifier.width(RafeeqSpacing.sm))
-                Box(Modifier.size(FusionTokens.minTarget), contentAlignment = Alignment.Center) {
-                    Icon(
-                        painterResource(
-                            if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl)
-                                R.drawable.rf_chevron_left else R.drawable.rf_chevron_right
-                        ),
-                        contentDescription = null, modifier = Modifier.size(24.dp), tint = p.brandText,
-                    )
-                }
-            }
-        }
-        }
         if (recent.isNotEmpty() && query.isBlank()) item {
           Column(verticalArrangement = Arrangement.spacedBy(FusionTokens.gap)) {
             SectionTitle(TransitServicesChrome.tr("خدماتي"))
@@ -231,14 +209,9 @@ private fun ServiceDirectory(catalog: List<GovernmentService>, services: AppServ
             }
           }
         }
-        // «أقرب مكتب» is not a directory-wide action (Ahmed, 19 Dec): nearest of WHICH kind? The question only has
-        // an answer inside a service page, where the kind is the service's own.
-        // «مشاويري» is gone (Ahmed, 22 Dec, from his video): it pushed the «services» tab, which is the screen it
-        // sat on, so the button repeated the page under it. «دليل مواقع المكاتب» opens the offices directory and
-        // stays - it is a real destination, and it now takes the full width instead of sharing a row with a no-op.
-        item {
-        RfButtonSecondary(TransitServicesChrome.tr("دليل مواقع المكاتب"), onClick = { nav.open("offices") }, modifier = Modifier.fillMaxWidth().heightIn(min = FusionTokens.actionHeight))
-        }
+        // Both doors are inside a service page now (main, 22 Dec, from Ahmed's video): «قائمة الأوراق» and
+        // «دليل مواقع المكاتب» sat on the face of the directory itself, above its own results, and neither is a way
+        // INTO the directory - they are things a person reaches while reading one service.
         item {
         // A plain Row could not hold three chips: the third was measured against
         // what was left, so the row squeezed and clipped a chip mid-word instead
@@ -324,6 +297,13 @@ private fun ServiceDirectory(catalog: List<GovernmentService>, services: AppServ
         }
     }
 }
+
+/**
+ * The words that make a variant's `online` field an audit remark rather than an instruction to the person. They are
+ * the app's own vocabulary of «we could not verify this» in ServiceCaseFlows; a line carrying one of them is shown
+ * under the submission line, in caption size, and never as the answer to «إزاي أقدّم».
+ */
+private val AUDIT_MARKERS = listOf("لم نثبت", "لم نتحقق", "مش متحقق", "غير متحقق", "متحققش")
 
 /**
  * EN-only source label (Muse decision 2026-12-17): the researched service
@@ -422,7 +402,18 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
                     ArabicSourceLabel("اسم الخدمة وبيانات التقديم — المصدر بالعربية")
                     Text(service.name, fontSize = RafeeqType.heading, lineHeight = RafeeqType.lineHeight(RafeeqType.heading), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                     Spacer(Modifier.height(RafeeqSpacing.sm))
-                    Text((variant?.online?.takeIf { it.isNotBlank() } ?: service.online).ifBlank { TransitServicesChrome.tr("راجع الجهة الرسمية لمعرفة طريقة التقديم.") }, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body))
+                    // The submission line, and only the submission line: several variants carry an audit remark in
+                    // the same field («لم نثبت طلب تجديد إلكتروني مكتمل»), which is a note to us, not a sentence for
+                    // the person. It is kept, and shown under the submission line in caption size, never as the
+                    // answer to «إزاي أقدّم».
+                    val onlineRaw = variant?.online?.takeIf { it.isNotBlank() } ?: service.online
+                    val onlineIsAudit = AUDIT_MARKERS.any { onlineRaw.contains(it) }
+                    Text(
+                        if (onlineIsAudit) TransitServicesChrome.tr("راجع الجهة الرسمية لمعرفة طريقة التقديم.")
+                        else onlineRaw.ifBlank { TransitServicesChrome.tr("راجع الجهة الرسمية لمعرفة طريقة التقديم.") },
+                        fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body),
+                    )
+                    if (onlineIsAudit) Text(onlineRaw, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.mutedText)
                     variant?.duration?.let { Text(TransitServicesChrome.tr("المدة: {duration}", mapOf("duration" to it)), fontSize = RafeeqType.caption) }
                     variant?.contentSources?.forEach { eg.rafeeq.app.datapacks.ContentAttribution(it) }
                     Row(horizontalArrangement = Arrangement.spacedBy(FusionTokens.gap)) {
@@ -445,6 +436,20 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
                     // with a maps search by name, and a service whose offices the app does not hold shows nothing
                     // instead of a button that opens an empty directory.
                     ServiceOfficeSection(services, service.id, service.name)
+                    // The two doors the directory used to carry on its face, where they belong: inside the page of
+                    // the service the person is actually reading.
+                    Row(horizontalArrangement = Arrangement.spacedBy(FusionTokens.gap)) {
+                        RfButtonSecondary(
+                            TransitServicesChrome.tr("قائمة الأوراق"),
+                            onClick = { nav.push("services-checklist") },
+                            modifier = Modifier.weight(1f).heightIn(min = FusionTokens.actionHeight),
+                        )
+                        RfButtonSecondary(
+                            TransitServicesChrome.tr("دليل مواقع المكاتب"),
+                            onClick = { nav.open("offices") },
+                            modifier = Modifier.weight(1f).heightIn(min = FusionTokens.actionHeight),
+                        )
+                    }
                     Spacer(Modifier.height(RafeeqSpacing.sm))
                     var reminderArmed by remember(service.id) { mutableStateOf(ServiceReminders.isArmed(services, service.id)) }
                     RfButton(

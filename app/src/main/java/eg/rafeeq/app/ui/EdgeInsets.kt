@@ -42,8 +42,14 @@ object EdgeClearance {
      * when the bar has not been composed yet.
      */
     const val TAB_BAR_HEIGHT_DP = 58f
-    /** The gap the pill keeps above whatever the bar measures. */
-    const val FAB_GAP_DP = 4f
+    /**
+     * The gap the pill keeps above whatever the bar measures.
+     *
+     * 24dp, not 4 (main's review of Ahmed's video, 22 Dec): at 4 the pill read as part of the tab bar instead of a
+     * button floating above it. The band grows with it - the pill stands in the band, so the last card still ends
+     * above the pill rather than under it.
+     */
+    const val FAB_GAP_DP = 24f
 
     /**
      * The actual pill is placed above the measured tab bar with FAB_GAP_DP.

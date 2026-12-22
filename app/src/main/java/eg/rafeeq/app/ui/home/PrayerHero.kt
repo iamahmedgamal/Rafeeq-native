@@ -245,15 +245,15 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
           val today = java.time.LocalDate.now(PrayerCalendar.EGYPT).dayOfWeek
           val occasion = HomePrayerText.liveLine(fastingTitle, today)
           if (dateLine != null || occasion != null) {
+              // One line, not two (main, 22 Dec): the date and the occasion are one sentence about today, and the
+              // second line cost the card a row of height for a word. They join with the same separator the rest of
+              // the card uses and ellipsize together, instead of each half deciding on its own.
+              val todayLine = listOfNotNull(dateLine, occasion).joinToString(" · ")
               Column(
                   Modifier.fillMaxWidth().background(p.night).padding(horizontal = 20.dp, vertical = 10.dp),
-                  verticalArrangement = Arrangement.spacedBy(2.dp),
               ) {
-                  dateLine?.let { day -> Text(day, fontSize = 13.sp, lineHeight = RafeeqType.lineHeight(13.sp), fontWeight = FontWeight.SemiBold,
-                      color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth()) }
-                  occasion?.let { line -> Text(line, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
-                      fontWeight = FontWeight.Normal, color = p.mint.copy(alpha = .85f), maxLines = 1,
-                      overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth()) }
+                  Text(todayLine, fontSize = 13.sp, lineHeight = RafeeqType.lineHeight(13.sp), fontWeight = FontWeight.SemiBold,
+                      color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth())
               }
           }
       }
