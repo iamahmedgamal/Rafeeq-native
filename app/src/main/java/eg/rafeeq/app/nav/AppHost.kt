@@ -1,3 +1,5 @@
+@file:OptIn(androidx.compose.ui.ExperimentalComposeUiApi::class)
+
 package eg.rafeeq.app.nav
 
 import eg.rafeeq.app.ui.kit.RfButton
