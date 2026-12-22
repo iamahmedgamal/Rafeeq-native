@@ -47,6 +47,7 @@ import eg.rafeeq.app.community.CommunityProfile
 import eg.rafeeq.app.community.GlyphPrim
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
+import eg.rafeeq.app.ui.theme.mutedText
 import eg.rafeeq.app.i18n.CommunityChrome
 import eg.rafeeq.app.profile.LocalProfileCatalog
 
