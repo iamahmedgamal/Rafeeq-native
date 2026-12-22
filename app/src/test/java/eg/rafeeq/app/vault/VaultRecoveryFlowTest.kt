@@ -171,9 +171,12 @@ class VaultRecoveryFlowTest {
         val docs = MemoryVaultDocuments()
         val created = VaultSetup.create(store, "123456", uid)
         docs.put(VaultCrypto.sealDoc(created.key, doc("d1", 1000L, "passport")))
+        // Recovery is a choice now (22 Dec), so the test makes it instead of assuming the lock wrote a wrap.
+        VaultRecoveryFlow.setOptIn(store, true)
+        VaultRecoveryFlow.ensureEnrolled(store, created.key, uid)
 
         val wrap = VaultRecoveryFlow.readWrap(store)
-        assertTrue("creating the lock wrote the wrap recovery needs", wrap != null)
+        assertTrue("the opt-in wrote the wrap recovery needs", wrap != null)
         assertEquals(VaultRecoveryFlow.Outcome.Done(1), VaultRecoveryFlow.recover(store, docs, wrap!!, uid, "987654"))
 
         val opened = VaultCrypto.open("987654", VaultLock(store).meta()!!)

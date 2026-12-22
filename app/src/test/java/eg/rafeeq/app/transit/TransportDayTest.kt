@@ -14,10 +14,10 @@ class TransportDayTest {
 
     private fun index(today: String?, busDates: List<String>, complete: Map<String, Boolean>, scalar: String): String? {
         val dates = busDates.joinToString(",") { "\"$it\"" }
+        // One line per set: MiniJson is strict, and a wrapped object parsed as no set at all would make this test
+        // pass for the wrong reason.
         val sets = busDates.joinToString(",") { d ->
-            """"$d": { "travelDate": "$d", "fetchedAt": "${d}T23:10:00", "total": 2,
-                 "complete": ${complete[d] ?: true},
-                 "origins": [ { "origin": "ابو قرقاص", "file": "bus-$d.json", "rows": 2 } ] }"""
+            """"$d": {"travelDate": "$d", "fetchedAt": "${d}T23:10:00", "total": 2, "complete": ${complete[d] ?: true}, "origins": [{"origin": "ابو قرقاص", "file": "bus-$d.json", "rows": 2}]}"""
         }
         val text = """
         {
