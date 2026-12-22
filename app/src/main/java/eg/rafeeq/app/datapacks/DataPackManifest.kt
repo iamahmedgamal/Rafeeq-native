@@ -35,7 +35,11 @@ object DataPackLogic {
     const val CHECK_INTERVAL_MS: Long = 6L * 60 * 60 * 1000
 
     fun shouldCheck(lastCheckMs: Long, nowMs: Long): Boolean =
-        lastCheckMs <= 0L || nowMs - lastCheckMs >= CHECK_INTERVAL_MS
+        // nowMs < lastCheckMs is a clock that was set forward and then corrected (review, 7.4): the subtraction is
+        // negative, so the old comparison said "not yet" for as long as the wrong date was ahead - on cheap phones
+        // that is years, and prayer, transport and service data froze silently. A stamp from the future is not a
+        // reason to skip a check.
+        lastCheckMs <= 0L || nowMs < lastCheckMs || nowMs - lastCheckMs >= CHECK_INTERVAL_MS
 
     /**
      * Packs worth downloading: known id, strictly newer than installed
