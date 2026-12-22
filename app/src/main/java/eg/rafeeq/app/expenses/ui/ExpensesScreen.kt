@@ -220,6 +220,15 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
                     fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body),
                     fontWeight = FontWeight.Bold, color = onInk(),
                 )
+                // The card now carries the action it is talking about (Ahmed, 22 Dec): it said «لسه مفيش مصروفات»
+                // while the form that fixes that sat further down the page, so the sentence pointed at nothing.
+                // Same action, reached from where the eye already is: focus the amount field, which brings it into
+                // view inside the page's scroll. The corrupt-log case keeps its own sentence and gets no button —
+                // there is nothing to add there until the file is readable.
+                if (!rowsUnreadable) {
+                    Spacer(Modifier.height(8.dp))
+                    RfButton(ExpensesChrome.tr("سجّل المصروف"), onClick = { amountFocus.requestFocus() })
+                }
             } else {
             Row(verticalAlignment = Alignment.Bottom) {
                 Text(ExpensesLog.fmtMoney(sum.spent), fontSize = RafeeqType.display, fontWeight = FontWeight.Bold, color = onAccent())

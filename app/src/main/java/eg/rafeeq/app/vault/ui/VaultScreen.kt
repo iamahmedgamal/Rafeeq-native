@@ -336,6 +336,21 @@ fun VaultScreen(
                 }
             }
         } else {
+            // One definition, two places: the bar's button and the empty card's own action below. Adding a document
+            // is the moment the vault needs an account — the encrypted backup goes to the person's Drive, so a
+            // document saved without signing in would have nowhere to go. The ask is here and not at launch, so
+            // nobody who never opens the vault sees it.
+            val onAddDocument: () -> Unit = {
+                if (!adding && drive != null && services.auth.user == null) {
+                    error = ""
+                    driveMsg = VaultChrome.tr("سجّل دخول بجوجل الأول عشان مستنداتك تتحفظ مشفّرة في درايفك.")
+                    onSignIn?.invoke()
+                } else {
+                    adding = !adding
+                    if (!adding) { editId = ""; title = ""; expiry = ""; images = emptyList() }
+                    error = ""
+                }
+            }
             RfCard {
                 SectionTitle(VaultChrome.tr("الخزنة المحلية"))
                 // A zero here prints an Arabic-Indic zero, which is a dot, and a dot at that size reads as a bullet
@@ -346,20 +361,7 @@ fun VaultScreen(
                 )
                 Spacer(Modifier.height(8.dp))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    RfButton(if (adding) VaultChrome.tr("إلغاء") else VaultChrome.tr("إضافة مستند"), onClick = {
-                        // Adding a document is the moment the vault needs an account: the encrypted backup goes to
-                        // the person's Drive, so a document saved without signing in would have nowhere to go.
-                        // The ask is here and not at launch, so nobody who never opens the vault sees it.
-                        if (!adding && drive != null && services.auth.user == null) {
-                            error = ""
-                            driveMsg = VaultChrome.tr("سجّل دخول بجوجل الأول عشان مستنداتك تتحفظ مشفّرة في درايفك.")
-                            onSignIn?.invoke()
-                        } else {
-                            adding = !adding
-                            if (!adding) { editId = ""; title = ""; expiry = ""; images = emptyList() }
-                            error = ""
-                        }
-                    })
+                    RfButton(if (adding) VaultChrome.tr("إلغاء") else VaultChrome.tr("إضافة مستند"), onClick = onAddDocument)
                     RfButton(VaultChrome.tr("قفل الآن"), onClick = {
                         unlocked = false
                         key = null
@@ -772,6 +774,10 @@ fun VaultScreen(
                         textAlign = TextAlign.Center,
                         modifier = Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 8.dp)
                     )
+                    // The empty card carries the action it describes (Ahmed, 22 Dec): «الخزنة فاضية» told the person
+                    // what to do while the button that does it sat in the card above, so the sentence pointed
+                    // elsewhere. Same wording, same behaviour, now where the eye already is.
+                    RfButton(VaultChrome.tr("إضافة مستند"), modifier = Modifier.fillMaxWidth(), onClick = onAddDocument)
                 }
             } else {
                 RfCard {
