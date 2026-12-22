@@ -3106,25 +3106,27 @@ ensure_app || log "picker: التطبيق ما فتحش"
 navtab transit >/dev/null 2>&1 || true
 transit_home || true
 sleep 3; clear_overlays || true
-for attempt in 1 2 3; do
+# «يوم السفر» تحت الطية في الفورم، فالبحث عنها لازم يمشي مع السكرول: كل محاولة بتدوّر في الشجرة
+# الظاهرة، ولو مش لاقية بتسحب لتحت وتدوّر تاني. الرن 51042430186 فشل لأن الحلقة كانت بتضغط «اعرض
+# القطارات» بدل ما تدوّر على الخانة.
+found=0
+for attempt in 1 2 3 4; do
   dump
-  if grep -qE 'يوم السفر|اختر التاريخ|Select date' /tmp/ui.xml 2>/dev/null; then
-    tap "يوم السفر" "اختر التاريخ" >/dev/null 2>&1 || true; sleep 4; clear_overlays || true
-    adb exec-out screencap -p > "$OUT/46-date-picker.png" 2>/dev/null || true
-    log "46-date-picker: اللقطة اتاخدت (محاولة $attempt)"
-    break
-  fi
-  if grep -qF 'اعرض القطارات' /tmp/ui.xml 2>/dev/null || grep -qF 'اعرض' /tmp/ui.xml 2>/dev/null; then
-    tap "اعرض القطارات" "اعرض" >/dev/null 2>&1 || true; sleep 4; clear_overlays || true; continue
-  fi
-  if grep -qF 'القطارات' /tmp/ui.xml 2>/dev/null; then
+  if grep -qE 'يوم السفر|اختر التاريخ|Select date' /tmp/ui.xml 2>/dev/null; then found=1; break; fi
+  if grep -qF 'اعرض القطارات' /tmp/ui.xml 2>/dev/null; then
+    tap "اعرض القطارات" "اعرض" >/dev/null 2>&1 || true; sleep 4; clear_overlays || true
+  elif grep -qF 'القطارات' /tmp/ui.xml 2>/dev/null; then
     tap "القطارات" >/dev/null 2>&1 || true; sleep 4; clear_overlays || true
-    adb shell input swipe 585 1700 585 700 400 >/dev/null 2>&1; sleep 2
-    continue
   fi
-  log "picker: محاولة $attempt — مش لاقي «القطارات» في الشجرة"
-  sleep 3
+  adb shell input swipe 585 1800 585 900 400 >/dev/null 2>&1; sleep 2
 done
+if [ "$found" = 1 ]; then
+  tap "يوم السفر" "اختر التاريخ" >/dev/null 2>&1 || true; sleep 4; clear_overlays || true
+  adb exec-out screencap -p > "$OUT/46-date-picker.png" 2>/dev/null || true
+  log "46-date-picker: اللقطة اتاخدت"
+else
+  log "46-date-picker: «يوم السفر» مش في الشجرة بعد أربع محاولات وسكرول"
+fi
 [ -s "$OUT/46-date-picker.png" ] || log "PROBE FAILED 46-date-picker: مفيش ملف اتكتب"
 }
 
