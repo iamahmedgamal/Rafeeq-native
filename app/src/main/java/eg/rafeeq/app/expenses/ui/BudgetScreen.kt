@@ -79,6 +79,9 @@ fun BudgetPanel(
     // on «جاري الاستماع...» with the guard refusing every retry.
     var voiceBusy by remember { mutableStateOf(false) }
     var voiceMsg by rememberSaveable { mutableStateOf("") }
+    // The success flag is state, not a startsWith on a translated string: in English the comparison silently failed
+    // and the confirmation lost its motion (English gate, 22 Dec).
+    var voiceSaved by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     var confirmDeleteId by remember { mutableStateOf("") }
 
@@ -90,7 +93,7 @@ fun BudgetPanel(
     fun addSmart(raw: String) {
         val parsed = SmartExpense.parse(raw)
         if (parsed == null) {
-            voiceMsg = if (voiceAvailable) ExpensesChrome.tr("اكتب أو انطق المبلغ والسبب (مثال: 150 جنيه بنزين أو الصق رسالة البنك)")
+            voiceSaved = false; voiceMsg = if (voiceAvailable) ExpensesChrome.tr("اكتب أو انطق المبلغ والسبب (مثال: 150 جنيه بنزين أو الصق رسالة البنك)")
                 else ExpensesChrome.tr("اكتب المبلغ والسبب (مثال: 150 جنيه بنزين أو الصق رسالة البنك)")
             return
         }
@@ -102,6 +105,7 @@ fun BudgetPanel(
         )
         val entry = made.entry
         if (!made.ok || entry == null) {
+            voiceSaved = false
             voiceMsg = if (made.error == "amount_too_large") ExpensesChrome.tr("المبلغ كبير قوي. راجعه تاني.")
                 else ExpensesChrome.tr("اكتب المبلغ بالأرقام (مثال: 150).")
             return
@@ -114,10 +118,12 @@ fun BudgetPanel(
             ExpensesLog.loadExpenses(kv, services.clock()).any { it.id == entry.id }
         }.getOrDefault(false)
         if (!landed) {
+            voiceSaved = false
             voiceMsg = ExpensesChrome.tr("مقدرتش أحفظ على الجهاز. تأكد إن فيه مساحة فاضية.")
             return
         }
         smartText = ""
+        voiceSaved = true
         voiceMsg = ExpensesChrome.tr("تم تسجيل {amount} ج.م في ({label}) ✓", mapOf("amount" to ltr(ExpensesLog.fmtMoney(parsed.amount)), "label" to ExpensesChrome.tr(parsed.categoryLabel)))
     }
     // BudgetTotals.parseAmount, not toDoubleOrNull: the field accepts Arabic-Indic digits (Char.isDigit is true
@@ -156,7 +162,7 @@ fun BudgetPanel(
                         if (!voiceBusy) {
                             scope.launch {
                                 voiceBusy = true
-                                voiceMsg = ExpensesChrome.tr("اتكلم دلوقتي (مثال: دفعت 200 جنيه سوبرماركت)...")
+                                voiceSaved = false; voiceMsg = ExpensesChrome.tr("اتكلم دلوقتي (مثال: دفعت 200 جنيه سوبرماركت)...")
                                 // The reason survives the tap now: a refused permission and a device without an
                                 // on-device recogniser used to reach the user as «تعذر التقاط الصوت», which was
                                 // never what happened (22 Dec).
@@ -170,11 +176,11 @@ fun BudgetPanel(
                                         addSmart(outcome.text)
                                     }
                                     eg.rafeeq.app.core.VoiceOutcome.Denied ->
-                                        voiceMsg = ExpensesChrome.tr("الإذن مرفوض — من الإعدادات")
+                                        voiceSaved = false; voiceMsg = ExpensesChrome.tr("الإذن مرفوض — من الإعدادات")
                                     eg.rafeeq.app.core.VoiceOutcome.Unavailable ->
-                                        voiceMsg = ExpensesChrome.tr("الجهاز ده مفيش فيه تعرّف صوت على الجهاز — اكتب المبلغ.")
+                                        voiceSaved = false; voiceMsg = ExpensesChrome.tr("الجهاز ده مفيش فيه تعرّف صوت على الجهاز — اكتب المبلغ.")
                                     eg.rafeeq.app.core.VoiceOutcome.Failed ->
-                                        voiceMsg = ExpensesChrome.tr("تعذر التقاط الصوت — جرّب مرة تانية أو اكتب المبلغ.")
+                                        voiceSaved = false; voiceMsg = ExpensesChrome.tr("تعذر التقاط الصوت — جرّب مرة تانية أو اكتب المبلغ.")
                                 }
                             }
                         }
@@ -188,7 +194,7 @@ fun BudgetPanel(
             // Motion 8 (22 Dec paper): a confirmation arrives as a tick that grows from 60% to full size over 180ms
             // while it fades in - a saved expense should feel like it landed, not like a line of text appeared. It
             // goes through spec(), so reduce motion shows it immediately; nothing is lost when the motion is off.
-            val saved = voiceMsg.startsWith(ExpensesChrome.tr("تم تسجيل"))
+            val saved = voiceSaved
             androidx.compose.animation.AnimatedVisibility(
                 visible = voiceMsg.isNotEmpty(),
                 enter = androidx.compose.animation.fadeIn(
