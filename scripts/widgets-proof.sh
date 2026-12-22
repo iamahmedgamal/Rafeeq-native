@@ -2870,6 +2870,15 @@ sleep 6; dump
 tap "المصحف" >/dev/null 2>&1 || true; sleep 8; dump
 probe 76-mushaf-audio-card 'إعدادات والتحميل' 40 || log "PROBE FAILED 76: شاشة المصحف مافتحتش"
 tap "إعدادات والتحميل" >/dev/null 2>&1 || log "mushafaudio: مفيش «إعدادات والتحميل»"
+# الكارت تحت كارت التحميل في نفس الشيت، وuiautomator مابيشوفش غير الظاهر: الرن #689 شاف «604/604
+# صفحة محفوظة» و«إخفاء الإعدادات» ومالقاش «التلاوة» — مش لأن الكارت مش موجود، لأنه تحت الطية.
+found=0
+for i in 1 2 3 4 5 6; do
+  dump
+  if grep -qF 'التلاوة المسموعة' /tmp/ui.xml; then found=1; break; fi
+  adb shell input swipe 585 1750 585 950 350 >/dev/null 2>&1; sleep 3
+done
+log "mushafaudio: كارت التلاوة $( [ "$found" = 1 ] && echo ظهر بعد السكرول || echo لسه مش في الشجرة)"
 # قائمة القراء بتيجي من الشبكة (mp3quran) — بنستنى ظهور اسم قارئ في الشجرة قبل اللقطة.
 probe 76-mushaf-audio-card 'التلاوة المسموعة' 90 || log "PROBE FAILED 76: كارت التلاوة ماظهرش"
 sleep 20; dump
