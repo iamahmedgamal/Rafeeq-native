@@ -240,7 +240,6 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
             Spacer(Modifier.height(20.dp))
         }
       }
-      }
       run {
           val today = java.time.LocalDate.now(PrayerCalendar.EGYPT).dayOfWeek
           val occasion = HomePrayerText.liveLine(fastingTitle, today)
