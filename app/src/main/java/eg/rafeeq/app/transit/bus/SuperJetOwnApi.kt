@@ -362,6 +362,10 @@ class SuperJetSeatCache(
         lastRequestAt = t
         val fresh = try {
             fetch(fromStationId, toStationId, date)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            // Cancellation unwinds (review, 22 Dec): catching it turned a cancelled read into STALE/UNAVAILABLE,
+            // which the screen shows as a real answer about seats.
+            throw e
         } catch (e: Exception) {
             null
         } finally {

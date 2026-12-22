@@ -332,6 +332,10 @@ class SuperJetLiveSeatsSource(
                 getJson(SuperJetOwnEndpoints.searchUrl(pair.first.id, pair.second.id, date))
             } catch (e: LiveSeatsBlockedException) {
                 throw e
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                // A cancelled sweep is not a failed pair (review, 22 Dec): swallowing it kept the loop running
+                // after the screen left, and let the caller read a fake outcome instead of unwinding.
+                throw e
             } catch (e: Exception) {
                 null
             }
