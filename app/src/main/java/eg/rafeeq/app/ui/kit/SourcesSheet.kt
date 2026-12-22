@@ -86,7 +86,7 @@ fun SourcesIconButton(
             painterResource(R.drawable.lucide_book_text),
             contentDescription = UiKitChrome.tr("المصادر"),
             tint = LocalRafeeq.current.brandText,
-            modifier = Modifier.size(22.dp),
+            modifier = Modifier.size(20.dp),
         )
     }
     if (open) {
@@ -140,7 +140,7 @@ fun SourcesSheet(title: String, sources: List<SourceEntry>, onDismiss: () -> Uni
                         painterResource(R.drawable.lucide_x),
                         contentDescription = UiKitChrome.tr("إغلاق"),
                         tint = p.mutedText,
-                        modifier = Modifier.size(22.dp),
+                        modifier = Modifier.size(20.dp),
                     )
                 }
             }

@@ -183,7 +183,7 @@ fun CommunityTransitCard(
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(painterResource(R.drawable.lucide_bus), null, Modifier.size(17.dp), tint = pal.mint)
+                        Icon(painterResource(R.drawable.lucide_bus), null, Modifier.size(16.dp), tint = pal.mint)
                         Text(
                             TransitServicesChrome.tr(TransitCommunity.TITLE), color = Color.White, fontWeight = FontWeight.Bold,
                             fontSize = RafeeqType.title, lineHeight = RafeeqType.lineHeight(RafeeqType.title),

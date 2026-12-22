@@ -181,7 +181,7 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
                                 rememberVectorPainter(vector),
                                 null,
                                 tint = tint,
-                                modifier = Modifier.size(22.dp).graphicsLayer { scaleX = iconScale; scaleY = iconScale },
+                                modifier = Modifier.size(20.dp).graphicsLayer { scaleX = iconScale; scaleY = iconScale },
                             )
                         }
                         Spacer(Modifier.height(4.dp))

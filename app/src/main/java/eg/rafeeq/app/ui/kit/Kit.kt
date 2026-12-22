@@ -461,7 +461,7 @@ fun ValueChip(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
                 painterResource(R.drawable.lucide_chevron_down),
                 contentDescription = null,
                 tint = if (muted) p.mutedText else (if (dark) p.paper else p.nile),
-                modifier = Modifier.size(13.dp),
+                modifier = Modifier.size(12.dp),
             )
         }
     }
@@ -499,7 +499,7 @@ fun ValueChip(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
             }
             Icon(
                 painterResource(R.drawable.lucide_loader_2), null, tint = p.brandText,
-                modifier = Modifier.size(18.dp).graphicsLayer { rotationZ = spin },
+                modifier = Modifier.size(16.dp).graphicsLayer { rotationZ = spin },
             )
             Spacer(Modifier.width(RafeeqSpacing.sm))
             Text(label ?: eg.rafeeq.app.i18n.HomeProfileChrome.tr("جاري التحميل..."), fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = p.subtleText)
@@ -553,7 +553,7 @@ fun ValueChip(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)
     ) {
-        Box(Modifier.size(44.dp).clip(androidx.compose.foundation.shape.CircleShape).background(p.selectedFill), contentAlignment = Alignment.Center) { Icon(painterResource(R.drawable.lucide_inbox), null, tint = p.selectedText, modifier = Modifier.size(22.dp)) }
+        Box(Modifier.size(44.dp).clip(androidx.compose.foundation.shape.CircleShape).background(p.selectedFill), contentAlignment = Alignment.Center) { Icon(painterResource(R.drawable.lucide_inbox), null, tint = p.selectedText, modifier = Modifier.size(20.dp)) }
         Text(title, fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, color = p.onCardText)
         if (hint != null) Text(
             hint, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), textAlign = TextAlign.Center,
@@ -853,7 +853,7 @@ fun ValueChip(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
             androidx.compose.material3.Icon(
                 // Same chevron as ValueChip: two disclosure affordances used two different arrows.
                 painterResource(R.drawable.lucide_chevron_down), contentDescription = null,
-                modifier = Modifier.size(14.dp).rotate(if (open) 180f else 0f),
+                modifier = Modifier.size(16.dp).rotate(if (open) 180f else 0f),
                 tint = if (LocalIsDark.current) LocalRafeeq.current.paper else LocalRafeeq.current.nile
             )
         }

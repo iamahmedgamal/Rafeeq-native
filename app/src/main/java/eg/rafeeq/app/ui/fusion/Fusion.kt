@@ -214,7 +214,7 @@ fun FusionTripCard(
                     painter = painterResource(modeIcon(mode)),
                     contentDescription = null,
                     tint = p.mutedText,
-                    modifier = Modifier.size(18.dp),
+                    modifier = Modifier.size(16.dp),
                 )
                 Spacer(Modifier.size(RafeeqSpacing.xs))
                 Text(

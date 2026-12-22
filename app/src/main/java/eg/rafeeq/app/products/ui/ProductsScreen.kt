@@ -746,7 +746,7 @@ private fun EmptyProducts(title: String, body: String) {
             // brandText, not brand: brand is a palette field (no import
             // needed), but on the night background it measures ~3.2:1;
             // brandText is the same hue at readable strength both themes.
-            tint = LocalRafeeq.current.brandText, modifier = Modifier.size(28.dp),
+            tint = LocalRafeeq.current.brandText, modifier = Modifier.size(24.dp),
         )
         Text(title, fontWeight = FontWeight.Bold, fontSize = RafeeqType.body)
         MutedText(body)

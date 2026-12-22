@@ -99,7 +99,7 @@ private fun formatAdhanSeconds(seconds: Int): String = "${seconds / 60}:${(secon
         horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically
     ) {
         Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            if (selected) Icon(painterResource(R.drawable.lucide_check), contentDescription = HomeProfileChrome.tr("مختار"), modifier = Modifier.size(14.dp), tint = if (LocalIsDark.current) LocalRafeeq.current.mint else LocalRafeeq.current.selectedText)
+            if (selected) Icon(painterResource(R.drawable.lucide_check), contentDescription = HomeProfileChrome.tr("مختار"), modifier = Modifier.size(16.dp), tint = if (LocalIsDark.current) LocalRafeeq.current.mint else LocalRafeeq.current.selectedText)
             Column(Modifier.weight(1f)) {
                 Text(label, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold, color = pfInk())
                 Text(note, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = pfMuted())
@@ -206,7 +206,7 @@ fun NotifSheetBody(
                     .padding(horizontal = RafeeqSpacing.md, vertical = RafeeqSpacing.sm),
                 horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically
             ) {
-                Icon(painterResource(R.drawable.lucide_alarm_clock), null, Modifier.size(14.dp), tint = mutedText)
+                Icon(painterResource(R.drawable.lucide_alarm_clock), null, Modifier.size(16.dp), tint = mutedText)
                 Text(alarmNote, Modifier.weight(1f), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.SemiBold, color = pfInk())
             }
         }
@@ -230,7 +230,7 @@ fun NotifSheetBody(
                 ) {
                     Icon(
                         painterResource(if (audible) R.drawable.lucide_bell_off else R.drawable.lucide_volume_2),
-                        null, Modifier.size(13.dp), tint = mutedText
+                        null, Modifier.size(12.dp), tint = mutedText
                     )
                     Text(
                         if (audible) HomeProfileChrome.tr("كتم الكل") else HomeProfileChrome.tr("تشغيل الكل"),
@@ -271,7 +271,7 @@ fun NotifSheetBody(
             PfSegment(prefs.adhanStyle, { v -> actions.haptic(); onChange(prefs.copy(adhanStyle = v)) }, ADHAN_STYLE_OPTIONS.map { Triple(it.first, it.second, null) }) {
                 Row(Modifier.heightIn(min = eg.rafeeq.app.ui.fusion.FusionTokens.minTarget).clip(RoundedCornerShape(12.dp)).clickable { if (previewPlaying) actions.stopAdhan() else actions.previewAdhan() }.padding(horizontal = 10.dp, vertical = RafeeqSpacing.sm),
                     verticalAlignment = Alignment.CenterVertically) {
-                    Icon(painterResource(R.drawable.lucide_volume_2), null, Modifier.size(14.dp), tint = pfInk())
+                    Icon(painterResource(R.drawable.lucide_volume_2), null, Modifier.size(16.dp), tint = pfInk())
                     Spacer(Modifier.width(8.dp))
                     Text(if (previewPlaying) HomeProfileChrome.tr("إيقاف") else HomeProfileChrome.tr("اسمع"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pfInk(), maxLines = 1)
                 }
@@ -388,7 +388,7 @@ fun NotifSheetBody(
                                 )
                                 Icon(
                                     painterResource(if (open) R.drawable.lucide_chevron_up else R.drawable.lucide_chevron_down),
-                                    null, Modifier.size(14.dp), tint = mutedText
+                                    null, Modifier.size(16.dp), tint = mutedText
                                 )
                             }
                         }

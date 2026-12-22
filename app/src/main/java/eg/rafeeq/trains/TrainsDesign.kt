@@ -314,7 +314,7 @@ fun TrainRouteCard(
                         painterResource(if (calendarIcon) R.drawable.lucide_calendar else R.drawable.lucide_clock),
                         contentDescription = null,
                         tint = p.mutedText,
-                        modifier = Modifier.size(14.dp),
+                        modifier = Modifier.size(16.dp),
                     )
                     Text(
                         nextLine,
@@ -642,7 +642,7 @@ fun DesignTrainCard(
                                 painterResource(R.drawable.lucide_ticket),
                                 contentDescription = null,
                                 tint = p.brandText,
-                                modifier = Modifier.size(15.dp),
+                                modifier = Modifier.size(16.dp),
                             )
                             Text(
                                 TransitServicesChrome.tr("احجز أونلاين ↗"),

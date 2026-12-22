@@ -762,7 +762,7 @@ private fun UnifiedSearchForm(
                     ),
                     contentDescription = null,
                     tint = p.brandText,
-                    modifier = Modifier.size(18.dp),
+                    modifier = Modifier.size(16.dp),
                 )
             }
 

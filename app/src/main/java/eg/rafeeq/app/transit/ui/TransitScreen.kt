@@ -321,7 +321,7 @@ private fun UnifiedTransportBanner(onClick: () -> Unit) {
             painter = painterResource(if (rtl) R.drawable.lucide_chevron_left else R.drawable.lucide_chevron_right),
             contentDescription = null,
             tint = ink,
-            modifier = Modifier.size(18.dp),
+            modifier = Modifier.size(16.dp),
         )
     }
 }

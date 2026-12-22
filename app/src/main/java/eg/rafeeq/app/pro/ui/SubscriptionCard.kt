@@ -121,7 +121,7 @@ fun SubscriptionCard(
             Row(Modifier.fillMaxWidth().heightIn(min = FusionTokens.rowMinHeight).clickable2 { expanded = !expanded }.padding(horizontal = FusionTokens.pageMargin, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                 Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(FusionTokens.gap)) {
                     Box(Modifier.size(32.dp).clip(CircleShape).background(if (isPro) p.brass.copy(alpha = 0.18f) else p.brand.copy(alpha = 0.10f)), contentAlignment = Alignment.Center) {
-                        Icon(painterResource(R.drawable.lucide_badge_check), null, Modifier.size(15.dp), tint = if (isPro) p.goldDeep else p.brand)
+                        Icon(painterResource(R.drawable.lucide_badge_check), null, Modifier.size(16.dp), tint = if (isPro) p.goldDeep else p.brand)
                     }
                     Column(Modifier.weight(1f)) {
                         when {
@@ -139,7 +139,7 @@ fun SubscriptionCard(
                 Surface(shape = RoundedCornerShape(50), color = paper) {
                     Row(Modifier.padding(horizontal = 12.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         if (!loading) Text(if (isPro) ProTravelChrome.tr("التفاصيل والتجديد") else ProTravelChrome.tr("الباقات"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = if (dark) p.mint else p.nile)
-                        Icon(painterResource(if (expanded) R.drawable.lucide_chevron_up else R.drawable.lucide_chevron_down), null, Modifier.size(13.dp), tint = if (dark) p.mint else p.nile)
+                        Icon(painterResource(if (expanded) R.drawable.lucide_chevron_up else R.drawable.lucide_chevron_down), null, Modifier.size(12.dp), tint = if (dark) p.mint else p.nile)
                     }
                 }
             }
@@ -193,11 +193,11 @@ fun SubscriptionCard(
                                 }
                                 if ((status?.daysRemaining ?: 0) > 0) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                                     Text(ProTravelChrome.tr("المدة المتبقية"), fontSize = RafeeqType.caption, color = muted)
-                                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) { Icon(painterResource(R.drawable.lucide_clock), null, Modifier.size(13.dp), tint = p.brandText); Text(daysLeftAr(status?.daysRemaining ?: 0), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brandText) }
+                                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) { Icon(painterResource(R.drawable.lucide_clock), null, Modifier.size(12.dp), tint = p.brandText); Text(daysLeftAr(status?.daysRemaining ?: 0), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brandText) }
                                 }
                                 if (status?.isExpiringSoon == true) Surface(Modifier.padding(top = 8.dp), shape = RoundedCornerShape(FusionTokens.actionRadius), color = p.brass.copy(alpha = 0.15f)) {
                                     Row(Modifier.fillMaxWidth().padding(8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                        Icon(painterResource(R.drawable.lucide_alert_triangle), null, Modifier.size(14.dp), tint = p.goldDeep)
+                                        Icon(painterResource(R.drawable.lucide_alert_triangle), null, Modifier.size(16.dp), tint = p.goldDeep)
                                         Text(ProTravelChrome.tr("اشتراكك قرب ينتهي خلال {days}. جدّد أو مدّد من الباقات اللي تحت.", mapOf("days" to daysLeftAr(status?.daysRemaining ?: 0))), Modifier.weight(1f), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = p.goldDeep)
                                     }
                                 }
@@ -265,7 +265,7 @@ fun SubscriptionCard(
                                     Text(ProTravelChrome.tr("الدفع والتجديد والإلغاء بيتم من جوجل بلاي. تقدر تلغي في أي وقت من اشتراكاتك في Google Play."), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = muted)
                                 } else if (playEnabled) {
                                     Row(Modifier.heightIn(min = FusionTokens.minTarget).clip(RoundedCornerShape(FusionTokens.actionRadius)).background(p.brand).clickable2 { onOpenPlayStore() }.padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                        Icon(painterResource(R.drawable.lucide_external_link), null, Modifier.size(13.dp), tint = p.paper)
+                                        Icon(painterResource(R.drawable.lucide_external_link), null, Modifier.size(12.dp), tint = p.paper)
                                         Text(ProTravelChrome.tr("الاشتراك من تطبيق رفيق على جوجل بلاي"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.paper)
                                     }
                                 }
@@ -287,7 +287,7 @@ fun SubscriptionCard(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                             ) {
-                                Icon(painterResource(R.drawable.lucide_ticket), null, Modifier.size(15.dp), tint = p.muted)
+                                Icon(painterResource(R.drawable.lucide_ticket), null, Modifier.size(16.dp), tint = p.muted)
                                 Box(Modifier.weight(1f)) {
                                     if (code.isEmpty()) Text(ProTravelChrome.tr("مثال: RAFEEQ-PRO-30"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = muted, modifier = Modifier.fillMaxWidth(), style = TextStyle(textDirection = TextDirection.Ltr), textAlign = TextAlign.Start)
                                     BasicTextField(code, { code = it.uppercase() }, Modifier.fillMaxWidth(), singleLine = true,
@@ -310,7 +310,7 @@ fun SubscriptionCard(
                             }
                         }
                         if (msg.second.isNotEmpty()) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            if (msg.first == "ok") Icon(painterResource(R.drawable.lucide_check_circle_2), null, Modifier.size(14.dp), tint = p.brandText)
+                            if (msg.first == "ok") Icon(painterResource(R.drawable.lucide_check_circle_2), null, Modifier.size(16.dp), tint = p.brandText)
                             Text(msg.second, fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = if (msg.first == "ok") p.brand else p.danger)
                         }
                     }

@@ -548,7 +548,7 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
                                     Icon(
                                         painterResource(if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl) R.drawable.lucide_chevron_left else R.drawable.lucide_chevron_right),
                                         contentDescription = TransitServicesChrome.tr("فتح"),
-                                        modifier = Modifier.size(18.dp), tint = p.mutedText,
+                                        modifier = Modifier.size(16.dp), tint = p.mutedText,
                                     )
                                 }
                             }
@@ -951,7 +951,7 @@ private fun ChecklistCard(
                                             Icon(
                                                 painterResource(if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl) R.drawable.lucide_chevron_left else R.drawable.lucide_chevron_right),
                                                 contentDescription = TransitServicesChrome.tr("فتح"),
-                                                modifier = Modifier.size(18.dp), tint = p.mutedText,
+                                                modifier = Modifier.size(16.dp), tint = p.mutedText,
                                             )
                                         }
                                     }

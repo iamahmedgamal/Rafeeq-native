@@ -117,7 +117,7 @@ object EmergencyLane : LaneEntry {
                 ) {
                     Icon(
                         painterResource(R.drawable.lucide_phone), null,
-                        tint = Color.White, modifier = Modifier.size(26.dp),
+                        tint = Color.White, modifier = Modifier.size(24.dp),
                     )
                     Column(Modifier.weight(1f)) {
                         Text(
@@ -159,7 +159,7 @@ object EmergencyLane : LaneEntry {
                     ) {
                         Icon(
                             painterResource(R.drawable.lucide_phone), null,
-                            tint = p.brandText, modifier = Modifier.size(22.dp),
+                            tint = p.brandText, modifier = Modifier.size(20.dp),
                         )
                     }
                     Column(Modifier.weight(1f)) {

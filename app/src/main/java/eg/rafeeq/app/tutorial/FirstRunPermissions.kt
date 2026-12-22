@@ -88,7 +88,7 @@ private fun PermRow(
                 RoundedCornerShape(12.dp)
             ),
             contentAlignment = Alignment.Center
-        ) { Icon(painterResource(icon), null, tint = if (granted) scheme.primary else scheme.onSurface, modifier = Modifier.size(19.dp)) }
+        ) { Icon(painterResource(icon), null, tint = if (granted) scheme.primary else scheme.onSurface, modifier = Modifier.size(20.dp)) }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             Text(HomeProfileChrome.tr(title), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = scheme.onSurface)
@@ -100,7 +100,7 @@ private fun PermRow(
         }
         if (granted) Icon(
             painterResource(R.drawable.lucide_check_circle_2), null, tint = scheme.primary,
-            modifier = Modifier.padding(top = 8.dp, start = 8.dp).size(18.dp)
+            modifier = Modifier.padding(top = 8.dp, start = 8.dp).size(16.dp)
         )
     }
 }

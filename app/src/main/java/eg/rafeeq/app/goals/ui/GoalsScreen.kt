@@ -173,7 +173,7 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
         // Add form (Goals.jsx:54-62).
         RfCard {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(painterResource(R.drawable.lucide_plus), null, Modifier.size(17.dp), tint = p.brandText)
+                Icon(painterResource(R.drawable.lucide_plus), null, Modifier.size(16.dp), tint = p.brandText)
                 Spacer(Modifier.width(8.dp))
                 Text(ExpensesChrome.tr("ضيف هدف جديد"), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = ink)
             }
@@ -329,7 +329,7 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
             if (visible.isEmpty()) {
                 if (items.isNotEmpty() || goalsUnreadable) {
                     Column(Modifier.fillMaxWidth().padding(vertical = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(painterResource(R.drawable.lucide_target), null, Modifier.size(25.dp), tint = p.brandText)
+                        Icon(painterResource(R.drawable.lucide_target), null, Modifier.size(24.dp), tint = p.brandText)
                         Spacer(Modifier.height(8.dp))
                         Text(
                             if (items.isNotEmpty()) ExpensesChrome.tr("مفيش أهداف في الفلتر ده")
@@ -391,7 +391,7 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
                             Icon(
                                 painterResource(if (goal.done) R.drawable.lucide_check_circle_2 else R.drawable.lucide_circle),
                                 contentDescription = null,
-                                Modifier.size(21.dp),
+                                Modifier.size(20.dp),
                                 tint = p.brandText
                             )
                         }
@@ -417,7 +417,7 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
                             Icon(
                                 painterResource(R.drawable.lucide_trash_2),
                                 contentDescription = null,
-                                Modifier.size(15.dp),
+                                Modifier.size(16.dp),
                                 tint = soft
                             )
                         }
@@ -431,7 +431,7 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
         // Milestones (Goals.jsx:73-77).
         RfCard {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(painterResource(R.drawable.lucide_trophy), null, Modifier.size(17.dp), tint = p.brass)
+                Icon(painterResource(R.drawable.lucide_trophy), null, Modifier.size(16.dp), tint = p.brass)
                 Spacer(Modifier.width(8.dp))
                 Text(ExpensesChrome.tr("إنجازاتك"), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = ink)
             }
@@ -450,7 +450,7 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
                         ) {
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                                 Icon(
-                                    painterResource(R.drawable.lucide_award), null, Modifier.size(18.dp),
+                                    painterResource(R.drawable.lucide_award), null, Modifier.size(16.dp),
                                     tint = if (unlocked) p.brass else soft
                                 )
                                 Text("${minOf(stats.done, m.count)}/${m.count}", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = if (unlocked) ink else soft)

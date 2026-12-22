@@ -47,7 +47,7 @@ fun ProLimitCard(text: String, health: Boolean, onSeePro: () -> Unit, modifier: 
     Surface(modifier.fillMaxWidth(), color = GOLD.copy(alpha = 0.10f), shape = shape, border = BorderStroke(1.dp, GOLD.copy(alpha = 0.40f))) {
     Column(Modifier.padding(12.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
-            Icon(painterResource(R.drawable.lucide_sparkles), null, Modifier.padding(top = 4.dp).size(15.dp), tint = GOLD)
+            Icon(painterResource(R.drawable.lucide_sparkles), null, Modifier.padding(top = 4.dp).size(16.dp), tint = GOLD)
             Text(text, Modifier.weight(1f), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = ink())
         }
         eg.rafeeq.app.ui.kit.RfAction(if (health) ProTravelChrome.tr("شوف رفيق Pro") else ProTravelChrome.tr("شوف المزايا"), onSeePro, Modifier.padding(top = 8.dp), family = eg.rafeeq.app.ui.kit.RfActionFamily.Primary)
@@ -65,7 +65,7 @@ fun ProGate(isPro: Boolean, loading: Boolean, title: String = ProTravelChrome.tr
         Surface(color = eg.rafeeq.app.ui.theme.rafeeqCard(), shape = RoundedCornerShape(24.dp), border = BorderStroke(1.dp, GOLD.copy(alpha = if (dark) 0.30f else 0.40f)), modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Box(Modifier.size(48.dp).background(GOLD.copy(alpha = 0.15f), RoundedCornerShape(16.dp)), contentAlignment = Alignment.Center) {
-                    Icon(painterResource(R.drawable.lucide_lock), null, Modifier.size(22.dp), tint = GOLD)
+                    Icon(painterResource(R.drawable.lucide_lock), null, Modifier.size(20.dp), tint = GOLD)
                 }
                 Text(ProTravelChrome.tr("{title} — متاحة لباقة Pro", mapOf("title" to ProTravelChrome.tr(title))), Modifier.padding(top = 12.dp), fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = ink(), textAlign = TextAlign.Center)
                 if (description.isNotEmpty()) Text(description, Modifier.padding(top = 4.dp).widthIn(max = 384.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = slate600(), textAlign = TextAlign.Center)
@@ -84,7 +84,7 @@ fun ProUpsellCard(policy: ProPolicy, health: Boolean, onSubscribe: () -> Unit, o
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(painterResource(R.drawable.lucide_badge_check), null, Modifier.size(18.dp), tint = BRASS)
+                    Icon(painterResource(R.drawable.lucide_badge_check), null, Modifier.size(16.dp), tint = BRASS)
                     Text(ProTravelChrome.tr("رفيق Pro"), fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = if (dark) Color.White else p.nile)
                 }
                 eg.rafeeq.app.ui.kit.RfAction(text = ProTravelChrome.tr("إغلاق"), onClick = onDismiss, family = eg.rafeeq.app.ui.kit.RfActionFamily.Quiet, iconOnly = true, iconRes = R.drawable.lucide_x)
@@ -116,7 +116,7 @@ fun ProBanner(isPro: Boolean, loading: Boolean, upsellEnabled: Boolean, onClick:
     val shape = RoundedCornerShape(eg.rafeeq.app.ui.fusion.FusionTokens.panelRadius)
     Row(Modifier.fillMaxWidth().heightIn(min = eg.rafeeq.app.ui.fusion.FusionTokens.minTarget).background(Brush.horizontalGradient(listOf(Color.Transparent, BRASS.copy(alpha = 0.15f))), shape).clickable(onClick = onClick).padding(12.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-        Icon(painterResource(R.drawable.lucide_badge_check), null, Modifier.size(22.dp), tint = BRASS)
+        Icon(painterResource(R.drawable.lucide_badge_check), null, Modifier.size(20.dp), tint = BRASS)
         Column(Modifier.weight(1f)) {
             Text(ProTravelChrome.tr("رفيق Pro"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = if (dark) Color.White else p.nile)
             Text(ProTravelChrome.tr("خزنة أكبر وثيمات حصرية ومزايا أكتر. شوف الباقات."), fontSize = RafeeqType.caption, color = slate600())

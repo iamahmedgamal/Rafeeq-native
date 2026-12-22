@@ -166,7 +166,7 @@ fun EditGrid(cards: List<HomeCard>, onReorder: (List<String>) -> Unit, previewDr
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(2.dp)
     ) {
-        Icon(painterResource(R.drawable.lucide_eye), null, tint = Color.White, modifier = Modifier.size(13.dp))
+        Icon(painterResource(R.drawable.lucide_eye), null, tint = Color.White, modifier = Modifier.size(12.dp))
         Icon(painterResource(R.drawable.lucide_check), null, tint = Color.White, modifier = Modifier.size(12.dp))
     }
 }

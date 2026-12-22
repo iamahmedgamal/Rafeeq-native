@@ -96,11 +96,11 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
                 // 48dp target read as a speck with a ring of dead space around it. 22dp is the size the section
                 // tiles already draw their icons at, so the home now has one icon size on its big targets.
                 if (unreadSupport > 0) Box(Modifier.size(48.dp).clickable(onClick = onSupport).semantics { contentDescription = HomeProfileChrome.tr("الرسائل والدعم، غير مقروء: {unreadSupport}", mapOf("unreadSupport" to (unreadSupport))) }, contentAlignment = Alignment.Center) {
-                    Icon(painterResource(R.drawable.lucide_message_square), null, tint = if (dark) Color.White else p.nile, modifier = Modifier.size(22.dp))
+                    Icon(painterResource(R.drawable.lucide_message_square), null, tint = if (dark) Color.White else p.nile, modifier = Modifier.size(20.dp))
                     UnreadBadge(unreadSupport, dark)
                 }
                 Box(Modifier.size(48.dp).clickable(onClick = onBell).semantics { contentDescription = if (unreadInbox > 0) HomeProfileChrome.tr("الإشعارات غير المقروءة: {unreadInbox}", mapOf("unreadInbox" to (unreadInbox))) else HomeProfileChrome.tr("الإشعارات والأخبار") }, contentAlignment = Alignment.Center) {
-                    Icon(painterResource(R.drawable.lucide_bell), null, tint = if (dark) Color.White else p.nile, modifier = Modifier.size(22.dp))
+                    Icon(painterResource(R.drawable.lucide_bell), null, tint = if (dark) Color.White else p.nile, modifier = Modifier.size(20.dp))
                     UnreadBadge(unreadInbox, dark)
                 }
             }
@@ -235,7 +235,7 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
             dailyCard?.let { if (HomeRules.showDailyCard(true, isNewUser, today.any, edit)) DailyCardTile(it, onClick = { onOpen("cards") }) }
             if (HomeRules.showTour(isNewUser, edit)) Row(Modifier.align(Alignment.CenterHorizontally).heightIn(min = FusionTokens.minTarget).clip(RoundedCornerShape(50)).clickable(onClick = onTour).padding(horizontal = RafeeqSpacing.lg),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                Icon(painterResource(R.drawable.lucide_help_circle), null, tint = brandText, modifier = Modifier.size(22.dp))
+                Icon(painterResource(R.drawable.lucide_help_circle), null, tint = brandText, modifier = Modifier.size(20.dp))
                 Text(HomeProfileChrome.tr("جولة سريعة"), fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = brandText)
             }
         }
@@ -302,7 +302,7 @@ fun AskMojarrabCard(onClick: () -> Unit) {
         .padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.sm),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
         Box(Modifier.size(40.dp).clip(RoundedCornerShape(FusionTokens.tileRadius)).background(p.brand), contentAlignment = Alignment.Center) {
-            Icon(painterResource(R.drawable.lucide_message_circle_users), null, tint = Color.White, modifier = Modifier.size(26.dp))
+            Icon(painterResource(R.drawable.lucide_message_circle_users), null, tint = Color.White, modifier = Modifier.size(24.dp))
         }
         Column(Modifier.weight(1f)) {
             Text(HomeProfileChrome.tr("اسأل مجرب"), fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = if (dark) Color.White else p.nile, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
@@ -369,7 +369,7 @@ fun VaultHomeCard(onClick: () -> Unit, modifier: Modifier = Modifier, compact: B
             .padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.sm),
             verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
             if (!compact) Box(Modifier.size(40.dp).clip(RoundedCornerShape(FusionTokens.tileRadius)).background(if (dark) p.brand.copy(alpha = .25f) else p.mintWash), contentAlignment = Alignment.Center) {
-                Icon(painterResource(R.drawable.lucide_lock), null, tint = if (dark) p.mint else p.brand, modifier = Modifier.size(22.dp))
+                Icon(painterResource(R.drawable.lucide_lock), null, tint = if (dark) p.mint else p.brand, modifier = Modifier.size(20.dp))
             }
             if (compact) {
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -413,6 +413,6 @@ private fun ForwardChevron(tint: Color) {
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     Icon(
         painterResource(if (rtl) R.drawable.lucide_chevron_left else R.drawable.lucide_chevron_right),
-        null, tint = tint, modifier = Modifier.size(18.dp),
+        null, tint = tint, modifier = Modifier.size(16.dp),
     )
 }

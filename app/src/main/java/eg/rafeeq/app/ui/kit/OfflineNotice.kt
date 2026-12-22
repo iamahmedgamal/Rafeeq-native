@@ -71,7 +71,7 @@ fun OfflineNotice(offline: Boolean, healthFeatures: Boolean = false, startExpand
             Modifier.fillMaxWidth().background(amberBg, RoundedCornerShape(16.dp)).padding(horizontal = 14.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Icon(painterResource(R.drawable.lucide_wifi_off), null, tint = amberInk, modifier = Modifier.size(15.dp))
+            Icon(painterResource(R.drawable.lucide_wifi_off), null, tint = amberInk, modifier = Modifier.size(16.dp))
             Spacer(Modifier.width(8.dp))
             Text(HomeProfileChrome.tr(OfflineCopy.banner), Modifier.weight(1f), fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = amberInk)
         }

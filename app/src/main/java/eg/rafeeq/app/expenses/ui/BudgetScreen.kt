@@ -445,7 +445,7 @@ fun BudgetPanel(
                         Icon(
                             painterResource(R.drawable.lucide_x),
                             contentDescription = null,
-                            modifier = Modifier.size(15.dp),
+                            modifier = Modifier.size(16.dp),
                             tint = p.dangerSoft
                         )
                     }

@@ -435,7 +435,7 @@ fun MushafReaderScreen(
                             ),
                             contentDescription = null,
                             tint = colors.accentText,
-                            modifier = Modifier.size(18.dp),
+                            modifier = Modifier.size(16.dp),
                         )
                         Text(WorshipChrome.tr("رجوع"), color = colors.accentText, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), maxLines = 1, softWrap = false)
                     }
@@ -479,7 +479,7 @@ fun MushafReaderScreen(
                         ),
                         contentDescription = null,
                         tint = colors.accentText,
-                        modifier = Modifier.size(18.dp),
+                        modifier = Modifier.size(16.dp),
                     )
                     Text(
                         when (mode) {
@@ -536,7 +536,7 @@ fun MushafReaderScreen(
                             painterResource(eg.rafeeq.app.R.drawable.lucide_download),
                             contentDescription = null,
                             tint = colors.accentText,
-                            modifier = Modifier.size(18.dp),
+                            modifier = Modifier.size(16.dp),
                         )
                         Spacer(Modifier.width(6.dp))
                         Text(WorshipChrome.tr("نزّلها"), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), maxLines = 1, softWrap = false)

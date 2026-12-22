@@ -243,7 +243,7 @@ fun AskRafeeqSheet(
                     // 48dp touch target around the 42dp visual circle.
                     Box(Modifier.size(48.dp).clickable(enabled = can) { view = "chat"; ask() }, contentAlignment = Alignment.Center) {
                         Box(Modifier.size(42.dp).clip(CircleShape).background(p.brand.copy(alpha = if (can) 1f else 0.4f)), contentAlignment = Alignment.Center) {
-                            Icon(painterResource(R.drawable.lucide_send), ProductsSearchAssistantChrome.tr("إرسال"), Modifier.size(17.dp).then(Modifier.graphicsMirror()), tint = p.paper)
+                            Icon(painterResource(R.drawable.lucide_send), ProductsSearchAssistantChrome.tr("إرسال"), Modifier.size(16.dp).then(Modifier.graphicsMirror()), tint = p.paper)
                         }
                     }
                 }

@@ -291,7 +291,7 @@ fun ListenScreen(services: AppServices, player: ListenPlayer = SilentPlayer, sta
                     .background(if (LocalIsDark.current) p.brand.copy(alpha = 0.2f) else p.mintWash),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(painterResource(R.drawable.lucide_radio), null, Modifier.size(28.dp), tint = p.brandText)
+                Icon(painterResource(R.drawable.lucide_radio), null, Modifier.size(24.dp), tint = p.brandText)
             }
             Spacer(Modifier.height(12.dp))
             Text(WorshipChrome.tr("إذاعة القرآن الكريم من القاهرة"), fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = p.onCardText)

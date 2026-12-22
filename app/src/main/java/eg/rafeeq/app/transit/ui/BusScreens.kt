@@ -304,7 +304,7 @@ fun BusBoardScreen(vm: BusViewModel) {
                     Icon(
                         painterResource(R.drawable.lucide_chevron_down),
                         contentDescription = null, tint = p.brandText,
-                        modifier = Modifier.size(18.dp).rotate(companiesTurn),
+                        modifier = Modifier.size(16.dp).rotate(companiesTurn),
                     )
                 }
                 if (companiesOpen) {
@@ -662,7 +662,7 @@ private fun BusPlacePickerRow(
                 Icon(
                     painterResource(if (expanded) R.drawable.lucide_chevron_up else R.drawable.lucide_chevron_down),
                     contentDescription = null, tint = p.brandText,
-                    modifier = Modifier.size(18.dp),
+                    modifier = Modifier.size(16.dp),
                 )
             }
         }

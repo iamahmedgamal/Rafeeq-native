@@ -1013,7 +1013,7 @@ fun TrainsSearchCard(
                                 painterResource(R.drawable.lucide_check),
                                 contentDescription = null,
                                 tint = LocalRafeeq.current.brand,
-                                modifier = Modifier.size(18.dp),
+                                modifier = Modifier.size(16.dp),
                             )
                         }
                     }
@@ -1060,7 +1060,7 @@ fun RecentTripsSection(trips: List<Pair<EnrStation, EnrStation>>, onPick: (EnrSt
                                 painterResource(R.drawable.lucide_train),
                                 contentDescription = null,
                                 tint = p.brandText,
-                                modifier = Modifier.size(18.dp),
+                                modifier = Modifier.size(16.dp),
                             )
                         }
                         Spacer(Modifier.size(RafeeqSpacing.sm))
@@ -1755,7 +1755,7 @@ fun FareSourcesSection(trains: List<Train>, timetableOnly: List<Train>, selected
                     painterResource(if (open) R.drawable.lucide_chevron_up else R.drawable.lucide_chevron_down),
                     contentDescription = TransitServicesChrome.tr(if (open) "اقفل" else "افتح"),
                     tint = p.mutedText,
-                    modifier = Modifier.size(18.dp),
+                    modifier = Modifier.size(16.dp),
                 )
             }
             if (open) {

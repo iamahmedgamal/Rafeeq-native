@@ -85,7 +85,7 @@ fun SourcesSheetBody(
         horizontalArrangement = Arrangement.spacedBy(6.dp)
     ) {
         Text("\u2066" + t + "\u2069", Modifier.weight(1f, fill = false), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = link, textDecoration = TextDecoration.Underline, style = TextStyle(textDirection = TextDirection.ContentOrLtr))
-        Icon(painterResource(R.drawable.lucide_external_link), null, Modifier.size(13.dp), tint = link)
+        Icon(painterResource(R.drawable.lucide_external_link), null, Modifier.size(12.dp), tint = link)
     }
     @Composable fun S(title: String, body: String, linkText: String? = null, url: String? = null) = Column {
         Text(title, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = c)
@@ -206,9 +206,9 @@ fun OfficialSheetBody(onClose: () -> Unit, openUrl: (String) -> Unit, siteOrigin
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Notice(HomeProfileChrome.tr(ProfileStaticCopy.INDEPENDENCE_AR))
         Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(16.dp)).background(if (dark) p.brand else p.nile).clickable { openUrl("$siteOrigin/official-sources-play.html") }.padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Icon(painterResource(R.drawable.lucide_landmark), null, Modifier.size(18.dp), tint = Color.White)
+            Icon(painterResource(R.drawable.lucide_landmark), null, Modifier.size(16.dp), tint = Color.White)
             Text(HomeProfileChrome.tr("جميع المصادر والمراجع المدمجة"), Modifier.weight(1f), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = Color.White)
-            Icon(painterResource(R.drawable.lucide_external_link), null, Modifier.size(14.dp), tint = Color.White)
+            Icon(painterResource(R.drawable.lucide_external_link), null, Modifier.size(16.dp), tint = Color.White)
         }
         Text(HomeProfileChrome.tr("البوابات التالية مراجع عامة؛ وجود الرابط لا يؤكد حداثة الرسوم أو الإجراءات."), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = c)
         ProfileStaticCopy.OFFICIAL_SOURCES.chunked(1).forEach { (row) ->
@@ -219,7 +219,7 @@ fun OfficialSheetBody(onClose: () -> Unit, openUrl: (String) -> Unit, siteOrigin
                         Text(if (eg.rafeeq.app.i18n.Strings.lang == "en") enName else ar, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = link)
                         Text("\u2066" + d + "\u2069", fontSize = RafeeqType.caption, color = link, style = TextStyle(textDirection = TextDirection.Ltr), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Start)
                     }
-                    Icon(painterResource(R.drawable.lucide_external_link), null, Modifier.size(14.dp), tint = link)
+                    Icon(painterResource(R.drawable.lucide_external_link), null, Modifier.size(16.dp), tint = link)
                 }
             }
         }
@@ -240,7 +240,7 @@ fun PrivacySheetBody(onClose: () -> Unit, openUrl: (String) -> Unit, siteOrigin:
         }
         Row(Modifier.heightIn(min = eg.rafeeq.app.ui.fusion.FusionTokens.minTarget).clickable { openUrl(if (eg.rafeeq.app.BuildConfig.PLAY_BUILD) "$siteOrigin/privacy-play.html" else "$siteOrigin/privacy.html") }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(HomeProfileChrome.tr("سياسة الخصوصية في المتصفح"), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = link, textDecoration = TextDecoration.Underline)
-            Icon(painterResource(R.drawable.lucide_external_link), null, Modifier.size(13.dp), tint = link)
+            Icon(painterResource(R.drawable.lucide_external_link), null, Modifier.size(12.dp), tint = link)
         }
         BackButton(onClose, Modifier.padding(top = 8.dp))
     }

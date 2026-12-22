@@ -202,7 +202,7 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 MutedText(ExpensesChrome.tr("صرفت الشهر ده"))
                 Row(Modifier.heightIn(min = eg.rafeeq.app.ui.fusion.FusionTokens.minTarget).clickable { settings = !settings }, verticalAlignment = Alignment.CenterVertically) {
-                    Icon(painterResource(R.drawable.lucide_settings_2), contentDescription = ExpensesChrome.tr("إعدادات بداية الشهر"), modifier = Modifier.size(18.dp))
+                    Icon(painterResource(R.drawable.lucide_settings_2), contentDescription = ExpensesChrome.tr("إعدادات بداية الشهر"), modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
                     MutedText(ExpensesChrome.tr("إعدادات بداية الشهر"))
                 }

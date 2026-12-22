@@ -50,7 +50,7 @@ fun PfRow(icon: Int, label: String, onClick: () -> Unit, hint: String? = null, d
     Column {
         Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             Box(Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(if (danger) (if (dark) Color(0x66881337) else p.failureWash) else if (dark) p.brand.copy(alpha = 0.15f) else p.mintWash), contentAlignment = Alignment.Center) {
-                Icon(painterResource(icon), null, Modifier.size(17.dp), tint = if (danger) p.danger else if (dark) p.brandLight else p.brand)
+                Icon(painterResource(icon), null, Modifier.size(16.dp), tint = if (danger) p.danger else if (dark) p.brandLight else p.brand)
             }
             Column(Modifier.weight(1f)) {
                 Text(label, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.SemiBold, color = if (danger) p.danger else pfInk(), maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -66,7 +66,7 @@ fun PfRow(icon: Int, label: String, onClick: () -> Unit, hint: String? = null, d
                         eg.rafeeq.app.R.drawable.lucide_chevron_left
                     else eg.rafeeq.app.R.drawable.lucide_chevron_right
                 ),
-                null, Modifier.size(18.dp), tint = pfInk().copy(alpha = 0.6f)
+                null, Modifier.size(16.dp), tint = pfInk().copy(alpha = 0.6f)
             )
         }
         if (!last) HorizontalDivider(color = pfLine())
@@ -129,7 +129,7 @@ fun PfSheetPanel(title: String, onClose: () -> Unit, modifier: Modifier = Modifi
                             .background(if (dark) p.night else p.paper),
                         contentAlignment = Alignment.Center
                     ) {
-                        Icon(painterResource(eg.rafeeq.app.R.drawable.lucide_x), null, Modifier.size(17.dp), tint = p.mutedText)
+                        Icon(painterResource(eg.rafeeq.app.R.drawable.lucide_x), null, Modifier.size(16.dp), tint = p.mutedText)
                     }
                 }
             }

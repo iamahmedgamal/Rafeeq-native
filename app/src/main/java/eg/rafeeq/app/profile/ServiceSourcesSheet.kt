@@ -94,7 +94,7 @@ private fun SourceLink(text: String, url: String, color: androidx.compose.ui.gra
             color = color, textDecoration = TextDecoration.Underline,
             style = TextStyle(textDirection = TextDirection.ContentOrLtr)
         )
-        Icon(painterResource(R.drawable.lucide_external_link), null, Modifier.size(13.dp), tint = color)
+        Icon(painterResource(R.drawable.lucide_external_link), null, Modifier.size(12.dp), tint = color)
     }
 }
 
