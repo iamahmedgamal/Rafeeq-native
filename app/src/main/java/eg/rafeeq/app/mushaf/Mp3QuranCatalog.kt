@@ -73,8 +73,21 @@ class Mp3QuranCatalog(
     fun cachedReciters(): List<Mp3QuranV4.Reciter> =
         store.get(KEY_RECITERS_JSON)?.let { api.parseReciters(it) }.orEmpty()
 
+    /**
+     * The reciter the chosen recitation belongs to. Kept next to [selectedRecitationCode] because the screen shows the
+     * reciter's name in its own box: without this, a stored recitation left that box saying «اختار القارئ» while a
+     * download ran with a real choice (main, 22 Dec, shots 76-78).
+     */
+    var selectedReciterCode: String?
+        get() = store.get(KEY_SELECTED_RECITER)?.takeIf { it.isNotBlank() }
+        set(value) {
+            if (value.isNullOrBlank()) store.remove(KEY_SELECTED_RECITER)
+            else store.set(KEY_SELECTED_RECITER, value)
+        }
+
     companion object {
         const val KEY_RECITERS_JSON = "rfq_mp3quran_reciters"
+        const val KEY_SELECTED_RECITER = "rfq_mp3quran_reciter"
         const val KEY_SELECTED_RECITATION = "rfq_mp3quran_recitation"
 
         /** The one audio template [MushafReciters.surahAudioUrls] can build. */

@@ -105,7 +105,7 @@ fun MushafScreen(
     val context = androidx.compose.ui.platform.LocalContext.current
     var apiReciters by remember { mutableStateOf<List<eg.rafeeq.app.mushaf.Mp3QuranV4.Reciter>>(emptyList()) }
     var recitations by remember { mutableStateOf<List<eg.rafeeq.app.mushaf.Mp3QuranCatalog.Entry>>(emptyList()) }
-    var apiReciterCode by remember { mutableStateOf("") }
+    var apiReciterCode by remember { mutableStateOf(audio?.catalog?.selectedReciterCode ?: "") }
     var pickedRecitation by remember { mutableStateOf(audio?.catalog?.selectedRecitationCode) }
     var audioBusy by remember { mutableStateOf(false) }
     var audioError by remember { mutableStateOf(false) }
@@ -326,6 +326,7 @@ fun MushafScreen(
                 ) { i ->
                     val picked = apiReciters[i]
                     apiReciterCode = picked.code
+                    audio.catalog.selectedReciterCode = picked.code
                     recitations = emptyList()
                     pickedRecitation = null
                     audioError = false

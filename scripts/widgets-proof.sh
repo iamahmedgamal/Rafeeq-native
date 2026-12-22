@@ -2929,6 +2929,31 @@ log "mushafaudio: كارت التلاوة $( [ "$found" = 1 ] && echo ظهر ب�
 probe 76-mushaf-audio-card 'التلاوة المسموعة' 90 || log "PROBE FAILED 76: كارت التلاوة ماظهرش"
 sleep 20; dump
 log "mushafaudio card: $(texts | cut -c1-300)"
+# القارئ بيتختار من القايمة زي المستخدم بالظبط: الرن اللي فات صوّر «اختار القارئ» والتحميل شغال، فالسؤال
+# «مين اللي اتحمّل صوته؟» مكانش ليه جواب. الاختيار من القايمة بيخلي الاسم على الشاشة، وبيثبت إن الاختيار بيتحفظ.
+if grep -qF 'اختار القارئ' /tmp/ui.xml; then
+  tap "اختار القارئ" >/dev/null 2>&1 || true; sleep 3; clear_overlays || true; dump
+  # أول اسم قارئ في القايمة المنسدلة
+  PICK=$(python3 - /tmp/ui.xml <<'PYPICK'
+import sys, re, xml.etree.ElementTree as ET
+try: t = ET.parse(sys.argv[1])
+except Exception: raise SystemExit
+names = []
+for n in t.iter('node'):
+    txt = (n.get('text') or '').strip()
+    if txt and len(txt) > 3 and txt not in ('اختار القارئ',) and not txt.startswith('التلاوة'):
+        names.append(txt)
+print(names[0] if names else '')
+PYPICK
+)
+  if [ -n "$PICK" ]; then
+    tap "$PICK" >/dev/null 2>&1 || true; sleep 4; clear_overlays || true
+    log "mushafaudio: اتختار القارئ «$PICK»"
+    adb exec-out screencap -p > "$OUT/76-mushaf-audio-card.png" 2>/dev/null || true
+  else
+    log "mushafaudio: القايمة فتحت ومفيش اسم قارئ فيها"
+  fi
+fi
 probe 76-mushaf-audio-card 'تحميل صوت السورة|مسح صوت السورة' 40 || log "PROBE FAILED 76: زر التحميل ماظهرش"
 # 77: التحميل نفسه — الضغطة بتقيس الحجم الأول ثم بتنزّل، فاللقطة بعد ٢٥ ثانية بتوري الحالة الجارية.
 if grep -qF 'تحميل صوت السورة' /tmp/ui.xml; then
