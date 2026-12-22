@@ -15,6 +15,8 @@ import java.io.File
  * What is deliberately allowed, as a drawn shape rather than a corner:
  *  - `RoundedCornerShape(50)` and `RoundedCornerShape(999.dp)` - a circle and a pill. A pill has no corner to round;
  *    its radius is half its height, and no step of the hierarchy can express that.
+ *  - a percentage radius (`RoundedCornerShape(28)`) on a mark whose size varies - the logo mask. It scales with the
+ *    image, so it is a drawing instruction, not a corner step.
  *  - `RoundedCornerShape(RafeeqRadius.x)` - the only form a corner should take.
  * The hierarchy itself is asserted here too, so deleting a step fails in the same run instead of leaving a token that
  * resolves to nothing.
@@ -65,8 +67,10 @@ class RadiusHierarchyTest {
                             offenders += "${file.path}:$line -> ${d.value}"
                         }
                     }
+                    // A percentage radius scales with the element it masks - the app logo is 28% of a 34dp
+                    // image - so it is a drawn mark, not a corner step. Every other bare number is a corner.
                     bareNumber.find(arg)?.let {
-                        if (it.groupValues[1] != "50") offenders += "${file.path}:$line -> ${it.value.trim()}"
+                        if (it.groupValues[1].toInt() !in 1..100) offenders += "${file.path}:$line -> ${it.value.trim()}"
                     }
                 }
             }

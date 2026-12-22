@@ -47,7 +47,7 @@ fun TutorialPanel(t: Tutorial, onDismiss: () -> Unit, modifier: Modifier = Modif
     val dark = LocalIsDark.current
     val ink = if (dark) Color.White else p.nile
     val sub = p.mutedText
-    Surface(modifier.fillMaxWidth(), shape = RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp), color = p.cardSurface) {
+    Surface(modifier.fillMaxWidth(), shape = RoundedCornerShape(topStart = RafeeqRadius.sheet, topEnd = RafeeqRadius.sheet), color = p.cardSurface) {
         // Wrap-content height: the old heightIn(max=560) + weighted scroll
         // column stretched the sheet to a half-empty white block and pushed
         // «فهمت» off the bottom (vault, video 2026-12-14).
