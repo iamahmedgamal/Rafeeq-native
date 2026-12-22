@@ -313,6 +313,13 @@ if ! grep -q 'من المصحف' /tmp/ui.xml; then
   sleep 6; clear_overlays || true; dump
   log "readerplay: بعد «فتح»: $(texts | cut -c1-200)"
 fi
+# «فتح» بيفتح **فهرس السور** مش الصفحة (رن 51057599365: الشجرة كانت «1. الفاتحة (مكية · ص 1) | 2. البقرة…»).
+# صفحة ١ = الفاتحة، وهي نفس الصفحة اللي القارئ متسجل عليها، فبندخلها من الفهرس.
+if ! grep -q 'من المصحف' /tmp/ui.xml && grep -q 'الفاتحة' /tmp/ui.xml; then
+  tapfirst 'الفاتحة' >/dev/null 2>&1 || tap "الفاتحة" >/dev/null 2>&1 || true
+  sleep 6; clear_overlays || true; dump
+  log "readerplay: بعد «الفاتحة»: $(texts | cut -c1-200)"
+fi
 if grep -q 'من المصحف' /tmp/ui.xml; then
   # صف الإجراءات بيطلع بضغطة طويلة على الصفحة، ومنه «استمع من هنا».
   longpress "صفحة" >/dev/null 2>&1 || adb shell input swipe 585 1300 585 1300 900 >/dev/null 2>&1
