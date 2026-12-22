@@ -128,4 +128,26 @@ class AppContentReadersTest {
             item("variants", mapOf("serviceId" to "id-card", "variantId" to "renew"), mapOf("name" to "new")))))
         assertNull(AppContent.parse(oneGoodRow, today))
     }
+
+    @Test fun schoolPortalUsesWebIdentityAndKeepsUntouchedRows() {
+        val base = SchoolsFlows.portals
+        val first = base.first()
+        val id = AppContent.schoolPortalId(first.url)
+        assertEquals("sp-e27bfc1d", id)
+        val content = read(item("schoolPortal", mapOf("itemId" to id),
+            mapOf("name" to "updated portal", "url" to "https://emis.gov.eg/example")))!!
+        val corrected = AppContentReaders.schoolPortals(base, content)
+        assertEquals("updated portal", corrected.first().name)
+        assertEquals("https://emis.gov.eg/example", corrected.first().url)
+        assertEquals(today.toString(), corrected.first().contentSource?.date)
+        assertEquals(base.drop(1), corrected.drop(1))
+        assertEquals(base, AppContentReaders.schoolPortals(base, read()!!))
+    }
+
+    @Test fun schoolPortalRejectsUnrelatedHostEvenWithHttps() {
+        val base = SchoolsFlows.portals
+        val content = read(item("schoolPortal", mapOf("itemId" to AppContent.schoolPortalId(base.first().url)),
+            mapOf("url" to "https://unrelated.example/")))!!
+        assertEquals(base, AppContentReaders.schoolPortals(base, content))
+    }
 }
