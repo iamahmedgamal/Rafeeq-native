@@ -291,36 +291,61 @@ set_theme() {
   adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
   clear_overlays || true
 }
-set_theme dark
-ensure_app || log "readerplay: التطبيق ما فتحش"
+# تفضيلات الجهاز لازم تحمل آخر صفحة وقارئ، وإلا الشاشة تفضل على كارت التحميل: الرن 51055921542 دخل «العبادات»
+# ولقى كارت «بيتحمّل دلوقتي تلقائياً 123 من 604» — يعني مفيش «كمّل من هنا» أصلًا، فinto_reader مرجعتش حاجة،
+# والضغطة الطويلة وقعت على الهَب مش على الصفحة. نفس اللي mushafaudio بيعمله: صفحة ١ وقارئ مختار.
+adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+printf '%s' '<?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><string name="rfq_perms_done">1</string><string name="theme">dark</string><string name="rafeeq_last_mushaf_page">1</string><string name="rfq_mp3quran_recitation">mahmoud-husary/r1</string><string name="rfq_mp3quran_reciter">mahmoud-husary</string></map>' > /tmp/rafeeq_local.xml
+adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null 2>&1
+adb shell run-as "$PKG" mkdir -p shared_prefs >/dev/null 2>&1 || true
+adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml >/dev/null 2>&1
+adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 12
+clear_overlays || true
 navtab prayer >/dev/null 2>&1 || true
 clear_overlays || true
 tap "المصحف" >/dev/null 2>&1 || tapx "المصحف" >/dev/null 2>&1 || true; sleep 8
 into_reader || true
 sleep 4; dump
-log "readerplay: شاشة القارئ: $(texts | cut -c1-200)"
-# صف الإجراءات بيطلع بضغطة طويلة على الصفحة، ومنه «استمع من هنا».
-longpress "صفحة" >/dev/null 2>&1 || adb shell input swipe 585 1300 585 1300 900 >/dev/null 2>&1
-sleep 3; clear_overlays || true; dump
-log "readerplay: بعد الضغطة الطويلة: $(texts | cut -c1-240)"
-if tap "استمع من هنا" >/dev/null 2>&1; then
-  log "readerplay: «استمع من هنا» اتضغطت"
-  sleep 9; dump
-  adb exec-out screencap -p > "$OUT/79-mushaf-playing.png" 2>/dev/null || true
-  log "79-mushaf-playing: اللقطة اتاخدت (التظليل بصري في الصورة)"
-else
-  log "PROBE FAILED 79-mushaf-playing: «استمع من هنا» مش في الشجرة"
+log "readerplay: بعد الدخول: $(texts | cut -c1-200)"
+# لو لسه على الهَب: «فتح» هو باب القارئ
+if ! grep -q 'من المصحف' /tmp/ui.xml; then
+  tap "فتح" >/dev/null 2>&1 || tap "كمّل من هنا" >/dev/null 2>&1 || true
+  sleep 6; clear_overlays || true; dump
+  log "readerplay: بعد «فتح»: $(texts | cut -c1-200)"
 fi
-# الورد اليومي على شاشة الصلاة
+if grep -q 'من المصحف' /tmp/ui.xml; then
+  # صف الإجراءات بيطلع بضغطة طويلة على الصفحة، ومنه «استمع من هنا».
+  longpress "صفحة" >/dev/null 2>&1 || adb shell input swipe 585 1300 585 1300 900 >/dev/null 2>&1
+  sleep 3; clear_overlays || true; dump
+  log "readerplay: بعد الضغطة الطويلة: $(texts | cut -c1-240)"
+  if tap "استمع من هنا" >/dev/null 2>&1; then
+    log "readerplay: «استمع من هنا» اتضغطت"
+    sleep 10; dump
+    shot 79-mushaf-playing || log "readerplay: لقطة 79 ماخدتش"
+    keep 79-mushaf-playing
+    log "79-mushaf-playing: اللقطة اتاخدت — الشاشة: $(texts | cut -c1-200)"
+  else
+    log "PROBE FAILED 79-mushaf-playing: «استمع من هنا» مش في الشجرة"
+  fi
+else
+  log "PROBE FAILED 79-mushaf-playing: مادخلناش القارئ — الشاشة: $(texts | cut -c1-240)"
+fi
+# الورد اليومي على شاشة الصلاة: «كمّل وردك» (WorshipScreen 1.16b) أو «الورد اليومي» في إعداد الختمة
+adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
 adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 3; clear_overlays || true
 navtab prayer >/dev/null 2>&1 || true
-sleep 3; dump
-if grep -qF 'ورد' /tmp/ui.xml; then
-  tap "ورد" >/dev/null 2>&1 || true; sleep 4; clear_overlays || true; dump
-  adb exec-out screencap -p > "$OUT/80-daily-wird.png" 2>/dev/null || true
-  log "80-daily-wird: اللقطة اتاخدت"
+found=0
+for i in 1 2 3 4 5; do
+  dump
+  if grep -qE 'كمّل وردك|الورد اليومي|وردك' /tmp/ui.xml; then found=1; break; fi
+  adb shell input swipe 585 1800 585 900 400 >/dev/null 2>&1; sleep 2
+done
+if [ "$found" = 1 ]; then
+  shot 80-daily-wird || log "readerplay: لقطة 80 ماخدتش"
+  keep 80-daily-wird
+  log "80-daily-wird: اللقطة اتاخدت — الشاشة: $(texts | cut -c1-200)"
 else
-  log "PROBE FAILED 80-daily-wird: مفيش «ورد» على شاشة الصلاة"
+  log "PROBE FAILED 80-daily-wird: مفيش «كمّل وردك» ولا «الورد اليومي» على شاشة الصلاة — الشاشة: $(texts | cut -c1-240)"
 fi
 log "readerplay done"
 }
