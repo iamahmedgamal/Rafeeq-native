@@ -173,7 +173,20 @@ for n in t.iter('node'):
 print(" | ".join(seen))
 PY
 }
-tap() { local xy; xy=$(python3 scripts/tap-label.py /tmp/ui.xml "$@" 2>/dev/null || true); [ -n "${xy:-}" ] || return 1; set -- $xy; adb shell input tap "$1" "$2"; }
+# tap <label> [more labels]: the FIRST label that is on the screen is tapped.
+# tap-label.py matches by substring, so `a|b` never matched anything - every alternation written as a
+# pipe silently found nothing and the phase walked past it (the 90-seat run failed at «هتركب من» for
+# exactly this reason, twice). The pipe is split here, once, for every caller.
+tap() {
+  local first="$1"; shift
+  local label xy
+  for label in $(printf '%s' "$first" | tr '|' ' '); do
+    xy=$(python3 scripts/tap-label.py /tmp/ui.xml "$label" "$@" 2>/dev/null || true)
+    [ -n "${xy:-}" ] && break
+  done
+  [ -n "${xy:-}" ] || return 1
+  set -- $xy; adb shell input tap "$1" "$2"
+}
 tapx() { local xy; xy=$(python3 scripts/tap-exact.py /tmp/ui.xml "$@" 2>/dev/null || true); [ -n "${xy:-}" ] || return 1; set -- $xy; adb shell input tap "$1" "$2"; }
 # الكتابة: `input text` مرة واحدة كانت بتوصل حرف واحد (الخانة استلمت "c" بدل "coca" في رن
 # 50106924172، والنتايج طلعت 3034 منتج). بنكتب حرف حرف بمهلة، وبنقرا الخانة بعدها، وبنعيد لو
