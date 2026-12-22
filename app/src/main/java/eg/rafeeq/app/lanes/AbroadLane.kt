@@ -3,6 +3,7 @@ package eg.rafeeq.app.lanes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
@@ -74,7 +75,7 @@ object AbroadLane : LaneEntry {
                     // AppHost reserves the FAB band once for every screen (Ahmed, 22 Dec).
                     bottom = 0.dp,
                 ),
-            verticalArrangement = Arrangement.spacedBy(14.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Text(ProTravelChrome.tr("سفر وفلوس"), fontSize = RafeeqType.heading, lineHeight = RafeeqType.lineHeight(RafeeqType.heading), fontWeight = FontWeight.Bold, color = if (dark) palette.paper else palette.ink)
 
@@ -118,12 +119,17 @@ object AbroadLane : LaneEntry {
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 SectionTitle(ProTravelChrome.tr("قائمة تجهز بيها السفر"))
                 Spacer(Modifier.weight(1f))
-                Text("$done / ${TravelPrep.checklist.size}", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold)
+                CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) { Text("$done / ${TravelPrep.checklist.size}", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold) }
             }
             TravelPrep.checklist.forEach { item ->
-                Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.Top) {
-                    eg.rafeeq.app.ui.kit.RfCheckbox(checked = checked[item.id] == true, onCheckedChange = { checked[item.id] = it })
-                    Column(Modifier.weight(1f).padding(top = 10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                Row(
+                    Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                        .toggleable(value = checked[item.id] == true, role = Role.Checkbox) { checked[item.id] = it }
+                        .padding(vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    eg.rafeeq.app.ui.kit.RfCheckbox(checked = checked[item.id] == true, onCheckedChange = null)
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(ProTravelChrome.tr(item.title), fontSize = RafeeqType.label, fontWeight = FontWeight.SemiBold)
                         MutedText(ProTravelChrome.tr(item.note), size = 12)
                     }
@@ -189,7 +195,8 @@ private fun FxRatesCard(services: AppServices) {
                 // currency choice (tap a row), so the separate code-chip row
                 // that repeated the same six currencies is gone (lane C).
                 var convCode by remember { mutableStateOf("USD") }
-                eg.rafeeq.app.fx.ExchangeRates.CODES.forEachIndexed { index, code ->
+                val presentCodes = eg.rafeeq.app.fx.ExchangeRates.CODES.filter { (rates.optDouble(it).takeIf { r -> r > 0 }) != null }
+                presentCodes.forEachIndexed { index, code ->
                     val rate = rates.optDouble(code).takeIf { it > 0 }
                     if (rate != null) {
                         Row(
@@ -197,7 +204,7 @@ private fun FxRatesCard(services: AppServices) {
                                 .then(if (convCode == code) Modifier.background(palette.selectedFill, androidx.compose.foundation.shape.RoundedCornerShape(13.dp)) else Modifier)
                                 .semantics { selected = convCode == code }
                                 .clickable(role = Role.RadioButton) { convCode = code }
-                                .padding(horizontal = 8.dp, vertical = 10.dp),
+                                .padding(horizontal = 8.dp, vertical = 12.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
                             Text(labels[code]?.let { ProTravelChrome.tr(it) } ?: code, Modifier.weight(1f), fontSize = RafeeqType.label, lineHeight = RafeeqType.lineHeight(RafeeqType.label), fontWeight = FontWeight.Bold, color = if (dark) palette.paper else palette.ink)
@@ -212,7 +219,7 @@ private fun FxRatesCard(services: AppServices) {
                                 )
                             }
                         }
-                        if (index != eg.rafeeq.app.fx.ExchangeRates.CODES.lastIndex) Divider(color = MaterialTheme.colorScheme.outline.copy(alpha = .25f))
+                        if (index != presentCodes.lastIndex) Divider(color = MaterialTheme.colorScheme.outline.copy(alpha = .25f))
                     }
                 }
                 // The day the rates belong to, beside the rates themselves (the home strip already dates an old
@@ -246,7 +253,7 @@ private fun FxRatesCard(services: AppServices) {
                     )
                     eg.rafeeq.app.ui.kit.RfButtonSecondary(
                         modifier = Modifier.fillMaxWidth(),
-                        text = "⇅  " + if (egpToForeign) ProTravelChrome.tr("حوّل من {currency} للجنيه", mapOf("currency" to (labels[convCode]?.let { ProTravelChrome.tr(it) } ?: convCode))) else ProTravelChrome.tr("حوّل من الجنيه لـ{currency}", mapOf("currency" to (labels[convCode]?.let { ProTravelChrome.tr(it) } ?: convCode))),
+                        text = if (egpToForeign) ProTravelChrome.tr("حوّل من {currency} للجنيه", mapOf("currency" to (labels[convCode]?.let { ProTravelChrome.tr(it) } ?: convCode))) else ProTravelChrome.tr("حوّل من الجنيه لـ{currency}", mapOf("currency" to (labels[convCode]?.let { ProTravelChrome.tr(it) } ?: convCode))),
                         onClick = {
                             // Swapping direction keeps the same money: the converted value becomes the new
                             // amount, instead of the same number silently changing currency.
@@ -299,7 +306,7 @@ private fun GoldCard(services: AppServices) {
             else -> {
                 val quotes = r.snapshot.quotes
                 quotes.forEachIndexed { index, quote ->
-                    Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(
                             ProTravelChrome.tr(quote.label) + if (quote.id == "GOLDPOUND-EGP") "" else " · " + ProTravelChrome.tr("الجرام"),
                             Modifier.weight(1f), fontSize = RafeeqType.label, lineHeight = RafeeqType.lineHeight(RafeeqType.label), fontWeight = FontWeight.Bold,
@@ -320,7 +327,7 @@ private fun GoldCard(services: AppServices) {
                 // Daleelak's licence asks for a visible link to the source next to the prices.
                 Text(
                     ProTravelChrome.tr("المصدر: دليلك · getdaleelak.com"),
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button) { runCatching { uri.openUri("https://getdaleelak.com") } },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).wrapContentHeight(Alignment.CenterVertically).clickable(role = Role.Button) { runCatching { uri.openUri("https://getdaleelak.com") } },
                     fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = palette.brand,
                 )
             }
@@ -331,8 +338,8 @@ private fun GoldCard(services: AppServices) {
 /** One side of a gold row: the word, then the amount isolated LTR so an Arabic row never reverses it. */
 @Composable
 private fun PriceLine(label: String, value: Double, color: Color) {
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        MutedText(label, size = 11)
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        MutedText(label, size = 12)
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
             Text(
                 String.format(java.util.Locale.US, "%,.2f", value) + " " + ProTravelChrome.tr("ج.م"),

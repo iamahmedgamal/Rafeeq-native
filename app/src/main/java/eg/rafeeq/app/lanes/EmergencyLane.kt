@@ -5,6 +5,7 @@ import eg.rafeeq.app.i18n.TransitServicesChrome
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -25,9 +26,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import eg.rafeeq.app.R
@@ -41,6 +39,7 @@ import eg.rafeeq.app.ui.theme.RafeeqSpacing
 import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.ui.theme.brandText
 import eg.rafeeq.app.ui.theme.cardSurface
+import eg.rafeeq.app.ui.theme.dividerLine
 import eg.rafeeq.app.ui.theme.mutedText
 import eg.rafeeq.app.ui.theme.RafeeqRadius
 
@@ -107,11 +106,10 @@ object EmergencyLane : LaneEntry {
                     Modifier.fillMaxWidth().heightIn(min = 64.dp)
                         .clip(RoundedCornerShape(RafeeqRadius.card))
                         .background(p.emergency)
-                        .clickable { dial(row.number) }
-                        .semantics {
-                            role = Role.Button
-                            contentDescription = HomeProfileChrome.tr("اتصال بـ {name}، {number}", mapOf("name" to TransitServicesChrome.tr(row.name), "number" to row.number))
-                        }
+                        .clickable(
+                            role = Role.Button,
+                            onClickLabel = HomeProfileChrome.tr("اتصال بـ {name}، {number}", mapOf("name" to TransitServicesChrome.tr(row.name), "number" to row.number)),
+                        ) { dial(row.number) }
                         .padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.md),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.md),
@@ -144,17 +142,17 @@ object EmergencyLane : LaneEntry {
                     Modifier.fillMaxWidth().heightIn(min = 56.dp)
                         .clip(RoundedCornerShape(RafeeqRadius.row))
                         .background(p.cardSurface)
-                        .clickable { dial(row.number) }
-                        .semantics {
-                            role = Role.Button
-                            contentDescription = HomeProfileChrome.tr("اتصال بـ {name}، {number}", mapOf("name" to TransitServicesChrome.tr(row.name), "number" to row.number))
-                        }
+                        .border(1.dp, p.dividerLine, RoundedCornerShape(RafeeqRadius.row))
+                        .clickable(
+                            role = Role.Button,
+                            onClickLabel = HomeProfileChrome.tr("اتصال بـ {name}، {number}", mapOf("name" to TransitServicesChrome.tr(row.name), "number" to row.number)),
+                        ) { dial(row.number) }
                         .padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.sm),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.md),
                 ) {
                     Box(
-                        Modifier.size(44.dp).clip(RoundedCornerShape(RafeeqRadius.control))
+                        Modifier.size(48.dp).clip(RoundedCornerShape(RafeeqRadius.control))
                             .background(if (dark) p.brand.copy(alpha = .25f) else p.mintWash),
                         contentAlignment = Alignment.Center,
                     ) {

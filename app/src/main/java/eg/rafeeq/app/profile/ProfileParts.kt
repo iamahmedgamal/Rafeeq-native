@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -38,10 +39,10 @@ import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 @Composable
 fun PfGroup(title: String?, modifier: Modifier = Modifier, note: String? = null, content: @Composable ColumnScope.() -> Unit) {
-    Column(modifier.fillMaxWidth().padding(bottom = 20.dp)) {
+    Column(modifier.fillMaxWidth().padding(bottom = 24.dp)) {
         if (title != null) Text(title, Modifier.padding(start = 4.dp, end = 4.dp, bottom = 8.dp), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pfMuted())
         Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(RafeeqRadius.card), color = pfCard(), border = BorderStroke(1.dp, pfLine())) { Column(content = content) }
-        if (note != null) Text(note, Modifier.padding(start = 4.dp, end = 4.dp, top = 6.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = pfMuted())
+        if (note != null) Text(note, Modifier.padding(start = 4.dp, end = 4.dp, top = 8.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = pfMuted())
     }
 }
 
@@ -49,15 +50,15 @@ fun PfGroup(title: String?, modifier: Modifier = Modifier, note: String? = null,
 fun PfRow(icon: Int, label: String, onClick: () -> Unit, hint: String? = null, danger: Boolean = false, badge: Int = 0, showChevron: Boolean = true, last: Boolean = false, trailing: (@Composable () -> Unit)? = null) {
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
     Column {
-        Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Box(Modifier.size(44.dp).clip(RoundedCornerShape(RafeeqRadius.control)).background(if (danger) (if (dark) Color(0x66881337) else p.failureWash) else if (dark) p.brand.copy(alpha = 0.15f) else p.mintWash), contentAlignment = Alignment.Center) {
-                Icon(painterResource(icon), null, Modifier.size(16.dp), tint = if (danger) p.danger else if (dark) p.brandLight else p.brand)
+        Row(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Box(Modifier.size(48.dp).clip(RoundedCornerShape(RafeeqRadius.control)).background(if (danger) (if (dark) Color(0x66881337) else p.failureWash) else if (dark) p.brand.copy(alpha = 0.15f) else p.mintWash), contentAlignment = Alignment.Center) {
+                Icon(painterResource(icon), null, Modifier.size(20.dp), tint = if (danger) p.danger else if (dark) p.brandLight else p.brand)
             }
             Column(Modifier.weight(1f)) {
                 Text(label, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.SemiBold, color = if (danger) p.danger else pfInk(), maxLines = 2, overflow = TextOverflow.Ellipsis)
                 if (!hint.isNullOrEmpty()) Text(hint, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = pfMuted(), maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
-            if (badge > 0) Text("$badge", Modifier.clip(RoundedCornerShape(50)).background(p.brand).padding(horizontal = 8.dp, vertical = 2.dp), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = Color.White)
+            if (badge > 0) Text("$badge", Modifier.heightIn(min = 26.dp).clip(RoundedCornerShape(50)).background(p.brand).padding(horizontal = 8.dp).wrapContentHeight(Alignment.CenterVertically), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = Color.White)
             // One row template: icon, title, description, then either the row's own control (a switch) or the
             // chevron that says the row opens something. A row with a switch used to be a different component
             // with no icon and no description, so it did not line up with the rows above and below it.
@@ -89,7 +90,7 @@ fun PfPermRow(icon: Int, label: String, reason: String, granted: Boolean, onOpen
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
     Column {
         Row(
-            Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(onClick = onOpen)
+            Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onOpen)
                 .padding(horizontal = 16.dp, vertical = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -164,7 +165,7 @@ fun PfSheetPanel(title: String, onClose: () -> Unit, modifier: Modifier = Modifi
                 Box(
                     Modifier.size(48.dp)
                         .semantics(mergeDescendants = true) { contentDescription = HomeProfileChrome.tr("إغلاق") }
-                        .clickable(onClick = onClose),
+                        .clickable(role = Role.Button, onClick = onClose),
                     contentAlignment = Alignment.Center
                 ) {
                     Box(

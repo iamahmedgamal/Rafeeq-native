@@ -81,7 +81,7 @@ private fun JMap.n(k: String) = Js.number(this[k]).let { if (it.isNaN()) 0 else 
                 onVote = { onVote(id, it) }
             )
             // FlowRow: the long best-answer label wraps instead of crushing رد/حذف/إبلاغ.
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 if (!locked) RfTextAction(CommunityChrome.tr("رد"), { replyTo = c; draft = if (c.s("authorUsername").isNotEmpty()) "@${c.s("authorUsername")} " else "" })
                 if (isOwner || isAdmin) RfTextAction(CommunityChrome.tr(if (best) "إزالة اختيار أفضل إجابة" else "اختيار أفضل إجابة"), { onBest(id) })
                 if (CommunityDoc.isMine(c, myUid) || isAdmin) RfTextAction(CommunityChrome.tr("حذف"), { onDelete(id) })
@@ -97,7 +97,7 @@ private fun JMap.n(k: String) = Js.number(this[k]).let { if (it.isNaN()) 0 else 
                     )
                 }
             }
-            if (replyTo?.s("id") == id) Row(Modifier.fillMaxWidth().padding(start = 28.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (replyTo?.s("id") == id) Row(Modifier.fillMaxWidth().padding(start = 28.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 val target = replyTo
                 OutlinedTextField(draft, { draft = it }, Modifier.weight(1f), enabled = !replySending, placeholder = { Text(CommunityChrome.tr("رد على {username}...", mapOf("username" to target?.s("authorUsername")?.ifEmpty { target.s("authorName") }.orEmpty())), maxLines = 1, overflow = TextOverflow.Ellipsis) })
                 RfButton(
@@ -148,9 +148,12 @@ private fun JMap.n(k: String) = Js.number(this[k]).let { if (it.isNaN()) 0 else 
         }
         if (c.s("replyToUsername").isNotEmpty()) Text(CommunityChrome.tr("↩ رداً على @{username}", mapOf("username" to c.s("replyToUsername"))), fontSize = RafeeqType.caption, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
         Text(c.s("body"), fontSize = RafeeqType.caption)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            RfChip("👍 ${c.n("likesCount")}${if (vote == 1) " ✓" else ""}", selected = vote == 1) { onVote(1) }
-            RfChip("👎 ${c.n("dislikesCount")}${if (vote == -1) " ✓" else ""}", selected = vote == -1) { onVote(-1) }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            // Named votes, not emoji: there is no thumbs drawable in the lucide set
+            // the app ships, and the selected fill/border already says which
+            // vote is mine (the ✓ glyph said it a second time).
+            RfChip("${CommunityChrome.tr("إعجاب")} ${c.n("likesCount")}", selected = vote == 1) { onVote(1) }
+            RfChip("${CommunityChrome.tr("عدم إعجاب")} ${c.n("dislikesCount")}", selected = vote == -1) { onVote(-1) }
         }
     }
 }

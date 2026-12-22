@@ -56,8 +56,8 @@ fun DailyCardTile(card: DailyCard, onClick: (() -> Unit)? = null, onShare: (() -
     Column(
         Modifier.fillMaxWidth().clip(shape).background(p.calmCard)
             .border(1.dp, p.dividerLine, shape)
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
-            .padding(horizontal = 16.dp, vertical = 14.dp)
+            .then(if (onClick != null) Modifier.clickable(role = Role.Button, onClick = onClick) else Modifier)
+            .padding(horizontal = 16.dp, vertical = 16.dp)
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(
@@ -101,9 +101,9 @@ fun DailyCardTile(card: DailyCard, onClick: (() -> Unit)? = null, onShare: (() -
                             onClick = onShare,
                         )
                         .heightIn(min = 48.dp)
-                        .padding(horizontal = 10.dp, vertical = 6.dp),
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
                     verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Icon(
                         painterResource(R.drawable.rf_share_2), null,

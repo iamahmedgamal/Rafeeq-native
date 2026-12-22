@@ -191,8 +191,8 @@ private fun SectionSwitch(ui: SchoolsUi, section: Section, onSection: (Section) 
         MutedText(SchoolsCopy.WIZARD_SECTIONS)
         androidx.compose.foundation.layout.FlowRow(
         Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp)
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
             RfChip(SchoolsCopy.heading(ui.headingCount), section == Section.DIR, { onSection(Section.DIR) })
             RfChip(SchoolsCopy.WIZARD_STEPS, section == Section.WIZARD, { onSection(Section.WIZARD) })
@@ -218,7 +218,7 @@ private fun DirectoryBlock(
     soft: Color
 ) {
     val p = LocalRafeeq.current
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
 
         // Sync status line (state 1, 6, 11, 12).
         when (ui.phase) {
@@ -313,8 +313,8 @@ private fun DirectoryBlock(
 private fun ChipRow(selected: String, options: List<Pair<String, String>>, onPick: (String) -> Unit) {
     androidx.compose.foundation.layout.FlowRow(
         Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp)
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         options.forEach { (key, label) -> RfChip(TransitServicesChrome.tr(label), selected == key, { onPick(key) }) }
     }
@@ -324,8 +324,8 @@ private fun ChipRow(selected: String, options: List<Pair<String, String>>, onPic
 private fun ChipRow(allLabel: String, selected: String, options: List<String>, onPick: (String) -> Unit) {
     androidx.compose.foundation.layout.FlowRow(
         Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp)
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         options.forEach { option ->
             val label = if (option == SchoolsLogic.ALL) allLabel else option
@@ -346,7 +346,7 @@ private fun AreaChipRow(selected: String, options: List<String>, onPick: (String
     val dark = LocalIsDark.current
     Row(
         Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), // edge-gate: allow the area chips are a strip of district names; wrapping them makes the picker a wall at 320dp, and the half-visible chip is the scroll cue
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         options.forEach { option ->
@@ -361,16 +361,17 @@ private fun AreaChipRow(selected: String, options: List<String>, onPick: (String
             ) {
                 Box(
                     Modifier
-                        .clip(RoundedCornerShape(RafeeqRadius.control))
+                        .heightIn(min = 48.dp)
+                        .clip(RoundedCornerShape(50))
                         .background(if (isSelected) p.selectedFill else Color.Transparent)
                         .border(
                             BorderStroke(
                                 if (isSelected) 1.5.dp else 1.dp,
                                 if (isSelected) p.selectedBorder else if (dark) p.nightLine else p.line
                             ),
-                            RoundedCornerShape(RafeeqRadius.control)
+                            RoundedCornerShape(50)
                         )
-                        .padding(horizontal = 16.dp, vertical = 10.dp)
+                        .padding(horizontal = 16.dp, vertical = 12.dp)
                 ) {
                     Text(
                         label,
@@ -410,7 +411,7 @@ private fun SchoolRow(row: School, marked: Boolean, km: Double?, onCard: () -> U
         RfButtonSecondary(
             SchoolsCopy.CARD_BUTTON, onCard,
             modifier = Modifier.align(Alignment.Start).heightIn(min = 48.dp),
-            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 6.dp),
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
         )
     }
 }
@@ -491,13 +492,13 @@ private fun formatKm(km: Double?): String {
 private fun WizardBlock(ui: SchoolsUi, onFlow: (String) -> Unit, onToggleDoc: (String, Int, String) -> Unit, ink: Color, soft: Color, nav: Nav) {
     val content = eg.rafeeq.app.datapacks.AppContentStore.current()
     val flow = ui.wizard.flow?.let { eg.rafeeq.app.datapacks.AppContentReaders.schoolFlow(it, content) }
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         RfCard(Modifier.fillMaxWidth()) {
             SectionTitle(SchoolsCopy.FLOW_HEADING)
             androidx.compose.foundation.layout.FlowRow(
         Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-        verticalArrangement = Arrangement.spacedBy(6.dp)
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
                 SchoolsFlows.all.forEach { f -> RfChip(TransitServicesChrome.tr(f.label), f.id == flow?.id, { onFlow(f.id) }) }
             }
@@ -554,7 +555,7 @@ private fun PortalsBlock(ink: Color) {
         // row opens its portal now; the raw URL is gone, the name plus «افتح» is the row.
         portals.forEach { portal ->
             Row(
-                Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button) { uri.openUri(portal.url) }.padding(vertical = 6.dp),
+                Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button) { uri.openUri(portal.url) }.padding(vertical = 12.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(TransitServicesChrome.tr(HamzaFix.fixHamza(portal.name) ?: portal.name), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = ink, modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis)

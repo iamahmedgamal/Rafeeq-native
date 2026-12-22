@@ -42,7 +42,9 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -758,12 +760,18 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
         MutedText(WorshipChrome.tr("تقدمك الحالي: صفحة {page} من {total} ({pct}%)", mapOf("page" to page, "total" to Khatma.TOTAL_PAGES, "pct" to Khatma.progressPercent(page))) + ".")
         val todayKey = state.todayKey
         val marked = todayKey in khatmaDays
-        RfButton(
-            if (marked) WorshipChrome.tr("✓ خلّصت ورد النهاردة") else WorshipChrome.tr("علّم إني خلّصت ورد النهاردة"),
+        // Marked is a state, not a second primary action: the wash + border +
+        // selected semantics carry it (shape by function), so the button stops
+        // shouting the same primary fill before and after the portion is done.
+        eg.rafeeq.app.ui.kit.RfAction(
+            text = if (marked) WorshipChrome.tr("✓ خلّصت ورد النهاردة") else WorshipChrome.tr("علّم إني خلّصت ورد النهاردة"),
             onClick = {
                 khatmaDays = if (marked) khatmaDays - todayKey else Khatma.trim(khatmaDays + todayKey)
                 WorshipCache.saveKhatmaDays(store, khatmaDays)
-            }
+            },
+            modifier = Modifier.fillMaxWidth(),
+            family = if (marked) eg.rafeeq.app.ui.kit.RfActionFamily.Secondary else eg.rafeeq.app.ui.kit.RfActionFamily.Primary,
+            selected = marked,
         )
         val streak = Khatma.streak(khatmaDays, LocalDate.parse(todayKey))
         if (streak > 0) MutedText(if (streak == 1) WorshipChrome.tr("{n} يوم ورا بعض", mapOf("n" to streak)) else WorshipChrome.tr("{n} أيام ورا بعض", mapOf("n" to streak)))
@@ -845,7 +853,7 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
         RfCard {
             Row(
                 Modifier.fillMaxWidth().heightIn(min = FusionTokens.minTarget)
-                    .clickable { onOpenPage?.invoke(wirdResume.page) }.padding(vertical = 2.dp),
+                    .clickable(role = Role.Button) { onOpenPage?.invoke(wirdResume.page) }.padding(vertical = 2.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
@@ -871,9 +879,15 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
                 val fill = if (on) p.brand else (if (LocalIsDark.current) p.night else p.paper)
                 val tint = if (on) p.paper else onInk()
                 Column(
+                    // The unmarked fill is paper, which is the card surface itself
+                    // in the light theme (Roles.cardSurface): without the hairline
+                    // the five cells had no boundary and only the icon said where
+                    // one prayer ended. Selected is announced, not colour-only.
                     Modifier.weight(1f).heightIn(min = FusionTokens.minTarget).clip(RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.control))
                         .background(fill)
-                        .clickable {
+                        .border(1.dp, if (on) p.brand else if (LocalIsDark.current) p.nightLine else p.line, RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.control))
+                        .semantics { selected = on }
+                        .clickable(role = Role.Button) {
                             val day = (log[state.todayKey] ?: emptyMap()).toMutableMap()
                             day[key] = !on
                             log = log + (state.todayKey to day)
@@ -922,7 +936,10 @@ private fun MonthGrid(log: Map<String, Map<String, Boolean>>, todayKey: String) 
                         else -> onInk()
                     }
                     Box(
-                        Modifier.weight(1f).height(34.dp).clip(RoundedCornerShape(RafeeqRadius.small)).background(color),
+                        // An empty day is paper on the paper card: the hairline is
+                        // its only boundary (filled days already carry their fill).
+                        Modifier.weight(1f).height(34.dp).clip(RoundedCornerShape(RafeeqRadius.small)).background(color)
+                            .then(if (cell.done == 0) Modifier.border(1.dp, if (dark) p.nightLine else p.line, RoundedCornerShape(RafeeqRadius.small)) else Modifier),
                         contentAlignment = Alignment.Center
                     ) {
                         Text("${cell.day}", fontSize = RafeeqType.caption, color = textColor, textAlign = TextAlign.Center)

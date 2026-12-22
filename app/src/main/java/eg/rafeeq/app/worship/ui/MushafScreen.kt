@@ -231,9 +231,15 @@ fun MushafScreen(
         // Worship.jsx:1134-1136 - three actions on one wrapping row, the resume one primary and last.
         FlowRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
             RfChip(WorshipChrome.tr("التفسير الميسر"), selected = false, onClick = { openPage(goPage) })
-            RfChip(if (settingsOpen) WorshipChrome.tr("إخفاء الإعدادات") else WorshipChrome.tr("الإعدادات والتحميل"), selected = false, onClick = {
-                settingsOpen = !settingsOpen
-            })
+            // A toggle action, not a selection chip that never reads selected:
+            // RfAction carries the open state in fill, border and semantics.
+            eg.rafeeq.app.ui.kit.RfAction(
+                text = if (settingsOpen) WorshipChrome.tr("إخفاء الإعدادات") else WorshipChrome.tr("الإعدادات والتحميل"),
+                onClick = { settingsOpen = !settingsOpen },
+                family = eg.rafeeq.app.ui.kit.RfActionFamily.Secondary,
+                small = true,
+                selected = settingsOpen,
+            )
             RfButton(WorshipChrome.tr("كمّل من هنا"), onClick = { openPage(goPage) })
         }
         // Item 13 (2026-12-09): the source line lived inside this card; sources live only in

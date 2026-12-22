@@ -23,7 +23,9 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.font.FontWeight
@@ -40,6 +42,7 @@ import eg.rafeeq.app.lanes.KvExpenses
 import eg.rafeeq.app.nav.Nav
 import eg.rafeeq.app.ui.kit.*
 import eg.rafeeq.app.ui.theme.LocalIsDark
+import eg.rafeeq.app.ui.theme.brandText
 import eg.rafeeq.app.ui.theme.mutedText
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.RafeeqType
@@ -203,7 +206,7 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
         RfCard {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 MutedText(ExpensesChrome.tr("صرفت الشهر ده"))
-                Row(Modifier.heightIn(min = eg.rafeeq.app.ui.fusion.FusionTokens.minTarget).clickable { settings = !settings }, verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.heightIn(min = eg.rafeeq.app.ui.fusion.FusionTokens.minTarget).semantics { selected = settings }.clickable(role = Role.Button) { settings = !settings }, verticalAlignment = Alignment.CenterVertically) {
                     Icon(painterResource(R.drawable.rf_account_settings_2), contentDescription = ExpensesChrome.tr("إعدادات بداية الشهر"), modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
                     MutedText(ExpensesChrome.tr("إعدادات بداية الشهر"))
@@ -421,13 +424,22 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
                 Text(error, fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = p.danger)
             }
             Spacer(Modifier.height(8.dp))
-            val label = when {
-                saved == "edit" -> ExpensesChrome.tr("✓ اتحفظ التعديل")
-                saved == "add" -> ExpensesChrome.tr("✓ اتسجّل")
-                editingId.isNotEmpty() -> ExpensesChrome.tr("✓ احفظ التعديل")
-                else -> ExpensesChrome.tr("سجّل المصروف")
+            // The primary button stays the action. It used to morph into a
+            // «✓ اتسجّل» status that was still the submit button, so a second
+            // tap on the confirmation produced the amount error. The saved
+            // line stands on its own; the ✓ glyph goes with it.
+            if (saved.isNotEmpty()) {
+                Text(
+                    ExpensesChrome.tr(if (saved == "edit") "اتحفظ التعديل" else "اتسجّل المصروف"),
+                    fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                    fontWeight = FontWeight.SemiBold, color = p.brandText,
+                )
+                Spacer(Modifier.height(8.dp))
             }
-            RfButton(label, onClick = { submit() })
+            RfButton(
+                ExpensesChrome.tr(if (editingId.isNotEmpty()) "احفظ التعديل" else "سجّل المصروف"),
+                onClick = { submit() },
+            )
             if (editingId.isNotEmpty()) {
                 Spacer(Modifier.height(8.dp))
                 RfAction(ExpensesChrome.tr("إلغاء التعديل"), { cancelEdit() }, Modifier.fillMaxWidth(), family = RfActionFamily.Secondary)
@@ -469,7 +481,7 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
                         }
                         Text(ExpensesChrome.tr("{amount} ج.م", mapOf("amount" to "\u2066${ExpensesLog.fmtMoney(r.amount)}\u2069")), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = onInk())
                         Spacer(Modifier.width(2.dp))
-                        Box(Modifier.size(48.dp).clickable { startEdit(r) }.semantics(mergeDescendants = true) { contentDescription = ExpensesChrome.tr("عدّل المصروف") }, contentAlignment = Alignment.Center) {
+                        Box(Modifier.size(48.dp).clickable(role = Role.Button) { startEdit(r) }.semantics(mergeDescendants = true) { contentDescription = ExpensesChrome.tr("عدّل المصروف") }, contentAlignment = Alignment.Center) {
                             Icon(
                                 painterResource(R.drawable.rf_pencil),
                                 contentDescription = null,
@@ -487,7 +499,7 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
                                 iconRes = R.drawable.rf_trash_2,
                             )
                         } else Box(
-                            Modifier.size(48.dp).clickable { confirmId = r.id }
+                            Modifier.size(48.dp).clickable(role = Role.Button) { confirmId = r.id }
                                 .semantics(mergeDescendants = true) { contentDescription = ExpensesChrome.tr("حذف المصروف") },
                             contentAlignment = Alignment.Center
                         ) {

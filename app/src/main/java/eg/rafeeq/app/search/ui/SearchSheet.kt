@@ -5,7 +5,6 @@ import eg.rafeeq.app.ui.kit.RfChip
 import eg.rafeeq.app.i18n.ProductsSearchAssistantChrome
 
 import android.content.Context
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -36,9 +35,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -108,14 +109,14 @@ fun SearchSheet(context: Context, onOpen: (String) -> Unit, onClose: () -> Unit,
                 }
                 Spacer(Modifier.height(12.dp))
                 when {
-                    q.isBlank() -> Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    q.isBlank() -> Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         Text(
                             ProductsSearchAssistantChrome.tr("اكتب اسم خدمة حكومية، منتج، محطة، أتوبيس، ميكروباص، رقم طوارئ، مدرسة، أو سورة."),
                             fontSize = RafeeqType.label, color = sub
                         )
                         // A blank box with one instruction line is a wall for a first-time user:
                         // three real starting points, each a query the index actually answers.
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             listOf("بطاقة", "ميكروباص", "طوارئ", "سورة الكهف").forEach { chip ->
                                 RfChip(ProductsSearchAssistantChrome.tr(chip), selected = q == chip) { q = chip }
                             }
@@ -143,7 +144,7 @@ fun SearchSheet(context: Context, onOpen: (String) -> Unit, onClose: () -> Unit,
                             item {
                                 Text(
                                     ProductsSearchAssistantChrome.tr(group.name), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brandText,
-                                    modifier = Modifier.padding(top = 10.dp, bottom = 4.dp)
+                                    modifier = Modifier.padding(top = 12.dp, bottom = 8.dp)
                                 )
                             }
                             items(group.items) { hit -> SearchRow(hit, ink, sub, onOpen, onClose) }
@@ -152,7 +153,7 @@ fun SearchSheet(context: Context, onOpen: (String) -> Unit, onClose: () -> Unit,
                             item {
                                 Text(
                                     ProductsSearchAssistantChrome.tr("يمكن تقصد"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brandText,
-                                    modifier = Modifier.padding(top = 10.dp, bottom = 4.dp)
+                                    modifier = Modifier.padding(top = 12.dp, bottom = 8.dp)
                                 )
                             }
                             items(result.nearest) { hit -> SearchRow(hit, ink, sub, onOpen, onClose) }
@@ -168,9 +169,9 @@ fun SearchSheet(context: Context, onOpen: (String) -> Unit, onClose: () -> Unit,
 private fun SearchRow(hit: SearchItem, ink: Color, sub: Color, onOpen: (String) -> Unit, onClose: () -> Unit) {
     Column(
         Modifier.fillMaxWidth().heightIn(min = 48.dp)
-            .clickable { onClose(); onOpen(hit.target) }
-            .background(Color.Transparent, RoundedCornerShape(RafeeqRadius.control))
-            .padding(horizontal = 6.dp, vertical = 12.dp)
+            .clip(RoundedCornerShape(RafeeqRadius.control))
+            .clickable(role = Role.Button) { onClose(); onOpen(hit.target) }
+            .padding(horizontal = 8.dp, vertical = 12.dp)
     ) {
         Text(ProductsSearchAssistantChrome.tr(hit.title), fontSize = RafeeqType.label, fontWeight = FontWeight.SemiBold, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
         if (hit.subtitle.isNotEmpty()) {

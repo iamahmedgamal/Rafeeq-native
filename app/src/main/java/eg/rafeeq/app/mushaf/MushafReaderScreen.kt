@@ -991,17 +991,19 @@ fun MushafReaderScreen(
                                     selection = index..index
                                 }
                             )
+                            // Playing/selected is a wash on the row, not a ▶/◆ glyph
+                            // glued to the Quran text (it shifted the line and a
+                            // screen reader could read it as part of the ayah).
+                            .background(
+                                if (isSelected || (index == state.activeAyahIndex && state.isPlaying))
+                                    colors.accentText.copy(alpha = 0.12f)
+                                else androidx.compose.ui.graphics.Color.Transparent
+                            )
                             .padding(horizontal = 12.dp, vertical = 8.dp),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Text(
-                            text = when {
-                                index == state.activeAyahIndex && state.isPlaying -> {
-                                    "▶ ${ayah.text}"
-                                }
-                                isSelected -> "◆ ${ayah.text}"
-                                else -> ayah.text
-                            },
+                            text = ayah.text,
                             // Quran text: title size with 1.5x line height, so the
                             // Uthmani line never collides with itself.
                             modifier = Modifier.weight(1f).padding(end = 8.dp),
@@ -1122,7 +1124,7 @@ fun MushafReaderScreen(
                                 MushafSettings.BRIGHTNESS_STEP - 1,
                             modifier = Modifier.weight(1f)
                         )
-                        Text(WorshipChrome.tr("{n}٪", mapOf("n" to (brightness.toInt()))), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption))
+                        Text(ltr(WorshipChrome.tr("{n}%", mapOf("n" to (brightness.toInt())))), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption))
                     }
                 }
                 // Resume line: only when the person actually read something.
@@ -1379,9 +1381,11 @@ private fun androidx.compose.foundation.layout.RowScope.StripButton(
         enabled = enabled,
         modifier = Modifier.weight(1f).heightIn(min = FusionTokens.minTarget),
         shape = RoundedCornerShape(FusionTokens.actionRadius),
-        border = androidx.compose.foundation.BorderStroke(1.dp, tint.copy(alpha = 0.55f)),
+        // Disabled must not borrow the enabled edge: at the first/last page
+        // «السابق»/«التالي» read as pressable with the same 0.55 border.
+        border = androidx.compose.foundation.BorderStroke(1.dp, tint.copy(alpha = if (enabled) 0.55f else 0.22f)),
         contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 4.dp, vertical = 6.dp),
-        colors = ButtonDefaults.outlinedButtonColors(contentColor = tint, disabledContentColor = tint.copy(alpha = 0.6f))
+        colors = ButtonDefaults.outlinedButtonColors(contentColor = tint, disabledContentColor = tint.copy(alpha = 0.38f))
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(16.dp))
