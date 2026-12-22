@@ -43,6 +43,7 @@ import androidx.compose.ui.semantics.semantics
 import eg.rafeeq.app.R
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 data class Tab(val id: String, val label: String, @DrawableRes val icon: Int)
@@ -186,13 +187,45 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
                             )
                         }
                         Spacer(Modifier.height(4.dp))
-                        // Item 13 (Muse, 20 Dec): the bar is chrome, not content, so its labels are pinned —
-                        // but pinned flat they ignored a person who enlarged their text at all. The cap is now
-                        // 12dp at normal scale and 1.3x at most (21 Dec, Claude pass), which is where
-                        // «خلّص ورقك» and «الرئيسية» still draw whole instead of clipping.
+                        // Item 13 (Muse, 20 Dec): the bar is chrome, not content, so its labels are pinned — but
+                        // pinned flat they ignored a person who enlarged their text at all, and a flat cap at 1.3x
+                        // still cut «خلّص ورقك» at a 1.3x font scale (the bottom1 round photographed «خلص ور...»).
+                        // The label is measured now: it follows the person's scale up to 2x, shrinks only as far as
+                        // it must to stay inside its own cell, and if it still cannot fit on one line it takes a
+                        // second one. The bar's height is measured from what is composed (TabBarMetrics), so a
+                        // two-line bar moves the floating pill with it instead of under it.
                         val fontScale = LocalDensity.current.fontScale
-                        val labelSize = with(LocalDensity.current) { (12.dp * fontScale.coerceIn(1f, 1.3f)).toSp() }
-                        Text(t.label, color = tint, fontSize = labelSize, fontWeight = if (active) FontWeight.Bold else FontWeight.Medium, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                        val labelWeight = if (active) FontWeight.Bold else FontWeight.Medium
+                        BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                            val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+                            val avail = constraints.maxWidth.toFloat()
+                            val target = 12f * fontScale.coerceIn(1f, 2f)
+                            val fit = remember(t.label, avail, target, labelWeight) {
+                                var size = target
+                                var width = Float.MAX_VALUE
+                                while (size > 10f) {
+                                    width = measurer.measure(
+                                        androidx.compose.ui.text.AnnotatedString(t.label),
+                                        style = androidx.compose.ui.text.TextStyle(fontSize = size.sp, fontWeight = labelWeight),
+                                    ).size.width
+                                    if (width <= avail) break
+                                    size -= 0.5f
+                                }
+                                // 10sp is the floor: below it the label stops being a label. Past that the text
+                                // wraps to a second line and the bar grows to hold it.
+                                size to (width <= avail)
+                            }
+                            Text(
+                                t.label,
+                                color = tint,
+                                fontSize = fit.first.sp,
+                                lineHeight = (fit.first * 1.2f).sp,
+                                fontWeight = labelWeight,
+                                maxLines = if (fit.second) 1 else 2,
+                                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                                overflow = androidx.compose.ui.text.style.TextOverflow.Clip,
+                            )
+                        }
                         Spacer(Modifier.height(4.dp))
                     }
                 }
