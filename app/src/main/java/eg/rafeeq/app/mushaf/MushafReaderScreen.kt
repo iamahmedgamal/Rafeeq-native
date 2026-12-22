@@ -36,6 +36,8 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -369,7 +371,10 @@ fun MushafReaderScreen(
         color = colors.bg,
         contentColor = colors.ink
     ) {
-    Column(modifier = Modifier.fillMaxSize().background(colors.bg)) {
+    // The display cutout is inset once for the whole reader (Ahmed, 22 Dec: in full screen the punch-hole sat
+    // over the surah name). It is the camera notch, not the status bar, so it applies with the chrome hidden too.
+    Column(modifier = Modifier.fillMaxSize().background(colors.bg)
+        .windowInsetsPadding(WindowInsets.displayCutout)) {
         // Top bar: where am I. One line, no clutter. Hidden with the
         // chrome (tap the page to bring it back).
         if (effectiveChromeVisible) {
@@ -660,13 +665,11 @@ fun MushafReaderScreen(
                             contentDescription = WorshipChrome.tr("صفحة {page} من المصحف", mapOf("page" to (held.page))),
                             contentScale = ContentScale.Fit,
                             modifier = Modifier
-                                .then(
-                                    if (held.trimmed) Modifier.align(Alignment.TopCenter)
-                                        .fillMaxWidth()
-                                        .aspectRatio(held.shown.width.toFloat() / held.shown.height.toFloat())
-                                        .padding(top = 8.dp)
-                                    else Modifier.fillMaxSize()
-                                ),
+                                // Fit the whole viewport, trimmed or not (Ahmed, 22 Dec, from his video: a
+                                // trimmed page was drawn at the sheet's own ratio and top-aligned, so the
+                                // text sat in the top half over a large void). ContentScale.Fit on the
+                                // trimmed bitmap fills the area and centres it.
+                                .fillMaxSize().padding(8.dp),
                             // No drag offset here: the held page is what the reader is looking
                             // at while the next one loads, so it stays put. The slide belongs to
                             // the incoming page, which draws through the READY branch.
@@ -727,13 +730,10 @@ fun MushafReaderScreen(
                                 // through, so drawing and hit-testing agree.
                                 contentScale = ContentScale.Fit,
                                 modifier = Modifier
-                                    .then(
-                                        if (shown.trimmed) Modifier.align(Alignment.TopCenter)
-                                            .fillMaxWidth()
-                                            .aspectRatio(shown.shown.width.toFloat() / shown.shown.height.toFloat())
-                                            .padding(top = 8.dp)
-                                        else Modifier.fillMaxSize()
-                                    )
+                                    // Same rule as the held page above: the page fills the viewport and is
+                                    // centred, trimmed or not. The tap mapping below reads the drawn size,
+                                    // so it stays in step with what is on screen.
+                                    .fillMaxSize().padding(8.dp)
                                     // The page follows the finger; graphicsLayer keeps this a draw
                                     // offset, so layout (and the tap mapping below) never moves.
                                     .graphicsLayer { translationX = pageDrag.value }

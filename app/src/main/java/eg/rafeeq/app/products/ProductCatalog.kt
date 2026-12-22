@@ -524,7 +524,10 @@ object ProductLogic {
             return emptyList()
         }
 
-        return alternativesLayers(product).mapNotNull { layer ->
+        // Ahmed (22 Dec, from his video): «بدائل من نفس التصنيف» repeated under every row of a 6669-product
+        // list is noise, not help - the same three brands under every item. The category layer belongs in the
+        // detail sheet, where «بدّل منتجك» is the feature. The row keeps the inline review-record layer only.
+        return alternativesLayers(product).filter { it.label != CATEGORY_LABEL }.mapNotNull { layer ->
             val items = layer.items
                 .filter { alternative ->
                     val name = displayName(alternative.name).trim()

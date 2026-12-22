@@ -213,13 +213,12 @@ private fun ServiceDirectory(catalog: List<GovernmentService>, services: AppServ
           }
         }
         // «أقرب مكتب» is not a directory-wide action (Ahmed, 19 Dec): nearest of WHICH kind? The question only has
-        // an answer inside a service page, where the kind is the service's own. «مشاويري» and «دليل مواقع المكاتب»
-        // stay — those two really are general.
+        // an answer inside a service page, where the kind is the service's own.
+        // «مشاويري» is gone (Ahmed, 22 Dec, from his video): it pushed the «services» tab, which is the screen it
+        // sat on, so the button repeated the page under it. «دليل مواقع المكاتب» opens the offices directory and
+        // stays - it is a real destination, and it now takes the full width instead of sharing a row with a no-op.
         item {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(FusionTokens.gap)) {
-            RfButtonSecondary(TransitServicesChrome.tr("مشاويري"), onClick = { nav.push("services") }, modifier = Modifier.weight(1f).heightIn(min = FusionTokens.actionHeight))
-            RfButtonSecondary(TransitServicesChrome.tr("دليل مواقع المكاتب"), onClick = { nav.open("offices") }, modifier = Modifier.weight(1f).heightIn(min = FusionTokens.actionHeight))
-        }
+        RfButtonSecondary(TransitServicesChrome.tr("دليل مواقع المكاتب"), onClick = { nav.open("offices") }, modifier = Modifier.fillMaxWidth().heightIn(min = FusionTokens.actionHeight))
         }
         item {
         // A plain Row could not hold three chips: the third was measured against

@@ -378,34 +378,37 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
                             onManualEntry = { scanning = false; manualOpen = true },
                         )
                     }
+                    // The four chips that split the total are a wrapped row, not a scrolling one (Ahmed, 22 Dec,
+                    // from his video: «الكل 6669 · مقاطعة 1377 · مش مقاطعة 3689» - 1377 + 3689 is 5066, and the
+                    // 1603 that were missing are «باقي المنتجات», the fourth chip that sat off the right edge of
+                    // the scrolling row). Nothing was wrong with the arithmetic; the sum was just not on screen.
+                    // These four wrap, so the four numbers are always visible together and always add up.
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = RafeeqSpacing.xs),
+                        horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
+                        verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
+                    ) {
+                        RfChip(
+                            ProductsSearchAssistantChrome.tr("الكل {count}", mapOf("count" to allCount)),
+                            classification == ProductLogic.CLASS_ALL,
+                        ) { classification = ProductLogic.CLASS_ALL }
+                        RfChip(
+                            ProductsSearchAssistantChrome.tr("مقاطعة {count}", mapOf("count" to listedCount)),
+                            classification == ProductLogic.CLASS_LISTED,
+                        ) { classification = ProductLogic.CLASS_LISTED }
+                        RfChip(
+                            ProductsSearchAssistantChrome.tr("مش مقاطعة {count}", mapOf("count" to reviewedCount)),
+                            classification == ProductLogic.CLASS_REVIEWED,
+                        ) { classification = ProductLogic.CLASS_REVIEWED }
+                        RfChip(
+                            ProductsSearchAssistantChrome.tr(
+                                "باقي المنتجات {count}",
+                                mapOf("count" to remainderCount),
+                            ),
+                            classification == CLASS_UNCLASSIFIED,
+                        ) { classification = CLASS_UNCLASSIFIED }
+                    }
                     ChipScrollRow(filterListState) {
-                        item {
-                            RfChip(
-                                ProductsSearchAssistantChrome.tr("الكل {count}", mapOf("count" to allCount)),
-                                classification == ProductLogic.CLASS_ALL,
-                            ) { classification = ProductLogic.CLASS_ALL }
-                        }
-                        item {
-                            RfChip(
-                                ProductsSearchAssistantChrome.tr("مقاطعة {count}", mapOf("count" to listedCount)),
-                                classification == ProductLogic.CLASS_LISTED,
-                            ) { classification = ProductLogic.CLASS_LISTED }
-                        }
-                        item {
-                            RfChip(
-                                ProductsSearchAssistantChrome.tr("مش مقاطعة {count}", mapOf("count" to reviewedCount)),
-                                classification == ProductLogic.CLASS_REVIEWED,
-                            ) { classification = ProductLogic.CLASS_REVIEWED }
-                        }
-                        item {
-                            RfChip(
-                                ProductsSearchAssistantChrome.tr(
-                                    "باقي المنتجات {count}",
-                                    mapOf("count" to remainderCount),
-                                ),
-                                classification == CLASS_UNCLASSIFIED,
-                            ) { classification = CLASS_UNCLASSIFIED }
-                        }
                         item { ChipDivider() }
                         item {
                             RfChip(
