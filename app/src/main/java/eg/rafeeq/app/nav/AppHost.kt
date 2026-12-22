@@ -223,23 +223,24 @@ fun AppHost(
                             val depth = nav.stack.size
                             androidx.compose.runtime.SideEffect { lastDepth = depth }
                             val forward = depth >= lastDepth
+                            // spec() is @Composable, so it is called here and the lambdas below only read the result.
+                            val fadeSpec = eg.rafeeq.app.ui.kit.RafeeqMotion.spec<Float>(eg.rafeeq.app.ui.kit.RafeeqMotion.BASE)
+                            val offsetSpec = eg.rafeeq.app.ui.kit.RafeeqMotion.spec<androidx.compose.ui.unit.IntOffset>(eg.rafeeq.app.ui.kit.RafeeqMotion.BASE)
                             androidx.compose.animation.AnimatedContent(
                                 targetState = routeKey,
                                 transitionSpec = {
                                     val enterOffset = if (forward) 12 else -12
                                     val exitOffset = if (forward) -12 else 12
-                                    (androidx.compose.animation.fadeIn(
-                                        animationSpec = eg.rafeeq.app.ui.kit.RafeeqMotion.spec(eg.rafeeq.app.ui.kit.RafeeqMotion.BASE),
-                                    ) + androidx.compose.animation.slideInHorizontally(
-                                        animationSpec = eg.rafeeq.app.ui.kit.RafeeqMotion.spec(eg.rafeeq.app.ui.kit.RafeeqMotion.BASE),
-                                        initialOffsetX = { enterOffset },
-                                    )).togetherWith(
-                                        androidx.compose.animation.fadeOut(
-                                            animationSpec = eg.rafeeq.app.ui.kit.RafeeqMotion.spec(eg.rafeeq.app.ui.kit.RafeeqMotion.BASE),
-                                        ) + androidx.compose.animation.slideOutHorizontally(
-                                            animationSpec = eg.rafeeq.app.ui.kit.RafeeqMotion.spec(eg.rafeeq.app.ui.kit.RafeeqMotion.BASE),
-                                            targetOffsetX = { exitOffset },
-                                        ),
+                                    (androidx.compose.animation.fadeIn(animationSpec = fadeSpec) +
+                                        androidx.compose.animation.slideInHorizontally(
+                                            animationSpec = offsetSpec,
+                                            initialOffsetX = { enterOffset },
+                                        )).togetherWith(
+                                        androidx.compose.animation.fadeOut(animationSpec = fadeSpec) +
+                                            androidx.compose.animation.slideOutHorizontally(
+                                                animationSpec = offsetSpec,
+                                                targetOffsetX = { exitOffset },
+                                            ),
                                     )
                                 },
                                 label = "route-enter",

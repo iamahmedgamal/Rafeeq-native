@@ -99,6 +99,6 @@ private fun JMap.n(k: String) = Js.number(this[k]).let { if (it.isNaN()) 0.0 els
 @Composable private fun Stat(label: String, value: Int, color: Color, modifier: Modifier = Modifier) {
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         Text("$value", fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = color, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
-        Text(label, fontSize = RafeeqType.caption, color = pal.subtle, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+        Text(label, fontSize = RafeeqType.caption, color = LocalRafeeq.current.subtle, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
     }
 }
