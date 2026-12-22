@@ -142,7 +142,9 @@ fun LazyListScope.entitySections(entities: List<ServiceEntity>, nav: Nav) {
     if (entities.isEmpty()) return
     for ((section, list) in ServicesEntities.sections(entities)) {
         item(key = "section:$section") {
-            SectionTitle(section)
+            // 16dp beside the section title (main, 22 Dec, list item 5): the list's cards carry their own inset, so
+            // a title with none sat against the screen edge and read as cut off rather than as a heading.
+            SectionTitle(section, Modifier.padding(horizontal = 16.dp))
         }
         items(list.size, key = { i -> "entity:${list[i].id}" }) { i ->
             val entity = list[i]
