@@ -199,15 +199,21 @@ fun FirstRunPermissions(
         // pooling under them; on a short phone or at 130% type the same
         // column scrolls inside the card and the action row stays pinned.
         BoxWithConstraints(
-            Modifier.weight(1f).fillMaxWidth().widthIn(max = 480.dp).align(Alignment.CenterHorizontally)
+            // fill = false (main, 22 Dec): the card used to take the whole remaining height and centre its text
+            // inside it, so on a tall screen the first run showed a big empty card with three lines floating in
+            // the middle and ~250dp of nothing above and below. It hugs its content now and the space sits between
+            // the card and the pinned action row instead of inside the card.
+            Modifier.weight(1f, fill = false).fillMaxWidth().widthIn(max = 480.dp)
+                .align(Alignment.CenterHorizontally)
                 .background(scheme.surface, RoundedCornerShape(RafeeqRadius.card))
         ) {
-            val cardHeight = maxHeight
+            // Kept for the scroll's own use below; the card no longer sizes itself from it.
+            @Suppress("UNUSED_VARIABLE") val cardHeight = maxHeight
             // A fresh scroll per step: step 2 must not open where step 1 was left.
             val cardScroll = remember(step) { androidx.compose.foundation.ScrollState(0) }
             Column(Modifier.fillMaxSize().verticalScroll(cardScroll)) {
                 Column(
-                    Modifier.fillMaxWidth().heightIn(min = cardHeight).padding(16.dp),
+                    Modifier.fillMaxWidth().padding(16.dp),
                     verticalArrangement = Arrangement.Center
                 ) {
             if (step == 0) {
