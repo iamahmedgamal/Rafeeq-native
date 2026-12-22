@@ -30,7 +30,7 @@ private class FakeGateway(
     var queryCalls = 0
     override suspend fun connect() { connectCalls++ }
     override suspend fun queryProducts(): List<BillingProduct> { queryCalls++; return products }
-    override suspend fun launchPurchase(activity: Activity, productId: String) =
+    override suspend fun launchPurchase(activity: Activity, productId: String, obfuscatedAccountId: String?) =
         PurchaseOutcome.UserCancelled
     override suspend fun queryOwnedPurchases() = owned
     override suspend fun acknowledge(purchaseToken: String) = true

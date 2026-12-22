@@ -18,7 +18,7 @@ class FakeBillingGateway(
     val acknowledged = mutableListOf<String>()
     override suspend fun connect() {}
     override suspend fun queryProducts() = products
-    override suspend fun launchPurchase(activity: Activity, productId: String) =
+    override suspend fun launchPurchase(activity: Activity, productId: String, obfuscatedAccountId: String?) =
         PurchaseOutcome.UserCancelled
     override suspend fun queryOwnedPurchases() = owned
     override suspend fun acknowledge(purchaseToken: String): Boolean {
