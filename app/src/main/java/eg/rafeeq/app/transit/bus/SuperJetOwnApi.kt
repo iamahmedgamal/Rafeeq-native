@@ -273,7 +273,10 @@ object SuperJetOwnNormalizers {
     private fun sameTrip(a: BusTrip, b: BusTrip): Boolean {
         val da = a.departAt ?: return false
         val db = b.departAt ?: return false
-        if (da.substring(0, 16) != db.substring(0, 16)) return false
+        // take(16), not substring(0, 16) (review, 22 Dec): a board trip from Distribusion carries a shape this
+        // file does not control, and a date-only or "HH:mm" departAt would throw StringIndexOutOfBounds here -
+        // inside mergeSeats, so a whole board would crash on a trip that is merely short.
+        if (da.take(16) != db.take(16)) return false
         val ca = a.className?.let { normaliseBusPlaceName(it) }?.takeIf { it.isNotEmpty() } ?: return false
         val cb = b.className?.let { normaliseBusPlaceName(it) }?.takeIf { it.isNotEmpty() } ?: return false
         return ca == cb
