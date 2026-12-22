@@ -114,14 +114,14 @@ object TripTracker {
 
     /** Schedule-derived progress 0.0–1.0 between departure and arrival, or null. */
     fun scheduleProgress(train: Train, now: Instant): Double? {
-        val depart = runCatching { Instant.parse(train.departIso).toEpochMilli() }.getOrNull() ?: return null
-        val arrive = runCatching { Instant.parse(train.arriveIso).toEpochMilli() }.getOrNull() ?: return null
+        val depart = parseInstantOrNull(train.departIso)?.toEpochMilli() ?: return null
+        val arrive = parseInstantOrNull(train.arriveIso)?.toEpochMilli() ?: return null
         if (arrive <= depart) return null
         return ((now.toEpochMilli() - depart).toDouble() / (arrive - depart)).coerceIn(0.0, 1.0)
     }
 
     private fun etaToStop(stop: TrainStop, now: Instant): Int? {
-        val arrive = stop.arriveIso?.let { runCatching { Instant.parse(it).toEpochMilli() }.getOrNull() } ?: return null
+        val arrive = stop.arriveIso?.let { parseInstantOrNull(it)?.toEpochMilli() } ?: return null
         val min = ((arrive - now.toEpochMilli()) / 60_000).toInt()
         return min.coerceAtLeast(0)
     }
@@ -150,6 +150,23 @@ class TrackerState {
     var lastApproachingStopId: String? = null
     var lastArrivedStopId: String? = null
     var lastDelayReportedMin: Int? = null
+    /**
+     * An ENR time as an Instant, whatever shape it arrived in (review, 22 Dec). The board's times come with an
+     * offset ("+02:00"), and `Instant.parse` only reads the UTC shape; the fallbacks read the offset form and then a
+     * bare wall clock, which the timetable publishes as Cairo time. Null means the string was not a time at all.
+     */
+    internal fun parseInstantOrNull(iso: String?): java.time.Instant? {
+        val raw = iso?.trim().orEmpty()
+        if (raw.isEmpty()) return null
+        runCatching { return java.time.Instant.parse(raw) }
+        runCatching { return java.time.OffsetDateTime.parse(raw).toInstant() }
+        runCatching {
+            return java.time.LocalDateTime.parse(raw)
+                .atZone(java.time.ZoneId.of("Africa/Cairo")).toInstant()
+        }
+        return null
+    }
+
 }
 
 data class TrackerEvaluation(val position: LivePosition, val events: List<TripUpdate>)
