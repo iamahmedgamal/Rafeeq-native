@@ -1,0 +1,59 @@
+name: compile-check
+
+# The cheap gate (main, 22 Dec): four pushes in twenty commits reached the branch without compiling, and every one of
+# them cost a full build-check run that stopped at the first error. This compiles and does nothing else - no assemble,
+# no tests, no screenshots - so a red push costs a minute instead of fifteen.
+#
+# It runs on every push to a working branch, and the rule that follows it is: nothing lands on the head until this is
+# green. A red compile is fixed on a branch and pushed there, never on the head.
+on:
+  push:
+    branches:
+      - "fix/**"
+      - "build-check/**"
+      - "screens/**"
+      - "ci/**"
+  workflow_dispatch:
+
+concurrency:
+  # Same shape as build-check: queue rather than cancel, because two agents push to this repo and a cancelled run is a
+  # commit with no verdict.
+  group: compile-check-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # app/google-services.json is gitignored and written from the repo secret by the build workflow. The compiler
+      # needs it for the same reason the build does, so the same step runs here, with the same sentence when the
+      # secret is missing.
+      - name: write google-services.json from the repo secret
+        env:
+          GOOGLE_SERVICES_JSON: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          set -euo pipefail
+          if [ -z "${GOOGLE_SERVICES_JSON:-}" ]; then
+            echo "::error::GOOGLE_SERVICES_JSON secret is missing from the repo. app/google-services.json is gitignored and no longer tracked, so the compiler has no client config to check against. Add the secret."
+            exit 1
+          fi
+          printf '%s' "$GOOGLE_SERVICES_JSON" > app/google-services.json
+
+      - name: set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      # There is no wrapper in the tree, so the runner installs the distribution and `gradle` is the command.
+      - name: set up Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+
+      # Both channels, because the only difference between them is what each one offers and a compile error does not
+      # know about flavours. No --stacktrace: the message and the file:line are the whole output a person needs.
+      - name: compile both channels
+        run: gradle :app:compileWebsiteDebugKotlin :app:compilePlayDebugKotlin -PrequireGoogleServices=true --console=plain
