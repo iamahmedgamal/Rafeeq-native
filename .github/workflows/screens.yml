@@ -198,6 +198,9 @@ jobs:
             day) LIST=scripts/expected-day.txt ;;
             design) LIST=scripts/expected-design.txt ;;
             day1) LIST=scripts/expected-day1.txt ;;
+            # The svc phase (one shot of «خلص ورقك»): without this line the check fell back to the 69-name master
+            # list, so a run that captured its shot and passed its probe was still marked red (run 50992100782).
+            svc) LIST=scripts/expected-svc.txt ;;
             day2) LIST=scripts/expected-day2.txt ;;
             mushaf) LIST=scripts/expected-mushaf.txt ;;
             night) LIST=scripts/expected-night.txt ;;
