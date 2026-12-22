@@ -163,6 +163,22 @@ fun ImmersiveSystemBars(background: androidx.compose.ui.graphics.Color? = null) 
             // place that covers every version the app runs on. Restored on dispose so the rest of the app is untouched.
             val previousDecor = if (background != null) window.decorView.background else null
             if (background != null) window.decorView.setBackgroundColor(background.toArgb())
+            // The window did not cover the strip at all (22 Dec, build 472): decorFits=false AND a decor background
+            // of the page colour still left rows 0-135 of 61-mushaf at (0,0,0), so nothing inside the app could paint
+            // there. A window's default cutout mode never lets it extend into the display cutout, and the system
+            // paints that area black: 135px at this density is 45dp, the cutout/status strip. While the reader is
+            // composed the window extends into it; the previous mode comes back on dispose.
+            val windowAttrs = window.attributes
+            val previousCutoutMode = windowAttrs.layoutInDisplayCutoutMode
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                windowAttrs.layoutInDisplayCutoutMode =
+                    android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+                window.attributes = windowAttrs
+            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                windowAttrs.layoutInDisplayCutoutMode =
+                    android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+                window.attributes = windowAttrs
+            }
             hideBars()
             val focusListener = android.view.ViewTreeObserver.OnWindowFocusChangeListener { focused ->
                 if (focused) hideBars()
@@ -176,6 +192,10 @@ fun ImmersiveSystemBars(background: androidx.compose.ui.graphics.Color? = null) 
                 window.decorView.viewTreeObserver.removeOnWindowFocusChangeListener(focusListener)
                 lifecycleOwner.lifecycle.removeObserver(resumeObserver)
                 if (background != null) window.decorView.background = previousDecor
+                // The cutout mode goes back too, so every other screen keeps the window below the cutout.
+                val restoreAttrs = window.attributes
+                restoreAttrs.layoutInDisplayCutoutMode = previousCutoutMode
+                window.attributes = restoreAttrs
                 // Back to the layout every other screen expects: the window fits the system bars again.
                 androidx.core.view.WindowCompat.setDecorFitsSystemWindows(window, true)
                 if (api30) {
