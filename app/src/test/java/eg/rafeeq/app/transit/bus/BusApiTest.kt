@@ -29,9 +29,12 @@ class BusApiTest {
 
     @Test fun goBusBookUrl() {
         assertEquals(
-            "https://go-bus.com/search?departureStation=8&arrivalStation=18&lang=ar",
+            "https://go-bus.com/search?from=8&to=18&typeTrip=1",
             BusEndpoints.gobusBookUrl("8", "18"),
         )
+        // No date: the page rewrites firstDate from its own stored search on load (measured in a browser, 22 Dec),
+        // so a date in the link would be dropped - the sheet shows the date instead of promising it.
+        assertTrue(!BusEndpoints.gobusBookUrl("8", "18").contains("firstDate"))
         assertEquals("https://go-bus.com", BusEndpoints.gobusBookUrl("", "18"))
     }
 

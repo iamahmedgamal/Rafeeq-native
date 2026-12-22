@@ -128,11 +128,24 @@ object BusEndpoints {
         return "https://go-bus.com/api/getSeats?TripData_Id=$a&TripSubData_Id=$b"
     }
 
+    /**
+     * GoBus's own search page, opened on the trip's route.
+     *
+     * The parameter names are GoBus's, read from the page that consumes them: the search screen reads `from`, `to`,
+     * `firstDate`, `returnDate` and `typeTrip` from the query (verified in its own bundle, 22 Dec). The old URL used
+     * `departureStation`/`arrivalStation`, which nothing on the page reads — the whole query was ignored and the
+     * traveller landed on a generic search.
+     *
+     * The date is deliberately NOT sent: the page rewrites `firstDate` from its own stored search on load, so a date
+     * in the URL is replaced with the day of the tap. Measured twice in a real browser (23 and 24 Dec links both
+     * loaded and both rewrote the parameter). The route survives, the date does not, so the sheet shows the date and
+     * the seats for the traveller to carry over instead of promising a link that drops them.
+     */
     fun gobusBookUrl(from: String, to: String): String {
         val f = stationCodeOf(from)
         val t = stationCodeOf(to)
         if (f.isEmpty() || t.isEmpty()) return GOBUS_SITE
-        return "https://go-bus.com/search?departureStation=$f&arrivalStation=$t&lang=ar"
+        return "https://go-bus.com/search?from=$f&to=$t&typeTrip=1"
     }
 
     /** High Jet trips. `from`/`to` are stop ids; empty means "any" and the parameter is omitted (as in the JS). */

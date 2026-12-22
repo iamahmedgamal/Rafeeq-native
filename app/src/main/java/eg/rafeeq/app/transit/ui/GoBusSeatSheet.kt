@@ -154,6 +154,17 @@ fun GoBusSeatSheet(
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                     )
+                    // The date is on the sheet because the booking link cannot carry it: GoBus's search page rewrites
+                    // its own date on load, so the traveller reads the day here and carries it over (verified in a
+                    // browser, 22 Dec). Without this line the sheet would show a trip with no day on it.
+                    trip.departAt?.take(10)?.let { day ->
+                        Text(
+                            TransitServicesChrome.tr("يوم السفر: {date}", mapOf("date" to day)),
+                            fontSize = RafeeqType.caption,
+                            color = p.onCardText,
+                            maxLines = 1,
+                        )
+                    }
                     Spacer(Modifier.height(RafeeqSpacing.xs))
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         if (honest != null && map != null) {
