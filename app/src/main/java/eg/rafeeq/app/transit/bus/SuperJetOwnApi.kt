@@ -300,8 +300,12 @@ data class CachedSeatBoard(
      * Western digits per Ahmed's rule.
      */
     fun staleLabelAr(now: Instant): String? {
+        // A negative age means the clock moved backwards under us (manual change, NTP correction). The entry then
+        // looks "from the future" and the old comparison kept it LIVE for the whole offset - a count presented as
+        // current when nothing about it is known (review, 22 Dec). Unknowable age is stale, not live.
+        val ageMs = now.toEpochMilli() - fetchedAt.toEpochMilli()
         val effective = if (freshness == SeatFreshness.LIVE &&
-            now.toEpochMilli() - fetchedAt.toEpochMilli() > SuperJetSeatCache.LIVE_WINDOW_MS
+            (ageMs < 0 || ageMs > SuperJetSeatCache.LIVE_WINDOW_MS)
         ) SeatFreshness.STALE else freshness
         return when (effective) {
             SeatFreshness.LIVE -> null
