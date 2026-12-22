@@ -175,6 +175,16 @@ fun GoBusSeatSheet(
                                 color = p.brandText,
                             )
                         }
+                        // A count the operator does not publish is said, not hidden (main, 22 Dec): the number
+                        // appears only when the operator's figure matches the map, and the old code left the line
+                        // out entirely, so the sheet went silent about availability. One sentence, no invented number.
+                        else if (map != null) {
+                            Text(
+                                TransitServicesChrome.tr("الشركة مش بتنشر عدد الكراسي · الاختيار من الخريطة"),
+                                fontSize = RafeeqType.caption,
+                                color = p.mutedText,
+                            )
+                        }
                         Spacer(Modifier.width(RafeeqSpacing.sm))
                         trip.fareEgp?.let {
                             Text(
@@ -211,6 +221,11 @@ fun GoBusSeatSheet(
                                     fontSize = RafeeqType.body,
                                     fontWeight = FontWeight.Bold,
                                     color = p.brandText,
+                                )
+                                else Text(
+                                    TransitServicesChrome.tr("الشركة مش بتنشر عدد الكراسي · الاختيار من الخريطة"),
+                                    fontSize = RafeeqType.caption,
+                                    color = p.mutedText,
                                 )
                                 Text(
                                     TransitServicesChrome.tr("جو باص مابعتتش رسمة الكراسي للرحلة دي — العدد من ردها، والحجز عندها."),

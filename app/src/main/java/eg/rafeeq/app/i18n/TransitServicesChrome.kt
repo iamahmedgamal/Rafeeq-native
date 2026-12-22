@@ -2013,6 +2013,7 @@ object TransitServicesChrome {
         "جرّب مدينة أو شركة تانية." to "Try another city or operator.",
         "الملف بيتراجع — جرّب تفتح القسم تاني بعد شوية." to "The file is being reviewed — try opening the section again in a moment.",
         "بنجهّز المواقف…" to "Preparing the stands…",
+        "الشركة مش بتنشر عدد الكراسي · الاختيار من الخريطة" to "The operator does not publish the seat count · pick from the map",
     )
 
     /** Arabic source in, display text out: English only when the chosen language is English. */

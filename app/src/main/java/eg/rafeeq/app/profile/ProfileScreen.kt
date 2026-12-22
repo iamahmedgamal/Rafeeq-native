@@ -84,6 +84,11 @@ fun ProfileScreen(
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
     // The body is one lambda so both frames render exactly the same content.
     val body: @Composable ColumnScope.() -> Unit = {
+        // pf-account
+        Box(Modifier.padding(bottom = 20.dp)) {
+            if (user != null) SignedInCard(user, tierPoints, referralInvitee, referralInviter, shareMessage, shareUrl, actions, message, rewardsLive, onEdit = { onOpenSheet("edit") })
+            else SignedOutCard(actions, gBusy, signInError, message)
+        }
         // The build number sits under the account card, not at the foot of the page (main, 22 Dec): the first support
         // question is «أي نسخة؟», and the line at the bottom was never on screen without a scroll - the 82-account
         // frame of 475 did not contain it at all.
@@ -98,11 +103,6 @@ fun ProfileScreen(
             color = pfMuted(),
             style = TextStyle(textDirection = TextDirection.Ltr),
         )
-        // pf-account
-        Box(Modifier.padding(bottom = 20.dp)) {
-            if (user != null) SignedInCard(user, tierPoints, referralInvitee, referralInviter, shareMessage, shareUrl, actions, message, rewardsLive, onEdit = { onOpenSheet("edit") })
-            else SignedOutCard(actions, gBusy, signInError, message)
-        }
         // Packages entry near the top of the account, reachable without
         // scrolling to the account tools at the page end.
         PfGroup(null) {
