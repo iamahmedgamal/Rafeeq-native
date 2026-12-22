@@ -534,19 +534,37 @@ TAB_LABELS = {'الرئيسية', 'ورقك', 'مواصلات', 'صلاتك', '�
 h = int((root.get('bounds') or '[0,0][0,0]').replace('][', ',').strip('[]').split(',')[3] or 0) or 2532
 tops = [rect(n)[1] for n in root.iter('node')
         if (n.get('text') or '').strip() in TAB_LABELS and rect(n) and rect(n)[1] > h * 0.75]
-# A tab's label sits ~28dp under its icon, so "above the label" is not "above the bar": the pill could still cover
-# the icons and pass. The limit is the label's top minus that offset, so the check fails on the icon row too, and it
-# also fails if the pill drifts too high - a gap larger than the band means the bar and the pill disagree.
-ICON_TO_LABEL = 28
-if tops:
-    bar_top = min(tops) - ICON_TO_LABEL
-    if fab[3] > bar_top:
-        print(sys.argv[2] + ': FAB OVERLAPS THE TAB BAR — fab bottom ' + str(fab[3]) + ' > bar top ' + str(bar_top))
-        raise SystemExit(1)
-    if bar_top - fab[3] > 24:
-        print(sys.argv[2] + ': FAB FLOATS TOO HIGH — fab bottom ' + str(fab[3]) + ', bar top ' + str(bar_top))
-        raise SystemExit(1)
-print(sys.argv[2] + ': FAB clears the tab bar (fab bottom ' + str(fab[3]) + ', bar top ' + (str(min(tops) - ICON_TO_LABEL) if tops else '?') + ')')
+# «Above the bar» is not a number to guess: the bar's own items are in the tree, so the check is whether the pill's
+# rectangle touches ANY of them - label or icon - wherever they sit. An earlier version subtracted a guessed 28dp from
+# the label's top and called a correct layout a 29dp gap (run 51049452238's predecessor), which is why the rule is
+# overlap with the items themselves, not distance from a constant.
+# The target is 4dp above the bar, not merely "not overlapping" (main, 22 Dec). The bar is the full-width container
+# that holds the tab labels; its top edge is the number the pill's bottom edge is measured against, and the tolerance is
+# one dp because a four-dp gap that drifts to twenty is a different design.
+items, bar_top = [], None
+for n in root.iter('node'):
+    r = rect(n)
+    if not r:
+        continue
+    txt = (n.get('text') or '').strip()
+    desc = (n.get('content-desc') or '').strip()
+    if txt in TAB_LABELS or desc in TAB_LABELS:
+        items.append((txt or desc, r))
+    if (r[2] - r[0]) > 0.9 * 1170 and 0.8 * 2532 < r[1] < 0.96 * 2532:
+        bar_top = r[1] if bar_top is None else min(bar_top, r[1])
+if bar_top is None:
+    print(sys.argv[2] + ': مفيش شريط تنقل في الشجرة — الفحص مش قادر يحكم')
+    raise SystemExit(1)
+hits = [name for name, r in items if r[2] > fab[0] and r[0] < fab[2] and r[3] > fab[1] and r[1] < fab[3]]
+if hits:
+    print(sys.argv[2] + ': FAB OVERLAPS NAV ITEMS — ' + ', '.join(hits) + ' | fab ' + str(fab))
+    raise SystemExit(1)
+density = 3.0  # the run's 1170px over 390dp
+gap_dp = (bar_top - fab[3]) / density
+if abs(gap_dp - 4.0) > 1.0:
+    print(sys.argv[2] + ': FAB GAP IS ' + ('%.1f' % gap_dp) + 'dp, expected 4±1 (fab bottom ' + str(fab[3]) + ', bar top ' + str(bar_top) + ')')
+    raise SystemExit(1)
+print(sys.argv[2] + ': FAB is ' + ('%.1f' % gap_dp) + 'dp above the bar (fab bottom ' + str(fab[3]) + ', bar top ' + str(bar_top) + ')')
 PYFAB
 }
 # الضغط على أول عنصر من نوع معيّن (خانة كتابة، مثلاً) — الشرط بيبقى على النوع مش على النص.
