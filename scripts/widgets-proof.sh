@@ -2994,7 +2994,11 @@ for i in 1 2 3 4 5 6; do
   grep -qF 'مسح صوت السورة' /tmp/ui.xml && break
   sleep 25
 done
+# ٧٨ بتتصوّر من **قاع** الكارت: في ٧٧ سطر الحجم كان مقطوع عند شريط التابات وزرار الـR راكب على «مسح صوت السورة»،
+# والفرق بين «الهيكل سليم واللقطة عالية» و«فيه تداخل حقيقي» هو سكرول لآخر الشاشة.
+for i in 1 2 3 4; do adb shell input swipe 585 1900 585 1100 400 >/dev/null 2>&1; sleep 2; done
 dump
+log "78: بعد السكرول لتحت: $(texts | cut -c1-260)"
 if grep -qF 'مسح صوت السورة' /tmp/ui.xml; then
   shot 78-mushaf-audio-ready; keep 78-mushaf-audio-ready
   log "78-mushaf-audio-ready: الزر بقى «مسح صوت السورة»"
