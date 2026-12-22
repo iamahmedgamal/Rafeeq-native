@@ -177,7 +177,9 @@ object TransportPrices {
          * is judged beyond what the file already says.
          */
         fun busDayRunning(day: String): Boolean {
-            val today = todayOverride ?: cairoToday()
+            // Cairo today, computed here rather than stored (main, 22 Dec): this is a question about now, and the
+            // file's scalar can still name yesterday while the nightly read is finishing.
+            val today = cairoToday()
             val set = busSets.firstOrNull { it.date == day } ?: return false
             return day == today && set.complete != true
         }
