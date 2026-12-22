@@ -3101,12 +3101,18 @@ set_theme() {
   clear_overlays || true
 }
 open_expenses_add() {
-  navtab paper >/dev/null 2>&1 || log "voice: تاب ورقك مش اتفتح"
+  # The expenses screen opens from the home card whose content-desc is «المصروفات» (HomeScreen:321). The paper tab
+  # was a guess and it left the run on the wrong screen (51049452238 logged no «بالصوت» at all).
+  restart_home
+  clear_overlays || true
+  tapdesc '^المصروفات$' >/dev/null 2>&1 || tap "مصروفات" "المصروفات" >/dev/null 2>&1 || true
+  sleep 4; clear_overlays || true
   local i
   for i in 1 2 3; do
     dump
     grep -qF 'بالصوت' /tmp/ui.xml && return 0
-    tap "مصروفات" "المصروفات" "أضف مصروف" >/dev/null 2>&1 || true
+    log "voice: الشاشة الحالية: $(texts | cut -c1-260)"
+    tap "مصروفات" "المصروفات" "سجّل مصروف" "أضف مصروف" >/dev/null 2>&1 || true
     sleep 3; clear_overlays || true
   done
   return 1
