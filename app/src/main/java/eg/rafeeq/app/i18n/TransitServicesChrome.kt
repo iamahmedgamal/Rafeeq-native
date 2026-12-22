@@ -1269,7 +1269,7 @@ object TransitServicesChrome {
         "مش قادر أتأكد من الكرسي دلوقتي — جرّب تاني." to "Cannot confirm that seat right now - try again.",
         "الكرسي {n} اتاخد وإحنا فاتحين — الشبكة اتحدّثت، اختار غيره." to "Seat {n} was taken while this was open - the map has been refreshed, pick another.",
         "مش قادر أتأكد من الكراسي دلوقتي — جرّب تاني." to "Cannot confirm those seats right now - try again.",
-        "٦ كراسي بالكتير في المرة الواحدة." to "Six seats at most in one go.",
+        "6 كراسي بالكتير في المرة الواحدة." to "Six seats at most in one go.",
         "الكراسي: {seats} · الإجمالي {total} ج.م" to "Seats: {seats} · total {total} EGP",
         "الكراسي: {seats}" to "Seats: {seats}",
         "كمّل الحجز عند جو باص" to "Continue the booking at GoBus",

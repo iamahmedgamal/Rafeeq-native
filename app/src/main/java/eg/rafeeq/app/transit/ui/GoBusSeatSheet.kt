@@ -227,7 +227,7 @@ fun GoBusSeatSheet(
 
                     val line = when {
                         notice != null -> notice
-                        capNotice -> TransitServicesChrome.tr("٦ كراسي بالكتير في المرة الواحدة.")
+                        capNotice -> TransitServicesChrome.tr("6 كراسي بالكتير في المرة الواحدة.")
                         chosenSeats.isNotEmpty() && total != null -> TransitServicesChrome.tr(
                             "الكراسي: {seats} · الإجمالي {total} ج.م",
                             mapOf(
