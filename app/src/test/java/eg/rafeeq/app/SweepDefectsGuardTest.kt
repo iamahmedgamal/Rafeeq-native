@@ -39,9 +39,14 @@ class SweepDefectsGuardTest {
             "TransitScreen must not scroll on its own: the scaffold owns the scroll",
             transit.contains("verticalScroll(rememberScrollState())"),
         )
+        // Muse's ruling (main, 22 Dec): the trains host is mounted in a Surface at fillMaxSize now, not in a
+        // weight(1f) Box, so the guard checks the invariant - a bounded height directly above the host - instead of
+        // one spelling of it. weight(1f) inside a fillMaxSize column is still bounded, so both pass; what must never
+        // pass is the host sitting under an unbounded vertical scroll.
+        val above = transit.substring(maxOf(0, trainsAt - 400), trainsAt)
         assertTrue(
-            "trains branch must bound the LazyColumn height with weight(1f)",
-            transit.contains("Box(Modifier.weight(1f))"),
+            "trains branch must mount the host in a bounded height (fillMaxSize or weight(1f)), not an unbounded scroll",
+            above.contains("Modifier.fillMaxSize()") || above.contains("Modifier.weight(1f)"),
         )
     }
 
@@ -59,7 +64,9 @@ class SweepDefectsGuardTest {
         // The title now goes through WorshipChrome.tr, so the guard looks for the call and the word
         // on the same line instead of one exact literal.
         val scaffoldAt = worship.indexOf("ScreenScaffold(")
-        assertTrue("worship scaffold must carry its title", worship.lineSequence().firstOrNull { it.contains("ScreenScaffold(") }?.contains("العبادات") == true)
+        // Muse's ruling (main, 22 Dec): the worship screen is titled «صلاتك», not «العبادات». The guard still asks
+        // that the scaffold carries its own title rather than the lane drawing one above it - only the word moved.
+        assertTrue("worship scaffold must carry its title", worship.lineSequence().firstOrNull { it.contains("ScreenScaffold(") }?.contains("صلاتك") == true)
         // The entry is a card with a drawn dial now; the guard protects that it sits inside
         // the scaffold and opens the compass, not the widget type.
         // 18 Dec: the card now passes a modifier, so the literal call grew a parameter. The guard
