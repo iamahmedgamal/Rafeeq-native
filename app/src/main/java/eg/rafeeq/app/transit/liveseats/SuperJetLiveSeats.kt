@@ -308,7 +308,10 @@ class SuperJetLiveSeatsSource(
     private val pause: suspend (Long) -> Unit = { kotlinx.coroutines.delay(it) },
     private val paceMs: Long = PACE_MS,
     private val maxPairs: Int = SuperJetStationPairs.MAX_PAIRS,
-    private val today: () -> LocalDate = { LocalDate.now() },
+    // Cairo, not the device zone (review, 22 Dec): the engine dates every trip in CAIRO_ZONE, so a phone in a
+    // zone ahead of Cairo had "today" equal to Cairo's tomorrow between midnight and Cairo midnight - the
+    // picker offered a date the window check then rejected, and the board read as "no trips".
+    private val today: () -> LocalDate = { LocalDate.now(java.time.ZoneId.of("Africa/Cairo")) },
 ) : LiveSeatsSource {
     override val operator: String = BusOperatorIds.SUPERJET
     override val bookingUrl: String = DistribusionEndpoints.SUPERJET_BOOKING_SITE
