@@ -263,7 +263,7 @@ private fun SeatMapCanvas(map: BusSeatMap, chosen: Int?, onPick: (BusSeat) -> Un
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             // One scale for the whole map: the widest row fills the width minus the sheet's 16dp sides and one seat,
             // so a 4-column coach and a 2+1 coach both read as their own bus, and the aisle stays where it is.
-            val scale = ((maxWidth - 32.dp - SeatSize) / spanX.toFloat()).coerceAtLeast(0.30f)
+            val scale = ((maxWidth - 32.dp - SeatSize) / spanX.toFloat()).coerceAtLeast(0.30.dp)
             val height = SeatSize + scale * spanY.toFloat()
             Box(Modifier.fillMaxWidth().height(height)) {
                 map.seats.forEach { seat ->
