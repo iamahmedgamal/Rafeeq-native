@@ -6,7 +6,15 @@ import androidx.compose.ui.graphics.Color
 
 data class RafeeqPalette(val brand: Color, val brandLight: Color, val nile: Color, val paper: Color, val line: Color, val mint: Color, val mintWash: Color, val ink: Color, val night: Color, val night2: Color, val nightLine: Color, val brass: Color,
     /** Light-surface text tokens; [forDark] swaps in the dark ones. */
-    val danger: Color = Color(0xFFB91C1C), val dangerSoft: Color = Color(0xFFDC2626), val warning: Color = Color(0xFFB45309),
+    val danger: Color = Color(0xFFB91C1C), val dangerSoft: Color = Color(0xFFDC2626),
+    /**
+     * The fill under white text on a destructive button. It is the one danger colour that does not flip with the
+     * theme: [danger] and [dangerSoft] are ink (red-300 on the night so the text reads), and using either of them as
+     * a background put white on #FCA5A5 — 1.90:1, a light pink button with white type, worse than the literal it
+     * replaced. Red-600 keeps white at 4.83:1 on light and dark alike, so a filled delete confirm looks the same in
+     * every theme and the contrast test has one number to hold.
+     */
+    val dangerFill: Color = Color(0xFFDC2626), val warning: Color = Color(0xFFB45309),
     /**
      * Dark-correct neutrals (Instinct items 4–5). Every one of these has a
      * light value and a [forDark] value, so a role built on them reads on
@@ -36,6 +44,7 @@ data class RafeeqPalette(val brand: Color, val brandLight: Color, val nile: Colo
     fun forDark(): RafeeqPalette = copy(
         danger = Color(0xFFFCA5A5),   // red-300
         dangerSoft = Color(0xFFFCA5A5),
+        dangerFill = Color(0xFFDC2626),   // red-600: the fill under white, the same in every theme
         warning = Color(0xFFFCD34D),   // amber-300
         muted = Color(0xFF8FA8AC),   // brand grey, slate-400 tier
         subtle = Color(0xFFC4D6D2),   // brand grey, slate-300 tier

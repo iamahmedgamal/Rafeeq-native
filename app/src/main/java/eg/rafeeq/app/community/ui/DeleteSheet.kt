@@ -41,7 +41,7 @@ data class DeleteTarget(val postId: String, val commentId: String? = null, val t
             // A delete confirm is the one place the target may never be short (22 Dec): 10dp of padding around a
             // caption left about 38dp, and the colours were three literals rather than the palette's danger roles.
             Modifier.fillMaxWidth().heightIn(min = eg.rafeeq.app.ui.fusion.FusionTokens.actionHeight)
-                .clip(RoundedCornerShape(eg.rafeeq.app.ui.fusion.FusionTokens.actionRadius)).background(if (busy) pal.dangerSoft.copy(alpha = .6f) else pal.dangerSoft)
+                .clip(RoundedCornerShape(eg.rafeeq.app.ui.fusion.FusionTokens.actionRadius)).background(if (busy) pal.dangerFill.copy(alpha = .6f) else pal.dangerFill)
                 .clickable(enabled = !busy, onClick = onConfirm).padding(vertical = 12.dp),
             fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = Color.White, textAlign = TextAlign.Center, maxLines = 1, softWrap = false)
         Spacer(Modifier.height(8.dp))
