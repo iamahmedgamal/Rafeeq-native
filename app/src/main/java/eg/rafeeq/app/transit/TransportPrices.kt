@@ -113,6 +113,11 @@ object TransportPrices {
         val trainsTotal: Int = 0,
         /** One set per train travel date, in the index's own order; empty on an index that predates the sets. */
         val trainSets: List<TrainSet> = emptyList(),
+        /**
+         * The day the index was built for, when a caller stated one. Null in the app, where the answer is always
+         * Cairo today; a test passes a date so the day it asserts does not depend on when the suite runs.
+         */
+        val todayOverride: String? = null,
     ) {
         /**
          * The origins a panel must list for the day it is showing.
@@ -178,8 +183,9 @@ object TransportPrices {
          */
         fun busDayRunning(day: String): Boolean {
             // Cairo today, computed here rather than stored (main, 22 Dec): this is a question about now, and the
-            // file's scalar can still name yesterday while the nightly read is finishing.
-            val today = cairoToday()
+            // file's scalar can still name yesterday while the nightly read is finishing. A test that states the day
+            // passes it through the index, so the override still wins.
+            val today = todayOverride ?: cairoToday()
             val set = busSets.firstOrNull { it.date == day } ?: return false
             return day == today && set.complete != true
         }
@@ -312,6 +318,7 @@ object TransportPrices {
                 (busesObj["total"] as? Double)?.toInt() ?: 0,
                 (trainsObj["total"] as? Double)?.toInt() ?: 0,
                 trainSets,
+                todayOverride,
             )
         }
         // Legacy single-set shape: one scalar pair for both kinds and a flat origins list on each side.
