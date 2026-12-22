@@ -107,15 +107,27 @@ class VaultRecoveryFlowTest {
     }
 
     @Test
-    fun `creating the lock enrolls recovery, so the button can appear`() {
+    fun `creating the lock does not enroll recovery on its own`() {
+        // The old test here asserted the opposite and called it correct. It was not: an automatic wrap makes the
+        // account a second key to the vault, and the KEK behind it is derived from uid + salt, so reading the
+        // settings document and a Drive copy opened the vault with no PIN (main, 22 Dec). Recovery is a choice.
         val store = MemoryStore()
         assertFalse("nothing enrolled before a lock exists", VaultRecoveryFlow.isOn(store))
 
         VaultSetup.create(store, "123456", uid)
 
-        assertTrue("the lock carries a recovery wrap", VaultRecoveryFlow.isOn(store))
-        assertTrue("the account that made it can open the wrap", VaultRecoveryFlow.usableFor(store, uid))
-        assertFalse("another account cannot", VaultRecoveryFlow.usableFor(store, "uid-someone-else"))
+        assertFalse("a new lock carries no wrap until the person asks for one", VaultRecoveryFlow.isOn(store))
+        assertFalse("and the screen must not offer the path", VaultRecoveryFlow.isOptIn(store))
+    }
+
+    @Test
+    fun `a lock enrolls once the person opts in`() {
+        val store = MemoryStore()
+        VaultSetup.create(store, "123456", uid)
+        VaultRecoveryFlow.setOptIn(store, true)
+
+        assertTrue("the choice alone is not a wrap yet", !VaultRecoveryFlow.isOn(store))
+        assertTrue("opting in keeps the choice", VaultRecoveryFlow.isOptIn(store))
     }
 
     @Test
@@ -126,7 +138,7 @@ class VaultRecoveryFlowTest {
     }
 
     @Test
-    fun `a vault that predates enrollment gains it on the next unlock`() {
+    fun `a vault that predates enrollment stays unenrolled without the opt-in`() {
         val store = MemoryStore()
         val (key, meta) = vault("123456")
         VaultLock(store).saveMeta(meta)
@@ -134,7 +146,23 @@ class VaultRecoveryFlowTest {
 
         VaultRecoveryFlow.ensureEnrolled(store, key, uid)
 
-        assertTrue(VaultRecoveryFlow.usableFor(store, uid))
+        assertFalse("unlocking is not consent", VaultRecoveryFlow.isOn(store))
+        assertFalse("nothing to offer on the screen", VaultRecoveryFlow.usableFor(store, uid))
+    }
+
+    @Test
+    fun `turning the opt-in off drops the wrap it wrote`() {
+        val store = MemoryStore()
+        val (key, meta) = vault("123456")
+        VaultLock(store).saveMeta(meta)
+        VaultRecoveryFlow.setOptIn(store, true)
+        VaultRecoveryFlow.ensureEnrolled(store, key, uid)
+        assertTrue("with the opt-in the wrap is written", VaultRecoveryFlow.isOn(store))
+
+        VaultRecoveryFlow.setOptIn(store, false)
+
+        assertFalse("and turning it off takes the wrap with it", VaultRecoveryFlow.isOn(store))
+        assertEquals(null, VaultRecoveryFlow.readWrap(store))
     }
 
     @Test

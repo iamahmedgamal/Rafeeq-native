@@ -28,6 +28,17 @@ object VaultRecoveryFlow {
     /** "1" once this device has a recovery wrap. The screen uses it to know whether to offer the path at all. */
     const val KEY_ON = "rfq_vault_recovery_on"
 
+    /**
+     * "1" only after the person chose recovery themselves (main, 22 Dec, Ahmed's decision).
+     *
+     * Recovery used to switch itself on: [VaultSetup.create] wrote a wrap the moment a PIN existed and
+     * [ensureEnrolled] added one on the next unlock for every vault that predated it. That made the account a
+     * second key to every vault without anyone agreeing to it, and the KEK behind it is derived from `uid + salt`,
+     * neither of which is a secret: whoever reads the `settings` document and a Drive copy can open the vault with
+     * no PIN at all. Nothing enrolls now until this flag is set by an explicit action.
+     */
+    const val KEY_OPT_IN = "rfq_vault_recovery_opt_in"
+
     /** A PIN this short is not a lock. The screen enforces its own rule; this is the floor the flow refuses to cross. */
     const val MIN_PIN_LENGTH = 4
 
@@ -67,6 +78,7 @@ object VaultRecoveryFlow {
      */
     fun enroll(store: KeyValueStore, vaultKey: SecretKey, uid: String?) {
         if (uid.isNullOrBlank()) return
+        if (!isOptIn(store)) return
         prepare(store, vaultKey, source, uid)
     }
 
@@ -79,6 +91,7 @@ object VaultRecoveryFlow {
      */
     fun ensureEnrolled(store: KeyValueStore, vaultKey: SecretKey, uid: String?) {
         if (uid.isNullOrBlank()) return
+        if (!isOptIn(store)) return
         if (isOn(store) && usableFor(store, uid)) return
         prepare(store, vaultKey, source, uid)
     }
@@ -96,7 +109,19 @@ object VaultRecoveryFlow {
         store.remove(KEY_ON)
     }
 
-    fun isOn(store: KeyValueStore): Boolean = store.get(KEY_ON) == "1" && readWrap(store) != null
+    fun isOn(store: KeyValueStore): Boolean =
+        isOptIn(store) && store.get(KEY_ON) == "1" && readWrap(store) != null
+
+    /** Whether the person chose recovery. Only [setOptIn] sets it; nothing infers it from a stored wrap. */
+    fun isOptIn(store: KeyValueStore): Boolean = store.get(KEY_OPT_IN) == "1"
+
+    /**
+     * Records the person's choice. Turning it off also drops any wrap on this device: a wrap nothing may open is
+     * not something to leave in the settings group.
+     */
+    fun setOptIn(store: KeyValueStore, on: Boolean) {
+        if (on) store.set(KEY_OPT_IN, "1") else { store.remove(KEY_OPT_IN); clear(store) }
+    }
 
     /**
      * Whether this device's wrap belongs to [uid] — the check the screen makes before offering the path.
