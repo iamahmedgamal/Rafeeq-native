@@ -1846,6 +1846,19 @@ set_lang dark en
 products_sheet 91-sheet-en-boycotted "coca" 'Boycotted'
 products_sheet 92-sheet-en-notboycotted "spiro" 'Not boycotted'
 products_sheet 93-sheet-en-unconfirmed "nutella" 'Not on the boycott list — not confirmed'
+# Three screens in English (main, 22 Dec): the static sweep says no missing string, but nobody has LOOKED at the
+# screens in English. The language comes from the app's own setting (set_lang writes rfq_lang into the app's prefs,
+# never the device locale), and the screens are the ones that carry the Egyptian material — home, transit, products
+# — so a flipped layout or a translated proper noun shows up in the frame instead of in an argument.
+set_lang light en
+restart_home
+probe 94-home-en 'Rafeeq|Home|Prayer|Ask' 20 || true
+navtab transit >/dev/null 2>&1 || log "94-transit-en: transit tab did not open"
+sleep 8; clear_overlays || true
+probe 95-transit-en 'Transit|Train|Metro|From|To' 20 || true
+tapscroll "Products directory" "دليل المنتجات" >/dev/null 2>&1 || true
+sleep 14; clear_overlays || true
+probe 96-products-en 'Products|Boycott|Search' 20 || true
 # (f) شيت الشير — ميوز طلبت سكرين ريكورد قصير مش لقطة (١٧ ديسمبر). بنسجّل على الجهاز نفسه؛
 # لو إنكودر الإيميوليتر ما كتبش ملف، بنسيب فريمات بنفس الاسم بدل ما المكان يفضل فاضي — واللي
 # اتشاف يبقى مقروء من الأرتيفاكت مش متوهّم.
