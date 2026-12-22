@@ -3107,14 +3107,17 @@ open_expenses_add() {
   clear_overlays || true
   tapdesc '^المصروفات$' >/dev/null 2>&1 || tap "مصروفات" "المصروفات" >/dev/null 2>&1 || true
   sleep 4; clear_overlays || true
+  # «بالصوت» تحت طية شاشة المصروفات: الرن 51051784734 وصل الشاشة («مصروفاتي | صرفت الشهر ده | إعدادات بداية
+  # الشهر») وما لاقاش الزر لأنه محتاج سكرول، فبنمرّر لتحت ونبحث في كل مرة.
   local i
-  for i in 1 2 3; do
+  for i in 1 2 3 4 5; do
     dump
     grep -qF 'بالصوت' /tmp/ui.xml && return 0
-    log "voice: الشاشة الحالية: $(texts | cut -c1-260)"
-    tap "مصروفات" "المصروفات" "سجّل مصروف" "أضف مصروف" >/dev/null 2>&1 || true
-    sleep 3; clear_overlays || true
+    log "voice: الشاشة الحالية (محاولة $i): $(texts | cut -c1-220)"
+    adb shell input swipe 585 1800 585 900 350 >/dev/null 2>&1; sleep 2
   done
+  dump
+  grep -qF 'بالصوت' /tmp/ui.xml && return 0
   return 1
 }
 set_theme light
