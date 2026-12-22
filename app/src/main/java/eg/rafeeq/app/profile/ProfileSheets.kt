@@ -238,7 +238,7 @@ fun PrivacySheetBody(onClose: () -> Unit, openUrl: (String) -> Unit, siteOrigin:
                 s.paragraphs.forEach { Text(HomeProfileChrome.tr(it.replace(AccountDeletion.EMAIL, "{AccountDeletion_EMAIL}"), mapOf("AccountDeletion_EMAIL" to AccountDeletion.EMAIL)), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = c) }
             }
         }
-        Row(Modifier.clickable { openUrl(if (eg.rafeeq.app.BuildConfig.PLAY_BUILD) "$siteOrigin/privacy-play.html" else "$siteOrigin/privacy.html") }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(Modifier.heightIn(min = eg.rafeeq.app.ui.fusion.FusionTokens.minTarget).clickable { openUrl(if (eg.rafeeq.app.BuildConfig.PLAY_BUILD) "$siteOrigin/privacy-play.html" else "$siteOrigin/privacy.html") }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(HomeProfileChrome.tr("سياسة الخصوصية في المتصفح"), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = link, textDecoration = TextDecoration.Underline)
             Icon(painterResource(R.drawable.lucide_external_link), null, Modifier.size(13.dp), tint = link)
         }

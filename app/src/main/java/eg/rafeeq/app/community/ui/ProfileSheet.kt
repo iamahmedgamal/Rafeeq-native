@@ -58,7 +58,8 @@ private fun JMap.n(k: String) = Js.number(this[k]).let { if (it.isNaN()) 0.0 els
                     Text(CommunityChrome.tr(tier.label) + " · " + ltr(CommunityProfile.formatPoints(profile["points"] ?: 0.0)), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.brand, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                 }
             }
-            Text(CommunityChrome.tr("إغلاق"), Modifier.clickable(onClick = onClose).padding(4.dp), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.brand, maxLines = 1, softWrap = false)
+            // A 48dp target around a 13sp word (22 Dec): 4dp of padding left the whole control about 28dp tall.
+            Text(CommunityChrome.tr("إغلاق"), Modifier.heightIn(min = eg.rafeeq.app.ui.fusion.FusionTokens.minTarget).clickable(onClick = onClose).padding(horizontal = 12.dp, vertical = 4.dp).wrapContentHeight(Alignment.CenterVertically), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.brand, maxLines = 1, softWrap = false)
         }
         Spacer(Modifier.height(12.dp))
         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(if (dark) pal.night else pal.paper).padding(vertical = 8.dp)) {

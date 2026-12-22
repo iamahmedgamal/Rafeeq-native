@@ -112,8 +112,9 @@ fun ProLockIcon(upsellEnabled: Boolean, size: Int = 12) {
 fun ProBanner(isPro: Boolean, loading: Boolean, upsellEnabled: Boolean, onClick: () -> Unit) {
     if (!upsellEnabled || loading || isPro) return
     val dark = LocalIsDark.current; val p = LocalRafeeq.current
-    val shape = RoundedCornerShape(24.dp)
-    Row(Modifier.fillMaxWidth().background(Brush.horizontalGradient(listOf(Color.Transparent, BRASS.copy(alpha = 0.15f))), shape).clickable(onClick = onClick).padding(12.dp),
+    // 18 is the panel radius (22 Dec): 24 belongs to modals, and the banner is a card.
+    val shape = RoundedCornerShape(eg.rafeeq.app.ui.fusion.FusionTokens.panelRadius)
+    Row(Modifier.fillMaxWidth().heightIn(min = eg.rafeeq.app.ui.fusion.FusionTokens.minTarget).background(Brush.horizontalGradient(listOf(Color.Transparent, BRASS.copy(alpha = 0.15f))), shape).clickable(onClick = onClick).padding(12.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
         Icon(painterResource(R.drawable.lucide_badge_check), null, Modifier.size(22.dp), tint = BRASS)
         Column(Modifier.weight(1f)) {
