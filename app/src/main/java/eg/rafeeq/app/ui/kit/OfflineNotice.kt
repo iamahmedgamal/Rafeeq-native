@@ -61,6 +61,7 @@ object OfflineEssentials {
 fun OfflineNotice(offline: Boolean, healthFeatures: Boolean = false, startExpanded: Boolean = false) {
     if (!offline) return
     val dark = LocalIsDark.current
+    val pal = eg.rafeeq.app.ui.theme.LocalRafeeq.current
     val amberInk = if (dark) androidx.compose.ui.graphics.Color(0xFFFDE68A) else androidx.compose.ui.graphics.Color(0xFF451A03)
     val amberBg = if (dark) androidx.compose.ui.graphics.Color(0x26F59E0B) else androidx.compose.ui.graphics.Color(0xFFFEF3C7)
     val amberLine = if (dark) androidx.compose.ui.graphics.Color(0x4DF59E0B) else androidx.compose.ui.graphics.Color(0xE6FCD34D)
@@ -92,11 +93,11 @@ fun OfflineNotice(offline: Boolean, healthFeatures: Boolean = false, startExpand
                 Modifier.fillMaxWidth().background(amberBg.copy(alpha = 0.6f), RoundedCornerShape(16.dp))
                     .padding(12.dp)
             ) {
-                Text(HomeProfileChrome.tr(OfflineCopy.worksTitle), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = if (dark) androidx.compose.ui.graphics.Color(0xFFA7F3D0) else androidx.compose.ui.graphics.Color(0xFF064E3B))
+                Text(HomeProfileChrome.tr(OfflineCopy.worksTitle), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.offlineInk)
                 Spacer(Modifier.height(4.dp))
                 Chips(OfflineEssentials.worksFor(healthFeatures), strong = true, dark = dark)
                 Spacer(Modifier.height(8.dp))
-                Text(HomeProfileChrome.tr(OfflineCopy.needsTitle), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = if (dark) androidx.compose.ui.graphics.Color(0xFFFDE68A) else androidx.compose.ui.graphics.Color(0xFF78350F))
+                Text(HomeProfileChrome.tr(OfflineCopy.needsTitle), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.warningInk)
                 Spacer(Modifier.height(4.dp))
                 Chips(OfflineEssentials.needsNet, strong = false, dark = dark)
             }
@@ -107,6 +108,9 @@ fun OfflineNotice(offline: Boolean, healthFeatures: Boolean = false, startExpand
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun Chips(items: List<OfflineItem>, strong: Boolean, dark: Boolean) {
+    // The palette already carries the light and dark value of each role, so the branches below name a role instead
+    // of a colour: the two values a chip needed were the same two the palette already holds.
+    val pal = eg.rafeeq.app.ui.theme.LocalRafeeq.current
     // legacy lays these out as flex-wrap pills, not a stack of bars
     androidx.compose.foundation.layout.FlowRow(
         horizontalArrangement = Arrangement.spacedBy(6.dp),
@@ -116,14 +120,14 @@ private fun Chips(items: List<OfflineItem>, strong: Boolean, dark: Boolean) {
             Text(
                 HomeProfileChrome.tr(item.label), fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold,
                 color = when {
-                    dark && strong -> androidx.compose.ui.graphics.Color(0xFFDFE9E6)
-                    dark -> androidx.compose.ui.graphics.Color(0xFFC4D6D2)
-                    strong -> androidx.compose.ui.graphics.Color(0xFF0B1C20)
-                    else -> androidx.compose.ui.graphics.Color(0xFF40565B)
+                    dark && strong -> pal.hairlineSoft
+                    dark -> pal.subtle
+                    strong -> androidx.compose.ui.graphics.Color(0xFF0B1C20)   // exception: a chip ink no role names yet
+                    else -> pal.muted
                 },
                 modifier = Modifier.background(
                     // A pill, not a card: it keeps its own fill so it stays visible on a card and on the page alike.
-                    (if (dark) androidx.compose.ui.graphics.Color(0xFF0F292D) else androidx.compose.ui.graphics.Color.White)
+                    (if (dark) pal.surfaceMuted else androidx.compose.ui.graphics.Color.White)   // white is the card surface itself
                         .copy(alpha = if (strong) 1f else 0.7f),
                     RoundedCornerShape(50)
                 )
