@@ -98,18 +98,24 @@ fun seatsLineAr(trip: LiveTrip): String = when (trip.seatsState) {
 
 /**
  * Seat-count chip label beside the price (Muse, 2026-12-18): the count
- * itself at 10+, «آخر مقاعد» under 10, «مفيش مقاعد» at a real 0, and
- * null — chip hidden — when the source carried no count. Missing is
- * never dressed as zero.
+ * itself at 10+, «آخر مقاعد» under 10, «نفدت» at a real 0, and null —
+ * chip hidden — when the source carried no count. Missing is never
+ * dressed as zero.
+ *
+ * The zero rule reversed on 22 Dec with the live-seats rule. While a
+ * count could come from last night's file, a zero was not evidence of
+ * anything and printed nothing (a stale zero cost Ahmed a trip to the
+ * operator). Now every count in the app is read at the moment of the
+ * search, so a live zero means the seats are gone: it says «نفدت» in the
+ * rose, and only an unknown count stays silent.
  */
 fun seatsChipLabel(seats: Int?, standing: Int? = null): String? = when {
     seats == null || seats < 0 -> null
     // Zero seats with standing left is a train you can still board, and the chip says so instead of «مفيش مقاعد».
     seats == 0 && (standing ?: 0) > 0 -> TransitServicesChrome.tr("وقوف متاح · {n}", mapOf("n" to (standing ?: 0)))
-    // Zero is not a fact about now: the reading happened before the operator released seats, and 72% of the 21 Dec
-    // train rows carried zero for exactly that reason. A zero therefore prints nothing and leaves the booking button
-    // to speak (Ahmed, 22 Dec: a stale number cost him a trip to the operator's site that had no seats).
-    seats == 0 -> null
+    // A live zero is a fact about now (Ahmed, 22 Dec, after the live-only rule): the row says «نفدت» instead of
+    // hiding, because a hidden zero is indistinguishable from a row nobody could read.
+    seats == 0 -> TransitServicesChrome.tr("نفدت")
     seats < 10 -> TransitServicesChrome.tr("آخر مقاعد · {n}", mapOf("n" to seats))
     else -> TransitServicesChrome.tr("متبقي {n} مقعد", mapOf("n" to seats))
 }
@@ -120,16 +126,31 @@ fun seatsChipLabel(seats: Int?, standing: Int? = null): String? = when {
  * Four states, four colours (Muse, 20 Dec): ten or more is the neutral repeated badge, under ten is gold,
  * a real zero is the failure rose, and zero seats with standing left is the neutral badge again - a train you
  * can still board must not wear the colour that means "nothing here".
+ *
+ * The rose was unused for a day while a zero printed nothing; it is the colour «نفدت» wears now.
  */
 @Composable
 fun SeatsChip(seats: Int?, standing: Int? = null) {
     val label = seatsChipLabel(seats, standing) ?: return
     val p = LocalRafeeq.current
     val standingOnly = seats == 0 && (standing ?: 0) > 0
+    val soldOut = seats == 0 && !standingOnly
     val low = seats != null && seats in 1..9
-    val fill = if (low) p.goldSurface else p.statusBadgeFill
-    val edge = if (low) p.goldText else p.statusBadgeBorder
-    val ink = if (low) p.goldText else p.statusBadgeText
+    val fill = when {
+        soldOut -> p.failureSurface
+        low -> p.goldSurface
+        else -> p.statusBadgeFill
+    }
+    val edge = when {
+        soldOut -> p.failureBorder
+        low -> p.goldText
+        else -> p.statusBadgeBorder
+    }
+    val ink = when {
+        soldOut -> p.failureText
+        low -> p.goldText
+        else -> p.statusBadgeText
+    }
     // Muse's measurements (20 Dec): 24dp tall, 999 radius, 10dp sides, 12sp at weight 800.
     Box(
         Modifier.heightIn(min = 24.dp)

@@ -1005,9 +1005,9 @@ private fun LiveBusTripCard(trip: BusTrip, bookUrl: String, companyNameAr: Strin
                 trip.durationMin?.let { BusMuted(TransitServicesChrome.tr("المدة: {minutes} {mins}", mapOf("minutes" to (it), "mins" to TransitServicesChrome.tr(eg.rafeeq.app.i18n.ArabicCount.minutes(it))))) }
             }
             // Price with the seat chip beside it (Muse, 2026-12-18):
-            // count at 10+, «آخر مقاعد» under 10, «مفيش مقاعد» at a real 0,
-            // and no chip at all when the answer carried no count — a
-            // booked-out verdict without a count still shows «مفيش مقاعد».
+            // count at 10+, «آخر مقاعد» under 10, «نفدت» in the rose at a
+            // real 0, and no chip at all when the answer carried no count —
+            // a booked-out verdict without a count still shows «نفدت».
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
