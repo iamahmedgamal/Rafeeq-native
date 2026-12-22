@@ -116,35 +116,57 @@ fun ImmersiveSystemBars() {
     // Theme.kt hit the same trap for the bar colours and fixed it the same way (LocalHostActivity
     // is provided by MainActivity for exactly this reason).
     val host = LocalHostActivity.current
-    DisposableEffect(host, context) {
+    // The bars are hidden once on entry, and a window that loses focus gives them back for good: the tafsir sheet,
+    // a system dialog, or the app going to the background and returning all leave the status bar sitting over the
+    // page until the reader is closed and reopened. Two observers re-apply the same hide — the window's own focus
+    // (a dialog closing returns focus here) and ON_RESUME (coming back from the background). Muse's handover, 22
+    // Dec, flagged this as the first thing Ahmed would notice, and it is logic, so it is fixed without a device.
+    val lifecycleOwner = androidx.compose.ui.platform.LocalLifecycleOwner.current
+    DisposableEffect(host, context, lifecycleOwner) {
         val activity = host ?: context.findActivity()
         val window = activity?.window
         if (window == null) {
             onDispose { }
-        } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        } else {
+            val api30 = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
             // insetsController is null until the decor view is attached; the view's own controller
             // answers in that window, and on a cold first frame that is the only one available.
-            val controller = window.insetsController ?: window.decorView.windowInsetsController
-            controller?.systemBarsBehavior =
-                WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-            controller?.hide(WindowInsets.Type.statusBars() or WindowInsets.Type.navigationBars())
-            onDispose {
-                controller?.show(WindowInsets.Type.statusBars() or WindowInsets.Type.navigationBars())
+            val controller = if (api30) (window.insetsController ?: window.decorView.windowInsetsController) else null
+            @Suppress("DEPRECATION")
+            val previousUi = window.decorView.systemUiVisibility
+            fun hideBars() {
+                if (api30) {
+                    controller?.hide(WindowInsets.Type.statusBars() or WindowInsets.Type.navigationBars())
+                } else {
+                    @Suppress("DEPRECATION")
+                    window.decorView.systemUiVisibility = previousUi or
+                        View.SYSTEM_UI_FLAG_FULLSCREEN or
+                        View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or
+                        View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or
+                        View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
+                        View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION or
+                        View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+                }
             }
-        } else {
-            @Suppress("DEPRECATION")
-            val previous = window.decorView.systemUiVisibility
-            @Suppress("DEPRECATION")
-            window.decorView.systemUiVisibility = previous or
-                View.SYSTEM_UI_FLAG_FULLSCREEN or
-                View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or
-                View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or
-                View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
-                View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION or
-                View.SYSTEM_UI_FLAG_LAYOUT_STABLE
+            if (api30) controller?.systemBarsBehavior = WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            hideBars()
+            val focusListener = android.view.ViewTreeObserver.OnWindowFocusChangeListener { focused ->
+                if (focused) hideBars()
+            }
+            window.decorView.viewTreeObserver.addOnWindowFocusChangeListener(focusListener)
+            val resumeObserver = androidx.lifecycle.LifecycleEventObserver { _, event ->
+                if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) hideBars()
+            }
+            lifecycleOwner.lifecycle.addObserver(resumeObserver)
             onDispose {
-                @Suppress("DEPRECATION")
-                window.decorView.systemUiVisibility = previous
+                window.decorView.viewTreeObserver.removeOnWindowFocusChangeListener(focusListener)
+                lifecycleOwner.lifecycle.removeObserver(resumeObserver)
+                if (api30) {
+                    controller?.show(WindowInsets.Type.statusBars() or WindowInsets.Type.navigationBars())
+                } else {
+                    @Suppress("DEPRECATION")
+                    window.decorView.systemUiVisibility = previousUi
+                }
             }
         }
     }

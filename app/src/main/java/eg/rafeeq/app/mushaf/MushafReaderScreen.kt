@@ -626,9 +626,18 @@ fun MushafReaderScreen(
                         onTap = { offset ->
                             val hitIndex = ayahAt(offset, pageBitmap)
                             when {
-                                // A selection moves to the tapped ayah; a miss leaves it where it was.
+                                // A tap on an ayah moves the selection there. A tap on the empty ground is not
+                                // "move the selection nowhere": it clears the selection AND toggles the chrome, so
+                                // tap-to-toggle keeps working while a verse is highlighted. Muse's handover, 22
+                                // Dec: the selection used to swallow that tap, and the chrome only came back after
+                                // a double-tap — the first thing a person hits when they try the new tap gesture
+                                // with a verse selected.
                                 selection != null -> {
                                     if (hitIndex != null) selection = hitIndex..hitIndex
+                                    else {
+                                        selection = null
+                                        chromeVisible = !chromeVisible
+                                    }
                                 }
                                 // Playing: seek to the tapped ayah; a miss is a no-op.
                                 state.isPlaying -> {
