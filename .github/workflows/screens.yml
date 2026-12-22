@@ -31,7 +31,7 @@ on:
         # Each phase is sized to finish inside the 15-minute step cap at the rate the harness actually
         # captures (~2 shots a minute): night 18, sheets 16, mushaf 3, english 2, day split into day1/day2 at
         # 16 each. «all» is 69 shots, does not fit, and is kept only for a deliberate overrun.
-        description: "all | targeted | day1 | day2 | mushaf1 | mushaf2 | review4 | night1 | night2 | english | enlight | sheets1 | sheets2 | delta | checklist | caseflows | prices | terminals | papers | avatar | proof | proof2 | proof3 | proof4 | before1 | pstates | pstates2 | srcsheet"
+        description: "all | targeted | day1 | day2 | mushaf1 | mushaf2 | review4 | night1 | night2 | english | enlight | sheets1 | sheets2 | delta | checklist | caseflows | prices | terminals | papers | avatar | proof | proof2 | proof3 | proof4 | before1 | pstates | pstates2 | srcsheet | seat3"
         required: false
         default: "all"
       app_sha:
@@ -219,6 +219,7 @@ jobs:
             t32) LIST=scripts/expected-t32.txt ;;
             pickhub) LIST=scripts/expected-pickhub.txt ;;
             navaccount) LIST=scripts/expected-navaccount.txt ;;
+            seat3) LIST=scripts/expected-seat3.txt ;;
             srcsheet) LIST=scripts/expected-srcsheet.txt ;;
             pstates) LIST=scripts/expected-pstates.txt ;;
             pstates2) LIST=scripts/expected-pstates2.txt ;;

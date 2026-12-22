@@ -1,0 +1,3 @@
+90-seat-light
+91-seat-dark
+92-seat-amoled

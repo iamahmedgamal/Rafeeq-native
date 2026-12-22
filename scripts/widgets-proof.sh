@@ -2429,6 +2429,56 @@ shot 122-account-tab || true
 log "done"
 }
 
+
+# ============ شيت خريطة كراسي جو باص بتلات ثيمات (٢٢ ديسمبر) ============
+# main طلب الصورة من التطبيق نفسه على نفس الهاش: الشيت في الفاتح والغامق والأموليد.
+# الشيت بيتفتح من كارت رحلة جو باص، ومفيش deep link في المانيفست، فالمسار كله لمس:
+# مواصلات → البحث → كتابة اسم المحطة باللاتيني (input text مش بيكتب عربي) → نتيجة → «خريطة المقاعد».
+# كل خطوة بتطبع اللي في الشجرة، فأول ما الرن يقف اللوج بيقول عند أي تسمية وقف — مش تخمين.
+seat3_phase() {
+  local th name
+  for th in light dark amoled; do
+    case "$th" in
+      light)  name=90-seat-light ;;
+      dark)   name=91-seat-dark ;;
+      amoled) name=92-seat-amoled ;;
+    esac
+    set_lang "$th" ar
+    restart_home
+    sleep 2; clear_overlays || true
+    navtab transit >/dev/null 2>&1 || hard_fail seat3 "تاب مواصلات مش اتفتح"
+    sleep 3; clear_overlays || true
+    dump
+    log "seat3[$th]: entry tree — $(grep -o 'text="[^"]\{2,24\}"' /tmp/ui.xml | head -8 | tr '\n' ' ')"
+    # The bus side of the planner: its own chip carries the word for buses.
+    tap 'أتوبيس|باص|Bus' >/dev/null 2>&1 || log "seat3[$th]: مفيش شيب أتوبيس في الشجرة"
+    sleep 3; dump
+    # From and to, typed in Latin: the field takes ASCII only.
+    tap 'من|From' >/dev/null 2>&1 || true
+    type_text Cairo 3 >/dev/null 2>&1 || true
+    sleep 2; dump
+    tapfirst '^Cairo' 700 >/dev/null 2>&1 || log "seat3[$th]: اقتراح القاهرة مش موجود"
+    sleep 2
+    tap 'إلى|To' >/dev/null 2>&1 || true
+    type_text Alexandria 3 >/dev/null 2>&1 || true
+    sleep 2; dump
+    tapfirst '^Alexandria' 700 >/dev/null 2>&1 || log "seat3[$th]: اقتراح الإسكندرية مش موجود"
+    sleep 2
+    tap 'دوّر|ابحث|Search' >/dev/null 2>&1 || log "seat3[$th]: زرار البحث مش موجود"
+    sleep 6; dump
+    # A GoBus card, then its seat sheet.
+    tapfirst '^جو باص' 900 >/dev/null 2>&1 || tapfirst 'جو باص' 900 >/dev/null 2>&1 || log "seat3[$th]: كارت جو باص مش موجود"
+    sleep 3; dump
+    tap 'خريطة المقاعد|Seat map' >/dev/null 2>&1 || log "seat3[$th]: زرار خريطة المقاعد مش موجود"
+    sleep 5; dump
+    texts > "$OUT/$name-tree.txt" 2>/dev/null || true
+    log "seat3[$th]: sheet markers — legend=$(grep -c 'متاح\|محجوز' /tmp/ui.xml || true) handoff=$(grep -c 'احجز أونلاين' /tmp/ui.xml || true)"
+    probe "$name" 'متاح|محجوز|خريطة المقاعد|احجز أونلاين' 20 || true
+    log "seat3[$th]: done"
+  done
+  log "done"
+}
+
 # ============ منتقي محطة الهَب: بيطبّق الاختيار ولا لأ؟ (٢٠ ديسمبر) ============
 # لفة الذاكرة على الهَب جرّبت ٧ مرات والحقل فضل «اختار محطة». المنتقي اللي d1b أثبته هو
 # StationPickerRow في تاب القطارات — ده منتقي تاني خالص (BusPlacePickerRow)، وإثبات واحد مش
@@ -2885,6 +2935,7 @@ case "${PHASE:-all}" in
   x36) x36_phase ;;
   pickhub) pickhub_phase ;;
   navaccount) navaccount_phase ;;
+  seat3) seat3_phase ;;
   srcsheet) srcsheet_phase ;;
   pstates) pstates_phase ;;
   pstates2) pstates2_phase ;;
