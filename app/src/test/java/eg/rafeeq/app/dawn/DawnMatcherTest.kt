@@ -37,12 +37,27 @@ class DawnMatcherTest {
     }
 
     @Test
-    fun oneGoodFrameIsNotEnoughAndThreeInARowAre() {
+    fun oneGoodFrameIsNotEnoughAndAStreakThatHoldsIs() {
         val verification = DawnVerification(listOf(refA), startedAtMs = 0L)
         val frame = DawnTestScenes.rotate(placeA, 4f)
+        // Three frames a tenth of a second apart is not proof of anything (22 Dec review, P2): the streak has to
+        // hold for CONSECUTIVE_HOLD_MS of real time as well.
         assertEquals(DawnOutcome.UNCLEAR, verification.onFrame(frame, 100L))
         assertEquals(DawnOutcome.UNCLEAR, verification.onFrame(frame, 200L))
-        assertEquals(DawnOutcome.MATCH, verification.onFrame(frame, 300L))
+        assertEquals(DawnOutcome.UNCLEAR, verification.onFrame(frame, 300L))
+        // Same frame, now held past the window.
+        assertEquals(DawnOutcome.MATCH, verification.onFrame(frame, 100L + DawnThresholds.CONSECUTIVE_HOLD_MS))
+    }
+
+    @Test
+    fun aLuckyFrameInTheMiddleOfABadStreakDoesNotCount() {
+        val verification = DawnVerification(listOf(refA), startedAtMs = 0L)
+        val good = DawnTestScenes.rotate(placeA, 4f)
+        assertEquals(DawnOutcome.NO_MATCH, verification.onFrame(placeB, 0L))
+        assertEquals(DawnOutcome.UNCLEAR, verification.onFrame(good, 100L))
+        assertEquals(DawnOutcome.NO_MATCH, verification.onFrame(placeB, 200L))
+        // The streak restarted: one good frame after a NO_MATCH is not two.
+        assertEquals(DawnOutcome.UNCLEAR, verification.onFrame(good, 300L))
     }
 
     @Test
@@ -101,14 +116,36 @@ class DawnMatcherTest {
     // ---------------------------------------------------------------- fail open
 
     @Test
-    fun tooManyUnusableFramesOpenTheAlarm() {
+    fun unusableFramesAreMeasuredInTimeNotInFrames() {
+        // A lens covered for two seconds used to be enough: 40 frames at 30 fps is 1.3 s, and the attempt ended
+        // without ever seeing the room (22 Dec review, P1). Now the window is a duration.
         val verification = DawnVerification(listOf(refA), startedAtMs = 0L)
         val flat = DawnTestScenes.flatWall()
-        var last = DawnOutcome.UNCLEAR
-        for (i in 0 until DawnThresholds.UNUSABLE_FRAMES_BEFORE_GIVING_UP) {
-            last = verification.onFrame(flat, i * 50L)
+        var t = 0L
+        while (t < 2_000L) {
+            assertEquals("still asking at ${t}ms", DawnOutcome.UNCLEAR, verification.onFrame(flat, t))
+            t += 33L // 30 fps
         }
-        assertEquals(DawnOutcome.EMERGENCY, last)
+        // And it does end: past the window the attempt is over, not asking forever.
+        assertEquals(
+            DawnOutcome.EMERGENCY,
+            verification.onFrame(flat, DawnThresholds.UNUSABLE_MS_BEFORE_GIVING_UP),
+        )
+    }
+
+    @Test
+    fun anUncoveredLensResetsTheUnusableClock() {
+        val verification = DawnVerification(listOf(refA), startedAtMs = 0L)
+        val flat = DawnTestScenes.flatWall()
+        val good = DawnTestScenes.rotate(placeA, 4f)
+        assertEquals(DawnOutcome.UNCLEAR, verification.onFrame(flat, 0L))
+        assertEquals(DawnOutcome.UNCLEAR, verification.onFrame(flat, 3_000L))
+        // The person uncovers the lens and the good frame resets the clock.
+        assertEquals(DawnOutcome.UNCLEAR, verification.onFrame(good, 4_000L))
+        assertEquals(
+            DawnOutcome.UNCLEAR,
+            verification.onFrame(flat, 4_100L),
+        )
     }
 
     @Test
@@ -121,10 +158,44 @@ class DawnMatcherTest {
     }
 
     @Test
-    fun aMissingCameraOrAPersonAskingForHelpOpensTheAlarm() {
+    fun aMissingCameraOrAPersonAskingForHelpEndsTheAttemptWithoutProvingAnything() {
         val verification = DawnVerification(listOf(refA), startedAtMs = 0L)
         assertEquals(DawnOutcome.EMERGENCY, verification.cameraUnavailable())
         assertEquals(DawnOutcome.EMERGENCY, verification.userAskedForHelp())
+        // The P0 of the 22 Dec review: none of these may be read as "the person got up".
+        assertTrue(!verification.cameraUnavailable().provesDawn)
+        assertTrue(!verification.userAskedForHelp().provesDawn)
+    }
+
+    @Test
+    fun onlyMatchProvesTheDawn() {
+        // The property the proof screen has to read. Every way of not matching - including every way of the
+        // check failing - is "not verified", never a granted proof.
+        assertTrue(DawnOutcome.MATCH.provesDawn)
+        for (other in listOf(DawnOutcome.NO_MATCH, DawnOutcome.UNCLEAR, DawnOutcome.EMERGENCY)) {
+            assertTrue("$other must not prove the dawn", !other.provesDawn)
+        }
+    }
+
+    @Test
+    fun aRetryStartsFromZero() {
+        // The screen's «جرّب تاني» reuses the same instance. It used to inherit the first attempt's deadline, streak
+        // and unusable clock (22 Dec review, P1), so a retry after the deadline ended immediately.
+        val verification = DawnVerification(listOf(refA), startedAtMs = 0L)
+        val good = DawnTestScenes.rotate(placeA, 4f)
+        assertEquals(DawnOutcome.UNCLEAR, verification.onFrame(good, 100L))
+        assertEquals(DawnOutcome.UNCLEAR, verification.onFrame(good, 200L))
+        assertEquals(DawnOutcome.EMERGENCY, verification.onFrame(good, DawnThresholds.GIVE_UP_AFTER_MS))
+
+        val base = DawnThresholds.GIVE_UP_AFTER_MS
+        verification.restart(base)
+        assertEquals("a fresh attempt counts its frames again", 0, verification.framesSeen)
+        assertEquals(DawnOutcome.UNCLEAR, verification.onFrame(good, base + 100L))
+        assertEquals(DawnOutcome.UNCLEAR, verification.onFrame(good, base + 600L))
+        assertEquals(
+            DawnOutcome.MATCH,
+            verification.onFrame(good, base + 100L + DawnThresholds.CONSECUTIVE_HOLD_MS),
+        )
     }
 
     // ---------------------------------------------------------------- calibration guard

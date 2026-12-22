@@ -7,10 +7,12 @@ import android.graphics.ImageFormat
 import android.os.SystemClock
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.camera.core.Camera
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.ImageProxy
 import androidx.camera.core.Preview
+import androidx.camera.core.UseCase
 import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
 import androidx.compose.foundation.layout.Box
@@ -22,6 +24,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -57,7 +60,7 @@ import kotlinx.coroutines.delay
  * permission refused, a frame that cannot be read, an exception, a timeout, a camera that opens
  * and never delivers a frame — ends in [DawnOutcome.EMERGENCY]. Nothing here may leave a person
  * standing in front of a ringing phone. The matcher already fails open on its side
- * ([DawnThresholds.GIVE_UP_AFTER_MS], [DawnThresholds.UNUSABLE_FRAMES_BEFORE_GIVING_UP]); this
+ * ([DawnThresholds.GIVE_UP_AFTER_MS], [DawnThresholds.UNUSABLE_MS_BEFORE_GIVING_UP]); this
  * file's job is to make sure no failure in front of it can hide a frame from it forever.
  *
  * Live camera only. There is no gallery import and no file path in this file, on purpose: a
@@ -79,6 +82,12 @@ import kotlinx.coroutines.delay
  */
 object DawnYuv {
 
+    /**
+     * [maxSide] shrinks while decoding. Building the full frame first and resizing afterwards cost a 640x480
+     * camera frame 1.2 MB of Ints before 90% of it was thrown away - on the launch path of a ringing alarm, on a
+     * phone that may be anything. The sampler below reads the source at the position each output pixel needs, so
+     * the big array never exists. [maxSide] 0 means "the whole frame", which is what the tests use.
+     */
     fun toArgb(
         y: ByteArray,
         u: ByteArray,
@@ -89,6 +98,7 @@ object DawnYuv {
         yPixelStride: Int,
         uvRowStride: Int,
         uvPixelStride: Int,
+        maxSide: Int = 0,
     ): DawnImage {
         require(width > 0 && height > 0) { "frame is ${width}x$height" }
         require(yRowStride >= 1 && uvRowStride >= 1) { "row stride $yRowStride/$uvRowStride" }
@@ -112,20 +122,28 @@ object DawnYuv {
         val uLast = u.size - 1
         val vLast = v.size - 1
 
-        val out = IntArray(width * height)
-        for (row in 0 until height) {
-            val yBase = row * yRowStride
-            val cBase = (row / 2) * uvRowStride
-            val outBase = row * width
-            for (col in 0 until width) {
-                val luma = y[yBase + col * yPixelStride].toInt() and 0xFF
-                val c = cBase + (col / 2) * uvPixelStride
+        val longest = maxOf(width, height)
+        val scale = if (maxSide in 1 until longest) maxSide.toFloat() / longest else 1f
+        val outW = if (scale == 1f) width else maxOf(1, (width * scale).toInt())
+        val outH = if (scale == 1f) height else maxOf(1, (height * scale).toInt())
+        val out = IntArray(outW * outH)
+        for (row in 0 until outH) {
+            // Exactly the integer sampling DawnImage.resized uses, so the frame the matcher sees is the frame it
+            // saw before the shrink moved into the decode - no pixel drifts by a sub-pixel choice.
+            val sy = if (scale == 1f) row else (row * height / outH).coerceIn(0, height - 1)
+            val yBase = sy * yRowStride
+            val cBase = (sy / 2) * uvRowStride
+            val outBase = row * outW
+            for (col in 0 until outW) {
+                val sx = if (scale == 1f) col else (col * width / outW).coerceIn(0, width - 1)
+                val luma = y[yBase + sx * yPixelStride].toInt() and 0xFF
+                val c = cBase + (sx / 2) * uvPixelStride
                 val cb = (u[if (c < uLast) c else uLast].toInt() and 0xFF) - 128
                 val cr = (v[if (c < vLast) c else vLast].toInt() and 0xFF) - 128
                 out[outBase + col] = rgb(luma, cb, cr)
             }
         }
-        return DawnImage(width, height, out)
+        return DawnImage(outW, outH, out)
     }
 
     /** The inverse of the camera's own encoder, in integers: 1.164 / 1.596 / 0.813 / 0.391 / 2.018, x256. */
@@ -207,7 +225,7 @@ object DawnFrames {
         uvPixelStride: Int,
         rotationDegrees: Int,
     ): DawnImage {
-        val argb = DawnYuv.toArgb(
+        val small = DawnYuv.toArgb(
             y = y,
             u = u,
             v = v,
@@ -217,8 +235,8 @@ object DawnFrames {
             yPixelStride = yPixelStride,
             uvRowStride = uvRowStride,
             uvPixelStride = uvPixelStride,
+            maxSide = DawnDescriptor.WORK_SIDE,
         )
-        val small = DawnImage.resized(argb, DawnDescriptor.WORK_SIDE)
         return DawnRotation.rotate(small, rotationDegrees)
     }
 
@@ -345,14 +363,20 @@ fun DawnCameraPreview(
     // Final answers are delivered once. Everything else (UNCLEAR, NO_MATCH) is the screen's to
     // render as often as it likes.
     val settled = remember { AtomicBoolean(false) }
+    // A provider future that lands after the screen is gone used to keep running: it bound a camera, turned the
+    // torch on and reported an outcome into a composition that no longer exists (P1, 22 Dec review).
+    val disposed = remember { AtomicBoolean(false) }
 
     fun report(outcome: DawnOutcome) {
+        if (disposed.get()) return
         val final = outcome == DawnOutcome.MATCH || outcome == DawnOutcome.EMERGENCY
         if (final && !settled.compareAndSet(false, true)) return
         latestOutcome(outcome)
     }
 
-    var granted by remember { mutableStateOf(DawnCamera.permissionGranted(context)) }
+    // Kept across a configuration change: re-asking for a permission the person already granted flashed the system
+    // dialog on every rotation.
+    var granted by rememberSaveable { mutableStateOf(DawnCamera.permissionGranted(context)) }
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { allowed ->
         granted = allowed
         if (!allowed) report(DawnOutcome.EMERGENCY)
@@ -371,6 +395,10 @@ fun DawnCameraPreview(
 
     val executor = remember { Executors.newSingleThreadExecutor() }
     val provider = remember { AtomicReference<ProcessCameraProvider?>(null) }
+    // Only the two use cases this surface bound. `unbindAll()` used to kill every camera in the process, which is
+    // the barcode screen's camera when the two overlap in a transition (P1, 22 Dec review).
+    val bound = remember { AtomicReference<List<UseCase>>(emptyList()) }
+    val camera = remember { AtomicReference<Camera?>(null) }
     val mainExecutor = remember(context) { ContextCompat.getMainExecutor(context) }
     val analyzer = remember(verification, mainExecutor) {
         DawnCameraAnalyzer(
@@ -381,10 +409,18 @@ fun DawnCameraPreview(
 
     DisposableEffect(Unit) {
         onDispose {
+            disposed.set(true)
             analyzer.stop()
-            runCatching { provider.get()?.unbindAll() }
+            runCatching { provider.get()?.unbind(*bound.get().toTypedArray()) }
+            camera.set(null)
             executor.shutdown()
         }
+    }
+
+    // The torch follows the parameter, not just the factory: the screen can turn the light off after the first
+    // frame, and a factory-only read left it on (P2, 22 Dec review).
+    LaunchedEffect(torch) {
+        runCatching { camera.get()?.cameraControl?.enableTorch(torch) }
     }
 
     if (granted) {
@@ -417,17 +453,24 @@ fun DawnCameraPreview(
                         .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
                         .build()
                     analysis.setAnalyzer(executor, analyzer)
+                    if (disposed.get()) {
+                        // The surface went away while the provider was starting: bind nothing.
+                        return@addListener
+                    }
                     runCatching {
-                        cameraProvider.unbindAll()
-                        val camera = cameraProvider.bindToLifecycle(
+                        // This surface's own two use cases only, never the whole process's cameras.
+                        cameraProvider.unbind(*bound.get().toTypedArray())
+                        val boundCamera = cameraProvider.bindToLifecycle(
                             lifecycleOwner,
                             CameraSelector.DEFAULT_BACK_CAMERA,
                             preview,
                             analysis,
                         )
+                        bound.set(listOf(preview, analysis))
+                        camera.set(boundCamera)
                         // No flash on the device, or a torch another app holds: the frame still
                         // comes through, so this failure is not worth the alarm.
-                        if (torch) runCatching { camera.cameraControl.enableTorch(true) }
+                        runCatching { boundCamera.cameraControl.enableTorch(torch) }
                     }.onFailure { fail() }
                 }, mainExecutor)
                 previewView
