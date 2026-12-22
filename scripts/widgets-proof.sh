@@ -2913,6 +2913,9 @@ case "${PHASE:-all}" in
   prices) prices_phase ;;
   terminals) terminals_phase ;;
   papers) papers_phase ;;
+  # التلاوة المسموعة (mp3quran v4، 21 Dec): المرحلة معرّفة ومسمّاة في الوركفلو والأسماء،
+  # وكانت ناقصة من الموزّع — فكان الرن بيوقع على المراحل الافتراضية ومياخدش 76/77/78.
+  mushafaudio) mushafaudio_phase ;;
   proof) proof_phase ;;
   proof2) proof2_phase ;;
   proof3) proof3_phase ;;
