@@ -140,7 +140,11 @@ class TransportPricesTest {
         // app on 21 December while the web stayed on 20, the same person seeing two different days in two places.
         // With more than one complete day in the bundle the expected day is worked out by that rule, not hardcoded:
         // a literal 20/12 would go red by itself the next morning and say nothing about the app.
-        val today = java.time.LocalDate.now().toString()
+        // Cairo, not the JVM default (main, 22 Dec): these three pins compared the app's Cairo day against
+        // `LocalDate.now()`, which is UTC on the CI runner, so between 22:00 and 24:00 UTC (00:00-02:00 in Cairo)
+        // they disagreed with the app by one day and went red on their own - the picker was right, the test's
+        // clock was in another zone. Every date here is the day the user lives in.
+        val today = java.time.LocalDate.now(java.time.ZoneId.of("Africa/Cairo")).toString()
         val defaultDay = index.busSets.firstOrNull { it.date == today }
             ?: index.busSets.filter { it.complete == true }.maxByOrNull { it.travelDate }!!
         assertEquals(defaultDay.travelDate, index.travelDate)
@@ -232,8 +236,8 @@ class TransportPricesTest {
         // prints one line about it. The app has to reach the same state from the same fields - a new field in the
         // index would be a second source of truth. Today's own set that is not marked complete is running;
         // yesterday's is not, a day marked complete is not, and a day the file does not carry is not.
-        val today = java.time.LocalDate.now().toString()
-        val yesterday = java.time.LocalDate.now().minusDays(1).toString()
+        val today = java.time.LocalDate.now(java.time.ZoneId.of("Africa/Cairo")).toString()
+        val yesterday = java.time.LocalDate.now(java.time.ZoneId.of("Africa/Cairo")).minusDays(1).toString()
         val json = """
         {"meta":{"sets":{"buses":{"travelDate":"$today","fetchedAt":"$today"},
                          "trains":{"travelDate":"$yesterday","fetchedAt":"$yesterday"}},
@@ -396,7 +400,7 @@ class TransportPricesTest {
         // while the published `dateScope` promises «the default is today when the index holds today». The panel's own
         // date now follows today; `datesFor` must not, because the price batch names its chunk files from it and a
         // flat list naming 22's files cannot be looked up as 21's.
-        val today = java.time.LocalDate.now().toString()
+        val today = java.time.LocalDate.now(java.time.ZoneId.of("Africa/Cairo")).toString()
         val todays = index.trainSets.firstOrNull { it.date == today && it.complete == true }
         if (todays != null) {
             assertEquals(today, index.panelDatesFor("train").travelDate)
