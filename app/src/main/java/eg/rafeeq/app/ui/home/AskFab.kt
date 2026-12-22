@@ -123,7 +123,14 @@ object AskFabRule {
  * «اسأل رفيق». Bottom clearance reserves offset+48+gap = 164.
  */
 @Composable
-fun AskFab(scrollPx: Int, onClick: () -> Unit = {}, forceVisible: Boolean? = null, scrollable: Boolean = true) {
+fun AskFab(
+    scrollPx: Int,
+    onClick: () -> Unit = {},
+    forceVisible: Boolean? = null,
+    scrollable: Boolean = true,
+    /** Where the caller puts it. The shell places it in the band; nothing inside moves it there any more. */
+    modifier: Modifier = Modifier,
+) {
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
     val density = LocalDensity.current
@@ -154,22 +161,13 @@ fun AskFab(scrollPx: Int, onClick: () -> Unit = {}, forceVisible: Boolean? = nul
     val shown = forceVisible ?: visible
     val t by animateFloatAsState(if (shown) 0f else 1f, eg.rafeeq.app.ui.kit.RafeeqMotion.spec<Float>(eg.rafeeq.app.ui.kit.RafeeqMotion.BASE), label = "askfab")
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-        // Nav inset counted once here (tab bar counts its own); offset math
-        // and the gap over the tab bar live in EdgeClearance, unit-tested.
+        // Where the pill sits is the caller's business now (22 Dec). It used to be moved into the band from
+        // inside home's content with `offset(y = FAB_BAND_DP)` — and the shell paints that band after the content,
+        // so the pill was drawn underneath it: the tree had it at [978,2016][1122,2160] and the frame showed the
+        // band's colour (473). The shell hands in the padding instead, and nothing here can push it under a surface
+        // drawn later. The nav inset is still counted once, by the tab bar.
         Box(
-            Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.navigationBars)
-                // The pill stands IN the band the shell reserves above the tab bar, not above it. Its offset is
-                // measured from the CONTENT's bottom edge, and the content now ends 62dp above the tab bar, so
-                // padding alone can never reach the band: it is padded 10dp off the content and then dropped by the
-                // band's own height, which lands the 48dp touch target inside the 62dp band with 7dp clear at each
-                // end. Padding without the offset is what still left it over the «مصروفات» card in 471
-                // (60-home, f580017f); the offset is the part that actually moves it.
-                .padding(
-                    bottom = (eg.rafeeq.app.ui.EdgeClearance.FAB_BOTTOM_OFFSET_DP -
-                        eg.rafeeq.app.ui.EdgeClearance.FAB_BAND_DP).dp,
-                    end = 16.dp,
-                )
-                .offset(y = eg.rafeeq.app.ui.EdgeClearance.FAB_BAND_DP.dp),
+            Modifier.fillMaxSize().then(modifier).windowInsetsPadding(WindowInsets.navigationBars),
             contentAlignment = Alignment.BottomEnd,
         ) {
             // 48dp touch target; the 44dp visual circle is centred in it.

@@ -182,7 +182,13 @@ fun AppHost(
                 askEnabled = remote.isEnabled("ask", health),
                 tutorialOpen = tutorialOpen,
             )
-            Column(Modifier.padding(pad).fillMaxSize()) {
+            // The pill is drawn here, in the shell, and not inside home's content (22 Dec). Home composed it and
+            // pushed it into the band with `offset(y = FAB_BAND_DP)`; the band below is drawn AFTER the content, so
+            // the pill was painted over by it — the tree had it at [978,2016][1122,2160] and the frame showed the
+            // band's colour. Nothing inside the content can be drawn above a sibling of the content, so the pill is
+            // a sibling: same numbers, same bounds, one place that draws it and nothing drawing over it.
+            Box(Modifier.padding(pad).fillMaxSize()) {
+            Column(Modifier.fillMaxSize()) {
                 Box(Modifier.weight(1f).fillMaxWidth().nestedScroll(askScrollConnection).background(MaterialTheme.colorScheme.background)) {
                     // Calm tab transition: a short fade, no slide, no bounce.
                     // Keyed by tab only, so moving inside a section (routes,
@@ -212,6 +218,18 @@ fun AppHost(
                 // so it can never read as a strip of another material under the content: it is the top of the
                 // bar, not a gap above it. Same colour, no new token, nothing invented.
                 if (askPillHere) Spacer(Modifier.fillMaxWidth().height(fabBandDp).background(eg.rafeeq.app.ui.home.tabBarSurface()))
+            }
+            // Home publishes whether the pill belongs on screen and where its content has scrolled to; the shell
+            // only draws it. The 4dp sits the 48dp touch target inside the 62dp band, above the tab bar.
+            if (askPillHere && cur.tab == "home" && eg.rafeeq.app.ui.home.AskPill.shown) {
+                eg.rafeeq.app.ui.home.AskFab(
+                    scrollPx = eg.rafeeq.app.ui.home.AskPill.scrollPx.toInt(),
+                    onClick = { eg.rafeeq.app.ui.home.AskPill.request() },
+                    forceVisible = eg.rafeeq.app.ui.home.AskPill.forceVisible,
+                    scrollable = eg.rafeeq.app.ui.home.AskPill.scrollable,
+                    modifier = Modifier.padding(end = 16.dp, bottom = 4.dp),
+                )
+            }
             }
             // Bounded to the Scaffold content padding: the guide overlay stops
             // above the tab bar, so the tabs stay visible and tappable while it

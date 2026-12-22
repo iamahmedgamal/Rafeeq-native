@@ -1091,7 +1091,11 @@ fi
 # هي حاسبة المونوريل، مش على رقم ممكن ما يكونش موجود أصلًا (main، 20 Dec).
 # The sheet carries the LRT stations, not the word «المونوريل» (run 51007556171: عدلي منصور | العبور | المستقبل |
 # الشروق | نيو هليوبوليس | بدر | الروبيكي | حدائق العاصمة). Same screen, same shot, a string that is on it.
-probe 45-lrt-route 'حدائق العاصمة|الروبيكي|الشروق|المونوريل' 12 'مواصلات|Transit' || true
+# The tab condition was the thing failing, not the text: the route screen carries the stations (run 51016177188
+# logged «عدلي منصور | العبور | المستقبل | الشروق | …» in the very dump it called empty) while the selected-tab check
+# could not find a selected tab on a full-screen route view — probe() reports both as «مفيش في الشجرة». The station
+# list is the condition; the tab check is dropped here.
+probe 45-lrt-route 'حدائق العاصمة|الروبيكي|الشروق|المونوريل' 12 || true
 
 # آخر الشاشة: المساحة السفلية في ScreenScaffold (164dp = 84+48+32) المفروض تخلي الملحوظة تطلع
 # كاملة فوق زر «اسأل رفيق» لما نوصل لآخر السكرول، والزر نفسه بيختفي مع النزول (AskFabRule).

@@ -198,6 +198,10 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
     else ExpensesLog.expensesWidgetData(KvExpenses(services.store), now)["expToday"]?.removePrefix("النهارده ")
     // Delay reading and parsing bundled directories until the assistant is requested.
     var askOpen by remember { mutableStateOf(false) }
+    // The pill is drawn by the shell, so its tap arrives here rather than calling a lambda: same sheet, same state.
+    LaunchedEffect(eg.rafeeq.app.ui.home.AskPill.tap) {
+        if (eg.rafeeq.app.ui.home.AskPill.tap != 0L) askOpen = true
+    }
     var cachedGuide by remember(ctx) { mutableStateOf<eg.rafeeq.app.assistant.AssistantData?>(null) }
     LaunchedEffect(askOpen, ctx) {
         if (askOpen && cachedGuide == null) {

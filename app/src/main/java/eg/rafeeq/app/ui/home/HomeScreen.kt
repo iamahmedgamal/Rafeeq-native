@@ -238,11 +238,19 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
             }
         }
     }
-    // FAB hides while reordering so it never covers a tile or «تم».
-    // scrollable: a home that fits the viewport shows the R at once, in
-    // the 96dp clearance void under the last row; a scrolling home starts
-    // with it hidden so the reorder hint is read uncovered.
-    if ("ask" !in disabledTabs && !edit) AskFab(scroll.value, onClick = onAsk, forceVisible = askFabForceVisible, scrollable = scroll.maxValue > 0)
+    // The pill is drawn by the shell now (22 Dec): inside this content it was drawn UNDER the band the shell
+    // paints, so its pixels were the band's colour while its accessibility bounds were exactly right (473).
+    // Home still owns the decision — ask enabled, not reordering, how far it has scrolled, whether it scrolls at
+    // all — so it publishes that, and the shell draws from it.
+    val askPillHere = "ask" !in disabledTabs && !edit
+    SideEffect {
+        AskPill.scrollPx = scroll.value.toFloat()
+        AskPill.scrollable = scroll.maxValue > 0
+        AskPill.forceVisible = askFabForceVisible
+        AskPill.shown = askPillHere
+    }
+    // Leaving home takes the pill with it: the shell must not keep drawing a button for a screen that is gone.
+    DisposableEffect(Unit) { onDispose { AskPill.shown = false } }
     }
 }
 
