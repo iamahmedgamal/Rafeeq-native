@@ -36,6 +36,9 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.navigationBars
@@ -389,10 +392,14 @@ fun MushafReaderScreen(
         color = colors.bg,
         contentColor = colors.ink
     ) {
-    // The display cutout is inset once for the whole reader (Ahmed, 22 Dec: in full screen the punch-hole sat
-    // over the surah name). It is the camera notch, not the status bar, so it applies with the chrome hidden too.
+    // The top inset is the UNION of the status bar and the cutout, applied once at the root (main, 22 Dec).
+    // Summing them was the bug: with the bars hidden statusBars is zero so nothing showed, but the moment a person
+    // pulls the bars down to read the clock - an ordinary thing to do mid-page - both became non-zero and the header
+    // dropped by their sum, about 24-30dp, and the page jumped. union takes the larger edge, never the total.
     Column(modifier = Modifier.fillMaxSize().background(colors.bg)
-        .windowInsetsPadding(WindowInsets.displayCutout)) {
+        .windowInsetsPadding(
+            WindowInsets.statusBars.union(WindowInsets.displayCutout).only(WindowInsetsSides.Top),
+        )) {
         // Top bar: where am I. One line, no clutter. Hidden with the
         // chrome (tap the page to bring it back).
         if (effectiveChromeVisible) {
@@ -402,7 +409,8 @@ fun MushafReaderScreen(
                     // The page image's own cartouche (سورة · صفحة · جزء) sits under this bar, and
                     // the two texts collided. An opaque bar separates them (2026-12-15).
                     .background(colors.bg)
-                    .statusBarsPadding()
+                    // No statusBarsPadding here: the root already carries the union, and applying it twice is the
+                    // sum this change removes.
                     .padding(horizontal = 12.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
