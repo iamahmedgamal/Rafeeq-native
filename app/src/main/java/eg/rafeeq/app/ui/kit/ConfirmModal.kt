@@ -29,7 +29,7 @@ import eg.rafeeq.app.ui.theme.RafeeqRadius
 /** Port of components/ui/ConfirmModal.jsx. The panel is separate so screenshot tests can render it (Paparazzi does not draw dialogs). */
 @Composable
 fun ConfirmPanel(title: String, message: String, onConfirm: () -> Unit, onCancel: () -> Unit, modifier: Modifier = Modifier,
-    confirmText: String = UiKitChrome.tr("تأكيد"), cancelText: String = "إلغاء", danger: Boolean = false, error: String = "",
+    confirmText: String = UiKitChrome.tr("تأكيد"), cancelText: String = UiKitChrome.tr("إلغاء"), danger: Boolean = false, error: String = "",
     /** A question that belongs to this confirm and has to be answered before it, such as what happens to a
      *  folder in the person's own Drive. Rendered between the message and the buttons. */
     extra: (@Composable () -> Unit)? = null,
