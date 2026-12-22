@@ -133,10 +133,13 @@ class SyncEngineFixesTest {
 
     // 2 --------------------------------------------------------------------------------------------------------
     @Test
-    fun `the first sync of a document uploads the device in hand, not the account`() = runBlocking {
+    fun `the first sync of a document gives an unstamped key to the account`() = runBlocking {
         val store = Store()
         store.set(LIMIT, "mine")
-        // No meta at all: an install-over-update, where the local data predates sync and has no timestamp.
+        // No meta at all: a new phone or an install-over-update. Neither side has a stamp for this key, and "now"
+        // made this device win every key the app itself wrote before the first sync (onboarding choices, toggles, a
+        // chosen city) and upload it over the account's value - REGRESSION 3 of the 22 Dec review. Without a stamp
+        // the account keeps what it has; the test below proves the key the user actually edited still wins.
         val backend = FakeBackend(
             stored = SyncEnvelope(updatedAt = 8_000L, payload = keysPayload(LIMIT to "theirs")),
             metaStamps = mapOf(SyncDocs.EXPENSES to 8_000L),
@@ -144,8 +147,24 @@ class SyncEngineFixesTest {
 
         engine(store, backend).syncNow()
 
-        assertEquals("mine", store.get(LIMIT))
-        assertEquals("the device in hand wins the first sync", "mine", keysOf(backend.stored?.payload)[LIMIT])
+        assertEquals("the account keeps the key it has", "theirs", store.get(LIMIT))
+    }
+
+    @Test
+    fun `a stamped key this phone edited still wins the first sync`() = runBlocking {
+        val store = Store()
+        store.set(LIMIT, "mine")
+        // The user edited this key here: it carries its own stamp, newer than the account's copy. Losing it would be
+        // the opposite failure - the account overwriting what the person actually typed.
+        SyncMeta.update(store, SyncDocs.EXPENSES) { it.copy(keyTimes = mapOf(LIMIT to 9_000L)) }
+        val backend = FakeBackend(
+            stored = SyncEnvelope(updatedAt = 8_000L, payload = keysPayload(LIMIT to "theirs")),
+            metaStamps = mapOf(SyncDocs.EXPENSES to 8_000L),
+        )
+
+        engine(store, backend).syncNow()
+
+        assertEquals("the edit made on this phone is the one that survives", "mine", store.get(LIMIT))
     }
 
     // 3 --------------------------------------------------------------------------------------------------------
