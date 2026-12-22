@@ -712,16 +712,8 @@ fun ValueChip(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
             )
         }
         Column(
-            // Bottom clearance, counted once: Scaffold already hands this
-            // content the tab bar's height (which includes the navigation-bar
-            // inset the tab bar pads for), so no navigationBarsPadding here —
-            // that counted the bar twice. What remains is the Ask FAB floating
-            // above the tab bar: EdgeClearance's formula with the tab-bar
-            // height Scaffold already applied leaves 102dp inside the scroll,
-            // so the last row can always scroll clear of the FAB. The IME
-            // inset is this column's own (forms: expenses/community): it
-            // shrinks the viewport above the keyboard instead of padding
-            // inside the scroll.
+            // AppHost owns the space for the assistant and tab bar. Do not subtract another
+            // viewport band here; the IME alone shrinks the content when a form opens its keyboard.
             // weight(1f), not fillMaxSize(): inside the outer Column a
             // fillMaxSize child is measured at the FULL column height and
             // then placed below the header, so its bottom (and the bottom
@@ -737,19 +729,9 @@ fun ValueChip(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
                     // A top inset, because there was none: the first card started flush under the header row and
                     // the 28sp total in «مصروفاتي» read as clipped from above (Ahmed's video, frame 70, 19 Dec).
                     top = RafeeqSpacing.xs,
-                    // A full-height list (bottomClearance = false) carries the
-                    // clearance inside its own contentPadding instead, so its
-                    // viewport reaches the tab bar: with the padding out here
-                    // the list ended 102dp early, a card cut mid-line above a
-                    // blank band that swallows the scroll gesture (sweep
-                    // 02-vault, services still not scrolling).
-                    // At least the unified 96dp inside the scroll, so the
-                    // last row can always scroll clear of the FAB even if
-                    // the EdgeClearance formula ever shrinks.
-                    // 0 when the caller carries the clearance itself (a full-height list does), 96dp otherwise -
-                    // which is what this branch always meant to say (review, 22 Dec): both arms read 0, so every
-                    // screen that left the default lost its bottom clearance and its last card sat under the FAB.
-                    bottom = if (bottomClearance) 0.dp else 96.dp,
+                    // Retain the parameter for existing call sites; no per-screen assistant clearance
+                    // is needed now that the shell reserves it independently of the scrolling owner.
+                    bottom = 0.dp,
                 ),
             verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md), content = content
         )
