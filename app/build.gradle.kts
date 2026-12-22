@@ -11,7 +11,7 @@ plugins { id("com.android.application"); id("org.jetbrains.kotlin.android"); id(
 // The Play build is playVersionCode + 1 and must stay ahead of the site build, or someone who updated from the
 // store runs older code than someone who updated from the site — and neither of them can tell. 453 left Play at
 // 454 while the site was at 459 (main, 19 Dec).
-val playVersionCode = 469
+val playVersionCode = 470
 
 val googleServicesFile = file("google-services.json")
 val webClientId: String = if (googleServicesFile.exists()) {
@@ -98,7 +98,9 @@ android {
       // 469 (22 Dec): the mushaf handover items that are logic — the bars re-hide after a dialog and after a
       // return from the background, and a tap on the empty ground clears the verse selection and toggles the
       // chrome. Site 469, Play flavour one ahead (playVersionCode 469 -> 470).
-      versionCode = 469
+      // 470 (22 Dec): the Mushaf reader owns the whole window — the shell drops its status-bar padding while the
+      // reader is open, so the page no longer starts below a 50dp pure-black strip. Site 470, Play 471.
+      versionCode = 470
       buildConfigField("boolean", "PLAY_BUILD", "false")
     }
     create("play") {

@@ -131,7 +131,14 @@ fun AppHost(
     // content as its bottom padding, and the Ask FAB — an overlay sibling,
     // not content — offsets itself from the same bar. Nobody counts a bar
     // twice.
-    Column(Modifier.fillMaxSize().statusBarsPadding()) {
+    // The reader host owns the flag; the shell reads it once, here, for both the top inset and the tab bar.
+    val mushafReaderOpen = eg.rafeeq.app.mushaf.MushafReaderVisibility.open
+    // The Mushaf reader is the one screen that owns the whole window: it hides the system bars and pads itself for
+    // the display cutout. With the shell's status-bar padding still applied, the reader started below a 50dp strip
+    // that nothing painted — pure black over a #091D20 page (measured on the emulator, 22 Dec: rows 0-150 of
+    // 61-mushaf were (0,0,0) while the page was (9,29,32)). The padding is dropped only while the reader is open;
+    // every other screen keeps the single top insets owner it has always had.
+    Column(Modifier.fillMaxSize().then(if (mushafReaderOpen) Modifier else Modifier.statusBarsPadding())) {
     eg.rafeeq.app.core.CrashBanner()
     eg.rafeeq.app.ui.kit.OfflineNoticeHost(services.connectivity, services.flags.healthFeatures)
     // The dashboard can mark a build as no longer supported; that wall sits above every tab, in the shell, so no
@@ -146,7 +153,6 @@ fun AppHost(
         // while it is open the bottom tab bar and the Ask-Rafeeq pill hide
         // (both covered the page and its slider in Ahmed's video). The
         // reader host owns the flag; every other screen is untouched.
-        val mushafReaderOpen = eg.rafeeq.app.mushaf.MushafReaderVisibility.open
         Scaffold(containerColor = MaterialTheme.colorScheme.background, bottomBar = {
             if (!mushafReaderOpen) RafeeqTabBar(legacyTabs(disabledIds), selected = if (cur.tab in NavState.TABS) cur.tab else nav.stack.firstOrNull { it.tab in NavState.TABS && it.tab != "home" }?.tab ?: "home", onSelect = { nav.open(it) })
         }) { pad ->
