@@ -106,7 +106,10 @@ fun seatsChipLabel(seats: Int?, standing: Int? = null): String? = when {
     seats == null || seats < 0 -> null
     // Zero seats with standing left is a train you can still board, and the chip says so instead of «مفيش مقاعد».
     seats == 0 && (standing ?: 0) > 0 -> TransitServicesChrome.tr("وقوف متاح · {n}", mapOf("n" to (standing ?: 0)))
-    seats == 0 -> TransitServicesChrome.tr("مفيش مقاعد")
+    // Zero is not a fact about now: the reading happened before the operator released seats, and 72% of the 21 Dec
+    // train rows carried zero for exactly that reason. A zero therefore prints nothing and leaves the booking button
+    // to speak (Ahmed, 22 Dec: a stale number cost him a trip to the operator's site that had no seats).
+    seats == 0 -> null
     seats < 10 -> TransitServicesChrome.tr("آخر مقاعد · {n}", mapOf("n" to seats))
     else -> TransitServicesChrome.tr("متبقي {n} مقعد", mapOf("n" to seats))
 }
@@ -123,7 +126,7 @@ fun SeatsChip(seats: Int?, standing: Int? = null) {
     val label = seatsChipLabel(seats, standing) ?: return
     val p = LocalRafeeq.current
     val standingOnly = seats == 0 && (standing ?: 0) > 0
-    val soldOut = seats == 0 && !standingOnly
+    val soldOut = false // zero never reaches here now; kept so the colour roles below stay exhaustive
     val low = seats != null && seats in 1..9
     val fill = when { soldOut -> p.failureSurface; low -> p.goldSurface; else -> p.statusBadgeFill }
     val edge = when { soldOut -> p.failureBorder; low -> p.goldText; else -> p.statusBadgeBorder }

@@ -236,14 +236,28 @@ private fun TransportPriceRow(mode: String, r: JMap) {
                 }
             }
             val priceLabel = RoutePrice.routePriceLabel(r)
-            // Seat chip beside the price; hidden when the row carries no
-            // seatsAvailable (null), «آخر مقاعد» under 10, «مفيش مقاعد» at 0.
+            // Seat chip beside the price; hidden when the row carries no seatsAvailable (null) or a zero - a zero is
+            // a reading taken before seats were released, not a fact about now (Ahmed, 22 Dec). Under ten it says
+            // «آخر مقاعد», and the date it was read sits on the next line.
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 if (priceLabel.isNotEmpty()) Amber(priceLabel, Modifier.weight(1f, fill = false))
                 SeatsChip(TransportPrices.seatsAvailable(r))
+            }
+            // The seat count is a reading, not a live feed: the date it was read sits under the row's own numbers,
+            // in the open, not behind a button (Ahmed, 22 Dec).
+            val seats = TransportPrices.seatsAvailable(r)
+            if (seats != null && seats > 0) {
+                val readOn = (r["priceFetchedAt"] as? String)?.take(10).orEmpty()
+                if (readOn.isNotEmpty()) {
+                    Text(
+                        TransitServicesChrome.tr("المقاعد من قراية {d}", mapOf("d" to readOn)),
+                        fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                        color = mutedColor(),
+                    )
+                }
             }
         }
     }

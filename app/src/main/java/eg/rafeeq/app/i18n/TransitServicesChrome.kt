@@ -15,6 +15,7 @@ package eg.rafeeq.app.i18n
  */
 object TransitServicesChrome {
     val en: Map<String, String> = mapOf(
+        "المقاعد من قراية {d}" to "Seats read on {d}",
         "مدة تقديرية: {minutes} دقيقة" to "Estimated time: {minutes} min",
         "مفيش مسار متاح بين المحطتين في الخريطة المحفوظة." to "No route between the two stations in the saved map.",
         "من مكان لمكان — قطارات وأتوبيسات" to "Place to place — trains and buses",
