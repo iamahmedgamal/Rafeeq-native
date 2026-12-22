@@ -271,11 +271,14 @@ object SuperJetStationPairs {
     fun resolveCity(cities: List<SuperJetCity>, token: String): SuperJetCity? =
         cityById(cities, token) ?: cityByName(cities, token)
 
-    fun pairs(
+    /**
+     * Every station pair of the city pair, in the diagonal order the cap reads, before the cap — so a sweep can
+     * say whether the cap left part of the route unasked (review, 22 Dec: the board used to look whole).
+     */
+    fun allPairs(
         cities: List<SuperJetCity>,
         fromToken: String,
         toToken: String,
-        maxPairs: Int = MAX_PAIRS,
     ): List<Pair<SuperJetStation, SuperJetStation>> {
         val from = resolveCity(cities, fromToken) ?: return emptyList()
         val to = resolveCity(cities, toToken) ?: return emptyList()
@@ -289,8 +292,14 @@ object SuperJetStationPairs {
         // sum of the two indices spreads the calls across BOTH lists before the cap bites.
         return froms.flatMap { a -> tos.map { b -> a to b } }
             .sortedBy { (a, b) -> froms.indexOf(a) + tos.indexOf(b) }
-            .take(maxPairs)
     }
+
+    fun pairs(
+        cities: List<SuperJetCity>,
+        fromToken: String,
+        toToken: String,
+        maxPairs: Int = MAX_PAIRS,
+    ): List<Pair<SuperJetStation, SuperJetStation>> = allPairs(cities, fromToken, toToken).take(maxPairs)
 }
 
 /**
@@ -325,11 +334,14 @@ class SuperJetLiveSeatsSource(
         if (fromId.isBlank() || toId.isBlank()) return null
         if (!SuperJetWindow.withinWindow(date, today())) return emptyList()
         val catalog = cities() ?: return null
-        val pairs = SuperJetStationPairs.pairs(catalog, fromId, toId, maxPairs)
+        val everyPair = SuperJetStationPairs.allPairs(catalog, fromId, toId)
+        val pairs = everyPair.take(maxPairs)
         if (pairs.isEmpty()) return null
+        // What the cap left out, and what the sweep could not get answered, is the board's own «partial» fact.
+        val unasked = everyPair.size > pairs.size
 
         val rows = ArrayList<SuperJetTrip>()
-        var answered = false
+        var answered = 0
         for ((index, pair) in pairs.withIndex()) {
             if (index > 0 && paceMs > 0) pause(paceMs)
             val payload = try {
@@ -344,7 +356,7 @@ class SuperJetLiveSeatsSource(
                 null
             }
             if (payload == null) continue
-            answered = true
+            answered += 1
             rows += SuperJetLiveNormalizers.parseRows(
                 payload = payload,
                 date = date.toString(),
@@ -354,9 +366,12 @@ class SuperJetLiveSeatsSource(
                 toStation = pair.second,
             )
         }
-        if (!answered) return null
+        if (answered == 0) return null
         val merged = SuperJetLiveNormalizers.mergeBoarding(rows)
-        return SuperJetLiveNormalizers.toLiveTrips(merged, fromCityName(), toCityName())
+        val trips = SuperJetLiveNormalizers.toLiveTrips(merged, fromCityName(), toCityName())
+        // Unasked pairs or failed ones: the rows are real, the board is not whole, and it says so.
+        val incomplete = unasked || answered < pairs.size
+        return if (incomplete) trips.map { it.copy(partial = true) } else trips
     }
 
     companion object {

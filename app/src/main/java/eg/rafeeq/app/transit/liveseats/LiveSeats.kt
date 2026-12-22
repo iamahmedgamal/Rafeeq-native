@@ -43,6 +43,14 @@ data class LiveTrip(
     /** Standing places the source still offers. 0 seats with standing left is NOT a sold-out train. */
     val standingLeft: Int? = null,
     val bookingUrl: String? = null,
+    /**
+     * True when this row came out of a sweep that could not cover the whole route (review, 22 Dec): a station
+     * pair the source never asked because the pair cap bit, or a pair that failed while the rest answered. The
+     * row itself is real — what it is not is whole, and a board that is not whole must not read as whole
+     * (Ahmed: the data is complete, or it does not look complete). The engine keeps the flag with the trips it
+     * caches, so an aged partial board stays partial.
+     */
+    val partial: Boolean = false,
 ) {
     val seatsState: SeatsState
         get() = when {
@@ -64,6 +72,12 @@ data class LiveSeatsResult(
     /** How long this read may call itself live; the engine passes the source's own window. */
     val liveWindowMs: Long = LiveSeatsEngine.LIVE_WINDOW_MS,
 ) {
+    /**
+     * True when any row on this board came from an incomplete sweep (see [LiveTrip.partial]): the board shows
+     * that it is part of the route, not all of it.
+     */
+    val partial: Boolean get() = trips.any { it.partial }
+
     /**
      * Freshness at display time, not fetch time: a board fetched live and
      * left open past its live window is stale, however it was labelled

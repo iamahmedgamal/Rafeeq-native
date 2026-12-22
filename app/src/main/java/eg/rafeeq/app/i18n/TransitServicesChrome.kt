@@ -278,6 +278,7 @@ object TransitServicesChrome {
         "راجع المحطة: الرقم أو الاتجاه" to "Check the station: number or direction",
         "الدرجة: راجع المحطة" to "Class: check the station",
         "راجع المحطة — المقاعد تتأكد وقت الحجز" to "Check the station - seats are confirmed at booking",
+        "مش كل المحطات اتسألت — يمكن فيه رحلات ناقصة." to "Not every station was asked - some trips may be missing.",
         "راجع المحطة — القطار ده مش في رد الحجز الرسمي للخط والتاريخ ده، وده مش معناه إن التذاكر نفدت." to "Check the station — this train is not in the official booking answer for this line and date, and that does not mean tickets are sold out.",
         "راجع المحطة — المحطة دي مش من المحطات المربوطة بالحجز الرسمي، فمش بنقدر نسأل عن مقاعد القطار ده." to "Check the station — this station is not one of the stations linked to official booking, so we cannot ask about this train’s seats.",
         "راجع الحجز — {reason} مفيش رقم بنعرضه." to "Check the booking — {reason}. There is no number to show.",

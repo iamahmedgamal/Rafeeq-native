@@ -248,6 +248,17 @@ fun LiveSeatsBoardCard(
         verticalArrangement = Arrangement.spacedBy(FusionTokens.gap),
     ) {
         MutedText(titleAr, size = 14)
+        // A board that could not cover the whole route says so above its rows (review, 22 Dec): the rows are real,
+        // the board is not whole, and a board that reads as whole when it is not is the lie Ahmed ruled out.
+        if (result.partial) {
+            Text(
+                TransitServicesChrome.tr("مش كل المحطات اتسألت — يمكن فيه رحلات ناقصة."),
+                fontSize = RafeeqType.caption,
+                lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                fontWeight = FontWeight.Bold,
+                color = p.goldText,
+            )
+        }
         if (effective == LiveFreshness.STALE) {
             result.staleLabelAr(shownNow)?.let { label ->
                 Text(label, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = p.goldText)
