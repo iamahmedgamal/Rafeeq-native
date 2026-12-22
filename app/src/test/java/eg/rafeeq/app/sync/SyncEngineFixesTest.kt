@@ -378,6 +378,37 @@ class SyncEngineFixesTest {
         assertFalse("the document is no longer flagged as stuck", SyncMeta.load(store)[SyncDocs.EXPENSES]?.tooLarge ?: false)
     }
 
+    // 9b - the same branch, with an edit on this phone the account does not have (review, 22 Dec) ---------------
+    @Test
+    fun `a document too large to upload keeps the edit this phone made`() = runBlocking {
+        val store = Store()
+        // Over the limit, but a key/value payload: the merge path applies to it.
+        val big = "y".repeat(SyncDocs.MAX_PAYLOAD_CHARS + 10)
+        store.set(LIMIT, big)
+        SyncMeta.update(store, SyncDocs.EXPENSES) {
+            it.copy(
+                lastDownloadedAt = 1_000L,
+                firstSyncDone = true,
+                // The edit the user made on this phone, newer than the account's copy.
+                keyTimes = mapOf(LIMIT to 9_000L),
+            )
+        }
+        val backend = FakeBackend(
+            stored = SyncEnvelope(
+                updatedAt = 5_000L,
+                payload = keysPayload(LIMIT to "small", CATEGORIES to "[]"),
+            ),
+            metaStamps = mapOf(SyncDocs.EXPENSES to 5_000L),
+        )
+
+        val report = engine(store, backend).syncNow()
+
+        assertEquals(SyncAction.DOWNLOADED, report.outcomes[SyncDocs.EXPENSES])
+        assertEquals("the edit made on this phone survives the download", big, store.get(LIMIT))
+        assertEquals("and the account's other key still arrives", "[]", store.get(CATEGORIES))
+        assertEquals("nothing is uploaded from the over-limit branch", 0, backend.writes)
+    }
+
     private companion object {
         const val LIMIT = "rfq_monthly_budget_limit"
         const val CATEGORIES = "rfq_budget_categories"

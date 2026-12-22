@@ -88,6 +88,25 @@ object VaultSync {
 
     private fun clearJournal(store: KeyValueStore) = store.remove(JOURNAL_KEY)
 
+    const val JOURNAL_BAD_KEY = JOURNAL_KEY + "_bad"
+
+    /**
+     * Whether a journal that [recoverInterruptedRestore] refused can never be rolled back, as opposed to failing for
+     * a reason that might clear (the documents file was busy, a write threw).
+     *
+     * The shape checks here are exactly the ones recovery makes: a journal that is not an object, has no docs array,
+     * carries a row that is not an object, or carries a meta the reader cannot parse is permanently unreadable. Such
+     * a journal used to block every cloud restore for the life of the install, because nothing cleared it (review,
+     * 22 Dec). It is moved aside to [JOURNAL_BAD_KEY] instead of deleted, so the old bytes are still there to look at.
+     */
+    fun journalIsPermanentlyUnreadable(raw: String?): Boolean {
+        if (raw == null) return false
+        val root = Json.asObject(Json.parse(raw)) ?: return true
+        val rows = Json.asArray(root["docs"]) ?: return true
+        if (rows.mapNotNull { Json.asObject(it) }.size != rows.size) return true
+        return root["meta"] != null && VaultMeta.from(root["meta"]) == null
+    }
+
     /**
      * Puts back the vault a killed restore was replacing, and answers whether it did. Runs before anything reads
      * the documents on the vault screen, and at the start of [applyPayload] so a second attempt starts from the
@@ -170,8 +189,18 @@ object VaultSync {
         // the one that existed, not the half-written remains of the last attempt. If that undo FAILS the original
         // journal is still the only copy of the vault, so this restore must not run: writing over it would leave
         // nothing to roll back to.
-        if (!recoverInterruptedRestore(store, docs) && store.get(JOURNAL_KEY) != null) {
-            return VaultApplyResult(false, 0, "restore_incomplete")
+        if (!recoverInterruptedRestore(store, docs)) {
+            val raw = store.get(JOURNAL_KEY)
+            if (raw != null) {
+                // A journal that can never be rolled back is set aside, not left to block every restore from now on
+                // (review, 22 Dec): a restore that failed once used to answer restore_incomplete forever, because
+                // nothing ever cleared the journal. A journal that might still roll back still blocks, as before.
+                if (!journalIsPermanentlyUnreadable(raw)) {
+                    return VaultApplyResult(false, 0, "restore_incomplete")
+                }
+                runCatching { store.set(JOURNAL_BAD_KEY, raw) }
+                clearJournal(store)
+            }
         }
         val oldMeta = lock.meta()
         // A corrupt local file is not an empty vault to replace. Fail before

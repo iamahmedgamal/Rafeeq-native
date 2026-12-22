@@ -198,6 +198,25 @@ class PrayerTimesFixesTest {
         )
     }
 
+    @Test
+    fun `an ordinary day is still ahead after its last prayer and before midnight`() {
+        // The day floor is 23:59, not the last prayer (review, 22 Dec): a Cairo day whose Isha is 20:00 used to leave
+        // upcomingPrayerDays at 20:00, and anything reading the first item as "today" lost the day at Isha time.
+        val day = PrayerDay(
+            "2026-12-22", "Africa/Cairo",
+            mapOf(
+                "Fajr" to "05:21", "Sunrise" to "06:45", "Dhuhr" to "11:56",
+                "Asr" to "14:56", "Maghrib" to "17:05", "Isha" to "18:25",
+            ),
+        )
+        // 22:00 Cairo, two hours after Isha and well before midnight.
+        val lateEvening = Instant.parse("2026-12-22T20:00:00Z")
+        assertEquals(1, PrayerCalendar.upcomingPrayerDays(listOf(day), lateEvening).size)
+        // And one minute into the next day it is behind us.
+        val nextDay = Instant.parse("2026-12-22T22:01:00Z")
+        assertEquals(0, PrayerCalendar.upcomingPrayerDays(listOf(day), nextDay).size)
+    }
+
     @Before
     fun keepDefaultLocale() {
         // Nothing here may depend on the machine's locale; the locale test sets its own and restores it.

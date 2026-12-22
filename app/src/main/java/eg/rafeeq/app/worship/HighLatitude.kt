@@ -111,8 +111,12 @@ object HighLatitude {
         val today = PrayerSolar.solarDay(dateKey, latitude, longitude, timezone) ?: return null
         val tomorrow = PrayerSolar.solarDay(nextDateKey(dateKey), latitude, longitude, timezone) ?: return null
         val sunset = today.sunset ?: return null
-        val sunriseToday = today.sunrise ?: return null
         val sunriseNext = tomorrow.sunrise ?: return null
+        // A day at the edge of the midnight sun can carry a sunset and no sunrise (review, 22 Dec). Returning null made
+        // the whole day unusable and silenced its adhan, where the rule computed before: without today's sunrise the
+        // anchor is tomorrow's sunrise, and the span falls back to tonight's night (nightPrev does that by itself when
+        // yesterday's night is not a sane length).
+        val sunriseToday = today.sunrise ?: sunriseNext
         val night = 1440 - sunset + sunriseNext
         if (!night.isFinite() || night <= 0 || night >= 1440) return null
         // Fajr is a portion of the night that ENDED at today's sunrise, so it is measured against that night.

@@ -96,11 +96,16 @@ class SyncEngine(
                 // the index at its old stamp, and the other device then skipped the document and never saw the edit
                 // (item 5). One read, one write for the whole batch, exactly like a full pass.
                 val stamps = LinkedHashMap<String, Long>(runCatching { backend.meta(uid) }.getOrNull() ?: emptyMap())
+                // A flush that changed nothing must not write the index (review, 22 Dec): the unconditional write
+                // doubled Firestore writes for anyone who types, and it wrote back a snapshot taken seconds earlier,
+                // so a newer stamp the other phone had just written for ANOTHER document was replaced with an older
+                // one and that phone then skipped the document. One comparison removes both.
+                val before = HashMap(stamps)
                 for (docId in docs) {
                     if (backend.currentUid != uid) break
                     syncDoc(docId, uid, null, stamps)
                 }
-                if (backend.currentUid == uid) runCatching { backend.writeMeta(stamps, uid) }
+                if (backend.currentUid == uid && stamps != before) runCatching { backend.writeMeta(stamps, uid) }
             }
         }
     }
@@ -250,6 +255,29 @@ class SyncEngine(
                 SyncMeta.update(store, docId) { it.copy(firstSyncDone = true) }
                 return SyncAction.SKIPPED_TOO_LARGE
             }
+            // Too large to upload is not permission to overwrite (review, 22 Dec): applyRemote replaces every local
+            // key with the account's, and a document at the size limit can never be uploaded from here, so the edits
+            // made on this phone since the last download were destroyed on the device as well as lost from the
+            // account. Merge what the account holds into what is here and apply only the merged payload; nothing is
+            // uploaded from this branch, ever.
+            val mergedTooLarge = if (SyncMerge.isMergeable(localPayload)) {
+                SyncMerge.merge(
+                    docId, withSidecars(localPayload, state), localKeyTime(state),
+                    remote.payload, remote.updatedAt, state.lastDownloadedAt
+                )
+            } else null
+            if (mergedTooLarge != null) {
+                passConflicts.addAll(mergedTooLarge.conflicts)
+                // A merged payload that is still over the limit stays on the phone untouched: writing it would only
+                // move the same bytes, and dropping it would be the overwrite this branch exists to avoid.
+                if (mergedTooLarge.payload.length > SyncDocs.MAX_PAYLOAD_CHARS) return SyncAction.SKIPPED_TOO_LARGE
+                return if (applyRemote(docId, SyncEnvelope(updatedAt = remote.updatedAt, payload = mergedTooLarge.payload))) {
+                    markApplied(docId, remote.updatedAt)
+                    SyncAction.DOWNLOADED
+                } else {
+                    SyncAction.FAILED
+                }
+            }
             return if (applyRemote(docId, remote)) {
                 markApplied(docId, remote.updatedAt)
                 SyncAction.DOWNLOADED
@@ -369,11 +397,15 @@ class SyncEngine(
      * the account had at that point; using localUpdatedAt instead made it look as new as the newest edit of any other
      * key, and a stale local value then overwrote a newer edit from the other phone (item 1).
      *
-     * Before the first sync of a document there is no agreed point and no stamps at all: the device in hand wins, which
-     * is what "now" gives every key it holds (item 2).
+     * Before the first sync of a document there is no agreed point to give an unstamped key. "Now" looked like the
+     * device winning, but a new phone or a reinstall that signs into an EXISTING account is indistinguishable here
+     * from an install-over-update (review, 22 Dec): every key the app itself wrote before the first sync (onboarding
+     * choices, toggles, a chosen city) took "now", won, and was uploaded over the account's value. So an unstamped
+     * key on a never-synced document is given 0 and the account keeps it; a key the user actually edited carries its
+     * own stamp from the keyTimes sidecar and still wins on its own time.
      */
     private fun localKeyTime(state: DocSyncState): Long =
-        if (state.firstSyncDone) state.lastDownloadedAt else clock()
+        if (state.firstSyncDone) state.lastDownloadedAt else 0L
 
     /**
      * What to upload: this phone's payload merged into what the account already holds.
