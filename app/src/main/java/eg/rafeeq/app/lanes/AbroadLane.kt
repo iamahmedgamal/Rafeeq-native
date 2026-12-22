@@ -260,7 +260,7 @@ private fun GoldCard(services: AppServices) {
     LaunchedEffect(Unit) {
         result = eg.rafeeq.app.fx.GoldLoader.load(System.currentTimeMillis(),
             cache = eg.rafeeq.app.fx.GoldWiring.cache(services.store),
-            backend = eg.rafeeq.app.fx.GoldWiring.backend(services.http, services.auth)
+            backend = eg.rafeeq.app.fx.GoldWiring.backend(services.http)
         )
         loaded = true
     }

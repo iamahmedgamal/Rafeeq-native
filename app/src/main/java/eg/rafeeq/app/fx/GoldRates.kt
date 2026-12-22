@@ -1,6 +1,5 @@
 package eg.rafeeq.app.fx
 
-import eg.rafeeq.app.core.AuthState
 import eg.rafeeq.app.core.Http
 import eg.rafeeq.app.storage.KeyValueStore
 import org.json.JSONArray
@@ -138,11 +137,14 @@ object GoldWiring {
         }
     }
 
-    fun backend(http: Http, auth: AuthState): GoldBackend = object : GoldBackend {
-        override suspend fun token(): String? = auth.idToken()
+    // No account token here, on purpose (P0, 22 Dec): the feed is a PUBLIC endpoint on someone else's server, and
+    // sending `auth.idToken()` to it handed every signed-in user's Firebase token to a third party - whoever reads
+    // that server's logs could sign in as them. A public read is made without credentials.
+    fun backend(http: Http): GoldBackend = object : GoldBackend {
+        override suspend fun token(): String? = null
 
         override suspend fun get(token: String?): JSONObject? =
-            http.getJson(GoldRates.FEED_URL, if (token.isNullOrBlank()) emptyMap() else mapOf("Authorization" to "Bearer $token"))
+            http.getJson(GoldRates.FEED_URL, emptyMap())
     }
 }
 
