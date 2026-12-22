@@ -73,6 +73,25 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      # الشجرة اللي بتتصوّر هي app_sha، مش الفرع ده (main، ٢٢ ديسمبر): الفرع شايل الهارنس ونسخة
+      # قديمة من app/، فكل فريم اتبنى منه كان مطبوع عليه كوميت مش هو اللي اتبنى - وده اللي خلّى
+      # «سطر النسخة مش ظاهر» يتحسب عيب في التطبيق وهو مش موجود في الكوميت اللي اتقال إنه اتصوّر.
+      # الشجرة كلها بتيجي من app_sha، و scripts/ (الهارنس اللي بيصوّر) بس هي اللي بتفضل من الفرع.
+      - name: app source at app_sha
+        env:
+          APP_SHA: ${{ inputs.app_sha }}
+          HARNESS_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          if [ -z "${APP_SHA:-}" ]; then echo "::error::app_sha is empty - the frame would be stamped with a commit it never built"; exit 1; fi
+          git fetch -q --depth=1 origin "$APP_SHA" || git fetch -q origin "$APP_SHA"
+          git cat-file -e "${APP_SHA}^{commit}"
+          git checkout -q --force "$APP_SHA"
+          git checkout "$HARNESS_SHA" -- scripts
+          git rev-parse HEAD > app-sha.txt
+          echo "app tree: $(cat app-sha.txt)"
+          echo "harness scripts: $HARNESS_SHA"
+          test -d app || { echo "::error::app/ is missing after the switch"; exit 1; }
       # The Firebase client config is gitignored (it carries the project's client config), so the
       # runner writes it from the repo secret just before the build. It is never committed and the
       # step prints only the package name, never the file.
@@ -156,6 +175,8 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -timezone Africa/Cairo
           script: |
             mkdir -p shots
+            # الختم على اللقطة بيقول الكوميت اللي اتبنى فعلًا، من الشجرة، مش المدخل اللي اتقال (main، ٢٢ ديسمبر).
+            APP_SHA="$(cat app-sha.txt 2>/dev/null || echo "${APP_SHA:-}")"; export APP_SHA
             adb shell wm size 1170x2532
             adb shell wm density 480
             adb shell wm size | tee shots/size.txt
