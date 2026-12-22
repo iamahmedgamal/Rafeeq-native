@@ -2422,7 +2422,23 @@ dump
 log "navaccount: before «$(head -c 200 "$OUT/../launch.txt" 2>/dev/null || true)»"
 tap "حسابي" "Account" >/dev/null 2>&1 || log "navaccount: زر حسابي مش موجود في الشجرة"
 sleep 4; dump
+# The version line is the first child of the screen's body, so the page must be at the top for it to be on screen.
+# A saved scroll position (the shell keeps one per tab now) could leave it behind the app bar; scrolling to the top
+# removes that as a cause before anyone goes looking for a deeper one (main, 22 Dec).
+scroll_top >/dev/null 2>&1 || true
+sleep 2; dump
 texts > "$OUT/navaccount-tree.txt" 2>/dev/null || true
+log "navaccount: version line in tree = $(grep -c 'Rafeeq v' /tmp/ui.xml || true) · bounds = $(python3 - /tmp/ui.xml <<'PYVER'
+import re, sys, xml.etree.ElementTree as ET
+root = ET.parse(sys.argv[1]).getroot()
+for n in root.iter('node'):
+    t = (n.get('text') or '') + (n.get('content-desc') or '')
+    if 'Rafeeq v' in t:
+        print(repr(t[:60]), n.get('bounds')); break
+else:
+    print('ABSENT')
+PYVER
+)"
 log "navaccount: markers found — sub=$(grep -c 'الاشتراك\|Subscription' /tmp/ui.xml || true) set=$(grep -c 'الإعدادات\|Settings' /tmp/ui.xml || true) about=$(grep -c 'عن التطبيق\|About' /tmp/ui.xml || true)"
 log "navaccount: selected=$(tabsel 'حسابي|Account' >/dev/null 2>&1 && echo yes || echo no)"
 shot 122-account-tab || true
