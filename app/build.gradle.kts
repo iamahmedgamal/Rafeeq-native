@@ -11,7 +11,7 @@ plugins { id("com.android.application"); id("org.jetbrains.kotlin.android"); id(
 // The Play build is playVersionCode + 1 and must stay ahead of the site build, or someone who updated from the
 // store runs older code than someone who updated from the site — and neither of them can tell. 453 left Play at
 // 454 while the site was at 459 (main, 19 Dec).
-val playVersionCode = 473
+val playVersionCode = 474
 
 val googleServicesFile = file("google-services.json")
 val webClientId: String = if (googleServicesFile.exists()) {
@@ -107,7 +107,10 @@ android {
       // 473 (22 Dec): 472's frame still began with 135 rows of (0,0,0), so the window itself was not covering that
       // strip: the reader now extends into the display cutout while it is open, and the shell paints the reader's
       // own ground behind it. Site 473, Play flavour one ahead (playVersionCode 473 -> 474).
-      versionCode = 473
+      // 474 (22 Dec): the voice expense button works. RECORD_AUDIO is declared (the recogniser needs it) and asked
+      // at the tap; the screen now says which thing happened — heard, refused, no on-device recogniser, or nothing
+      // captured — instead of «تعذر التقاط الصوت» for all four. Site 474, Play flavour one ahead (475).
+      versionCode = 474
       buildConfigField("boolean", "PLAY_BUILD", "false")
     }
     create("play") {

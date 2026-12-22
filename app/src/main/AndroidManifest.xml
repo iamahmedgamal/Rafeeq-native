@@ -12,6 +12,12 @@
        without the declaration here the request is denied instantly and the scanner can
        never open. The feature is optional: manual entry stays, and devices without a
        camera must still install the app. -->
+  <!-- Voice expense entry («بالصوت», expenses/ui/BudgetScreen.kt → core/AndroidVoiceInput.kt). The Android
+       reference for android.speech.SpeechRecognizer states the application must hold RECORD_AUDIO to use the class,
+       and the on-device recogniser (createOnDeviceSpeechRecognizer, API 31+) is that class: without this the button
+       was drawn, tapped, and answered ERROR_INSUFFICIENT_PERMISSIONS every time (measured from the code, 22 Dec).
+       Requested at the tap, never at launch, and nothing is recorded unless the button is pressed. -->
+  <uses-permission android:name="android.permission.RECORD_AUDIO"/>
   <uses-permission android:name="android.permission.CAMERA"/>
   <uses-feature android:name="android.hardware.camera" android:required="false"/>
   <!-- Foreground trip tracking (trains module, TrainTrackingService): location type, Android 14+. -->

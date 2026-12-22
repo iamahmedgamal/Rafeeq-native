@@ -32,6 +32,13 @@ class MainActivity : ComponentActivity() {
     val waiters = synchronized(pendingLocation) { pendingLocation.toList().also { pendingLocation.clear() } }
     waiters.forEach { it.complete(granted) }
   }
+  // The microphone prompt, asked from the expense screen's tap and nowhere else. Same queue shape as the others:
+  // a second tap joins the prompt already on screen instead of opening a second one.
+  private val pendingMic = java.util.ArrayDeque<CompletableDeferred<Boolean>>()
+  private val askMic = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+    val waiters = synchronized(pendingMic) { pendingMic.toList().also { pendingMic.clear() } }
+    waiters.forEach { it.complete(granted) }
+  }
   private val pendingNotif = java.util.ArrayDeque<CompletableDeferred<Boolean>>()
   private val askNotif = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
     val waiters = synchronized(pendingNotif) { pendingNotif.toList().also { pendingNotif.clear() } }
@@ -81,7 +88,15 @@ class MainActivity : ComponentActivity() {
       exportIo = eg.rafeeq.app.core.AndroidFileExportIo(applicationContext),
       // The expense screen draws its «بالصوت» button only when this answers true; without it the button was
       // hidden and the restored copy had nothing to drive.
-      voice = eg.rafeeq.app.core.AndroidVoiceInput(applicationContext),
+      voice = eg.rafeeq.app.core.AndroidVoiceInput(
+        applicationContext,
+        askPermission = {
+          CompletableDeferred<Boolean>().also { d ->
+            synchronized(pendingMic) { pendingMic.addLast(d) }
+            askMic.launch(android.Manifest.permission.RECORD_AUDIO)
+          }.await()
+        },
+      ),
       urlOpener = eg.rafeeq.app.core.AndroidUrlOpener(applicationContext),
       appSettings = eg.rafeeq.app.core.AndroidAppSettings(applicationContext),
       // Android 13+ will not let the app post anything until the system prompt is answered. Without this the seam's

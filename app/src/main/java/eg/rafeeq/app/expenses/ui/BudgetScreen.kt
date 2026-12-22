@@ -157,15 +157,24 @@ fun BudgetPanel(
                             scope.launch {
                                 voiceBusy = true
                                 voiceMsg = ExpensesChrome.tr("اتكلم دلوقتي (مثال: دفعت 200 جنيه سوبرماركت)...")
-                                val heard = try { services.voice.listen() }
+                                // The reason survives the tap now: a refused permission and a device without an
+                                // on-device recogniser used to reach the user as «تعذر التقاط الصوت», which was
+                                // never what happened (22 Dec).
+                                val outcome = try { services.voice.listenOutcome() }
                                     catch (e: kotlinx.coroutines.CancellationException) { voiceBusy = false; throw e }
-                                    catch (e: Exception) { null }
+                                    catch (e: Exception) { eg.rafeeq.app.core.VoiceOutcome.Failed }
                                 voiceBusy = false
-                                if (heard.isNullOrBlank()) {
-                                    voiceMsg = ExpensesChrome.tr("تعذر التقاط الصوت — جرّب مرة تانية أو اكتب المبلغ.")
-                                } else {
-                                    smartText = heard
-                                    addSmart(heard)
+                                when (outcome) {
+                                    is eg.rafeeq.app.core.VoiceOutcome.Heard -> {
+                                        smartText = outcome.text
+                                        addSmart(outcome.text)
+                                    }
+                                    eg.rafeeq.app.core.VoiceOutcome.Denied ->
+                                        voiceMsg = ExpensesChrome.tr("الإذن مرفوض — من الإعدادات")
+                                    eg.rafeeq.app.core.VoiceOutcome.Unavailable ->
+                                        voiceMsg = ExpensesChrome.tr("الجهاز ده مفيش فيه تعرّف صوت على الجهاز — اكتب المبلغ.")
+                                    eg.rafeeq.app.core.VoiceOutcome.Failed ->
+                                        voiceMsg = ExpensesChrome.tr("تعذر التقاط الصوت — جرّب مرة تانية أو اكتب المبلغ.")
                                 }
                             }
                         }

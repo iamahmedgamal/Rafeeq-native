@@ -22,19 +22,50 @@ import kotlin.coroutines.resume
  * `createOnDeviceSpeechRecognizer`, and where that is missing the answer is null — the screen then shows its own
  * line, «تعذر التقاط الصوت — جرّب مرة تانية أو اكتب المبلغ.» Nothing here has a network path.
  *
- * No RECORD_AUDIO is declared either. SpeechRecognizer is a client of the device's recognition service; the
- * service holds the microphone and hands back text, so the app never opens the microphone itself and a
- * permission here would have no consumer — while still costing a Play data-safety answer about a mic the app
- * does not use.
+ * RECORD_AUDIO is declared, and it has to be: the Android reference for android.speech.SpeechRecognizer says the
+ * application must hold it to use the class, and the on-device recogniser is that class. Without it every tap ended
+ * in ERROR_INSUFFICIENT_PERMISSIONS and the screen said «تعذر التقاط الصوت» — a button that was always going to
+ * fail (found from the code, 22 Dec). It is requested at the tap, never at launch, and the answer is kept: a
+ * refusal says so, a device with no recogniser says so, and neither is dressed up as a failed recording.
  */
-class AndroidVoiceInput(private val context: Context) : VoiceInput {
+class AndroidVoiceInput(
+    private val context: Context,
+    /** Asked at the tap, never at launch: a permission prompt on open is a prompt nobody asked for. */
+    private val askPermission: suspend () -> Boolean = { false },
+    private val hasPermission: () -> Boolean = {
+        androidx.core.content.ContextCompat.checkSelfPermission(
+            context, android.Manifest.permission.RECORD_AUDIO
+        ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+    },
+) : VoiceInput {
 
-    override fun available(): Boolean = runCatching {
+    /**
+     * API 31+ is the floor: below it there is no on-device recogniser to call. The button is drawn from here, and a
+     * device whose recogniser is missing still gets an answer — the screen says so in words instead of the button
+     * disappearing without explanation (main, 22 Dec: «لو الجهاز مالوش تعرّف على الجهاز، الرسالة تقول كده صريح»).
+     */
+    override fun available(): Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+
+    private fun onDeviceReady(): Boolean = runCatching {
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && SpeechRecognizer.isOnDeviceRecognitionAvailable(context)
     }.getOrDefault(false)
 
-    override suspend fun listen(): String? {
-        if (!available()) return null
+    override suspend fun listenOutcome(): VoiceOutcome {
+        if (!available()) return VoiceOutcome.Unavailable
+        if (!hasPermission() && !runCatching { askPermission() }.getOrDefault(false)) return VoiceOutcome.Denied
+        if (!onDeviceReady()) return VoiceOutcome.Unavailable
+        return when (val heard = listenRecognised()) {
+            null -> VoiceOutcome.Failed
+            else -> VoiceOutcome.Heard(heard)
+        }
+    }
+
+    override suspend fun listen(): String? =
+        (listenOutcome() as? VoiceOutcome.Heard)?.text
+
+    /** One recognition attempt. Null means the recogniser produced nothing — the caller keeps the reason. */
+    private suspend fun listenRecognised(): String? {
+        if (!available() || !onDeviceReady()) return null
         return withTimeoutOrNull(TIMEOUT_MS) {
             suspendCancellableCoroutine { cont ->
                 val recognizer = runCatching { SpeechRecognizer.createOnDeviceSpeechRecognizer(context) }.getOrNull()
