@@ -8,6 +8,13 @@ package eg.rafeeq.app.core
 interface DailyNotifier {
     /** True when the notification was actually scheduled. */
     fun scheduleDaily(id: Int, hour: Int, minute: Int, title: String, body: String): Boolean
+
+    /**
+     * One notification at one instant, and nothing after it (Ahmed, 22 Dec: «تذكير واحد بتاريخ اختاره هو»).
+     * A daily repeat is a decision the person did not make; a date is one they did.
+     */
+    fun scheduleOnce(id: Int, atMillis: Long, title: String, body: String): Boolean = false
+
     fun cancel(id: Int)
 }
 

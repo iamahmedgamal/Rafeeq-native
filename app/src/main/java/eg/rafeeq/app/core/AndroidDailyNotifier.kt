@@ -44,6 +44,25 @@ class AndroidDailyNotifier(private val ctx: Context) : DailyNotifier {
         return true
     }
 
+    /**
+     * One alarm at [atMillis], on the same path as the daily one: same channel, same vibration choice, same
+     * [NotifReceiver]. Nothing is persisted for re-arm because nothing repeats — a one-shot that a reboot lost is a
+     * reminder the person will set again, not one the app should silently move.
+     */
+    override fun scheduleOnce(id: Int, atMillis: Long, title: String, body: String): Boolean {
+        if (atMillis <= System.currentTimeMillis()) return false
+        NotifChannels.ensure(ctx)
+        val vibration = try { NotifPrefsStore.get(PrefsStore(ctx)).vibration } catch (e: Exception) { true }
+        val channel = NotifChannels.toneChannelId("default", vibration)
+        val i = Intent(ctx, NotifReceiver::class.java)
+            .putExtra("id", id).putExtra("title", title).putExtra("body", body).putExtra("channel", channel)
+            .putExtra("repeatDaily", false)
+        val pi = PendingIntent.getBroadcast(ctx, id, i, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        if (ctx.getSystemService(Context.ALARM_SERVICE) == null) return false
+        AlarmPlan.set(ctx, atMillis, pi)
+        return true
+    }
+
     override fun cancel(id: Int) {
         forget(id)
         val am = ctx.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return

@@ -13,16 +13,25 @@ import org.junit.Test
 class ServiceRemindersTest {
     private class FakeNotifier(var ok: Boolean = true) : DailyNotifier {
         val scheduled = mutableMapOf<Int, String>()
+        val scheduledAt = mutableMapOf<Int, Long>()
         val cancelled = mutableListOf<Int>()
         override fun scheduleDaily(id: Int, hour: Int, minute: Int, title: String, body: String): Boolean {
             if (ok) scheduled[id] = body
             return ok
         }
+        override fun scheduleOnce(id: Int, atMillis: Long, title: String, body: String): Boolean {
+            if (ok) { scheduled[id] = body; scheduledAt[id] = atMillis }
+            return ok
+        }
         override fun cancel(id: Int) {
             cancelled += id
             scheduled.remove(id)
+            scheduledAt.remove(id)
         }
     }
+
+    /** A fixed instant the tests arm against, in the future. */
+    private fun at(hoursFromNow: Long = 24) = System.currentTimeMillis() + hoursFromNow * 3_600_000L
 
     private fun service(id: String) = GovernmentService(
         id = id, name = "خدمة $id", source = "", sourceTitle = "", sourceUrl = "",
@@ -47,8 +56,8 @@ class ServiceRemindersTest {
 
         val notifier = FakeNotifier()
         val services = AppServices(store = MemoryStore(), notifier = notifier)
-        assertTrue(ServiceReminders.arm(services, service(first)))
-        assertTrue(ServiceReminders.arm(services, service(second)))
+        assertTrue(ServiceReminders.arm(services, service(first), at()))
+        assertTrue(ServiceReminders.arm(services, service(second), at(48)))
         // Both armed at once, on different ids: neither replaced the other.
         assertEquals(2, notifier.scheduled.size)
         assertTrue(ServiceReminders.isArmed(services, first))
@@ -73,7 +82,7 @@ class ServiceRemindersTest {
     @Test
     fun failedArmDoesNotClaimArmed() {
         val services = AppServices(store = MemoryStore(), notifier = FakeNotifier(ok = false))
-        assertFalse(ServiceReminders.arm(services, service("passport")))
+        assertFalse(ServiceReminders.arm(services, service("passport"), at()))
         assertFalse(ServiceReminders.isArmed(services, "passport"))
     }
 

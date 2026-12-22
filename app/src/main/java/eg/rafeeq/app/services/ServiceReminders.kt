@@ -6,7 +6,7 @@ import eg.rafeeq.app.core.AppServices
 import org.json.JSONObject
 
 /**
- * Service daily reminders («ذكّرني» on a recent service).
+ * Service reminders («ذكّرني» on a service): one reminder, on a date the person picked, editable and cancellable.
  *
  * The notification id used to be derived inline as
  * `20000 + (service.id.hashCode() and 0x3FFF)` — a 14-bit truncation, so two
@@ -41,6 +41,22 @@ object ServiceReminders {
     fun isArmed(services: AppServices, serviceId: String): Boolean =
         registry(services).has(serviceId)
 
+    /**
+     * When the armed reminder fires, or null when the service is not armed. A reminder armed by an older build is a
+     * daily one with no date recorded: it answers 0 so the UI can still cancel it and set a dated one instead.
+     */
+    fun armedAt(services: AppServices, serviceId: String): Long? {
+        val raw = registry(services).opt(serviceId) ?: return null
+        if (raw is JSONObject) return raw.optLong("at", 0L)
+        return 0L
+    }
+
+    /** The allocated notification id of an entry, whichever shape the registry holds. */
+    private fun idOf(reg: JSONObject, serviceId: String): Int {
+        val raw = reg.opt(serviceId) ?: return -1
+        return if (raw is JSONObject) raw.optInt("id", -1) else (raw as? Int ?: -1)
+    }
+
     fun armedIds(services: AppServices): Set<String> {
         val reg = registry(services)
         return reg.keys().asSequence().toSet()
@@ -54,49 +70,55 @@ object ServiceReminders {
      */
     fun allocate(services: AppServices, serviceId: String): Int {
         val reg = registry(services)
-        val existing = reg.optInt(serviceId, -1)
+        val existing = idOf(reg, serviceId)
         if (existing in BASE until BASE + SPAN) return existing
-        val taken = reg.keys().asSequence().map { reg.optInt(it, -1) }.toSet()
+        val taken = reg.keys().asSequence().map { idOf(reg, it) }.toSet()
         var slot = legacyId(serviceId)
         while (slot in taken) {
             slot = BASE + (slot - BASE + 1) % SPAN
         }
-        reg.put(serviceId, slot)
+        reg.put(serviceId, JSONObject().put("id", slot))
         save(services, reg)
         return slot
     }
 
-    /** Arms the daily 09:00 reminder. Copy per Muse's list (19 Dec): service_reminder.title/.body. */
-    fun arm(services: AppServices, service: GovernmentService): Boolean {
+    /**
+     * Arms ONE reminder at [atMillis] - a date the person chose, not a daily 09:00 the app decided (Ahmed, 22 Dec,
+     * from his video: «تذكير واحد بتاريخ اختاره هو + تعديل + إلغاء»). Arming again on the same service replaces the
+     * instant and keeps the id, so editing a reminder is one call and cannot leave two alarms behind.
+     */
+    fun arm(services: AppServices, service: GovernmentService, atMillis: Long): Boolean {
         val id = allocate(services, service.id)
-        val ok = services.notifier.scheduleDaily(
-            id, 9, 0,
+        val ok = services.notifier.scheduleOnce(
+            id, atMillis,
             NotificationsChrome.tr("تذكير بخدمة حكومية"),
             NotificationsChrome.tr(
                 "{name} — راجع الأوراق والخطوات المطلوبة.",
                 mapOf("name" to service.name),
             ),
         )
+        val reg = registry(services)
         if (!ok) {
             // Nothing was armed; do not leave the UI claiming it was.
-            val reg = registry(services)
             reg.remove(service.id)
-            save(services, reg)
+        } else {
+            reg.put(service.id, JSONObject().put("id", id).put("at", atMillis))
         }
+        save(services, reg)
         return ok
     }
 
     /** Cancels the reminder and forgets its allocation. */
     fun cancel(services: AppServices, serviceId: String) {
         val reg = registry(services)
-        val id = reg.optInt(serviceId, -1)
+        val id = idOf(reg, serviceId)
         if (id in BASE until BASE + SPAN) services.notifier.cancel(id)
         // A reminder armed by an older build sits on the derived id, which
         // may differ from the allocated one; cancel that too. If another
         // armed service now owns that slot, its registry entry protects it.
         val legacy = legacyId(serviceId)
         val legacyOwnedByOther = reg.keys().asSequence()
-            .any { it != serviceId && reg.optInt(it, -1) == legacy }
+            .any { it != serviceId && idOf(reg, it) == legacy }
         if (legacy != id && !legacyOwnedByOther) services.notifier.cancel(legacy)
         reg.remove(serviceId)
         save(services, reg)

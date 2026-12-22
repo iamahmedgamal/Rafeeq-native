@@ -7,7 +7,7 @@ package eg.rafeeq.app.i18n
  * never station/office/city proper names from data, which stay Arabic beside the English chrome.
  * Keyed by the Arabic source string; an untranslated string stays visibly Arabic and fails the
  * coverage test. Templates use {name} placeholders filled after lookup.
- * Entries: 1529. Native is a superset of the web mirror
+ * Entries: 1534. Native is a superset of the web mirror
  * (src/utils/transitServicesI18n.js): it carries native-only entries the
  * web file does not, including 8 government-services Arabic-source labels
  * added 17 Dec 2026 pending web mirror. Regenerating this file from the
@@ -61,6 +61,11 @@ object TransitServicesChrome {
         "{count} إجراء" to "{count} procedures",
         "{count} اختيار" to "{count} choices",
         "{count} كيان" to "{count} entities",
+        "ذكّرني بتاريخ" to "Remind me on a date",
+        "تعديل التذكير" to "Edit the reminder",
+        "تذكير في {date}" to "Reminder on {date}",
+        "اختار" to "Pick",
+        "إلغاء" to "Cancel",
         "مفيش قطارات على المسار ده في اليوم ده" to "No trains on this route on this day",
         "مفيش قيام باقي في اليوم ده" to "No departures left on this day",
         "القطارات اللي في الجدول بس ملهاش سعر ولا مقاعد في رد الحجز — السعر والمقاعد على صفحة الحجز الرسمية." to "Trains that are timetable-only carry no fare or seats in the booking reply — the fare and the seats are on the official booking page.",

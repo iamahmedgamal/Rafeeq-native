@@ -191,20 +191,9 @@ private fun ServiceDirectory(catalog: List<GovernmentService>, services: AppServ
             SectionTitle(TransitServicesChrome.tr("خدماتي"))
             recent.forEach { service ->
               key(service.id) {
-                ServiceListCard(service, reminder = {
-                    // Toggle, not a one-way arm: an armed reminder shows its
-                    // state and tapping again cancels it. The id comes from
-                    // the allocation registry, never a truncated hash.
-                    var armed by remember(service.id) { mutableStateOf(ServiceReminders.isArmed(services, service.id)) }
-                    RfChip(if (armed) TransitServicesChrome.tr("إلغاء التذكير") else TransitServicesChrome.tr("ذكّرني"), selected = armed, onClick = {
-                        if (armed) {
-                            ServiceReminders.cancel(services, service.id)
-                            armed = false
-                        } else {
-                            armed = ServiceReminders.arm(services, service)
-                        }
-                    })
-                }) { nav.push("service:${service.id}") }
+                // No reminder chip on the row any more (main, 22 Dec): a reminder now carries a date the person
+                // picks, and a date cannot be picked from a row. It lives in the service page, one tap away.
+                ServiceListCard(service) { nav.push("service:${service.id}") }
               }
             }
           }
@@ -451,19 +440,63 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
                         )
                     }
                     Spacer(Modifier.height(RafeeqSpacing.sm))
-                    var reminderArmed by remember(service.id) { mutableStateOf(ServiceReminders.isArmed(services, service.id)) }
-                    RfButton(
-                        if (reminderArmed) TransitServicesChrome.tr("إلغاء التذكير اليومي") else TransitServicesChrome.tr("ذكّرني كل يوم 9 الصبح"),
-                        onClick = {
-                            if (reminderArmed) {
-                                ServiceReminders.cancel(services, service.id)
-                                reminderArmed = false
-                            } else {
-                                reminderArmed = ServiceReminders.arm(services, service)
-                            }
-                        },
-                        modifier = Modifier.fillMaxWidth().heightIn(min = FusionTokens.actionHeight),
-                    )
+                    // One reminder, on a date the person chose (Ahmed, 22 Dec, from his video): «ذكّرني كل يوم 9
+                    // الصبح» was the app deciding both that it repeats and when. Now the date is picked, the
+                    // reminder is one alarm at 09:00 on that date, and it can be edited or cancelled from here.
+                    var reminderAt by remember(service.id) { mutableStateOf(ServiceReminders.armedAt(services, service.id)) }
+                    var pickDate by remember(service.id) { mutableStateOf(false) }
+                    val reminderDate = reminderAt?.takeIf { it > 0L }?.let {
+                        java.time.Instant.ofEpochMilli(it).atZone(java.time.ZoneId.systemDefault()).toLocalDate()
+                            .format(java.time.format.DateTimeFormatter.ofPattern("d/M/yyyy"))
+                    }
+                    if (reminderDate != null) {
+                        Text(
+                            TransitServicesChrome.tr("تذكير في {date}", mapOf("date" to reminderDate)),
+                            fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                            fontWeight = FontWeight.SemiBold, color = p.brandText,
+                        )
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(FusionTokens.gap)) {
+                        if (reminderDate == null) {
+                            RfButton(
+                                TransitServicesChrome.tr("ذكّرني بتاريخ"),
+                                onClick = { pickDate = true },
+                                modifier = Modifier.weight(1f).heightIn(min = FusionTokens.actionHeight),
+                            )
+                        } else {
+                            RfButtonSecondary(
+                                TransitServicesChrome.tr("تعديل التذكير"),
+                                onClick = { pickDate = true },
+                                modifier = Modifier.weight(1f).heightIn(min = FusionTokens.actionHeight),
+                            )
+                            RfButtonSecondary(
+                                TransitServicesChrome.tr("إلغاء التذكير"),
+                                onClick = { ServiceReminders.cancel(services, service.id); reminderAt = null },
+                                modifier = Modifier.weight(1f).heightIn(min = FusionTokens.actionHeight),
+                            )
+                        }
+                    }
+                    if (pickDate) {
+                        val picker = androidx.compose.material3.rememberDatePickerState()
+                        androidx.compose.material3.DatePickerDialog(
+                            onDismissRequest = { pickDate = false },
+                            confirmButton = {
+                                eg.rafeeq.app.ui.kit.RfTextAction(TransitServicesChrome.tr("اختار"), {
+                                    picker.selectedDateMillis?.let { ms ->
+                                        val day = java.time.Instant.ofEpochMilli(ms)
+                                            .atZone(java.time.ZoneOffset.UTC).toLocalDate()
+                                        val at = day.atTime(9, 0)
+                                            .atZone(java.time.ZoneId.systemDefault()).toInstant().toEpochMilli()
+                                        if (ServiceReminders.arm(services, service, at)) reminderAt = at
+                                    }
+                                    pickDate = false
+                                })
+                            },
+                            dismissButton = {
+                                eg.rafeeq.app.ui.kit.RfTextAction(TransitServicesChrome.tr("إلغاء"), { pickDate = false })
+                            },
+                        ) { eg.rafeeq.app.ui.kit.ArabicDatePicker(state = picker) }
+                    }
                 }
             }
             // Item 19 (2026-12-09): the case picker comes first. Until a case is picked, the papers,
