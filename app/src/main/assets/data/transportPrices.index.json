@@ -2,7 +2,7 @@
  "meta": {
   "dateScope": "This file holds one bus set per travel date (2026-12-22, 2026-12-23) and one train set per travel date (2026-12-22, 2026-12-23). A day that has passed is removed with its chunk files: a past day cannot be read whole, so it is not published. The picker selects the day and the default is today when the index holds today, otherwise the newest complete day.",
   "note": "startFrom is the lowest price seen for that route and class on the travel date, in EGP, excluding extra services (a starting price, not a fixed fare). Fares across other dates were not checked.",
-  "trainsNote": "قطارات: 2026-12-22, 2026-12-23. كل سِت بيسمّي ملفاته وصفوفه، والهيدر بيوصف أحدث يوم محمول (2026-12-22).",
+  "trainsNote": "قطارات: 2026-12-22, 2026-12-23. كل سِت بيسمّي ملفاته وصفوفه، والهيدر بيوصف أحدث يوم محمول (2026-12-23).",
   "superjetNote": "Super Jet: صف واحد لكل زوج محطات × درجة، من محرّك الحجز بتاع المشغّل نفسه (superjet-eg.com/api/booking/search-trips، من غير مفتاح). الانطلاقات محفوظة في departureCount، والدرجات زي ما المصدر بيسميها، وVIP مش مستبعد لأن المصدر بينشر سعره. مفيش أسماء محطات إنجليزي عند المصدر، فالصفوف فيها originAr/destinationAr/stopsAr بس ومفيش اسم مخترع. الأعداد في المجموعة نفسها، مش في السطر ده.",
   "noCoordinates": true,
   "noGovernorate": true,
@@ -2041,10 +2041,10 @@
   },
   "dateNote": "مجموعة أتوبيسات لكل يوم سفر (2026-12-22, 2026-12-23) ومجموعة قطارات لكل يوم سفر (2026-12-22, 2026-12-23). أي يوم بيعدّي بيتشال مع ملفاته: اليوم اللي فات مش بيتقري كامل، فمش بيتنشر. القائمة بتختار اليوم، والافتراضي النهاردة لما يكون في الملف، وإلا أقرب يوم كامل.",
   "superJetDecimalNote": "Super Jet startFrom is the Distribusion raw price in minor units (piastres) divided by 100: raw 37749 is stored as 377.49, matched at 100x against the operator's published page on three fares (80890->808.90, 53927->539.27, 48534->485.34). Go Bus rows are whole EGP with no conversion. The two conventions differ on purpose and neither is a defect. (التفصيل في priceUnitNote.)",
-  "travelDateBuses": "2026-12-22",
-  "fetchedAtBuses": "2026-12-21",
-  "travelDateTrains": "2026-12-22",
-  "fetchedAtTrains": "2026-12-21",
+  "travelDateBuses": "2026-12-23",
+  "fetchedAtBuses": "2026-12-22",
+  "travelDateTrains": "2026-12-23",
+  "fetchedAtTrains": "2026-12-22",
   "primumNote": "PRIMUM VIP: class 1087711519230591973, operator string «PRI VIP» (localization ar PRI VIP / en PRIMUM), created 2025-08-19, 461 rows on trains 2011, 996, 2010, 997, 1091, 1092, 905, 916, fares 150-700 EGP. The label is the operator's own and is not translated. HYPOTHESIS (unproven): the 454 rows dropped from the 2026-12-02 export as an unnamed ENR class are these same rows, which would make this a filter we got wrong rather than a class we never saw. Evidence: 454 dropped then against 461 now, same 8 trains, and the class carries a name in today's payload. What would settle it: the raw 2026-12-02 API payloads. Source panel line: «فئة PRI VIP (PRIMUM) من ENR، كود الدرجة 1087711519230591973، أُنشئت 2025-08-19».",
   "busSetsNote": "الأتوبيسات 2 مجموعة، واحدة لكل يوم سفر. 2026-12-22: 1,409 صفًّا على 100 ملف، كاملة · 2026-12-23: 1,417 صفًّا على 100 ملف، كاملة. كل يوم محمول ملفاته موجودة على الديسك ومجموع صفوفه مطابق للموعود، وأي يوم مش في الملف مش في الباندل.",
   "intercityImportNote": "قراءة 2026-12-06 لملف أسعار الأتوبيسات المجمّع (4,388 صفًّا لعشرة مشغلين على ثلاثة أيام سفر). 3,435 صفًّا من سبعة مشغلين لقيت لها اسم محطة عربي على صفحة المشغل نفسه، وبقت 1,542 صفًّا بعد التجميع. 953 صفًّا ما دخلتش: سوبر جيت (400) موجود أصلًا بصفوف Distribusion، وBlue Bus (295) وOtobeesy (258) ما ظهرش عندهم اسم محطة عربي على صفحاتهم، فالصفوف دي اتسابت برة وما اتقدّرش لها اسم. 70 مجموعة كان فيها أكتر من سعر، وstartFrom هو أقل سعر فيها وdepartureCount عدد الانطلاقاات. 117 صفًّا المشغل ما نشرش لهم درجة، فالدرجة مش موجودة في الصف خالص ومش مكتوب مكانها أي حاجة. seats_left مش منقول في أي صف.",
@@ -2338,7 +2338,7 @@
     "sha256": "dbe46e1a96246c5dcb8d0b74aa290fe07c9e7166519b9c7e56ae93d08927cc1b"
    }
   ],
-  "note": "قطارات: 2026-12-22, 2026-12-23 — 38692 صفًّا في الملف. أحدث يوم 2026-12-22: 18804 صفًّا على 39 نقطة قيام، قراءة 2026-12-22.",
+  "note": "قطارات: 2026-12-22, 2026-12-23 — 38692 صفًّا في الملف. أحدث يوم 2026-12-23: 18804 صفًّا على 39 نقطة قيام، قراءة 2026-12-22.",
   "dates": [
    "2026-12-22",
    "2026-12-23"
