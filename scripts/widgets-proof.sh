@@ -2428,7 +2428,7 @@ sleep 4; dump
 scroll_top >/dev/null 2>&1 || true
 sleep 2; dump
 texts > "$OUT/navaccount-tree.txt" 2>/dev/null || true
-log "navaccount: version line in tree = $(grep -c 'Rafeeq v' /tmp/ui.xml || true) · bounds = $(python3 - /tmp/ui.xml <<'PYVER'
+log "navaccount: version line in tree = $(grep -c 'Rafeeq v' /tmp/ui.xml || true) · tag = $(grep -c 'profile-version' /tmp/ui.xml || true) · bounds = $(python3 - /tmp/ui.xml <<'PYVER'
 import re, sys, xml.etree.ElementTree as ET
 root = ET.parse(sys.argv[1]).getroot()
 for n in root.iter('node'):
