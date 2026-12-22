@@ -3198,18 +3198,19 @@ ensure_app || log "picker: التطبيق ما فتحش"
 navtab transit >/dev/null 2>&1 || true
 transit_home || true
 sleep 3; clear_overlays || true
-# «يوم السفر» تحت الطية في الفورم، فالبحث عنها لازم يمشي مع السكرول: كل محاولة بتدوّر في الشجرة
-# الظاهرة، ولو مش لاقية بتسحب لتحت وتدوّر تاني. الرن 51042430186 فشل لأن الحلقة كانت بتضغط «اعرض
-# القطارات» بدل ما تدوّر على الخانة.
+# منتقي التاريخ على شاشة حاسبة المونوريل (LRT)، مش على «القطارات»: day_phase بيوصلها بـ«قطار العاصمة» ثم
+# «حاسبة رحلات»، والرنّين اللي فاتوا كانوا بيدوّروا على شيب «القطارات» فمش بيوصلوا. بنمشي نفس الطريق بالظبط.
+restart_home
+transit_home || true
+scroll_top
+dump
+tapfirst '^قطار العاصمة$' >/dev/null 2>&1 || tap "قطار العاصمة" >/dev/null 2>&1 || true
+sleep 4; clear_overlays || true; dump
+log "picker: بعد «قطار العاصمة»: $(texts | cut -c1-200)"
 found=0
-for attempt in 1 2 3 4; do
+for attempt in 1 2 3; do
   dump
   if grep -qE 'يوم السفر|اختر التاريخ|Select date' /tmp/ui.xml 2>/dev/null; then found=1; break; fi
-  if grep -qF 'اعرض القطارات' /tmp/ui.xml 2>/dev/null; then
-    tap "اعرض القطارات" "اعرض" >/dev/null 2>&1 || true; sleep 4; clear_overlays || true
-  elif grep -qF 'القطارات' /tmp/ui.xml 2>/dev/null; then
-    tap "القطارات" >/dev/null 2>&1 || true; sleep 4; clear_overlays || true
-  fi
   adb shell input swipe 585 1800 585 900 400 >/dev/null 2>&1; sleep 2
 done
 if [ "$found" = 1 ]; then
@@ -3217,7 +3218,7 @@ if [ "$found" = 1 ]; then
   adb exec-out screencap -p > "$OUT/46-date-picker.png" 2>/dev/null || true
   log "46-date-picker: اللقطة اتاخدت"
 else
-  log "46-date-picker: «يوم السفر» مش في الشجرة بعد أربع محاولات وسكرول"
+  log "46-date-picker: «يوم السفر» مش في الشجرة — الشاشة: $(texts | cut -c1-240)"
 fi
 [ -s "$OUT/46-date-picker.png" ] || log "PROBE FAILED 46-date-picker: مفيش ملف اتكتب"
 }
