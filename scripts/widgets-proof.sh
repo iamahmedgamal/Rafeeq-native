@@ -531,10 +531,19 @@ print(sys.argv[2] + ': FAB ' + str(fab) + ' | نصوص تحته: ' + (', '.join(
 TAB_LABELS = {'الرئيسية', 'ورقك', 'مواصلات', 'صلاتك', 'حسابي'}
 tops = [rect(n)[1] for n in root.iter('node')
         if (n.get('text') or '').strip() in TAB_LABELS and rect(n)]
-if tops and fab[3] > min(tops):
-    print(sys.argv[2] + ': FAB OVERLAPS THE TAB BAR — fab bottom ' + str(fab[3]) + ' > bar top ' + str(min(tops)))
-    raise SystemExit(1)
-print(sys.argv[2] + ': FAB clears the tab bar (fab bottom ' + str(fab[3]) + ', bar top ' + (str(min(tops)) if tops else '?') + ')')
+# A tab's label sits ~28dp under its icon, so "above the label" is not "above the bar": the pill could still cover
+# the icons and pass. The limit is the label's top minus that offset, so the check fails on the icon row too, and it
+# also fails if the pill drifts too high - a gap larger than the band means the bar and the pill disagree.
+ICON_TO_LABEL = 28
+if tops:
+    bar_top = min(tops) - ICON_TO_LABEL
+    if fab[3] > bar_top:
+        print(sys.argv[2] + ': FAB OVERLAPS THE TAB BAR — fab bottom ' + str(fab[3]) + ' > bar top ' + str(bar_top))
+        raise SystemExit(1)
+    if bar_top - fab[3] > 24:
+        print(sys.argv[2] + ': FAB FLOATS TOO HIGH — fab bottom ' + str(fab[3]) + ', bar top ' + str(bar_top))
+        raise SystemExit(1)
+print(sys.argv[2] + ': FAB clears the tab bar (fab bottom ' + str(fab[3]) + ', bar top ' + (str(min(tops) - ICON_TO_LABEL) if tops else '?') + ')')
 PYFAB
 }
 # الضغط على أول عنصر من نوع معيّن (خانة كتابة، مثلاً) — الشرط بيبقى على النوع مش على النص.

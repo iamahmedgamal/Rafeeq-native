@@ -161,13 +161,16 @@ fun AskFab(
     val shown = forceVisible ?: visible
     val t by animateFloatAsState(if (shown) 0f else 1f, eg.rafeeq.app.ui.kit.RafeeqMotion.spec<Float>(eg.rafeeq.app.ui.kit.RafeeqMotion.BASE), label = "askfab")
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        // No inset padding of its own (22 Dec): the host measures the bar INCLUDING its navigation-bar padding and
+        // passes that as bottom padding, so counting the inset here as well pushed the pill a whole inset too high on
+        // Android 15+, where edge-to-edge is enforced. Home's pill lives inside the Scaffold content and needs none.
         // Where the pill sits is the caller's business now (22 Dec). It used to be moved into the band from
         // inside home's content with `offset(y = FAB_BAND_DP)` — and the shell paints that band after the content,
         // so the pill was drawn underneath it: the tree had it at [978,2016][1122,2160] and the frame showed the
         // band's colour (473). The shell hands in the padding instead, and nothing here can push it under a surface
         // drawn later. The nav inset is still counted once, by the tab bar.
         Box(
-            Modifier.fillMaxSize().then(modifier).windowInsetsPadding(WindowInsets.navigationBars),
+            Modifier.fillMaxSize().then(modifier),
             contentAlignment = Alignment.BottomEnd,
         ) {
             // 48dp touch target; the 44dp visual circle is centred in it.

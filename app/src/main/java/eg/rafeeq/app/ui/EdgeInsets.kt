@@ -1,5 +1,8 @@
 package eg.rafeeq.app.ui
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
+
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
@@ -91,7 +94,9 @@ object EdgeClearance {
      * the reader falls back to [TAB_BAR_HEIGHT_DP] rather than to nothing.
      */
     object TabBarMetrics {
-        @Volatile var heightPx: Int = 0
+        /** Snapshot state, not a plain var: the pill reads it during composition, so a plain field would keep the
+         *  fallback for the first frame and never recompose (main's reviewer, 22 Dec). */
+        var heightPx by androidx.compose.runtime.mutableIntStateOf(0)
     }
 
     /**
