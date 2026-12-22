@@ -306,7 +306,7 @@ fun ShareResultButton(
     if (failed) {
         Text(
             ExpensesChrome.tr("الكارت ما اتجهزش. جرّب تاني."),
-            fontSize = RafeeqType.caption, lineHeight = 18.sp, color = p.brandText,
+            fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.brandText,
             modifier = Modifier.padding(top = 4.dp),
         )
     }

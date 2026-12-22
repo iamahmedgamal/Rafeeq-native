@@ -159,7 +159,7 @@ fun ManualProBlock(
                             }
                             Spacer(Modifier.width(12.dp))
                             Column(Modifier.weight(1f).padding(end = 8.dp)) {
-                                Text(ProTravelChrome.tr(r.label), fontSize = RafeeqType.label, lineHeight = 20.sp, fontWeight = FontWeight.Bold, color = mpInk())
+                                Text(ProTravelChrome.tr(r.label), fontSize = RafeeqType.label, lineHeight = RafeeqType.lineHeight(RafeeqType.label), fontWeight = FontWeight.Bold, color = mpInk())
                                 Text(if (selected) ProTravelChrome.tr("مختارة") else ProTravelChrome.tr("اضغط للاختيار"), fontSize = RafeeqType.caption, color = mpMuted())
                             }
                             // Opening the link is separate from choosing the method: a person can look at the
@@ -201,7 +201,7 @@ fun ManualProBlock(
                         Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f).padding(end = 8.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                Text(ProTravelChrome.tr(pl.label), fontSize = RafeeqType.label, lineHeight = 20.sp, fontWeight = FontWeight.Bold, color = mpInk())
+                                Text(ProTravelChrome.tr(pl.label), fontSize = RafeeqType.label, lineHeight = RafeeqType.lineHeight(RafeeqType.label), fontWeight = FontWeight.Bold, color = mpInk())
                                 // Savings badge only when the arithmetic is
                                 // true against the monthly plan, same
                                 // currency — prices themselves never change.
@@ -284,7 +284,7 @@ fun ManualProBlock(
                     Text(
                         shot?.let { ProTravelChrome.tr("الصورة جاهزة · {size}", mapOf("size" to ManualPaymentRules.bytesLabel(it.bytes))) } ?: ProTravelChrome.tr("ارفع صورة التحويل"),
                         Modifier.weight(1f).padding(end = 8.dp),
-                        fontSize = RafeeqType.label, lineHeight = 20.sp, fontWeight = FontWeight.Bold, color = if (shot == null) p.brandText else mpInk()
+                        fontSize = RafeeqType.label, lineHeight = RafeeqType.lineHeight(RafeeqType.label), fontWeight = FontWeight.Bold, color = if (shot == null) p.brandText else mpInk()
                     )
                     if (shot != null) {
                         Text(ProTravelChrome.tr("غيّر"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brandText)

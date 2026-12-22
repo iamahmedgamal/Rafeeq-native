@@ -95,7 +95,7 @@ object AbroadLane : LaneEntry {
                 TravelPrep.Purpose.entries.forEachIndexed { index, item ->
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         RadioButton(selected = purpose == item, onClick = { purpose = item })
-                        Text(ProTravelChrome.tr(item.label), Modifier.weight(1f), fontSize = RafeeqType.label, lineHeight = 20.sp)
+                        Text(ProTravelChrome.tr(item.label), Modifier.weight(1f), fontSize = RafeeqType.label, lineHeight = RafeeqType.lineHeight(RafeeqType.label))
                     }
                     if (index != TravelPrep.Purpose.entries.lastIndex) Divider(color = MaterialTheme.colorScheme.outline.copy(alpha = .25f))
                 }
@@ -183,7 +183,7 @@ private fun FxRatesCard(services: AppServices) {
                     val rate = rates.optDouble(code).takeIf { it > 0 }
                     if (rate != null) {
                         Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text(labels[code]?.let { ProTravelChrome.tr(it) } ?: code, Modifier.weight(1f), fontSize = RafeeqType.label, lineHeight = 20.sp, fontWeight = FontWeight.Bold, color = if (dark) palette.paper else palette.ink)
+                            Text(labels[code]?.let { ProTravelChrome.tr(it) } ?: code, Modifier.weight(1f), fontSize = RafeeqType.label, lineHeight = RafeeqType.lineHeight(RafeeqType.label), fontWeight = FontWeight.Bold, color = if (dark) palette.paper else palette.ink)
                             // The equation is LTR («1 USD = 54.40 جنيه»);
                             // in the RTL row it rendered backwards
                             // («جنيه USD = 54.40 1», sweep #26), so isolate
@@ -191,7 +191,7 @@ private fun FxRatesCard(services: AppServices) {
                             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                                 Text(
                                     "1 $code = " + String.format(java.util.Locale.US, "%.2f", rate) + " " + ProTravelChrome.tr("جنيه"),
-                                    fontSize = RafeeqType.label, lineHeight = 20.sp, fontWeight = FontWeight.Bold, color = palette.brand,
+                                    fontSize = RafeeqType.label, lineHeight = RafeeqType.lineHeight(RafeeqType.label), fontWeight = FontWeight.Bold, color = palette.brand,
                                 )
                             }
                         }
@@ -276,7 +276,7 @@ private fun GoldCard(services: AppServices) {
                     Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                         Text(
                             ProTravelChrome.tr(quote.label) + if (quote.id == "GOLDPOUND-EGP") "" else " · " + ProTravelChrome.tr("الجرام"),
-                            Modifier.weight(1f), fontSize = RafeeqType.label, lineHeight = 20.sp, fontWeight = FontWeight.Bold,
+                            Modifier.weight(1f), fontSize = RafeeqType.label, lineHeight = RafeeqType.lineHeight(RafeeqType.label), fontWeight = FontWeight.Bold,
                             color = if (dark) palette.paper else palette.ink,
                         )
                         Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -310,7 +310,7 @@ private fun PriceLine(label: String, value: Double, color: Color) {
         CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
             Text(
                 String.format(java.util.Locale.US, "%,.2f", value) + " " + ProTravelChrome.tr("ج.م"),
-                fontSize = RafeeqType.label, lineHeight = 20.sp, fontWeight = FontWeight.Bold, color = color,
+                fontSize = RafeeqType.label, lineHeight = RafeeqType.lineHeight(RafeeqType.label), fontWeight = FontWeight.Bold, color = color,
             )
         }
     }

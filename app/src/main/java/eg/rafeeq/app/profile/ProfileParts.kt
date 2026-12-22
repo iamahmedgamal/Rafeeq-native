@@ -54,7 +54,7 @@ fun PfRow(icon: Int, label: String, onClick: () -> Unit, hint: String? = null, d
             }
             Column(Modifier.weight(1f)) {
                 Text(label, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.SemiBold, color = if (danger) (if (dark) Color(0xFFFDA4AF) else Color(0xFFBE123C)) else pfInk(), maxLines = 2, overflow = TextOverflow.Ellipsis)
-                if (!hint.isNullOrEmpty()) Text(hint, fontSize = RafeeqType.caption, lineHeight = 18.sp, color = pfMuted(), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                if (!hint.isNullOrEmpty()) Text(hint, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = pfMuted(), maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
             if (badge > 0) Text("$badge", Modifier.clip(RoundedCornerShape(50)).background(p.brand).padding(horizontal = 8.dp, vertical = 2.dp), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = Color.White)
             // One row template: icon, title, description, then either the row's own control (a switch) or the
@@ -117,7 +117,7 @@ fun PfSheetPanel(title: String, onClose: () -> Unit, modifier: Modifier = Modifi
         Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp)) {
             Box(Modifier.align(Alignment.CenterHorizontally).padding(bottom = 8.dp).size(width = 40.dp, height = 6.dp).clip(RoundedCornerShape(50)).background(if (dark) p.nightLine else Color(0xFFDFE9E6)))
             Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text(title, Modifier.weight(1f).padding(end = 8.dp), fontSize = RafeeqType.title, lineHeight = 24.sp, fontWeight = FontWeight.Bold, color = pfInk(), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(title, Modifier.weight(1f).padding(end = 8.dp), fontSize = RafeeqType.title, lineHeight = RafeeqType.lineHeight(RafeeqType.title), fontWeight = FontWeight.Bold, color = pfInk(), maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Box(
                     Modifier.size(48.dp)
                         .semantics(mergeDescendants = true) { contentDescription = HomeProfileChrome.tr("إغلاق") }
