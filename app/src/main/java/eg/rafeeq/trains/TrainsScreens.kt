@@ -1706,19 +1706,10 @@ fun TimetableOnlyCard(train: Train) {
                 Spacer(Modifier.weight(1f))
                 Text(TransitServicesChrome.tr("قطار {number}", mapOf("number" to ltr(train.number))), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            // A badge, not a muted line: a timetable train must never be
-            // mistaken for a bookable result at a glance. Its wording is the
-            // section heading's own short form (Muse, 21 Dec, answer 2), and
-            // the explanation lives once on that heading — never again on
-            // every card under it (answer 3).
-            Box(
-                Modifier.clip(RoundedCornerShape(999.dp))
-                    .background(p.statusBadgeFill)
-                    .border(1.dp, p.statusBadgeBorder, RoundedCornerShape(999.dp))
-                    .padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.xs),
-            ) {
-                Text(TransitServicesChrome.tr("في الجدول بس"), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = p.statusBadgeText)
-            }
+            // No «في الجدول بس» badge on the card (P3, 22 Dec): it duplicated
+            // the one explanation the list already carries under the trains,
+            // and a badge repeated on every timetable card said the same fact
+            // once per card. The card still never shows a price or seats.
         }
     }
 }

@@ -932,12 +932,30 @@ fun StationSheet(
                                     maxLines = 1, overflow = TextOverflow.Ellipsis,
                                     modifier = Modifier.weight(1f),
                                 )
-                                Text(
-                                    ltr(candidate.en),
-                                    fontSize = 12.sp, lineHeight = RafeeqType.lineHeight(12.sp), color = p.mutedText, maxLines = 1,
-                                )
+                                // Fixed Latin column (P3, 22 Dec): the English name
+                                // starts at the same edge on every row instead of
+                                // trailing each Arabic name at a different width,
+                                // and a long one ellipsises inside its column.
+                                Box(
+                                    Modifier.width(112.dp),
+                                    contentAlignment = Alignment.CenterEnd,
+                                ) {
+                                    Text(
+                                        ltr(candidate.en),
+                                        fontSize = 12.sp, lineHeight = RafeeqType.lineHeight(12.sp), color = p.mutedText,
+                                        maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
                             }
-                            Box(Modifier.fillMaxWidth().height(1.dp).background(p.dividerLine))
+                            // Inset to the row's text edge (P3, 22 Dec): the row
+                            // pads 2dp, so the hairline does too instead of
+                            // running past the names to the sheet edge.
+                            Box(
+                                Modifier.fillMaxWidth()
+                                    .padding(horizontal = 2.dp)
+                                    .height(1.dp)
+                                    .background(p.dividerLine)
+                            )
                         }
                     }
                 }

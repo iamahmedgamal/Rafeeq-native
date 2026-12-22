@@ -134,6 +134,10 @@ fun ManualProBlock(
                         border = BorderStroke(1.dp, if (selected) p.selectedBorder else mpLine()),
                         modifier = Modifier.fillMaxWidth()
                     ) {
+                      // The route's link gets its own line under the row (P3 item 12):
+                      // squeezed beside the label it competed with the name and the
+                      // «مختارة» line for the same width.
+                      Column(Modifier.fillMaxWidth()) {
                         Row(
                             Modifier.fillMaxWidth()
                                 .selectable(selected = selected, enabled = !busy, role = Role.RadioButton) { methodId = r.id }
@@ -166,21 +170,21 @@ fun ManualProBlock(
                                 Text(ProTravelChrome.tr(r.label), fontSize = RafeeqType.label, lineHeight = RafeeqType.lineHeight(RafeeqType.label), fontWeight = FontWeight.Bold, color = mpInk())
                                 Text(if (selected) ProTravelChrome.tr("مختارة") else ProTravelChrome.tr("اضغط للاختيار"), fontSize = RafeeqType.caption, color = mpMuted())
                             }
-                            // Opening the link is separate from choosing the method: a person can look at the
-                            // address before they pay, and choosing the row is what the request records.
-                            // brandText for the same reason as the price: this link sits on the
-                            // selected wash, where brand alone is under 4.5:1 in every dark theme.
-                            // The link belongs to the chosen route only:
-                            // two identical links invited opening the
-                            // wrong one; selecting a row reveals its link.
-                            if (selected) {
-                                // 48dp touch floor: at 6dp vertical padding
-                                // this link was a ~30dp target nested in the
-                                // selectable row, the easiest tap to miss in
-                                // the whole flow.
-                                Text(ProTravelChrome.tr("افتح الرابط ↗"), Modifier.heightIn(min = 48.dp).clickable { onOpen(r.url) }.padding(horizontal = 6.dp).wrapContentHeight(Alignment.CenterVertically), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brandText)
-                            }
                         }
+                        // Opening the link is separate from choosing the method: a person can look at the
+                        // address before they pay, and choosing the row is what the request records.
+                        // brandText for the same reason as the price: this link sits on the
+                        // selected wash, where brand alone is under 4.5:1 in every dark theme.
+                        // The link belongs to the chosen route only:
+                        // two identical links invited opening the
+                        // wrong one; selecting a row reveals its link.
+                        // Its own full-width line under the row, start-aligned with the
+                        // row's content (12dp), 48dp touch floor — not nested inside the
+                        // selectable row, where it was the easiest tap to miss.
+                        if (selected) {
+                            Text(ProTravelChrome.tr("افتح الرابط ↗"), Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { onOpen(r.url) }.padding(horizontal = 12.dp).wrapContentHeight(Alignment.CenterVertically), fontSize = RafeeqType.label, fontWeight = FontWeight.Bold, color = p.brandText)
+                        }
+                      }
                     }
                 }
             }
@@ -305,10 +309,18 @@ fun ManualProBlock(
             )
 
             if (!busy && !ready) {
-                // Why the button is not live, in the form's own words rather than a greyed button with no reason.
-                val why = ManualPaymentRules.validate(plan, route, shot?.dataUrl.orEmpty())
-                if (why != null && (plan != null || methodId.isNotEmpty() || shot != null)) {
-                    Text(why, fontSize = RafeeqType.caption, color = mpMuted())
+                // Why the button is not live, in the form's own words rather than a greyed button with no reason
+                // (P3 item 11). Always stated while the button is disabled — the old gate hid it exactly when
+                // nothing was chosen yet — and at label size in ink, not caption muted: the reason is the one
+                // line the person needs next, so it reads like an instruction, not a footnote. Loading and
+                // no-routes states name themselves here too, so the disabled button is never unexplained.
+                val why = when {
+                    config == null -> ProTravelChrome.tr("جاري تحميل الباقات...")
+                    routes.isEmpty() || plans.isEmpty() -> ProTravelChrome.tr(ManualPro.ROUTES_MISSING)
+                    else -> ManualPaymentRules.validate(plan, route, shot?.dataUrl.orEmpty())
+                }
+                if (why != null) {
+                    Text(why, fontSize = RafeeqType.label, lineHeight = RafeeqType.lineHeight(RafeeqType.label), fontWeight = FontWeight.SemiBold, color = mpInk())
                 }
             }
 

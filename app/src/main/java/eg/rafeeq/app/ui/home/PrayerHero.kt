@@ -51,8 +51,8 @@ import eg.rafeeq.app.ui.theme.RafeeqRadius
  * (drawable-nodpi/al_azhar_night.jpg; provenance in assets/licenses).
  * A dark Nile scrim protects text over dashboard photos. The spoken countdown
  * stays in the current language. The visual clock gets an independent line. A
- * two-line live line and the Ramadan line grow the card instead of
- * truncating. Aspect: the agreed photo crop is 1200x498 (2.41:1), but
+ * one secondary line (date, occasion, Ramadan run-up) ellipsises instead of
+ * growing the card. Aspect: the agreed photo crop is 1200x498 (2.41:1), but
  * the card's height is content-governed, so its ratio varies with width
  * (~2.58:1 at 361dp wide, taller on narrow screens) — forcing 2.41:1
  * would either clip the Ramadan line or re-crop the photograph, so the
@@ -190,17 +190,6 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                     description = HomeProfileChrome.tr("الوقت اللي عدى من الصلاة اللي فاتت لصلاة {next_label}", mapOf("next_label" to (next.label))),
                 )
             } else Spacer(Modifier.height(6.dp))
-            Spacer(Modifier.height(8.dp))
-            // Ramadan run-up (Ahmed, 2026-12-18): appears on its own within
-            // 60 days of 1 Ramadan, hides in the month, returns yearly. The
-            // card grows by this one line instead of squeezing the live line.
-            ramadanLine?.let { ramadan ->
-                // The Ramadan run-up stays (Ahmed approved it) but as a quiet second line: bold 13sp beside a
-                // bold live line read as a second headline competing with it.
-                Text(ramadan, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Normal,
-                    color = p.mint.copy(alpha = 0.85f), maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.fillMaxWidth().padding(top = 2.dp))
-            }
             Spacer(Modifier.height(12.dp))
         } else {
             // First run, cache still empty: the home is fetching the default place (Cairo unless one was
@@ -244,16 +233,17 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
       run {
           val today = java.time.LocalDate.now(PrayerCalendar.EGYPT).dayOfWeek
           val occasion = HomePrayerText.liveLine(fastingTitle, today)
-          if (dateLine != null || occasion != null) {
-              // One line, not two (main, 22 Dec): the date and the occasion are one sentence about today, and the
-              // second line cost the card a row of height for a word. They join with the same separator the rest of
-              // the card uses and ellipsize together, instead of each half deciding on its own.
-              val todayLine = listOfNotNull(dateLine, occasion).joinToString(" · ")
+          // One secondary line only (P3 item 2, 22 Dec): date, occasion and the Ramadan run-up join the
+          // same band instead of stacking up to three lines under the progress bar. The Ramadan part joins
+          // only when the prayer itself is showing; on first run (next == null) it keeps its own line above.
+          val ramadanPart = ramadanLine?.takeIf { showPrayer && next != null }
+          if (dateLine != null || occasion != null || ramadanPart != null) {
+              val todayLine = listOfNotNull(dateLine, occasion, ramadanPart).joinToString(" · ")
               Column(
                   Modifier.fillMaxWidth().background(p.night).padding(horizontal = 20.dp, vertical = 10.dp),
               ) {
                   Text(todayLine, fontSize = 13.sp, lineHeight = RafeeqType.lineHeight(13.sp), fontWeight = FontWeight.SemiBold,
-                      color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth())
+                      color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth())
               }
           }
       }

@@ -4,7 +4,18 @@ import androidx.compose.runtime.Composable
 import eg.rafeeq.app.core.AppServices
 
 /** Navigation handed to every lane. `push` opens a sub-screen of the current lane (route id is lane-defined), `back` pops. */
-interface Nav { fun open(tab: String, route: String? = null); fun push(route: String); fun back(); val canGoBack: Boolean }
+interface Nav {
+    fun open(tab: String, route: String? = null); fun push(route: String); fun back(); val canGoBack: Boolean
+
+    /**
+     * True on a bottom-bar tab's own root (services / transit / worship / profile with no
+     * sub-route). The header draws no back control there (P3 item 19): the tab bar is the way
+     * out, and a chevron that only returns home read as a door into the section. A lane opened
+     * from home (products, vault, …) is not a tab root and keeps its back arrow. Default false
+     * so a fake Nav in a preview keeps the old behaviour.
+     */
+    val atTabRoot: Boolean get() = false
+}
 
 /** A lane exposes one entry. The registry below is the only shared file lanes plug into, and it is filled once by the foundation. */
 interface LaneEntry {

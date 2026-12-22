@@ -291,8 +291,13 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
                         singleLine = true,
                         placeholder = {
                             Text(
+                                // Short enough to sit whole inside the field at 320dp
+                                // (the old «دوّر باسم المنتج أو العلامة التجارية» clipped
+                                // to an ellipsis there and at 130% font): 22 Arabic
+                                // characters at body 15sp measure ~150dp against the
+                                // ~220dp the field leaves between its icon and edge.
                                 ProductsSearchAssistantChrome.tr(
-                                    "دوّر باسم المنتج أو العلامة التجارية"
+                                    "دوّر على منتج أو براند"
                                 ),
                                 fontSize = RafeeqType.body,
                                 lineHeight = RafeeqType.lineHeight(

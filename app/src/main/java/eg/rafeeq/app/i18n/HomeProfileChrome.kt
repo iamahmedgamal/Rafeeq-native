@@ -14,7 +14,7 @@ object HomeProfileChrome {
         "الدولار" to "Dollar",
         "عملات وتأشيرات وسفارات" to "Currencies, visas and embassies",
         "عملات وتأشيرات وقائمة مراجعة السفر" to "Currencies, visas and a travel checklist",
-        "الدولار = {rate}" to "Dollar = {rate}",
+        "الدولار = {rate} ج.م" to "Dollar = {rate} EGP",
         "آخر تحديث: {date}" to "Last updated: {date}",
         "سفر وفلوس" to "Travel and money",
         "آخر سعر {rate} · {date}" to "Last rate {rate} · {date}",

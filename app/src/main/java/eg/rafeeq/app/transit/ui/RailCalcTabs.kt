@@ -15,7 +15,10 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
 import eg.rafeeq.app.storage.KeyValueStore
 import eg.rafeeq.app.transit.*
+import eg.rafeeq.app.R
 import eg.rafeeq.app.ui.kit.RfCard
+import androidx.compose.material3.Icon
+import androidx.compose.ui.res.painterResource
 import eg.rafeeq.app.util.HamzaFix
 
 private const val LOG_KEY = "rfq_transit_expense_log"
@@ -158,10 +161,11 @@ internal fun logExpense(store: KeyValueStore, label: String, cost: Any?) {
             // route list instead of centred floating buttons with
             // voids between them (46-lrt-bottom, Ahmed 2026-12-18: no
             // shift anywhere, full-width content, bottom clearance
-            // only). The ↗ says the tap leaves the app for Maps (the
-            // same mark every other external link here carries); a
-            // station with no verified coordinates keeps the same 48dp
-            // row, minus the arrow and the tap, so the list never
+            // only). The external-link icon says the tap leaves the app
+            // for Maps (the same mark every other external link here
+            // carries); a station with no verified coordinates keeps the
+            // same 48dp row and the same empty arrow column, minus the
+            // tap, so the list never
             // alternates tappable rows with plain text of half the
             // height (monorail west: 7 of 13 plain).
             Column(Modifier.fillMaxWidth()) {
@@ -184,12 +188,32 @@ internal fun logExpense(store: KeyValueStore, label: String, cost: Any?) {
                         ) {
                             Muted("${idx + 1}", Modifier.width(24.dp), maxLines = 1)
                             Body(stationName, 12, bold = true, modifier = Modifier.weight(1f), maxLines = 2)
-                            if (has) Muted("↗", maxLines = 1)
+                            // Fixed 24dp arrow column (P3, 22 Dec): the external-link
+                            // mark is an icon, not a text glyph at whatever size the
+                            // font gives it, and a station without coordinates keeps
+                            // the same empty column — the name column ends at the
+                            // same edge on every row instead of alternating between
+                            // a trailing arrow and a void.
+                            Box(Modifier.width(24.dp), contentAlignment = Alignment.Center) {
+                                if (has) {
+                                    Icon(
+                                        painter = painterResource(R.drawable.rf_external_link),
+                                        contentDescription = null,
+                                        tint = mutedColor(),
+                                        modifier = Modifier.size(16.dp),
+                                    )
+                                }
+                            }
                         }
                         if (idx < st.lastIndex) {
+                            // Inset to the name column (P3, 22 Dec): 4dp row padding
+                            // + 24dp number + 8dp gap at the start, 4dp at the end,
+                            // so the hairline runs under the names, not edge to edge.
                             Box(
                                 Modifier.align(Alignment.BottomCenter)
-                                    .fillMaxWidth().height(1.dp)
+                                    .fillMaxWidth()
+                                    .padding(start = 36.dp, end = 4.dp)
+                                    .height(1.dp)
                                     .background(lineColor()),
                             )
                         }

@@ -32,6 +32,8 @@ import eg.rafeeq.app.products.ProductImageLogic
 import eg.rafeeq.app.products.ProductLogic
 import eg.rafeeq.app.ui.theme.actionSoft
 import eg.rafeeq.app.ui.theme.actionSoftText
+import eg.rafeeq.app.ui.theme.cardBorder
+import eg.rafeeq.app.ui.theme.isLightPalette
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.calmCard
 import eg.rafeeq.app.ui.theme.calmCardAccent
@@ -95,13 +97,18 @@ fun ProductImage(product: Product, size: Dp = 56.dp) {
         // Nile tile it needs to be visible.
         Modifier.size(size).clip(shape).background(
             when {
-                // A product with no photo keeps the same footprint as one with: the letter sits on the palette's
-                // quiet wash instead of floating unframed, so the column does not change shape from row to row
-                // (review, 20 Dec).
-                bitmap == null -> p.actionSoft
+                // A product with no photo keeps the same footprint as one with: the letter sits on a wash
+                // instead of floating unframed, so the column does not change shape from row to row
+                // (review, 20 Dec). In light the plain mintWash sat within a shade of the paper card, so
+                // the tile read as empty page and the letters as the only thing there (P3 item 16): the
+                // wash is deepened halfway to mint and the tile takes the card border, so it holds its
+                // square in the column. Dark keeps the nile wash it already had.
+                bitmap == null -> if (p.isLightPalette) p.mint.copy(alpha = 0.55f) else p.actionSoft
                 darkTile -> p.nile
                 else -> androidx.compose.ui.graphics.Color.White
             }
+        ).then(
+            if (bitmap == null) Modifier.border(1.dp, p.cardBorder, shape) else Modifier
         ),
         contentAlignment = Alignment.Center,
     ) {
@@ -122,7 +129,9 @@ fun ProductImage(product: Product, size: Dp = 56.dp) {
         } else {
             Text(
                 ProductImageLogic.brandInitials(product.brand, ProductLogic.displayName(product.name)),
-                fontSize = (size.value * 0.42f).sp, fontWeight = FontWeight.Bold,
+                // ExtraBold is the drawn 800 face (Theme.kt maps Bold there too); naming it keeps
+                // the fallback letters at the weight the tile was judged at, not a step lighter.
+                fontSize = (size.value * 0.42f).sp, fontWeight = FontWeight.ExtraBold,
                 color = p.actionSoftText,
             )
         }

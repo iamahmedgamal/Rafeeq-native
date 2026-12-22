@@ -274,22 +274,26 @@ fun MushafScreen(
             Spacer(Modifier.height(RafeeqSpacing.xs))
             Text(WorshipChrome.tr("{cached} / {total} صفحة محفوظة", mapOf("cached" to eg.rafeeq.app.core.ArabicDigits.of(effectiveCached), "total" to eg.rafeeq.app.core.ArabicDigits.of(604))), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brandText)
             Spacer(Modifier.height(RafeeqSpacing.sm))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
+            // One column, full width (P3 item 13): the wrapping row made the
+            // juz select and the two download buttons compete for one line
+            // and wrap at different points per width/font. Stacked, each
+            // control owns its line in the order it is used.
+            Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
                 Select(
                     value = WorshipChrome.tr("الجزء {n}", mapOf("n" to (juz))),
                     items = (1..30).map { WorshipChrome.tr("الجزء {n}", mapOf("n" to (it))) },
-                    modifier = Modifier.width(130.dp)
+                    modifier = Modifier.fillMaxWidth()
                 ) { i -> juz = i + 1 }
-                RfButton(WorshipChrome.tr("تحميل الجزء"), enabled = !busy, onClick = {
+                RfButton(WorshipChrome.tr("تحميل الجزء"), modifier = Modifier.fillMaxWidth(), enabled = !busy, onClick = {
                     val start = MushafTables.JUZ_START_PAGES[juz - 1]
                     val end = if (juz < 30) MushafTables.JUZ_START_PAGES[juz] - 1 else Khatma.TOTAL_PAGES
                     dlStart = start; dlTotal = end - start + 1; done = 0; failed = 0
                     busy = true
                 })
-                RfButton(WorshipChrome.tr("تحميل المصحف كاملاً"), enabled = !busy, onClick = { dlStart = 1; dlTotal = Khatma.TOTAL_PAGES; done = 0; failed = 0; busy = true })
-                if (busy) RfButtonSecondary(WorshipChrome.tr("إيقاف"), onClick = { busy = false })
+                RfButton(WorshipChrome.tr("تحميل المصحف كاملاً"), modifier = Modifier.fillMaxWidth(), enabled = !busy, onClick = { dlStart = 1; dlTotal = Khatma.TOTAL_PAGES; done = 0; failed = 0; busy = true })
+                if (busy) RfButtonSecondary(WorshipChrome.tr("إيقاف"), modifier = Modifier.fillMaxWidth(), onClick = { busy = false })
                 if (cached > 0 && !busy) {
-                    eg.rafeeq.app.ui.kit.RfAction(text = WorshipChrome.tr("مسح الكاش"), onClick = { cache.clear(); cached = 0 }, family = eg.rafeeq.app.ui.kit.RfActionFamily.Quiet, iconOnly = true, iconRes = eg.rafeeq.app.R.drawable.rf_trash_2)
+                    eg.rafeeq.app.ui.kit.RfAction(text = WorshipChrome.tr("مسح الكاش"), onClick = { cache.clear(); cached = 0 }, modifier = Modifier.fillMaxWidth(), family = eg.rafeeq.app.ui.kit.RfActionFamily.Quiet, iconRes = eg.rafeeq.app.R.drawable.rf_trash_2)
                 }
             }
             if (dlTotal > 0) {
@@ -312,7 +316,12 @@ fun MushafScreen(
         RfCard {
             Text(WorshipChrome.tr("التلاوة المسموعة — القارئ"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.onCardText)
             Spacer(Modifier.height(RafeeqSpacing.xs))
-            MutedText(WorshipChrome.tr("قائمة القراء من mp3quran — تلاوة متصلة للسورة مع تظليل الآية"))
+            // No technical source name in the card (P3 item 14): «mp3quran»
+            // read as a raw Latin token inside the Arabic line and broke its
+            // alignment; source names live in «مصادر المعلومات» in «حسابي»
+            // (Ahmed's sources rule). The line says what the person gets,
+            // full width so it aligns with the title above it in AR and EN.
+            MutedText(WorshipChrome.tr("تلاوة متصلة للسورة مع تظليل الآية"), Modifier.fillMaxWidth())
             Spacer(Modifier.height(RafeeqSpacing.sm))
             if (apiReciters.isEmpty()) {
                 MutedText(if (audioError) WorshipChrome.tr("تعذر تحميل قائمة القراء") else WorshipChrome.tr("بيتم تحميل القائمة…"))

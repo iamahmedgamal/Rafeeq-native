@@ -46,7 +46,7 @@ import eg.rafeeq.app.ui.theme.RafeeqRadius
  * and dragging. Identity tints only; icon never overlaps the label.
  */
 
-/** View-mode grid: equal tiles, tappable, no badge, no drag. */
+/** View-mode grid: equal tiles, tappable, no badge, no drag; a short last row stretches full width. */
 @Composable
 fun HomeCardGrid(cards: List<HomeCard>, onOpen: (String) -> Unit) {
     val g = HomeModel.HomeGrid
@@ -54,7 +54,9 @@ fun HomeCardGrid(cards: List<HomeCard>, onOpen: (String) -> Unit) {
         cards.chunked(g.COLUMNS).forEach { row ->
             Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(g.spacing)) {
                 row.forEach { c -> HomeGridTile(c, onOpen, Modifier.weight(1f).fillMaxHeight()) }
-                repeat(g.COLUMNS - row.size) { Spacer(Modifier.weight(1f)) }
+                // No filler spacers (P3 item 4, 22 Dec): a short last row stretches its tiles across the
+                // full width (one tile = one wide tile, two = half width each) instead of leaving empty
+                // thirds beside them. Edit mode below keeps its equal cells for dragging.
             }
         }
     }

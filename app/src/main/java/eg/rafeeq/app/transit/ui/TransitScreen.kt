@@ -5,6 +5,7 @@ import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.i18n.TransitServicesChrome
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -14,7 +15,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.sp
@@ -22,6 +26,10 @@ import eg.rafeeq.app.R
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.actionSoft
+import eg.rafeeq.app.ui.theme.dividerLine
+import eg.rafeeq.app.ui.theme.selectedBorder
+import eg.rafeeq.app.ui.theme.selectedFill
+import eg.rafeeq.app.ui.theme.selectedText
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
@@ -168,39 +176,44 @@ internal fun isUnifiedTransportRoute(route: String?): Boolean = route == UNIFIED
     ScreenScaffold(TransitServicesChrome.tr("المواصلات"), nav) {
         // All eight sections stay visible, in their fixed order, metro first (Ahmed, 2026-12-15/19).
         val sectionGrid: @Composable () -> Unit = {
-            // One picker shape (lane B, 22 Dec): the eight sections were 72dp icon tiles in 3/2/3 rows —
-            // the middle row's two tiles wider than their neighbours — beside pill chips inside the
-            // sections and field-radius boxes elsewhere: three shapes for one act of choosing. They are
-            // now the selection chip the rest of the app uses (RfAction small+chip: 48, padding 16, pill
-            // from the kit, selected = wash + 1.5 border + heavier weight), icon included, in the same
-            // fixed order, wrapping instead of clipping at 320dp or a large font. The banner above stays
-            // a card: it is an entrance to another screen, not a section choice.
-            FlowRow(
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                TRANSIT_SUBS.forEach { (k, l) ->
-                    RfAction(
-                        text = TransitServicesChrome.tr(l),
-                        onClick = { sub = k },
-                        family = RfActionFamily.Secondary,
-                        small = true,
-                        chip = true,
-                        selected = sub == k,
-                        iconRes = when (k) {
-                            "metro" -> R.drawable.ic_transport_metro
-                            "trains" -> R.drawable.ic_transport_train
-                            // Each section carries its own mark: four sections sharing one bus icon
-                            // (and two sharing one LRT icon) read as four doors to the same room.
-                            "lrt" -> R.drawable.ic_transport_lrt
-                            "monorail" -> R.drawable.rf_transport_tram_front
-                            "buses" -> R.drawable.ic_transport_bus
-                            "intercity" -> R.drawable.rf_transport_bus_front
-                            "brt" -> R.drawable.rf_transport_route
-                            "stands" -> R.drawable.rf_transport_map_pin
-                            else -> null
-                        },
-                    )
+            // Tiles in fixed 3/2/3 rows (P3, 22 Dec): every tile is one third of
+            // the row, so the middle row's two tiles are the same width as their
+            // neighbours above and below — the empty third slot stays empty
+            // instead of stretching the two tiles to fill it. A hairline divider
+            // separates the five main sections from the three secondary ones
+            // (BRT / capital train / monorail), the grouping the order already
+            // carries. Selected = wash + 1.5 border + heavier weight, as every
+            // selection in the app. The banner above stays a card: it is an
+            // entrance to another screen, not a section choice.
+            val p = LocalRafeeq.current
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(TRANSIT_MAIN_SUBS.take(3), TRANSIT_MAIN_SUBS.drop(3)).forEach { row ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        row.forEach { (k, l) ->
+                            TransitSectionTile(
+                                label = TransitServicesChrome.tr(l),
+                                selected = sub == k,
+                                iconRes = transitSectionIcon(k),
+                                modifier = Modifier.weight(1f),
+                            ) { sub = k }
+                        }
+                        // The middle row holds two tiles and one empty slot of the
+                        // same weight: uniform tile width, no stretched tile.
+                        repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
+                    }
+                }
+                Box(
+                    Modifier.fillMaxWidth().height(1.dp).background(p.dividerLine)
+                )
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TRANSIT_SECONDARY_SUBS.forEach { (k, l) ->
+                        TransitSectionTile(
+                            label = TransitServicesChrome.tr(l),
+                            selected = sub == k,
+                            iconRes = transitSectionIcon(k),
+                            modifier = Modifier.weight(1f),
+                        ) { sub = k }
+                    }
                 }
             }
         }
@@ -321,6 +334,76 @@ private fun UnifiedTransportBanner(onClick: () -> Unit) {
             contentDescription = null,
             tint = ink,
             modifier = Modifier.size(20.dp),
+        )
+    }
+}
+
+/**
+ * Each section carries its own silhouette (P3, 22 Dec): SuperJet is the coach
+ * in side profile and public transport the bus front — two bus fronts read as
+ * the same door; the capital train is the train in side profile and the
+ * monorail keeps the tram front with its pantograph, for the same reason.
+ */
+private fun transitSectionIcon(key: String): Int? = when (key) {
+    "metro" -> R.drawable.ic_transport_metro
+    "trains" -> R.drawable.ic_transport_train
+    "intercity" -> R.drawable.rf_transport_bus
+    "buses" -> R.drawable.ic_transport_bus
+    "stands" -> R.drawable.rf_transport_map_pin
+    "brt" -> R.drawable.rf_transport_route
+    "lrt" -> R.drawable.rf_transport_train
+    "monorail" -> R.drawable.rf_transport_tram_front
+    else -> null
+}
+
+/** One section tile: icon over a two-line label, 72dp tall, width from the row. */
+@Composable
+private fun TransitSectionTile(
+    label: String,
+    selected: Boolean,
+    iconRes: Int?,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) {
+    val p = LocalRafeeq.current
+    val shape = RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.card)
+    Column(
+        modifier = modifier
+            .height(72.dp)
+            .clip(shape)
+            .background(if (selected) p.selectedFill else p.card)
+            .border(
+                width = if (selected) 1.5.dp else 1.dp,
+                color = if (selected) p.selectedBorder else p.dividerLine,
+                shape = shape,
+            )
+            .semantics(mergeDescendants = true) { this.selected = selected }
+            .clickable(
+                role = androidx.compose.ui.semantics.Role.Button,
+                onClick = onClick,
+            )
+            .padding(horizontal = 8.dp, vertical = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        if (iconRes != null) {
+            Icon(
+                painter = painterResource(iconRes),
+                contentDescription = null,
+                tint = if (selected) p.selectedText else p.nile,
+                modifier = Modifier.size(22.dp),
+            )
+            Spacer(Modifier.height(4.dp))
+        }
+        Text(
+            text = label,
+            color = if (selected) p.selectedText else p.onCard,
+            fontSize = RafeeqType.caption,
+            lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+            fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.SemiBold,
+            maxLines = 2,
+            overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.Center,
         )
     }
 }

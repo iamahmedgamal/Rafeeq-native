@@ -84,12 +84,16 @@ class MushafReaderColorsTest {
 
     @Test
     fun transportTilesKeepBreathingPadding() {
-        // Lane B, 22 Dec: the 72dp section tiles are gone; the transport picker is the selection chip
-        // (RfAction small+chip), whose 48dp height and 16dp sides live in the kit — the squeezed-label
-        // complaint («الخط زنق في البلاطة») is answered by the chip spec, not by a tile of its own.
+        // P3, 22 Dec: the picker is 72dp tiles again, in fixed 3/2/3 rows at
+        // uniform width (the middle row's empty third slot is a spacer of the
+        // same weight, never a stretched tile), with a divider between the
+        // main five and the secondary three. The squeezed-label complaint
+        // («الخط زنق في البلاطة») is answered by the tile's 8dp sides and the
+        // two-line label, not by a chip of its own.
         val screen = source("eg/rafeeq/app/transit/ui/TransitScreen.kt")
-        assertTrue("picker must be selection chips", screen.contains("chip = true"))
-        assertTrue("no 72dp tiles in the picker", !screen.contains("height(72.dp)"))
+        assertTrue("picker must be 72dp tiles", screen.contains("height(72.dp)"))
+        assertTrue("middle row keeps an empty uniform slot", screen.contains("repeat(3 - row.size)"))
+        assertTrue("divider between main and secondary sections", screen.contains("TRANSIT_SECONDARY_SUBS.forEach"))
         val ui = source("eg/rafeeq/app/transit/ui/TransitUi.kt")
         assertTrue("the tile component must stay deleted", !ui.contains("TChipWithIcon"))
         val metro = source("eg/rafeeq/app/transit/ui/MetroTab.kt")

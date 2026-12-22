@@ -12,7 +12,7 @@ object WorshipChrome {
     val en: Map<String, String> = mapOf(
         "إذاعة القرآن الكريم" to "Quran Radio",
         "التلاوة المسموعة — القارئ" to "Audio recitation — reciter",
-        "قائمة القراء من mp3quran — تلاوة متصلة للسورة مع تظليل الآية" to "Reciters from mp3quran — continuous surah audio with verse highlighting",
+        "تلاوة متصلة للسورة مع تظليل الآية" to "Continuous surah audio with verse highlighting",
         "تعذر تحميل قائمة القراء" to "Could not load the reciter list",
         "بيتم تحميل القائمة…" to "Loading the list…",
         "اختر القارئ" to "Choose the reciter",

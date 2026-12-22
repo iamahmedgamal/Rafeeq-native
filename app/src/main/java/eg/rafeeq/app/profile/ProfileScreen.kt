@@ -111,7 +111,10 @@ fun ProfileScreen(
         }
         // pf-notif — the group now says what it is (plan 4.1): the prayer alerts and the permissions behind them.
         PfGroup(HomeProfileChrome.tr("التنبيهات والأذونات")) {
-            PfRow(R.drawable.rf_bell, HomeProfileChrome.tr("تنبيهات الصلاة"), { onOpenSheet("notif") }, hint = HomeProfileChrome.tr("{prayersOn} من 5 صلوات · {mode}", mapOf("prayersOn" to prayersOn, "mode" to HomeProfileChrome.tr(if (silentAdhan) "صامت" else "تنبيه صوتي باسم الصلاة"))))
+            // Alarm clock, not a second bell (P3 item 17): the notifications permission row
+            // under it wears rf_bell_ring, and two bell glyphs in one group read as the same
+            // door twice. Prayer alerts are times, so the clock says what this row opens.
+            PfRow(R.drawable.rf_alarm_clock, HomeProfileChrome.tr("تنبيهات الصلاة"), { onOpenSheet("notif") }, hint = HomeProfileChrome.tr("{prayersOn} من 5 صلوات · {mode}", mapOf("prayersOn" to prayersOn, "mode" to HomeProfileChrome.tr(if (silentAdhan) "صامت" else "تنبيه صوتي باسم الصلاة"))))
             // One row per permission, in the locked order (location, then
             // notifications, then battery), each switch stating the real
             // system answer and re-read on return from settings — the old
@@ -253,15 +256,12 @@ fun ProfileScreen(
             )
         }
 
-        // Inside the scroll, in both frames: the one FAB clearance,
-        // 96dp in total. The version line's own 12dp bottom padding is
-        // part of it, and the scaffold frame adds its column's 12dp gap
-        // above this spacer where the standalone column adds none — so
-        // the spacer itself is 72dp there, 84dp standalone, never a
-        // stacked 108-120dp void under the last line.
-        // AppHost reserves the FAB band once for every screen (Ahmed, 22 Dec); a second reserve here was the
-        // «فراغ ميت» Muse listed. Standalone hosting (nav == null) keeps a small breath only.
-        Spacer(Modifier.height(if (nav != null) 0.dp else 16.dp))
+        // No end spacer in the scaffold frame (P3 item 18): AppHost reserves the FAB band once
+        // for every screen (Ahmed, 22 Dec), and a 0dp spacer here still cost the scaffold
+        // column's 12dp gap above it — dead space stacked on the last group's own 20dp and the
+        // band, the ~90dp void under the last account card. Standalone hosting (nav == null)
+        // keeps a small breath only, where no band is reserved.
+        if (nav == null) Spacer(Modifier.height(16.dp))
     }
     // No FAB lane and no sideways shift (Ahmed, 2026-12-18): content keeps
     // its full width with 16dp on both sides in either frame, and the one

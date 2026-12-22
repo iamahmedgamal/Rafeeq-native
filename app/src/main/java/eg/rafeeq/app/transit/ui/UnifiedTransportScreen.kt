@@ -1307,14 +1307,11 @@ private fun UnifiedDepartureCard(
                     text = unifiedTr("المدة غير متاحة"),
                 )
 
-                if (
-                    departure.origin ==
-                    DepartureOrigin.TIMETABLE
-                ) {
-                    UnifiedNoticePill(
-                        text = unifiedTr("من جدول المواعيد"),
-                    )
-                }
+                // No timetable pill here (P3, 22 Dec): the muted line under the
+                // fare row already says the time comes from the timetable and
+                // that price/availability are confirmed on the official booking
+                // page — the pill repeated the first half of that sentence as a
+                // badge on the same card.
             }
 
             /*

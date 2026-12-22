@@ -172,7 +172,7 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
                     }
                 } else {
                     Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        val cell = Modifier.weight(1f).heightIn(min = 104.dp).fillMaxHeight()
+                        val cell = Modifier.weight(1f).heightIn(min = 84.dp).fillMaxHeight()
                         expense(cell)
                         vault(cell)
                     }
@@ -319,36 +319,42 @@ fun ExpensesHomeCard(total: String?, onClick: () -> Unit, onAdd: () -> Unit = on
     Row(modifier.clip(RoundedCornerShape(FusionTokens.panelRadius)).background(p.cardSurface)
         .border(BorderStroke(1.dp, (if (dark) p.nightLine else p.line).copy(alpha = .58f)), RoundedCornerShape(FusionTokens.panelRadius))
         .clickable(onClick = onClick).semantics { contentDescription = HomeProfileChrome.tr("المصروفات") }
-        .padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.md),
+        .padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.sm),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
         Column(Modifier.weight(1f)) {
             // A narrow viewport gets the full-width variant above.
             Text(HomeProfileChrome.tr("مصروفات"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Medium, color = p.mutedText)
             val figure = total?.takeIf { it.isNotBlank() }?.takeUnless { t -> Regex("[0-9]+(?:\\.[0-9]+)?").find(t.map { c -> when { c in '٠'..'٩' -> '0' + (c - '٠'); c == '٫' -> '.'; else -> c } }.joinToString(""))?.value?.toDoubleOrNull() == 0.0 }
-            Text(
-                figure ?: HomeProfileChrome.tr("لسه مفيش مصروفات"),
-                fontSize = if (figure == null) RafeeqType.body else RafeeqType.title,
-                lineHeight = RafeeqType.lineHeight(if (figure == null) RafeeqType.body else RafeeqType.title),
-                fontWeight = if (figure == null) FontWeight.Medium else FontWeight.Bold, color = if (dark) Color.White else p.nile,
-            )
-        }
-        // 44dp visual (radius 14, matching the 40dp icon tiles' family)
-        // inside a 48dp touch target with its own accessibility label,
-        // separate from the card's open-expenses action.
-        // Same press answer as the kit (21 Dec): the + used to be the only control on the screen that did
-        // not settle under the finger.
-        val addInteraction = androidx.compose.runtime.remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
-        val addPressed by addInteraction.collectIsPressedAsState()
-        val addScale by androidx.compose.animation.core.animateFloatAsState(
-            targetValue = if (addPressed) 0.96f else 1f,
-            animationSpec = eg.rafeeq.app.ui.kit.RafeeqMotion.spec(eg.rafeeq.app.ui.kit.RafeeqMotion.PRESS),
-            label = "home-add-scale",
-        )
-        Box(Modifier.size(48.dp)
-            .clickable(interactionSource = addInteraction, indication = androidx.compose.foundation.LocalIndication.current, onClick = onAdd)
-            .semantics { contentDescription = HomeProfileChrome.tr("سجّل مصروف") }, contentAlignment = Alignment.Center) {
-            Box(Modifier.size(44.dp).graphicsLayer { scaleX = addScale; scaleY = addScale }.clip(RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.card)).background(p.brand), contentAlignment = Alignment.Center) {
-                Text("+", fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = Color.White)
+            // The + sits on the figure's own line (P3 item 3, 22 Dec), not centred across both lines:
+            // the figure takes the remaining width and ellipsises, the + never leaves the card.
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    figure ?: HomeProfileChrome.tr("لسه مفيش مصروفات"),
+                    fontSize = if (figure == null) RafeeqType.body else RafeeqType.title,
+                    lineHeight = RafeeqType.lineHeight(if (figure == null) RafeeqType.body else RafeeqType.title),
+                    fontWeight = if (figure == null) FontWeight.Medium else FontWeight.Bold, color = if (dark) Color.White else p.nile,
+                    modifier = Modifier.weight(1f), maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                )
+                // 44dp visual (radius 14, matching the 40dp icon tiles' family)
+                // inside a 48dp touch target with its own accessibility label,
+                // separate from the card's open-expenses action.
+                // Same press answer as the kit (21 Dec): the + used to be the only control on the screen that did
+                // not settle under the finger.
+                val addInteraction = androidx.compose.runtime.remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+                val addPressed by addInteraction.collectIsPressedAsState()
+                val addScale by androidx.compose.animation.core.animateFloatAsState(
+                    targetValue = if (addPressed) 0.96f else 1f,
+                    animationSpec = eg.rafeeq.app.ui.kit.RafeeqMotion.spec(eg.rafeeq.app.ui.kit.RafeeqMotion.PRESS),
+                    label = "home-add-scale",
+                )
+                Box(Modifier.size(48.dp)
+                    .clickable(interactionSource = addInteraction, indication = androidx.compose.foundation.LocalIndication.current, onClick = onAdd)
+                    .semantics { contentDescription = HomeProfileChrome.tr("سجّل مصروف") }, contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(44.dp).graphicsLayer { scaleX = addScale; scaleY = addScale }.clip(RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.card)).background(p.brand), contentAlignment = Alignment.Center) {
+                        Text("+", fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = Color.White)
+                    }
+                }
             }
         }
     }

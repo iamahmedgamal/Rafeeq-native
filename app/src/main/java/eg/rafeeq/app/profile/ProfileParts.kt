@@ -180,7 +180,11 @@ fun PfSheetPanel(title: String, onClose: () -> Unit, modifier: Modifier = Modifi
             Box {
                 Column(
                     Modifier.let { if (scrollable) it.verticalScroll(scrollState) else it }
-                        .padding(bottom = 96.dp),
+                        // 24dp of breath under the last row, not 96 (P3 item 18): the 96 was a
+                        // FAB clearance inside a dialog the pill never enters, so a short sheet
+                        // ended in a ~90dp void under its last row. The fade below still says
+                        // more sits under the fold while the sheet can scroll.
+                        .padding(bottom = 24.dp),
                     content = content
                 )
                 // Bottom fade while more content sits below, so the last

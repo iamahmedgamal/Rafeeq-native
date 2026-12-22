@@ -44,6 +44,10 @@ class NavState : Nav {
     override fun push(route: String) { stack.add(Dest(current.tab, route)) }
     override fun back() { if (stack.size > 1) stack.removeAt(stack.lastIndex) }
     override val canGoBack get() = stack.size > 1
+    // A tab root sits on [home, tab] with no route: open() resets the stack that way, and a
+    // pushed sub-screen adds a route, so depth alone cannot tell root from pushed — the tab
+    // and the empty route together can. Home itself (size 1) is a root too.
+    override val atTabRoot get() = current.route == null && (stack.size == 1 || (stack.size == 2 && current.tab in TABS))
     // «بيتك» is removed from both builds (Ahmed, 13 Dec 2026); a stale family target is not whitelisted and open() ignores it.
     companion object {
         val TABS = setOf("home", "services", "transit", "worship", "profile")

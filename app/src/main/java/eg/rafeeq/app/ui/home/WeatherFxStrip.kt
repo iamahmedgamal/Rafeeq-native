@@ -32,12 +32,12 @@ data class WeatherNow(val city: String, val tempC: Int, val label: String, val s
 /**
  * Ahmed's thin line under the prayer card — no card, no fill, no border:
  * weather at the right end («الجيزة 15° غائم جزئياً» — the prayer city, HomeRoute resolves it), the dollar at the far
- * left end («1 دولار = 47.85 جنيه»), no timestamp. Place opens prayer times;
+ * left end («الدولار = 53.89 ج.م»), no timestamp. Place opens prayer times;
  * the dollar opens سفر وفلوس. The city ellipsises first; the rate figure is
  * never cut. The dollar is for guests too: HomeRoute asks for the rate with
  * no token when signed out, and the strip shows it as soon as a real rate
  * loads. Until then (loading, offline, empty cache) its place stays
- * reserved with «1 دولار = … جنيه» instead of vanishing silently.
+ * reserved with «الدولار = … ج.م» instead of vanishing silently.
  * Incomplete weather (blank city/label) is hidden, never a fake reading.
  */
 @Composable
@@ -109,7 +109,7 @@ private fun dollarLine(fxLabel: String, updatedAt: Long?, loading: Boolean = fal
     // حد داس عليها يظهر له كل الحاجات». One short chip: the rate and nothing else. The date and the words that
     // explained it live in the sheet behind the tap, where they are wanted. A rate nobody has published for four days
     // is the one exception — that is not a short chip, it is an answer we do not have.
-    return if (hours == null || hours < 96) HomeProfileChrome.tr("1 دولار = {fxLabel} جنيه", mapOf("fxLabel" to fxLabel))
+    return if (hours == null || hours < 96) HomeProfileChrome.tr("الدولار = {rate} ج.م", mapOf("rate" to fxLabel))
     else HomeProfileChrome.tr("سعر الدولار مش منشور")
 }
 
@@ -136,7 +136,7 @@ fun FxDetailsSheet(usdRate: Double?, updatedAt: Long?, onClose: () -> Unit, onOp
             val rate = ExchangeDisplay.rateLabel(usdRate)
             Text(
                 if (rate.isEmpty()) HomeProfileChrome.tr("سعر الدولار مش منشور")
-                else HomeProfileChrome.tr("1 دولار = {fxLabel} جنيه", mapOf("fxLabel" to rate)),
+                else HomeProfileChrome.tr("الدولار = {rate} ج.م", mapOf("rate" to rate)),
                 fontSize = RafeeqType.display, lineHeight = RafeeqType.lineHeight(RafeeqType.display),
                 fontWeight = FontWeight.Bold, color = if (rate.isEmpty()) p.mutedText else p.brand,
             )

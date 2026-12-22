@@ -656,16 +656,20 @@ fun ValueChip(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
         // 56dp after the system inset (review, 19 Dec): 4dp above and below the 48dp touch target, instead of the
         // 8dp that made a 64dp header and left a 17.5dp gap over the first card.
         Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.xs), verticalAlignment = Alignment.CenterVertically) {
-            val goBack: (() -> Unit)? = if (nav?.canGoBack == true) ({ nav.back() }) else onBack
-            // Back points toward the start edge: right in Arabic, left in
-            // English — never a fixed chevron_right, which pointed forward
-            // (into the screen) on the English UI.
+            // No back control on a tab root (P3 item 19): the stack there is [home, tab], so
+            // canGoBack alone put a chevron on services/transit/worship/profile whose only job
+            // was returning home — the tab bar already does that, in the open. A pushed screen
+            // and a lane opened from home keep theirs.
+            val goBack: (() -> Unit)? = if (nav?.canGoBack == true && nav?.atTabRoot != true) ({ nav.back() }) else onBack
+            // A back ARROW, pointing toward the start edge: right in Arabic, left in English —
+            // never a fixed chevron, which is the glyph rows use for "opens something" and read
+            // as forward in the header (P3 item 19).
             if (goBack != null) RfAction(
                 text = HomeProfileChrome.tr("رجوع"),
                 onClick = goBack,
                 family = RfActionFamily.Quiet,
                 iconOnly = true,
-                iconRes = if (LocalLayoutDirection.current == LayoutDirection.Rtl) R.drawable.rf_chevron_right else R.drawable.rf_chevron_left,
+                iconRes = if (LocalLayoutDirection.current == LayoutDirection.Rtl) R.drawable.rf_arrow_right else R.drawable.rf_arrow_left,
             )
             // Item 19: the logo sat at the far END of this header, which is the LEFT in RTL - so it jumped from the
             // right on the home screen to the left on every other one. It is at the start here too now: the right

@@ -43,7 +43,8 @@ import eg.rafeeq.app.ui.theme.RafeeqRadius
  * follow the card's real kind via [DailyCardLabel]: a dua says «دعاء من السنة» with
  * its source, an ayah says «آية من القرآن» with surah:ayah, and only advice carries
  * «نصيحة من رفيق، مش حديث ولا آية». The dark-tile logo sits on the light wash in
- * both themes, per the brand rule.
+ * both themes, per the brand rule — except on the ayah card, which carries no logo
+ * (P3 item 5, 22 Dec); dua and advice keep it.
  *
  * [onShare], when given, adds the share affordance in the footer (the cards lane
  * shares the story image; format/save choices live under the card there).
@@ -66,11 +67,14 @@ fun DailyCardTile(card: DailyCard, onClick: (() -> Unit)? = null, onShare: (() -
             )
             // The logo lives up here, not in the footer: beside the
             // attribution it squeezed the source line until it wrapped with
-            // a lone word on the second line.
-            Image(
-                painterResource(R.drawable.ic_rafeeq_logo), null,
-                modifier = Modifier.size(24.dp).clip(RoundedCornerShape(RafeeqRadius.small)),
-            )
+            // a lone word on the second line. The ayah card (kind devotional)
+            // carries no logo (P3 item 5, 22 Dec); dua and advice keep it.
+            if (card.kind != "devotional") {
+                Image(
+                    painterResource(R.drawable.ic_rafeeq_logo), null,
+                    modifier = Modifier.size(24.dp).clip(RoundedCornerShape(RafeeqRadius.small)),
+                )
+            }
         }
         Spacer(Modifier.height(4.dp))
         // Full text, never truncated: a dua cut at 3 lines with an ellipsis is a
