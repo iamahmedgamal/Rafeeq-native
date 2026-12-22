@@ -203,6 +203,7 @@ jobs:
             svc) LIST=scripts/expected-svc.txt ;;
             # 475: six screens on one hash, each name listed so a missing one is red, not silent.
             v475) LIST=scripts/expected-v475.txt ;;
+            picker) LIST=scripts/expected-picker.txt ;;
             day2) LIST=scripts/expected-day2.txt ;;
             mushaf) LIST=scripts/expected-mushaf.txt ;;
             night) LIST=scripts/expected-night.txt ;;

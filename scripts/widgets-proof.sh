@@ -3017,6 +3017,46 @@ fi
 log "mushafaudio done"
 }
 
+picker_phase() {
+# منتقي التاريخ لوحده (٢٢ ديسمبر): في رن v475 على f11b684a الخمسة طلعوا واللقطة دي وحدها وقعت، لأن
+# الطريق ليها ثلاث ضغطات («القطارات» ← «اعرض القطارات» ← «يوم السفر») وأي واحدة تفوت بترجّع فورم فاضي.
+# مرحلة لوحدها بتخلّي إعادة المحاولة رخيصة بدل ما نعيد الخمسة كلهم.
+set_theme() { # set_theme <light|dark|amoled|system>
+  adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+  printf '%s' "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><string name=\"rfq_perms_done\">1</string><string name=\"theme\">$1</string></map>" > /tmp/rafeeq_local.xml
+  adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null 2>&1
+  adb shell run-as "$PKG" mkdir -p shared_prefs >/dev/null 2>&1 || true
+  adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml >/dev/null 2>&1
+  adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
+  clear_overlays || true
+}
+set_theme light
+ensure_app || log "picker: التطبيق ما فتحش"
+navtab transit >/dev/null 2>&1 || true
+transit_home || true
+sleep 3; clear_overlays || true
+for attempt in 1 2 3; do
+  dump
+  if grep -qE 'يوم السفر|اختر التاريخ|Select date' /tmp/ui.xml 2>/dev/null; then
+    tap "يوم السفر" "اختر التاريخ" >/dev/null 2>&1 || true; sleep 4; clear_overlays || true
+    adb exec-out screencap -p > "$OUT/46-date-picker.png" 2>/dev/null || true
+    log "46-date-picker: اللقطة اتاخدت (محاولة $attempt)"
+    break
+  fi
+  if grep -qF 'اعرض القطارات' /tmp/ui.xml 2>/dev/null || grep -qF 'اعرض' /tmp/ui.xml 2>/dev/null; then
+    tap "اعرض القطارات" "اعرض" >/dev/null 2>&1 || true; sleep 4; clear_overlays || true; continue
+  fi
+  if grep -qF 'القطارات' /tmp/ui.xml 2>/dev/null; then
+    tap "القطارات" >/dev/null 2>&1 || true; sleep 4; clear_overlays || true
+    adb shell input swipe 585 1700 585 700 400 >/dev/null 2>&1; sleep 2
+    continue
+  fi
+  log "picker: محاولة $attempt — مش لاقي «القطارات» في الشجرة"
+  sleep 3
+done
+[ -s "$OUT/46-date-picker.png" ] || log "PROBE FAILED 46-date-picker: مفيش ملف اتكتب"
+}
+
 v475_phase() {
 # set_theme is defined inside night_phase, so a phase that runs alone never had it: the v475 run on daefff25 died
 # at its first shot with the launcher on screen (Search | Gallery | Home | Phone) because nothing started the app.
@@ -3070,6 +3110,7 @@ log "v475 done"
 case "${PHASE:-all}" in
   day) day_phase ;;
   v475) v475_phase ;;
+  picker) picker_phase ;;
   design) design_phase ;;
   mushafaudio) mushafaudio_phase ;;
   mushaf) mushaf_phase ;;
