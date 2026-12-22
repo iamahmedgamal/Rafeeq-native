@@ -1082,6 +1082,14 @@ dump
 tapfirst '^قطار العاصمة$' >/dev/null 2>&1 || tap "قطار العاصمة" >/dev/null 2>&1 || true
 sleep 4; dump
 probe 45-lrt-tab 'حاسبة رحلات' || true
+# The date picker (Ahmed, 22 Dec: «الأيام فوق بعضها»): the harness never photographed it, so nobody could say
+# whether the Arabic weekday header still stacks. One shot of the calendar, on the same screen it is opened from.
+adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 1; dump
+if grep -qE 'يوم السفر|اختر التاريخ|Select date' /tmp/ui.xml 2>/dev/null; then
+  tap "يوم السفر" >/dev/null 2>&1 || true; sleep 3; clear_overlays || true
+  adb exec-out screencap -p > "$OUT/46-date-picker.png" 2>/dev/null || true
+  log "46-date-picker: captured (not in an expected list on purpose — it is evidence, not a gate)"
+fi
 tap "عدلي منصور" >/dev/null 2>&1 || true; sleep 3; dump
 tap "مدينة الفنون والثقافة" >/dev/null 2>&1 || true; sleep 4; dump
 # اختيار المحطة بيفتح ورقة اختيار (قايمة محطات) وبتفضل مفتوحة، فالبروب كان بيقرا القايمة نفسها ويقول
