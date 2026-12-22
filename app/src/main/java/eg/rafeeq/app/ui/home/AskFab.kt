@@ -12,6 +12,7 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.ime
@@ -136,17 +137,18 @@ fun AskFab(
     val density = LocalDensity.current
     // Hidden on arrival (see AskFabRule): the first viewport is read
     // uncovered; scroll up or a return to the top brings the button in.
-    // A slow, quiet pulse so the button reads as alive (Ahmed, 22 Dec: نبض «اسأل رفيق»). Two rules hold it in
-    // check: reduced motion means no movement at all (the project's rule), and the scale is small enough that
-    // the button never grows over a row it was clear of.
-    val pulse by rememberInfiniteTransition(label = "askfab-pulse").animateFloat(
-        initialValue = 1f, targetValue = if (eg.rafeeq.app.ui.kit.RafeeqMotion.reduced()) 1f else 1.04f,
-        animationSpec = androidx.compose.animation.core.infiniteRepeatable(
-            androidx.compose.animation.core.tween(1800),
-            androidx.compose.animation.core.RepeatMode.Reverse,
-        ),
-        label = "askfab-scale",
-    )
+    // The breath, exactly as the motion spec (main, 22 Dec) sets it: three cycles then rest - an endless loop
+    // read as a notification, not as a living button, and invalidated the layer every frame on every screen.
+    // Range 1.04, 1800ms a direction, EaseInOutSine (0.37, 0, 0.63, 1): the curve is what makes it breathe
+    // instead of stopping at both ends. Reduced motion is zero movement.
+    val reduceMotion = eg.rafeeq.app.ui.kit.RafeeqMotion.reduced()
+    var busy by remember { mutableStateOf(false) }
+    var scrollBusy by remember { mutableStateOf(false) }
+    var scrollTick by remember { mutableStateOf(0) }
+    val breath = remember { androidx.compose.animation.core.Animatable(1f) }
+    val press = remember { androidx.compose.animation.core.Animatable(1f) }
+    val breathEase = androidx.compose.animation.core.CubicBezierEasing(0.37f, 0f, 0.63f, 1f)
+    val pressEase = androidx.compose.animation.core.CubicBezierEasing(0.2f, 0f, 0f, 1f)
     val rule = remember { AskFabRule.State() }
     // Visible from the first frame (Muse, 20 Dec): the button is always floating, so the first viewport is no
     // longer reserved for reading uncovered - the bottom clearance keeps the content above it instead.
@@ -156,9 +158,34 @@ fun AskFab(
         val deltaDp = (scrollPx - lastScrollPx) / density.density
         visible = rule.onScroll(scrollPx / density.density, deltaDp, scrollable)
         lastScrollPx = scrollPx
+        // A scroll stops the breath on the spot; it returns only after 12s without one (motion spec, rule 2).
+        if (deltaDp != 0f) { scrollBusy = true; scrollTick++ }
         // No timed auto-return: it re-covered text/buttons in the 73651db3 sweep.
     }
     val shown = forceVisible ?: visible
+    // Three cycles, then 12s of rest, and nothing at all while a finger or a scroll is on it (spec rules 1-3).
+    val breathing = shown && !reduceMotion && !busy && !scrollBusy
+    LaunchedEffect(breathing) {
+        if (!breathing) { breath.snapTo(1f); return@LaunchedEffect }
+        while (true) {
+            repeat(3) {
+                breath.animateTo(1.04f, tween(1800, easing = breathEase))
+                breath.animateTo(1f, tween(1800, easing = breathEase))
+            }
+            kotlinx.coroutines.delay(12_000)
+        }
+    }
+    LaunchedEffect(scrollTick) {
+        if (scrollTick > 0) { kotlinx.coroutines.delay(12_000); scrollBusy = false }
+    }
+    // Press and release: 100ms down to 0.94, 160ms back, on the same curve the spec names.
+    val interaction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    LaunchedEffect(pressed) {
+        if (reduceMotion) { press.snapTo(1f); return@LaunchedEffect }
+        press.animateTo(if (pressed) 0.94f else 1f, tween(if (pressed) 100 else 160, easing = pressEase))
+    }
+    LaunchedEffect(pressed) { busy = pressed }
     val t by animateFloatAsState(if (shown) 0f else 1f, eg.rafeeq.app.ui.kit.RafeeqMotion.spec<Float>(eg.rafeeq.app.ui.kit.RafeeqMotion.BASE), label = "askfab")
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         // No inset padding of its own (22 Dec): the host measures the bar INCLUDING its navigation-bar padding and
@@ -175,9 +202,14 @@ fun AskFab(
         ) {
             // 48dp touch target; the 44dp visual circle is centred in it.
             Box(
-                Modifier.graphicsLayer { translationY = 64.dp.toPx() * t; scaleX = pulse; scaleY = pulse }.alpha(1f - t)
+                Modifier.graphicsLayer { translationY = 64.dp.toPx() * t }.alpha(1f - t)
                     .size(eg.rafeeq.app.ui.EdgeClearance.FAB_TOUCH_DP.dp)
-                    .then(if (!shown && t > .99f) Modifier else Modifier.clickable(onClick = onClick))
+                    // The ripple is gone on purpose: the press state is the scale now (spec, press/release),
+                    // and two press feedbacks on one button read as a stutter. Clickable stays for TalkBack.
+                    .then(
+                        if (!shown && t > .99f) Modifier
+                        else Modifier.clickable(interactionSource = interaction, indication = null, onClick = onClick)
+                    )
                     // Hidden means gone for TalkBack too, not an invisible button.
                     .then(
                         if (!shown) Modifier.clearAndSetSemantics {}
@@ -189,6 +221,8 @@ fun AskFab(
             ) {
                 Box(
                     Modifier.size(eg.rafeeq.app.ui.EdgeClearance.FAB_SIZE_DP.dp)
+                        // Only the 44dp circle breathes and presses; the 48dp touch box never changes (spec).
+                        .graphicsLayer { scaleX = breath.value * press.value; scaleY = breath.value * press.value }
                         .shadow(8.dp, CircleShape).clip(CircleShape)
                         .background(p.ink)
                         .border(1.dp, if (dark) p.mint else p.brandDeep, CircleShape),
