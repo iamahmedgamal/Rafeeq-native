@@ -108,7 +108,7 @@ private fun dollarLine(fxLabel: String, updatedAt: Long?, loading: Boolean = fal
     // حد داس عليها يظهر له كل الحاجات». One short chip: the rate and nothing else. The date and the words that
     // explained it live in the sheet behind the tap, where they are wanted. A rate nobody has published for four days
     // is the one exception — that is not a short chip, it is an answer we do not have.
-    return if (hours == null || hours < 96) HomeProfileChrome.tr("الدولار = {rate}", mapOf("rate" to fxLabel))
+    return if (hours == null || hours < 96) HomeProfileChrome.tr("1 دولار = {fxLabel} جنيه", mapOf("fxLabel" to fxLabel))
     else HomeProfileChrome.tr("سعر الدولار مش منشور")
 }
 
@@ -135,7 +135,7 @@ fun FxDetailsSheet(usdRate: Double?, updatedAt: Long?, onClose: () -> Unit, onOp
             val rate = ExchangeDisplay.rateLabel(usdRate)
             Text(
                 if (rate.isEmpty()) HomeProfileChrome.tr("سعر الدولار مش منشور")
-                else HomeProfileChrome.tr("الدولار = {rate}", mapOf("rate" to rate)),
+                else HomeProfileChrome.tr("1 دولار = {fxLabel} جنيه", mapOf("fxLabel" to rate)),
                 fontSize = RafeeqType.display, lineHeight = RafeeqType.lineHeight(RafeeqType.display),
                 fontWeight = FontWeight.Bold, color = if (rate.isEmpty()) p.mutedText else p.brand,
             )

@@ -230,7 +230,7 @@ fun MushafScreen(
         // Worship.jsx:1134-1136 - three actions on one wrapping row, the resume one primary and last.
         FlowRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
             RfChip(WorshipChrome.tr("التفسير الميسر"), selected = false, onClick = { openPage(goPage) })
-            RfChip(if (settingsOpen) WorshipChrome.tr("إخفاء الإعدادات") else WorshipChrome.tr("إعدادات والتحميل"), selected = false, onClick = {
+            RfChip(if (settingsOpen) WorshipChrome.tr("إخفاء الإعدادات") else WorshipChrome.tr("الإعدادات والتحميل"), selected = false, onClick = {
                 settingsOpen = !settingsOpen
             })
             RfButton(WorshipChrome.tr("كمّل من هنا"), onClick = { openPage(goPage) })

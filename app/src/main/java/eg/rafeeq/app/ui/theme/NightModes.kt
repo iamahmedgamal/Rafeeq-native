@@ -18,13 +18,12 @@ object NightModes {
     val ALL = listOf(LIGHT, NIGHT, AMOLED, SYSTEM)
 
     /**
-     * First install opens dark (Muse's decision for Ahmed, 2026-12-16, after the
-     * pale trial he rejected); «تلقائي» stays an explicit option in «حسابي».
-     * A saved valid choice is returned untouched — this only decides the
-     * missing/unknown case, so no existing user's mode ever changes.
+     * No stored choice follows the phone (Ahmed, 22 Dec 2026, after the 465 build rendered light on a dark
+     * phone): «التطبيق لازم يتبع النظام تلقائيًا». A saved valid choice is returned untouched - this only
+     * decides the missing/unknown case, so nobody who picked light, dark or amoled is overridden.
      */
     fun normalise(stored: String?): String =
-        if (stored != null && stored in ALL) stored else NIGHT
+        if (stored != null && stored in ALL) stored else SYSTEM
 
     fun isDark(mode: String?, systemDark: Boolean): Boolean = when (normalise(mode)) {
         NIGHT, AMOLED -> true

@@ -353,7 +353,7 @@ object WorshipChrome {
         "تحديد الآيات بالضغطة المطوّلة محتاج بيانات الآيات مرة واحدة من الإنترنت." to "Selecting ayahs by long-press needs the ayah data once from the internet.",
         "نزّلها" to "Download it",
         "إخفاء الإعدادات" to "Hide settings",
-        "إعدادات والتحميل" to "Settings and download",
+        "الإعدادات والتحميل" to "Settings and download",
         "انتقال سريع للسورة أو الجزء أو الصفحة" to "Jump to a surah, juz or page",
         "اختر السورة للفتح مباشرة..." to "Choose a surah to open it directly...",
         "اختر الجزء (1 – 30)..." to "Choose a juz (1 – 30)...",
