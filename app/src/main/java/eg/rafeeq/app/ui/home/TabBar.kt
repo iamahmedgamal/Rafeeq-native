@@ -1,6 +1,10 @@
 package eg.rafeeq.app.ui.home
 
 import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -98,12 +102,18 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
             // The bar measures itself so the pill can stand above it rather than at a number typed once. Its height
             // is its content, and the labels are capped at 1.3x, so at a large font scale the bar is taller than any
             // constant would predict (main's reviewer, 22 Dec).
-            Modifier.onGloballyPositioned { coords ->
-                eg.rafeeq.app.ui.EdgeClearance.TabBarMetrics.heightPx = coords.size.height
-            }
+            Modifier
+                // The system-bar inset belongs to the bar, not to the row of tabs (main, 22 Dec): the bar's
+                // background has to run to the screen edge and the labels have to sit above the navigation bar.
+                // On the Row it padded the labels but left the surface short, which is the strip the screenshot
+                // showed under them.
+                .windowInsetsPadding(WindowInsets.navigationBars)
+                .onGloballyPositioned { coords ->
+                    eg.rafeeq.app.ui.EdgeClearance.TabBarMetrics.heightPx = coords.size.height
+                }
         ) {
             HorizontalDivider(color = pal.dividerLine)
-            Row(Modifier.fillMaxWidth().navigationBarsPadding().selectableGroup()) {
+            Row(Modifier.fillMaxWidth().selectableGroup()) {
                 tabs.forEach { t ->
                     val active = t.id == selected
                     // 60% ink measured 4.01:1 on the paper card; the muted role is the same grey at full strength (7.0:1).
@@ -143,6 +153,10 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
                     // must not ellipsize for the tint's sake — the label's own 2dp
                     // side padding moves to the column, so its width is unchanged.
                     Column(Modifier.weight(1f).heightIn(min = FusionTokens.minTarget)
+                        // Unbounded height (main, 22 Dec): the Scaffold hands the bottom bar a bounded height, and
+                        // a bounded parent is what cut the second line at 1.3x. The cell takes the height its
+                        // content needs and the bar grows with it; TabBarMetrics then reports the real number.
+                        .wrapContentHeight(unbounded = true)
                         // clip before clickable (21 Dec, Claude pass): the ripple used to fill the whole
                         // square cell instead of the rounded tint it belongs to.
                         // padding BEFORE clip (21 Dec, Claude pass): with clip first the tint was a rounded
@@ -196,7 +210,7 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
                         // two-line bar moves the floating pill with it instead of under it.
                         val fontScale = LocalDensity.current.fontScale
                         val labelWeight = if (active) FontWeight.Bold else FontWeight.Medium
-                        BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                        BoxWithConstraints(Modifier.fillMaxWidth().wrapContentHeight(unbounded = true), contentAlignment = Alignment.Center) {
                             val measurer = androidx.compose.ui.text.rememberTextMeasurer()
                             val avail = constraints.maxWidth.toFloat()
                             val target = 12f * fontScale.coerceIn(1f, 2f)
