@@ -158,15 +158,18 @@ fun AskFab(scrollPx: Int, onClick: () -> Unit = {}, forceVisible: Boolean? = nul
         // and the gap over the tab bar live in EdgeClearance, unit-tested.
         Box(
             Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.navigationBars)
-                // The pill stands IN the band the shell reserves above the tab bar, not above it: 72 - 62 = 10dp of
-                // bottom padding puts its 48dp touch target inside the 62dp band (7dp clear at each end), so it can
-                // never sit on a card again — it used to float 72dp above the content, which is where the
-                // «مصروفات» card's own line was (Ahmed, 22 Dec: 60-home light, 71-night-home dark).
+                // The pill stands IN the band the shell reserves above the tab bar, not above it. Its offset is
+                // measured from the CONTENT's bottom edge, and the content now ends 62dp above the tab bar, so
+                // padding alone can never reach the band: it is padded 10dp off the content and then dropped by the
+                // band's own height, which lands the 48dp touch target inside the 62dp band with 7dp clear at each
+                // end. Padding without the offset is what still left it over the «مصروفات» card in 471
+                // (60-home, f580017f); the offset is the part that actually moves it.
                 .padding(
                     bottom = (eg.rafeeq.app.ui.EdgeClearance.FAB_BOTTOM_OFFSET_DP -
                         eg.rafeeq.app.ui.EdgeClearance.FAB_BAND_DP).dp,
                     end = 16.dp,
-                ),
+                )
+                .offset(y = eg.rafeeq.app.ui.EdgeClearance.FAB_BAND_DP.dp),
             contentAlignment = Alignment.BottomEnd,
         ) {
             // 48dp touch target; the 44dp visual circle is centred in it.
