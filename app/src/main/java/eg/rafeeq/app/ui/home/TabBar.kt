@@ -108,9 +108,6 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
                 // On the Row it padded the labels but left the surface short, which is the strip the screenshot
                 // showed under them.
                 .windowInsetsPadding(WindowInsets.navigationBars)
-                // EXPERIMENT (22 Dec, main's step 4): if the 1.3x cut moves up by exactly this much, the bar is
-                // being clipped at the window edge; if nothing changes, the clip is inside the bar.
-                .padding(bottom = 16.dp)
                 .onGloballyPositioned { coords ->
                     eg.rafeeq.app.ui.EdgeClearance.TabBarMetrics.heightPx = coords.size.height
                 }
