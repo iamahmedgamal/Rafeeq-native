@@ -138,6 +138,16 @@ class PlayBillingGateway(context: Context) : BillingGateway {
         .enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().build())
         .build()
 
+    /**
+     * Closes the client and drops its listener (review, 22 Dec): a wall visit or a configuration change built a new
+     * gateway and left the previous BillingClient connected with a live listener. Idempotent, safe to call twice.
+     */
+    fun endConnection() {
+        runCatching { if (client.isReady) client.endConnection() }
+        pendingPurchase = null
+        productDetailsById = emptyMap()
+    }
+
     override suspend fun connect() {
         if (!PlayBillingConfig.isConfigured) {
             _availability.value = BillingAvailability.NOT_CONFIGURED

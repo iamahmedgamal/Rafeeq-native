@@ -69,10 +69,18 @@ fun ProWall(services: AppServices, title: String, description: String) {
     // The Activity comes from LocalHostActivity first: LocalContext is a configuration context here, so the old
     // context walk returned null and `buy` threw «تعذر فتح الدفع دلوقتي» instead of opening Play billing.
     val host = eg.rafeeq.app.ui.theme.LocalHostActivity.current
+    // One gateway per wall, closed when the wall goes (review, 22 Dec): the client and its listener used to outlive
+    // every visit and configuration change.
+    val gateway = remember(context, host) {
+        if (!eg.rafeeq.app.BuildConfig.PLAY_BUILD) null else PlayBillingGateway(context)
+    }
+    androidx.compose.runtime.DisposableEffect(gateway) {
+        onDispose { gateway?.endConnection() }
+    }
     val billing = remember(context, host) {
         if (!eg.rafeeq.app.BuildConfig.PLAY_BUILD) eg.rafeeq.app.pro.NoPlayBilling
         else WallPlayBilling(
-            gateway = PlayBillingGateway(context),
+            gateway = gateway!!,
             verifier = HttpPlayVerifier(services.http, services.auth),
             accountId = { services.auth.user?.uid },
             signedIn = { eg.rafeeq.app.pro.billing.ProBuyGate.signedIn(services.auth.user?.uid, services.auth.user?.email) },
