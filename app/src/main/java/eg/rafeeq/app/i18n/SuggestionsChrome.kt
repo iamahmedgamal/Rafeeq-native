@@ -67,6 +67,9 @@ object SuggestionsChrome {
         "فيه قيمة في الاقتراح طويلة عن الحد" to "One value in the suggestion is longer than the limit",
         "اسم المنتج" to "Product name",
         "الباركود ده مبلغ عنه قبل كده وهو في قائمة المراجعة." to "This barcode was reported before and is already in the review queue.",
+        // The sheet spells it «قايمة» and the dictionary only had «قائمة», so the English lookup missed and the
+        // Arabic showed through in the English build (main, 22 Dec).
+        "الباركود ده مبلغ عنه قبل كده وهو في قايمة المراجعة.""This barcode was reported before and is already in the review queue.",
     )
 
     /** One Arabic line with `{name}` placeholders filled, in the interface language. */
