@@ -136,23 +136,17 @@ object BusEndpoints {
      * `departureStation`/`arrivalStation`, which nothing on the page reads — the whole query was ignored and the
      * traveller landed on a generic search.
      *
-     * The date goes in the site's own format: picking a day in GoBus's calendar writes
-     * `firstDate=2026-12-23T00:00:00.000Z` into its address bar (read there, in a browser, 22 Dec), so the link says
-     * the same thing in the same shape. The sheet prints the travel day and the chosen seats as well, because the
-     * page restores its own stored date on load and an incoming one may be replaced.
+     * The date is deliberately NOT sent, and this was measured rather than assumed: a link carrying
+     * `firstDate=2026-12-25T00:00:00.000Z` was opened cold in a browser (22 Dec, no clicking). The page replaced the
+     * parameter with its own timestamp (`firstDate=2026-12-22T13:00:39.128Z`) and listed Tuesday 22/12 trips - the
+     * day of the visit, not the day in the link. So a dated link would promise a day it cannot keep; the sheet prints
+     * the travel day instead and the traveller picks it on the site.
      */
-    fun gobusBookUrl(from: String, to: String, dateIso: String? = null): String {
+    fun gobusBookUrl(from: String, to: String): String {
         val f = stationCodeOf(from)
         val t = stationCodeOf(to)
         if (f.isEmpty() || t.isEmpty()) return GOBUS_SITE
-        val base = "https://go-bus.com/search?from=$f&to=$t&typeTrip=1"
-        // The site writes its own date in this exact shape when the traveller picks a day in its calendar
-        // (firstDate=2026-12-23T00:00:00.000Z, read from the address bar after the pick), so the link repeats the
-        // site's own format rather than one invented here. Whether an incoming value survives the page's own restore
-        // is not proven either way; if it is replaced, the traveller lands on the site's default day, which is what a
-        // link without a date does anyway - and the sheet prints the travel day so it is never lost.
-        if (dateIso == null || !isIsoDate(dateIso)) return base
-        return "$base&firstDate=${dateIso}T00:00:00.000Z"
+        return "https://go-bus.com/search?from=$f&to=$t&typeTrip=1"
     }
 
     /** High Jet trips. `from`/`to` are stop ids; empty means "any" and the parameter is omitted (as in the JS). */
@@ -256,7 +250,7 @@ class BusApi(
             else -> ""
         }
         val bookUrl = when (operator) {
-            BusOperatorIds.GOBUS -> BusEndpoints.gobusBookUrl(from, to, dateIso)
+            BusOperatorIds.GOBUS -> BusEndpoints.gobusBookUrl(from, to)
             BusOperatorIds.HIGHJET -> BusEndpoints.highJetBookUrl(from, to, dateIso)
             else -> ""
         }
