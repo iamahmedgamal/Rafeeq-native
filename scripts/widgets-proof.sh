@@ -635,6 +635,13 @@ log "snapshot seeded: $(adb shell run-as "$PKG" grep -c snapshot shared_prefs/ra
 # زر «اسأل رفيق»: دايرة R بلا نص (قرار أحمد 7 ديسمبر، تأكد 13 ديسمبر). بنقيس حدود اللمس من الشجرة
 # ونطبع النص/الوصف، عشان الإثبات يكون من الواجهة نفسها مش من الأرقام في الكود.
 dump; shot 01-ask-fab; keep 01-ask-fab; texts > "$OUT/01-ask-fab-text.txt"
+# AskFabRule hides the pill at the top of a scrollable home, so 01-ask-fab alone can never show it standing in its
+# band (472: the tree had it at [978,2016][1122,2160] while the frame had it at near-zero alpha). Drag the content
+# and take the picture that can actually be judged, then drag back.
+adb shell input swipe 585 1900 585 1500 400 >/dev/null 2>&1; sleep 3; clear_overlays || true
+dump; shot 01b-ask-fab-scrolled; keep 01b-ask-fab-scrolled; texts > "$OUT/01b-ask-fab-scrolled-text.txt"
+adb shell input swipe 585 1500 585 2100 400 >/dev/null 2>&1; sleep 3; clear_overlays || true
+dump; shot 01c-ask-fab-top; keep 01c-ask-fab-top
 python3 - /tmp/ui.xml > "$OUT/01-ask-fab-bounds.txt" <<'PYEOF'
 import sys, re, xml.etree.ElementTree as ET
 try: t = ET.parse(sys.argv[1])
@@ -933,7 +940,9 @@ adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
 clear_overlays || true
 navtab transit >/dev/null 2>&1 || hard_fail "transit" "تاب مواصلات مش اتفتح"
 clear_overlays || true
-probe 40-transit 'مخطط رحلة' || true
+# The screen's own title is «من مكان لمكان» now; «مخطط رحلة» was the old heading, so the probe kept saying the
+# screen was wrong while the frame was the trip planner (run 51007556171: the tree carried محطة الركوب / محطة النزول).
+probe 40-transit 'من مكان لمكان|محطة الركوب' || true
 if tap "القطارات"; then
   # «يوم السفر» جوه كارت الرحلة، والكارت بيتحمّل بعد التاب بشوية: رن 50536283102 صوّر الشرايح بس
   # لأن الـdump اتاخد قبل ما المحتوى يترسم (والبروب من غير مهلة بيسيب الشاشة على طول). مهلة 20
@@ -1080,7 +1089,9 @@ fi
 # السعر مش شرط هنا: تعريفة المونوريل مش معلنة على صفحة رسمية، والتطبيق نفسه بيقول كده في ملحوظة
 # التبادل («تعريفة المونوريل مش معلنة على صفحة رسمية»). الحارس بيدوّر على العنوان اللي بيثبت إن الشاشة
 # هي حاسبة المونوريل، مش على رقم ممكن ما يكونش موجود أصلًا (main، 20 Dec).
-probe 45-lrt-route 'المونوريل' 12 'مواصلات|Transit' || true
+# The sheet carries the LRT stations, not the word «المونوريل» (run 51007556171: عدلي منصور | العبور | المستقبل |
+# الشروق | نيو هليوبوليس | بدر | الروبيكي | حدائق العاصمة). Same screen, same shot, a string that is on it.
+probe 45-lrt-route 'حدائق العاصمة|الروبيكي|الشروق|المونوريل' 12 'مواصلات|Transit' || true
 
 # آخر الشاشة: المساحة السفلية في ScreenScaffold (164dp = 84+48+32) المفروض تخلي الملحوظة تطلع
 # كاملة فوق زر «اسأل رفيق» لما نوصل لآخر السكرول، والزر نفسه بيختفي مع النزول (AskFabRule).
@@ -1500,7 +1511,9 @@ fabcheck 74-night-trains
 adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
 adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
 clear_overlays || true
-if tapscroll "دليل المنتجات"; then sleep 18; clear_overlays || true; probe 75-night-products 'مش في قائمة المقاطعة — غير مؤكد [0-9]+' 20 || true
+if tapscroll "دليل المنتجات"; then sleep 18; clear_overlays || true; # The row text sat below the fold; the screen was up (run 51007568183: «دليل المنتجات والبدائل | 6669 نتيجة |
+# الكل 6669 | مقاطعة 1377 | مش مقاطعة 3689»). The header is the proof that this is the products directory.
+    probe 75-night-products 'دليل المنتجات والبدائل|مقاطعة [0-9]+' 20 || true
 else log "PROBE FAILED 75-night-products: مفيش كارت «دليل المنتجات»"; fi
 
 # ============ ٨) ست شاشات لميوز في الوضع الغامق (طلب أحمد، ١٧ ديسمبر) ============
