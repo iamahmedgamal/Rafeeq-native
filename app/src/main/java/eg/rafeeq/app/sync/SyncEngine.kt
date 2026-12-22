@@ -268,9 +268,10 @@ class SyncEngine(
             } else null
             if (mergedTooLarge != null) {
                 passConflicts.addAll(mergedTooLarge.conflicts)
-                // A merged payload that is still over the limit stays on the phone untouched: writing it would only
-                // move the same bytes, and dropping it would be the overwrite this branch exists to avoid.
-                if (mergedTooLarge.payload.length > SyncDocs.MAX_PAYLOAD_CHARS) return SyncAction.SKIPPED_TOO_LARGE
+                // The merged payload is written even when it is still over the limit: it is a LOCAL write of bytes
+                // that are already on this phone, it carries the edit made here, and it is the only way the account's
+                // newer keys reach a document this build can never upload. Refusing to write kept the local edit but
+                // silently dropped the account's, which is the same loss in the other direction.
                 return if (applyRemote(docId, SyncEnvelope(updatedAt = remote.updatedAt, payload = mergedTooLarge.payload))) {
                     markApplied(docId, remote.updatedAt)
                     SyncAction.DOWNLOADED
