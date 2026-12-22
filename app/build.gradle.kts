@@ -217,6 +217,10 @@ dependencies {
   implementation("androidx.compose.material3:material3")
   implementation("androidx.compose.ui:ui")
   implementation("androidx.activity:activity-compose:1.9.0")
+  // The launch screen (plan 4.4): the window that exists between the tap and the first Compose frame used to be the
+  // bare theme background, so a cold start read as a flicker before the app appeared. SplashScreen draws the brand
+  // mark on the same surface for that moment and hands over to Theme.Rafeeq.
+  implementation("androidx.core:core-splashscreen:1.0.1")
   // Firestore for the support portal. The google-services plugin is applied below only when the config file is
   // present, so the build stays green on a machine without it while the dependencies are already resolved.
   implementation(platform("com.google.firebase:firebase-bom:33.1.2"))

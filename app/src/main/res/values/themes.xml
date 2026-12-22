@@ -10,4 +10,12 @@
         <item name="android:windowLightStatusBar">true</item>
         <item name="android:windowLightNavigationBar">true</item>
     </style>
+
+    <!-- The launch screen (plan 4.4). Same surface as the first frame, with the brand mark in the middle, so the
+         moment between the tap and the first Compose frame is the app appearing rather than a flash of nothing. -->
+    <style name="Theme.Rafeeq.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">#F4F7F6</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/Theme.Rafeeq</item>
+    </style>
 </resources>

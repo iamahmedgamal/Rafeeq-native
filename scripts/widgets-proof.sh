@@ -627,7 +627,11 @@ adb shell appops set "$PKG" android:mock_location allow >/dev/null 2>&1 || true
 adb emu geo fix 31.2357 30.0444 >/dev/null 2>&1 || true
 sleep 2
 adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
-adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 14
+adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1
+# The launch screen (plan 4.4) lives for about a second, so it is captured here by hand rather than through `shot`
+# (whose conditions are screens, not moments): the frame right after the tap is the only evidence the splash exists.
+sleep 1; adb exec-out screencap -p > "$OUT/02-cold-start.png" 2>/dev/null || true
+sleep 13
 clear_overlays || true
 tap "الرئيسية" >/dev/null 2>&1 || true; sleep 4
 log "snapshot seeded: $(adb shell run-as "$PKG" grep -c snapshot shared_prefs/rafeeq_widget.xml < /dev/null 2>/dev/null | tr -d '\r')"

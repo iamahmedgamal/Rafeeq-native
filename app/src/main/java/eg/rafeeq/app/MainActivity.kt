@@ -3,6 +3,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import eg.rafeeq.app.core.AndroidLocationProvider
 import eg.rafeeq.app.core.AppServices
 import eg.rafeeq.app.nav.AppHost
@@ -45,6 +46,9 @@ class MainActivity : ComponentActivity() {
     waiters.forEach { it.complete(granted) }
   }
   override fun onCreate(b: Bundle?) {
+    // The launch screen (plan 4.4): must run before super.onCreate so the splash owns the window from the first
+    // frame, and it hands over to Theme.Rafeeq by itself (postSplashScreenTheme).
+    installSplashScreen()
     super.onCreate(b)
     // Installed before the first screen exists, so a crash on the very first frame is still written down.
     eg.rafeeq.app.core.CrashReports.install(this)
