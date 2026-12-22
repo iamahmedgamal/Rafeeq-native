@@ -169,7 +169,7 @@ internal fun openUrl(context: Context, url: String) {
  * pin; anything else goes as a name search — Maps resolves it, we
  * claim no pin. Same handoff shape as trains/metro.
  */
-private fun openPlaceDirections(
+internal fun openPlaceDirections(
     context: Context,
     name: String,
     latitude: Double?,

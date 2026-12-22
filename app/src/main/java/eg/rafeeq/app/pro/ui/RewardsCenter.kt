@@ -185,8 +185,7 @@ fun RewardsCenter(
                             Stat(ProTravelChrome.tr("السمعة"), d.xp.toString(), paper, ink, muted, Modifier.weight(1f))
                         }
                         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            eg.rafeeq.app.ui.kit.RfCheckbox(d.visible, onCheckedChange = { v -> submit({ api.setVisible(v) }) }, enabled = !busy,
-                                colors = CheckboxDefaults.colors(checkedColor = brand))
+                            eg.rafeeq.app.ui.kit.RfCheckbox(d.visible, onCheckedChange = { v -> submit({ api.setVisible(v) }) }, enabled = !busy)
                             Text(ProTravelChrome.tr("إظهار اسم المستخدم في الترتيب"), Modifier.weight(1f), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), color = ink)
                         }
                         if (d.rewards.isNotEmpty()) {

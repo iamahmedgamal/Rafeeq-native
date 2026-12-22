@@ -322,7 +322,7 @@ internal fun UnifiedDepartures(from: String, to: String, after: Int?) {
                     }
                 })
                 d.dialNumber?.takeIf { it.isNotBlank() }?.let { number ->
-                    SmallButton(label("اتصل بـ {number}", mapOf("number" to number)), onClick = {
+                    SmallButton(TransitServicesChrome.tr("اتصل بـ {number}", mapOf("number" to number)), onClick = {
                         openUrl(ctx, "tel:$number")
                     })
                 }
