@@ -53,13 +53,13 @@ class IconSizeGridTest {
                 call.findAll(src).forEach { m ->
                     val kind = m.groupValues[1]
                     // IconButton( matches the Icon prefix; it is a button, not an icon.
-                    if (src.substring(m.start(1) + kind.length).startsWith("B")) return@forEach
-                    callBody(src, m.start()).let { body ->
+                    if (src.substring(m.groups[1]!!.range.first + kind.length).startsWith("B")) return@forEach
+                    callBody(src, m.range.first).let { body ->
                         size.findAll(body).forEach { s ->
                             val v = s.groupValues[1].toInt()
                             val checked = kind == "Icon" || v <= 24
                             if (checked && v !in grid) {
-                                val line = src.take(m.start()).count { it == '\n' } + 1
+                                val line = src.take(m.range.first).count { it == '\n' } + 1
                                 offenders += "${file.path}:$line: $kind size ${v}dp"
                             }
                         }
