@@ -1000,7 +1000,19 @@ private fun ChecklistCard(
                         Text(TransitServicesChrome.tr("مفيش خطوات منشورة للخدمة دي لسه."), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.mutedText)
                     }
                     Text(TransitServicesChrome.tr("الرسوم المنشورة"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brandText)
-                    if (service.fees.isNotEmpty()) {
+                    // The detail page's fee resolution, applied here too (review, 22 Dec): this card printed the
+                    // service tariff whatever case was picked, so «جواز أقل من ١٥ سنة» showed the adult 705 and
+                    // «بدل فاقد» the issue fee it does not pay. A case with its own rows wins; a case that publishes
+                    // no fee says who sets it instead of borrowing a number.
+                    val caseFees = variant?.fees.orEmpty()
+                    val feeRows = if (variant?.publishedFees == true || caseFees.any { it.price != null }) caseFees else service.fees
+                    if (variant?.feeUnpublished == true) {
+                        Text(
+                            variant.feeNote ?: TransitServicesChrome.tr("الرسم بيتحدد من مصلحة الجوازات"),
+                            fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                            color = p.mutedText,
+                        )
+                    } else if (feeRows.isNotEmpty()) {
                         ArabicSourceLabel("أنواع الرسوم وقيمها — المصدر بالعربية")
                         // Every published fee row, gathered: this screen is the
                         // whole picture, so no type picker hides a price here.
@@ -1008,7 +1020,7 @@ private fun ChecklistCard(
                             androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Rtl,
                         ) {
                             Column {
-                                service.fees.forEach { fee ->
+                                feeRows.forEach { fee ->
                                     FeeLine(fee, service.feesReadAt ?: service.checkedAt, service.sourceDate, service.sourceTitle)
                                 }
                             }
