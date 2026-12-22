@@ -175,12 +175,18 @@ fun BudgetPanel(
                                         smartText = outcome.text
                                         addSmart(outcome.text)
                                     }
-                                    eg.rafeeq.app.core.VoiceOutcome.Denied ->
-                                        voiceSaved = false; voiceMsg = ExpensesChrome.tr("الإذن مرفوض — من الإعدادات")
-                                    eg.rafeeq.app.core.VoiceOutcome.Unavailable ->
-                                        voiceSaved = false; voiceMsg = ExpensesChrome.tr("الجهاز ده مفيش فيه تعرّف صوت على الجهاز — اكتب المبلغ.")
-                                    eg.rafeeq.app.core.VoiceOutcome.Failed ->
-                                        voiceSaved = false; voiceMsg = ExpensesChrome.tr("تعذر التقاط الصوت — جرّب مرة تانية أو اكتب المبلغ.")
+                                    eg.rafeeq.app.core.VoiceOutcome.Denied -> {
+                                        voiceSaved = false
+                                        voiceMsg = ExpensesChrome.tr("الإذن مرفوض — من الإعدادات")
+                                    }
+                                    eg.rafeeq.app.core.VoiceOutcome.Unavailable -> {
+                                        voiceSaved = false
+                                        voiceMsg = ExpensesChrome.tr("الجهاز ده مفيش فيه تعرّف صوت على الجهاز — اكتب المبلغ.")
+                                    }
+                                    eg.rafeeq.app.core.VoiceOutcome.Failed -> {
+                                        voiceSaved = false
+                                        voiceMsg = ExpensesChrome.tr("تعذر التقاط الصوت — جرّب مرة تانية أو اكتب المبلغ.")
+                                    }
                                 }
                             }
                         }
