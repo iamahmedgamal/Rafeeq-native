@@ -83,7 +83,12 @@ jobs:
           HARNESS_SHA: ${{ github.sha }}
         run: |
           set -euo pipefail
-          if [ -z "${APP_SHA:-}" ]; then echo "::error::app_sha is empty - the frame would be stamped with a commit it never built"; exit 1; fi
+          if [ -z "${APP_SHA:-}" ]; then
+            # رن مش متبعت (push): الشجرة هي الفرع نفسه، فمفيش تبديل - والختم بيقول الفرع.
+            echo "no app_sha on this run: the branch head is the tree"
+            git rev-parse HEAD > app-sha.txt
+            exit 0
+          fi
           git fetch -q --depth=1 origin "$APP_SHA" || git fetch -q origin "$APP_SHA"
           git cat-file -e "${APP_SHA}^{commit}"
           git checkout -q --force "$APP_SHA"
