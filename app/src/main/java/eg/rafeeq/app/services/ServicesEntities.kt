@@ -2,6 +2,7 @@ package eg.rafeeq.app.services
 
 import android.content.Context
 import org.json.JSONArray
+import eg.rafeeq.app.search.SearchIndex
 import org.json.JSONObject
 
 /**
