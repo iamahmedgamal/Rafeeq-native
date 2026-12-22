@@ -60,16 +60,18 @@ object PrayerCalendar {
     }
 
     /**
-     * The days still ahead. The day's own last time ends it, not 23:59: a high-latitude day can carry Maghrib or Isha
-     * like 24:30 (a real time on the next morning), and dropping the day at 23:59 hid that Isha from the scheduler and
-     * from the next-prayer state while it was still ahead.
+     * The days still ahead. The day ends at 23:59 as it always has - this is the DISPLAY rule (PrayerScheduler says so),
+     * so dropping today's card at Isha time would blank the times screen every evening - or at its own last time when
+     * that is later: a high-latitude day can carry Maghrib or Isha like 24:30, a real time on the next morning, and
+     * dropping the day at 23:59 hid that Isha from the next-prayer state while it was still ahead.
      */
     fun upcomingPrayerDays(days: List<PrayerDay>, now: Instant): List<PrayerDay> =
         days.filter { day ->
-            val last = day.timings.values.mapNotNull { minutesOf(it) }.maxOrNull() ?: 1439
+            val last = day.timings.values.mapNotNull { minutesOf(it) }.maxOrNull() ?: 0
+            val endMinutes = maxOf(last, 23 * 60 + 59)
             val end = prayerInstant(
                 day.dateKey,
-                "%02d:%02d".format(java.util.Locale.ROOT, last / 60, last % 60),
+                "%02d:%02d".format(java.util.Locale.ROOT, endMinutes / 60, endMinutes % 60),
                 zoneOf(day.timezone)
             )
             end != null && end.isAfter(now)
