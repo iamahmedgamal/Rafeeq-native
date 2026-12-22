@@ -8,7 +8,7 @@ package eg.rafeeq.app.i18n
  * Stored category names stay Arabic keys — only their display translates through this
  * dictionary; user notes/custom categories are never looked up as chrome. Currency ج.م
  * shows as EGP. Templates use {name} placeholders filled by [tr] after lookup.
- * Entries: 290 (254 generated from one source for both surfaces; 34 bills-calculator
+ * Entries: 292 (254 generated from one source for both surfaces; 34 bills-calculator
  * entries added native-side 17 Dec 2026 — web mirror owed).
  * Web mirror: src/utils/expensesI18n.js.
  */
@@ -128,6 +128,10 @@ object ExpensesChrome {
         "مصروفاتك المحفوظة على الجهاز مش قابلة للقراءة. ده مش معناه إن مفيش مصروفات." to "Your expenses saved on this device can't be read. That doesn't mean there are no expenses.",
         "جرّب تقفل التطبيق وتفتحه تاني، ولو فضلت كده ابعتلنا من الدعم." to "Try closing and reopening the app, and if it stays like this, message us through support.",
         "اكتب أو انطق المبلغ والسبب (مثال: 150 جنيه بنزين أو الصق رسالة البنك)" to "Type or say the amount and the reason (example: 150 EGP fuel, or paste the bank message)",
+        // 22 Dec 2026: the voice expense button answers with one of three outcomes; these two were missing
+        // from the dictionary while the third (the failed read) was already here.
+        "الإذن مرفوض — من الإعدادات" to "Permission denied — open Settings",
+        "الجهاز ده مفيش فيه تعرّف صوت على الجهاز — اكتب المبلغ." to "This device has no voice recognition — type the amount.",
         "اكتب المبلغ والسبب (مثال: 150 جنيه بنزين أو الصق رسالة البنك)" to "Type the amount and the reason (example: 150 EGP fuel, or paste the bank message)",
         "تم تسجيل {amount} ج.م في ({label}) ✓" to "Recorded {amount} EGP in ({label}) ✓",
         "اتكلم دلوقتي (مثال: دفعت 200 جنيه سوبرماركت)..." to "Speak now (example: I paid 200 EGP at the supermarket)...",
