@@ -32,15 +32,6 @@ object PublishedDailyCards {
     const val PACK_ID = "cardTemplates"
     const val LIMIT = 200
 
-    /**
-     * The cap is the document's own, not this file's (22 Dec). The dashboard publishes a card a day and the count
-     * only grows, so a cap frozen in the client eventually rejects a document the server considers valid — and the
-     * gate is all-or-nothing, so the day's cards vanish for everyone on that build. `maxTemplates` in the published
-     * document lets the server raise the ceiling without shipping an APK; [LIMIT] stays the default for a document
-     * that does not carry one, and [LIMIT_MAX] bounds what a document may ask for.
-     */
-    const val LIMIT_MAX = 1000
-
     private val PALETTES = setOf("nile", "sand", "sea", "night")
     private val KINDS = setOf("devotional", "information", "family", "community", "product", "promo")
     private val ID = Regex("^[a-z0-9_-]{1,40}$")
@@ -58,8 +49,7 @@ object PublishedDailyCards {
         val doc = json.optJSONObject("document") ?: json
         if (doc.optInt("schemaVersion", -1) != 1) return null
         val templates = doc.optJSONArray("templates") ?: return null
-        val cap = doc.optInt("maxTemplates", LIMIT).coerceIn(1, LIMIT_MAX)
-        if (templates.length() > cap) return null
+        if (templates.length() > LIMIT) return null
         val deckIds = DailyCardDeck.DECK.map { it.id }.toSet()
         val seen = HashSet<String>()
         val cards = ArrayList<DailyCard>()
