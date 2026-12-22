@@ -39,7 +39,10 @@ class AppContent private constructor(private val rows: List<ContentOverride>, va
         rows.lastOrNull { it.kind == kind && it.id == id && it.rowId == rowId }
 
     fun rowByKeys(kind: String, keys: Map<String, String>): ContentOverride? =
-        rows.lastOrNull { it.kind == kind && keys.all { (k, v) -> it.keys[k] == v } }
+        // An empty map is not a match (review, 8.6): keys.all {} is true on an empty map, so a caller that built
+        // its map conditionally patched the last row of that kind - the wrong entity, silently.
+        if (keys.isEmpty()) null
+        else rows.lastOrNull { it.kind == kind && keys.all { (k, v) -> it.keys[k] == v } }
 
     fun rows(kind: String): List<ContentOverride> = rows.filter { it.kind == kind }
 
