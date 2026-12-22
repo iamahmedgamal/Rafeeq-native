@@ -550,12 +550,19 @@ fun TrainsScreen(
                 TrainRouteCard(
                     fromName = (from ?: board?.from)?.displayName() ?: "",
                     toName = (to ?: board?.to)?.displayName() ?: "",
-                    nextLine = nextDeparture?.let {
-                        TransitServicesChrome.tr("أقرب قيام") + ": " + designTime(it.departIso)
-                    } ?: if (shown.isEmpty() && timetableShown.isEmpty()) {
-                        TransitServicesChrome.tr("مفيش قطارات على المسار ده في اليوم ده")
-                    } else {
-                        TransitServicesChrome.tr("مفيش قيام باقي في اليوم ده")
+                    nextLine = when (val routeState = state) {
+                        TrainsUiState.Idle, TrainsUiState.Loading -> TransitServicesChrome.tr("جاري التحميل…")
+                        is TrainsUiState.Failed -> TransitServicesChrome.tr("مش عارف دلوقتي")
+                        is TrainsUiState.Empty -> TransitServicesChrome.tr("مفيش قطارات معروضة للبيع")
+                        is TrainsUiState.Live -> nextDeparture?.let {
+                            TransitServicesChrome.tr("أقرب قيام") + ": " + designTime(it.departIso)
+                        } ?: when {
+                            shown.isEmpty() && timetableShown.isEmpty() && (routeState.board.onSale.isNotEmpty() || routeState.board.timetableOnly.isNotEmpty()) ->
+                                TransitServicesChrome.tr("مفيش قطار بالاختيارات دي")
+                            shown.isEmpty() && timetableShown.isEmpty() ->
+                                TransitServicesChrome.tr("مفيش قطارات على المسار ده في اليوم ده")
+                            else -> TransitServicesChrome.tr("مفيش قيام باقي في اليوم ده")
+                        }
                     },
                     calendarIcon = false,
                     onPickFrom = { pickSide = "from" },
@@ -574,7 +581,7 @@ fun TrainsScreen(
             }
             when (val s = state) {
                 TrainsUiState.Idle, TrainsUiState.Loading -> item {
-                    LoadingState(label = TransitServicesChrome.tr("بنجيب رحلات اليوم من جدول السكة الحديد…"))
+                    LoadingState(label = TransitServicesChrome.tr("جاري التحميل…"))
                 }
                 is TrainsUiState.Live -> {
                     if (s.cachedNote != null) item { RfCard { MutedText(TransitServicesChrome.tr(s.cachedNote)) } }
