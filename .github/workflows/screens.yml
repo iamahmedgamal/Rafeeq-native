@@ -205,6 +205,7 @@ jobs:
             v475) LIST=scripts/expected-v475.txt ;;
             picker) LIST=scripts/expected-picker.txt ;;
             acct) LIST=scripts/expected-acct.txt ;;
+            voice) LIST=scripts/expected-voice.txt ;;
             mat-light) LIST=scripts/expected-mat-light.txt ;;
             mat-dark) LIST=scripts/expected-mat-dark.txt ;;
             mat-black) LIST=scripts/expected-mat-black.txt ;;

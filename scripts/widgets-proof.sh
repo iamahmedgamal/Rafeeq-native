@@ -529,8 +529,11 @@ print(sys.argv[2] + ': FAB ' + str(fab) + ' | نصوص تحته: ' + (', '.join(
 # The bar's own top edge, from the tab labels themselves: the pill must never reach into it (22 Dec - it covered
 # «الرئيسية» on «حسابي» and nothing failed). The labels are the bar's content, so their top is its top.
 TAB_LABELS = {'الرئيسية', 'ورقك', 'مواصلات', 'صلاتك', 'حسابي'}
+# Only the bottom of the screen: «حسابي» is also the page's own header, and taking the topmost match read the header
+# at y=142 as the bar (run 51047329577). The tab labels are in the last quarter of the screen.
+h = int((root.get('bounds') or '[0,0][0,0]').replace('][', ',').strip('[]').split(',')[3] or 0) or 2532
 tops = [rect(n)[1] for n in root.iter('node')
-        if (n.get('text') or '').strip() in TAB_LABELS and rect(n)]
+        if (n.get('text') or '').strip() in TAB_LABELS and rect(n) and rect(n)[1] > h * 0.75]
 # A tab's label sits ~28dp under its icon, so "above the label" is not "above the bar": the pill could still cover
 # the icons and pass. The limit is the label's top minus that offset, so the check fails on the icon row too, and it
 # also fails if the pill drifts too high - a gap larger than the band means the bar and the pill disagree.
@@ -3066,6 +3069,62 @@ probe "95-account-$sfx" 'حسابي|الاشتراك' 20 || true
 log "mat-$sfx done"
 }
 
+voice_phase() {
+# إثبات المسار الصوتي على الجهاز بعد ٤٧٤ (main، ٢٢ ديسمبر): الزر كان ميت قبل الصلاحية، فلازم يبان إن الضغط
+# بيفتح طلب الإذن، وإن الرفض بيرجّع رسالة Denied حقيقية، وإن الموافقة بتوصّل نتيجة (Heard أو رسالة فشل حقيقية).
+# التصوير على الحالات: 97 الطلب · 98 بعد الرفض · 99 بعد الموافقة.
+set_theme() {
+  adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+  printf '%s' "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><string name=\"rfq_perms_done\">1</string><string name=\"theme\">$1</string></map>" > /tmp/rafeeq_local.xml
+  adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null 2>&1
+  adb shell run-as "$PKG" mkdir -p shared_prefs >/dev/null 2>&1 || true
+  adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml >/dev/null 2>&1
+  adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
+  clear_overlays || true
+}
+open_expenses_add() {
+  navtab paper >/dev/null 2>&1 || log "voice: تاب ورقك مش اتفتح"
+  local i
+  for i in 1 2 3; do
+    dump
+    grep -qF 'بالصوت' /tmp/ui.xml && return 0
+    tap "مصروفات" "المصروفات" "أضف مصروف" >/dev/null 2>&1 || true
+    sleep 3; clear_overlays || true
+  done
+  return 1
+}
+set_theme light
+ensure_app || log "voice: التطبيق ما فتحش"
+if ! open_expenses_add; then
+  log "PROBE FAILED voice: مفيش خانة «بالصوت» — المسار نفسه مش موجود"
+else
+  # ٩٧: إذن مرفوض من الأول — الضغط لازم يفتح طلب الصلاحية
+  adb shell pm revoke "$PKG" android.permission.RECORD_AUDIO >/dev/null 2>&1 || true
+  tap "بالصوت" >/dev/null 2>&1 || true; sleep 3
+  adb exec-out screencap -p > "$OUT/97-voice-permission.png" 2>/dev/null || true
+  log "97: الشجرة بعد الضغط: $(texts | cut -c1-200)"
+  # لو الحوار ظهر، بنرفضه؛ ولو ماظهرش، الرفض اللي فوق كفاية والمكالمة بترجّع Denied
+  tap "Don't allow" "Deny" "رفض" "مش دلوقتي" >/dev/null 2>&1 || true
+  sleep 3; dump
+  if grep -qF 'الإذن مرفوض' /tmp/ui.xml; then
+    shot 98-voice-denied; keep 98-voice-denied
+    log "98-voice-denied: رسالة الرفض ظاهرة"
+  else
+    log "PROBE FAILED 98-voice-denied: مفيش رسالة «الإذن مرفوض» في الشجرة"
+  fi
+  # ٩٩: بعد الموافقة — لازم تظهر نتيجة حقيقية (سمع / تعذر / مفيش تعرّف محلي)
+  adb shell pm grant "$PKG" android.permission.RECORD_AUDIO >/dev/null 2>&1 || true
+  tap "بالصوت" >/dev/null 2>&1 || true; sleep 6; dump
+  if grep -qE 'اتكلم دلوقتي|تعذر التقاط الصوت|مفيش فيه تعرّف صوت|تم تسجيل' /tmp/ui.xml; then
+    shot 99-voice-after-grant; keep 99-voice-after-grant
+    log "99-voice-after-grant: $(texts | cut -c1-200)"
+  else
+    log "PROBE FAILED 99-voice-after-grant: مفيش نتيجة صوتية في الشجرة"
+  fi
+fi
+log "voice done"
+}
+
 acct_phase() {
 # «حسابي» لوحدها (٢٢ ديسمبر): إعادة تصوير بعد تثبيت زرار R فوق شريط التنقل — لقطة واحدة بدل ستة.
 set_theme() {
@@ -3194,6 +3253,7 @@ case "${PHASE:-all}" in
   v475) v475_phase ;;
   picker) picker_phase ;;
   acct) acct_phase ;;
+  voice) voice_phase ;;
   mat-light) mat_phase light light ;;
   mat-dark) mat_phase dark dark ;;
   mat-black) mat_phase amoled black ;;
