@@ -11,7 +11,7 @@ plugins { id("com.android.application"); id("org.jetbrains.kotlin.android"); id(
 // The Play build is playVersionCode + 1 and must stay ahead of the site build, or someone who updated from the
 // store runs older code than someone who updated from the site — and neither of them can tell. 453 left Play at
 // 454 while the site was at 459 (main, 19 Dec).
-val playVersionCode = 467
+val playVersionCode = 468
 
 val googleServicesFile = file("google-services.json")
 val webClientId: String = if (googleServicesFile.exists()) {
@@ -93,7 +93,9 @@ android {
       // 467 (22 Dec): 466 was built and handed over but never published; the band, the avatar face and the
       // line-height sweep go out as the next number anyway — a build number is never reused, and the Play
       // flavour stays one ahead (playVersionCode 467 -> 468).
-      versionCode = 467
+      // 468 (22 Dec): the transport skeleton and the two empty states that now carry their action. The site
+      // build takes 468 and the Play flavour stays one ahead (playVersionCode 468 -> 469).
+      versionCode = 468
       buildConfigField("boolean", "PLAY_BUILD", "false")
     }
     create("play") {
