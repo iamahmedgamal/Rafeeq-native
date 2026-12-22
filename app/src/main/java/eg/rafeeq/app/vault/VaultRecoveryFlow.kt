@@ -90,6 +90,7 @@ object VaultRecoveryFlow {
      * is already in hand.
      */
     fun ensureEnrolled(store: KeyValueStore, vaultKey: SecretKey, uid: String?) {
+        purgeUnconsentedWrap(store)
         if (uid.isNullOrBlank()) return
         if (!isOptIn(store)) return
         if (isOn(store) && usableFor(store, uid)) return
@@ -111,6 +112,19 @@ object VaultRecoveryFlow {
 
     fun isOn(store: KeyValueStore): Boolean =
         isOptIn(store) && store.get(KEY_ON) == "1" && readWrap(store) != null
+
+    /**
+     * Deletes a wrap that no choice stands behind (main's reviewer, 22 Dec).
+     *
+     * Closing the automatic enrollment stopped NEW wraps, but every device that ran an older build still carries
+     * the one it wrote for itself, sitting in the settings group and openable by the uid alone. A key at rest with
+     * no consent behind it is not something to leave there: this removes it, and it runs on unlock - the first
+     * moment a device with an old wrap is in hand.
+     */
+    fun purgeUnconsentedWrap(store: KeyValueStore) {
+        if (isOptIn(store)) return
+        if (readWrap(store) != null || store.get(KEY_ON) == "1") clear(store)
+    }
 
     /** Whether the person chose recovery. Only [setOptIn] sets it; nothing infers it from a stored wrap. */
     fun isOptIn(store: KeyValueStore): Boolean = store.get(KEY_OPT_IN) == "1"

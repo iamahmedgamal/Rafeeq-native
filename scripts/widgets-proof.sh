@@ -561,8 +561,8 @@ if hits:
     raise SystemExit(1)
 density = 3.0  # the run's 1170px over 390dp
 gap_dp = (bar_top - fab[3]) / density
-if abs(gap_dp - 4.0) > 1.0:
-    print(sys.argv[2] + ': FAB GAP IS ' + ('%.1f' % gap_dp) + 'dp, expected 4±1 (fab bottom ' + str(fab[3]) + ', bar top ' + str(bar_top) + ')')
+if abs(gap_dp - 24.0) > 1.0:
+    print(sys.argv[2] + ': FAB GAP IS ' + ('%.1f' % gap_dp) + 'dp, expected 24±1 (fab bottom ' + str(fab[3]) + ', bar top ' + str(bar_top) + ')')
     raise SystemExit(1)
 print(sys.argv[2] + ': FAB is ' + ('%.1f' % gap_dp) + 'dp above the bar (fab bottom ' + str(fab[3]) + ', bar top ' + str(bar_top) + ')')
 PYFAB
@@ -1148,8 +1148,9 @@ fi
 # list is the condition; the tab check is dropped here.
 probe 45-lrt-route 'حدائق العاصمة|الروبيكي|الشروق|المونوريل' 12 || true
 
-# آخر الشاشة: المساحة السفلية في ScreenScaffold (164dp = 84+48+32) المفروض تخلي الملحوظة تطلع
-# كاملة فوق زر «اسأل رفيق» لما نوصل لآخر السكرول، والزر نفسه بيختفي مع النزول (AskFabRule).
+# آخر الشاشة: الحجز السفلي بقى في الـshell نفسه (AppHost بيحجز شريط الزر: 48 touch + 24 فجوة = 72dp)،
+# مش في ScreenScaffold - الـ164dp القديمة (84+48+32) اتشالت مع الرقم الميت في 22 Dec. الملحوظة المفروض
+# تطلع كاملة فوق الزر لما نوصل لآخر السكرول، والزر نفسه بيختفي مع النزول (AskFabRule).
 # الإثبات من اللقطة مش من الكود: بنسحب ٣ مرات ونصوّر.
 scroll_to_end 30
 # «محطة|التعريفة» مكانوش على الشاشة عند آخر السكرول؛ اللي بيبان هو الملحوظة السفلية نفسها،
