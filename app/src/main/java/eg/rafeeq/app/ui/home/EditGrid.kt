@@ -86,8 +86,12 @@ fun HomeGridTileContent(c: HomeCard, showCheck: Boolean) {
             Box(Modifier.size(g.iconTile).clip(RoundedCornerShape(RafeeqRadius.control)).background(if (dark) p.brand.copy(alpha = .30f) else p.mint.copy(alpha = .70f)), contentAlignment = Alignment.Center) {
                 Icon(painterResource(c.icon), null, tint = if (dark) p.mint else p.nile, modifier = Modifier.size(g.icon))
             }
+            // Two caption lines reserved on every tile, not just allowed (main, 22 Dec, list item 4): with only
+            // maxLines = 2 a one-line label made its row shorter than the row above it, so at 1.3x - where more
+            // labels wrap - the first row stood taller than the second and the grid lost its alignment. minLines
+            // makes every tile the same height whatever its label does, which is the equality the grid is for.
             Text(c.title, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = if (dark) Color.White else p.nile,
-                lineHeight = RafeeqType.lineHeight(RafeeqType.caption), textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                lineHeight = RafeeqType.lineHeight(RafeeqType.caption), textAlign = TextAlign.Center, minLines = 2, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
         if (showCheck) Box(Modifier.align(Alignment.TopEnd)) { CheckBadge() }
     }
