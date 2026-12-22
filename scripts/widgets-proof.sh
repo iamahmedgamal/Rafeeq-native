@@ -279,6 +279,52 @@ clockmask() { sed -E 's/[0-9٠-٩]+(:[0-9٠-٩]+)+/#TIME#/g' "$1"; }
 # The phase's own list (main, 20 Dec): a phase run photographs its phase and nothing else. PHASE only chose the
 # expected names before, so every phase walked the whole sweep and the 15-minute cap cut it mid-way.
 PHASE_LIST=""
+readerplay_phase() {
+# ٢٢ ديسمبر: اللي أحمد طلبه مش إعدادات التحميل — تلاوة شغالة والآية متظللة، والورد اليومي. المرحلة دي
+# بتفتح القارئ، وبتضغط «استمع من هنا» من صف الإجراءات (ضغطة طويلة على الصفحة)، وبتصوّر والتلاوة شغالة.
+set_theme() {
+  adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+  printf '%s' "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><string name=\"rfq_perms_done\">1</string><string name=\"theme\">$1</string></map>" > /tmp/rafeeq_local.xml
+  adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null 2>&1
+  adb shell run-as "$PKG" mkdir -p shared_prefs >/dev/null 2>&1 || true
+  adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml >/dev/null 2>&1
+  adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
+  clear_overlays || true
+}
+set_theme dark
+ensure_app || log "readerplay: التطبيق ما فتحش"
+navtab prayer >/dev/null 2>&1 || true
+clear_overlays || true
+tap "المصحف" >/dev/null 2>&1 || tapx "المصحف" >/dev/null 2>&1 || true; sleep 8
+into_reader || true
+sleep 4; dump
+log "readerplay: شاشة القارئ: $(texts | cut -c1-200)"
+# صف الإجراءات بيطلع بضغطة طويلة على الصفحة، ومنه «استمع من هنا».
+longpress "صفحة" >/dev/null 2>&1 || adb shell input swipe 585 1300 585 1300 900 >/dev/null 2>&1
+sleep 3; clear_overlays || true; dump
+log "readerplay: بعد الضغطة الطويلة: $(texts | cut -c1-240)"
+if tap "استمع من هنا" >/dev/null 2>&1; then
+  log "readerplay: «استمع من هنا» اتضغطت"
+  sleep 9; dump
+  adb exec-out screencap -p > "$OUT/79-mushaf-playing.png" 2>/dev/null || true
+  log "79-mushaf-playing: اللقطة اتاخدت (التظليل بصري في الصورة)"
+else
+  log "PROBE FAILED 79-mushaf-playing: «استمع من هنا» مش في الشجرة"
+fi
+# الورد اليومي على شاشة الصلاة
+adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 3; clear_overlays || true
+navtab prayer >/dev/null 2>&1 || true
+sleep 3; dump
+if grep -qF 'ورد' /tmp/ui.xml; then
+  tap "ورد" >/dev/null 2>&1 || true; sleep 4; clear_overlays || true; dump
+  adb exec-out screencap -p > "$OUT/80-daily-wird.png" 2>/dev/null || true
+  log "80-daily-wird: اللقطة اتاخدت"
+else
+  log "PROBE FAILED 80-daily-wird: مفيش «ورد» على شاشة الصلاة"
+fi
+log "readerplay done"
+}
+
 case "${PHASE:-all}" in
   all|"") PHASE_LIST="" ;;
   *) PHASE_LIST="scripts/expected-${PHASE}.txt" ;;
@@ -2925,6 +2971,7 @@ case "${PHASE:-all}" in
   # التلاوة المسموعة (mp3quran v4، 21 Dec): المرحلة معرّفة ومسمّاة في الوركفلو والأسماء،
   # وكانت ناقصة من الموزّع — فكان الرن بيوقع على المراحل الافتراضية ومياخدش 76/77/78.
   mushafaudio) mushafaudio_phase ;;
+  readerplay) readerplay_phase ;;
   proof) proof_phase ;;
   proof2) proof2_phase ;;
   proof3) proof3_phase ;;
