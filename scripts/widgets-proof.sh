@@ -3018,6 +3018,22 @@ log "mushafaudio done"
 }
 
 v475_phase() {
+# set_theme is defined inside night_phase, so a phase that runs alone never had it: the v475 run on daefff25 died
+# at its first shot with the launcher on screen (Search | Gallery | Home | Phone) because nothing started the app.
+# Same body, same prefs file, defined here so the phase stands on its own.
+set_theme() { # set_theme <light|dark|amoled|system>
+  adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+  printf '%s' "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><string name=\"rfq_perms_done\">1</string><string name=\"theme\">$1</string></map>" > /tmp/rafeeq_local.xml
+  adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null 2>&1
+  adb shell run-as "$PKG" mkdir -p shared_prefs >/dev/null 2>&1 || true
+  adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml >/dev/null 2>&1
+  adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
+  clear_overlays || true
+  STORED=$(adb shell run-as "$PKG" cat shared_prefs/rafeeq_local.xml 2>/dev/null | tr -d '\r' | grep -o 'name="theme">[a-z]*' | sed 's/.*>//' | head -1)
+  echo "theme=$1 stored=$STORED" >> "$OUT/theme-proof.txt"
+  log "theme=$1 stored=$STORED"
+}
+ensure_app || log "v475: التطبيق ما فتحش بعد ٣ محاولات"
 # ٢٢ ديسمبر، طلب أحمد عبر main: نسخة جاهزة على هاش واحد — الرئيسية بثلاث مظاهر (فاتح/غامق/أسود)،
 # المواصلات، حسابي، والتقويم. المصحف مرحلة لوحده (mushaf) لأن القارئ بيرسم على canvas ومساره مختلف.
 # نفس الشاشة بتتقلب بالإعداد، فالتلاتة بيتصوّروا بنفس الطريقة اللي night_phase بيستخدمها: كتابة
