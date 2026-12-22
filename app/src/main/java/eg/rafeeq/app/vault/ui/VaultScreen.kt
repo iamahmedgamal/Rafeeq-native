@@ -374,50 +374,45 @@ fun VaultScreen(
                 }
             }
 
-    // Recovery opt-in stays OFF until the OPRF endpoint replaces the uid+salt KEK (main, 22 Dec): offering the
-    // weak model to people now would be offering a recovery path we are about to replace. One flag, one line to
-    // flip when the endpoint is live and tested.
-    if (VaultRecoveryFlow.UI_ENABLED) {
-                Spacer(Modifier.height(FusionTokens.gap))
-                RfCard {
-                    SectionTitle(VaultChrome.tr("استرجاع الخزنة بحساب جوجل"))
-                    MutedText(
-                        VaultChrome.tr("لو فعّلت الاسترجاع ونسيت الرقم السري، تسجيل الدخول بنفس حساب جوجل هيفتح الخزنة. ده معناه إن الخزنة ما بقتش محمية بالرقم السري لوحده: أي حد يقدر يدخل حساب جوجل بتاعك ويوصل لملف الخزنة يقدر يفتح مستنداتك. لو ما فعّلتوش، نسيان الرقم السري معناه إن المستندات مش هتتفتح تاني، ومفيش إعادة تعيين.")
-                    )
+            Spacer(Modifier.height(FusionTokens.gap))
+            RfCard {
+                SectionTitle(VaultChrome.tr("استرجاع الخزنة بحساب جوجل"))
+                MutedText(
+                    VaultChrome.tr("لو فعّلت الاسترجاع ونسيت الرقم السري، تسجيل الدخول بنفس حساب جوجل هيفتح الخزنة. ده معناه إن الخزنة ما بقتش محمية بالرقم السري لوحده: أي حد يقدر يدخل حساب جوجل بتاعك ويوصل لملف الخزنة يقدر يفتح مستنداتك. لو ما فعّلتوش، نسيان الرقم السري معناه إن المستندات مش هتتفتح تاني، ومفيش إعادة تعيين.")
+                )
+                Spacer(Modifier.height(8.dp))
+                if (recoveryOptIn) {
+                    MutedText(VaultChrome.tr("الاسترجاع مفعّل بحساب جوجل."))
                     Spacer(Modifier.height(8.dp))
-                    if (recoveryOptIn) {
-                        MutedText(VaultChrome.tr("الاسترجاع مفعّل بحساب جوجل."))
+                    RfButton(VaultChrome.tr("أوقف الاسترجاع"), onClick = {
+                        VaultRecoveryFlow.setOptIn(services.store, false)
+                        recoveryOptIn = false
+                    })
+                } else {
+                    if (services.auth.user == null) {
+                        MutedText(VaultChrome.tr("سجّل دخول بالحساب صاحب الخزنة الأول."))
                         Spacer(Modifier.height(8.dp))
-                        RfButton(VaultChrome.tr("أوقف الاسترجاع"), onClick = {
+                    }
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        RfButton(
+                            VaultChrome.tr("فعّل الاسترجاع"),
+                            enabled = services.auth.user != null && key != null,
+                            onClick = {
+                                val activeKey = key
+                                if (activeKey != null) {
+                                    VaultRecoveryFlow.setOptIn(services.store, true)
+                                    VaultRecoveryFlow.enroll(services.store, activeKey, services.auth.user?.uid)
+                                    recoveryOptIn = VaultRecoveryFlow.isOptIn(services.store)
+                                }
+                            }
+                        )
+                        RfButton(VaultChrome.tr("خليها بالرقم السري بس"), onClick = {
                             VaultRecoveryFlow.setOptIn(services.store, false)
                             recoveryOptIn = false
                         })
-                    } else {
-                        if (services.auth.user == null) {
-                            MutedText(VaultChrome.tr("سجّل دخول بالحساب صاحب الخزنة الأول."))
-                            Spacer(Modifier.height(8.dp))
-                        }
-                        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            RfButton(
-                                VaultChrome.tr("فعّل الاسترجاع"),
-                                enabled = services.auth.user != null && key != null,
-                                onClick = {
-                                    val activeKey = key
-                                    if (activeKey != null) {
-                                        VaultRecoveryFlow.setOptIn(services.store, true)
-                                        VaultRecoveryFlow.enroll(services.store, activeKey, services.auth.user?.uid)
-                                        recoveryOptIn = VaultRecoveryFlow.isOptIn(services.store)
-                                    }
-                                }
-                            )
-                            RfButton(VaultChrome.tr("خليها بالرقم السري بس"), onClick = {
-                                VaultRecoveryFlow.setOptIn(services.store, false)
-                                recoveryOptIn = false
-                            })
-                        }
                     }
                 }
-    }
+            }
 
             if (adding) {
                 Spacer(Modifier.height(FusionTokens.gap))

@@ -39,13 +39,6 @@ object VaultRecoveryFlow {
      */
     const val KEY_OPT_IN = "rfq_vault_recovery_opt_in"
 
-    /**
-     * Whether the screen offers recovery at all. OFF (main, 22 Dec): the wrap is still opened by a KEK derived from
-     * uid + salt, and that model is being replaced by an OPRF behind a server secret. Showing people the old path
-     * now would be shipping a recovery we are about to replace. Flipping this line is the whole switch.
-     */
-    const val UI_ENABLED = false
-
     /** A PIN this short is not a lock. The screen enforces its own rule; this is the floor the flow refuses to cross. */
     const val MIN_PIN_LENGTH = 4
 
