@@ -185,7 +185,24 @@ fun BudgetPanel(
         }
         if (voiceMsg.isNotEmpty()) {
             Spacer(Modifier.height(8.dp))
-            Text(voiceMsg, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brandText)
+            // Motion 8 (22 Dec paper): a confirmation arrives as a tick that grows from 60% to full size over 180ms
+            // while it fades in - a saved expense should feel like it landed, not like a line of text appeared. It
+            // goes through spec(), so reduce motion shows it immediately; nothing is lost when the motion is off.
+            val saved = voiceMsg.startsWith(ExpensesChrome.tr("تم تسجيل"))
+            androidx.compose.animation.AnimatedVisibility(
+                visible = voiceMsg.isNotEmpty(),
+                enter = androidx.compose.animation.fadeIn(
+                    animationSpec = eg.rafeeq.app.ui.kit.RafeeqMotion.spec(180),
+                ) + androidx.compose.animation.scaleIn(
+                    animationSpec = eg.rafeeq.app.ui.kit.RafeeqMotion.spec(180),
+                    initialScale = if (saved) 0.6f else 1f,
+                ),
+                exit = androidx.compose.animation.fadeOut(
+                    animationSpec = eg.rafeeq.app.ui.kit.RafeeqMotion.spec(eg.rafeeq.app.ui.kit.RafeeqMotion.FAST),
+                ),
+            ) {
+                Text(voiceMsg, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brandText)
+            }
         }
     }
     Spacer(Modifier.height(12.dp))
