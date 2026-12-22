@@ -76,6 +76,8 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.rememberTransformableState
+import androidx.compose.foundation.gestures.transformable
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
@@ -111,6 +113,9 @@ internal data class ReaderColors(
     /** The star when the page is marked: the app's brass, legible on paper and at night. */
     val brass: Color = Color(0xFFC9A227)
 )
+
+/** How far the reader magnifies: 4x is enough to read a footnote-sized tashkeel without losing the page. */
+private const val MAX_ZOOM = 4f
 
 internal fun readerColors(mode: MushafSettings.ReaderMode): ReaderColors = when (mode) {
     MushafSettings.ReaderMode.DAY ->
@@ -277,6 +282,13 @@ fun MushafReaderScreen(
     var pageImageSize by remember { mutableStateOf(IntSize.Zero) }
     var tafsirOpen by rememberSaveable { mutableStateOf(false) }
     var tafsirTargetIndex by rememberSaveable { mutableStateOf(0) }
+    // Pinch-zoom and drag (Ahmed, 22 Dec, through main): the printed sheet is 1:1.618 and the phone is 1:2.16, so
+    // filling the width can never fill the height, and cropping 25% of the width to fill it would cut the frame and
+    // risk a verse. The person gets the choice instead: pinch to magnify up to 4x and drag to move the page. At 1x
+    // a horizontal drag still turns the page, so nothing about the old gesture changes until someone zooms.
+    var zoom by remember(state.page) { mutableStateOf(1f) }
+    var zoomPan by remember(state.page) { mutableStateOf(Offset.Zero) }
+
     // Ayah selection (Quran app: AyahSelection.Ayah / AyahRange), as list
     // indices into state.meta.ayahs. Null = no selection. Keyed on the
     // page: a page turn clears it, so a stale range can never point at
@@ -586,6 +598,15 @@ fun MushafReaderScreen(
                 // Turning the page by hand (Ahmed, 19 Dec: «السحب مش شغال خالص»; 21 Dec: «السحب لو
                 // هقلب الصفحة حاسس ان فيه تعليق»). The page follows the finger now; the old
                 // detector only summed the distance and acted on release, so the page sat still.
+                // canPan is false at 1x on purpose: a single-finger drag then falls through to the page-turn
+                // handler below, and only a pinch (or a drag while already magnified) is consumed here.
+                .transformable(
+                    state = rememberTransformableState { zoomChange, panChange, _ ->
+                        zoom = (zoom * zoomChange).coerceIn(1f, MAX_ZOOM)
+                        zoomPan = if (zoom <= 1.01f) Offset.Zero else zoomPan + panChange
+                    },
+                    canPan = { zoom > 1.01f },
+                )
                 .pointerInput(state.page, rtlLayout, pageDrag) {
                     detectHorizontalDragGestures(
                         onDragStart = { },
@@ -624,7 +645,9 @@ fun MushafReaderScreen(
                 .pointerInput(state.page, pageBitmap, state.meta, state.isPlaying) {
                     detectTapGestures(
                         onTap = { offset ->
-                            val hitIndex = ayahAt(offset, pageBitmap)
+                            // While magnified the drawn rect no longer matches fitTapToBitmapPx's mapping, so a tap
+                            // is not turned into a verse hit; it toggles the chrome like any other tap.
+                            val hitIndex = if (zoom <= 1.01f) ayahAt(offset, pageBitmap) else null
                             when {
                                 // A tap on an ayah moves the selection there. A tap on the empty ground is not
                                 // "move the selection nowhere": it clears the selection AND toggles the chrome, so
@@ -745,7 +768,12 @@ fun MushafReaderScreen(
                                     .fillMaxSize().padding(8.dp)
                                     // The page follows the finger; graphicsLayer keeps this a draw
                                     // offset, so layout (and the tap mapping below) never moves.
-                                    .graphicsLayer { translationX = pageDrag.value }
+                                    .graphicsLayer {
+                                        translationX = pageDrag.value + zoomPan.x
+                                        translationY = zoomPan.y
+                                        scaleX = zoom
+                                        scaleY = zoom
+                                    }
                                     .onSizeChanged { pageImageSize = it }
                                     .onGloballyPositioned { pageImageOffset = it.positionInParent() },
                                 colorFilter = ColorFilter.colorMatrix(
