@@ -40,6 +40,32 @@ class Mp3QuranCatalogTest {
         assertTrue(first.timed)
     }
 
+    @Test fun aStoredRecitationStillNamesItsReciter() {
+        // The upgrade case behind shots 76-78: the recitation is stored, the reciter key is not, and the screen's box
+        // showed «اختر القارئ» while the download ran with a real choice. The recitation's own code names the reciter.
+        val store = MapStore()
+        store.set(Mp3QuranCatalog.KEY_SELECTED_RECITATION, "mahmoud-husary/r1")
+        assertEquals("mahmoud-husary", catalog("{}", store).selectedReciterCode)
+        // An explicit choice still wins, and an unexpected code shape degrades to no name rather than a wrong one.
+        store.set(Mp3QuranCatalog.KEY_SELECTED_RECITER, "abdul-basit")
+        assertEquals("abdul-basit", catalog("{}", store).selectedReciterCode)
+        store.remove(Mp3QuranCatalog.KEY_SELECTED_RECITER)
+        store.set(Mp3QuranCatalog.KEY_SELECTED_RECITATION, "nodivider")
+        assertNull(catalog("{}", store).selectedReciterCode)
+    }
+
+    @Test fun everyLiveRecitationCodeNamesItsReciter() {
+        // The derivation above is only sound while mp3quran keeps spelling recitation codes `<reciter>/<style>`.
+        // This reads the six real recitations kept from 2026-12-21 and fails if the catalogue changes the shape.
+        val recitations = (Mp3QuranV4(Mp3QuranTestSupport.jsonHttp("{}"))
+            .parseRecitations(Mp3QuranTestSupport.fixture("recitations-mahmoud-husary.json")) as Mp3QuranV4.Outcome.Ok).value
+        assertTrue(recitations.isNotEmpty())
+        for (r in recitations) {
+            assertTrue("recitation ${r.code} does not start with reciter ${r.reciterCode}", r.code.startsWith(r.reciterCode + "/"))
+            assertEquals(r.reciterCode, Mp3QuranCatalog.reciterCodeOf(r.code))
+        }
+    }
+
     @Test fun aPlayableRecitationLandsOnTheExactVerifiedAudioUrl() {
         val recitation = Mp3QuranV4(Mp3QuranTestSupport.jsonHttp("{}"))
             .parseRecitations(Mp3QuranTestSupport.fixture("recitations-mahmoud-husary.json"))

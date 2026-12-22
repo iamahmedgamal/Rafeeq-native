@@ -77,9 +77,16 @@ class Mp3QuranCatalog(
      * The reciter the chosen recitation belongs to. Kept next to [selectedRecitationCode] because the screen shows the
      * reciter's name in its own box: without this, a stored recitation left that box saying «اختار القارئ» while a
      * download ran with a real choice (main, 22 Dec, shots 76-78).
+     *
+     * The stored key is not the only evidence. A recitation stored before this key existed — an install upgrading, or
+     * a device whose recitation was seeded by hand — has a code that already names its reciter: mp3quran builds a
+     * recitation's code as `<reciter code>/<style>` (the six recitations in the live fixture all do, and
+     * [Mp3QuranCatalogTest] pins it against that fixture). So the getter reads the reciter out of the recitation
+     * rather than leaving the box empty while a download works with a real choice — the exact defect of shots 76-78.
      */
     var selectedReciterCode: String?
         get() = store.get(KEY_SELECTED_RECITER)?.takeIf { it.isNotBlank() }
+            ?: reciterCodeOf(selectedRecitationCode)
         set(value) {
             if (value.isNullOrBlank()) store.remove(KEY_SELECTED_RECITER)
             else store.set(KEY_SELECTED_RECITER, value)
@@ -89,6 +96,13 @@ class Mp3QuranCatalog(
         const val KEY_RECITERS_JSON = "rfq_mp3quran_reciters"
         const val KEY_SELECTED_RECITER = "rfq_mp3quran_reciter"
         const val KEY_SELECTED_RECITATION = "rfq_mp3quran_recitation"
+
+        /**
+         * The reciter a recitation code belongs to: mp3quran spells a recitation `<reciter>/<style>`. Null when the
+         * code carries no reciter prefix, so an unexpected shape degrades to "no name" rather than to a wrong one.
+         */
+        fun reciterCodeOf(recitationCode: String?): String? =
+            recitationCode?.substringBefore('/')?.takeIf { it.isNotBlank() && recitationCode.contains('/') }
 
         /** The one audio template [MushafReciters.surahAudioUrls] can build. */
         private const val TEMPLATE_3D = "{surah:03d}.mp3"

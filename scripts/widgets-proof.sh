@@ -2931,8 +2931,10 @@ sleep 20; dump
 log "mushafaudio card: $(texts | cut -c1-300)"
 # القارئ بيتختار من القايمة زي المستخدم بالظبط: الرن اللي فات صوّر «اختار القارئ» والتحميل شغال، فالسؤال
 # «مين اللي اتحمّل صوته؟» مكانش ليه جواب. الاختيار من القايمة بيخلي الاسم على الشاشة، وبيثبت إن الاختيار بيتحفظ.
-if grep -qF 'اختار القارئ' /tmp/ui.xml; then
-  tap "اختار القارئ" >/dev/null 2>&1 || true; sleep 3; clear_overlays || true; dump
+# السبيلين: الشاشة بتكتب «اختر القارئ»، والرن اللي قبله كان بيدوّر على «اختار القارئ» فمكانش بيفتح القايمة
+# أصلًا ويسيب اللقطة على الحالة الافتراضية (run 51053879547: مفيش سطر «اتختار القارئ» في اللوج).
+if grep -qE 'اخت(ار|ر) القارئ' /tmp/ui.xml; then
+  tap "$(grep -oE 'اخت(ار|ر) القارئ' /tmp/ui.xml | head -1)" >/dev/null 2>&1 || true; sleep 3; clear_overlays || true; dump
   # أول اسم قارئ في القايمة المنسدلة
   PICK=$(python3 - /tmp/ui.xml <<'PYPICK'
 import sys, re, xml.etree.ElementTree as ET
@@ -2941,7 +2943,7 @@ except Exception: raise SystemExit
 names = []
 for n in t.iter('node'):
     txt = (n.get('text') or '').strip()
-    if txt and len(txt) > 3 and txt not in ('اختار القارئ',) and not txt.startswith('التلاوة'):
+    if txt and len(txt) > 3 and txt not in ('اختار القارئ', 'اختر القارئ') and not txt.startswith('التلاوة'):
         names.append(txt)
 print(names[0] if names else '')
 PYPICK
