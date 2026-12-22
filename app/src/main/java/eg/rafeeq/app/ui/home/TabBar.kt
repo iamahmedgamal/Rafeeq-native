@@ -162,7 +162,11 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
                         // padding BEFORE clip (21 Dec, Claude pass): with clip first the tint was a rounded
                         // rectangle with its corners cut, not the pill it is meant to be.
                         .padding(horizontal = 2.dp, vertical = 4.dp)
-                        .clip(RoundedCornerShape(RafeeqRadius.control))
+                        // No clip on the cell (main, 22 Dec): the rounded clip was cutting the label's descenders
+                        // at 1.3x - the accessibility tree showed the label inside its box while the pixels were
+                        // shaved, which is a draw-time clip, not a layout one. The tint keeps its rounded shape
+                        // through the background's own shape below, and the ripple is the only thing that loses
+                        // the rounding, which is invisible when the fill is transparent.
                         .selectable(
                             selected = active,
                             interactionSource = pressedInteraction,
@@ -170,7 +174,7 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
                             role = Role.Tab,
                         ) { onSelect(t.id) }
                         .semantics(mergeDescendants = true) { this.selected = active }
-                        .background(fill),
+                        .background(fill, RoundedCornerShape(RafeeqRadius.control)),
                         horizontalAlignment = Alignment.CenterHorizontally) {
                         Spacer(Modifier.height(4.dp))
                         val paths = when (t.icon) {
