@@ -9,7 +9,7 @@ import org.junit.Test
 /**
  * The services map is data, and this is the guard that keeps it bound to the catalogue.
  *
- * The counts are the map's own promise (51 entities: 41 single, 10 that open a page; 12 sections), and every
+ * The counts are the map's own promise (50 entities: 40 single, 10 that open a page; 12 sections), and every
  * `service_id` it names must exist in `services.json` - the map may point at a service, it may never invent one.
  * A row that lost its service would be a card that opens nothing.
  */
@@ -41,7 +41,7 @@ class ServicesEntitiesTest {
         // ميتنشرش قبل ما المهنة تتحدد» - withheld on purpose, not lost. So 50 is the map the app is meant to show,
         // and the pin says so instead of asking the loader to publish a card muse's note keeps off the screen.
         assertEquals(50, entities.size)
-        assertEquals(41, entities.count { !it.opens })
+        assertEquals(40, entities.count { !it.opens })
         assertEquals(10, entities.count { it.opens })
         assertEquals(12, entities.map { it.section }.distinct().size)
         assertEquals(entities.size, entities.map { it.id }.distinct().size)
