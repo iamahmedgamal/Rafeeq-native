@@ -25,6 +25,8 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withTimeoutOrNull
@@ -708,11 +710,21 @@ class UnifiedTransportEngine(
         coroutineScope {
 
             /*
+             * rows, issues and the counters are written by two coroutines now, so they have one owner at a time.
+             */
+            val lock = Mutex()
+
+            /*
              * One timetable request for the day, not one per station
              * pair. Sales and timetable reads run independently.
+             *
+             * The timetable merges the moment it answers (review, 1.1): it used to be awaited only after the whole
+             * sales loop, so a timetable that arrived in two seconds sat unused while slow sales ran past the
+             * deadline, and the rows were thrown away with a TIMED_OUT verdict. That is exactly the "sales failed,
+             * timetable available" case this file says it handles.
              */
-            val timetable = async {
-                try {
+            val timetableJob = launch {
+                val answer = try {
                     enrApi.fetchTimetable(query.date)
                 } catch (cancelled: CancellationException) {
                     // Same rule for the timetable read (review, 22 Dec).
@@ -720,6 +732,37 @@ class UnifiedTransportEngine(
                     null
                 } catch (_: Exception) {
                     null
+                }
+                lock.withLock {
+                    when (answer) {
+                        is TimetableResult.Ok -> {
+                            for ((f, t) in pairs) {
+                                val timetableRows = timetableRouteTrips(
+                                    trips = answer.trips,
+                                    fromId = f.id,
+                                    toId = t.id,
+                                ).filter {
+                                    it.date == query.date
+                                }
+
+                                for (train in timetableRows) {
+                                    rows += UnifiedMerge.fromRail(
+                                        train = train,
+                                        timetableReadAt = answer.readAt,
+                                    )
+                                }
+                            }
+                        }
+
+                        is TimetableResult.Error,
+                        null -> {
+                            issues += UnifiedIssue(
+                                UnifiedIssueKind.TIMETABLE_UNAVAILABLE,
+                                "جدول اليوم الكامل ما اتحمّلش، فممكن يكون فيه قطارات تانية مش ظاهرة.",
+                            )
+                        }
+                    }
+                    publish(progress(UnifiedOperatorStatus.LOADING))
                 }
             }
 
@@ -750,6 +793,7 @@ class UnifiedTransportEngine(
                     }
                 }.awaitAll()
 
+                lock.withLock {
                 for ((f, t, answer) in answers) {
                     completed++
 
@@ -827,40 +871,13 @@ class UnifiedTransportEngine(
                     }
                 }
 
-                // Publish sales rows before waiting on the timetable.
+                // Publish sales rows as each batch lands.
                 publish(progress(UnifiedOperatorStatus.LOADING))
-            }
-
-            when (val answer = timetable.await()) {
-
-                is TimetableResult.Ok -> {
-                    for ((f, t) in pairs) {
-
-                        val timetableRows = timetableRouteTrips(
-                            trips = answer.trips,
-                            fromId = f.id,
-                            toId = t.id,
-                        ).filter {
-                            it.date == query.date
-                        }
-
-                        for (train in timetableRows) {
-                            rows += UnifiedMerge.fromRail(
-                                train = train,
-                                timetableReadAt = answer.readAt,
-                            )
-                        }
-                    }
-                }
-
-                is TimetableResult.Error,
-                null -> {
-                    issues += UnifiedIssue(
-                        UnifiedIssueKind.TIMETABLE_UNAVAILABLE,
-                        "جدول اليوم الكامل ما اتحمّلش، فممكن يكون فيه قطارات تانية مش ظاهرة.",
-                    )
                 }
             }
+
+            // The merge happened when the timetable answered; this only makes sure it did.
+            timetableJob.join()
         }
 
         /*
