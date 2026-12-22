@@ -3425,8 +3425,61 @@ probe 84-home-amoled 'الخزنة' 20 || true
 log "v475 done"
 }
 
+
+# ============ bottom1: the end of the scroll, the guide, and a wrapped button (main, 22 Dec) ============
+# The band above the tab bar is the one thing a unit test cannot settle: whether the last card really ends
+# above it, and whether anything empty is left under it. These five frames are the evidence for that, plus
+# the guide's scrim over a real section and one Arabic action whose label wraps to a second line.
+raw_shot() { # raw_shot <name> — no overlay guard: the guide IS the subject in one of these
+  local f="$OUT/$1.png" i
+  phase_allows "$1" || { log "raw_shot $1: مش في مرحلة ${PHASE:-all}"; return 0; }
+  adb shell rm -f /sdcard/s.png >/dev/null 2>&1
+  for i in 1 2 3; do
+    adb shell screencap -p /sdcard/s.png >/dev/null 2>&1
+    adb pull /sdcard/s.png "$f" >/dev/null 2>&1
+    [ -s "$f" ] && break
+    sleep 1
+  done
+  [ -s "$f" ] || { log "raw_shot $1: FAILED — no frame"; return 1; }
+  dump; keep "$1"
+  stamp "$f"
+  log "raw_shot $1: $(sha256sum "$f" | cut -c1-12)"
+}
+
+bottom_phase() {
+  set_lang light ar
+  # ١) آخر كارت في الرئيسية
+  restart_home; sleep 4
+  scroll_to_end 16
+  sleep 2; raw_shot 95-home-end
+  # ٢) آخر كارت في «خلص ورقك»
+  navtab paper || hard_fail bottom "تاب ورقك مش اتفتح"
+  sleep 3; scroll_to_end 14
+  sleep 2; raw_shot 96-papers-end
+  # ٣) آخر كارت في المواصلات
+  navtab transit || hard_fail bottom "تاب مواصلات مش اتفتح"
+  sleep 3; scroll_to_end 14
+  sleep 2; raw_shot 97-transit-end
+  # ٤) التيتوريال مفتوح: نشيل علامة «شافه» من الستور (الملف بيتكتب من أول وجديد بالـ٣ مفاتيح بس)،
+  # والتطبيق يفتح على الرئيسية فاللوحة تظهر — ومن غير clear_overlays، لأن اللوحة هي الموضوع.
+  adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+  printf '%s' '<?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><string name="rfq_perms_done">1</string><string name="theme">light</string><string name="rfq_lang">ar</string></map>' > /tmp/rafeeq_local.xml
+  adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null 2>&1
+  adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml >/dev/null 2>&1
+  adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
+  raw_shot 98-tutorial-open
+  # ٥) زرار عربي بسطرين: تكبير الخط ١٫٣ (نفس الحد اللي البار بيتقاس عنده) على شاشة فيها أزرار أساسية.
+  adb shell settings put system font_scale 1.3 >/dev/null 2>&1
+  restart_home; sleep 5
+  navtab paper || true; sleep 3; scroll_to_end 10
+  sleep 2; raw_shot 99-button-two-lines
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  log "bottom_phase: done"
+}
+
 case "${PHASE:-all}" in
   day) day_phase ;;
+  bottom1) bottom_phase ;;
   v475) v475_phase ;;
   picker) picker_phase ;;
   acct) acct_phase ;;
