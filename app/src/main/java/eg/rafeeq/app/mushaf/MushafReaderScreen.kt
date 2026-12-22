@@ -122,6 +122,13 @@ internal data class ReaderColors(
 /** How far the reader magnifies: 4x is enough to read a footnote-sized tashkeel without losing the page. */
 private const val MAX_ZOOM = 4f
 
+/** The independent reader mode owns its control colors, even if the app theme differs. */
+@Composable
+private fun ReaderColors.primaryButtonColors() = ButtonDefaults.buttonColors(
+    containerColor = accentText,
+    contentColor = if (eg.rafeeq.app.ui.theme.contrastRatio(accentText, Color.White) >= 4.5f) Color.White else Color(0xFF091D20),
+)
+
 internal fun readerColors(mode: MushafSettings.ReaderMode): ReaderColors = when (mode) {
     MushafSettings.ReaderMode.DAY ->
         ReaderColors(Color(0xFFFFFDF7), Color(0xFF1A1A1A), Color(0xFF0E7C66))
@@ -739,7 +746,7 @@ fun MushafReaderScreen(
                         modifier = Modifier.padding(horizontal = 24.dp),
                         fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body)
                     )
-                    Button(onClick = { reader.openPage(state.page) }, shape = RoundedCornerShape(FusionTokens.actionRadius)) { Text(WorshipChrome.tr("حاول تاني")) }
+                    Button(onClick = { reader.openPage(state.page) }, shape = RoundedCornerShape(FusionTokens.actionRadius), colors = colors.primaryButtonColors(), modifier = Modifier.heightIn(min = FusionTokens.actionHeight)) { Text(WorshipChrome.tr("حاول تاني")) }
                 }
                 MushafReader.PageState.ERROR -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
@@ -747,7 +754,7 @@ fun MushafReaderScreen(
                         modifier = Modifier.padding(horizontal = 24.dp),
                         fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body)
                     )
-                    Button(onClick = { reader.openPage(state.page) }, shape = RoundedCornerShape(FusionTokens.actionRadius)) { Text(WorshipChrome.tr("حاول تاني")) }
+                    Button(onClick = { reader.openPage(state.page) }, shape = RoundedCornerShape(FusionTokens.actionRadius), colors = colors.primaryButtonColors(), modifier = Modifier.heightIn(min = FusionTokens.actionHeight)) { Text(WorshipChrome.tr("حاول تاني")) }
                 }
                 MushafReader.PageState.READY -> {
                     val file = state.pageFile
@@ -897,7 +904,7 @@ fun MushafReaderScreen(
                     .padding(horizontal = 12.dp, vertical = 6.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Button(onClick = { reader.playAyahAt(first) }, shape = RoundedCornerShape(FusionTokens.actionRadius)) {
+                Button(onClick = { reader.playAyahAt(first) }, shape = RoundedCornerShape(FusionTokens.actionRadius), colors = colors.primaryButtonColors(), modifier = Modifier.heightIn(min = FusionTokens.actionHeight)) {
                     Text(WorshipChrome.tr("استمع من هنا"))
                 }
                 if (tafsir != null) {
@@ -908,6 +915,8 @@ fun MushafReaderScreen(
                         },
                         colors = outlinedColors,
                         shape = RoundedCornerShape(FusionTokens.actionRadius),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, colors.accentText.copy(alpha = 0.55f)),
+                        modifier = Modifier.heightIn(min = FusionTokens.minTarget),
                     ) {
                         Text(WorshipChrome.tr("تفسير"))
                     }
@@ -916,6 +925,8 @@ fun MushafReaderScreen(
                     onClick = { shareAyahs(context, ayahs, selectionRange) },
                     colors = outlinedColors,
                     shape = RoundedCornerShape(FusionTokens.actionRadius),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, colors.accentText.copy(alpha = 0.55f)),
+                    modifier = Modifier.heightIn(min = FusionTokens.minTarget),
                 ) {
                     Text(WorshipChrome.tr("مشاركة"))
                 }
@@ -923,10 +934,12 @@ fun MushafReaderScreen(
                     onClick = { copyAyahs(context, ayahs, selectionRange) },
                     colors = outlinedColors,
                     shape = RoundedCornerShape(FusionTokens.actionRadius),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, colors.accentText.copy(alpha = 0.55f)),
+                    modifier = Modifier.heightIn(min = FusionTokens.minTarget),
                 ) {
                     Text(WorshipChrome.tr("نسخ"))
                 }
-                TextButton(onClick = { selection = null }, colors = ButtonDefaults.textButtonColors(contentColor = colors.accentText)) {
+                TextButton(onClick = { selection = null }, colors = ButtonDefaults.textButtonColors(contentColor = colors.accentText), shape = RoundedCornerShape(FusionTokens.actionRadius), modifier = Modifier.heightIn(min = FusionTokens.minTarget)) {
                     Text(WorshipChrome.tr("إلغاء التحديد"))
                 }
             }
@@ -1054,6 +1067,7 @@ fun MushafReaderScreen(
                 TextButton(
                     onClick = { moreControlsOpen = !moreControlsOpen },
                     modifier = Modifier.align(Alignment.CenterHorizontally).heightIn(min = 48.dp),
+                    shape = RoundedCornerShape(FusionTokens.actionRadius),
                     colors = ButtonDefaults.textButtonColors(contentColor = colors.accentText),
                 ) {
                     Text(
@@ -1117,8 +1131,9 @@ fun MushafReaderScreen(
                     OutlinedButton(
                         onClick = { reader.openPage(resume.page) },
                         colors = outlinedColors,
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().heightIn(min = FusionTokens.minTarget),
                         shape = RoundedCornerShape(FusionTokens.actionRadius),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, colors.accentText.copy(alpha = 0.55f)),
                     ) {
                         Text(WorshipChrome.tr("كمّل من هنا — صفحة {page}", mapOf("page" to (resume.page))))
                     }
@@ -1209,7 +1224,7 @@ private fun TafsirSheet(
                 val surahName = state.meta?.firstSurahNameAr?.takeIf { it.isNotEmpty() }
                     ?: WorshipChrome.tr("سورة {name}", mapOf("name" to (MushafConfig.surahForPage(state.page))))
                 Text(WorshipChrome.tr("تفسير آيات صفحة {page} ({surah})", mapOf("page" to (state.page), "surah" to (surahName))), Modifier.weight(1f).padding(end = 8.dp), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-                TextButton(onClick = onDismiss, colors = ButtonDefaults.textButtonColors(contentColor = colors.accentText)) {
+                TextButton(onClick = onDismiss, colors = ButtonDefaults.textButtonColors(contentColor = colors.accentText), shape = RoundedCornerShape(FusionTokens.actionRadius), modifier = Modifier.heightIn(min = FusionTokens.minTarget)) {
                     Text(WorshipChrome.tr("إغلاق"))
                 }
             }
@@ -1228,7 +1243,7 @@ private fun TafsirSheet(
                         if (tafsir.edition.id == ed.id) {
                             // Selected edition: pressing re-reads it (a
                             // refresh), never a dead button.
-                            Button(onClick = { tafsir.load(state.page) }, shape = RoundedCornerShape(FusionTokens.actionRadius)) {
+                            Button(onClick = { tafsir.load(state.page) }, shape = RoundedCornerShape(FusionTokens.actionRadius), colors = colors.primaryButtonColors(), modifier = Modifier.heightIn(min = FusionTokens.actionHeight)) {
                                 Text(ed.nameAr)
                             }
                         } else {
@@ -1239,6 +1254,8 @@ private fun TafsirSheet(
                                 },
                                 colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.accentText),
                                 shape = RoundedCornerShape(FusionTokens.actionRadius),
+                                border = androidx.compose.foundation.BorderStroke(1.dp, colors.accentText.copy(alpha = 0.55f)),
+                                modifier = Modifier.heightIn(min = FusionTokens.minTarget),
                             ) {
                                 Text(ed.nameAr)
                             }
@@ -1249,14 +1266,20 @@ private fun TafsirSheet(
                     OutlinedButton(
                         onClick = { reader.openPage(state.page - 1) },
                         enabled = state.page > 1,
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.accentText)
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.accentText, disabledContentColor = colors.ink.copy(alpha = 0.6f)),
+                        shape = RoundedCornerShape(FusionTokens.actionRadius),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, colors.accentText.copy(alpha = 0.55f)),
+                        modifier = Modifier.heightIn(min = FusionTokens.minTarget),
                     ) {
                         Text(WorshipChrome.tr("ص {n}", mapOf("n" to (state.page - 1))))
                     }
                     OutlinedButton(
                         onClick = { reader.openPage(state.page + 1) },
                         enabled = state.page < MushafConfig.TOTAL_PAGES,
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.accentText)
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.accentText, disabledContentColor = colors.ink.copy(alpha = 0.6f)),
+                        shape = RoundedCornerShape(FusionTokens.actionRadius),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, colors.accentText.copy(alpha = 0.55f)),
+                        modifier = Modifier.heightIn(min = FusionTokens.minTarget),
                     ) {
                         Text(WorshipChrome.tr("ص {n}", mapOf("n" to (state.page + 1))))
                     }
@@ -1280,7 +1303,8 @@ private fun TafsirSheet(
                     Button(
                         onClick = { tafsir.load(state.page) },
                         shape = RoundedCornerShape(FusionTokens.actionRadius),
-                        modifier = Modifier.padding(bottom = 24.dp),
+                        modifier = Modifier.padding(bottom = 24.dp).heightIn(min = FusionTokens.actionHeight),
+                        colors = colors.primaryButtonColors(),
                     ) { Text(WorshipChrome.tr("حاول تاني")) }
                 }
                 is MushafTafsirRepository.State.Ready -> {
@@ -1309,7 +1333,10 @@ private fun TafsirSheet(
                                     if (ayahIndex >= 0) {
                                         OutlinedButton(
                                             onClick = { reader.playAyahAt(ayahIndex) },
-                                            colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.accentText)
+                                            colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.accentText, disabledContentColor = colors.ink.copy(alpha = 0.6f)),
+                                            shape = RoundedCornerShape(FusionTokens.actionRadius),
+                                            border = androidx.compose.foundation.BorderStroke(1.dp, colors.accentText.copy(alpha = 0.55f)),
+                                            modifier = Modifier.heightIn(min = FusionTokens.minTarget),
                                         ) {
                                             Text(WorshipChrome.tr("استمع للآية"))
                                         }
@@ -1350,9 +1377,11 @@ private fun androidx.compose.foundation.layout.RowScope.StripButton(
     OutlinedButton(
         onClick = onClick,
         enabled = enabled,
-        modifier = Modifier.weight(1f),
+        modifier = Modifier.weight(1f).heightIn(min = FusionTokens.minTarget),
+        shape = RoundedCornerShape(FusionTokens.actionRadius),
+        border = androidx.compose.foundation.BorderStroke(1.dp, tint.copy(alpha = 0.55f)),
         contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 4.dp, vertical = 6.dp),
-        colors = ButtonDefaults.outlinedButtonColors(contentColor = tint)
+        colors = ButtonDefaults.outlinedButtonColors(contentColor = tint, disabledContentColor = tint.copy(alpha = 0.6f))
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(16.dp))
