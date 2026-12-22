@@ -34,7 +34,7 @@ class SchoolsLoader(
                 val syncedAt = stamp()
                 // Always written: a sync that comes back empty has to clear what the cache held before.
                 store.set(SchoolsLogic.CACHE_KEY, SchoolsCache.encode(SchoolsLogic.payload(rows, syncedAt)))
-                loading.loaded(rows, syncedAt, rows.size >= SchoolsLogic.PAGE_SIZE)
+                loading.loaded(rows, syncedAt, rows.size == SchoolsLogic.PAGE_SIZE) // a full page exactly: the bundled directory returns every row at once, and >= left a paging button reading «0 left»
             },
             onFailure = { loading.failed() }
         )
@@ -55,7 +55,7 @@ class SchoolsLoader(
             onSuccess = { next ->
                 val merged = (ui.rows + next).distinctBy { it.id }
                 // A full page means the source may hold more; a short page is the end of the directory.
-                loading.appended(merged, stamp(), next.size >= SchoolsLogic.PAGE_SIZE)
+                loading.appended(merged, stamp(), next.size == SchoolsLogic.PAGE_SIZE)
             },
             onFailure = { loading.appendFailed() }
         )

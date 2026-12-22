@@ -2,6 +2,12 @@ package eg.rafeeq.app.lanes
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.input.KeyboardType
 import eg.rafeeq.app.ui.kit.RfTextAction
 import eg.rafeeq.app.ui.kit.RfButton
 import eg.rafeeq.app.i18n.ProTravelChrome
@@ -70,11 +76,7 @@ object AbroadLane : LaneEntry {
                 ),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                MutedText(ProTravelChrome.tr("العملات والسفر"), size = 12)
-                Text(ProTravelChrome.tr("سفر وفلوس"), fontSize = RafeeqType.heading, lineHeight = RafeeqType.lineHeight(RafeeqType.heading), fontWeight = FontWeight.Bold, color = if (dark) palette.paper else palette.ink)
-                MutedText(ProTravelChrome.tr("أسعار العملات، وتجهيز ورقك قبل السفر."), size = 12)
-            }
+            Text(ProTravelChrome.tr("سفر وفلوس"), fontSize = RafeeqType.heading, lineHeight = RafeeqType.lineHeight(RafeeqType.heading), fontWeight = FontWeight.Bold, color = if (dark) palette.paper else palette.ink)
 
             // The home dollar strip lands here («سفر وفلوس»), so the rates
             // themselves are the first thing on the screen — tapping the
@@ -94,8 +96,11 @@ object AbroadLane : LaneEntry {
             SectionTitle(ProTravelChrome.tr("غرض السفر"))
             RfCard {
                 TravelPrep.Purpose.entries.forEachIndexed { index, item ->
-                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                        RadioButton(selected = purpose == item, onClick = { purpose = item })
+                    Row(
+                        Modifier.fillMaxWidth().selectable(selected = purpose == item, role = Role.RadioButton) { purpose = item },
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        RadioButton(selected = purpose == item, onClick = null)
                         Text(ProTravelChrome.tr(item.label), Modifier.weight(1f), fontSize = RafeeqType.label, lineHeight = RafeeqType.lineHeight(RafeeqType.label))
                     }
                     // Inset past the radio (48dp) to the label's own edge.
@@ -145,7 +150,6 @@ object AbroadLane : LaneEntry {
                 }
             }
             }
-            Spacer(Modifier.height(96.dp)) // clear of the floating R button
         }
     }
 }
@@ -189,9 +193,10 @@ private fun FxRatesCard(services: AppServices) {
                     val rate = rates.optDouble(code).takeIf { it > 0 }
                     if (rate != null) {
                         Row(
-                            Modifier.fillMaxWidth()
+                            Modifier.fillMaxWidth().heightIn(min = 48.dp)
                                 .then(if (convCode == code) Modifier.background(palette.selectedFill, androidx.compose.foundation.shape.RoundedCornerShape(13.dp)) else Modifier)
-                                .clickable { convCode = code }
+                                .semantics { selected = convCode == code }
+                                .clickable(role = Role.RadioButton) { convCode = code }
                                 .padding(horizontal = 8.dp, vertical = 10.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
@@ -210,6 +215,13 @@ private fun FxRatesCard(services: AppServices) {
                         if (index != eg.rafeeq.app.fx.ExchangeRates.CODES.lastIndex) Divider(color = MaterialTheme.colorScheme.outline.copy(alpha = .25f))
                     }
                 }
+                // The day the rates belong to, beside the rates themselves (the home strip already dates an old
+                // rate; this screen printed no day at all, so a weekend rate read as today's).
+                result?.updatedAt?.let { at ->
+                    val day = java.time.Instant.ofEpochMilli(at).atZone(java.time.ZoneId.of("Africa/Cairo"))
+                        .format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy", java.util.Locale.US))
+                    MutedText(ProTravelChrome.tr("أسعار العملات ليوم {day}.", mapOf("day" to day)), size = 12)
+                }
                 if (result?.stale == true) MutedText(ProTravelChrome.tr("دي آخر أسعار وصلتنا، ممكن تكون اتغيرت."), size = 12)
                 // Converter for every listed currency, both directions, on the
                 // rounded rate the rows print (web parity). It was USD-only,
@@ -221,17 +233,28 @@ private fun FxRatesCard(services: AppServices) {
                     OutlinedTextField(
                         value = amount,
                         onValueChange = { input ->
-                            val cleaned = input.filter { c -> c.isDigit() || c == '.' }
+                            // Arabic-Indic digits and the Arabic decimal separator are typed on Arabic keyboards;
+                            // filtering them out silently ate the amount and the result vanished.
+                            val cleaned = input.map { c -> when (c) { in '٠'..'٩' -> '0' + (c - '٠'); '٫', ',' -> '.'; else -> c } }
+                                .filter { c -> c in '0'..'9' || c == '.' }.joinToString("")
                             val firstDot = cleaned.indexOf('.')
                             amount = (if (firstDot < 0) cleaned else cleaned.substring(0, firstDot + 1) + cleaned.substring(firstDot + 1).replace(".", "")).take(12)
                         },
                         modifier = Modifier.fillMaxWidth(), singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         label = { Text(if (egpToForeign) ProTravelChrome.tr("المبلغ بالجنيه") else ProTravelChrome.tr("المبلغ بـ{currency}", mapOf("currency" to (labels[convCode]?.let { ProTravelChrome.tr(it) } ?: convCode)))) },
                     )
                     eg.rafeeq.app.ui.kit.RfButtonSecondary(
                         modifier = Modifier.fillMaxWidth(),
                         text = "⇅  " + if (egpToForeign) ProTravelChrome.tr("حوّل من {currency} للجنيه", mapOf("currency" to (labels[convCode]?.let { ProTravelChrome.tr(it) } ?: convCode))) else ProTravelChrome.tr("حوّل من الجنيه لـ{currency}", mapOf("currency" to (labels[convCode]?.let { ProTravelChrome.tr(it) } ?: convCode))),
-                        onClick = { egpToForeign = !egpToForeign },
+                        onClick = {
+                            // Swapping direction keeps the same money: the converted value becomes the new
+                            // amount, instead of the same number silently changing currency.
+                            amount.toDoubleOrNull()?.takeIf { it > 0 }?.let { value ->
+                                amount = String.format(java.util.Locale.US, "%.2f", if (egpToForeign) value / convRate else value * convRate)
+                            }
+                            egpToForeign = !egpToForeign
+                        },
                     )
                     amount.toDoubleOrNull()?.takeIf { it > 0 }?.let { value ->
                         val converted = if (egpToForeign) value / convRate else value * convRate
@@ -297,7 +320,7 @@ private fun GoldCard(services: AppServices) {
                 // Daleelak's licence asks for a visible link to the source next to the prices.
                 Text(
                     ProTravelChrome.tr("المصدر: دليلك · getdaleelak.com"),
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { runCatching { uri.openUri("https://getdaleelak.com") } },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button) { runCatching { uri.openUri("https://getdaleelak.com") } },
                     fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = palette.brand,
                 )
             }

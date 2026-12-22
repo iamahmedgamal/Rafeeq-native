@@ -7,7 +7,7 @@ package eg.rafeeq.app.i18n
  * (ticket kind, request body) and never the HamzaFix normalisation word list.
  * Keyed by the Arabic source string; an untranslated string stays visibly Arabic
  * and fails the coverage test. Templates use {name} placeholders filled by [tr].
- * Entries: 277 (web mirror: src/utils/proTravelI18n.js, generated from the same source).
+ * Entries: 278 (web mirror: src/utils/proTravelI18n.js, generated from the same source).
  */
 object ProTravelChrome {
     val en: Map<String, String> = mapOf(
@@ -32,6 +32,7 @@ object ProTravelChrome {
         "عيار 18" to "18K",
         "الجنيه الذهب" to "Gold pound",
         "أسعار تجار في مصر، مش السعر العالمي. الأسعار ليوم {day}." to "Dealer prices in Egypt, not the world price. Prices for {day}.",
+        "أسعار العملات ليوم {day}." to "Currency rates for {day}.",
         "المصدر: دليلك · getdaleelak.com" to "Source: Daleelak · getdaleelak.com",
         "تعذّر تأكيد السعر. راجع الاتصال وجرّب تاني." to "Could not confirm the price. Check your connection and retry.",
         "الأسعار اتغيرت. راجع الباقة والإيصال قبل الإرسال." to "Prices changed. Review your plan and receipt before submitting.",

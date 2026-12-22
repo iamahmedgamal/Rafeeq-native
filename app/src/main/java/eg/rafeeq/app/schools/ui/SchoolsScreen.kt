@@ -173,7 +173,8 @@ fun SchoolsScaffold(
                 ui, onRefresh, onAppend, onFilters, onNextPage, onOpenCard, onCloseCard, onRetryCard, onRetryCache, onNearest, onOpenMaps, ink, soft
             )
         }
-        MutedText(SchoolsCopy.FOOTNOTE)
+        // The admission-dates footnote belongs to the wizard and the portals, not under the directory list.
+        if (section != Section.DIR) MutedText(SchoolsCopy.FOOTNOTE)
         // Bottom clearance so the last school row / paging button can
         // scroll clear of the Ask FAB (which does not move — Ahmed,
         // 2026-12-14): FAB offset + size + gap, minus the tab-bar height
@@ -193,9 +194,9 @@ private fun SectionSwitch(ui: SchoolsUi, section: Section, onSection: (Section) 
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp)
     ) {
+            RfChip(SchoolsCopy.heading(ui.headingCount), section == Section.DIR, { onSection(Section.DIR) })
             RfChip(SchoolsCopy.WIZARD_STEPS, section == Section.WIZARD, { onSection(Section.WIZARD) })
             RfChip(SchoolsCopy.WIZARD_PORTALS, section == Section.PORTALS, { onSection(Section.PORTALS) })
-            RfChip(SchoolsCopy.heading(ui.headingCount), section == Section.DIR, { onSection(Section.DIR) })
         }
     }
 }
@@ -286,10 +287,11 @@ private fun DirectoryBlock(
                 ink = ink,
                 soft = soft
             )
+            // Card (states 13, 14, 15) opens under the row that was tapped, not after the whole page of rows.
+            if (ui.card != CardPhase.CLOSED && ui.cardId == row.id) CardBlock(ui, onCloseCard, onRetryCard, onOpenMaps, ink, soft)
         }
-
-        // Card: states 13, 14, 15.
-        if (ui.card != CardPhase.CLOSED) CardBlock(ui, onCloseCard, onRetryCard, onOpenMaps, ink, soft)
+        // A card whose row a filter change took off screen still shows, after the list.
+        if (ui.card != CardPhase.CLOSED && ui.shown.none { it.id == ui.cardId }) CardBlock(ui, onCloseCard, onRetryCard, onOpenMaps, ink, soft)
 
         // Paging: states 7, 8, 9, 10.
         when {
@@ -374,7 +376,7 @@ private fun AreaChipRow(selected: String, options: List<String>, onPick: (String
                         label,
                         fontSize = RafeeqType.caption,
                         lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
-                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Bold,
+                        fontWeight = if (isSelected) FontWeight.ExtraBold else FontWeight.SemiBold,
                         maxLines = 1,
                         softWrap = false,
                         overflow = TextOverflow.Ellipsis,
@@ -487,7 +489,6 @@ private fun formatKm(km: Double?): String {
 
 @Composable
 private fun WizardBlock(ui: SchoolsUi, onFlow: (String) -> Unit, onToggleDoc: (String, Int, String) -> Unit, ink: Color, soft: Color, nav: Nav) {
-    val p = LocalRafeeq.current
     val content = eg.rafeeq.app.datapacks.AppContentStore.current()
     val flow = ui.wizard.flow?.let { eg.rafeeq.app.datapacks.AppContentReaders.schoolFlow(it, content) }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -522,7 +523,7 @@ private fun WizardBlock(ui: SchoolsUi, onFlow: (String) -> Unit, onToggleDoc: (S
                         .toggleable(value = checked, role = Role.Checkbox) { onToggleDoc(flow.id, index, doc.label) },
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text(if (checked) "☑" else "☐", fontSize = RafeeqType.title, color = if (checked) p.brand else soft)
+                    RfCheckbox(checked = checked, onCheckedChange = null)
                     Spacer(Modifier.width(8.dp))
                     Text(
                         TransitServicesChrome.tr(doc.label),
@@ -553,7 +554,7 @@ private fun PortalsBlock(ink: Color) {
         // row opens its portal now; the raw URL is gone, the name plus «افتح» is the row.
         portals.forEach { portal ->
             Row(
-                Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { uri.openUri(portal.url) }.padding(vertical = 6.dp),
+                Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button) { uri.openUri(portal.url) }.padding(vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(TransitServicesChrome.tr(HamzaFix.fixHamza(portal.name) ?: portal.name), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = ink, modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis)

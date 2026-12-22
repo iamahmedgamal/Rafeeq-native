@@ -6,6 +6,9 @@ import eg.rafeeq.app.i18n.HomeProfileChrome
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -44,7 +47,7 @@ import eg.rafeeq.app.ui.theme.RafeeqRadius
 @Composable private fun link() = if (LocalIsDark.current) LocalRafeeq.current.mint else LocalRafeeq.current.brand
 
 @Composable private fun BackButton(onClose: () -> Unit, modifier: Modifier = Modifier) {
-    Box(modifier.fillMaxWidth().clip(RoundedCornerShape(RafeeqRadius.control)).background(LocalRafeeq.current.brand).clickable(onClick = onClose).padding(vertical = 10.dp), contentAlignment = Alignment.Center) {
+    Box(modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(RafeeqRadius.control)).background(LocalRafeeq.current.brand).clickable(role = Role.Button, onClick = onClose).padding(vertical = 10.dp), contentAlignment = Alignment.Center) {
         Text(HomeProfileChrome.tr("رجوع لحسابي"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = Color.White)
     }
 }
@@ -81,7 +84,7 @@ fun SourcesSheetBody(
         trainsEntries = trainsSources?.let { runCatching { it.collectSourceEntries() }.getOrNull() }
     }
     @Composable fun L(t: String, u: String) = Row(
-        Modifier.clickable { openUrl(u) }.padding(vertical = 4.dp),
+        Modifier.heightIn(min = 48.dp).clickable(role = Role.Button) { openUrl(u) }.padding(vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp)
     ) {
@@ -197,7 +200,7 @@ fun SourcesSheetBody(
             HomeProfileChrome.tr("دليلك، بيانات الأسعار"), "https://getdaleelak.com/ar/api"
         )
         Text(HomeProfileChrome.tr("وقت التحديث هو وقت بيانات المصدر، مش وقت فتحك للتطبيق. السعر للمعلومة فقط، وليس توصية بالشراء أو البيع. اتأكد من البنك أو التاجر قبل أي معاملة."), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = c)
-        Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(RafeeqRadius.control)).background(LocalRafeeq.current.brand).clickable(onClick = onClose).padding(vertical = 8.dp), contentAlignment = Alignment.Center) { Text(HomeProfileChrome.tr("رجوع لحسابي"), fontSize = RafeeqType.label, color = Color.White) }
+        Box(Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(RafeeqRadius.control)).background(LocalRafeeq.current.brand).clickable(role = Role.Button, onClick = onClose).padding(vertical = 8.dp), contentAlignment = Alignment.Center) { Text(HomeProfileChrome.tr("رجوع لحسابي"), fontSize = RafeeqType.label, color = Color.White) }
     }
 }
 
@@ -273,7 +276,7 @@ fun ThemesSheetBody(
                         animationSpec = eg.rafeeq.app.ui.kit.RafeeqMotion.spec(eg.rafeeq.app.ui.kit.RafeeqMotion.FAST),
                         label = "theme-frame-ink",
                     )
-                    Surface(Modifier.weight(1f).clickable { if (locked) { wall = true; onLockedTap() } else onPick(th.id) }, shape = RoundedCornerShape(RafeeqRadius.row), color = Color.Transparent,
+                    Surface(Modifier.weight(1f).semantics { selected = sel }.clickable(role = if (locked) Role.Button else Role.RadioButton) { if (locked) { wall = true; onLockedTap() } else onPick(th.id) }, shape = RoundedCornerShape(RafeeqRadius.row), color = Color.Transparent,
                         border = BorderStroke(frameWidth, frameInk)) {
                         Row(Modifier.padding(12.dp).let { if (locked) it.alpha(0.6f) else it }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             Box(Modifier.size(28.dp).clip(androidx.compose.foundation.shape.CircleShape).background(androidx.compose.ui.graphics.Brush.linearGradient(th.preview.map { Color(it) }.let { if (it.size == 1) listOf(it[0], it[0]) else it })))

@@ -23,13 +23,18 @@ object SearchItems {
     // re-parse services/schools/products/transit again. [invalidate] exists
     // for a future pack-driven source; nothing calls it yet.
     @Volatile private var cached: List<SearchItem>? = null
+    // Titles are built through tr() («محطة», «سورة», «أتوبيس»), so a cache built in one language would
+    // keep serving that language's titles after a switch until the process died. Key the cache by it.
+    @Volatile private var cachedLang: String? = null
 
-    fun invalidate() { cached = null }
+    fun invalidate() { cached = null; cachedLang = null }
 
     fun build(ctx: Context): List<SearchItem> {
-        cached?.let { return it }
+        val lang = eg.rafeeq.app.i18n.Strings.lang
+        cached?.takeIf { cachedLang == lang }?.let { return it }
         return synchronized(this) {
-            cached ?: buildFresh(ctx).also { if (it.isNotEmpty()) cached = it }
+            cached?.takeIf { cachedLang == lang }
+                ?: buildFresh(ctx).also { if (it.isNotEmpty()) { cached = it; cachedLang = lang } }
         }
     }
 

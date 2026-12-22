@@ -362,6 +362,15 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
                 iconRes = R.drawable.rf_transport_map_pin,
             )
         }
+        // Hijri + date inside the header card (brief 464 item 16): it floated as a bare
+        // muted line between the Qibla card and the rows card. One line, in the
+        // card it belongs to; the rows header keeps its own day label.
+        snapshot?.let { snap ->
+            val hijri = WorshipDateFormat.hijriApiToWords(snap.hijri)
+            val readable = WorshipDateFormat.arabicDate(snap.date)
+            val line = listOfNotNull(hijri.takeIf { it.isNotBlank() }, readable).joinToString(" · ")
+            if (line.isNotBlank()) MutedText(line)
+        }
         if (controlsOpen) {
         // 1.2 place picker, in the web app's own shape (Worship.jsx:1449-1485): a country select that always shows,
         // a city select for a country that ships a city list, a plain note for one that does not, and the governorate
@@ -472,7 +481,7 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
         // (or scheduled, or pushed to the widget) under a Hanafi pick while the fetch runs.
         Text(WorshipChrome.tr("وقت العصر"), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = onInk())
         MutedText(WorshipChrome.tr("الافتراضي شافعي زي جدول مصر. لو بتتبع المذهب الحنفي، العصر بيبدأ لما ظل الحاجة يبقى ضعف طولها، وبيتأخر عن الافتراضي."))
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             AsrSchool.entries.forEach { school ->
                 RfChip(school.label, selected = asrSchool == school, onClick = {
                     if (asrSchool != school) {
@@ -492,6 +501,7 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
         // rule is shown or scheduled under the new pick while the fetch runs.
         Text(WorshipChrome.tr("قاعدة خطوط العرض العالية"), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = onInk())
         MutedText(WorshipChrome.tr("في البلاد اللي الشمس فيها مش بتوصل لزاوية الفجر والعشاء (زي شمال أوروبا في الصيف)، الليل بيتقسم بقاعدة منشورة. القاعدة بتتطبق على الأيام اللي المزوّد مش قادر يحسبها بس."))
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         HighLatitudeRule.entries.forEach { rule ->
             RfChip(rule.label, selected = hlRule == rule, onClick = {
                 if (hlRule != rule) {
@@ -503,6 +513,7 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
                     calendar = emptyList()
                 }
             })
+        }
         }
         MutedText(hlRule.note + WorshipChrome.tr(" بتوصي بيها ") + hlRule.source + ".")
         }
@@ -576,14 +587,6 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
         // Nothing on screen to replace, so the person is told why the card is empty instead of being shown an
         // empty card with no explanation.
         ErrorStateCompact(PrayerRefreshLine.NO_TIMES, onRetry = { scope.launch { refresh() } }, retryLabel = PrayerRefreshLine.RETRY)
-    }
-
-    // 1.11 hijri + date
-    if (snapshot != null) {
-        val hijri = WorshipDateFormat.hijriApiToWords(snapshot!!.hijri)
-        val readable = WorshipDateFormat.arabicDate(snapshot!!.date)
-        val line = listOfNotNull(hijri.takeIf { it.isNotBlank() }, readable).joinToString(" · ")
-        if (line.isNotBlank()) MutedText(line)
     }
 
     // A day the high-latitude rule could not put in order prints no clock at all, like the web:
@@ -769,38 +772,28 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
         FlowRow(
             Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp)
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             MutedText(WorshipChrome.tr("تذكير يومي اختياري"))
-            Box(
-                Modifier.widthIn(min = FusionTokens.minTarget).heightIn(min = FusionTokens.minTarget)
-                    .clip(RoundedCornerShape(RafeeqRadius.small)).border(1.dp, p.line, RoundedCornerShape(RafeeqRadius.small))
-                    .clickable { pickTime = true }.padding(horizontal = 10.dp, vertical = 6.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    if (khatmaRemind.isEmpty()) WorshipChrome.tr("اضغط لتحديد الوقت") else khatmaRemind,
-                    fontSize = RafeeqType.caption,
-                    fontWeight = if (khatmaRemind.isEmpty()) FontWeight.Normal else FontWeight.Bold,
-                    color = if (khatmaRemind.isEmpty()) onInk().copy(alpha = 0.6f) else onInk(),
-                    modifier = Modifier.semantics {
-                        contentDescription = WorshipChrome.tr("وقت التذكير اليومي")
-                    }
-                )
-            }
+            // System action, not a hand-drawn box + underlined text (shape by function):
+            // 48dp small secondary for the time, quiet for cancelling it.
+            eg.rafeeq.app.ui.kit.RfAction(
+                text = if (khatmaRemind.isEmpty()) WorshipChrome.tr("اضغط لتحديد الوقت") else khatmaRemind,
+                onClick = { pickTime = true },
+                family = eg.rafeeq.app.ui.kit.RfActionFamily.Secondary,
+                small = true,
+            )
             if (khatmaRemind.isNotEmpty()) {
-                Text(
-                    WorshipChrome.tr("إلغاء"),
-                    fontSize = RafeeqType.caption,
-                    fontWeight = FontWeight.Bold,
-                    color = p.brandText,
-                    textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline,
-                    modifier = Modifier.widthIn(min = FusionTokens.minTarget).heightIn(min = FusionTokens.minTarget).clickable {
+                eg.rafeeq.app.ui.kit.RfAction(
+                    text = WorshipChrome.tr("إلغاء"),
+                    onClick = {
                         khatmaRemind = ""
                         WorshipCache.saveKhatmaRemind(store, "")
                         services.notifier.cancel(KhatmaReminder.NOTIF_ID)
                         remindNote = ""
-                    }.padding(horizontal = 8.dp, vertical = 4.dp).wrapContentHeight(Alignment.CenterVertically)
+                    },
+                    family = eg.rafeeq.app.ui.kit.RfActionFamily.Quiet,
+                    small = true,
                 )
             }
         }
@@ -817,12 +810,9 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
                 onDismiss = { pickTime = false },
                 content = { androidx.compose.material3.TimePicker(state = picker) },
                 actions = {
-                    Text(
-                        WorshipChrome.tr("تم"),
-                        fontSize = RafeeqType.body,
-                        fontWeight = FontWeight.Bold,
-                        color = p.brandText,
-                        modifier = Modifier.widthIn(min = FusionTokens.minTarget).heightIn(min = FusionTokens.minTarget).clickable {
+                    eg.rafeeq.app.ui.kit.RfAction(
+                        text = WorshipChrome.tr("تم"),
+                        onClick = {
                             val time = "%02d:%02d".format(picker.hour, picker.minute)
                             khatmaRemind = time
                             WorshipCache.saveKhatmaRemind(store, time)
@@ -831,9 +821,13 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
                             )
                             remindNote = if (ok) "" else KhatmaReminder.UNSCHEDULED_NOTE
                             pickTime = false
-                        }.padding(horizontal = 8.dp, vertical = 8.dp).wrapContentHeight(Alignment.CenterVertically)
+                        },
                     )
-                    Text(WorshipChrome.tr("إلغاء"), fontSize = RafeeqType.body, modifier = Modifier.widthIn(min = FusionTokens.minTarget).heightIn(min = FusionTokens.minTarget).clickable { pickTime = false }.padding(8.dp).wrapContentHeight(Alignment.CenterVertically))
+                    eg.rafeeq.app.ui.kit.RfAction(
+                        text = WorshipChrome.tr("إلغاء"),
+                        onClick = { pickTime = false },
+                        family = eg.rafeeq.app.ui.kit.RfActionFamily.Quiet,
+                    )
                 },
             )
         }
@@ -870,14 +864,14 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
         // Worship.jsx:1329 - all five are on screen at once, as icon-over-label buttons in one row; a
         // scrolling row pushed العشاء off the edge, where nobody would look for it.
         Text(WorshipChrome.tr("{x} من 5 صلوات", mapOf("x" to ltr("$doneCount / 5"))), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = onInk())
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             for ((key, label) in PrayerCalendar.PRAYER_LIST) {
                 val on = todayLog[key] == true
                 val line = if (on) p.brand else p.line
                 val fill = if (on) p.brand else (if (LocalIsDark.current) p.night else p.paper)
                 val tint = if (on) p.paper else onInk()
                 Column(
-                    Modifier.weight(1f).clip(RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.card))
+                    Modifier.weight(1f).heightIn(min = FusionTokens.minTarget).clip(RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.control))
                         .background(fill)
                         .clickable {
                             val day = (log[state.todayKey] ?: emptyMap()).toMutableMap()

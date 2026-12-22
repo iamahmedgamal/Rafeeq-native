@@ -70,6 +70,10 @@ object SyncPayloads {
         // KEK the account derives, so what travels is not the key itself. Not the vault's documents - those
         // live in the person's own Drive.
         eg.rafeeq.app.vault.VaultRecoveryFlow.KEY_WRAP,
+        // The consent behind that wrap travels with it: without these two, a second phone downloaded the
+        // wrap, found no opt-in of its own, and purgeUnconsentedWrap deleted a wrap the person had chosen.
+        eg.rafeeq.app.vault.VaultRecoveryFlow.KEY_OPT_IN,
+        eg.rafeeq.app.vault.VaultRecoveryFlow.KEY_ON,
         // «ورقك»: which papers a person already has, and the case each service is being done under. They live
         // in the settings group rather than a document of their own because a new document id is a new line in
         // the deployed Firestore rules, and a rules deploy is a change to the owner's account for two keys.

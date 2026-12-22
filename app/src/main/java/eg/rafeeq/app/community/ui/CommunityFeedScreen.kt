@@ -27,6 +27,8 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import eg.rafeeq.app.community.*
 import eg.rafeeq.app.i18n.CommunityChrome
+import eg.rafeeq.app.i18n.HomeProfileChrome
+import androidx.compose.foundation.lazy.rememberLazyListState
 import eg.rafeeq.app.i18n.Strings
 import eg.rafeeq.app.core.AppServices
 import eg.rafeeq.app.nav.Nav
@@ -334,7 +336,7 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
     if (!repo.available) {
         // No Firebase in this build: an honest unavailable state, not an empty feed
         // with a composer that can never publish.
-        ScreenScaffold(CommunityChrome.tr("المجتمع"), nav) {
+        ScreenScaffold(HomeProfileChrome.tr("اسأل مجرب"), nav) {
             EmptyState(CommunityChrome.tr("المجتمع غير متاح حاليًا"))
         }
         return
@@ -342,7 +344,7 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
     if (!canRead) {
         // Guest (or an account without an email): the rules would refuse the
         // read, so say what is needed and offer the sign-in, nothing else.
-        ScreenScaffold(CommunityChrome.tr("المجتمع"), nav) {
+        ScreenScaffold(HomeProfileChrome.tr("اسأل مجرب"), nav) {
             CommunityGuest(signInBusy) {
                 if (!signInBusy) {
                     signInBusy = true
@@ -360,15 +362,16 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
         return
     }
     Box(Modifier.fillMaxSize()) {
-    ScreenScaffold(CommunityChrome.tr("المجتمع"), nav) {
+    ScreenScaffold(HomeProfileChrome.tr("اسأل مجرب"), nav) {
         // ScreenScaffold already pads horizontally (lg) and spaces children (md):
         // no second padding/arrangement here, or the cards sit in a double frame.
         Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            val roomsState = rememberLazyListState()
+            LazyRow(state = roomsState, modifier = Modifier.fadeHorizontalEdges(roomsState), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 item { CChip(CommunityChrome.tr("الكل"), room == "all") { room = "all" } }
                 items(CommunityData.ROOMS.filter { it.id != "family" }) { r -> CChip(CommunityChrome.tr(r.label), room == r.id) { room = r.id } }
             }
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 CChip(CommunityChrome.tr("الأحدث"), sort == "latest") { sort = "latest" }; CChip(CommunityChrome.tr("الأكثر فائدة"), sort == "helpful") { sort = "helpful" }
                 CChip(CommunityChrome.tr("المحفوظات"), savedMode) { savedMode = !savedMode; savedAfterId = null }
                 CChip(CommunityChrome.tr("تحديث"), false) { afterId = null; reload++ }
@@ -501,9 +504,9 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
         // Tag + one combined status pill on their own row: «مثبت مغلق»
         // squeezed into the author meta line crowded it (video 2026-12-14).
         Row(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalAlignment = Alignment.CenterVertically) {
-            Text("#" + CommunityChrome.tr(tag.label), Modifier.clip(RoundedCornerShape(RafeeqRadius.small)).background(pal.brand.copy(alpha = 0.12f)).padding(horizontal = 6.dp, vertical = 2.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = pal.brand, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+            Text("#" + CommunityChrome.tr(tag.label), Modifier.heightIn(min = 26.dp).clip(RoundedCornerShape(50)).background(pal.brand.copy(alpha = 0.12f)).padding(horizontal = 8.dp, vertical = 2.dp).wrapContentHeight(Alignment.CenterVertically), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = pal.brand, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
             val status = listOfNotNull(if (p["pinned"] == true) CommunityChrome.tr("مثبت") else null, if (p["locked"] == true) CommunityChrome.tr("مغلق") else null).joinToString(" · ")
-            if (status.isNotEmpty()) Text(status, Modifier.clip(RoundedCornerShape(RafeeqRadius.small)).background(pal.goldSurface).padding(horizontal = 6.dp, vertical = 2.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = pal.goldText, maxLines = 1, softWrap = false)
+            if (status.isNotEmpty()) Text(status, Modifier.heightIn(min = 26.dp).clip(RoundedCornerShape(50)).background(pal.goldSurface).padding(horizontal = 8.dp, vertical = 2.dp).wrapContentHeight(Alignment.CenterVertically), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = pal.goldText, maxLines = 1, softWrap = false)
         }
         Spacer(Modifier.height(RafeeqSpacing.sm))
         if (editing) {
@@ -513,11 +516,9 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
                 OutlinedTextField(editBody, onEditBody, Modifier.fillMaxWidth(), enabled = !editBusy, minLines = 3,
                     placeholder = { Text(CommunityChrome.tr("اكتب المشاركة"), fontSize = RafeeqType.caption) }, textStyle = androidx.compose.ui.text.TextStyle(fontSize = RafeeqType.caption))
                 if (editError.isNotEmpty()) Text(editError, fontSize = RafeeqType.caption, color = pal.failure)
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(CommunityChrome.tr("حفظ"), Modifier.clip(RoundedCornerShape(RafeeqRadius.control)).background(pal.brand).clickable(enabled = !editBusy, onClick = onSaveEdit).padding(horizontal = RafeeqSpacing.md, vertical = 6.dp),
-                        fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.paper)
-                    Text(CommunityChrome.tr("إلغاء"), Modifier.clip(RoundedCornerShape(RafeeqRadius.control)).background(if (dark) pal.night else pal.paper).clickable(enabled = !editBusy, onClick = onCancelEdit).padding(horizontal = RafeeqSpacing.md, vertical = 6.dp),
-                        fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = if (dark) pal.paper else pal.nile)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    RfAction(CommunityChrome.tr("حفظ"), onSaveEdit, enabled = !editBusy)
+                    RfAction(CommunityChrome.tr("إلغاء"), onCancelEdit, family = RfActionFamily.Secondary, enabled = !editBusy)
                 }
             }
         } else {
@@ -536,12 +537,12 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
         // with ltr() so number/word order cannot flip.
         FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
             val likedByMe = p["likedByMe"] == true || (myUid != null && myUid in CommunityDoc.stringList(p["likedBy"]))
-            Text(ltr(CommunityChrome.tr("{n} إعجاب", mapOf("n" to p.n("likesCount").toInt()))) + if (likedByMe) " ✓" else "", Modifier.clickable(onClick = onToggleLike).padding(horizontal = 2.dp, vertical = 4.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = if (likedByMe) pal.brand else pal.mutedText, maxLines = 1, softWrap = false)
-            Text(if (expanded) CommunityChrome.tr("إخفاء التعليقات") else ltr(CommunityChrome.tr("{n} تعليق", mapOf("n" to p.n("commentsCount").toInt()))), Modifier.clickable(onClick = onToggleComments).padding(horizontal = 2.dp, vertical = 4.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = pal.brand, maxLines = 1, softWrap = false)
-            Text(CommunityChrome.tr(if (bookmarked) "محفوظة" else "احفظ"), Modifier.clickable(onClick = onToggleBookmark).padding(horizontal = 2.dp, vertical = 4.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = if (bookmarked) pal.brand else pal.mutedText, maxLines = 1, softWrap = false)
-            if (canEdit) Text(CommunityChrome.tr("تعديل"), Modifier.clickable(onClick = onStartEdit).padding(horizontal = 2.dp, vertical = 4.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = pal.brand, maxLines = 1, softWrap = false)
-            if (canDelete) Text(CommunityChrome.tr("حذف"), Modifier.clickable(onClick = onDeletePost).padding(horizontal = 2.dp, vertical = 4.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = pal.failure, maxLines = 1, softWrap = false)
-            Text(CommunityChrome.tr("إبلاغ"), Modifier.clickable(onClick = onReportPost).padding(horizontal = 2.dp, vertical = 4.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = pal.mutedText, maxLines = 1, softWrap = false)
+            Text(ltr(CommunityChrome.tr("{n} إعجاب", mapOf("n" to p.n("likesCount").toInt()))) + if (likedByMe) " ✓" else "", Modifier.heightIn(min = 48.dp).clickable(onClick = onToggleLike).padding(horizontal = 8.dp).wrapContentHeight(Alignment.CenterVertically), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = if (likedByMe) pal.brand else pal.mutedText, maxLines = 1, softWrap = false)
+            Text(if (expanded) CommunityChrome.tr("إخفاء التعليقات") else ltr(CommunityChrome.tr("{n} تعليق", mapOf("n" to p.n("commentsCount").toInt()))), Modifier.heightIn(min = 48.dp).clickable(onClick = onToggleComments).padding(horizontal = 8.dp).wrapContentHeight(Alignment.CenterVertically), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = pal.brand, maxLines = 1, softWrap = false)
+            Text(CommunityChrome.tr(if (bookmarked) "محفوظة" else "احفظ"), Modifier.heightIn(min = 48.dp).clickable(onClick = onToggleBookmark).padding(horizontal = 8.dp).wrapContentHeight(Alignment.CenterVertically), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = if (bookmarked) pal.brand else pal.mutedText, maxLines = 1, softWrap = false)
+            if (canEdit) Text(CommunityChrome.tr("تعديل"), Modifier.heightIn(min = 48.dp).clickable(onClick = onStartEdit).padding(horizontal = 8.dp).wrapContentHeight(Alignment.CenterVertically), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = pal.brand, maxLines = 1, softWrap = false)
+            if (canDelete) Text(CommunityChrome.tr("حذف"), Modifier.heightIn(min = 48.dp).clickable(onClick = onDeletePost).padding(horizontal = 8.dp).wrapContentHeight(Alignment.CenterVertically), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = pal.failure, maxLines = 1, softWrap = false)
+            Text(CommunityChrome.tr("إبلاغ"), Modifier.heightIn(min = 48.dp).clickable(onClick = onReportPost).padding(horizontal = 8.dp).wrapContentHeight(Alignment.CenterVertically), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = pal.mutedText, maxLines = 1, softWrap = false)
         }
         if (expanded) {
             Spacer(Modifier.height(RafeeqSpacing.sm))

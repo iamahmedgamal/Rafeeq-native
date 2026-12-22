@@ -155,6 +155,9 @@ fun VaultScreen(
     // A backup over the plan is not a failed import: it is the one place where Pro is what is missing, so it gets the
     // account screen's own card instead of a red line.
     var proWall by remember { mutableStateOf(startProWall) }
+    // Recovery is a choice the person makes here, while the vault is open (22 Dec): nothing enrolls
+    // itself, and until this is on there is no wrap and no way back through the account.
+    var recoveryOptIn by remember { mutableStateOf(VaultRecoveryFlow.isOptIn(services.store)) }
     var viewDoc by remember { mutableStateOf<Map<String, Any?>?>(startViewDoc) }
     var driveMsg by remember { mutableStateOf("") }
     var driveBusy by remember { mutableStateOf(false) }
@@ -221,7 +224,7 @@ fun VaultScreen(
                     // and what happens if the PIN is forgotten. The answer changed on 21 Dec: creating the lock
                     // enrolls recovery, so the way back is the account, not only the encrypted backup.
                     MutedText(
-                        VaultChrome.tr("لو نسيت الرقم السري، تقدر ترجّعه بحسابك من «نسيت الرقم السري؟» تحت وبتختار رقم جديد — وده محتاج تكون داخل بحساب جوجل.")
+                        VaultChrome.tr("لو نسيت الرقم السري، الاسترجاع بحساب جوجل اختيار بتفعّله بنفسك بعد ما تفتح الخزنة. من غير تفعيله، نسيان الرقم السري معناه إن المستندات مش هتتفتح تاني، ومفيش إعادة تعيين.")
                     )
                     MutedText(VaultChrome.tr("عيّن رقم سري للخزنة"))
                     OutlinedTextField(
@@ -368,6 +371,46 @@ fun VaultScreen(
                         pin = ""
                         error = ""
                     })
+                }
+            }
+
+            Spacer(Modifier.height(FusionTokens.gap))
+            RfCard {
+                SectionTitle(VaultChrome.tr("استرجاع الخزنة بحساب جوجل"))
+                MutedText(
+                    VaultChrome.tr("لو فعّلت الاسترجاع ونسيت الرقم السري، تسجيل الدخول بنفس حساب جوجل هيفتح الخزنة. ده معناه إن الخزنة ما بقتش محمية بالرقم السري لوحده: أي حد يقدر يدخل حساب جوجل بتاعك ويوصل لملف الخزنة يقدر يفتح مستنداتك. لو ما فعّلتوش، نسيان الرقم السري معناه إن المستندات مش هتتفتح تاني، ومفيش إعادة تعيين.")
+                )
+                Spacer(Modifier.height(8.dp))
+                if (recoveryOptIn) {
+                    MutedText(VaultChrome.tr("الاسترجاع مفعّل بحساب جوجل."))
+                    Spacer(Modifier.height(8.dp))
+                    RfButton(VaultChrome.tr("أوقف الاسترجاع"), onClick = {
+                        VaultRecoveryFlow.setOptIn(services.store, false)
+                        recoveryOptIn = false
+                    })
+                } else {
+                    if (services.auth.user == null) {
+                        MutedText(VaultChrome.tr("سجّل دخول بالحساب صاحب الخزنة الأول."))
+                        Spacer(Modifier.height(8.dp))
+                    }
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        RfButton(
+                            VaultChrome.tr("فعّل الاسترجاع"),
+                            enabled = services.auth.user != null && key != null,
+                            onClick = {
+                                val activeKey = key
+                                if (activeKey != null) {
+                                    VaultRecoveryFlow.setOptIn(services.store, true)
+                                    VaultRecoveryFlow.enroll(services.store, activeKey, services.auth.user?.uid)
+                                    recoveryOptIn = VaultRecoveryFlow.isOptIn(services.store)
+                                }
+                            }
+                        )
+                        RfButton(VaultChrome.tr("خليها بالرقم السري بس"), onClick = {
+                            VaultRecoveryFlow.setOptIn(services.store, false)
+                            recoveryOptIn = false
+                        })
+                    }
                 }
             }
 

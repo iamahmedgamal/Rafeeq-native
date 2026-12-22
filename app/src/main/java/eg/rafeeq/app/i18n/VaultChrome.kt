@@ -15,6 +15,13 @@ object VaultChrome {
     val en: Map<String, String> = mapOf(
         // Vault recovery (20 Dec 2026): the mail code, the new PIN, and the sentences that say what each one means.
         "استرجاع الخزنة" to "Recover the vault",
+        "استرجاع الخزنة بحساب جوجل" to "Vault recovery with your Google account",
+        "لو فعّلت الاسترجاع ونسيت الرقم السري، تسجيل الدخول بنفس حساب جوجل هيفتح الخزنة. ده معناه إن الخزنة ما بقتش محمية بالرقم السري لوحده: أي حد يقدر يدخل حساب جوجل بتاعك ويوصل لملف الخزنة يقدر يفتح مستنداتك. لو ما فعّلتوش، نسيان الرقم السري معناه إن المستندات مش هتتفتح تاني، ومفيش إعادة تعيين." to "If you turn on recovery and forget your PIN, signing in with the same Google account will open the vault. That means the vault is no longer protected by your PIN alone: anyone who can sign in to your Google account and reach the vault file can open your documents. If you leave recovery off, forgetting your PIN means the documents can never be opened again, and there is no reset.",
+        "فعّل الاسترجاع" to "Turn on recovery",
+        "خليها بالرقم السري بس" to "Keep PIN-only protection",
+        "الاسترجاع مفعّل بحساب جوجل." to "Recovery is on, through your Google account.",
+        "أوقف الاسترجاع" to "Turn off recovery",
+        "لو نسيت الرقم السري، الاسترجاع بحساب جوجل اختيار بتفعّله بنفسك بعد ما تفتح الخزنة. من غير تفعيله، نسيان الرقم السري معناه إن المستندات مش هتتفتح تاني، ومفيش إعادة تعيين." to "If you forget your PIN, recovery through your Google account is a choice you turn on yourself after opening the vault. Without it, forgetting your PIN means the documents can never be opened again, and there is no reset.",
         "تحقق بحسابك" to "Verify with your account",
         "استنى {seconds} ثانية قبل ما تحاول تاني." to "Wait {seconds} seconds before trying again.",
         "مفيش حساب مسجّل دخول، فالاسترجاع مش متاح. سجّل دخول بجوجل." to "No account is signed in, so recovery is not available. Sign in with Google.",

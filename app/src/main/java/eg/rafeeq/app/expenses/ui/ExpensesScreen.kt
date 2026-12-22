@@ -8,6 +8,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -278,7 +279,7 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
                 }
                 Row(
                     Modifier.fillMaxWidth().height(plotDp.dp),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
                     verticalAlignment = Alignment.Bottom,
                 ) {
                     for (day in daily) {
@@ -301,7 +302,7 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
                 }
                 // The zero line the bars stand on.
                 Box(Modifier.fillMaxWidth().height(1.dp).background(if (dark) p.nightLine else p.line))
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     for (day in daily) {
                         Text(
                             day.date.substring(8, 10).toInt().toString(),
@@ -315,7 +316,8 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
             if (settings) {
                 Spacer(Modifier.height(8.dp))
                 MutedText(ExpensesChrome.tr("الشهر عندي بيبدأ يوم"))
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp), contentPadding = PaddingValues(horizontal = 2.dp)) {
+                val daysState = rememberLazyListState()
+                LazyRow(state = daysState, modifier = Modifier.fadeHorizontalEdges(daysState), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     items(DAYS) { d ->
                         RfChip("$d", selected = startDay == d, onClick = {
                             startDay = d
@@ -338,7 +340,7 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
             modifier = Modifier.fillMaxWidth().focusRequester(amountFocus),
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                placeholder = { Text(ExpensesChrome.tr("مثال: 150"), fontSize = RafeeqType.heading) }
+                placeholder = { Text(ExpensesChrome.tr("مثال: 150"), fontSize = RafeeqType.body) }
             )
             Spacer(Modifier.height(8.dp))
             MutedText(ExpensesChrome.tr("التاريخ"))
@@ -359,7 +361,7 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
             )
             Spacer(Modifier.height(8.dp))
             for (catRow in ExpensesLog.EXPENSE_CATS.chunked(3)) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     for (c in catRow) {
                         CatChip(ExpensesChrome.tr(c.label), category == c.id, { category = c.id }, Modifier.weight(1f))
                     }
@@ -369,7 +371,7 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
             }
             if (customCats.isNotEmpty()) {
                 for (catRow in customCats.chunked(3)) {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         for (c in catRow) {
                             CatChip(ExpensesChrome.tr(c.label), category == c.id, { category = c.id }, Modifier.weight(1f))
                         }
@@ -380,7 +382,7 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
             }
             MutedText(ExpensesChrome.tr("إضافة تصنيف مخصص"))
             Spacer(Modifier.height(4.dp))
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(
                     value = newCatText,
                     onValueChange = { if (it.length <= 30) newCatText = it },
@@ -407,7 +409,6 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
                 })
             }
             Spacer(Modifier.height(8.dp))
-            Spacer(Modifier.height(8.dp))
             OutlinedTextField(
                 value = note,
                 onValueChange = { if (it.length <= 80) note = it },
@@ -429,7 +430,7 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
             RfButton(label, onClick = { submit() })
             if (editingId.isNotEmpty()) {
                 Spacer(Modifier.height(8.dp))
-                RfButton(ExpensesChrome.tr("إلغاء التعديل"), onClick = { cancelEdit() })
+                RfAction(ExpensesChrome.tr("إلغاء التعديل"), { cancelEdit() }, Modifier.fillMaxWidth(), family = RfActionFamily.Secondary)
             }
         }
 
@@ -476,18 +477,25 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
                             )
                         }
                         val asking = confirmId == r.id
-                        Box(
-                            Modifier.size(48.dp).clickable {
-                                if (asking) { confirmId = ""; deleteRow(r.id) } else confirmId = r.id
-                            }.semantics(mergeDescendants = true) { contentDescription = ExpensesChrome.tr(if (asking) "اضغط تاني للحذف" else "حذف المصروف") },
+                        if (asking) {
+                            // The confirm step says so in words: a tint change on a 16dp
+                            // icon was the only sign the next tap deletes.
+                            RfAction(
+                                ExpensesChrome.tr("اضغط تاني للحذف"),
+                                { confirmId = ""; deleteRow(r.id) },
+                                family = RfActionFamily.Danger, small = true,
+                                iconRes = R.drawable.rf_trash_2,
+                            )
+                        } else Box(
+                            Modifier.size(48.dp).clickable { confirmId = r.id }
+                                .semantics(mergeDescendants = true) { contentDescription = ExpensesChrome.tr("حذف المصروف") },
                             contentAlignment = Alignment.Center
                         ) {
-                            // Legacy swaps the aria-label to "اضغط تاني للحذف" and shows no extra text.
                             Icon(
                                 painterResource(R.drawable.rf_trash_2),
                                 contentDescription = null,
                                 modifier = Modifier.size(16.dp),
-                                tint = if (asking) p.dangerSoft else onInk()
+                                tint = onInk()
                             )
                         }
                     }
