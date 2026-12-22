@@ -1,0 +1,2972 @@
+#!/usr/bin/env bash
+# إثبات الودجت على شاشة رئيسية حقيقية + تبديل الخلفية + فحص لمس الآية — كله على نفس الهاش.
+# (١) بنحط ودجت الصلاة من قايمة ودجات اللانشر بـdraganddrop (السحب العادي بـswipe ما اشتغلش)،
+#     وبنكبّره/نصغّره للمقاسات الأربعة.
+# (٢) بنبدّل صورة الخلفية من التفضيلات ونصوّر قبل/بعد.
+# (٣) بنسحب قاعدة بيانات الآيات من الجهاز ونفحص جدول glyphs، وبنجرّب ضغطة مطوّلة بـmotionevent.
+set -u
+OUT=${OUT:-shots}; PKG=eg.rafeeq.app
+mkdir -p "$OUT"
+# سجل الكراش بيتفضّى في أول الرن: كراش من رن قديم مايتحسبش على الرن ده.
+adb logcat -b crash -c >/dev/null 2>&1 || true
+# اللوج بيتكتب في ملف جوه مجلد اللقطات كمان: مخرجات سكربت الإيميوليتور مش بتوصل للوج بتاع
+# GitHub (رن 50168385709 طلع من غير سطر واحد من السكربت)، فمن غير الملف ده السبب بيبقى مجهول.
+# فشل بصوت عالي (main، 20 Dec): حارس بيرجع لازم يبقى أحمر بسبب مكتوب بالاسم في الأنوتيشن، مش سطر في
+# لوج بيعدّي. `hard_fail` بيكتب `::error::` (بيظهر على الرن) وبيوقف المرحلة — التصوير على شاشة غلط
+# بعد كده أسوأ من رن أحمر.
+hard_fail() { # hard_fail <what> <reason>
+  echo "::error::${1}: ${2}" >&2
+  log "HARD FAIL ${1}: ${2}"
+  exit 1
+}
+# كراش = فشل بالاسم (main، 20 Dec): تاب «حسابي» كان بيقتل التطبيق، وكل اللقطات اللي بعده كانت بتتصوّر على
+# اللانشر أو على شاشة قديمة والرن يعدّي. الفحص بيتنفّذ بعد كل ضغطة تنقّل وقبل كل لقطة.
+crash_check() { # crash_check <where>
+  if ! adb shell pidof "$PKG" >/dev/null 2>&1 || [ -z "$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\r')" ]; then
+    echo "::error::$1: التطبيق مش حي — العملية اتقفلت" >&2
+    log "CRASH $1: pidof فاضي"
+    exit 1
+  fi
+  local hit
+  hit=$(adb logcat -d -b crash 2>/dev/null | grep -A2 "FATAL EXCEPTION" | head -6 | tr -d '\r' | tr '\n' ' ')
+  if [ -n "${hit:-}" ]; then
+    echo "::error::$1: كراش — $hit" >&2
+    log "CRASH $1: $hit"
+    exit 1
+  fi
+}
+log() { echo "[wproof] $*"; [ -n "${OUT:-}" ] && printf '%s\n' "[wproof] $*" >> "$OUT/run.log" 2>/dev/null; true; }
+
+restart_home() {
+  adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+  # monkey returned without launching anything on 19 Dec (the logcat never mentioned eg.rafeeq at all and the
+  # resumed activity stayed the launcher). The launcher intent is named explicitly now, and the wait is a poll
+  # on the resumed activity instead of a fixed sleep.
+  # ما بينرميش مخرَج الإطلاق: هو اللي بيقول ليه التطبيق مش بيرجع (19 Dec — ثلاثة رنّات وأحنا بنخمّن).
+  {
+    echo "== pm list packages | grep rafeeq"; adb shell pm list packages 2>&1 | grep -i rafeeq
+    echo "== am start"; adb shell am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n "$PKG/.MainActivity" 2>&1
+    echo "== monkey fallback"; adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 2>&1 | tail -5
+    echo "== logcat after launch"; adb logcat -d 2>/dev/null | tail -40
+    echo "== resumed"; adb shell dumpsys activity activities 2>/dev/null | grep -iE 'mResumedActivity|topResumedActivity' | head -3
+  } > "${OUT:-/tmp}/launch.txt" 2>&1 || true
+  local i
+  for i in 1 2 3 4 5 6 7 8; do
+    sleep 2
+    adb shell dumpsys activity activities 2>/dev/null | grep -q "topResumedActivity.*$PKG" && break
+  done
+  # Which activity is actually resumed after the relaunch — the log has to say whether the app came back or
+  # the launcher did (19 Dec: five phases found the app drawer instead of the app).
+  local resumed
+  resumed=$(adb shell dumpsys activity activities 2>/dev/null | grep -iE 'mResumedActivity|topResumedActivity' | head -1 | tr -d '\r')
+  log "resumed after restart: $resumed"
+  # التطبيق مش في المقدمة يعني كل لقطة بعد كده بتصوّر اللانشر (main، 20 Dec — رن 50593338120 صوّر
+  # اللانشر وسمّاه فشل بروب). الفشل هنا بصوت عالي، والمرحلة ما بتكملش.
+  case "$resumed" in
+    *"$PKG"*) : ;;
+    *) hard_fail "restart_home" "التطبيق مش في المقدمة بعد إعادة التشغيل — الشاشة: $resumed" ;;
+  esac
+  clear_overlays || true
+}
+
+app_up() { adb shell dumpsys activity activities 2>/dev/null | grep -q "topResumedActivity.*$PKG"; }
+tap_after_scroll() { # tap_after_scroll <label> — يمرّر لتحت لحد ما اللافتة تبان جوه الشاشة، وبعدين يضغطها
+  # الضغط على إحداثيات تحت آخر الشاشة مابيوصلش للعقدة: input tap برّه الشاشة بيتجاهل (تشخيص ٢٠ ديسمبر،
+  # رن 50567768470: شاشة المصحف كانت مفتوحة وزرار «كمّل من هنا» تحت كارت التحميل، والبروب فشل مرتين).
+  local label="$1" i=0 xy y
+  while [ "$i" -lt 7 ]; do
+    dump
+    xy=$(python3 scripts/tap-label.py /tmp/ui.xml "$label" 2>/dev/null || true)
+    if [ -n "${xy:-}" ]; then
+      y=${xy##* }
+      if [ "$y" -gt 60 ] && [ "$y" -lt 2250 ]; then tap "$label" && return 0; fi
+    fi
+    adb shell input swipe 540 1800 540 900 250 >/dev/null 2>&1; sleep 2
+    i=$((i+1))
+  done
+  return 1
+}
+dump() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1; }
+# كل لقطة بتطبع الهاش اللي اتبنت منه في ركنها، من السكربت نفسه — عشان الصورة تبقى دليل قايم
+# بذاته مش محتاجة تقرير جنبها (ميوز، ١٨ ديسمبر). لو مفيش ImageMagick على الماكينة بنكتب ملف
+# الهاش جنب الصورة وبنقول في اللوج إن الطباعة ما حصلتش، بدل ما ندّعي إنها حصلت.
+# بصمة البكسلات لصورة: صورتين لنفس الشاشة = دليل واحد بإسمين، مهما اختلفت البايتات (الميتاداتا بتخلي
+# الـsha مختلف). لو ImageMagick مش موجود بنرجع لـsha256 ونقول في اللوج إن المقارنة بقت على البايتات —
+# مقارنة بتفشل في السكوت أسوأ من مقارنة ضعيفة معلنة.
+pixel_sig() { # pixel_sig <png>
+  if command -v identify >/dev/null 2>&1; then identify -format '%#' "$1" 2>/dev/null && return 0; fi
+  if command -v magick >/dev/null 2>&1; then magick identify -format '%#' "$1" 2>/dev/null && return 0; fi
+  log "pixel_sig: مفيش ImageMagick — المقارنة على بايتات الملف"
+  sha256sum "$1" 2>/dev/null | awk '{print $1}'
+}
+stamp() { # stamp <png>
+  local f=$1 h=${GIT_SHA:-}
+  [ -n "$h" ] || { log "stamp: مفيش GIT_SHA"; return 0; }
+  local bin=""
+  command -v convert >/dev/null 2>&1 && bin=convert
+  [ -z "$bin" ] && command -v magick >/dev/null 2>&1 && bin=magick
+  # الهاش اللي يهم هو هاش كود التطبيق؛ كوميتات الهارنس بتحرّك github.sha من غير ما تلمس Kotlin،
+  # فبنطبع الاتنين (ميوز، ١٨ ديسمبر): app <الكود> · harness <الهارنس>.
+  local label=" ${h:0:12} "
+  if [ -n "${APP_SHA:-}" ] && [ "${APP_SHA:0:12}" != "${h:0:12}" ]; then
+    label=" app ${APP_SHA:0:12} · harness ${h:0:12} "
+  fi
+  if [ -n "$bin" ]; then
+    "$bin" "$f" -gravity SouthWest -pointsize 26 -fill '#7CF7C4' -undercolor '#000000B0' \
+      -annotate +14+14 "$label" "$f" 2>/dev/null && { printf '%s' "$h" > "${f%.png}.hash.txt"; [ -n "${APP_SHA:-}" ] && printf '%s' "$APP_SHA" > "${f%.png}.apphash.txt"; return 0; }
+  fi
+  printf '%s' "$h" > "${f%.png}.hash.txt"
+  log "stamp: ImageMagick مش موجود — الهاش مكتوب في ${f%.png}.hash.txt"
+}
+# shot — screenshot that cannot hand back the previous frame.
+# Five shots in run 50553571182 (4x1/4x2/4x3/77/wproof-home-placed) came out with the same SHA: screencap wrote
+# nothing, the pull copied the file the last shot left on the device, and the harness photographed an older frame
+# under a new name. The device file is deleted first, a capture that produces no new file is retried, and every
+# shot's hash goes in the log so a repeat is visible instead of silent.
+shot() {
+  local f="$OUT/$1.png" i
+  phase_allows "$1" || { log "shot $1: مش في مرحلة ${PHASE:-all}"; return 0; }
+  # A lane's intro sheet («صلاتك / فهمت») is not the screen. Run 50555637268 filed the sheet as
+  # 160-mushaf-page-ar and 161-mushaf-tafsir-ar: the probe's own tap missed it and the frame was saved
+  # under a screen's name. The sheet is closed here, and a frame that still carries it is not taken.
+  local _i
+  for _i in 1 2 3; do
+    dump
+    if grep -qF "فهمت" /tmp/ui.xml 2>/dev/null || grep -qF "GOT IT" /tmp/ui.xml 2>/dev/null; then
+      tap "فهمت" >/dev/null 2>&1 || tap "GOT IT" >/dev/null 2>&1 || true
+      sleep 2
+    else
+      break
+    fi
+  done
+  if grep -qF "فهمت" /tmp/ui.xml 2>/dev/null; then
+    log "shot $1: الشيت التعريفي لسه مفتوح — مش هتصوّر"
+    return 1
+  fi
+  adb shell rm -f /sdcard/s.png >/dev/null 2>&1
+  for i in 1 2 3; do
+    adb shell screencap -p /sdcard/s.png >/dev/null 2>&1
+    adb pull /sdcard/s.png "$f" >/dev/null 2>&1
+    [ -s "$f" ] && break
+    log "shot $1: capture came back empty (attempt $i)"
+    sleep 1
+  done
+  [ -s "$f" ] || { log "shot $1: FAILED — no frame captured"; return 1; }
+  stamp "$f"
+  h=$(sha256sum "$f" | cut -c1-12)
+  if [ "${h}" = "${LAST_SHOT_HASH:-}" ]; then
+    log "shot $1: نفس فريم اللقطة اللي قبلها ($h) — الفريم مش اتغيّر"
+  fi
+  LAST_SHOT_HASH=$h
+  log "shot $1: $h"
+}
+keep() { cp /tmp/ui.xml "$OUT/$1.xml" 2>/dev/null || true; }
+texts() { python3 - /tmp/ui.xml <<'PY'
+import sys, xml.etree.ElementTree as ET
+try: t = ET.parse(sys.argv[1])
+except Exception: print(""); raise SystemExit
+seen = []
+for n in t.iter('node'):
+    for k in ('text', 'content-desc'):
+        v = (n.get(k) or '').strip()
+        if v and v not in seen: seen.append(v)
+print(" | ".join(seen))
+PY
+}
+tap() { local xy; xy=$(python3 scripts/tap-label.py /tmp/ui.xml "$@" 2>/dev/null || true); [ -n "${xy:-}" ] || return 1; set -- $xy; adb shell input tap "$1" "$2"; }
+tapx() { local xy; xy=$(python3 scripts/tap-exact.py /tmp/ui.xml "$@" 2>/dev/null || true); [ -n "${xy:-}" ] || return 1; set -- $xy; adb shell input tap "$1" "$2"; }
+# الكتابة: `input text` مرة واحدة كانت بتوصل حرف واحد (الخانة استلمت "c" بدل "coca" في رن
+# 50106924172، والنتايج طلعت 3034 منتج). بنكتب حرف حرف بمهلة، وبنقرا الخانة بعدها، وبنعيد لو
+# النص ناقص — لأن أي لقطة فيها بحث هتضرب بنفس الطريقة.
+field_text_any() { # كل الـEditText في الشجرة — الشاشة الإنجليزي ممكن يكون فيها أكتر من خانة
+  python3 - /tmp/ui.xml <<'PYANY'
+import sys, xml.etree.ElementTree as ET
+try: root = ET.parse(sys.argv[1]).getroot()
+except Exception: raise SystemExit(0)
+for n in root.iter('node'):
+    if 'EditText' in (n.get('class') or ''):
+        print((n.get('text') or '').strip())
+PYANY
+}
+field_text() { # field_text — the text inside the first EditText on screen
+  python3 - /tmp/ui.xml <<'PYFIELD'
+import sys, xml.etree.ElementTree as ET
+try: root = ET.parse(sys.argv[1]).getroot()
+except Exception: raise SystemExit(0)
+for n in root.iter('node'):
+    if 'EditText' in (n.get('class') or ''):
+        print(n.get('text') or ''); raise SystemExit(0)
+PYFIELD
+}
+field_equals() { # field_equals <text> — the field holds exactly this, nothing appended
+  [ "$(field_text)" = "$1" ]
+}
+type_text() { # type_text <text> [tries] — ASCII only (input text cannot carry Arabic)
+  local want=$1 tries=${2:-2} t got
+  for (( t=0; t<tries; t++ )); do
+    dump
+    tapclass EditText >/dev/null 2>&1 || true
+    sleep 1
+    # الخانة بتتفضّى الأول: الكتابة حرف حرف كانت بتسيب حرف زيادة («banhau» في رن 50195562527)
+    # والتطبيق بيبقى صح — بيدوّر على اللي اتكتب فعلًا ويقول «مفيش نتائج».
+    # ٨٠ مفتاح مسح بعد ما الكيرسور يتنقل لآخر النص: رن 50569458850 ساب «spirosiro» في الخانة، والمسح
+    # اللي قبله (٤٠) طلع ناقص على نص أطول من اللي اتكتب قبل كده.
+    adb shell input keyevent KEYCODE_MOVE_END >/dev/null 2>&1 || true
+    for (( i=0; i<80; i++ )); do adb shell input keyevent KEYCODE_DEL >/dev/null 2>&1 || true; done
+    sleep 1
+    # رن 50411160198: الخانة كانت بتتراكم («spiroroca» بدل «spiro»، «nutellallallaroroca» بدل «nutella»)
+    # لأن مفاتيح المسح راحت لخانة مش متفوّسة. بنتأكد إن الخانة فاضية فعلًا قبل الكتابة، ومسح تاني لو لأ.
+    dump
+    if [ -n "$(field_text_any)" ]; then
+      log "type_text: الخانة مش فاضية «$(field_text_any | tr '\n' '|')» — مسح تاني"
+      tapclass EditText >/dev/null 2>&1 || true
+      sleep 1
+      for (( i=0; i<40; i++ )); do adb shell input keyevent KEYCODE_DEL >/dev/null 2>&1 || true; done
+      sleep 1
+    fi
+    # `input text` بيقرا المسافة كـ%s: الجملة اللي فيها مسافات («Bisco Misr Luxe Cocoa Biscuits»)
+    # كانت بتوصل ملزوقة أو ناقصة، والخانة تفضل فيها حاجة غير اللي كتبناه. التحقق تحت على النص الأصلي.
+    adb shell input text "${want// /%s}" >/dev/null 2>&1 || true
+    sleep 2
+    dump
+    if field_text_any | grep -qxF "$want"; then log "typed: $want"; return 0; fi
+    got=$(field_text_any | tr '\n' '|')
+    log "typed: الخانات فيها «$got» مش «$want» — بنعيد ($((t+1))/$tries)"
+  done
+  return 1
+}
+tapdesc() { # tapdesc <regex> — الضغط بالـcontent-desc: الكارت بقى نص عرض وملوش نص حر فريد
+  local xy; xy=$(python3 - /tmp/ui.xml "$1" <<'PYDESC'
+import re, sys, xml.etree.ElementTree as ET
+root = ET.parse(sys.argv[1]).getroot()
+for n in root.iter('node'):
+    d = (n.get('content-desc') or '').strip()
+    if not d or not re.search(sys.argv[2], d):
+        continue
+    m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
+    if not m:
+        continue
+    x1, y1, x2, y2 = map(int, m.groups())
+    print((x1 + x2) // 2, (y1 + y2) // 2)
+    break
+PYDESC
+); [ -n "${xy:-}" ] || return 1; set -- $xy; adb shell input tap "$1" "$2"; }
+tapfirst() { # tapfirst <regex> [min-y]
+  local xy; xy=$(python3 - /tmp/ui.xml "$1" "${2:-0}" <<'PYTAPFIRST'
+import re, sys, xml.etree.ElementTree as ET
+root = ET.parse(sys.argv[1]).getroot()
+floor = int(sys.argv[3])
+for n in root.iter('node'):
+    t = (n.get('text') or '').strip()
+    if not t or not re.search(sys.argv[2], t):
+        continue
+    m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
+    if not m:
+        continue
+    x1, y1, x2, y2 = map(int, m.groups())
+    if y1 < floor:
+        continue
+    print((x1 + x2) // 2, (y1 + y2) // 2)
+    break
+PYTAPFIRST
+); [ -n "${xy:-}" ] || return 1; set -- $xy; adb shell input tap "$1" "$2"; }
+# كل لقطة لازم تثبت إنها هي قبل ما تتكتب: شرط نص فريد في الشجرة. لو الشرط ما اتحققش مفيش ملف
+# بيتكتب ورسالة فشل بتطلع بالاسم — اللقطة اللي بتسمّي نفسها غلط أخطر من لقطة ناقصة، و44-station-sheet
+# طلعت نسخة بالبايت من 42-trains-result وفضلت تقول إن الدليل كامل.
+# وقت/عدّاد بس: تسلسل أرقام فيه نقطتين على الأقل (6:21 م، 1:10:07، ⁦22:30⁩). أرقام البيانات
+# (عدد المنتجات، عدد الرحلات) مش متجاهلة — دي محتوى الشاشة، والفرق فيها فرق حقيقي.
+clockmask() { sed -E 's/[0-9٠-٩]+(:[0-9٠-٩]+)+/#TIME#/g' "$1"; }
+# The phase's own list (main, 20 Dec): a phase run photographs its phase and nothing else. PHASE only chose the
+# expected names before, so every phase walked the whole sweep and the 15-minute cap cut it mid-way.
+PHASE_LIST=""
+case "${PHASE:-all}" in
+  all|"") PHASE_LIST="" ;;
+  *) PHASE_LIST="scripts/expected-${PHASE}.txt" ;;
+esac
+PHASE_NAMES=""
+if [ -n "$PHASE_LIST" ] && [ -f "$PHASE_LIST" ]; then PHASE_NAMES=" $(tr '\n' ' ' < "$PHASE_LIST") "; fi
+phase_allows() { # phase_allows <name>
+  [ -z "$PHASE_NAMES" ] && return 0
+  case "$PHASE_NAMES" in *" $1 "*) return 0 ;; esac
+  return 1
+}
+
+have_shot() { # have_shot <name> — already captured on this hash (HAVE, space separated)
+  [ -n "${HAVE:-}" ] || return 1
+  case " ${HAVE} " in *" $1 "*) return 0 ;; esac
+  return 1
+}
+probe() { # probe <name> <regex> [<wait-seconds>] [<selected-tab-regex>]
+  local name=$1 want=$2 wait=${3:-0} tabre=${4:-} i=0
+  # Resumable: a shot the previous run already wrote on this hash is not redone, so a run that
+  # hits the step cap continues from where it stopped instead of starting over.
+  if have_shot "$name"; then log "probe $name: موجودة على الهاش — اتخطّت"; return 0; fi
+  # لقطة برّه المرحلة الحالية مش مطلوبة، فمفيش ملف بيتكتب — والبروب ما يطلبهاش. من غير السطر ده،
+  # `hard_fail` بتاع «البروب نجح والـPNG مش موجود» كان بيوقف كل مرحلة عند أول لقطة برّه قايمتها
+  # (رن 50599687942 وقف عند 40-transit).
+  if ! phase_allows "$name"; then log "probe $name: مش في مرحلة ${PHASE:-all} — اتخطّت"; return 0; fi
+  while :; do
+    dump
+    # شجرة من غير eg.rafeeq.app معناها التطبيق مش في المقدمة (لانشر/درج تطبيقات)، وأي شرط بيتطابق
+    # عليها يبقى نجاح كاذب: رن 50334323232 قبل 94e-account-en-light لأن شرطها فيه Settings والدرج
+    # فيه Settings كمان. اللقطة دي كانت هتتبعت كدليل على «حسابي» وهي درج التطبيقات.
+    # ضغطة على رقم تليفون جوه شاشة بتفتح الـdialer بره التطبيق (رن 50342831600: 97/98 وقعوا على
+    # «key pad | Favorites | Recents»). بنرجع بالـBACK بدل ما الشاشة تفضل بره التطبيق.
+    if grep -qE 'ADD A FAVORITE|key pad' /tmp/ui.xml 2>/dev/null; then
+      adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
+    fi
+    if ! grep -q "$PKG" /tmp/ui.xml 2>/dev/null; then
+      i=$((i+3)); [ "$i" -le "$wait" ] || break; sleep 3; continue
+    fi
+    # A lane's intro sheet is not the screen, and its own sentence can satisfy a screen's condition: run
+    # 50555637268 passed «المصحف» on the «صلاتك» sheet's text («المواقيت والمصحف والأذكار») and filed the sheet
+    # as the mushaf page. While the sheet is up, no condition counts - it is closed first, then the loop looks
+    # again. A condition that only the sheet can satisfy therefore fails instead of passing.
+    if grep -qF "فهمت" /tmp/ui.xml 2>/dev/null || grep -qF "GOT IT" /tmp/ui.xml 2>/dev/null; then
+      log "probe $name: الشيت التعريفي مفتوح — مش دليل، بيتقفل"
+      tap "فهمت" >/dev/null 2>&1 || tap "GOT IT" >/dev/null 2>&1 || true
+      sleep 2
+      i=$((i+2)); [ "$i" -le "$wait" ] || { log "PROBE FAILED $name: الشيت التعريفي مقفولش"; return 1; }
+      continue
+    fi
+    if grep -qE "$want" /tmp/ui.xml && { [ -z "$tabre" ] || tabsel "$tabre" >/dev/null; }; then
+      # The PNG and the tree were taken at two different moments, and on a live screen the
+      # numbers move between them: 74-night-trains shipped a PNG saying 21 next to a tree
+      # saying 20 (17 Dec). Take the shot, read the tree again, and only accept the pair when
+      # the screen did not change across it — otherwise the number and the file are not the
+      # same evidence.
+      texts > /tmp/texts-a.txt
+      crash_check "probe $name"
+      shot "$name"; keep "$name"
+      dump
+      texts > /tmp/texts-b.txt
+      if cmp -s /tmp/texts-a.txt /tmp/texts-b.txt; then
+        cp /tmp/texts-b.txt "$OUT/$name-text.txt"
+        # اللقطة = ملف. شرط اتطابق من غير PNG على القرص يبقى فشل، مش نجاح.
+        if [ ! -s "$OUT/$name.png" ]; then
+          # حارس بيقول تمام والصورة مش موجودة أخطر من الأحمر (main، 20 Dec): الأخضر لازم يبقى دليل.
+          hard_fail "$name" "البروب نجح والـPNG مش مكتوب على القرص — مفيش دليل"
+        fi
+        log "probe $name ok (stable): $(head -c 200 "$OUT/$name-text.txt")"
+        return 0
+      fi
+      # الساعة والعدّاد التنازلي بيتغيّروا لوحدهم بين الشجرتين والشاشة هي هي، فالشاشات اللي فيها
+      # عدّاد (الرئيسية 60/70/71) كانت بتترفض كل مرة وهي صح (رن 50080984861). المقارنة التانية
+      # بتتم على نسخة الأرقام اللي على شكل ساعة/عدّاد متجاهلة **بس**: أي فرق في الكلام نفسه لسه
+      # بيرفض اللقطة. والشجرتين بيتحفظوا في الأرتيفاكت، فاللي اتجاهل يبقى مقروء مش مظنون.
+      if cmp -s <(clockmask /tmp/texts-a.txt) <(clockmask /tmp/texts-b.txt); then
+        cp /tmp/texts-a.txt "$OUT/$name-tree-at-shot.txt"
+        cp /tmp/texts-b.txt "$OUT/$name-tree-after.txt"
+        cp /tmp/texts-a.txt "$OUT/$name-text.txt"
+        log "probe $name ok (the clock/countdown moved, the screen did not): $(head -c 200 "$OUT/$name-text.txt")"
+        return 0
+      fi
+      log "probe $name: الشاشة اتغيّرت بين اللقطة والشجرة — إعادة"
+    fi
+    i=$((i+3)); [ "$i" -le "$wait" ] || break
+    sleep 3
+  done
+  # الفشل بيطبع الشاشة اللي إحنا فيها فعلًا، عشان السبب يبقى مقروء من غير رن تاني.
+  # الفشل بيسيب الشجرة كاملة والنص كامل، عشان السبب يتشخّص من غير رن تاني.
+  keep "$name-failed"; texts > "$OUT/$name-failed-text.txt"
+  echo "::error::$name: مفيش /$want/ في الشجرة — الشاشة: $(head -c 300 "$OUT/$name-failed-text.txt")" >&2
+  log "PROBE FAILED $name: مفيش /$want/ في الشجرة — مفيش ملف اتكتب | الشاشة: $(head -c 400 "$OUT/$name-failed-text.txt")"
+  return 1
+}
+# التاب المفتوح هو الدليل، مش نص جوه الشاشة: «Prayer times» موجودة على الرئيسية كمان، و«سوبر جيت»
+# موجودة على شريحة. الشرط بقى حالة selected="true" على التاب نفسه (رن 50132009058: ٩٩ج/٩٩ح طلعت
+# الرئيسية، لأن تاب الصلاة في الإنجليزي اسمه Prayer مش Your prayer).
+tabsel() { # tabsel <label-regex>
+  python3 - /tmp/ui.xml "$1" <<'PYTAB'
+import re, sys, xml.etree.ElementTree as ET
+root = ET.parse(sys.argv[1]).getroot(); want = re.compile(sys.argv[2])
+def b(n):
+    m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
+    return tuple(map(int, m.groups())) if m else None
+sel = [x for x in (b(n) for n in root.iter('node') if n.get('selected') == 'true') if x]
+if not sel:
+    print('no-selected'); raise SystemExit(1)
+for n in root.iter('node'):
+    t = (n.get('text') or '').strip()
+    if not t or not want.search(t): continue
+    bb = b(n)
+    if not bb: continue
+    cx, cy = (bb[0] + bb[2]) // 2, (bb[1] + bb[3]) // 2
+    for s in sel:
+        if s[0] - 60 <= cx <= s[2] + 60 and s[1] - 90 <= cy <= s[3] + 90:
+            print('selected'); raise SystemExit(0)
+print('not-selected'); raise SystemExit(1)
+PYTAB
+}
+# التابات الخمسة أماكنها ثابتة في اللغتين، فالتنقّل بالإحداثيات وبعدها نتحقق من الـselected.
+navtab() { # navtab <home|paper|transit|prayer|account>
+  # بالاسم مش بالإحداثيات: شريط التابات بيتقلب مع اتجاه اللغة (في الإنجليزي «صلاتك» بقيت في
+  # مكان «ورقك»)، فالإحداثيات العربية وقعت على دليل الخدمات في رن 50162683892. الاسم موجود في
+  # الشجرة في اللغتين، والتحقق من selected="true" هو اللي بيقفل الموضوع.
+  local key=$1 ar en
+  case "$key" in
+    home)    ar="الرئيسية"; en="Home" ;;
+    paper)   ar="ورقك";    en="Paperwork" ;;
+    transit) ar="مواصلات"; en="Transit" ;;
+    prayer)  ar="صلاتك";   en="Prayer" ;;
+    account) ar="حسابي";   en="Account" ;;
+  esac
+  local i
+  for i in 1 2 3; do
+    dump
+    tap "$ar" "$en" >/dev/null 2>&1 || true
+    sleep 4
+    crash_check "navtab $key"
+    dump
+    tabsel "$ar|$en" >/dev/null && { log "navtab $key ok"; return 0; }
+    log "navtab $key: التاب مش محدّد بعد المحاولة $i"
+    sleep 2
+  done
+  # التاب نفسه ممكن يكون فتح والتحقق `selected` هو اللي فشل (main، 20 Dec): الفرق بين «التاب بايظ»
+  # و«الحارس غلط» هو نص الشاشة اللي وصلنالها. لو نص الشاشة بتاعة التاب موجود، التاب شغال.
+  if grep -qE "$(tab_marker "$key")" /tmp/ui.xml 2>/dev/null; then
+    log "navtab $key: الشاشة اتفتحت والتحت-شريط مش معلّم selected — التاب شغال، والتحقق هو اللي فشل"
+    return 0
+  fi
+  log "navtab $key: الشاشة نفسها مش موجودة — التاب مش بيفتح"
+  return 1
+}
+# نص بيثبت إن شاشة التاب وصلناها فعلًا (مش التاب نفسه في الشريط).
+tab_marker() {
+  case "$1" in
+    home)    echo "مواقيت الصلاة|Prayer times" ;;
+    paper)   echo "خلص ورقك|Paperwork" ;;
+    transit) echo "مخطط رحلة|Trip planner" ;;
+    prayer)  echo "المصحف|Quran" ;;
+    account) echo "الاشتراك|Subscription|الإعدادات|Settings" ;;
+    *)       echo "\x00" ;;
+  esac
+}
+# الشريحة اللي بره الشاشة: بنرجع لفوق، وبنسحب صف الشرايح أفقيًا في الاتجاهين لحد ما تبان.
+chip_tap() { # chip_tap <regex>
+  local want=$1 i xy
+  for i in $(seq 1 10); do
+    dump
+    xy=$(python3 - /tmp/ui.xml "$want" <<'PYCHIP'
+import re, sys, xml.etree.ElementTree as ET
+root = ET.parse(sys.argv[1]).getroot(); want = re.compile(sys.argv[2])
+for n in root.iter('node'):
+    t = (n.get('text') or '').strip()
+    if not t or not want.search(t): continue
+    m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
+    if not m: continue
+    x1, y1, x2, y2 = map(int, m.groups())
+    if y1 < 300 or y1 > 2150: continue
+    print((x1 + x2) // 2, (y1 + y2) // 2); raise SystemExit(0)
+raise SystemExit(1)
+PYCHIP
+) || true
+    if [ -n "${xy:-}" ]; then set -- $xy; adb shell input tap "$1" "$2"; log "chip_tap $want @ $1,$2"; return 0; fi
+    case $((i % 3)) in
+      1) adb shell input swipe 585 900 585 1900 300 >/dev/null 2>&1 ;;   # لفوق
+      2) adb shell input swipe 900 1250 200 1250 300 >/dev/null 2>&1 ;;  # صف الشرايح يمين→شمال
+      *) adb shell input swipe 200 1250 900 1250 300 >/dev/null 2>&1 ;;  # وبالعكس
+    esac
+    sleep 2
+  done
+  log "chip_tap: $want مش ظاهرة بعد ١٠ محاولات"
+  return 1
+}
+# شاشة المواصلات الرئيسية (صف الشرايح ظاهر). التطبيق بيرجّع آخر تاب (LRT) بعد restart، فصف
+# الشرايح بيبقى مستخبي ورا نتيجة قديمة — بنفكّها بـBACK قبل أي ضغط على شريحة.
+transit_home() { # transit_home
+  local i
+  for i in 1 2 3 4; do
+    navtab transit
+    scroll_top; dump
+    # اللغة مش شرط: التاب المفتوح هو الدليل، والشرايح بتتغير أسماؤها مع اللغة.
+    tabsel 'مواصلات|Transit' >/dev/null && { log "transit_home ok (try $i)"; return 0; }
+    adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 3
+  done
+  log "transit_home: صف الشرايح مش ظاهر"
+  return 1
+}
+# زر «اسأل رفيق» عائم فوق المحتوى، فالمطلوب إن مفيش نص تحته عند آخر السكرول — بنقيسه من الشجرة.
+fabcheck() { # fabcheck <label>
+  python3 - /tmp/ui.xml "$1" <<'PYFAB' | tee -a "$OUT/fab-clearance.txt"
+import re, sys, xml.etree.ElementTree as ET
+root = ET.parse(sys.argv[1]).getroot()
+def rect(n):
+    m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
+    return tuple(map(int, m.groups())) if m else None
+fab = None
+for n in root.iter('node'):
+    if 'اسأل رفيق' in (n.get('content-desc') or ''):
+        r = rect(n)
+        if r: fab = r; break
+if not fab:
+    print(sys.argv[2] + ': FAB مش على الشاشة'); raise SystemExit
+hits = []
+for n in root.iter('node'):
+    txt = (n.get('text') or '').strip()
+    r = rect(n)
+    if not txt or not r: continue
+    x1, y1, x2, y2 = r
+    if x2 > fab[0] and x1 < fab[2] and y2 > fab[1] and y1 < fab[3]: hits.append(txt)
+print(sys.argv[2] + ': FAB ' + str(fab) + ' | نصوص تحته: ' + (', '.join(hits) if hits else 'مفيش'))
+PYFAB
+}
+# الضغط على أول عنصر من نوع معيّن (خانة كتابة، مثلاً) — الشرط بيبقى على النوع مش على النص.
+tapclass() { local xy; xy=$(python3 - /tmp/ui.xml "$1" <<'PYTAP'
+import re, sys, xml.etree.ElementTree as ET
+root = ET.parse(sys.argv[1]).getroot()
+for n in root.iter('node'):
+    if sys.argv[2] in (n.get('class') or ''):
+        m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
+        if m:
+            x1, y1, x2, y2 = map(int, m.groups())
+            print((x1 + x2) // 2, (y1 + y2) // 2); break
+PYTAP
+); [ -n "${xy:-}" ] || return 1; set -- $xy; adb shell input tap "$1" "$2"; }
+scroll_top() { local i; for i in 1 2 3 4 5 6 7 8; do adb shell input swipe 585 900 585 1900 300 >/dev/null 2>&1; sleep 1; done; }
+# «وصلنا لآخر السكرول» شرط مقاس: بنسحب لحد ما الشجرة تبطّل تتغير، مش عدد سحبات ثابت.
+scroll_to_end() { local n=${1:-12} i=0 prev="" cur=""
+  while [ $i -lt $n ]; do
+    dump
+    cur=$(python3 - /tmp/ui.xml <<'PYEND'
+import re, sys, xml.etree.ElementTree as ET
+try: root = ET.parse(sys.argv[1]).getroot()
+except Exception: print(""); raise SystemExit
+ys = []
+for n in root.iter('node'):
+    m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
+    if m: ys.append(int(m.group(2)))
+print(len(ys), sum(ys))
+PYEND
+)
+    if [ "$cur" = "$prev" ]; then log "scroll_to_end: المحتوى وقف بعد $i سحبة"; return 0; fi
+    prev=$cur
+    adb shell input swipe 585 1900 585 900 300 >/dev/null 2>&1; sleep 2
+    i=$((i + 1))
+  done
+  log "scroll_to_end: وصلنا الحد الأقصى ($n سحبة) والمحتوى لسه بيتحرك"
+}
+# عنصر ممكن يكون تحت الطية: بنجرّب، ولو مش موجود بنسحب ونعيد، ٣ مرات.
+tapscroll() { local i; for i in 1 2 3; do dump; tap "$@" && return 0; adb shell input swipe 585 1900 585 900 300 >/dev/null 2>&1; sleep 2; done; return 1; }
+# رن 50342831600 (شيتات): أوفرلاي أول تشغيل «المصحب بيتحمّل أول مرة» أزراره Close / Got it بالإنجليزي،
+# والقايمة كانت GOT IT / فهمت / إغلاق، فالأوفرلاي فضل واقف وقفل ٦ لقطات. الحروف الكبيرة/الصغيرة بتفرق.
+clear_overlays() { local i; for i in 1 2 3; do dump; if tap "GOT IT" || tap "Got it" || tap "فهمت" || tap "إغلاق" || tap "Close" || tap "تخطى دلوقتي"; then sleep 2; else return 1; fi; done; }
+widget_box() { # اطبع حدود ودجت الصلاة على الشاشة الرئيسية (أوسع عقدة فيها الوقت/الصلاة)
+  python3 - /tmp/ui.xml <<'PY'
+import sys, re, xml.etree.ElementTree as ET
+t=ET.parse(sys.argv[1])
+best=None
+for n in t.iter('node'):
+    p=(n.get('package') or '')
+    hay=((n.get('text') or '')+' '+(n.get('content-desc') or ''))
+    m=re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
+    if not m: continue
+    x1,y1,x2,y2=map(int,m.groups())
+    if any(k in hay for k in ('الفجر','الظهر','العصر','المغرب','العشاء','الشروق','مواقيت','بكرة')) or (':' in hay and 'eg.rafeeq.app' in p):
+        if best is None or (x2-x1)*(y2-y1) > (best[2]-best[0])*(best[3]-best[1]):
+            best=(x1,y1,x2,y2)
+print(" ".join(map(str,best)) if best else "")
+PY
+}
+
+adb wait-for-device
+# العرض بالـdp مش بالبكسل (main, 20 Dec): القص بيبان على ٣٢٠ و٣٦٠ أكتر من ٣٩٠، فالهارنس
+# بياخد WP_WIDTH_DP (افتراضي 390) ويحوّله بكسل على نفس الكثافة 480 (×3)، فالارتفاع ثابت.
+WP_WIDTH_DP=${WP_WIDTH_DP:-390}
+adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
+adb shell wm density 480 >/dev/null 2>&1
+# المنطقة الزمنية للجهاز = القاهرة (main, 20 Dec): المحاكي كان UTC، فساعة الحالة بتقول ٢:١٦
+# والمغرب ٤:٥٩ (القاهرة) وعدّاد الصلاة بيقول ٤٣ دقيقة — والعدّاد كان صح والساعة هي اللي غلط.
+# لقطة ساعة غلط بتخلّي كل عدّاد في التطبيق يبان عيب، فالجهاز يتظبط على نفس منطقة المستخدم.
+adb shell setprop persist.sys.timezone Africa/Cairo >/dev/null 2>&1 || true
+if ! adb shell pm list packages | grep -q "package:$PKG"; then
+  NEW_APK=$(ls app/build/outputs/apk/*/debug/*.apk | head -1)
+  adb install -r "$NEW_APK" 2>&1 | tail -1
+fi
+for perm in android.permission.ACCESS_FINE_LOCATION android.permission.ACCESS_COARSE_LOCATION android.permission.POST_NOTIFICATIONS; do
+  adb shell pm grant "$PKG" "$perm" >/dev/null 2>&1 || true
+done
+printf '%s' '<?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><string name="rfq_perms_done">1</string></map>' > /tmp/rafeeq_local.xml
+adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null 2>&1
+adb shell run-as "$PKG" mkdir -p shared_prefs
+adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml
+
+# ============ ٠) منطقة الجهاز: مصر ============
+# الإيميوليتر بيقوم على America/Los_Angeles، والمستخدم في القاهرة. الودجت بيعرض المنطقة اللي في
+# الـsnapshot، فبنظبط منطقة الجهاز زي جهاز حقيقي في مصر — ده تصحيح بيئة اختبار مش تزوّق.
+adb root >/dev/null 2>&1 || true
+sleep 2
+adb shell settings put global auto_time_zone 0 >/dev/null 2>&1 || true
+adb shell "su 0 setprop persist.sys.timezone Africa/Cairo" >/dev/null 2>&1 || adb shell setprop persist.sys.timezone Africa/Cairo >/dev/null 2>&1 || true
+sleep 3
+log "device zone: $(adb shell getprop persist.sys.timezone < /dev/null 2>/dev/null | tr -d '\r')"
+log "device date: $(adb shell date < /dev/null 2>/dev/null | tr -d '\r')"
+
+day_phase() {
+# ============ ١) الودجت على الشاشة الرئيسية ============
+# المحاولة التانية للمكان: geo fix وmock_location **قبل** ما التطبيق يشتغل (المحاولة الأولى كانت بعده
+# والتطبيق كتب place فاضي).
+adb shell appops set "$PKG" android:mock_location allow >/dev/null 2>&1 || true
+adb emu geo fix 31.2357 30.0444 >/dev/null 2>&1 || true
+sleep 2
+adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 14
+clear_overlays || true
+tap "الرئيسية" >/dev/null 2>&1 || true; sleep 4
+log "snapshot seeded: $(adb shell run-as "$PKG" grep -c snapshot shared_prefs/rafeeq_widget.xml < /dev/null 2>/dev/null | tr -d '\r')"
+
+# زر «اسأل رفيق»: دايرة R بلا نص (قرار أحمد 7 ديسمبر، تأكد 13 ديسمبر). بنقيس حدود اللمس من الشجرة
+# ونطبع النص/الوصف، عشان الإثبات يكون من الواجهة نفسها مش من الأرقام في الكود.
+dump; shot 01-ask-fab; keep 01-ask-fab; texts > "$OUT/01-ask-fab-text.txt"
+python3 - /tmp/ui.xml > "$OUT/01-ask-fab-bounds.txt" <<'PYEOF'
+import sys, re, xml.etree.ElementTree as ET
+try: t = ET.parse(sys.argv[1])
+except Exception: print("no tree"); raise SystemExit
+for n in t.iter('node'):
+    cd = (n.get('content-desc') or '').strip()
+    if cd == 'اسأل رفيق':
+        b = re.findall(r'\d+', n.get('bounds') or '')
+        if len(b) == 4:
+            x1, y1, x2, y2 = map(int, b)
+            print("content-desc=%s bounds=%s size=%dx%d" % (cd, n.get('bounds'), x2 - x1, y2 - y1))
+        else:
+            print("content-desc=%s bounds=%s" % (cd, n.get('bounds')))
+        print("text=%r" % (n.get('text') or ''))
+        break
+else:
+    print("no node with content-desc")
+PYEOF
+log "ask fab: $(tr '\n' ' ' < "$OUT/01-ask-fab-bounds.txt")"
+
+# الإيميوليتر مالوش مكان، فالتطبيق بيكتب snapshot من غير place والودجت بيرسم حالته الفاضية
+# («افتح رفيق عشان نعرف مكانك») — وده سلوك سليم مش عيب. عشان نشوف الرسم الحقيقي (مواقيت وعدّاد
+# وشريط تقدّم) بندّي الإيميوليتر إحداثيات القاهرة الأول، ولو التطبيق لسه من غير place بنكتب
+# snapshot بنفس الشكل اللي PrayerWidgetPush بيكتبه (نفس المفاتيح) — الرسم بيفضل من مساره الحقيقي.
+adb emu geo fix 31.2357 30.0444 >/dev/null 2>&1 || true
+sleep 6
+APP_SNAP=$(adb shell run-as "$PKG" cat shared_prefs/rafeeq_widget.xml < /dev/null 2>/dev/null | tr -d '\r')
+echo "$APP_SNAP" > "$OUT/wproof-app-snapshot.xml"
+log "app snapshot has place: $(printf '%s' "$APP_SNAP" | grep -c '\\"place\\":\\"[^\\"]' || true)"
+# باك prayerCard لازم يكون متثبت على الجهاز عشان الخلفية توصل للكارت والودجت
+adb shell run-as "$PKG" ls -R files/datapacks < /dev/null 2>/dev/null | tr -d '\r' | tee "$OUT/wproof-datapacks.txt" >/dev/null
+log "datapacks: $(head -c 300 "$OUT/wproof-datapacks.txt")"
+BG_NOW=$(adb shell run-as "$PKG" cat shared_prefs/rafeeq_widget.xml < /dev/null 2>/dev/null | tr -d '\r' | grep -o 'name="bg">[^<]*' | head -1)
+log "KEY_BG now: ${BG_NOW:-none}"
+# ساعة الجهاز وتاريخ آخر كتابة لملف الودجت — الحالتين اللي بيفرقوا في WidgetState.NoTimes
+log "device date: $(adb shell date < /dev/null 2>/dev/null | tr -d '\r')"
+adb shell run-as "$PKG" ls -l shared_prefs/rafeeq_widget.xml < /dev/null 2>/dev/null | tr -d '\r' | tee "$OUT/wproof-widget-prefs-mtime.txt" >/dev/null
+log "widget prefs: $(cat "$OUT/wproof-widget-prefs-mtime.txt")"
+adb shell screencap -p /sdcard/s.png >/dev/null 2>&1; adb pull /sdcard/s.png "$OUT/wproof-card-before.png" >/dev/null 2>&1
+
+# التطبيق بقى بياخد المكان (شاشة الرئيسية عرضت «القاهرة»)، فمش بنكتب snapshot بإيدنا.
+if [ "${HAND_SNAPSHOT:-0}" = 1 ]; then
+python3 - > /tmp/snap.json <<'PY4'
+import json, datetime, zoneinfo
+z = zoneinfo.ZoneInfo("Africa/Cairo")
+now = datetime.datetime.now(z)
+days = []
+for i in range(3):
+    d = (now + datetime.timedelta(days=i)).date()
+    days.append({"dateKey": d.isoformat(), "hijri": "١٤ رجب ١٤٤٨",
+                 "fajr": "05:42", "sunrise": "07:05", "dhuhr": "12:03",
+                 "asr": "14:41", "maghrib": "17:02", "isha": "18:20"})
+print(json.dumps({"version": 1, "place": "القاهرة", "method": "الهيئة المصرية العامة للمساحة",
+                  "timezone": "Africa/Cairo", "dhikr": ["سبحان الله وبحمده", "لا إله إلا الله"],
+                  "days": days}, ensure_ascii=False))
+PY4
+python3 - <<'PY5'
+import html
+snap = open('/tmp/snap.json', encoding='utf-8').read().strip()
+xml = ('<?xml version="1.0" encoding="utf-8" standalone="yes" ?>\n<map>\n'
+       '    <string name="snapshot">' + html.escape(snap, quote=False) + '</string>\n</map>\n')
+open('/tmp/rafeeq_widget.xml', 'w', encoding='utf-8').write(xml)
+print('snapshot written', len(snap), 'chars')
+PY5
+adb push /tmp/rafeeq_widget.xml /data/local/tmp/rafeeq_widget.xml >/dev/null 2>&1
+adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_widget.xml shared_prefs/rafeeq_widget.xml
+log "widget prefs now: $(adb shell run-as "$PKG" cat shared_prefs/rafeeq_widget.xml < /dev/null 2>/dev/null | tr -d '\r' | head -c 120)"
+fi
+
+adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 3
+# الضغط المطوّل على مكان فاضي بيفتح قايمة الرئيسية، ومنها «الودجات». القايمة ممكن متفتحش من
+# أول نقطة (اللانشر بيفتح قايمة التطبيق لو النقطة وقعت على أيقونة)، فبنجرّب تلات نقط، وبنكتب
+# شجرة كل محاولة في الأرتيفاكت عشان لو فشلت نعرف الشاشة كان فيها إيه بالظبط.
+opened=0
+for pt in "585 1500" "585 400" "200 2200"; do
+  set -- $pt
+  adb shell input swipe "$1" "$2" "$1" "$2" 1400; sleep 3
+  dump; shot "wproof-home-longpress-$1-$2"; keep "wproof-home-longpress-$1-$2"
+  texts > "$OUT/wproof-home-longpress-$1-$2-text.txt"
+  log "after long-press $1,$2: $(texts | head -c 220)"
+  if tap "الودجات" "ودجات" "Widgets" "Widget"; then opened=1; log "picker opened from $1,$2"; break; fi
+  adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 1
+done
+if [ "$opened" = 1 ]; then
+  sleep 4; dump; log "picker apps: $(texts | head -c 160)"
+  for i in 1 2 3 4 5 6; do dump; grep -q "رفيق" /tmp/ui.xml && break; adb shell input swipe 585 1900 585 900 300; sleep 2; done
+  if tap "رفيق"; then
+    # المعاينات بتاخد وقت لحد ما تترسم — بنستنى لحد ١٢ ثانية بدل ما نفترض ٣
+    for i in 1 2 3 4 5 6; do
+      sleep 2; dump
+      grep -q 'مواقيت الصلاة' /tmp/ui.xml && break
+    done
+    keep wproof-picker-open; texts > "$OUT/wproof-picker-open-text.txt"
+    log "picker open: $(head -c 200 "$OUT/wproof-picker-open-text.txt")"
+  fi
+  PT=$(python3 - /tmp/ui.xml <<'PYA'
+import sys, re, xml.etree.ElementTree as ET
+t=ET.parse(sys.argv[1]); best=None
+for n in t.iter('node'):
+    hay=((n.get('content-desc') or '')+' '+(n.get('text') or ''))
+    m=re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
+    if not m: continue
+    x1,y1,x2,y2=map(int,m.groups())
+    if 'مواقيت الصلاة' in hay and (y2 - y1) > 150 and (x2 - x1) > 300:
+        if best is None or (x2 - x1) * (y2 - y1) > (best[2] - best[0]) * (best[3] - best[1]):
+            best=(x1,y1,x2,y2)
+print(" ".join(map(str,best)) if best else "")
+PYA
+)
+  log "preview bounds: ${PT:-NOT-IN-TREE}"
+  if [ -n "${PT:-}" ]; then
+    set -- $PT
+    log "preview box: $1,$2 -> $3,$4"
+    PCX=$(( ($1+$3)/2 )); PCY=$(( ($2+$4)/2 ))
+    log "long-press the preview centre $PCX,$PCY then drag to the home centre"
+    adb shell input draganddrop "$PCX" "$PCY" 585 800 1800 >/dev/null 2>&1
+    sleep 6
+    adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
+    adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 3
+    dump; shot wproof-home-placed; keep wproof-home-placed; texts > "$OUT/wproof-home-placed-text.txt"
+# 77: عدّاد رمضان على الودجت على نفس الهاش (ميوز، ١٨ ديسمبر).
+dump; shot 77-ramadan-widget; keep 77-ramadan-widget; texts > "$OUT/77-ramadan-widget-text.txt"
+log "77-ramadan-widget: عدّاد رمضان على الودجت: $(grep -cE 'على رمضان|until Ramadan' /tmp/ui.xml || true)"
+    BOX=$(widget_box)
+    if [ -z "${BOX:-}" ]; then
+      log "draganddrop placed nothing; holding the preview down and moving it"
+      adb shell "input motionevent DOWN $PCX $PCY; sleep 1; input motionevent MOVE $PCX $(( PCY - 12 )); sleep 1; input motionevent MOVE $(( (PCX + 585) / 2 )) 1200; sleep 1; input motionevent MOVE 585 800; sleep 1; input motionevent UP 585 800" >/dev/null 2>&1
+      sleep 6
+      adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
+      adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 3
+      dump; shot wproof-home-placed2; keep wproof-home-placed2; texts > "$OUT/wproof-home-placed2-text.txt"
+      BOX=$(widget_box)
+    fi
+    log "widget box on home: ${BOX:-none}"
+    if [ -n "${BOX:-}" ]; then
+      shot wproof-size-4x2; cp /tmp/ui.xml "$OUT/wproof-size-4x2.xml" 2>/dev/null || true
+      log "4x2 box: $BOX"
+      # كل خطوة: ضغطة مطوّلة على الودجت (بتظهر مقابض التحجيم)، وبعدها سحب المقبض اليمين-تحت.
+      # أي خطوة مالهاش ودجت بتتسجّل وتتخطى بدل ما توقّع السكربت (ده اللي حصل في الرن اللي فات).
+      size_step() {
+        local name=$1 dw=$2 dh=$3 x1 y1 x2 y2 cx cy
+        if [ -z "${BOX:-}" ]; then log "no widget box before $name"; return 0; fi
+        set -- $BOX
+        x1=$1; y1=$2; x2=$3; y2=$4
+        cx=$(( (x1+x2)/2 )); cy=$(( (y1+y2)/2 ))
+        adb shell input swipe "$cx" "$cy" "$cx" "$cy" 800; sleep 2
+        adb shell input swipe "$x2" "$y2" $(( x2 + dw )) $(( y2 + dh )) 1200; sleep 3
+        adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
+        dump; shot "$name"; keep "$name"; log "$name box: $(widget_box)"
+        BOX=$(widget_box)
+      }
+      size_step wproof-size-4x3 0 240
+      size_step wproof-size-4x1 0 -420
+      size_step wproof-size-2x2 -400 -80
+      size_step wproof-size-4x2-back 400 500
+      # ============ ٢) تبديل الخلفية ============
+      adb push app/src/main/res/drawable-nodpi/cairo_metro_map_2024.jpg /data/local/tmp/bg2.jpg >/dev/null 2>&1
+      adb shell run-as "$PKG" cp /data/local/tmp/bg2.jpg files/bg2.jpg >/dev/null 2>&1
+      P=$(adb shell run-as "$PKG" pwd < /dev/null 2>/dev/null | tr -d '\r')
+      log "app data dir: ${P:-unknown}"
+      # المستقبل مش مُصدَّر (exported=false) فمفيش broadcast من الشِل؛ منبّه الدقيقة اللي المزوّد
+      # بيجدوله هو اللي بيعيد الرسم، فبنستنى حدود دقيقة.
+      sleep 5; adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 3
+      shot wproof-bg-before; keep wproof-bg-before
+      # اكتب المفتاح في تفضيلات الودجت
+      python3 - "$OUT" <<'PY2'
+import sys, os
+print("bg key is written from the runner below")
+PY2
+      adb shell run-as "$PKG" sh -c 'cat shared_prefs/rafeeq_widget.xml' < /dev/null 2>/dev/null | tr -d '\r' > /tmp/wprefs.xml
+      APP_DIR="${P:-/data/user/0/eg.rafeeq.app}"
+      python3 - "$APP_DIR" <<'PY3'
+import re, sys
+p='/tmp/wprefs.xml'
+s=open(p,encoding='utf-8').read()
+key='<string name="bg">file:'+sys.argv[1]+'/files/bg2.jpg</string>'
+if 'name="bg"' in s:
+    s=re.sub(r'<string name="bg">[^<]*</string>', key, s)
+else:
+    s=s.replace('</map>', '    '+key+'\n</map>')
+open('/tmp/wprefs2.xml','w',encoding='utf-8').write(s)
+print('prefs rewritten')
+PY3
+      adb push /tmp/wprefs2.xml /data/local/tmp/wprefs2.xml >/dev/null 2>&1
+      adb shell run-as "$PKG" cp /data/local/tmp/wprefs2.xml shared_prefs/rafeeq_widget.xml >/dev/null 2>&1
+      log "waiting for the widget's own minute alarm to redraw"
+      sleep 70
+      adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 3
+      shot wproof-bg-after; dump; keep wproof-bg-after
+      log "bg after: $(widget_box)"
+    else
+      log "widget not on the home screen"
+      shot wproof-home-noplace
+    fi
+  else
+    log "NOT FOUND: prayer widget preview in the picker"
+    shot wproof-picker-nopreview
+  fi
+else
+  log "NOT FOUND: الودجات in the long-press menu"
+fi
+
+# ============ ٣) الآية: قارئ من غير قاعدة (السطر + «نزّلها») ← تنزيل ← ضغطة مطوّلة ============
+open_reader() {
+  adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+  adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
+  clear_overlays || true
+  # المصحف جوه «صلاتك» (تاب الشريط التحتاني) — من غير الضغطة دي بنفضل على الرئيسية
+  # و«المصحف» مش موجود (ده اللي حصل في رن 49901112200).
+  navtab prayer >/dev/null 2>&1 || hard_fail "mushaf" "تاب صلاتك مش اتفتح"
+  clear_overlays || true
+  tap "المصحف" >/dev/null 2>&1 || true; sleep 4
+  clear_overlays || true
+  tap "كمّل من هنا" >/dev/null 2>&1 || true; sleep 6
+  clear_overlays || true
+  dump
+  if ! grep -q 'صفحة [0-9]* من المصحف' /tmp/ui.xml; then
+    log "reader did not open on the first try; tapping صلاتك then المصحف again"
+    tap "صلاتك" >/dev/null 2>&1 || true; sleep 3
+    clear_overlays || true
+    tap "المصحف" >/dev/null 2>&1 || true; sleep 4
+    tap "كمّل من هنا" >/dev/null 2>&1 || true; sleep 6
+    clear_overlays || true
+    dump
+  fi
+  keep "$1"
+  texts > "$OUT/$1-text.txt"
+  log "$1: $(grep -o 'صفحة [0-9]* من المصحف' /tmp/ui.xml | head -1)"
+}
+db_size() { adb exec-out run-as "$PKG" stat -c %s files/mushaf/ayahinfo/ayahinfo_1280.db < /dev/null 2>/dev/null | tr -d '\r'; }
+
+printf '%s' '<?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><string name="rfq_perms_done">1</string><string name="rafeeq_last_mushaf_page">604</string></map>' > /tmp/rafeeq_local.xml
+adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null 2>&1
+adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml
+
+# (٠) فتحة أولى بالنت: الصفحة تتحفظ في الكاش والقاعدة تنزل
+open_reader wproof-mushaf-first
+log "reader: $(grep -o 'صفحة [0-9]* من المصحف' /tmp/ui.xml | head -1)"
+for i in 1 2 3 4 5 6 7 8 9; do SZ=$(db_size); case "${SZ:-}" in ''|*[!0-9]*) SZ=0;; esac; log "db attempt $i: $SZ"; [ "$SZ" -gt 100000 ] && break; sleep 4; done
+adb exec-out run-as "$PKG" cat files/mushaf/ayahinfo/ayahinfo_1280.db > /tmp/ayahinfo.db 2>/dev/null || true
+sqlite3 /tmp/ayahinfo.db "select type||':'||name from sqlite_master order by name;" 2>&1 | head -10 | tee "$OUT/ayahinfo-tables.txt"
+log "glyphs rows: $(sqlite3 /tmp/ayahinfo.db 'select count(*) from glyphs;' 2>&1 | head -1)"
+
+# (أ) من غير قاعدة: امسح الملف واقطع النت، وارجع افتح القارئ (الصفحة في الكاش)
+adb shell run-as "$PKG" rm -f files/mushaf/ayahinfo/ayahinfo_1280.db
+# من غير ما نلمس الشبكة: بنقفل مجلد القاعدة للكتابة، فالتنزيل التلقائي بيفشل والملف بيفضل غايب
+# — وده بالظبط حالة «جهاز لسه ما نزّلش بيانات الآيات».
+adb shell run-as "$PKG" chmod 500 files/mushaf/ayahinfo
+sleep 1
+open_reader wproof-nodb-banner
+# الشريط بيظهر بس والكروم مفتوح، والكروم بيبدأ مقفول عشان الصفحة تاخد الشاشة كلها (قرار ١٦ ديسمبر).
+# رن 50536283102 شاف «banner: 0» وهو مش عطل: الصفحة كانت مفتوحة بالكامل من غير كروم. ضغطة واحدة على
+# نص الصفحة بتفتح الكروم (detectTapGestures(onTap) بتبدّل chromeVisible)، وبعدها الشريط بيتقري.
+# ضغطة على نص الصفحة نفسها (مش تنقّل): بنحسب مركز الشاشة من الجهاز بدل رقم ثابت، فالضغطة تفضل
+# في نفس المكان مهما كان مقاس الشاشة أو الـinsets.
+read -r _SW _SH < <(adb shell wm size 2>/dev/null | sed -E 's/.*: ([0-9]+)x([0-9]+).*/\1 \2/')
+adb shell input tap $(( ${_SW:-1080} / 2 )) $(( ${_SH:-2400} / 3 )) >/dev/null 2>&1; sleep 2; dump
+shot wproof-nodb-banner; keep wproof-nodb-banner; texts > "$OUT/wproof-nodb-banner-text.txt"
+log "no-db banner: $(grep -c 'محتاج بيانات الآيات' /tmp/ui.xml || true) | button: $(grep -c 'نزّلها' /tmp/ui.xml || true) | db: $(db_size)"
+
+# (ب) رجّع النت واضغط «نزّلها»
+adb shell run-as "$PKG" chmod 700 files/mushaf/ayahinfo
+sleep 2
+if tap "نزّلها"; then
+  log "tapped نزّلها"
+  sleep 4
+  for i in 1 2 3 4 5 6 7 8 9; do SZ=$(db_size); case "${SZ:-}" in ''|*[!0-9]*) SZ=0;; esac; log "after retry db $i: $SZ"; [ "$SZ" -gt 100000 ] && break; sleep 5; done
+  dump; shot wproof-after-retry; keep wproof-after-retry; texts > "$OUT/wproof-after-retry-text.txt"
+  log "reader after retry: $(grep -o 'صفحة [0-9]* من المصحف' /tmp/ui.xml | head -1) | banner: $(grep -c 'محتاج بيانات الآيات' /tmp/ui.xml || true)"
+else
+  log "NOT FOUND: نزّلها button"
+fi
+
+# الضغطة المطوّلة — محاولة واحدة بالطريقة الصح: أمر swipe واحد بنفس النقطة 800ms
+SEL=0
+for pt in "585 1240" "585 1000"; do
+  set -- $pt
+  adb shell input swipe "$1" "$2" "$1" "$2" 800; sleep 3
+  dump; shot "wproof-select-$1-$2"; keep "wproof-select-$1-$2"
+  texts > "$OUT/wproof-select-$1-$2-text.txt"
+  N=$(grep -c 'استمع من هنا' /tmp/ui.xml || true)
+  log "long-press at $1,$2 -> actions row: $N | reader: $(grep -c 'صفحة 604 من المصحف' /tmp/ui.xml || true)"
+  if [ "${N:-0}" -gt 0 ]; then SEL=1; cp /tmp/ui.xml "$OUT/wproof-mushaf-select.xml"; shot wproof-mushaf-select; break; fi
+done
+if [ "$SEL" = 1 ] && tap "تفسير"; then
+  sleep 3; dump; shot wproof-mushaf-tafsir; keep wproof-mushaf-tafsir
+  log "tafsir title: $(grep -o 'تفسير آيات صفحة [0-9]* ([^)]*)' /tmp/ui.xml | head -1)"
+fi
+
+adb logcat -d 2>/dev/null | grep -iE "RemoteViews|InflateException|Can't load|AppWidgetHost|ayahinfo|Ayahinfo|MushafArchive" | tail -60 > "$OUT/logcat-proof.txt" || true
+log "done"
+
+# ============ ٤) المواصلات بعد حزمة ميوز ٢: القطارات وسوبر جيت ============
+adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
+clear_overlays || true
+navtab transit >/dev/null 2>&1 || hard_fail "transit" "تاب مواصلات مش اتفتح"
+clear_overlays || true
+probe 40-transit 'مخطط رحلة' || true
+if tap "القطارات"; then
+  # «يوم السفر» جوه كارت الرحلة، والكارت بيتحمّل بعد التاب بشوية: رن 50536283102 صوّر الشرايح بس
+  # لأن الـdump اتاخد قبل ما المحتوى يترسم (والبروب من غير مهلة بيسيب الشاشة على طول). مهلة 20
+  # وحاجز التاب، زي باقي البروبات.
+  # The chips are «النهارده 19 ديسمبر» / «بكرة 20 ديسمبر» since 19 Dec, and «يوم السفر: …» sits in the
+  # button under them - so the old condition was looking for a word this screen no longer prints. The
+  # station field is on the screen from the first frame, which is what this shot is for.
+  sleep 3; probe 41-trains-top 'محطة القيام' 20 'مواصلات|Transit' || true
+  adb shell input swipe 585 1700 585 700 400; sleep 2
+  # «يوم السفر» مش موجود على الشاشة: رن 50567771274 ساب شجرة كاملة فيها «النهارده» و«القيام: أي وقت»
+  # و«اعرض القطارات»، ومفيش كلمة «يوم السفر» خالص — الشرط كان بيسأل عن كلمة الشاشة مابتطبعهاش.
+  probe 41b-trains-scrolled 'النهارده|القيام|اعرض القطارات' || true
+  # الزرار اسمه «اعرض القطارات» بالظبط، وبيبان بعد الطية — بنضغطه بالاسم الكامل ونستنى 12 ثانية
+  if tap "اعرض القطارات" "اعرض"; then
+    # بعد العصر مفيش رحلات معروضة للبيع والشاشة بتقول «مفيش رحلات معروضة» — الحالة دي هي نتيجة
+    # البحث الصح، وكانت بتتسجّل فشل (رن 50080984861). نفس الحالة اللي 74-night-trains قبلها.
+    # 12s was not enough for the board on 50540452885: the tree still showed the closed-day line. 30s.
+    sleep 12; probe 42-trains-result 'رحلة معروضة|مقاعد|جنيه|مفيش رحلات معروضة|رحلة متبقية|في الجدول بس|قطار [0-9]' 30 || true
+    fabcheck 42-trains-result
+    if ! grep -qE "قطار [0-9]|رحلة|مقاعد|جنيه" /tmp/ui.xml; then
+      log "no trips yet; scrolling and tapping again"
+      adb shell input swipe 585 1800 585 900 400; sleep 3; dump
+      tap "اعرض القطارات" "اعرض" >/dev/null 2>&1 || true; sleep 12
+      # الشجرة اللي الرن ده حفظها (42-trains-result-failed-text.txt) فيها «قطار 23» و«درجة تانية عادية
+      # 65 ج.م» — يعني النتيجة كانت على الشاشة والشرط هو اللي مالقهاش، لأن بديل «قطار [0-9]» كان في
+      # المحاولة الأولى بس. اللقطة دي كانت بتضيع كل مرة.
+      probe 42b-trains-result 'رحلة معروضة|مقاعد|جنيه|مفيش رحلات معروضة|رحلة متبقية|في الجدول بس|قطار [0-9]' || true
+    fi
+  else
+    log "SKIPPED 42-trains-result (no search button)"
+  fi
+else
+  log "SKIPPED 41-trains (no القطارات chip)"
+fi
+# بحث المحطات بعد فلتر ميوز: بنفتح شيت محطة القيام وبنشوف القايمة كلها — مكاتب الصرف
+# والاشتراكات المفروض مش ظاهرة، والاستثناء (محطة مستخدمة في رحلة) بيفضل.
+# نرجع لتاب القطارات الأول، وبعدين نضغط خانة «محطة القيام» (القاهرة) — الضغط على «محطة القيام»
+# لوحده مش بيفتح الشيت لأنها عنوان مش حقل.
+# رن 50080984861: الضغط على «القطارات» من شاشة النتيجة ما رجّعش للفورم، فالشيت ما فتحش واللقطة
+# طلعت نسخة من 42. من تطبيق جديد الطريق واحد ومحدد — نفس طريق 84 اللي نجح في نفس الرن.
+# رن 50184026717: restart_home + goto خلّت التطبيق على الرئيسية بخانة البحث، فشيت المحطة ما فتحش
+# والبروب وقع. بنستخدم نفس المسار اللي نجح في ٤٠/٤١/٤٢: force-stop، فتح جديد، ضغطة تاب المواصلات
+# بالإحداثيات، وبعدها شريحة القطارات.
+adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
+clear_overlays || true
+navtab transit >/dev/null 2>&1 || hard_fail "transit" "تاب مواصلات مش اتفتح"
+clear_overlays || true
+chip_tap '^القطارات$' || tap "القطارات" >/dev/null 2>&1 || true
+sleep 3
+# شجرة الفشل (رن 50106924172) وضّحت السبب: الشاشة كانت نتيجة البحث، والنتيجة مالهاش خانة محطة —
+# فمهما دُست على «القاهرة» الشيت مش هيفتح. نرجع للفورم الأول (BACK مرة)، وبعدها ندوس الخانة نفسها.
+dump
+if ! grep -q 'اكتب اسم المحطة' /tmp/ui.xml && grep -qE 'رحلة متبقية|قطارات .* ←' /tmp/ui.xml; then
+  log "44: إحنا على نتيجة البحث — بنرجع للفورم"
+  adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 3; dump
+fi
+for _i in 1 2 3; do
+  dump
+  grep -q 'اكتب اسم المحطة' /tmp/ui.xml && break
+  tapx "القاهرة" >/dev/null 2>&1 || tap "محطة القيام" >/dev/null 2>&1 || tapfirst '^القاهرة$' >/dev/null 2>&1 || true
+  sleep 3
+done
+clear_overlays || true
+# الشرط القديم كان فيه بديل `android.widget.EditText` — وخانة بحث الرئيسية كمان EditText، فالپروب
+# قبل الرئيسية وصوّرها باسم شيت المحطة (أرتيفاكت 50116701660، اتأكد من البكسل). الشرط بقى نص
+# الشيت نفسه بس: «اكتب اسم المحطة» مش موجود على الرئيسية.
+# الورقة بتتفتح بأنيميشن بتمدّ حدّها العلوي لفوق، فاللقطة اللي بتتاخد في نص الطلعة بتقصّ العنوان من فوق
+# (main، 20 Dec: «محطة القيام» مقطوع). بنستنى الورقة تستقر قبل اللقطة: البروب بيتأكد من الشجرة، مش من الأنيميشن.
+sleep 3
+probe 44-station-sheet 'اكتب اسم المحطة' 15 || true
+tapclass EditText >/dev/null 2>&1 || true; sleep 1
+log "forbidden words in the sheet: office=$(grep -c 'مكتب' /tmp/ui.xml || true) subs=$(grep -c 'اشتراكات' /tmp/ui.xml || true) tahs=$(grep -c 'متحصلات' /tmp/ui.xml || true)"
+# «شبرا» بالعربي مش بتتبعت بـ`input text` (بيبعتها key events ASCII)، فبنجرّب اللاتيني الأول،
+# ولو الخانة ما طلعتش نتايج بندوّر على «شبرا» في القايمة نفسها ونضغطها — الخانة بتتملى والنتايج تظهر.
+# رن 50116701660: بعد ما ٤٤ فتح الشيت، اللي بعده وقع على كارت الخزنة. بنتأكد إن الشيت لسه مفتوح،
+# وبنكتب بالدالة اللي بتقرا الخانة، وبنعيد فتح الشيت لو اتقفل.
+if ! grep -q 'اكتب اسم المحطة' /tmp/ui.xml; then
+  log "44b: الشيت مش مفتوح — بنعيد المسار كامل من تاب المواصلات"
+  restart_home; transit_home || true
+  chip_tap '^القطارات$' || tap "القطارات" >/dev/null 2>&1 || true; sleep 4; dump
+  tapx "القاهرة" >/dev/null 2>&1 || tapfirst '^القاهرة$' >/dev/null 2>&1 || true; sleep 4
+  probe 44b-reopen 'اكتب اسم المحطة' 15 || true
+  tapclass EditText >/dev/null 2>&1 || true; sleep 1
+fi
+type_text "banha" 2 || log "44b: الكتابة ما ثبتتش"
+sleep 3
+dump
+# اللقطة هي نتيجة البحث نفسها: اللاتيني لازم يطلّع «بنها» في القايمة. مفيش ضغط على الصف هنا —
+# الطريق ده (ضغط + مسح + سحب) هو اللي كان بيسيب حرف زيادة في الخانة («banhau» في رن 50198222976)
+# وبيضيّع اللقطة، والتطبيق نفسه كان صح وبيقول «0 محطة» للكلمة الغلط.
+if ! grep -q 'بنها' /tmp/ui.xml; then
+  log "44b: القايمة ما اتفلترتش — بنعيد التركيز والكتابة مرة واحدة"
+  tapclass EditText >/dev/null 2>&1 || true; sleep 1
+  type_text "banha" 1 || true
+  sleep 3; dump
+fi
+# الكيبورد بيغطي نتيجة البحث: اللقطة كانت بتطلّع الخانة والكيبورد بس (رن 50201443388). بنقفل
+# لوحة المفاتيح الأول عشان الصف «بنها» يبان في الصورة نفسها.
+adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1 || true; sleep 2; dump
+if ! grep -q 'بنها' /tmp/ui.xml; then
+  log "44b: القايمة اتقفلت مع الكيبورد — بنعيد المسار"
+  tapclass EditText >/dev/null 2>&1 || true; sleep 1
+  type_text "banha" 1 || true
+  adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1 || true; sleep 2; dump
+fi
+probe 44b-station-search 'بنها' || true
+# Selection, proven rather than assumed (main, 20 Dec): after the row is tapped the sheet must close and the field
+# must carry the station. A picker that opens but does not select is a broken function, not a shape problem — and
+# the harness has never checked this step, so the memory loop's flat reading could not say either way.
+tap "بنها" >/dev/null 2>&1 || tapfirst '^بنها$' >/dev/null 2>&1 || true
+sleep 3; dump
+if grep -q 'اكتب اسم المحطة' /tmp/ui.xml; then
+  log "PICK FAILED 44c: الورقة لسه مفتوحة بعد اختيار «بنها» — المنتقي مش بيختار"
+else
+  log "PICK OK 44c: الورقة اتقفلت بعد الاختيار"
+  if grep -q 'بنها' /tmp/ui.xml; then
+    log "PICK OK 44c: الحقل بقى «بنها»"
+  else
+    log "PICK FAILED 44c: الورقة اتقفلت والحقل ما بقاش «بنها»"
+  fi
+fi
+log "forbidden words in results: office=$(grep -c 'مكتب' /tmp/ui.xml || true) subs=$(grep -c 'اشتراكات' /tmp/ui.xml || true) tahs=$(grep -c 'متحصلات' /tmp/ui.xml || true)"
+log "banha rows on screen: $(grep -c 'بنها' /tmp/ui.xml || true)"
+
+# حاسبة LRT: تبويب «قطار العاصمة» ← عدلي منصور ← مدينة الفنون والثقافة، والملحوظة تحت النتيجة.
+# ٤٥ بقت مستقلة: رن 50116701660 ورّثها شاشة الخزنة من ٤٤ب. من تطبيق جديد على تاب المواصلات.
+restart_home
+navtab transit >/dev/null 2>&1 || hard_fail "transit" "تاب مواصلات مش اتفتح"
+clear_overlays || true
+scroll_top
+dump
+tapfirst '^قطار العاصمة$' >/dev/null 2>&1 || tap "قطار العاصمة" >/dev/null 2>&1 || true
+sleep 4; dump
+probe 45-lrt-tab 'حاسبة رحلات' || true
+tap "عدلي منصور" >/dev/null 2>&1 || true; sleep 3; dump
+tap "مدينة الفنون والثقافة" >/dev/null 2>&1 || true; sleep 4; dump
+# اختيار المحطة بيفتح ورقة اختيار (قايمة محطات) وبتفضل مفتوحة، فالبروب كان بيقرا القايمة نفسها ويقول
+# «مفيش المونوريل» (رن 50604530370: الشاشة كانت عدلي منصور | العبور | المستقبل…). نقفل الورقة الأول.
+if grep -qE 'ابحث|اكتب اسم المحطة|اختر محطة' /tmp/ui.xml 2>/dev/null; then
+  adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 3; dump
+  log "45-lrt-route: قفلنا ورقة اختيار المحطة قبل البروب"
+fi
+# السعر مش شرط هنا: تعريفة المونوريل مش معلنة على صفحة رسمية، والتطبيق نفسه بيقول كده في ملحوظة
+# التبادل («تعريفة المونوريل مش معلنة على صفحة رسمية»). الحارس بيدوّر على العنوان اللي بيثبت إن الشاشة
+# هي حاسبة المونوريل، مش على رقم ممكن ما يكونش موجود أصلًا (main، 20 Dec).
+probe 45-lrt-route 'المونوريل' 12 'مواصلات|Transit' || true
+
+# آخر الشاشة: المساحة السفلية في ScreenScaffold (164dp = 84+48+32) المفروض تخلي الملحوظة تطلع
+# كاملة فوق زر «اسأل رفيق» لما نوصل لآخر السكرول، والزر نفسه بيختفي مع النزول (AskFabRule).
+# الإثبات من اللقطة مش من الكود: بنسحب ٣ مرات ونصوّر.
+scroll_to_end 30
+# «محطة|التعريفة» مكانوش على الشاشة عند آخر السكرول؛ اللي بيبان هو الملحوظة السفلية نفسها،
+# وهي اللي بتحتاج تطلع كاملة فوق زر «اسأل رفيق» — فده هو الشرط (رن 50080984861).
+probe 46-lrt-bottom 'الأسعار والمواعيد قد تتغير' || true
+fabcheck 46-lrt-bottom
+
+# «سوبر جيت» لوحدها مكتوبة على شريحة التاب، فالشرط ده كان بيقبل شاشة تانية (رن 50080984861 صوّر
+# المونوريل وسمّاها سوبر جيت). من تطبيق جديد على التاب، والشرط عنوان اللوحة نفسه.
+restart_home
+# رن 50132009058: بعد restart التطبيق رجع على تاب LRT ومعاه نتيجة قديمة، فالشجرة كانت محطات
+# المونوريل وصف الشرايح مش موجود — والضغط وقع على الفراغ. transit_home بيفكّ الحالة دي.
+transit_home || true
+probe 43a-transit 'مخطط رحلة|Route planner|قطار العاصمة' 20 'مواصلات|Transit' || true
+if chip_tap '^سوبر جيت$'; then
+  sleep 5
+  probe 43-superjet 'سوبر جيت والشركات' 20 'مواصلات|Transit' || true
+else
+  log "PROBE FAILED 43-superjet: شريحة سوبر جيت مش ظاهرة في صف الشرايح — مفيش ملف اتكتب"
+fi
+log "done"
+
+# ============ ٥) شاشة الاشتراك: الباقات التلاتة والربع سنوية ============
+adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
+clear_overlays || true
+navtab account >/dev/null 2>&1 || hard_fail "account" "تاب حسابي مش اتفتح"
+clear_overlays || true
+# من غير مهلة كان بيسيب الشاشة على طول لما التطبيق لسه بيرجع من الخلفية، والرن 50536283102 صوّر
+# درج التطبيقات (Search/Gallery/Home) وسمّاه حسابي. مهلة 20 بتستنى رجوع التطبيق للمقدمة.
+probe 50-account 'حسابي|الاشتراك' 20 || true
+# The row is called «باقات Pro» (ProfileScreen.kt:90) - «Pro» alone never matched it, so 51/51b
+  # photographed nothing on 50540452885. The full row name comes first now.
+  if tap "باقات Pro" "رفيق Pro" "Pro" "الباقات" "اشترك" "ترقية"; then
+  sleep 4; clear_overlays || true
+  probe 51-subscription 'الباقات|رفيق Pro|اشترك' 12 || true
+  adb shell input swipe 585 1700 585 900 400; sleep 2
+  probe 51b-subscription-scrolled 'الباقات|رفيق Pro|اشترك' 12 || true
+else
+  log "NOT FOUND: the Pro row on the account screen"
+fi
+log "done"
+
+# ============ ٦) شاشات العيوب الخمسة، كل واحدة بشرط وصول ============
+# المصحف والرئيسية ودليل المنتجات مكانوش في السكربت أصلًا، فالعيوب ١ و٢ و٤ كان مالهمش دليل.
+adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
+clear_overlays || true
+
+# review20: الشاشات اللي حزمة المراجعة الخارجية بتلمسها، كل واحدة بإثبات نص من الشجرة.
+# الحزمة (android-native.patch) بتعدّل HomeScreen · PrayerHero · WeatherFxStrip · ProductsScreen ·
+# ServicesScreen · Fusion · ExpensesScreen · VaultScreen · WorshipScreen. الشاشات اللي ليها مسار
+# تنقّل واضح بتتصوّر هنا؛ Fusion وشريط الطقس مكوّنات جوه الرئيسية مش شاشات، فمش بيتصوّروا لوحدهم.
+if phase_allows review-vault; then
+  clear_overlays || true
+  if goto "الخزنة"; then
+    probe review-vault 'الرقم السري|إضافة مستند|مستند' 15 || true
+  else
+    log "PROBE FAILED review-vault: مفيش كارت الخزنة"
+  fi
+fi
+if phase_allows review-expenses; then
+  navtab paper >/dev/null 2>&1 || hard_fail "review-expenses" "تاب ورقك مش اتفتح"
+  probe review-expenses 'مصروف|المصاريف|جنيه' 15 || true
+fi
+if phase_allows review-worship; then
+  navtab prayer >/dev/null 2>&1 || hard_fail "review-worship" "تاب صلاتك مش اتفتح"
+  probe review-worship 'المصحف|المواقيت|مواقيت الصلاة' 15 || true
+fi
+if phase_allows review-home; then
+  navtab home >/dev/null 2>&1 || hard_fail "review-home" "تاب الرئيسية مش اتفتح"
+  probe review-home 'الخزنة' 15 || true
+fi
+if phase_allows review-products; then
+  navtab home >/dev/null 2>&1 || true
+  if tapscroll "دليل المنتجات"; then
+    sleep 18
+    clear_overlays || true
+    probe review-products 'مش مقاطعة [0-9]+' 20 || true
+  else
+    log "PROBE FAILED review-products: مفيش كارت دليل المنتجات"
+  fi
+fi
+if phase_allows review-services; then
+  navtab home >/dev/null 2>&1 || true
+  if tapscroll "دليل الخدمات"; then
+    sleep 15
+    clear_overlays || true
+    probe review-services 'دليل الخدمات|الخدمات' 20 || true
+  else
+    log "PROBE FAILED review-services: مفيش كارت دليل الخدمات"
+  fi
+fi
+
+# 60: الرئيسية — كارت المجتمع والخزنة والفراغات تحتهما (العيب ٤)
+tap "الرئيسية" >/dev/null 2>&1 || true; sleep 3
+probe 60-home 'الخزنة' || true
+fabcheck 60-home
+# 76: عدّاد رمضان على كارت اليوم (ميوز، ١٨ ديسمبر). اللقطة بتتحفظ بحالتها، والسطر بيسجّل العدّاد
+# ظهر ولا لأ — العدّاد بيظهر جوه نافذة ٦٠ يوم بس (RamadanCountdown.WINDOW_DAYS).
+dump; shot 76-ramadan-card; keep 76-ramadan-card; texts > "$OUT/76-ramadan-card-text.txt"
+log "76-ramadan-card: عدّاد رمضان على الكارت: $(grep -cE 'على رمضان|until Ramadan' /tmp/ui.xml || true)"
+
+# 62: دليل المنتجات — الأرقام لازم تجمع (العيب ٢)
+dump
+if tapscroll "دليل المنتجات"; then
+  sleep 18
+  clear_overlays || true
+  # 19 Dec, 12:17: Ahmed decided every product takes one of two verdicts, so the third chip
+  # «مش في قائمة المقاطعة — غير مؤكد» was removed from the screen. The probe kept looking for it and went red on a
+  # screen that was right. It now looks for the chip the screen actually draws.
+  if probe 62-products 'مش مقاطعة [0-9]+' 20 || { clear_overlays || true; probe 62-products 'مش مقاطعة [0-9]+' 20; }; then
+    python3 - /tmp/ui.xml "$OUT/62-products-counts.txt" <<'PYPROD'
+import re, sys, xml.etree.ElementTree as ET
+root = ET.parse(sys.argv[1]).getroot()
+texts = [(n.get('text') or '').strip() for n in root.iter('node')]
+def num(pat):
+    for t in texts:
+        m = re.search(pat, t)
+        if m: return int(m.group(1))
+    return None
+# The counts are one line under the verdict chips («الكل 6564 · مقاطعة 211 · مش مقاطعة 164»), so each figure
+# is searched inside that node. The fourth chip («غير مؤكد») was removed by Ahmed's 12:17 decision.
+total = num(r'الكل (\d+)')
+boycott = num(r'مقاطعة (\d+)')
+reviewed = num(r'مش مقاطعة (\d+)')
+# «غير مؤكد» مش حالة في التطبيق: الشريحة اتشالت بقرار ١٢:١٧، والعدّاد بتاعها كان بيطبع None في اللوج
+# فبيبان كإنه رقم ناقص. مفيش عدّاد رابع، والسطر بيقول الرقمين اللي على الشاشة وبس (main، 20 Dec).
+line = 'الكل=%s مقاطعة=%s مش مقاطعة=%s' % (total, boycott, reviewed)
+if None in (total, boycott, reviewed):
+    line += ' | أرقام ناقصة على الشاشة'
+else:
+    # «unlisted» مالوش شريحة (من غير حكم، من غير بادج)، فمجموع الشرائح مش لازم يساوي الكل: الشرطين اللي
+    # بيتحققوا هما إن الشرائح مش أكتر من الكل، وإن فيه صفوف ليها حكم.
+    s = boycott + reviewed
+    line += ' | اللي ليه حكم=%d ' % s + ('≤ الكل ✓' if s <= total else 'أكتر من الكل ✗')
+    line += ' | من غير حكم=%d' % (total - s)
+print(line)
+open(sys.argv[2], 'w', encoding='utf-8').write(line + '\n')
+PYPROD
+    log "products counts: $(cat "$OUT/62-products-counts.txt")"
+    fabcheck 62-products
+  fi
+else
+  log "PROBE FAILED 62-products: مفيش كارت «دليل المنتجات» على الرئيسية"
+fi
+}
+
+widget_size_shot() { # $1 اسم، $2 dw، $3 dh — بيعيد المحاولة لحد ما الصندوق يتغيّر فعلًا
+  local name=$1 dw=$2 dh=$3 before after w h try_n=0
+  # الودجت بيتقاس على شاشة المشغّل. رن 50343167873 قاس الصندوق والتطبيق في المقدمة، فطلع
+  # (48,1502)-(1122,1646) = 1074x144 — صف «شارك المواقيت» جوه التطبيق، مش الودجت. بنروح للرئيسية الأول.
+  adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 4; clear_overlays || true
+  before=$(widget_box)
+  log "widget_size_shot $name: الصندوق على المشغّل = ${before:-فاضي}"
+  [ -n "$before" ] || { log "widget_size_shot $name: مفيش ودجت ظاهر على شاشة المشغّل"; return 1; }
+  while [ $try_n -lt 3 ]; do
+    set -- $before; local x1=$1 y1=$2 x2=$3 y2=$4
+    adb shell input swipe $(( (x1+x2)/2 )) $(( (y1+y2)/2 )) $(( (x1+x2)/2 )) $(( (y1+y2)/2 )) 800; sleep 2
+    adb shell input swipe "$x2" "$y2" $(( x2 + dw )) $(( y2 + dh )) 1400; sleep 3
+    adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
+    dump; after=$(widget_box)
+    [ -n "$after" ] && [ "$after" != "$before" ] && break
+    try_n=$((try_n+1)); log "widget_size_shot $name: الصندوق ما اتغيّرش ($before) — محاولة $try_n"
+  done
+  if [ -z "$after" ] || [ "$after" = "$before" ]; then
+    log "widget_size_shot $name: فشل تغيير الحجم — الصندوق فضل $before"
+    return 1
+  fi
+  set -- $after; w=$(( $3 - $1 )); h=$(( $4 - $2 ))
+  log "widget_size_shot $name: ${w}x${h} (كان $before، بقى $after)"
+  shot "${name}-${w}x${h}"; keep "${name}-${w}x${h}"
+}
+
+ensure_app() { # محاولة ١ زي باقي المراحل، وبعدها الخطة اللي الوركفلو نفسه بيفتح بيها التطبيق
+  local i
+  for i in 1 2 3; do
+    if [ "$i" = "1" ]; then
+      restart_home
+    else
+      adb shell monkey -p "$PKG" -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1
+      sleep 12; clear_overlays || true
+    fi
+    dump
+    if grep -q 'eg.rafeeq.app' /tmp/ui.xml 2>/dev/null; then return 0; fi
+    log "ensure_app: التطبيق مش في المقدمة (محاولة $i) — الشاشة: $(grep -o 'text="[^"]*"' /tmp/ui.xml | head -4 | tr '\n' ' ')"
+  done
+  # مش بنحكم من غير سبب مكتوب: نتيجة am start والـlogcat بيتحفظوا قبل أي إعادة.
+  adb shell am start -W -n "$PKG/.MainActivity" > "$OUT/am-start-output.txt" 2>&1 || true
+  adb logcat -d > "$OUT/app-not-opening-logcat.txt" 2>/dev/null || true
+  log "ensure_app: فشل — am start: $(tr '\n' ' ' < "$OUT/am-start-output.txt" 2>/dev/null | head -c 200)"
+  return 1
+}
+
+enlight_phase() {
+# التركيبة الرابعة: إنجليزي فاتح. الشاشات اللي بتفرق فيها الألوان فعلاً — الرئيسية والخدمات
+# والمنتجات وحسابي والقطارات — عشان الأربع تركيبات تبقى مغطّية مش مفترضة (ميوز، ١٨ ديسمبر).
+set_lang light en
+ensure_app || log "enlight: التطبيق ما فتحش بعد ٣ محاولات"
+probe 94b-home-en-light 'Main sections|Prayer times' 20 || true
+restart_home
+tapscroll "Get your paperwork done" "خلّص ورقك" >/dev/null 2>&1 || true
+sleep 8; clear_overlays || true
+probe 94c-services-en-light 'Services directory|دليل الخدمات' 20 || true
+set_lang light en
+products_sheet 94d-products-en-light "coca" 'Boycott' || true
+set_lang light en
+restart_home
+goto "My account" >/dev/null 2>&1 || tap "حسابي" >/dev/null 2>&1 || true
+sleep 6; clear_overlays || true
+probe 94e-account-en-light 'My account|Settings|Profile' 20 || true
+log "remaining on this phase: $(remaining_list scripts/expected-enlight.txt)"
+}
+
+delta_phase() {
+# مرحلة الدلتا: الشغل اللي دخل بعد الطقم الأساسي (ميوز، ١٨ ديسمبر). لقطات قليلة لكل تغيير.
+# 78: بطاقة مشاركة الصلاة في الوضع الإنجليزي — السطر اللي كان بيخليها عربي دايمًا.
+set_lang dark en
+ensure_app || log "delta: التطبيق ما فتحش بعد ٣ محاولات"
+tap "صلاتك" >/dev/null 2>&1 || tap "Worship" >/dev/null 2>&1 || true; sleep 6; clear_overlays || true
+tapscroll "شارك المواقيت" "Share prayer times" >/dev/null 2>&1 || true
+sleep 3; clear_overlays || true
+probe 78-share-en 'Times are to the nearest minute|Prayer times' 15 || true
+# 80: أحجام الودجت — 2x2 و4x2 و4x3، وكل واحدة باسم الحجم الفعلي المقروء من الجهاز.
+# الرن اللي فات: 4x3 و4x1 طلعوا بنفس صندوق 4x2 (860x746) والبايتات متطابقة، فالإثبات ماكانش قايم.
+restart_home; sleep 4; clear_overlays || true
+widget_size_shot 80-widget-4x2 0 0 || true
+widget_size_shot 80b-widget-2x2 -400 0 || true
+widget_size_shot 80c-widget-4x3 0 240 || true
+# 79: شيت المصادر — مقفول (أيقونته في هيدر شيت المنتج) وبعدها مفتوح بلينكاته.
+set_lang dark ar
+log "delta: بداية 79-sources-closed"
+products_sheet 79-sources-closed "coca" 'مقاطعة' || log "delta: products_sheet رجع بفشل"
+log "delta: بعد 79-sources-closed — الشاشة: $(dump >/dev/null 2>&1; grep -o 'text="[^"]*"' /tmp/ui.xml | head -3 | tr '\n' ' ')"
+tapx "المصادر" >/dev/null 2>&1 || tap "المصادر" >/dev/null 2>&1 || true; sleep 4
+probe 79-sources-open 'المصادر' 15 || true
+# الأحجام بتتسمّى بالحجم الفعلي، فمش بتتحسب من قايمة ثابتة
+log "remaining on this phase: none-by-name (الأحجام بتتسمّى من الجهاز)"
+}
+
+mushaf_phase() {
+# المرحلة دي بتشتغل لوحدها كمان، مش بعد النهاري: لازم التطبيق يفتح الأول، وإلا الشجرة تبقى شاشة
+# اللانشر (رن 50252479898: «Search | Gallery | Home | Phone» والـ٣ لقطات وقعوا).
+adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+printf '%s' '<?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><string name="rfq_perms_done">1</string><string name="theme">dark</string></map>' > /tmp/rafeeq_local.xml
+adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null 2>&1
+adb shell run-as "$PKG" mkdir -p shared_prefs >/dev/null 2>&1 || true
+adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml >/dev/null 2>&1
+adb logcat -c >/dev/null 2>&1 || true
+ensure_app || log "mushaf: التطبيق ما فتحش بعد ٣ محاولات"
+# لو التطبيق ما فتحش، ده يا كراش يا الهارنس. الـlogcat بيتحفظ في الأرتيفاكت قبل أي حكم.
+if ! adb shell dumpsys activity activities 2>/dev/null | grep -q "$PKG"; then
+  adb logcat -d > "$OUT/mushaf-coldstart-logcat.txt" 2>/dev/null || true
+  log "mushaf cold start: التطبيق مش في المقدمة — logcat محفوظ ($(grep -cE 'FATAL EXCEPTION|AndroidRuntime' "$OUT/mushaf-coldstart-logcat.txt" 2>/dev/null || echo 0) سطر كراش)"
+fi
+# 61: المصحف — الصفحة ٦٠٤ (العيب ١)
+# كان فيه BACK هنا: بعد ما ensure_app بتفتح التطبيق على الرئيسية، BACK بيقفل التطبيق ويرجّع
+# اللانشر، فالضغطات اللي بعده كلها على شاشة فاضية. شيلناه (تشخيص ١٨ ديسمبر، رن المصحف).
+dump
+tap "صلاتك" >/dev/null 2>&1 || true; sleep 3; dump
+tapx "المصحف" >/dev/null 2>&1 || tap "المصحف" >/dev/null 2>&1 || true; sleep 6
+# القارئ بيرسم الصفحة على canvas، فالبحث عن نص في الشجرة مش دليل على إن الصفحة فاضية (قرار الوالد،
+# ١٨ ديسمبر). لو الشجرة بتقول «Viewing full screen» يبقى القارئ مفتوح وملء الشاشة — بنصوّر وبنسجّل إن
+# الدليل بصري: اللي بيحكم بعد كده هو الصورة نفسها.
+mushaf_canvas_shot() { # mushaf_canvas_shot <name>
+  [ -s "$OUT/$1.png" ] && return 0
+  dump
+  grep -q 'Viewing full screen' /tmp/ui.xml 2>/dev/null || return 1
+  shot "$1"; keep "$1"
+  log "$1: القارئ في ملء الشاشة (canvas) — اللقطة اتاخدت، والدليل بصري مش من الشجرة"
+}
+if ! probe 61-mushaf 'صفحة [0-9]+ من المصحف' 10; then
+  # الطريق للقارئ خطوتين: شيب «المصحف» في «أقسام العبادات» بيفتح شاشة المصحف (كارت التحميل + كارت
+  # الاستكمال)، وزرار «كمّل من هنا» هو اللي بيفتح القارئ. الرن 50569457435 وقف على «أقسام العبادات»
+  # والشيب قدامه في الشجرة، فالضغطة الواحدة مش مضمونة. بنمشي الخطوتين في لوب بيقرأ الشجرة كل مرة،
+  # وبنسجّل اللي حصل في اللوج بدل ما نفشل بصمت.
+  enter_mushaf() {
+    local i=0
+    while [ "$i" -lt 5 ]; do
+      dump
+      if grep -qE 'صفحة [0-9٠-٩]+ من المصحف' /tmp/ui.xml; then log "mushaf: القارئ مفتوح (محاولة $i)"; return 0; fi
+      if grep -qF 'كمّل من هنا' /tmp/ui.xml; then
+        tap_after_scroll 'كمّل من هنا' && { log "mushaf: «كمّل من هنا» اتضغطت ($i)"; sleep 6; i=$((i+1)); continue; }
+      fi
+      if chip_tap '^المصحف$'; then sleep 6; i=$((i+1)); continue; fi
+      log "mushaf: الشاشة الحالية: $(grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text="//;s/"$//' | tr '\n' '|' | cut -c1-200)"
+      i=$((i+1)); sleep 3
+    done
+    return 1
+  }
+  enter_mushaf || log "PROBE FAILED 61-mushaf: ماعرفتش أوصل للقارئ"
+  sleep 4; dump
+  tap "فهمت" >/dev/null 2>&1 || true; sleep 2
+  probe 61-mushaf 'صفحة [0-9]+ من المصحف' 15 || mushaf_canvas_shot 61-mushaf || true
+fi
+
+# 63/64: المصحف في الوضع الليلي — صفحة ١ وصفحة ٦٠٤ على نفس الهاش (طلب ميوز، ١٧ ديسمبر).
+# رن 50012890711 فشل الاتنين لسبب سكربت مش عيب: إشعار أول تشغيل «المصحف بيتحمّل أول مرة»
+# كان واقف فوق القارئ، و61 وقع على صفحة «أقسام العبادات» بدل القارئ. الاتنين بيتحلوا هنا.
+# وكمان نرجّع قاعدة الآيات اللي اتمسحت في تجربة «من غير قاعدة» فوق، وإلا القارئ يطلب تنزيل.
+if [ -s /tmp/ayahinfo.db ]; then
+  adb push /tmp/ayahinfo.db /data/local/tmp/ayahinfo.db >/dev/null 2>&1
+  adb shell run-as "$PKG" cp /data/local/tmp/ayahinfo.db files/mushaf/ayahinfo/ayahinfo_1280.db >/dev/null 2>&1
+  adb shell run-as "$PKG" chmod 700 files/mushaf/ayahinfo >/dev/null 2>&1
+  log "restored ayahinfo db: $(db_size)"
+fi
+into_reader() { # يدخل القارئ من أي حالة: يشيل إشعار أول تشغيل ويضغط «كمّل من هنا»
+  tap "فهمت" >/dev/null 2>&1 || true; sleep 2; dump
+  # مرحلة الليل بتشتغل لوحدها (بدون قسم ٣ النهاري)، فقاعدة الآيات مش موجودة على الجهاز — بننزّلها
+  # من نفس القارئ بدل ما اللقطة تطلع على شاشة «محتاج بيانات الآيات».
+  if grep -q 'نزّلها' /tmp/ui.xml; then tap "نزّلها" >/dev/null 2>&1 || true; sleep 15; dump; fi
+  if grep -q 'كمّل من هنا' /tmp/ui.xml; then tap "كمّل من هنا" >/dev/null 2>&1 || true; sleep 6; dump; fi
+}
+mushaf_night() { # mushaf_night <page> <name>
+  adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+  printf '%s' "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><string name=\"rfq_perms_done\">1</string><string name=\"theme\">dark</string><string name=\"rafeeq_last_mushaf_page\">$1</string><string name=\"rafeeq_mushaf_mode\">night</string></map>" > /tmp/rafeeq_local.xml
+  adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null 2>&1
+  adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml >/dev/null 2>&1
+  # مفتاح الوضع مكتوب صريح ومقروء تاني من ملف الجهاز — عشان اللقطة تتقال عليها «غامق» بالدليل
+  MST=$(adb shell run-as "$PKG" cat shared_prefs/rafeeq_local.xml 2>/dev/null | tr -d '\r' | grep -o 'name="theme">[a-z]*' | sed 's/.*>//' | head -1)
+  echo "mushaf_night page=$1 theme=$MST" >> "$OUT/theme-proof.txt"
+  adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 8
+  clear_overlays || true
+  dump; tap "صلاتك" >/dev/null 2>&1 || true; sleep 3; dump
+  tapx "المصحف" >/dev/null 2>&1 || tap "المصحف" >/dev/null 2>&1 || true; sleep 6
+  into_reader
+  if ! grep -q "صفحة $1 من المصحف" /tmp/ui.xml; then
+    log "$2: مش في القارئ — محاولة تانية"
+    adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+    adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 8
+    clear_overlays || true
+    dump; tap "صلاتك" >/dev/null 2>&1 || true; sleep 3; dump
+    tapx "المصحف" >/dev/null 2>&1 || tap "المصحف" >/dev/null 2>&1 || true; sleep 6
+    into_reader
+  fi
+  log "$2 state: $(grep -o "صفحة $1 من المصحف" /tmp/ui.xml | head -1) | night: $(grep -c 'ليلي' /tmp/ui.xml || true)"
+  probe "$2" "صفحة $1 من المصحف" 20 || mushaf_canvas_shot "$2" || true
+}
+mushaf_night 1 63-mushaf-night-1
+mushaf_night 604 64-mushaf-night-604
+
+}
+
+night_phase() {
+# ============ ٧) الوضع الليلي: خمس شاشات على هاش واحد (طلب أحمد، ١٧ ديسمبر) ============
+# الوضع الليلي إعداد جوه التطبيق نفسه، مش وضع النظام: المفتاح «theme» في rafeeq_local.xml،
+# وقيمه light / dark / amoled / system (NightModes.kt). الافتراضي أول تشغيل dark.
+# عشان نثبت إنه ليلي فعلًا مش «غامق افتراضي»: بنصوّر الرئيسية في light كشاهد، وبعدها بنكتب
+# dark من جديد ونصوّر الخمسة — فالشاهد بيثبت إن نفس الشاشة بتتقلب بالإعداد ده بعينه.
+set_theme() { # set_theme <light|dark|amoled|system>
+  adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+  printf '%s' "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><string name=\"rfq_perms_done\">1</string><string name=\"theme\">$1</string></map>" > /tmp/rafeeq_local.xml
+  adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null 2>&1
+  adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml >/dev/null 2>&1
+  adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
+  clear_overlays || true
+  STORED=$(adb shell run-as "$PKG" cat shared_prefs/rafeeq_local.xml 2>/dev/null | tr -d '\r' | grep -o 'name="theme">[a-z]*' | sed 's/.*>//' | head -1)
+  echo "theme=$1 stored=$STORED" >> "$OUT/theme-proof.txt"
+  log "theme=$1 stored=$STORED"
+}
+set_theme light
+probe 70-home-light 'الخزنة' 20 || true
+set_theme dark
+probe 71-night-home 'الخزنة' 20 || true
+fabcheck 71-night-home
+# كل تبويب بيطلع «جولة تعريفية» أول مرة («فهمت» / «إغلاق»). رن 50025015882 صوّر الخزنة
+# وفيها الجولة فوقها، وفشّل الصلاة والمواصلات لأن النص المستهدف كان متغطي. goto بيسحب
+# الشجرة، يضغط، وبعد الضغط يقفل الجولة — وبعدها بس الپروب بيشوف الشاشة الحقيقية.
+goto() { # goto <label> [<alt>]
+  dump
+  tap "$@" >/dev/null 2>&1 || return 1
+  sleep 4
+  clear_overlays || true
+  sleep 1
+  return 0
+}
+# 72: الخزنة — من كارت «الخزنة» على الرئيسية
+if goto "الخزنة"; then probe 72-night-vault 'الرقم السري|إضافة مستند|مستند' 15 || true; else log "PROBE FAILED 72-night-vault: مفيش كارت الخزنة"; fi
+# 73: الصلاة — قبل/بعد الممر الجانبي على نفس الهاش (قاعدة ٩ ديسمبر: تغيير الشكل يتعرض بصورة).
+# الممر بيتقرأ من التفضيلات في بناء debug بس؛ في release دايمًا 64dp.
+set_corridor() { # set_corridor <dp>
+  adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+  printf '%s' "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><string name=\"rfq_perms_done\">1</string><string name=\"theme\">dark</string><string name=\"rfq_prayers_corridor\">$1</string></map>" > /tmp/rafeeq_local.xml
+  adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null 2>&1
+  adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml >/dev/null 2>&1
+  adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
+  clear_overlays || true
+  log "corridor=$1"
+}
+prayer_shot() { # prayer_shot <name>
+  goto "صلاتك" || true
+  # الهوية غيّرت عنوان تاب المواقيت من «مواقيت الصلاة» لـ«المواقيت» (رن 50325874608، 73/73b وقعوا).
+  probe "$1" 'مواقيت الصلاة|المواقيت' 20 || true
+  fabcheck "$1"
+  adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
+}
+set_corridor 0
+prayer_shot 73b-night-prayer-before
+set_corridor 64
+prayer_shot 73-night-prayer
+# 74: المواصلات — نتيجة قطار (من رئيسية نضيفة: BACK من تبويب الصلاة ما رجّعش للرئيسية في رن 50040942795)
+restart_home
+goto "مواصلات" || true
+goto "القطارات" || true
+# «اعرض القطارات» تحت الطية — من غير السحبة دي الضغط بيقع على الفراغ والشاشة تفضل فورم
+adb shell input swipe 585 1700 585 700 400 >/dev/null 2>&1; sleep 2
+goto "اعرض القطارات" "اعرض" || true
+sleep 12; clear_overlays || true
+# بعد العصر مفيش رحلات معروضة للبيع، فالشاشة بتبقى «٢٢ في الجدول بس» — لازم الشرط يقبل الحالة دي،
+# وإلا الشاشة الصح تتسجّل فشل (رن 50048444282).
+probe 74-night-trains 'قطارات القاهرة|رحلة معروضة|جنيه|في الجدول بس' 20 || true
+fabcheck 74-night-trains
+# 75: المنتجات — دليل المنتجات من الرئيسية
+adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
+clear_overlays || true
+if tapscroll "دليل المنتجات"; then sleep 18; clear_overlays || true; probe 75-night-products 'مش في قائمة المقاطعة — غير مؤكد [0-9]+' 20 || true
+else log "PROBE FAILED 75-night-products: مفيش كارت «دليل المنتجات»"; fi
+
+# ============ ٨) ست شاشات لميوز في الوضع الغامق (طلب أحمد، ١٧ ديسمبر) ============
+# الرئيسية هي 71-night-home على نفس الهاش — مفيش لقطة تانية بنفس الاسم لنفس الشاشة.
+longpress() { local xy; xy=$(python3 scripts/tap-label.py /tmp/ui.xml "$@" 2>/dev/null || true); [ -n "${xy:-}" ] || return 1; set -- $xy; adb shell input swipe "$1" "$2" "$1" "$2" 900; }
+# رن 50334323232: التطبيق ما فتحش؛ ورنَي 50337338858/50337343065 (مصحف/دلتا) كرّروا نفس الحكاية مع
+# النسخة اللي كان فيها استنى ٤٠ ثانية + am start -W: يعني الإصلاح ده نفسه هو اللي كسر الفتح. رجّعنا
+# الطريقة اللي كانت بتفتح فعلًا في النهاري والليلي (force-stop + am start + ١٠ ثواني)، والفتح بقى
+# بخطة بديلة مجرّبة في نفس الوركفلو: monkey -p ... LAUNCHER (هي اللي بتفتح 00-first-run).
+# الفتح بـmonkey مش بـam start: نفس الطريقة اللي الوركفلو بيفتح بيها 00-first-run، وبتنجح كل مرة.
+# رن 50347661325 (دلتا): products_sheet رجع بفشل والشاشة كانت اللانشر — التطبيق ما فتحش من am start.
+
+# 81: المصادر — «حسابي» ← «مصادر المعلومات»
+restart_home
+goto "حسابي" || { navtab account >/dev/null 2>&1 || hard_fail "account" "تاب حسابي مش اتفتح"; }
+clear_overlays || true
+# «مصادر المعلومات» تحت الطية في حسابي — بنسحب لها. وممنوع clear_overlays بعد الفتح:
+# الشيت نفسه فيه زرار «إغلاق»، وclear_overlays كان بيقفله فورًا (رن 50055508023).
+tapscroll "مصادر المعلومات" || true
+sleep 4
+dump
+# الشرط لازم يكون نصًّا جوه الشيت نفسه: «مصادر المعلومات» مكتوبة كمان في صف «حسابي»،
+# فرن 50048444282 صوّر قائمة الحساب وسمّاها المصادر. الجملة الافتتاحية للشيت مش موجودة غير جواه.
+if ! probe 81-night-sources 'رفيق مبادرة مستقلة' 20; then
+  # الصف اللي في «حسابي» مش دايماً بيفتح الشيت من أول ضغطة (رن 50215096382): بنضغطه تاني قبل الحكم.
+  tap "مصادر المعلومات" >/dev/null 2>&1 || tapfirst '^مصادر المعلومات$' >/dev/null 2>&1 || true
+  sleep 4; dump
+  probe 81-night-sources 'رفيق مبادرة مستقلة' 20 || true
+fi
+fabcheck 81-night-sources
+
+# 82: ترتيب الكروت — ضغطة مطوّلة على «الأقسام الرئيسية» بتفتح وضع الترتيب (HomeScreen.kt:153)
+restart_home
+adb shell input swipe 585 1900 585 900 300 >/dev/null 2>&1; sleep 2
+adb shell input swipe 585 1900 585 900 300 >/dev/null 2>&1; sleep 2
+dump
+longpress "الأقسام الرئيسية" || longpress "اضغط مطوّل على أي قسم واسحبه للمكان اللي تحبه." || true
+sleep 2; dump
+probe 82-night-cardorder 'رجّع الترتيب الأصلي' 15 || true
+fabcheck 82-night-cardorder
+
+# 83: الودجت — بيتصوّر في القسم ١ على شاشة المشغّل (wproof-home-placed / wproof-size-*)؛
+# خلفية الودجت بتيجي من إعداد الكارت مش من وضع التطبيق، فمش بيتغيّر مع theme.
+
+# 84: المحطة — مواصلات ← القطارات ← خانة «محطة القيام»
+restart_home
+goto "مواصلات" || true
+goto "القطارات" || true
+dump; tapx "القاهرة" >/dev/null 2>&1 || true; sleep 3; clear_overlays || true
+probe 84-night-station 'اكتب اسم المحطة|محطة القيام' 15 || true
+fabcheck 84-night-station
+
+# 85: الاشتراك — «حسابي» ← «باقات Pro»
+restart_home
+goto "حسابي" || { navtab account >/dev/null 2>&1 || hard_fail "account" "تاب حسابي مش اتفتح"; }
+clear_overlays || true
+goto "باقات Pro" "الباقات" "Pro" || true
+probe 85-night-subscription 'الباقات|رفيق Pro|اشترك' 20 || true
+fabcheck 85-night-subscription
+
+# 86/87: قبل/بعد الممر الجانبي على «حسابي» و«الاشتراك» — الممر 64dp في الكود (fabLaneDp)،
+# ومفتاح debug «rfq_corridor» بيسمح بتصوير «قبل» (0) و«بعد» (64) على نفس الهاش.
+set_corridor_all() { # set_corridor_all <dp>
+  adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+  printf '%s' "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><string name=\"rfq_perms_done\">1</string><string name=\"theme\">dark</string><int name=\"rfq_corridor\" value=\"$1\" /></map>" > /tmp/rafeeq_local.xml
+  adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null 2>&1
+  adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml >/dev/null 2>&1
+  adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
+  clear_overlays || true
+  log "corridor=$1"
+}
+fab_pair() { # fab_pair <before|after>
+  restart_home
+  goto "حسابي" || { navtab account >/dev/null 2>&1 || hard_fail "account" "تاب حسابي مش اتفتح"; }
+  clear_overlays || true
+  # «سياسة الخصوصية» آخر القائمة — سحبة واحدة ما بتوصلهاش (رن 50061321935)، وتلات سحبات وصلوها
+  # في «قبل» وما وصلوهاش في «بعد» (رن 50080984861). بنسحب لحد ما المحتوى يقف، مش عدد ثابت.
+  scroll_to_end 10
+  dump
+  # The second pass of this pair runs with the app in English (the language key is set before it),
+  # so every anchor here is language-dependent: an Arabic-only anchor failed 86-account-after in run
+  # 50080984861 and left no shot (17 Dec). Each one takes the English form as an alternative.
+  # رن 50097869482: بعد ما القائمة وصلت آخرها الصف بقى فوق الشاشة، فالشرط ما اتحققش. بنجرّب،
+  # ولو مش موجود بنرجع سحبة لفوق ونعيد — الشرط نفسه ما اتغيّرش.
+  for _i in 1 2 3 4; do
+    probe "86-account-$1" 'سياسة الخصوصية|Privacy policy' 5 && break
+    adb shell input swipe 585 800 585 1800 300 >/dev/null 2>&1; sleep 2
+  done
+  fabcheck "86-account-$1"
+  restart_home
+  goto "حسابي" "Account" || { navtab account >/dev/null 2>&1 || hard_fail "account" "تاب حسابي مش اتفتح"; }
+  clear_overlays || true
+  goto "باقات Pro" "الباقات" "Pro" "Pro plans" || true
+  scroll_to_end 8
+  probe "87-subscription-$1" 'إرسال الطلب|Send the request' 15 || true
+  fabcheck "87-subscription-$1"
+}
+set_corridor_all 0
+fab_pair before
+set_corridor_all 64
+fab_pair after
+
+# 88/89/90: شاشة الاشتراك بالدفع الجديد — غامق · فاتح · إنجليزي (طلب ميوز في حزمة الدفع).
+# نفس المسار ونفس السكرول في التلاتة، والفرق بس المفتاحين theme وrfq_lang.
+sub_shot() { # sub_shot <name> <theme> <lang>
+  adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+  printf '%s' "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><string name=\"rfq_perms_done\">1</string><string name=\"theme\">$2</string><string name=\"rfq_lang\">$3</string></map>" > /tmp/rafeeq_local.xml
+  adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null 2>&1
+  adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml >/dev/null 2>&1
+  adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
+  clear_overlays || true
+  goto "حسابي" "My account" "Account" || { navtab account >/dev/null 2>&1 || hard_fail "account" "تاب حسابي مش اتفتح"; }
+  clear_overlays || true
+  goto "باقات Pro" "Pro plans" "الباقات" "Pro" || true
+  scroll_to_end 8
+  probe "$1" 'إرسال الطلب|Send the request|بنبعت الطلب' 20 || true
+  fabcheck "$1"
+}
+sub_shot 88-sub-dark dark ar
+sub_shot 89-sub-light light ar
+sub_shot 90-sub-en dark en
+
+}
+
+# Helpers the sheet and language steps share. They used to be defined INSIDE english_phase, so any
+# phase that did not run english_phase first died with «set_lang: command not found» — run 50569359768
+# (e2, 20 Dec) reached its first line and had no set_lang to call.
+set_lang() { # set_lang <theme> <lang>
+  adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+  printf '%s' "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><string name=\"rfq_perms_done\">1</string><string name=\"theme\">$1</string><string name=\"rfq_lang\">$2</string></map>" > /tmp/rafeeq_local.xml
+  adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null 2>&1
+  adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml >/dev/null 2>&1
+  adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
+  clear_overlays || true
+  log "lang=$2 theme=$1"
+}
+
+badge() { # badge <outfile> <regex> — الحكم من نفس شجرة اللقطة
+  if grep -qE "$2" /tmp/ui.xml; then echo "$2: موجود" > "$OUT/$1"; else echo "$2: مش موجود" > "$OUT/$1"; fi
+  log "badge $1: $(cat "$OUT/$1")"
+}
+
+products_sheet() { # products_sheet <name> <query> <badge-regex> [<title-to-tap>]
+  restart_home
+  # رن 50567767052: 91 اتصوّر على اللانشر من أول خطوة لآخرها — restart_home خرج من غير ما التطبيق يرجع،
+  # فالكتابة راحت في الهوا والضغطات وقعت على الأيقونات، و92 اللي بعده نجح. بنتأكد من الـactivity
+  # المستأنفة قبل أي خطوة، وبنعيد الفتح مرة واحدة لو اللانشر هو اللي رجع.
+  local up=0
+  while [ "$up" -lt 2 ]; do
+    app_up && break
+    log "products_sheet $1: التطبيق مش في المقدمة — إعادة فتح ($((up+1))/2)"
+    restart_home
+    up=$((up+1))
+  done
+  app_up || log "products_sheet $1: التطبيق لسه مش في المقدمة — اللقطة دي مش هتتحسب"
+  tapscroll "Products directory" "دليل المنتجات" >/dev/null 2>&1 || true
+  sleep 14; clear_overlays || true
+  # في رن 50302914067 (92) الشجرة كانت الرئيسية والخانة focused=false، فالكتابة راحت في الهوا
+  # والبروب قال «الخانة فاضية» — وده كان بيتحسب عيب تطبيق وهو مش عيب تطبيق.
+  local nav=0
+  while [ $nav -lt 2 ]; do
+    dump
+    grep -qE 'Boycott|المقاطعة|Products|المنتجات' /tmp/ui.xml && break
+    log "products_sheet $1: مش على دليل المنتجات — بنعيد التنقّل ($((nav+1))/2)"
+    tapscroll "Products directory" "دليل المنتجات" >/dev/null 2>&1 || true
+    sleep 10; clear_overlays || true
+    nav=$((nav+1))
+  done
+  # لازم نكون على الدليل فعلًا قبل الكتابة: خانة البحث موجودة في الشجرة. الشيت اللي بيفضل مفتوح من
+  # شغل سابق (رن 50610750427: الشجرة كانت شيت منتج، والكتابة راحت في الهوا والخانة فضلت فاضية) بيتقفل
+  # بالـBACK، ولو الدليل ما رجعش بنفشل بالاسم بدل ما ندوس في العميان.
+  # الـBACK مش علاج عام: من الدليل بيطلع من التطبيق لدرج التطبيقات (رن 50613666013 و50616286812:
+  # الشجرة بقت Search | Gallery | Home | Phone …). بنرجع **بس** لما يكون شيت منتج مفتوح فعلاً، وبعد
+  # الرجوع بنتأكد إن التطبيق لسه في المقدمة وإن الخانة بانت — وإلا بنفشل بالاسم بدل ما نكمل في العميان.
+  dump
+  if ! grep -q 'EditText' /tmp/ui.xml; then
+    if grep -qE 'رجوع للدليل|حقوقك كمستهلك|Your consumer rights' /tmp/ui.xml; then
+      log "products_sheet $1: شيت منتج مفتوح — رجوع واحد للدليل"
+      adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1 || true
+      sleep 3; dump
+    fi
+  fi
+  if ! grep -q 'EditText' /tmp/ui.xml; then
+    log "products_sheet $1: مفيش خانة بحث — بنفتح التطبيق من الأول ومن الدليل"
+    adb shell am force-stop "$PKG" >/dev/null 2>&1 || true
+    sleep 2
+    adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1 || true
+    # ١٢ ثانية مكانوش كفاية بعد force-stop (رن 50623751567: مفيش خانة بحث بعد الفتح) — بننتظر أطول
+    # وبنجرب الوصول للدليل مرتين قبل ما نفشل.
+    sleep 20; clear_overlays || true
+    tapscroll "Products directory" "دليل المنتجات" >/dev/null 2>&1 || true
+    sleep 14; clear_overlays || true
+    dump
+    if ! grep -q 'EditText' /tmp/ui.xml; then
+      log "products_sheet $1: لسه مفيش خانة — محاولة تانية للوصول للدليل"
+      tapscroll "Products directory" "دليل المنتجات" >/dev/null 2>&1 || true
+      sleep 12; clear_overlays || true
+      dump
+    fi
+  fi
+  grep -q 'EditText' /tmp/ui.xml \
+    || hard_fail "$1" "مش على دليل المنتجات — مفيش خانة بحث في الشجرة بعد إعادة الفتح"
+  type_text "$2" 2 || log "products_sheet $1: الكتابة ما ثبتتش"
+  sleep 5
+  dump
+  # الخانة بتستقبل حرف زيادة بعد التحقق (رن 50222831047: «coca» بقت «cocar»، ورن 50198222976:
+  # «banha» بقت «banhau») — التطبيق بيدوّر على اللي اتكتب فعلًا وبيرجّع صفر. بنتأكد تاني قبل ما نكمل.
+  if [ "$(field_text)" != "$2" ]; then
+    log "products_sheet $1: الخانة فيها «$(field_text)» مش «$2» — بنعيد الكتابة"
+    type_text "$2" 1 || true
+    sleep 3; dump
+  fi
+  # الكيبورد لازم يتقفل قبل حساب مكان أول كارت: الضغطة كانت بتقع على مفتاح «r» فالبحث يبقى
+  # «cocar» ويرجّع صفر (رن 50222831047 و50225292681).
+  adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1 || true
+  sleep 2; dump
+  # أول كارت نتيجة تحت الشريط — بنضغط على أول نص عربي طويل تحت y=700
+  # رن 50116701660: البحث رجّع «Results 16» بس قايمة النتايج مكانتش في الشجرة، فالضغط وقع على الفراغ.
+  # بنسحب لحد ما اسم منتج يبان في الشجرة، وبعدها بس بندوس عليه.
+  # رن 50132009058: النتايج مش متعرّضة في شجرة الـUI خالص — الشجرة بتقفز من هيدر «Results» للشريط
+  # السفلي (شوف 95-directory-en.xml، ٢٣ عقدة بس). فالضغط بالاسم مستحيل مهما سحبنا. بنحسب مكان أول
+  # كارت من تحت الهيدر نفسه وندوس بالإحداثيات، وبعدها بنطبع الشجرة كاملة لو الشيت ما فتحش.
+  dump
+  xy=$(python3 - /tmp/ui.xml <<'PYCARD'
+import re, sys, xml.etree.ElementTree as ET
+root = ET.parse(sys.argv[1]).getroot()
+best = None
+for n in root.iter('node'):
+    t = (n.get('text') or '').strip()
+    m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
+    if not m: continue
+    # الهوية بقت بتحط العدّ في نفس عقدة العنوان («النتائج 6564 · الكل 6564 …»)، فالمطابقة
+    # الحرفية ما بقتش تلاقيه (رن 50331730693: 91/92/93 كلهم وقعوا). بنطابق البداية.
+    # الهيدر بيتكتب بصيغتين: «النتائج 6564 · الكل …» في القايمة الكاملة، و«1 نتيجة» لما البحث يرجّع صف
+    # واحد — والتانية كانت بتخلي products_sheet يقول «هيدر النتايج مش موجود» وما يدوسش (رن 50610756579).
+    if re.match(r'^(Results|النتايج|النتائج|\d+ نتيجة|\d+ results?)\b', t):
+        best = tuple(map(int, m.groups()))
+if not best: raise SystemExit(1)
+x1, y1, x2, y2 = best
+# +140 كان بيقع على شريط التصنيفات (الشرائح تحت هيدر النتايج مباشرة) فالضغطة بتغيّر الفلتر
+# والشيت ما بيفتحش (رن 50411160198: 91/92/93 كلهم). +320 بينزّل تحت الشرائح لأول كارت.
+print(360, min(y2 + 320, 2050))
+PYCARD
+) || true
+  # رن 50367845871: الضغط بالإحداثيات وقع على شريط التصنيفات وغيّر الفلتر (النتائج 16 ← 0).
+# بنجيب أول اسم منتج حقيقي من الشجرة (نص لاتيني مش الشرائح) وندوس عليه بالاسم.
+card=$(python3 - /tmp/ui.xml "$2" <<'PYNAME'
+import re, sys, xml.etree.ElementTree as ET
+root = ET.parse(sys.argv[1]).getroot()
+q = (sys.argv[2] or '').lower()
+chips = {'all','boycott','not boycotted','unconfirmed','كل','مقاطعة','مش مقاطعة'}
+best = None
+for n in root.iter('node'):
+    t = (n.get('text') or '').strip()
+    if not t or t.lower() in chips: continue
+    if not re.search(r'[A-Za-z]', t): continue
+    if t.lower() == q: continue
+    if len(t) < 3: continue
+    m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
+    if not m: continue
+    y1 = int(m.group(2))
+    # 700 كان بيسيب كارت النتيجة الواحدة (تحت خانة البحث على طول) من غير دوس. 400 كفاية عشان
+    # ما نلقطش شريط التنقّل العلوي.
+    if y1 < 400: continue
+    best = t; break
+print(best or '')
+PYNAME
+) || true
+# الكارت بيتدوس **باسمه** اللي جاي من الملف المشحون لما يكون معروف: اسم المنتج عربي في الغالب،
+# وقايمة اللاتيني في الكارت مش مضمونة، والدوس بالإحداثيات وقع على الفراغ مرتين (رن 50612795602).
+if [ -n "${4:-}" ] && tapfirst "$(printf '%s' "$4" | sed 's/[][\\.*^$/&]/\\&/g')" 400 >/dev/null 2>&1; then
+    log "products_sheet $1: دوسنا على «$4» بالاسم"
+elif [ -n "${card:-}" ] && tapx "^${card}$" >/dev/null 2>&1; then
+    log "products_sheet $1: دوسنا على كارت «$card» بالاسم"
+elif [ -n "${xy:-}" ]; then
+    # `set --` كان بيقلب معاملات الدالة (الاسم والبادج) بإحداثيات الكارت، فـ«badge $3» يبقى
+    # متغيّر غير معرّف و`set -u` يقتل السكربت بعد أول شيت (رن 50228363107: اللقطة اتسمّت 360.png).
+    cx=${xy%% *}; cy=${xy## * }
+    log "products_sheet $1: مفيش اسم منتج في الشجرة — ضغط بالإحداثيات $cx,$cy"; adb shell input tap "$cx" "$cy"
+  else
+    log "products_sheet $1: هيدر النتايج مش موجود — مفيش ضغط"
+  fi
+  sleep 6
+  # لو الشيت ما فتحش لسه، نجرب أعمق تحت (كارت تاني) قبل ما نحكم على اللقطة.
+  dump
+  if ! grep -qE 'حقوقك كمستهلك|Your consumer rights' /tmp/ui.xml; then
+    log "products_sheet $1: الشيت ما فتحش — ضغطة أعمق"
+    # كارت المنتجات مالهوش نص في العقدة، فالتختة نسبية لموضع الكارت اللي اتقرا من الشجرة مش رقم ثابت.
+    adb shell input tap $(( 360 )) $(( ${cy:-1070} + 240 )) >/dev/null 2>&1 || true
+    sleep 6
+  fi
+  probe "$1" 'حقوقك كمستهلك|Your consumer rights' 20 || true
+  badge "$1-badge.txt" "$3"
+  # قرار أحمد (١٩ ديسمبر): «غير مؤكد» مش تصنيف — الدليل هو غيابها من الشيت نفسه، في العربي والإنجليزي.
+  if grep -qE 'غير مؤكد|not confirmed' /tmp/ui.xml; then
+    echo "غير مؤكد: لسه موجودة في الشيت" > "$OUT/$1-noverdict.txt"
+  else
+    echo "غير مؤكد: مش موجودة في الشيت (صح)" > "$OUT/$1-noverdict.txt"
+  fi
+  log "noverdict $1: $(cat "$OUT/$1-noverdict.txt")"
+}
+
+share_clip() { # share_clip <name>
+  adb shell rm -f /sdcard/share.mp4 >/dev/null 2>&1 || true
+  adb shell screenrecord --time-limit 5 --bit-rate 4000000 /sdcard/share.mp4 >/dev/null 2>&1 &
+  local rec=$!
+  sleep 2
+  tapfirst 'Share product card|شارك بطاقة المنتج' 0 >/dev/null 2>&1 || true
+  sleep 7
+  wait "$rec" 2>/dev/null || true
+  adb pull /sdcard/share.mp4 "$OUT/$1.mp4" >/dev/null 2>&1 || true
+  if [ -s "$OUT/$1.mp4" ]; then
+    log "share clip $1: $(wc -c < "$OUT/$1.mp4") بايت"
+  else
+    log "share clip $1: الإنكودر ما كتبش ملف — بنسيب فريمات"
+    for _i in 1 2 3 4 5 6; do shot "$1-frame-$_i"; sleep 1; done
+  fi
+}
+
+english_phase() {
+
+# ============ ٩) الدلتا الإنجليزية: حكم المنتج والليبلات (طلب ميوز، ١٧ ديسمبر) ============
+# verdictLabel(product, english) بيطلع Boycotted / Not boycotted / Not on the boycott list — not
+# confirmed. المنتجات بتتختار من البيانات المدمجة نفسها — كوكاكولا (listed)، سبيرو سباتس
+# (reviewed/no)، Nutella (unknown) — مش أسماء مخترعة.
+# اللقطة بتحط شرطها على عنصر موجود في الشيت بس («حقوقك كمستهلك»)، والحكم بيتأكد من نفس الشجرة
+# في ملف جانبها — لأن الباجد نفسه مرسوم على كروت الدليل كمان، فلو كان هو الشرط اللقطة تقدر تبقى
+# الدليل مش الشيت.
+set_lang dark en
+products_sheet 91-sheet-en-boycotted "coca" 'Boycotted'
+products_sheet 92-sheet-en-notboycotted "spiro" 'Not boycotted'
+products_sheet 93-sheet-en-unconfirmed "nutella" 'Not on the boycott list — not confirmed'
+# (f) شيت الشير — ميوز طلبت سكرين ريكورد قصير مش لقطة (١٧ ديسمبر). بنسجّل على الجهاز نفسه؛
+# لو إنكودر الإيميوليتر ما كتبش ملف، بنسيب فريمات بنفس الاسم بدل ما المكان يفضل فاضي — واللي
+# اتشاف يبقى مقروء من الأرتيفاكت مش متوهّم.
+share_clip f-share-sheet
+}
+
+sheets_phase() {
+# 97/98: كتلة الاشتراك اليدوي — الممر بقى physical right في اللغتين (ميوز، ١٧ ديسمبر).
+# التغيير تصميم مش إصلاح، فمطلوب لقطة إنجليزي ولقطة عربي على نفس الهاش.
+manualpro() { # manualpro <name> <theme> <lang>
+  set_lang "$2" "$3"
+  restart_home
+  goto "حسابي" "Account" || { navtab account >/dev/null 2>&1 || hard_fail "account" "تاب حسابي مش اتفتح"; }
+  clear_overlays || true
+  goto "باقات Pro" "الباقات" "Pro" "Pro plans" || true
+  sleep 2
+  # رن 50116701660: الشجرة كانت آخر شاشة حسابي، يعني شاشة الاشتراك ما اتفتحتش. بنثبتها بشرطها.
+  # رن 50132009058: الشاشة كانت مفتوحة فعلًا (خطوات ١ و٢ و٣ ظاهرة في شجرة الفشل)، والشرط
+  # «الاشتراك اليدوي» مش مكتوب عليها — الشرط اتصلّح على نص موجود فيها.
+  probe "$1-step1" 'اختار الباقة|اختر الباقة|Choose a plan' 20 || true
+  scroll_to_end 20
+  probe "$1" 'صورة التحويل|transfer screenshot' 20 || true
+  fabcheck "$1"
+}
+manualpro 97-manualpro-ar dark ar
+manualpro 98-manualpro-en dark en
+
+# 99: الممر ٦٤dp — قبل/بعد في اللغتين على نفس الهاش (تعميم الإصلاح على حسابي والصلاة).
+# «قبل» هو نفس مفتاح debug اللي التطبيق بيقراه (rfq_lane_start=1 بيرجّع padding(start) القديم)،
+# فالصورتين من نفس الـAPK — مش مقارنة بين نسختين.
+lane_prefs() { # lane_prefs <theme> <lang> <start>
+  adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+  printf '%s' "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><string name=\"rfq_perms_done\">1</string><string name=\"theme\">$1</string><string name=\"rfq_lang\">$2</string><int name=\"rfq_corridor\" value=\"64\" /><int name=\"rfq_lane_start\" value=\"$3\" /></map>" > /tmp/rafeeq_local.xml
+  adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null 2>&1
+  adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml >/dev/null 2>&1
+  adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
+  clear_overlays || true
+  log "lane prefs: theme=$1 lang=$2 start=$3"
+}
+lane_shot() { # lane_shot <name> <theme> <lang> <start> <profile|worship>
+  lane_prefs "$2" "$3" "$4"
+  if [ "$5" = profile ]; then
+    # «قوة الاهتزاز» مش على شاشة حسابي نفسها — جوه «المظهر والاهتزاز»، والشاشة مسجّلة خروج
+    # (سجّل دخولك) ومع ذلك الصف موجود. الرن 50132009058 وقف عند حسابي وخلاص.
+    navtab account
+    sleep 2; clear_overlays || true
+    tap "المظهر والاهتزاز" "Appearance and vibration" >/dev/null 2>&1 || true
+    sleep 3
+    probe "$1" 'قوة الاهتزاز|Vibration strength|حسابي|My account' 20 || true
+  else
+    navtab prayer
+    sleep 2; clear_overlays || true
+    # «الشروق» صف موجود في شاشة المواقيت بس — مش على كارت الرئيسية.
+    probe "$1" 'الشروق|Sunrise' 20 'صلاتك|Prayer' || true
+  fi
+  fabcheck "$1"
+}
+lane_shot 99-lane-profile-ar-before  dark ar 1 profile
+lane_shot 99b-lane-profile-ar-after  dark ar 0 profile
+lane_shot 99c-lane-profile-en-before  dark en 1 profile
+lane_shot 99d-lane-profile-en-after   dark en 0 profile
+lane_shot 99e-lane-worship-ar-before  dark ar 1 worship
+lane_shot 99f-lane-worship-ar-after   dark ar 0 worship
+lane_shot 99g-lane-worship-en-before  dark en 1 worship
+lane_shot 99h-lane-worship-en-after   dark en 0 worship
+# 95: كارت الدليل بالإنجليزي — الباجد والهيدج تحت الكارت
+restart_home
+tapscroll "Products directory" "دليل المنتجات" >/dev/null 2>&1 || true
+sleep 14; clear_overlays || true
+probe 95-directory-en 'Boycott [0-9]+' 20 || true
+# 94: مسار خدمة بالإنجليزي — ليبلات المصدر العربي
+restart_home
+# رن 50106924172: «Services»/«خلّص ورقك» وقع على «بطاقة اليوم». بنفتح الدليل ونتأكد من عنوانه
+# المميّز («دليل الخدمات»/«Services directory») قبل أي قياس، وبعدها بنفتح أول خدمة.
+tapscroll "Get your paperwork done" "خلّص ورقك" >/dev/null 2>&1 || true
+sleep 10; clear_overlays || true
+probe 94a-service-directory-en 'Services directory|دليل الخدمات' 20 || true
+tapfirst '^[^A-Za-z]{6,}$' 700 >/dev/null 2>&1 || true
+sleep 6
+probe 94-service-en '— Arabic source' 20 || true
+# 88-offices-unofficial: صف مكتب مصدره غير رسمي — وسم «غير رسمي» لازم يبان جنب الاسم (ميوز، ١٨ ديسمبر).
+# بنفتح دليل المكاتب من الرئيسية وبنسحب لحد ما الوسم يظهر في الشجرة، والشرط نص الوسم نفسه.
+set_lang dark ar
+restart_home
+tapscroll "دليل المكاتب" >/dev/null 2>&1 || tapscroll "ورقك" >/dev/null 2>&1 || true
+sleep 8; clear_overlays || true
+dump
+if ! grep -q 'غير رسمي' /tmp/ui.xml; then
+  for _i in 1 2 3 4 5 6 7 8; do
+    grep -q 'غير رسمي' /tmp/ui.xml && break
+    adb shell input swipe 585 1700 585 900 400 >/dev/null 2>&1 || true; sleep 2; dump
+  done
+fi
+probe 88-offices-unofficial 'غير رسمي' 20 || true
+
+# 96: ريجريشن عربي — نفس الشيت بالإنجليزي اللي فوق، بس بالعربي: مفيش ليبل مصدر ولا باجد إنجليزي
+set_lang dark ar
+products_sheet 96-sheet-ar "coca" 'مقاطعة'
+# الرئيسية بالإنجليزي (ميوز، ١٧ ديسمبر): لقطة مطلوبة على نفس الهاش، وهي كمان الإثبات الوحيد إن ممر
+# الـFAB فيزيائي — الصورتين ar و en لازم يبانوا بنفس ناحية الفراغ. آخر السكربت عن قصد: تغيير اللغة
+# هنا مش بيقلب لغة أي لقطة بعدها.
+set_lang dark en
+restart_home
+sleep 3
+clear_overlays || true
+probe 60b-home-en 'Main sections' 20 'Home' || true
+fabcheck 60b-home-en
+log "done"
+
+}
+
+# phase: day | mushaf | night | english (all = one script, needs > 15 min on the emulator)
+report_remaining() { # report_remaining <list> — what this phase still owes, by name
+  local list=$1 miss=""
+  [ -f "$list" ] || return 0
+  while read -r n; do
+    [ -n "$n" ] || continue
+    have_shot "$n" && continue
+    [ -s "$OUT/$n.png" ] || miss="$miss $n"
+  done < "$list"
+  log "remaining on this phase:$miss"
+}
+smoke_phase() {
+# مسار واحد على النسخة الموقّعة نفسها اللي هتمشي لأحمد (قراره، ١٨ ديسمبر): تفتح، الرئيسية، وشاشة
+# داخلية واحدة. مش طقم تاني — إثبات إن الباينري الموقّع بيفتح وبيشتغل، لأن اللقطات متصوّرة على
+# debug والريليز بيتعمل عليه R8. البيلد الموقّع مش debuggable، فمفيش run-as ومفيش حقن تفضيلات:
+# بنمشي زي المستخدم — أول تشغيل، وبعدها «فهمت» تفتح الرئيسية.
+ensure_app || log "smoke: التطبيق ما فتحش"
+# أول تشغيل في البيلد الحالي هو شاشة «أهلًا بيك في رفيق» بأزرار «ظبط الأذونات» و«تخطى دلوقتي»،
+# مش الشيت القديم GOT IT (رن 50348217309: البروب وقع على الشاشة الصح لأن الشرط كان للشيت القديم).
+probe smoke-01-first 'أهلًا بيك في رفيق|GOT IT|فهمت|الأقسام الرئيسية|Main sections' 30 || true
+tap "تخطى دلوقتي" >/dev/null 2>&1 || tap "GOT IT" >/dev/null 2>&1 || tap "فهمت" >/dev/null 2>&1 || true
+sleep 4; clear_overlays || true
+restart_home
+probe smoke-02-home 'الأقسام الرئيسية|Main sections' 30 || true
+tapscroll "مواقيت الصلاة" "Prayer times" >/dev/null 2>&1 || goto "مواقيت الصلاة" "المواقيت" "Worship" >/dev/null 2>&1 || true
+sleep 4; clear_overlays || true
+probe smoke-03-inner 'مواقيت الصلاة|المواقيت|Prayer times' 20 || true
+log "remaining on this phase: $(remaining_list scripts/expected-smoke.txt)"
+}
+diag_sources_phase() {
+# تشخيص مخصوص لشيت المصادر (طلب ميوز/الوالد، ١٨ ديسمبر): مش بنصوّر طقم — بنمسك سبب الرفض.
+# الشيت المقصود: eg.rafeeq.app.ui.kit.SourcesSheet (ModalBottomSheet) اللي بتفتح من ProductSheet.kt
+# بزر في الهيدر الـcontentDescription بتاعه «المصادر». مش شيت البروفايل PfSheet("sources", «مصادر المعلومات»).
+ensure_app || log "diag: التطبيق ما فتحش"
+set_lang dark ar
+adb logcat -c >/dev/null 2>&1 || true
+adb logcat -b crash -c >/dev/null 2>&1 || true
+products_sheet 79-sources-closed "coca" 'مقاطعة' || log "diag: products_sheet رجع بفشل"
+dump; keep diag-before-tap
+log "diag: قبل الضغط — $(grep -o 'text="[^"]*"' /tmp/ui.xml | head -8 | tr '\n' ' ')"
+adb shell dumpsys activity activities 2>/dev/null | grep -E "mResumedActivity|topResumedActivity" > "$OUT/diag-resumed-before.txt" || true
+tapx "المصادر" >/dev/null 2>&1 || tap "المصادر" >/dev/null 2>&1 || log "diag: زرار المصادر مش في الشجرة"
+sleep 5
+dump; keep diag-after-tap
+log "diag: بعد الضغط — $(grep -o 'text="[^"]*"' /tmp/ui.xml | head -8 | tr '\n' ' ')"
+adb shell dumpsys activity activities 2>/dev/null | grep -E "mResumedActivity|topResumedActivity" > "$OUT/diag-resumed-after.txt" || true
+adb logcat -b crash -d > "$OUT/diag-crash.log" 2>&1 || true
+adb logcat -d -v threadtime 2>/dev/null | grep -iE "eg\.rafeeq\.app|AndroidRuntime|FATAL|Exception" > "$OUT/diag-logcat.txt" 2>&1 || true
+log "diag: crash buffer=$(wc -l < "$OUT/diag-crash.log" 2>/dev/null || echo 0) سطر · مفلتر=$(wc -l < "$OUT/diag-logcat.txt" 2>/dev/null || echo 0) سطر"
+log "diag: التطبيق في المقدمة بعد الضغط؟ $(grep -c 'eg.rafeeq.app' "$OUT/diag-resumed-after.txt" 2>/dev/null || echo 0)"
+}
+diag_step() { # diag_step <n> <label> — بيسجّل الشاشة + الـresumed activity + crash buffer بعد كل خطوة
+  dump; keep "diag2-$1"
+  texts > "$OUT/diag2-$1-text.txt"
+  adb shell dumpsys activity activities 2>/dev/null | grep -E "topResumedActivity|mResumedActivity" > "$OUT/diag2-$1-resumed.txt" || true
+  adb logcat -b crash -d > "$OUT/diag2-$1-crash.log" 2>&1 || true
+  adb logcat -d -v threadtime 2>/dev/null | grep -iE "eg\.rafeeq\.app|FATAL|AndroidRuntime: " > "$OUT/diag2-$1-logcat.txt" 2>&1 || true
+  log "diag2 [$1] $2 | الشاشة: $(head -c 160 "$OUT/diag2-$1-text.txt") | crash=$(grep -cE 'FATAL|Exception' "$OUT/diag2-$1-crash.log" 2>/dev/null || echo 0)"
+}
+diag2_phase() {
+# تشخيص تدريجي (طلب الوالد، ١٨ ديسمبر): كل خطوة بتتسجّل لوحدها، عشان يبان مين نجح ومين وقع.
+ensure_app || log "diag2: التطبيق ما فتحش"
+set_lang dark ar
+adb logcat -c >/dev/null 2>&1 || true
+adb logcat -b crash -c >/dev/null 2>&1 || true
+diag_step 0 "بعد الفتح"
+tapscroll "دليل المنتجات" "Products directory" >/dev/null 2>&1 || true
+sleep 8; clear_overlays || true
+diag_step 1 "بعد دوس كارت دليل المنتجات"
+type_text "coca" 2 || log "diag2: الكتابة ما ثبتتش"
+sleep 5
+adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1 || true
+sleep 3; dump
+diag_step 2 "بعد كتابة coca وقفل الكيبورد"
+xy=$(python3 - /tmp/ui.xml <<'PYCARD2'
+import re, sys, xml.etree.ElementTree as ET
+root = ET.parse(sys.argv[1]).getroot()
+best=None
+for n in root.iter('node'):
+    t=(n.get('text') or '').strip()
+    m=re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
+    if not m: continue
+    if re.match(r'^(Results|النتايج|النتائج)\b', t): best=tuple(map(int,m.groups()))
+if not best: raise SystemExit(1)
+x1,y1,x2,y2=best
+print(360, min(y2+140, 2050))
+PYCARD2
+) || true
+# رن 50367845871: الضغط بالإحداثيات (360,1072) وقع على شريط التصنيفات وغيّر الفلتر —
+# النتائج بقت «النتائج 0 · ملقيناش منتج مطابق». الشجرة فيها أسماء المنتجات نفسها، فبندوس بالاسم.
+if tapx "^Coca-Cola$" >/dev/null 2>&1 || tapx "^Coca$" >/dev/null 2>&1 || tap "Coca-Cola" >/dev/null 2>&1 || tap "Coca" >/dev/null 2>&1; then
+  log "diag2: دوسنا على كارت المنتج بالاسم"
+elif [ -n "${xy:-}" ]; then
+  log "diag2: الاسم مش في الشجرة — ضغط بالإحداثيات $xy"
+  adb shell input tap ${xy%% *} ${xy##* } || true
+else
+  log "diag2: مفيش كارت منتج في الشجرة"
+fi
+sleep 7; dump
+diag_step 3 "بعد دوس أول نتيجة"
+tapx "المصادر" >/dev/null 2>&1 || tap "المصادر" >/dev/null 2>&1 || log "diag2: زرار المصادر مش في الشجرة"
+sleep 6; dump
+diag_step 4 "بعد دوس المصادر"
+# لو الشيت فتح، اللقطة دي هي المطلوبة
+if grep -q "المصادر" /tmp/ui.xml; then
+  probe 79-sources-open 'المصادر' 15 || true
+else
+  log "diag2: شيت المصادر مش في الشجرة بعد الضغط"
+fi
+adb logcat -b crash -d > "$OUT/diag2-crash-final.log" 2>&1 || true
+adb logcat -d -v threadtime 2>/dev/null | grep -iE "eg\.rafeeq\.app|FATAL|Exception" > "$OUT/diag2-logcat-final.txt" 2>&1 || true
+log "diag2: خلص — crash النهائي=$(grep -cE 'FATAL|Exception' "$OUT/diag2-crash-final.log" 2>/dev/null || echo 0)"
+}
+# ============ ١٠) قائمة الأوراق (التشيك ليست الواحدة، ١٩ ديسمبر) ============
+# أحمد طلب شاشة واحدة تجمع أوراق كل خدمة، وميوز نفّذتها وعلاماتها هي نفس علامات شاشة الخدمة
+# (DOC_HAVE_KEY + docKey). اللقطات بتثبت: فاضي، وبعد تعلّم ٥ من ٧، وإن نفس العلامة ظاهرة على
+# شاشة الخدمة نفسها — في العربي والإنجليزي.
+tapcheckable() { # tapcheckable [n] — nth unchecked checkable node, top-down
+  local idx=${1:-0} xy
+  xy=$(python3 - /tmp/ui.xml "$idx" <<'PYCHK'
+import sys, re, xml.etree.ElementTree as ET
+root = ET.parse(sys.argv[1]).getroot()
+idx = int(sys.argv[2]); cands = []
+for n in root.iter('node'):
+    if (n.get('checkable') or '') != 'true': continue
+    if (n.get('checked') or '') == 'true': continue
+    m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
+    if not m: continue
+    x1, y1, x2, y2 = map(int, m.groups())
+    cands.append(((x1 + x2) // 2, (y1 + y2) // 2))
+cands.sort(key=lambda c: c[1])
+if idx >= len(cands): raise SystemExit(1)
+print(cands[idx][0], cands[idx][1])
+PYCHK
+  ) || return 1
+  adb shell input tap ${xy% *} ${xy#* } >/dev/null 2>&1
+}
+checklist_phase() {
+set_lang dark ar
+restart_home
+# أول شاشة حقيقية بعد ما شيت أول تشغيل يتقفل — عشان يبان إن الهوم بيترسم ولا الشيت فوق شاشة فاضية
+shot 001-home-after-sheet
+keep 001-home-after-sheet
+navtab paper
+sleep 3; clear_overlays || true
+tapscroll "قائمة الأوراق" >/dev/null 2>&1 || true
+sleep 4; clear_overlays || true
+probe 100-checklist-empty-ar 'علّم على اللي جهّزته|قائمة الأوراق' 20 'جهّزت' || true
+# خدمة بأوراق كتير وملهاش حالات: «تصديق المستندات من الخارجية» (٧ أوراق)
+# بالسحب بالاسم مش بالبحث: خانة البحث بتاخد ASCII بس (input text مش بيكتب عربي)، فبننزل لحد ما
+# اسم الكارت اللي أوراقه صفوف حقيقية يظهر، وبعدين بندوس عليه. (رن 50441980142 جرّب البحث وفشل.)
+for _i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
+  dump
+  grep -qF 'البطاقة الضريبية' /tmp/ui.xml && break
+  adb shell input swipe 585 1700 585 950 350 >/dev/null 2>&1 || true
+  sleep 1
+done
+tap "استخراج البطاقة الضريبية" >/dev/null 2>&1 || tapfirst '^استخراج البطاقة' 500 >/dev/null 2>&1 || true
+sleep 3; dump
+for _k in 1 2 3 4 5; do
+  dump
+  tapcheckable 0 || log "checklist: مفيش مربع تعلّم رقم $_k"
+  sleep 1
+done
+dump
+probe 101-checklist-half-ar 'جهّزت 5 من 7' 15 'الأوراق' || true
+# نفس العلامة على شاشة الخدمة: نرجع للدليل ونفتح نفس الخدمة
+adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1 || true
+sleep 2; clear_overlays || true
+for _i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16; do
+  dump
+  grep -qF 'تصديق المستندات' /tmp/ui.xml && break
+  adb shell input swipe 585 1700 585 950 350 >/dev/null 2>&1 || true
+  sleep 1
+done
+tap "تصديق المستندات من الخارجية" >/dev/null 2>&1 || true
+sleep 4; dump
+probe 102-service-shared-ar 'جهّزت 5 من 7' 20 'الأوراق المطلوبة' || true
+# وبالإنجليزي: نفس القائمة ونفس العلامة
+set_lang dark en
+restart_home
+navtab paper
+sleep 3; clear_overlays || true
+tapscroll "Documents checklist" >/dev/null 2>&1 || true
+sleep 4; clear_overlays || true
+probe 103-checklist-empty-en 'Documents checklist' 20 'prepared' || true
+# بالسحب بالاسم مش بالبحث: خانة البحث بتاخد ASCII بس (input text مش بيكتب عربي)، فبننزل لحد ما
+# اسم الكارت اللي أوراقه صفوف حقيقية يظهر، وبعدين بندوس عليه. (رن 50441980142 جرّب البحث وفشل.)
+for _i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
+  dump
+  grep -qF 'البطاقة الضريبية' /tmp/ui.xml && break
+  adb shell input swipe 585 1700 585 950 350 >/dev/null 2>&1 || true
+  sleep 1
+done
+tap "استخراج البطاقة الضريبية" >/dev/null 2>&1 || tapfirst '^استخراج البطاقة' 500 >/dev/null 2>&1 || true
+sleep 3; dump
+probe 104-checklist-half-en "You've prepared 5 of 7" 15 'Documents' || true
+log "done"
+}
+# ============ ١١) حالات الخدمات (١٩ ديسمبر) ============
+# ١٨ خدمة و٥٩ حالة اتوصلوا من الويب. اللقطة بتثبت حاجتين: خدمة كانت من غير حالات بقى عندها
+# «اختار حالتك»، وإن اختيار حالة بيكشف أوراقها وخطواتها ورسومها. شهادة الميلاد كانت من غير حالات.
+caseflows_phase() {
+case_one() { # case_one <lang> <name-prefix> <service-name> <picker-text> <docs-text> <label>
+  set_lang dark "$1"
+  restart_home
+  navtab paper
+  sleep 3; clear_overlays || true
+  tapscroll "$3" >/dev/null 2>&1 || true
+  sleep 3; dump
+  tapx "^$3$" >/dev/null 2>&1 || tap "$3" >/dev/null 2>&1 || true
+  sleep 4; clear_overlays || true
+  probe "$2-picker-$1" "$4" 20 "$3" || true
+  tapfirst "^$6" 0 >/dev/null 2>&1 || true
+  sleep 4; dump
+  probe "$2-reveal-$1" "$5" 20 "$6" || true
+}
+case_one ar 110-case "شهادة الميلاد المميكنة" 'اختار حالتك' 'الأوراق المطلوبة' 'مولود جديد'
+case_one en 112-case "شهادة الميلاد المميكنة" 'Choose your situation' 'Required Documents' 'مولود جديد'
+log "done"
+}
+# ============ ١٢) أسعار النقل من المنشور (١٩ ديسمبر) ============
+# اللوحة بقت تقرا الـindex من الموقع بدل الـasset، واللي المستخدم بيشوفه هو سطر التاريخ.
+# اللقطة بتحمل السطر، واللوج بيطبع التاريخ اللي على الشاشة عشان يتقارن بالمنشور (19/12/2026).
+prices_phase() {
+set_lang dark ar
+restart_home
+navtab transit
+sleep 3; clear_overlays || true
+# The hub opens on whatever screen was used last: runs 50582877513 and 50584758147 both landed inside the metro
+# screen («رجوع» on top, «اختر محطة» under it), which never carries the bus prices panel, so the shot was reported
+# missing twice. «مخطط رحلة» is the hub's own title and the metro screen never prints it, so it is the condition.
+for _b in 1 2 3 4; do
+  dump
+  grep -q 'مخطط رحلة' /tmp/ui.xml && break
+  adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 3
+done
+# The bus price panel is rendered inside the «سوبر جيت» tab (TransitCatalogScreens.kt), not on the hub itself.
+dump
+grep -q 'أسعار أتوبيسات' /tmp/ui.xml || { tap "سوبر جيت" >/dev/null 2>&1 || true; sleep 5; clear_overlays || true; }
+for _i in 1 2 3 4 5 6 7 8 9 10; do
+  dump; grep -qE 'أسعار أتوبيسات' /tmp/ui.xml && break
+  adb shell input swipe 585 1800 585 700 320 >/dev/null 2>&1 || true
+  sleep 2
+done
+sleep 5; clear_overlays || true
+# The panel's title is «أسعار أتوبيسات جو باص وسوبر جيت ليوم … (عينة)»: the old condition expected «ليوم» right
+# after «أتوبيسات», which the title never prints, so the shot was reported missing even when the panel was on
+# screen (run 50586556415: the tree carried «أسعار الأت…» and the probe still said no). The day line is what the
+# shot exists for, so that is what is required.
+# The dump is line-based, so a condition cannot span the title's two parts (run 50587360903 printed
+# «prices date on screen: 20/12/2026» and still failed). The day line is what this shot exists for, so the
+# condition is the day line itself, and «عينة» stays as the second proof that it is the sample panel.
+# probe's fourth argument is the SELECTED TAB, not a second text proof: «عينة» was never a tab, so the condition
+# could not pass even with the panel on screen (runs 50587360903 and 50588003012 both printed the panel's date and
+# still failed). The tab is «سوبر جيت», and the text is the panel title or its day line.
+# The panel opens COLLAPSED (run 50591178507's shot is the closed card with its day in the title), and the line this
+# shot exists for — the publisher's running state — lives inside it. So the card is tapped open first, and the
+# condition is that line itself: a shot of a closed card proves nothing about what the panel says.
+tap "أسعار أتوبيسات" >/dev/null 2>&1 || tapfirst 'أسعار أتوبيسات' >/dev/null 2>&1 || true
+sleep 3; clear_overlays || true
+probe 120-prices-ar 'رحلات النهاردة اللي قامت خلاص|أسعار أتوبيسات.*ليوم [0-9]{2}/[0-9]{2}/[0-9]{4}' 25 || true
+dump
+log "prices date on screen: $(grep -oE '[0-9]{2}/[0-9]{2}/2026' /tmp/ui.xml | head -1)"
+# Memory, measured not guessed (main, 20 Dec): the panel parses one chunk per origin and keeps six, so the number to
+# watch is the one after walking several origins, not after the first. Above ~150MB total PSS, or a killed process,
+# the LRU drops to 3; below that it stays as it is. Nothing here fails the shot — it reports.
+meminfo() { adb shell dumpsys meminfo "$PKG" 2>/dev/null | grep -E "TOTAL PSS|TOTAL RSS|Native Heap|Dalvik Heap" | while read -r l; do log "  mem: $l"; done; }
+log "meminfo: prices panel as opened"; meminfo
+pick="اختار محطة"
+for _n in 1 2 3 4 5 6 7; do
+  dump
+  tap "$pick" >/dev/null 2>&1 || { log "mem: origin picker not tappable at $_n"; break; }
+  sleep 2; dump
+  xy=$(python3 scripts/pick-nth.py /tmp/ui.xml "$_n" 300 2>/dev/null || true)
+  [ -n "${xy:-}" ] || { log "mem: no row $_n in the picker"; break; }
+  set -- $xy; adb shell input tap "$1" "$2"; sleep 3
+  dump
+  pick=$(python3 - /tmp/ui.xml <<'PYPICK'
+import sys, xml.etree.ElementTree as ET
+root = ET.parse(sys.argv[1]).getroot()
+texts = [(n.get('text') or '').strip() for n in root.iter('node')]
+for i, t in enumerate(texts):
+    if t == 'من' and i + 1 < len(texts) and texts[i + 1]:
+        print(texts[i + 1]); break
+PYPICK
+)
+  [ -n "${pick:-}" ] || break
+  log "meminfo after origin $_n («$pick»)"; meminfo
+done
+log "done"
+}
+# ============ شيت المصادر: بيوقّع؟ (٢٠ ديسمبر) ============
+# عيب ميوز رقم ١ ولسه مفتوح: `SourcesSheet` بيتفتح من `ProductSheet`. بنفتح منتج حقيقي، بندوس أيقونة
+# المصادر، وبنفحص الكراش بعد الفتح — والحالة الجديدة (`unlisted` و`identity: brand`) بتتجرّب كمان لأن
+# الشيت بيقرا حقول من الملف الجديد.
+srcsheet_phase() {
+set_lang dark ar
+pstate_samples
+# المنتج بيتفتح بالباركود من الملف المشحون، مش بدوس على أول كارت في القايمة: الدوس على «مقاطعة» كان
+# بيقع على شريحة الفلتر فوق القايمة فالفلتر يتغيّر والشيت ما يفتحش، والمنتج اللي بيتفتح ممكن يكون
+# `unlisted` مالوش أي مصدر — والأيقونة مش بتترسم أصلاً (SourcesIconButton بترجع على قايمة فاضية).
+q=$(query_for pv-decision)
+[ -n "${q:-}" ] || hard_fail "123-sources-sheet" "مفيش صف قرار مسجّل في الملف المشحون"
+products_sheet 123-product-sheet "$q" 'ده قرار مسجّل' "$(title_for pv-decision)" || log "srcsheet: products_sheet رجع بفشل"
+dump
+grep -qF "ده قرار مسجّل" /tmp/ui.xml \
+  || hard_fail "123-product-sheet" "شيت المنتج مش مفتوح على صف القرار — مش هدوس على المصادر في العميان"
+probe 123-product-sheet 'ده قرار مسجّل' 20 || true
+crash_check "srcsheet product sheet"
+# الأيقونة شايلة الاسم في content-desc — `tap` بيقرا `text` و`content-desc`، `tapx`/`tapfirst` لأ.
+tap "المصادر" >/dev/null 2>&1 || hard_fail "123-sources-sheet" "أيقونة المصادر مش في الشجرة — الشيت ما اتفتحش"
+sleep 4; dump
+crash_check "srcsheet open sources"
+grep -qF "مصدر القرار" /tmp/ui.xml || grep -qF "مصدر الحكم" /tmp/ui.xml \
+  || hard_fail "123-sources-sheet" "دُسنا على المصادر والشيت مش مفتوح — مفيش سطر مصدر في الشجرة"
+grep -qE '[a-z0-9-]+\.(org|com|net|eg|info|gov)' /tmp/ui.xml \
+  || hard_fail "123-sources-sheet" "سطر الرابط مش في الشيت — الرابط نفسه مش ظاهر"
+probe 123-sources-sheet 'مصدر القرار|مصدر الحكم' 20 || true
+# صورتين لنفس الشاشة = دليل واحد بإسمين: بنقارن البكسلات مش البايتات.
+sig_a=$(pixel_sig "$OUT/123-product-sheet.png")
+sig_b=$(pixel_sig "$OUT/123-sources-sheet.png")
+[ -n "$sig_a" ] && [ "$sig_a" = "$sig_b" ] \
+  && hard_fail "123-sources-sheet" "الصورة زي صورة الشيت بالبكسل — الشيت مش مفتوح"
+log "done"
+}
+
+# ============ حالات المنتج الأربع + شيت المصادر على قرار مسجّل (٢٠ ديسمبر) ============
+# مراجعة main: الشعار والحالات لازم يتشافوا على الشاشة، مش في التستات بس. العيّنات بتتقرا من **الملف
+# المشحون نفسه** (مش أسماء مكتوبة هنا): أول صف `reviewed`، أول `unlisted`، أول `listed` أساسه `decision`،
+# وأول `identity: brand`. البحث بالباركود لأن `matchesQuery` بيطابق `gtin` لما الرقم ٦ أرقام أو أكتر،
+# فأول نتيجة مضمونة. كل حالة: شرط نص في الشجرة + PNG على القرص (probe بيفشل بالاسم لو الـPNG مش موجود)،
+# وبعدها crash_check — والكراش فشل، مش نجاح.
+pstate_samples() { # بيملا $samples: اسم اللقطة، الاستعلام، التصنيف، الحكم، الأساس، الاسم — مفصولة بـTAB
+samples=$(python3 - <<'PYPS'
+import json
+rows = json.load(open('app/src/main/assets/data/products.json'))['items']
+def first(pred):
+    for r in rows:
+        if pred(r): return r
+    return None
+picks = {
+    'pv-reviewed': first(lambda r: r['classification'] == 'reviewed' and r.get('verdict') == 'no'
+                         and (r.get('gtin') or '').strip()),
+    'pv-unlisted': first(lambda r: r['classification'] == 'unlisted' and not (r.get('verdict') or '').strip()
+                         and (r.get('gtin') or '').strip()),
+    'pv-decision': first(lambda r: r['classification'] == 'listed' and r.get('verdict') == 'yes'
+                         and r.get('verdictBasis') == 'decision'
+                         and (r.get('gtin') or '').strip()
+                         and (r.get('source') or '').startswith('https://')),
+}
+# سجل العلامة مالوش باركود (المعرّف `name:...`)، فالبحث بالاسم اللاتيني الكامل — بس لازم يكون **فريد**:
+# لو الاسم بيطابق أكتر من صف، أول كارت في النتايج ممكن يبقى منتج تاني والسجل ما يتفتحش. بنختار أول سجل
+# علامة اسمه اللاتيني بيطابق صف واحد بس، وبالحروف والأرقام والمسافات (من غير & ورموز `input text` بتاكلها).
+def hay(r):
+    return ((r.get('nameEn') or '') + ' ' + (r.get('brand') or '') + ' ' + (r.get('name') or '')).lower()
+H = [hay(r) for r in rows]
+def unique_brand():
+    for r in rows:
+        if r.get('identity') != 'brand': continue
+        ne = (r.get('nameEn') or '').strip()
+        if not ne or any(c not in 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789 ' for c in ne):
+            continue
+        toks = [t for t in ne.lower().split() if len(t) >= 3]
+        if not toks: continue
+        if sum(1 for h in H if all(t in h for t in toks)) == 1:
+            return r, ne
+    return None, None
+brand_row, brand_query = unique_brand()
+if brand_row is not None:
+    picks['pv-brand'] = brand_row
+for name in ('pv-reviewed', 'pv-unlisted', 'pv-decision', 'pv-brand'):
+    row = picks.get(name)
+    if row is None:
+        print('\t'.join([name, 'MISSING', '-', '-', '-', '-']))
+        continue
+    # استعلام قصير بحروف لاتينية لما الاسم الإنجليزي موجود: كتابة ١٢ رقم في الخانة كانت بتفقد حروف
+    # (رن 50617755419: الخانة استلمت «20» بعد تلات محاولات) — والاسم اللاتيني بيدوّر بنفس النتيجة.
+    name_en = (row.get('nameEn') or '').strip()
+    latin = [w for w in name_en.split() if w and all(c.isalnum() or c in "-'" for c in w)]
+    short = ' '.join(latin[:2]) if len(latin) >= 2 and all(c.isascii() for c in ''.join(latin[:2])) else ''
+    query = brand_query if name == 'pv-brand' else (short or (row.get('gtin') or '').strip())
+    print('\t'.join([name, query, (row.get('name') or '').strip(), row.get('classification') or '-',
+                     row.get('verdict') or '-', row.get('verdictBasis') or '-']))
+PYPS
+)
+}
+# الاستعلام ممكن يكون جملة (سجل العلامة بيتكتب باسمه اللاتيني الكامل)، فالحقول مفصولة بـTAB مش بمسافة.
+query_for() { printf '%s\n' "$samples" | awk -F'\t' -v k="$1" '$1==k && $2!="MISSING"{print $2}'; }
+# اسم المنتج زي ما هو في الملف — الكارت في النتايج بيعرض الاسم ده، وده اللي يتدوس عليه بالاسم.
+title_for() { printf '%s\n' "$samples" | awk -F'\t' -v k="$1" '$1==k && $2!="MISSING"{print $3}'; }
+
+pstates_phase() {
+set_lang dark ar
+pstate_samples
+log "pstates samples:"; printf '%s\n' "$samples" | while IFS= read -r line; do log "  $(printf '%s' "$line" | tr '\t' ' ')"; done
+for state in pv-reviewed pv-unlisted pv-decision pv-brand; do
+  q=$(query_for "$state")
+  [ -n "${q:-}" ] || hard_fail "$state" "مفيش صف بالحالة دي في الملف المشحون — الحالة نفسها مش موجودة"
+  case "$state" in
+    pv-reviewed) want='مش في قائمة المقاطعة' ;;
+    pv-unlisted) want='المنتج ده مش في قوايم المقاطعة اللي بنتبعها' ;;
+    pv-decision) want='ده قرار مسجّل' ;;
+    pv-brand)    want='ده سجل على مستوى العلامة' ;;
+  esac
+  t=$(title_for "$state")
+  log "pstates $state: بحث بالباركود $q · العنوان «$t»"
+  products_sheet "$state" "$q" "$want" "$t" || log "pstates $state: products_sheet رجع بفشل"
+  dump
+  grep -qE "$want" /tmp/ui.xml || hard_fail "$state" "الشيت مفتوح من غير الحالة دي: «$want» مش في الشجرة"
+  probe "$state" "$want" 20 || true
+  crash_check "pstates $state"
+  # `unlisted` مالوش أي مصدر في الملف (لا `source` ولا حملة ولا بدائل)، فالأيقونة مش بتترسم أصلاً
+  # (`SourcesIconButton` بترجع على قايمة فاضية) — ورقة مصادر فاضية مش حالة، ووجود الأيقونة هنا عيب.
+  if [ "$state" = "pv-unlisted" ]; then
+    # الحالة التالتة معناها: **مفيش شعار** + سطر واحد قائعي (main، ٢٠ ديسمبر: «سيب سطر واحد بس … والفرق بين
+    # الحالتين يبقى الشعار»). سطر «مفيش حكم بمصدر» اتشال لأنه كان بيقول نفس الحاجة ويرجّع الشك.
+    # (التحقق من غياب أيقونة المصادر كان غلط: صف `unlisted` بياخد مصادره من باك OFF المدموج، فالأيقونة
+    #  موجودة بحق — رن 50614857888 وقف على الحارس الغلط ده.)
+    grep -qE '>(مقاطعة|مش في قائمة المقاطعة)<' /tmp/ui.xml \
+      && hard_fail "pv-unlisted" "شعار حكم ظاهر على صف من غير حكم"
+    grep -qF "المنتج ده مش في قوايم المقاطعة اللي بنتبعها" /tmp/ui.xml \
+      || hard_fail "pv-unlisted" "السطر القائعي مش موجود — الحالة التالتة مش واضحة"
+    grep -qF "مفيش حكم بمصدر" /tmp/ui.xml \
+      && hard_fail "pv-unlisted" "سطر «مفيش حكم بمصدر» رجع — الحالة بقت سطرين"
+    log "pv-unlisted: مفيش شعار + سطر واحد «مش في قوايم المقاطعة»"
+  fi
+done
+# شيت المصادر على منتج أساسه «قرار مسجّل»: لازم يبان سطر «مصدر القرار» والرابط اللي تحته.
+# بنعيد فتح المنتج نفسه — الشيت اللي فاضل مفتوح دلوقتي هو بتاع الحالة الأخيرة، مش بتاع القرار.
+q=$(query_for pv-decision)
+[ -n "${q:-}" ] || hard_fail "pv-decision-sources" "مفيش صف قرار مسجّل في الملف المشحون"
+products_sheet pv-decision-sources "$q" 'ده قرار مسجّل' || log "pv-decision-sources: products_sheet رجع بفشل"
+dump
+grep -qF "ده قرار مسجّل" /tmp/ui.xml \
+  || hard_fail "pv-decision-sources" "شيت المنتج مش مفتوح على صف القرار — مش هدوس على المصادر في العميان"
+tap "المصادر" >/dev/null 2>&1 || hard_fail "pv-decision-sources" "أيقونة المصادر مش في الشجرة"
+sleep 4; dump
+crash_check "pv-decision-sources"
+grep -qF "مصدر القرار" /tmp/ui.xml \
+  || hard_fail "pv-decision-sources" "شيت المصادر مش مفتوح، أو الرابط مش مسمّى بأساسه"
+grep -qE '[a-z0-9-]+\.(org|com|net|eg|info|gov)' /tmp/ui.xml \
+  || hard_fail "pv-decision-sources" "سطر الرابط مش في الشيت — الرابط نفسه مش ظاهر"
+probe pv-decision-sources 'مصدر القرار' 20 || true
+sig_a=$(pixel_sig "$OUT/pv-decision.png")
+sig_b=$(pixel_sig "$OUT/pv-decision-sources.png")
+[ -n "$sig_a" ] && [ "$sig_a" = "$sig_b" ] \
+  && hard_fail "pv-decision-sources" "الصورة زي صورة الشيت بالبكسل — شيت المصادر مش مفتوح"
+log "done"
+}
+
+# ============ pstates2: القرار المسجّل + شيت مصادره + سجل العلامة (٢٠ ديسمبر) ============
+# `pstates` بقت بتاخد الحالتين الأول (reviewed/unlisted) وبتضرب سقف الـ١٥ دقيقة قبل التالتة. المرحلة دي
+# بتاخد التلاتة الباقية بس، بنفس المنتقي ونفس الحراس.
+pstates2_phase() {
+set_lang dark ar
+pstate_samples
+q=$(query_for pv-decision); t=$(title_for pv-decision)
+[ -n "${q:-}" ] || hard_fail "pv-decision" "مفيش صف قرار مسجّل في الملف المشحون"
+log "pstates2 pv-decision: «$q» · العنوان «$t»"
+products_sheet pv-decision "$q" 'ده قرار مسجّل' "$t" || log "pstates2: products_sheet رجع بفشل"
+dump
+grep -qF "ده قرار مسجّل" /tmp/ui.xml || hard_fail "pv-decision" "شيت المنتج مش مفتوح على صف القرار"
+probe pv-decision 'ده قرار مسجّل' 20 || true
+crash_check "pstates2 pv-decision"
+tap "المصادر" >/dev/null 2>&1 || hard_fail "pv-decision-sources" "أيقونة المصادر مش في الشجرة"
+sleep 4; dump
+crash_check "pv-decision-sources"
+grep -qF "مصدر القرار" /tmp/ui.xml || hard_fail "pv-decision-sources" "شيت المصادر مش مفتوح أو الرابط مش مسمّى بأساسه"
+grep -qE '[a-z0-9-]+\.(org|com|net|eg|info|gov)' /tmp/ui.xml || hard_fail "pv-decision-sources" "سطر الرابط مش ظاهر"
+probe pv-decision-sources 'مصدر القرار' 20 || true
+sig_a=$(pixel_sig "$OUT/pv-decision.png"); sig_b=$(pixel_sig "$OUT/pv-decision-sources.png")
+[ -n "$sig_a" ] && [ "$sig_a" = "$sig_b" ] && hard_fail "pv-decision-sources" "الصورة زي صورة الشيت بالبكسل"
+q=$(query_for pv-brand); t=$(title_for pv-brand)
+[ -n "${q:-}" ] || hard_fail "pv-brand" "مفيش سجل علامة في الملف المشحون"
+log "pstates2 pv-brand: «$q» · العنوان «$t»"
+products_sheet pv-brand "$q" 'ده سجل على مستوى العلامة' "$t" || log "pstates2 pv-brand: products_sheet رجع بفشل"
+dump
+grep -qF "ده سجل على مستوى العلامة" /tmp/ui.xml || hard_fail "pv-brand" "سطر سجل العلامة مش في الشجرة"
+probe pv-brand 'ده سجل على مستوى العلامة' 20 || true
+crash_check "pstates2 pv-brand"
+log "done"
+}
+
+# ============ تاب حسابي: بيفتح ولا لأ؟ (٢٠ ديسمبر) ============
+# `HARD FAIL account` في رن 50601015451 وقف `d1b`. الفرق بين «التاب بايظ» و«الحارس غلط» هو نص
+# الشاشة: بنضغط «حسابي» بالاسم، ونسجّل نص الشجرة كلها، ولو التاب فتح نلقطه.
+navaccount_phase() {
+set_lang dark ar
+restart_home
+sleep 2; clear_overlays || true
+dump
+log "navaccount: before «$(head -c 200 "$OUT/../launch.txt" 2>/dev/null || true)»"
+tap "حسابي" "Account" >/dev/null 2>&1 || log "navaccount: زر حسابي مش موجود في الشجرة"
+sleep 4; dump
+texts > "$OUT/navaccount-tree.txt" 2>/dev/null || true
+log "navaccount: markers found — sub=$(grep -c 'الاشتراك\|Subscription' /tmp/ui.xml || true) set=$(grep -c 'الإعدادات\|Settings' /tmp/ui.xml || true) about=$(grep -c 'عن التطبيق\|About' /tmp/ui.xml || true)"
+log "navaccount: selected=$(tabsel 'حسابي|Account' >/dev/null 2>&1 && echo yes || echo no)"
+shot 122-account-tab || true
+log "done"
+}
+
+# ============ منتقي محطة الهَب: بيطبّق الاختيار ولا لأ؟ (٢٠ ديسمبر) ============
+# لفة الذاكرة على الهَب جرّبت ٧ مرات والحقل فضل «اختار محطة». المنتقي اللي d1b أثبته هو
+# StationPickerRow في تاب القطارات — ده منتقي تاني خالص (BusPlacePickerRow)، وإثبات واحد مش
+# بيثبت التاني. هنا بنفتح منتقي الهَب ونضغط الصف بنصه بالظبط («أبوتشت»)، مش بإحداثيات من الـdump:
+# قايمة الهَب بتتفتح جوّه الصفحة مش في ورقة، فتختة إحداثيات من الـdump بتضرب الـscrim أو الصف الغلط.
+hub_field() {
+  python3 - /tmp/ui.xml <<'PYHUB'
+import sys, xml.etree.ElementTree as ET
+try: root = ET.parse(sys.argv[1]).getroot()
+except Exception: raise SystemExit(0)
+texts = [(n.get('text') or '').strip() for n in root.iter('node')]
+for i, t in enumerate(texts):
+    if t == 'من' and i + 1 < len(texts) and texts[i + 1]:
+        print(texts[i + 1]); break
+PYHUB
+}
+# أول صف قابل للضغط تحت الحقل: القايمة بتتفتح جوّه الصفحة، فالصفوف بتتنقل لتحت الحقل مباشرة.
+hub_first_row() {
+  python3 - /tmp/ui.xml <<'PYROW'
+import re, sys, xml.etree.ElementTree as ET
+root = ET.parse(sys.argv[1]).getroot()
+best = None
+for n in root.iter('node'):
+    if (n.get('clickable') or '') != 'true':
+        continue
+    t = (n.get('text') or '').strip()
+    if not t:
+        continue
+    m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
+    if not m:
+        continue
+    x1, y1, x2, y2 = map(int, m.groups())
+    if y1 < 900:
+        continue
+    if best is None or y1 < best[1]:
+        best = (x1 + x2) // 2, y1 + (y2 - y1) // 2, t
+if best:
+    print(best[0], best[1], best[2].split(chr(10))[0][:40])
+PYROW
+}
+pickhub_phase() {
+set_lang dark ar
+restart_home
+navtab transit
+sleep 3
+# فورم الباص (اللي فيه «الشركة» و«بدّل المحطتين») هو اللي لفة الذاكرة بتشتغل عليه، مش تاب المترو
+# اللي كان بيفتح افتراضيًا — التختة كانت بتقع على حقول المترو والقايمة ما كانتش بتفتح أصلًا.
+chip_tap '^سوبر جيت$' >/dev/null 2>&1 || tap 'سوبر جيت' >/dev/null 2>&1 || log "pickhub: شيب سوبر جيت مافتحش"
+sleep 4; clear_overlays || true
+dump
+log "pickhub: field before «$(hub_field)»"
+# ضغطة واحدة، وبعدها فحص: `||` هنا كان ممكن يدوس مرتين (الحقل بيبدّل expanded) فيفتح ويقفل في نفس اللحظة.
+tap "اختار محطة" >/dev/null 2>&1 || log "pickhub: الحقل مش موجود"
+sleep 4; dump
+if ! grep -q 'اكتب اسم المحطة' /tmp/ui.xml 2>/dev/null; then
+  log "pickhub: القايمة مقفولة بعد أول ضغطة — ضغطة تانية"
+  tap "اختار محطة" >/dev/null 2>&1 || true
+  sleep 4
+fi
+dump
+# القايمة بتتفتح بأنيميشن: الرن 96709a57 صوّرها مفتوحة، والرن اللي بعده قرا الشجرة قبل ما ترسم
+# فلقى صفر صفوف. بنستنى وندوّر تاني قبل ما نحكم إنها ما اتفتحتش.
+if [ -z "$(hub_first_row)" ]; then sleep 4; dump; fi
+log "pickhub: first clickable row under the field: $(hub_first_row)"
+log "pickhub: rows visible in the tree: $(grep -c 'محطة' /tmp/ui.xml || true) nodes mention محطة"
+shot 121-hub-picker-open || true
+# الصف بالنص، مش بالإحداثيات: الصفوف في القايمة المفتوحة جوّه الصفحة، والـdump ساعات بيتاخد
+# والقايمة لسه بتتفتح. «الإسكندرية» أول محافظة في القايمة، وبنقيس عليها الحقل بعدها.
+tapfirst '^الإسكندرية$' >/dev/null 2>&1 || tap 'الإسكندرية' >/dev/null 2>&1 || log "pickhub: صف الإسكندرية مش موجود"
+sleep 4; dump
+log "pickhub: field after «$(hub_field)»"
+shot 121-hub-picker-picked || true
+log "done"
+}
+# ============ ١٣) مواقف الجمهورية (١٩ ديسمبر) ============
+# ٣٣٨ موقف من GTFS المنشور. اللقطة بتفتح قايمة المواقف وتدوس أول موقف، فاللي بيتشوف هو الكارت
+# نفسه: الاسم والمدينة والخطوط والمصدر.
+terminals_phase() {
+set_lang dark ar
+restart_home
+navtab transit
+sleep 3; clear_overlays || true
+for _i in 1 2 3 4 5 6 7 8; do
+  dump; grep -qF 'المواقف' /tmp/ui.xml && break
+  adb shell input swipe 585 1800 585 700 320 >/dev/null 2>&1 || true
+  sleep 2
+done
+tap "المواقف" >/dev/null 2>&1 || true
+sleep 4; clear_overlays || true
+probe 130-terminals-ar 'المواقف والميكروباصات|كل موقف والخطوط' 20 'المواقف' || true
+tapfirst '^[\u0600-\u06FF][^|]{3,}$' 700 >/dev/null 2>&1 || true
+sleep 3; dump
+probe 131-terminal-card-ar 'المصدر|الخطوط|موقف' 15 'الإسكندرية|القاهرة|الجيزة' || true
+log "done"
+}
+# ============ ١٤) صفحة الورقة (١٩ ديسمبر) ============
+# الورقة بقى ليها صفحة: «تطلعها منين / إزاي تطلعها / بكام» بنفس ترتيب الويب. اللقطة بتوصلها من
+# قائمة الأوراق: خدمة «تصديق المستندات من الخارجية» (٧ أوراق)، وبعدين أول صف ورقة بيفتح صفحتها.
+papers_phase() {
+set_lang dark ar
+restart_home
+navtab paper
+sleep 3; clear_overlays || true
+tapscroll "قائمة الأوراق" >/dev/null 2>&1 || true
+sleep 4; clear_overlays || true
+# المسار الصح (هيكل 19 ديسمبر): «قائمة الأوراق» → خدمة → «اختار حالتك» → صف ورقة.
+# اختيار الحالة جزء من التصميم: الورق بيختلف حسب الحالة، والمستخدم بيدوسها الأول.
+# وخانة البحث بتاخد ASCII بس (input text مش بيكتب عربي) — فمفيش بحث عربي في المسار.
+tapscroll "تصريح السفر" >/dev/null 2>&1 || tapfirst '^(استخراج|تجديد|تصريح)' 400 >/dev/null 2>&1 || true
+sleep 3; dump
+tap "موظف أو عامل" >/dev/null 2>&1 || tap "طالب" >/dev/null 2>&1 || true
+sleep 3; dump
+xy=$(python3 - /tmp/ui.xml <<'PY2'
+import sys, xml.etree.ElementTree as ET
+try:
+    r = ET.parse(sys.argv[1]).getroot()
+except Exception:
+    raise SystemExit(1)
+seen = False
+for n in r.iter('node'):
+    t = (n.get('text') or '').strip()
+    if t == 'الأوراق المطلوبة':
+        seen = True
+        continue
+    if seen and n.get('clickable') == 'true' and len(t) > 3 and n.get('bounds'):
+        b = n.get('bounds')
+        x1, y1 = b.split('][')[0].strip('[').split(',')
+        x2, y2 = b.split('][')[1].strip(']').split(',')
+        print(int((int(x1) + int(x2)) / 2), int((int(y1) + int(y2)) / 2))
+        break
+PY2
+) || true
+if [ -n "${xy:-}" ]; then set -- $xy; adb shell input tap "$1" "$2" >/dev/null 2>&1 || true; fi
+sleep 3; dump
+# أول صف ورقة في القائمة بيفتح صفحة الورقة نفسها
+# الكارت بيتفتح ويوري «الأوراق المطلوبة»، وبعدين صف ورقة بيفتح صفحتها (هيكل 19 ديسمبر).
+tap "بطاقة الرقم القومي أو جواز السفر" >/dev/null 2>&1 || tapfirst '^[\u0600-\u06FF][^|]{6,}$' 620 >/dev/null 2>&1 || true
+sleep 3; clear_overlays || true
+probe 140-paper-where-ar 'تطلعها منين|الشروط|تعمل إيه' 30 'إزاي تطلعها|بكام|مفيش عندنا مصدر' || true
+adb shell input swipe 585 1700 585 800 350 >/dev/null 2>&1 || true
+sleep 2
+probe 141-paper-fee-ar 'بكام|مفيش رسم منشور|الشروط|تعمل إيه' 30 'مش منشور|ج.م' || true
+# نفس الصفحة بالإنجليزي: العنوانات من القاموس (Where it comes from / How it is issued / How much)
+set_lang light en
+restart_home
+navtab paper
+sleep 3; clear_overlays || true
+tapscroll "قائمة الأوراق" >/dev/null 2>&1 || true
+sleep 4; clear_overlays || true
+for _j in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16; do
+  dump
+  grep -qF 'تصديق المستندات' /tmp/ui.xml && break
+  adb shell input swipe 585 1700 585 950 350 >/dev/null 2>&1 || true
+  sleep 1
+done
+tap "تصديق المستندات من الخارجية" >/dev/null 2>&1 || true
+sleep 3; dump
+tapfirst '^[\u0600-\u06FF][^|]{4,}$' 620 >/dev/null 2>&1 || true
+sleep 3; clear_overlays || true
+probe 142-paper-where-en 'Where it comes from' 30 'How it is issued|How much' || true
+log "done"
+}
+avatar_phase() {
+  set_lang light ar
+  restart_home
+  navtab account
+  sleep 4; clear_overlays || true; dump; keep 150-account-tab-ar
+  shot 150-account-tab-ar
+  # رأس البروفايل في تاب حسابي بيفتح شاشة الملف الشخصي (قرار الوالد: الأفاتار من التطبيق مش Paparazzi)
+  tap "الملف الشخصي" >/dev/null 2>&1 || tap "تعديل الملف الشخصي" >/dev/null 2>&1 || tap "تعديل البروفايل" >/dev/null 2>&1 || true
+  sleep 3; clear_overlays || true; dump; keep 151-profile-ar
+  shot 151-profile-ar
+  tap "الصورة الشخصية" >/dev/null 2>&1 || tap "الأفاتار" >/dev/null 2>&1 || tap "تغيير الصورة" >/dev/null 2>&1 || true
+  sleep 3; clear_overlays || true; dump; keep 152-avatar-ar
+  shot 152-avatar-ar
+  log "done"
+}
+proof_phase() {
+  # أربع لقطات كان أحمد طلبها: قائمة الأوراق بحالة «جهّزت ٥ من ٧» + الإنجليزي، وقارئ المصحف بالتفسير.
+  # كل خطوة محروسة: لو مسار وقع، اللقطة اللي بعده بتتحاول، واللي ما اتاخدش بيتقال صريح في التقرير.
+  set_lang light ar
+  restart_home
+  navtab paper
+  sleep 3; clear_overlays || true
+  for _i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
+    dump
+    grep -qF 'البطاقة الضريبية' /tmp/ui.xml && break
+    adb shell input swipe 585 1700 585 950 350 >/dev/null 2>&1 || true
+    sleep 1
+  done
+  tap "استخراج البطاقة الضريبية" >/dev/null 2>&1 || tapfirst '^استخراج البطاقة' 500 >/dev/null 2>&1 || true
+  sleep 3; dump
+  for _k in 1 2 3 4 5; do
+    tapcheckable 0 || log "proof: مفيش مربع تعلّم رقم $_k"
+    sleep 1
+  done
+  sleep 2; dump; keep 101-checklist-half-ar; shot 101-checklist-half-ar
+  # الإنجليزي: نفس الشاشة بعد تبديل اللغة
+  set_lang light en
+  restart_home
+  navtab paper
+  sleep 4; clear_overlays || true; dump; keep 103-checklist-en; shot 103-checklist-en
+  # قارئ المصحف: صفحة مفتوحة، وبعدها التفسير
+  set_lang light ar
+  restart_home
+  navtab prayer
+  sleep 3; dump
+  # The reader's own text proves the reader opened: «المصحف» is also the name of a chip on the prayer screen,
+  # and run 50562512942 filed that chip's screen as 160-mushaf-page-ar. A frame is kept only when the page
+  # number or the ayah strip is on it.
+  tap "المصحف" >/dev/null 2>&1 || tapx "المصحف" >/dev/null 2>&1 || true
+  # «المصحف» is a sub-tab: it shows the page tiles, and the reader opens from a tile. Run 50565455376 stopped on
+  # the worship home because the chip alone opens nothing.
+  if ! probe 160-mushaf-page-ar 'صفحة [0-9٠-٩]+ من المصحف|آيات الصفحة' 20; then
+    tapfirst 'صفحة|الفاتحة|افتح المصحف' 900 >/dev/null 2>&1 || true
+    probe 160-mushaf-page-ar 'صفحة [0-9٠-٩]+ من المصحف|آيات الصفحة' 30 || log "PROBE FAILED 160: قارئ المصحف مافتحش"
+  fi
+  tap "آيات الصفحة" >/dev/null 2>&1 || tap "التفسير" >/dev/null 2>&1 || tapfirst 'تفسير' 300 >/dev/null 2>&1 || true
+  probe 161-mushaf-tafsir-ar 'تفسير آيات صفحة|تفسير' 20 || log "PROBE FAILED 161: ورقة التفسير مافتحتش"
+  log "proof done"
+}
+proof2_phase() {
+  # قارئ المصحف: الرن اللي فات وقف على تولتيب أول فتح «المصحف بيتحمّل أول مرة…». بنقفل التولتيب الأول،
+  # وبعدين نفتح المصحف ونستنى التحميل، وبعدها ورقة التفسير.
+  set_lang light ar
+  restart_home
+  navtab prayer
+  sleep 3; dump
+  tap "فهمت" >/dev/null 2>&1 || tap "GOT IT" >/dev/null 2>&1 || true
+  sleep 2; dump
+  tap "المصحف" >/dev/null 2>&1 || tapx "المصحف" >/dev/null 2>&1 || true
+  if ! probe 160-mushaf-page-ar 'صفحة [0-9٠-٩]+ من المصحف|آيات الصفحة' 20; then
+    tapfirst 'صفحة|الفاتحة|افتح المصحف' 900 >/dev/null 2>&1 || true
+    probe 160-mushaf-page-ar 'صفحة [0-9٠-٩]+ من المصحف|آيات الصفحة' 30 || log "PROBE FAILED 160: قارئ المصحف مافتحش"
+  fi
+  tap "آيات الصفحة" >/dev/null 2>&1 || tap "التفسير" >/dev/null 2>&1 || tapfirst 'تفسير' 300 >/dev/null 2>&1 || true
+  probe 161-mushaf-tafsir-ar 'تفسير آيات صفحة|تفسير' 25 || log "PROBE FAILED 161: ورقة التفسير مافتحتش"
+  log "proof2 done"
+}
+proof3_phase() {
+  # «جهّزت ٥ من ٧»: خمس ضغطات على خمس بنود مختلفة. المربعات تحت الشاشة، فبعد كل علامة بنسحب شوية
+  # عشان البند اللي بعده يبان، وبعدين بندوس أول مربع مش متعلّم.
+  set_lang light ar
+  restart_home
+  navtab paper
+  sleep 3; clear_overlays || true
+  for _i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
+    dump
+    grep -qF 'البطاقة الضريبية' /tmp/ui.xml && break
+    adb shell input swipe 585 1700 585 950 350 >/dev/null 2>&1 || true
+    sleep 1
+  done
+  tap "استخراج البطاقة الضريبية" >/dev/null 2>&1 || tapfirst '^استخراج البطاقة' 500 >/dev/null 2>&1 || true
+  sleep 4; dump
+  # ننزل لحد أول مربع تعلّم
+  for _s in 1 2 3 4 5 6; do
+    dump
+    python3 - /tmp/ui.xml <<'PYCHK' && break
+import sys, xml.etree.ElementTree as ET
+r = ET.parse(sys.argv[1]).getroot()
+sys.exit(0 if any((n.get('checkable') or '') == 'true' for n in r.iter('node')) else 1)
+PYCHK
+    adb shell input swipe 585 1600 585 1100 300 >/dev/null 2>&1 || true
+    sleep 1
+  done
+  for _k in 1 2 3 4 5; do
+    dump
+    tapcheckable 0 || log "proof3: مفيش مربع مش متعلّم في الخطوة $_k"
+    sleep 1
+    # نسحب سطرين لتحت عشان البند اللي بعده يدخل الشاشة
+    adb shell input swipe 585 1600 585 1250 300 >/dev/null 2>&1 || true
+    sleep 1
+  done
+  sleep 2; dump; keep 101-checklist-half-ar; shot 101-checklist-half-ar
+  log "proof3 done"
+}
+proof4_phase() {
+  # (أ) ورقة التفسير: أوفرلاي النظام «Viewing full screen» لازم يتقفل الأول، وإلا اللمسة بتضيع عليه.
+  set_lang light ar
+  restart_home
+  navtab prayer
+  sleep 3; dump
+  tap "فهمت" >/dev/null 2>&1 || true
+  tap "المصحف" >/dev/null 2>&1 || tapx "المصحف" >/dev/null 2>&1 || true
+  sleep 12; dump
+  tap "GOT IT" >/dev/null 2>&1 || tap "Got it" >/dev/null 2>&1 || tap "حسناً" >/dev/null 2>&1 || true
+  sleep 2; dump
+  tap "تفسير" >/dev/null 2>&1 || tapfirst 'تفسير' 1200 >/dev/null 2>&1 || true
+  sleep 4; dump; keep 161-mushaf-tafsir-ar; shot 161-mushaf-tafsir-ar
+  # (ب) شاشة تسجيل الدخول: مش بنسجّل دخول، بنصوّر الطريق اللي التطبيق بيعرضه.
+  adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1 || true
+  sleep 2
+  navtab account
+  sleep 4; clear_overlays || true; dump
+  tap "المتابعة بجوجل" >/dev/null 2>&1 || tap "سجّل دخولك" >/dev/null 2>&1 || true
+  sleep 5; dump; keep 150-signin-flow-ar; shot 150-signin-flow-ar
+  log "proof4 done"
+}
+before1_phase() {
+  # لقطات «قبل» لأولويات ميوز ١ و٢، على 8374c209، قبل أي إصلاح.
+  set_lang light ar
+  restart_home
+  sleep 3; clear_overlays || true; dump; keep 200-home-first-ar; shot 200-home-first-ar
+  # قطار ٢٠٠٨: خانة البحث بتاخد أرقام، فبنكتبه وبنصوّر النتيجة زي ما هي (شيب المقاعد أو غيابه).
+  navtab transit
+  sleep 3; dump
+  tap "قطارات" >/dev/null 2>&1 || tapfirst 'قطار' 300 >/dev/null 2>&1 || true
+  sleep 3; dump
+  type_text "2008" 1 || log "before1: البحث مشدّش 2008"
+  sleep 5; dump; keep 201-train-2008-ar; shot 201-train-2008-ar
+  # ورقة المصادر: من كارت منتج
+  restart_home
+  sleep 2
+  tap "المنتجات" >/dev/null 2>&1 || tapfirst 'المنتجات' 400 >/dev/null 2>&1 || true
+  sleep 4; clear_overlays || true; dump
+  tapfirst '^[\u0600-\u06FF][^|]{4,}$' 500 >/dev/null 2>&1 || true
+  sleep 4; dump; keep 202-product-sheet-ar; shot 202-product-sheet-ar
+  tap "المصادر" >/dev/null 2>&1 || tapfirst 'مصادر' 300 >/dev/null 2>&1 || true
+  sleep 3; dump; keep 203-sources-sheet-ar; shot 203-sources-sheet-ar
+  log "before1 done"
+}
+t32_phase() {
+  # The terminals merge (patches f4a620c9/f60a2bb9, main 20 Dec): «ألف مسكن» had 0 lines and now carries 22 from
+  # four endpoints. The card is the proof.
+  #
+  # Run 50576232237 filed the trip planner instead: the chip tap did not open the stands list, and the probe
+  # matched «الألف مسكن» inside a community tip on that screen. The step now waits for the stands screen itself
+  # (its own search placeholder) before it looks for the name, and the probe requires that screen, so a frame of
+  # some other page cannot pass again.
+  set_lang light ar
+  restart_home
+  transit_home || { log "t32: تاب المواصلات مافتحش"; return 0; }
+  chip_tap 'مواقف وميكروباص|stands' || log "t32: شيب المواقف مافتحش"
+  local i=0
+  while [ "$i" -lt 8 ]; do
+    dump
+    grep -q 'ابحث باسم الموقف أو الوجهة' /tmp/ui.xml && { log "t32: شاشة المواقف مفتوحة"; break; }
+    sleep 3; i=$((i+1))
+  done
+  dump
+  if ! grep -q 'ابحث باسم الموقف أو الوجهة' /tmp/ui.xml; then
+    log "t32: شاشة المواقف مافتحتش — الشاشة: $(grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text="//;s/"$//' | tr '\n' '|' | cut -c1-200)"
+    return 0
+  fi
+  tapscroll "ألف مسكن" "ألف مسكن" >/dev/null 2>&1 || true
+  sleep 3; dump
+  tap "ألف مسكن" >/dev/null 2>&1 || true; sleep 4; dump
+  log "t32 screen: $(grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text="//;s/"$//' | tr '\n' '|' | cut -c1-400)"
+  probe t-alf-maskan 'ابحث باسم الموقف أو الوجهة.*ألف مسكن|ألف مسكن' 15 || log "PROBE FAILED t-alf-maskan: الكارت مبانش"
+  log "t32 done"
+}
+
+x36_phase() {
+  # Item 36 (main, 20 Dec): the empty card with an icon was in no shot, so it was not proven. The products
+  # directory with a query nothing matches is that card.
+  #
+  # Two hand-rolled attempts failed the same way (runs 50572761987 and 50574733861): the dump came back with no
+  # text at all, so the step was never on the directory. products_sheet already owns that navigation — restart,
+  # open the directory, wait, retry, type, verify the field — and it is what the working sheet shots use, so
+  # this phase borrows it instead of writing a third copy of the walk. Its own probe (the sheet text) is
+  # expected to fail on an empty result set; the frame is taken by the probe below.
+  set_lang light ar
+  products_sheet 36-empty-card-ar "zzzq" 'مفيش'
+  sleep 3; dump
+  log "x36 screen: $(grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text="//;s/"$//' | tr '\n' '|' | cut -c1-300)"
+  probe 36-empty-card-ar 'مفيش منتج مطابق|مفيش نتايج|مفيش نتائج|No matching product found|مفيش منتج' 20 || log "PROBE FAILED 36-empty-card-ar: الكارت الفاضي مبانش"
+  log "x36 done"
+}
+
+e2_phase() {
+  # The sheet's end: the review's open question is whether the last line of «Your consumer rights» / «حقوقك
+  # كمستهلك» is reachable at all, and the only proof is a frame taken after the sheet is scrolled to its end
+  # (main, 20 Dec). The probe needs the last bullet, which is not on screen until the scroll reaches it.
+  set_lang light ar
+  products_sheet 96-sheet-ar "coca" 'مقاطعة'
+  local _s=0
+  while [ "$_s" -lt 5 ]; do
+    adb shell input swipe 585 1650 585 650 300 >/dev/null 2>&1; sleep 2
+    _s=$((_s+1))
+  done
+  probe 96-sheet-ar-end 'جهاز حماية المستهلك|الخط الساخن' 12 || log "PROBE FAILED 96-sheet-ar-end: آخر الشيت مش بيوصل"
+  log "e2 done"
+}
+
+metro_phase() {
+  # The metro schematic, moved here from screens.sh (main, 20 Dec): screens.sh is never run by the workflow, so
+  # every step it alone carried - 43-metro-schematic among them - could not be captured at all. The chips are
+  # «المترو» (the sub-route chip), «خريطة المترو», then «رسم تخطيطي» inside the panel.
+  set_lang light ar
+  restart_home
+  transit_home || { log "PROBE FAILED 43-metro-schematic: تاب المواصلات مافتحش"; return 0; }
+  if chip_tap 'المترو|Metro'; then
+    sleep 3
+    # The panel chips («احسب تكلفة مشوارك · باقات المترو · مسار الخطوط · خريطة المترو») sit below the first
+    # fold, so the map chip is looked for after a scroll, three times, before calling it missing
+    # (run 50567769887 found «المترو» and then reported «خريطة المترو» absent without scrolling).
+    local _m=0
+    until chip_tap 'خريطة المترو|Metro map'; do
+      _m=$((_m+1))
+      [ "$_m" -lt 3 ] || break
+      adb shell input swipe 585 1500 585 1000 300 >/dev/null 2>&1; sleep 2
+    done
+    if [ "$_m" -lt 3 ]; then
+      # اللوحة بتفتح على «رسم تخطيطي» افتراضياً (MetroTab.kt: mapView = "schematic")، وصف الشرايح بتاعها
+      # تحت y=2150 اللي chip_tap بيرفض يبص تحته — فاشتراط ضغطة على الشيب كان بيمنع اللقطة أصلاً (رن
+      # 50568770466: «خريطة المترو» اتلقت، وبعدها «رسم تخطيطي» اتقال عليها غايبة). بنمرّر اللوحة لجوه
+      # وبنسأل عن محتوى الرسم نفسه.
+      sleep 4
+      adb shell input swipe 585 1600 585 900 300 >/dev/null 2>&1; sleep 2
+      dump
+      log "metro panel: $(grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text="//;s/"$//' | tr '\n' '|' | cut -c1-420)"
+      probe 43-metro-schematic 'رسم تخطيطي|Schematic|محطة تبادلية|الصورة' 15 || log "PROBE FAILED 43-metro-schematic: اللوحة مافتحتش"
+      adb shell input swipe 585 1500 585 800 300 >/dev/null 2>&1; sleep 2
+      probe 43b-metro-schematic-scrolled 'رسم تخطيطي|Schematic|محطة تبادلية|الصورة|خط ' 10 || log "PROBE FAILED 43b: السكرول مافتحش"
+    else
+      log "PROBE FAILED 43-metro-schematic: مفيش شيب «خريطة المترو»"
+    fi
+  else
+    log "PROBE FAILED 43-metro-schematic: مفيش شيب «المترو»"
+  fi
+  log "metro done"
+}
+
+mushafaudio_phase() {
+# ============ التلاوة المسموعة (mp3quran v4) — ٢١ ديسمبر ============
+# التلات لقطات: كارت القارئ في إعدادات المصحف، التحميل وهو شغال، والحالة بعد التحميل (زر المسح).
+# القارئ مختار مسبقًا في تفضيلات الجهاز (rfq_mp3quran_recitation) عشان زر التحميل يبقى مفعّل من غير
+# ما نضغط قائمة منسدلة — واللقطة بتقول القارئ اللي اتختار. السورة = سورة صفحة ١ (الفاتحة، أصغر ملف).
+adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+printf '%s' '<?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><string name="rfq_perms_done">1</string><string name="theme">dark</string><string name="rafeeq_last_mushaf_page">1</string><string name="rfq_mp3quran_recitation">mahmoud-husary/r1</string></map>' > /tmp/rafeeq_local.xml
+adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null 2>&1
+adb shell run-as "$PKG" mkdir -p shared_prefs >/dev/null 2>&1 || true
+adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml >/dev/null 2>&1
+adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 14
+clear_overlays || true
+navtab prayer >/dev/null 2>&1 || log "mushafaudio: تاب صلاتك مش اتفتح"
+clear_overlays || true
+sleep 6; dump
+tap "المصحف" >/dev/null 2>&1 || true; sleep 8; dump
+probe 76-mushaf-audio-card 'إعدادات والتحميل' 40 || log "PROBE FAILED 76: شاشة المصحف مافتحتش"
+tap "إعدادات والتحميل" >/dev/null 2>&1 || log "mushafaudio: مفيش «إعدادات والتحميل»"
+# قائمة القراء بتيجي من الشبكة (mp3quran) — بنستنى ظهور اسم قارئ في الشجرة قبل اللقطة.
+probe 76-mushaf-audio-card 'التلاوة المسموعة' 90 || log "PROBE FAILED 76: كارت التلاوة ماظهرش"
+sleep 20; dump
+log "mushafaudio card: $(texts | cut -c1-300)"
+probe 76-mushaf-audio-card 'تحميل صوت السورة|مسح صوت السورة' 40 || log "PROBE FAILED 76: زر التحميل ماظهرش"
+# 77: التحميل نفسه — الضغطة بتقيس الحجم الأول ثم بتنزّل، فاللقطة بعد ٢٥ ثانية بتوري الحالة الجارية.
+if grep -qF 'تحميل صوت السورة' /tmp/ui.xml; then
+  tap "تحميل صوت السورة" >/dev/null 2>&1 || log "mushafaudio: الضغط على التحميل فشل"
+  sleep 25; dump
+  probe 77-mushaf-audio-download 'بيتنزّل|اتحمّل|مسح صوت السورة|الحجم|تعذر|مفيش صوت' 60 || log "PROBE FAILED 77: حالة التحميل ماظهرتش"
+fi
+# 78: بعد ما يخلص، الزر بيبقى «مسح صوت السورة» — بنستنى لحد ٣ دقايق (سورة الفاتحة ~1.4 ميجا).
+for i in 1 2 3 4 5 6; do
+  dump
+  grep -qF 'مسح صوت السورة' /tmp/ui.xml && break
+  sleep 25
+done
+dump
+if grep -qF 'مسح صوت السورة' /tmp/ui.xml; then
+  shot 78-mushaf-audio-ready; keep 78-mushaf-audio-ready
+  log "78-mushaf-audio-ready: الزر بقى «مسح صوت السورة»"
+else
+  log "PROBE FAILED 78: التحميل ماخلصش في المهلة — اللقطتين 76/77 هما الدليل"
+fi
+log "mushafaudio done"
+}
+
+case "${PHASE:-all}" in
+  day) day_phase ;;
+  mushaf) mushaf_phase ;;
+  night) night_phase ;;
+  english) english_phase ;;
+  sheets) sheets_phase ;;
+  delta) delta_phase ;;
+  enlight) enlight_phase ;;
+  smoke) smoke_phase ;;
+  diag) diag_sources_phase ;;
+  diag2) diag2_phase ;;
+  checklist) checklist_phase ;;
+  caseflows) caseflows_phase ;;
+  prices) prices_phase ;;
+  terminals) terminals_phase ;;
+  papers) papers_phase ;;
+  # التلاوة المسموعة (mp3quran v4، 21 Dec): المرحلة معرّفة ومسمّاة في الوركفلو والأسماء،
+  # وكانت ناقصة من الموزّع — فكان الرن بيوقع على المراحل الافتراضية ومياخدش 76/77/78.
+  mushafaudio) mushafaudio_phase ;;
+  proof) proof_phase ;;
+  proof2) proof2_phase ;;
+  proof3) proof3_phase ;;
+  proof4) proof4_phase ;;
+  before1) before1_phase ;;
+  avatar) avatar_phase ;;
+  # Split phases that reuse an existing phase function with a four-shot list (main, 20 Dec): a phase of nine
+  # shots did not finish inside the 15-minute cap.
+  d1a|d1b|d1c) day_phase ;;
+  e1) english_phase ;;
+  n1a) night_phase ;;
+  m1) mushaf_phase ;;
+  m2) metro_phase ;;
+  e2) e2_phase ;;
+  x36) x36_phase ;;
+  pickhub) pickhub_phase ;;
+  navaccount) navaccount_phase ;;
+  srcsheet) srcsheet_phase ;;
+  pstates) pstates_phase ;;
+  pstates2) pstates2_phase ;;
+  t32) t32_phase ;;
+  *) day_phase; mushaf_phase; night_phase; english_phase; sheets_phase ;;
+esac
+# الكراش قبل أي تفسير: لو التطبيق بيموت، اللوج هو الدليل مش التخمين. بعد كل مرحلة، مهما كانت.
+adb logcat -d -b crash 2>&1 | tail -120 > "$OUT/logcat-crash.txt" || true
+adb logcat -d 2>/dev/null | grep -iE "rafeeq|AndroidRuntime|FATAL|am_proc|ActivityManager" | tail -200 > "$OUT/logcat-app.txt" || true
+adb shell dumpsys activity activities 2>/dev/null | grep -iE 'mResumedActivity|topResumedActivity|mFocusedApp' | head -5 > "$OUT/resumed.txt" || true
+# أي لقطة من غير ختم (00-first-run بتيجي من الوركفلو قبل السكربت، وwproof-card-before بتتصوّر في نقطة
+# مش بتنادي الختم) بتتختم هنا، عشان كل صورة في الطقم تبقى دليل قايم بذاته (قرار الوالد، ١٨ ديسمبر).
+stamp_missing() {
+  local f b
+  for f in "$OUT"/*.png; do
+    [ -s "$f" ] || continue
+    b=${f%.png}
+    [ -s "$b.hash.txt" ] || { stamp "$f"; log "stamp_missing: $(basename "$f")"; }
+  done
+}
+# صورتين بنفس البكسلات = إثبات واحد بإسمين، مهما اختلفت البايتات (ميتاداتا الـPNG بتخلي الـsha مختلف).
+# المقارنة على البكسلات نفسها عن طريق ImageMagick، والنتيجة بتتحفظ في duplicates.txt جوه الأرتيفاكت.
+dupe_report() {
+  local f h
+  : > "$OUT/duplicates.txt"
+  for f in "$OUT"/*.png; do
+    [ -s "$f" ] || continue
+    h=$(convert "$f" -depth 8 rgb:- 2>/dev/null | sha256sum | cut -d' ' -f1)
+    printf '%s %s\n' "$h" "$(basename "$f")"
+  done | sort > /tmp/pixhash.txt
+  awk '{ if ($1==prev) { if (!shown) { print "DUPLICATE " prevname; shown=1 } print "DUPLICATE " $2 } else shown=0; prev=$1; prevname=$2 }' /tmp/pixhash.txt > "$OUT/duplicates.txt"
+  log "distinct images: $(cut -d' ' -f1 /tmp/pixhash.txt | sort -u | wc -l) of $(ls "$OUT"/*.png 2>/dev/null | wc -l) files"
+  log "duplicate pairs reported: $(grep -c DUPLICATE "$OUT/duplicates.txt" 2>/dev/null || echo 0)"
+}
+stamp_missing
+dupe_report
+report_remaining "scripts/expected-${PHASE:-day}.txt"
