@@ -30,6 +30,7 @@ import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withTimeoutOrNull
 import java.io.Closeable
 import java.time.LocalDate
+import kotlinx.coroutines.ensureActive
 
 /**
  * Unified live search over the existing ENR API and bus providers.
