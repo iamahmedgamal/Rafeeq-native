@@ -316,13 +316,12 @@ object ProfileLane : LaneEntry {
             // server queue records it for execution after 7 days, and the outcome reports
             // whether that registration actually landed.
             hasDriveBackup = eg.rafeeq.app.vault.drive.VaultDriveBackup.lastBackupAt(services.store) != null,
-            onDeleteConfirmed = { driveToo ->
+            onDeleteConfirmed = {
                 scope.launch {
                     // Queue, not instant delete: recorded now, executed after 7 days, cancellable until then.
-                    // Nothing is wiped or signed out here, and the Drive folder is not touched yet: cancelling
-                    // must leave the account exactly as it was. vaultDecision records the person's choice.
+                    // Nothing is wiped or signed out here. No vaultDecision is sent: the encrypted backup lives in
+                    // the person's own Drive, the server cannot reach it, and the app must not promise otherwise.
                     val r = eg.rafeeq.app.profile.AccountDeletionRequest.request(
-                        vaultDecision = if (driveToo) "delete" else "keep",
                         token = { services.auth.idToken() },
                         http = { path, body, headers -> try { services.http.postJson(path, body, headers) } catch (e: Exception) { null } },
                     )
