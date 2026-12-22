@@ -57,9 +57,9 @@ val SMART_MODE_OPTIONS = listOf(
 
 object NotifCopy {
     val SILENT get() = HomeProfileChrome.tr("الوضع صامت حالياً.")
-    val AUDIO_FAIL get() = HomeProfileChrome.tr("تعذر تشغيل الصوت، تأكد من رفع صوت الجهاز.")
+    val AUDIO_FAIL get() = HomeProfileChrome.tr("مقدرناش نشغّل الصوت. اتأكد إن صوت الموبايل مرفوع.")
     val TONE_OK get() = HomeProfileChrome.tr("تم تشغيل نغمة الإشعار")
-    val TONE_FAIL get() = HomeProfileChrome.tr("تأكد من رفع صوت الموبايل.")
+    val TONE_FAIL get() = HomeProfileChrome.tr("مقدرناش نشغّل الصوت. اتأكد إن صوت الموبايل مرفوع.")
     val PREPARING get() = HomeProfileChrome.tr("جاري تجهيز إشعار تجريبي...")
     val TEST_FAIL get() = HomeProfileChrome.tr("فشل الاختبار: ")
     val FALLBACK get() = HomeProfileChrome.tr("حاول مرة أخرى.")

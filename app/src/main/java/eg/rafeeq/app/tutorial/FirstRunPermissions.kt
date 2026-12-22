@@ -41,10 +41,10 @@ import eg.rafeeq.app.ui.theme.RafeeqRadius
 object PermsCopy {
     const val welcomeTitle = "أهلًا بيك في رفيق"
     const val welcomeValue = "صلاتك وخدماتك ومواصلاتك في مكان واحد."
-    const val welcomeNote = "خطوتين ظبط سريع عشان المواقيت والتنبيهات تشتغل صح. ولو تخطيت دلوقتي، هنطلب كل إذن تاني بس لما تحتاجه فعلًا."
+    const val welcomeNote = "خطوتين ضبط سريع عشان المواقيت والتنبيهات تشتغل صح. ولو تخطيت دلوقتي، هنطلب كل إذن تاني بس لما تحتاجه فعلًا."
     const val setupPerms = "ظبط الأذونات"
     const val title = "أذونات رفيق"
-    const val intro = "شوية ظبط سريع عشان الخدمات المهمة تشتغل صح. تقدر تتخطى دلوقتي وترجع لهم في أي وقت من «حسابي»."
+    const val intro = "شوية ضبط سريع عشان الخدمات المهمة تشتغل صح. تقدر تتخطى دلوقتي وترجع لهم في أي وقت من «حسابي»."
     const val locationTitle = "الموقع (GPS)"
     val locationNote = HomeProfileChrome.tr("عشان مواقيت الصلاة والطقس تتظبط على مكانك بالظبط.")
     const val notifTitle = "الإشعارات"

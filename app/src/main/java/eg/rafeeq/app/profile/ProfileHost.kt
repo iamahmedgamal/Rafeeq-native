@@ -90,7 +90,7 @@ fun ProfileHost(
             appTheme, isPro, grantedThemes, themeMsg,
             onPick = { themeMsg = ""; onAppTheme(it) },
             onLockedTap = {
-                themeMsg = HomeProfileChrome.tr("هذه السمة متاحة للمشتركين فقط.")
+                themeMsg = HomeProfileChrome.tr("الثيم ده لمشتركي رفيق Pro بس.")
                 // With the real card supplied, the sheet itself is where the person can act; the pointer dialog is
                 // only the fallback for a caller that has no card to offer.
                 if (themeProWall == null) upsell = true

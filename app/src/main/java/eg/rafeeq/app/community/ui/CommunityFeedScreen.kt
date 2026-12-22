@@ -178,7 +178,7 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
     var likingIds by remember { mutableStateOf<Set<String>>(emptySet()) }
     fun toggleLike(p: JMap) {
         val uid = services.auth.user?.uid
-        if (uid.isNullOrBlank()) { msg = CommunityChrome.tr("سجّل الدخول أولاً لاستخدام المجتمع."); return }
+        if (uid.isNullOrBlank()) { msg = CommunityChrome.tr("سجّل دخولك الأول عشان تستخدم المجتمع."); return }
         val id = p.s("id")
         if (id.isEmpty() || id in likingIds) return
         likingIds = likingIds + id
@@ -291,7 +291,7 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
             if (!out.accepted) reportError = out.message ?: CommunityGate.errorText(null)
             else {
                 reportTarget = null
-                msg = CommunityChrome.tr(if (out.autoHidden) "تم إرسال البلاغ وتعليق المحتوى للمراجعة." else "تم إرسال البلاغ للإدارة بنجاح.")
+                msg = CommunityChrome.tr(if (out.autoHidden) "وصل البلاغ، والمحتوى متوقف لحد ما نراجعه." else "وصل البلاغ للإدارة.")
             }
         }
     }

@@ -805,8 +805,8 @@ private fun UnknownBarcodeCard(
         }
         val message = when (state) {
             "sending" -> ProductsSearchAssistantChrome.tr(eg.rafeeq.app.products.ProductSheetLogic.REPORT_SENDING)
-            "sent" -> ProductsSearchAssistantChrome.tr("وصل البلاغ ومعاه الباركود، من غير أي بيانات عنك. شكراً إنك نبهتنا.")
-            "already" -> ProductsSearchAssistantChrome.tr("الباركود ده مبلغ عنه قبل كده وهو في قايمة المراجعة.")
+            "sent" -> ProductsSearchAssistantChrome.tr("وصل البلاغ ومعاه الباركود، من غير أي بيانات عنك. شكرًا إنك نبهتنا.")
+            "already" -> ProductsSearchAssistantChrome.tr("الباركود ده مبلغ عنه قبل كده وهو في قائمة المراجعة.")
             "signin" -> ProductsSearchAssistantChrome.tr(eg.rafeeq.app.products.ProductSheetLogic.REPORT_SIGNIN)
             "limit" -> ProductsSearchAssistantChrome.tr(eg.rafeeq.app.products.ProductSheetLogic.REPORT_LIMIT)
             "failed" -> ProductsSearchAssistantChrome.tr(eg.rafeeq.app.products.ProductSheetLogic.REPORT_FAILED)
@@ -895,7 +895,7 @@ private fun ProductSuggestCard(services: AppServices) {
                         },
                     )
                     val message = when {
-                        state == "sent" -> ProductsSearchAssistantChrome.tr("الاقتراح وصل لرادار للمراجعة. شكرًا إنك ساعدتنا.")
+                        state == "sent" -> ProductsSearchAssistantChrome.tr("الاقتراح وصل للمراجعة. شكرًا إنك ساعدتنا.")
                         state == "already" -> ProductsSearchAssistantChrome.tr("الاقتراح ده متسجل النهارده وهو في قايمة المراجعة.")
                         state == "signin" -> ProductsSearchAssistantChrome.tr("سجّل الدخول بحساب ببريد مؤكد عشان تبعت الاقتراح.")
                         state == "failed" -> ProductsSearchAssistantChrome.tr("الاقتراح ما اتبعتش. اتأكد من الاتصال وحاول تاني.")

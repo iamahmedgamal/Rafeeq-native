@@ -179,7 +179,7 @@ fun VaultRecoveryScreen(
                     VaultRecoveryFlow.AdoptOutcome.NotABackup ->
                         VaultChrome.tr("ملف النسخة على درايف مش صالح. الخزنة زي ما هي.")
                     is VaultRecoveryFlow.Outcome.Refused, is VaultRecoveryFlow.AdoptOutcome.Refused ->
-                        VaultChrome.tr("مقدرتش أحفظ الباسورد الجديد. جرّب تاني.")
+                        VaultChrome.tr("مقدرتش أحفظ الرقم السري الجديد. جرّب تاني.")
                     else -> VaultChrome.tr("مقدرتش أسترجع الخزنة. مفيش حاجة اتغيرت.")
                 }
                 return@launch

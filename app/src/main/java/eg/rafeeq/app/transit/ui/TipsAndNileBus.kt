@@ -20,7 +20,7 @@ private val CONF = mapOf("medium" to "ثقة متوسطة", "high" to "ثقة ع
     val key = T.trim(q); val uri = LocalUriHandler.current
     val rows = tips.filter { t -> key.isEmpty() || listOf("from", "to", "summary").any { T.str(t[it]).contains(key) } }
     RfCard {
-        Bold(TransitServicesChrome.tr("اروح ازاي؟ نصايح تحويل من تجارب ناس"), 14)
+        Bold(TransitServicesChrome.tr("أروح إزاي؟ نصايح تحويل من تجارب ناس"), 14)
         Muted(TransitServicesChrome.tr("مشاوير من غير خط واحد — من تجارب الناس، من غير أسعار. اتأكد من الموقف قبل ما تتحرك."))
         SearchField(q, { q = it }, TransitServicesChrome.tr("ابحث باسم المكان..."))
         rows.forEach { t -> Inner {

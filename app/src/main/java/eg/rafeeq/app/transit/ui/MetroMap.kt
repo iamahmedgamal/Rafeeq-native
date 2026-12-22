@@ -124,7 +124,7 @@ internal fun MetroMapDialog(
             if (repo.metroStations.isNotEmpty()) {
                 SearchField(q, { q = it }, TransitServicesChrome.tr("ابحث عن محطة في الخريطة..."))
                 if (q.isNotBlank()) {
-                    if (results.isEmpty()) Muted(TransitServicesChrome.tr("لا توجد محطة بهذا الاسم."))
+                    if (results.isEmpty()) Muted(TransitServicesChrome.tr("مفيش محطة بالاسم ده."))
                     LazyColumn(Modifier.heightIn(max = 220.dp)) {
                         items(results, key = { T.strOr(it["name"]) }) { s ->
                             val name = T.strOr(s["name"])

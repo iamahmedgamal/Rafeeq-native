@@ -119,7 +119,7 @@ class FirestoreCommunityRepository(
         asOfficial: Boolean
     ): String? {
         if (auth.currentUser == null) return SIGNED_OUT_AR
-        if (title.isBlank() || body.isBlank()) return CommunityChrome.tr("اكتب عنواناً ونصاً للمنشور أولاً.")
+        if (title.isBlank() || body.isBlank()) return CommunityChrome.tr("اكتب عنوان ونص المشاركة الأول.")
         return apiWrite(
             writeBody(
                 "create_post",
@@ -232,7 +232,7 @@ class FirestoreCommunityRepository(
 
     override suspend fun editPost(postId: String, title: String, body: String): String? {
         if (auth.currentUser == null) return SIGNED_OUT_AR
-        if (title.isBlank() || body.isBlank()) return CommunityChrome.tr("اكتب عنواناً ونصاً للمنشور أولاً.")
+        if (title.isBlank() || body.isBlank()) return CommunityChrome.tr("اكتب عنوان ونص المشاركة الأول.")
         // The server enforces the free 15-minute window / Pro any time and
         // stamps editedAt; the UI gate alone was never the rule.
         return apiWrite(
@@ -342,7 +342,7 @@ class FirestoreCommunityRepository(
             CommunityChrome.tr("تعذّر إرسال البلاغ، حاول مرة أخرى.")
         )
         return if (err == null) CommunityRepository.ReportOutcome(
-            accepted = true, message = CommunityChrome.tr("تم إرسال البلاغ، شكراً لك.")
+            accepted = true, message = CommunityChrome.tr("وصل البلاغ، شكرًا ليك.")
         ) else CommunityRepository.ReportOutcome(false, message = err)
     }
 

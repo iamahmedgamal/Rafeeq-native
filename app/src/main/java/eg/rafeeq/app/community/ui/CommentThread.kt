@@ -114,7 +114,7 @@ private fun JMap.n(k: String) = Js.number(this[k]).let { if (it.isNaN()) 0 else 
                 )
             }
         }
-        if (locked) Text(CommunityChrome.tr("تم إغلاق التعليقات على هذه المشاركة."), fontSize = RafeeqType.caption)
+        if (locked) Text(CommunityChrome.tr("التعليقات مقفولة على المشاركة دي."), fontSize = RafeeqType.caption)
         else {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 OutlinedTextField(top, { top = it }, Modifier.weight(1f), enabled = !topSending, placeholder = { Text(CommunityChrome.tr("اكتب تعليقك أو منشن @username..."), maxLines = 1, overflow = TextOverflow.Ellipsis) })

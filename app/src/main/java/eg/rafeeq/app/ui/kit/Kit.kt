@@ -802,7 +802,7 @@ fun ValueChip(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
         "perms" -> LanesChrome.tr("أذونات التطبيق")
         else -> LanesChrome.tr("قسم لسه ما اتبنيش")
     }
-    ScreenScaffold(title, nav) { EmptyState(LanesChrome.tr("قيد البناء"), LanesChrome.tr("هذه الشاشة لم تُبنَ بعد")) }
+    ScreenScaffold(title, nav) { EmptyState(LanesChrome.tr("القسم مش جاهز"), LanesChrome.tr("القسم ده مش جاهز في النسخة دي. جرّب تحديث التطبيق.")) }
 }
 
 /**

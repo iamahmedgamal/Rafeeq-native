@@ -18,7 +18,7 @@ object HomeModel {
         // «الطوارئ» leads the grid and is always visible (Muse, 17 Dec): the
         // dashboard already treats it as always-enabled; the tile must exist.
         Base("emergency", HomeProfileChrome.tr("الطوارئ"), HomeProfileChrome.tr("أرقام ساخنة سريعة"), R.drawable.rf_services_siren),
-        Base("community", HomeProfileChrome.tr("اسأل مجرب"), HomeProfileChrome.tr("غرف نقاش ونقاط وبادجات"), R.drawable.rf_account_users),
+        Base("community", HomeProfileChrome.tr("اسأل مجرب"), HomeProfileChrome.tr("غرف نقاش ونقاط وشارات"), R.drawable.rf_account_users),
         Base("expenses", HomeProfileChrome.tr("المصروفات"), HomeProfileChrome.tr("سجّل مصروفك في ثواني"), R.drawable.rf_account_wallet),
         // «بطاقة اليوم» has no grid tile: the daily-card tile itself is its entry
         // point and opens the real CardsLane screen; a second tile would duplicate it.
@@ -35,7 +35,7 @@ object HomeModel {
         Base("goals", HomeProfileChrome.tr("أهدافك"), HomeProfileChrome.tr("وفّر وحقّق هدفك"), R.drawable.rf_expenses_target),
         // «سفر وفلوس» was held back until a documented country table existed behind it. It exists now (20 countries,
         // ISO 4217 + CLDR, 19 Dec), so the card goes back on the home screen with the table as its floor.
-        Base("abroad", HomeProfileChrome.tr("سفر وفلوس"), HomeProfileChrome.tr("عملات وتأشيرات وتشيك ليست سفر"), R.drawable.rf_globe),
+        Base("abroad", HomeProfileChrome.tr("سفر وفلوس"), HomeProfileChrome.tr("عملات وتأشيرات وقائمة مراجعة السفر"), R.drawable.rf_globe),
     )
 
     /** i18nData.js ar card_<id>_t / _d, the strings the user actually sees. */
@@ -47,11 +47,11 @@ object HomeModel {
         "card_products_t" to HomeProfileChrome.tr("دليل المنتجات"), "card_products_d" to HomeProfileChrome.tr("ابحث بالاسم أو الباركود وراجع المصادر المتاحة"),
         "card_cards_t" to HomeProfileChrome.tr("بطاقة اليوم"), "card_cards_d" to HomeProfileChrome.tr("بطاقة جديدة كل يوم، احفظها وابعتها"),
         "card_expenses_t" to HomeProfileChrome.tr("المصروفات"), "card_expenses_d" to HomeProfileChrome.tr("سجّل مصروفك في ثواني"),
-        "card_bills_t" to HomeProfileChrome.tr("فواتيرك بكام؟"), "card_bills_d" to HomeProfileChrome.tr("حاسبة الكهرباء والمياه والغاز"),
+        "card_bills_t" to HomeProfileChrome.tr("فاتورتك بكام؟"), "card_bills_d" to HomeProfileChrome.tr("حاسبة الكهرباء والمياه والغاز"),
         "card_vault_t" to HomeProfileChrome.tr("الخزنة"), "card_vault_d" to HomeProfileChrome.tr("مستنداتك بأمان على جهازك"),
         "card_schools_t" to HomeProfileChrome.tr("مدارس ولادك"), "card_schools_d" to HomeProfileChrome.tr("بوابات ومواقع المدارس"),
         "card_offices_t" to HomeProfileChrome.tr("دليل المكاتب"), "card_offices_d" to HomeProfileChrome.tr("عناوين وتليفونات وأقرب مكتب"),
-        "card_abroad_t" to HomeProfileChrome.tr("سفر وفلوس"), "card_abroad_d" to HomeProfileChrome.tr("عملات وتأشيرات وتشيك ليست سفر"),
+        "card_abroad_t" to HomeProfileChrome.tr("سفر وفلوس"), "card_abroad_d" to HomeProfileChrome.tr("عملات وتأشيرات وقائمة مراجعة السفر"),
         "card_goals_t" to HomeProfileChrome.tr("أهدافك"), "card_goals_d" to HomeProfileChrome.tr("وفّر لهدفك وتابع تقدّمك"),
         "card_emergency_t" to HomeProfileChrome.tr("الطوارئ"), "card_emergency_d" to HomeProfileChrome.tr("أرقام ساخنة سريعة"),
     )

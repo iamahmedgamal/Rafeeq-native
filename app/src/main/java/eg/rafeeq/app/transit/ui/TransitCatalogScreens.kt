@@ -169,7 +169,7 @@ private fun httpsOk(u: String) = u.startsWith("https://")
                             fontWeight = FontWeight.Bold, color = tx())
                     }
                 }
-                if (shown.size > 200) Muted(TransitServicesChrome.tr("اكتب أكتر عشان تضيّق النتايج ({count} مكان).", mapOf("count" to (shown.size))))
+                if (shown.size > 200) Muted(TransitServicesChrome.tr("اكتب أكتر عشان تضيّق النتائج ({count} مكان).", mapOf("count" to (shown.size))))
                 SmallButton(TransitServicesChrome.tr("إغلاق"), onClose)
             }
         }

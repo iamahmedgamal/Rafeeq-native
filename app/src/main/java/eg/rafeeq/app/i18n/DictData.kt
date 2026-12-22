@@ -63,7 +63,7 @@ object DictData {
         "card_cards_d" to "بطاقة جديدة كل يوم، احفظها وابعتها",
         "card_expenses_t" to "مصروفاتك",
         "card_expenses_d" to "سجّل مصروفك في ثواني",
-        "card_bills_t" to "فواتيرك بكام؟",
+        "card_bills_t" to "فاتورتك بكام؟",
         "card_bills_d" to "حاسبة الكهرباء والمياه والغاز",
         "card_vault_t" to "الخزنة",
         "card_vault_d" to "مستنداتك بأمان على جهازك",

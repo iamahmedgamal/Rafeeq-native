@@ -314,7 +314,7 @@ private const val RECENT_KEY = "rfq_metro_recent"
                 val v = when (i) { 0 -> paxReg; 1 -> paxSen; else -> paxDis }
                 fun set(n: Int) { when (i) { 0 -> paxReg = n; 1 -> paxSen = n; else -> paxDis = n } }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                    Bold(TransitServicesChrome.tr("{label} ({unit} ج)", mapOf("label" to (lbl), "unit" to (unit))), 12, modifier = Modifier.weight(1f), maxLines = 2); Spacer(Modifier.width(6.dp)); Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) { SmallButton("-", { set(maxOf(0, v - 1)) }, modifier = Modifier.semantics { contentDescription = TransitServicesChrome.tr("نقص {label}", mapOf("label" to lbl)) }, enabled = v > 0); Bold("$v", 14); SmallButton("+", { set(minOf(99, v + 1)) }, modifier = Modifier.semantics { contentDescription = TransitServicesChrome.tr("زود {label}", mapOf("label" to lbl)) }, filled = true, enabled = v < 99) } }
+                    Bold(TransitServicesChrome.tr("{label} ({unit} ج.م)", mapOf("label" to (lbl), "unit" to (unit))), 12, modifier = Modifier.weight(1f), maxLines = 2); Spacer(Modifier.width(6.dp)); Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) { SmallButton("-", { set(maxOf(0, v - 1)) }, modifier = Modifier.semantics { contentDescription = TransitServicesChrome.tr("نقص {label}", mapOf("label" to lbl)) }, enabled = v > 0); Bold("$v", 14); SmallButton("+", { set(minOf(99, v + 1)) }, modifier = Modifier.semantics { contentDescription = TransitServicesChrome.tr("زود {label}", mapOf("label" to lbl)) }, filled = true, enabled = v < 99) } }
             }
             val total = route.fare * paxReg + reduced * paxSen + accessible * paxDis
             // FlowRow, not Row: the long «+ سجل في مصاريف مشاويري» tile
@@ -394,7 +394,7 @@ private const val RECENT_KEY = "rfq_metro_recent"
         onClose = { mapOpen = false },
     )
     picker?.let { which ->
-        StationPicker(repo, includeLine4, title = if (which == "from") TransitServicesChrome.tr("اختر محطة الركوب") else TransitServicesChrome.tr("اختر محطة النزول"), onPick = { if (which == "from") from = it else to = it; picker = null }, onClose = { picker = null })
+        StationPicker(repo, includeLine4, title = if (which == "from") TransitServicesChrome.tr("اختار محطة الركوب") else TransitServicesChrome.tr("اختار محطة النزول"), onPick = { if (which == "from") from = it else to = it; picker = null }, onClose = { picker = null })
     }
 }
 
@@ -427,7 +427,7 @@ private const val RECENT_KEY = "rfq_metro_recent"
             LazyColumn(Modifier.weight(1f)) {
                 items(list, key = { T.strOr(it["name"]) }) { s -> Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { onPick(T.strOr(s["name"])) }.padding(horizontal = 8.dp, vertical = 10.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                     Bold(HamzaFix.fixHamza(T.strOr(s["name"])) ?: T.strOr(s["name"]), 12, modifier = Modifier.weight(1f), maxLines = 2); Spacer(Modifier.width(6.dp)); Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) { T.jlist(s["lines"]).forEach { Dot(lineColorOf(it as? String)) } } } }
-                if (list.isEmpty()) item { eg.rafeeq.app.ui.kit.EmptyState(TransitServicesChrome.tr("لا توجد محطة بهذا الاسم.")) }
+                if (list.isEmpty()) item { eg.rafeeq.app.ui.kit.EmptyState(TransitServicesChrome.tr("مفيش محطة بالاسم ده.")) }
             }
         }
     }

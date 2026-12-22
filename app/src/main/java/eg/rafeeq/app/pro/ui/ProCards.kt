@@ -70,7 +70,7 @@ fun ProGate(isPro: Boolean, loading: Boolean, title: String = ProTravelChrome.tr
                 }
                 Text(ProTravelChrome.tr("{title} — متاحة لباقة Pro", mapOf("title" to ProTravelChrome.tr(title))), Modifier.padding(top = 12.dp), fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = ink(), textAlign = TextAlign.Center)
                 if (description.isNotEmpty()) Text(description, Modifier.padding(top = 4.dp).widthIn(max = 384.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = slate600(), textAlign = TextAlign.Center)
-                MutedText(ProTravelChrome.tr("بياناتك المحلية المحفوظة سابقاً آمنة ولن تُحذف، وستظهر فور تفعيل اشتراك Pro."), Modifier.padding(top = 8.dp))
+                MutedText(ProTravelChrome.tr("بياناتك المحفوظة على الجهاز آمنة ومش هتتمسح، وهتظهر أول ما اشتراك Pro يتفعّل."), Modifier.padding(top = 8.dp))
             }
         }
         subscriptionCard()

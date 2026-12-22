@@ -89,7 +89,7 @@ object HomeTime {
         // canonical line; every other reminder passes through as composed.
         reminder?.takeIf { it.isNotBlank() }?.let { return HomePrayerText.sunnahFastLine(it) ?: it }
         if (tomorrowResolved) occasionOn(tomorrowHijri)?.let { return it.tomorrow }
-        if (friday) return HomeProfileChrome.tr("جمعة مباركة · لا تنسَ سورة الكهف")
+        if (friday) return HomeProfileChrome.tr("جمعة مباركة · متنساش سورة الكهف")
         return null
     }
 }

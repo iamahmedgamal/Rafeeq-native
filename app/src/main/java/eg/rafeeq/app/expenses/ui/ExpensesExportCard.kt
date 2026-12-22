@@ -62,7 +62,7 @@ fun ExpensesExportCard(services: AppServices, rows: List<ExpensesLog.Expense>, p
     fun labels(data: ExpensesReport.ReportData): ExpensesExport.Labels {
         val start = period?.start.orEmpty()
         val end = period?.end.orEmpty()
-        val periodText = ExpensesChrome.tr("الفترة: {start} إلى {end} (النهاية غير شاملة)", mapOf("start" to start, "end" to end))
+        val periodText = ExpensesChrome.tr("الفترة: {start} إلى {end} (آخر يوم مش داخل)", mapOf("start" to start, "end" to end))
         val countTotal = ExpensesChrome.tr(
             "عدد المصروفات: {count} · الإجمالي: {total} جنيه",
             mapOf("count" to data.count.toString(), "total" to ExpensesExport.money(data.total))

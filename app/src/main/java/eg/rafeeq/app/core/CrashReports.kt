@@ -80,7 +80,7 @@ object CrashReports {
             appendLine(LanesChrome.tr("الوقت: {v}", mapOf("v" to stamp)))
             appendLine(LanesChrome.tr("الشاشة: {v}", mapOf("v" to sanitizeRoute(ScreenTrace.route))))
             appendLine(LanesChrome.tr("الجهاز: {v}", mapOf("v" to "${Build.MANUFACTURER} ${Build.MODEL} · " + LanesChrome.tr("أندرويد {v}", mapOf("v" to Build.VERSION.SDK_INT)))))
-            appendLine(LanesChrome.tr("الخيط: {v}", mapOf("v" to thread.name)))
+            appendLine(LanesChrome.tr("مكان الخطأ: {v}", mapOf("v" to thread.name)))
             appendLine()
             appendLine(error.stackTraceToString())
         }.take(MAX_CHARS)

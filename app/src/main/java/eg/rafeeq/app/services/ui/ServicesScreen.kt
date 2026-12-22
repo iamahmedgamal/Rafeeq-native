@@ -176,7 +176,7 @@ private fun ServiceDirectory(catalog: List<GovernmentService>, services: AppServ
         // One directory header label (not per-card), EN only, and only
         // when Arabic directory content will actually show under it.
         if (Strings.lang == "en" && (filtered.isNotEmpty() || (recent.isNotEmpty() && query.isBlank()) || showCategories)) item {
-            ArabicSourceLabel("أسماء الخدمات والمكاتب والتصنيفات — المصدر بالعربية")
+            ArabicSourceLabel("أسماء الخدمات والمكاتب والتصنيفات")
         }
         item {
         OutlinedTextField(
@@ -388,7 +388,7 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
         LazyColumn(Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(top = RafeeqSpacing.xs, bottom = 0f.dp), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
             item {
                 RfCard {
-                    ArabicSourceLabel("اسم الخدمة وبيانات التقديم — المصدر بالعربية")
+                    ArabicSourceLabel("اسم الخدمة وبيانات التقديم")
                     Text(service.name, fontSize = RafeeqType.heading, lineHeight = RafeeqType.lineHeight(RafeeqType.heading), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
                     Spacer(Modifier.height(RafeeqSpacing.sm))
                     // The submission line, and only the submission line: several variants carry an audit remark in
@@ -504,7 +504,7 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
             if (flow != null) item {
                 SectionTitle(TransitServicesChrome.tr("اختار حالتك"))
                 RfCard {
-                    ArabicSourceLabel("تفاصيل الحالة — المصدر بالعربية")
+                    ArabicSourceLabel("تفاصيل الحالة")
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
                         flow.cases.forEach { c ->
                             RfChip(TransitServicesChrome.tr(c.variantId?.let { ServiceCaseFlows.variantFor(service.id, it, content) }?.takeIf { it.publishedName }?.name ?: c.label), selected = c.id == caseId, onClick = {
@@ -604,7 +604,7 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
                         Text(
                             when (service.noDocs) {
                                 "reference" -> service.noDocsLine.ifBlank { TransitServicesChrome.tr("الخدمة دي مرجع: مفيش ورق بيتقدم فيها، والأرقام المنشورة هي المعلومة.") }
-                                "gap" -> TransitServicesChrome.tr("الصفحة الرسمية بتذكر مستندات للخدمة دي، ولسه ما استخرجناهاش؛ راجع الصفحة الرسمية قبل ما تروح.")
+                                "gap" -> TransitServicesChrome.tr("الصفحة الرسمية بتذكر مستندات للخدمة دي، ولسه ما نقلناهاش هنا؛ راجع الصفحة الرسمية قبل ما تروح.")
                                 else -> TransitServicesChrome.tr("الأوراق المطلوبة مش منشورة في الصفحة الرسمية اللي قريناها؛ راجع الجهة قبل ما تروح.")
                             },
                             fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
@@ -631,7 +631,7 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
                     RfCard {
                         ArabicSourceLabel("التنبيه — المصدر بالعربية")
                         Text(
-                            variant?.feeNote ?: TransitServicesChrome.tr("الرسم بيتحدد من مصلحة الجوازات"),
+                            variant?.feeNote ?: TransitServicesChrome.tr("الرسم بيتحدد من الجهة، ومش منشور عندنا."),
                             fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
                         )
                     }
@@ -735,7 +735,7 @@ private fun ServiceChecklistScreen(catalog: List<GovernmentService>, services: A
             verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md),
         ) {
         if (Strings.lang == "en" && filtered.isNotEmpty()) item {
-            ArabicSourceLabel("أسماء الخدمات والمكاتب والتصنيفات — المصدر بالعربية")
+            ArabicSourceLabel("أسماء الخدمات والمكاتب والتصنيفات")
         }
         item {
         OutlinedTextField(
@@ -918,7 +918,7 @@ private fun ChecklistCard(
                 HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = .45f))
                 if (flow != null) {
                     Text(TransitServicesChrome.tr("اختار حالتك"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brandText)
-                    ArabicSourceLabel("تفاصيل الحالة — المصدر بالعربية")
+                    ArabicSourceLabel("تفاصيل الحالة")
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
                         flow.cases.forEach { c ->
                             RfChip(TransitServicesChrome.tr(c.variantId?.let { ServiceCaseFlows.variantFor(service.id, it, content) }?.takeIf { it.publishedName }?.name ?: c.label), selected = c.id == caseId, onClick = {
@@ -1004,7 +1004,7 @@ private fun ChecklistCard(
                         Text(
                             when (service.noDocs) {
                                 "reference" -> service.noDocsLine.ifBlank { TransitServicesChrome.tr("الخدمة دي مرجع: مفيش ورق بيتقدم فيها، والأرقام المنشورة هي المعلومة.") }
-                                "gap" -> TransitServicesChrome.tr("الصفحة الرسمية بتذكر مستندات للخدمة دي، ولسه ما استخرجناهاش؛ راجع الصفحة الرسمية قبل ما تروح.")
+                                "gap" -> TransitServicesChrome.tr("الصفحة الرسمية بتذكر مستندات للخدمة دي، ولسه ما نقلناهاش هنا؛ راجع الصفحة الرسمية قبل ما تروح.")
                                 else -> TransitServicesChrome.tr("الأوراق المطلوبة مش منشورة في الصفحة الرسمية اللي قريناها؛ راجع الجهة قبل ما تروح.")
                             },
                             fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
@@ -1040,7 +1040,7 @@ private fun ChecklistCard(
                     val feeRows = if (variant?.publishedFees == true || caseFees.any { it.price != null }) caseFees else service.fees
                     if (variant?.feeUnpublished == true) {
                         Text(
-                            variant.feeNote ?: TransitServicesChrome.tr("الرسم بيتحدد من مصلحة الجوازات"),
+                            variant.feeNote ?: TransitServicesChrome.tr("الرسم بيتحدد من الجهة، ومش منشور عندنا."),
                             fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
                             color = p.mutedText,
                         )

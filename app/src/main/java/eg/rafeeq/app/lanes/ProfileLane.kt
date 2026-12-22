@@ -309,7 +309,7 @@ object ProfileLane : LaneEntry {
                         services.http.postJson("/api/community", body, if (tok != null) mapOf("Authorization" to "Bearer $tok") else emptyMap())
                     } catch (e: Exception) { null }
                     val ok = r?.optBoolean("ok") == true
-                    editMsg = if (ok) eg.rafeeq.app.i18n.HomeProfileChrome.tr("تم حفظ ملفك وتحديث منشوراتك بنجاح.") else ProfileSaveErrors.message(r?.optString("code"), r?.optInt("minUsernameLen", -1)?.takeIf { it > 0 })
+                    editMsg = if (ok) eg.rafeeq.app.i18n.HomeProfileChrome.tr("اتحفظ ملفك واتحدّثت منشوراتك.") else ProfileSaveErrors.message(r?.optString("code"), r?.optInt("minUsernameLen", -1)?.takeIf { it > 0 })
                     if (ok) profileRefresh += 1
                     editBusy = false
                 }

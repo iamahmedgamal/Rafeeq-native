@@ -240,7 +240,7 @@ fun RewardsCenter(
                 }
                 confirmRedeem?.let { row ->
                     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(RafeeqRadius.control)).background(paper).padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(ProTravelChrome.tr("تأكد استبدال {cost} نقطة بـ«{title}»؟", mapOf("cost" to row.cost, "title" to rewardTitle(row))) + (data?.let { " " + ProTravelChrome.tr("رصيدك بعدها {points} نقطة.", mapOf("points" to it.balance - row.cost)) } ?: ""), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), color = ink)
+                        Text(ProTravelChrome.tr("متأكد إنك عايز تبدّل {cost} نقطة بـ«{title}»؟", mapOf("cost" to row.cost, "title" to rewardTitle(row))) + (data?.let { " " + ProTravelChrome.tr("رصيدك بعدها {points} نقطة.", mapOf("points" to it.balance - row.cost)) } ?: ""), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), color = ink)
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Btn(ProTravelChrome.tr("استبدال"), brand, ink, true, enabled = !busy) {
                                 val requestId = "redeem-" + row.id + "-" + System.currentTimeMillis()

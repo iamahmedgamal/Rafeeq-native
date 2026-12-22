@@ -380,7 +380,7 @@ fun BudgetPanel(
         MutedText(ExpensesChrome.tr("المصاريف اليومية المسجلة · {amount} ج.م", mapOf("amount" to ltr(ExpensesLog.fmtMoney(smartTotal)))))
         Spacer(Modifier.height(RafeeqSpacing.sm))
         RfButton(
-            text = ExpensesChrome.tr("+ حفظ إجمالي هذا الشهر في السجل"),
+            text = ExpensesChrome.tr("+ حفظ إجمالي الشهر ده في السجل"),
             onClick = {
                 val row = linkedMapOf<String, Any?>(
                     "id" to "m_${now.toEpochMilli()}",

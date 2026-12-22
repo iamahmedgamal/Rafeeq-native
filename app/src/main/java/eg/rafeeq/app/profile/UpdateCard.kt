@@ -231,7 +231,7 @@ object UpdateInstall {
                                 val n = input.read(buf)
                                 if (n <= 0) break
                                 read += n
-                                if (read > cap) throw IllegalStateException("الملف أكبر من الإصدار المنشور — التثبيت اتوقف")
+                                if (read > cap) throw IllegalStateException("ملف التحديث مش مطابق للنسخة المنشورة، فالتثبيت اتوقف. جرّب تاني بعد شوية.")
                                 out.write(buf, 0, n)
                                 if (total > 0) onProgress(((read * 100) / total).toInt().coerceIn(0, 100))
                             }
@@ -242,7 +242,7 @@ object UpdateInstall {
                 }
                 if (!verify(part, m.apkSha256)) {
                     part.delete()
-                    return@withContext Result.failure(IllegalStateException("البصمة مش مطابقة — التثبيت اتوقف"))
+                    return@withContext Result.failure(IllegalStateException("ملف التحديث مش مطابق للنسخة المنشورة، فالتثبيت اتوقف. جرّب تاني بعد شوية."))
                 }
                 // The rename is the commit: a reader of `target` never sees a half-written APK.
                 if (!part.renameTo(target)) {
@@ -266,7 +266,7 @@ object UpdateInstall {
             val got = sha256(bytes)
             if (got != m.apkSha256) {
                 target.delete()
-                return@withContext Result.failure(IllegalStateException("البصمة مش مطابقة — التثبيت اتوقف"))
+                return@withContext Result.failure(IllegalStateException("ملف التحديث مش مطابق للنسخة المنشورة، فالتثبيت اتوقف. جرّب تاني بعد شوية."))
             }
             target.writeBytes(bytes)
             Result.success(target)

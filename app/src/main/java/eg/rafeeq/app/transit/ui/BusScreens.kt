@@ -335,7 +335,7 @@ fun BusBoardScreen(vm: BusViewModel) {
                 } else {
                     when (val ps = placesState) {
                         BusViewModel.PlacesState.Idle, BusViewModel.PlacesState.Loading ->
-                            BusMuted(TransitServicesChrome.tr("جارٍ تحميل المحطات…"))
+                            BusMuted(TransitServicesChrome.tr("بنجهّز المحطات…"))
                         is BusViewModel.PlacesState.Failed -> {
                             BusMuted(ps.reasonAr)
                             RfButtonSecondary(

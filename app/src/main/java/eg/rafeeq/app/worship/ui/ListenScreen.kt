@@ -50,12 +50,12 @@ interface ListenPlayer {
 
 /** Worship.jsx error copy for the surah player (1502-1527) and the radio (216, 441, 782, 1112), verbatim. */
 object ListenCopy {
-    val SURAH_NO_INTERNET get() = WorshipChrome.tr("تعذر تشغيل التلاوة. تأكد من الإنترنت.")
-    val SURAH_PLAY_FAILED get() = WorshipChrome.tr("تعذر تشغيل التلاوة. تأكد من الإنترنت وجرّب مرة تانية.")
-    val SURAH_CHECK_CONNECTION get() = WorshipChrome.tr("تعذر تشغيل التلاوة. تحقق من اتصالك.")
-    val RADIO_TIMEOUT get() = WorshipChrome.tr("البث أخد وقت طويل في الاتصال. جرّب تبديل السيرفر أو حاول تاني.")
-    val RADIO_STOPPED_OR_FAILED get() = WorshipChrome.tr("البث وقف أو تعذر تشغيله. اتأكد من الاتصال وحاول تاني.")
-    val RADIO_STOPPED get() = WorshipChrome.tr("توقف البث. جرّب سيرفر تاني.")
+    val SURAH_NO_INTERNET get() = WorshipChrome.tr("مش قادرين نشغّل التلاوة. اتأكد من النت.")
+    val SURAH_PLAY_FAILED get() = WorshipChrome.tr("مش قادرين نشغّل التلاوة. اتأكد من النت.")
+    val SURAH_CHECK_CONNECTION get() = WorshipChrome.tr("مش قادرين نشغّل التلاوة. اتأكد من النت.")
+    val RADIO_TIMEOUT get() = WorshipChrome.tr("البث واخد وقت. جرّب تبديل السيرفر.")
+    val RADIO_STOPPED_OR_FAILED get() = WorshipChrome.tr("البث وقف. جرّب تبديل السيرفر.")
+    val RADIO_STOPPED get() = WorshipChrome.tr("البث وقف. جرّب تبديل السيرفر.")
     val RADIO_UNAVAILABLE get() = WorshipChrome.tr("تعذر تشغيل البث حالياً — تأكد من الاتصال بالإنترنت وجرّب بعد شوية.")
 }
 

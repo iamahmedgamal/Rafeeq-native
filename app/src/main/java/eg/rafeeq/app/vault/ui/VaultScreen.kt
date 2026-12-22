@@ -290,7 +290,7 @@ fun VaultScreen(
                     RfButton(VaultChrome.tr("فتح"), onClick = {
                         val wait = lock.lockoutRemainingMs(nowMs())
                         if (wait > 0) {
-                            error = VaultChrome.tr(VaultChrome.tr("محاولات خاطئة كتير. استنى {seconds} ثانية وجرّب تاني."), mapOf("seconds" to Math.ceil(wait / 1000.0).toInt()))
+                            error = VaultChrome.tr(VaultChrome.tr("محاولات غلط كتير. استنى {seconds} ثانية وجرّب تاني."), mapOf("seconds" to Math.ceil(wait / 1000.0).toInt()))
                         } else {
                             when (val opened = VaultCrypto.open(pin, current)) {
                                 is VaultCrypto.VaultOpen.Open -> {

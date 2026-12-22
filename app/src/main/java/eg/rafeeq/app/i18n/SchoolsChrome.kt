@@ -89,7 +89,7 @@ object SchoolsChrome {
         "السن المعتمد: من 4 سنوات لـ KG1، ومن 6 سنوات للصف الأول الابتدائي (يُحسب في 1 أكتوبر)." to "Age rule: from 4 years for KG1, and from 6 years for the first primary grade (counted on 1 October).",
         "التقديم الإلكتروني عبر منصة وزارة التربية والتعليم (emis.gov.eg) خلال شهر يونيو." to "Apply online through the Ministry of Education platform (emis.gov.eg) during June.",
         "اختيار الرغبات حسب المربع السكني وإيصال المرافق." to "Choose your preferences by your residential district and a utility bill.",
-        "متابعة نتيجة التنسيق وتسليم الملف الورقي بالمدرسة خلال 15 يوماً من القبول." to "Follow the placement result and hand the paper file to the school within 15 days of acceptance.",
+        "متابعة نتيجة التنسيق وتسليم الملف الورقي بالمدرسة خلال 15 يوم من القبول." to "Follow the placement result and hand the paper file to the school within 15 days of acceptance.",
         "شهادة ميلاد كمبيوتر حديثة للطفل + 5 صور منها" to "A recent computerised birth certificate for the child + 5 copies of it",
         "صورة بطاقة الرقم القومي لولي الأمر (سارية)" to "A copy of the guardian's national ID card (valid)",
         "استمارة التقديم الإلكتروني مطبوعة من الموقع" to "The online application form printed from the site",

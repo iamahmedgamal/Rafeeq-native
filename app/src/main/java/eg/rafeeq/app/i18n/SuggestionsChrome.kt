@@ -66,7 +66,7 @@ object SuggestionsChrome {
         "الاسم أطول من الحد" to "The name is longer than the limit",
         "فيه قيمة في الاقتراح طويلة عن الحد" to "One value in the suggestion is longer than the limit",
         "اسم المنتج" to "Product name",
-        "الباركود ده مبلغ عنه قبل كده وهو في قايمة المراجعة." to "This barcode was reported before and is already in the review queue.",
+        "الباركود ده مبلغ عنه قبل كده وهو في قائمة المراجعة." to "This barcode was reported before and is already in the review queue.",
     )
 
     /** One Arabic line with `{name}` placeholders filled, in the interface language. */
