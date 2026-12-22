@@ -141,9 +141,16 @@ class ProPaywallController(
 
     suspend fun buy(
         productId: String,
+        signedIn: () -> Boolean = { true },
         launch: suspend (String) -> PurchaseOutcome,
     ) {
         if (_busy.value) return
+        // Refused before Play's sheet opens (review, 22 Dec): a signed-out buyer was charged and then told to sign
+        // in, with nothing on the server to record the purchase against.
+        if (!signedIn()) {
+            _messageAr.value = eg.rafeeq.app.pro.billing.ProBuyGate.SIGNED_OUT_MESSAGE_AR
+            return
+        }
         _busy.value = true
         try {
             val outcome = launch(productId)
@@ -188,6 +195,8 @@ fun ProPaywallScreen(
     gateway: BillingGateway,
     store: EntitlementStore,
     onBack: () -> Unit,
+    /** Whether a Play purchase can be bound to an account right now; checked before the sheet, never after. */
+    signedIn: () -> Boolean = { true },
 ) {
     val p = LocalRafeeq.current
     val context = LocalContext.current
@@ -280,7 +289,7 @@ fun ProPaywallScreen(
                                     scope.launch { controller.load() } // never a silent dead button
                                 } else {
                                     scope.launch {
-                                        controller.buy(product.productId) { id ->
+                                        controller.buy(product.productId, signedIn) { id ->
                                             gateway.launchPurchase(activity, id)
                                         }
                                     }

@@ -20,12 +20,16 @@ private class WallPlayBilling(
     private val gateway: PlayBillingGateway,
     private val verifier: HttpPlayVerifier,
     private val accountId: () -> String?,
+    private val signedIn: () -> Boolean,
     private val activity: () -> Activity?,
 ) : PlayBilling {
     override val available: Boolean get() = eg.rafeeq.app.BuildConfig.PLAY_BUILD
     override suspend fun loadPlans(): List<PlayPlan> =
         gateway.queryProducts().map { PlayPlan(it.productId, it.productId, it.formattedPrice) }
     override suspend fun buy(plan: PlayPlan): String? {
+        // Before the sheet, not after it (review, 22 Dec): the verifier used to refuse a signed-out buyer after Play
+        // had already charged them. Nothing is opened for an account the server cannot bind the purchase to.
+        if (!signedIn()) throw IllegalStateException(eg.rafeeq.app.pro.billing.ProBuyGate.SIGNED_OUT_MESSAGE_AR)
         val act = activity() ?: throw IllegalStateException(ProTravelChrome.tr("تعذر فتح الدفع دلوقتي"))
         return when (val outcome = gateway.launchPurchase(act, plan.productId, accountId())) {
             is PurchaseOutcome.Success -> {
@@ -71,6 +75,7 @@ fun ProWall(services: AppServices, title: String, description: String) {
             gateway = PlayBillingGateway(context),
             verifier = HttpPlayVerifier(services.http, services.auth),
             accountId = { services.auth.user?.uid },
+            signedIn = { eg.rafeeq.app.pro.billing.ProBuyGate.signedIn(services.auth.user?.uid, services.auth.user?.email) },
             activity = { resolveHostActivity(host, context) },
         )
     }

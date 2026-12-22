@@ -267,7 +267,13 @@ object ProfileLane : LaneEntry {
                         if (active) ServerSubscription(active = true, expiresAtMillis = null, manualGrant = true) else null
                     })
                 }
-                ProPaywallScreen(billingGateway, entitlementStore, onBack = { nav.back() })
+                ProPaywallScreen(
+                    billingGateway, entitlementStore,
+                    onBack = { nav.back() },
+                    signedIn = {
+                        eg.rafeeq.app.pro.billing.ProBuyGate.signedIn(services.auth.user?.uid, services.auth.user?.email)
+                    },
+                )
             } else {
                 eg.rafeeq.app.pro.ui.ManualProScreen(proReq, onBack = { nav.back() })
             }
