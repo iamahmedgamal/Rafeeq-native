@@ -102,9 +102,7 @@ class RadiusHierarchyTest {
             }
         }
         assertTrue(
-            "RafeeqRadius.bar on something that is not a bar of 8dp or less:
-" + offenders.joinToString("
-"),
+            "RafeeqRadius.bar on something that is not a bar of 8dp or less: " + offenders.joinToString(" | "),
             offenders.isEmpty(),
         )
     }
