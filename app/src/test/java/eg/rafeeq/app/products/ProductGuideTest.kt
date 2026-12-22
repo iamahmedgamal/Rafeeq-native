@@ -474,15 +474,17 @@ class ProductGuideTest {
         applicable.forEach { product ->
             val layers = ProductLogic.guideAlternatives(product)
 
-            val categoryLayer = layers.firstOrNull {
+            // The category layer is not in the list row any more (Ahmed, 22 Dec 2026: the same three brands
+            // repeated under every row of a 6669-product list). It stays in the detail sheet, which is what
+            // alternativesLayers feeds.
+            assertNull(
+                "The row must not carry the category layer for ${product.gtin}",
+                layers.firstOrNull { it.label == ProductLogic.CATEGORY_LABEL },
+            )
+            val categoryLayer = ProductLogic.alternativesLayers(product).firstOrNull {
                 it.label == ProductLogic.CATEGORY_LABEL
             }
-
-            assertNotNull(
-                "Missing category layer for ${product.gtin}",
-                categoryLayer,
-            )
-
+            assertNotNull("Missing category layer in the sheet for ${product.gtin}", categoryLayer)
             assertEquals(
                 ProductLogic.CATEGORY_ALTERNATIVES[product.category],
                 requireNotNull(categoryLayer).items,

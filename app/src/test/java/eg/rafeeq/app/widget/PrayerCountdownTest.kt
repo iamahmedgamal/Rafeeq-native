@@ -37,9 +37,9 @@ class PrayerCountdownTest {
         assertFalse(NightModes.isAmoled("dark"))
         assertFalse(NightModes.isDark("light", systemDark = true))
         assertTrue(NightModes.isDark("system", systemDark = true))
-        // First install opens dark (NightModes.kt:20-25, Muse 2026-12-16); only a saved valid
-        // choice is returned untouched, so a missing or unknown value never follows the system.
-        assertTrue(NightModes.isDark(null, systemDark = false))
-        assertEquals(NightModes.NIGHT, NightModes.normalise("bogus"))
+        // A phone that never chose follows the system (Ahmed, 22 Dec 2026: the 465 build rendered light on a
+        // dark phone). Only a saved valid choice is returned untouched.
+        assertFalse(NightModes.isDark(null, systemDark = false))
+        assertEquals(NightModes.SYSTEM, NightModes.normalise("bogus"))
     }
 }
