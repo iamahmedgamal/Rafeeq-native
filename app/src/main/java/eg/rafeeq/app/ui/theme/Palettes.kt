@@ -16,6 +16,17 @@ data class RafeeqPalette(val brand: Color, val brandLight: Color, val nile: Colo
      */
     val dangerFill: Color = Color(0xFFDC2626), val warning: Color = Color(0xFFB45309),
     /**
+     * The offline/amber and muted-surface roles the screens had written by hand (22 Dec migration): a warning wash,
+     * the ink on it, the fill under white type, the "you are offline" ink, a deeper brand, a hairline that is not a
+     * divider, a muted surface and a muted ink. Each has a dark value in [forDark], so no call site needs an
+     * `if (dark)`. [dangerWash] and [dangerInk] are deliberately not new names: they are [failureWash] and
+     * [failureDeep] under the name the migration table uses, and a second name for one value is how a palette rots.
+     */
+    val warningSurface: Color = Color(0xFFFEF3C7), val warningInk: Color = Color(0xFF78350F),
+    val warningFill: Color = Color(0xFFD97706), val offlineInk: Color = Color(0xFF064E3B),
+    val brandDeep: Color = Color(0xFF0F766E), val hairlineSoft: Color = Color(0xFFDFE9E6),
+    val surfaceMuted: Color = Color(0xFFEFF4F2), val inkMuted: Color = Color(0xFF2E434A),
+    /**
      * Dark-correct neutrals (Instinct items 4–5). Every one of these has a
      * light value and a [forDark] value, so a role built on them reads on
      * both themes without an `if (dark)` at the call site:
@@ -45,6 +56,14 @@ data class RafeeqPalette(val brand: Color, val brandLight: Color, val nile: Colo
         danger = Color(0xFFFCA5A5),   // red-300
         dangerSoft = Color(0xFFFCA5A5),
         dangerFill = Color(0xFFDC2626),   // red-600: the fill under white, the same in every theme
+        warningSurface = Color(0xFF2A1F0B),
+        warningInk = Color(0xFFFDE68A),
+        warningFill = Color(0xFFF59E0B),
+        offlineInk = Color(0xFFA7F3D0),
+        brandDeep = Color(0xFF168B78),
+        hairlineSoft = Color(0xFFDFE9E6),   // the same in both: it is a hairline on a card, not on the page
+        surfaceMuted = Color(0xFF0F292D),
+        inkMuted = Color(0xFFC4D6D2),
         warning = Color(0xFFFCD34D),   // amber-300
         muted = Color(0xFF8FA8AC),   // brand grey, slate-400 tier
         subtle = Color(0xFFC4D6D2),   // brand grey, slate-300 tier

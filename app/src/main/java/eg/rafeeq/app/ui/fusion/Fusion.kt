@@ -74,6 +74,9 @@ object FusionTokens {
     val tileRadius = 16.dp
     val tileIcon = 51.dp
     val actionRadius = 13.dp
+    /** The 8dp radius 21 places already used by hand: a chip, a small tile, an inline badge. A deliberate shape,
+     * not a drifting one, so it earns a name instead of being rounded to 13 or 16. */
+    val smallRadius = 8.dp
     val actionHeight = 50.dp
     val rowMinHeight = 65.dp
     val logoSize = 48.dp
