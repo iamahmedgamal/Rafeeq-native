@@ -2,6 +2,7 @@ package eg.rafeeq.app.nav
 
 import eg.rafeeq.app.ui.kit.RfButton
 import eg.rafeeq.app.i18n.HomeProfileChrome
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.background
 import androidx.compose.material3.MaterialTheme
@@ -211,7 +212,41 @@ fun AppHost(
                         }
                         else if (!remote.isEnabled(tab, health)) DisabledSectionScreen(remote, tab) { nav.open("home") }
                         else if (tab == "inbox") eg.rafeeq.app.inbox.InboxScreen(services, nav)
-                        else Routes.entries[tab]?.Content(services, nav, if (tab == cur.tab) cur.route else null) ?: StubScreen(tab, nav)
+                        else {
+                            // Motion 1 and 2 (22 Dec paper): a page entering inside a section slides 12dp from the
+                            // side it comes from and fades in over 200ms; going back is the exact reverse. The
+                            // direction comes from the stack's depth, so a push and a pop never look the same. Both
+                            // pass through RafeeqMotion.spec, so reduce motion turns them into a snap - and a snap
+                            // is still a complete screen, never a missing one.
+                            val routeKey = if (tab == cur.tab) cur.route else null
+                            var lastDepth by remember { androidx.compose.runtime.mutableIntStateOf(nav.stack.size) }
+                            val depth = nav.stack.size
+                            androidx.compose.runtime.SideEffect { lastDepth = depth }
+                            val forward = depth >= lastDepth
+                            androidx.compose.animation.AnimatedContent(
+                                targetState = routeKey,
+                                transitionSpec = {
+                                    val enterOffset = if (forward) 12 else -12
+                                    val exitOffset = if (forward) -12 else 12
+                                    (androidx.compose.animation.fadeIn(
+                                        animationSpec = eg.rafeeq.app.ui.kit.RafeeqMotion.spec(eg.rafeeq.app.ui.kit.RafeeqMotion.BASE),
+                                    ) + androidx.compose.animation.slideInHorizontally(
+                                        animationSpec = eg.rafeeq.app.ui.kit.RafeeqMotion.spec(eg.rafeeq.app.ui.kit.RafeeqMotion.BASE),
+                                        initialOffsetX = { enterOffset },
+                                    )).togetherWith(
+                                        androidx.compose.animation.fadeOut(
+                                            animationSpec = eg.rafeeq.app.ui.kit.RafeeqMotion.spec(eg.rafeeq.app.ui.kit.RafeeqMotion.BASE),
+                                        ) + androidx.compose.animation.slideOutHorizontally(
+                                            animationSpec = eg.rafeeq.app.ui.kit.RafeeqMotion.spec(eg.rafeeq.app.ui.kit.RafeeqMotion.BASE),
+                                            targetOffsetX = { exitOffset },
+                                        ),
+                                    )
+                                },
+                                label = "route-enter",
+                            ) { r ->
+                                Routes.entries[tab]?.Content(services, nav, r) ?: StubScreen(tab, nav)
+                            }
+                        }
                     }
                 }
                 // The reserved band paints the tab bar's own surface, the same expression the bar itself uses,
