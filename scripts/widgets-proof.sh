@@ -2474,15 +2474,15 @@ seat3_phase() {
     log "seat3[$th]: bus board — $(grep -o 'text="[^"]\{2,24\}"' /tmp/ui.xml | head -12 | tr '\n' ' ')"
     # From and to by name from the board's own station list: `input text` cannot carry Arabic, so the picker is
     # tapped rather than typed.
-    tap 'اختار محطة|السفر من|من ' >/dev/null 2>&1 || log "seat3[$th]: خانة «من» مش موجودة"
+    tap 'هتركب من|اختار مكان|اختار محطة|السفر من' >/dev/null 2>&1 || log "seat3[$th]: خانة «من» مش موجودة"
     sleep 3; dump
     tapfirst 'القاهرة' 700 >/dev/null 2>&1 || log "seat3[$th]: القاهرة مش في القايمة"
     sleep 2
-    tap 'اختار محطة|إلى|الوصول' >/dev/null 2>&1 || true
+    tap 'هتنزل في|اختار مكان|اختار محطة|الوصول' >/dev/null 2>&1 || true
     sleep 3; dump
     tapfirst 'الإسكندرية' 700 >/dev/null 2>&1 || log "seat3[$th]: الإسكندرية مش في القايمة"
     sleep 2
-    tap 'دوّر|ابحث|اعرض الرحلات' >/dev/null 2>&1 || log "seat3[$th]: زرار البحث مش موجود"
+    tap 'دوّر|ابحث|اعرض الرحلات|شوف الرحلات' >/dev/null 2>&1 || log "seat3[$th]: زرار البحث مش موجود"
     sleep 8; dump
     # A GoBus card, then its seat sheet.
     tapfirst '^جو باص' 900 >/dev/null 2>&1 || tapfirst 'جو باص' 900 >/dev/null 2>&1 || log "seat3[$th]: كارت جو باص مش موجود"
