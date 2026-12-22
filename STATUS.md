@@ -35,3 +35,9 @@ Companion branch: `iamahmedgamal/Rafeeq:finish-2026-12-21`. All delivered code i
 | English | Native static gate passed: 2777 lookup sites, zero missing/raw/review; 265 dynamic expressions remain unverified at runtime. |
 | Remaining filler, website, dashboard redesign, persistence kill tests, vault, release and post-install dialog | Paused per correction; no claims of completion. |
 | Main, release, signing, Google config, transport/product/school dataset files | Untouched. |
+
+
+## 22 Dec release closure — incremental review branch
+- Scanner: QR text results now leave camera composition; Scan again starts a fresh camera session. Disposal rejects late provider callbacks, unbinds only owned use cases, closes every frame in finally, and exposes manual entry after denial. Decoder serializes reuse, accepts last-pixel-sized Y buffers, rejects truncated buffers, and preserves non-GTIN QR links/text. Added decoder and payload tests; device camera and Kotlin execution still unverified.
+- School portals: published corrections now resolve the same stable FNV identity as the dashboard, retain base rows/order, restrict replacement URLs to HTTPS government/existing hosts, and show the source. Added reader tests. This adds one reader only; all remaining AppContent kinds and isolated publication-to-device proof are still open.
+- No release, signing, production writes or builds performed. Companion dashboard PR #96. Remaining full visual, accessibility, runtime, security and release checklist is not certified.
