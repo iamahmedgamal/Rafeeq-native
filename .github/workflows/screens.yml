@@ -327,3 +327,21 @@ jobs:
             app/build/outputs/apk/*/debug/*.apk
             apk-info.txt
           if-no-files-found: error
+
+      # A red suite must make the run red (main, 22 Dec). The test step above keeps continue-on-error so the
+      # screenshots are still taken, but the run's conclusion then said nothing about the suite: build-check
+      # fb48a69d shipped `assembleDebug success` with `unitTests failure`, and the one test it broke
+      # (SeatsChipLabelTest, a stale zero assertion) was a line in a log nobody read. This is the last step, so
+      # the pictures and the APK are uploaded either way; only the verdict changes.
+      - name: the unit suite's verdict decides the run
+        if: always() && inputs.apk_url == ''
+        run: |
+          set -euo pipefail
+          test -f test-summary.txt || { echo "::error::الاختبارات مامسجلتش ملخص — الرن مش أخضر"; exit 1; }
+          grep -E '^tests=' test-summary.txt || { echo "::error::مفيش أعداد اختبارات في الملخص"; exit 1; }
+          if ! grep -q 'failures=0 errors=0' test-summary.txt; then
+            echo "::error::فيه اختبارات فاشلة في الرن ده — الأسماء في السطور اللي تحت"
+            grep -E '^FAILED |^tests=' test-summary.txt || true
+            exit 1
+          fi
+          echo "suite green: $(grep -E '^tests=' test-summary.txt)"

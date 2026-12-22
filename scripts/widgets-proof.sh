@@ -3122,22 +3122,37 @@ open_expenses_add() {
 }
 set_theme light
 ensure_app || log "voice: التطبيق ما فتحش"
+# الرفض بيحصل والتطبيق **متوقف**: سحب صلاحية وقت التشغيل بيقتل البروسيس، والرن اللي فات (51053875154) سحبها
+# والتطبيق شغال، فالتطبيق قام من جديد وموضعه في الشاشة رجع لفوق، فـ«بالصوت» مكانش في الشجرة والضغطة راحت
+# على الهوا (اللوج: الشجرة بعد الضغط مفيهاش «بالصوت» أصلًا). بنسحبها وهو واقف، وبعدها بنفتح الشاشة من الأول.
+adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+adb shell pm revoke "$PKG" android.permission.RECORD_AUDIO >/dev/null 2>&1 || true
 if ! open_expenses_add; then
   log "PROBE FAILED voice: مفيش خانة «بالصوت» — المسار نفسه مش موجود"
 else
-  # ٩٧: إذن مرفوض من الأول — الضغط لازم يفتح طلب الصلاحية
-  adb shell pm revoke "$PKG" android.permission.RECORD_AUDIO >/dev/null 2>&1 || true
-  tap "بالصوت" >/dev/null 2>&1 || true; sleep 3
-  adb exec-out screencap -p > "$OUT/97-voice-permission.png" 2>/dev/null || true
+  # ٩٧: إذن مرفوض من الأول — الضغط بيفتح طلب الصلاحية. اللقطة بـshot (بختم الهاش) مش screencap خام:
+  # 97 كانت بتطلع stamp_missing كل رن لأنها كانت الصورة الوحيدة اللي مش بتاخد الختم.
+  tap "بالصوت" >/dev/null 2>&1 || log "voice: الضغط على «بالصوت» مش لاقي الزرار"
+  sleep 3
+  shot 97-voice-permission || log "voice: لقطة 97 ماخدتش"
   log "97: الشجرة بعد الضغط: $(texts | cut -c1-200)"
   # لو الحوار ظهر، بنرفضه؛ ولو ماظهرش، الرفض اللي فوق كفاية والمكالمة بترجّع Denied
   tap "Don't allow" "Deny" "رفض" "مش دلوقتي" >/dev/null 2>&1 || true
-  sleep 3; dump
-  if grep -qF 'الإذن مرفوض' /tmp/ui.xml; then
+  # الرسالة مش بتيجي في نفس الثانية: مستمع الصوت بيرجع بعد ما النظام يقفل الطلب. بنستنى لحد دقيقة
+  # ونطبع اللي على الشاشة في كل محاولة بدل ما نحكم من دامب واحد.
+  found=0
+  for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
+    dump
+    if grep -qF 'الإذن مرفوض' /tmp/ui.xml; then found=1; break; fi
+    # حوار النظام ممكن يظهر متأخر؛ بنرفضه في كل محاولة
+    tap "Don't allow" "Deny" "رفض" "مش دلوقتي" >/dev/null 2>&1 || true
+    sleep 3
+  done
+  if [ "$found" = 1 ]; then
     shot 98-voice-denied; keep 98-voice-denied
     log "98-voice-denied: رسالة الرفض ظاهرة"
   else
-    log "PROBE FAILED 98-voice-denied: مفيش رسالة «الإذن مرفوض» في الشجرة"
+    log "PROBE FAILED 98-voice-denied: مفيش رسالة «الإذن مرفوض» في الشجرة — آخر شاشة: $(texts | cut -c1-220)"
   fi
   # ٩٩: بعد الموافقة — لازم تظهر نتيجة حقيقية (سمع / تعذر / مفيش تعرّف محلي)
   adb shell pm grant "$PKG" android.permission.RECORD_AUDIO >/dev/null 2>&1 || true
