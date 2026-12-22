@@ -1,0 +1,2359 @@
+{
+ "meta": {
+  "title": "رفيق — كيان ← اختيارات/إجراءات (v3)",
+  "version": 3,
+  "purpose": "مقترح بيانات فقط. مفيش كود ومفيش commit. كل صف مربوط بـservice_id من الكتالوج.",
+  "generated_at": "2026-12-22T21:38:21+02:00",
+  "sources": {
+   "catalogue": "Rafeeq-native/app/src/main/assets/data/services.json (BUILTIN) — 107 صف",
+   "variants": "Rafeeq-native/.../ServiceCaseFlows.kt (VARIANTS) — 18 خدمة / 59 اختيار",
+   "native_sections": "Rafeeq-native/.../ServiceCategory.kt (الأقسام القديمة ١١ + خدمات تانية)",
+   "web_catalogue": "Rafeeq/src/data/services.js — 103 صف (نفس الـ107 ناقص ٤)"
+  },
+  "counts": {
+   "services_total": 107,
+   "entities": 51,
+   "opens_entities": 10,
+   "standalone_entities": 41,
+   "procedures_total": 31,
+   "card_options_total": 68,
+   "secondary_buttons": 2,
+   "absorbed_rows": 1,
+   "hidden": 6,
+   "moved_out": 2,
+   "references": 1,
+   "info_pages": 3,
+   "unpublished_entities": 1
+  },
+  "sections": [
+   "أوراقك الشخصية",
+   "سفر وجوازات",
+   "مرور وسيارات",
+   "توثيق وشهر عقاري",
+   "شغل ومهن",
+   "شركات وأعمال",
+   "ضرائب ومال",
+   "صحة ودعم اجتماعي",
+   "بيت ومرافق وتموين",
+   "قانون ومحاكم",
+   "زراعة وتراخيص إنتاج",
+   "دين وأوقاف"
+  ],
+  "section_counts": {
+   "أوراقك الشخصية": 7,
+   "سفر وجوازات": 5,
+   "مرور وسيارات": 3,
+   "توثيق وشهر عقاري": 2,
+   "شغل ومهن": 5,
+   "شركات وأعمال": 4,
+   "ضرائب ومال": 4,
+   "صحة ودعم اجتماعي": 5,
+   "بيت ومرافق وتموين": 4,
+   "قانون ومحاكم": 4,
+   "زراعة وتراخيص إنتاج": 6,
+   "دين وأوقاف": 2
+  }
+ },
+ "entities": [
+  {
+   "entity_id": "national-id",
+   "name_ar": "بطاقة الرقم القومي",
+   "also_searched_as": [
+    "البطاقة",
+    "الرقم القومي",
+    "البطاقة الشخصية"
+   ],
+   "section": "أوراقك الشخصية",
+   "order": 1,
+   "home": [
+    "id-card",
+    "id-lost",
+    "address-change"
+   ],
+   "opens": false,
+   "card_options": [
+    {
+     "label": "إصدار أو تجديد أو تغيير بيانات أو بدل تالف",
+     "service_id": "id-card",
+     "row_type": "إجراء",
+     "note": "الاختيارات جوه الصف: بطاقة لأول مرة · تجديد بطاقة منتهية · تغيير بيانات (مهنة، حالة اجتماعية، عنوان) · بطاقة تالفة · بطاقة فاقدة أو مسروقة"
+    },
+    {
+     "label": "بدل فاقد أو مسروق",
+     "service_id": "id-lost",
+     "row_type": "إجراء",
+     "note": "الاختيارات جوه الصف: بطاقة فاقدة · بطاقة مسروقة · بطاقة تالفة"
+    },
+    {
+     "label": "تغيير محل الإقامة",
+     "service_id": "address-change",
+     "row_type": "إجراء",
+     "note": "الاختيارات جوه الصف: تغيير محل الإقامة داخل نفس المحافظة · الانتقال لمحافظة تانية"
+    }
+   ],
+   "procedures": [],
+   "secondary_buttons": [],
+   "places_inside_entity": [
+    "cairo-giza-civil-malls"
+   ],
+   "info_pages_inside_entity": [],
+   "absorbed_rows": [],
+   "shared_with": [],
+   "publish": true,
+   "note": "٣ صفوف = ٣ اختيارات على كارت واحد، مش ٣ كيانات. كل اختيار بيفتح بيانات الصف بتاعه.",
+   "card_type": "كيان فردي (كارت باختيارات)"
+  },
+  {
+   "entity_id": "traffic-fines",
+   "name_ar": "مخالفات المرور",
+   "also_searched_as": [
+    "المخالفات",
+    "غرامات"
+   ],
+   "section": "مرور وسيارات",
+   "order": 2,
+   "home": [
+    "traffic-fines"
+   ],
+   "opens": false,
+   "card_options": [
+    {
+     "label": "استعلام وسداد وتظلم",
+     "service_id": "traffic-fines",
+     "row_type": "استعلام/دفع"
+    }
+   ],
+   "procedures": [],
+   "secondary_buttons": [],
+   "places_inside_entity": [],
+   "info_pages_inside_entity": [],
+   "absorbed_rows": [],
+   "shared_with": [],
+   "publish": true,
+   "note": null,
+   "card_type": "كيان فردي (كارت باختيارات)"
+  },
+  {
+   "entity_id": "insurance",
+   "name_ar": "التأمينات (الرقم التأميني والبرنت)",
+   "also_searched_as": [
+    "التأمينات",
+    "الرقم التأميني",
+    "البرنت"
+   ],
+   "section": "شغل ومهن",
+   "order": 3,
+   "home": [
+    "insurance",
+    "social-insurance-print"
+   ],
+   "opens": false,
+   "card_options": [
+    {
+     "label": "استعلام عن الرقم التأميني أونلاين",
+     "service_id": "insurance",
+     "row_type": "استعلام",
+     "variant_id": "online"
+    },
+    {
+     "label": "استخراج برنت من المكتب",
+     "service_id": "social-insurance-print",
+     "row_type": "إجراء"
+    },
+    {
+     "label": "تعديل أو تحديث بيانات",
+     "service_id": "insurance",
+     "row_type": "إجراء",
+     "variant_id": "update"
+    }
+   ],
+   "procedures": [],
+   "secondary_buttons": [],
+   "places_inside_entity": [],
+   "info_pages_inside_entity": [
+    "social-insurance-limits"
+   ],
+   "absorbed_rows": [],
+   "shared_with": [],
+   "publish": true,
+   "note": "٣ اختيارات على كارت واحد؛ الصفّين (insurance + social-insurance-print) بقوا اختيارين.",
+   "card_type": "كيان فردي (كارت باختيارات)"
+  },
+  {
+   "entity_id": "ration-card",
+   "name_ar": "بطاقة التموين",
+   "also_searched_as": [
+    "التموين",
+    "بطاقة تموين"
+   ],
+   "section": "بيت ومرافق وتموين",
+   "order": 4,
+   "home": [
+    "ration-card",
+    "ration-card-service"
+   ],
+   "opens": false,
+   "card_options": [
+    {
+     "label": "بطاقة جديدة",
+     "service_id": "ration-card",
+     "row_type": "إجراء",
+     "variant_id": "new"
+    },
+    {
+     "label": "ضم فرد من بطاقة أخرى",
+     "service_id": "ration-card",
+     "row_type": "إجراء",
+     "variant_id": "add"
+    },
+    {
+     "label": "حذف فرد",
+     "service_id": "ration-card",
+     "row_type": "إجراء",
+     "variant_id": "remove"
+    },
+    {
+     "label": "بدل فاقد أو تالف",
+     "service_id": "ration-card",
+     "row_type": "إجراء",
+     "variant_id": "lost"
+    },
+    {
+     "label": "فصل نفسي",
+     "service_id": "ration-card-service",
+     "row_type": "إجراء",
+     "note": "كان خدمة مستقلة على مصر الرقمية قبل ما تتدمج."
+    },
+    {
+     "label": "نقل من محافظة لمحافظة",
+     "service_id": "ration-card-service",
+     "row_type": "إجراء",
+     "note": "كان خدمة مستقلة على مصر الرقمية قبل ما تتدمج."
+    }
+   ],
+   "procedures": [],
+   "secondary_buttons": [],
+   "places_inside_entity": [],
+   "info_pages_inside_entity": [],
+   "absorbed_rows": [],
+   "shared_with": [],
+   "publish": true,
+   "note": "كارت فردي بـ٦ اختيارات. «فصل» و«نقل» إجراءات فعلية (كانوا صفوف مستقلة واتدمجوا في ration-card-service) مش صف مكرر.",
+   "card_type": "كيان فردي (كارت باختيارات)"
+  },
+  {
+   "entity_id": "birth-cert",
+   "name_ar": "شهادة الميلاد",
+   "also_searched_as": [
+    "الميلاد",
+    "شهادة ميلاد"
+   ],
+   "section": "أوراقك الشخصية",
+   "order": 5,
+   "home": [
+    "birth-cert"
+   ],
+   "opens": false,
+   "card_options": [
+    {
+     "label": "مولود جديد / أول شهادة أو نسخة / تسجيل متأخر / تصحيح بيانات",
+     "service_id": "birth-cert",
+     "row_type": "إجراء",
+     "note": "٤ اختيارات موجودة في الفاريانتس: مولود جديد (التبليغ عن الولادة داخل مصر) · أول شهادة مميكنة أو نسخة لشخص مسجل · تسجيل متأخر · تصحيح بيانات خاطئة"
+    }
+   ],
+   "procedures": [],
+   "secondary_buttons": [],
+   "places_inside_entity": [],
+   "info_pages_inside_entity": [],
+   "absorbed_rows": [],
+   "shared_with": [],
+   "publish": true,
+   "note": "كارت واحد و٤ اختيارات؛ مفيش صف تاني في الداتا.",
+   "card_type": "كيان فردي (كارت باختيارات)"
+  },
+  {
+   "entity_id": "vehicle",
+   "name_ar": "السيارة ومعاملاتها",
+   "also_searched_as": [
+    "رخصة السيارة",
+    "رخصة العربية",
+    "التسيير",
+    "المرور"
+   ],
+   "section": "مرور وسيارات",
+   "order": 6,
+   "home": [
+    "vehicle-first-license",
+    "car-license-renewal",
+    "vehicle-license-lost",
+    "vehicle-ownership-transfer",
+    "vehicle-data-certificate"
+   ],
+   "opens": true,
+   "card_options": [],
+   "procedures": [
+    {
+     "name": "ترخيص سيارة لأول مرة",
+     "service_ids": [
+      "vehicle-first-license"
+     ],
+     "row_type": "إجراء"
+    },
+    {
+     "name": "تجديد رخصة السيارة",
+     "service_ids": [
+      "car-license-renewal"
+     ],
+     "row_type": "إجراء",
+     "note": "تجديد واحد بس. vehicle-inspection-renew اتشال كصف واتحول لاسم بحث بديل على نفس الكيان."
+    },
+    {
+     "name": "بدل فاقد أو تالف",
+     "service_ids": [
+      "vehicle-license-lost"
+     ],
+     "row_type": "إجراء"
+    },
+    {
+     "name": "نقل قيد أو ملكية",
+     "service_ids": [
+      "vehicle-ownership-transfer"
+     ],
+     "row_type": "إجراء"
+    },
+    {
+     "name": "شهادة بيانات مركبة",
+     "service_ids": [
+      "vehicle-data-certificate"
+     ],
+     "row_type": "إجراء"
+    }
+   ],
+   "secondary_buttons": [],
+   "places_inside_entity": [
+    "cairo-giza-traffic-units"
+   ],
+   "info_pages_inside_entity": [],
+   "absorbed_rows": [
+    {
+     "service_id": "vehicle-inspection-renew",
+     "as_alias": "تجديد رخصة سيارة ملاكي (فحص ودفع أونلاين)",
+     "reason": "نفس تجديد الرخصة؛ يفضل صف واحد والتاني اسم بحث بديل."
+    }
+   ],
+   "shared_with": [],
+   "publish": true,
+   "note": "اتسمى «السيارة ومعاملاتها». توكيل بيع السيارة (car-poa) بيترابط من هنا كرابط عابر مع التوكيلات.",
+   "card_type": "كيان متعدد (بيفتح على إجراءاته)",
+   "opens_to": [
+    "ترخيص سيارة لأول مرة",
+    "تجديد رخصة السيارة",
+    "بدل فاقد أو تالف",
+    "نقل قيد أو ملكية",
+    "شهادة بيانات مركبة"
+   ]
+  },
+  {
+   "entity_id": "criminal-record",
+   "name_ar": "صحيفة الحالة الجنائية (الفيش)",
+   "also_searched_as": [
+    "الفيش",
+    "الحالة الجنائية"
+   ],
+   "section": "قانون ومحاكم",
+   "order": 7,
+   "home": [
+    "criminal-record"
+   ],
+   "opens": false,
+   "card_options": [
+    {
+     "label": "للعمل داخل مصر (مكتب أو أونلاين) / للسفر / لوظيفة حكومية",
+     "service_id": "criminal-record",
+     "row_type": "إجراء",
+     "note": "٤ اختيارات موجودة في الفاريانتس: للعمل داخل مصر: التقديم في وحدة إصدار · للعمل داخل مصر: طلب مميكن أونلاين · للسفر أو الهجرة: تحقق من متطلبات الجهة · لوظيفة حكومية أو شرطة أو قضاء: راجع الجهة"
+    }
+   ],
+   "procedures": [],
+   "secondary_buttons": [],
+   "places_inside_entity": [],
+   "info_pages_inside_entity": [],
+   "absorbed_rows": [],
+   "shared_with": [],
+   "publish": true,
+   "note": "ميوز: الفيش بره أحوال، مع قانون ومحاكم.",
+   "card_type": "كيان فردي (كارت باختيارات)"
+  },
+  {
+   "entity_id": "passport",
+   "name_ar": "جواز السفر",
+   "also_searched_as": [
+    "الجواز",
+    "الباسبور"
+   ],
+   "section": "سفر وجوازات",
+   "order": 8,
+   "home": [
+    "passport",
+    "passport-renew"
+   ],
+   "opens": false,
+   "card_options": [
+    {
+     "label": "جواز لأول مرة (١٥ سنة وأكتر)",
+     "service_id": "passport",
+     "row_type": "إجراء",
+     "variant_id": "adult"
+    },
+    {
+     "label": "جواز لمن أقل من ١٥ سنة",
+     "service_id": "passport",
+     "row_type": "إجراء",
+     "variant_id": "child"
+    },
+    {
+     "label": "تجديد جواز",
+     "service_id": "passport-renew",
+     "row_type": "إجراء",
+     "note": "الفاريانتس: منتهي · امتلاء الصفحات · تعديل بيانات"
+    },
+    {
+     "label": "بدل فاقد أو تالف",
+     "service_id": "passport",
+     "row_type": "إجراء",
+     "variant_id": "lost"
+    }
+   ],
+   "procedures": [],
+   "secondary_buttons": [],
+   "places_inside_entity": [
+    "cairo-giza-passport-offices"
+   ],
+   "info_pages_inside_entity": [],
+   "absorbed_rows": [],
+   "shared_with": [],
+   "publish": true,
+   "note": "كيان واحد و٤ اختيارات. «تجديد جواز» في فاريانت passport كان بيشاور على passport-renew — بقى اختيار واحد صريح.",
+   "card_type": "كيان فردي (كارت باختيارات)"
+  },
+  {
+   "entity_id": "driving-license",
+   "name_ar": "رخصة القيادة",
+   "also_searched_as": [
+    "الرخصة",
+    "رخصة سواقة"
+   ],
+   "section": "مرور وسيارات",
+   "order": 9,
+   "home": [
+    "driving",
+    "driving-renew",
+    "lost-driving-license"
+   ],
+   "opens": true,
+   "card_options": [],
+   "procedures": [
+    {
+     "name": "رخصة خاصة",
+     "service_ids": [
+      "driving"
+     ],
+     "row_type": "إجراء",
+     "options": [
+      {
+       "label": "إصدار لأول مرة",
+       "service_id": "driving",
+       "row_type": "إجراء",
+       "variant_id": "private"
+      },
+      {
+       "label": "تجديد",
+       "service_id": "driving-renew",
+       "row_type": "إجراء",
+       "variant_id": "private"
+      },
+      {
+       "label": "بدل فاقد",
+       "service_id": "lost-driving-license",
+       "row_type": "إجراء",
+       "variant_id": "lost"
+      },
+      {
+       "label": "بدل تالف",
+       "service_id": "lost-driving-license",
+       "row_type": "إجراء",
+       "variant_id": "damaged"
+      }
+     ]
+    },
+    {
+     "name": "رخصة مهنية (أجرة أو نقل)",
+     "service_ids": [
+      "driving"
+     ],
+     "row_type": "إجراء",
+     "options": [
+      {
+       "label": "إصدار لأول مرة",
+       "service_id": "driving",
+       "row_type": "إجراء",
+       "variant_id": "pro"
+      },
+      {
+       "label": "تجديد",
+       "service_id": "driving-renew",
+       "row_type": "إجراء",
+       "variant_id": "pro"
+      }
+     ]
+    },
+    {
+     "name": "رخصة دراجة نارية",
+     "service_ids": [
+      "driving"
+     ],
+     "row_type": "إجراء",
+     "options": [
+      {
+       "label": "إصدار لأول مرة",
+       "service_id": "driving",
+       "row_type": "إجراء",
+       "variant_id": "bike"
+      }
+     ]
+    }
+   ],
+   "secondary_buttons": [],
+   "places_inside_entity": [],
+   "info_pages_inside_entity": [],
+   "absorbed_rows": [],
+   "shared_with": [],
+   "publish": true,
+   "note": "اتقسمت بالنوع (خاصة/مهنية/دراجة)، والعملية (إصدار/تجديد/بدل) بقت اختيار جوه كل نوع.",
+   "card_type": "كيان متعدد (بيفتح على إجراءاته)",
+   "opens_to": [
+    "رخصة خاصة",
+    "رخصة مهنية (أجرة أو نقل)",
+    "رخصة دراجة نارية"
+   ]
+  },
+  {
+   "entity_id": "notary",
+   "name_ar": "التوكيلات والتوثيق",
+   "also_searched_as": [
+    "التوكيل",
+    "الشهر العقاري",
+    "توثيق"
+   ],
+   "section": "توثيق وشهر عقاري",
+   "order": 10,
+   "home": [
+    "notary",
+    "legal-aid-notary",
+    "car-poa",
+    "marital-affairs-poa",
+    "notary-appointment-booking"
+   ],
+   "opens": true,
+   "card_options": [],
+   "procedures": [
+    {
+     "name": "توثيق الشهر العقاري",
+     "service_ids": [
+      "notary"
+     ],
+     "row_type": "إجراء",
+     "note": "صف notary الشامل بيذوب هنا كاختيارات."
+    },
+    {
+     "name": "توكيل عام في القضايا",
+     "service_ids": [
+      "legal-aid-notary"
+     ],
+     "row_type": "إجراء"
+    },
+    {
+     "name": "توكيل بيع سيارة",
+     "service_ids": [
+      "car-poa"
+     ],
+     "row_type": "إجراء",
+     "note": "رابط عابر من كيان «السيارة ومعاملاتها»."
+    },
+    {
+     "name": "توكيل في الأمور الزوجية",
+     "service_ids": [
+      "marital-affairs-poa"
+     ],
+     "row_type": "إجراء"
+    }
+   ],
+   "secondary_buttons": [
+    {
+     "label": "حجز ميعاد في مكتب توثيق",
+     "service_id": "notary-appointment-booking",
+     "row_type": "حجز",
+     "note": "زرار ٥٠/r13 على الكارت، مش إجراء في القايمة."
+    }
+   ],
+   "places_inside_entity": [],
+   "info_pages_inside_entity": [],
+   "absorbed_rows": [],
+   "shared_with": [],
+   "publish": true,
+   "note": "٤ إجراءات + زرار حجز ميعاد. حجز الميعاد مش إجراء مستقل.",
+   "card_type": "كيان متعدد (بيفتح على إجراءاته)",
+   "opens_to": [
+    "توثيق الشهر العقاري",
+    "توكيل عام في القضايا",
+    "توكيل بيع سيارة",
+    "توكيل في الأمور الزوجية"
+   ]
+  },
+  {
+   "entity_id": "commercial-reg",
+   "name_ar": "السجل التجاري",
+   "also_searched_as": [
+    "السجل",
+    "تجاري"
+   ],
+   "section": "شركات وأعمال",
+   "order": 11,
+   "home": [
+    "commercial-reg"
+   ],
+   "opens": false,
+   "card_options": [
+    {
+     "label": "استخراج أو تجديد",
+     "service_id": "commercial-reg",
+     "row_type": "إجراء"
+    }
+   ],
+   "procedures": [],
+   "secondary_buttons": [],
+   "places_inside_entity": [],
+   "info_pages_inside_entity": [],
+   "absorbed_rows": [],
+   "shared_with": [],
+   "publish": true,
+   "note": null,
+   "card_type": "كيان فردي (كارت باختيارات)"
+  },
+  {
+   "entity_id": "electricity",
+   "name_ar": "عداد وفاتورة الكهرباء",
+   "also_searched_as": [
+    "الكهرباء",
+    "العداد",
+    "الفاتورة"
+   ],
+   "section": "بيت ومرافق وتموين",
+   "order": 12,
+   "home": [
+    "smart-electricity-meter",
+    "power-bill-installment"
+   ],
+   "opens": false,
+   "card_options": [
+    {
+     "label": "عداد كهرباء كودي أو ذكي",
+     "service_id": "smart-electricity-meter",
+     "row_type": "إجراء"
+    },
+    {
+     "label": "جدولة مديونية أو تظلم فاتورة",
+     "service_id": "power-bill-installment",
+     "row_type": "إجراء"
+    }
+   ],
+   "procedures": [],
+   "secondary_buttons": [],
+   "places_inside_entity": [],
+   "info_pages_inside_entity": [
+    "electricity-tariff"
+   ],
+   "absorbed_rows": [],
+   "shared_with": [],
+   "publish": true,
+   "note": null,
+   "card_type": "كيان فردي (كارت باختيارات)"
+  },
+  {
+   "entity_id": "family-record",
+   "name_ar": "القيد الفردي والعائلي",
+   "also_searched_as": [
+    "القيد",
+    "قيد عائلي",
+    "قيد فردي"
+   ],
+   "section": "أوراقك الشخصية",
+   "order": 13,
+   "home": [
+    "family-record"
+   ],
+   "opens": false,
+   "card_options": [
+    {
+     "label": "قيد فردي",
+     "service_id": "family-record",
+     "row_type": "إجراء",
+     "variant_id": "single"
+    },
+    {
+     "label": "قيد عائلي",
+     "service_id": "family-record",
+     "row_type": "إجراء",
+     "variant_id": "family"
+    }
+   ],
+   "procedures": [],
+   "secondary_buttons": [],
+   "places_inside_entity": [],
+   "info_pages_inside_entity": [],
+   "absorbed_rows": [],
+   "shared_with": [],
+   "publish": true,
+   "note": "اتسمى «القيد الفردي والعائلي» بدل «القيد العائلي» لأن الصف فيه الاختيارين.",
+   "card_type": "كيان فردي (كارت باختيارات)"
+  },
+  {
+   "entity_id": "marriage-doc",
+   "name_ar": "وثيقة الزواج (القسيمة)",
+   "also_searched_as": [
+    "القسيمة",
+    "وثيقة الجواز",
+    "عقد الجواز"
+   ],
+   "section": "أوراقك الشخصية",
+   "order": 14,
+   "home": [
+    "marriage-doc",
+    "marriage-doc-copy",
+    "marriage-cert"
+   ],
+   "opens": true,
+   "card_options": [],
+   "procedures": [
+    {
+     "name": "توثيق واقعة زواج جديدة",
+     "service_ids": [
+      "marriage-doc"
+     ],
+     "row_type": "إجراء",
+     "options": [
+      {
+       "label": "وثيقة جديدة",
+       "service_id": "marriage-doc",
+       "row_type": "إجراء",
+       "variant_id": "first"
+      },
+      {
+       "label": "نسخة من وثيقة موجودة",
+       "service_id": "marriage-doc",
+       "row_type": "إجراء",
+       "variant_id": "copy"
+      }
+     ]
+    },
+    {
+     "name": "صورة رسمية من وثيقة زواج",
+     "service_ids": [
+      "marriage-doc-copy"
+     ],
+     "row_type": "إجراء"
+    },
+    {
+     "name": "مستخرج وثيقة مميكنة",
+     "service_ids": [
+      "marriage-cert"
+     ],
+     "row_type": "إجراء",
+     "note": "بيظهر تحت وثيقة الزواج وتحت وثيقة الطلاق بعنوانين، ونتيجة بحث واحدة."
+    }
+   ],
+   "secondary_buttons": [],
+   "places_inside_entity": [],
+   "info_pages_inside_entity": [],
+   "absorbed_rows": [],
+   "shared_with": [
+    "divorce-doc"
+   ],
+   "publish": true,
+   "note": "اختيار الطلاق اتشال من الكيان ده (ميوز).",
+   "card_type": "كيان متعدد (بيفتح على إجراءاته)",
+   "opens_to": [
+    "توثيق واقعة زواج جديدة",
+    "صورة رسمية من وثيقة زواج",
+    "مستخرج وثيقة مميكنة"
+   ]
+  },
+  {
+   "entity_id": "divorce-doc",
+   "name_ar": "وثيقة الطلاق",
+   "also_searched_as": [
+    "الطلاق",
+    "وثيقة طلاق"
+   ],
+   "section": "أوراقك الشخصية",
+   "order": 15,
+   "home": [
+    "divorce-doc-mechanized",
+    "divorce-doc-copy"
+   ],
+   "opens": true,
+   "card_options": [],
+   "procedures": [
+    {
+     "name": "استخراج الوثيقة المميكنة",
+     "service_ids": [
+      "divorce-doc-mechanized"
+     ],
+     "row_type": "إجراء"
+    },
+    {
+     "name": "صورة رسمية من وثيقة طلاق",
+     "service_ids": [
+      "divorce-doc-copy"
+     ],
+     "row_type": "إجراء"
+    },
+    {
+     "name": "مستخرج وثيقة مميكنة (مشترك)",
+     "service_ids": [
+      "marriage-cert"
+     ],
+     "row_type": "إجراء",
+     "note": "نفس صف marriage-cert اللي تحت وثيقة الزواج؛ نتيجة بحث واحدة."
+    }
+   ],
+   "secondary_buttons": [],
+   "places_inside_entity": [],
+   "info_pages_inside_entity": [],
+   "absorbed_rows": [],
+   "shared_with": [
+    "marriage-doc"
+   ],
+   "publish": true,
+   "note": null,
+   "card_type": "كيان متعدد (بيفتح على إجراءاته)",
+   "opens_to": [
+    "استخراج الوثيقة المميكنة",
+    "صورة رسمية من وثيقة طلاق",
+    "مستخرج وثيقة مميكنة (مشترك)"
+   ]
+  },
+  {
+   "entity_id": "death-cert",
+   "name_ar": "شهادة الوفاة",
+   "also_searched_as": [
+    "الوفاة"
+   ],
+   "section": "أوراقك الشخصية",
+   "order": 16,
+   "home": [
+    "death-cert"
+   ],
+   "opens": false,
+   "card_options": [
+    {
+     "label": "شهادة وفاة جديدة",
+     "service_id": "death-cert",
+     "row_type": "إجراء",
+     "variant_id": "new"
+    },
+    {
+     "label": "نسخة من شهادة موجودة",
+     "service_id": "death-cert",
+     "row_type": "إجراء",
+     "variant_id": "copy"
+    }
+   ],
+   "procedures": [],
+   "secondary_buttons": [],
+   "places_inside_entity": [],
+   "info_pages_inside_entity": [],
+   "absorbed_rows": [],
+   "shared_with": [],
+   "publish": true,
+   "note": null,
+   "card_type": "كيان فردي (كارت باختيارات)"
+  },
+  {
+   "entity_id": "post-services",
+   "name_ar": "خدمات الأحوال المدنية عبر البريد المصري",
+   "also_searched_as": [
+    "البريد المصري",
+    "أحوال مدنية"
+   ],
+   "section": "أوراقك الشخصية",
+   "order": 17,
+   "home": [
+    "post-services"
+   ],
+   "opens": false,
+   "card_options": [
+    {
+     "label": "خدمة الأحوال المدنية عبر البريد",
+     "service_id": "post-services",
+     "row_type": "إجراء"
+    }
+   ],
+   "procedures": [],
+   "secondary_buttons": [],
+   "places_inside_entity": [],
+   "info_pages_inside_entity": [],
+   "absorbed_rows": [],
+   "shared_with": [],
+   "publish": true,
+   "note": "قناة تقديم مش وثيقة؛ مكانها قسم أوراقك الشخصية (ملاحظة ميوز).",
+   "card_type": "كيان فردي (كارت باختيارات)"
+  },
+  {
+   "entity_id": "travel-movements",
+   "name_ar": "شهادة التحركات",
+   "also_searched_as": [
+    "التحركات",
+    "شهادة تحركات"
+   ],
+   "section": "سفر وجوازات",
+   "order": 18,
+   "home": [
+    "travel-movements-cert"
+   ],
+   "opens": false,
+   "card_options": [
+    {
+     "label": "استخراج شهادة تحركات",
+     "service_id": "travel-movements-cert",
+     "row_type": "إجراء"
+    }
+   ],
+   "procedures": [],
+   "secondary_buttons": [],
+   "places_inside_entity": [],
+   "info_pages_inside_entity": [],
+   "absorbed_rows": [],
+   "shared_with": [],
+   "publish": true,
+   "note": null,
+   "card_type": "كيان فردي (كارت باختيارات)"
+  },
+  {
+   "entity_id": "attestation",
+   "name_ar": "التصديق على المستندات (الخارجية)",
+   "also_searched_as": [
+    "التصديق",
+    "الخارجية"
+   ],
+   "section": "سفر وجوازات",
+   "order": 19,
+   "home": [
+    "mfa-attestation"
+   ],
+   "opens": false,
+   "card_options": [
+    {
+     "label": "تصديق مستندات",
+     "service_id": "mfa-attestation",
+     "row_type": "إجراء"
+    }
+   ],
+   "procedures": [],
+   "secondary_buttons": [],
+   "places_inside_entity": [],
+   "info_pages_inside_entity": [],
+   "absorbed_rows": [],
+   "shared_with": [],
+   "publish": true,
+   "note": "ميوز: التصديق مع سفر (كان توثيق وشهر عقاري).",
+   "card_type": "كيان فردي (كارت باختيارات)"
+  },
+  {
+   "entity_id": "travel-permit",
+   "name_ar": "تصريح السفر",
+   "also_searched_as": [
+    "تصريح سفر"
+   ],
+   "section": "سفر وجوازات",
+   "order": 20,
+   "home": [
+    "travel-permit"
+   ],
+   "opens": false,
+   "card_options": [
+    {
+     "label": "طالب / موظف أو عامل / مطلوب للتجنيد",
+     "service_id": "travel-permit",
+     "row_type": "إجراء",
+     "note": "٣ اختيارات موجودة في الفاريانتس: طالب · موظف أو عامل · مطلوب للتجنيد"
+    }
+   ],
+   "procedures": [],
+   "secondary_buttons": [],
+   "places_inside_entity": [],
+   "info_pages_inside_entity": [],
+   "absorbed_rows": [],
+   "shared_with": [],
+   "publish": true,
+   "note": null,
+   "card_type": "كيان فردي (كارت باختيارات)"
+  },
+  {
+   "entity_id": "travel-declaration",
+   "name_ar": "إقرار سفر الزوجة أو الابن",
+   "also_searched_as": [
+    "إقرار سفر"
+   ],
+   "section": "سفر وجوازات",
+   "order": 21,
+   "home": [
+    "travel-declaration-family"
+   ],
+   "opens": false,
+   "card_options": [
+    {
+     "label": "إقرار رسمي بالسفر",
+     "service_id": "travel-declaration-family",
+     "row_type": "إجراء"
+    }
+   ],
+   "procedures": [],
+   "secondary_buttons": [],
+   "places_inside_entity": [],
+   "info_pages_inside_entity": [],
+   "absorbed_rows": [],
+   "shared_with": [],
+   "publish": true,
+   "note": null,
+   "card_type": "كيان فردي (كارت باختيارات)"
+  },
+  {
+   "entity_id": "property-dispositions",
+   "name_ar": "شهادة تصرفات عقارية",
+   "also_searched_as": [
+    "تصرفات",
+    "العقاري"
+   ],
+   "section": "توثيق وشهر عقاري",
+   "order": 22,
+   "home": [
+    "property-dispositions-cert"
+   ],
+   "opens": false,
+   "card_options": [
+    {
+     "label": "استخراج شهادة تصرفات",
+     "service_id": "property-dispositions-cert",
+     "row_type": "إجراء"
+    }
+   ],
+   "procedures": [],
+   "secondary_buttons": [],
+   "places_inside_entity": [],
+   "info_pages_inside_entity": [],
+   "absorbed_rows": [],
+   "shared_with": [],
+   "publish": true,
+   "note": null,
+   "card_type": "كيان فردي (كارت باختيارات)"
+  },
+  {
+   "entity_id": "work-stub",
+   "name_ar": "كعب العمل (شهادة القيد)",
+   "also_searched_as": [
+    "كعب العمل",
+    "شهادة القيد"
+   ],
+   "section": "شغل ومهن",
+   "order": 23,
+   "home": [
+    "work-stub",
+    "work-stub-profession-change",
+    "work-stub-verify"
+   ],
+   "opens": true,
+   "card_options": [],
+   "procedures": [
+    {
+     "name": "شهادة قيد جديدة",
+     "service_ids": [
+      "work-stub"
+     ],
+     "row_type": "إجراء"
+    },
+    {
+     "name": "تغيير المهنة في الشهادة",
+     "service_ids": [
+      "work-stub-profession-change"
+     ],
+     "row_type": "إجراء"
+    }
+   ],
+   "secondary_buttons": [
+    {
+     "label": "التحقق من صحة شهادة القيد",
+     "service_id": "work-stub-verify",
+     "row_type": "استعلام",
+     "note": "زرار ثانوي، مش إجراء."
+    }
+   ],
+   "places_inside_entity": [],
+   "info_pages_inside_entity": [],
+   "absorbed_rows": [],
+   "shared_with": [],
+   "publish": true,
+   "note": null,
+   "card_type": "كيان متعدد (بيفتح على إجراءاته)",
+   "opens_to": [
+    "شهادة قيد جديدة",
+    "تغيير المهنة في الشهادة"
+   ]
+  },
+  {
+   "entity_id": "skill-cert",
+   "name_ar": "شهادة قياس مستوى المهارة",
+   "also_searched_as": [
+    "المهارة"
+   ],
+   "section": "شغل ومهن",
+   "order": 24,
+   "home": [
+    "skill-measure-cert"
+   ],
+   "opens": false,
+   "card_options": [
+    {
+     "label": "استخراج شهادة المهارة",
+     "service_id": "skill-measure-cert",
+     "row_type": "إجراء"
+    }
+   ],
+   "procedures": [],
+   "secondary_buttons": [],
+   "places_inside_entity": [],
+   "info_pages_inside_entity": [],
+   "absorbed_rows": [],
+   "shared_with": [],
+   "publish": true,
+   "note": null,
+   "card_type": "كيان فردي (كارت باختيارات)"
+  },
+  {
+   "entity_id": "work-permit",
+   "name_ar": "تصريح العمل بالخارج",
+   "also_searched_as": [
+    "تصريح العمل"
+   ],
+   "section": "شغل ومهن",
+   "order": 25,
+   "home": [
+    "work-permit"
+   ],
+   "opens": false,
+   "card_options": [
+    {
+     "label": "استخراج أو تجديد",
+     "service_id": "work-permit",
+     "row_type": "إجراء"
+    }
+   ],
+   "procedures": [],
+   "secondary_buttons": [],
+   "places_inside_entity": [],
+   "info_pages_inside_entity": [],
+   "absorbed_rows": [],
+   "shared_with": [],
+   "publish": true,
+   "note": null,
+   "card_type": "كيان فردي (كارت باختيارات)"
+  },
+  {
+   "entity_id": "practice-license",
+   "name_ar": "ترخيص مزاولة المهنة",
+   "also_searched_as": [
+    "مزاولة المهنة",
+    "ترخيص مهنة"
+   ],
+   "section": "شغل ومهن",
+   "order": 26,
+   "home": [
+    "practice-license"
+   ],
+   "opens": false,
+   "card_options": [
+    {
+     "label": "ترخيص مزاولة مهنة",
+     "service_id": "practice-license",
+     "row_type": "إجراء"
+    }
+   ],
+   "procedures": [],
+   "secondary_buttons": [],
+   "places_inside_entity": [],
+   "info_pages_inside_entity": [],
+   "absorbed_rows": [],
+   "shared_with": [],
+   "publish": false,
+   "note": "معلّق: ميتنشرش قبل ما المهنة تتحدد (ملاحظة ميوز).",
+   "card_type": "كيان فردي (كارت باختيارات)"
+  },
+  {
+   "entity_id": "company-formation",
+   "name_ar": "تأسيس شركة",
+   "also_searched_as": [
+    "تأسيس",
+    "شركة",
+    "GAFI"
+   ],
+   "section": "شركات وأعمال",
+   "order": 27,
+   "home": [
+    "gafi-company",
+    "gafi-dsid3",
+    "gafi-dsid6",
+    "dg-3dc64d7b"
+   ],
+   "opens": false,
+   "card_options": [
+    {
+     "label": "منشأة فردية",
+     "service_id": "gafi-company",
+     "row_type": "إجراء"
+    },
+    {
+     "label": "شركة الشخص الواحد",
+     "service_id": "gafi-dsid3",
+     "row_type": "إجراء"
+    },
+    {
+     "label": "شركة مساهمة",
+     "service_id": "gafi-dsid6",
+     "row_type": "إجراء"
+    },
+    {
+     "label": "إضافة منشأة مسجلة لحسابك",
+     "service_id": "dg-3dc64d7b",
+     "row_type": "إجراء"
+    }
+   ],
+   "procedures": [],
+   "secondary_buttons": [],
+   "places_inside_entity": [],
+   "info_pages_inside_entity": [],
+   "absorbed_rows": [],
+   "shared_with": [],
+   "publish": true,
+   "note": "«إضافة منشأة مسجلة» دخلت هنا كاختيار (ملاحظة ميوز) بدل ما تفضل بلا كيان.",
+   "card_type": "كيان فردي (كارت باختيارات)"
+  },
+  {
+   "entity_id": "shop-licenses",
+   "name_ar": "تراخيص المحال العامة",
+   "also_searched_as": [
+    "المحال العامة",
+    "ترخيص محل"
+   ],
+   "section": "شركات وأعمال",
+   "order": 28,
+   "home": [
+    "dg-d586f7cd",
+    "dg-33434c39"
+   ],
+   "opens": false,
+   "card_options": [
+    {
+     "label": "طلب ترخيص محل",
+     "service_id": "dg-d586f7cd",
+     "row_type": "إجراء"
+    },
+    {
+     "label": "سداد الرسوم النهائية",
+     "service_id": "dg-33434c39",
+     "row_type": "دفع"
+    }
+   ],
+   "procedures": [],
+   "secondary_buttons": [],
+   "places_inside_entity": [],
+   "info_pages_inside_entity": [],
+   "absorbed_rows": [],
+   "shared_with": [],
+   "publish": true,
+   "note": "الخطوة الزيادة (السداد) بقت اختيار مش إجراء.",
+   "card_type": "كيان فردي (كارت باختيارات)"
+  },
+  {
+   "entity_id": "bar-registration",
+   "name_ar": "قيد المحامين بالنقابة",
+   "also_searched_as": [
+    "النقابة",
+    "قيد محامي"
+   ],
+   "section": "شركات وأعمال",
+   "order": 29,
+   "home": [
+    "dg-f606e914",
+    "dg-f9f3cca5"
+   ],
+   "opens": false,
+   "card_options": [
+    {
+     "label": "تسجيل محامٍ",
+     "service_id": "dg-f606e914",
+     "row_type": "إجراء"
+    },
+    {
+     "label": "تحديث كارنية النقابة",
+     "service_id": "dg-f9f3cca5",
+     "row_type": "إجراء"
+    }
+   ],
+   "procedures": [],
+   "secondary_buttons": [],
+   "places_inside_entity": [],
+   "info_pages_inside_entity": [],
+   "absorbed_rows": [],
+   "shared_with": [],
+   "publish": true,
+   "note": null,
+   "card_type": "كيان فردي (كارت باختيارات)"
+  },
+  {
+   "entity_id": "tax-card",
+   "name_ar": "البطاقة الضريبية",
+   "also_searched_as": [
+    "الضريبية",
+    "ضريبة"
+   ],
+   "section": "ضرائب ومال",
+   "order": 30,
+   "home": [
+    "tax-card",
+    "tax-card-extract"
+   ],
+   "opens": false,
+   "card_options": [
+    {
+     "label": "لأول مرة",
+     "service_id": "tax-card",
+     "row_type": "إجراء"
+    },
+    {
+     "label": "للمشروعات والأعمال",
+     "service_id": "tax-card-extract",
+     "row_type": "إجراء"
+    }
+   ],
+   "procedures": [],
+   "secondary_buttons": [],
+   "places_inside_entity": [],
+   "info_pages_inside_entity": [],
+   "absorbed_rows": [],
+   "shared_with": [],
+   "publish": true,
+   "note": null,
+   "card_type": "كيان فردي (كارت باختيارات)"
+  },
+  {
+   "entity_id": "e-invoice",
+   "name_ar": "الفاتورة الإلكترونية والإيصال الإلكتروني",
+   "also_searched_as": [
+    "الفاتورة الإلكترونية",
+    "الإيصال"
+   ],
+   "section": "ضرائب ومال",
+   "order": 31,
+   "home": [
+    "e-invoice-receipt"
+   ],
+   "opens": false,
+   "card_options": [
+    {
+     "label": "الفاتورة والإيصال الإلكتروني (للممولين)",
+     "service_id": "e-invoice-receipt",
+     "row_type": "مرجع"
+    }
+   ],
+   "procedures": [],
+   "secondary_buttons": [],
+   "places_inside_entity": [],
+   "info_pages_inside_entity": [],
+   "absorbed_rows": [],
+   "shared_with": [],
+   "publish": true,
+   "note": null,
+   "card_type": "كيان فردي (كارت باختيارات)"
+  },
+  {
+   "entity_id": "real-estate-tax",
+   "name_ar": "الضريبة العقارية",
+   "also_searched_as": [
+    "العقارية",
+    "ضريبة عقارية"
+   ],
+   "section": "ضرائب ومال",
+   "order": 32,
+   "home": [
+    "real-estate-tax"
+   ],
+   "opens": false,
+   "card_options": [
+    {
+     "label": "استعلام وسداد",
+     "service_id": "real-estate-tax",
+     "row_type": "استعلام/دفع"
+    }
+   ],
+   "procedures": [],
+   "secondary_buttons": [],
+   "places_inside_entity": [],
+   "info_pages_inside_entity": [],
+   "absorbed_rows": [],
+   "shared_with": [],
+   "publish": true,
+   "note": null,
+   "card_type": "كيان فردي (كارت باختيارات)"
+  },
+  {
+   "entity_id": "credit-report",
+   "name_ar": "التقرير الائتماني (iScore)",
+   "also_searched_as": [
+    "iScore",
+    "الائتمان",
+    "الشيكات المرتدة"
+   ],
+   "section": "ضرائب ومال",
+   "order": 33,
+   "home": [
+    "iscore-credit-report",
+    "iscore-bounced-cheques"
+   ],
+   "opens": false,
+   "card_options": [
+    {
+     "label": "تقرير ائتماني",
+     "service_id": "iscore-credit-report",
+     "row_type": "استعلام"
+    },
+    {
+     "label": "الشيكات المرتدة",
+     "service_id": "iscore-bounced-cheques",
+     "row_type": "استعلام"
+    }
+   ],
+   "procedures": [],
+   "secondary_buttons": [],
+   "places_inside_entity": [],
+   "info_pages_inside_entity": [],
+   "absorbed_rows": [],
+   "shared_with": [],
+   "publish": true,
+   "note": null,
+   "card_type": "كيان فردي (كارت باختيارات)"
+  },
+  {
+   "entity_id": "universal-health",
+   "name_ar": "التأمين الصحي الشامل",
+   "also_searched_as": [
+    "الصحي الشامل",
+    "التأمين الصحي"
+   ],
+   "section": "صحة ودعم اجتماعي",
+   "order": 34,
+   "home": [
+    "universal-health"
+   ],
+   "opens": false,
+   "card_options": [
+    {
+     "label": "التسجيل في التأمين الصحي الشامل",
+     "service_id": "universal-health",
+     "row_type": "إجراء"
+    }
+   ],
+   "procedures": [],
+   "secondary_buttons": [],
+   "places_inside_entity": [],
+   "info_pages_inside_entity": [],
+   "absorbed_rows": [],
+   "shared_with": [],
+   "publish": true,
+   "note": null,
+   "card_type": "كيان فردي (كارت باختيارات)"
+  },
+  {
+   "entity_id": "state-treatment",
+   "name_ar": "العلاج على نفقة الدولة",
+   "also_searched_as": [
+    "نفقة الدولة",
+    "العلاج"
+   ],
+   "section": "صحة ودعم اجتماعي",
+   "order": 35,
+   "home": [
+    "state-treatment"
+   ],
+   "opens": false,
+   "card_options": [
+    {
+     "label": "قرار العلاج على نفقة الدولة",
+     "service_id": "state-treatment",
+     "row_type": "إجراء"
+    }
+   ],
+   "procedures": [],
+   "secondary_buttons": [],
+   "places_inside_entity": [],
+   "info_pages_inside_entity": [],
+   "absorbed_rows": [],
+   "shared_with": [],
+   "publish": true,
+   "note": null,
+   "card_type": "كيان فردي (كارت باختيارات)"
+  },
+  {
+   "entity_id": "takaful",
+   "name_ar": "تكافل وكرامة",
+   "also_searched_as": [
+    "تكافل",
+    "كرامة",
+    "المعاش"
+   ],
+   "section": "صحة ودعم اجتماعي",
+   "order": 36,
+   "home": [
+    "takaful"
+   ],
+   "opens": false,
+   "card_options": [
+    {
+     "label": "التقديم على معاش تكافل وكرامة",
+     "service_id": "takaful",
+     "row_type": "إجراء"
+    }
+   ],
+   "procedures": [],
+   "secondary_buttons": [],
+   "places_inside_entity": [],
+   "info_pages_inside_entity": [],
+   "absorbed_rows": [],
+   "shared_with": [],
+   "publish": true,
+   "note": "ميوز: تكافل مع صحة.",
+   "card_type": "كيان فردي (كارت باختيارات)"
+  },
+  {
+   "entity_id": "integrated-card",
+   "name_ar": "كارت الخدمات المتكاملة",
+   "also_searched_as": [
+    "كارت الخدمات",
+    "ذوي الإعاقة"
+   ],
+   "section": "صحة ودعم اجتماعي",
+   "order": 37,
+   "home": [
+    "integrated-card"
+   ],
+   "opens": false,
+   "card_options": [
+    {
+     "label": "لأول مرة",
+     "service_id": "integrated-card",
+     "row_type": "إجراء",
+     "variant_id": "first"
+    },
+    {
+     "label": "تجديد",
+     "service_id": "integrated-card",
+     "row_type": "إجراء",
+     "variant_id": "renew"
+    }
+   ],
+   "procedures": [],
+   "secondary_buttons": [],
+   "places_inside_entity": [],
+   "info_pages_inside_entity": [],
+   "absorbed_rows": [],
+   "shared_with": [],
+   "publish": true,
+   "note": "ميوز: كارت الخدمات بره أحوال، مع صحة ودعم.",
+   "card_type": "كيان فردي (كارت باختيارات)"
+  },
+  {
+   "entity_id": "marriage-health",
+   "name_ar": "الشهادة الصحية للمقبلين على الزواج",
+   "also_searched_as": [
+    "الشهادة الصحية",
+    "فحص الزواج"
+   ],
+   "section": "صحة ودعم اجتماعي",
+   "order": 38,
+   "home": [
+    "marriage-health-cert"
+   ],
+   "opens": false,
+   "card_options": [
+    {
+     "label": "الشهادة الصحية",
+     "service_id": "marriage-health-cert",
+     "row_type": "إجراء"
+    }
+   ],
+   "procedures": [],
+   "secondary_buttons": [],
+   "places_inside_entity": [],
+   "info_pages_inside_entity": [],
+   "absorbed_rows": [],
+   "shared_with": [],
+   "publish": true,
+   "note": null,
+   "card_type": "كيان فردي (كارت باختيارات)"
+  },
+  {
+   "entity_id": "water",
+   "name_ar": "عداد المياه",
+   "also_searched_as": [
+    "المياه",
+    "عداد مياه"
+   ],
+   "section": "بيت ومرافق وتموين",
+   "order": 39,
+   "home": [
+    "water-meter-install"
+   ],
+   "opens": false,
+   "card_options": [
+    {
+     "label": "توصيل وتركيب عداد",
+     "service_id": "water-meter-install",
+     "row_type": "إجراء"
+    }
+   ],
+   "procedures": [],
+   "secondary_buttons": [],
+   "places_inside_entity": [],
+   "info_pages_inside_entity": [
+    "water-tariff"
+   ],
+   "absorbed_rows": [],
+   "shared_with": [],
+   "publish": true,
+   "note": null,
+   "card_type": "كيان فردي (كارت باختيارات)"
+  },
+  {
+   "entity_id": "housing-units",
+   "name_ar": "حجز الوحدات السكنية",
+   "also_searched_as": [
+    "الوحدات السكنية",
+    "جدية الحجز",
+    "إسكان"
+   ],
+   "section": "بيت ومرافق وتموين",
+   "order": 40,
+   "home": [
+    "dg-55a7e264",
+    "dg-df0bbf4f",
+    "dg-e315192c"
+   ],
+   "opens": false,
+   "card_options": [
+    {
+     "label": "حجز وحدة سكنية",
+     "service_id": "dg-55a7e264",
+     "row_type": "حجز"
+    },
+    {
+     "label": "دفع جدية الحجز",
+     "service_id": "dg-df0bbf4f",
+     "row_type": "دفع"
+    },
+    {
+     "label": "السكن البديل",
+     "service_id": "dg-e315192c",
+     "row_type": "إجراء"
+    }
+   ],
+   "procedures": [],
+   "secondary_buttons": [],
+   "places_inside_entity": [],
+   "info_pages_inside_entity": [],
+   "absorbed_rows": [],
+   "shared_with": [],
+   "publish": true,
+   "note": "«السكن البديل» دخل جوه كيان الإسكان (ملاحظة ميوز).",
+   "card_type": "كيان فردي (كارت باختيارات)"
+  },
+  {
+   "entity_id": "military-cert",
+   "name_ar": "شهادة الجيش (الموقف من التجنيد)",
+   "also_searched_as": [
+    "التجنيد",
+    "شهادة الجيش",
+    "الموقف"
+   ],
+   "section": "قانون ومحاكم",
+   "order": 41,
+   "home": [
+    "military-cert"
+   ],
+   "opens": false,
+   "card_options": [
+    {
+     "label": "أداء / إعفاء / تأجيل / مقيم بالخارج",
+     "service_id": "military-cert",
+     "row_type": "إجراء",
+     "note": "٤ اختيارات موجودة في الفاريانتس: أديت الخدمة (شهادة أداء) · إعفاء (طبي أو عائل أو غيره) · تأجيل (دراسة أو غيره) · مقيم بالخارج"
+    }
+   ],
+   "procedures": [],
+   "secondary_buttons": [],
+   "places_inside_entity": [],
+   "info_pages_inside_entity": [],
+   "absorbed_rows": [],
+   "shared_with": [],
+   "publish": true,
+   "note": "ميوز: الجيش بره أحوال. حطيته مع قانون ومحاكم — قرار قابل للنقض (مصدره إدارة التجنيد والتعبئة).",
+   "card_type": "كيان فردي (كارت باختيارات)"
+  },
+  {
+   "entity_id": "lawyer-cases",
+   "name_ar": "الدعاوى والقضايا",
+   "also_searched_as": [
+    "محامي",
+    "دعوى",
+    "القضايا",
+    "قضايا"
+   ],
+   "section": "قانون ومحاكم",
+   "order": 42,
+   "home": [
+    "civil-case-filing-lawyer",
+    "case-data-inquiry",
+    "case-inquiries-lawyer"
+   ],
+   "opens": true,
+   "card_options": [],
+   "procedures": [
+    {
+     "name": "إقامة دعوى مدنية بتوكيل",
+     "service_ids": [
+      "civil-case-filing-lawyer"
+     ],
+     "row_type": "إجراء"
+    },
+    {
+     "name": "الاستعلام عن دعوى",
+     "service_ids": [
+      "case-data-inquiry",
+      "case-inquiries-lawyer"
+     ],
+     "row_type": "استعلام",
+     "note": "الاستعلامين (بيانات الدعوى + الرول والاستئناف والمطالبات) اتدمجوا في إجراء واحد."
+    }
+   ],
+   "secondary_buttons": [],
+   "places_inside_entity": [],
+   "info_pages_inside_entity": [],
+   "absorbed_rows": [],
+   "shared_with": [],
+   "publish": true,
+   "note": "اتسمى «الدعاوى والقضايا» واتدمج الاستعلامين.",
+   "card_type": "كيان متعدد (بيفتح على إجراءاته)",
+   "opens_to": [
+    "إقامة دعوى مدنية بتوكيل",
+    "الاستعلام عن دعوى"
+   ]
+  },
+  {
+   "entity_id": "asset-declaration",
+   "name_ar": "إقرار الذمة المالية",
+   "also_searched_as": [
+    "الذمة المالية",
+    "إقرار"
+   ],
+   "section": "قانون ومحاكم",
+   "order": 43,
+   "home": [
+    "dg-9d777963",
+    "dg-426679d0"
+   ],
+   "opens": false,
+   "card_options": [
+    {
+     "label": "تسجيل الإقرار",
+     "service_id": "dg-9d777963",
+     "row_type": "إجراء"
+    },
+    {
+     "label": "الاستعلام عن إقرار",
+     "service_id": "dg-426679d0",
+     "row_type": "استعلام"
+    }
+   ],
+   "procedures": [],
+   "secondary_buttons": [],
+   "places_inside_entity": [],
+   "info_pages_inside_entity": [],
+   "absorbed_rows": [],
+   "shared_with": [],
+   "publish": true,
+   "note": null,
+   "card_type": "كيان فردي (كارت باختيارات)"
+  },
+  {
+   "entity_id": "agri-nurseries",
+   "name_ar": "تراخيص الصوب والمشاتل",
+   "also_searched_as": [
+    "الصوب",
+    "المشاتل",
+    "شتلات"
+   ],
+   "section": "زراعة وتراخيص إنتاج",
+   "order": 44,
+   "home": [
+    "dg-a734fc93",
+    "dg-3116c4f8",
+    "dg-9d06dd0b"
+   ],
+   "opens": true,
+   "card_options": [],
+   "procedures": [
+    {
+     "name": "ترخيص صوب لإنتاج شتلات الخضر",
+     "service_ids": [
+      "dg-a734fc93"
+     ],
+     "row_type": "إجراء"
+    },
+    {
+     "name": "ترخيص مشتل شتلات خضر",
+     "service_ids": [
+      "dg-3116c4f8"
+     ],
+     "row_type": "إجراء"
+    },
+    {
+     "name": "ترخيص مشتل شتلات فراولة",
+     "service_ids": [
+      "dg-9d06dd0b"
+     ],
+     "row_type": "إجراء"
+    }
+   ],
+   "secondary_buttons": [],
+   "places_inside_entity": [],
+   "info_pages_inside_entity": [],
+   "absorbed_rows": [],
+   "shared_with": [],
+   "publish": true,
+   "note": "«حديقة فاكهة استهلاك شخصي» خرجت ككيان فردي بره الصوب.",
+   "card_type": "كيان متعدد (بيفتح على إجراءاته)",
+   "opens_to": [
+    "ترخيص صوب لإنتاج شتلات الخضر",
+    "ترخيص مشتل شتلات خضر",
+    "ترخيص مشتل شتلات فراولة"
+   ]
+  },
+  {
+   "entity_id": "fruit-garden",
+   "name_ar": "حديقة فاكهة استهلاك شخصي",
+   "also_searched_as": [
+    "حديقة فاكهة",
+    "فاكهة"
+   ],
+   "section": "زراعة وتراخيص إنتاج",
+   "order": 45,
+   "home": [
+    "dg-d3c6f0b4"
+   ],
+   "opens": false,
+   "card_options": [
+    {
+     "label": "ترخيص إنشاء حديقة فاكهة",
+     "service_id": "dg-d3c6f0b4",
+     "row_type": "إجراء"
+    }
+   ],
+   "procedures": [],
+   "secondary_buttons": [],
+   "places_inside_entity": [],
+   "info_pages_inside_entity": [],
+   "absorbed_rows": [],
+   "shared_with": [],
+   "publish": true,
+   "note": null,
+   "card_type": "كيان فردي (كارت باختيارات)"
+  },
+  {
+   "entity_id": "poultry",
+   "name_ar": "تراخيص مزارع الدواجن",
+   "also_searched_as": [
+    "الدواجن",
+    "التفريخ"
+   ],
+   "section": "زراعة وتراخيص إنتاج",
+   "order": 46,
+   "home": [
+    "dg-d46626d1",
+    "dg-b797442b"
+   ],
+   "opens": true,
+   "card_options": [],
+   "procedures": [
+    {
+     "name": "ترخيص تشغيل مزرعة دواجن ومعمل تفريخ",
+     "service_ids": [
+      "dg-d46626d1"
+     ],
+     "row_type": "إجراء"
+    },
+    {
+     "name": "موافقة إحلال وتجديد مشروع دواجن",
+     "service_ids": [
+      "dg-b797442b"
+     ],
+     "row_type": "إجراء"
+    }
+   ],
+   "secondary_buttons": [],
+   "places_inside_entity": [],
+   "info_pages_inside_entity": [],
+   "absorbed_rows": [],
+   "shared_with": [],
+   "publish": true,
+   "note": null,
+   "card_type": "كيان متعدد (بيفتح على إجراءاته)",
+   "opens_to": [
+    "ترخيص تشغيل مزرعة دواجن ومعمل تفريخ",
+    "موافقة إحلال وتجديد مشروع دواجن"
+   ]
+  },
+  {
+   "entity_id": "livestock",
+   "name_ar": "تراخيص مزارع الإنتاج الحيواني",
+   "also_searched_as": [
+    "الإنتاج الحيواني",
+    "مزارع حيوانية"
+   ],
+   "section": "زراعة وتراخيص إنتاج",
+   "order": 47,
+   "home": [
+    "dg-1e92e9c0",
+    "dg-0aa92537"
+   ],
+   "opens": false,
+   "card_options": [
+    {
+     "label": "ترخيص تشغيل مزرعة إنتاج حيواني",
+     "service_id": "dg-1e92e9c0",
+     "row_type": "إجراء"
+    },
+    {
+     "label": "موافقة فنية للمشروع",
+     "service_id": "dg-0aa92537",
+     "row_type": "إجراء",
+     "note": "خطوة جوه الترخيص، مش إجراء مستقل."
+    }
+   ],
+   "procedures": [],
+   "secondary_buttons": [],
+   "places_inside_entity": [],
+   "info_pages_inside_entity": [],
+   "absorbed_rows": [],
+   "shared_with": [],
+   "publish": true,
+   "note": "اتقسمت: ده كيان الإنتاج الحيواني، والألبان كيان لوحده.",
+   "card_type": "كيان فردي (كارت باختيارات)"
+  },
+  {
+   "entity_id": "dairy",
+   "name_ar": "تراخيص مراكز إنتاج الألبان",
+   "also_searched_as": [
+    "الألبان",
+    "مراكز الألبان"
+   ],
+   "section": "زراعة وتراخيص إنتاج",
+   "order": 48,
+   "home": [
+    "dg-c9b1480e"
+   ],
+   "opens": false,
+   "card_options": [
+    {
+     "label": "ترخيص تشغيل مركز إنتاج ألبان",
+     "service_id": "dg-c9b1480e",
+     "row_type": "إجراء"
+    }
+   ],
+   "procedures": [],
+   "secondary_buttons": [],
+   "places_inside_entity": [],
+   "info_pages_inside_entity": [],
+   "absorbed_rows": [],
+   "shared_with": [],
+   "publish": true,
+   "note": null,
+   "card_type": "كيان فردي (كارت باختيارات)"
+  },
+  {
+   "entity_id": "apiaries",
+   "name_ar": "تراخيص المناحل",
+   "also_searched_as": [
+    "المناحل",
+    "العسل"
+   ],
+   "section": "زراعة وتراخيص إنتاج",
+   "order": 49,
+   "home": [
+    "dg-7ef66d52"
+   ],
+   "opens": false,
+   "card_options": [
+    {
+     "label": "ترخيص مناحل ومنتجاتها",
+     "service_id": "dg-7ef66d52",
+     "row_type": "إجراء"
+    }
+   ],
+   "procedures": [],
+   "secondary_buttons": [],
+   "places_inside_entity": [],
+   "info_pages_inside_entity": [],
+   "absorbed_rows": [],
+   "shared_with": [],
+   "publish": true,
+   "note": null,
+   "card_type": "كيان فردي (كارت باختيارات)"
+  },
+  {
+   "entity_id": "awqaf",
+   "name_ar": "الأوقاف: صكوك وتبرعات ونذور",
+   "also_searched_as": [
+    "الأوقاف",
+    "صك أضحية",
+    "صك إطعام",
+    "عمارة المساجد",
+    "النذور"
+   ],
+   "section": "دين وأوقاف",
+   "order": 50,
+   "home": [
+    "dg-a328c462",
+    "dg-3aef3ecc",
+    "dg-1fcfbe2e",
+    "dg-8287338a"
+   ],
+   "opens": true,
+   "card_options": [],
+   "procedures": [
+    {
+     "name": "صك الأضحية",
+     "service_ids": [
+      "dg-a328c462"
+     ],
+     "row_type": "إجراء"
+    },
+    {
+     "name": "صك الإطعام",
+     "service_ids": [
+      "dg-3aef3ecc"
+     ],
+     "row_type": "إجراء"
+    },
+    {
+     "name": "عمارة المساجد",
+     "service_ids": [
+      "dg-1fcfbe2e"
+     ],
+     "row_type": "إجراء"
+    },
+    {
+     "name": "النذور",
+     "service_ids": [
+      "dg-8287338a"
+     ],
+     "row_type": "إجراء"
+    }
+   ],
+   "secondary_buttons": [],
+   "places_inside_entity": [],
+   "info_pages_inside_entity": [],
+   "absorbed_rows": [],
+   "shared_with": [],
+   "publish": true,
+   "note": "الصكوك وتبرعات المساجد والنذور في كيان أوقاف واحد.",
+   "card_type": "كيان متعدد (بيفتح على إجراءاته)",
+   "opens_to": [
+    "صك الأضحية",
+    "صك الإطعام",
+    "عمارة المساجد",
+    "النذور"
+   ]
+  },
+  {
+   "entity_id": "venue-booking",
+   "name_ar": "حجز دور المناسبات",
+   "also_searched_as": [
+    "دور المناسبات",
+    "قاعات"
+   ],
+   "section": "دين وأوقاف",
+   "order": 51,
+   "home": [
+    "dg-67a10574"
+   ],
+   "opens": false,
+   "card_options": [
+    {
+     "label": "حجز دور المناسبات",
+     "service_id": "dg-67a10574",
+     "row_type": "حجز"
+    }
+   ],
+   "procedures": [],
+   "secondary_buttons": [],
+   "places_inside_entity": [],
+   "info_pages_inside_entity": [],
+   "absorbed_rows": [],
+   "shared_with": [],
+   "publish": true,
+   "note": null,
+   "card_type": "كيان فردي (كارت باختيارات)"
+  }
+ ],
+ "hidden": [
+  {
+   "service_id": "dg-7551f8c9",
+   "service_name": "استمارة تحديث بيانات المواطن",
+   "reason": "مش واضح لمصلحة/وثيقة إيه — تتخفى لحد ما جهتها تتوثّق."
+  },
+  {
+   "service_id": "dg-446c7c53",
+   "service_name": "طلب موافقة فحص أمني",
+   "reason": "«طلب موافقة فحص أمني» — مش واضح لمشروع/جهة إيه."
+  },
+  {
+   "service_id": "dg-36cd89bc",
+   "service_name": "طلب فتوى",
+   "reason": "«طلب فتوى» — الجهة مش موثقة."
+  },
+  {
+   "service_id": "dg-1bd80d68",
+   "service_name": "طلب تجديد عقد",
+   "reason": "«طلب تجديد عقد» — العقد والجهة مش موثقين."
+  },
+  {
+   "service_id": "dg-9c79a761",
+   "service_name": "الاستعلام عن المديونيات",
+   "reason": "«الاستعلام عن المديونيات» — جهة المديونية مش موثقة."
+  },
+  {
+   "service_id": "dg-8f82fce0",
+   "service_name": "حجز ملحقات اللجنة العليا",
+   "reason": "ملحقات اللجنة العليا — تتخفى (ملاحظة ميوز)."
+  }
+ ],
+ "moved_out": [
+  {
+   "service_id": "poison-centers",
+   "service_name": "التسمم والطوارئ: الإسعاف ومراكز السموم",
+   "to": "النجدة",
+   "reason": "صف طوارئ مش إجراء ورقي."
+  },
+  {
+   "service_id": "fuel-prices",
+   "service_name": "أسعار البنزين والسولار والكيروسين وأنبوبة البوتاجاز",
+   "to": "بره كتالوج الخدمات (أسعار)",
+   "reason": "صفحة أسعار مش خدمة."
+  }
+ ],
+ "references": [
+  {
+   "service_id": "income-tax",
+   "service_name": "ضريبة الدخل على المرتبات والدخول الشخصية: الشرائح والإعفاء",
+   "placed_in": "ضرائب ومال",
+   "reason": "مرجع شرائح ضريبة الدخل، مش إجراء."
+  }
+ ],
+ "info_pages_attached": [
+  {
+   "service_id": "electricity-tariff",
+   "service_name": "أسعار الكهرباء للمنازل: شرائح الاستهلاك الشهرية ورسم خدمة العملاء"
+  },
+  {
+   "service_id": "water-tariff",
+   "service_name": "أسعار المياه للمنازل: شرائح الاستهلاك ومكونات الفاتورة"
+  },
+  {
+   "service_id": "social-insurance-limits",
+   "service_name": "حدود أجر الاشتراك التأميني والحد الأدنى والأقصى للمعاش"
+  }
+ ],
+ "changes_v2_to_v3": [
+  {
+   "area": "بطاقة الرقم القومي",
+   "before": "كيان فيه ٣ إجراءات",
+   "after": "كيان فردي بـ٣ اختيارات (id-card / id-lost / address-change)",
+   "reason": "ميوز: كيان واحد بـ٣ اختيارات مش ٣ كيانات."
+  },
+  {
+   "area": "جواز السفر",
+   "before": "إجراءين (passport + passport-renew)",
+   "after": "كيان فردي بـ٤ اختيارات (بالغ / أقل من ١٥ / تجديد / بدل فاقد أو تالف)",
+   "reason": "ميوز: كيان واحد باختياراته."
+  },
+  {
+   "area": "بطاقة التموين",
+   "before": "إجراءين",
+   "after": "كيان فردي بـ٦ اختيارات",
+   "reason": "ميوز — مع التحقق إن «فصل/نقل» إجراءات فعلية: كانوا خدمات مستقلة على مصر الرقمية واتدمجوا في ration-card-service، فاتسابوا اختيارات."
+  },
+  {
+   "area": "البطاقة الضريبية / التأمينات / إقرار الذمة / المحال العامة / حجز الوحدات",
+   "before": "كل واحد إجراءين",
+   "after": "كل واحد كيان فردي باختيارات، والخطوة الزيادة بقت اختيار",
+   "reason": "ميوز."
+  },
+  {
+   "area": "رخصة السيارة",
+   "before": "٦ إجراءات منهم تجديدين",
+   "after": "«السيارة ومعاملاتها» — ٥ إجراءات وتجديد واحد؛ vehicle-inspection-renew بقى اسم بحث بديل",
+   "reason": "ميوز: نفس الحاجة."
+  },
+  {
+   "area": "رخصة القيادة",
+   "before": "٣ إجراءات (أول مرة / تجديد / بدل)",
+   "after": "٣ أنواع (خاصة/مهنية/دراجة) والعملية اختيار جوه كل نوع",
+   "reason": "ميوز."
+  },
+  {
+   "area": "وثيقة الزواج",
+   "before": "٣ إجراءات + ملاحظة إن marriage-cert بيخدم الطلاق",
+   "after": "اختيار الطلاق اتشال منها، وmarriage-cert مسجّل تحت الزواج والطلاق بعنوانين ونتيجة بحث واحدة",
+   "reason": "ميوز."
+  },
+  {
+   "area": "التوكيلات",
+   "before": "٥ إجراءات منها حجز الميعاد",
+   "after": "٤ إجراءات + زرار حجز ميعاد؛ notary الشامل اذاب اختياراته؛ car-poa رابط عابر من السيارة",
+   "reason": "ميوز."
+  },
+  {
+   "area": "كعب العمل",
+   "before": "٣ إجراءات منها التحقق",
+   "after": "إجراءين + زرار تحقق",
+   "reason": "ميوز."
+  },
+  {
+   "area": "الدعاوى",
+   "before": "«خدمات المحامين» ٣ إجراءات",
+   "after": "«الدعاوى والقضايا» — إجراءين (إقامة دعوى + استعلام مدموج)",
+   "reason": "ميوز."
+  },
+  {
+   "area": "الزراعة",
+   "before": "تراخيص زراعية ٤ + إنتاج حيواني ٣",
+   "after": "صوب ومشاتل ٣ (متعدد) · حديقة فاكهة فردي · دواجن ٢ · إنتاج حيواني فردي (الموافقة الفنية خطوة) · ألبان فردي · مناحل فردي",
+   "reason": "ميوز."
+  },
+  {
+   "area": "الأوقاف",
+   "before": "صكوك ٢ + مساجد ونذور ٢",
+   "after": "كيان أوقاف واحد بـ٤ إجراءات",
+   "reason": "ميوز."
+  },
+  {
+   "area": "دور المناسبات",
+   "before": "حجز دور + ملحقات اللجنة العليا",
+   "after": "«حجز دور المناسبات» فردي، وملحقات اللجنة العليا اتخفت",
+   "reason": "ميوز."
+  },
+  {
+   "area": "القيد",
+   "before": "«القيد العائلي»",
+   "after": "«القيد الفردي والعائلي»",
+   "reason": "ميوز."
+  },
+  {
+   "area": "ترخيص مزاولة المهنة",
+   "before": "كيان منشور",
+   "after": "موجود بس مش منشور (publish=false)",
+   "reason": "ميوز: ميتنشرش قبل ما المهنة تتحدد."
+  },
+  {
+   "area": "post-services",
+   "before": "بلا كيان",
+   "after": "كارت في «أوراقك الشخصية»",
+   "reason": "ميوز: جوه وثائق أحوال."
+  },
+  {
+   "area": "poison-centers",
+   "before": "بلا كيان",
+   "after": "اتنقل لقسم «النجدة»",
+   "reason": "ميوز."
+  },
+  {
+   "area": "السكن البديل",
+   "before": "بلا كيان",
+   "after": "اختيار جوه حجز الوحدات السكنية",
+   "reason": "ميوز: جوه إسكان."
+  },
+  {
+   "area": "إضافة منشأة مسجلة",
+   "before": "بلا كيان",
+   "after": "اختيار جوه تأسيس شركة",
+   "reason": "ميوز."
+  },
+  {
+   "area": "الخمسة الغامضة + ملحقات اللجنة",
+   "before": "بلا كيان",
+   "after": "مخفية (hidden) لحد ما جهتها تتوثّق",
+   "reason": "ميوز: بلا مصدر مش بتنشر."
+  },
+  {
+   "area": "income-tax",
+   "before": "صفحة معلومات بره الكيانات",
+   "after": "مرجع جوه «ضرائب ومال»",
+   "reason": "ميوز."
+  },
+  {
+   "area": "fuel-prices",
+   "before": "صفحة معلومات",
+   "after": "بره كتالوج الخدمات",
+   "reason": "ميوز."
+  },
+  {
+   "area": "الأقسام",
+   "before": "١١ قسم منهم «خدمات تانية» (٣٣ صف)",
+   "after": "١٢ قسم بلا «خدمات تانية»",
+   "reason": "ميوز."
+  },
+  {
+   "area": "الترتيب",
+   "before": "ترتيب الأقسام القديم",
+   "after": "ترتيب استخدام مصر: قومي · مخالفات · تأمينات · تموين · ميلاد · سيارة · فيش · جواز · قيادة · توكيلات · سجل تجاري · كهرباء…",
+   "reason": "ميوز."
+  },
+  {
+   "area": "تصنيف الصفوف",
+   "before": "مفيش",
+   "after": "كل صف متصنّف: إجراء / استعلام / دفع / حجز / مرجع",
+   "reason": "ميوز."
+  },
+  {
+   "area": "الشكل",
+   "before": "—",
+   "after": "صفحة كاملة مش شيت ولا accordion",
+   "reason": "ميوز — مرجع للتنفيذ، مش منفّذ هنا."
+  }
+ ],
+ "browse_proposal": {
+  "primary": "بحث بالاسم ← كيان واحد ← اختيارات/إجراءات جوّاه.",
+  "secondary": "١٢ قسم بلا «خدمات تانية»؛ الكيان بيظهر في قسم واحد بس.",
+  "layout": "صفحة كاملة للكيان (مش شيت ولا accordion) — ملاحظة ميوز للمرجع.",
+  "order": "ترتيب استخدام مصر: بطاقة قومي · مخالفات · تأمينات · تموين · ميلاد · رخصة سيارة · فيش · جواز · قيادة · توكيلات · سجل تجاري · كهرباء…"
+ }
+}

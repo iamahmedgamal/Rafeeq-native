@@ -86,6 +86,14 @@ fun ServicesScreen(services: AppServices, nav: Nav, route: String?) {
         }
         return
     }
+    // The entity page (v3 map): the 10 entities that hold several procedures open here; everything else opens its
+    // service straight from the card.
+    val entityRouteId = route?.takeIf { it.startsWith("entity:") }?.removePrefix("entity:")
+    if (entityRouteId != null) {
+        val entitiesForRoute = eg.rafeeq.app.services.ServicesEntities.load(context.applicationContext)
+        val entity = eg.rafeeq.app.services.ServicesEntities.byId(entitiesForRoute, entityRouteId)
+        if (entity != null) { ServiceEntityPage(entity, nav); return }
+    }
     val selectedId = route?.takeIf { it.startsWith("service:") }?.removePrefix("service:")
     val selected = remember(catalog, selectedId) { catalog.firstOrNull { it.id == selectedId } }
     // The paper page (19 Dec 2026): a checklist row pushes its own route, so «تطلعها منين / إزاي / بكام» has a
@@ -112,6 +120,10 @@ private fun ServiceDirectory(catalog: List<GovernmentService>, services: AppServ
     val dark = LocalIsDark.current
     val p = LocalRafeeq.current
     val sources = remember(catalog) { catalog.map { it.source }.filter { it.isNotBlank() }.distinct().sorted() }
+    // The v3 map: 51 entities over 12 sections, loaded once from the asset the map ships as. An entity names
+    // services; it never describes them, so nothing here can drift from the catalogue.
+    val entityCtx = androidx.compose.ui.platform.LocalContext.current
+    val entities = remember(entityCtx) { eg.rafeeq.app.services.ServicesEntities.load(entityCtx.applicationContext) }
     var recentIds by remember { mutableStateOf(loadRecent(services)) }
     val recent = recentIds.mapNotNull { id -> catalog.firstOrNull { it.id == id } }
     // Debounce the directory search: filtering (with a norm() per service
@@ -134,6 +146,11 @@ private fun ServiceDirectory(catalog: List<GovernmentService>, services: AppServ
                 (q.isBlank() || SearchIndex.norm(service.name).contains(q) ||
                     SearchIndex.norm(service.source).contains(q) || service.id in aliasIds)
         }
+    }
+    // A search matches an entity by its name and by every way people type it (the map's own alias list), and it
+    // matches a service by its row: the entity first, then the row it opens.
+    val matchedEntities = remember(entities, debouncedQuery) {
+        if (debouncedQuery.isBlank()) emptyList() else entities.filter { it.matches(debouncedQuery) }
     }
     LaunchedEffect(Unit) { entered = true }
     // The directory's own title row is the shared ScreenScaffold header now
@@ -260,7 +277,11 @@ private fun ServiceDirectory(catalog: List<GovernmentService>, services: AppServ
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Text(if (query.isBlank() && selectedSource == null) TransitServicesChrome.tr("دليل الخدمات") else TransitServicesChrome.tr("نتائج البحث"), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
             Spacer(Modifier.width(RafeeqSpacing.sm))
-            Text(TransitServicesChrome.tr("{count} خدمة", mapOf("count" to (filtered.size))), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.brandText, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(
+                if (query.isBlank() && selectedSource == null)
+                    TransitServicesChrome.tr("{count} كيان", mapOf("count" to entities.size))
+                else TransitServicesChrome.tr("{count} خدمة", mapOf("count" to (filtered.size))),
+                fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.brandText, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         }
         if (catalog.isEmpty()) item {
@@ -274,39 +295,12 @@ private fun ServiceDirectory(catalog: List<GovernmentService>, services: AppServ
                 Text(TransitServicesChrome.tr("جرّب كلمة تانية أو اسم الجهة."), fontSize = RafeeqType.caption)
             }
         } else if (query.isBlank() && selectedSource == null) {
-            // The directory reads as sections, not one flat run of 103 rows (main, 19 Dec): every category keeps its
-            // heading and its own rows, so a person can find «الجوازات» by eye instead of filtering chip by chip. A
-            // search or a picked chip still gives one plain result list — there the grouping would only get in the way.
-            // Eight short headings, in a fixed order (review, 19 Dec): grouping by `source` produced 83 sections for
-            // 107 services with 96-character headings, which is the wall of text the grouping was meant to remove.
-            filtered.groupBy { eg.rafeeq.app.services.ServiceCategory.of(it.id, it.name) }
-                .toList()
-                .sortedBy { (section, _) ->
-                    eg.rafeeq.app.services.ServiceCategory.order.indexOf(section).let { if (it < 0) 99 else it }
-                }
-                .forEach { (section, rows) ->
-                    item(key = "section:$section") {
-                        SectionTitle(TransitServicesChrome.tr(section))
-                    }
-                    items(rows, key = { it.id }) { service ->
-                        Column {
-                            AnimatedVisibility(
-                                visible = entered,
-                                // The six default-spec reveals (22 Dec): fadeIn()/slideInVertically() carry their own
-                                // 300ms spec, so reduce motion never reached them. They pass through spec() now.
-                                enter = fadeIn(animationSpec = eg.rafeeq.app.ui.kit.RafeeqMotion.spec(eg.rafeeq.app.ui.kit.RafeeqMotion.BASE)) +
-                                    slideInVertically(
-                                        animationSpec = eg.rafeeq.app.ui.kit.RafeeqMotion.spec(eg.rafeeq.app.ui.kit.RafeeqMotion.BASE),
-                                        initialOffsetY = { 4 },
-                                    ),
-                                exit = fadeOut(animationSpec = eg.rafeeq.app.ui.kit.RafeeqMotion.spec(eg.rafeeq.app.ui.kit.RafeeqMotion.BASE)),
-                            ) {
-                                ServiceListCard(service) { nav.push("service:${service.id}") }
-                            }
-                        }
-                    }
-                }
+            // The directory is the map now (v3, 22 Dec): 12 sections of entity cards in the country's usage order.
+            // The derived categories are gone from this branch - an entity belongs to one section, and a person
+            // finds «الجوازات» by eye instead of filtering chip by chip.
+            entitySections(entities, nav)
         } else {
+            entityResults(matchedEntities, nav)
             items(filtered, key = { it.id }) { service ->
                 // A lazy item is not a ColumnScope, and AnimatedVisibility here is the ColumnScope overload.
                 Column {
