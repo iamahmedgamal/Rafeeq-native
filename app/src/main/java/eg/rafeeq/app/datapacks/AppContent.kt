@@ -337,7 +337,9 @@ class AppContent private constructor(private val rows: List<ContentOverride>, va
                     FieldType.COORDINATE -> numIn(value, -180.0, 180.0) ?: return null
                     FieldType.ANGLE -> numIn(value, 5.0, 25.0) ?: return null
                     FieldType.MINUTES -> numIn(value, 0.0, 180.0) ?: return null
-                    FieldType.OFFSET -> numIn(value, -120.0, 120.0) ?: return null
+                    // An offset is a correction of minutes, not a redefinition of the prayer (review, 8.5):
+                    // ±120 let a typo like 60 instead of 6 ship to every user, who then prays an hour late.
+                    FieldType.OFFSET -> numIn(value, -30.0, 30.0) ?: return null
                     FieldType.PRICE -> numIn(value, 0.0, 100000.0) ?: return null
                     FieldType.CLOCK -> (value as? String)?.trim()?.takeIf(clockPattern::matches) ?: return null
                     FieldType.HOLIDAY_STATUS -> (value as? String)?.trim()?.takeIf { it in holidayStatuses } ?: return null
