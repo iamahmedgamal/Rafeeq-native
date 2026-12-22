@@ -299,7 +299,11 @@ object UpdateInstall {
     }
 
     fun install(ctx: Context, f: File): Outcome = try {
-        if (!ctx.packageManager.canRequestPackageInstalls()) {
+        // API 26+ only (review, 22 Dec): minSdk is 24, and canRequestPackageInstalls does not exist on 24/25 - it
+        // throws NoSuchMethodError, which is an Error, so the catch below never saw it and the process died right
+        // after an 18MB download on exactly the phones the comments say need the update most. Below 26 the system
+        // installer shows its own unknown-sources prompt.
+        if (android.os.Build.VERSION.SDK_INT >= 26 && !ctx.packageManager.canRequestPackageInstalls()) {
             ctx.startActivity(
                 Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${ctx.packageName}"))
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
