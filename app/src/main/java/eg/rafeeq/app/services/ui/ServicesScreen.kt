@@ -163,7 +163,7 @@ private fun ServiceDirectory(catalog: List<GovernmentService>, services: AppServ
         item {
         OutlinedTextField(
             value = query, onValueChange = { query = it }, modifier = Modifier.fillMaxWidth(),
-            singleLine = true, shape = RoundedCornerShape(FusionTokens.ticketRadius),
+            singleLine = true, shape = RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.control),
             placeholder = { Text(TransitServicesChrome.tr("دوّر على خدمة أو إجراء"), fontSize = RafeeqType.caption) },
             leadingIcon = { Icon(painterResource(R.drawable.lucide_search), contentDescription = TransitServicesChrome.tr("بحث"), modifier = Modifier.size(20.dp)) }
         )
@@ -707,7 +707,7 @@ private fun ServiceChecklistScreen(catalog: List<GovernmentService>, services: A
         item {
         OutlinedTextField(
             value = query, onValueChange = { query = it }, modifier = Modifier.fillMaxWidth(),
-            singleLine = true, shape = RoundedCornerShape(FusionTokens.ticketRadius),
+            singleLine = true, shape = RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.control),
             placeholder = { Text(TransitServicesChrome.tr("دوّر على خدمة أو إجراء"), fontSize = RafeeqType.caption) },
             leadingIcon = { Icon(painterResource(R.drawable.lucide_search), contentDescription = TransitServicesChrome.tr("بحث"), modifier = Modifier.size(20.dp)) }
         )

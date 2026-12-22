@@ -955,7 +955,7 @@ fun RfField(
         modifier = modifier,
         singleLine = singleLine,
         enabled = enabled,
-        shape = RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.field),
+        shape = RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.control),
         textStyle = androidx.compose.ui.text.TextStyle(
             fontSize = RafeeqType.body,
             lineHeight = RafeeqType.lineHeight(RafeeqType.body),
