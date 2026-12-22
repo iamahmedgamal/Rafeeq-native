@@ -87,6 +87,9 @@ object VaultChrome {
         "جاري التحقق…" to "Checking…",
         "فتح الخزنة" to "Unlock Vault",
         "فتح ببصمة الجهاز" to "Unlock with Biometrics",
+        // The button no longer opens the vault: it confirms and puts the caret in the PIN field, so the English
+        // label has to say confirm (main, 22 Dec, web 427222c7 added the same key).
+        "تأكيد ببصمة الجهاز" to "Confirm with Biometrics",
         "امسح القفل المستورد وابدأ من جديد" to "Remove the imported lock",
         "نسيت الرقم السري؟" to "Forgot the PIN?",
         "جرّب البصمة لو كنت فعّلتها. النسخة الاحتياطية المشفّرة بتحتاج الرقم السري الأصلي. الملفات هتفضل على جهازك، والدعم ما يقدرش يفتحها." to "Try device biometrics if you enabled them. An encrypted backup still needs its original PIN. The files stay on this device, and support cannot unlock them.",
