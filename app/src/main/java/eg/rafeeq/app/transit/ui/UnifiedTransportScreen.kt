@@ -669,7 +669,7 @@ private fun UnifiedSearchForm(
                         ),
                         color = p.paper,
                         fontSize = RafeeqType.label,
-                        lineHeight = 20.sp,
+                        lineHeight = RafeeqType.lineHeight(RafeeqType.label),
                     )
                 }
             }
@@ -742,7 +742,7 @@ private fun UnifiedSearchForm(
                     text = unifiedTr("يوم السفر"),
                     color = p.mutedText,
                     fontSize = RafeeqType.label,
-                    lineHeight = 20.sp,
+                    lineHeight = RafeeqType.lineHeight(RafeeqType.label),
                 )
 
                 Text(
@@ -753,7 +753,7 @@ private fun UnifiedSearchForm(
                     color = p.actionSoftText,
                     fontWeight = FontWeight.Bold,
                     fontSize = 15.sp,
-                    lineHeight = 24.sp,
+                    lineHeight = RafeeqType.lineHeight(15.sp),
                     modifier = Modifier.weight(1f),
                 )
 
@@ -984,7 +984,7 @@ private fun UnifiedResultsHeading(
                         "الرحلات بتظهر أول ما كل شركة ترد.",
                     ),
                     fontSize = RafeeqType.label,
-                    lineHeight = 20.sp,
+                    lineHeight = RafeeqType.lineHeight(RafeeqType.label),
                     color = p.calmCardAccent,
                     modifier = Modifier.weight(1f),
                 )
@@ -996,7 +996,7 @@ private fun UnifiedResultsHeading(
                 ),
                 color = p.warningTime,
                 fontSize = RafeeqType.label,
-                lineHeight = 20.sp,
+                lineHeight = RafeeqType.lineHeight(RafeeqType.label),
                 fontWeight = FontWeight.Bold,
             )
         }
@@ -1115,7 +1115,7 @@ private fun UnifiedOperatorStateRow(
                 Text(
                     text = operator.operatorNameAr,
                     fontSize = 15.sp,
-                    lineHeight = 24.sp,
+                    lineHeight = RafeeqType.lineHeight(15.sp),
                     fontWeight = FontWeight.Bold,
                 )
 
@@ -1140,7 +1140,7 @@ private fun UnifiedOperatorStateRow(
                         text = statusLabel,
                         color = statusColor,
                         fontSize = RafeeqType.label,
-                        lineHeight = 20.sp,
+                        lineHeight = RafeeqType.lineHeight(RafeeqType.label),
                         fontWeight = FontWeight.Bold,
                     )
                 }
@@ -1424,7 +1424,7 @@ private fun UnifiedDepartureCard(
                     ),
                     color = p.warningTime,
                     fontSize = RafeeqType.label,
-                    lineHeight = 20.sp,
+                    lineHeight = RafeeqType.lineHeight(RafeeqType.label),
                 )
             }
         }
@@ -1515,7 +1515,7 @@ private fun UnifiedTimeColumn(
                     time.format(UnifiedClockFormat),
                 ),
                 fontSize = 28.sp,
-                lineHeight = 36.sp,
+                lineHeight = RafeeqType.lineHeight(28.sp),
                 fontWeight = FontWeight.Bold,
             )
         } else {
@@ -1668,7 +1668,7 @@ private fun UnifiedOperatorBadge(
             text = text,
             color = p.statusBadgeText,
             fontSize = RafeeqType.label,
-            lineHeight = 20.sp,
+            lineHeight = RafeeqType.lineHeight(RafeeqType.label),
             fontWeight = FontWeight.Bold,
         )
     }
@@ -1718,7 +1718,7 @@ private fun UnifiedNoticePill(
             text = text,
             color = p.goldText,
             fontSize = RafeeqType.label,
-            lineHeight = 20.sp,
+            lineHeight = RafeeqType.lineHeight(RafeeqType.label),
             fontWeight = FontWeight.Bold,
         )
     }
