@@ -35,7 +35,6 @@ import eg.rafeeq.app.transit.liveseats.LiveFreshness
 import eg.rafeeq.app.transit.liveseats.LiveSeatsResult
 import eg.rafeeq.app.transit.liveseats.LiveTrip
 import eg.rafeeq.app.transit.liveseats.SeatsState
-import eg.rafeeq.app.ui.fusion.FusionPanel
 import eg.rafeeq.app.ui.fusion.FusionTokens
 import eg.rafeeq.app.ui.fusion.FusionTripCard
 import eg.rafeeq.app.ui.kit.MutedText
@@ -98,15 +97,24 @@ fun seatsLineAr(trip: LiveTrip): String = when (trip.seatsState) {
 
 /**
  * Seat-count chip label beside the price (Muse, 2026-12-18): the count
- * itself at 10+, «آخر مقاعد» under 10, «مفيش مقاعد» at a real 0, and
- * null — chip hidden — when the source carried no count. Missing is
- * never dressed as zero.
+ * itself at 10+, «آخر مقاعد» under 10, «نفدت» at a real 0, and null —
+ * chip hidden — when the source carried no count. Missing is never
+ * dressed as zero.
+ *
+ * The zero rule reversed on 22 Dec with the live-seats rule. While a
+ * count could come from last night's file, a zero was not evidence of
+ * anything and printed nothing (a stale zero cost Ahmed a trip to the
+ * operator). Now every count in the app is read at the moment of the
+ * search, so a live zero means the seats are gone: it says «نفدت» in the
+ * rose, and only an unknown count stays silent.
  */
 fun seatsChipLabel(seats: Int?, standing: Int? = null): String? = when {
     seats == null || seats < 0 -> null
     // Zero seats with standing left is a train you can still board, and the chip says so instead of «مفيش مقاعد».
     seats == 0 && (standing ?: 0) > 0 -> TransitServicesChrome.tr("وقوف متاح · {n}", mapOf("n" to (standing ?: 0)))
-    seats == 0 -> TransitServicesChrome.tr("مفيش مقاعد")
+    // A live zero is a fact about now (Ahmed, 22 Dec, after the live-only rule): the row says «نفدت» instead of
+    // hiding, because a hidden zero is indistinguishable from a row nobody could read.
+    seats == 0 -> TransitServicesChrome.tr("نفدت")
     seats < 10 -> TransitServicesChrome.tr("آخر مقاعد · {n}", mapOf("n" to seats))
     else -> TransitServicesChrome.tr("متبقي {n} مقعد", mapOf("n" to seats))
 }
@@ -117,6 +125,8 @@ fun seatsChipLabel(seats: Int?, standing: Int? = null): String? = when {
  * Four states, four colours (Muse, 20 Dec): ten or more is the neutral repeated badge, under ten is gold,
  * a real zero is the failure rose, and zero seats with standing left is the neutral badge again - a train you
  * can still board must not wear the colour that means "nothing here".
+ *
+ * The rose was unused for a day while a zero printed nothing; it is the colour «نفدت» wears now.
  */
 @Composable
 fun SeatsChip(seats: Int?, standing: Int? = null) {
@@ -125,9 +135,21 @@ fun SeatsChip(seats: Int?, standing: Int? = null) {
     val standingOnly = seats == 0 && (standing ?: 0) > 0
     val soldOut = seats == 0 && !standingOnly
     val low = seats != null && seats in 1..9
-    val fill = when { soldOut -> p.failureSurface; low -> p.goldSurface; else -> p.statusBadgeFill }
-    val edge = when { soldOut -> p.failureBorder; low -> p.goldText; else -> p.statusBadgeBorder }
-    val ink = when { soldOut -> p.failureText; low -> p.goldText; else -> p.statusBadgeText }
+    val fill = when {
+        soldOut -> p.failureSurface
+        low -> p.goldSurface
+        else -> p.statusBadgeFill
+    }
+    val edge = when {
+        soldOut -> p.failureBorder
+        low -> p.goldText
+        else -> p.statusBadgeBorder
+    }
+    val ink = when {
+        soldOut -> p.failureText
+        low -> p.goldText
+        else -> p.statusBadgeText
+    }
     // Muse's measurements (20 Dec): 24dp tall, 999 radius, 10dp sides, 12sp at weight 800.
     Box(
         Modifier.heightIn(min = 24.dp)
@@ -139,8 +161,8 @@ fun SeatsChip(seats: Int?, standing: Int? = null) {
     ) {
         Text(
             label,
-            fontSize = 12.sp,
-            lineHeight = 15.sp,
+            fontSize = RafeeqType.caption,
+            lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
             fontWeight = FontWeight.ExtraBold,
             color = ink,
             maxLines = 1,
@@ -226,16 +248,27 @@ fun LiveSeatsBoardCard(
         verticalArrangement = Arrangement.spacedBy(FusionTokens.gap),
     ) {
         MutedText(titleAr, size = 14)
+        // A board that could not cover the whole route says so above its rows (review, 22 Dec): the rows are real,
+        // the board is not whole, and a board that reads as whole when it is not is the lie Ahmed ruled out.
+        if (result.partial) {
+            Text(
+                TransitServicesChrome.tr("مش كل المحطات اتسألت — يمكن فيه رحلات ناقصة."),
+                fontSize = RafeeqType.caption,
+                lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                fontWeight = FontWeight.Bold,
+                color = p.goldText,
+            )
+        }
         if (effective == LiveFreshness.STALE) {
             result.staleLabelAr(shownNow)?.let { label ->
                 Text(label, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = p.goldText)
             }
         }
         when {
-            effective == LiveFreshness.UNAVAILABLE -> FusionPanel {
+            effective == LiveFreshness.UNAVAILABLE -> eg.rafeeq.app.ui.kit.RfCard {
                 MutedText(TransitServicesChrome.tr("المقاعد الحية مش متاحة دلوقتي — الحجز من موقع المشغل."))
             }
-            result.trips.isEmpty() -> FusionPanel {
+            result.trips.isEmpty() -> eg.rafeeq.app.ui.kit.RfCard {
                 MutedText(TransitServicesChrome.tr("مفيش رحلات راجعة للخط والتاريخ ده. جرّب محطة تانية أو تاريخ تاني."))
             }
             else -> result.trips.forEach { trip ->
@@ -299,10 +332,12 @@ internal fun tripDurationAr(departAt: String?, arriveAt: String?): String? {
     if (minutes <= 0) return null
     val hours = minutes / 60
     val rest = minutes % 60
+    // Looked up, not built (review, 22 Dec): the dictionary carries these three shapes, and the duration used to be
+    // assembled here in Arabic, so an English screen printed «2س 25د» beside English labels.
     return when {
-        hours > 0 && rest > 0 -> "${hours}س ${rest}د"
-        hours > 0 -> "${hours}س"
-        else -> "${rest}د"
+        hours > 0 && rest > 0 -> TransitServicesChrome.tr("{hours}س {rest}د", mapOf("hours" to hours, "rest" to rest))
+        hours > 0 -> TransitServicesChrome.tr("{hours}س", mapOf("hours" to hours))
+        else -> TransitServicesChrome.tr("{rest}د", mapOf("rest" to rest))
     }
 }
 

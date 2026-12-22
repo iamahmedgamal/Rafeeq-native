@@ -27,7 +27,6 @@ import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.core.AppServices
 import eg.rafeeq.app.nav.Nav
 import eg.rafeeq.app.ui.kit.*
-import eg.rafeeq.app.ui.fusion.FusionPanel
 import eg.rafeeq.app.ui.fusion.FusionTokens
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
@@ -192,7 +191,7 @@ fun VaultScreen(
 
     ScreenScaffold(VaultChrome.tr("الخزنة"), nav) {
         if (docsUnreadable) {
-            FusionPanel {
+            eg.rafeeq.app.ui.kit.RfCard {
                 SectionTitle(VaultChrome.tr("ملف مستندات الخزنة مش قابل للقراءة"))
                 MutedText(
                     VaultChrome.tr(VaultChrome.tr("الملف المحفوظ على الجهاز تالف أو مش بالشكل المتوقع، فمش هنعتبر الخزنة فاضية. مفيش حاجة اتمسحت ومفيش حاجة اتكتبت فوق الملف. احتفظ بنسختك الاحتياطية أو نسخة درايف، ومتحاولش تضيف أو تستورد مستندات لحد ما الملف يتراجع."))
@@ -247,7 +246,7 @@ fun VaultScreen(
                     )
                     if (mismatch) Text(VaultChrome.tr("الرقمين مش زي بعض"), color = onAccent())
                     if (error.isNotEmpty()) {
-                        Spacer(Modifier.height(6.dp))
+                        Spacer(Modifier.height(8.dp))
                         Text(error, fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = onAccent())
                     }
                     Spacer(Modifier.height(8.dp))
@@ -284,7 +283,7 @@ fun VaultScreen(
                         visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword)
                     )
                     if (error.isNotEmpty()) {
-                        Spacer(Modifier.height(6.dp))
+                        Spacer(Modifier.height(8.dp))
                         Text(error, fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = onAccent())
                     }
                     Spacer(Modifier.height(8.dp))
@@ -336,6 +335,21 @@ fun VaultScreen(
                 }
             }
         } else {
+            // One definition, two places: the bar's button and the empty card's own action below. Adding a document
+            // is the moment the vault needs an account — the encrypted backup goes to the person's Drive, so a
+            // document saved without signing in would have nowhere to go. The ask is here and not at launch, so
+            // nobody who never opens the vault sees it.
+            val onAddDocument: () -> Unit = {
+                if (!adding && drive != null && services.auth.user == null) {
+                    error = ""
+                    driveMsg = VaultChrome.tr("سجّل دخول بجوجل الأول عشان مستنداتك تتحفظ مشفّرة في درايفك.")
+                    onSignIn?.invoke()
+                } else {
+                    adding = !adding
+                    if (!adding) { editId = ""; title = ""; expiry = ""; images = emptyList() }
+                    error = ""
+                }
+            }
             RfCard {
                 SectionTitle(VaultChrome.tr("الخزنة المحلية"))
                 // A zero here prints an Arabic-Indic zero, which is a dot, and a dot at that size reads as a bullet
@@ -346,20 +360,7 @@ fun VaultScreen(
                 )
                 Spacer(Modifier.height(8.dp))
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    RfButton(if (adding) VaultChrome.tr("إلغاء") else VaultChrome.tr("إضافة مستند"), onClick = {
-                        // Adding a document is the moment the vault needs an account: the encrypted backup goes to
-                        // the person's Drive, so a document saved without signing in would have nowhere to go.
-                        // The ask is here and not at launch, so nobody who never opens the vault sees it.
-                        if (!adding && drive != null && services.auth.user == null) {
-                            error = ""
-                            driveMsg = VaultChrome.tr("سجّل دخول بجوجل الأول عشان مستنداتك تتحفظ مشفّرة في درايفك.")
-                            onSignIn?.invoke()
-                        } else {
-                            adding = !adding
-                            if (!adding) { editId = ""; title = ""; expiry = ""; images = emptyList() }
-                            error = ""
-                        }
-                    })
+                    RfButton(if (adding) VaultChrome.tr("إلغاء") else VaultChrome.tr("إضافة مستند"), onClick = onAddDocument)
                     RfButton(VaultChrome.tr("قفل الآن"), onClick = {
                         unlocked = false
                         key = null
@@ -426,7 +427,7 @@ fun VaultScreen(
                         }
                     )
                     if (error.isNotEmpty()) {
-                        Spacer(Modifier.height(6.dp))
+                        Spacer(Modifier.height(8.dp))
                         Text(error, fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = onAccent())
                     }
                     Spacer(Modifier.height(8.dp))
@@ -619,9 +620,9 @@ fun VaultScreen(
                 if (backupName.isNotEmpty()) {
                     Spacer(Modifier.height(8.dp))
                     MutedText(VaultChrome.tr(VaultChrome.tr("النسخة: {name}. الاستيراد لخزنة فارغة فقط. اقفل صفحات رفيق القديمة المفتوحة قبل الاستيراد. الملف هيتراجع بالكامل قبل حفظ أي مستند، ومش بيتبعت لأي سيرفر."), mapOf("name" to backupName)))
-                    Spacer(Modifier.height(6.dp))
+                    Spacer(Modifier.height(8.dp))
                     MutedText(VaultChrome.tr("لو النسخة مشفرة، اكتب رقمها السري الأصلي هنا على جهازك. النسخة غير المشفرة لا تحتاج رقمًا، ولو خزنتك مقفولة بالفعل هتحتفظ بقفلها الحالي. النسخة المشفرة بتستخدم قفل النسخة الأصلي."))
-                    Spacer(Modifier.height(6.dp))
+                    Spacer(Modifier.height(8.dp))
                     MutedText(VaultChrome.tr("الرقم السري الأصلي للنسخة المشفرة"))
                     OutlinedTextField(
                         value = backupPin,
@@ -695,7 +696,7 @@ fun VaultScreen(
                     }
                 }
                 if (notice.isNotEmpty()) {
-                    Spacer(Modifier.height(6.dp))
+                    Spacer(Modifier.height(8.dp))
                     Text(notice, fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = onAccent())
                 }
                 if (proWall) {
@@ -756,7 +757,7 @@ fun VaultScreen(
             Spacer(Modifier.height(FusionTokens.gap))
             if (shownDocs.isEmpty()) {
                 // Vault.jsx:665 - one centred card, with no «مستنداتك» title above it.
-                FusionPanel {
+                eg.rafeeq.app.ui.kit.RfCard {
                     Text(
                         VaultChrome.tr("الخزنة فاضية"),
                         fontSize = RafeeqType.body,
@@ -772,6 +773,10 @@ fun VaultScreen(
                         textAlign = TextAlign.Center,
                         modifier = Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 8.dp)
                     )
+                    // The empty card carries the action it describes (Ahmed, 22 Dec): «الخزنة فاضية» told the person
+                    // what to do while the button that does it sat in the card above, so the sentence pointed
+                    // elsewhere. Same wording, same behaviour, now where the eye already is.
+                    RfButton(VaultChrome.tr("إضافة مستند"), modifier = Modifier.fillMaxWidth(), onClick = onAddDocument)
                 }
             } else {
                 RfCard {
@@ -783,7 +788,7 @@ fun VaultScreen(
                         val expiryText = (row["expiry"] as? String)?.let { WorshipDateFormat.isoToDmy(it) }
                         Text(docTitle, fontSize = RafeeqType.body, fontWeight = FontWeight.SemiBold, color = onInk())
                         MutedText(VaultChrome.tr(VaultChrome.tr("{cat} · {count} صورة"), mapOf("cat" to VaultChrome.tr(docCat), "count" to count)) + if (!expiryText.isNullOrBlank()) VaultChrome.tr(VaultChrome.tr(" · ينتهي {date}"), mapOf("date" to expiryText)) else "")
-                        Spacer(Modifier.height(6.dp))
+                        Spacer(Modifier.height(8.dp))
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(
                                 VaultChrome.tr("عرض"),

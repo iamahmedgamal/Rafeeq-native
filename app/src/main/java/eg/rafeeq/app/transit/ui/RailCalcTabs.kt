@@ -97,8 +97,7 @@ internal fun logExpense(store: KeyValueStore, label: String, cost: Any?) {
                             // heightIn, not height: a two-line label inside a fixed 48dp chip clipped, and the
                             // three chips then had different visual heights (review, 20 Dec). The row's equal
                             // weights make all three as tall as the tallest, so the row stays level.
-                            Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                            maxLines = 2,
+                            Modifier.fillMaxWidth(),
                         ) { net = id; val l = names(id); from = l.firstOrNull() ?: ""; to = l.getOrElse(minOf(5, l.size - 1)) { "" } }
                     }
                 }

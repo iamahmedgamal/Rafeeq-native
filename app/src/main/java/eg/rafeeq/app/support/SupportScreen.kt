@@ -18,7 +18,9 @@ import androidx.compose.ui.unit.dp
 import eg.rafeeq.app.core.AppServices
 import eg.rafeeq.app.i18n.HomeProfileChrome
 import eg.rafeeq.app.ui.kit.MutedText
+import eg.rafeeq.app.ui.kit.RfButton
 import eg.rafeeq.app.ui.kit.RfCard
+import eg.rafeeq.app.ui.kit.RfTextAction
 import eg.rafeeq.app.ui.kit.ScreenScaffold
 import eg.rafeeq.app.ui.kit.SectionTitle
 import eg.rafeeq.app.ui.theme.RafeeqSpacing
@@ -26,6 +28,7 @@ import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.ui.theme.action
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.goldText
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 /**
  * 1.7 support portal, the half that needs no server: the new-ticket form with legacy's own validation, and the
@@ -49,7 +52,9 @@ fun SupportScreen(
 ) {
     val store = services.store
     val ticketSource: TicketSource = source ?: remember(store) { LocalTicketSource(store) }
-    var load by rememberSaveable { mutableStateOf<TicketLoad?>(null) }
+    // remember, not rememberSaveable (21 Dec, Muse): TicketLoad is a sealed class of maps and carries no
+    // Parcelable/Serializable, so saving it threw on the first rotation. The list reloads from the effect below.
+    var load by remember { mutableStateOf<TicketLoad?>(null) }
     var revision by rememberSaveable { mutableStateOf(0) }
     LaunchedEffect(ticketSource, revision) { load = null; load = ticketSource.load() }
     val tickets = (load as? TicketLoad.Loaded)?.items.orEmpty()
@@ -89,24 +94,25 @@ fun SupportScreen(
                     if (onBack == null) Text(HomeProfileChrome.tr("تواصل معانا"), fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = scheme.onSurface)
                 }
                 Spacer(Modifier.width(RafeeqSpacing.sm))
-                Button(onClick = { newOpen = !newOpen; error = ""; savedNote = "" }, shape = RoundedCornerShape(12.dp)) {
-                    Text(HomeProfileChrome.tr(if (newOpen) "إلغاء" else "رسالة جديدة"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold)
-                }
+                RfButton(
+                    HomeProfileChrome.tr(if (newOpen) "إلغاء" else "رسالة جديدة"),
+                    { newOpen = !newOpen; error = ""; savedNote = "" },
+                )
             }
         }
 
         val cur = tickets.firstOrNull { it.id == sel }
         if (cur != null) {
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(12.dp))
             RfCard {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    TextButton(onClick = { sel = null; draft = ""; replyNote = "" }) { Text(HomeProfileChrome.tr("رجوع"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold) }
+                    RfTextAction(HomeProfileChrome.tr("رجوع"), { sel = null; draft = ""; replyNote = "" })
                     Spacer(Modifier.weight(1f))
                     Text(supportHeading(cur.kind), Modifier.weight(1f).padding(horizontal = RafeeqSpacing.sm), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold, color = scheme.onSurface, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Spacer(Modifier.width(RafeeqSpacing.sm))
                     StatusBadge(cur)
                 }
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(8.dp))
                 val messages = listOf(ThreadMessage("user", cur.text, cur.tsMs, cur.localOnly)) + cur.thread
                 for (m in messages) {
                     Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = if (m.by == "staff") Arrangement.Start else Arrangement.End) {
@@ -114,7 +120,7 @@ fun SupportScreen(
                             Box(
                                 Modifier.background(
                                     if (m.by == "staff") scheme.surfaceVariant else scheme.primary,
-                                    RoundedCornerShape(14.dp)
+                                    RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.card)
                                 ).padding(horizontal = 10.dp, vertical = 7.dp)
                             ) {
                                 Text(m.text, fontSize = RafeeqType.body, color = if (m.by == "staff") scheme.onSurface else scheme.onPrimary)
@@ -134,25 +140,29 @@ fun SupportScreen(
                             modifier = Modifier.weight(1f), textStyle = LocalTextStyle.current.copy(fontSize = RafeeqType.body)
                         )
                         Spacer(Modifier.width(RafeeqSpacing.sm))
-                        Button(
-                            onClick = {
+                        RfButton(
+                            HomeProfileChrome.tr("إرسال"),
+                            {
                                 if (draft.isNotBlank() && !sending) scope.launch {
                                     sending = true
                                     val outcome = ticketSource.reply(cur.id, draft, services.clock().toEpochMilli())
-                                    load = outcome
-                                    // Only a loaded list proves the reply landed; a failure keeps the draft.
+                                    // Only a loaded list replaces what is on screen (21 Dec): assigning the
+                                    // failure to `load` erased the conversation the person was reading.
                                     if (outcome is TicketLoad.Loaded) {
+                                        load = outcome
                                         draft = ""
                                         replyNote = if (ticketSource.sends) TicketRules.SENT_NOTE else TicketRules.LOCAL_NOTE
-                                    } else replyNote = (outcome as TicketLoad.Failed).message
+                                    } else {
+                                        replyNote = (outcome as TicketLoad.Failed).message
+                                    }
                                     sending = false
                                 }
                             },
-                            enabled = draft.isNotBlank() && !sending, shape = RoundedCornerShape(12.dp)
-                        ) { Text(HomeProfileChrome.tr("إرسال"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold) }
+                            enabled = draft.isNotBlank() && !sending,
+                        )
                     }
                     if (replyNote.isNotEmpty()) {
-                        Spacer(Modifier.height(6.dp))
+                        Spacer(Modifier.height(8.dp))
                         MutedText(HomeProfileChrome.tr(replyNote))
                     }
                 }
@@ -162,7 +172,7 @@ fun SupportScreen(
         // An open thread is the screen: the form and the list would only repeat what it already shows.
         val showList = cur == null
         if (showList && newOpen) {
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(12.dp))
             RfCard {
                 // The kind picker is legacy's <select>, in its own order (App.jsx:886).
                 ExposedDropdownMenuBox(expanded = kindMenu, onExpandedChange = { kindMenu = it }) {
@@ -195,13 +205,14 @@ fun SupportScreen(
                     placeholder = { Text(HomeProfileChrome.tr("اكتب رسالتك..."), fontSize = RafeeqType.body) },
                     modifier = Modifier.fillMaxWidth(), textStyle = LocalTextStyle.current.copy(fontSize = RafeeqType.body)
                 )
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(12.dp))
                 if (error.isNotEmpty()) {
                     Text(HomeProfileChrome.tr(error), fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = scheme.error)
-                    Spacer(Modifier.height(6.dp))
+                    Spacer(Modifier.height(8.dp))
                 }
-                Button(
-                    onClick = {
+                RfButton(
+                    HomeProfileChrome.tr(if (sending) "بنبعت…" else "إرسال"),
+                    {
                         val bad = TicketRules.validate(name, email, text)
                         error = bad.orEmpty()
                         if (bad == null) {
@@ -226,8 +237,7 @@ fun SupportScreen(
                         }
                     },
                     enabled = !sending,
-                    shape = RoundedCornerShape(12.dp)
-                ) { Text(HomeProfileChrome.tr(if (sending) "بنبعت…" else "إرسال"), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold) }
+                )
             }
         }
 
@@ -241,7 +251,7 @@ fun SupportScreen(
         }
 
         if (showList && savedNote.isNotEmpty()) {
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(12.dp))
             Text(HomeProfileChrome.tr(savedNote), fontSize = RafeeqType.caption, color = scheme.onSurfaceVariant)
         }
 
@@ -251,19 +261,22 @@ fun SupportScreen(
         if (!showList) {
             // nothing below an open thread
         } else if (load == null) {
-            RfCard { MutedText(HomeProfileChrome.tr("جاري تحميل سجل المحادثات…")) }
+            // Loading has its own component (21 Dec): a card of grey text read as an empty record.
+            eg.rafeeq.app.ui.kit.LoadingState(
+                HomeProfileChrome.tr("جاري تحميل سجل المحادثات…"),
+                skeletons = false,
+            )
         } else if (load is TicketLoad.Failed) {
             RfCard {
                 Text(HomeProfileChrome.tr((load as TicketLoad.Failed).message), fontSize = RafeeqType.caption, color = scheme.error)
-                Spacer(Modifier.height(6.dp))
-                TextButton(onClick = { revision++ }) { Text(HomeProfileChrome.tr("حاول تاني"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold) }
+                Spacer(Modifier.height(8.dp))
+                RfTextAction(HomeProfileChrome.tr("حاول تاني"), { revision++ })
             }
         } else if (tickets.isEmpty()) {
-            RfCard {
-                Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(HomeProfileChrome.tr("لسه مفيش محادثات."), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = scheme.onSurface)
-                }
-            }
+            eg.rafeeq.app.ui.kit.EmptyState(
+                HomeProfileChrome.tr("لسه مفيش محادثات."),
+                HomeProfileChrome.tr("ابعت أول رسالة وهنرد عليك هنا."),
+            )
         } else {
             for (t in tickets) {
                 RfCard(Modifier.clickable { sel = t.id; newOpen = false; replyNote = "" }) {
@@ -309,7 +322,7 @@ fun StatusBadge(t: LocalTicket) {
         TicketTone.NEUTRAL -> MaterialTheme.colorScheme.surfaceVariant
     }
     Box(
-        Modifier.background(bg, RoundedCornerShape(10.dp)).padding(horizontal = RafeeqSpacing.sm, vertical = 3.dp)
+        Modifier.background(bg, RoundedCornerShape(RafeeqRadius.small)).padding(horizontal = RafeeqSpacing.sm, vertical = 3.dp)
     ) {
         Text(label, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = tone, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }

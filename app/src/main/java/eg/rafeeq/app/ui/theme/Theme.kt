@@ -1,6 +1,7 @@
 package eg.rafeeq.app.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.graphics.toArgb
@@ -11,6 +12,7 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.PlatformTextStyle
@@ -54,7 +56,7 @@ val Alexandria = FontFamily(
     Font(R.font.alexandria_ar_600, FontWeight.Medium),
     Font(R.font.alexandria_ar_600, FontWeight.SemiBold),
     Font(R.font.alexandria_ar_800, FontWeight.Bold),
-    Font(R.font.alexandria_ar_800, FontWeight.Bold),
+    Font(R.font.alexandria_ar_800, FontWeight.ExtraBold),
 )
 
 /** theme = "auto" follows the phone (Ahmed's default); otherwise a named palette. Min text size 12sp (his rule). */
@@ -73,12 +75,35 @@ fun RafeeqTheme(theme: String = "auto", forceDark: Boolean = false, amoled: Bool
     // Light takes the one-step-darker card border (Roles.kt cardBorder: 1.18:1 -> 1.40:1 classic);
     // applied here, the single place the palette is provided, so every p.line border follows.
     val p = if (dark) surface0.forDark().withDarkWash() else surface0.withDarkerCardBorder()
-    val scheme = if (dark) darkColorScheme(
-        primary = p.brandLight, onPrimary = p.night, background = p.night, onBackground = p.paper,
-        surface = p.night2, onSurface = p.paper, outline = p.nightLine, secondary = p.brass
-    ) else lightColorScheme(
-        primary = p.brand, onPrimary = p.paper, background = p.paper, onBackground = p.ink,
-        surface = p.paper, onSurface = p.ink, outline = p.line, secondary = p.brass
+    // Material pickers, dialogs, input states and switches also use Rafeeq's roles.
+    // Never leave the library's purple/grey defaults in the theme.
+    val ground = if (dark) p.night else p.paper
+    val surface = if (dark) p.night2 else p.paper
+    val ink = if (dark) p.paper else p.ink
+    val edge = if (dark) p.nightLine else p.line
+    val scheme = (if (dark) darkColorScheme() else lightColorScheme()).copy(
+        primary = if (dark) p.brandLight else p.brand,
+        onPrimary = if (dark) p.night else p.paper,
+        primaryContainer = p.selectedFill, onPrimaryContainer = p.selectedText,
+        inversePrimary = if (dark) p.brand else p.brandLight,
+        secondary = p.brandText, onSecondary = if (dark) p.night else p.paper,
+        secondaryContainer = p.selectedFill, onSecondaryContainer = p.selectedText,
+        tertiary = p.goldText, onTertiary = if (dark) p.night else p.paper,
+        tertiaryContainer = p.goldSurface, onTertiaryContainer = p.goldText,
+        background = ground, onBackground = ink,
+        surface = surface, onSurface = ink,
+        surfaceVariant = p.surfaceMuted, onSurfaceVariant = p.mutedText,
+        surfaceTint = if (dark) p.brandLight else p.brand,
+        inverseSurface = if (dark) p.paper else p.night,
+        inverseOnSurface = if (dark) p.ink else p.paper,
+        error = p.failure, onError = if (dark) p.night else p.paper,
+        errorContainer = p.failureWash, onErrorContainer = p.failureDeep,
+        outline = edge, outlineVariant = edge,
+        scrim = androidx.compose.ui.graphics.Color.Black,
+        surfaceBright = surface, surfaceDim = ground,
+        surfaceContainerLowest = ground, surfaceContainerLow = surface,
+        surfaceContainer = surface, surfaceContainerHigh = p.surfaceMuted,
+        surfaceContainerHighest = p.selectedFill,
     )
     val base = Typography()
     fun TextStyle.f() = copy(
@@ -93,13 +118,20 @@ fun RafeeqTheme(theme: String = "auto", forceDark: Boolean = false, amoled: Bool
     // Text() (bodyLarge) is 16sp/24sp; small print (bodySmall/labelSmall)
     // is 12sp/18sp — never below Ahmed's 12sp minimum.
     val typo = Typography(
+        displayLarge = base.displayLarge.f().copy(fontSize = RafeeqType.display, lineHeight = RafeeqType.lineHeight(RafeeqType.display)),
+        displayMedium = base.displayMedium.f().copy(fontSize = RafeeqType.display, lineHeight = RafeeqType.lineHeight(RafeeqType.display)),
+        displaySmall = base.displaySmall.f().copy(fontSize = RafeeqType.display, lineHeight = RafeeqType.lineHeight(RafeeqType.display)),
+        headlineLarge = base.headlineLarge.f().copy(fontSize = RafeeqType.display, lineHeight = RafeeqType.lineHeight(RafeeqType.display)),
+        headlineSmall = base.headlineSmall.f().copy(fontSize = RafeeqType.heading, lineHeight = RafeeqType.lineHeight(RafeeqType.heading)),
         headlineMedium = base.headlineMedium.f().copy(fontSize = RafeeqType.display, lineHeight = RafeeqType.lineHeight(RafeeqType.display)),
         titleLarge = base.titleLarge.f().copy(fontSize = RafeeqType.heading, lineHeight = RafeeqType.lineHeight(RafeeqType.heading)),
         titleMedium = base.titleMedium.f().copy(fontSize = RafeeqType.title, lineHeight = RafeeqType.lineHeight(RafeeqType.title)),
+        titleSmall = base.titleSmall.f().copy(fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body)),
         bodyLarge = base.bodyLarge.f().copy(fontSize = RafeeqType.title, lineHeight = RafeeqType.lineHeight(RafeeqType.title)),
         bodyMedium = base.bodyMedium.f().copy(fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body)),
         bodySmall = base.bodySmall.f().copy(fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption)),
         labelLarge = base.labelLarge.f().copy(fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body)),
+        labelMedium = base.labelMedium.f().copy(fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption)),
         labelSmall = base.labelSmall.f().copy(fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption))
     )
     // Every screen's openUri goes through this: the platform handler throws
@@ -132,7 +164,7 @@ fun RafeeqTheme(theme: String = "auto", forceDark: Boolean = false, amoled: Bool
         CompositionLocalProvider(
             LocalRafeeq provides p, LocalIsDark provides dark,
             eg.rafeeq.app.profile.LocalProfileCatalog provides profileCatalog,
-        ) { MaterialTheme(colorScheme = scheme, typography = typo, content = content) }
+        ) { MaterialTheme(colorScheme = scheme, typography = typo, shapes = rafeeqShapes, content = content) }
     }
 }
 
@@ -166,3 +198,11 @@ private fun SystemBars(dark: Boolean, background: androidx.compose.ui.graphics.C
         }
     }
 }
+
+/**
+ * Material's shape slots, filled from the app's own radii (main, 22 Dec).
+ *
+ * 68 text fields and every button, chip and card that lets Material pick a shape drew Material's 4dp default while the
+ * rest of the app used 12dp — two corner languages on one screen. This object puts them all on [RafeeqRadius]; a screen
+ * that wants another shape still passes one explicitly, which is how the sheets keep their 24dp top corners.
+ */

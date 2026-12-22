@@ -61,12 +61,13 @@ object AccountDeletionRequest {
 
     /** The delete request itself: recorded now, executed after seven days, cancellable until then. */
     suspend fun request(
-        vaultDecision: String,
         token: suspend () -> String?,
         http: suspend (path: String, body: org.json.JSONObject, headers: Map<String, String>) -> org.json.JSONObject?,
     ): org.json.JSONObject? = post(
         ACTION, token,
-        org.json.JSONObject().put("confirm", true).put("source", "app").put("vaultDecision", vaultDecision),
+        // No vaultDecision: the encrypted Drive backup belongs to the person's Google account, the server cannot
+        // reach it, and the request must not carry a promise nothing can keep.
+        org.json.JSONObject().put("confirm", true).put("source", "app"),
         http,
     )
 

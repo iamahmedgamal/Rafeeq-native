@@ -3,6 +3,7 @@ import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import eg.rafeeq.app.core.AndroidLocationProvider
 import eg.rafeeq.app.core.AppServices
 import eg.rafeeq.app.nav.AppHost
@@ -12,28 +13,54 @@ import eg.rafeeq.app.sync.SyncingKeyValueStore
 import eg.rafeeq.app.ui.theme.RafeeqTheme
 import kotlinx.coroutines.CompletableDeferred
 class MainActivity : ComponentActivity() {
-  private val widgetRoute = androidx.compose.runtime.mutableStateOf<String?>(null)
+  // A nonce rides with the route (21 Dec, Muse): a second widget press for the same section set an equal
+  // string, so nothing recomposed and the LaunchedEffect never re-fired.
+  private val widgetRoute = androidx.compose.runtime.mutableStateOf<Pair<String?, Long>?>(null)
   override fun onNewIntent(intent: android.content.Intent) {
     super.onNewIntent(intent)
     setIntent(intent)
-    widgetRoute.value = intent.getStringExtra("rafeeq_route")
+    widgetRoute.value = intent.getStringExtra("rafeeq_route") to System.nanoTime()
   }
-  private var pending: CompletableDeferred<Boolean>? = null
+  // A queue, not one field (21 Dec, Muse): a second location request overwrote the first deferred, so the
+  // first await never came back. Any result now settles every waiter, since the system dialog is shared.
+  private val pendingLocation = java.util.ArrayDeque<CompletableDeferred<Boolean>>()
   private var googlePicker: eg.rafeeq.app.core.AndroidGooglePicker? = null
   private val googleSignIn = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { r ->
     googlePicker?.deliver(r.data)
   }
-  private val askLocation = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { r -> pending?.complete(r.values.any { it }) }
-  private var pendingNotif: CompletableDeferred<Boolean>? = null
+  private val askLocation = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { r ->
+    val granted = r.values.any { it }
+    val waiters = synchronized(pendingLocation) { pendingLocation.toList().also { pendingLocation.clear() } }
+    waiters.forEach { it.complete(granted) }
+  }
+  // The microphone prompt, asked from the expense screen's tap and nowhere else. Same queue shape as the others:
+  // a second tap joins the prompt already on screen instead of opening a second one.
+  private val pendingMic = java.util.ArrayDeque<CompletableDeferred<Boolean>>()
+  private val askMic = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+    val waiters = synchronized(pendingMic) { pendingMic.toList().also { pendingMic.clear() } }
+    waiters.forEach { it.complete(granted) }
+  }
+  private val pendingNotif = java.util.ArrayDeque<CompletableDeferred<Boolean>>()
   private val askNotif = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-    pendingNotif?.complete(granted); pendingNotif = null
+    val waiters = synchronized(pendingNotif) { pendingNotif.toList().also { pendingNotif.clear() } }
+    waiters.forEach { it.complete(granted) }
   }
   override fun onCreate(b: Bundle?) {
+    // The launch screen (plan 4.4): must run before super.onCreate so the splash owns the window from the first
+    // frame, and it hands over to Theme.Rafeeq by itself (postSplashScreenTheme).
+    installSplashScreen()
     super.onCreate(b)
     // Installed before the first screen exists, so a crash on the very first frame is still written down.
     eg.rafeeq.app.core.CrashReports.install(this)
+    // The prayer channels used to be created only inside a scheduling pass, so an install whose plan came out empty
+    // had no channels at all — and Android 8+ drops a notification whose channel does not exist without telling the
+    // app anything. They exist before anything can post now; the call is idempotent and costs one pass per process.
+    try { eg.rafeeq.app.notif.NotifChannels.ensureOnce(applicationContext) } catch (e: Exception) { }
     val location = AndroidLocationProvider(applicationContext) {
-      CompletableDeferred<Boolean>().also { pending = it; askLocation.launch(arrayOf(android.Manifest.permission.ACCESS_COARSE_LOCATION, android.Manifest.permission.ACCESS_FINE_LOCATION)) }.await()
+      CompletableDeferred<Boolean>().also { d ->
+        synchronized(pendingLocation) { pendingLocation.addLast(d) }
+        askLocation.launch(arrayOf(android.Manifest.permission.ACCESS_COARSE_LOCATION, android.Manifest.permission.ACCESS_FINE_LOCATION))
+      }.await()
     }
     // The account picker exists only when the app has a Firebase config; without one the sign-in row hides itself.
     val picker: eg.rafeeq.app.core.GooglePicker = try {
@@ -65,7 +92,15 @@ class MainActivity : ComponentActivity() {
       exportIo = eg.rafeeq.app.core.AndroidFileExportIo(applicationContext),
       // The expense screen draws its «بالصوت» button only when this answers true; without it the button was
       // hidden and the restored copy had nothing to drive.
-      voice = eg.rafeeq.app.core.AndroidVoiceInput(applicationContext),
+      voice = eg.rafeeq.app.core.AndroidVoiceInput(
+        applicationContext,
+        askPermission = {
+          CompletableDeferred<Boolean>().also { d ->
+            synchronized(pendingMic) { pendingMic.addLast(d) }
+            askMic.launch(android.Manifest.permission.RECORD_AUDIO)
+          }.await()
+        },
+      ),
       urlOpener = eg.rafeeq.app.core.AndroidUrlOpener(applicationContext),
       appSettings = eg.rafeeq.app.core.AndroidAppSettings(applicationContext),
       // Android 13+ will not let the app post anything until the system prompt is answered. Without this the seam's
@@ -74,7 +109,10 @@ class MainActivity : ComponentActivity() {
       // DENIED and offers the route to system settings.
       notifPermission = eg.rafeeq.app.core.AndroidNotifPermission(applicationContext) {
         if (android.os.Build.VERSION.SDK_INT < 33) false
-        else CompletableDeferred<Boolean>().also { pendingNotif = it; askNotif.launch(android.Manifest.permission.POST_NOTIFICATIONS) }.await()
+        else CompletableDeferred<Boolean>().also { d ->
+          synchronized(pendingNotif) { pendingNotif.addLast(d) }
+          askNotif.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+        }.await()
       },
       audio = eg.rafeeq.app.core.AndroidAudioEngine(applicationContext),
       // The khatma reminder is the app's only repeating local notification. It had no implementation, so the control
@@ -210,7 +248,7 @@ class MainActivity : ComponentActivity() {
       ) {
       RafeeqTheme(theme = st.effectiveTheme(unlocked), mode = st.mode, lang = st.lang) {
         // first run shows the permissions screen before the app, once (rfq_perms_done)
-        eg.rafeeq.app.tutorial.PermsGateHost(services, eg.rafeeq.app.core.AndroidBatteryExemption(applicationContext)) { AppHost(services, initialRoute = intent.getStringExtra("rafeeq_route"), routeRequest = widgetRoute.value) }
+        eg.rafeeq.app.tutorial.PermsGateHost(services, eg.rafeeq.app.core.AndroidBatteryExemption(applicationContext)) { AppHost(services, initialRoute = intent.getStringExtra("rafeeq_route"), routeRequest = widgetRoute.value?.first, routeNonce = widgetRoute.value?.second ?: 0L) }
       }
       }
     }
@@ -220,10 +258,58 @@ class MainActivity : ComponentActivity() {
     // Resume-time sync, at most every 15 minutes (see SyncBootstrap): this is what
     // picks up a restore after a sign-in that happened after launch.
     SyncBootstrap.maybeSyncOnResume()
+    // The alarm window is seven days long and was rebuilt only when the activity was CREATED. An app that stays in
+    // memory and is opened from recents for ten days never rebuilds it: the window runs out, the phone goes silent,
+    // and the only other refill is a six-hourly WorkManager job an OEM battery manager is free to skip. Resume is the
+    // one moment the app is certainly running, so the window is rebuilt here too — ReplanGuard drops a repeat inside
+    // the same minute, and a pass that finds the same plan costs nothing.
+    Thread {
+      try {
+        eg.rafeeq.app.notif.NotifReplan.fromStore(
+          applicationContext,
+          eg.rafeeq.app.storage.PrefsStore(applicationContext),
+          System.currentTimeMillis(),
+        )
+      } catch (e: Exception) { }
+    }.start()
+    askNotificationPermissionOnce()
     // Widgets are snapshots: refresh both whenever the app comes forward so
     // expenses saved in the app and the prayer snapshot never sit stale.
     try { eg.rafeeq.app.widget.ExpensesWidgetProvider.refreshAll(applicationContext) } catch (e: Exception) { }
     Thread { try { eg.rafeeq.app.widget.PrayerCardBackground.sync(applicationContext) } catch (e: Exception) { } }.start()
     try { eg.rafeeq.app.widget.PrayerWidgetProvider.refreshAll(applicationContext) } catch (e: Exception) { }
+  }
+
+  /**
+   * Asks for POST_NOTIFICATIONS once per install, on Android 13+, from the activity that owns the launcher.
+   *
+   * The first-run permissions screen asks too, but it only ever appears when `rfq_perms_done` is unset — and an
+   * install that upgraded from the previous app carries that flag already. Those phones were never asked at all:
+   * Android 13+ posts nothing without the permission, so every prayer, reminder and alert arrived as silence, and
+   * nothing in the app said the question had never been put. Asked once here, the answer is the user's; the prayer
+   * screen still shows its amber notice when the answer is no.
+   */
+  private fun askNotificationPermissionOnce() {
+    if (android.os.Build.VERSION.SDK_INT < 33) return
+    if (checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS) == android.content.pm.PackageManager.PERMISSION_GRANTED) return
+    try {
+      val store = eg.rafeeq.app.storage.PrefsStore(applicationContext)
+      if (store.get(ASKED_NOTIF_PERMISSION_KEY) != null) return
+      // The first-run screen asks on its own, with the rest of the permissions and the reason for each: while it is
+      // up it owns the question, and it counts as this install's one ask — so a refusal there is never asked again.
+      if (eg.rafeeq.app.tutorial.PermsGate.shouldShow(store)) {
+        store.set(ASKED_NOTIF_PERMISSION_KEY, "1")
+        return
+      }
+      askNotif.launch(android.Manifest.permission.POST_NOTIFICATIONS)
+      // Marked only after the prompt actually went out: a launch that throws (an activity that is not resumed yet)
+      // must not cost this install its one question.
+      store.set(ASKED_NOTIF_PERMISSION_KEY, "1")
+    } catch (e: Exception) { }
+  }
+
+  private companion object {
+    /** One question per install: a second system prompt after a refusal is never shown anyway. */
+    const val ASKED_NOTIF_PERMISSION_KEY = "rfq_notif_permission_asked"
   }
 }

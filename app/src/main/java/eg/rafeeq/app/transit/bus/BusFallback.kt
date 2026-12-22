@@ -112,7 +112,9 @@ object BusFallback {
             toName = toAr,
             fareEgp = startFrom,
             fareRoundTripEgp = null,
-            seatsLeft = TransportPrices.seatsAvailable(row), // the operator's own published count; null stays null
+            // The snapshot's count is not live, and a seat number that is not from this search is not shown at all
+            // (Ahmed, 22 Dec). The booking button carries the trip; the count is null on purpose.
+            seatsLeft = null,
             seatsTotal = null,
             bookable = false,
             originKind = BusTripOrigin.SNAPSHOT,

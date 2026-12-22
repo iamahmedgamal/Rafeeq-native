@@ -64,4 +64,50 @@ class PrayerSchedulerTest {
         val now = java.time.Instant.parse("2026-12-04T00:00:00Z").toEpochMilli()
         assertEquals(emptyList<Int>(), PrayerScheduler.plan(listOf(noIsha), prefs(all), now).map { it.id })
     }
+
+    /**
+     * The cache holds the whole month from its first day, so the scheduler must pick the UPCOMING week and never
+     * the first seven entries of the list.
+     *
+     * The bug this pins (21 Dec 2026, reported as «مفيش أي إشعار بيوصل من التطبيق خالص» on 2.12.0 build 462):
+     * `plan` took `days.take(7)` from the cached month, i.e. the 1st to the 7th. From the 8th onward every one of
+     * those days was already past, the plan came out empty, the scheduler cancelled every alarm and set none — the
+     * phone was silent for the rest of the month, at every launch, boot and six-hourly refill.
+     */
+    @Test fun aMonthCachedFromItsFirstDayStillPlansTheUpcomingWeek() {
+        val month = (1..31).map { d -> day("2026-12-%02d".format(d)) }
+        val all = mapOf("Fajr" to "adhan", "Dhuhr" to "adhan", "Asr" to "adhan", "Maghrib" to "adhan", "Isha" to "adhan")
+        // 12:00 in Cairo on the 21st: the 1st-7th are all past, the 21st-27th are the window.
+        val now = java.time.Instant.parse("2026-12-21T10:00:00Z").toEpochMilli()
+        val p = PrayerScheduler.plan(month, prefs(all), now)
+        // The 21st still has Asr, Maghrib and Isha ahead (3), then the 22nd-27th in full (6 days x 5).
+        assertEquals(33, p.size)
+        assertEquals(listOf(9202, 9203, 9204), p.take(3).map { it.id })
+        // Asr on the 21st is 14:42 Cairo, never the 1st of the month.
+        assertEquals(java.time.Instant.parse("2026-12-21T12:42:00Z").toEpochMilli(), p.first().atMillis)
+        // The window ends on the 27th, the seventh upcoming day.
+        assertEquals(9234, p.last().id)
+        assertEquals("2026-12-27", java.time.Instant.ofEpochMilli(p.last().atMillis).atZone(java.time.ZoneId.of("Africa/Cairo")).toLocalDate().toString())
+    }
+
+    /**
+     * A day that still has a prayer ahead is chosen even when it is not the first entry, and a day with nothing
+     * ahead never consumes a slot: the window is "the next seven days that can still call to a prayer", not "the
+     * next seven entries".
+     *
+     * This is what keeps a DST change, a travel timezone or a provider row after midnight from costing a day: the
+     * old rule cut a day at 23:59, and a Maghrib written 24:03 belongs to the calendar day after its own dateKey.
+     */
+    @Test fun theWindowStartsAtTheFirstDayThatStillHasAPrayerAhead() {
+        val days = listOf(day("2026-12-20"), day("2026-12-21"), day("2026-12-22"))
+        val all = mapOf("Fajr" to "adhan", "Dhuhr" to "adhan", "Asr" to "adhan", "Maghrib" to "adhan", "Isha" to "adhan")
+        // 21:00 in Cairo on the 21st: that day's Isha (18:25) is behind us, so the 21st has nothing left to call to.
+        val now = java.time.Instant.parse("2026-12-21T19:00:00Z").toEpochMilli()
+        val p = PrayerScheduler.plan(days, prefs(all), now)
+        assertEquals(listOf(9200, 9201, 9202, 9203, 9204), p.map { it.id })
+        assertEquals(
+            "2026-12-22",
+            java.time.Instant.ofEpochMilli(p.first().atMillis).atZone(java.time.ZoneId.of("Africa/Cairo")).toLocalDate().toString(),
+        )
+    }
 }

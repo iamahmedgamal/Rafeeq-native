@@ -33,12 +33,17 @@ class ProductsDirectoryCopyTest {
             "the badge must be drawn only where the verdict is not the filter itself",
             text.contains("classification != ProductLogic.CLASS_LISTED && classification != ProductLogic.CLASS_REVIEWED"),
         )
+        // 21 Dec part 6: the badge moved into the card's block form, so the guard is asserted
+        // by count, not by one literal line: exactly one badge, and it only exists under the flag.
         assertEquals(
-            "every badge must go through showVerdict",
-            0,
-            count(text, "                ProductVerdictBadge(product)"),
+            "exactly one badge call in the directory",
+            1,
+            count(text, "ProductVerdictBadge(product)"),
         )
-        assertTrue(text.contains("if (showVerdict) ProductVerdictBadge(product)"))
+        assertTrue(
+            "the badge must sit under showVerdict",
+            Regex("if \\(showVerdict\\)\\s*\\{?\\s*ProductVerdictBadge\\(product\\)").containsMatchIn(text),
+        )
     }
 
     @Test fun theCategoryIsAHeadingNotARowFact() {
@@ -76,11 +81,18 @@ class ProductsDirectoryCopyTest {
         val text = screen
         // 21 Dec, screenshot review 3: the row is two lines — the Arabic name, then one muted line carrying the Latin
         // name and the brand. It used to be three, with the brand on a line of its own.
+        // 21 Dec part 6: the card asks ProductLogic.guideSubtitle for the line instead of
+        // assembling it inline; the rule (Latin name then brand, once each) lives in that helper.
         assertTrue(
-            "the row must print the Latin name under the Arabic one",
-            text.contains("ProductLogic.latinName(product),"),
+            "the card must print the guide subtitle line",
+            text.contains("ProductLogic.guideSubtitle(product)"),
         )
-        assertTrue("the subtitle line carries the Latin name and the brand", text.contains("if (subtitle.isNotBlank()) MutedText(subtitle)"))
+        assertTrue("the subtitle line is drawn when it exists", text.contains("if (subtitle != null)"))
+        val catalog = mainSource("eg/rafeeq/app/products/ProductCatalog.kt")
+        assertTrue(
+            "the subtitle carries the Latin name and the brand",
+            catalog.contains("latinName(product),") && catalog.contains("displayBrand(product)?.takeIf"),
+        )
         assertTrue("the brand must not have a line of its own again", !text.contains("product.brand?.takeIf { it.isNotBlank() },\n                    product.origin"))
         val sheet = mainSource("eg/rafeeq/app/products/ui/ProductSheet.kt")
         assertTrue(sheet.contains("ProductLogic.latinName(product)?.let { MutedText(it) }"))

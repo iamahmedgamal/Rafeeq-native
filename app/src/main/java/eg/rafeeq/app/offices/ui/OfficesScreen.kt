@@ -143,8 +143,8 @@ fun OfficesScreen(
                 OutlinedTextField(
                     value = query,
                     onValueChange = { resetFilters(newQuery = it) },
-                    label = { Text(OfficesCopy.SEARCH_LABEL, fontSize = 12.sp) },
-                    placeholder = { Text(OfficesCopy.SEARCH_HINT, fontSize = 12.sp) },
+                    label = { Text(OfficesCopy.SEARCH_LABEL, fontSize = RafeeqType.caption) },
+                    placeholder = { Text(OfficesCopy.SEARCH_HINT, fontSize = RafeeqType.caption) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -271,7 +271,7 @@ private fun OfficeRow(row: Office, marked: Boolean, km: Double?, onCard: () -> U
                 if (subtitle.isNotBlank()) MutedText(subtitle)
                 if (row.address.isNotBlank()) MutedText(row.address)
             }
-            Spacer(Modifier.width(6.dp))
+            Spacer(Modifier.width(8.dp))
             Column(horizontalAlignment = Alignment.End) {
                 // Source badge (Ahmed): official, more than one source, or a single
                 // unofficial source («غير رسمي», muted amber). A row with no source

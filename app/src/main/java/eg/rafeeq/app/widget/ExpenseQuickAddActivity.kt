@@ -1,5 +1,6 @@
 package eg.rafeeq.app.widget
 
+import eg.rafeeq.app.ui.kit.RfTextAction
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -41,6 +42,7 @@ import eg.rafeeq.app.ui.theme.RafeeqTheme
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 /**
  * Quick-add popup from the expenses widget: amount, category, date.
@@ -66,7 +68,7 @@ class ExpenseQuickAddActivity : ComponentActivity() {
                 var saving by remember { mutableStateOf(false) }
                 val amountFocus = androidx.compose.runtime.remember { FocusRequester() }
                 LaunchedEffect(Unit) { amountFocus.requestFocus() }
-                Surface(shape = androidx.compose.foundation.shape.RoundedCornerShape(20.dp)) {
+                Surface(shape = androidx.compose.foundation.shape.RoundedCornerShape(RafeeqRadius.card)) {
                     Column(Modifier.fillMaxWidth().navigationBarsPadding().imePadding().padding(20.dp)) {
                         Text(ExpensesChrome.tr("سجّل مصروف"), style = androidx.compose.material3.MaterialTheme.typography.titleLarge, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
                         Spacer(Modifier.height(12.dp))
@@ -81,30 +83,29 @@ class ExpenseQuickAddActivity : ComponentActivity() {
                             modifier = Modifier.fillMaxWidth().focusRequester(amountFocus)
                         )
                         if (error.isNotEmpty()) {
-                            Spacer(Modifier.height(6.dp))
+                            Spacer(Modifier.height(8.dp))
                             Text(error, color = androidx.compose.material3.MaterialTheme.colorScheme.error)
                         }
                         Spacer(Modifier.height(12.dp))
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             for (cat in ExpensesLog.EXPENSE_CATS) {
-                                FilterChip(
-                                    selected = category == cat.id,
-                                    enabled = !saving,
+                                eg.rafeeq.app.ui.kit.RfAction(
+                                    text = ExpensesChrome.tr(cat.label),
                                     onClick = { category = cat.id },
-                                    label = { Text(ExpensesChrome.tr(cat.label)) }
+                                    family = eg.rafeeq.app.ui.kit.RfActionFamily.Secondary, small = true, selected = category == cat.id, enabled = !saving,
                                 )
                             }
                         }
                         Spacer(Modifier.height(12.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            FilterChip(selected = dayOffset == 0, enabled = !saving, onClick = { dayOffset = 0 }, label = { Text(ExpensesChrome.tr("النهارده")) })
-                            FilterChip(selected = dayOffset == -1, enabled = !saving, onClick = { dayOffset = -1 }, label = { Text(ExpensesChrome.tr("امبارح")) })
+                            eg.rafeeq.app.ui.kit.RfAction(text = ExpensesChrome.tr("النهارده"), onClick = { dayOffset = 0 }, family = eg.rafeeq.app.ui.kit.RfActionFamily.Secondary, small = true, selected = dayOffset == 0, enabled = !saving)
+                            eg.rafeeq.app.ui.kit.RfAction(text = ExpensesChrome.tr("امبارح"), onClick = { dayOffset = -1 }, family = eg.rafeeq.app.ui.kit.RfActionFamily.Secondary, small = true, selected = dayOffset == -1, enabled = !saving)
                         }
                         Spacer(Modifier.height(16.dp))
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                            TextButton(onClick = { finish() }, enabled = !saving) { Text(ExpensesChrome.tr("إلغاء")) }
-                            Button(modifier = Modifier.height(48.dp), enabled = !saving, onClick = {
-                                if (saving) return@Button
+                            RfTextAction(ExpensesChrome.tr("إلغاء"), { finish() }, enabled = !saving)
+                            eg.rafeeq.app.ui.kit.RfAction(text = ExpensesChrome.tr("حفظ"), modifier = Modifier.height(48.dp), enabled = !saving, onClick = {
+                                if (saving) return@RfAction
                                 saving = true
                                 val now = Instant.now()
                                 val date = LocalDate.ofInstant(now, ZoneId.of("Africa/Cairo"))
@@ -118,7 +119,16 @@ class ExpenseQuickAddActivity : ComponentActivity() {
                                     val kv = KvExpenses(
                                         SyncingKeyValueStore(PrefsStore(applicationContext))
                                     )
-                                    val rows = ExpensesLog.loadExpenses(kv, now) + entry
+                                    // A corrupt file is not an empty one (P1, 22 Dec): loadExpenses answers an empty
+                                    // list for a document it cannot read, so saving on top of it wrote the log away
+                                    // and kept this one expense. The state read keeps the two apart, and a Broken
+                                    // log refuses the save instead of destroying the history.
+                                    val state = ExpensesLog.loadExpensesState(kv, now)
+                                    if (state is eg.rafeeq.app.storage.Stored.Broken) {
+                                        saving = false
+                                        error = ExpensesChrome.tr("السجل مش مقروء، عشان ما يتمسحش. افتح شاشة المصاريف وصلّحه الأول.")
+                                    } else {
+                                    val rows = eg.rafeeq.app.storage.StoredRead.valueOrEmpty(state) + entry
                                     if (ExpensesLog.saveExpenses(rows, kv)) {
                                         ExpensesWidgetProvider.refreshAll(applicationContext)
                                         finish()
@@ -126,8 +136,9 @@ class ExpenseQuickAddActivity : ComponentActivity() {
                                         saving = false
                                         error = ExpensesChrome.tr("ما اتحفظش، جرّب تاني")
                                     }
+                                    }
                                 }
-                            }) { Text(ExpensesChrome.tr("حفظ")) }
+                            })
                         }
                     }
                 }

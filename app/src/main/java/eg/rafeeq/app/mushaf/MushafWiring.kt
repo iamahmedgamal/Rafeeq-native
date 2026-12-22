@@ -201,6 +201,18 @@ private class MushafModuleCacheAdapter(
     }
 }
 
+/**
+ * اللي محتاجاه شاشة المصحف من موديول الصوت المسموع (mp3quran v4): الكتالوج والمخزن والمشغل.
+ * صغير عن قصد — الشاشة ما بتشوفش الموديول كله.
+ */
+class MushafAudioAccess(
+    val catalog: Mp3QuranCatalog,
+    val store: SurahAudioStore,
+    val player: TimedSurahPlayer,
+    val api: Mp3QuranV4,
+    val http: MushafHttp,
+)
+
 /** The built Mushaf graph: one instance per worship tab, built once and remembered. */
 class MushafModule private constructor(
     val settings: MushafSettings,
@@ -225,6 +237,17 @@ class MushafModule private constructor(
      * becomes available with no re-wiring.
      */
     private val ayahinfoFile: File,
+    /**
+     * قائمة القراء من mp3quran v4 (أحمد، ٢١ ديسمبر ٢٠٢٦): بديل جدول الـ39 المكتوب بالإيد.
+     * المشغل القديم [MushafPlaybackController] وجدول [MushafReciters] زي ما هما — ده إضافة.
+     */
+    val recitationCatalog: Mp3QuranCatalog,
+    /** تلاوة سورة واحدة متصلة بتظليل من توقيتات الآيات، مع تقديم/تأخير. */
+    val timedPlayer: TimedSurahPlayer,
+    /** صوت السورة أوفلاين: تنزيل، حالة، مسح، وحجم. */
+    val surahAudio: SurahAudioStore,
+    private val recitationApi: Mp3QuranV4,
+    private val http: MushafHttp,
 ) {
     /**
      * True once this module has attempted the ayahinfo fetch (success
@@ -261,6 +284,9 @@ class MushafModule private constructor(
         ayahinfoFetchAttempted = true
         return archive.fetchAyahinfoDb()
     }
+
+    /** المدخل اللي بيتبعت لشاشة المصحف. */
+    fun audio(): MushafAudioAccess = MushafAudioAccess(recitationCatalog, surahAudio, timedPlayer, recitationApi, http)
 
     companion object {
         fun create(context: Context, services: AppServices): MushafModule {
@@ -310,6 +336,12 @@ class MushafModule private constructor(
             val tafsir = MushafTafsirRepository(http, keyValue) { page ->
                 MushafAyahinfo.fetchPageMeta(http, page)
             }
+            // التلاوة المسموعة (mp3quran v4): عميل + كتالوج بيتكاش + مخزن الصوت + المشغل المتوقّت.
+            // مفيش أي شبكة هنا — كلهم كائنات بتتفتح على الطلب، زي باقي الموديول.
+            val recitationApi = Mp3QuranV4(http)
+            val recitationCatalog = Mp3QuranCatalog(recitationApi, keyValue)
+            val surahAudio = SurahAudioStore.underMushafRoot(appContext.filesDir)
+            val timedPlayer = TimedSurahPlayer(surahAudio, recitationApi)
             return MushafModule(
                 settings = settings,
                 reader = reader,
@@ -317,6 +349,11 @@ class MushafModule private constructor(
                 downloadCache = MushafModuleCacheAdapter(downloader, source, cache),
                 archive = archive,
                 ayahinfoFile = diskStore.ayahinfoFile(MushafConfig.ARCHIVE_IMAGE_WIDTH),
+                recitationCatalog = recitationCatalog,
+                timedPlayer = timedPlayer,
+                surahAudio = surahAudio,
+                recitationApi = recitationApi,
+                http = http,
             )
         }
     }
@@ -333,7 +370,18 @@ object MushafReaderVisibility {
     var open by mutableStateOf(false)
         private set
 
+    /**
+     * The ground the reader is painting right now (page colour, per reading mode), so the shell can paint the same
+     * colour behind it. The reader's own surface starts below a strip the shell paints, and on the emulator that
+     * strip was pure black over a #091D20 page: 135 rows of 61-mushaf on builds 470, 471 and 472, after three
+     * different guesses at the cause. One colour, published by the screen that knows it.
+     */
+    var ground by mutableStateOf<androidx.compose.ui.graphics.Color?>(null)
+        private set
+
     internal fun set(value: Boolean) { open = value }
+
+    internal fun setGround(value: androidx.compose.ui.graphics.Color?) { ground = value }
 }
 
 /**

@@ -1,5 +1,6 @@
 package eg.rafeeq.app.community.ui
 
+import eg.rafeeq.app.ui.theme.RafeeqType
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -31,17 +33,21 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import eg.rafeeq.app.R
+import eg.rafeeq.app.community.AvatarFaceLogic
 import eg.rafeeq.app.community.AvatarGlyphs
 import eg.rafeeq.app.community.CommunityProfile
 import eg.rafeeq.app.community.GlyphPrim
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
+import eg.rafeeq.app.ui.theme.mutedText
 import eg.rafeeq.app.i18n.CommunityChrome
 import eg.rafeeq.app.profile.LocalProfileCatalog
 
@@ -114,7 +120,7 @@ internal fun DrawScope.drawGlyph(shape: String, fg: Color, accent: Color) {
         "gold" -> Triple(2.dp, p.brass, false)
         "flame" -> Triple(2.dp, Color(0xFFF59E0B), false)
         "vip_royal" -> Triple(2.dp, Color(0xFF8B5CF6), false)
-        else -> Triple(1.dp, if (LocalIsDark.current) p.nightLine else Color(0xFFDFE9E6), false)
+        else -> Triple(1.dp, if (LocalIsDark.current) p.nightLine else p.hairlineSoft, false)
     }
 }
 
@@ -124,34 +130,52 @@ internal fun DrawScope.drawGlyph(shape: String, fg: Color, accent: Color) {
     val dim = when (size) { "sm" -> 36.dp; "lg" -> 56.dp; else -> 44.dp }
     val p = LocalRafeeq.current
     if (isOfficial || avatarId == "rafeeq_official" || avatarId == "official" || avatarId == "rafeeq_logo") {
-        Box(Modifier.size(dim).clip(CircleShape).background(p.nile).border(2.dp, p.brass, CircleShape), contentAlignment = Alignment.Center) { Text("R", color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp) }
+        Box(Modifier.size(dim).clip(CircleShape).background(p.nile).border(2.dp, p.brass, CircleShape), contentAlignment = Alignment.Center) { Text("R", color = Color.White, fontWeight = FontWeight.Bold, fontSize = RafeeqType.title) }
         return
     }
-    val av = CommunityProfile.getAvatarById(avatarId)
+    // Nullable on purpose: a value that is not a built-in avatar (a studio asset id, a custom avatar's data URI,
+    // an id from a newer build) is NOT the first built-in avatar. `getAvatarById` falls back to av_1 — a cat —
+    // so a member whose own picture had not arrived was drawn as somebody else's animal (Ahmed, 22 Dec:
+    // «الأفاتار لسه بايظ»). Here the lookup is allowed to miss, and the miss has its own face below.
+    val av = CommunityProfile.avatarOrNull(avatarId)
     // Studio assets and custom avatars are images, not glyphs: when the profile carries one, the image is the
     // avatar and the ring gives way to the published frame image. A built-in id resolves to null and nothing
     // about the drawing below changes.
     val catalog = LocalProfileCatalog.current
     val avatarImage = catalog.image(avatarId, "avatar")
     val frameImage = catalog.image(frameId, "frame")
-    val (w, c, offset) = ringFor(frameId, av.vipOnly, isPro)
+    val face = AvatarFaceLogic.face(avatarImage != null, av)
+    val (w, c, offset) = ringFor(frameId, av?.vipOnly == true, isPro)
     val gap = if (offset) 2.dp else 0.dp
-    val animated = isPro && av.anim != null
+    val animated = isPro && av?.anim != null
     val transition = rememberInfiniteTransition(label = "avatar-motion")
     val phase by transition.animateFloat(
         initialValue = 0f, targetValue = 1f,
         animationSpec = infiniteRepeatable(tween(2200), RepeatMode.Reverse), label = "avatar-phase",
     )
-    val bob = if (animated && av.anim == "float") (phase - 0.5f) * 3f else 0f
-    val ringAlpha = if (animated && av.anim == "pulse") 0.45f + 0.55f * phase else 1f
-    Box(Modifier.padding(gap).size(dim).then(if (frameImage == null) Modifier.border(BorderStroke(w, c.copy(alpha = ringAlpha)), CircleShape) else Modifier).clip(CircleShape).background(Color(av.bg)).semantics { contentDescription = CommunityChrome.tr(av.label) }) {
-        if (avatarImage != null) {
-            Image(avatarImage, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-        } else {
-            Canvas(Modifier.size(dim)) {
-                val k = minOf(this.size.width, this.size.height) / 40f
-                withTransform({ translate(0f, bob * k); scale(k, k, Offset.Zero) }) { drawGlyph(av.shape, Color(av.fg), Color(av.accent)) }
+    val bob = if (animated && av?.anim == "float") (phase - 0.5f) * 3f else 0f
+    val ringAlpha = if (animated && av?.anim == "pulse") 0.45f + 0.55f * phase else 1f
+    // A member with no picture gets the card's own quiet surface, not a coloured animal background.
+    val placeholderBg = if (LocalIsDark.current) p.night2 else p.mintWash
+    Box(Modifier.padding(gap).size(dim).then(if (frameImage == null) Modifier.border(BorderStroke(w, c.copy(alpha = ringAlpha)), CircleShape) else Modifier).clip(CircleShape).background(if (av != null) Color(av.bg) else placeholderBg)
+        .then(if (av != null) Modifier.semantics { contentDescription = CommunityChrome.tr(av.label) } else Modifier)) {
+        when (face) {
+            AvatarFaceLogic.Face.Image -> Image(avatarImage!!, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+            AvatarFaceLogic.Face.Glyph -> {
+                // face is Glyph only when the value is a built-in avatar, so this is the one non-null read.
+                val builtin = av!!
+                Canvas(Modifier.size(dim)) {
+                    val k = minOf(this.size.width, this.size.height) / 40f
+                    withTransform({ translate(0f, bob * k); scale(k, k, Offset.Zero) }) { drawGlyph(builtin.shape, Color(builtin.fg), Color(builtin.accent)) }
+                }
             }
+            // The image this member picked is not on this device yet (the pack never arrived) and the value is
+            // not a built-in: a neutral person mark on the card's own wash says "no picture", instead of the
+            // cat, the panda or whichever animal av_1 happens to be.
+            AvatarFaceLogic.Face.Placeholder -> Icon(
+                painterResource(R.drawable.rf_account_user), contentDescription = null,
+                modifier = Modifier.fillMaxSize().padding(dim * 0.24f), tint = p.mutedText,
+            )
         }
         if (frameImage != null) {
             Image(frameImage, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Fit)

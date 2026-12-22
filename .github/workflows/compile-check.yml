@@ -56,4 +56,7 @@ jobs:
       # Both channels, because the only difference between them is what each one offers and a compile error does not
       # know about flavours. No --stacktrace: the message and the file:line are the whole output a person needs.
       - name: compile both channels
-        run: gradle :app:compileWebsiteDebugKotlin :app:compilePlayDebugKotlin -PrequireGoogleServices=true --console=plain
+        # The unit-test sources compile here too (main, 22 Dec): a test file with a syntax error passed this
+        # gate and only failed in build-check, so the cheap gate was green on a tree that could not run a
+        # single test. Compiling them costs seconds; the build run it saves costs fifteen minutes.
+        run: gradle :app:compileWebsiteDebugKotlin :app:compilePlayDebugKotlin :app:compileWebsiteDebugUnitTestKotlin -PrequireGoogleServices=true --console=plain

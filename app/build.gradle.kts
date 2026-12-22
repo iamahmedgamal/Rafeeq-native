@@ -8,10 +8,12 @@ plugins { id("com.android.application"); id("org.jetbrains.kotlin.android"); id(
 // whose Google sign-in cannot work.
 // The number already published on Play. The site build carries it, the Play build carries the next one; see the
 // channel note in the android block.
-// The Play build is playVersionCode + 1 and must stay ahead of the site build, or someone who updated from the
-// store runs older code than someone who updated from the site — and neither of them can tell. 453 left Play at
-// 454 while the site was at 459 (main, 19 Dec).
-val playVersionCode = 464
+// One number for both channels (main, 22 Dec). The old rule kept the Play build one ahead, which reads as a safety
+// margin and is the opposite: Android refuses to install a lower versionCode over a higher one, so a Play build at
+// 476 made the site build at 475 un-installable for exactly the people who came from the store. The published pair
+// 465/464 is that defect happening, not an old artifact. Both flavours carry playVersionCode now, and it moves once
+// per release; a Play upload still needs the next number, which is what bumping this line gives it.
+val playVersionCode = 476
 
 val googleServicesFile = file("google-services.json")
 val webClientId: String = if (googleServicesFile.exists()) {
@@ -88,12 +90,37 @@ android {
       // and the Play build stays one ahead (playVersionCode 461 -> 462).
       // 462 (main, 21 Dec): v2.12.0-build461 is published with versionCode 461, so a build from this head carried
       // the same number and would install over nothing. The site build takes 462 and the Play build 463.
-      versionCode = 464
+      // 465 (main, 22 Dec): the 22 Dec build carried 464, the same number as the APK already on the phone, so it
+      // was not an update. Every published build takes the next number; the Play flavour is playVersionCode + 1.
+      // 467 (22 Dec): 466 was built and handed over but never published; the band, the avatar face and the
+      // line-height sweep go out as the next number anyway — a build number is never reused, and the Play
+      // flavour stays one ahead (playVersionCode 467 -> 468).
+      // 468 (22 Dec): the transport skeleton and the two empty states that now carry their action. The site
+      // build takes 468 and the Play flavour stays one ahead (playVersionCode 468 -> 469).
+      // 469 (22 Dec): the mushaf handover items that are logic — the bars re-hide after a dialog and after a
+      // return from the background, and a tap on the empty ground clears the verse selection and toggles the
+      // chrome. Site 469, Play flavour one ahead (playVersionCode 469 -> 470).
+      // 470 (22 Dec): the Mushaf reader owns the whole window — the shell drops its status-bar padding while the
+      // reader is open, so the page no longer starts below a 50dp pure-black strip. Site 470, Play 471.
+      // 471 (22 Dec): the Mushaf reader paints the window's own background with the page ground while it is open,
+      // so the strip the hidden bars leave behind is the page colour on every API, not the theme's black.
+      // 472 (22 Dec): the Mushaf reader lays the window out behind the system bars while it is open, so the strip
+      // the hidden bars leave behind is the page itself instead of the system's black.
+      // 473 (22 Dec): 472's frame still began with 135 rows of (0,0,0), so the window itself was not covering that
+      // strip: the reader now extends into the display cutout while it is open, and the shell paints the reader's
+      // own ground behind it. Site 473, Play flavour one ahead (playVersionCode 473 -> 474).
+      // 474 (22 Dec): the voice expense button works. RECORD_AUDIO is declared (the recogniser needs it) and asked
+      // at the tap; the screen now says which thing happened — heard, refused, no on-device recogniser, or nothing
+      // captured — instead of «تعذر التقاط الصوت» for all four. Site 474, Play flavour one ahead (475).
+      // 475 (22 Dec): the plan-4 batch — monochrome icon, 82% sheets, splash, prayer alert text, one row for
+      // notifications and permissions, line-height tokens, six touch targets, and the digits test. Site 475, Play
+      // flavour one ahead (476).
+      versionCode = playVersionCode
       buildConfigField("boolean", "PLAY_BUILD", "false")
     }
     create("play") {
       dimension = "channel"
-      versionCode = playVersionCode + 1
+      versionCode = playVersionCode
       buildConfigField("boolean", "PLAY_BUILD", "true")
     }
   }
@@ -195,6 +222,10 @@ dependencies {
   implementation("androidx.compose.material3:material3")
   implementation("androidx.compose.ui:ui")
   implementation("androidx.activity:activity-compose:1.9.0")
+  // The launch screen (plan 4.4): the window that exists between the tap and the first Compose frame used to be the
+  // bare theme background, so a cold start read as a flicker before the app appeared. SplashScreen draws the brand
+  // mark on the same surface for that moment and hands over to Theme.Rafeeq.
+  implementation("androidx.core:core-splashscreen:1.0.1")
   // Firestore for the support portal. The google-services plugin is applied below only when the config file is
   // present, so the build stays green on a machine without it while the dependencies are already resolved.
   implementation(platform("com.google.firebase:firebase-bom:33.1.2"))

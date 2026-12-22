@@ -1,5 +1,7 @@
 package eg.rafeeq.app.search.ui
 
+import eg.rafeeq.app.ui.kit.RfTextAction
+import eg.rafeeq.app.ui.kit.RfChip
 import eg.rafeeq.app.i18n.ProductsSearchAssistantChrome
 
 import android.content.Context
@@ -49,7 +51,9 @@ import eg.rafeeq.app.search.SearchItem
 import eg.rafeeq.app.search.SearchItems
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
+import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.ui.theme.brandText
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 /**
  * The home search box, one screen over everything the app holds on the phone: services, metro and train stations,
@@ -96,41 +100,49 @@ fun SearchSheet(context: Context, onOpen: (String) -> Unit, onClose: () -> Unit,
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedTextField(
                         value = q, onValueChange = { q = it.take(120) }, singleLine = true,
-                        placeholder = { Text(ProductsSearchAssistantChrome.tr("خدمة، محطة، أتوبيس، طوارئ، سورة…"), fontSize = 13.sp) },
-                        trailingIcon = if (q.isNotEmpty()) {{ TextButton(onClick = { q = "" }) { Text(ProductsSearchAssistantChrome.tr("مسح"), color = p.brandText, fontSize = 13.sp, fontWeight = FontWeight.Bold) } }} else null,
+                        placeholder = { Text(ProductsSearchAssistantChrome.tr("خدمة، محطة، أتوبيس، طوارئ، سورة…"), fontSize = RafeeqType.label) },
+                        trailingIcon = if (q.isNotEmpty()) {{ RfTextAction(ProductsSearchAssistantChrome.tr("مسح"), { q = "" }) }} else null,
                         modifier = Modifier.weight(1f).focusRequester(focus)
                     )
-                    TextButton(onClick = onClose) { Text(ProductsSearchAssistantChrome.tr("إغلاق"), color = p.brandText, fontSize = 14.sp, fontWeight = FontWeight.Bold) }
+                    RfTextAction(ProductsSearchAssistantChrome.tr("إغلاق"), onClose)
                 }
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(12.dp))
                 when {
                     q.isBlank() -> Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text(
                             ProductsSearchAssistantChrome.tr("اكتب اسم خدمة حكومية، منتج، محطة، أتوبيس، ميكروباص، رقم طوارئ، مدرسة، أو سورة."),
-                            fontSize = 13.sp, color = sub
+                            fontSize = RafeeqType.label, color = sub
                         )
                         // A blank box with one instruction line is a wall for a first-time user:
                         // three real starting points, each a query the index actually answers.
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             listOf("بطاقة", "ميكروباص", "طوارئ", "سورة الكهف").forEach { chip ->
-                                TextButton(onClick = { q = chip }) {
-                                    Text(ProductsSearchAssistantChrome.tr(chip), color = p.brandText, fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                                }
+                                RfChip(ProductsSearchAssistantChrome.tr(chip), selected = q == chip) { q = chip }
                             }
                         }
                     }
-                    items == null -> Text(ProductsSearchAssistantChrome.tr("بنجهّز دليل البحث…"), color = sub)
-                    items?.isEmpty() == true -> Text(ProductsSearchAssistantChrome.tr("الدليل مش متاح دلوقتي. اقفل البحث وافتحه تاني."), color = sub)
-                    result == null -> Text(ProductsSearchAssistantChrome.tr("بندوّر…"), color = sub)
-                    result.isEmpty && result.nearest.isEmpty() -> Text(
-                        ProductsSearchAssistantChrome.tr("ملقيناش حاجة اسمها «{q}». جرّب كلمة أقصر أو جزء من الاسم.", mapOf("q" to q)),
-                        fontSize = 13.sp, color = sub
+                    // Loading, empty and no-match are three states with three components (21 Dec).
+                    items == null -> eg.rafeeq.app.ui.kit.LoadingState(
+                        ProductsSearchAssistantChrome.tr("بنجهّز دليل البحث…"),
+                        skeletons = false,
+                    )
+                    items?.isEmpty() == true -> eg.rafeeq.app.ui.kit.EmptyState(
+                        ProductsSearchAssistantChrome.tr("الدليل مش متاح دلوقتي."),
+                        ProductsSearchAssistantChrome.tr("جرّب تاني بعد شوية."),
+                    )
+                    result == null -> eg.rafeeq.app.ui.kit.LoadingState(
+                        ProductsSearchAssistantChrome.tr("بندوّر…"),
+                        skeletons = false,
+                    )
+                    result.isEmpty && result.nearest.isEmpty() -> eg.rafeeq.app.ui.kit.EmptyState(
+                        ProductsSearchAssistantChrome.tr("ملقيناش حاجة اسمها «{q}».", mapOf("q" to q)),
+                        ProductsSearchAssistantChrome.tr("جرّب كلمة أقصر أو جزء من الاسم."),
                     )
                     else -> LazyColumn(verticalArrangement = Arrangement.spacedBy(2.dp), contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 24.dp)) {
                         result.groups.forEach { group ->
                             item {
                                 Text(
-                                    ProductsSearchAssistantChrome.tr(group.name), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.brandText,
+                                    ProductsSearchAssistantChrome.tr(group.name), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brandText,
                                     modifier = Modifier.padding(top = 10.dp, bottom = 4.dp)
                                 )
                             }
@@ -139,7 +151,7 @@ fun SearchSheet(context: Context, onOpen: (String) -> Unit, onClose: () -> Unit,
                         if (result.nearest.isNotEmpty()) {
                             item {
                                 Text(
-                                    ProductsSearchAssistantChrome.tr("يمكن تقصد"), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.brandText,
+                                    ProductsSearchAssistantChrome.tr("يمكن تقصد"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brandText,
                                     modifier = Modifier.padding(top = 10.dp, bottom = 4.dp)
                                 )
                             }
@@ -157,12 +169,12 @@ private fun SearchRow(hit: SearchItem, ink: Color, sub: Color, onOpen: (String) 
     Column(
         Modifier.fillMaxWidth().heightIn(min = 48.dp)
             .clickable { onClose(); onOpen(hit.target) }
-            .background(Color.Transparent, RoundedCornerShape(12.dp))
+            .background(Color.Transparent, RoundedCornerShape(RafeeqRadius.control))
             .padding(horizontal = 6.dp, vertical = 12.dp)
     ) {
-        Text(ProductsSearchAssistantChrome.tr(hit.title), fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(ProductsSearchAssistantChrome.tr(hit.title), fontSize = RafeeqType.label, fontWeight = FontWeight.SemiBold, color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
         if (hit.subtitle.isNotEmpty()) {
-            Text(ProductsSearchAssistantChrome.tr(hit.subtitle), fontSize = 12.sp, color = sub, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(ProductsSearchAssistantChrome.tr(hit.subtitle), fontSize = RafeeqType.caption, color = sub, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }

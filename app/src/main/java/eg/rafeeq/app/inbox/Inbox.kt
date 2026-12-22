@@ -30,6 +30,7 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.time.Instant
 import java.time.ZoneId
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 /** One inbox entry. Times are epoch seconds, the shape tsSecs produces from the legacy timestamps. */
 data class InboxMsg(
@@ -138,7 +139,7 @@ fun InboxBody(msgs: List<InboxMsg>, nowSeconds: Long, onOpenMsg: (InboxMsg) -> U
     val ink = if (dark) Color.White else p.nile
     val sub = p.mutedText
     val bodyColor = p.mutedText
-    Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(24.dp), color = p.cardSurface, shadowElevation = 1.dp) {
+    Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(RafeeqRadius.sheet), color = p.cardSurface, shadowElevation = 1.dp) {
         Column(Modifier.padding(16.dp)) {
             Text(HomeProfileChrome.tr("رسائل وإشعارات من رفيق"), Modifier.padding(bottom = 12.dp), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = ink)
             if (msgs.isNotEmpty()) {
@@ -153,13 +154,13 @@ fun InboxBody(msgs: List<InboxMsg>, nowSeconds: Long, onOpenMsg: (InboxMsg) -> U
                                 .filter { it.isNotEmpty() }.joinToString(" · ")
                             if (meta.isNotEmpty()) Text(meta, Modifier.padding(top = 2.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = sub)
                         }
-                        if (m.actionable) Icon(painterResource(R.drawable.lucide_chevron_left), null, Modifier.padding(top = 4.dp).size(16.dp), tint = p.brandText)
+                        if (m.actionable) Icon(painterResource(R.drawable.rf_chevron_left), null, Modifier.padding(top = 4.dp).size(16.dp), tint = p.brandText)
                     }
                 }
             } else {
                 Column(Modifier.fillMaxWidth().padding(vertical = 32.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Box(Modifier.size(44.dp).clip(RoundedCornerShape(16.dp)).background(if (dark) p.night else p.paper), contentAlignment = Alignment.Center) {
-                        Icon(painterResource(R.drawable.lucide_bell), null, Modifier.size(20.dp), tint = if (dark) p.mint else p.brand)
+                    Box(Modifier.size(44.dp).clip(RoundedCornerShape(RafeeqRadius.row)).background(if (dark) p.night else p.paper), contentAlignment = Alignment.Center) {
+                        Icon(painterResource(R.drawable.rf_bell), null, Modifier.size(20.dp), tint = if (dark) p.mint else p.brand)
                     }
                     Text(
                         if (broken) HomeProfileChrome.tr("الإشعارات المحفوظة على الجهاز مش قابلة للقراءة. مش معناها إن مفيش رسائل، معناها إننا مش قادرين نقراها.")

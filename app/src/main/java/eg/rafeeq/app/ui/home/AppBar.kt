@@ -1,5 +1,6 @@
 package eg.rafeeq.app.ui.home
 
+import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.i18n.HomeProfileChrome
 
 import androidx.compose.foundation.Image
@@ -30,6 +31,7 @@ import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.R
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 /** App.jsx:1368-1388 home header. Logo 34dp (rounded 28%), name «رفيق» 16sp bold, bell in a 48dp round touch target. No Pro badge: Pro identity lives in «حسابي» only. Item 7 (2026-12-09): the logo is the way home, like the Facebook logo — it returns to the home tab from anywhere it appears. */
 @Composable
@@ -38,19 +40,19 @@ fun HomeAppBar(unreadInbox: Int = 0, showInbox: Boolean = true, onBell: () -> Un
     val dark = LocalIsDark.current
     val iconTint = if (dark) Color(0xFFE4ECEA) else p.nile
     Row(Modifier.fillMaxWidth().background(if (dark) p.night else p.paper).padding(horizontal = 16.dp).padding(top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-        Row(Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).clickable(onClick = onHome).semantics { contentDescription = HomeProfileChrome.tr("الرئيسية") }.padding(end = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+        Row(Modifier.weight(1f).clip(RoundedCornerShape(RafeeqRadius.control)).clickable(onClick = onHome).semantics { contentDescription = HomeProfileChrome.tr("الرئيسية") }.padding(end = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Image(painterResource(R.drawable.ic_rafeeq_logo), contentDescription = HomeProfileChrome.tr("شعار رفيق"), modifier = Modifier.size(34.dp).clip(RoundedCornerShape(28)).then(if (dark) Modifier.border(1.dp, p.nightLine, RoundedCornerShape(28)) else Modifier))
-            Text(HomeProfileChrome.tr("رفيق"), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = if (dark) Color.White else p.nile, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(HomeProfileChrome.tr("رفيق"), fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = if (dark) Color.White else p.nile, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         // App.jsx header: the support icon only appears while there are unread support messages.
         if (unreadSupport > 0) Box(Modifier.size(48.dp).clip(CircleShape).clickable(onClick = onSupport).semantics { contentDescription = HomeProfileChrome.tr("الرسائل والدعم") }, contentAlignment = Alignment.Center) {
-            Icon(painterResource(R.drawable.lucide_message_square), null, tint = iconTint, modifier = Modifier.size(18.dp))
-            Box(Modifier.align(Alignment.TopEnd).padding(top = 8.dp, end = 8.dp).size(8.dp).clip(CircleShape).background(Color(0xFFF43F5E)))
+            Icon(painterResource(R.drawable.rf_community_message_square), null, tint = iconTint, modifier = Modifier.size(16.dp))
+            Box(Modifier.align(Alignment.TopEnd).padding(top = 8.dp, end = 8.dp).size(8.dp).clip(CircleShape).background(p.dangerFill))
         }
         if (showInbox) Box(Modifier.size(48.dp).clip(CircleShape).clickable(onClick = onBell).semantics { contentDescription = HomeProfileChrome.tr("الإشعارات والأخبار") }, contentAlignment = Alignment.Center) {
-            Icon(painterResource(R.drawable.lucide_bell), null, tint = iconTint, modifier = Modifier.size(19.dp))
-            if (unreadInbox > 0) Box(Modifier.align(Alignment.TopEnd).padding(top = 4.dp, end = 4.dp).defaultMinSize(16.dp, 16.dp).clip(CircleShape).background(Color(0xFFE11D48)).border(2.dp, if (dark) p.night else p.paper, CircleShape).padding(horizontal = 4.dp), contentAlignment = Alignment.Center) {
-                Text(if (unreadInbox > 9) "9+" else unreadInbox.toString(), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White)
+            Icon(painterResource(R.drawable.rf_bell), null, tint = iconTint, modifier = Modifier.size(20.dp))
+            if (unreadInbox > 0) Box(Modifier.align(Alignment.TopEnd).padding(top = 4.dp, end = 4.dp).defaultMinSize(16.dp, 16.dp).clip(CircleShape).background(p.dangerFill).border(2.dp, if (dark) p.night else p.paper, CircleShape).padding(horizontal = 4.dp), contentAlignment = Alignment.Center) {
+                Text(if (unreadInbox > 9) "9+" else unreadInbox.toString(), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = Color.White)
             }
         }
     }
@@ -61,21 +63,21 @@ fun HomeAppBar(unreadInbox: Int = 0, showInbox: Boolean = true, onBell: () -> Un
 fun SearchField(value: String = "", onChange: (String) -> Unit = {}, onOpen: (() -> Unit)? = null) {
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
-    val shape = RoundedCornerShape(16.dp)
+    val shape = RoundedCornerShape(RafeeqRadius.row)
     Row(
         Modifier.fillMaxWidth().shadow(1.dp, shape).clip(shape).background(eg.rafeeq.app.ui.theme.rafeeqCard()).border(BorderStroke(1.dp, if (dark) p.nightLine else p.line), shape).padding(horizontal = 12.dp).defaultMinSize(minHeight = 48.dp)
             // With a search screen behind it the box is a tap target, not a field that swallows typing and does nothing.
             .then(if (onOpen != null) Modifier.clickable(role = androidx.compose.ui.semantics.Role.Button) { onOpen() } else Modifier),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        Icon(painterResource(R.drawable.lucide_search), null, tint = if (dark) p.mint else p.brand, modifier = Modifier.size(18.dp))
+        Icon(painterResource(R.drawable.rf_search), null, tint = if (dark) p.mint else p.brand, modifier = Modifier.size(16.dp))
         Box(Modifier.weight(1f).padding(vertical = 8.dp), contentAlignment = Alignment.CenterStart) {
-            BasicTextField(value, onChange, singleLine = true, readOnly = onOpen != null, textStyle = TextStyle(fontSize = 14.sp, fontWeight = FontWeight.Medium, color = if (dark) Color.White else p.ink), modifier = Modifier.fillMaxWidth().semantics { contentDescription = HomeProfileChrome.tr("البحث في رفيق") })
+            BasicTextField(value, onChange, singleLine = true, readOnly = onOpen != null, textStyle = TextStyle(fontSize = RafeeqType.body, fontWeight = FontWeight.Medium, color = if (dark) Color.White else p.ink), modifier = Modifier.fillMaxWidth().semantics { contentDescription = HomeProfileChrome.tr("البحث في رفيق") })
             // «مدرسة» was dropped from the placeholder the app inherited (legacy GlobalSearch: «خدمة، مدرسة،
             // منتج، محطة، سورة…») while the home kept a schools section behind this very field, so the field
             // promised less than it searches (Muse, 2026-12-19: «بحث نصفه فارغ» — the pill's far half is empty
             // because it is a door, not a field; the least it can do is say what it opens).
-            if (value.isEmpty()) Text(HomeProfileChrome.tr("خدمة، مدرسة، منتج، محطة، سورة…"), fontSize = 13.sp, fontWeight = FontWeight.Normal, color = if (dark) Color(0xFF8FA8AC) else Color(0xFF40565B))
+            if (value.isEmpty()) Text(HomeProfileChrome.tr("خدمة، مدرسة، منتج، محطة، سورة…"), fontSize = RafeeqType.label, fontWeight = FontWeight.Normal, color = p.muted)
         }
         // The far end of the pill was empty because it is a door, not a field (Muse, 2026-12-19: «(ب) شيفرون
         // صغير»). A small chevron there says «this opens something», and nothing else: it is not a clear button
@@ -83,11 +85,11 @@ fun SearchField(value: String = "", onChange: (String) -> Unit = {}, onOpen: (()
         if (onOpen != null) Icon(
             painterResource(
                 if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl)
-                    R.drawable.lucide_chevron_left else R.drawable.lucide_chevron_right
+                    R.drawable.rf_chevron_left else R.drawable.rf_chevron_right
             ),
             contentDescription = HomeProfileChrome.tr("افتح البحث"),
-            tint = if (dark) Color(0xFF8FA8AC) else Color(0xFF40565B),
-            modifier = Modifier.padding(start = 12.dp).size(18.dp),
+            tint = p.muted,
+            modifier = Modifier.padding(start = 12.dp).size(16.dp),
         )
     }
 }

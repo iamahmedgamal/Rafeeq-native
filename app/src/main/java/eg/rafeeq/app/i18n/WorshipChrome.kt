@@ -10,6 +10,22 @@ package eg.rafeeq.app.i18n
  */
 object WorshipChrome {
     val en: Map<String, String> = mapOf(
+        "إذاعة القرآن الكريم" to "Quran Radio",
+        "التلاوة المسموعة — القارئ" to "Audio recitation — reciter",
+        "قائمة القراء من mp3quran — تلاوة متصلة للسورة مع تظليل الآية" to "Reciters from mp3quran — continuous surah audio with verse highlighting",
+        "تعذر تحميل قائمة القراء" to "Could not load the reciter list",
+        "بيتم تحميل القائمة…" to "Loading the list…",
+        "اختر القارئ" to "Choose the reciter",
+        "الرواية" to "Narration",
+        "مسح صوت السورة" to "Delete the surah audio",
+        "اتمسح من الجهاز" to "Deleted from the device",
+        "بيتنزّل…" to "Downloading…",
+        "تحميل صوت السورة" to "Download the surah audio",
+        "مفيش صوت للسورة دي عند القارئ ده" to "No audio for this surah from this reciter",
+        "اتحمّل · {size}" to "Downloaded · {size}",
+        "اتلغى" to "Canceled",
+        "الحجم {size} — اضغط تاني للتنزيل على البيانات" to "Size {size} — tap again to download on mobile data",
+        "المصدر مش بيقول الحجم — اضغط تاني للتنزيل" to "The source does not state a size — tap again to download",
         // Notification text is looked up with a runtime variable (`WorshipChrome.tr(text)` in NotifReceiver), so the
         // key-presence guard cannot see it: these five were the only Arabic notification strings left without an
         // entry (scan of app/.../notif/, comments excluded, 20 Dec).
@@ -337,7 +353,7 @@ object WorshipChrome {
         "تحديد الآيات بالضغطة المطوّلة محتاج بيانات الآيات مرة واحدة من الإنترنت." to "Selecting ayahs by long-press needs the ayah data once from the internet.",
         "نزّلها" to "Download it",
         "إخفاء الإعدادات" to "Hide settings",
-        "إعدادات والتحميل" to "Settings and download",
+        "الإعدادات والتحميل" to "Settings and download",
         "انتقال سريع للسورة أو الجزء أو الصفحة" to "Jump to a surah, juz or page",
         "اختر السورة للفتح مباشرة..." to "Choose a surah to open it directly...",
         "اختر الجزء (1 – 30)..." to "Choose a juz (1 – 30)...",
@@ -586,7 +602,10 @@ object WorshipChrome {
         "يستخدم نغمة النظام الافتراضية" to "Uses the system's default tone",
         "النغمة الافتراضية للموبايل" to "The phone's default tone",
         "حان الآن وقت صلاة {p}" to "It is time for {p} prayer",
+        // 22 Dec 2026: Ahmed asked for the full sentence back on the prayer alert.
+        "حان الآن موعد صلاة {p}" to "It is now time for {p} prayer",
         "حان الآن وقت الصلاة" to "It is time for prayer",
+        "حان الآن موعد الصلاة" to "It is now time for prayer",
         "تنبيه صامت شغّال بنجاح!" to "Silent alert is working!",
         "حان الآن وقت أذان الفجر — التنبيهات شغّالة بنجاح!" to "It is time for the Fajr adhan — notifications are working!",
         "الإذن مقفول — فعّل الإشعارات من إعدادات الموبايل." to "Permission is off — turn on notifications in your phone settings.",
@@ -661,6 +680,9 @@ object WorshipChrome {
         "من 604 (" to "of 604 (",
         "من مصحف المدينة..." to "from the Madinah Mushaf...",
         "وقت العصر —" to "Asr time -",
+        // 21 Dec 2026: the states added in this pass, so the English build says them in English too.
+        "تعذّر جلب التفسير حالياً — تأكد من الاتصال بالإنترنت وحاول تاني." to "Couldn't fetch the tafsir right now — check your internet connection and try again.",
+        "مقدرتش أمسح الملف — جرّب تاني" to "Couldn't delete the file — try again",
     )
 
     /** Arabic source in, display text out: English only when the chosen language is English. */

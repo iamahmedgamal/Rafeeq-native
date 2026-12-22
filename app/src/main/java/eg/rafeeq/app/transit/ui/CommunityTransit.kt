@@ -48,6 +48,7 @@ import eg.rafeeq.app.ui.theme.statusBadgeText
 import eg.rafeeq.app.ui.theme.mutedText
 import eg.rafeeq.app.ui.theme.warningTime
 import kotlinx.coroutines.launch
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 /**
  * Port of components/CommunityTransit.jsx: the community route list, the add/suggest form and the per-route
@@ -177,13 +178,13 @@ fun CommunityTransitCard(
         RfCard {
             // Solid Nile band, same as the other transit sections.
             Box(
-                Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+                Modifier.fillMaxWidth().clip(RoundedCornerShape(RafeeqRadius.control))
                     .background(pal.nile)
                     .padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.md),
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalAlignment = Alignment.CenterVertically) {
-                        Icon(painterResource(R.drawable.lucide_bus), null, Modifier.size(17.dp), tint = pal.mint)
+                        Icon(painterResource(R.drawable.rf_transport_bus), null, Modifier.size(16.dp), tint = pal.mint)
                         Text(
                             TransitServicesChrome.tr(TransitCommunity.TITLE), color = Color.White, fontWeight = FontWeight.Bold,
                             fontSize = RafeeqType.title, lineHeight = RafeeqType.lineHeight(RafeeqType.title),
@@ -210,7 +211,7 @@ fun CommunityTransitCard(
 
         if (msg.isNotEmpty()) Text(
             TransitServicesChrome.tr(msg),
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(RafeeqRadius.row))
                 .background(if (dark) pal.brand.copy(alpha = 0.18f) else pal.mint.copy(alpha = 0.5f))
                 .padding(horizontal = 12.dp, vertical = 8.dp),
             fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = if (dark) pal.mint else pal.nile
@@ -357,7 +358,7 @@ private fun Field(value: String, onChange: (String) -> Unit, placeholder: String
         value, onChange, Modifier.fillMaxWidth(), singleLine = true,
         textStyle = TextStyle(fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption)),
         placeholder = { Text(placeholder, fontSize = RafeeqType.caption, color = mutedColor()) },
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.control),
         colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = LocalRafeeq.current.brand, unfocusedBorderColor = lineColor())
     )
 }
@@ -368,7 +369,7 @@ private fun NotesField(value: String, onChange: (String) -> Unit, placeholder: S
         value, onChange, Modifier.fillMaxWidth(), minLines = 2, maxLines = 4,
         textStyle = TextStyle(fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption)),
         placeholder = { Text(placeholder, fontSize = RafeeqType.caption, color = mutedColor()) },
-        shape = RoundedCornerShape(14.dp),
+        shape = RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.control),
         colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = LocalRafeeq.current.brand, unfocusedBorderColor = lineColor())
     )
 }

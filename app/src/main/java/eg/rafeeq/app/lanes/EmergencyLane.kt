@@ -42,6 +42,7 @@ import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.ui.theme.brandText
 import eg.rafeeq.app.ui.theme.cardSurface
 import eg.rafeeq.app.ui.theme.mutedText
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 /**
  * «الطوارئ» — the full native emergency screen (Muse, 17 Dec).
@@ -104,28 +105,28 @@ object EmergencyLane : LaneEntry {
             rows.take(3).forEach { row ->
                 Row(
                     Modifier.fillMaxWidth().heightIn(min = 64.dp)
-                        .clip(RoundedCornerShape(20.dp))
+                        .clip(RoundedCornerShape(RafeeqRadius.card))
                         .background(p.emergency)
                         .clickable { dial(row.number) }
                         .semantics {
                             role = Role.Button
-                            contentDescription = HomeProfileChrome.tr("اتصال بـ {name}، {number}", mapOf("name" to row.name, "number" to row.number))
+                            contentDescription = HomeProfileChrome.tr("اتصال بـ {name}، {number}", mapOf("name" to TransitServicesChrome.tr(row.name), "number" to row.number))
                         }
                         .padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.md),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.md),
                 ) {
                     Icon(
-                        painterResource(R.drawable.lucide_phone), null,
-                        tint = Color.White, modifier = Modifier.size(26.dp),
+                        painterResource(R.drawable.rf_services_phone), null,
+                        tint = Color.White, modifier = Modifier.size(24.dp),
                     )
                     Column(Modifier.weight(1f)) {
                         Text(
-                            row.name, color = Color.White,
+                            TransitServicesChrome.tr(row.name), color = Color.White,
                             fontSize = RafeeqType.title, fontWeight = FontWeight.Bold,
                         )
                         Text(
-                            row.description, color = Color.White.copy(alpha = .85f),
+                            TransitServicesChrome.tr(row.description), color = Color.White.copy(alpha = .85f),
                             fontSize = RafeeqType.caption, fontWeight = FontWeight.Medium,
                         )
                     }
@@ -141,35 +142,35 @@ object EmergencyLane : LaneEntry {
             rows.drop(3).forEach { row ->
                 Row(
                     Modifier.fillMaxWidth().heightIn(min = 56.dp)
-                        .clip(RoundedCornerShape(16.dp))
+                        .clip(RoundedCornerShape(RafeeqRadius.row))
                         .background(p.cardSurface)
                         .clickable { dial(row.number) }
                         .semantics {
                             role = Role.Button
-                            contentDescription = HomeProfileChrome.tr("اتصال بـ {name}، {number}", mapOf("name" to row.name, "number" to row.number))
+                            contentDescription = HomeProfileChrome.tr("اتصال بـ {name}، {number}", mapOf("name" to TransitServicesChrome.tr(row.name), "number" to row.number))
                         }
                         .padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.sm),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.md),
                 ) {
                     Box(
-                        Modifier.size(44.dp).clip(RoundedCornerShape(12.dp))
+                        Modifier.size(44.dp).clip(RoundedCornerShape(RafeeqRadius.control))
                             .background(if (dark) p.brand.copy(alpha = .25f) else p.mintWash),
                         contentAlignment = Alignment.Center,
                     ) {
                         Icon(
-                            painterResource(R.drawable.lucide_phone), null,
-                            tint = p.brandText, modifier = Modifier.size(22.dp),
+                            painterResource(R.drawable.rf_services_phone), null,
+                            tint = p.brandText, modifier = Modifier.size(20.dp),
                         )
                     }
                     Column(Modifier.weight(1f)) {
                         Text(
-                            row.name,
+                            TransitServicesChrome.tr(row.name),
                             color = if (dark) Color.White else p.nile,
                             fontSize = RafeeqType.body, fontWeight = FontWeight.Bold,
                         )
                         Text(
-                            row.description, color = p.mutedText,
+                            TransitServicesChrome.tr(row.description), color = p.mutedText,
                             fontSize = RafeeqType.caption, fontWeight = FontWeight.Medium,
                         )
                     }

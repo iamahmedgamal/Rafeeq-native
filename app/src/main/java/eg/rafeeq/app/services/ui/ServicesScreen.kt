@@ -5,6 +5,7 @@ import eg.rafeeq.app.i18n.TransitServicesChrome
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.background
 import androidx.compose.ui.draw.clip
@@ -65,6 +66,7 @@ import eg.rafeeq.app.ui.theme.brandText
 import eg.rafeeq.app.ui.theme.goldText
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 @Composable
 fun ServicesScreen(services: AppServices, nav: Nav, route: String?) {
@@ -151,7 +153,7 @@ private fun ServiceDirectory(catalog: List<GovernmentService>, services: AppServ
             Modifier.fillMaxSize(),
             state = androidx.compose.foundation.lazy.rememberLazyListState(),
             userScrollEnabled = true,
-            contentPadding = PaddingValues(bottom = eg.rafeeq.app.ui.EdgeClearance.contentBottomClearanceDp(0f, 96f).dp),
+            contentPadding = PaddingValues(bottom = 0f.dp),
             verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md),
         ) {
         // One directory header label (not per-card), EN only, and only
@@ -162,9 +164,9 @@ private fun ServiceDirectory(catalog: List<GovernmentService>, services: AppServ
         item {
         OutlinedTextField(
             value = query, onValueChange = { query = it }, modifier = Modifier.fillMaxWidth(),
-            singleLine = true, shape = RoundedCornerShape(FusionTokens.ticketRadius),
+            singleLine = true, shape = RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.control),
             placeholder = { Text(TransitServicesChrome.tr("دوّر على خدمة أو إجراء"), fontSize = RafeeqType.caption) },
-            leadingIcon = { Icon(painterResource(R.drawable.lucide_search), contentDescription = TransitServicesChrome.tr("بحث"), modifier = Modifier.size(20.dp)) }
+            leadingIcon = { Icon(painterResource(R.drawable.rf_search), contentDescription = TransitServicesChrome.tr("بحث"), modifier = Modifier.size(20.dp)) }
         )
         }
         // Removal list v3, item 6: the entry card used to sit under the search field even while a search was
@@ -181,7 +183,7 @@ private fun ServiceDirectory(catalog: List<GovernmentService>, services: AppServ
                     Icon(
                         painterResource(
                             if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl)
-                                R.drawable.lucide_chevron_left else R.drawable.lucide_chevron_right
+                                R.drawable.rf_chevron_left else R.drawable.rf_chevron_right
                         ),
                         contentDescription = null, modifier = Modifier.size(24.dp), tint = p.brandText,
                     )
@@ -213,13 +215,12 @@ private fun ServiceDirectory(catalog: List<GovernmentService>, services: AppServ
           }
         }
         // «أقرب مكتب» is not a directory-wide action (Ahmed, 19 Dec): nearest of WHICH kind? The question only has
-        // an answer inside a service page, where the kind is the service's own. «مشاويري» and «دليل مواقع المكاتب»
-        // stay — those two really are general.
+        // an answer inside a service page, where the kind is the service's own.
+        // «مشاويري» is gone (Ahmed, 22 Dec, from his video): it pushed the «services» tab, which is the screen it
+        // sat on, so the button repeated the page under it. «دليل مواقع المكاتب» opens the offices directory and
+        // stays - it is a real destination, and it now takes the full width instead of sharing a row with a no-op.
         item {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(FusionTokens.gap)) {
-            RfButtonSecondary(TransitServicesChrome.tr("مشاويري"), onClick = { nav.push("services") }, modifier = Modifier.weight(1f).heightIn(min = FusionTokens.actionHeight))
-            RfButtonSecondary(TransitServicesChrome.tr("دليل مواقع المكاتب"), onClick = { nav.open("offices") }, modifier = Modifier.weight(1f).heightIn(min = FusionTokens.actionHeight))
-        }
+        RfButtonSecondary(TransitServicesChrome.tr("دليل مواقع المكاتب"), onClick = { nav.open("offices") }, modifier = Modifier.fillMaxWidth().heightIn(min = FusionTokens.actionHeight))
         }
         item {
         // A plain Row could not hold three chips: the third was measured against
@@ -289,7 +290,17 @@ private fun ServiceDirectory(catalog: List<GovernmentService>, services: AppServ
                     }
                     items(rows, key = { it.id }) { service ->
                         Column {
-                            AnimatedVisibility(visible = entered, enter = fadeIn() + slideInVertically(initialOffsetY = { 4 })) {
+                            AnimatedVisibility(
+                                visible = entered,
+                                // The six default-spec reveals (22 Dec): fadeIn()/slideInVertically() carry their own
+                                // 300ms spec, so reduce motion never reached them. They pass through spec() now.
+                                enter = fadeIn(animationSpec = eg.rafeeq.app.ui.kit.RafeeqMotion.spec(eg.rafeeq.app.ui.kit.RafeeqMotion.BASE)) +
+                                    slideInVertically(
+                                        animationSpec = eg.rafeeq.app.ui.kit.RafeeqMotion.spec(eg.rafeeq.app.ui.kit.RafeeqMotion.BASE),
+                                        initialOffsetY = { 4 },
+                                    ),
+                                exit = fadeOut(animationSpec = eg.rafeeq.app.ui.kit.RafeeqMotion.spec(eg.rafeeq.app.ui.kit.RafeeqMotion.BASE)),
+                            ) {
                                 ServiceListCard(service) { nav.push("service:${service.id}") }
                             }
                         }
@@ -299,7 +310,17 @@ private fun ServiceDirectory(catalog: List<GovernmentService>, services: AppServ
             items(filtered, key = { it.id }) { service ->
                 // A lazy item is not a ColumnScope, and AnimatedVisibility here is the ColumnScope overload.
                 Column {
-                    AnimatedVisibility(visible = entered, enter = fadeIn() + slideInVertically(initialOffsetY = { 4 })) {
+                    AnimatedVisibility(
+                                visible = entered,
+                                // The six default-spec reveals (22 Dec): fadeIn()/slideInVertically() carry their own
+                                // 300ms spec, so reduce motion never reached them. They pass through spec() now.
+                                enter = fadeIn(animationSpec = eg.rafeeq.app.ui.kit.RafeeqMotion.spec(eg.rafeeq.app.ui.kit.RafeeqMotion.BASE)) +
+                                    slideInVertically(
+                                        animationSpec = eg.rafeeq.app.ui.kit.RafeeqMotion.spec(eg.rafeeq.app.ui.kit.RafeeqMotion.BASE),
+                                        initialOffsetY = { 4 },
+                                    ),
+                                exit = fadeOut(animationSpec = eg.rafeeq.app.ui.kit.RafeeqMotion.spec(eg.rafeeq.app.ui.kit.RafeeqMotion.BASE)),
+                            ) {
                         ServiceListCard(service) { nav.push("service:${service.id}") }
                     }
                 }
@@ -361,8 +382,8 @@ internal fun ServiceListCard(service: GovernmentService, reminder: (@Composable 
                 // «مصادر المعلومات» in «حسابي». The card keeps the place of submission instead.
                 if (service.office.isNotBlank()) Text(service.office, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = eg.rafeeq.app.ui.theme.LocalRafeeq.current.mutedText)
             }
-            Spacer(Modifier.width(10.dp))
-            Icon(painterResource(if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl) R.drawable.lucide_chevron_left else R.drawable.lucide_chevron_right), contentDescription = null, modifier = Modifier.size(24.dp), tint = p.brandText)
+            Spacer(Modifier.width(12.dp))
+            Icon(painterResource(if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl) R.drawable.rf_chevron_left else R.drawable.rf_chevron_right), contentDescription = null, modifier = Modifier.size(24.dp), tint = p.brandText)
         }
         reminder?.invoke()
     }
@@ -401,7 +422,7 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
     // The detail's own back row is the shared ScreenScaffold header now
     // («تفاصيل الخدمة», back, home logo); the list owns the scrolling.
     ScreenScaffold(TransitServicesChrome.tr("تفاصيل الخدمة"), nav, scroll = false, bottomClearance = false) {
-        LazyColumn(Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(top = RafeeqSpacing.xs, bottom = eg.rafeeq.app.ui.EdgeClearance.contentBottomClearanceDp(0f, 96f).dp), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
+        LazyColumn(Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(top = RafeeqSpacing.xs, bottom = 0f.dp), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
             item {
                 RfCard {
                     ArabicSourceLabel("اسم الخدمة وبيانات التقديم — المصدر بالعربية")
@@ -509,7 +530,7 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
                                         },
                                     contentAlignment = Alignment.Center,
                                 ) {
-                                    Checkbox(checked = checked, onCheckedChange = null)
+                                    eg.rafeeq.app.ui.kit.RfCheckbox(checked = checked, onCheckedChange = null)
                                 }
                                 Spacer(Modifier.width(RafeeqSpacing.xs))
                                 Row(
@@ -526,9 +547,9 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
                                     )
                                     Spacer(Modifier.width(RafeeqSpacing.xs))
                                     Icon(
-                                        painterResource(if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl) R.drawable.lucide_chevron_left else R.drawable.lucide_chevron_right),
+                                        painterResource(if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl) R.drawable.rf_chevron_left else R.drawable.rf_chevron_right),
                                         contentDescription = TransitServicesChrome.tr("فتح"),
-                                        modifier = Modifier.size(18.dp), tint = p.mutedText,
+                                        modifier = Modifier.size(16.dp), tint = p.mutedText,
                                     )
                                 }
                             }
@@ -564,10 +585,10 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
                         ArabicSourceLabel("خطوات التنفيذ — المصدر بالعربية")
                         steps.forEachIndexed { index, step ->
                             Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.Top) {
-                                Box(Modifier.size(24.dp).background(p.brand.copy(alpha = .12f), RoundedCornerShape(8.dp)), contentAlignment = Alignment.Center) {
+                                Box(Modifier.size(24.dp).background(p.brand.copy(alpha = .12f), RoundedCornerShape(RafeeqRadius.small)), contentAlignment = Alignment.Center) {
                                     Text("${index + 1}", color = p.brandText, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold)
                                 }
-                                Spacer(Modifier.width(9.dp))
+                                Spacer(Modifier.width(8.dp))
                                 Text(step, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), modifier = Modifier.weight(1f))
                             }
                         }
@@ -678,7 +699,7 @@ private fun ServiceChecklistScreen(catalog: List<GovernmentService>, services: A
             Modifier.fillMaxSize(),
             state = androidx.compose.foundation.lazy.rememberLazyListState(),
             userScrollEnabled = true,
-            contentPadding = PaddingValues(bottom = eg.rafeeq.app.ui.EdgeClearance.contentBottomClearanceDp(0f, 96f).dp),
+            contentPadding = PaddingValues(bottom = 0f.dp),
             verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md),
         ) {
         if (Strings.lang == "en" && filtered.isNotEmpty()) item {
@@ -687,9 +708,9 @@ private fun ServiceChecklistScreen(catalog: List<GovernmentService>, services: A
         item {
         OutlinedTextField(
             value = query, onValueChange = { query = it }, modifier = Modifier.fillMaxWidth(),
-            singleLine = true, shape = RoundedCornerShape(FusionTokens.ticketRadius),
+            singleLine = true, shape = RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.control),
             placeholder = { Text(TransitServicesChrome.tr("دوّر على خدمة أو إجراء"), fontSize = RafeeqType.caption) },
-            leadingIcon = { Icon(painterResource(R.drawable.lucide_search), contentDescription = TransitServicesChrome.tr("بحث"), modifier = Modifier.size(20.dp)) }
+            leadingIcon = { Icon(painterResource(R.drawable.rf_search), contentDescription = TransitServicesChrome.tr("بحث"), modifier = Modifier.size(20.dp)) }
         )
         }
         item {
@@ -831,12 +852,12 @@ private fun ChecklistCard(
                 if (docs.isNotEmpty()) {
                     Box(
                         Modifier.fillMaxWidth().height(6.dp)
-                            .background(if (dark) p.nightLine else p.line, RoundedCornerShape(3.dp))
+                            .background(if (dark) p.nightLine else p.line, RoundedCornerShape(RafeeqRadius.small))
                     ) {
                         Box(
                             Modifier.fillMaxWidth(doneCount.toFloat() / docs.size).height(6.dp)
                                 .align(Alignment.CenterStart)
-                                .background(p.brand, RoundedCornerShape(3.dp))
+                                .background(p.brand, RoundedCornerShape(RafeeqRadius.small))
                         )
                     }
                 }
@@ -844,14 +865,23 @@ private fun ChecklistCard(
             Spacer(Modifier.width(RafeeqSpacing.sm))
             Box(Modifier.size(FusionTokens.minTarget), contentAlignment = Alignment.Center) {
                 Icon(
-                    painterResource(if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl) R.drawable.lucide_chevron_left else R.drawable.lucide_chevron_right),
+                    painterResource(if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl) R.drawable.rf_chevron_left else R.drawable.rf_chevron_right),
                     contentDescription = null,
                     modifier = Modifier.size(24.dp).rotate(if (expanded) 90f else -90f),
                     tint = p.brandText,
                 )
             }
         }
-        AnimatedVisibility(visible = expanded) {
+        AnimatedVisibility(
+            visible = expanded,
+            // A reveal with no spec at all: the default 300ms and no reduce-motion path (22 Dec).
+            enter = fadeIn(animationSpec = eg.rafeeq.app.ui.kit.RafeeqMotion.spec(eg.rafeeq.app.ui.kit.RafeeqMotion.BASE)) +
+                slideInVertically(
+                    animationSpec = eg.rafeeq.app.ui.kit.RafeeqMotion.spec(eg.rafeeq.app.ui.kit.RafeeqMotion.BASE),
+                    initialOffsetY = { 8 },
+                ),
+            exit = fadeOut(animationSpec = eg.rafeeq.app.ui.kit.RafeeqMotion.spec(eg.rafeeq.app.ui.kit.RafeeqMotion.BASE)),
+        ) {
             Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
                 HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = .45f))
                 if (flow != null) {
@@ -903,7 +933,7 @@ private fun ChecklistCard(
                                                 .toggleable(value = checked, role = Role.Checkbox) { onToggleDoc(key, !checked) },
                                             contentAlignment = Alignment.Center,
                                         ) {
-                                            Checkbox(checked = checked, onCheckedChange = null)
+                                            eg.rafeeq.app.ui.kit.RfCheckbox(checked = checked, onCheckedChange = null)
                                         }
                                         Spacer(Modifier.width(RafeeqSpacing.xs))
                                         Row(
@@ -920,9 +950,9 @@ private fun ChecklistCard(
                                             )
                                             Spacer(Modifier.width(RafeeqSpacing.xs))
                                             Icon(
-                                                painterResource(if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl) R.drawable.lucide_chevron_left else R.drawable.lucide_chevron_right),
+                                                painterResource(if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl) R.drawable.rf_chevron_left else R.drawable.rf_chevron_right),
                                                 contentDescription = TransitServicesChrome.tr("فتح"),
-                                                modifier = Modifier.size(18.dp), tint = p.mutedText,
+                                                modifier = Modifier.size(16.dp), tint = p.mutedText,
                                             )
                                         }
                                     }
@@ -957,10 +987,10 @@ private fun ChecklistCard(
                             Column {
                                 steps.forEachIndexed { index, step ->
                                     Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.Top) {
-                                        Box(Modifier.size(24.dp).background(p.brand.copy(alpha = .12f), RoundedCornerShape(8.dp)), contentAlignment = Alignment.Center) {
+                                        Box(Modifier.size(24.dp).background(p.brand.copy(alpha = .12f), RoundedCornerShape(RafeeqRadius.small)), contentAlignment = Alignment.Center) {
                                             Text("${index + 1}", color = p.brandText, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold)
                                         }
-                                        Spacer(Modifier.width(9.dp))
+                                        Spacer(Modifier.width(8.dp))
                                         Text(step, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), modifier = Modifier.weight(1f))
                                     }
                                 }
@@ -970,7 +1000,19 @@ private fun ChecklistCard(
                         Text(TransitServicesChrome.tr("مفيش خطوات منشورة للخدمة دي لسه."), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.mutedText)
                     }
                     Text(TransitServicesChrome.tr("الرسوم المنشورة"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brandText)
-                    if (service.fees.isNotEmpty()) {
+                    // The detail page's fee resolution, applied here too (review, 22 Dec): this card printed the
+                    // service tariff whatever case was picked, so «جواز أقل من ١٥ سنة» showed the adult 705 and
+                    // «بدل فاقد» the issue fee it does not pay. A case with its own rows wins; a case that publishes
+                    // no fee says who sets it instead of borrowing a number.
+                    val caseFees = variant?.fees.orEmpty()
+                    val feeRows = if (variant?.publishedFees == true || caseFees.any { it.price != null }) caseFees else service.fees
+                    if (variant?.feeUnpublished == true) {
+                        Text(
+                            variant.feeNote ?: TransitServicesChrome.tr("الرسم بيتحدد من مصلحة الجوازات"),
+                            fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                            color = p.mutedText,
+                        )
+                    } else if (feeRows.isNotEmpty()) {
                         ArabicSourceLabel("أنواع الرسوم وقيمها — المصدر بالعربية")
                         // Every published fee row, gathered: this screen is the
                         // whole picture, so no type picker hides a price here.
@@ -978,7 +1020,7 @@ private fun ChecklistCard(
                             androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Rtl,
                         ) {
                             Column {
-                                service.fees.forEach { fee ->
+                                feeRows.forEach { fee ->
                                     FeeLine(fee, service.feesReadAt ?: service.checkedAt, service.sourceDate, service.sourceTitle)
                                 }
                             }

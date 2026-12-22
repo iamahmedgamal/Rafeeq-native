@@ -14,13 +14,15 @@ interface AuthState {
     suspend fun idToken(): String?
     /** Takes the Google ID token from the account picker; true when a session resulted. */
     suspend fun signInWithGoogle(idToken: String): Boolean
-    suspend fun signOut()
+    /** True when the session was actually closed (21 Dec, Muse: the result used to be swallowed and the
+     *  screen then said the person was signed out). */
+    suspend fun signOut(): Boolean
 }
 object SignedOut : AuthState {
     override val user: AuthUser? = null
     override suspend fun idToken(): String? = null
     override suspend fun signInWithGoogle(idToken: String): Boolean = false
-    override suspend fun signOut() {}
+    override suspend fun signOut(): Boolean = true
 }
 
 /** Plan flags read by gates (Pro, play build). Billing is behind this; default is free. */
@@ -37,10 +39,34 @@ data class Flags(
     val healthFeatures get() = false
 }
 
+/**
+ * What one tap on the microphone produced. A null used to stand for all four of these at once, so the screen could
+ * only ever say «تعذر التقاط الصوت» — including when the real answer was "you refused the permission" (22 Dec).
+ */
+sealed interface VoiceOutcome {
+    data class Heard(val text: String) : VoiceOutcome
+
+    /** The runtime permission was refused (now, or earlier and permanently). */
+    data object Denied : VoiceOutcome
+
+    /** This device has no on-device recogniser, or the build is below API 31. Nothing leaves the phone either way. */
+    data object Unavailable : VoiceOutcome
+
+    /** The recogniser ran and produced nothing usable: no speech, a timeout, or an error. */
+    data object Failed : VoiceOutcome
+}
+
 /** Voice entry, for the screens that let the user speak an expense or a search. Nothing is recorded without a tap. */
 interface VoiceInput {
     fun available(): Boolean
     suspend fun listen(): String?
+
+    /** The same attempt, with the reason kept. Implementations that only know [listen] keep working unchanged. */
+    suspend fun listenOutcome(): VoiceOutcome {
+        if (!available()) return VoiceOutcome.Unavailable
+        val heard = listen()
+        return if (heard.isNullOrBlank()) VoiceOutcome.Failed else VoiceOutcome.Heard(heard)
+    }
 }
 
 /** No microphone in the build yet: [available] is false so every voice button hides itself. */

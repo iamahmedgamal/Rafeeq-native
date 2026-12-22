@@ -1,6 +1,7 @@
 @file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 package eg.rafeeq.app.lanes
 
+import eg.rafeeq.app.ui.theme.RafeeqType
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
@@ -55,7 +56,7 @@ object BillsLane : LaneEntry {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 MutedText(ExpensesChrome.tr("حاسبة الفواتير"), size = 12)
-                Text(ExpensesChrome.tr("احسبها قبل ما تدفع"), fontSize = 23.sp, fontWeight = FontWeight.Bold, color = if (dark) palette.paper else palette.ink)
+                Text(ExpensesChrome.tr("احسبها قبل ما تدفع"), fontSize = RafeeqType.heading, fontWeight = FontWeight.Bold, color = if (dark) palette.paper else palette.ink)
                 MutedText(ExpensesChrome.tr("اكتب التعريفة والرسوم من فاتورتك؛ رفيق مش بيفترض أسعار من عنده."), size = 12)
             }
 
@@ -65,7 +66,7 @@ object BillsLane : LaneEntry {
                 // FlowRow: at large font scales the chips wrap instead of clipping off the right edge.
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
                     InvoiceEstimate.Utility.entries.forEach { item ->
-                        FilterChip(selected = utility == item, onClick = { utility = item; result = null }, label = { Text(ExpensesChrome.tr(item.label), fontSize = 12.sp, maxLines = 1) })
+                        eg.rafeeq.app.ui.kit.RfChip(ExpensesChrome.tr(item.label), selected = utility == item, onClick = { utility = item; result = null })
                     }
                 }
             }
@@ -119,7 +120,7 @@ object BillsLane : LaneEntry {
                 is InvoiceEstimate.Outcome.Valid -> {
                     RfCard {
                         MutedText(ExpensesChrome.tr("الإجمالي التقديري"), size = 12)
-                        Text(ExpensesChrome.tr("{amount} ج.م", mapOf("amount" to money(outcome.result.total))), fontSize = 30.sp, fontWeight = FontWeight.Bold, color = palette.brand)
+                        Text(ExpensesChrome.tr("{amount} ج.م", mapOf("amount" to money(outcome.result.total))), fontSize = RafeeqType.display, fontWeight = FontWeight.Bold, color = palette.brand)
                         Divider(Modifier.padding(vertical = 8.dp), color = MaterialTheme.colorScheme.outline.copy(alpha = .45f))
                         BreakdownRow(ExpensesChrome.tr("الاستهلاك ({usage} {unit})", mapOf("usage" to money(outcome.result.usage), "unit" to ExpensesChrome.tr(utility.unit))), outcome.result.consumption)
                         BreakdownRow(ExpensesChrome.tr("رسوم ثابتة"), outcome.result.fixedCharges)
@@ -128,7 +129,7 @@ object BillsLane : LaneEntry {
                     }
                     MutedText(ExpensesChrome.tr("ده حساب استرشادي بناءً على الأرقام اللي دخلتها، مش مطالبة سداد ولا تعريفة رسمية."), size = 11)
                 }
-                is InvoiceEstimate.Outcome.Invalid -> Text(ExpensesChrome.tr(outcome.reason), color = MaterialTheme.colorScheme.error, fontSize = 12.sp)
+                is InvoiceEstimate.Outcome.Invalid -> Text(ExpensesChrome.tr(outcome.reason), color = MaterialTheme.colorScheme.error, fontSize = RafeeqType.caption)
                 null -> Unit
             }
             Spacer(Modifier.height(96.dp)) // clear of the floating R button
@@ -138,14 +139,14 @@ object BillsLane : LaneEntry {
 
 @Composable private fun NumberField(label: String, value: String, onValue: (String) -> Unit, modifier: Modifier = Modifier) {
     OutlinedTextField(value = value, onValueChange = { raw -> onValue(raw.filter { it.isDigit() || it in ".,،٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹" }.take(14)) },
-        modifier = modifier.fillMaxWidth(), label = { Text(label, Modifier.padding(end = 8.dp), fontSize = 12.sp, lineHeight = 18.sp) }, singleLine = true,
+        modifier = modifier.fillMaxWidth(), label = { Text(label, Modifier.padding(end = 8.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption)) }, singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
 }
 
 @Composable private fun BreakdownRow(label: String, amount: Double) {
     Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-        Text(label, fontSize = 12.sp)
-        Text(ExpensesChrome.tr("{amount} ج.م", mapOf("amount" to money(amount))), fontSize = 12.sp, fontWeight = FontWeight.SemiBold)
+        Text(label, fontSize = RafeeqType.caption)
+        Text(ExpensesChrome.tr("{amount} ج.م", mapOf("amount" to money(amount))), fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold)
     }
 }
 

@@ -56,6 +56,32 @@ object RafeeqType {
     }
 }
 
+/**
+ * The app's corner radii (main, 22 Dec), as the hierarchy the review settled: 24 modal/sheet, 18 main card, 16
+ * ticket or list row, 13 control inside a card, 8 chip or badge. The rule that keeps them consistent is geometric:
+ * the inner radius is the outer one minus the padding, which is why a control is always a step below its card.
+ */
+object RafeeqRadius {
+    /** A chip or a badge. */
+    val small = 8.dp
+    /** A control inside a card - a field, a button, a segment. Always one step below the surface holding it. */
+    val control = 13.dp
+    /** A ticket or a list row: a repeated item, or a card sitting on a main card. */
+    val row = 16.dp
+    /** A main card. */
+    val card = 18.dp
+    /** A temporary surface: a modal or a sheet. */
+    val sheet = 24.dp
+    /** The old name for the control role, kept so existing call sites keep reading. */
+    val field = control
+    /**
+     * A progress bar's own radius (main, 22 Dec). Not a step on the corner scale: a bar 6dp tall is a rectangle with
+     * rounded ends, and 3dp is half its height. The scale's smallest step would make it a capsule, which is a
+     * different shape - so the bar keeps its own name instead of a raw number nobody can date.
+     */
+    val bar = 3.dp
+}
+
 object RafeeqSpacing {
     val xs = 4.dp
     val sm = 8.dp

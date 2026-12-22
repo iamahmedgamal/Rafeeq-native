@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+  <group android:name="recentre" android:translateX="0.317" android:translateY="0.706" android:scaleX="0.97358" android:scaleY="0.97358">
+      <path android:pathData="M10.5 4.4 Q12 2 13.5 4.4 L21 18 Q22 20 19.8 20 H4.2 Q2 20 3 18 Z M12 9 V13.5" android:fillColor="#00000000" android:strokeColor="#FF000000" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+      <path android:pathData="M 11 16.8 a 1 1 0 1 0 2 0 a 1 1 0 1 0 -2 0 Z" android:fillColor="#FF000000"/>
+  </group>
+</vector>

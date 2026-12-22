@@ -43,6 +43,7 @@ import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.ui.theme.mutedText
 import eg.rafeeq.app.worship.WorshipDateFormat
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 /**
  * أهدافك وإنجازاتك, ported from src/components/Goals.jsx (2.10.53).
@@ -104,15 +105,17 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
     val ink = if (dark) p.paper else p.ink
     val soft = if (dark) p.paper.copy(alpha = 0.7f) else p.ink.copy(alpha = 0.6f)
 
+    // The app's own confirm, not Material's (main, 22 Dec).
     confirmDelete?.let { doomed ->
-        AlertDialog(
-            onDismissRequest = { confirmDelete = null },
-            title = { Text(ExpensesChrome.tr("تحذف الهدف؟"), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold) },
-            text = { Text(ExpensesChrome.tr("«{title}» هيتمسح نهائي، ومفيش رجوع.", mapOf("title" to doomed.title)), fontSize = RafeeqType.caption) },
-            confirmButton = {
-                TextButton(onClick = { deleteGoal(doomed); confirmDelete = null }) { Text(ExpensesChrome.tr("احذف")) }
-            },
-            dismissButton = { TextButton(onClick = { confirmDelete = null }) { Text(ExpensesChrome.tr("إلغاء")) } }
+        eg.rafeeq.app.ui.kit.ConfirmModal(
+            open = true,
+            title = ExpensesChrome.tr("تحذف الهدف؟"),
+            message = ExpensesChrome.tr("«{title}» هيتمسح نهائي، ومفيش رجوع.", mapOf("title" to doomed.title)),
+            confirmText = ExpensesChrome.tr("احذف"),
+            cancelText = ExpensesChrome.tr("إلغاء"),
+            danger = true,
+            onConfirm = { deleteGoal(doomed); confirmDelete = null },
+            onCancel = { confirmDelete = null },
         )
     }
 
@@ -121,11 +124,11 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
 
         // Header card: bg-nile, mint accent, white text (Goals.jsx:40-52).
         Column(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(p.nile).padding(20.dp)
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(RafeeqRadius.sheet)).background(p.nile).padding(20.dp)
         ) {
             Text(ExpensesChrome.tr("أهدافك وإنجازاتك"), fontSize = RafeeqType.heading, fontWeight = FontWeight.Bold, color = p.paper)
             if (items.isNotEmpty()) {
-                Spacer(Modifier.height(18.dp))
+                Spacer(Modifier.height(16.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                     Column(Modifier.weight(1f)) {
                         Row(verticalAlignment = Alignment.Bottom) {
@@ -141,7 +144,7 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
                 }
                 Spacer(Modifier.height(12.dp))
                 Box(
-                    Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp))
+                    Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(RafeeqRadius.small))
                         .background(p.paper.copy(alpha = 0.15f))
                 ) {
                     Box(
@@ -158,10 +161,10 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
                     fontSize = RafeeqType.caption, color = p.paper.copy(alpha = 0.65f)
                 )
             } else {
-                Spacer(Modifier.height(14.dp))
+                Spacer(Modifier.height(16.dp))
                 Text(
                     ExpensesChrome.tr("لسه ما حددتش أهداف. ابدأ بهدف واحد صغير تحت، وكل خطوة هتفرق."),
-                    fontSize = RafeeqType.caption, lineHeight = 24.sp, color = p.paper.copy(alpha = 0.8f)
+                    fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.paper.copy(alpha = 0.8f)
                 )
             }
         }
@@ -171,11 +174,11 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
         // Add form (Goals.jsx:54-62).
         RfCard {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(painterResource(R.drawable.lucide_plus), null, Modifier.size(17.dp), tint = p.brandText)
-                Spacer(Modifier.width(6.dp))
+                Icon(painterResource(R.drawable.rf_plus), null, Modifier.size(16.dp), tint = p.brandText)
+                Spacer(Modifier.width(8.dp))
                 Text(ExpensesChrome.tr("ضيف هدف جديد"), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = ink)
             }
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(12.dp))
             OutlinedTextField(
                 value = title,
                 onValueChange = { if (it.length <= 100) title = it },
@@ -189,14 +192,14 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
                     RfChip(cat, selected = category == cat, onClick = { category = cat })
                 }
             }
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(8.dp))
             // The period decides which list the goal lands in. «الشهر» is the default: most goals are monthly.
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 RfChip(ExpensesChrome.tr("الفترة: الشهر"), period == "month") { period = "month" }
                 RfChip(ExpensesChrome.tr("الفترة: السنة"), period == "year") { period = "year" }
                 RfChip(ExpensesChrome.tr("الفترة: مفتوح"), period == "open") { period = "open" }
             }
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(8.dp))
             // Item 13: this was a placeholder and a cursor in an empty box, so it read as decoration rather than a
             // field. It has a label and a calendar that opens a real picker now; the masked form still types.
             var showDuePicker by remember { mutableStateOf(false) }
@@ -207,10 +210,12 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
                 singleLine = true,
                 label = { Text(ExpensesChrome.tr("الموعد المستهدف (اختياري)"), fontSize = RafeeqType.body) },
                 trailingIcon = {
-                    IconButton(
+                    eg.rafeeq.app.ui.kit.RfAction(
+                        text = ExpensesChrome.tr("اختار الموعد المستهدف من التقويم"),
                         onClick = { showDuePicker = true },
                         modifier = Modifier.semantics { contentDescription = ExpensesChrome.tr("اختار الموعد المستهدف من التقويم") },
-                    ) { Icon(painterResource(R.drawable.lucide_calendar), null, Modifier.size(18.dp), tint = p.brandText) }
+                        family = eg.rafeeq.app.ui.kit.RfActionFamily.Quiet, iconOnly = true, iconRes = R.drawable.rf_calendar,
+                    )
                 }
             )
             if (showDuePicker) {
@@ -218,23 +223,23 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
                 DatePickerDialog(
                     onDismissRequest = { showDuePicker = false },
                     confirmButton = {
-                        TextButton(onClick = {
+                        RfTextAction(ExpensesChrome.tr("اختار"), {
                             duePicker.selectedDateMillis?.let { ms ->
                                 val d = java.time.Instant.ofEpochMilli(ms).atZone(java.time.ZoneOffset.UTC).toLocalDate()
                                 dueText = "%02d/%02d/%04d".format(d.dayOfMonth, d.monthValue, d.year)
                                 dueError = ""
                             }
                             showDuePicker = false
-                        }) { Text(ExpensesChrome.tr("اختار"), fontWeight = FontWeight.Bold) }
+                        })
                     },
-                    dismissButton = { TextButton(onClick = { showDuePicker = false }) { Text(ExpensesChrome.tr("إلغاء"), fontWeight = FontWeight.Bold) } },
+                    dismissButton = { RfTextAction(ExpensesChrome.tr("إلغاء"), { showDuePicker = false }) },
                 ) { eg.rafeeq.app.ui.kit.ArabicDatePicker(state = duePicker) }
             }
             if (dueError.isNotEmpty()) {
                 Spacer(Modifier.height(4.dp))
                 Text(dueError, fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = p.danger)
             }
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(8.dp))
             // The reminder is the same daily alarm the khatma reminder uses, so it survives a reboot; the screen only
             // decides which goals are armed (see GoalReminders: never a finished goal).
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -257,7 +262,7 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
                 Spacer(Modifier.height(4.dp))
                 Text(reminderError, fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = p.danger)
             }
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(12.dp))
             // Item 32: the button was grey and silent. It says what it is waiting for instead of being a dead control.
             if (title.isBlank()) {
                 Text(ExpensesChrome.tr("اكتب اسم الهدف الأول عشان «إضافة الهدف» يتفعّل."), fontSize = RafeeqType.caption, color = p.mutedText)
@@ -317,7 +322,7 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
                     RfChip(ExpensesChrome.tr("اتعملت"), filter == "done") { filter = "done" }
                 }
             }
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(12.dp))
             // A first-run empty list is already said once, in the header card above, and saying it twice makes the
             // screen look unsure it is empty. This card speaks only when it has a different fact: a filter with no
             // matches, or a store that could not be read (which is not the same as "no goals" and must never look
@@ -325,7 +330,7 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
             if (visible.isEmpty()) {
                 if (items.isNotEmpty() || goalsUnreadable) {
                     Column(Modifier.fillMaxWidth().padding(vertical = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Icon(painterResource(R.drawable.lucide_target), null, Modifier.size(25.dp), tint = p.brandText)
+                        Icon(painterResource(R.drawable.rf_expenses_target), null, Modifier.size(24.dp), tint = p.brandText)
                         Spacer(Modifier.height(8.dp))
                         Text(
                             if (items.isNotEmpty()) ExpensesChrome.tr("مفيش أهداف في الفلتر ده")
@@ -355,7 +360,7 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
                         }
                         if (group != shownGroup) {
                             shownGroup = group
-                            Spacer(Modifier.height(6.dp))
+                            Spacer(Modifier.height(8.dp))
                             Text(
                                 ExpensesChrome.tr(group),
                                 fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold,
@@ -385,9 +390,9 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
-                                painterResource(if (goal.done) R.drawable.lucide_check_circle_2 else R.drawable.lucide_circle),
+                                painterResource(if (goal.done) R.drawable.rf_check_circle_2 else R.drawable.rf_expenses_circle),
                                 contentDescription = null,
-                                Modifier.size(21.dp),
+                                Modifier.size(20.dp),
                                 tint = p.brandText
                             )
                         }
@@ -411,9 +416,9 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
                             contentAlignment = Alignment.Center
                         ) {
                             Icon(
-                                painterResource(R.drawable.lucide_trash_2),
+                                painterResource(R.drawable.rf_trash_2),
                                 contentDescription = null,
-                                Modifier.size(15.dp),
+                                Modifier.size(16.dp),
                                 tint = soft
                             )
                         }
@@ -427,17 +432,17 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
         // Milestones (Goals.jsx:73-77).
         RfCard {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(painterResource(R.drawable.lucide_trophy), null, Modifier.size(17.dp), tint = p.brass)
-                Spacer(Modifier.width(6.dp))
+                Icon(painterResource(R.drawable.rf_account_trophy), null, Modifier.size(16.dp), tint = p.brass)
+                Spacer(Modifier.width(8.dp))
                 Text(ExpensesChrome.tr("إنجازاتك"), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = ink)
             }
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(12.dp))
             for (row in GoalsStore.MILESTONES.chunked(2)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     for (m in row) {
                         val unlocked = stats.done >= m.count
                         Column(
-                            Modifier.weight(1f).clip(RoundedCornerShape(16.dp))
+                            Modifier.weight(1f).clip(RoundedCornerShape(RafeeqRadius.row))
                                 .background(
                                     if (unlocked) p.brass.copy(alpha = 0.1f)
                                     else if (dark) p.night2 else p.paper
@@ -446,7 +451,7 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
                         ) {
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                                 Icon(
-                                    painterResource(R.drawable.lucide_award), null, Modifier.size(18.dp),
+                                    painterResource(R.drawable.rf_account_award), null, Modifier.size(16.dp),
                                     tint = if (unlocked) p.brass else soft
                                 )
                                 Text("${minOf(stats.done, m.count)}/${m.count}", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = if (unlocked) ink else soft)
@@ -454,7 +459,7 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
                             Spacer(Modifier.height(8.dp))
                             Text(m.title, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = if (unlocked) ink else soft)
                             Spacer(Modifier.height(2.dp))
-                            Text(m.detail, fontSize = RafeeqType.caption, lineHeight = 20.sp, color = soft)
+                            Text(m.detail, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = soft)
                         }
                     }
                 }

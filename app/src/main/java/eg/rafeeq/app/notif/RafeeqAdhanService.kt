@@ -58,6 +58,10 @@ class RafeeqAdhanService : Service() {
     private fun startAdhan(intent: Intent) {
         // A service started by an alarm is a fresh process: nothing has loaded the saved language yet.
         NotificationsChrome.syncLang(this)
+        // One player for all audio (Muse, 22 Dec): the adhan interrupts listening, stops it and removes its
+        // row. It is not resumed afterwards - whether the recitation comes back on its own is Ahmed's call
+        // and is still open, so nothing resumes it here.
+        runCatching { eg.rafeeq.app.worship.ui.ListenPlaybackService.stop(this) }
         releasePlayer()
         startIntent = intent
         val rawName = intent.getStringExtra(EXTRA_RAW)?.takeIf { it.isNotEmpty() }
@@ -67,7 +71,7 @@ class RafeeqAdhanService : Service() {
         // notification now posts first, so the prayer is still announced.
         if (!AdhanAudioStore.isAvailable(this, rawName)) { postPlainAndFinish(intent); return }
         afterRawName = intent.getStringExtra(EXTRA_AFTER)?.takeIf { it.isNotEmpty() }
-        val title = intent.getStringExtra(EXTRA_TITLE)?.takeIf { it.isNotEmpty() } ?: WorshipChrome.tr("حان الآن وقت الصلاة")
+        val title = intent.getStringExtra(EXTRA_TITLE)?.takeIf { it.isNotEmpty() } ?: WorshipChrome.tr("حان الآن موعد الصلاة")
         val soundLabel = intent.getStringExtra(EXTRA_SOUND_LABEL)?.takeIf { it.isNotEmpty() } ?: eg.rafeeq.app.i18n.NotificationsChrome.trIn(this, "الأذان")
         // Foreground first: startForegroundService gives the service only a short window to call this.
         NotifChannels.ensure(this)
@@ -90,7 +94,10 @@ class RafeeqAdhanService : Service() {
             val channel = intent.getStringExtra(AdhanAlarmReceiver.EXTRA_CHANNEL)
                 ?.takeIf { it.isNotEmpty() }
                 ?: NotifChannels.PRAYERS.first().third
-            NotifReceiver.post(this, id, title, channel)
+            // The advice line travels with the title: an alert that fell back to the plain notification must read
+            // the same as one that did not.
+            val body = intent.getStringExtra(EXTRA_BODY) ?: ""
+            NotifReceiver.post(this, id, title, channel, body)
         }
         finish()
     }
@@ -190,6 +197,7 @@ class RafeeqAdhanService : Service() {
         const val EXTRA_RAW = "raw_name"
         const val EXTRA_AFTER = "after_dua_raw_name"
         const val EXTRA_TITLE = "title"
+        const val EXTRA_BODY = "body"
         const val EXTRA_SOUND_LABEL = "sound_label"
         const val EXTRA_PRAYER = "prayer"
 

@@ -1,5 +1,9 @@
 package eg.rafeeq.app.lanes
 
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import eg.rafeeq.app.ui.kit.RfTextAction
+import eg.rafeeq.app.ui.kit.RfButton
 import eg.rafeeq.app.i18n.ProTravelChrome
 
 import androidx.compose.foundation.layout.*
@@ -21,7 +25,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -51,50 +57,45 @@ object AbroadLane : LaneEntry {
         val palette = LocalRafeeq.current
         val done = TravelPrep.checklist.count { checked[it.id] == true }
 
-        Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
+        // The floating R sat on the amount field and the result line (21 Dec): the column ended with 12dp
+        // and no clearance, so the same EdgeClearance formula the home screen uses now ends it.
+        Column(
+            Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
+                .padding(horizontal = 16.dp)
+                .padding(
+                    top = 12.dp,
+                    // AppHost reserves the FAB band once for every screen (Ahmed, 22 Dec).
+                    bottom = 0.dp,
+                ),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
+        ) {
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 MutedText(ProTravelChrome.tr("العملات والسفر"), size = 12)
-                Text(ProTravelChrome.tr("سفر وفلوس"), fontSize = 24.sp, lineHeight = 34.sp, fontWeight = FontWeight.Bold, color = if (dark) palette.paper else palette.ink)
+                Text(ProTravelChrome.tr("سفر وفلوس"), fontSize = RafeeqType.heading, lineHeight = RafeeqType.lineHeight(RafeeqType.heading), fontWeight = FontWeight.Bold, color = if (dark) palette.paper else palette.ink)
                 MutedText(ProTravelChrome.tr("أسعار العملات، وتجهيز ورقك قبل السفر."), size = 12)
             }
 
             // The home dollar strip lands here («سفر وفلوس»), so the rates
             // themselves are the first thing on the screen — tapping the
             // dollar used to open only the visa-prep form (sweep tile).
-            FxRatesCard(services)
-
-            // The documented table the card was waiting for (19 Dec): what each country's money is called, and the
-            // day the table was read. A currency with no published symbol shows its name instead.
-            val countries = eg.rafeeq.app.abroad.Countries.all(androidx.compose.ui.platform.LocalContext.current)
-            if (countries.isNotEmpty()) {
-                SectionTitle(ProTravelChrome.tr("الدول وعملاتها"))
-                RfCard {
-                    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                        countries.forEach { row ->
-                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                                Text(row.nameAr, Modifier.weight(1f), fontSize = 13.sp, lineHeight = 20.sp,
-                                    fontWeight = FontWeight.SemiBold, color = if (dark) palette.paper else palette.ink)
-                                Text(row.money, fontSize = 13.sp, lineHeight = 20.sp, fontWeight = FontWeight.SemiBold,
-                                    color = if (dark) palette.mint else palette.brand)
-                                Spacer(Modifier.width(8.dp))
-                                Text(row.currencyCode, fontSize = 12.sp, lineHeight = 18.sp, color = palette.muted)
-                            }
-                        }
-                    }
-                }
+            var section by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(0) }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                eg.rafeeq.app.ui.kit.RfChip(ProTravelChrome.tr("ذهب وعملات"), selected = section == 0, modifier = Modifier.weight(1f), onClick = { section = 0 })
+                eg.rafeeq.app.ui.kit.RfChip(ProTravelChrome.tr("السفر"), selected = section == 1, modifier = Modifier.weight(1f), onClick = { section = 1 })
             }
+            if (section == 0) { FxRatesCard(services); GoldCard(services) } else {
 
             SectionTitle(ProTravelChrome.tr("رايح فين؟"))
             OutlinedTextField(value = destination, onValueChange = { destination = it.take(60); attempted = false; showSummary = false },
                 modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text(ProTravelChrome.tr("اسم البلد")) }, placeholder = { Text(ProTravelChrome.tr("مثال: ألمانيا")) })
-            if (attempted) TravelPrep.destinationError(destination)?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = 12.sp) }
+            if (attempted) TravelPrep.destinationError(destination)?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = RafeeqType.caption) }
 
             SectionTitle(ProTravelChrome.tr("غرض السفر"))
             RfCard {
                 TravelPrep.Purpose.entries.forEachIndexed { index, item ->
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         RadioButton(selected = purpose == item, onClick = { purpose = item })
-                        Text(ProTravelChrome.tr(item.label), Modifier.weight(1f), fontSize = 13.sp, lineHeight = 20.sp)
+                        Text(ProTravelChrome.tr(item.label), Modifier.weight(1f), fontSize = RafeeqType.label, lineHeight = RafeeqType.lineHeight(RafeeqType.label))
                     }
                     if (index != TravelPrep.Purpose.entries.lastIndex) Divider(color = MaterialTheme.colorScheme.outline.copy(alpha = .25f))
                 }
@@ -102,42 +103,45 @@ object AbroadLane : LaneEntry {
 
             RfCard {
                 Text(ProTravelChrome.tr("موقف التأشيرة"), fontWeight = FontWeight.Bold, color = if (dark) palette.paper else palette.ink)
-                Spacer(Modifier.height(6.dp))
-                Text(TravelPrep.statusLabel(destination), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = palette.brand)
-                MutedText(ProTravelChrome.tr("مش هنعرض إن البلد من غير تأشيرة أو إن التأشيرة عند الوصول إلا لما تكون عندنا شروط موثقة ومحدثة لنفس الجنسية والغرض."), size = 11)
+                Spacer(Modifier.height(8.dp))
+                Text(TravelPrep.statusLabel(destination), fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = palette.brand)
+                MutedText(ProTravelChrome.tr("مش هنعرض إن البلد من غير تأشيرة أو إن التأشيرة عند الوصول إلا لما تكون عندنا شروط موثقة ومحدثة لنفس الجنسية والغرض."), size = 12)
             }
 
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                 SectionTitle(ProTravelChrome.tr("قائمة تجهز بيها السفر"))
                 Spacer(Modifier.weight(1f))
-                Text("$done / ${TravelPrep.checklist.size}", fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                Text("$done / ${TravelPrep.checklist.size}", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold)
             }
             TravelPrep.checklist.forEach { item ->
                 Row(Modifier.fillMaxWidth().padding(vertical = 3.dp), verticalAlignment = Alignment.Top) {
-                    Checkbox(checked = checked[item.id] == true, onCheckedChange = { checked[item.id] = it })
+                    eg.rafeeq.app.ui.kit.RfCheckbox(checked = checked[item.id] == true, onCheckedChange = { checked[item.id] = it })
                     Column(Modifier.weight(1f).padding(top = 10.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Text(ProTravelChrome.tr(item.title), fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
-                        MutedText(ProTravelChrome.tr(item.note), size = 11)
+                        Text(ProTravelChrome.tr(item.title), fontSize = RafeeqType.label, fontWeight = FontWeight.SemiBold)
+                        MutedText(ProTravelChrome.tr(item.note), size = 12)
                     }
                 }
             }
             RfCard {
                 Text(ProTravelChrome.tr("قبل ما تدفع"), fontWeight = FontWeight.Bold)
-                MutedText(ProTravelChrome.tr("اتواصل مع سفارة أو قنصلية بلد الوجهة، وراجع شركة الطيران. شروط التأشيرة ممكن تتغير، ومش موجود في النسخة دي جدول موثق لكل الدول."), size = 11)
-                MutedText(ProTravelChrome.tr("الجنسية المفترضة في الإرشاد: مصرية. لو جنسيتك مختلفة، لازم تتأكد من الشروط الخاصة بجواز سفرك."), size = 11)
+                MutedText(ProTravelChrome.tr("اتواصل مع سفارة أو قنصلية بلد الوجهة، وراجع شركة الطيران. شروط التأشيرة ممكن تتغير، ومش موجود في النسخة دي جدول موثق لكل الدول."), size = 12)
+                MutedText(ProTravelChrome.tr("الجنسية المفترضة في الإرشاد: مصرية. لو جنسيتك مختلفة، لازم تتأكد من الشروط الخاصة بجواز سفرك."), size = 12)
             }
-            androidx.compose.material3.Button(onClick = {
-                attempted = true
-                showSummary = TravelPrep.destinationError(destination) == null
-            }, modifier = Modifier.fillMaxWidth()) {
-                Text(ProTravelChrome.tr("جهّز مراجعة السفر"))
-            }
+            RfButton(
+                text = ProTravelChrome.tr("جهّز مراجعة السفر"),
+                onClick = {
+                    attempted = true
+                    showSummary = TravelPrep.destinationError(destination) == null
+                },
+                modifier = Modifier.fillMaxWidth(),
+            )
             if (showSummary) {
                 RfCard {
                     Text(ProTravelChrome.tr("مراجعة سفرك إلى {destination}", mapOf("destination" to TravelPrep.cleanDestination(destination))), fontWeight = FontWeight.Bold)
                     MutedText(ProTravelChrome.tr("الغرض: {purpose}", mapOf("purpose" to ProTravelChrome.tr(purpose.label))), size = 12)
-                    MutedText(ProTravelChrome.tr("الجنسية: مصرية — راجع شروط التأشيرة والإقامة حسب الغرض ومدة السفر من سفارة بلد الوجهة قبل الحجز."), size = 11)
+                    MutedText(ProTravelChrome.tr("الجنسية: مصرية — راجع شروط التأشيرة والإقامة حسب الغرض ومدة السفر من سفارة بلد الوجهة قبل الحجز."), size = 12)
                 }
+            }
             }
             Spacer(Modifier.height(96.dp)) // clear of the floating R button
         }
@@ -179,7 +183,7 @@ private fun FxRatesCard(services: AppServices) {
                     val rate = rates.optDouble(code).takeIf { it > 0 }
                     if (rate != null) {
                         Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text(labels[code]?.let { ProTravelChrome.tr(it) } ?: code, Modifier.weight(1f), fontSize = 13.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, color = if (dark) palette.paper else palette.ink)
+                            Text(labels[code]?.let { ProTravelChrome.tr(it) } ?: code, Modifier.weight(1f), fontSize = RafeeqType.label, lineHeight = RafeeqType.lineHeight(RafeeqType.label), fontWeight = FontWeight.Bold, color = if (dark) palette.paper else palette.ink)
                             // The equation is LTR («1 USD = 54.40 جنيه»);
                             // in the RTL row it rendered backwards
                             // («جنيه USD = 54.40 1», sweep #26), so isolate
@@ -187,14 +191,14 @@ private fun FxRatesCard(services: AppServices) {
                             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                                 Text(
                                     "1 $code = " + String.format(java.util.Locale.US, "%.2f", rate) + " " + ProTravelChrome.tr("جنيه"),
-                                    fontSize = 13.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, color = palette.brand,
+                                    fontSize = RafeeqType.label, lineHeight = RafeeqType.lineHeight(RafeeqType.label), fontWeight = FontWeight.Bold, color = palette.brand,
                                 )
                             }
                         }
                         if (index != eg.rafeeq.app.fx.ExchangeRates.CODES.lastIndex) Divider(color = MaterialTheme.colorScheme.outline.copy(alpha = .25f))
                     }
                 }
-                if (result?.stale == true) MutedText(ProTravelChrome.tr("دي آخر أسعار وصلتنا، ممكن تكون اتغيرت."), size = 11)
+                if (result?.stale == true) MutedText(ProTravelChrome.tr("دي آخر أسعار وصلتنا، ممكن تكون اتغيرت."), size = 12)
                 // Converter for every listed currency, both directions, on the
                 // rounded rate the rows print (web parity). It was USD-only,
                 // one direction, and multiplied the raw four-decimal rate.
@@ -203,13 +207,12 @@ private fun FxRatesCard(services: AppServices) {
                 val convRate = eg.rafeeq.app.fx.ExchangeDisplay.rateValue(rates.optDouble(convCode).takeIf { it > 0 })
                 if (convRate != null) {
                     Spacer(Modifier.height(8.dp))
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    // Currency codes are 3-letter ISO labels in fixed-width pills, so no chip is cut mid-word;
+                    // twelve of them never fit 320dp, which is why the row scrolls.
+                    // edge-gate: allow short fixed-width ISO codes, nothing to slice mid-word
+                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         eg.rafeeq.app.fx.ExchangeRates.CODES.forEach { code ->
-                            androidx.compose.material3.FilterChip(
-                                selected = convCode == code,
-                                onClick = { convCode = code },
-                                label = { Text(code, fontSize = RafeeqType.caption) },
-                            )
+                            eg.rafeeq.app.ui.kit.RfChip(code, selected = convCode == code, onClick = { convCode = code })
                         }
                     }
                     OutlinedTextField(
@@ -222,20 +225,93 @@ private fun FxRatesCard(services: AppServices) {
                         modifier = Modifier.fillMaxWidth(), singleLine = true,
                         label = { Text(if (egpToForeign) ProTravelChrome.tr("المبلغ بالجنيه") else ProTravelChrome.tr("المبلغ بـ{currency}", mapOf("currency" to (labels[convCode]?.let { ProTravelChrome.tr(it) } ?: convCode)))) },
                     )
-                    androidx.compose.material3.TextButton(onClick = { egpToForeign = !egpToForeign }) {
-                        Text(if (egpToForeign) ProTravelChrome.tr("حوّل من {currency} للجنيه", mapOf("currency" to (labels[convCode]?.let { ProTravelChrome.tr(it) } ?: convCode))) else ProTravelChrome.tr("حوّل من الجنيه لـ{currency}", mapOf("currency" to (labels[convCode]?.let { ProTravelChrome.tr(it) } ?: convCode))), fontSize = 12.sp, fontWeight = FontWeight.Bold)
-                    }
+                    eg.rafeeq.app.ui.kit.RfButtonSecondary(
+                        modifier = Modifier.fillMaxWidth(),
+                        text = "⇅  " + if (egpToForeign) ProTravelChrome.tr("حوّل من {currency} للجنيه", mapOf("currency" to (labels[convCode]?.let { ProTravelChrome.tr(it) } ?: convCode))) else ProTravelChrome.tr("حوّل من الجنيه لـ{currency}", mapOf("currency" to (labels[convCode]?.let { ProTravelChrome.tr(it) } ?: convCode))),
+                        onClick = { egpToForeign = !egpToForeign },
+                    )
                     amount.toDoubleOrNull()?.takeIf { it > 0 }?.let { value ->
                         val converted = if (egpToForeign) value / convRate else value * convRate
                         Text(
                             String.format(java.util.Locale.US, "%,.2f", value) + (if (egpToForeign) " " + ProTravelChrome.tr("جنيه") + " = " else " " + (labels[convCode]?.let { ProTravelChrome.tr(it) } ?: convCode) + " = ") +
                                 String.format(java.util.Locale.US, "%,.2f", converted) + (if (egpToForeign) " " + (labels[convCode]?.let { ProTravelChrome.tr(it) } ?: convCode) else " " + ProTravelChrome.tr("جنيه")),
-                            fontSize = 14.sp, lineHeight = 22.sp, fontWeight = FontWeight.Bold,
+                            fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold,
                             color = if (dark) palette.paper else palette.ink,
                         )
                     }
                 }
             }
+        }
+    }
+}
+
+/**
+ * Gold prices from Daleelak's public feed (the source the website already reads), under the FX card in the same
+ * section. Ahmed's rule: no number without a source. The feed is taken whole or not at all - a stale, aging,
+ * non-competitive or internally inconsistent feed draws a plate with no number instead of a doubtful one.
+ */
+@Composable
+private fun GoldCard(services: AppServices) {
+    val dark = LocalIsDark.current
+    val palette = LocalRafeeq.current
+    val uri = LocalUriHandler.current
+    var result by remember { mutableStateOf<eg.rafeeq.app.fx.GoldResult?>(null) }
+    var loaded by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        result = eg.rafeeq.app.fx.GoldLoader.load(System.currentTimeMillis(),
+            cache = eg.rafeeq.app.fx.GoldWiring.cache(services.store),
+            backend = eg.rafeeq.app.fx.GoldWiring.backend(services.http)
+        )
+        loaded = true
+    }
+    SectionTitle(ProTravelChrome.tr("أسعار الذهب"))
+    RfCard {
+        val r = result
+        when {
+            r == null && !loaded -> MutedText(ProTravelChrome.tr("بنجيب أسعار الذهب…"), size = 12)
+            r == null -> MutedText(ProTravelChrome.tr("أسعار الذهب مش متاحة دلوقتي. مش بنعرض رقم من غير مصدر موثق."), size = 12)
+            else -> {
+                val quotes = r.snapshot.quotes
+                quotes.forEachIndexed { index, quote ->
+                    Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            ProTravelChrome.tr(quote.label) + if (quote.id == "GOLDPOUND-EGP") "" else " · " + ProTravelChrome.tr("الجرام"),
+                            Modifier.weight(1f), fontSize = RafeeqType.label, lineHeight = RafeeqType.lineHeight(RafeeqType.label), fontWeight = FontWeight.Bold,
+                            color = if (dark) palette.paper else palette.ink,
+                        )
+                        Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            PriceLine(ProTravelChrome.tr("بتشتري"), quote.buy, palette.brand)
+                            PriceLine(ProTravelChrome.tr("بتبيع"), quote.sell, if (dark) palette.paper else palette.ink)
+                        }
+                    }
+                    if (index != quotes.lastIndex) Divider(color = MaterialTheme.colorScheme.outline.copy(alpha = .25f))
+                }
+                val day = runCatching {
+                    java.time.LocalDate.parse(r.snapshot.asOf).format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy", java.util.Locale.US))
+                }.getOrDefault(r.snapshot.asOf)
+                MutedText(ProTravelChrome.tr("أسعار تجار في مصر، مش السعر العالمي. الأسعار ليوم {day}.", mapOf("day" to day)), size = 12)
+                if (r.stale) MutedText(ProTravelChrome.tr("دي آخر أسعار وصلتنا، ممكن تكون اتغيرت."), size = 12)
+                // Daleelak's licence asks for a visible link to the source next to the prices.
+                Text(
+                    ProTravelChrome.tr("المصدر: دليلك · getdaleelak.com"),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { runCatching { uri.openUri("https://getdaleelak.com") } },
+                    fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = palette.brand,
+                )
+            }
+        }
+    }
+}
+
+/** One side of a gold row: the word, then the amount isolated LTR so an Arabic row never reverses it. */
+@Composable
+private fun PriceLine(label: String, value: Double, color: Color) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        MutedText(label, size = 11)
+        CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+            Text(
+                String.format(java.util.Locale.US, "%,.2f", value) + " " + ProTravelChrome.tr("ج.م"),
+                fontSize = RafeeqType.label, lineHeight = RafeeqType.lineHeight(RafeeqType.label), fontWeight = FontWeight.Bold, color = color,
+            )
         }
     }
 }

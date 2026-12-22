@@ -34,6 +34,7 @@ import eg.rafeeq.app.ui.theme.onCardText
 import eg.rafeeq.app.ui.theme.RafeeqSpacing
 import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.i18n.WorshipChrome
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 /** Playback. The live implementation owns the audio session and the media notification; until it exists nothing plays. */
 interface ListenPlayer {
@@ -138,6 +139,9 @@ fun ListenScreen(services: AppServices, player: ListenPlayer = SilentPlayer, sta
             playing = false
             surahLoading = false
             player.stop()
+            // A stop that leaves the state and the row behind says «بيتشغّل دلوقتي» over silence (Muse, 22 Dec).
+            ListenPlayback.clear()
+            eg.rafeeq.app.worship.ui.ListenPlaybackService.stop(servicesContext())
             error = WorshipChrome.tr("التلاوة الكاملة مش متاحة للقارئ ده حالياً. جرّب قارئ تاني.")
             return
         }
@@ -268,33 +272,33 @@ fun ListenScreen(services: AppServices, player: ListenPlayer = SilentPlayer, sta
             RfButtonSecondary(WorshipChrome.tr("التالية"), onClick = { playSurah(stepSurah(surah, 1)) }, modifier = Modifier.weight(1f), contentPadding = tight)
         }
         if (playing) {
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(8.dp))
             MutedText(WorshipChrome.tr("بيتشغّل دلوقتي: {name}", mapOf("name" to (current?.name ?: ""))))
         }
         if (error.isNotEmpty()) {
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(8.dp))
             Text(error, fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = p.failure)
             RfButtonSecondary(WorshipChrome.tr("حاول تاني"), onClick = { playSurah(surah) })
         }
     }
 
-    Spacer(Modifier.height(10.dp))
+    Spacer(Modifier.height(12.dp))
     // Worship.jsx:1442-1460 - a centred card: the radio tile, the title, the sentence about lock-screen
     // controls, then the play button whose own label carries the loading state, then the server switch.
     RfCard {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
             Box(
-                Modifier.size(64.dp).clip(RoundedCornerShape(18.dp))
+                Modifier.size(64.dp).clip(RoundedCornerShape(RafeeqRadius.card))
                     .background(if (LocalIsDark.current) p.brand.copy(alpha = 0.2f) else p.mintWash),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(painterResource(R.drawable.lucide_radio), null, Modifier.size(28.dp), tint = p.brandText)
+                Icon(painterResource(R.drawable.rf_prayer_radio), null, Modifier.size(24.dp), tint = p.brandText)
             }
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(12.dp))
             Text(WorshipChrome.tr("إذاعة القرآن الكريم من القاهرة"), fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = p.onCardText)
             Spacer(Modifier.height(RafeeqSpacing.xs))
             MutedText(WorshipChrome.tr("بث مباشر."))
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(16.dp))
             RfButton(
                 if (radioLoading) WorshipChrome.tr("جاري التشغيل… اضغط للإلغاء")
                 else if (radioPlaying) WorshipChrome.tr("إيقاف مؤقت") else WorshipChrome.tr("تشغيل البث المباشر"),

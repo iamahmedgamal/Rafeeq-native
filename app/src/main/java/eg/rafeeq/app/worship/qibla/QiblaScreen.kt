@@ -45,6 +45,7 @@ import kotlin.math.cos
 import kotlin.math.sin
 import eg.rafeeq.app.i18n.WorshipChrome
 import eg.rafeeq.app.ui.kit.RfButtonSecondary
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 /** Heading seam: null = no sensor / no reading yet. Tests inject fakes. */
 interface HeadingSource {
@@ -151,7 +152,7 @@ fun QiblaScreen(
         verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md),
     ) {
         Box(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(RafeeqRadius.control))
                 .background(p.nile)
                 .padding(RafeeqSpacing.md),
         ) {
@@ -181,7 +182,7 @@ fun QiblaScreen(
                     fontWeight = FontWeight.Bold,
                     fontSize = RafeeqType.body,
                     maxLines = 1, softWrap = false,
-                    modifier = Modifier.clip(RoundedCornerShape(10.dp)).clickable(onClick = onBack)
+                    modifier = Modifier.clip(RoundedCornerShape(RafeeqRadius.small)).clickable(onClick = onBack)
                         .padding(horizontal = RafeeqSpacing.md, vertical = RafeeqSpacing.sm),
                 )
             }

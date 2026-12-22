@@ -1,9 +1,24 @@
 package eg.rafeeq.app.ui.home
 
+import androidx.compose.foundation.LocalIndication
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.vector.rememberVectorPainter
+import eg.rafeeq.app.ui.kit.RafeeqMotion
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.animateColorAsState
 import eg.rafeeq.app.i18n.HomeProfileChrome
 import eg.rafeeq.app.i18n.Strings
 
 import eg.rafeeq.app.ui.fusion.FusionTokens
+import eg.rafeeq.app.ui.theme.dividerLine
 import eg.rafeeq.app.ui.theme.selectedFill
 import eg.rafeeq.app.ui.theme.selectedText
 import eg.rafeeq.app.ui.theme.mutedText
@@ -28,6 +43,7 @@ import androidx.compose.ui.semantics.semantics
 import eg.rafeeq.app.R
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 data class Tab(val id: String, val label: String, @DrawableRes val icon: Int)
 
@@ -43,12 +59,24 @@ fun legacyTabs(disabledIds: Set<String> = emptySet()) = buildList {
     // clipped in the five equal tab slots (Instinct screenshot, 17 Dec 2026).
     // Full forms stay everywhere else; only the tab bar shortens.
     val en = Strings.lang == "en"
-    add(Tab("home", if (en) "Home" else HomeProfileChrome.tr("الرئيسية"), R.drawable.lucide_home))
-    add(Tab("services", if (en) "Paperwork" else HomeProfileChrome.tr("خلّص ورقك"), R.drawable.lucide_landmark))
-    add(Tab("transit", if (en) "Transit" else HomeProfileChrome.tr("مواصلات"), R.drawable.lucide_train))
-    add(Tab("worship", if (en) "Prayer" else HomeProfileChrome.tr("صلاتك"), R.drawable.lucide_book_open))
-    add(Tab("profile", if (en) "Account" else HomeProfileChrome.tr("حسابي"), R.drawable.lucide_user))
+    add(Tab("home", if (en) "Home" else HomeProfileChrome.tr("الرئيسية"), R.drawable.rf_home))
+    add(Tab("services", if (en) "Paperwork" else HomeProfileChrome.tr("خلّص ورقك"), R.drawable.rf_services_landmark))
+    add(Tab("transit", if (en) "Transit" else HomeProfileChrome.tr("مواصلات"), R.drawable.rf_transport_train))
+    add(Tab("worship", if (en) "Prayer" else HomeProfileChrome.tr("صلاتك"), R.drawable.rf_prayer_book_open))
+    add(Tab("profile", if (en) "Account" else HomeProfileChrome.tr("حسابي"), R.drawable.rf_account_user))
 }.filter { it.id !in disabledIds }
+
+/**
+ * The bar's own surface: night in dark mode, paper in light. It is one function because the bar is no longer the
+ * only thing painting it — the shell reserves a band above the bar for the floating pill, and that band carries
+ * this same colour so it reads as part of the bar rather than a strip of a different material under the content
+ * (Ahmed, 22 Dec: «شريط أبيض تحت»). Two call sites, one expression, so they cannot drift apart.
+ */
+@Composable
+fun tabBarSurface(): Color {
+    val pal = eg.rafeeq.app.ui.theme.LocalRafeeq.current
+    return if (eg.rafeeq.app.ui.theme.LocalIsDark.current) pal.night else pal.paper
+}
 
 /** Fusion nav: equal-width tabs, the active one on a selectedFill tint at radius 12 (no top indicator — one signal, not two), border-top hairline. */
 @Composable
@@ -57,14 +85,52 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
     // colour, so the loudest colour on every screen is still the screen's own primary action.
     val pal = eg.rafeeq.app.ui.theme.LocalRafeeq.current
     val primary = if (eg.rafeeq.app.ui.theme.LocalIsDark.current) pal.mint else pal.selectedText
-    Surface(color = MaterialTheme.colorScheme.surface, tonalElevation = 0.dp) {
-        Column {
-            HorizontalDivider(color = MaterialTheme.colorScheme.outline)
-            Row(Modifier.fillMaxWidth().navigationBarsPadding()) {
+    // Kit tokens, not the Material roles (21 Dec, Claude pass): surface/outline carried Material's own greys
+    // into an app that has its own paper and hairline, so the bar read as a slightly different material.
+    // Dark gets the night surface, not paper (21 Dec, ChatGPT review): `paper` is the LIGHT surface, so in
+    // dark mode the tab bar was a light strip under a black screen.
+    Surface(
+        color = tabBarSurface(),
+        tonalElevation = 0.dp,
+    ) {
+        Column(
+            // The bar measures itself so the pill can stand above it rather than at a number typed once. Its height
+            // is its content, and the labels are capped at 1.3x, so at a large font scale the bar is taller than any
+            // constant would predict (main's reviewer, 22 Dec).
+            Modifier.onGloballyPositioned { coords ->
+                eg.rafeeq.app.ui.EdgeClearance.TabBarMetrics.heightPx = coords.size.height
+            }
+        ) {
+            HorizontalDivider(color = pal.dividerLine)
+            Row(Modifier.fillMaxWidth().navigationBarsPadding().selectableGroup()) {
                 tabs.forEach { t ->
                     val active = t.id == selected
                     // 60% ink measured 4.01:1 on the paper card; the muted role is the same grey at full strength (7.0:1).
-                    val tint = if (active) primary else pal.mutedText
+                    // The move between the two is animated so a tab change reads as a change of place, not a jump
+                    // (21 Dec). With reduce motion on, RafeeqMotion.spec collapses it to a snap.
+                    val tint by androidx.compose.animation.animateColorAsState(
+                        targetValue = if (active) primary else pal.mutedText,
+                        animationSpec = RafeeqMotion.spec(RafeeqMotion.FAST),
+                        label = "tab-tint",
+                    )
+                    val fill by androidx.compose.animation.animateColorAsState(
+                        targetValue = if (active) pal.selectedFill else Color.Transparent,
+                        animationSpec = RafeeqMotion.spec(RafeeqMotion.FAST),
+                        label = "tab-fill",
+                    )
+                    // The chosen tab's icon lifts 6% and settles back; a press on any tab drops it to 0.96 — which is 4%
+                    // below rest and about 9% below the lifted state it starts from when the tab is already chosen.
+                    val pressedInteraction = remember { MutableInteractionSource() }
+                    val pressed by pressedInteraction.collectIsPressedAsState()
+                    val iconScale by animateFloatAsState(
+                        targetValue = when {
+                            pressed -> 0.96f
+                            active -> 1.06f
+                            else -> 1f
+                        },
+                        animationSpec = RafeeqMotion.spec(RafeeqMotion.PRESS),
+                        label = "tab-icon",
+                    )
                     // Role + selected state for TalkBack: without them the
                     // five tabs read as plain text and nothing announced
                     // which section the person was standing in.
@@ -75,33 +141,57 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
                     // 320dp each tab is 64dp and «Paperwork»/«خلّص ورقك»
                     // must not ellipsize for the tint's sake — the label's own 2dp
                     // side padding moves to the column, so its width is unchanged.
-                    Column(Modifier.weight(1f).heightIn(min = FusionTokens.minTarget).clickable { onSelect(t.id) }
-                        .semantics(mergeDescendants = true) { role = Role.Tab; this.selected = active }
+                    Column(Modifier.weight(1f).heightIn(min = FusionTokens.minTarget)
+                        // clip before clickable (21 Dec, Claude pass): the ripple used to fill the whole
+                        // square cell instead of the rounded tint it belongs to.
+                        // padding BEFORE clip (21 Dec, Claude pass): with clip first the tint was a rounded
+                        // rectangle with its corners cut, not the pill it is meant to be.
                         .padding(horizontal = 2.dp, vertical = 4.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(if (active) pal.selectedFill else Color.Transparent),
+                        .clip(RoundedCornerShape(RafeeqRadius.control))
+                        .selectable(
+                            selected = active,
+                            interactionSource = pressedInteraction,
+                            indication = LocalIndication.current,
+                            role = Role.Tab,
+                        ) { onSelect(t.id) }
+                        .semantics(mergeDescendants = true) { this.selected = active }
+                        .background(fill),
                         horizontalAlignment = Alignment.CenterHorizontally) {
                         Spacer(Modifier.height(4.dp))
                         val paths = when (t.icon) {
-                            R.drawable.lucide_home -> LucidePaths.home
-                            R.drawable.lucide_landmark -> LucidePaths.landmark
-                            R.drawable.lucide_train -> LucidePaths.train
-                            R.drawable.lucide_book_open -> LucidePaths.book_open
-                            R.drawable.lucide_baby -> LucidePaths.baby
-                            else -> LucidePaths.user
+                            R.drawable.rf_home -> LucidePaths.home
+                            R.drawable.rf_services_landmark -> LucidePaths.landmark
+                            R.drawable.rf_transport_train -> LucidePaths.train
+                            R.drawable.rf_prayer_book_open -> LucidePaths.book_open
+                            R.drawable.rf_expenses_baby -> LucidePaths.baby
+                            // The account tab's own icon (21 Dec): without this line the fifth tab had no
+                            // icon at all and its label sat higher than the other four.
+                            R.drawable.rf_account_user -> LucidePaths.user
+                            // No else (21 Dec, Claude pass): a new tab silently borrowed the account icon.
+                            // An unknown icon now draws nothing, which is visible in a screenshot.
+                            else -> null
                         }
-                        Icon(
-                            LucideStroke.icon(paths, LucideStroke.strokeFor(active), tint),
-                            null,
-                            tint = Color.Unspecified,
-                            modifier = Modifier.size(22.dp)
-                        )
+                        // The vector was rebuilt inside composition on every animated frame of the tint
+                        // (21 Dec, Claude pass). The ImageVector is remembered per icon; the painter is built
+                        // from it and the colour still rides Icon's own tint.
+                        if (paths != null) {
+                            val vector = remember(paths, active) {
+                                LucideStroke.icon(paths, LucideStroke.strokeFor(active), Color.Black)
+                            }
+                            Icon(
+                                rememberVectorPainter(vector),
+                                null,
+                                tint = tint,
+                                modifier = Modifier.size(20.dp).graphicsLayer { scaleX = iconScale; scaleY = iconScale },
+                            )
+                        }
                         Spacer(Modifier.height(4.dp))
-                        // Item 13 (Muse, 20 Dec): the bar is chrome, not content, so its labels stay 12dp
-                        // whatever the font scale is. At 130% «خلّص ورقك» and «الرئيسية» were clipped; pinned to
-                        // 12dp all five names draw whole. The labels are also spoken by TalkBack, so nothing
-                        // depends on reading them at this size.
-                        val labelSize = with(LocalDensity.current) { 12.dp.toSp() }
+                        // Item 13 (Muse, 20 Dec): the bar is chrome, not content, so its labels are pinned —
+                        // but pinned flat they ignored a person who enlarged their text at all. The cap is now
+                        // 12dp at normal scale and 1.3x at most (21 Dec, Claude pass), which is where
+                        // «خلّص ورقك» and «الرئيسية» still draw whole instead of clipping.
+                        val fontScale = LocalDensity.current.fontScale
+                        val labelSize = with(LocalDensity.current) { (12.dp * fontScale.coerceIn(1f, 1.3f)).toSp() }
                         Text(t.label, color = tint, fontSize = labelSize, fontWeight = if (active) FontWeight.Bold else FontWeight.Medium, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                         Spacer(Modifier.height(4.dp))
                     }

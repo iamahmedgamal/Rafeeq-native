@@ -17,7 +17,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -44,6 +43,7 @@ import eg.rafeeq.app.ui.theme.cardSurface
 import eg.rafeeq.app.ui.theme.dividerLine
 import eg.rafeeq.app.ui.theme.mutedText
 import eg.rafeeq.app.ui.theme.onCardText
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 /** One readable source: a human label and the page it came from. */
 data class SourceEntry(val label: String, val url: String)
@@ -81,14 +81,14 @@ fun SourcesIconButton(
     val clean = remember(sources) { cleanSources(sources) }
     if (clean.isEmpty()) return
     var open by remember { mutableStateOf(false) }
-    IconButton(onClick = { open = true }, modifier = modifier.size(48.dp)) {
-        Icon(
-            painterResource(R.drawable.lucide_book_text),
-            contentDescription = UiKitChrome.tr("المصادر"),
-            tint = LocalRafeeq.current.brandText,
-            modifier = Modifier.size(22.dp),
-        )
-    }
+    RfAction(
+        text = UiKitChrome.tr("المصادر"),
+        onClick = { open = true },
+        modifier = modifier,
+        family = RfActionFamily.Quiet,
+        iconOnly = true,
+        iconRes = R.drawable.rf_prayer_book_text,
+    )
     if (open) {
         SourcesSheet(title = title, sources = clean, onDismiss = { open = false })
     }
@@ -103,7 +103,7 @@ fun SourcesSheet(title: String, sources: List<SourceEntry>, onDismiss: () -> Uni
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
+        shape = RoundedCornerShape(topStart = RafeeqRadius.sheet, topEnd = RafeeqRadius.sheet),
         containerColor = p.cardSurface,
         contentColor = p.onCardText,
     ) {
@@ -135,14 +135,13 @@ fun SourcesSheet(title: String, sources: List<SourceEntry>, onDismiss: () -> Uni
                         )
                     }
                 }
-                IconButton(onClick = onDismiss, modifier = Modifier.size(48.dp)) {
-                    Icon(
-                        painterResource(R.drawable.lucide_x),
-                        contentDescription = UiKitChrome.tr("إغلاق"),
-                        tint = p.mutedText,
-                        modifier = Modifier.size(22.dp),
-                    )
-                }
+                RfAction(
+                    text = UiKitChrome.tr("إغلاق"),
+                    onClick = onDismiss,
+                    family = RfActionFamily.Quiet,
+                    iconOnly = true,
+                    iconRes = R.drawable.rf_x,
+                )
             }
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 sources.forEachIndexed { index, source ->
@@ -171,7 +170,7 @@ fun SourcesSheet(title: String, sources: List<SourceEntry>, onDismiss: () -> Uni
                         }
                         Spacer(Modifier.width(RafeeqSpacing.md))
                         Icon(
-                            painterResource(R.drawable.lucide_external_link),
+                            painterResource(R.drawable.rf_external_link),
                             contentDescription = null,
                             tint = p.brandText,
                             modifier = Modifier.size(20.dp),

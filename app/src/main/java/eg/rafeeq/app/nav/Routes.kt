@@ -22,6 +22,12 @@ interface LaneEntry {
  * «بطاقة اليوم» screen now. Lane-internal sub-routes go through [Nav.push] and are not
  * tab ids, so they are not listed here.
  */
+/**
+ * راوت البحث الموحّد داخل تاب المواصلات (أحمد، ٢١ ديسمبر ٢٠٢٦). مش تاب ومش هدف [Nav.open]:
+ * بيتفتح بـ[nav.push] جوه تاب «المواصلات»، والرجوع بيرجّع القسم اللي جاي منه المستخدم.
+ */
+const val UNIFIED_TRANSPORT_ROUTE: String = "unified-transport"
+
 object NavTargets {
     /** Every destination [Nav.open] may land on: the tabs, the lane roots, the inbox. */
     val allowed: Set<String> = setOf(

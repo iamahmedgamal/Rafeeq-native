@@ -174,13 +174,19 @@ class TransportPriceBatchTest {
     }
 
     @Test fun aChunkThatPublishesADigestMustMatchIt() {
-        val bytes = asset(TransportPrices.chunkAsset("train", "train-1221-01.json")).readBytes()
+        // The chunk is one this bundle actually carries, not a day frozen in the test: the re-sync of 22 Dec dropped
+        // 2026-12-21 because the published index no longer carried it, and the old name pointed at a file that had
+        // left the bundle. The rule under test is "a published digest matches its bytes", whichever chunk ships.
+        val shipped = index.origins("train").firstOrNull { it.sha256.isNotEmpty() }
+            ?: error("no train origin publishes a digest in the bundled index")
+        val file = shipped.file
+        val bytes = asset(TransportPrices.chunkAsset("train", file)).readBytes()
         val digest = TransportPriceBatch.sha256Hex(bytes)
-        val signed = TransportPrices.Origin("ابوتشت", "train-1221-01.json", 432, emptyList(), digest)
+        val signed = TransportPrices.Origin(shipped.origin, file, shipped.rows, emptyList(), digest)
         assertTrue(TransportPriceBatch.shaOk(signed, bytes))
         assertFalse("one byte more is not the published file", TransportPriceBatch.shaOk(signed, bytes + byteArrayOf(0x20)))
         // A bus origin publishes no digest today: the count and the dates are what decide.
-        val unsigned = TransportPrices.Origin("ابو قرقاص", "bus-1219-01.json", 1, emptyList())
+        val unsigned = TransportPrices.Origin("ابو قرقاص", file, 1, emptyList())
         assertTrue(unsigned.sha256.isEmpty())
         assertTrue(TransportPriceBatch.shaOk(unsigned, byteArrayOf(0x5b, 0x5d)))
     }

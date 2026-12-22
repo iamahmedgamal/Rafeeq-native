@@ -8,11 +8,17 @@ on:
     branches:
       - "build-check/**"
       - "finish-2026-12-21"
+      - "review/**"
   workflow_dispatch:
     inputs:
       paparazzi:
         description: "Also compile the screenshot set (loads the Paparazzi plugin)"
         type: boolean
+        # Off by default again (21 Dec, measured): with -Ppaparazzi=true the screenshot
+        # source set compiles, but every Paparazzi test dies in the renderer on this runner
+        # (PaparazziSdk.kt:585 UninitializedPropertyAccessException, Renderer.kt:211
+        # NoSuchElementException) — a red build for an environment reason, not for the code.
+        # The gate stays a manual input until the renderer runs on CI.
         default: false
 
 # One live run per branch (main, 20 Dec): the queue held eight runs across eight throwaway branches and the
@@ -100,6 +106,17 @@ jobs:
           path: |
             app/build/reports/tests/**
             app/build/test-results/**
+          if-no-files-found: ignore
+
+      # The merged manifest of each channel, as the build actually produced it (main, 22 Dec): the Play data-safety
+      # answer turns on what is really in the Play manifest, not on what the source manifests say, and the only place
+      # that shows both is this artefact. It rides the build that already runs rather than a build of its own.
+      - name: upload merged manifests
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: merged-manifests
+          path: app/build/intermediates/merged_manifests/**
           if-no-files-found: ignore
 
       - name: upload debug apk

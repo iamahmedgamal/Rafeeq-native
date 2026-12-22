@@ -1,5 +1,6 @@
 package eg.rafeeq.app.pro.ui
 
+import eg.rafeeq.app.ui.fusion.FusionTokens
 import eg.rafeeq.app.i18n.ProTravelChrome
 
 import androidx.compose.foundation.BorderStroke
@@ -37,6 +38,7 @@ import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.brandText
 import eg.rafeeq.app.ui.theme.selectedBorder
 import kotlinx.coroutines.launch
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 /*
  * The manual Pro flow, on the account screen where the subscription card already lives: the three plans, the two
@@ -48,7 +50,7 @@ import kotlinx.coroutines.launch
  */
 
 @Composable private fun mpInk() = if (LocalIsDark.current) Color(0xFFE5E7EB) else LocalRafeeq.current.ink
-@Composable private fun mpMuted() = if (LocalIsDark.current) Color(0xFFC4D6D2) else Color(0xFF40565B)
+@Composable private fun mpMuted() = if (LocalIsDark.current) LocalRafeeq.current.subtle else LocalRafeeq.current.muted
 @Composable private fun mpPaper() = if (LocalIsDark.current) LocalRafeeq.current.night2 else Color.White
 @Composable private fun mpLine() = if (LocalIsDark.current) LocalRafeeq.current.nightLine else LocalRafeeq.current.line
 
@@ -96,35 +98,35 @@ fun ManualProBlock(
     val ready = plan != null && route != null && shot != null && !busy && !sent
 
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (showTitle) Text(ProTravelChrome.tr(ManualPro.TITLE), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = mpInk())
-        Text(ProTravelChrome.tr(ManualPro.HOW), fontSize = 12.sp, lineHeight = 20.sp, color = mpMuted())
+        if (showTitle) Text(ProTravelChrome.tr(ManualPro.TITLE), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = mpInk())
+        Text(ProTravelChrome.tr(ManualPro.HOW), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = mpMuted())
         if (config != null && config.note.isNotBlank()) {
-            Text(ProTravelChrome.tr(config.note), fontSize = 12.sp, lineHeight = 20.sp, color = mpMuted())
+            Text(ProTravelChrome.tr(config.note), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = mpMuted())
         }
 
         if (sent) {
             Surface(
-                shape = RoundedCornerShape(12.dp), color = p.brand.copy(alpha = 0.10f),
+                shape = RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.control), color = p.brand.copy(alpha = 0.10f),
                 border = BorderStroke(1.dp, p.brand.copy(alpha = 0.40f))
             ) {
                 Text(
                     ProTravelChrome.tr(ManualPro.PENDING), Modifier.fillMaxWidth().padding(12.dp),
-                    fontSize = 13.sp, fontWeight = FontWeight.Bold, color = mpInk()
+                    fontSize = RafeeqType.label, fontWeight = FontWeight.Bold, color = mpInk()
                 )
             }
         } else {
             if (config == null) {
                 // Still loading: «الدفع مش متاح» here was a false alarm on every open.
-                Text(ProTravelChrome.tr("جاري تحميل الباقات..."), fontSize = 12.sp, lineHeight = 20.sp, color = mpMuted())
+                Text(ProTravelChrome.tr("جاري تحميل الباقات..."), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = mpMuted())
             } else if (routes.isEmpty()) {
                 // No links from the dashboard yet: say that, and show no button that goes nowhere.
-                Text(ProTravelChrome.tr(ManualPro.ROUTES_MISSING), fontSize = 12.sp, lineHeight = 20.sp, color = p.warning)
+                Text(ProTravelChrome.tr(ManualPro.ROUTES_MISSING), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.warning)
             } else {
-                Text(ProTravelChrome.tr("1 · ادفع بالطريقة اللي تناسبك"), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = mpInk())
+                Text(ProTravelChrome.tr("1 · ادفع بالطريقة اللي تناسبك"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = mpInk())
                 routes.forEach { r ->
                     val selected = r.id == methodId
                     Surface(
-                        shape = RoundedCornerShape(12.dp),
+                        shape = RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.control),
                         color = if (selected) p.brand.copy(alpha = if (dark) 0.18f else 0.08f) else mpPaper(),
                         border = BorderStroke(1.dp, if (selected) p.selectedBorder else mpLine()),
                         modifier = Modifier.fillMaxWidth()
@@ -136,7 +138,7 @@ fun ManualProBlock(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             RadioMark(selected)
-                            Spacer(Modifier.width(10.dp))
+                            Spacer(Modifier.width(12.dp))
                             // Both routes sit on the same white plate. The plate carries the card
                             // line as its border: on the light theme a borderless white plate on a
                             // white card is invisible, so PayPal (a transparent vector) looked
@@ -146,7 +148,7 @@ fun ManualProBlock(
                             // «إنستاباي» and put the PayPal mark on the InstaPay row.
                             val isPaypal = r.id.contains("paypal", true) || r.label.contains("PayPal", true) || r.label.contains("باي بال")
                             Surface(
-                                shape = RoundedCornerShape(10.dp), color = Color.White,
+                                shape = RoundedCornerShape(RafeeqRadius.small), color = Color.White,
                                 border = BorderStroke(1.dp, mpLine()),
                                 modifier = Modifier.size(42.dp)
                             ) {
@@ -156,10 +158,10 @@ fun ManualProBlock(
                                     modifier = Modifier.fillMaxSize().padding(6.dp)
                                 )
                             }
-                            Spacer(Modifier.width(10.dp))
+                            Spacer(Modifier.width(12.dp))
                             Column(Modifier.weight(1f).padding(end = 8.dp)) {
-                                Text(ProTravelChrome.tr(r.label), fontSize = 13.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, color = mpInk())
-                                Text(if (selected) ProTravelChrome.tr("مختارة") else ProTravelChrome.tr("اضغط للاختيار"), fontSize = 12.sp, color = mpMuted())
+                                Text(ProTravelChrome.tr(r.label), fontSize = RafeeqType.label, lineHeight = RafeeqType.lineHeight(RafeeqType.label), fontWeight = FontWeight.Bold, color = mpInk())
+                                Text(if (selected) ProTravelChrome.tr("مختارة") else ProTravelChrome.tr("اضغط للاختيار"), fontSize = RafeeqType.caption, color = mpMuted())
                             }
                             // Opening the link is separate from choosing the method: a person can look at the
                             // address before they pay, and choosing the row is what the request records.
@@ -173,19 +175,19 @@ fun ManualProBlock(
                                 // this link was a ~30dp target nested in the
                                 // selectable row, the easiest tap to miss in
                                 // the whole flow.
-                                Text(ProTravelChrome.tr("افتح الرابط ↗"), Modifier.heightIn(min = 48.dp).clickable { onOpen(r.url) }.padding(horizontal = 6.dp).wrapContentHeight(Alignment.CenterVertically), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.brandText)
+                                Text(ProTravelChrome.tr("افتح الرابط ↗"), Modifier.heightIn(min = 48.dp).clickable { onOpen(r.url) }.padding(horizontal = 6.dp).wrapContentHeight(Alignment.CenterVertically), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brandText)
                             }
                         }
                     }
                 }
             }
 
-            Text(ProTravelChrome.tr("2 · اختر الباقة"), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = mpInk())
+            Text(ProTravelChrome.tr("2 · اختر الباقة"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = mpInk())
             // The plans. One tap selects, and the price is the plan's own number, never a computed one.
             plans.forEach { pl ->
                 val selected = pl.id == planId
                 Surface(
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.control),
                     color = if (selected) p.brand.copy(alpha = if (dark) 0.18f else 0.08f) else mpPaper(),
                     border = BorderStroke(1.dp, if (selected) p.selectedBorder else mpLine()),
                     modifier = Modifier.fillMaxWidth()
@@ -197,10 +199,10 @@ fun ManualProBlock(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         RadioMark(selected)
-                        Spacer(Modifier.width(10.dp))
+                        Spacer(Modifier.width(12.dp))
                         Column(Modifier.weight(1f).padding(end = 8.dp)) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                Text(ProTravelChrome.tr(pl.label), fontSize = 13.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, color = mpInk())
+                                Text(ProTravelChrome.tr(pl.label), fontSize = RafeeqType.label, lineHeight = RafeeqType.lineHeight(RafeeqType.label), fontWeight = FontWeight.Bold, color = mpInk())
                                 // Savings badge only when the arithmetic is
                                 // true against the monthly plan, same
                                 // currency — prices themselves never change.
@@ -211,7 +213,7 @@ fun ManualProBlock(
                                     plans, pl, methodId?.contains("paypal", true) == true,
                                 )
                                 if (saving > 0) {
-                                    Surface(shape = RoundedCornerShape(8.dp), color = p.brand.copy(alpha = if (dark) 0.28f else 0.14f)) {
+                                    Surface(shape = RoundedCornerShape(RafeeqRadius.small), color = p.brand.copy(alpha = if (dark) 0.28f else 0.14f)) {
                                         Text(
                                             ProTravelChrome.tr("أوفر {percent}٪", mapOf("percent" to saving)),
                                             Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
@@ -238,7 +240,7 @@ fun ManualProBlock(
                         // theme clears 4.5:1 for this 13sp price.
                         // The price follows the route the person picked: EGP on InstaPay, dollars on PayPal
                         // (Ahmed, 21 Dec — the screen kept showing pounds after switching to PayPal).
-                        Text(pl.priceTextFor(methodId), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = if (selected) p.brandText else mpInk())
+                        Text(pl.priceTextFor(methodId), fontSize = RafeeqType.label, fontWeight = FontWeight.Bold, color = if (selected) p.brandText else mpInk())
                     }
                 }
             }
@@ -246,10 +248,10 @@ fun ManualProBlock(
             // A label, not a third instruction (Muse, 2026-12-19, item 6: the
             // upload instruction appeared in three phrasings). The one instruction
             // is on the control itself; the error line repeats it only on failure.
-            Text(ProTravelChrome.tr("3 · صورة التحويل"), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = mpInk())
+            Text(ProTravelChrome.tr("3 · صورة التحويل"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = mpInk())
             // The screenshot. One image, the transfer itself.
             Surface(
-                shape = RoundedCornerShape(12.dp), color = mpPaper(), border = BorderStroke(1.dp, mpLine()),
+                shape = RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.control), color = mpPaper(), border = BorderStroke(1.dp, mpLine()),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(
@@ -275,68 +277,56 @@ fun ManualProBlock(
                     // single 12sp line in a full-width row left ~70% of the button
                     // empty (Muse, 2026-12-19, item 6).
                     Icon(
-                        painterResource(R.drawable.lucide_upload), contentDescription = null,
+                        painterResource(R.drawable.rf_upload), contentDescription = null,
                         tint = if (shot == null) p.brandText else mpMuted(),
                         modifier = Modifier.size(20.dp),
                     )
-                    Spacer(Modifier.width(10.dp))
+                    Spacer(Modifier.width(12.dp))
                     Text(
                         shot?.let { ProTravelChrome.tr("الصورة جاهزة · {size}", mapOf("size" to ManualPaymentRules.bytesLabel(it.bytes))) } ?: ProTravelChrome.tr("ارفع صورة التحويل"),
                         Modifier.weight(1f).padding(end = 8.dp),
-                        fontSize = 13.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, color = if (shot == null) p.brandText else mpInk()
+                        fontSize = RafeeqType.label, lineHeight = RafeeqType.lineHeight(RafeeqType.label), fontWeight = FontWeight.Bold, color = if (shot == null) p.brandText else mpInk()
                     )
                     if (shot != null) {
-                        Text(ProTravelChrome.tr("غيّر"), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.brandText)
+                        Text(ProTravelChrome.tr("غيّر"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brandText)
                     }
                 }
             }
-            if (shotMsg.isNotEmpty()) Text(shotMsg, fontSize = 12.sp, lineHeight = 20.sp, color = p.danger)
+            if (shotMsg.isNotEmpty()) Text(shotMsg, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.danger)
 
             // The request is reviewed by hand and nothing here activates anything. Said before the button rather than
             // after the tap, so nobody pays expecting the feature to unlock the moment they submit.
             Text(
                 ProTravelChrome.tr("الطلب بيتبعت للمراجعة، وبنفعّل رفيق Pro على حسابك بعد ما نتأكد من التحويل. التفعيل مش فوري."),
-                fontSize = 12.sp, lineHeight = 20.sp, color = mpMuted()
+                fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = mpMuted()
             )
 
             if (!busy && !ready) {
                 // Why the button is not live, in the form's own words rather than a greyed button with no reason.
                 val why = ManualPaymentRules.validate(plan, route, shot?.dataUrl.orEmpty())
                 if (why != null && (plan != null || methodId.isNotEmpty() || shot != null)) {
-                    Text(why, fontSize = 12.sp, color = mpMuted())
+                    Text(why, fontSize = RafeeqType.caption, color = mpMuted())
                 }
             }
 
-            Button(
+            // One primary action, drawn by the kit: the gradient Box is gone and loading is the kit's spinner
+            // that keeps the label and the width (Muse, 22 Dec).
+            eg.rafeeq.app.ui.kit.RfAction(
+                text = if (busy) ProTravelChrome.tr("بنبعت الطلب...") else ProTravelChrome.tr("إرسال الطلب"),
                 onClick = { val s = shot; if (ready && plan != null && route != null && s != null) onSubmit(plan, route, s) },
                 enabled = ready,
+                loading = busy,
+                family = eg.rafeeq.app.ui.kit.RfActionFamily.Primary,
                 // Full content width, no permanent 64dp lane: the lane left the button at
                 // ~80% width with a dead column beside it even when the floating R was far
                 // below it (measured x=48–929 against cards at 48–1121 in the screenshot).
                 // FAB clearance belongs to the scroll container's bottom padding — the
                 // dedicated screen already ends with a 96dp spacer — not to this button.
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp), // 48dp touch floor, like every other action
-                shape = RoundedCornerShape(12.dp), contentPadding = PaddingValues(0.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent, disabledContainerColor = Color.Transparent)
-            ) {
-                Box(
-                    Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                        .background(
-                            if (ready) Brush.linearGradient(listOf(p.nile, p.brand))
-                            else Brush.linearGradient(listOf(mpLine(), mpLine())),
-                            RoundedCornerShape(12.dp)
-                        ),
-                    contentAlignment = Alignment.Center
-                ) {
-                    // The Box paints its own background, so the shared button's disabled colours never reach
-                    // here: white on the disabled mpLine() was 1.27:1, unreadable in sweep #28. The label
-                    // follows the same state as the background — white on the gradient, muted on the line.
-                    Text(if (busy) ProTravelChrome.tr("بنبعت الطلب...") else ProTravelChrome.tr("إرسال الطلب"), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = if (ready) Color.White else mpMuted())
-                }
-            }
+                modifier = Modifier.fillMaxWidth(), // the kit's action height, like every other action
+            )
         }
 
-        if (result.isNotEmpty()) Text(result, fontSize = 12.sp, lineHeight = 20.sp, color = p.danger)
+        if (result.isNotEmpty()) Text(result, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.danger)
     }
 }
 
@@ -364,7 +354,7 @@ fun ManualProScreen(request: ProRequest, onBack: () -> Unit) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 ProTravelChrome.tr("رجوع"),
-                fontSize = 13.sp,
+                fontSize = RafeeqType.label,
                 fontWeight = FontWeight.SemiBold,
                 color = LocalRafeeq.current.brandText,
                 // 48dp touch floor: 10dp vertical padding around 13sp
@@ -374,7 +364,7 @@ fun ManualProScreen(request: ProRequest, onBack: () -> Unit) {
             // No weighted spacer: it squeezed the title into half the row
             // and broke «Pro» onto its own line (sweep #26). The title
             // takes the rest of the row and stays on one line.
-            Text(ProTravelChrome.tr(ManualPro.TITLE), Modifier.weight(1f), fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.Bold, color = mpInk(), maxLines = 1)
+            Text(ProTravelChrome.tr(ManualPro.TITLE), Modifier.weight(1f), fontSize = RafeeqType.title, lineHeight = RafeeqType.lineHeight(RafeeqType.title), fontWeight = FontWeight.Bold, color = mpInk(), maxLines = 1)
         }
         // HOW is printed once, inside the block below — not again here.
         ManualProBlock(
@@ -402,6 +392,6 @@ private fun RadioMark(selected: Boolean) {
             .border(2.dp, if (selected) p.brand else Color(0xFF8AA5A0), androidx.compose.foundation.shape.CircleShape),
         contentAlignment = Alignment.Center,
     ) {
-        if (selected) Text("✓", fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White)
+        if (selected) Text("✓", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = Color.White)
     }
 }

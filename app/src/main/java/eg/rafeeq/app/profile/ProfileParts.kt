@@ -1,5 +1,6 @@
 package eg.rafeeq.app.profile
 
+import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.i18n.HomeProfileChrome
 
 import androidx.compose.foundation.BorderStroke
@@ -26,20 +27,21 @@ import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.mutedText
 import eg.rafeeq.app.ui.theme.selectedOnFill
 import eg.rafeeq.app.ui.theme.selectedText
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 /* Ports of PfGroup, PfRow, PfSegment from App.jsx 381-403. */
 
 @Composable fun pfLine() = if (LocalIsDark.current) LocalRafeeq.current.nightLine else LocalRafeeq.current.line
 @Composable fun pfInk() = if (LocalIsDark.current) Color.White else LocalRafeeq.current.nile
-@Composable fun pfMuted() = if (LocalIsDark.current) Color(0xFF8FA8AC) else Color(0xFF40565B)
+@Composable fun pfMuted() = eg.rafeeq.app.ui.theme.LocalRafeeq.current.muted
 @Composable fun pfCard() = eg.rafeeq.app.ui.theme.rafeeqCard()
 
 @Composable
 fun PfGroup(title: String?, modifier: Modifier = Modifier, note: String? = null, content: @Composable ColumnScope.() -> Unit) {
     Column(modifier.fillMaxWidth().padding(bottom = 20.dp)) {
-        if (title != null) Text(title, Modifier.padding(start = 4.dp, end = 4.dp, bottom = 8.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = pfMuted())
-        Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp), color = pfCard(), border = BorderStroke(1.dp, pfLine())) { Column(content = content) }
-        if (note != null) Text(note, Modifier.padding(start = 4.dp, end = 4.dp, top = 6.dp), fontSize = 12.sp, lineHeight = 20.sp, color = pfMuted())
+        if (title != null) Text(title, Modifier.padding(start = 4.dp, end = 4.dp, bottom = 8.dp), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pfMuted())
+        Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(RafeeqRadius.card), color = pfCard(), border = BorderStroke(1.dp, pfLine())) { Column(content = content) }
+        if (note != null) Text(note, Modifier.padding(start = 4.dp, end = 4.dp, top = 6.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = pfMuted())
     }
 }
 
@@ -48,24 +50,24 @@ fun PfRow(icon: Int, label: String, onClick: () -> Unit, hint: String? = null, d
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
     Column {
         Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Box(Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).background(if (danger) (if (dark) Color(0x66881337) else Color(0xFFFFF1F2)) else if (dark) p.brand.copy(alpha = 0.15f) else p.mintWash), contentAlignment = Alignment.Center) {
-                Icon(painterResource(icon), null, Modifier.size(17.dp), tint = if (danger) (if (dark) Color(0xFFFDA4AF) else Color(0xFFB91C1C)) else if (dark) p.brandLight else p.brand)
+            Box(Modifier.size(44.dp).clip(RoundedCornerShape(RafeeqRadius.control)).background(if (danger) (if (dark) Color(0x66881337) else p.failureWash) else if (dark) p.brand.copy(alpha = 0.15f) else p.mintWash), contentAlignment = Alignment.Center) {
+                Icon(painterResource(icon), null, Modifier.size(16.dp), tint = if (danger) p.danger else if (dark) p.brandLight else p.brand)
             }
             Column(Modifier.weight(1f)) {
-                Text(label, fontSize = 14.sp, lineHeight = 22.sp, fontWeight = FontWeight.SemiBold, color = if (danger) (if (dark) Color(0xFFFDA4AF) else Color(0xFFBE123C)) else pfInk(), maxLines = 2, overflow = TextOverflow.Ellipsis)
-                if (!hint.isNullOrEmpty()) Text(hint, fontSize = 12.sp, lineHeight = 18.sp, color = pfMuted(), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(label, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.SemiBold, color = if (danger) p.danger else pfInk(), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                if (!hint.isNullOrEmpty()) Text(hint, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = pfMuted(), maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
-            if (badge > 0) Text("$badge", Modifier.clip(RoundedCornerShape(50)).background(p.brand).padding(horizontal = 8.dp, vertical = 2.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White)
+            if (badge > 0) Text("$badge", Modifier.clip(RoundedCornerShape(50)).background(p.brand).padding(horizontal = 8.dp, vertical = 2.dp), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = Color.White)
             // One row template: icon, title, description, then either the row's own control (a switch) or the
             // chevron that says the row opens something. A row with a switch used to be a different component
             // with no icon and no description, so it did not line up with the rows above and below it.
             if (trailing != null) trailing() else if (showChevron) Icon(
                 painterResource(
                     if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl)
-                        eg.rafeeq.app.R.drawable.lucide_chevron_left
-                    else eg.rafeeq.app.R.drawable.lucide_chevron_right
+                        eg.rafeeq.app.R.drawable.rf_chevron_left
+                    else eg.rafeeq.app.R.drawable.rf_chevron_right
                 ),
-                null, Modifier.size(18.dp), tint = pfInk().copy(alpha = 0.6f)
+                null, Modifier.size(16.dp), tint = pfInk().copy(alpha = 0.6f)
             )
         }
         if (!last) HorizontalDivider(color = pfLine())
@@ -76,16 +78,17 @@ fun PfRow(icon: Int, label: String, onClick: () -> Unit, hint: String? = null, d
 @Composable
 fun PfSegment(value: String, onChange: (String) -> Unit, options: List<Triple<String, String, Int?>>, trailing: (@Composable () -> Unit)? = null) {
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
-    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(if (dark) p.night else p.paper).padding(4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+    Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(RafeeqRadius.row)).background(if (dark) p.night else p.paper).padding(4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         options.forEach { (k, l, ic) ->
             val sel = value == k
             // The chosen segment of a segmented control may fill solidly - it is one control, not a row of
             // independent chips - but the fill comes from the selected family, never from the action colour.
-            Row(Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).background(if (sel) (if (dark) p.night2 else p.selectedOnFill) else Color.Transparent).clickable { onChange(k) }.padding(vertical = 8.dp),
-                horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-                if (ic != null) { Icon(painterResource(ic), null, Modifier.size(14.dp), tint = if (sel) (if (dark) p.mint else p.selectedText) else (if (dark) Color(0xFFC4D6D2) else Color(0xFF40565B))); Spacer(Modifier.width(6.dp)) }
-                Text(l, Modifier.weight(1f, fill = false), fontSize = 12.sp, fontWeight = if (sel) FontWeight.Bold else FontWeight.Bold, color = if (sel) (if (dark) p.mint else p.selectedText) else (if (dark) Color(0xFFC4D6D2) else Color(0xFF40565B)), maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
-            }
+            // The segment is the kit button, not a fifth local control (Muse, 22 Dec): 48 floor, radius 13,
+            // selected as a state. The track still holds the whole control and its trailing action.
+            eg.rafeeq.app.ui.kit.RfAction(
+                text = l, onClick = { onChange(k) }, modifier = Modifier.weight(1f),
+                family = eg.rafeeq.app.ui.kit.RfActionFamily.Secondary, small = true, selected = sel, iconRes = ic,
+            )
         }
         // An action that belongs to this control rides inside the track, after a hairline, and never wears the
         // selected fill: it is something to press, not a state you can be in.
@@ -96,16 +99,26 @@ fun PfSegment(value: String, onChange: (String) -> Unit, options: List<Triple<St
     }
 }
 
+/**
+ * How tall a profile sheet may get: a fraction of the screen, not a fixed 640dp (plan 4.2). The fixed number was
+ * generous on a 360dp-wide phone and a band of empty panel on a tall one, and the host capped it a second time —
+ * two owners of one height. 82% leaves the status bar and a strip of the screen visible above the sheet, which is
+ * what makes it read as a sheet rather than a new page.
+ */
+@Composable
+fun pfSheetMaxHeight(): androidx.compose.ui.unit.Dp =
+    (androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp * 0.82f).dp
+
 /** The sheet panel itself (rendered directly in screenshot tests). */
 @Composable
 fun PfSheetPanel(title: String, onClose: () -> Unit, modifier: Modifier = Modifier, scrollable: Boolean = true, content: @Composable ColumnScope.() -> Unit) {
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
     val scrollState = androidx.compose.foundation.rememberScrollState()
-    Surface(modifier.fillMaxWidth().heightIn(max = 640.dp), shape = RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp), color = pfCard()) {
+    Surface(modifier.fillMaxWidth().heightIn(max = pfSheetMaxHeight()), shape = RoundedCornerShape(topStart = RafeeqRadius.sheet, topEnd = RafeeqRadius.sheet), color = pfCard()) {
         Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp)) {
-            Box(Modifier.align(Alignment.CenterHorizontally).padding(bottom = 8.dp).size(width = 40.dp, height = 6.dp).clip(RoundedCornerShape(50)).background(if (dark) p.nightLine else Color(0xFFDFE9E6)))
+            Box(Modifier.align(Alignment.CenterHorizontally).padding(bottom = 8.dp).size(width = 40.dp, height = 6.dp).clip(RoundedCornerShape(50)).background(if (dark) p.nightLine else p.hairlineSoft))
             Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Text(title, Modifier.weight(1f).padding(end = 8.dp), fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.Bold, color = pfInk(), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(title, Modifier.weight(1f).padding(end = 8.dp), fontSize = RafeeqType.title, lineHeight = RafeeqType.lineHeight(RafeeqType.title), fontWeight = FontWeight.Bold, color = pfInk(), maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Box(
                     Modifier.size(48.dp)
                         .semantics(mergeDescendants = true) { contentDescription = HomeProfileChrome.tr("إغلاق") }
@@ -117,7 +130,7 @@ fun PfSheetPanel(title: String, onClose: () -> Unit, modifier: Modifier = Modifi
                             .background(if (dark) p.night else p.paper),
                         contentAlignment = Alignment.Center
                     ) {
-                        Icon(painterResource(eg.rafeeq.app.R.drawable.lucide_x), null, Modifier.size(17.dp), tint = p.mutedText)
+                        Icon(painterResource(eg.rafeeq.app.R.drawable.rf_x), null, Modifier.size(16.dp), tint = p.mutedText)
                     }
                 }
             }
@@ -148,7 +161,10 @@ fun PfSheetPanel(title: String, onClose: () -> Unit, modifier: Modifier = Modifi
 @Composable
 fun PfSheet(open: Boolean, title: String, onClose: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
     if (!open) return
-    androidx.compose.ui.window.Dialog(onDismissRequest = onClose, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false)) {
+    // decorFitsSystemWindows = false (Ahmed, 22 Dec: «وزرار حفظ متقطع تحت حرف الشاشة»): inside a Dialog the
+        // window insets read as zero unless the window stops fitting them itself, so statusBarsPadding() and
+        // navigationBarsPadding() below were no-ops and the panel's last row sat under the gesture area.
+        androidx.compose.ui.window.Dialog(onDismissRequest = onClose, properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         // The sheet window is edge-to-edge: without these two the panel sat against the status
         // bar at the top and its last row (the domain line) slid under the navigation bar
         // (Muse, 2026-12-19: «شيت المصادر لازق بشريط النظام والدومين متغطي»). Insets go on the
@@ -159,7 +175,8 @@ fun PfSheet(open: Boolean, title: String, onClose: () -> Unit, content: @Composa
         // sheet. The insets only move the panel; they must not shrink the
         // dismiss area, or the sheet traps the user (main, 2026-12-19).
         Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f)).clickable(onClick = onClose).statusBarsPadding().navigationBarsPadding(), contentAlignment = Alignment.BottomCenter) {
-            PfSheetPanel(title, onClose, Modifier.heightIn(max = 640.dp).clickable(enabled = false) {}, content = content)
+            // The panel owns its own maximum now; a second cap here only fought it.
+            PfSheetPanel(title, onClose, Modifier.clickable(enabled = false) {}, content = content)
         }
     }
 }

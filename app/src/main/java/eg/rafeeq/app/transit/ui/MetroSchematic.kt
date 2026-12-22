@@ -1,5 +1,7 @@
 package eg.rafeeq.app.transit.ui
 
+import eg.rafeeq.app.ui.theme.RafeeqType
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -37,6 +39,7 @@ import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.RafeeqSpacing
 import eg.rafeeq.app.ui.theme.brandText
 import eg.rafeeq.app.ui.theme.mutedText
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 /**
  * The metro as a schematic, not a map (Muse, 20 Dec): one horizontal strip per line, a dot per station, the
@@ -93,11 +96,11 @@ fun MetroSchematic(
                 // line box's middle, and it stays there however far the title wraps.
                 Row(verticalAlignment = Alignment.Top) {
                     Box(Modifier.padding(top = 3.dp).size(10.dp).clip(CircleShape).background(colour))
-                    Spacer(Modifier.width(6.dp))
+                    Spacer(Modifier.width(8.dp))
                     Text(
                         name,
-                        fontSize = 12.sp,
-                        lineHeight = 16.sp,
+                        fontSize = RafeeqType.caption,
+                        lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
                         fontWeight = FontWeight.Bold,
                         color = p.mutedText,
                         maxLines = 2,
@@ -106,7 +109,7 @@ fun MetroSchematic(
                 }
                 Box(
                     Modifier.fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(RoundedCornerShape(RafeeqRadius.control))
                         .background(p.mintWash),
                 ) {
                     // Review, 20 Dec (items 1 and 2): the bar was padded 24dp on each side and sized to the
@@ -119,7 +122,7 @@ fun MetroSchematic(
                             .padding(vertical = RafeeqSpacing.sm)
                             .padding(top = 6.dp)
                             .height(4.dp)
-                            .clip(RoundedCornerShape(2.dp))
+                            .clip(RoundedCornerShape(RafeeqRadius.small))
                             .background(colour),
                     )
                     // A metro line is wider than a 320dp frame by nature; the strip is the content, and
@@ -148,8 +151,8 @@ fun MetroSchematic(
         }
         Text(
             TransitServicesChrome.tr("النقط الكبيرة محطات تبادلية — اضغط على أي محطة لاختيارها."),
-            fontSize = 12.sp,
-            lineHeight = 16.sp,
+            fontSize = RafeeqType.caption,
+            lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
             color = p.mutedText,
         )
     }
@@ -182,8 +185,8 @@ private fun StationStop(name: String, colour: Color, interchange: Boolean, onCli
         Spacer(Modifier.height(4.dp))
         Text(
             name,
-            fontSize = 12.sp,
-            lineHeight = 15.sp,
+            fontSize = RafeeqType.caption,
+            lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
             textAlign = TextAlign.Center,
             // Muse, 20 Dec: the ring carries «interchange», one meaning in one colour — the brand green that used
             // to mark interchange names is gone. The NAME stays in the standard ink, though, because the line

@@ -1,5 +1,8 @@
 package eg.rafeeq.app.community.ui
 
+import eg.rafeeq.app.ui.theme.RafeeqType
+
+import eg.rafeeq.app.ui.kit.RfButton
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.horizontalScroll
@@ -23,33 +26,33 @@ import kotlinx.coroutines.launch
     val scope = rememberCoroutineScope()
     // No own padding: the scaffold already frames the screen (double frame otherwise).
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(CommunityChrome.tr("موضوع المشاركة"), fontSize = 12.sp)
+        Text(CommunityChrome.tr("موضوع المشاركة"), fontSize = RafeeqType.caption)
         androidx.compose.foundation.layout.FlowRow(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            rooms.forEach { r -> FilterChip(room == r.id, { room = r.id }, { Text(CommunityChrome.tr(r.label), fontSize = 12.sp, maxLines = 1, softWrap = false) }) }
+            rooms.forEach { r -> eg.rafeeq.app.ui.kit.RfChip(CommunityChrome.tr(r.label), room == r.id, { room = r.id }) }
         }
-        Text(PostDraft.privacyNote(health), fontSize = 12.sp)
+        Text(PostDraft.privacyNote(health), fontSize = RafeeqType.caption)
         androidx.compose.foundation.layout.FlowRow(
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            CommunityData.POST_TAGS.forEach { t -> FilterChip(tag == t.id, { tag = t.id }, { Text(CommunityChrome.tr(t.label), fontSize = 12.sp, maxLines = 1, softWrap = false) }) }
+            CommunityData.POST_TAGS.forEach { t -> eg.rafeeq.app.ui.kit.RfChip(CommunityChrome.tr(t.label), tag == t.id, { tag = t.id }) }
         }
         OutlinedTextField(title, { title = it }, Modifier.fillMaxWidth(), placeholder = { Text(CommunityChrome.tr("العنوان (اختياري)")) }, singleLine = true)
         OutlinedTextField(body, { body = it }, Modifier.fillMaxWidth(), placeholder = { Text(CommunityChrome.tr("اكتب البوست هنا...")) }, minLines = 3)
-        if (!isPro) Text(CommunityChrome.tr("تقدر تعدّل البوست أول 15 دقيقة بعد النشر."), fontSize = 12.sp)
-        if (isAdmin) Row { Checkbox(official, { official = it }); Text(CommunityChrome.tr("النشر كحساب «رفيق» الرسمي الموثّق"), fontSize = 12.sp) }
-        Button(onClick = {
+        if (!isPro) Text(CommunityChrome.tr("تقدر تعدّل البوست أول 15 دقيقة بعد النشر."), fontSize = RafeeqType.caption)
+        if (isAdmin) Row { eg.rafeeq.app.ui.kit.RfCheckbox(official, { official = it }); Text(CommunityChrome.tr("النشر كحساب «رفيق» الرسمي الموثّق"), fontSize = RafeeqType.caption) }
+        RfButton(text = CommunityChrome.tr(if (busy) "جاري النشر..." else "نشر المشاركة"), onClick = {
             val err = PostDraft.error(title, body)
-            if (err != null) { onMessage(err); return@Button }
+            if (err != null) { onMessage(err); return@RfButton }
             busy = true; onMessage("")
             scope.launch {
                 val r = repo.createPost(room, tag, title.trim(), body.trim(), isAdmin && official)
                 busy = false
                 if (r == null) onDone() else onMessage(r)
             }
-        }, enabled = !busy && PostDraft.bodyReady(body), modifier = Modifier.fillMaxWidth()) { Text(CommunityChrome.tr(if (busy) "جاري النشر..." else "نشر المشاركة")) }
+        }, enabled = !busy && PostDraft.bodyReady(body), modifier = Modifier.fillMaxWidth())
     }
 }

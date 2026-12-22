@@ -28,8 +28,10 @@ import eg.rafeeq.app.ui.theme.brandText
 import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
-/* Edit-profile sheet (App.jsx 610-642), Play build. Studio assets, backgrounds and custom avatars are NOT ported (studioAssets/customAvatars empty here). */
+/* Edit-profile sheet (App.jsx 610-642), Play build. Studio assets, backgrounds and custom avatars ARE ported
+   (ProfileCatalog / ProfileAssets.kt, read through LocalProfileCatalog); this line used to say they were not. */
 
 object EditProfileLogic {
     /** communityProfile.js normalizeUsername. */
@@ -51,7 +53,7 @@ data class ProfileDraft(val displayName: String, val username: String, val avata
  *  48dp square so the tap target clears the grid's minimum even though the avatar inside is 36dp. */
 @Composable private fun pickTile(selected: Boolean, locked: Boolean = false, onClick: () -> Unit, content: @Composable () -> Unit) {
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
-    Box(Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp).clip(RoundedCornerShape(12.dp)).let { if (selected) it.background(if (dark) p.brand.copy(alpha = 0.15f) else p.mintWash).border(2.dp, p.brand, RoundedCornerShape(12.dp)) else it }
+    Box(Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp).clip(RoundedCornerShape(RafeeqRadius.control)).let { if (selected) it.background(if (dark) p.brand.copy(alpha = 0.15f) else p.mintWash).border(2.dp, p.brand, RoundedCornerShape(RafeeqRadius.control)) else it }
         .clickable(onClick = onClick).padding(4.dp).let { if (locked) it.alpha(0.4f) else it }, contentAlignment = Alignment.Center) { content() }
 }
 
@@ -59,23 +61,30 @@ data class ProfileDraft(val displayName: String, val username: String, val avata
     Text(text + if (pro) " ★" else "", fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = pfMuted(), maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 64.dp), textAlign = androidx.compose.ui.text.style.TextAlign.Center)
 }
 
-@Composable private fun fieldLabel(t: String) = Text(t, Modifier.padding(bottom = 4.dp), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = pfMuted())
+@Composable private fun fieldLabel(t: String) = Text(t, Modifier.padding(bottom = 4.dp), fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = pfMuted())
 
 @Composable private fun chip(text: String, sel: Boolean, locked: Boolean = false, color: Color? = null, onClick: () -> Unit) {
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
-    Box(Modifier.clip(RoundedCornerShape(12.dp)).background(if (sel) p.brand else if (dark) p.night else p.paper).heightIn(min = 48.dp).clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 6.dp).let { if (locked) it.alpha(0.4f) else it }) {
-        Text(text, fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (sel) Color.White else color ?: if (dark) Color(0xFFC4D6D2) else Color(0xFF40565B), maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+    Box(Modifier.clip(RoundedCornerShape(RafeeqRadius.control)).background(if (sel) p.brand else if (dark) p.night else p.paper).heightIn(min = 48.dp).clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 6.dp).let { if (locked) it.alpha(0.4f) else it }) {
+        Text(text, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = if (sel) Color.White else color ?: if (dark) p.subtle else p.muted, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
     }
 }
 
 @Composable private fun input(value: String, onChange: (String) -> Unit, ltr: Boolean = false, placeholder: String = "") {
     val dark = LocalIsDark.current
-    Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(eg.rafeeq.app.ui.theme.rafeeqCard()).border(1.dp, pfLine(), RoundedCornerShape(12.dp)).padding(horizontal = 12.dp, vertical = 10.dp)) {
-        if (value.isEmpty() && placeholder.isNotEmpty()) Text(placeholder, fontSize = 14.sp, color = pfMuted(), style = TextStyle(textDirection = TextDirection.Ltr))
+    Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(RafeeqRadius.control)).background(eg.rafeeq.app.ui.theme.rafeeqCard()).border(1.dp, pfLine(), RoundedCornerShape(RafeeqRadius.control)).padding(horizontal = 12.dp, vertical = 10.dp)) {
+        if (value.isEmpty() && placeholder.isNotEmpty()) Text(placeholder, fontSize = RafeeqType.body, color = pfMuted(), style = TextStyle(textDirection = TextDirection.Ltr))
         BasicTextField(value, onChange, Modifier.fillMaxWidth(), singleLine = true, cursorBrush = SolidColor(LocalRafeeq.current.brand),
-            textStyle = TextStyle(fontSize = 14.sp, color = pfInk(), textDirection = if (ltr) TextDirection.Ltr else TextDirection.Content))
+            textStyle = TextStyle(fontSize = RafeeqType.body, color = pfInk(), textDirection = if (ltr) TextDirection.Ltr else TextDirection.Content))
     }
 }
+
+/**
+ * Avatars that are objects, not faces (Muse, 22 Dec): a boat, a lantern, a palm, a crown and a helmet read as
+ * Material icons beside the drawn faces, so the picker hides them. Nothing is deleted from the data — someone who
+ * already chose one keeps it, and it still shows as the selected tile.
+ */
+private val NON_FACE_AVATARS = setOf("av_25", "av_26", "av_27", "av_28", "av_30")
 
 @Composable
 @OptIn(ExperimentalLayoutApi::class)
@@ -122,14 +131,14 @@ fun EditProfileBody(
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
             AvatarView(prevAv.ifEmpty { shownAv }, prevFrame.ifEmpty { shownFrame }, isPro = isPro || previewing, size = "md")
             if (previewing) Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(HomeProfileChrome.tr("معاينة بس. متاحة للمشتركين."), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (dark) p.brass else Color(0xFF8A6A2B))
-                Text(HomeProfileChrome.tr("إلغاء المعاينة"), Modifier.heightIn(min = 48.dp).clickable { prevAv = ""; prevFrame = "" }.padding(horizontal = 8.dp, vertical = 12.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (dark) p.brass else Color(0xFF8A6A2B), textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline)
+                Text(HomeProfileChrome.tr("معاينة بس. متاحة للمشتركين."), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = if (dark) p.brass else Color(0xFF8A6A2B))
+                Text(HomeProfileChrome.tr("إلغاء المعاينة"), Modifier.heightIn(min = 48.dp).clickable { prevAv = ""; prevFrame = "" }.padding(horizontal = 8.dp, vertical = 12.dp), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = if (dark) p.brass else Color(0xFF8A6A2B), textDecoration = androidx.compose.ui.text.style.TextDecoration.Underline)
             }
         }
         Column { fieldLabel(HomeProfileChrome.tr("الاسم الظاهر للناس")); input(name, { name = it }) }
         Column {
             fieldLabel(HomeProfileChrome.tr("اسم المستخدم")); input(user, { user = EditProfileLogic.normalizeUsername(it) }, ltr = true, placeholder = "username")
-            Text(HomeProfileChrome.tr("الاسم المخصص من الإدارة هيفضل محفوظ طالما ما غيّرتوش. اختيار اسم جديد يخضع للحدود العادية."), Modifier.padding(top = 4.dp), fontSize = 12.sp, color = pfMuted())
+            Text(HomeProfileChrome.tr("الاسم المخصص من الإدارة هيفضل محفوظ طالما ما غيّرتوش. اختيار اسم جديد يخضع للحدود العادية."), Modifier.padding(top = 4.dp), fontSize = RafeeqType.caption, color = pfMuted())
         }
         Column { fieldLabel(HomeProfileChrome.tr("النوع")); FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { CommunityData.GENDERS.forEach { g -> chip(g.label, gen == g.id) { gen = g.id } } } }
         Column {
@@ -137,13 +146,13 @@ fun EditProfileBody(
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp), maxItemsInEachRow = 5) {
                 // The web's order (App.jsx:1068): the free avatars, then the dashboard's custom avatars, then the
                 // pro and vip ones. A custom avatar is the published image this member may carry, plus their own.
-                CommunityData.AVATARS.filter { !it.proOnly && !it.vipOnly }.forEach { a ->
+                CommunityData.AVATARS.filter { !it.proOnly && !it.vipOnly }.filter { it.id == av || it.id !in NON_FACE_AVATARS }.forEach { a ->
                     pickTile(selected = av == a.id, onClick = { prevAv = ""; av = a.id }) { AvatarView(a.id, frame, isPro = a.proOnly, size = "sm") }
                 }
                 catalog.customAvatarsFor(av).forEach { ca ->
                     pickTile(selected = av == ca.url, onClick = { prevAv = ""; av = ca.url }) { AvatarView(ca.url, frame, size = "sm") }
                 }
-                CommunityData.AVATARS.filter { it.proOnly || it.vipOnly }
+                CommunityData.AVATARS.filter { it.proOnly || it.vipOnly }.filter { it.id == av || it.id !in NON_FACE_AVATARS }
                     .filter { !it.vipOnly || it.id == av || it.id in ownedAvatars }
                     .forEach { a ->
                         val lk = !EditProfileLogic.allowed(a.proOnly, a.vipOnly, a.id in ownedAvatars, isPro)
@@ -199,11 +208,11 @@ fun EditProfileBody(
                 chip(HomeProfileChrome.tr("الافتراضية"), background.isEmpty()) { background = "" }
                 studioBackgrounds.forEach { a ->
                     val lk = a.proOnly && !isPro
-                    Box(Modifier.clip(RoundedCornerShape(12.dp)).let { if (background == a.id) it.border(2.dp, p.brand, RoundedCornerShape(12.dp)) else it }
+                    Box(Modifier.clip(RoundedCornerShape(RafeeqRadius.control)).let { if (background == a.id) it.border(2.dp, p.brand, RoundedCornerShape(RafeeqRadius.control)) else it }
                         .clickable { if (lk) onOpenPro() else background = a.id }.padding(4.dp).let { if (lk) it.alpha(0.4f) else it }) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             val img = catalog.image(a.id, "background")
-                            Box(Modifier.width(96.dp).height(32.dp).clip(RoundedCornerShape(8.dp)).background(p.paper)) {
+                            Box(Modifier.width(96.dp).height(32.dp).clip(RoundedCornerShape(RafeeqRadius.small)).background(p.paper)) {
                                 if (img != null) androidx.compose.foundation.Image(img, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = androidx.compose.ui.layout.ContentScale.Crop)
                             }
                             studioName(a.name, a.proOnly)
@@ -218,10 +227,10 @@ fun EditProfileBody(
                 PRO_NAME_COLORS.forEach { nc -> chip(HomeProfileChrome.tr(nc.label), color == nc.hex, color = if (nc.hex.isEmpty()) null else Color(android.graphics.Color.parseColor(nc.hex))) { color = nc.hex } }
             }
         }
-        if (localMsg.isNotEmpty()) Text(localMsg, fontSize = 12.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, color = p.danger)
-        if (message.isNotEmpty()) Text(message, fontSize = 12.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, color = p.brandText)
-        Box(Modifier.fillMaxWidth().heightIn(min = 50.dp).clip(RoundedCornerShape(12.dp)).background(p.brand).let { if (busy) it.alpha(0.6f) else it.clickable { if (name.isBlank()) localMsg = HomeProfileChrome.tr("اكتب الاسم الظاهر الأول.") else { localMsg = ""; onSave(ProfileDraft(name.trim(), user, shownAv, shownFrame, gen, if (isPro) color else "", shownBackground)) } } }.padding(vertical = 12.dp), contentAlignment = Alignment.Center) {
-            Text(if (busy) HomeProfileChrome.tr("جاري الحفظ...") else HomeProfileChrome.tr("حفظ"), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = Color.White)
+        if (localMsg.isNotEmpty()) Text(localMsg, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = p.danger)
+        if (message.isNotEmpty()) Text(message, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = p.brandText)
+        Box(Modifier.fillMaxWidth().heightIn(min = 50.dp).clip(RoundedCornerShape(RafeeqRadius.control)).background(p.brand).let { if (busy) it.alpha(0.6f) else it.clickable { if (name.isBlank()) localMsg = HomeProfileChrome.tr("اكتب الاسم الظاهر الأول.") else { localMsg = ""; onSave(ProfileDraft(name.trim(), user, shownAv, shownFrame, gen, if (isPro) color else "", shownBackground)) } } }.padding(vertical = 12.dp), contentAlignment = Alignment.Center) {
+            Text(if (busy) HomeProfileChrome.tr("جاري الحفظ...") else HomeProfileChrome.tr("حفظ"), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = Color.White)
         }
     }
 }

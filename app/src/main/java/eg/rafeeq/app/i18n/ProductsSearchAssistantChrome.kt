@@ -15,6 +15,44 @@ package eg.rafeeq.app.i18n
  */
 object ProductsSearchAssistantChrome {
     val en: Map<String, String> = mapOf(
+        "المحادثات على الجهاز اتمسحت. اللي محفوظ على السيرفر لسه — جرّب تاني لما النت يرجع." to "Conversations on this device were cleared. Server copies are still saved — try again when you're back online.",
+        "مفيش حكم: الكود صح، بس مش عندنا عنه بيانات. مش معناها إنه سليم." to "No verdict: the code is valid, but we hold no data on it. That does not mean it is safe.",
+        "افتح المصدر" to "Open the source",
+        "بدايل من سجل المراجعة — مش تقييم حالي" to "Alternatives from the review record — not a current rating",
+        // 21 Dec 2026 — شاشة نتيجة المسح (٢٨ مفتاح، من شات جي بي تي).
+        "نتيجة المسح" to "Scan result",
+        "مقاطَع" to "Boycotted",
+        "مش مقاطَع" to "Not boycotted",
+        "مش في الكتالوج" to "Not in the catalogue",
+        "كود غلط" to "Wrong code",
+        "كود مش مقروء" to "Unreadable code",
+        "المنتج ده مش في كتالوج رفيق" to "This product is not in Rafeeq's catalogue",
+        "مفيش حكم في الحالتين: الكود صح، بس مش عندنا عنه بيانات. مش معناها إنه سليم." to "No verdict either way: the code is valid, we just hold no data on it. That does not mean it is clear.",
+        "الباركود {code}" to "Barcode {code}",
+        "على إيه الحكم" to "What the verdict rests on",
+        "مصدر غير مسجّل" to "Source not recorded",
+        "تاريخ القراءة" to "Date read",
+        "تاريخ غير مسجّل" to "Date not recorded",
+        "أساس الحكم" to "Basis of the verdict",
+        "صفحة منشورة" to "A published page",
+        "قرار مسجّل، من غير صفحة منشورة" to "A recorded decision, with no published page",
+        "مفيش أساس مسجّل" to "No recorded basis",
+        "الحكم قايم على إن العلامة مش موجودة في القائمة المنشورة، مش على نص بيقولها." to "The verdict rests on the brand being absent from the published list, not on text that states it.",
+        "القرار ده مسجّل عندنا، ومفيش صفحة منشورة تقف وراه." to "This decision is recorded here, with no published page behind it.",
+        "الحكم ده من غير مصدر ولا تاريخ مسجّل — خده كإشارة، مش كدليل." to "This verdict has no recorded source or date — treat it as a signal, not proof.",
+        "مفيش تاريخ مسجّل لآخر قراءة، فمش عارفين الحكم ده لسه صح ولا لأ." to "No date is recorded for the last read, so we cannot say the verdict still holds.",
+        "ليه" to "Why",
+        "الحملة" to "Campaign",
+        "بدايل" to "Alternatives",
+        "افتح المنتج" to "Open the product",
+        "الحكم على المنتج من بيانات رفيق المؤرخة، مش رأي." to "The verdict comes from Rafeeq's dated data, not from opinion.",
+        // 21 Dec 2026 — the QR path: a decoded payload that is not a product barcode.
+        "المسح طلع مش باركود منتج" to "This scan is not a product barcode",
+        "افتح اللينك" to "Open the link",
+        "انسخ" to "Copy",
+        "اتنسخ" to "Copied",
+        "امسح تاني" to "Scan again",
+        "وجّه الكاميرا على الباركود أو الـQR وهيلقطه لوحده." to "Point the camera at the barcode or the QR and it will be read on its own.",
         " (ومعاه مشروعيه الشقيقين: " to " (and its sister projects: ",
         " · {seconds} ث" to " · {seconds} s",
         " الإرشاد ده من دليل رفيق المحفوظ." to " This guidance is from Rafeeq’s saved guide.",
@@ -191,6 +229,8 @@ object ProductsSearchAssistantChrome {
         "دليل الخدمات الحكومية" to "Government services directory",
         "دليل المدارس" to "Schools directory",
         "دليل المنتجات" to "Products directory",
+        "دليل المنتجات والبدائل" to "Products and alternatives guide",
+        "دوّر باسم المنتج أو العلامة التجارية" to "Search by product or brand name",
         // 18 Dec 2026: the two search subtitles that were the only display text missing from this dictionary. The
         // fifth argument of a SearchItem is its keyword line, which stays Arabic because it matches Arabic queries.
         "بوصلة القبلة والكعبة" to "Qibla compass and the Kaaba",
@@ -391,6 +431,13 @@ object ProductsSearchAssistantChrome {
         "التغطية جزئية، والتصنيف غير المؤكد مش حكم بالمقاطعة أو عدمها." to "Coverage is partial, and an unconfirmed classification is not a ruling for or against a boycott.",
         "القارئ" to "Reciter",
         "معندناش براند متحقق للمنتج ده، فمقدرناش نقيّمه." to "We have no verified brand for this product, so we could not assess it.",
+        // 21 Dec 2026: the states added in this pass, so the English build says them in English too.
+        "الكاميرا ما اشتغلتش على الجهاز ده." to "The camera didn't work on this device.",
+        "اكتب الباركود يدويًا" to "Type the barcode by hand",
+        "الدليل مش متاح دلوقتي." to "The guide isn't available right now.",
+        "جرّب تاني بعد شوية." to "Try again in a moment.",
+        "ملقيناش حاجة اسمها «{q}»." to "We found nothing called «{q}».",
+        "جرّب كلمة أقصر أو جزء من الاسم." to "Try a shorter word or part of the name.",
     )
 
     /** Arabic source in, display text out: English only when the chosen language is English. */

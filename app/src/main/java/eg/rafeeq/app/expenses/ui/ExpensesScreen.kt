@@ -43,42 +43,28 @@ import eg.rafeeq.app.ui.theme.mutedText
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.worship.WorshipDateFormat
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 private const val SHOW_STEP = 25
 private val DAYS = (1..28).toList()
 
 /** The legacy category icons are lucide components; the foundation ships them as drawables. */
 private val CAT_ICONS = mapOf(
-    "Utensils" to R.drawable.lucide_utensils,
-    "Bus" to R.drawable.lucide_bus,
-    "ShoppingBag" to R.drawable.lucide_shopping_bag,
-    "Home" to R.drawable.lucide_house,
-    "Pill" to R.drawable.lucide_pill,
-    "Baby" to R.drawable.lucide_baby,
-    "PartyPopper" to R.drawable.lucide_party_popper,
-    "Package" to R.drawable.lucide_package
+    "Utensils" to R.drawable.rf_expenses_utensils,
+    "Bus" to R.drawable.rf_transport_bus,
+    "ShoppingBag" to R.drawable.rf_services_shopping_bag,
+    "Home" to R.drawable.rf_expenses_house,
+    "Pill" to R.drawable.rf_expenses_pill,
+    "Baby" to R.drawable.rf_expenses_baby,
+    "PartyPopper" to R.drawable.rf_expenses_party_popper,
+    "Package" to R.drawable.rf_services_package
 )
 
 /** The legacy category control is a three-column grid of pill buttons (Expenses.jsx:193), not a scroll row. */
 @Composable
-private fun CatChip(label: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    val p = LocalRafeeq.current
-    val dark = LocalIsDark.current
-    val background = if (selected) onAccent() else if (dark) p.night2 else p.paper
-    val foreground = if (selected) (if (dark) p.night else p.paper) else onInk()
-    Box(
-        modifier
-            .heightIn(min = 48.dp)
-            .clip(RoundedCornerShape(20.dp))
-            .background(background)
-            .border(1.dp, if (dark) p.nightLine else p.line, RoundedCornerShape(20.dp))
-            .clickable(onClick = onClick)
-            .padding(horizontal = 6.dp, vertical = 10.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(label, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = foreground, textAlign = TextAlign.Center)
-    }
-}
+private fun CatChip(label: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) =
+    // Radius 13 and the 48 floor come from the kit; the 20dp pill was this screen's own (Muse, 22 Dec).
+    eg.rafeeq.app.ui.kit.RfAction(label, onClick, modifier, family = eg.rafeeq.app.ui.kit.RfActionFamily.Secondary, small = true, chip = true, selected = selected)
 
 /** Built-in label, or the stored label when the id is a custom category. */
 private fun catLabel(id: String, custom: List<CustomCategories.Item>): String =
@@ -86,7 +72,7 @@ private fun catLabel(id: String, custom: List<CustomCategories.Item>): String =
 
 @Composable
 private fun CatIcon(id: String, size: Int = 16) {
-    val res = CAT_ICONS[ExpensesLog.catOf(id).icon] ?: R.drawable.lucide_package
+    val res = CAT_ICONS[ExpensesLog.catOf(id).icon] ?: R.drawable.rf_services_package
     Icon(painterResource(res), contentDescription = null, modifier = Modifier.size(size.dp))
 }
 
@@ -216,8 +202,8 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
         RfCard {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                 MutedText(ExpensesChrome.tr("صرفت الشهر ده"))
-                Row(Modifier.clickable { settings = !settings }, verticalAlignment = Alignment.CenterVertically) {
-                    Icon(painterResource(R.drawable.lucide_settings_2), contentDescription = ExpensesChrome.tr("إعدادات بداية الشهر"), modifier = Modifier.size(18.dp))
+                Row(Modifier.heightIn(min = eg.rafeeq.app.ui.fusion.FusionTokens.minTarget).clickable { settings = !settings }, verticalAlignment = Alignment.CenterVertically) {
+                    Icon(painterResource(R.drawable.rf_account_settings_2), contentDescription = ExpensesChrome.tr("إعدادات بداية الشهر"), modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(4.dp))
                     MutedText(ExpensesChrome.tr("إعدادات بداية الشهر"))
                 }
@@ -235,10 +221,19 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
                     fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body),
                     fontWeight = FontWeight.Bold, color = onInk(),
                 )
+                // The card now carries the action it is talking about (Ahmed, 22 Dec): it said «لسه مفيش مصروفات»
+                // while the form that fixes that sat further down the page, so the sentence pointed at nothing.
+                // Same action, reached from where the eye already is: focus the amount field, which brings it into
+                // view inside the page's scroll. The corrupt-log case keeps its own sentence and gets no button —
+                // there is nothing to add there until the file is readable.
+                if (!rowsUnreadable) {
+                    Spacer(Modifier.height(8.dp))
+                    RfButton(ExpensesChrome.tr("سجّل المصروف"), onClick = { amountFocus.requestFocus() })
+                }
             } else {
             Row(verticalAlignment = Alignment.Bottom) {
                 Text(ExpensesLog.fmtMoney(sum.spent), fontSize = RafeeqType.display, fontWeight = FontWeight.Bold, color = onAccent())
-                Spacer(Modifier.width(6.dp))
+                Spacer(Modifier.width(8.dp))
                 MutedText(ExpensesChrome.tr("ج.م"))
             }
             if (period != null) MutedText(ExpensesChrome.tr("من {start} لحد {end}", mapOf("start" to ExpensesLog.fmtDay(period.start), "end" to ExpensesLog.fmtDay(lastDay))))
@@ -263,12 +258,12 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
                     else ExpensesChrome.tr("الميزانية {limit} · عدّيتها بـ{over} ج.م", mapOf("limit" to "\u2066${ExpensesLog.fmtMoney(budgetLimit)}\u2069", "over" to "\u2066${ExpensesLog.fmtMoney(-remaining)}\u2069"))
                 )
                 Spacer(Modifier.height(4.dp))
-                Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)).background(if (dark) p.night else p.mintWash)) {
+                Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(RafeeqRadius.bar)).background(if (dark) p.night else p.mintWash)) {
                     Box(Modifier.fillMaxHeight().fillMaxWidth(pct / 100f).background(if (pct >= 90) p.danger else p.brand))
                 }
             }
             if (daily.any { it.total > 0 }) {
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(12.dp))
                 MutedText(ExpensesChrome.tr("آخر 7 أيام"))
                 Spacer(Modifier.height(4.dp))
                 // A real axis (main, 19 Dec): the scale is printed once at the top of the plot, the bars stand on a
@@ -290,7 +285,7 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
                         val h = if (maxDaily <= 0) 1 else Math.round(plotDp * (day.total / maxDaily)).toInt().coerceAtLeast(if (day.total > 0) 2 else 1)
                         Box(
                             Modifier.weight(1f).height(h.dp)
-                                .clip(RoundedCornerShape(4.dp))
+                                .clip(RoundedCornerShape(RafeeqRadius.small))
                                 // A light column at 1.5:1 on white is not a column (review, 19 Dec): the light theme
                                 // draws them at 45% brand with a brand hairline, so every bar has an edge.
                                 .background(if (day.date == todayKey) p.brand else if (dark) p.nightLine else p.brand.copy(alpha = 0.45f))
@@ -298,7 +293,7 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
                                     if (dark) Modifier else Modifier.border(
                                         1.dp,
                                         if (day.date == todayKey) p.brand else p.brand.copy(alpha = 0.6f),
-                                        RoundedCornerShape(4.dp),
+                                        RoundedCornerShape(RafeeqRadius.small),
                                     )
                                 )
                         )
@@ -332,7 +327,7 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
             }
         }
 
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(12.dp))
 
         RfCard {
             if (editingId.isNotEmpty()) MutedText(ExpensesChrome.tr("بتعدّل مصروف مسجّل"))
@@ -370,7 +365,7 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
                     }
                     repeat(3 - catRow.size) { Spacer(Modifier.weight(1f)) }
                 }
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(8.dp))
             }
             if (customCats.isNotEmpty()) {
                 for (catRow in customCats.chunked(3)) {
@@ -380,7 +375,7 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
                         }
                         repeat(3 - catRow.size) { Spacer(Modifier.weight(1f)) }
                     }
-                    Spacer(Modifier.height(6.dp))
+                    Spacer(Modifier.height(8.dp))
                 }
             }
             MutedText(ExpensesChrome.tr("إضافة تصنيف مخصص"))
@@ -411,7 +406,7 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
                     }
                 })
             }
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(8.dp))
             Spacer(Modifier.height(8.dp))
             OutlinedTextField(
                 value = note,
@@ -421,7 +416,7 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
                 placeholder = { Text(ExpensesChrome.tr("ملحوظة (اختياري)"), fontSize = RafeeqType.body) }
             )
             if (error.isNotEmpty()) {
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(8.dp))
                 Text(error, fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = p.danger)
             }
             Spacer(Modifier.height(8.dp))
@@ -433,7 +428,7 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
             }
             RfButton(label, onClick = { submit() })
             if (editingId.isNotEmpty()) {
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(8.dp))
                 RfButton(ExpensesChrome.tr("إلغاء التعديل"), onClick = { cancelEdit() })
             }
         }
@@ -441,7 +436,7 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
         // The log comes straight after the chart, before the category breakdown (main, 19 Dec): the number, the
         // week, then what was actually spent — the three things a person opens this screen for, above the fold.
         if (!startAdd) {
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(12.dp))
         RfCard {
             SectionTitle(ExpensesChrome.tr("آخر المصروفات"))
             val visible = sum.rows.take(shown)
@@ -466,7 +461,7 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         CatIcon(r.category, 17)
-                        Spacer(Modifier.width(6.dp))
+                        Spacer(Modifier.width(8.dp))
                         Column(Modifier.weight(1f)) {
                             Text(r.note.ifBlank { catLabel(r.category, customCats) }, fontSize = RafeeqType.body, fontWeight = FontWeight.SemiBold, color = onInk())
                             if (r.note.isNotBlank()) MutedText(catLabel(r.category, customCats))
@@ -475,7 +470,7 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
                         Spacer(Modifier.width(2.dp))
                         Box(Modifier.size(48.dp).clickable { startEdit(r) }.semantics(mergeDescendants = true) { contentDescription = ExpensesChrome.tr("عدّل المصروف") }, contentAlignment = Alignment.Center) {
                             Icon(
-                                painterResource(R.drawable.lucide_pencil),
+                                painterResource(R.drawable.rf_pencil),
                                 contentDescription = null,
                                 modifier = Modifier.size(16.dp)
                             )
@@ -489,7 +484,7 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
                         ) {
                             // Legacy swaps the aria-label to "اضغط تاني للحذف" and shows no extra text.
                             Icon(
-                                painterResource(R.drawable.lucide_trash_2),
+                                painterResource(R.drawable.rf_trash_2),
                                 contentDescription = null,
                                 modifier = Modifier.size(16.dp),
                                 tint = if (asking) p.dangerSoft else onInk()
@@ -502,7 +497,7 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
         }
         }
         if (!startAdd && sum.cats.isNotEmpty()) {
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(12.dp))
             RfCard {
                 SectionTitle(ExpensesChrome.tr("راحت فين؟"))
                 for (c in sum.cats) {
@@ -516,7 +511,7 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
                         Text(ExpensesChrome.tr("{amount} ج.م", mapOf("amount" to "\u2066${ExpensesLog.fmtMoney(c.total)}\u2069")), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = onInk())
                     }
                     Spacer(Modifier.height(4.dp))
-                    Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp)).background(if (dark) p.night else p.mintWash)) {
+                    Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(RafeeqRadius.bar)).background(if (dark) p.night else p.mintWash)) {
                         val frac = maxOf(4, Math.round(c.total / maxCat * 100)).coerceIn(0, 100) / 100f
                         Box(Modifier.fillMaxHeight().fillMaxWidth(frac).background(p.brand))
                     }
@@ -527,12 +522,12 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
 
 
         if (!startAdd) {
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(12.dp))
         ExpensesExportCard(services = services, rows = rows, period = period, todayKey = todayKey)
         }
 
         if (!startAdd) {
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(12.dp))
         BudgetPanel(
             services = services,
             entries = rows,
@@ -541,7 +536,7 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
         )
         }
 
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(12.dp))
         // Explicit bottom padding inside the scroll: the save button (and the
         // last card) can scroll fully clear of the tab bar instead of ending
         // cut underneath it.

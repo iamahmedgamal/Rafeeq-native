@@ -27,7 +27,7 @@ class HomeGate320Test {
         RafeeqTheme(theme = "classic", forceDark = dark) {
             HomeScreen(
                 homeCards(true), prayer = prayer, prayerPlace = "القاهرة", healthFeatures = true,
-                unreadSupport = 2, expensesThisMonth = "1,240.50 ج.م",
+                unreadSupport = 2, expensesToday = "1,240.50 ج.م",
                 now = now, startScrollPx = scrollTo
             )
         }

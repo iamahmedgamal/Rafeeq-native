@@ -51,6 +51,20 @@ object BarcodeLogic {
      * GS1 Mod-10 check digit. Weights alternate 3/1 from the digit left of
      * the check digit, so one rule covers 8/12/13/14 lengths.
      */
+    /**
+     * A decoded payload → the product code it carries, or null when it is not one.
+     *
+     * This is the whole rule that separates a product barcode from everything else a camera can read (main,
+     * 21 Dec 2026). It used to be applied as a filter on every scan, which silently threw away every QR payload:
+     * a link or a line of text is not digits, so it never survived [clean], and the screen showed nothing. Now a
+     * GTIN takes the product path and anything else is returned as its own text for the screen to show.
+     */
+    fun gtinOrNull(raw: String?): String? {
+        // A QR URL or arbitrary text may contain a valid GTIN as a substring. It is still text.
+        if (raw.isNullOrBlank() || raw.any { it !in '0'..'9' && it !in '٠'..'٩' && it !in '۰'..'۹' && !it.isWhitespace() && it != '-' }) return null
+        return clean(raw).takeIf { mod10Valid(it) }
+    }
+
     fun mod10Valid(code: String): Boolean {
         if (!hasUsableLength(code) || !code.all(Char::isDigit)) return false
         var sum = 0

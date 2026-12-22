@@ -1,5 +1,6 @@
 package eg.rafeeq.app.profile
 
+import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.i18n.HomeProfileChrome
 
 import androidx.compose.foundation.clickable
@@ -29,13 +30,15 @@ fun ProfileHost(
     user: ProfileUser?, themeMode: String, onThemeMode: (String) -> Unit, hapticLevel: String, onHaptic: (String) -> Unit,
     appTheme: String, onAppTheme: (String) -> Unit, isPro: Boolean = false, grantedThemes: Set<String> = emptySet(),
     prayersOn: Int, silentAdhan: Boolean, versionName: String, buildNo: String,
-    actions: ProfileActions = NoProfileActions, message: String = "", onDeleteConfirmed: (Boolean) -> Unit = {}, startSheet: String? = null,
+    actions: ProfileActions = NoProfileActions, message: String = "", onDeleteConfirmed: () -> Unit = {}, startSheet: String? = null,
     /** Whether a Drive backup exists, which is the only case where the confirm asks about the folder. */
     hasDriveBackup: Boolean = false,
     notifPrefs: NotifPrefs? = null, notifPolicy: AdvicePolicy? = null, remoteAudio: org.json.JSONObject? = null,
     onNotifChange: (NotifPrefs) -> Unit = {}, notifActions: NotifActions = NoNotifActions,
     notifMessage: String = "", notifPreviewPlaying: Boolean = false, notifTestBusy: Boolean = false,
     editInitial: ProfileDraft? = null, editBusy: Boolean = false, editMessage: String = "", onSaveProfile: (ProfileDraft) -> Unit = {},
+    /** What this person already owns, so an earned avatar or frame is not drawn as locked (21 Dec, Muse). */
+    ownedAvatars: Set<String> = emptySet(), ownedFrames: Set<String> = emptySet(),
     onSubscribe: () -> Unit = {},
     unreadSupport: Int = 0, onOpenSupport: (() -> Unit)? = null, onOpenPermissions: () -> Unit = {}, onOpenFamily: () -> Unit = {}, accountTools: (@Composable () -> Unit)? = null,
     signInBusy: Boolean = false, signInError: String = "", rewardsLive: Boolean = false,
@@ -81,7 +84,7 @@ fun ProfileHost(
             adhanChoice = adhanChoice, onAdhanChange = onAdhanChange, adhanPreviewId = adhanPreviewId, rawExists = rawExists,
             adhanStatus = adhanStatus)
     }
-    if (editInitial != null) PfSheet(sheet == "edit", HomeProfileChrome.tr("تعديل البروفايل"), { sheet = null }) { EditProfileBody(editInitial, isPro, editBusy, editMessage, onSave = onSaveProfile, onOpenPro = onSubscribe) }
+    if (editInitial != null) PfSheet(sheet == "edit", HomeProfileChrome.tr("تعديل البروفايل"), { sheet = null }) { EditProfileBody(editInitial, isPro, editBusy, editMessage, ownedAvatars = ownedAvatars, ownedFrames = ownedFrames, onSave = onSaveProfile, onOpenPro = onSubscribe) }
     PfSheet(sheet == "themes", HomeProfileChrome.tr("ثيمات الألوان"), { sheet = null }) {
         ThemesSheetBody(
             appTheme, isPro, grantedThemes, themeMsg,
@@ -107,23 +110,23 @@ fun ProfileHost(
         RfCard {
             SectionTitle(HomeProfileChrome.tr("طلب حذف الحساب"))
             MutedText(HomeProfileChrome.tr("حسابك وبياناتك على الجهاز زي ما هما لحد يوم التنفيذ."))
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(8.dp))
             // One sentence, owned by the tested object (main, 20 Dec): the same outcome used to be written twice,
             // here and in AccountDeletionRequest.outcomeTextAr, so the two could drift apart.
             MutedText(AccountDeletionRequest.outcomeTextAr(deleteOutcome.requestSent))
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(8.dp))
             MutedText(HomeProfileChrome.tr("المستندات اللي في الخزنة على الجهاز ما اتمسحتش، هي مش مربوطة بالحساب."))
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(8.dp))
             // A paid subscription is Google's, not the account's: deleting the account does not end it, and a
             // person who thinks it does keeps paying for something they can no longer use.
             MutedText(HomeProfileChrome.tr("لو عندك اشتراك مدفوع في رفيق من Google Play، حذف الحساب مش بيلغيه. الغيه من Play Store ← الاشتراكات."))
-            Spacer(Modifier.height(10.dp))
+            Spacer(Modifier.height(12.dp))
             if (onDeleteDriveBackup != null) {
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(8.dp))
                 MutedText(HomeProfileChrome.tr("نسخة الخزنة في درايفك مش بتتمسح مع الحساب. ملفات درايفك ملكك، فسايبينها زي ما هي إلا لو قلت."))
                 RfButtonSecondary(HomeProfileChrome.tr("امسح مجلد Rafiq Vault من درايفي"), onClick = { onDeleteDriveBackup() })
             }
-            Spacer(Modifier.height(6.dp))
+            Spacer(Modifier.height(8.dp))
             RfButton(HomeProfileChrome.tr("صفحة حذف الحساب"), onClick = { actions.openUrl(AccountDeletion.PAGE) })
             Spacer(Modifier.height(8.dp))
             RfButtonSecondary(HomeProfileChrome.tr("ابعت الطلب بالإيميل"), onClick = { actions.openUrl(AccountDeletion.mailto()) })
@@ -135,19 +138,6 @@ fun ProfileHost(
         eg.rafeeq.app.pro.ui.ProUpsellCard(eg.rafeeq.app.pro.ProPolicy(), false, onSubscribe = { upsell = false; onSubscribe() }, onDismiss = { upsell = false })
     }
     ConfirmModal(delOpen, HomeProfileChrome.tr("حذف الحساب والبيانات"), HomeProfileChrome.tr("طلبك هيتسجل وهيتنفذ بعد 7 أيام، وتقدر تلغيه لحد يوم التنفيذ. بعد التنفيذ الحذف ما بيتراجعش عنه."),
-        { delOpen = false; onDeleteConfirmed(driveToo) }, { delOpen = false }, confirmText = HomeProfileChrome.tr("تأكيد طلب الحذف"), danger = true,
-        // Asked here, before anything is deleted, and off by default: the encrypted backup sits in the person's own
-        // Drive, and deleting a Rafeeq account is not a reason to take their files. Saying nothing keeps it.
-        extra = if (!hasDriveBackup) null else {
-            {
-                Row(Modifier.fillMaxWidth().clickable { driveToo = !driveToo }, verticalAlignment = Alignment.CenterVertically) {
-                    Text(if (driveToo) "☑" else "☐", fontSize = 16.sp, modifier = Modifier.padding(end = 8.dp))
-                    Text(
-                        HomeProfileChrome.tr("امسح كمان مجلد Rafiq Vault من درايفي. سايبه زي ما هو لو ما اخترتهوش: ملفات درايفك ملكك."),
-                        fontSize = 12.sp, lineHeight = 22.sp
-                    )
-                }
-            }
-        })
+        { delOpen = false; onDeleteConfirmed() }, { delOpen = false }, confirmText = HomeProfileChrome.tr("تأكيد طلب الحذف"), danger = true)
 }
 

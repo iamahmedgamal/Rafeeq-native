@@ -20,6 +20,22 @@ class AndroidHttp(private val baseUrl: String = DEFAULT_BASE) : Http {
         const val DEFAULT_BASE = "https://rafeeq-eg.pages.dev"
         const val CONNECT_TIMEOUT_MS = 10_000
         const val READ_TIMEOUT_MS = 25_000
+        const val MAX_JSON_BYTES = 2 * 1024 * 1024
+        const val MAX_BIN_BYTES = 16 * 1024 * 1024
+    }
+
+    private fun readBounded(stream: java.io.InputStream, maxBytes: Int): ByteArray? {
+        val out = java.io.ByteArrayOutputStream()
+        val buf = ByteArray(8192)
+        var total = 0
+        while (true) {
+            val n = stream.read(buf)
+            if (n <= 0) break
+            total += n
+            if (total > maxBytes) return null
+            out.write(buf, 0, n)
+        }
+        return out.toByteArray()
     }
 
     override suspend fun getJson(path: String, headers: Map<String, String>): JSONObject? =
@@ -33,7 +49,7 @@ class AndroidHttp(private val baseUrl: String = DEFAULT_BASE) : Http {
         withContext(Dispatchers.IO) {
             val conn = open("GET", url, emptyMap())
             try {
-                if (conn.responseCode !in 200..299) null else conn.inputStream.use { it.readBytes() }
+                if (conn.responseCode !in 200..299) null else conn.inputStream.use { readBounded(it, MAX_BIN_BYTES) }
             } catch (e: IOException) {
                 throw e
             } finally {
@@ -63,7 +79,8 @@ class AndroidHttp(private val baseUrl: String = DEFAULT_BASE) : Http {
                 if (body != null) conn.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
                 val code = conn.responseCode
                 val stream = if (code in 200..299) conn.inputStream else conn.errorStream
-                val text = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }.orEmpty()
+                val bytes = stream?.use { readBounded(it, MAX_JSON_BYTES) } ?: return@withContext null
+                val text = String(bytes, Charsets.UTF_8)
                 // The endpoints answer JSON on success and on a refusal alike; anything else is not an answer.
                 try { JSONObject(text) } catch (e: Exception) { null }
             } catch (e: IOException) {

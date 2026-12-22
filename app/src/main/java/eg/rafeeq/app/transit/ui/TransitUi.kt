@@ -38,14 +38,17 @@ import eg.rafeeq.app.ui.theme.selectedFill
 import eg.rafeeq.app.ui.theme.brandText
 import eg.rafeeq.app.ui.theme.selectedText
 import androidx.compose.foundation.border
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 /** Small shared pieces for the transit lane. Colors follow the legacy tokens through the theme palette. */
 /** Route arrow follows layout direction: «from ← to» in Arabic, "from → to" in English. */
 @Composable internal fun routeArrow(): String =
     if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl) "←" else "→"
 @Composable internal fun tx(): Color = if (LocalIsDark.current) Color.White else LocalRafeeq.current.nile
-@Composable internal fun mutedColor(): Color = if (LocalIsDark.current) Color(0xFF8FA8AC) else Color(0xFF40565B)
-@Composable internal fun amberText(): Color = if (LocalIsDark.current) Color(0xFFFDE68A) else Color(0xFF92400E)
+@Composable internal fun mutedColor(): Color = eg.rafeeq.app.ui.theme.LocalRafeeq.current.muted
+// The dark branch is warningInk; the light one is amber-800, darker than the token's amber-900, so it stays a
+// literal and is recorded as an exception rather than lightened in a "tidy up" pass.
+@Composable internal fun amberText(): Color = if (LocalIsDark.current) eg.rafeeq.app.ui.theme.LocalRafeeq.current.warningInk else Color(0xFF92400E)
 @Composable internal fun paperBg(): Color = if (LocalIsDark.current) LocalRafeeq.current.night else LocalRafeeq.current.paper
 @Composable internal fun lineColor(): Color = if (LocalIsDark.current) LocalRafeeq.current.nightLine else LocalRafeeq.current.line
 
@@ -55,8 +58,8 @@ import androidx.compose.foundation.border
 @Composable internal fun Body(text: String, size: Int = 12, color: Color = tx(), modifier: Modifier = Modifier, bold: Boolean = false, maxLines: Int = Int.MAX_VALUE) =
     Text(text, modifier, fontSize = size.sp, color = color, lineHeight = (size * 1.5f).sp, fontWeight = if (bold) FontWeight.Bold else FontWeight.Normal, maxLines = maxLines, overflow = TextOverflow.Ellipsis)
 @Composable internal fun Muted(text: String, modifier: Modifier = Modifier, maxLines: Int = Int.MAX_VALUE) =
-    Text(text, modifier, fontSize = 12.sp, color = mutedColor(), lineHeight = 18.sp, maxLines = maxLines, overflow = TextOverflow.Ellipsis)
-@Composable internal fun Amber(text: String, modifier: Modifier = Modifier) = Text(text, modifier, fontSize = 12.sp, color = amberText(), lineHeight = 18.sp)
+    Text(text, modifier, fontSize = RafeeqType.caption, color = mutedColor(), lineHeight = RafeeqType.lineHeight(RafeeqType.caption), maxLines = maxLines, overflow = TextOverflow.Ellipsis)
+@Composable internal fun Amber(text: String, modifier: Modifier = Modifier) = Text(text, modifier, fontSize = RafeeqType.caption, color = amberText(), lineHeight = RafeeqType.lineHeight(RafeeqType.caption))
 
 /** One number format for the transit screens: thousands separated, Western digits (Ahmed's digits rule). */
 internal fun money(v: Any?): String = java.text.DecimalFormat("#,##0.###", java.text.DecimalFormatSymbols(java.util.Locale.ENGLISH)).format(eg.rafeeq.app.transit.T.number(v))
@@ -65,7 +68,7 @@ internal fun money(v: Any?): String = java.text.DecimalFormat("#,##0.###", java.
 
 /** Rounded inner block (bg-paper, 16dp radius). */
 @Composable internal fun Inner(modifier: Modifier = Modifier, onClick: (() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
-    val m = modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(paperBg())
+    val m = modifier.fillMaxWidth().clip(RoundedCornerShape(RafeeqRadius.row)).background(paperBg())
         .let { if (onClick != null) it.heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onClick) else it }
     // 12dp sides: at 8dp the text sat against the tile edge («الخط زنق
     // في البلاطة», Ahmed on the transport tiles).
@@ -75,37 +78,28 @@ internal fun money(v: Any?): String = java.text.DecimalFormat("#,##0.###", java.
 @Composable internal fun BrandPill(text: String, modifier: Modifier = Modifier) {
     // Pills breathe (12dp sides) and may wrap to a second line instead of
     // ellipsising a fare/label away inside a tight row.
-    Text(text, modifier.clip(RoundedCornerShape(50)).background(LocalRafeeq.current.brand).padding(horizontal = 12.dp, vertical = 6.dp), fontSize = 12.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis)
+    Text(text, modifier.clip(RoundedCornerShape(50)).background(LocalRafeeq.current.brand).padding(horizontal = 12.dp, vertical = 6.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis)
 }
 @Composable internal fun SoftPill(text: String, modifier: Modifier = Modifier) {
     val p = LocalRafeeq.current
-    Text(text, modifier.clip(RoundedCornerShape(50)).background(p.brand.copy(alpha = 0.12f)).padding(horizontal = 12.dp, vertical = 6.dp), fontSize = 12.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold, color = p.brandText, maxLines = 2, overflow = TextOverflow.Ellipsis)
+    Text(text, modifier.clip(RoundedCornerShape(50)).background(p.brand.copy(alpha = 0.12f)).padding(horizontal = 12.dp, vertical = 6.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = p.brandText, maxLines = 2, overflow = TextOverflow.Ellipsis)
 }
-@Composable internal fun SmallButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, filled: Boolean = false, enabled: Boolean = true) {
-    val p = LocalRafeeq.current
-    // A real button tile: 14dp sides, 48dp minimum height (touch floor), centred label
-    // that wraps instead of squeezing («احسب تكلفة مشوارك» family).
-    Box(
-        modifier.heightIn(min = 48.dp).widthIn(min = 48.dp).clip(RoundedCornerShape(12.dp))
-            .background(if (filled) p.brand else p.brand.copy(alpha = 0.10f))
-            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 10.dp),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(text, fontSize = 12.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold,
-            color = if (filled) Color.White else p.brandText, maxLines = 2,
-            overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-    }
-}
+/** A small RfAction (Muse, 22 Dec): the transit lane draws no button of its own. */
+@Composable internal fun SmallButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, filled: Boolean = false, enabled: Boolean = true) =
+    eg.rafeeq.app.ui.kit.RfAction(
+        text, onClick, modifier,
+        family = if (filled) eg.rafeeq.app.ui.kit.RfActionFamily.Primary else eg.rafeeq.app.ui.kit.RfActionFamily.Quiet,
+        small = true, enabled = enabled,
+    )
 
 @Composable internal fun SearchField(value: String, onChange: (String) -> Unit, placeholder: String, modifier: Modifier = Modifier) {
-    OutlinedTextField(value, onChange, singleLine = true, textStyle = androidx.compose.ui.text.TextStyle(fontSize = 12.sp, lineHeight = 18.sp),
-        placeholder = { Text(placeholder, fontSize = 12.sp, color = mutedColor()) },
+    OutlinedTextField(value, onChange, singleLine = true, textStyle = androidx.compose.ui.text.TextStyle(fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption)),
+        placeholder = { Text(placeholder, fontSize = RafeeqType.caption, color = mutedColor()) },
         // One field shape across the transit screens (Muse, 2026-12-19, item 7:
         // «٣ أشكال لحقل الاختيار»): radius 12 and a 48dp floor, the same as
         // SelectField. The search box was a 14dp M3 field sitting next to a
         // 12dp picker, so the two read as different controls.
-        shape = RoundedCornerShape(12.dp), modifier = modifier.fillMaxWidth().heightIn(min = 48.dp),
+        shape = RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.control), modifier = modifier.fillMaxWidth().heightIn(min = 48.dp),
         colors = OutlinedTextFieldDefaults.colors(focusedBorderColor = LocalRafeeq.current.brand, unfocusedBorderColor = lineColor()))
 }
 
@@ -121,19 +115,19 @@ internal fun money(v: Any?): String = java.text.DecimalFormat("#,##0.###", java.
     val p = LocalRafeeq.current
     val chosen = value.isNotEmpty()
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp))
+        Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(RafeeqRadius.control))
             .background(if (chosen) p.selectedFill else paperBg())
-            .border(1.dp, if (chosen) p.selectedBorder else lineColor(), RoundedCornerShape(12.dp))
+            .border(1.dp, if (chosen) p.selectedBorder else lineColor(), RoundedCornerShape(RafeeqRadius.control))
             .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 12.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        Text(label, fontSize = 12.sp, lineHeight = 18.sp,
+        Text(label, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
             color = if (chosen) p.selectedText else mutedColor(), maxLines = 1)
-        Text(value.ifEmpty { placeholder }, fontSize = 12.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold,
+        Text(value.ifEmpty { placeholder }, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold,
             color = if (chosen) p.selectedText else tx(), maxLines = 2, overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f))
-        Text("▾", color = if (chosen) p.selectedText else mutedColor(), fontWeight = FontWeight.Bold, fontSize = 12.sp)
+        Text("▾", color = if (chosen) p.selectedText else mutedColor(), fontWeight = FontWeight.Bold, fontSize = RafeeqType.caption)
     }
 }
 
@@ -193,8 +187,8 @@ internal fun money(v: Any?): String = java.text.DecimalFormat("#,##0.###", java.
         if (title.isNotEmpty()) {
             Text(
                 title,
-                fontSize = 12.sp,
-                lineHeight = 16.sp,
+                fontSize = RafeeqType.caption,
+                lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
                 color = p.mutedText,
                 modifier = Modifier.padding(bottom = 4.dp),
             )
@@ -207,17 +201,17 @@ internal fun money(v: Any?): String = java.text.DecimalFormat("#,##0.###", java.
 @Composable internal fun SelectField(options: List<String>, selected: String, onSelect: (String) -> Unit, label: (String) -> String, modifier: Modifier = Modifier) {
     var open by remember { mutableStateOf(false) }
     Box(modifier) {
-        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp)).background(paperBg()).clickable(role = Role.Button) { open = true }.padding(horizontal = 12.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(label(selected), fontSize = 12.sp, lineHeight = 18.sp, fontWeight = FontWeight.Bold, color = tx(), modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Spacer(Modifier.width(6.dp))
-            Icon16(R.drawable.lucide_chevron_down, mutedColor(), 14)
+        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(RafeeqRadius.control)).background(paperBg()).clickable(role = Role.Button) { open = true }.padding(horizontal = 12.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(label(selected), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = tx(), modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Spacer(Modifier.width(8.dp))
+            Icon16(R.drawable.rf_chevron_down, mutedColor(), 14)
         }
         // The station picker opened as a two-row strip (Muse, 2026-12-19): the popup was only as
         // tall as the room under the anchor, so a list of every station read as two options. A
         // floor of five rows (240dp) makes it a list; the ceiling keeps it on one screen and the
         // popup still flips above the field when the field sits low.
         DropdownMenu(expanded = open, onDismissRequest = { open = false }, modifier = Modifier.widthIn(min = 220.dp, max = 320.dp).heightIn(min = 240.dp, max = 400.dp)) {
-            options.forEach { o -> DropdownMenuItem(text = { Text(label(o), fontSize = 12.sp, lineHeight = 18.sp, maxLines = 2, overflow = TextOverflow.Ellipsis) }, onClick = { onSelect(o); open = false }) }
+            options.forEach { o -> DropdownMenuItem(text = { Text(label(o), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), maxLines = 2, overflow = TextOverflow.Ellipsis) }, onClick = { onSelect(o); open = false }) }
         }
     }
 }
@@ -234,11 +228,13 @@ internal fun lineColorOf(line: String?): Color = when (line) { "line1" -> Color(
 @Composable internal fun Border(content: @Composable () -> Unit) = Surface(
     color = if (LocalIsDark.current) LocalRafeeq.current.night2 else Color.White,
     border = BorderStroke(1.dp, lineColor()),
-    shape = RoundedCornerShape(16.dp)
+    shape = RoundedCornerShape(RafeeqRadius.row)
 ) { content() }
 
 /** Single-line pill chip (kit RfChip wraps inside tight rows). */
-@Composable internal fun TChip(text: String, selected: Boolean, modifier: Modifier = Modifier, maxLines: Int = 1, onClick: () -> Unit) = TChipWithIcon(text, selected, modifier, maxLines, null, onClick)
+/** A chip is a selected state of RfAction, not a component of its own (Muse, 22 Dec). */
+@Composable internal fun TChip(text: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) =
+    eg.rafeeq.app.ui.kit.RfAction(text, onClick, modifier, family = eg.rafeeq.app.ui.kit.RfActionFamily.Secondary, small = true, chip = true, selected = selected)
 
 @Composable internal fun TChipWithIcon(text: String, selected: Boolean, modifier: Modifier = Modifier, maxLines: Int = 1, iconRes: Int?, onClick: () -> Unit) {
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
@@ -264,7 +260,7 @@ internal fun lineColorOf(line: String?): Color = when (line) { "line1" -> Color(
     // 14dp corners, not a full pill: the cards/fields around the chips sit
     // at 12-16dp, and a lone pill row read as a different design language.
     // 48dp minimum height is the touch floor Ahmed settled on.
-    Surface(onClick = onClick, modifier = modifier.heightIn(min = 48.dp).semantics { this.selected = selected }, shape = RoundedCornerShape(14.dp), color = fill,
+    Surface(onClick = onClick, modifier = modifier.heightIn(min = 48.dp).semantics { this.selected = selected }, shape = RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.card), color = fill,
         border = BorderStroke(if (selected) 1.5.dp else 1.dp, if (selected) (if (dark) p.mint else p.selectedBorder) else if (dark) p.nightLine else p.line)) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center, modifier = if (iconRes != null) Modifier.fillMaxHeight() else Modifier) {
             val tint = if (selected) (if (dark) Color.White else p.selectedText) else if (dark) Color(0xFFD7E3E0) else p.ink

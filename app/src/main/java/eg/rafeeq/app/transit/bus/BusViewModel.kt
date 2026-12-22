@@ -259,6 +259,33 @@ class BusViewModel(
      * the Distribusion operators publish none, and the screen offers
      * no button for them.
      */
+    /**
+     * Reads the map again and hands the fresh answer back: the confirm step needs the seat's state as it is now,
+     * not as it was when the sheet opened — a seat can be taken while the sheet is open, and the answer is what
+     * decides whether the handoff still names a seat that is really free (main, 22 Dec).
+     */
+    fun reloadSeatMapThen(trip: BusTrip, then: (BusSeatMapResult?) -> Unit) {
+        if (trip.operator != BusOperatorIds.GOBUS || trip.tripDataId == null || trip.tripSubDataId == null) {
+            then(null)
+            return
+        }
+        val key = trip.id
+        _seatMapBusy.value = _seatMapBusy.value + key
+        viewModelScope.launch {
+            val answer = try {
+                repository.seatMap(trip)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                _seatMapBusy.value = _seatMapBusy.value - key
+                throw e
+            } catch (e: Exception) {
+                null
+            }
+            if (answer != null) _seatMaps.value = _seatMaps.value + (key to answer)
+            _seatMapBusy.value = _seatMapBusy.value - key
+            then(answer)
+        }
+    }
+
     fun loadSeatMap(trip: BusTrip) {
         if (trip.operator != BusOperatorIds.GOBUS || trip.tripDataId == null || trip.tripSubDataId == null) return
         val key = trip.id

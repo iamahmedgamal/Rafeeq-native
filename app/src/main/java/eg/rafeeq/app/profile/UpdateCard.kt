@@ -1,5 +1,7 @@
 package eg.rafeeq.app.profile
 
+import eg.rafeeq.app.ui.theme.RafeeqType
+
 import eg.rafeeq.app.i18n.HomeProfileChrome
 
 import android.content.Context
@@ -35,6 +37,8 @@ import eg.rafeeq.app.ui.kit.SectionTitle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.currentCoroutineContext
 import org.json.JSONObject
 import java.io.File
 import java.security.MessageDigest
@@ -196,6 +200,11 @@ object UpdateInstall {
      */
     suspend fun downloadStreaming(m: UpdateManifest, target: File, onProgress: (Int) -> Unit = {}): Result<File> =
         withContext(Dispatchers.IO) {
+            // Written to a side file and renamed only after the fingerprint matches (review, 7.3): every caller
+            // shared one fixed path, and a download whose screen was left behind kept writing into the file the
+            // next tap had just truncated - two writers interleaving, then a sha mismatch reported as "the
+            // published data does not match".
+            val part = File(target.path + ".part")
             try {
                 val conn = (java.net.URL(m.apkUrl).openConnection() as java.net.HttpURLConnection).apply {
                     connectTimeout = 15_000
@@ -213,9 +222,12 @@ object UpdateInstall {
                     val cap = if (m.size > 0) m.size else 256L * 1024 * 1024
                     var read = 0L
                     conn.inputStream.use { input ->
-                        target.outputStream().use { out ->
+                        part.outputStream().use { out ->
                             val buf = ByteArray(64 * 1024)
                             while (true) {
+                                // A cancelled download stops writing (review, 7.3): the loop had no cancellation
+                                // check, so leaving the screen left an IO thread writing an 18MB file.
+                                currentCoroutineContext().ensureActive()
                                 val n = input.read(buf)
                                 if (n <= 0) break
                                 read += n
@@ -228,12 +240,18 @@ object UpdateInstall {
                 } finally {
                     conn.disconnect()
                 }
-                if (!verify(target, m.apkSha256)) {
+                if (!verify(part, m.apkSha256)) {
+                    part.delete()
                     return@withContext Result.failure(IllegalStateException("البصمة مش مطابقة — التثبيت اتوقف"))
+                }
+                // The rename is the commit: a reader of `target` never sees a half-written APK.
+                if (!part.renameTo(target)) {
+                    part.copyTo(target, overwrite = true)
+                    part.delete()
                 }
                 Result.success(target)
             } catch (e: Exception) {
-                target.delete()
+                part.delete()
                 Result.failure(e)
             }
         }
@@ -297,7 +315,11 @@ object UpdateInstall {
     }
 
     fun install(ctx: Context, f: File): Outcome = try {
-        if (!ctx.packageManager.canRequestPackageInstalls()) {
+        // API 26+ only (review, 22 Dec): minSdk is 24, and canRequestPackageInstalls does not exist on 24/25 - it
+        // throws NoSuchMethodError, which is an Error, so the catch below never saw it and the process died right
+        // after an 18MB download on exactly the phones the comments say need the update most. Below 26 the system
+        // installer shows its own unknown-sources prompt.
+        if (android.os.Build.VERSION.SDK_INT >= 26 && !ctx.packageManager.canRequestPackageInstalls()) {
             ctx.startActivity(
                 Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:${ctx.packageName}"))
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -420,14 +442,14 @@ fun UpdateBanner(services: AppServices, currentBuild: Int = BuildConfig.VERSION_
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(HomeProfileChrome.tr("فيه تحديث جديد"), fontSize = 13.sp, fontWeight = FontWeight.Bold)
-                    Text("  v${m.version}", fontSize = 12.sp)
+                    Text(HomeProfileChrome.tr("فيه تحديث جديد"), fontSize = RafeeqType.label, fontWeight = FontWeight.Bold)
+                    Text("  v${m.version}", fontSize = RafeeqType.caption)
                 }
                 MutedText(HomeProfileChrome.tr("اختياري، نزّله وقت ما تحب."))
             }
             Text(
                 HomeProfileChrome.tr("بعدين"),
-                fontSize = 12.sp,
+                fontSize = RafeeqType.caption,
                 fontWeight = FontWeight.SemiBold,
                 modifier = Modifier.clickable {
                     services.store.set(UpdateInstall.KEY_DISMISSED, m.build.toString())
@@ -489,13 +511,20 @@ fun MandatoryUpdateGate(services: AppServices, currentBuild: Int = BuildConfig.V
     var retry by remember { mutableStateOf(0) }
 
     LaunchedEffect(retry) {
+        // The wall lifts before anything is asked (review, 7.9): blocking was set and never cleared, so a floor the
+        // dashboard later lifted - or a retry whose policy call failed - left a full-screen wall with no message
+        // until the process restarted.
+        blocking = false
         val policy = UpdateCheck.policy(services.http)
         if (!policy.mandatory && !UpdateCheck.mustUpdate(policy, currentBuild)) return@LaunchedEffect
+        // Nothing installable means no wall (review, 7.2): a policy published before its asset existed, a typo in
+        // the manifest, or one flaky request used to lock every sideloaded user out of the app, prayer times
+        // included - the opposite of the rule this file states in its own comments.
         val found = runCatching { UpdateCheck.newer(services.http, currentBuild) }.getOrNull()
-        if (!UpdateCheck.blocksApp(policy, currentBuild, found != null)) return@LaunchedEffect
+            ?: return@LaunchedEffect
+        if (!UpdateCheck.blocksApp(policy, currentBuild, true)) return@LaunchedEffect
         blocking = true
         manifest = found
-        if (manifest == null) notice = HomeProfileChrome.tr("التحديث مش متاح دلوقتي. جرّب تفتح التطبيق تاني بعد شوية.")
     }
 
     if (!blocking) return

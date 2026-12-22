@@ -85,6 +85,10 @@ fun RafeeqPalette.withDarkerCardBorder(): RafeeqPalette =
 
 val RafeeqPalette.mutedText: Color get() = muted
 val RafeeqPalette.subtleText: Color get() = readable(subtle, cardSurface)
+// Muse's 21 Dec item called this a bug ("card = page"), but the paper card is a deliberate, tested decision
+// (Instinct items 15/17/20, CardContrastTest: "no light card is pure white" + every grey's 4.5:1 floor on it).
+// Whitening the card broke both gates, so the rule stands and the fix for «الكارت = الصفحة» has to be the page
+// tone, not the card: that is a palette decision, not a token rename.
 val RafeeqPalette.cardSurface: Color get() = if (card == Color.White) paper else card
 val RafeeqPalette.onCardText: Color get() = onCard
 val RafeeqPalette.dividerLine: Color get() = divider
@@ -135,7 +139,9 @@ val RafeeqPalette.calmCardAccent: Color get() = if (isLightPalette) readable(bra
  * text in dark mode — it swaps to red-300 there — so the fill is fixed per theme;
  * the light/dark tell is the same one [cardSurface] uses (light card is white).
  */
-val RafeeqPalette.boycottFill: Color get() = if (card == Color.White) Color(0xFFB91C1C) else Color(0xFF991B1B)
+// The light card takes the palette's danger; the dark one keeps red-800, which no role names yet (a fill under white
+// on a dark card, darker than danger so the button does not glow).
+val RafeeqPalette.boycottFill: Color get() = if (card == Color.White) danger else Color(0xFF991B1B)
 val RafeeqPalette.boycottText: Color get() = Color.White
 
 /**

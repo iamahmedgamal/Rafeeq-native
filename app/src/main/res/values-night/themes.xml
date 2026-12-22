@@ -9,4 +9,10 @@
         <item name="android:windowLightStatusBar">false</item>
         <item name="android:windowLightNavigationBar">false</item>
     </style>
+
+    <style name="Theme.Rafeeq.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">#091D20</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/Theme.Rafeeq</item>
+    </style>
 </resources>

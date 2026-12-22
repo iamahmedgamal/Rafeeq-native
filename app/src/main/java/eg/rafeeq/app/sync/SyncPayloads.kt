@@ -195,14 +195,19 @@ object SyncPayloads {
             val checked = ArrayList<Pair<String, String>>(keys.size)
             for ((key, value) in keys) {
                 val text = Json.string(value) ?: return false
-                if (docIdForKey(key) != docId) return false
-                checked.add(key to text)
+                // A key this build does not know belongs to a newer build. Skipping it keeps the rest of the group
+                // syncable on an older phone; refusing the whole payload left that document stuck on FAILED for every
+                // pass, with no visible error, until the app was updated (item 5 of the 22 Dec review). The merged
+                // payload still carries the unknown keys back up, so nothing is lost from the account.
+                if (docIdForKey(key) == docId) checked.add(key to text)
             }
+            // A payload that carries keys and none of them belong to this document is not this document's payload:
+            // answering true would let the engine mark a download applied that wrote nothing.
+            if (checked.isEmpty() && keys.isNotEmpty()) return false
             // Explicit deletion tombstones must delete locally too: without this a
             // key deleted on the other device stayed here and was re-uploaded.
-            val deleted = Json.asObject(root["deletedKeys"])?.keys ?: emptySet()
+            val deleted = (Json.asObject(root["deletedKeys"])?.keys ?: emptySet()).filter { docIdForKey(it) == docId }
             for (key in deleted) {
-                if (docIdForKey(key) != docId) return false
                 if (checked.any { it.first == key }) return false
             }
             for ((key, text) in checked) store.set(key, text)

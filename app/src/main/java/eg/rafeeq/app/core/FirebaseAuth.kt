@@ -61,7 +61,7 @@ class FirebaseAuthState(
     override suspend fun signInWithGoogle(idToken: String): Boolean =
         if (idToken.isBlank()) false else exchange.exchange(idToken) != null
 
-    override suspend fun signOut() { try { auth.signOut() } catch (e: Exception) {} }
+    override suspend fun signOut(): Boolean = try { auth.signOut(); true } catch (e: Exception) { false }
 
     /** What the account picker asks for: an ID token, not just a profile. */
     fun signInOptions(): com.google.android.gms.auth.api.signin.GoogleSignInOptions =

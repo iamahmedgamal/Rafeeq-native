@@ -11,6 +11,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
@@ -53,7 +54,6 @@ import eg.rafeeq.app.ui.theme.Alexandria
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.fusion.FusionLineRow
-import eg.rafeeq.app.ui.fusion.FusionPanel
 import eg.rafeeq.app.ui.fusion.FusionTokens
 import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.ui.theme.brandText
@@ -69,6 +69,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import eg.rafeeq.app.i18n.WorshipChrome
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 /** The five sub-tabs, in the legacy order (Worship.jsx:1116-1117). */
 private val TABS get() = listOf(
@@ -98,11 +99,13 @@ fun WorshipScreen(services: AppServices, nav: Nav, onOpenQibla: (() -> Unit)? = 
     ScreenScaffold(WorshipChrome.tr("العبادات"), nav) {
         // One scrolling row: wrapping left «المسبحة» alone on a second line (video,
         // 2026-12-14). The row scrolls instead, so every tab keeps its full label.
-        Row(
-            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()) // edge-gate: allow worship tabs scroll horizontally so every tab keeps its full name instead of «المسبحة» alone on a second row; the half-visible chip at the edge is the scroll cue
-                .semantics { contentDescription = WorshipChrome.tr("أقسام العبادات") },
+        // Muse (brief 464, item 5, final call 22 Dec): ONE WRAPPED ROW - a FlowRow, not a LazyRow and no
+        // horizontal scroll. Every tab is visible, on a second line if the width needs it, and nothing is
+        // cut at the frame edge or faded. This supersedes the LazyRow + fadeHorizontalEdges attempt.
+        FlowRow(
+            Modifier.fillMaxWidth().semantics { contentDescription = WorshipChrome.tr("أقسام العبادات") },
             horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically
+            verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             TABS.forEach { (id, label) ->
                 RfChip(label, selected = tab == id, onClick = { tab = id })
@@ -129,7 +132,7 @@ fun WorshipScreen(services: AppServices, nav: Nav, onOpenQibla: (() -> Unit)? = 
             }
             "adhkar" -> AdhkarScreen(services)
             "tasbih" -> TasbihScreen(services)
-            "quran" -> MushafScreen(services, onOpenPage = { readerPage = it }, cache = mushafModule.downloadCache, bookmarksVersion = bookmarksVersion)
+            "quran" -> MushafScreen(services, onOpenPage = { readerPage = it }, cache = mushafModule.downloadCache, bookmarksVersion = bookmarksVersion, audio = mushafModule.audio())
             "listen" -> ListenScreen(services, player = remember { ListenPlayback.obtain(context) })
             else -> Text("", color = onInk())
         }
@@ -155,7 +158,7 @@ fun WorshipScreen(services: AppServices, nav: Nav, onOpenQibla: (() -> Unit)? = 
 private fun QiblaEntryCard(onOpenQibla: () -> Unit) {
     val p = LocalRafeeq.current
     // Fusion line row (>=65dp, 16dp sides) on the panel surface: radius
-    // 18, card colour, hairline — the same surface FusionPanel draws.
+    // the card colour and hairline RfCard draws.
     FusionLineRow(
         title = WorshipChrome.tr("اتجاه القبلة"),
         subtitle = WorshipChrome.tr("افتح البوصلة واعرف اتجاه الكعبة من مكانك."),
@@ -179,7 +182,7 @@ private fun QiblaEntryCard(onOpenQibla: () -> Unit) {
         },
         trailing = {
             // AutoMirrored forward chevron: left in Arabic, right in English.
-            Icon(painterResource(if (LocalLayoutDirection.current == LayoutDirection.Rtl) R.drawable.lucide_chevron_left else R.drawable.lucide_chevron_right), null, tint = onAccent(), modifier = Modifier.size(20.dp))
+            Icon(painterResource(if (LocalLayoutDirection.current == LayoutDirection.Rtl) R.drawable.rf_chevron_left else R.drawable.rf_chevron_right), null, tint = onAccent(), modifier = Modifier.size(20.dp))
         },
     )
 }
@@ -347,21 +350,16 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
                 maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
             )
             Spacer(Modifier.width(8.dp))
-            // «غيّر المكان» is a real bordered button, not bare text inside
-            // a whole-row tap target. Fusion floor: a 48dp target.
-            Box(
-                Modifier.heightIn(min = FusionTokens.minTarget).clip(RoundedCornerShape(12.dp))
-                    .border(1.dp, if (LocalIsDark.current) p.nightLine else p.line, RoundedCornerShape(12.dp))
-                    .clickable { controlsOpen = !controlsOpen }
-                    .semantics { contentDescription = if (controlsOpen) WorshipChrome.tr("اقفل") else WorshipChrome.tr("غيّر المكان") }
-                    .padding(horizontal = 12.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(if (controlsOpen) WorshipChrome.tr("اقفل") else WorshipChrome.tr("غيّر المكان"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = onAccent(), maxLines = 1, softWrap = false)
-                    Text(if (controlsOpen) "▴" else "▾", fontSize = RafeeqType.caption, color = onAccent())
-                }
-            }
+            // «غيّر المكان» is the kit's small secondary action with the place mark on it (Muse, 22 Dec):
+            // 48dp, radius 13, icon 16, label 13/600. It sat on the date's line as bare text with a ▾ glyph;
+            // the mark makes it a control at a glance and the row keeps one shape.
+            eg.rafeeq.app.ui.kit.RfAction(
+                text = if (controlsOpen) WorshipChrome.tr("اقفل") else WorshipChrome.tr("غيّر المكان"),
+                onClick = { controlsOpen = !controlsOpen },
+                family = eg.rafeeq.app.ui.kit.RfActionFamily.Secondary,
+                small = true,
+                iconRes = R.drawable.rf_transport_map_pin,
+            )
         }
         if (controlsOpen) {
         // 1.2 place picker, in the web app's own shape (Worship.jsx:1449-1485): a country select that always shows,
@@ -605,7 +603,7 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
     // Zero gap inside the times panel: six 52dp rows (not 65dp — six
     // Fusion rows made the panel 390dp+ of mostly air) stack directly,
     // the next-prayer wash carrying the separation.
-    if (anyShownTime) FusionPanel(modifier = Modifier.fillMaxWidth(), contentSpacing = 0.dp) {
+    if (anyShownTime) eg.rafeeq.app.ui.kit.RfCard(modifier = Modifier.fillMaxWidth()) {
         // The table says which day it is (review, 19 Dec): after Isha the next day is the one a person is looking
         // for, and a table of six times with no day on it cannot be checked against anything.
         val tableDay = state.today?.dateKey
@@ -619,7 +617,7 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
             }
         }
         Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Icon(painterResource(R.drawable.lucide_clock), null, Modifier.size(16.dp), tint = onAccent())
+            Icon(painterResource(R.drawable.rf_clock), null, Modifier.size(16.dp), tint = onAccent())
             Text(WorshipChrome.tr("مواقيت الصلاة"), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = onInk())
             if (!dayLabel.isNullOrBlank()) Text(dayLabel, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = onInk().copy(alpha = 0.7f), modifier = Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.End, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         }
@@ -640,7 +638,7 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
             Row(
                 Modifier.fillMaxWidth()
                     .heightIn(min = 52.dp)
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(RoundedCornerShape(RafeeqRadius.control))
                     .background(if (isNext) p.mintWash.copy(alpha = if (LocalIsDark.current) 0.18f else 0.55f) else Color.Transparent)
                     .padding(horizontal = 8.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -775,7 +773,7 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
             MutedText(WorshipChrome.tr("تذكير يومي اختياري"))
             Box(
                 Modifier.widthIn(min = FusionTokens.minTarget).heightIn(min = FusionTokens.minTarget)
-                    .clip(RoundedCornerShape(10.dp)).border(1.dp, p.line, RoundedCornerShape(10.dp))
+                    .clip(RoundedCornerShape(RafeeqRadius.small)).border(1.dp, p.line, RoundedCornerShape(RafeeqRadius.small))
                     .clickable { pickTime = true }.padding(horizontal = 10.dp, vertical = 6.dp),
                 contentAlignment = Alignment.Center
             ) {
@@ -811,11 +809,13 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
             val picker = androidx.compose.material3.rememberTimePickerState(
                 initialHour = start.hour, initialMinute = start.minute, is24Hour = true
             )
-            androidx.compose.material3.AlertDialog(
-                onDismissRequest = { pickTime = false },
-                title = { Text(WorshipChrome.tr("وقت التذكير اليومي"), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold) },
-                text = { androidx.compose.material3.TimePicker(state = picker) },
-                confirmButton = {
+            // A picker is not a confirmation: the app's picker panel, not Material's AlertDialog (main, 22 Dec).
+            eg.rafeeq.app.ui.kit.RfPickerDialog(
+                open = pickTime,
+                title = WorshipChrome.tr("وقت التذكير اليومي"),
+                onDismiss = { pickTime = false },
+                content = { androidx.compose.material3.TimePicker(state = picker) },
+                actions = {
                     Text(
                         WorshipChrome.tr("تم"),
                         fontSize = RafeeqType.body,
@@ -832,10 +832,8 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
                             pickTime = false
                         }.padding(horizontal = 8.dp, vertical = 8.dp).wrapContentHeight(Alignment.CenterVertically)
                     )
-                },
-                dismissButton = {
                     Text(WorshipChrome.tr("إلغاء"), fontSize = RafeeqType.body, modifier = Modifier.widthIn(min = FusionTokens.minTarget).heightIn(min = FusionTokens.minTarget).clickable { pickTime = false }.padding(8.dp).wrapContentHeight(Alignment.CenterVertically))
-                }
+                },
             )
         }
     }
@@ -860,7 +858,7 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
                     Text(WorshipChrome.tr("كمّل وردك"), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = onInk())
                     Text(wirdLabel, fontSize = RafeeqType.caption, color = onInk().copy(alpha = 0.6f), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                 }
-                Icon(painterResource(if (LocalLayoutDirection.current == LayoutDirection.Rtl) R.drawable.lucide_chevron_left else R.drawable.lucide_chevron_right), null, tint = onAccent(), modifier = Modifier.size(16.dp))
+                Icon(painterResource(if (LocalLayoutDirection.current == LayoutDirection.Rtl) R.drawable.rf_chevron_left else R.drawable.rf_chevron_right), null, tint = onAccent(), modifier = Modifier.size(16.dp))
             }
         }
     }
@@ -878,7 +876,7 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
                 val fill = if (on) p.brand else (if (LocalIsDark.current) p.night else p.paper)
                 val tint = if (on) p.paper else onInk()
                 Column(
-                    Modifier.weight(1f).clip(RoundedCornerShape(14.dp))
+                    Modifier.weight(1f).clip(RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.card))
                         .background(fill)
                         .clickable {
                             val day = (log[state.todayKey] ?: emptyMap()).toMutableMap()
@@ -891,7 +889,7 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     Icon(
-                        painterResource(if (on) R.drawable.lucide_check_circle_2 else R.drawable.lucide_circle),
+                        painterResource(if (on) R.drawable.rf_check_circle_2 else R.drawable.rf_expenses_circle),
                         contentDescription = null, modifier = Modifier.size(16.dp), tint = if (on) p.paper else line
                     )
                     // Two lines, not one: five cells share the row, and a 12sp «المغرب» in a fifth of 320dp
@@ -929,7 +927,7 @@ private fun MonthGrid(log: Map<String, Map<String, Boolean>>, todayKey: String) 
                         else -> onInk()
                     }
                     Box(
-                        Modifier.weight(1f).height(34.dp).clip(RoundedCornerShape(8.dp)).background(color),
+                        Modifier.weight(1f).height(34.dp).clip(RoundedCornerShape(RafeeqRadius.small)).background(color),
                         contentAlignment = Alignment.Center
                     ) {
                         Text("${cell.day}", fontSize = RafeeqType.caption, color = textColor, textAlign = TextAlign.Center)
@@ -1082,22 +1080,20 @@ private fun AdhkarBody(services: AppServices, initialAllCategories: Boolean = fa
                 // nothing; the label is legacy's, unchanged.
                 if (services.exportIo.available()) {
                     val scope = rememberCoroutineScope()
-                    TextButton(onClick = {
+                    eg.rafeeq.app.ui.kit.RfAction(WorshipChrome.tr("بطاقة الذكر (صورة)"), {
                         scope.launch {
                             val bytes = DhikrCardImage.render(
                                 DhikrCardImage.Spec(d.cat, d.text, d.ref, d.count)
                             )
                             services.exportIo.share(DhikrCardImage.fileName(d.id), "image/png", bytes)
                         }
-                    }) {
-                        Text(WorshipChrome.tr("بطاقة الذكر (صورة)"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = onAccent())
-                    }
+                    }, family = eg.rafeeq.app.ui.kit.RfActionFamily.Quiet)
                 }
                 }
                 // A mis-tap on a religious counter has to be correctable, so the reset is always there and
                 // does its work without a confirmation dialog.
                 Icon(
-                    painterResource(R.drawable.lucide_rotate_ccw), contentDescription = WorshipChrome.tr("إعادة"),
+                    painterResource(R.drawable.rf_prayer_rotate_ccw), contentDescription = WorshipChrome.tr("إعادة"),
                     // 48dp target, 18dp glyph (15dp padding inside).
                     modifier = Modifier.size(FusionTokens.minTarget).clickable {
                         counts = counts + (d.id to 0)
@@ -1137,7 +1133,7 @@ fun TasbihScreen(services: AppServices) {
                 // Legacy's control is a <select> (Worship.jsx:1421); three chips did not fit the header at
                 // 320dp and pushed the reset off the card.
                 Icon(
-                    painterResource(R.drawable.lucide_rotate_ccw), contentDescription = WorshipChrome.tr("تصفير"),
+                    painterResource(R.drawable.rf_prayer_rotate_ccw), contentDescription = WorshipChrome.tr("تصفير"),
                     modifier = Modifier.size(FusionTokens.minTarget).clickable {
                         count = 0
                         kv.set(WorshipCache.TASBEEH_COUNT_KEY, "0")

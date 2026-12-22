@@ -78,7 +78,9 @@ class BusNormalizersTest {
         assertEquals(12, map?.free)
         assertEquals(36, map?.taken)
         assertEquals(1, map?.unknown)
-        assertEquals(12, map?.seats?.count { it.taken == false })
+        assertEquals(12, map?.seats?.count { it.state == BusSeatState.FREE })
+        // Status 5 with no reservation is a status this build has no evidence for: shown, not selectable, not free.
+        assertEquals(1, map?.seats?.count { it.state == BusSeatState.UNKNOWN && !it.selectable })
     }
 
     @Test fun goBusSeats_emptyIsFailureNotEmptyBus() {

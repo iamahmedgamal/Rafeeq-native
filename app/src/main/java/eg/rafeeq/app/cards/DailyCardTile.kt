@@ -35,6 +35,7 @@ import eg.rafeeq.app.ui.theme.calmCardAccent
 import eg.rafeeq.app.ui.theme.calmCardMuted
 import eg.rafeeq.app.ui.theme.calmCardText
 import eg.rafeeq.app.ui.theme.dividerLine
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 /**
  * بطاقة اليوم: calm mint-wash card (Ahmed, 2026-12-14 — no yellow header over
@@ -50,7 +51,7 @@ import eg.rafeeq.app.ui.theme.dividerLine
 @Composable
 fun DailyCardTile(card: DailyCard, onClick: (() -> Unit)? = null, onShare: (() -> Unit)? = null) {
     val p = LocalRafeeq.current
-    val shape = RoundedCornerShape(20.dp)
+    val shape = RoundedCornerShape(RafeeqRadius.card)
     Column(
         Modifier.fillMaxWidth().clip(shape).background(p.calmCard)
             .border(1.dp, p.dividerLine, shape)
@@ -59,7 +60,7 @@ fun DailyCardTile(card: DailyCard, onClick: (() -> Unit)? = null, onShare: (() -
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(
-                DailyCardLabel.kindLabel(card), fontSize = 12.sp,
+                DailyCardLabel.kindLabel(card), fontSize = RafeeqType.caption,
                 fontWeight = FontWeight.Bold, color = p.calmCardAccent,
                 modifier = Modifier.weight(1f),
             )
@@ -68,22 +69,22 @@ fun DailyCardTile(card: DailyCard, onClick: (() -> Unit)? = null, onShare: (() -
             // a lone word on the second line.
             Image(
                 painterResource(R.drawable.ic_rafeeq_logo), null,
-                modifier = Modifier.size(24.dp).clip(RoundedCornerShape(6.dp)),
+                modifier = Modifier.size(24.dp).clip(RoundedCornerShape(RafeeqRadius.small)),
             )
         }
         Spacer(Modifier.height(4.dp))
         // Full text, never truncated: a dua cut at 3 lines with an ellipsis is a
         // broken dua. The card grows; the attribution below keeps its own lines.
-        Text(card.title, fontSize = 16.sp, lineHeight = 24.sp, fontWeight = FontWeight.Bold, color = p.calmCardText)
+        Text(card.title, fontSize = RafeeqType.title, lineHeight = RafeeqType.lineHeight(RafeeqType.title), fontWeight = FontWeight.Bold, color = p.calmCardText)
         Spacer(Modifier.height(4.dp))
-        Text(card.body, fontSize = 14.sp, lineHeight = 24.sp, color = p.calmCardText)
+        Text(card.body, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), color = p.calmCardText)
         Spacer(Modifier.height(12.dp))
         Row(
             Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text(
-                DailyCardLabel.attribution(card), fontSize = RafeeqType.caption, lineHeight = 16.sp,
+                DailyCardLabel.attribution(card), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
                 fontWeight = FontWeight.Medium, color = p.calmCardMuted,
                 modifier = Modifier.weight(1f),
             )
@@ -101,10 +102,10 @@ fun DailyCardTile(card: DailyCard, onClick: (() -> Unit)? = null, onShare: (() -
                     horizontalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
                     Icon(
-                        painterResource(R.drawable.lucide_share_2), null,
+                        painterResource(R.drawable.rf_share_2), null,
                         tint = p.calmCardAccent, modifier = Modifier.size(16.dp),
                     )
-                    Text(HomeProfileChrome.tr("مشاركة"), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.calmCardAccent)
+                    Text(HomeProfileChrome.tr("مشاركة"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.calmCardAccent)
                 }
             }
         }

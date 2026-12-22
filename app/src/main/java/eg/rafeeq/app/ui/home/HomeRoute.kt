@@ -162,6 +162,19 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
                         dhikr = eg.rafeeq.app.worship.WorshipData.ADHKAR.map { it.text },
                     )
                 }
+                // The month that just landed is what the prayer alarms should be built from. Home is the screen the
+                // app opens on, and it saved fresh days without ever rebuilding the alarm window: the launch pass
+                // ran before this fetch, from whatever was cached, so a stale cache meant a week with no alarms
+                // until the next launch or the six-hourly worker — which an OEM battery manager may never run.
+                Thread {
+                    try {
+                        eg.rafeeq.app.notif.NotifReplan.fromStore(
+                            ctx.applicationContext,
+                            services.store,
+                            System.currentTimeMillis(),
+                        )
+                    } catch (e: Exception) { }
+                }.start()
             }
         }
     }
@@ -185,6 +198,10 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
     else ExpensesLog.expensesWidgetData(KvExpenses(services.store), now)["expToday"]?.removePrefix("النهارده ")
     // Delay reading and parsing bundled directories until the assistant is requested.
     var askOpen by remember { mutableStateOf(false) }
+    // The pill is drawn by the shell, so its tap arrives here rather than calling a lambda: same sheet, same state.
+    LaunchedEffect(eg.rafeeq.app.ui.home.AskPill.tap) {
+        if (eg.rafeeq.app.ui.home.AskPill.tap != 0L) askOpen = true
+    }
     var cachedGuide by remember(ctx) { mutableStateOf<eg.rafeeq.app.assistant.AssistantData?>(null) }
     LaunchedEffect(askOpen, ctx) {
         if (askOpen && cachedGuide == null) {
@@ -209,6 +226,7 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
     var usdRate by remember { mutableStateOf<Double?>(null) }
     var usdStale by remember { mutableStateOf(false) }
     var usdUpdatedAt by remember { mutableStateOf<Long?>(null) }
+    var usdLoading by remember { mutableStateOf(true) }
     // Weather follows the prayer place, never a hardcoded Cairo: the old
     // null/null call always landed on Cairo's coordinates and label. The
     // place is resolvePlace() — the exact place the prayer card fetched
@@ -248,6 +266,7 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
             backend = eg.rafeeq.app.fx.FxWiring.backend(services.http, services.auth)
         )
         usdRate = fx?.usd; usdStale = fx?.stale == true; usdUpdatedAt = fx?.updatedAt
+        usdLoading = false
     }
     var searchOpen by remember { mutableStateOf(false) }
     var tourStep by remember { mutableStateOf(-1) }
@@ -258,7 +277,7 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
         disabledTabs = remote.disabledIds(health),
         abroadActive = remote.isEnabled("abroad", health),
         worshipActive = remote.isEnabled("worship", health),
-        expensesToday = expenses, weather = weather, usdRate = usdRate, usdStale = usdStale, usdUpdatedAt = usdUpdatedAt, prayerNoTimesFailed = prayerFetchFailed,
+        expensesToday = expenses, weather = weather, usdRate = usdRate, usdStale = usdStale, usdUpdatedAt = usdUpdatedAt, usdLoading = usdLoading, prayerNoTimesFailed = prayerFetchFailed,
         now = java.util.Date.from(now),
         isNewUser = firstSession && !eg.rafeeq.app.tutorial.TourData.done(services.store),
         isPro = showPro && entitlement.pro,

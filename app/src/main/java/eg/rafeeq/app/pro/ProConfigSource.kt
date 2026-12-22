@@ -47,6 +47,12 @@ class FirestoreProConfigSource(
                 // defaults just because this one read failed.
                 cachedPricing()
             }
+            // No verified amounts, no payment instructions (review, 22 Dec; Ahmed's own rule: a price he is not sure
+            // of is worse than silence). The links live in settings/pro and arrive independently of the amounts in
+            // settings/pricing, so a failed pricing read used to show fresh links beside the amounts compiled into
+            // the app: the user transfers the old number and the receipt comes back rejected. Without amounts from
+            // the document a receipt is checked against, there is nothing to ask anyone to pay.
+            if (pricing == null) return (cached ?: ManualPro.defaults()).copy(routes = emptyList())
             val cfg = ManualPro.withPricingAmounts(ManualPro.configFrom(raw), pricing)
             // Only a document that actually arrived is cached: a failed read must not overwrite the last good copy.
             // A cache-write failure must not throw away the fresh config either.
@@ -73,7 +79,9 @@ class FirestoreProConfigSource(
         if (text.isNullOrBlank() && pricingText.isNullOrBlank()) return null
         val pro = try { text?.takeIf { it.isNotBlank() }?.let { JSONObject(it) } } catch (e: Exception) { null }
         val pricing = try { pricingText?.takeIf { it.isNotBlank() }?.let { JSONObject(it) } } catch (e: Exception) { null }
-        return ManualPro.withPricingAmounts(ManualPro.configFrom(pro), pricing)
+        // The same rule on the cached copy: a cached document with no cached pricing has no verified amounts either.
+        val cfg = ManualPro.withPricingAmounts(ManualPro.configFrom(pro), pricing)
+        return if (pricing == null) cfg.copy(routes = emptyList()) else cfg
     }
 
     private fun cachedAt(): Long = store.get(KEY_AT)?.toLongOrNull() ?: 0L

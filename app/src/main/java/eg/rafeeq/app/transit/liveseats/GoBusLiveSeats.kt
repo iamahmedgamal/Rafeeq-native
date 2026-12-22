@@ -223,11 +223,14 @@ object GoBusStationPairs {
         }
     }
 
-    fun pairs(
+    /**
+     * Every station pair of the picker pair, before the cap — so a sweep can say whether the cap left part of
+     * the city unasked instead of presenting a cut sweep as the whole route (review, 22 Dec).
+     */
+    fun everyPair(
         stations: List<BusPlace>,
         fromToken: String,
         toToken: String,
-        maxPairs: Int = MAX_PAIRS,
     ): List<Pair<BusPlace, BusPlace>> {
         val froms = stationsFor(stations, fromToken, departing = true)
         val tos = stationsFor(stations, toToken, departing = false)
@@ -236,12 +239,18 @@ object GoBusStationPairs {
         for (f in froms) {
             for (t in tos) {
                 if (f.id == t.id) continue
-                if (out.size >= maxPairs) return out
                 out += f to t
             }
         }
         return out
     }
+
+    fun pairs(
+        stations: List<BusPlace>,
+        fromToken: String,
+        toToken: String,
+        maxPairs: Int = MAX_PAIRS,
+    ): List<Pair<BusPlace, BusPlace>> = everyPair(stations, fromToken, toToken).take(maxPairs)
 }
 
 /** Wiring injects HTTP: GET url -> parsed JSON (MiniJson), null/throw on failure, Blocked on 403/429. */
@@ -283,15 +292,18 @@ class GoBusLiveSeatsSource(
             val payload = getJson(GoBusLiveEndpoints.tripsUrl(fromId, toId, date)) ?: return null
             return GoBusLiveNormalizers.parseTrips(payload, fromName(), toName())
         }
-        val pairs = GoBusStationPairs.pairs(catalog, fromId, toId, maxPairs)
+        val everyPair = GoBusStationPairs.everyPair(catalog, fromId, toId)
+        val pairs = everyPair.take(maxPairs)
         if (pairs.isEmpty()) return null
+        // A cap that bit, or a pair that failed, makes the board part of the route rather than all of it.
+        val unasked = everyPair.size > pairs.size
 
         // The sweep is asked in small parallel batches, not one call after another: twelve sequential calls at
         // 1.2s pacing left the rider looking at an empty board for ~15 seconds. [concurrency] calls go out
         // together with [paceMs] between their starts, so the whole city answers in about two seconds while
         // the operator still sees a handful of requests, never a burst of twelve.
         val rows = ArrayList<LiveTrip>()
-        var answered = false
+        var answered = 0
         coroutineScope {
             pairs.chunked(concurrency.coerceAtLeast(1)).forEach { batch ->
                 val answers = batch.map { pair ->
@@ -308,14 +320,16 @@ class GoBusLiveSeatsSource(
                 }.awaitAll()
                 batch.forEachIndexed { index, pair ->
                     val payload = answers[index] ?: return@forEachIndexed
-                    answered = true
+                    answered += 1
                     // The station's own published name, so a swept board says which stop each bus leaves from.
                     rows += GoBusLiveNormalizers.parseTrips(payload, pair.first.name, pair.second.name)
                 }
             }
         }
-        if (!answered) return null
-        return GoBusLiveNormalizers.mergeSameBus(rows)
+        if (answered == 0) return null
+        val trips = GoBusLiveNormalizers.mergeSameBus(rows)
+        val incomplete = unasked || answered < pairs.size
+        return if (incomplete) trips.map { it.copy(partial = true) } else trips
     }
 
     companion object {

@@ -127,7 +127,10 @@ fun remoteConfig(raw: JSONObject?): RemoteConfig? {
                 enabled = enabled || id in REMOTE_ALWAYS_ENABLED,
                 state = if (id in REMOTE_ALWAYS_ENABLED) "active" else state,
                 maintenance = row.boundedText("maintenance", 180),
-                title = row.boundedText("title", 65),
+                // A retired name must not come back through a section title (review, 8.2): labels() blocked it
+                // for cards and the dashboard title path did not, so an old publish like «ورقك ومصالحك» returned
+                // as a Home tile name.
+                title = row.boundedText("title", 65).takeUnless { it.isBannedLabel() } ?: "",
             )
         }
     }
@@ -180,7 +183,9 @@ fun remoteConfig(raw: JSONObject?): RemoteConfig? {
     // live-control `cards` array; liveConfiguration() already validates it
     // (unknown/duplicate ids dropped, always-visible sections unhideable).
     // Absent or empty = no dashboard order, bundled behaviour stands.
-    val live = liveConfiguration(raw)?.takeIf { it.cards.isNotEmpty() }
+    // A banner with no card order is still a publish (review, 8.3): takeIf on the card list alone dropped the
+    // whole LiveConfig, so an announcement published without a card order never showed.
+    val live = liveConfiguration(raw)?.takeIf { it.cards.isNotEmpty() || it.banner.showOnSite }
 
     return RemoteConfig(sections, points, catalog, live)
 }

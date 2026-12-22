@@ -8,6 +8,11 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.drawable.Icon
+import android.media.session.MediaSession
+import android.media.session.PlaybackState
 import android.os.Build
 import android.os.IBinder
 import eg.rafeeq.app.R
@@ -22,9 +27,14 @@ import eg.rafeeq.app.widget.RadioWidgetProvider
  * "background radio" did not exist. The player now lives in [ListenPlayback]
  * (application scope), this foreground service (mediaPlayback type, the
  * permission the manifest already declares) keeps the process alive with a
- * visible row and a stop action, and the screen only observes/controls it.
- * Returning to the screen shows the true playing state instead of claiming
- * silence while audio runs.
+ * visible row, and the screen only observes/controls it.
+ *
+ * 22 Dec, Muse's decision: the row is a real media notification, not a plain
+ * one. A [MediaSession] carries the playback state (position included, so the
+ * system's own progress moves), [Notification.MediaStyle] draws the artwork
+ * and the transport buttons, and the middle button is a true pause: the
+ * MediaPlayer instance and its position stay, so «تشغيل» resumes the same
+ * recitation where it stopped instead of starting the surah over.
  */
 object ListenPlayback {
     @Volatile var player: MediaListenPlayer? = null
@@ -54,27 +64,49 @@ object ListenPlayback {
 class ListenPlaybackService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
+    private var session: MediaSession? = null
+
+    /**
+     * The session is what makes the row a media row: without it the system draws a notification that
+     * Bluetooth, the lock screen and the headphones' pause button cannot reach.
+     */
+    override fun onCreate() {
+        super.onCreate()
+        val s = MediaSession(this, "RafeeqListen")
+        s.setFlags(MediaSession.FLAG_HANDLES_MEDIA_BUTTONS or MediaSession.FLAG_HANDLES_TRANSPORT_CONTROLS)
+        s.setCallback(object : MediaSession.Callback() {
+            override fun onPlay() { resumeFromSystem() }
+            override fun onPause() { pauseFromSystem() }
+            override fun onStop() { stopEverything() }
+        })
+        s.isActive = true
+        session = s
+    }
+
+    override fun onDestroy() {
+        // The row must not outlive the audio (Muse, 22 Dec: «إزالة عند الوقوف»): every exit path removes it.
+        runCatching { session?.isActive = false; session?.release() }
+        session = null
+        runCatching { stopForeground(STOP_FOREGROUND_REMOVE) }
+        super.onDestroy()
+    }
+
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         when (intent?.action) {
-            ACTION_STOP -> {
-                ListenPlayback.player?.stop()
-                ListenPlayback.clear()
-                stopForeground(STOP_FOREGROUND_REMOVE)
-                stopSelf()
-                // The Quran widget shows the same player: a stop from the notification or the
-                // screen must reach it, or the card keeps claiming audio that has ended.
-                RadioWidgetProvider.refreshAll(this)
-            }
+            ACTION_STOP -> stopEverything()
+            ACTION_PAUSE -> pauseFromSystem()
+            ACTION_RESUME -> resumeFromSystem()
             else -> {
                 ensureChannel()
                 val title = intent?.getStringExtra(EXTRA_TITLE)?.takeIf { it.isNotEmpty() }
                     ?: ListenPlayback.title.ifEmpty { WorshipChrome.tr("رفيق") }
-                val notification = notification(title)
+                val notification = notification(title, playing = true)
                 if (Build.VERSION.SDK_INT >= 29) {
                     startForeground(FGS_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
                 } else {
                     startForeground(FGS_ID, notification)
                 }
+                publish(PlaybackState.STATE_PLAYING)
                 RadioWidgetProvider.refreshAll(this)
             }
         }
@@ -91,34 +123,133 @@ class ListenPlaybackService : Service() {
         }
     }
 
-    private fun notification(title: String): Notification {
-        val stop = PendingIntent.getService(
-            this, 1,
-            Intent(this, ListenPlaybackService::class.java).setAction(ACTION_STOP),
-            PendingIntent.FLAG_IMMUTABLE
+    /** The transport state the system reads: position and speed included, so the shade's progress is real. */
+    private fun publish(state: Int) {
+        val position = ListenPlayback.player?.positionMs ?: 0L
+        val s = session ?: return
+        s.setPlaybackState(
+            PlaybackState.Builder()
+                .setActions(
+                    PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PAUSE or
+                        PlaybackState.ACTION_PLAY_PAUSE or PlaybackState.ACTION_STOP
+                )
+                .setState(state, position, if (state == PlaybackState.STATE_PLAYING) 1f else 0f)
+                .build()
         )
+    }
+
+    private fun repost(playing: Boolean) {
+        val title = ListenPlayback.title.ifEmpty { WorshipChrome.tr("رفيق") }
+        val nm = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
+        runCatching { nm.notify(FGS_ID, notification(title, playing)) }
+    }
+
+    private fun pauseFromSystem() {
+        ListenPlayback.player?.pause()
+        publish(PlaybackState.STATE_PAUSED)
+        repost(playing = false)
+        RadioWidgetProvider.refreshAll(this)
+    }
+
+    private fun resumeFromSystem() {
+        val resumed = ListenPlayback.player?.resume() == true
+        if (resumed) {
+            publish(PlaybackState.STATE_PLAYING)
+            repost(playing = true)
+        } else {
+            // Nothing left to resume (the stream ended or the player was released): the row goes rather than
+            // sitting there claiming audio the app cannot start again.
+            stopEverything()
+            return
+        }
+        RadioWidgetProvider.refreshAll(this)
+    }
+
+    private fun stopEverything() {
+        ListenPlayback.player?.stop()
+        ListenPlayback.clear()
+        publish(PlaybackState.STATE_STOPPED)
+        runCatching { stopForeground(STOP_FOREGROUND_REMOVE) }
+        // The Quran widget shows the same player: a stop from the notification or the screen must reach it,
+        // or the card keeps claiming audio that has ended.
+        RadioWidgetProvider.refreshAll(this)
+        stopSelf()
+    }
+
+    private fun action(icon: Int, label: String, intent: Intent, requestCode: Int): Notification.Action {
+        val pi = PendingIntent.getService(this, requestCode, intent, PendingIntent.FLAG_IMMUTABLE)
+        return Notification.Action.Builder(
+            Icon.createWithResource(this, icon), label, pi,
+        ).build()
+    }
+
+    /**
+     * The surah cover the app actually has: there is no per-surah artwork in the tree, so the app's own mark
+     * is the artwork rather than a blank square or an invented image.
+     */
+    private fun artwork(): Bitmap? = runCatching {
+        BitmapFactory.decodeResource(resources, R.mipmap.ic_launcher)
+    }.getOrNull()
+
+    private fun notification(title: String, playing: Boolean): Notification {
         val open = packageManager.getLaunchIntentForPackage(packageName)?.let {
             PendingIntent.getActivity(this, 1, it, PendingIntent.FLAG_IMMUTABLE)
         }
+        val toggle = action(
+            if (playing) R.drawable.rf_prayer_pause else R.drawable.rf_prayer_play,
+            if (playing) WorshipChrome.tr("إيقاف مؤقت") else WorshipChrome.tr("تشغيل"),
+            Intent(this, ListenPlaybackService::class.java).setAction(if (playing) ACTION_PAUSE else ACTION_RESUME),
+            if (playing) 2 else 3,
+        )
+        val stop = action(
+            R.drawable.rf_x, WorshipChrome.tr("إيقاف"),
+            Intent(this, ListenPlaybackService::class.java).setAction(ACTION_STOP), 1,
+        )
         val builder = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(this, CHANNEL)
             else @Suppress("DEPRECATION") Notification.Builder(this)
-        return builder
+        builder
             .setSmallIcon(R.mipmap.ic_launcher)
             .setContentTitle(title)
-            .setContentText(WorshipChrome.tr("بيتشغّل دلوقتي"))
-            .setOngoing(true)
+            // Title is what is playing, the second line is what kind of audio it is (Muse: سورة/إذاعة).
+            .setContentText(
+                if (ListenPlayback.isRadio) WorshipChrome.tr("إذاعة القرآن الكريم")
+                else WorshipChrome.tr("تلاوة")
+            )
+            .setOngoing(playing)
+            .setOnlyAlertOnce(true)
+            .setVisibility(Notification.VISIBILITY_PUBLIC)
             .setContentIntent(open)
-            .addAction(Notification.Action.Builder(null, WorshipChrome.tr("إيقاف"), stop).build())
-            .build()
+            .addAction(toggle)
+            .addAction(stop)
+        artwork()?.let { builder.setLargeIcon(it) }
+        session?.let { s ->
+            builder.setStyle(
+                Notification.MediaStyle()
+                    .setMediaSession(s.sessionToken)
+                    .setShowActionsInCompactView(0, 1)
+            )
+            open?.let { runCatching { s.setSessionActivity(it) } }
+        }
+        return builder.build()
     }
 
     companion object {
         private const val CHANNEL = "rafeeq_listen_playing_v1"
         private const val FGS_ID = 9917
         private const val ACTION_STOP = "eg.rafeeq.app.listen.STOP"
+        private const val ACTION_PAUSE = "eg.rafeeq.app.listen.PAUSE"
+        private const val ACTION_RESUME = "eg.rafeeq.app.listen.RESUME"
         private const val EXTRA_TITLE = "title"
 
         fun start(context: Context, title: String) {
+            // One player for all audio (Muse, 22 Dec): starting the player stops a running adhan and removes
+            // its row, so two sounds never play over each other and no stale row is left behind.
+            runCatching {
+                context.startService(
+                    Intent(context, eg.rafeeq.app.notif.RafeeqAdhanService::class.java)
+                        .setAction(eg.rafeeq.app.notif.RafeeqAdhanService.ACTION_STOP)
+                )
+            }
             val intent = Intent(context, ListenPlaybackService::class.java).putExtra(EXTRA_TITLE, title)
             try {
                 if (Build.VERSION.SDK_INT >= 26) context.startForegroundService(intent)

@@ -37,6 +37,7 @@ import eg.rafeeq.app.ui.theme.brandText
 import eg.rafeeq.app.ui.theme.onCardText
 import eg.rafeeq.app.ui.theme.RafeeqSpacing
 import eg.rafeeq.app.ui.theme.RafeeqType
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 /** Legacy storage keys, all from BudgetPanel.jsx. */
 private const val LIMIT_KEY = "rfq_monthly_budget_limit"
@@ -79,6 +80,9 @@ fun BudgetPanel(
     // on «جاري الاستماع...» with the guard refusing every retry.
     var voiceBusy by remember { mutableStateOf(false) }
     var voiceMsg by rememberSaveable { mutableStateOf("") }
+    // The success flag is state, not a startsWith on a translated string: in English the comparison silently failed
+    // and the confirmation lost its motion (English gate, 22 Dec).
+    var voiceSaved by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     var confirmDeleteId by remember { mutableStateOf("") }
 
@@ -90,7 +94,7 @@ fun BudgetPanel(
     fun addSmart(raw: String) {
         val parsed = SmartExpense.parse(raw)
         if (parsed == null) {
-            voiceMsg = if (voiceAvailable) ExpensesChrome.tr("اكتب أو انطق المبلغ والسبب (مثال: 150 جنيه بنزين أو الصق رسالة البنك)")
+            voiceSaved = false; voiceMsg = if (voiceAvailable) ExpensesChrome.tr("اكتب أو انطق المبلغ والسبب (مثال: 150 جنيه بنزين أو الصق رسالة البنك)")
                 else ExpensesChrome.tr("اكتب المبلغ والسبب (مثال: 150 جنيه بنزين أو الصق رسالة البنك)")
             return
         }
@@ -102,6 +106,7 @@ fun BudgetPanel(
         )
         val entry = made.entry
         if (!made.ok || entry == null) {
+            voiceSaved = false
             voiceMsg = if (made.error == "amount_too_large") ExpensesChrome.tr("المبلغ كبير قوي. راجعه تاني.")
                 else ExpensesChrome.tr("اكتب المبلغ بالأرقام (مثال: 150).")
             return
@@ -114,10 +119,12 @@ fun BudgetPanel(
             ExpensesLog.loadExpenses(kv, services.clock()).any { it.id == entry.id }
         }.getOrDefault(false)
         if (!landed) {
+            voiceSaved = false
             voiceMsg = ExpensesChrome.tr("مقدرتش أحفظ على الجهاز. تأكد إن فيه مساحة فاضية.")
             return
         }
         smartText = ""
+        voiceSaved = true
         voiceMsg = ExpensesChrome.tr("تم تسجيل {amount} ج.م في ({label}) ✓", mapOf("amount" to ltr(ExpensesLog.fmtMoney(parsed.amount)), "label" to ExpensesChrome.tr(parsed.categoryLabel)))
     }
     // BudgetTotals.parseAmount, not toDoubleOrNull: the field accepts Arabic-Indic digits (Char.isDigit is true
@@ -139,7 +146,7 @@ fun BudgetPanel(
     // Smart entry: typed or dictated sentence, parsed by SmartExpense (BudgetPanel.jsx:104-120).
     RfCard {
         MutedText(if (voiceAvailable) ExpensesChrome.tr("اكتب أو انطق المصروف وهيتسجل لوحده") else ExpensesChrome.tr("اكتب المصروف وهيتسجل لوحده"))
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(8.dp))
         OutlinedTextField(
             value = smartText,
             onValueChange = { smartText = it.take(200) },
@@ -156,16 +163,31 @@ fun BudgetPanel(
                         if (!voiceBusy) {
                             scope.launch {
                                 voiceBusy = true
-                                voiceMsg = ExpensesChrome.tr("اتكلم دلوقتي (مثال: دفعت 200 جنيه سوبرماركت)...")
-                                val heard = try { services.voice.listen() }
+                                voiceSaved = false; voiceMsg = ExpensesChrome.tr("اتكلم دلوقتي (مثال: دفعت 200 جنيه سوبرماركت)...")
+                                // The reason survives the tap now: a refused permission and a device without an
+                                // on-device recogniser used to reach the user as «تعذر التقاط الصوت», which was
+                                // never what happened (22 Dec).
+                                val outcome = try { services.voice.listenOutcome() }
                                     catch (e: kotlinx.coroutines.CancellationException) { voiceBusy = false; throw e }
-                                    catch (e: Exception) { null }
+                                    catch (e: Exception) { eg.rafeeq.app.core.VoiceOutcome.Failed }
                                 voiceBusy = false
-                                if (heard.isNullOrBlank()) {
-                                    voiceMsg = ExpensesChrome.tr("تعذر التقاط الصوت — جرّب مرة تانية أو اكتب المبلغ.")
-                                } else {
-                                    smartText = heard
-                                    addSmart(heard)
+                                when (outcome) {
+                                    is eg.rafeeq.app.core.VoiceOutcome.Heard -> {
+                                        smartText = outcome.text
+                                        addSmart(outcome.text)
+                                    }
+                                    eg.rafeeq.app.core.VoiceOutcome.Denied -> {
+                                        voiceSaved = false
+                                        voiceMsg = ExpensesChrome.tr("الإذن مرفوض — من الإعدادات")
+                                    }
+                                    eg.rafeeq.app.core.VoiceOutcome.Unavailable -> {
+                                        voiceSaved = false
+                                        voiceMsg = ExpensesChrome.tr("الجهاز ده مفيش فيه تعرّف صوت على الجهاز — اكتب المبلغ.")
+                                    }
+                                    eg.rafeeq.app.core.VoiceOutcome.Failed -> {
+                                        voiceSaved = false
+                                        voiceMsg = ExpensesChrome.tr("تعذر التقاط الصوت — جرّب مرة تانية أو اكتب المبلغ.")
+                                    }
                                 }
                             }
                         }
@@ -175,11 +197,28 @@ fun BudgetPanel(
             RfButton(text = ExpensesChrome.tr("+ تسجيل"), onClick = { addSmart(smartText) })
         }
         if (voiceMsg.isNotEmpty()) {
-            Spacer(Modifier.height(6.dp))
-            Text(voiceMsg, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brandText)
+            Spacer(Modifier.height(8.dp))
+            // Motion 8 (22 Dec paper): a confirmation arrives as a tick that grows from 60% to full size over 180ms
+            // while it fades in - a saved expense should feel like it landed, not like a line of text appeared. It
+            // goes through spec(), so reduce motion shows it immediately; nothing is lost when the motion is off.
+            val saved = voiceSaved
+            androidx.compose.animation.AnimatedVisibility(
+                visible = voiceMsg.isNotEmpty(),
+                enter = androidx.compose.animation.fadeIn(
+                    animationSpec = eg.rafeeq.app.ui.kit.RafeeqMotion.spec(180),
+                ) + androidx.compose.animation.scaleIn(
+                    animationSpec = eg.rafeeq.app.ui.kit.RafeeqMotion.spec(180),
+                    initialScale = if (saved) 0.6f else 1f,
+                ),
+                exit = androidx.compose.animation.fadeOut(
+                    animationSpec = eg.rafeeq.app.ui.kit.RafeeqMotion.spec(eg.rafeeq.app.ui.kit.RafeeqMotion.FAST),
+                ),
+            ) {
+                Text(voiceMsg, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brandText)
+            }
         }
     }
-    Spacer(Modifier.height(10.dp))
+    Spacer(Modifier.height(12.dp))
     RfCard {
         SectionTitle(ExpensesChrome.tr("الميزانية الشهرية والحركات"))
         MutedText(ExpensesChrome.tr("الحركات بتتحفظ على الجهاز ده."))
@@ -195,7 +234,7 @@ fun BudgetPanel(
             singleLine = true,
             placeholder = { Text("0", fontSize = RafeeqType.title) }
         )
-        Spacer(Modifier.height(6.dp))
+        Spacer(Modifier.height(8.dp))
         MutedText(ExpensesChrome.tr("الشهر: {month}", mapOf("month" to ExpensesLog.fmtMonth(month))))
         Spacer(Modifier.height(RafeeqSpacing.sm))
         Text(
@@ -225,7 +264,7 @@ fun BudgetPanel(
             },
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Checkbox(checked = alertOn, onCheckedChange = { next ->
+            eg.rafeeq.app.ui.kit.RfCheckbox(checked = alertOn, onCheckedChange = { next ->
                 alertOn = next
                 kv.set(ALERT_KEY, if (next) "1" else "0")
             })
@@ -234,7 +273,7 @@ fun BudgetPanel(
         if (pct != null) {
             Spacer(Modifier.height(RafeeqSpacing.sm))
             Box(
-                Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(3.dp))
+                Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(RafeeqRadius.bar))
                     .semantics { contentDescription = ExpensesChrome.tr("المصروف من الميزانية") }
                     .background(if (dark) p.nightLine else p.line)
             ) {
@@ -284,7 +323,7 @@ fun BudgetPanel(
     val cairoDate = now.atZone(BudgetTotals.CAIRO)
     val monthLabel = "${ExpensesChrome.tr(AR_MONTHS[cairoDate.monthValue - 1])} ${cairoDate.year}"
 
-    Spacer(Modifier.height(10.dp))
+    Spacer(Modifier.height(12.dp))
     RfCard {
         SectionTitle(ExpensesChrome.tr("ميزانية البيت والفواتير الشهرية الموحدة"))
         Text(ExpensesChrome.tr("تقدير الشهر مع الفواتير: {total} ج.م", mapOf("total" to estimate)), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brandText)
@@ -366,7 +405,7 @@ fun BudgetPanel(
     }
 
     if (budget.rows.isNotEmpty()) {
-        Spacer(Modifier.height(10.dp))
+        Spacer(Modifier.height(12.dp))
         RfCard {
             SectionTitle(ExpensesChrome.tr("الحركات"))
             for (row in budget.rows.take(visibleEntries)) {
@@ -405,16 +444,16 @@ fun BudgetPanel(
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
-                            painterResource(R.drawable.lucide_x),
+                            painterResource(R.drawable.rf_x),
                             contentDescription = null,
-                            modifier = Modifier.size(15.dp),
+                            modifier = Modifier.size(16.dp),
                             tint = p.dangerSoft
                         )
                     }
                 }
             }
             if (budget.rows.size > visibleEntries) {
-                Spacer(Modifier.height(6.dp))
+                Spacer(Modifier.height(8.dp))
                 RfButton(
                     text = ExpensesChrome.tr("اعرض حركات أقدم ({count})", mapOf("count" to budget.rows.size - visibleEntries)),
                     onClick = { visibleEntries += 20 }

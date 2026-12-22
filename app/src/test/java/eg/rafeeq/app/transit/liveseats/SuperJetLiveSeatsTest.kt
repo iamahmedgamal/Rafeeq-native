@@ -201,6 +201,12 @@ class SuperJetLiveSeatsTest {
         assertEquals("a city id works as a picker value too", 5, SuperJetStationPairs.pairs(cities, "sj-city:19", "20").size)
         assertTrue("an unknown city is not a route", SuperJetStationPairs.pairs(cities, "القاهرة", "أسوان").isEmpty())
         assertTrue("the same city twice is not a route", SuperJetStationPairs.pairs(cities, "القاهرة", "القاهرة").isEmpty())
+        // The cap spreads over both lists instead of eating the first origin stations (review, 22 Dec): with a cap
+        // equal to the larger list, every origin and every destination is asked at least once.
+        val wide = SuperJetStationPairs.pairs(cities, "القاهرة", "الاسكندرية", maxPairs = 4)
+        assertEquals("the cap is respected", 4, wide.size)
+        assertEquals("every origin station is asked at least once", 4, wide.map { it.first.id }.toSet().size)
+        assertTrue("and the destination is still in every pair", wide.all { it.second.id == "7" })
     }
 
     @Test

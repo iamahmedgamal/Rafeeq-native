@@ -1,5 +1,6 @@
 package eg.rafeeq.app.profile
 
+import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.i18n.HomeProfileChrome
 
 import androidx.compose.foundation.BorderStroke
@@ -35,22 +36,23 @@ import eg.rafeeq.trains.SourceEntry
 import eg.rafeeq.trains.TrainsSourcesProvider
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 /* Bodies of the sources, official and privacy sheets (App.jsx 744-765, OfficialSources.jsx). Play variant. */
 
-@Composable private fun body() = if (LocalIsDark.current) Color(0xFFC4D6D2) else Color(0xFF40565B)
+@Composable private fun body() = if (LocalIsDark.current) LocalRafeeq.current.subtle else LocalRafeeq.current.muted
 @Composable private fun link() = if (LocalIsDark.current) LocalRafeeq.current.mint else LocalRafeeq.current.brand
 
 @Composable private fun BackButton(onClose: () -> Unit, modifier: Modifier = Modifier) {
-    Box(modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(LocalRafeeq.current.brand).clickable(onClick = onClose).padding(vertical = 10.dp), contentAlignment = Alignment.Center) {
-        Text(HomeProfileChrome.tr("رجوع لحسابي"), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White)
+    Box(modifier.fillMaxWidth().clip(RoundedCornerShape(RafeeqRadius.control)).background(LocalRafeeq.current.brand).clickable(onClick = onClose).padding(vertical = 10.dp), contentAlignment = Alignment.Center) {
+        Text(HomeProfileChrome.tr("رجوع لحسابي"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = Color.White)
     }
 }
 
 @Composable private fun Notice(text: String) {
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
-    Surface(shape = RoundedCornerShape(16.dp), color = if (dark) p.brand.copy(alpha = 0.15f) else p.mintWash.copy(alpha = 0.6f)) {
-        Text(text, Modifier.fillMaxWidth().padding(12.dp), fontSize = 12.sp, lineHeight = 28.sp, fontWeight = FontWeight.Bold, color = if (dark) p.mint else p.nile)
+    Surface(shape = RoundedCornerShape(RafeeqRadius.row), color = if (dark) p.brand.copy(alpha = 0.15f) else p.mintWash.copy(alpha = 0.6f)) {
+        Text(text, Modifier.fillMaxWidth().padding(12.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = if (dark) p.mint else p.nile)
     }
 }
 
@@ -83,19 +85,19 @@ fun SourcesSheetBody(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(6.dp)
     ) {
-        Text("\u2066" + t + "\u2069", Modifier.weight(1f, fill = false), fontSize = 12.sp, lineHeight = 28.sp, color = link, textDecoration = TextDecoration.Underline, style = TextStyle(textDirection = TextDirection.ContentOrLtr))
-        Icon(painterResource(R.drawable.lucide_external_link), null, Modifier.size(13.dp), tint = link)
+        Text("\u2066" + t + "\u2069", Modifier.weight(1f, fill = false), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = link, textDecoration = TextDecoration.Underline, style = TextStyle(textDirection = TextDirection.ContentOrLtr))
+        Icon(painterResource(R.drawable.rf_external_link), null, Modifier.size(12.dp), tint = link)
     }
     @Composable fun S(title: String, body: String, linkText: String? = null, url: String? = null) = Column {
-        Text(title, fontSize = 12.sp, lineHeight = 28.sp, fontWeight = FontWeight.Bold, color = c)
-        Text(body, fontSize = 12.sp, lineHeight = 28.sp, color = c)
+        Text(title, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = c)
+        Text(body, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = c)
         if (linkText != null && url != null) L(linkText, url)
         HorizontalDivider(color = pfLine(), modifier = Modifier.padding(top = 12.dp))
     }
     // Item 13 (2026-12-09): this page is the ONLY place sources live in the app. No screen, card or row
     // anywhere else carries a source line — every section below is the full attribution for its area.
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Text(HomeProfileChrome.tr("رفيق مبادرة مستقلة، لا يمثل جهة حكومية أو بنكًا. كل مصادر التطبيق في الصفحة دي وبس — مفيش مصدر مكتوب جنب أي بيانات في أي صفحة تانية."), fontSize = 12.sp, lineHeight = 28.sp, color = c)
+        Text(HomeProfileChrome.tr("رفيق مبادرة مستقلة، لا يمثل جهة حكومية أو بنكًا. كل مصادر التطبيق في الصفحة دي وبس — مفيش مصدر مكتوب جنب أي بيانات في أي صفحة تانية."), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = c)
         S(
             HomeProfileChrome.tr("مواقيت الصلاة"),
             HomeProfileChrome.tr("مواقيت الصلاة من AlAdhan، حسب طريقة الهيئة المصرية العامة للمساحة داخل مصر. قارن المواقيت بأذان مسجدك المحلي."),
@@ -141,18 +143,18 @@ fun SourcesSheetBody(
                         "total" to eg.rafeeq.trains.EnrStations.ALL.size,
                     ),
                 ),
-                HomeProfileChrome.tr("بوابة حجز السكة الحديد"), "https://obs.enr.gov.eg/o-city/obs/enr/railway/en/booktickets"
+                HomeProfileChrome.tr("بوابة حجز السكة الحديد"), eg.rafeeq.trains.EnrEndpoints.BOOKING_PAGE
             )
         } else {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                Text(HomeProfileChrome.tr("القطارات والمواصلات"), fontSize = 12.sp, lineHeight = 28.sp, fontWeight = FontWeight.Bold, color = c)
+                Text(HomeProfileChrome.tr("القطارات والمواصلات"), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = c)
                 trainsEntriesNow.forEach { e ->
                     Column {
-                        Text(e.titleAr, fontSize = 12.sp, lineHeight = 28.sp, fontWeight = FontWeight.Bold, color = c)
-                        Text(e.detailAr, fontSize = 12.sp, lineHeight = 28.sp, color = c)
-                        e.readAt?.let { Text(HomeProfileChrome.tr("آخر قراءة: {readAtFormat_format_it}", mapOf("readAtFormat_format_it" to (readAtText(it)))), fontSize = 12.sp, lineHeight = 28.sp, color = c) }
-                        e.datasetCheckedAt?.let { Text(HomeProfileChrome.tr("تاريخ بيانات المصدر: {it}", mapOf("it" to (it))), fontSize = 12.sp, lineHeight = 28.sp, color = c) }
-                        if (e.isUserReport) Text(HomeProfileChrome.tr("تقرير من المستخدمين بعد مراجعة — مش مصدر رسمي."), fontSize = 12.sp, lineHeight = 28.sp, color = c)
+                        Text(e.titleAr, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = c)
+                        Text(e.detailAr, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = c)
+                        e.readAt?.let { Text(HomeProfileChrome.tr("آخر قراءة: {readAtFormat_format_it}", mapOf("readAtFormat_format_it" to (readAtText(it)))), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = c) }
+                        e.datasetCheckedAt?.let { Text(HomeProfileChrome.tr("تاريخ بيانات المصدر: {it}", mapOf("it" to (it))), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = c) }
+                        if (e.isUserReport) Text(HomeProfileChrome.tr("تقرير من المستخدمين بعد مراجعة — مش مصدر رسمي."), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = c)
                         e.url?.let { L(HomeProfileChrome.tr("فتح المصدر"), it) }
                     }
                 }
@@ -194,8 +196,8 @@ fun SourcesSheetBody(
             HomeProfileChrome.tr("دليلك، بنقل سعر بيع آي صاغة للمشتري لعيارات18 و21 و24 والجنيه الدهب. ليس متوسط السوق ولا أفضل سعر مضمون. السعر لا يشمل المصنعية والدمغة، وقد يختلف عند التاجر. لا نستبدله بسعر عالمي محوّل."),
             HomeProfileChrome.tr("دليلك، بيانات الأسعار"), "https://getdaleelak.com/ar/api"
         )
-        Text(HomeProfileChrome.tr("وقت التحديث هو وقت بيانات المصدر، مش وقت فتحك للتطبيق. السعر للمعلومة فقط، وليس توصية بالشراء أو البيع. اتأكد من البنك أو التاجر قبل أي معاملة."), fontSize = 12.sp, lineHeight = 28.sp, color = c)
-        Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(LocalRafeeq.current.brand).clickable(onClick = onClose).padding(vertical = 8.dp), contentAlignment = Alignment.Center) { Text(HomeProfileChrome.tr("رجوع لحسابي"), fontSize = 14.sp, color = Color.White) }
+        Text(HomeProfileChrome.tr("وقت التحديث هو وقت بيانات المصدر، مش وقت فتحك للتطبيق. السعر للمعلومة فقط، وليس توصية بالشراء أو البيع. اتأكد من البنك أو التاجر قبل أي معاملة."), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = c)
+        Box(Modifier.fillMaxWidth().clip(RoundedCornerShape(RafeeqRadius.control)).background(LocalRafeeq.current.brand).clickable(onClick = onClose).padding(vertical = 8.dp), contentAlignment = Alignment.Center) { Text(HomeProfileChrome.tr("رجوع لحسابي"), fontSize = RafeeqType.label, color = Color.White) }
     }
 }
 
@@ -204,21 +206,21 @@ fun OfficialSheetBody(onClose: () -> Unit, openUrl: (String) -> Unit, siteOrigin
     val p = LocalRafeeq.current; val dark = LocalIsDark.current; val c = body(); val link = link()
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Notice(HomeProfileChrome.tr(ProfileStaticCopy.INDEPENDENCE_AR))
-        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(16.dp)).background(if (dark) p.brand else p.nile).clickable { openUrl("$siteOrigin/official-sources-play.html") }.padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Icon(painterResource(R.drawable.lucide_landmark), null, Modifier.size(18.dp), tint = Color.White)
-            Text(HomeProfileChrome.tr("جميع المصادر والمراجع المدمجة"), Modifier.weight(1f), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White)
-            Icon(painterResource(R.drawable.lucide_external_link), null, Modifier.size(14.dp), tint = Color.White)
+        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(RafeeqRadius.row)).background(if (dark) p.brand else p.nile).clickable { openUrl("$siteOrigin/official-sources-play.html") }.padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Icon(painterResource(R.drawable.rf_services_landmark), null, Modifier.size(16.dp), tint = Color.White)
+            Text(HomeProfileChrome.tr("جميع المصادر والمراجع المدمجة"), Modifier.weight(1f), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = Color.White)
+            Icon(painterResource(R.drawable.rf_external_link), null, Modifier.size(16.dp), tint = Color.White)
         }
-        Text(HomeProfileChrome.tr("البوابات التالية مراجع عامة؛ وجود الرابط لا يؤكد حداثة الرسوم أو الإجراءات."), fontSize = 12.sp, lineHeight = 28.sp, color = c)
+        Text(HomeProfileChrome.tr("البوابات التالية مراجع عامة؛ وجود الرابط لا يؤكد حداثة الرسوم أو الإجراءات."), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = c)
         ProfileStaticCopy.OFFICIAL_SOURCES.chunked(1).forEach { (row) ->
             val (d, ar, enName) = row
-            Surface(Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable { openUrl("https://$d/") }, shape = RoundedCornerShape(12.dp), color = Color.Transparent, border = BorderStroke(1.dp, pfLine())) {
+            Surface(Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable { openUrl("https://$d/") }, shape = RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.control), color = Color.Transparent, border = BorderStroke(1.dp, pfLine())) {
                 Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Column(Modifier.weight(1f)) {
-                        Text(if (eg.rafeeq.app.i18n.Strings.lang == "en") enName else ar, fontSize = 12.sp, lineHeight = 28.sp, fontWeight = FontWeight.Bold, color = link)
-                        Text("\u2066" + d + "\u2069", fontSize = 12.sp, color = link, style = TextStyle(textDirection = TextDirection.Ltr), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Start)
+                        Text(if (eg.rafeeq.app.i18n.Strings.lang == "en") enName else ar, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = link)
+                        Text("\u2066" + d + "\u2069", fontSize = RafeeqType.caption, color = link, style = TextStyle(textDirection = TextDirection.Ltr), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Start)
                     }
-                    Icon(painterResource(R.drawable.lucide_external_link), null, Modifier.size(14.dp), tint = link)
+                    Icon(painterResource(R.drawable.rf_external_link), null, Modifier.size(16.dp), tint = link)
                 }
             }
         }
@@ -233,13 +235,13 @@ fun PrivacySheetBody(onClose: () -> Unit, openUrl: (String) -> Unit, siteOrigin:
         Notice(HomeProfileChrome.tr(ProfileStaticCopy.PRIVACY_IDENTITY))
         ProfileStaticCopy.privacySections(eg.rafeeq.app.BuildConfig.PLAY_BUILD).forEach { s ->
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(HomeProfileChrome.tr(s.title), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = ink)
-                s.paragraphs.forEach { Text(HomeProfileChrome.tr(it.replace(AccountDeletion.EMAIL, "{AccountDeletion_EMAIL}"), mapOf("AccountDeletion_EMAIL" to AccountDeletion.EMAIL)), fontSize = 12.sp, lineHeight = 28.sp, color = c) }
+                Text(HomeProfileChrome.tr(s.title), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = ink)
+                s.paragraphs.forEach { Text(HomeProfileChrome.tr(it.replace(AccountDeletion.EMAIL, "{AccountDeletion_EMAIL}"), mapOf("AccountDeletion_EMAIL" to AccountDeletion.EMAIL)), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = c) }
             }
         }
-        Row(Modifier.clickable { openUrl(if (eg.rafeeq.app.BuildConfig.PLAY_BUILD) "$siteOrigin/privacy-play.html" else "$siteOrigin/privacy.html") }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text(HomeProfileChrome.tr("سياسة الخصوصية في المتصفح"), fontSize = 12.sp, lineHeight = 28.sp, fontWeight = FontWeight.Bold, color = link, textDecoration = TextDecoration.Underline)
-            Icon(painterResource(R.drawable.lucide_external_link), null, Modifier.size(13.dp), tint = link)
+        Row(Modifier.heightIn(min = eg.rafeeq.app.ui.fusion.FusionTokens.minTarget).clickable { openUrl(if (eg.rafeeq.app.BuildConfig.PLAY_BUILD) "$siteOrigin/privacy-play.html" else "$siteOrigin/privacy.html") }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(HomeProfileChrome.tr("سياسة الخصوصية في المتصفح"), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = link, textDecoration = TextDecoration.Underline)
+            Icon(painterResource(R.drawable.rf_external_link), null, Modifier.size(12.dp), tint = link)
         }
         BackButton(onClose, Modifier.padding(top = 8.dp))
     }
@@ -254,18 +256,29 @@ fun ThemesSheetBody(
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
     var wall by remember { mutableStateOf(startWall) }
     Column {
-        Text(if (isPro) HomeProfileChrome.tr("كل الثيمات مفتوحة لك.") else HomeProfileChrome.tr("بعض الثيمات حصرية للمشتركين."), Modifier.padding(bottom = 12.dp), fontSize = 12.sp, color = pfMuted())
+        Text(if (isPro) HomeProfileChrome.tr("كل الثيمات مفتوحة لك.") else HomeProfileChrome.tr("بعض الثيمات حصرية للمشتركين."), Modifier.padding(bottom = 12.dp), fontSize = RafeeqType.caption, color = pfMuted())
         AppThemes.all.chunked(2).forEach { row ->
             Row(Modifier.padding(bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 row.forEach { th ->
                     val locked = th.proOnly && !isPro && th.id !in grantedThemes
                     val sel = appTheme == th.id
-                    Surface(Modifier.weight(1f).clickable { if (locked) { wall = true; onLockedTap() } else onPick(th.id) }, shape = RoundedCornerShape(16.dp), color = Color.Transparent,
-                        border = BorderStroke(if (sel) 2.dp else 1.dp, if (sel) p.brand else pfLine())) {
+                    // The chosen theme's frame used to snap from 1dp to 2dp and grey to brand (21 Dec).
+                    val frameWidth by androidx.compose.animation.core.animateDpAsState(
+                        targetValue = if (sel) 2.dp else 1.dp,
+                        animationSpec = eg.rafeeq.app.ui.kit.RafeeqMotion.spec(eg.rafeeq.app.ui.kit.RafeeqMotion.FAST),
+                        label = "theme-frame-width",
+                    )
+                    val frameInk by androidx.compose.animation.animateColorAsState(
+                        targetValue = if (sel) p.brand else pfLine(),
+                        animationSpec = eg.rafeeq.app.ui.kit.RafeeqMotion.spec(eg.rafeeq.app.ui.kit.RafeeqMotion.FAST),
+                        label = "theme-frame-ink",
+                    )
+                    Surface(Modifier.weight(1f).clickable { if (locked) { wall = true; onLockedTap() } else onPick(th.id) }, shape = RoundedCornerShape(RafeeqRadius.row), color = Color.Transparent,
+                        border = BorderStroke(frameWidth, frameInk)) {
                         Row(Modifier.padding(12.dp).let { if (locked) it.alpha(0.6f) else it }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                             Box(Modifier.size(28.dp).clip(androidx.compose.foundation.shape.CircleShape).background(androidx.compose.ui.graphics.Brush.linearGradient(th.preview.map { Color(it) }.let { if (it.size == 1) listOf(it[0], it[0]) else it })))
-                            Text(HomeProfileChrome.tr(th.label), Modifier.weight(1f), fontSize = 12.sp, lineHeight = 20.sp, fontWeight = FontWeight.Bold, color = pfInk())
-                            if (sel) Icon(painterResource(R.drawable.lucide_check_circle_2), null, Modifier.size(16.dp), tint = p.brandText)
+                            Text(HomeProfileChrome.tr(th.label), Modifier.weight(1f), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = pfInk())
+                            if (sel) Icon(painterResource(R.drawable.rf_check_circle_2), null, Modifier.size(16.dp), tint = p.brandText)
                         }
                     }
                 }
@@ -274,6 +287,6 @@ fun ThemesSheetBody(
         }
         // The locked theme is where Pro is actually withheld, so the card that offers it is the account screen's own.
         if (wall) proWall()
-        if (message.isNotEmpty()) Text(message, Modifier.padding(top = 12.dp), fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = if (dark) p.brass else Color(0xFF8A6A2B))
+        if (message.isNotEmpty()) Text(message, Modifier.padding(top = 12.dp), fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = if (dark) p.brass else Color(0xFF8A6A2B))
     }
 }

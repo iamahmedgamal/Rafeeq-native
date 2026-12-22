@@ -1,5 +1,6 @@
 package eg.rafeeq.app.community.ui
 
+import eg.rafeeq.app.ui.theme.RafeeqType
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -31,19 +32,23 @@ data class DeleteTarget(val postId: String, val commentId: String? = null, val t
     val pal = LocalRafeeq.current; val dark = LocalIsDark.current
     val ink = if (dark) Color.White else pal.nile
     RfCard(Modifier.fillMaxWidth()) {
-        Text(prompt.title, fontSize = 14.sp, fontWeight = FontWeight.Bold, color = ink, maxLines = 1, softWrap = false)
-        Spacer(Modifier.height(6.dp))
-        Text(prompt.message, fontSize = 12.sp, lineHeight = 22.sp, color = if (dark) Color(0xFFC4D6D2) else Color(0xFF40565B))
-        if (error.isNotEmpty()) { Spacer(Modifier.height(8.dp)); Text(error, fontSize = 12.sp, lineHeight = 20.sp, color = Color(0xFFB91C1C)) }
-        Spacer(Modifier.height(10.dp))
+        Text(prompt.title, fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = ink, maxLines = 1, softWrap = false)
+        Spacer(Modifier.height(8.dp))
+        Text(prompt.message, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = if (dark) pal.subtle else pal.muted)
+        if (error.isNotEmpty()) { Spacer(Modifier.height(8.dp)); Text(error, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = pal.danger) }
+        Spacer(Modifier.height(12.dp))
         Text(if (busy) CommunityChrome.tr("جاري الحذف…") else prompt.confirmText,
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(if (busy) Color(0xFFF87171) else Color(0xFFDC2626))
-                .clickable(enabled = !busy, onClick = onConfirm).padding(vertical = 10.dp),
-            fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White, textAlign = TextAlign.Center, maxLines = 1, softWrap = false)
+            // A delete confirm is the one place the target may never be short (22 Dec): 10dp of padding around a
+            // caption left about 38dp, and the colours were three literals rather than the palette's danger roles.
+            Modifier.fillMaxWidth().heightIn(min = eg.rafeeq.app.ui.fusion.FusionTokens.actionHeight)
+                .clip(RoundedCornerShape(eg.rafeeq.app.ui.fusion.FusionTokens.actionRadius)).background(if (busy) pal.dangerFill.copy(alpha = .6f) else pal.dangerFill)
+                .clickable(enabled = !busy, onClick = onConfirm).padding(vertical = 12.dp),
+            fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = Color.White, textAlign = TextAlign.Center, maxLines = 1, softWrap = false)
         Spacer(Modifier.height(8.dp))
         Text(CommunityChrome.tr("إلغاء"),
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(if (dark) pal.night else pal.paper)
-                .clickable(enabled = !busy, onClick = onCancel).padding(vertical = 10.dp),
-            fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink, textAlign = TextAlign.Center)
+            Modifier.fillMaxWidth().heightIn(min = eg.rafeeq.app.ui.fusion.FusionTokens.actionHeight)
+                .clip(RoundedCornerShape(eg.rafeeq.app.ui.fusion.FusionTokens.actionRadius)).background(if (dark) pal.night else pal.paper)
+                .clickable(enabled = !busy, onClick = onCancel).padding(vertical = 12.dp),
+            fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = ink, textAlign = TextAlign.Center)
     }
 }

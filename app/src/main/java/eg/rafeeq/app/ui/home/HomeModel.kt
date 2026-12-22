@@ -17,31 +17,31 @@ object HomeModel {
     private fun homeCardsBase(health: Boolean) = listOf(
         // «الطوارئ» leads the grid and is always visible (Muse, 17 Dec): the
         // dashboard already treats it as always-enabled; the tile must exist.
-        Base("emergency", HomeProfileChrome.tr("الطوارئ"), HomeProfileChrome.tr("أرقام ساخنة سريعة"), R.drawable.lucide_siren),
-        Base("community", HomeProfileChrome.tr("اسأل مجرب"), HomeProfileChrome.tr("غرف نقاش ونقاط وبادجات"), R.drawable.lucide_users),
-        Base("expenses", HomeProfileChrome.tr("المصروفات"), HomeProfileChrome.tr("سجّل مصروفك في ثواني"), R.drawable.lucide_wallet),
+        Base("emergency", HomeProfileChrome.tr("الطوارئ"), HomeProfileChrome.tr("أرقام ساخنة سريعة"), R.drawable.rf_services_siren),
+        Base("community", HomeProfileChrome.tr("اسأل مجرب"), HomeProfileChrome.tr("غرف نقاش ونقاط وبادجات"), R.drawable.rf_account_users),
+        Base("expenses", HomeProfileChrome.tr("المصروفات"), HomeProfileChrome.tr("سجّل مصروفك في ثواني"), R.drawable.rf_account_wallet),
         // «بطاقة اليوم» has no grid tile: the daily-card tile itself is its entry
         // point and opens the real CardsLane screen; a second tile would duplicate it.
-        Base("products", HomeProfileChrome.tr("دليل المنتجات"), HomeProfileChrome.tr("ابحث بالاسم أو الباركود"), R.drawable.lucide_shopping_bag),
-        Base("services", HomeProfileChrome.tr("خلّص ورقك"), HomeProfileChrome.tr("الأوراق والرسوم وأقرب مكتب"), R.drawable.lucide_landmark),
-        Base("transit", HomeProfileChrome.tr("أروح إزاي؟"), HomeProfileChrome.tr("مترو، ترددي، وقطارات"), R.drawable.lucide_train),
-        Base("worship", HomeProfileChrome.tr("صلاتك ومصحفك"), HomeProfileChrome.tr("مصحف أوفلاين بعد أول تحميل، مواقيت، وأذكار"), R.drawable.lucide_book_open),
+        Base("products", HomeProfileChrome.tr("دليل المنتجات"), HomeProfileChrome.tr("ابحث بالاسم أو الباركود"), R.drawable.rf_services_shopping_bag),
+        Base("services", HomeProfileChrome.tr("خلّص ورقك"), HomeProfileChrome.tr("الأوراق والرسوم وأقرب مكتب"), R.drawable.rf_services_landmark),
+        Base("transit", HomeProfileChrome.tr("أروح إزاي؟"), HomeProfileChrome.tr("مترو وباصات وقطارات في مكان واحد"), R.drawable.rf_transport_train),
+        Base("worship", HomeProfileChrome.tr("صلاتك ومصحفك"), HomeProfileChrome.tr("مصحف أوفلاين بعد أول تحميل، مواقيت، وأذكار"), R.drawable.rf_prayer_book_open),
     ) + listOf(
         // «بيتك» is removed from both builds (Ahmed, 13 Dec 2026): no home tile in Play or website.
-        Base("bills", HomeProfileChrome.tr("فاتورتك بكام؟"), HomeProfileChrome.tr("حاسبة شرائح الكهرباء والمياه"), R.drawable.lucide_zap),
-        Base("vault", HomeProfileChrome.tr("الخزنة"), HomeProfileChrome.tr("مستنداتك بقفل"), R.drawable.lucide_lock),
-        Base("schools", HomeProfileChrome.tr("مدارس ولادك"), HomeProfileChrome.tr("بوابات ومواقع"), R.drawable.lucide_graduation_cap),
-        Base("offices", HomeProfileChrome.tr("دليل المكاتب"), HomeProfileChrome.tr("عناوين وتليفونات وأقرب مكتب"), R.drawable.lucide_map_pin),
-        Base("goals", HomeProfileChrome.tr("أهدافك"), HomeProfileChrome.tr("وفّر وحقّق هدفك"), R.drawable.lucide_target),
+        Base("bills", HomeProfileChrome.tr("فاتورتك بكام؟"), HomeProfileChrome.tr("حاسبة شرائح الكهرباء والمياه"), R.drawable.rf_zap),
+        Base("vault", HomeProfileChrome.tr("الخزنة"), HomeProfileChrome.tr("مستنداتك بقفل"), R.drawable.rf_account_lock),
+        Base("schools", HomeProfileChrome.tr("مدارس ولادك"), HomeProfileChrome.tr("بوابات ومواقع"), R.drawable.rf_services_graduation_cap),
+        Base("offices", HomeProfileChrome.tr("دليل المكاتب"), HomeProfileChrome.tr("عناوين وتليفونات وأقرب مكتب"), R.drawable.rf_transport_map_pin),
+        Base("goals", HomeProfileChrome.tr("أهدافك"), HomeProfileChrome.tr("وفّر وحقّق هدفك"), R.drawable.rf_expenses_target),
         // «سفر وفلوس» was held back until a documented country table existed behind it. It exists now (20 countries,
         // ISO 4217 + CLDR, 19 Dec), so the card goes back on the home screen with the table as its floor.
-        Base("abroad", HomeProfileChrome.tr("سفر وفلوس"), HomeProfileChrome.tr("عملات وتأشيرات وتشيك ليست سفر"), R.drawable.lucide_globe),
+        Base("abroad", HomeProfileChrome.tr("سفر وفلوس"), HomeProfileChrome.tr("عملات وتأشيرات وتشيك ليست سفر"), R.drawable.rf_globe),
     )
 
     /** i18nData.js ar card_<id>_t / _d, the strings the user actually sees. */
     private fun i18n(health: Boolean): Map<String, String> = mapOf(
         "card_services_t" to HomeProfileChrome.tr("خلّص ورقك"), "card_services_d" to HomeProfileChrome.tr("الأوراق والرسوم وأقرب مكتب"),
-        "card_transit_t" to HomeProfileChrome.tr("أروح إزاي؟"), "card_transit_d" to HomeProfileChrome.tr("مترو، ترددي، وقطارات"),
+        "card_transit_t" to HomeProfileChrome.tr("أروح إزاي؟"), "card_transit_d" to HomeProfileChrome.tr("مترو وباصات وقطارات في مكان واحد"),
         "card_worship_t" to HomeProfileChrome.tr("صلاتك ومصحفك"), "card_worship_d" to HomeProfileChrome.tr("مصحف أوفلاين، مواقيت، وأذكار"),
         "card_community_t" to HomeProfileChrome.tr("اسأل مجرب"), "card_community_d" to HomeProfileChrome.tr("تجارب الناس ونصائح حقيقية"),
         "card_products_t" to HomeProfileChrome.tr("دليل المنتجات"), "card_products_d" to HomeProfileChrome.tr("ابحث بالاسم أو الباركود وراجع المصادر المتاحة"),

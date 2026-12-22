@@ -1,5 +1,7 @@
 package eg.rafeeq.app.pro.ui
 
+import eg.rafeeq.app.ui.theme.RafeeqType
+import eg.rafeeq.app.ui.fusion.FusionTokens
 import eg.rafeeq.app.i18n.ProTravelChrome
 
 import androidx.compose.foundation.BorderStroke
@@ -25,6 +27,7 @@ import eg.rafeeq.app.ui.kit.LoadingState
 import eg.rafeeq.app.ui.kit.MutedText
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 /*
  * Ports of ProLimitCard.jsx, ProGate.jsx, ProUpsell.jsx (dialog, lock icon, banner).
@@ -35,23 +38,20 @@ private val GOLD = Color(0xFFF4B942)
 private val BRASS = Color(0xFFF4B942)
 
 @Composable private fun ink() = if (LocalIsDark.current) Color(0xFFE5E7EB) else LocalRafeeq.current.ink
-@Composable private fun slate600() = if (LocalIsDark.current) Color(0xFFC4D6D2) else Color(0xFF40565B)
+@Composable private fun slate600() = if (LocalIsDark.current) LocalRafeeq.current.subtle else LocalRafeeq.current.muted
 
 /** ProLimitCard: shown inline when a Free limit is reached. Never blocks anything. */
 @Composable
 fun ProLimitCard(text: String, health: Boolean, onSeePro: () -> Unit, modifier: Modifier = Modifier) {
     val p = LocalRafeeq.current
-    val shape = RoundedCornerShape(16.dp)
+    val shape = RoundedCornerShape(RafeeqRadius.row)
     Surface(modifier.fillMaxWidth(), color = GOLD.copy(alpha = 0.10f), shape = shape, border = BorderStroke(1.dp, GOLD.copy(alpha = 0.40f))) {
     Column(Modifier.padding(12.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.Top) {
-            Icon(painterResource(R.drawable.lucide_sparkles), null, Modifier.padding(top = 4.dp).size(15.dp), tint = GOLD)
-            Text(text, Modifier.weight(1f), fontSize = 12.sp, lineHeight = 24.sp, fontWeight = FontWeight.Bold, color = ink())
+            Icon(painterResource(R.drawable.rf_account_sparkles), null, Modifier.padding(top = 4.dp).size(16.dp), tint = GOLD)
+            Text(text, Modifier.weight(1f), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = ink())
         }
-        Button(onClick = onSeePro, Modifier.padding(top = 8.dp).heightIn(min = 48.dp), shape = RoundedCornerShape(12.dp), contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
-            colors = ButtonDefaults.buttonColors(containerColor = p.brand, contentColor = Color.White)) {
-            Text(if (health) ProTravelChrome.tr("شوف رفيق Pro") else ProTravelChrome.tr("شوف المزايا"), fontSize = 12.sp, fontWeight = FontWeight.Bold)
-        }
+        eg.rafeeq.app.ui.kit.RfAction(if (health) ProTravelChrome.tr("شوف رفيق Pro") else ProTravelChrome.tr("شوف المزايا"), onSeePro, Modifier.padding(top = 8.dp), family = eg.rafeeq.app.ui.kit.RfActionFamily.Primary)
     }
     }
 }
@@ -63,13 +63,13 @@ fun ProGate(isPro: Boolean, loading: Boolean, title: String = ProTravelChrome.tr
     if (isPro) { content(); return }
     val dark = LocalIsDark.current; val p = LocalRafeeq.current
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-        Surface(color = eg.rafeeq.app.ui.theme.rafeeqCard(), shape = RoundedCornerShape(24.dp), border = BorderStroke(1.dp, GOLD.copy(alpha = if (dark) 0.30f else 0.40f)), modifier = Modifier.fillMaxWidth()) {
+        Surface(color = eg.rafeeq.app.ui.theme.rafeeqCard(), shape = RoundedCornerShape(RafeeqRadius.sheet), border = BorderStroke(1.dp, GOLD.copy(alpha = if (dark) 0.30f else 0.40f)), modifier = Modifier.fillMaxWidth()) {
             Column(Modifier.padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                Box(Modifier.size(48.dp).background(GOLD.copy(alpha = 0.15f), RoundedCornerShape(16.dp)), contentAlignment = Alignment.Center) {
-                    Icon(painterResource(R.drawable.lucide_lock), null, Modifier.size(22.dp), tint = GOLD)
+                Box(Modifier.size(48.dp).background(GOLD.copy(alpha = 0.15f), RoundedCornerShape(RafeeqRadius.row)), contentAlignment = Alignment.Center) {
+                    Icon(painterResource(R.drawable.rf_account_lock), null, Modifier.size(20.dp), tint = GOLD)
                 }
-                Text(ProTravelChrome.tr("{title} — متاحة لباقة Pro", mapOf("title" to ProTravelChrome.tr(title))), Modifier.padding(top = 12.dp), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = ink(), textAlign = TextAlign.Center)
-                if (description.isNotEmpty()) Text(description, Modifier.padding(top = 4.dp).widthIn(max = 384.dp), fontSize = 12.sp, lineHeight = 24.sp, color = slate600(), textAlign = TextAlign.Center)
+                Text(ProTravelChrome.tr("{title} — متاحة لباقة Pro", mapOf("title" to ProTravelChrome.tr(title))), Modifier.padding(top = 12.dp), fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = ink(), textAlign = TextAlign.Center)
+                if (description.isNotEmpty()) Text(description, Modifier.padding(top = 4.dp).widthIn(max = 384.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = slate600(), textAlign = TextAlign.Center)
                 MutedText(ProTravelChrome.tr("بياناتك المحلية المحفوظة سابقاً آمنة ولن تُحذف، وستظهر فور تفعيل اشتراك Pro."), Modifier.padding(top = 8.dp))
             }
         }
@@ -81,28 +81,22 @@ fun ProGate(isPro: Boolean, loading: Boolean, title: String = ProTravelChrome.tr
 @Composable
 fun ProUpsellCard(policy: ProPolicy, health: Boolean, onSubscribe: () -> Unit, onDismiss: () -> Unit) {
     val dark = LocalIsDark.current; val p = LocalRafeeq.current
-    Surface(color = eg.rafeeq.app.ui.theme.rafeeqCard(), shape = RoundedCornerShape(24.dp), shadowElevation = 12.dp, modifier = Modifier.widthIn(max = 384.dp).fillMaxWidth()) {
+    Surface(color = eg.rafeeq.app.ui.theme.rafeeqCard(), shape = RoundedCornerShape(RafeeqRadius.sheet), shadowElevation = 1.dp, modifier = Modifier.widthIn(max = 384.dp).fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(painterResource(R.drawable.lucide_badge_check), null, Modifier.size(18.dp), tint = BRASS)
-                    Text(ProTravelChrome.tr("رفيق Pro"), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = if (dark) Color.White else p.nile)
+                    Icon(painterResource(R.drawable.rf_account_badge_check), null, Modifier.size(16.dp), tint = BRASS)
+                    Text(ProTravelChrome.tr("رفيق Pro"), fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = if (dark) Color.White else p.nile)
                 }
-                IconButton(onClick = onDismiss, Modifier.size(48.dp)) { Icon(painterResource(R.drawable.lucide_x), ProTravelChrome.tr("إغلاق"), Modifier.size(16.dp)) }
+                eg.rafeeq.app.ui.kit.RfAction(text = ProTravelChrome.tr("إغلاق"), onClick = onDismiss, family = eg.rafeeq.app.ui.kit.RfActionFamily.Quiet, iconOnly = true, iconRes = R.drawable.rf_x)
             }
-            Text(ProTravelChrome.tr("الميزة دي ضمن رفيق Pro. الاشتراك من «حسابي»:"), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = ink())
+            Text(ProTravelChrome.tr("الميزة دي ضمن رفيق Pro. الاشتراك من «حسابي»:"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = ink())
             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                ProCopy.benefits(policy.proDocuments, health).forEach { Text("• $it", fontSize = 12.sp, lineHeight = 24.sp, color = slate600()) }
+                ProCopy.benefits(policy.proDocuments, health).forEach { Text("• $it", fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = slate600()) }
             }
-            Button(onClick = onSubscribe, Modifier.fillMaxWidth().heightIn(min = 48.dp), shape = RoundedCornerShape(12.dp), contentPadding = PaddingValues(0.dp), colors = ButtonDefaults.buttonColors(containerColor = Color.Transparent)) {
-                Box(Modifier.fillMaxWidth().heightIn(min = 48.dp).background(Brush.linearGradient(listOf(p.nile, p.brand)), RoundedCornerShape(12.dp)), contentAlignment = Alignment.Center) {
-                    Text(ProTravelChrome.tr("شوف الباقات"), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = Color.White)
-                }
-            }
-            TextButton(onClick = onDismiss, Modifier.fillMaxWidth().heightIn(min = 48.dp), shape = RoundedCornerShape(12.dp),
-                colors = ButtonDefaults.textButtonColors(containerColor = if (dark) p.night else p.paper, contentColor = slate600())) {
-                Text(ProTravelChrome.tr("مش دلوقتي"), fontSize = 12.sp, fontWeight = FontWeight.Bold)
-            }
+            // The gradient goes (Muse, 22 Dec: «إزالة تدرجات»): the one primary action, in the brand role.
+            eg.rafeeq.app.ui.kit.RfAction(ProTravelChrome.tr("شوف الباقات"), onSubscribe, Modifier.fillMaxWidth(), family = eg.rafeeq.app.ui.kit.RfActionFamily.Primary)
+            eg.rafeeq.app.ui.kit.RfAction(ProTravelChrome.tr("مش دلوقتي"), onDismiss, Modifier.fillMaxWidth(), family = eg.rafeeq.app.ui.kit.RfActionFamily.Quiet)
         }
     }
 }
@@ -111,7 +105,7 @@ fun ProUpsellCard(policy: ProPolicy, health: Boolean, onSubscribe: () -> Unit, o
 @Composable
 fun ProLockIcon(upsellEnabled: Boolean, size: Int = 12) {
     if (!upsellEnabled) return
-    Icon(painterResource(R.drawable.lucide_lock), ProTravelChrome.tr("رفيق Pro"), Modifier.size(size.dp), tint = BRASS)
+    Icon(painterResource(R.drawable.rf_account_lock), ProTravelChrome.tr("رفيق Pro"), Modifier.size(size.dp), tint = BRASS)
 }
 
 /** ProBanner: top-of-account banner for Free users, direct APK only. */
@@ -119,13 +113,14 @@ fun ProLockIcon(upsellEnabled: Boolean, size: Int = 12) {
 fun ProBanner(isPro: Boolean, loading: Boolean, upsellEnabled: Boolean, onClick: () -> Unit) {
     if (!upsellEnabled || loading || isPro) return
     val dark = LocalIsDark.current; val p = LocalRafeeq.current
-    val shape = RoundedCornerShape(24.dp)
-    Row(Modifier.fillMaxWidth().background(Brush.horizontalGradient(listOf(Color.Transparent, BRASS.copy(alpha = 0.15f))), shape).clickable(onClick = onClick).padding(12.dp),
+    // 18 is the panel radius (22 Dec): 24 belongs to modals, and the banner is a card.
+    val shape = RoundedCornerShape(eg.rafeeq.app.ui.fusion.FusionTokens.panelRadius)
+    Row(Modifier.fillMaxWidth().heightIn(min = eg.rafeeq.app.ui.fusion.FusionTokens.minTarget).background(Brush.horizontalGradient(listOf(Color.Transparent, BRASS.copy(alpha = 0.15f))), shape).clickable(onClick = onClick).padding(12.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-        Icon(painterResource(R.drawable.lucide_badge_check), null, Modifier.size(22.dp), tint = BRASS)
+        Icon(painterResource(R.drawable.rf_account_badge_check), null, Modifier.size(20.dp), tint = BRASS)
         Column(Modifier.weight(1f)) {
-            Text(ProTravelChrome.tr("رفيق Pro"), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = if (dark) Color.White else p.nile)
-            Text(ProTravelChrome.tr("خزنة أكبر وثيمات حصرية ومزايا أكتر. شوف الباقات."), fontSize = 12.sp, color = slate600())
+            Text(ProTravelChrome.tr("رفيق Pro"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = if (dark) Color.White else p.nile)
+            Text(ProTravelChrome.tr("خزنة أكبر وثيمات حصرية ومزايا أكتر. شوف الباقات."), fontSize = RafeeqType.caption, color = slate600())
         }
     }
 }

@@ -10,6 +10,11 @@ data class ProfileUser(
     val communityName: String = "", val username: String = "", val avatarId: String = "av_1", val frameId: String = "default",
     val points: Int = 0, val referralsCount: Int = 0, val referralCode: String = "", val badges: List<String> = emptyList(),
     val nameColor: String = "", val backgroundId: String = "",
+    // The profile document carries these, and the edit sheet needs them (21 Dec, Muse): without the owned
+    // sets a reward the person already earned showed as locked, and the save sent the fallback id, wiping it.
+    // gender likewise: it was hard-coded "unspecified" at the call site, so every save erased the choice.
+    val gender: String = "unspecified", val ownedAvatars: Set<String> = emptySet(),
+    val ownedFrames: Set<String> = emptySet(), val grantedThemes: Set<String> = emptySet(),
 )
 
 /** Share text and link pieces from Profile (App.jsx 475-478). */
@@ -40,6 +45,8 @@ object ProfileLogic {
     fun userFromProfile(email: String, uid: String, authName: String?, profile: Map<String, Any?>?): ProfileUser {
         fun text(key: String): String = (profile?.get(key) as? String)?.trim().orEmpty()
         fun count(key: String): Int = (profile?.get(key) as? Number)?.toInt() ?: 0
+        fun strSet(key: String): Set<String> = (profile?.get(key) as? Collection<*>)
+            ?.mapNotNull { (it as? String)?.trim()?.takeIf(String::isNotEmpty) }?.toSet() ?: emptySet()
         val profileName = text("displayName")
         // The document's fallback name is «مستخدم رفيق», which is not a name the person chose; the header
         // keeps the account name in that case rather than showing the placeholder.
@@ -57,6 +64,10 @@ object ProfileLogic {
             points = count("points"),
             referralsCount = count("referralsCount"),
             referralCode = referralCodeForUid(uid),
+            gender = text("gender").ifEmpty { "unspecified" },
+            ownedAvatars = strSet("ownedAvatars"),
+            ownedFrames = strSet("ownedFrames"),
+            grantedThemes = strSet("grantedThemes"),
         )
     }
     fun headerName(u: ProfileUser) = u.communityName.ifEmpty { u.displayName ?: "" }.ifEmpty { HomeProfileChrome.tr("ملفك الشخصي") }

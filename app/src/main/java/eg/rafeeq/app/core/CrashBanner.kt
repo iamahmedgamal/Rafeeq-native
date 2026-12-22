@@ -1,5 +1,6 @@
 package eg.rafeeq.app.core
 
+import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.i18n.LanesChrome
 import android.content.Intent
 import androidx.compose.foundation.background
@@ -32,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import java.io.File
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 /**
  * One line, once, after the app closed itself last time: «التطبيق قفل المرة اللي فاتت. تشارك التفاصيل؟»
@@ -64,22 +66,22 @@ fun CrashBanner(modifier: Modifier = Modifier) {
     // video, 2026-12-14).
     Row(
         modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)
-            .clip(RoundedCornerShape(16.dp)).background(pal.nile)
-            .border(1.dp, pal.brass, RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(RafeeqRadius.row)).background(pal.nile)
+            .border(1.dp, pal.brass, RoundedCornerShape(RafeeqRadius.row))
             .padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         androidx.compose.material3.Text(
             LanesChrome.tr("رفيق قفل آخر مرة. تشارك تفاصيل العطل عشان نصلحه؟"),
-            fontSize = 12.sp,
+            fontSize = RafeeqType.caption,
             fontWeight = FontWeight.Bold,
             color = Color.White,
             modifier = Modifier.weight(1f),
         )
         androidx.compose.material3.Text(
             LanesChrome.tr("شارك"),
-            fontSize = 12.sp,
+            fontSize = RafeeqType.caption,
             fontWeight = FontWeight.Bold,
             color = pal.brass,
             modifier = Modifier.clickable {
@@ -110,13 +112,13 @@ fun CrashBanner(modifier: Modifier = Modifier) {
         )
         androidx.compose.material3.Text(
             LanesChrome.tr("اعرض التقرير"),
-            fontSize = 12.sp,
+            fontSize = RafeeqType.caption,
             fontWeight = FontWeight.Bold,
             color = pal.brass,
             modifier = Modifier.clickable { showReport = true }.padding(start = 12.dp),
         )
         androidx.compose.material3.Icon(
-            androidx.compose.ui.res.painterResource(eg.rafeeq.app.R.drawable.lucide_x),
+            androidx.compose.ui.res.painterResource(eg.rafeeq.app.R.drawable.rf_x),
             contentDescription = LanesChrome.tr("إغلاق"),
             tint = Color.White.copy(alpha = 0.8f),
             modifier = Modifier.clickable {
@@ -132,7 +134,7 @@ fun CrashBanner(modifier: Modifier = Modifier) {
     if (shareFailed) {
         androidx.compose.material3.Text(
             LanesChrome.tr("مفيش تطبيق بيقبل مشاركة التقرير. دوس «اعرض التقرير» وانسخه."),
-            fontSize = 12.sp,
+            fontSize = RafeeqType.caption,
             color = Color.White,
             modifier = Modifier.padding(horizontal = 16.dp),
         )
@@ -140,17 +142,17 @@ fun CrashBanner(modifier: Modifier = Modifier) {
     if (showReport) {
         val report = remember(pending) { CrashReports.text(ctx, pending) }
         androidx.compose.ui.window.Dialog(onDismissRequest = { showReport = false }) {
-            androidx.compose.material3.Surface(shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp), color = pal.cardSurface) {
+            androidx.compose.material3.Surface(shape = androidx.compose.foundation.shape.RoundedCornerShape(RafeeqRadius.row), color = pal.cardSurface) {
                 androidx.compose.foundation.layout.Column(Modifier.padding(16.dp)) {
                     androidx.compose.material3.Text(
                         LanesChrome.tr("تقرير الإغلاق"),
-                        fontSize = 14.sp, fontWeight = FontWeight.Bold, color = pal.ink,
+                        fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = pal.ink,
                     )
                     androidx.compose.foundation.layout.Spacer(Modifier.size(8.dp))
                     androidx.compose.foundation.rememberScrollState().let { scroll ->
                         androidx.compose.foundation.layout.Box(Modifier.heightIn(max = 360.dp).verticalScroll(scroll)) {
                             androidx.compose.foundation.text.selection.SelectionContainer {
-                                androidx.compose.material3.Text(report, fontSize = 12.sp, color = pal.ink)
+                                androidx.compose.material3.Text(report, fontSize = RafeeqType.caption, color = pal.ink)
                             }
                         }
                     }
@@ -158,7 +160,7 @@ fun CrashBanner(modifier: Modifier = Modifier) {
                     androidx.compose.foundation.layout.Row {
                         androidx.compose.material3.Text(
                             LanesChrome.tr("انسخ"),
-                            fontSize = 12.sp, fontWeight = FontWeight.Bold, color = pal.brass,
+                            fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.brass,
                             modifier = Modifier.clickable {
                                 runCatching {
                                     val cm = ctx.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
@@ -168,7 +170,7 @@ fun CrashBanner(modifier: Modifier = Modifier) {
                         )
                         androidx.compose.material3.Text(
                             LanesChrome.tr("إغلاق"),
-                            fontSize = 12.sp, fontWeight = FontWeight.Bold, color = pal.mutedText,
+                            fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.mutedText,
                             modifier = Modifier.clickable { showReport = false }.padding(8.dp),
                         )
                     }

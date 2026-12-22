@@ -1,5 +1,6 @@
 package eg.rafeeq.app.products.ui
 
+import eg.rafeeq.app.ui.kit.RfTextAction
 import eg.rafeeq.app.i18n.ProductsSearchAssistantChrome
 import eg.rafeeq.app.i18n.Strings
 
@@ -55,6 +56,7 @@ import eg.rafeeq.app.ui.theme.dividerLine
 import eg.rafeeq.app.ui.theme.selectedFill
 import eg.rafeeq.app.ui.theme.selectedText
 import kotlinx.coroutines.launch
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 /**
  * Full product sheet — batch 2, replacing the batch-1 summary dialog.
@@ -77,6 +79,10 @@ fun ProductSheetContent(
     // sheet with initialType="edit" (ProductSheet.jsx:133). Null in a build with no Firebase config.
     suggestions: eg.rafeeq.app.suggestions.SuggestionWiring? = null,
 ) {
+    androidx.activity.compose.BackHandler(
+        onBack = onBack,
+    )
+
     Column(
         Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
             // No horizontal padding here: the sheet's only host is
@@ -86,11 +92,11 @@ fun ProductSheetContent(
             // (Ahmed, 2026-12-18: full width, 16dp both sides, no shift).
             .padding(
                 top = RafeeqSpacing.md,
-                bottom = eg.rafeeq.app.ui.EdgeClearance.contentBottomClearanceDp(0f, 96f).dp,
+                bottom = 0f.dp,
             ),
         verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md),
     ) {
-        TextButton(onClick = onBack) { Text(ProductsSearchAssistantChrome.tr("رجوع للدليل")) }
+        RfTextAction(ProductsSearchAssistantChrome.tr("رجوع للدليل"), onBack)
         SheetHeader(product)
         // Share this verdict as a clean card with the download link.
         ShareResultButton(ProductsSearchAssistantChrome.tr("شارك بطاقة المنتج"), kind = "product") {
@@ -184,16 +190,18 @@ private fun SheetHeader(product: Product) {
     }
 }
 
+/**
+ * The one verdict badge in the app: red for boycott, green for not-boycotted, 10dp, white ink.
+ *
+ * Extracted (21 Dec, Claude pass) so the scan-result screen draws the same badge instead of building a
+ * second one at 8dp. [ProductVerdictBadge] is the product-shaped caller; the scan screen has a verdict
+ * with no Product, so it passes the label straight in.
+ */
 @Composable
-internal fun ProductVerdictBadge(product: Product) {
-    // Ahmed (relayed 2026-12-19): yes/no with source only. No settled
-    // verdict -> no badge at all, and no empty row left behind (the
-    // parents' spacedBy arrangement simply has one child fewer).
-    val label = ProductSheetLogic.verdictLabel(product, Strings.lang == "en") ?: return
-    val listed = ProductSheetLogic.verdictIsBoycott(product)
+internal fun VerdictBadge(label: String, boycott: Boolean) {
     Box(
-        Modifier.clip(RoundedCornerShape(10.dp))
-            .background(if (listed) Color(0xFFB42318) else Color(0xFF11643E))
+        Modifier.clip(RoundedCornerShape(RafeeqRadius.small))
+            .background(if (boycott) Color(0xFFB42318) else Color(0xFF11643E))
             .padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.xs),
     ) {
         Text(
@@ -206,8 +214,21 @@ internal fun ProductVerdictBadge(product: Product) {
 }
 
 @Composable
+internal fun ProductVerdictBadge(product: Product) {
+    // Ahmed (relayed 2026-12-19): yes/no with source only. No settled
+    // verdict -> no badge at all, and no empty row left behind (the
+    // parents' spacedBy arrangement simply has one child fewer).
+    val label = ProductSheetLogic.verdictLabel(product, Strings.lang == "en") ?: return
+    VerdictBadge(label, ProductSheetLogic.verdictIsBoycott(product))
+}
+
+@Composable
 private fun FactRows(product: Product) {
-    val rows = ProductSheetLogic.rows(product)
+    val visibleProduct = product.copy(
+        brand = ProductLogic.displayBrand(product),
+    )
+
+    val rows = ProductSheetLogic.rows(visibleProduct)
     if (rows.isEmpty()) return
     RfCard {
         // Labels are chrome (dictionary); values are record data and stay
@@ -324,9 +345,7 @@ private fun ReportCard(product: Product, reporter: ProductReporter?) {
 
 @Composable
 private fun ReportButton(onClick: () -> Unit) {
-    TextButton(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
-        Text(ProductsSearchAssistantChrome.tr(ProductSheetLogic.REPORT_BUTTON))
-    }
+    RfTextAction(ProductsSearchAssistantChrome.tr(ProductSheetLogic.REPORT_BUTTON), onClick, Modifier.fillMaxWidth())
 }
 
 private fun ProductReporter.Outcome.stateKey(): String = when (this) {

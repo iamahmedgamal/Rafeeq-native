@@ -1,6 +1,7 @@
 @file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 package eg.rafeeq.app.tutorial
 
+import eg.rafeeq.app.ui.theme.RafeeqType
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -24,6 +25,7 @@ import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.mutedText
 import eg.rafeeq.app.ui.theme.onCardText
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 /** The quick tour (App.jsx 930-957), HEALTH_FEATURES off. Stored under `tour_done`. */
 data class TourStep(val title: String, val desc: String)
@@ -51,31 +53,31 @@ fun TourPanel(step: Int, onClose: () -> Unit, onStep: (Int) -> Unit, modifier: M
     val dark = LocalIsDark.current
     val cur = TourData.STEPS[step.coerceIn(0, TourData.STEPS.lastIndex)]
     val ink = p.onCardText
-    Surface(modifier.widthIn(max = 384.dp).fillMaxWidth(), shape = RoundedCornerShape(24.dp), color = eg.rafeeq.app.ui.theme.rafeeqCard(), shadowElevation = 12.dp) {
+    Surface(modifier.widthIn(max = 384.dp).fillMaxWidth(), shape = RoundedCornerShape(RafeeqRadius.sheet), color = eg.rafeeq.app.ui.theme.rafeeqCard(), shadowElevation = 1.dp) {
         Column(Modifier.padding(24.dp)) {
-            Text(HomeProfileChrome.tr("جولة سريعة ({n} / {total})", mapOf("n" to step.coerceIn(0, TourData.STEPS.lastIndex) + 1, "total" to TourData.STEPS.size)), Modifier.padding(bottom = 4.dp), fontSize = 12.sp, fontWeight = FontWeight.Bold, color = p.brandText)
-            Text(HomeProfileChrome.tr(cur.title), Modifier.padding(bottom = 8.dp), fontSize = 18.sp, fontWeight = FontWeight.Bold, color = ink)
-            Text(HomeProfileChrome.tr(cur.desc), Modifier.padding(bottom = 20.dp), fontSize = 14.sp, lineHeight = 28.sp, color = p.mutedText)
+            Text(HomeProfileChrome.tr("جولة سريعة ({n} / {total})", mapOf("n" to step.coerceIn(0, TourData.STEPS.lastIndex) + 1, "total" to TourData.STEPS.size)), Modifier.padding(bottom = 4.dp), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brandText)
+            Text(HomeProfileChrome.tr(cur.title), Modifier.padding(bottom = 8.dp), fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = ink)
+            Text(HomeProfileChrome.tr(cur.desc), Modifier.padding(bottom = 20.dp), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), color = p.mutedText)
             // 44dp targets with a button role: these were 12sp text with
             // 8dp padding (~32dp tall, no semantics) — the first controls a
             // new user ever taps were the smallest in the app.
             FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Box(Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp)).clickable(onClick = onClose)
+                Box(Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(RafeeqRadius.control)).clickable(onClick = onClose)
                     .semantics { role = androidx.compose.ui.semantics.Role.Button }
                     .padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
-                    Text(HomeProfileChrome.tr("تخطي"), fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = p.mutedText)
+                    Text(HomeProfileChrome.tr("تخطي"), fontSize = RafeeqType.label, fontWeight = FontWeight.SemiBold, color = p.mutedText)
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                    if (step > 0) Box(Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp)).background(if (dark) p.night else p.paper).clickable { onStep(step - 1) }
+                    if (step > 0) Box(Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(RafeeqRadius.control)).background(if (dark) p.night else p.paper).clickable { onStep(step - 1) }
                         .semantics { role = androidx.compose.ui.semantics.Role.Button }
                         .padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
-                        Text(HomeProfileChrome.tr("اللي فات"), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = ink)
+                        Text(HomeProfileChrome.tr("اللي فات"), fontSize = RafeeqType.label, fontWeight = FontWeight.Bold, color = ink)
                     }
                     val last = step == TourData.STEPS.lastIndex
-                    Box(Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp)).background(p.brand).clickable { if (last) onClose() else onStep(step + 1) }
+                    Box(Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(RafeeqRadius.control)).background(p.brand).clickable { if (last) onClose() else onStep(step + 1) }
                         .semantics { role = androidx.compose.ui.semantics.Role.Button }
                         .padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
-                        Text(if (last) HomeProfileChrome.tr("يلا نبدأ") else HomeProfileChrome.tr("التالي"), fontSize = 13.sp, fontWeight = FontWeight.Bold, color = Color.White)
+                        Text(if (last) HomeProfileChrome.tr("يلا نبدأ") else HomeProfileChrome.tr("التالي"), fontSize = RafeeqType.label, fontWeight = FontWeight.Bold, color = Color.White)
                     }
                 }
             }

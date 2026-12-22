@@ -2,6 +2,7 @@
 package eg.rafeeq.app.mushaf
 
 
+import eg.rafeeq.app.ui.fusion.FusionTokens
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.RowScope
@@ -20,7 +21,6 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.animation.core.Animatable
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -36,6 +36,12 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -74,6 +80,8 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.rememberTransformableState
+import androidx.compose.foundation.gestures.transformable
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
@@ -87,12 +95,14 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import android.util.LruCache
+import eg.rafeeq.app.ui.kit.RafeeqMotion
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.i18n.WorshipChrome
 import eg.rafeeq.app.ui.ltr
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 /**
  * Opaque reader colours per mode (the legacy reader palette). The reader
@@ -107,6 +117,16 @@ internal data class ReaderColors(
     val bg: Color, val ink: Color, val accentText: Color,
     /** The star when the page is marked: the app's brass, legible on paper and at night. */
     val brass: Color = Color(0xFFC9A227)
+)
+
+/** How far the reader magnifies: 4x is enough to read a footnote-sized tashkeel without losing the page. */
+private const val MAX_ZOOM = 4f
+
+/** The independent reader mode owns its control colors, even if the app theme differs. */
+@Composable
+private fun ReaderColors.primaryButtonColors() = ButtonDefaults.buttonColors(
+    containerColor = accentText,
+    contentColor = if (eg.rafeeq.app.ui.theme.contrastRatio(accentText, Color.White) >= 4.5f) Color.White else Color(0xFF091D20),
 )
 
 internal fun readerColors(mode: MushafSettings.ReaderMode): ReaderColors = when (mode) {
@@ -274,6 +294,13 @@ fun MushafReaderScreen(
     var pageImageSize by remember { mutableStateOf(IntSize.Zero) }
     var tafsirOpen by rememberSaveable { mutableStateOf(false) }
     var tafsirTargetIndex by rememberSaveable { mutableStateOf(0) }
+    // Pinch-zoom and drag (Ahmed, 22 Dec, through main): the printed sheet is 1:1.618 and the phone is 1:2.16, so
+    // filling the width can never fill the height, and cropping 25% of the width to fill it would cut the frame and
+    // risk a verse. The person gets the choice instead: pinch to magnify up to 4x and drag to move the page. At 1x
+    // a horizontal drag still turns the page, so nothing about the old gesture changes until someone zooms.
+    var zoom by remember(state.page) { mutableStateOf(1f) }
+    var zoomPan by remember(state.page) { mutableStateOf(Offset.Zero) }
+
     // Ayah selection (Quran app: AyahSelection.Ayah / AyahRange), as list
     // indices into state.meta.ayahs. Null = no selection. Keyed on the
     // page: a page turn clears it, so a stale range can never point at
@@ -301,6 +328,8 @@ fun MushafReaderScreen(
     //      release, so nothing happened until the page had already changed.
     // The page now follows the finger, and the incoming page slides in from the edge the drag was
     // heading for.
+    // Page-turn motion through the kit spec (21 Dec): the three raw tweens ignored reduced motion.
+    val pageMotion = RafeeqMotion.spec<Float>(RafeeqMotion.FAST)
     val pageDrag = remember(state.page) { Animatable(0f) }
     val dragScope = rememberCoroutineScope()
     // Where the incoming page starts from, in px, set by the drag that turns it. 0 = paint in place
@@ -318,7 +347,7 @@ fun MushafReaderScreen(
         if (entryShift != 0f) {
             pageDrag.snapTo(entryShift)
             entryShift = 0f
-            pageDrag.animateTo(0f, tween(170))
+            pageDrag.animateTo(0f, pageMotion)
         } else {
             pageDrag.snapTo(0f)
         }
@@ -358,7 +387,13 @@ fun MushafReaderScreen(
     // insets padding at all, so the page image fills the physical screen
     // and nothing is eaten at the edges; only the chrome rows pad for the
     // bars (zero while hidden, correct if a swipe reveals them).
-    eg.rafeeq.app.ui.ImmersiveSystemBars()
+    eg.rafeeq.app.ui.ImmersiveSystemBars(background = colors.bg)
+    // The shell paints this behind the reader, so any strip the reader's own surface does not reach is the page
+    // colour instead of whatever the shell had there. Published while composed, cleared on the way out.
+    androidx.compose.runtime.DisposableEffect(colors.bg) {
+        eg.rafeeq.app.mushaf.MushafReaderVisibility.setGround(colors.bg)
+        onDispose { eg.rafeeq.app.mushaf.MushafReaderVisibility.setGround(null) }
+    }
     // Opaque surface over the worship tab (see ReaderColors): nothing
     // underneath may show through, in any mode, chrome shown or hidden.
     androidx.compose.material3.Surface(
@@ -366,7 +401,14 @@ fun MushafReaderScreen(
         color = colors.bg,
         contentColor = colors.ink
     ) {
-    Column(modifier = Modifier.fillMaxSize().background(colors.bg)) {
+    // The top inset is the UNION of the status bar and the cutout, applied once at the root (main, 22 Dec).
+    // Summing them was the bug: with the bars hidden statusBars is zero so nothing showed, but the moment a person
+    // pulls the bars down to read the clock - an ordinary thing to do mid-page - both became non-zero and the header
+    // dropped by their sum, about 24-30dp, and the page jumped. union takes the larger edge, never the total.
+    Column(modifier = Modifier.fillMaxSize().background(colors.bg)
+        .windowInsetsPadding(
+            WindowInsets.statusBars.union(WindowInsets.displayCutout).only(WindowInsetsSides.Top),
+        )) {
         // Top bar: where am I. One line, no clutter. Hidden with the
         // chrome (tap the page to bring it back).
         if (effectiveChromeVisible) {
@@ -376,7 +418,8 @@ fun MushafReaderScreen(
                     // The page image's own cartouche (سورة · صفحة · جزء) sits under this bar, and
                     // the two texts collided. An opaque bar separates them (2026-12-15).
                     .background(colors.bg)
-                    .statusBarsPadding()
+                    // No statusBarsPadding here: the root already carries the union, and applying it twice is the
+                    // sum this change removes.
                     .padding(horizontal = 12.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
@@ -386,7 +429,7 @@ fun MushafReaderScreen(
                     // label read as a caption, not a button (2026-12-18).
                     Row(
                         modifier = Modifier.heightIn(min = 48.dp)
-                            .border(1.dp, colors.accentText.copy(alpha = 0.55f), RoundedCornerShape(12.dp))
+                            .border(1.dp, colors.accentText.copy(alpha = 0.55f), RoundedCornerShape(RafeeqRadius.control))
                             .combinedClickable(onClick = onClose)
                             .padding(horizontal = 12.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -395,12 +438,12 @@ fun MushafReaderScreen(
                         Icon(
                             painterResource(
                                 if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl)
-                                    eg.rafeeq.app.R.drawable.lucide_chevron_right
-                                else eg.rafeeq.app.R.drawable.lucide_chevron_left
+                                    eg.rafeeq.app.R.drawable.rf_chevron_right
+                                else eg.rafeeq.app.R.drawable.rf_chevron_left
                             ),
                             contentDescription = null,
                             tint = colors.accentText,
-                            modifier = Modifier.size(18.dp),
+                            modifier = Modifier.size(16.dp),
                         )
                         Text(WorshipChrome.tr("رجوع"), color = colors.accentText, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), maxLines = 1, softWrap = false)
                     }
@@ -420,7 +463,7 @@ fun MushafReaderScreen(
                 )
                 Row(
                     modifier = Modifier.heightIn(min = 48.dp)
-                        .border(1.dp, colors.accentText.copy(alpha = 0.55f), RoundedCornerShape(12.dp))
+                        .border(1.dp, colors.accentText.copy(alpha = 0.55f), RoundedCornerShape(RafeeqRadius.control))
                         .combinedClickable(onClick = {
                         val next = when (mode) {
                             MushafSettings.ReaderMode.DAY -> MushafSettings.ReaderMode.SEPIA
@@ -437,14 +480,14 @@ fun MushafReaderScreen(
                     Icon(
                         painterResource(
                             when (mode) {
-                                MushafSettings.ReaderMode.DAY -> eg.rafeeq.app.R.drawable.lucide_sun
-                                MushafSettings.ReaderMode.SEPIA -> eg.rafeeq.app.R.drawable.lucide_book_open
-                                MushafSettings.ReaderMode.NIGHT -> eg.rafeeq.app.R.drawable.lucide_moon
+                                MushafSettings.ReaderMode.DAY -> eg.rafeeq.app.R.drawable.rf_prayer_sun
+                                MushafSettings.ReaderMode.SEPIA -> eg.rafeeq.app.R.drawable.rf_prayer_book_open
+                                MushafSettings.ReaderMode.NIGHT -> eg.rafeeq.app.R.drawable.rf_prayer_moon
                             }
                         ),
                         contentDescription = null,
                         tint = colors.accentText,
-                        modifier = Modifier.size(18.dp),
+                        modifier = Modifier.size(16.dp),
                     )
                     Text(
                         when (mode) {
@@ -492,16 +535,16 @@ fun MushafReaderScreen(
                     OutlinedButton(
                         onClick = onRetryAyahinfo,
                         colors = outlinedColors,
-                        shape = RoundedCornerShape(13.dp),
+                        shape = RoundedCornerShape(FusionTokens.actionRadius),
                         border = androidx.compose.foundation.BorderStroke(1.dp, colors.accentText.copy(alpha = 0.55f)),
                         contentPadding = PaddingValues(horizontal = 12.dp),
                         modifier = Modifier.heightIn(min = 48.dp),
                     ) {
                         Icon(
-                            painterResource(eg.rafeeq.app.R.drawable.lucide_download),
+                            painterResource(eg.rafeeq.app.R.drawable.rf_prayer_download),
                             contentDescription = null,
                             tint = colors.accentText,
-                            modifier = Modifier.size(18.dp),
+                            modifier = Modifier.size(16.dp),
                         )
                         Spacer(Modifier.width(6.dp))
                         Text(WorshipChrome.tr("نزّلها"), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), maxLines = 1, softWrap = false)
@@ -578,10 +621,19 @@ fun MushafReaderScreen(
                 // Turning the page by hand (Ahmed, 19 Dec: «السحب مش شغال خالص»; 21 Dec: «السحب لو
                 // هقلب الصفحة حاسس ان فيه تعليق»). The page follows the finger now; the old
                 // detector only summed the distance and acted on release, so the page sat still.
+                // canPan is false at 1x on purpose: a single-finger drag then falls through to the page-turn
+                // handler below, and only a pinch (or a drag while already magnified) is consumed here.
+                .transformable(
+                    state = rememberTransformableState { zoomChange, panChange, _ ->
+                        zoom = (zoom * zoomChange).coerceIn(1f, MAX_ZOOM)
+                        zoomPan = if (zoom <= 1.01f) Offset.Zero else zoomPan + panChange
+                    },
+                    canPan = { zoom > 1.01f },
+                )
                 .pointerInput(state.page, rtlLayout, pageDrag) {
                     detectHorizontalDragGestures(
                         onDragStart = { },
-                        onDragCancel = { dragScope.launch { pageDrag.animateTo(0f, tween(160)) } },
+                        onDragCancel = { dragScope.launch { pageDrag.animateTo(0f, pageMotion) } },
                         onDragEnd = {
                             val width = pageAreaSize.width.toFloat()
                             val turn = pageTurnFor(pageDrag.value, width, rtlLayout)
@@ -590,7 +642,7 @@ fun MushafReaderScreen(
                             if (!canTurn) {
                                 // No page that way (first or last): the page springs back rather
                                 // than sliding into a wall.
-                                dragScope.launch { pageDrag.animateTo(0f, tween(160)) }
+                                dragScope.launch { pageDrag.animateTo(0f, pageMotion) }
                             } else {
                                 // The incoming page starts off the edge the drag was heading for
                                 // and slides in, so the turn reads as a page moving.
@@ -616,11 +668,22 @@ fun MushafReaderScreen(
                 .pointerInput(state.page, pageBitmap, state.meta, state.isPlaying) {
                     detectTapGestures(
                         onTap = { offset ->
-                            val hitIndex = ayahAt(offset, pageBitmap)
+                            // While magnified the drawn rect no longer matches fitTapToBitmapPx's mapping, so a tap
+                            // is not turned into a verse hit; it toggles the chrome like any other tap.
+                            val hitIndex = if (zoom <= 1.01f) ayahAt(offset, pageBitmap) else null
                             when {
-                                // A selection moves to the tapped ayah; a miss leaves it where it was.
+                                // A tap on an ayah moves the selection there. A tap on the empty ground is not
+                                // "move the selection nowhere": it clears the selection AND toggles the chrome, so
+                                // tap-to-toggle keeps working while a verse is highlighted. Muse's handover, 22
+                                // Dec: the selection used to swallow that tap, and the chrome only came back after
+                                // a double-tap — the first thing a person hits when they try the new tap gesture
+                                // with a verse selected.
                                 selection != null -> {
                                     if (hitIndex != null) selection = hitIndex..hitIndex
+                                    else {
+                                        selection = null
+                                        chromeVisible = !chromeVisible
+                                    }
                                 }
                                 // Playing: seek to the tapped ayah; a miss is a no-op.
                                 state.isPlaying -> {
@@ -657,13 +720,11 @@ fun MushafReaderScreen(
                             contentDescription = WorshipChrome.tr("صفحة {page} من المصحف", mapOf("page" to (held.page))),
                             contentScale = ContentScale.Fit,
                             modifier = Modifier
-                                .then(
-                                    if (held.trimmed) Modifier.align(Alignment.TopCenter)
-                                        .fillMaxWidth()
-                                        .aspectRatio(held.shown.width.toFloat() / held.shown.height.toFloat())
-                                        .padding(top = 8.dp)
-                                    else Modifier.fillMaxSize()
-                                ),
+                                // Fit the whole viewport, trimmed or not (Ahmed, 22 Dec, from his video: a
+                                // trimmed page was drawn at the sheet's own ratio and top-aligned, so the
+                                // text sat in the top half over a large void). ContentScale.Fit on the
+                                // trimmed bitmap fills the area and centres it.
+                                .fillMaxSize().padding(8.dp),
                             // No drag offset here: the held page is what the reader is looking
                             // at while the next one loads, so it stays put. The slide belongs to
                             // the incoming page, which draws through the READY branch.
@@ -674,7 +735,7 @@ fun MushafReaderScreen(
                         )
                     } else {
                         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                            CircularProgressIndicator(color = colors.accentText)
+                            eg.rafeeq.app.ui.kit.RfSpinner(color = colors.accentText)
                             Text(WorshipChrome.tr("جارٍ تحميل الصفحة…"), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body))
                         }
                     }
@@ -685,7 +746,7 @@ fun MushafReaderScreen(
                         modifier = Modifier.padding(horizontal = 24.dp),
                         fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body)
                     )
-                    Button(onClick = { reader.openPage(state.page) }) { Text(WorshipChrome.tr("حاول تاني")) }
+                    Button(onClick = { reader.openPage(state.page) }, shape = RoundedCornerShape(FusionTokens.actionRadius), colors = colors.primaryButtonColors(), modifier = Modifier.heightIn(min = FusionTokens.actionHeight)) { Text(WorshipChrome.tr("حاول تاني")) }
                 }
                 MushafReader.PageState.ERROR -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
@@ -693,7 +754,7 @@ fun MushafReaderScreen(
                         modifier = Modifier.padding(horizontal = 24.dp),
                         fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body)
                     )
-                    Button(onClick = { reader.openPage(state.page) }) { Text(WorshipChrome.tr("حاول تاني")) }
+                    Button(onClick = { reader.openPage(state.page) }, shape = RoundedCornerShape(FusionTokens.actionRadius), colors = colors.primaryButtonColors(), modifier = Modifier.heightIn(min = FusionTokens.actionHeight)) { Text(WorshipChrome.tr("حاول تاني")) }
                 }
                 MushafReader.PageState.READY -> {
                     val file = state.pageFile
@@ -724,16 +785,18 @@ fun MushafReaderScreen(
                                 // through, so drawing and hit-testing agree.
                                 contentScale = ContentScale.Fit,
                                 modifier = Modifier
-                                    .then(
-                                        if (shown.trimmed) Modifier.align(Alignment.TopCenter)
-                                            .fillMaxWidth()
-                                            .aspectRatio(shown.shown.width.toFloat() / shown.shown.height.toFloat())
-                                            .padding(top = 8.dp)
-                                        else Modifier.fillMaxSize()
-                                    )
+                                    // Same rule as the held page above: the page fills the viewport and is
+                                    // centred, trimmed or not. The tap mapping below reads the drawn size,
+                                    // so it stays in step with what is on screen.
+                                    .fillMaxSize().padding(8.dp)
                                     // The page follows the finger; graphicsLayer keeps this a draw
                                     // offset, so layout (and the tap mapping below) never moves.
-                                    .graphicsLayer { translationX = pageDrag.value }
+                                    .graphicsLayer {
+                                        translationX = pageDrag.value + zoomPan.x
+                                        translationY = zoomPan.y
+                                        scaleX = zoom
+                                        scaleY = zoom
+                                    }
                                     .onSizeChanged { pageImageSize = it }
                                     .onGloballyPositioned { pageImageOffset = it.positionInParent() },
                                 colorFilter = ColorFilter.colorMatrix(
@@ -742,7 +805,14 @@ fun MushafReaderScreen(
                                 )
                             )
                         } else {
-                            Text(WorshipChrome.tr("تعذّر عرض الصفحة. ستُعاد محاولتها تلقائياً."), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body))
+                            // The page state is READY; a null bitmap here means the decode for THIS page has
+                            // not landed yet (21 Dec): the reader used to print "could not show the page"
+                            // while it was still decoding it. Decoding and failure are two different things.
+                            Text(
+                                WorshipChrome.tr("صفحة {page} — جارٍ تجهيز العرض…", mapOf("page" to (state.page))),
+                                fontSize = RafeeqType.body,
+                                lineHeight = RafeeqType.lineHeight(RafeeqType.body),
+                            )
                         }
                     } else if (file != null && state.format == MushafPageFormat.SVG) {
                         // SVG page: drawn natively by SvgPageImage (parsed
@@ -780,7 +850,14 @@ fun MushafReaderScreen(
                                 contentDescription = WorshipChrome.tr("صفحة {page} من المصحف", mapOf("page" to (state.page)))
                             )
                         } else {
-                            Text(WorshipChrome.tr("تعذّر عرض الصفحة. ستُعاد محاولتها تلقائياً."), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body))
+                            // The page state is READY; a null bitmap here means the decode for THIS page has
+                            // not landed yet (21 Dec): the reader used to print "could not show the page"
+                            // while it was still decoding it. Decoding and failure are two different things.
+                            Text(
+                                WorshipChrome.tr("صفحة {page} — جارٍ تجهيز العرض…", mapOf("page" to (state.page))),
+                                fontSize = RafeeqType.body,
+                                lineHeight = RafeeqType.lineHeight(RafeeqType.body),
+                            )
                         }
                     } else {
                         Text(WorshipChrome.tr("صفحة {page} — جارٍ تجهيز العرض…", mapOf("page" to (state.page))), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body))
@@ -827,7 +904,7 @@ fun MushafReaderScreen(
                     .padding(horizontal = 12.dp, vertical = 6.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Button(onClick = { reader.playAyahAt(first) }) {
+                Button(onClick = { reader.playAyahAt(first) }, shape = RoundedCornerShape(FusionTokens.actionRadius), colors = colors.primaryButtonColors(), modifier = Modifier.heightIn(min = FusionTokens.actionHeight)) {
                     Text(WorshipChrome.tr("استمع من هنا"))
                 }
                 if (tafsir != null) {
@@ -836,24 +913,33 @@ fun MushafReaderScreen(
                             tafsirTargetIndex = first
                             tafsirOpen = true
                         },
-                        colors = outlinedColors
+                        colors = outlinedColors,
+                        shape = RoundedCornerShape(FusionTokens.actionRadius),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, colors.accentText.copy(alpha = 0.55f)),
+                        modifier = Modifier.heightIn(min = FusionTokens.minTarget),
                     ) {
                         Text(WorshipChrome.tr("تفسير"))
                     }
                 }
                 OutlinedButton(
                     onClick = { shareAyahs(context, ayahs, selectionRange) },
-                    colors = outlinedColors
+                    colors = outlinedColors,
+                    shape = RoundedCornerShape(FusionTokens.actionRadius),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, colors.accentText.copy(alpha = 0.55f)),
+                    modifier = Modifier.heightIn(min = FusionTokens.minTarget),
                 ) {
                     Text(WorshipChrome.tr("مشاركة"))
                 }
                 OutlinedButton(
                     onClick = { copyAyahs(context, ayahs, selectionRange) },
-                    colors = outlinedColors
+                    colors = outlinedColors,
+                    shape = RoundedCornerShape(FusionTokens.actionRadius),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, colors.accentText.copy(alpha = 0.55f)),
+                    modifier = Modifier.heightIn(min = FusionTokens.minTarget),
                 ) {
                     Text(WorshipChrome.tr("نسخ"))
                 }
-                TextButton(onClick = { selection = null }, colors = ButtonDefaults.textButtonColors(contentColor = colors.accentText)) {
+                TextButton(onClick = { selection = null }, colors = ButtonDefaults.textButtonColors(contentColor = colors.accentText), shape = RoundedCornerShape(FusionTokens.actionRadius), modifier = Modifier.heightIn(min = FusionTokens.minTarget)) {
                     Text(WorshipChrome.tr("إلغاء التحديد"))
                 }
             }
@@ -955,22 +1041,22 @@ fun MushafReaderScreen(
                         androidx.compose.ui.unit.LayoutDirection.Rtl
                     StripButton(
                         WorshipChrome.tr("السابق"),
-                        if (isRtl) eg.rafeeq.app.R.drawable.lucide_chevron_right
-                        else eg.rafeeq.app.R.drawable.lucide_chevron_left,
+                        if (isRtl) eg.rafeeq.app.R.drawable.rf_chevron_right
+                        else eg.rafeeq.app.R.drawable.rf_chevron_left,
                         enabled = state.page > 1, tint = colors.ink
                     ) { reader.previousPage() }
                     StripButton(
                         WorshipChrome.tr("التالي"),
-                        if (isRtl) eg.rafeeq.app.R.drawable.lucide_chevron_left
-                        else eg.rafeeq.app.R.drawable.lucide_chevron_right,
+                        if (isRtl) eg.rafeeq.app.R.drawable.rf_chevron_left
+                        else eg.rafeeq.app.R.drawable.rf_chevron_right,
                         enabled = state.page < MushafConfig.TOTAL_PAGES, tint = colors.ink
                     ) { reader.nextPage() }
                     StripButton(
                         if (state.isPlaying) WorshipChrome.tr("إيقاف") else WorshipChrome.tr("استماع"),
-                        if (state.isPlaying) eg.rafeeq.app.R.drawable.lucide_pause else eg.rafeeq.app.R.drawable.lucide_play,
+                        if (state.isPlaying) eg.rafeeq.app.R.drawable.rf_prayer_pause else eg.rafeeq.app.R.drawable.rf_prayer_play,
                         enabled = state.isPlaying || ayahs.isNotEmpty(), tint = colors.ink
                     ) { reader.togglePlayback() }
-                    StripButton(WorshipChrome.tr("تفسير"), eg.rafeeq.app.R.drawable.lucide_book_open,
+                    StripButton(WorshipChrome.tr("تفسير"), eg.rafeeq.app.R.drawable.rf_prayer_book_open,
                         enabled = tafsir != null, tint = colors.ink) {
                         tafsirTargetIndex = state.activeAyahIndex
                         tafsirOpen = true
@@ -981,6 +1067,7 @@ fun MushafReaderScreen(
                 TextButton(
                     onClick = { moreControlsOpen = !moreControlsOpen },
                     modifier = Modifier.align(Alignment.CenterHorizontally).heightIn(min = 48.dp),
+                    shape = RoundedCornerShape(FusionTokens.actionRadius),
                     colors = ButtonDefaults.textButtonColors(contentColor = colors.accentText),
                 ) {
                     Text(
@@ -992,18 +1079,24 @@ fun MushafReaderScreen(
                     )
                 }
                 if (moreControlsOpen) Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    StripButton(if (ayahsVisible) WorshipChrome.tr("إخفاء") else WorshipChrome.tr("آيات"), eg.rafeeq.app.R.drawable.lucide_eye,
+                    StripButton(if (ayahsVisible) WorshipChrome.tr("إخفاء") else WorshipChrome.tr("آيات"), eg.rafeeq.app.R.drawable.rf_eye,
                         enabled = ayahs.isNotEmpty(), tint = colors.ink) { ayahsVisible = !ayahsVisible }
-                    StripButton(WorshipChrome.tr("من الأول"), eg.rafeeq.app.R.drawable.lucide_refresh_cw,
+                    StripButton(WorshipChrome.tr("من الأول"), eg.rafeeq.app.R.drawable.rf_refresh_cw,
                         enabled = !state.isPlaying && ayahs.isNotEmpty(), tint = colors.ink) { reader.playFromPageStart() }
+                    // The bookmark star's colour moves instead of snapping (21 Dec).
+                    val starTint by androidx.compose.animation.animateColorAsState(
+                        targetValue = if (markedPages.contains(state.page)) colors.brass else colors.ink,
+                        animationSpec = eg.rafeeq.app.ui.kit.RafeeqMotion.spec(eg.rafeeq.app.ui.kit.RafeeqMotion.FAST),
+                        label = "mushaf-star-tint",
+                    )
                     StripButton(
                         if (markedPages.contains(state.page)) WorshipChrome.tr("معلّمة") else WorshipChrome.tr("علامة"),
-                        eg.rafeeq.app.R.drawable.lucide_star,
-                        tint = if (markedPages.contains(state.page)) colors.brass else colors.ink
+                        eg.rafeeq.app.R.drawable.rf_prayer_star,
+                        tint = starTint
                     ) {
                         markedPages = eg.rafeeq.app.worship.WirdResumeReader.toggleBookmark(bookmarkStore, state.page)
                     }
-                    StripButton(WorshipChrome.tr("سطوع"), eg.rafeeq.app.R.drawable.lucide_sun,
+                    StripButton(WorshipChrome.tr("سطوع"), eg.rafeeq.app.R.drawable.rf_prayer_sun,
                         tint = if (brightnessOpen) colors.accentText else colors.ink) { brightnessOpen = !brightnessOpen }
                 }
                 // Brightness: 50–100, step 5, % shown. Behind «سطوع», so the strip stays two rows.
@@ -1038,7 +1131,9 @@ fun MushafReaderScreen(
                     OutlinedButton(
                         onClick = { reader.openPage(resume.page) },
                         colors = outlinedColors,
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth().heightIn(min = FusionTokens.minTarget),
+                        shape = RoundedCornerShape(FusionTokens.actionRadius),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, colors.accentText.copy(alpha = 0.55f)),
                     ) {
                         Text(WorshipChrome.tr("كمّل من هنا — صفحة {page}", mapOf("page" to (resume.page))))
                     }
@@ -1129,7 +1224,7 @@ private fun TafsirSheet(
                 val surahName = state.meta?.firstSurahNameAr?.takeIf { it.isNotEmpty() }
                     ?: WorshipChrome.tr("سورة {name}", mapOf("name" to (MushafConfig.surahForPage(state.page))))
                 Text(WorshipChrome.tr("تفسير آيات صفحة {page} ({surah})", mapOf("page" to (state.page), "surah" to (surahName))), Modifier.weight(1f).padding(end = 8.dp), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-                TextButton(onClick = onDismiss, colors = ButtonDefaults.textButtonColors(contentColor = colors.accentText)) {
+                TextButton(onClick = onDismiss, colors = ButtonDefaults.textButtonColors(contentColor = colors.accentText), shape = RoundedCornerShape(FusionTokens.actionRadius), modifier = Modifier.heightIn(min = FusionTokens.minTarget)) {
                     Text(WorshipChrome.tr("إغلاق"))
                 }
             }
@@ -1148,7 +1243,7 @@ private fun TafsirSheet(
                         if (tafsir.edition.id == ed.id) {
                             // Selected edition: pressing re-reads it (a
                             // refresh), never a dead button.
-                            Button(onClick = { tafsir.load(state.page) }) {
+                            Button(onClick = { tafsir.load(state.page) }, shape = RoundedCornerShape(FusionTokens.actionRadius), colors = colors.primaryButtonColors(), modifier = Modifier.heightIn(min = FusionTokens.actionHeight)) {
                                 Text(ed.nameAr)
                             }
                         } else {
@@ -1157,7 +1252,10 @@ private fun TafsirSheet(
                                     tafsir.edition = ed
                                     tafsir.load(state.page)
                                 },
-                                colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.accentText)
+                                colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.accentText),
+                                shape = RoundedCornerShape(FusionTokens.actionRadius),
+                                border = androidx.compose.foundation.BorderStroke(1.dp, colors.accentText.copy(alpha = 0.55f)),
+                                modifier = Modifier.heightIn(min = FusionTokens.minTarget),
                             ) {
                                 Text(ed.nameAr)
                             }
@@ -1168,14 +1266,20 @@ private fun TafsirSheet(
                     OutlinedButton(
                         onClick = { reader.openPage(state.page - 1) },
                         enabled = state.page > 1,
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.accentText)
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.accentText, disabledContentColor = colors.ink.copy(alpha = 0.6f)),
+                        shape = RoundedCornerShape(FusionTokens.actionRadius),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, colors.accentText.copy(alpha = 0.55f)),
+                        modifier = Modifier.heightIn(min = FusionTokens.minTarget),
                     ) {
                         Text(WorshipChrome.tr("ص {n}", mapOf("n" to (state.page - 1))))
                     }
                     OutlinedButton(
                         onClick = { reader.openPage(state.page + 1) },
                         enabled = state.page < MushafConfig.TOTAL_PAGES,
-                        colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.accentText)
+                        colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.accentText, disabledContentColor = colors.ink.copy(alpha = 0.6f)),
+                        shape = RoundedCornerShape(FusionTokens.actionRadius),
+                        border = androidx.compose.foundation.BorderStroke(1.dp, colors.accentText.copy(alpha = 0.55f)),
+                        modifier = Modifier.heightIn(min = FusionTokens.minTarget),
                     ) {
                         Text(WorshipChrome.tr("ص {n}", mapOf("n" to (state.page + 1))))
                     }
@@ -1191,10 +1295,17 @@ private fun TafsirSheet(
                 }
                 MushafTafsirRepository.State.Error -> {
                     Text(
-                        text = WorshipChrome.tr("تعذّر جلب التفسير حالياً — تأكد من الاتصال بالإنترنت لمرة واحدة ليتم حفظه تلقائياً."),
-                        modifier = Modifier.padding(vertical = 24.dp),
+                        text = WorshipChrome.tr("تعذّر جلب التفسير حالياً — تأكد من الاتصال بالإنترنت وحاول تاني."),
+                        modifier = Modifier.padding(top = 24.dp),
                         fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body)
                     )
+                    // A real retry (21 Dec): the error had no way forward at all.
+                    Button(
+                        onClick = { tafsir.load(state.page) },
+                        shape = RoundedCornerShape(FusionTokens.actionRadius),
+                        modifier = Modifier.padding(bottom = 24.dp).heightIn(min = FusionTokens.actionHeight),
+                        colors = colors.primaryButtonColors(),
+                    ) { Text(WorshipChrome.tr("حاول تاني")) }
                 }
                 is MushafTafsirRepository.State.Ready -> {
                     LazyColumn(
@@ -1222,7 +1333,10 @@ private fun TafsirSheet(
                                     if (ayahIndex >= 0) {
                                         OutlinedButton(
                                             onClick = { reader.playAyahAt(ayahIndex) },
-                                            colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.accentText)
+                                            colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.accentText, disabledContentColor = colors.ink.copy(alpha = 0.6f)),
+                                            shape = RoundedCornerShape(FusionTokens.actionRadius),
+                                            border = androidx.compose.foundation.BorderStroke(1.dp, colors.accentText.copy(alpha = 0.55f)),
+                                            modifier = Modifier.heightIn(min = FusionTokens.minTarget),
                                         ) {
                                             Text(WorshipChrome.tr("استمع للآية"))
                                         }
@@ -1263,9 +1377,11 @@ private fun androidx.compose.foundation.layout.RowScope.StripButton(
     OutlinedButton(
         onClick = onClick,
         enabled = enabled,
-        modifier = Modifier.weight(1f),
+        modifier = Modifier.weight(1f).heightIn(min = FusionTokens.minTarget),
+        shape = RoundedCornerShape(FusionTokens.actionRadius),
+        border = androidx.compose.foundation.BorderStroke(1.dp, tint.copy(alpha = 0.55f)),
         contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 4.dp, vertical = 6.dp),
-        colors = ButtonDefaults.outlinedButtonColors(contentColor = tint)
+        colors = ButtonDefaults.outlinedButtonColors(contentColor = tint, disabledContentColor = tint.copy(alpha = 0.6f))
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(16.dp))

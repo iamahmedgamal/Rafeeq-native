@@ -45,6 +45,7 @@ import eg.rafeeq.app.ui.theme.selectedText
 import eg.rafeeq.app.util.HamzaFix
 import kotlinx.coroutines.launch
 import eg.rafeeq.app.ui.theme.brandText
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 /**
  * دليل المدارس, built to docs/benchmark-spec.md (lane F). Strings live in SchoolsCopy, state in
@@ -178,14 +179,8 @@ fun SchoolsScaffold(
         // 2026-12-14): FAB offset + size + gap, minus the tab-bar height
         // the scaffold already applied. ScreenScaffold adds the same
         // clearance under this column; this spacer is the list's own.
-        Spacer(
-            Modifier.height(
-                eg.rafeeq.app.ui.EdgeClearance
-                    .contentBottomClearanceDp(
-                        eg.rafeeq.app.ui.EdgeClearance.TAB_BAR_HEIGHT_DP, 16f,
-                    ).dp,
-            ),
-        )
+        // The FAB band is reserved once in AppHost (Ahmed, 22 Dec), so this list adds no second reserve.
+        Spacer(Modifier.height(0.dp))
     }
 }
 
@@ -364,14 +359,14 @@ private fun AreaChipRow(selected: String, options: List<String>, onPick: (String
             ) {
                 Box(
                     Modifier
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(RoundedCornerShape(RafeeqRadius.control))
                         .background(if (isSelected) p.selectedFill else Color.Transparent)
                         .border(
                             BorderStroke(
                                 if (isSelected) 1.5.dp else 1.dp,
                                 if (isSelected) p.selectedBorder else if (dark) p.nightLine else p.line
                             ),
-                            RoundedCornerShape(12.dp)
+                            RoundedCornerShape(RafeeqRadius.control)
                         )
                         .padding(horizontal = 16.dp, vertical = 10.dp)
                 ) {
@@ -404,7 +399,7 @@ private fun SchoolRow(row: School, marked: Boolean, km: Double?, onCard: () -> U
                 if (subtitle.isNotBlank()) MutedText(subtitle)
             }
             if (marked && km != null) {
-                Spacer(Modifier.width(6.dp))
+                Spacer(Modifier.width(8.dp))
                 Text(TransitServicesChrome.tr("{km} كم", mapOf("km" to formatKm(km))), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = p.brandText, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
@@ -528,7 +523,7 @@ private fun WizardBlock(ui: SchoolsUi, onFlow: (String) -> Unit, onToggleDoc: (S
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(if (checked) "☑" else "☐", fontSize = RafeeqType.title, color = if (checked) p.brand else soft)
-                    Spacer(Modifier.width(6.dp))
+                    Spacer(Modifier.width(8.dp))
                     Text(
                         TransitServicesChrome.tr(doc.label),
                         fontSize = RafeeqType.caption,
@@ -551,18 +546,21 @@ private fun WizardBlock(ui: SchoolsUi, onFlow: (String) -> Unit, onToggleDoc: (S
 private fun PortalsBlock(ink: Color) {
     val p = LocalRafeeq.current
     val uri = LocalUriHandler.current
+    val content = eg.rafeeq.app.datapacks.AppContentStore.current()
+    val portals = remember(content) { eg.rafeeq.app.datapacks.AppContentReaders.schoolPortals(SchoolsFlows.portals, content) }
     RfCard(Modifier.fillMaxWidth()) {
         // Polish (2026-12-10): the portal URLs were dead text — shown, never tappable. Each
         // row opens its portal now; the raw URL is gone, the name plus «افتح» is the row.
-        SchoolsFlows.portals.forEach { portal ->
+        portals.forEach { portal ->
             Row(
                 Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { uri.openUri(portal.url) }.padding(vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(TransitServicesChrome.tr(HamzaFix.fixHamza(portal.name) ?: portal.name), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = ink, modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis)
-                Spacer(Modifier.width(6.dp))
+                Spacer(Modifier.width(8.dp))
                 Text(TransitServicesChrome.tr("افتح ↗"), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = p.brandText, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
+            portal.contentSource?.let { eg.rafeeq.app.datapacks.ContentAttribution(it) }
         }
     }
 }

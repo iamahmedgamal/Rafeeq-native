@@ -25,6 +25,7 @@ import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.RafeeqSpacing
 import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.ui.theme.mutedText
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 data class WeatherNow(val city: String, val tempC: Int, val label: String, val stale: Boolean = false)
 
@@ -40,7 +41,7 @@ data class WeatherNow(val city: String, val tempC: Int, val label: String, val s
  * Incomplete weather (blank city/label) is hidden, never a fake reading.
  */
 @Composable
-fun WeatherFxStrip(weather: WeatherNow?, usdRate: Double?, abroadActive: Boolean, usdStale: Boolean = false, usdUpdatedAt: Long? = null, onFx: () -> Unit = {}, onPlace: () -> Unit = {}) {
+fun WeatherFxStrip(weather: WeatherNow?, usdRate: Double?, abroadActive: Boolean, usdStale: Boolean = false, usdUpdatedAt: Long? = null, usdLoading: Boolean = false, onFx: () -> Unit = {}, onPlace: () -> Unit = {}) {
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
     val ink = if (dark) p.paper else p.ink
@@ -49,12 +50,12 @@ fun WeatherFxStrip(weather: WeatherNow?, usdRate: Double?, abroadActive: Boolean
     val city = entry?.city?.substringAfterLast('·')?.trim()?.takeIf { it.isNotBlank() }
     val english = Strings.lang == "en"
     val fxLabel = ExchangeDisplay.rateLabel(usdRate)
-    val rate = dollarLine(fxLabel, usdUpdatedAt)
+    val rate = dollarLine(fxLabel, usdUpdatedAt, usdLoading)
     val weatherCell: @Composable (Modifier) -> Unit = { cell ->
         if (entry != null && city != null) {
-            Row(cell.heightIn(min = 48.dp).clip(RoundedCornerShape(8.dp)).clickable(onClick = onPlace),
+            Row(cell.heightIn(min = 48.dp).clip(RoundedCornerShape(RafeeqRadius.small)).clickable(onClick = onPlace),
                 verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                Icon(painterResource(R.drawable.lucide_cloud_sun), null, tint = p.brandText, modifier = Modifier.size(16.dp))
+                Icon(painterResource(R.drawable.rf_cloud_sun), null, tint = p.brandText, modifier = Modifier.size(16.dp))
                 val place = WeatherLatin.display(city, english) { HomeProfileChrome.tr(it) }
                 val condition = WeatherLatin.display(entry.label, english) { HomeProfileChrome.tr(it) }
                 Text("$place ${entry.tempC}° $condition" + if (entry.stale) HomeProfileChrome.tr(" · آخر قراءة") else "",
@@ -64,7 +65,7 @@ fun WeatherFxStrip(weather: WeatherNow?, usdRate: Double?, abroadActive: Boolean
         }
     }
     val fxCell: @Composable () -> Unit = {
-        Box(Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(8.dp)).clickable(onClick = onFx)
+        Box(Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(RafeeqRadius.small)).clickable(onClick = onFx)
             .padding(horizontal = RafeeqSpacing.xs), contentAlignment = Alignment.Center) {
             Text(rate, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
                 fontWeight = FontWeight.SemiBold, color = if (fxLabel.isNotEmpty()) fxColor else ink.copy(alpha = .80f))
@@ -96,14 +97,19 @@ fun WeatherFxStrip(weather: WeatherNow?, usdRate: Double?, abroadActive: Boolean
  * 96 hours, or with no rate at all, the strip says it is not published and stays visible.
  */
 @Composable
-private fun dollarLine(fxLabel: String, updatedAt: Long?): String {
-    if (fxLabel.isEmpty()) return HomeProfileChrome.tr("سعر الدولار مش منشور")
+private fun dollarLine(fxLabel: String, updatedAt: Long?, loading: Boolean = false): String {
+    // "Not published" while the request is still in flight was a lie (21 Dec): the strip now says it is
+    // loading, and only says "not published" once the load has finished without a rate.
+    if (fxLabel.isEmpty()) {
+        return if (loading) HomeProfileChrome.tr("بنجيب سعر الدولار…")
+        else HomeProfileChrome.tr("سعر الدولار مش منشور")
+    }
     val hours = updatedAt?.let { (System.currentTimeMillis() - it) / 3_600_000.0 }
     // Ahmed, 19 Dec: «أنا مش عايز أعرف آخر سعر، عايز أعرف الجنيه بكام دولار… حاجة مختصرة جدا ما لهاش أي تفسيرات، لو
     // حد داس عليها يظهر له كل الحاجات». One short chip: the rate and nothing else. The date and the words that
     // explained it live in the sheet behind the tap, where they are wanted. A rate nobody has published for four days
     // is the one exception — that is not a short chip, it is an answer we do not have.
-    return if (hours == null || hours < 96) HomeProfileChrome.tr("الدولار = {rate}", mapOf("rate" to fxLabel))
+    return if (hours == null || hours < 96) HomeProfileChrome.tr("1 دولار = {fxLabel} جنيه", mapOf("fxLabel" to fxLabel))
     else HomeProfileChrome.tr("سعر الدولار مش منشور")
 }
 
@@ -130,7 +136,7 @@ fun FxDetailsSheet(usdRate: Double?, updatedAt: Long?, onClose: () -> Unit, onOp
             val rate = ExchangeDisplay.rateLabel(usdRate)
             Text(
                 if (rate.isEmpty()) HomeProfileChrome.tr("سعر الدولار مش منشور")
-                else HomeProfileChrome.tr("الدولار = {rate}", mapOf("rate" to rate)),
+                else HomeProfileChrome.tr("1 دولار = {fxLabel} جنيه", mapOf("fxLabel" to rate)),
                 fontSize = RafeeqType.display, lineHeight = RafeeqType.lineHeight(RafeeqType.display),
                 fontWeight = FontWeight.Bold, color = if (rate.isEmpty()) p.mutedText else p.brand,
             )

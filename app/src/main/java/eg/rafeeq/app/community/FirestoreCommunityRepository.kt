@@ -50,7 +50,9 @@ class FirestoreCommunityRepository(
      */
     private suspend fun apiWrite(body: JSONObject, fallback: String): String? {
         val user = auth.currentUser ?: return SIGNED_OUT_AR
-        val token = try { user.getIdToken(false).await().token } catch (e: Exception) { null }
+        val token = try { user.getIdToken(false).await().token } catch (e: kotlin.coroutines.cancellation.CancellationException) {
+            throw e
+        } catch (e: Exception) { null }
         if (token.isNullOrBlank()) return SIGNED_OUT_AR
         return try {
             val res = http.postJson("/api/community", body, mapOf("Authorization" to "Bearer $token"))
@@ -59,6 +61,8 @@ class FirestoreCommunityRepository(
                 res.optBoolean("ok") -> null
                 else -> res.optString("error").ifBlank { fallback }
             }
+        } catch (e: kotlin.coroutines.cancellation.CancellationException) {
+            throw e
         } catch (e: Exception) {
             FailureText.failureText(e, "ar", fallback)
         }
@@ -88,6 +92,8 @@ class FirestoreCommunityRepository(
             val snap = query.get().await()
             val posts = snap.documents.map { toPostJMap(it) }.filter { CommunityDoc.isVisible(it) }
             CommunityRepository.FeedPage(posts, posts.size == FEED_PAGE_SIZE)
+        } catch (e: kotlin.coroutines.cancellation.CancellationException) {
+            throw e
         } catch (e: Exception) {
             CommunityRepository.FeedPage(emptyList(), false, FEED_ERROR)
         }
@@ -98,6 +104,8 @@ class FirestoreCommunityRepository(
             val snap = firestore.collection(POSTS).document(postId).get().await()
             if (!snap.exists()) null
             else toPostJMap(snap).takeIf { CommunityDoc.isVisible(it) }
+        } catch (e: kotlin.coroutines.cancellation.CancellationException) {
+            throw e
         } catch (e: Exception) {
             null
         }
@@ -188,6 +196,8 @@ class FirestoreCommunityRepository(
                 snap.documents.map { toCommentJMap(it) }
             )
             CommunityRepository.CommentPage(comments, snap.documents.size == COMMENT_PAGE_SIZE)
+        } catch (e: kotlin.coroutines.cancellation.CancellationException) {
+            throw e
         } catch (e: Exception) {
             CommunityRepository.CommentPage(emptyList(), false, COMMENTS_ERROR)
         }
@@ -270,6 +280,8 @@ class FirestoreCommunityRepository(
                 .documents.mapNotNull { it.getString("postId") }.toSet()
             rememberBookmarkIds(ids)
             ids
+        } catch (e: kotlin.coroutines.cancellation.CancellationException) {
+            throw e
         } catch (e: Exception) {
             emptySet()
         }
@@ -301,6 +313,8 @@ class FirestoreCommunityRepository(
                 if (post.exists()) toPostJMap(post).takeIf { CommunityDoc.isVisible(it) } else null
             }
             CommunityRepository.FeedPage(posts, marks.size > SAVED_PAGE_SIZE)
+        } catch (e: kotlin.coroutines.cancellation.CancellationException) {
+            throw e
         } catch (e: Exception) {
             CommunityRepository.FeedPage(emptyList(), false, FEED_ERROR)
         }
@@ -340,6 +354,8 @@ class FirestoreCommunityRepository(
             val snap = firestore.collection(POSTS).document(postId).get().await()
             snap.getString("acceptedCommentId")?.takeIf { it.isNotBlank() }
                 ?: snap.getString("bestAnswerId")?.takeIf { it.isNotBlank() }
+        } catch (e: kotlin.coroutines.cancellation.CancellationException) {
+            throw e
         } catch (e: Exception) { null }
         if (target.isNullOrBlank()) return if (commentId == null) null else CommunityChrome.tr("تعذّر اختيار أفضل إجابة، حاول مرة أخرى.")
         return apiWrite(
@@ -371,6 +387,8 @@ class FirestoreCommunityRepository(
             } catch (ignored: Exception) {
             }
             CommunityRepository.ProfileResult(CommunityDoc.normalizeProfile(profile, uid))
+        } catch (e: kotlin.coroutines.cancellation.CancellationException) {
+            throw e
         } catch (e: Exception) {
             CommunityRepository.ProfileResult(null, PROFILE_ERROR)
         }

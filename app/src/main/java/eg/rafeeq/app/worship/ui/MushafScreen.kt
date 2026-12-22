@@ -20,6 +20,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import eg.rafeeq.app.core.AppServices
+import eg.rafeeq.app.mushaf.isUnmeteredConnection
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import eg.rafeeq.app.lanes.KvWorship
 import eg.rafeeq.app.ui.kit.*
 import eg.rafeeq.app.ui.theme.LocalIsDark
@@ -31,6 +35,7 @@ import eg.rafeeq.app.worship.*
 import eg.rafeeq.app.ui.theme.RafeeqSpacing
 import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.i18n.WorshipChrome
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 /** Page files and the offline store. The seam the download block talks to; in production the caller
  * passes [eg.rafeeq.app.mushaf.MushafModule.downloadCache], the adapter over the Mushaf module's real
@@ -64,7 +69,9 @@ fun MushafScreen(
     startQuery: String = "",
     startDownload: Triple<Int, Int, Int>? = null,
     /** Bumped by the host when the reader closes, so a mark made inside it shows here. */
-    bookmarksVersion: Int = 0
+    bookmarksVersion: Int = 0,
+    /** التلاوة المسموعة من mp3quran v4 (قائمة القراء + صوت السورة). null في الرندر بدون شبكة. */
+    audio: eg.rafeeq.app.mushaf.MushafAudioAccess? = null
 ) {
     val kv = remember { KvWorship(services.store) }
     val p = LocalRafeeq.current
@@ -94,6 +101,28 @@ fun MushafScreen(
     var dlStart by rememberSaveable { mutableStateOf(1) }
     var dlTotal by remember { mutableStateOf(startDownload?.second ?: 0) }
     var cached by remember { mutableStateOf(cache.cachedPages()) }
+    // حالة التلاوة المسموعة (mp3quran v4): القائمة بتتحمّل مرة واحدة عند فتح الإعدادات.
+    val scope = rememberCoroutineScope()
+    val context = androidx.compose.ui.platform.LocalContext.current
+    var apiReciters by remember { mutableStateOf<List<eg.rafeeq.app.mushaf.Mp3QuranV4.Reciter>>(emptyList()) }
+    var recitations by remember { mutableStateOf<List<eg.rafeeq.app.mushaf.Mp3QuranCatalog.Entry>>(emptyList()) }
+    var apiReciterCode by remember { mutableStateOf("") }
+    var pickedRecitation by remember { mutableStateOf(audio?.catalog?.selectedRecitationCode) }
+    var audioBusy by remember { mutableStateOf(false) }
+    var audioError by remember { mutableStateOf(false) }
+    var audioNote by remember { mutableStateOf("") }
+    // The URL the person already said "download anyway" to (21 Dec, Muse). Without it the second press re-ran the
+    // same decision and asked again, so on mobile data over 20 MB the download was impossible.
+    var audioConfirmedUrl by remember { mutableStateOf<String?>(null) }
+    val surah = (resume?.surahNum ?: 1).coerceIn(1, 114)
+    LaunchedEffect(settingsOpen, audio) {
+        if (!settingsOpen || audio == null || apiReciters.isNotEmpty()) return@LaunchedEffect
+        val list = withContext(Dispatchers.IO) {
+            (audio.catalog.reciters() as? eg.rafeeq.app.mushaf.Mp3QuranV4.Outcome.Ok)?.value ?: emptyList()
+        }
+        apiReciters = list
+        audioError = list.isEmpty()
+    }
 
     // The download runs page by page through the cache (Worship.jsx startDownload); «إيقاف» ends it, and it
     // ends itself after the last page. Without a cache behind it every page fails and the run stops.
@@ -202,7 +231,7 @@ fun MushafScreen(
         // Worship.jsx:1134-1136 - three actions on one wrapping row, the resume one primary and last.
         FlowRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
             RfChip(WorshipChrome.tr("التفسير الميسر"), selected = false, onClick = { openPage(goPage) })
-            RfChip(if (settingsOpen) WorshipChrome.tr("إخفاء الإعدادات") else WorshipChrome.tr("إعدادات والتحميل"), selected = false, onClick = {
+            RfChip(if (settingsOpen) WorshipChrome.tr("إخفاء الإعدادات") else WorshipChrome.tr("الإعدادات والتحميل"), selected = false, onClick = {
                 settingsOpen = !settingsOpen
             })
             RfButton(WorshipChrome.tr("كمّل من هنا"), onClick = { openPage(goPage) })
@@ -260,12 +289,7 @@ fun MushafScreen(
                 RfButton(WorshipChrome.tr("تحميل المصحف كاملاً"), enabled = !busy, onClick = { dlStart = 1; dlTotal = Khatma.TOTAL_PAGES; done = 0; failed = 0; busy = true })
                 if (busy) RfButtonSecondary(WorshipChrome.tr("إيقاف"), onClick = { busy = false })
                 if (cached > 0 && !busy) {
-                    androidx.compose.material3.IconButton(onClick = { cache.clear(); cached = 0 }) {
-                        androidx.compose.material3.Icon(
-                            androidx.compose.ui.res.painterResource(eg.rafeeq.app.R.drawable.lucide_trash_2),
-                            contentDescription = WorshipChrome.tr("مسح الكاش"), modifier = Modifier.size(18.dp), tint = p.onCardText
-                        )
-                    }
+                    eg.rafeeq.app.ui.kit.RfAction(text = WorshipChrome.tr("مسح الكاش"), onClick = { cache.clear(); cached = 0 }, family = eg.rafeeq.app.ui.kit.RfActionFamily.Quiet, iconOnly = true, iconRes = eg.rafeeq.app.R.drawable.rf_trash_2)
                 }
             }
             if (dlTotal > 0) {
@@ -277,6 +301,129 @@ fun MushafScreen(
                 )
                 Spacer(Modifier.height(RafeeqSpacing.xs))
                 MutedText(WorshipChrome.tr("تم تحميل {done} من {total} صفحة", mapOf("done" to ltr("$done"), "total" to ltr("$dlTotal"))) + if (failed > 0) " " + WorshipChrome.tr("(تعذر {n})", mapOf("n" to ltr("$failed"))) else "")
+            }
+        }
+    }
+
+    // 2.55 التلاوة المسموعة (mp3quran v4، أحمد ٢١ ديسمبر): نفس شكل كارت التحميل — اختيار القارئ من
+    // الكتالوج الحيّ، وتنزيل صوت السورة الحالية أو مسحه، مع الحجم قبل التنزيل وقاعدة الواي فاي.
+    if (settingsOpen && audio != null) {
+        Spacer(Modifier.height(RafeeqSpacing.sm))
+        RfCard {
+            Text(WorshipChrome.tr("التلاوة المسموعة — القارئ"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.onCardText)
+            Spacer(Modifier.height(RafeeqSpacing.xs))
+            MutedText(WorshipChrome.tr("قائمة القراء من mp3quran — تلاوة متصلة للسورة مع تظليل الآية"))
+            Spacer(Modifier.height(RafeeqSpacing.sm))
+            if (apiReciters.isEmpty()) {
+                MutedText(if (audioError) WorshipChrome.tr("تعذر تحميل قائمة القراء") else WorshipChrome.tr("بيتم تحميل القائمة…"))
+            } else {
+                Select(
+                    value = apiReciters.firstOrNull { it.code == apiReciterCode }?.nameAr ?: "",
+                    placeholder = WorshipChrome.tr("اختر القارئ"),
+                    items = apiReciters.map { it.nameAr },
+                    modifier = Modifier.fillMaxWidth()
+                ) { i ->
+                    val picked = apiReciters[i]
+                    apiReciterCode = picked.code
+                    recitations = emptyList()
+                    pickedRecitation = null
+                    audioError = false
+                    scope.launch {
+                        val list = withContext(Dispatchers.IO) {
+                            (audio.catalog.recitationsOf(picked.code) as? eg.rafeeq.app.mushaf.Mp3QuranV4.Outcome.Ok)?.value ?: emptyList()
+                        }
+                        recitations = list
+                        list.firstOrNull { it.playable }?.let {
+                            pickedRecitation = it.recitationCode
+                            audio.catalog.selectedRecitationCode = it.recitationCode
+                        }
+                        if (list.none { it.playable }) audioError = true
+                    }
+                }
+                val playable = recitations.filter { it.playable }
+                if (playable.size > 1) {
+                    Spacer(Modifier.height(RafeeqSpacing.xs))
+                    Select(
+                        value = playable.firstOrNull { it.recitationCode == pickedRecitation }?.let { e -> e.riwayahNameAr?.takeIf { it.isNotBlank() } ?: e.nameAr } ?: "",
+                        placeholder = WorshipChrome.tr("الرواية"),
+                        items = playable.map { e -> e.riwayahNameAr?.takeIf { it.isNotBlank() } ?: e.nameAr },
+                        modifier = Modifier.fillMaxWidth()
+                    ) { i ->
+                        pickedRecitation = playable[i].recitationCode
+                        audio.catalog.selectedRecitationCode = playable[i].recitationCode
+                        audioNote = ""
+                    }
+                }
+            }
+            Spacer(Modifier.height(RafeeqSpacing.sm))
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
+                val code = pickedRecitation
+                val st = if (code == null) eg.rafeeq.app.mushaf.SurahAudioStore.State.Missing else audio.store.state(code, surah)
+                if (st is eg.rafeeq.app.mushaf.SurahAudioStore.State.Ready) {
+                    RfButtonSecondary(WorshipChrome.tr("مسح صوت السورة"), enabled = !audioBusy, onClick = {
+                        scope.launch {
+                            audioBusy = true
+                            val gone = withContext(Dispatchers.IO) { audio.store.delete(code!!, surah) }
+                            audioNote = if (gone) WorshipChrome.tr("اتمسح من الجهاز") else WorshipChrome.tr("مقدرتش أمسح الملف — جرّب تاني")
+                            audioBusy = false
+                        }
+                    })
+                } else {
+                    RfButton(
+                        if (audioBusy) WorshipChrome.tr("بيتنزّل…") else WorshipChrome.tr("تحميل صوت السورة"),
+                        enabled = !audioBusy && code != null,
+                        onClick = {
+                            val chosen = code ?: return@RfButton
+                            scope.launch {
+                                audioBusy = true
+                                audioNote = ""
+                                val url = withContext(Dispatchers.IO) {
+                                    (audio.api.surahAudio(chosen, surah) as? eg.rafeeq.app.mushaf.Mp3QuranV4.Outcome.Ok)?.value?.url
+                                }
+                                if (url == null) {
+                                    audioNote = WorshipChrome.tr("مفيش صوت للسورة دي عند القارئ ده")
+                                    audioBusy = false
+                                    return@launch
+                                }
+                                val size = withContext(Dispatchers.IO) {
+                                    eg.rafeeq.app.mushaf.HttpRangeSizeProbe().sizeBytes(url)
+                                }
+                                val unmetered = isUnmeteredConnection(context)
+                                val decision = eg.rafeeq.app.mushaf.DownloadPolicy.decide(size, unmetered)
+                                val confirmed = audioConfirmedUrl == url
+                                when (if (confirmed) eg.rafeeq.app.mushaf.DownloadPolicy.Decision.START else decision) {
+                                    eg.rafeeq.app.mushaf.DownloadPolicy.Decision.START -> {
+                                        audioConfirmedUrl = null
+                                        val timings = withContext(Dispatchers.IO) { audio.api.ayahTimingsJson(chosen, surah) }
+                                        val result = withContext(Dispatchers.IO) {
+                                            audio.store.download(chosen, surah, url, timings ?: "", audio.http)
+                                        }
+                                        audioNote = when (result) {
+                                            is eg.rafeeq.app.mushaf.SurahAudioStore.SaveResult.Saved ->
+                                                WorshipChrome.tr("اتحمّل · {size}", mapOf("size" to eg.rafeeq.app.mushaf.DownloadPolicy.formatSize(result.bytes)))
+                                            is eg.rafeeq.app.mushaf.SurahAudioStore.SaveResult.Failed -> result.reason
+                                            eg.rafeeq.app.mushaf.SurahAudioStore.SaveResult.Cancelled -> WorshipChrome.tr("اتلغى")
+                                        }
+                                        audioBusy = false
+                                    }
+                                    else -> {
+                                        // مقاس معروف/مش معروف على بيانات: بنقوله الحجم ونسيبه هو يقرر.
+                                        audioConfirmedUrl = url
+                                        audioNote = if (size != null) {
+                                            WorshipChrome.tr("الحجم {size} — اضغط تاني للتنزيل على البيانات", mapOf("size" to eg.rafeeq.app.mushaf.DownloadPolicy.formatSize(size)))
+                                        } else {
+                                            WorshipChrome.tr("المصدر مش بيقول الحجم — اضغط تاني للتنزيل")
+                                        }
+                                        audioBusy = false
+                                    }
+                                }
+                            }
+                        })
+                }
+            }
+            if (audioNote.isNotBlank()) {
+                Spacer(Modifier.height(RafeeqSpacing.xs))
+                MutedText(audioNote)
             }
         }
     }
@@ -325,7 +472,7 @@ fun MushafScreen(
                 matches.forEach { s ->
                     val pg = MushafIndex.SURAH_START_PAGES.getOrNull(s.number - 1) ?: 1
                     Row(
-                        Modifier.weight(1f).clip(RoundedCornerShape(16.dp)).border(1.dp, p.line, RoundedCornerShape(16.dp))
+                        Modifier.weight(1f).clip(RoundedCornerShape(RafeeqRadius.row)).border(1.dp, p.line, RoundedCornerShape(RafeeqRadius.row))
                             .clickable { openPage(pg) }.padding(horizontal = RafeeqSpacing.md, vertical = 10.dp),
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {

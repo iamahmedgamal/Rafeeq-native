@@ -3,6 +3,7 @@ package eg.rafeeq.app.transit.bus
 import eg.rafeeq.app.i18n.TransitServicesChrome
 import java.time.Instant
 import java.time.LocalDate
+import kotlinx.coroutines.sync.withLock
 
 /**
  * SuperJet's OWN Laravel API (superjet-eg.com/api) — seat counts without
@@ -227,9 +228,11 @@ object SuperJetOwnNormalizers {
                     else -> false
                 },
             )
-            if (trips.size >= BUS_MAX_TRIPS) break
+            // The cap is a memory guard, not a filter (review, 22 Dec): breaking at BUS_MAX_TRIPS before the sort
+            // kept whichever rows the API happened to send first, so an unordered answer dropped the EARLIEST
+            // departures. Parse everything, sort, then take the cap.
         }
-        return trips.sortedBy { it.departAt }
+        return trips.sortedBy { it.departAt }.take(BUS_MAX_TRIPS)
     }
 
     /**
@@ -273,7 +276,10 @@ object SuperJetOwnNormalizers {
     private fun sameTrip(a: BusTrip, b: BusTrip): Boolean {
         val da = a.departAt ?: return false
         val db = b.departAt ?: return false
-        if (da.substring(0, 16) != db.substring(0, 16)) return false
+        // take(16), not substring(0, 16) (review, 22 Dec): a board trip from Distribusion carries a shape this
+        // file does not control, and a date-only or "HH:mm" departAt would throw StringIndexOutOfBounds here -
+        // inside mergeSeats, so a whole board would crash on a trip that is merely short.
+        if (da.take(16) != db.take(16)) return false
         val ca = a.className?.let { normaliseBusPlaceName(it) }?.takeIf { it.isNotEmpty() } ?: return false
         val cb = b.className?.let { normaliseBusPlaceName(it) }?.takeIf { it.isNotEmpty() } ?: return false
         return ca == cb
@@ -295,8 +301,12 @@ data class CachedSeatBoard(
      * Western digits per Ahmed's rule.
      */
     fun staleLabelAr(now: Instant): String? {
+        // A negative age means the clock moved backwards under us (manual change, NTP correction). The entry then
+        // looks "from the future" and the old comparison kept it LIVE for the whole offset - a count presented as
+        // current when nothing about it is known (review, 22 Dec). Unknowable age is stale, not live.
+        val ageMs = now.toEpochMilli() - fetchedAt.toEpochMilli()
         val effective = if (freshness == SeatFreshness.LIVE &&
-            now.toEpochMilli() - fetchedAt.toEpochMilli() > SuperJetSeatCache.LIVE_WINDOW_MS
+            (ageMs < 0 || ageMs > SuperJetSeatCache.LIVE_WINDOW_MS)
         ) SeatFreshness.STALE else freshness
         return when (effective) {
             SeatFreshness.LIVE -> null
@@ -339,30 +349,43 @@ class SuperJetSeatCache(
     private data class Entry(val trips: List<BusTrip>, val fetchedAt: Instant)
 
     private val entries = HashMap<String, Entry>()
-    private var lastRequestAt: Instant? = null
-    private var inFlight = false
+    // One lock around the whole check-and-fetch (review, 22 Dec): HashMap, the host clock and the single-flight flag
+    // were read and written from whichever coroutine called board(), so two searches at once could both fetch and
+    // race the map. The mutex is coroutine-aware, so the wait below does not hold a thread.
+    private val lock = kotlinx.coroutines.sync.Mutex()
+    private var lastHostRequestAt: Instant? = null
 
     suspend fun board(fromStationId: String, toStationId: String, date: LocalDate): CachedSeatBoard {
         val key = "$fromStationId>$toStationId@$date"
+        // Fast path without the lock: a live entry is read-only.
+        entries[key]?.let { e ->
+            val age = now().toEpochMilli() - e.fetchedAt.toEpochMilli()
+            if (age in 0..LIVE_WINDOW_MS) return CachedSeatBoard(e.trips, e.fetchedAt, SeatFreshness.LIVE)
+        }
+        return lock.withLock {
+        val t0 = now()
         val cached = entries[key]
+        if (cached != null) {
+            val age = t0.toEpochMilli() - cached.fetchedAt.toEpochMilli()
+            if (age in 0..LIVE_WINDOW_MS) return@withLock CachedSeatBoard(cached.trips, cached.fetchedAt, SeatFreshness.LIVE)
+        }
+        // Politeness is a WAIT, not a refusal (review, 22 Dec): the 5s interval used to answer UNAVAILABLE for a
+        // different pair asked inside it, which the screen showed as "seats not available" while the API was fine.
+        val lastHost = lastHostRequestAt
+        if (lastHost != null) {
+            val waitMs = MIN_INTERVAL_MS - (now().toEpochMilli() - lastHost.toEpochMilli())
+            if (waitMs > 0) kotlinx.coroutines.delay(waitMs)
+        }
         val t = now()
-        if (cached != null && t.toEpochMilli() - cached.fetchedAt.toEpochMilli() <= LIVE_WINDOW_MS) {
-            return CachedSeatBoard(cached.trips, cached.fetchedAt, SeatFreshness.LIVE)
-        }
-        val last = lastRequestAt
-        val tooSoon = last != null && t.toEpochMilli() - last.toEpochMilli() < MIN_INTERVAL_MS
-        if (inFlight || tooSoon) {
-            return cached?.let { CachedSeatBoard(it.trips, it.fetchedAt, SeatFreshness.STALE) }
-                ?: CachedSeatBoard(emptyList(), t, SeatFreshness.UNAVAILABLE)
-        }
-        inFlight = true
-        lastRequestAt = t
+        lastHostRequestAt = t
         val fresh = try {
             fetch(fromStationId, toStationId, date)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            // Cancellation unwinds (review, 22 Dec): catching it turned a cancelled read into STALE/UNAVAILABLE,
+            // which the screen shows as a real answer about seats.
+            throw e
         } catch (e: Exception) {
             null
-        } finally {
-            inFlight = false
         }
         return when {
             fresh == null ->
@@ -377,6 +400,7 @@ class SuperJetSeatCache(
                 entries[key] = Entry(fresh, t)
                 CachedSeatBoard(fresh, t, SeatFreshness.LIVE)
             }
+        }
         }
     }
 

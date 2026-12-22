@@ -4,12 +4,15 @@ import androidx.compose.ui.platform.LocalContext
 
 import eg.rafeeq.app.i18n.HomeProfileChrome
 
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.ime
@@ -121,12 +124,31 @@ object AskFabRule {
  * «اسأل رفيق». Bottom clearance reserves offset+48+gap = 164.
  */
 @Composable
-fun AskFab(scrollPx: Int, onClick: () -> Unit = {}, forceVisible: Boolean? = null, scrollable: Boolean = true) {
+fun AskFab(
+    scrollPx: Int,
+    onClick: () -> Unit = {},
+    forceVisible: Boolean? = null,
+    scrollable: Boolean = true,
+    /** Where the caller puts it. The shell places it in the band; nothing inside moves it there any more. */
+    modifier: Modifier = Modifier,
+) {
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
     val density = LocalDensity.current
     // Hidden on arrival (see AskFabRule): the first viewport is read
     // uncovered; scroll up or a return to the top brings the button in.
+    // The breath, exactly as the motion spec (main, 22 Dec) sets it: three cycles then rest - an endless loop
+    // read as a notification, not as a living button, and invalidated the layer every frame on every screen.
+    // Range 1.04, 1800ms a direction, EaseInOutSine (0.37, 0, 0.63, 1): the curve is what makes it breathe
+    // instead of stopping at both ends. Reduced motion is zero movement.
+    val reduceMotion = eg.rafeeq.app.ui.kit.RafeeqMotion.reduced()
+    var busy by remember { mutableStateOf(false) }
+    var scrollBusy by remember { mutableStateOf(false) }
+    var scrollTick by remember { mutableStateOf(0) }
+    val breath = remember { androidx.compose.animation.core.Animatable(1f) }
+    val press = remember { androidx.compose.animation.core.Animatable(1f) }
+    val breathEase = androidx.compose.animation.core.CubicBezierEasing(0.37f, 0f, 0.63f, 1f)
+    val pressEase = androidx.compose.animation.core.CubicBezierEasing(0.2f, 0f, 0f, 1f)
     val rule = remember { AskFabRule.State() }
     // Visible from the first frame (Muse, 20 Dec): the button is always floating, so the first viewport is no
     // longer reserved for reading uncovered - the bottom clearance keeps the content above it instead.
@@ -136,23 +158,58 @@ fun AskFab(scrollPx: Int, onClick: () -> Unit = {}, forceVisible: Boolean? = nul
         val deltaDp = (scrollPx - lastScrollPx) / density.density
         visible = rule.onScroll(scrollPx / density.density, deltaDp, scrollable)
         lastScrollPx = scrollPx
+        // A scroll stops the breath on the spot; it returns only after 12s without one (motion spec, rule 2).
+        if (deltaDp != 0f) { scrollBusy = true; scrollTick++ }
         // No timed auto-return: it re-covered text/buttons in the 73651db3 sweep.
     }
     val shown = forceVisible ?: visible
+    // Three cycles, then 12s of rest, and nothing at all while a finger or a scroll is on it (spec rules 1-3).
+    val breathing = shown && !reduceMotion && !busy && !scrollBusy
+    LaunchedEffect(breathing) {
+        if (!breathing) { breath.snapTo(1f); return@LaunchedEffect }
+        while (true) {
+            repeat(3) {
+                breath.animateTo(1.04f, tween(1800, easing = breathEase))
+                breath.animateTo(1f, tween(1800, easing = breathEase))
+            }
+            kotlinx.coroutines.delay(12_000)
+        }
+    }
+    LaunchedEffect(scrollTick) {
+        if (scrollTick > 0) { kotlinx.coroutines.delay(12_000); scrollBusy = false }
+    }
+    // Press and release: 100ms down to 0.94, 160ms back, on the same curve the spec names.
+    val interaction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    LaunchedEffect(pressed) {
+        if (reduceMotion) { press.snapTo(1f); return@LaunchedEffect }
+        press.animateTo(if (pressed) 0.94f else 1f, tween(if (pressed) 100 else 160, easing = pressEase))
+    }
+    LaunchedEffect(pressed) { busy = pressed }
     val t by animateFloatAsState(if (shown) 0f else 1f, eg.rafeeq.app.ui.kit.RafeeqMotion.spec<Float>(eg.rafeeq.app.ui.kit.RafeeqMotion.BASE), label = "askfab")
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-        // Nav inset counted once here (tab bar counts its own); offset math
-        // and the gap over the tab bar live in EdgeClearance, unit-tested.
+        // No inset padding of its own (22 Dec): the host measures the bar INCLUDING its navigation-bar padding and
+        // passes that as bottom padding, so counting the inset here as well pushed the pill a whole inset too high on
+        // Android 15+, where edge-to-edge is enforced. Home's pill lives inside the Scaffold content and needs none.
+        // Where the pill sits is the caller's business now (22 Dec). It used to be moved into the band from
+        // inside home's content with `offset(y = FAB_BAND_DP)` — and the shell paints that band after the content,
+        // so the pill was drawn underneath it: the tree had it at [978,2016][1122,2160] and the frame showed the
+        // band's colour (473). The shell hands in the padding instead, and nothing here can push it under a surface
+        // drawn later. The nav inset is still counted once, by the tab bar.
         Box(
-            Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.navigationBars)
-                .padding(bottom = eg.rafeeq.app.ui.EdgeClearance.FAB_BOTTOM_OFFSET_DP.dp, end = 16.dp),
+            Modifier.fillMaxSize().then(modifier),
             contentAlignment = Alignment.BottomEnd,
         ) {
             // 48dp touch target; the 44dp visual circle is centred in it.
             Box(
                 Modifier.graphicsLayer { translationY = 64.dp.toPx() * t }.alpha(1f - t)
                     .size(eg.rafeeq.app.ui.EdgeClearance.FAB_TOUCH_DP.dp)
-                    .then(if (!shown && t > .99f) Modifier else Modifier.clickable(onClick = onClick))
+                    // The ripple is gone on purpose: the press state is the scale now (spec, press/release),
+                    // and two press feedbacks on one button read as a stutter. Clickable stays for TalkBack.
+                    .then(
+                        if (!shown && t > .99f) Modifier
+                        else Modifier.clickable(interactionSource = interaction, indication = null, onClick = onClick)
+                    )
                     // Hidden means gone for TalkBack too, not an invisible button.
                     .then(
                         if (!shown) Modifier.clearAndSetSemantics {}
@@ -164,12 +221,14 @@ fun AskFab(scrollPx: Int, onClick: () -> Unit = {}, forceVisible: Boolean? = nul
             ) {
                 Box(
                     Modifier.size(eg.rafeeq.app.ui.EdgeClearance.FAB_SIZE_DP.dp)
+                        // Only the 44dp circle breathes and presses; the 48dp touch box never changes (spec).
+                        .graphicsLayer { scaleX = breath.value * press.value; scaleY = breath.value * press.value }
                         .shadow(8.dp, CircleShape).clip(CircleShape)
-                        .background(Color(0xFF123F46))
-                        .border(1.dp, if (dark) p.mint else Color(0xFF0F766E), CircleShape),
+                        .background(p.ink)
+                        .border(1.dp, if (dark) p.mint else p.brandDeep, CircleShape),
                     contentAlignment = Alignment.Center,
                 ) {
-                    Image(painterResource(R.drawable.ic_rafeeq_logo), null, Modifier.size(22.dp).border(2.dp, if (dark) p.night2 else Color.White, CircleShape).clip(CircleShape))
+                    Image(painterResource(R.drawable.ic_rafeeq_logo), null, Modifier.size(24.dp).border(2.dp, if (dark) p.night2 else Color.White, CircleShape).clip(CircleShape))
                 }
             }
         }
@@ -209,18 +268,34 @@ object FabScroll {
  * bottom-right, on every screen except the assistant sheet itself, any
  * screen with the keyboard open, and the first-run permissions intro.
  */
+/** The bar's own measured height, or the fallback before it has been composed once. */
+@Composable
+private fun measuredTabBarDp(): androidx.compose.ui.unit.Dp {
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val px = eg.rafeeq.app.ui.EdgeClearance.TabBarMetrics.heightPx
+    val dp = if (px > 0) with(density) { px.toDp().value } else eg.rafeeq.app.ui.EdgeClearance.TAB_BAR_HEIGHT_DP
+    return eg.rafeeq.app.ui.EdgeClearance.fabBottomPaddingDp(dp).dp
+}
+
 @Composable
 fun AskFabHost(services: eg.rafeeq.app.core.AppServices, hidden: Boolean, scrollVisible: Boolean = false) {
     var askOpen by remember { mutableStateOf(false) }
     val imeBottom = WindowInsets.ime.getBottom(LocalDensity.current)
-    // A screen whose content fits the viewport has nothing to scroll, so the button has no job there and stays
-    // away (main, 20 Dec). The range is only trusted while a screen that publishes one is composed; a LazyColumn
-    // screen publishes none, and there the rule's own scroll observations decide as before.
-    val fits = FabScroll.known.value && FabScroll.maxPx.value == 0
+    // One rule for every screen (Ahmed, 21 Dec): visible at rest, gone on a scroll down, back on a scroll up,
+    // and never on a timer. A screen whose content fits the viewport is "at rest" by definition, so it shows the
+    // button too — the old "fits, so stay away" exception is removed; the bottom clearance keeps content above it.
     if (!hidden && !askOpen && imeBottom == 0) {
         AskFab(
             scrollPx = FabScroll.px.value, onClick = { askOpen = true },
-            forceVisible = if (fits) false else scrollVisible, scrollable = !fits,
+            forceVisible = scrollVisible, scrollable = true,
+            // The host's Box is the whole shell, and the tab bar is drawn inside it, so a pill aligned to the
+            // bottom edge sat on the bar and covered «الرئيسية» on «حسابي» (main, 22 Dec, from the 475 account
+            // frame). Home's pill stands 4dp above the bar inside the reserved band; this is the same place, so the
+            // button is in one spot on every screen. AskFab already counts the nav inset once.
+            modifier = Modifier.padding(
+                end = 16.dp,
+                bottom = measuredTabBarDp(),
+            ),
         )
     }
     // The guide is read only when the assistant is opened, off the main

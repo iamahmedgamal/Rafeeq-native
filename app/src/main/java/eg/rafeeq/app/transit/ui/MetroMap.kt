@@ -40,6 +40,7 @@ import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.cardSurface
 import eg.rafeeq.app.ui.theme.dividerLine
 import eg.rafeeq.app.util.HamzaFix
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 /**
  * Official-style Cairo metro + Capital Train map (2676x4000, Arabic/English
@@ -115,7 +116,7 @@ internal fun MetroMapDialog(
         ) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Bold(TransitServicesChrome.tr("خريطة المترو"), 16, modifier = Modifier.weight(1f), maxLines = 2)
-                Spacer(Modifier.width(6.dp))
+                Spacer(Modifier.width(8.dp))
                 SmallButton(TransitServicesChrome.tr("إغلاق"), onClose)
             }
             // No station data in this build means no search box promising
@@ -216,9 +217,9 @@ private fun ZoomableMetroMap(modifier: Modifier = Modifier, marked: String? = nu
 
     Box(
         modifier
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(RafeeqRadius.row))
             .background(Color.White)
-            .border(1.dp, LocalRafeeq.current.dividerLine, RoundedCornerShape(16.dp))
+            .border(1.dp, LocalRafeeq.current.dividerLine, RoundedCornerShape(RafeeqRadius.row))
             .onSizeChanged { boxSize = it }
             .pointerInput(Unit) {
                 detectTransformGestures { _, pan, zoom, _ ->
@@ -281,9 +282,9 @@ internal fun MetroMapPreview(onOpen: () -> Unit) {
         Bold(TransitServicesChrome.tr("خريطة المترو"), 12)
         Box(
             Modifier.fillMaxWidth().height(320.dp)
-                .clip(RoundedCornerShape(16.dp))
+                .clip(RoundedCornerShape(RafeeqRadius.row))
                 .background(Color.White)
-                .border(1.dp, LocalRafeeq.current.dividerLine, RoundedCornerShape(16.dp))
+                .border(1.dp, LocalRafeeq.current.dividerLine, RoundedCornerShape(RafeeqRadius.row))
                 .clickable(
                     onClickLabel = TransitServicesChrome.tr("اضغط على الخريطة لتكبيرها والبحث عن محطة."),
                     role = Role.Button,

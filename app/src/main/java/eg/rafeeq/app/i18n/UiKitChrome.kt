@@ -7,8 +7,10 @@ package eg.rafeeq.app.i18n
  */
 object UiKitChrome {
     val en: Map<String, String> = mapOf(
+        "إلغاء" to "Cancel",
         "تأكيد" to "Confirm",
         "تأكيد الإجراء" to "Confirm the action",
+        "جاري التنفيذ…" to "Working…",
         "المصادر" to "Sources",
         "إغلاق" to "Close",
         "الرابط ما فتحش على الجهاز ده." to "The link could not open on this device.",

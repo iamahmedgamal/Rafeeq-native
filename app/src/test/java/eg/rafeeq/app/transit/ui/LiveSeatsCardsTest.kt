@@ -38,6 +38,8 @@ class LiveSeatsCardsTest {
         assertEquals(LiveFreshness.STALE, live.effectiveFreshness(aged))
         assertNull(boardChipLabel(trip(9), live, aged))
         assertNull(boardChipLabel(trip(0), live, aged))
+        // Live and zero: «نفدت» prints (22 Dec) - only an aged or unknown count hides.
+        assertEquals("نفدت", boardChipLabel(trip(0), live, inside))
         assertEquals(
             "آخر تحديث من 16 دقيقة · راجع المحطة — المقاعد تتأكد وقت الحجز",
             live.staleLabelAr(aged),

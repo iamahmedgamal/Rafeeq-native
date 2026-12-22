@@ -1,5 +1,6 @@
 package eg.rafeeq.app.tutorial
 
+import eg.rafeeq.app.ui.theme.RafeeqType
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -28,6 +29,7 @@ import eg.rafeeq.app.ui.kit.RfButton
 import eg.rafeeq.app.ui.kit.RfButtonSecondary
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.mutedText
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 /**
  * The copy of the first-run permissions screen, legacy components/FirstRunPermissions.jsx.
@@ -84,22 +86,22 @@ private fun PermRow(
         Box(
             Modifier.size(40.dp).background(
                 if (granted) scheme.primary.copy(alpha = 0.14f) else scheme.onSurface.copy(alpha = 0.08f),
-                RoundedCornerShape(12.dp)
+                RoundedCornerShape(RafeeqRadius.control)
             ),
             contentAlignment = Alignment.Center
-        ) { Icon(painterResource(icon), null, tint = if (granted) scheme.primary else scheme.onSurface, modifier = Modifier.size(19.dp)) }
+        ) { Icon(painterResource(icon), null, tint = if (granted) scheme.primary else scheme.onSurface, modifier = Modifier.size(20.dp)) }
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
-            Text(HomeProfileChrome.tr(title), fontSize = 14.sp, fontWeight = FontWeight.Bold, color = scheme.onSurface)
-            Text(HomeProfileChrome.tr(note), fontSize = 12.sp, lineHeight = 20.sp, color = eg.rafeeq.app.ui.theme.LocalRafeeq.current.mutedText, modifier = Modifier.padding(top = 2.dp))
+            Text(HomeProfileChrome.tr(title), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = scheme.onSurface)
+            Text(HomeProfileChrome.tr(note), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = eg.rafeeq.app.ui.theme.LocalRafeeq.current.mutedText, modifier = Modifier.padding(top = 2.dp))
             if (!granted && action != null) {
                 Spacer(Modifier.height(8.dp))
                 RfButton(HomeProfileChrome.tr(if (busy) PermsCopy.busy else action), onAction, Modifier.fillMaxWidth(), enabled = !busy)
             }
         }
         if (granted) Icon(
-            painterResource(R.drawable.lucide_check_circle_2), null, tint = scheme.primary,
-            modifier = Modifier.padding(top = 8.dp, start = 8.dp).size(18.dp)
+            painterResource(R.drawable.rf_check_circle_2), null, tint = scheme.primary,
+            modifier = Modifier.padding(top = 8.dp, start = 8.dp).size(16.dp)
         )
     }
 }
@@ -140,10 +142,10 @@ fun FirstRunPermissions(
         Spacer(Modifier.weight(1f))
         Column(
             Modifier.fillMaxWidth().widthIn(max = 480.dp).align(Alignment.CenterHorizontally)
-                .background(scheme.surface, RoundedCornerShape(20.dp)).padding(16.dp)
+                .background(scheme.surface, RoundedCornerShape(RafeeqRadius.card)).padding(16.dp)
         ) {
             if (step == 0) {
-                Image(painterResource(R.drawable.ic_rafeeq_logo), null, Modifier.size(64.dp).clip(RoundedCornerShape(16.dp)))
+                Image(painterResource(R.drawable.ic_rafeeq_logo), null, Modifier.size(64.dp).clip(RoundedCornerShape(RafeeqRadius.row)))
                 Spacer(Modifier.height(16.dp))
                 Text(HomeProfileChrome.tr(PermsCopy.welcomeTitle), fontSize = 20.sp, fontWeight = FontWeight.Bold, color = scheme.onSurface)
                 Text(
@@ -151,30 +153,30 @@ fun FirstRunPermissions(
                     color = scheme.onSurface, modifier = Modifier.padding(top = 8.dp)
                 )
                 Text(
-                    HomeProfileChrome.tr(PermsCopy.welcomeNote), fontSize = 12.sp, lineHeight = 20.sp,
+                    HomeProfileChrome.tr(PermsCopy.welcomeNote), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
                     color = eg.rafeeq.app.ui.theme.LocalRafeeq.current.mutedText,
                     modifier = Modifier.padding(top = 6.dp, bottom = 8.dp)
                 )
             } else {
-            Text(HomeProfileChrome.tr(PermsCopy.title), fontSize = 16.sp, fontWeight = FontWeight.Bold, color = scheme.onSurface, textAlign = TextAlign.Start)
+            Text(HomeProfileChrome.tr(PermsCopy.title), fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = scheme.onSurface, textAlign = TextAlign.Start)
             Text(
-                HomeProfileChrome.tr(PermsCopy.intro), fontSize = 12.sp, lineHeight = 20.sp, color = eg.rafeeq.app.ui.theme.LocalRafeeq.current.mutedText,
+                HomeProfileChrome.tr(PermsCopy.intro), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = eg.rafeeq.app.ui.theme.LocalRafeeq.current.mutedText,
                 modifier = Modifier.padding(top = 4.dp, bottom = 8.dp)
             )
             if (hasStep2) {
                 Text(
-                    HomeProfileChrome.tr(PermsCopy.stepOf, mapOf("n" to step)), fontSize = 12.sp, fontWeight = FontWeight.SemiBold,
+                    HomeProfileChrome.tr(PermsCopy.stepOf, mapOf("n" to step)), fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold,
                     color = eg.rafeeq.app.ui.theme.LocalRafeeq.current.mutedText
                 )
             }
             if (step == 1 || !hasStep2) {
                 PermRow(
                     PermsCopy.locationTitle, PermsCopy.locationNote, loc == PermState.GRANTED,
-                    PermsCopy.actionLabel(RowKind.LOCATION, loc), busyLocation, onAskLocation, R.drawable.lucide_map_pin
+                    PermsCopy.actionLabel(RowKind.LOCATION, loc), busyLocation, onAskLocation, R.drawable.rf_transport_map_pin
                 )
                 PermRow(
                     PermsCopy.notifTitle, PermsCopy.notifNote, notif == PermState.GRANTED,
-                    PermsCopy.actionLabel(RowKind.NOTIFICATIONS, notif), busyNotif, onAskNotifications, R.drawable.lucide_bell_ring
+                    PermsCopy.actionLabel(RowKind.NOTIFICATIONS, notif), busyNotif, onAskNotifications, R.drawable.rf_bell_ring
                 )
             } else {
                 if (batteryOk != null) {
@@ -182,7 +184,7 @@ fun FirstRunPermissions(
                         PermsCopy.batteryTitle,
                         if (batteryOk) PermsCopy.batteryOkNote else PermsCopy.batteryRestrictedNote,
                         batteryOk, if (batteryOk) null else PermsCopy.openSettings, false, onOpenSettings,
-                        R.drawable.lucide_battery_charging
+                        R.drawable.rf_battery_charging
                     )
                 }
                 // Android 14+ does not grant exact alarms by default. Without this row the app simply fired late and
@@ -192,7 +194,7 @@ fun FirstRunPermissions(
                         PermsCopy.exactTitle,
                         if (exactOk) PermsCopy.exactOkNote else PermsCopy.exactNote,
                         exactOk, if (exactOk) null else PermsCopy.openSettings, false, onAskExact,
-                        R.drawable.lucide_alarm_clock
+                        R.drawable.rf_alarm_clock
                     )
                 }
             }

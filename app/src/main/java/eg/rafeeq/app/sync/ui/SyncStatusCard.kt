@@ -1,5 +1,6 @@
 package eg.rafeeq.app.sync.ui
 
+import eg.rafeeq.app.ui.kit.RfTextAction
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -27,6 +28,7 @@ import eg.rafeeq.app.ui.theme.failureSurface
 import eg.rafeeq.app.ui.theme.failureText
 import eg.rafeeq.app.ui.theme.mutedText
 import eg.rafeeq.app.ui.theme.onCardText
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 /**
  * Sync attention card for Profile: renders only when [SyncStatus.message]
@@ -46,7 +48,7 @@ fun SyncStatusCardContent(status: SyncStatus, modifier: Modifier = Modifier) {
     Column(
         modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(RafeeqRadius.row))
             .background(palette.failureSurface)
             .padding(RafeeqSpacing.lg),
         verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)
@@ -78,7 +80,7 @@ fun VaultPinWarningCard(onAcknowledge: () -> Unit, modifier: Modifier = Modifier
     Column(
         modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(RafeeqRadius.row))
             .background(palette.cardSurface)
             .padding(RafeeqSpacing.lg),
         verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)
@@ -96,12 +98,6 @@ fun VaultPinWarningCard(onAcknowledge: () -> Unit, modifier: Modifier = Modifier
             lineHeight = RafeeqType.lineHeight(RafeeqType.body),
             color = palette.mutedText
         )
-        TextButton(onClick = onAcknowledge) {
-            Text(
-                HomeProfileChrome.tr("فهمت، هحفظ الرقم في مكان آمن"),
-                fontSize = RafeeqType.body,
-                fontWeight = FontWeight.Bold
-            )
-        }
+        RfTextAction(HomeProfileChrome.tr("فهمت، هحفظ الرقم في مكان آمن"), onAcknowledge)
     }
 }

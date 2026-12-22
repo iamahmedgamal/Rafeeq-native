@@ -4,6 +4,8 @@ import eg.rafeeq.app.i18n.ProTravelChrome
 
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /**
  * Where a Pro grant came from. All three are legitimate in the single
@@ -73,9 +75,11 @@ object PaywallModel {
         availability: BillingAvailability,
         products: List<BillingProduct>,
     ): PaywallState = when {
-        entitlement.loading || availability == BillingAvailability.CONNECTING ->
-            PaywallState.Loading
+        entitlement.loading -> PaywallState.Loading
+        // A known grant outranks Play's connection state (review, 22 Dec): a stalled Play connection used to put a
+        // spinner in front of a user who is already Pro through the server record or a manual grant.
         entitlement.isPro -> PaywallState.AlreadyPro
+        availability == BillingAvailability.CONNECTING -> PaywallState.Loading
         availability == BillingAvailability.NOT_CONFIGURED ->
             PaywallState.Unavailable(ProTravelChrome.tr("الاشتراك مش متاح دلوقتي — جرّب بعدين."))
         availability == BillingAvailability.UNAVAILABLE || products.isEmpty() ->
@@ -97,22 +101,43 @@ class EntitlementStore(
     private val _state = MutableStateFlow(EntitlementState())
     val state: StateFlow<EntitlementState> = _state
 
+    // One refresh at a time (review, 22 Dec): the launch refresh could land after a restore or a post-purchase
+    // refresh and write Free over the Pro it had just proved. Serialised, the last write is the latest answer.
+    private val refreshLock = Mutex()
+
     suspend fun refresh() {
+        refreshLock.withLock { refreshNow() }
+    }
+
+    private suspend fun refreshNow() {
         // A Play failure must still settle the state (the paywall sat on Loading
         // forever when refresh threw), and one un-acknowledgeable purchase must
         // not block the entitlement the rest of the evidence supports.
+        var playAnswered = true
         val owned = try { gateway.queryOwnedPurchases() }
             catch (e: kotlinx.coroutines.CancellationException) { throw e }
-            catch (e: Exception) { emptyList() }
+            catch (e: Exception) { playAnswered = false; emptyList() }
         owned.filter { !it.acknowledged }.forEach { purchase ->
             try { gateway.acknowledge(purchase.purchaseToken) }
             catch (e: kotlinx.coroutines.CancellationException) { throw e }
             catch (e: Exception) { /* retried on the next refresh */ }
         }
+        var serverAnswered = true
         val server = try { serverSubscription() }
             catch (e: kotlinx.coroutines.CancellationException) { throw e }
-            catch (e: Exception) { null }
-        _state.value = EntitlementResolver.resolve(owned, server, now())
+            catch (e: Exception) { serverAnswered = false; null }
+        val resolved = EntitlementResolver.resolve(owned, server, now())
+        // "Could not ask" is not "no purchase" (review, 22 Dec): a source that failed to answer keeps the grant it
+        // had, so a paying user on a flaky connection is not locked out of what they already own, and the paywall
+        // does not offer them a second purchase of it. A source that did answer is authoritative for itself.
+        val kept = _state.value.sources.filter { source ->
+            when (source) {
+                GrantSource.PLAY_PURCHASE -> !playAnswered
+                GrantSource.SERVER_SUBSCRIPTION, GrantSource.MANUAL_GRANT -> !serverAnswered
+            }
+        }
+        val sources = resolved.sources + kept
+        _state.value = EntitlementState(isPro = sources.isNotEmpty(), sources = sources, loading = false)
     }
 
     /** Restore purchases button: same refresh, Play is re-asked. */

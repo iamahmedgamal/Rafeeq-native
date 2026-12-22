@@ -31,6 +31,7 @@ import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.ui.theme.cardSurface
 import eg.rafeeq.app.ui.theme.mutedText
 import eg.rafeeq.app.ui.theme.onCardText
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 /** First-visit guide state, under the legacy keys `rfq_tut_<tab>`. */
 object TutorialState {
@@ -46,7 +47,7 @@ fun TutorialPanel(t: Tutorial, onDismiss: () -> Unit, modifier: Modifier = Modif
     val dark = LocalIsDark.current
     val ink = if (dark) Color.White else p.nile
     val sub = p.mutedText
-    Surface(modifier.fillMaxWidth(), shape = RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp), color = p.cardSurface) {
+    Surface(modifier.fillMaxWidth(), shape = RoundedCornerShape(topStart = RafeeqRadius.sheet, topEnd = RafeeqRadius.sheet), color = p.cardSurface) {
         // Wrap-content height: the old heightIn(max=560) + weighted scroll
         // column stretched the sheet to a half-empty white block and pushed
         // «فهمت» off the bottom (vault, video 2026-12-14).
@@ -59,7 +60,7 @@ fun TutorialPanel(t: Tutorial, onDismiss: () -> Unit, modifier: Modifier = Modif
                 }
                 Box(Modifier.size(48.dp).clickable(onClick = onDismiss).semantics(mergeDescendants = true) { contentDescription = HomeProfileChrome.tr("إغلاق") }, contentAlignment = Alignment.Center) {
                     Box(Modifier.size(40.dp).clip(CircleShape).background(if (dark) p.night else p.paper), contentAlignment = Alignment.Center) {
-                        Icon(painterResource(R.drawable.lucide_x), null, Modifier.size(16.dp), tint = p.mutedText)
+                        Icon(painterResource(R.drawable.rf_x), null, Modifier.size(16.dp), tint = p.mutedText)
                     }
                 }
             }
@@ -73,7 +74,7 @@ fun TutorialPanel(t: Tutorial, onDismiss: () -> Unit, modifier: Modifier = Modif
                     }
                 }
             }
-            Box(Modifier.fillMaxWidth().padding(top = 20.dp).clip(RoundedCornerShape(16.dp)).background(p.brand).clickable(onClick = onDismiss).padding(vertical = 14.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.fillMaxWidth().padding(top = 20.dp).clip(RoundedCornerShape(RafeeqRadius.row)).background(p.brand).clickable(onClick = onDismiss).padding(vertical = 14.dp), contentAlignment = Alignment.Center) {
                 Text(ExpensesChrome.tr("فهمت"), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold, color = Color.White)
             }
         }
@@ -115,19 +116,9 @@ fun TutorialHost(
     androidx.activity.compose.BackHandler(enabled = showing) { open = false }
     if (data != null && open) {
         // Not a Dialog (report39): a dialog window covers the tab bar and
-        // eats the tab tap. This overlay stops where the caller's
-        // modifier stops — AppHost bounds it above the tab bar — so the
-        // tabs stay visible and tappable. A real modal over the section,
-        // not a veil: at 55% black (the video2 scrim) the screen's own
-        // text read through the guide and the two were legible at once.
-        // The backdrop is the app's own surface colour, fully opaque, so
-        // nothing behind it is readable while the guide is open, and it
-        // still closes on any touch inside it. The panel wraps its
-        // content at the bottom (video2 — no half-empty stretched sheet,
-        // «فهمت» always on screen); no navigationBarsPadding here, the
-        // caller's padding already ends above the tab bar.
-        val backdrop = if (eg.rafeeq.app.ui.theme.LocalIsDark.current) eg.rafeeq.app.ui.theme.LocalRafeeq.current.night
-        else eg.rafeeq.app.ui.theme.LocalRafeeq.current.paper
+        // eats the tab tap. AppHost bounds the overlay above the tab bar.
+        // Keep the section visible for context; TutorialPanel owns its opaque surface.
+        val backdrop = Color.Black.copy(alpha = 0.78f)
         Box(modifier.fillMaxSize().background(backdrop).clickable { open = false }, contentAlignment = Alignment.BottomCenter) {
             TutorialPanel(data, { open = false }, Modifier.widthIn(max = 448.dp).clickable(enabled = false) {})
         }

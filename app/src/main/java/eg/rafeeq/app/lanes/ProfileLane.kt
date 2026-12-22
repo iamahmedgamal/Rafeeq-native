@@ -161,14 +161,17 @@ object ProfileLane : LaneEntry {
             delScheduled = req?.optString("scheduledFor")?.take(10) ?: ""
         }
         val finishSignOut: suspend () -> Unit = {
-            services.auth.signOut()
+            // The result is read, not dropped (21 Dec, Muse): a failed sign-out used to be reported as done.
+            val closed = services.auth.signOut()
             // The session's data goes with the session: assistant conversations, tickets, family records, expenses,
             // goals, budget. The vault stays, because its documents are sealed with a PIN only their owner knows and
             // cannot be recovered if the meta is deleted.
             eg.rafeeq.app.core.SessionWipe.signOut(services.store)
             au = services.auth.user
             signOutWarn = false
-            gErr = ""
+            // The device is wiped either way - that is what the person asked for - but the sentence says which
+            // of the two actually happened instead of claiming a closed session.
+            gErr = if (closed) "" else LanesChrome.tr("اتمسحت بيانات رفيق من الجهاز، بس الجلسة ما اتقفلتش. اقفل التطبيق وافتحه وجرّب تاني.")
         }
         val profileActions = object : ProfileActions {
             override fun openUrl(url: String) { urlOpener.open(url) }
@@ -264,7 +267,13 @@ object ProfileLane : LaneEntry {
                         if (active) ServerSubscription(active = true, expiresAtMillis = null, manualGrant = true) else null
                     })
                 }
-                ProPaywallScreen(billingGateway, entitlementStore, onBack = { nav.back() })
+                ProPaywallScreen(
+                    billingGateway, entitlementStore,
+                    onBack = { nav.back() },
+                    signedIn = {
+                        eg.rafeeq.app.pro.billing.ProBuyGate.signedIn(services.auth.user?.uid, services.auth.user?.email)
+                    },
+                )
             } else {
                 eg.rafeeq.app.pro.ui.ManualProScreen(proReq, onBack = { nav.back() })
             }
@@ -284,8 +293,10 @@ object ProfileLane : LaneEntry {
             prayersOn = prefs.prayers.values.count { it != "off" }, silentAdhan = prefs.adhanStyle == "silent",
             versionName = eg.rafeeq.app.BuildConfig.VERSION_NAME, buildNo = eg.rafeeq.app.BuildConfig.VERSION_CODE.toString(),
             notifPrefs = prefs, notifPolicy = policy, remoteAudio = remote,
-            editInitial = user?.let { ProfileDraft(it.communityName.ifEmpty { it.displayName ?: "" }, it.username, it.avatarId, it.frameId, "unspecified", it.nameColor, it.backgroundId) },
+            editInitial = user?.let { ProfileDraft(it.communityName.ifEmpty { it.displayName ?: "" }, it.username, it.avatarId, it.frameId, it.gender, it.nameColor, it.backgroundId) },
             editBusy = editBusy, editMessage = editMsg,
+            ownedAvatars = user?.ownedAvatars ?: emptySet(), ownedFrames = user?.ownedFrames ?: emptySet(),
+            grantedThemes = user?.grantedThemes ?: emptySet(),
             onSaveProfile = { d ->
                 if (user != null && !editBusy) scope.launch {
                     editBusy = true; editMsg = ""
@@ -311,13 +322,12 @@ object ProfileLane : LaneEntry {
             // server queue records it for execution after 7 days, and the outcome reports
             // whether that registration actually landed.
             hasDriveBackup = eg.rafeeq.app.vault.drive.VaultDriveBackup.lastBackupAt(services.store) != null,
-            onDeleteConfirmed = { driveToo ->
+            onDeleteConfirmed = {
                 scope.launch {
                     // Queue, not instant delete: recorded now, executed after 7 days, cancellable until then.
-                    // Nothing is wiped or signed out here, and the Drive folder is not touched yet: cancelling
-                    // must leave the account exactly as it was. vaultDecision records the person's choice.
+                    // Nothing is wiped or signed out here. No vaultDecision is sent: the encrypted backup lives in
+                    // the person's own Drive, the server cannot reach it, and the app must not promise otherwise.
                     val r = eg.rafeeq.app.profile.AccountDeletionRequest.request(
-                        vaultDecision = if (driveToo) "delete" else "keep",
                         token = { services.auth.idToken() },
                         http = { path, body, headers -> try { services.http.postJson(path, body, headers) } catch (e: Exception) { null } },
                     )

@@ -50,16 +50,21 @@ object PrayerScheduler {
         adhanChoice: AdhanChoice = AdhanChoice(), rawExists: (String) -> Boolean = { false }
     ): List<Planned> {
         val out = mutableListOf<Planned>()
-        days.take(DAYS).forEachIndexed { di, day ->
-            // A high-latitude day the chosen rule could not put in order is never called to.
-            if (!eg.rafeeq.app.worship.HighLatitude.dayUsable(day)) return@forEachIndexed
+        // Which days: the first seven that can still call to a prayer. Not `take(7)` of the cache — that was the
+        // 1st-7th of the month, all past from the 8th onward, which is the silence Ahmed reported on 21 December —
+        // and no midnight boundary either: a day is chosen by whether it still has a prayer ahead of now, so a DST
+        // change, a travel timezone or a provider row after midnight (Maghrib 24:03, which is the next calendar day)
+        // can never cost a day. [PrayerCalendar.upcomingPrayerDays] stays the display rule, parity-tested against the
+        // legacy UI, and is deliberately not used here.
+        val window = days.sortedBy { it.dateKey }
+            .filter { eg.rafeeq.app.worship.HighLatitude.dayUsable(it) }
+            .filter { day -> hasFuturePrayer(day, zoneOfDay(day, zone), nowMillis) }
+            .take(DAYS)
+        window.forEachIndexed { di, day ->
+            val dayZone = zoneOfDay(day, zone)
             PRAYERS.forEachIndexed { pi, (key, _) ->
                 val mode = prefs.prayers[key] ?: "adhan"
                 if (mode == "off") return@forEachIndexed
-                // A stored timezone is data, not a promise: a bad id must fall
-                // back to the plan's zone, never crash the whole replan.
-                val dayZone = day.timezone?.takeIf { it.isNotBlank() }
-                    ?.let { runCatching { ZoneId.of(it) }.getOrNull() } ?: zone
                 val at = PrayerCalendar.prayerInstant(day.dateKey, day.timings[key], dayZone) ?: return@forEachIndexed
                 if (at.toEpochMilli() <= nowMillis) return@forEachIndexed
                 val silent = mode != "adhan" || prefs.adhanStyle == "silent"
@@ -84,10 +89,41 @@ object PrayerScheduler {
         AdhanScheduler.cancelAll(ctx)
     }
 
-    private fun pending(ctx: Context, id: Int, title: String, channel: String, cancel: Boolean = false): PendingIntent {
-        val i = Intent(ctx, NotifReceiver::class.java).putExtra("id", id).putExtra("title", title).putExtra("channel", channel)
+    /**
+     * The zone a day's own rows are in, or the plan's zone when the stored one is not a real id: a stored timezone is
+     * data, not a promise, and a bad id must never crash the whole replan.
+     */
+    private fun zoneOfDay(day: PrayerDay, fallback: ZoneId): ZoneId =
+        day.timezone?.takeIf { it.isNotBlank() }?.let { runCatching { ZoneId.of(it) }.getOrNull() } ?: fallback
+
+    /** True while at least one prayer of this day is still ahead: that is what earns the day a slot in the window. */
+    private fun hasFuturePrayer(day: PrayerDay, dayZone: ZoneId, nowMillis: Long): Boolean =
+        PRAYERS.any { (key, _) ->
+            val at = PrayerCalendar.prayerInstant(day.dateKey, day.timings[key], dayZone)
+            at != null && at.toEpochMilli() > nowMillis
+        }
+
+    private fun pending(
+        ctx: Context, id: Int, title: String, channel: String, cancel: Boolean = false, body: String = "",
+    ): PendingIntent {
+        val i = Intent(ctx, NotifReceiver::class.java).putExtra("id", id).putExtra("title", title)
+            .putExtra("channel", channel).putExtra("body", body)
         val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         return PendingIntent.getBroadcast(ctx, id, i, flags)
+    }
+
+    /**
+     * The one line under a prayer alert. Friday's dhuhr gets the Friday line; every other prayer gets the sentence
+     * the app has always carried («حافظ على صلاتك في وقتها — رفيق معاك في كل خطوة.»). Both are dictionary keys, so
+     * they translate with the rest of the notification.
+     */
+    internal fun adviceLine(prayer: String, atMillis: Long): String {
+        val friday = runCatching {
+            java.time.Instant.ofEpochMilli(atMillis)
+                .atZone(java.time.ZoneId.of("Africa/Cairo")).dayOfWeek == java.time.DayOfWeek.FRIDAY
+        }.getOrDefault(false)
+        return if (friday && prayer == "dhuhr") WorshipChrome.tr("جمعة مباركة · لا تنسَ سورة الكهف")
+        else WorshipChrome.tr("حافظ على صلاتك في وقتها — رفيق معاك في كل خطوة.")
     }
 
     /** Schedules the plan, replacing whatever was there. Exact when the system allows it, otherwise inexact. */
@@ -100,15 +136,20 @@ object PrayerScheduler {
         for (p in planned) {
             val label = PRAYERS.first { it.first == p.prayer }.second
             val channel = NotifChannels.adhanChannelId(p.prayer, p.silent, prefs.vibration)
-            val title = WorshipChrome.tr("حان الآن وقت صلاة {p}", mapOf("p" to WorshipChrome.tr(label)))
+            // Ahmed, 22 Dec: the alert carried only the prayer's name and nothing under it. The title is the full
+            // sentence again («حان الآن موعد صلاة الظهر»), and one line of advice sits under it. Both are strings the
+            // app already had — the advice line is the one the old build used, and on Friday's dhuhr it is the
+            // Friday line — so nothing here is invented.
+            val title = WorshipChrome.tr("حان الآن موعد صلاة {p}", mapOf("p" to WorshipChrome.tr(label)))
+            val body = adviceLine(p.prayer, p.atMillis)
             if (p.adhanRawName != null) {
                 // One alarm per prayer, not two: the recorded adhan replaces the plain notification alarm for
                 // this prayer. The receiver posts that same notification itself when the recording cannot play
                 // (late, missing, or the service refused), so the user never loses the alert.
                 adhanAlarms++
-                if (AdhanScheduler.scheduleOne(ctx, p, channel, title)) exact++ else inexact++
+                if (AdhanScheduler.scheduleOne(ctx, p, channel, title, body)) exact++ else inexact++
             } else {
-                val pi = pending(ctx, p.id, title, channel)
+                val pi = pending(ctx, p.id, title, channel, body = body)
                 // One shared decision, so a phone without the exact-alarm grant still gets the alarm, just not exact.
                 if (eg.rafeeq.app.core.AlarmPlan.set(ctx, p.atMillis, pi)) exact++ else inexact++
             }

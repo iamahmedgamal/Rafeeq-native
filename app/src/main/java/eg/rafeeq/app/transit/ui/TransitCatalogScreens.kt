@@ -1,5 +1,6 @@
 package eg.rafeeq.app.transit.ui
 
+import eg.rafeeq.app.ui.fusion.FusionTokens
 import eg.rafeeq.app.i18n.TransitServicesChrome
 
 import androidx.compose.animation.core.LinearEasing
@@ -45,6 +46,7 @@ import eg.rafeeq.app.ui.theme.statusBadgeText
 import eg.rafeeq.app.ui.theme.selectedBorder
 import eg.rafeeq.app.ui.theme.selectedFill
 import eg.rafeeq.app.ui.theme.selectedText
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 private fun JMap.s(k: String) = T.strOr(this[k])
 private fun httpsOk(u: String) = u.startsWith("https://")
@@ -68,7 +70,7 @@ private fun httpsOk(u: String) = u.startsWith("https://")
         RfCard {
             val p = LocalRafeeq.current
             Row(
-                Modifier.fillMaxWidth().height(52.dp).clip(RoundedCornerShape(14.dp))
+                Modifier.fillMaxWidth().height(FusionTokens.actionHeight).clip(RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.card))
                     .clickable { catalogueOpen = !catalogueOpen }
                     .padding(horizontal = RafeeqSpacing.sm),
                 verticalAlignment = Alignment.CenterVertically,
@@ -88,7 +90,11 @@ private fun httpsOk(u: String) = u.startsWith("https://")
         // dated price panel stay below it as they were.
         // The 22/11 Super Jet sample is gone: a dated sample of one day, printed as if it were the line today, was
         // the emptiest thing on this screen. The live board above it is the real answer.
-        if (catalogueOpen && idx.isEmpty()) RfCard { Muted(TransitServicesChrome.tr("مفيش شركة مطابقة للبحث ده. جرّب مدينة أو شركة تانية.")) }
+        // Empty is a state, not a card of muted text (21 Dec): the kit's EmptyState carries it.
+        if (catalogueOpen && idx.isEmpty()) eg.rafeeq.app.ui.kit.EmptyState(
+            TransitServicesChrome.tr("مفيش شركة مطابقة للبحث ده."),
+            TransitServicesChrome.tr("جرّب مدينة أو شركة تانية."),
+        )
         if (catalogueOpen) idx.forEach { i -> val it = all[i]
             RfCard { Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) { Bold(it.s("company"), 14, modifier = Modifier.weight(1f), maxLines = 2); Spacer(Modifier.width(6.dp)); if (it.s("badge").isNotEmpty()) SoftPill(TransitServicesChrome.tr(it.s("badge"))) }
                 Body(it.s("route"), 12, bold = true)
@@ -115,7 +121,7 @@ private fun httpsOk(u: String) = u.startsWith("https://")
 @Composable private fun TransitBand(title: String, subtitle: String) {
     val p = LocalRafeeq.current
     Box(
-        Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
+        Modifier.fillMaxWidth().clip(RoundedCornerShape(RafeeqRadius.control))
             .background(p.nile)
             .padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.md),
     ) {
@@ -146,15 +152,17 @@ private fun httpsOk(u: String) = u.startsWith("https://")
         if (needle.isEmpty()) places else places.filter { Catalog.searchKey(it).contains(needle) }
     }
     Dialog(onDismissRequest = onClose) {
-        Surface(shape = RoundedCornerShape(16.dp), color = paperBg()) {
+        Surface(shape = RoundedCornerShape(RafeeqRadius.row), color = paperBg()) {
             Column(Modifier.padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.md), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
                 Bold(title, 14)
                 SearchField(q, { q = it }, TransitServicesChrome.tr("ابحث باسم المكان..."))
                 SmallButton(TransitServicesChrome.tr("أي مكان (إلغاء الاختيار)"), { onPick("") })
-                if (shown.isEmpty()) Muted(TransitServicesChrome.tr("مفيش مكان بالاسم ده في خطوط النقل العام المسجلة."))
+                if (shown.isEmpty()) eg.rafeeq.app.ui.kit.EmptyState(
+                    TransitServicesChrome.tr("مفيش مكان بالاسم ده في خطوط النقل العام المسجلة."),
+                )
                 LazyColumn(Modifier.heightIn(max = 360.dp), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
                     items(shown.take(200)) { place ->
-                        Text(place, Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(10.dp))
+                        Text(place, Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(RafeeqRadius.small))
                             .clickable { onPick(place) }.padding(RafeeqSpacing.sm)
                             .wrapContentHeight(Alignment.CenterVertically),
                             fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body),
@@ -179,7 +187,13 @@ private fun httpsOk(u: String) = u.startsWith("https://")
 @Composable fun BusesTab(repo: TransitRepo) {
     val all = repo.publicBuses
     // No lines loaded = no section: an empty form over a reference paragraph reads as broken, not honest.
-    if (all.isEmpty()) { RfCard { Muted(TransitServicesChrome.tr("النقل العام مش متاح دلوقتي.")) }; return }
+    if (all.isEmpty()) {
+        eg.rafeeq.app.ui.kit.EmptyState(
+            TransitServicesChrome.tr("النقل العام مش متاح دلوقتي."),
+            TransitServicesChrome.tr("الملف بيتراجع — جرّب تفتح القسم تاني بعد شوية."),
+        )
+        return
+    }
     var q by rememberSaveable { mutableStateOf("") }
     var kind by rememberSaveable { mutableStateOf(PublicTransitLogic.KIND_ALL) }
     var from by rememberSaveable { mutableStateOf("") }
@@ -223,6 +237,15 @@ private fun httpsOk(u: String) = u.startsWith("https://")
             }
         }
         if (idx.isEmpty()) RfCard { Muted(TransitServicesChrome.tr("مفيش خط مسجل بيعدّي على المكانين دول بالترتيب ده. جرّب مكان واحد بس أو امسح البحث.")) }
+        // One fare line above the list (reviewer item 8): the unverified/unpublished sentence is the
+        // same for every row that lacks a source, so it printed on all 60 cards and said nothing new
+        // 60 times. It is stated once here; a row only carries a pill when it has a real amount.
+        // Guarded (21 Dec, crash): `none {}` on an empty list is TRUE, so an empty search fell straight into
+        // idx.first() and threw NoSuchElementException — any public-transport search with no matching line
+        // took the screen down.
+        if (idx.isNotEmpty() && idx.take(shownCount).none { FareDisplayLogic.publicFare(all[it]).state == FareDisplayLogic.State.VERIFIED }) {
+            Muted(FareDisplayLogic.publicFare(all[idx.first()]).label)
+        }
         idx.take(shownCount).forEach { i -> val b = all[i]
             RfCard {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -238,7 +261,6 @@ private fun httpsOk(u: String) = u.startsWith("https://")
                 val fareDisplay = FareDisplayLogic.publicFare(b)
                         androidx.compose.foundation.layout.FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
                     if (fareDisplay.state == FareDisplayLogic.State.VERIFIED) GoldPill(fareDisplay.label)
-                    else SoftPill(fareDisplay.label)
                     Row(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
                         if (b.s("from").isNotEmpty()) SmallButton(TransitServicesChrome.tr("خرائط البداية"), { uri.openUri(PublicTransitLogic.mapsSearchUrl(b.s("from"))) })
                         if (b.s("to").isNotEmpty()) SmallButton(TransitServicesChrome.tr("خرائط النهاية"), { uri.openUri(PublicTransitLogic.mapsSearchUrl(b.s("to"))) })
@@ -286,9 +308,13 @@ private fun httpsOk(u: String) = u.startsWith("https://")
     // the published terminal layers, in the same row shape, so one card, one set of city chips and one search serve
     // both. A row the join could not place simply has no line count (GovernorateTerminals).
     // Parsed on IO, never on Main: the asset is 338 rows and its parse is not a frame's work.
-    val governorate by produceState(initialValue = emptyList<JMap>(), ctx) {
+    // Nullable initial value (21 Dec): an empty list meant "loading" and "nothing published" looked the
+    // same, so the screen said «no stand recorded» while the file was still being read.
+    val governorateState by produceState(initialValue = null as List<JMap>?, ctx) {
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { GovernorateTerminals.load(ctx) }
     }
+    val governorateLoading = governorateState == null
+    val governorate = governorateState ?: emptyList()
     val hubs = remember(repo, governorate) {
         repo.microbusHubs.mapIndexed { i, h -> Hubs.normalize(h, i) } +
             governorate.mapIndexed { i, h -> Hubs.normalize(h, 1000 + i) }
@@ -315,7 +341,9 @@ private fun httpsOk(u: String) = u.startsWith("https://")
             ) { cities.forEach { c -> TChip(TransitServicesChrome.tr(c), city == c) { city = c } } }
         }
     }
-    if (f.isEmpty()) RfCard {
+    if (f.isEmpty() && governorateLoading) RfCard {
+        eg.rafeeq.app.ui.kit.LoadingState(TransitServicesChrome.tr("بنجهّز المواقف…"))
+    } else if (f.isEmpty()) RfCard {
         // An empty governorate is a fact about what has been published, not about transport there. When the
         // data carries the reason, it is printed beside the emptiness (main, 19 Dec) - «صفر هنا معناه مفيش
         // مصدر منشور، مش مفيش مواصلات» - instead of leaving a zero to be read as "there are no buses".
@@ -352,7 +380,7 @@ private fun httpsOk(u: String) = u.startsWith("https://")
                     Inner {
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                             Body(destination, 12, bold = true, modifier = Modifier.weight(1f), maxLines = 2)
-                            Spacer(Modifier.width(6.dp))
+                            Spacer(Modifier.width(8.dp))
                             SmallButton(TransitServicesChrome.tr("الوجهة على الخرائط"), { uri.openUri(PublicTransitLogic.mapsSearchUrl(destination)) })
                         }
                     }

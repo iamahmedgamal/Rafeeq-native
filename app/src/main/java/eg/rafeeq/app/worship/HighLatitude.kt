@@ -24,7 +24,7 @@ enum class HighLatitudeRule(
         "الليل يتقسم سبع أجزاء: الفجر قبل الشروق بجزء، والعشاء بعد المغرب بجزء.",
         "رابطة العالم الإسلامي (طريقة MWL)"),
     MIDDLE("middle", "منتصف الليل",
-        "الفجر والعشاء عند منتصف الليل بين المغرب والشروق. لما الليل قصير جدًا بيرجعوا نفس اللحظة، وساعتها التطبيق بينبّه بدل ما يطبع وقت.",
+        "الفجر عند منتصف الليل اللي انتهى بشروق النهارده، والعشاء عند منتصف الليل اللي بيبدأ بعد مغرب النهارده.",
         "الجمعية الإسلامية لأمريكا الشمالية (ISNA)"),
     ANGLE("angle", "زاوية مخفَّضة",
         "نفس زاوية الفجر والعشاء لكن بتتخفّض درجة درجة لحد ما الشمس توصلها فعلًا في اليوم ده.",
@@ -63,7 +63,14 @@ object HighLatitude {
      * on its own minute. Sunrise is not a prayer: a missing Sunrise alone never makes the
      * day unusable, so it cannot silence the day's adhan (Ahmed 2026-12-17).
      */
-    fun orderProblems(timings: Map<String, String>): List<String> {
+    /**
+     * [allowDayApart] lets two prayers share a clock minute when they are a day apart. The provider repeating one
+     * minute for several prayers (Tromsø in June: 00:46 for Fajr, sunrise and Isha) is a day that cannot be stood
+     * behind, and stays a problem. A rule that divides the night is a different case: at midsummer the middle of the
+     * night is the same clock minute every night, so its Fajr and its Isha land on one clock minute twenty-four hours
+     * apart - two real, ordered times, and the absolute order check below still holds them in sequence.
+     */
+    fun orderProblems(timings: Map<String, String>, allowDayApart: Boolean = false): List<String> {
         val problems = mutableListOf<String>()
         val seen = mutableListOf<Triple<String, Int, Int>>() // key, minutes, clock
         for (key in ORDER) {
@@ -73,35 +80,60 @@ object HighLatitude {
                 problems += "$key ${timings[key]} not after ${seen.last().first}"
             }
             val clock = ((minutes % 1440) + 1440) % 1440
-            if (seen.any { it.third == clock }) problems += "$key and another both at ${timings[key]}"
+            if (!allowDayApart && seen.any { it.third == clock }) problems += "$key and another both at ${timings[key]}"
             seen += Triple(key, minutes, clock)
         }
         return problems
     }
 
     fun dayUsable(day: PrayerDay): Boolean =
-        day.timeWarning.isBlank() && orderProblems(day.timings).isEmpty()
+        day.timeWarning.isBlank() &&
+            orderProblems(day.timings, allowDayApart = day.highLatitude.isNotEmpty()).isEmpty()
 
     private fun nextDateKey(dateKey: String): String =
         runCatching { LocalDate.parse(dateKey).plusDays(1).toString() }.getOrDefault("")
 
-    data class NightSpan(val sunset: Double, val sunriseNext: Double, val night: Double)
+    private fun prevDateKey(dateKey: String): String =
+        runCatching { LocalDate.parse(dateKey).minusDays(1).toString() }.getOrDefault("")
+
+    data class NightSpan(
+        val sunset: Double,
+        val sunriseNext: Double,
+        /** Tonight, sunset to sunrise tomorrow: the night Isha is a portion of. */
+        val night: Double,
+        /** Today's own sunrise. Fajr belongs to the night that ended this morning, not to tonight's. */
+        val sunriseToday: Double,
+        /** Last night, yesterday's sunset to today's sunrise: the night Fajr is a portion of. */
+        val nightPrev: Double,
+    )
 
     fun nightSpan(dateKey: String, latitude: Double, longitude: Double, timezone: String?): NightSpan? {
         val today = PrayerSolar.solarDay(dateKey, latitude, longitude, timezone) ?: return null
         val tomorrow = PrayerSolar.solarDay(nextDateKey(dateKey), latitude, longitude, timezone) ?: return null
         val sunset = today.sunset ?: return null
         val sunriseNext = tomorrow.sunrise ?: return null
+        // A day at the edge of the midnight sun can carry a sunset and no sunrise (review, 22 Dec). Returning null made
+        // the whole day unusable and silenced its adhan, where the rule computed before: without today's sunrise the
+        // anchor is tomorrow's sunrise, and the span falls back to tonight's night (nightPrev does that by itself when
+        // yesterday's night is not a sane length).
+        val sunriseToday = today.sunrise ?: sunriseNext
         val night = 1440 - sunset + sunriseNext
         if (!night.isFinite() || night <= 0 || night >= 1440) return null
-        return NightSpan(sunset, sunriseNext, night)
+        // Fajr is a portion of the night that ENDED at today's sunrise, so it is measured against that night.
+        // Measuring it against tonight's length and anchoring it to tomorrow's sunrise printed tomorrow's Fajr
+        // as today's, which at 55-60°N in spring is 3-5 minutes early - praying before the time.
+        val yesterdaySunset = PrayerSolar.solarDay(prevDateKey(dateKey), latitude, longitude, timezone)?.sunset
+        val prevNight = if (yesterdaySunset != null) 1440 - yesterdaySunset + sunriseToday else Double.NaN
+        val nightPrev = if (prevNight.isFinite() && prevNight > 0 && prevNight < 1440) prevNight else night
+        return NightSpan(sunset, sunriseNext, night, sunriseToday, nightPrev)
     }
 
     private fun ruleTimes(rule: HighLatitudeRule, span: NightSpan, sun: PrayerSolar.SunDay): Pair<Double, Double>? {
-        val (sunset, sunriseNext, night) = span
+        val sunset = span.sunset
+        val night = span.night
         return when (rule) {
-            HighLatitudeRule.SEVENTH -> (sunriseNext - night / 7) to (sunset + night / 7)
-            HighLatitudeRule.MIDDLE -> (sunriseNext - night / 2) to (sunset + night / 2)
+            HighLatitudeRule.SEVENTH -> (span.sunriseToday - span.nightPrev / 7) to (sunset + night / 7)
+            HighLatitudeRule.MIDDLE -> (span.sunriseToday - span.nightPrev / 2) to (sunset + night / 2)
             HighLatitudeRule.ANGLE -> {
                 for (angle in 18 downTo 12) {
                     val fajr = sun.timeAtAngle(-angle.toDouble(), false)
@@ -134,8 +166,15 @@ object HighLatitude {
         val night = 1440 - sun.sunset!! + nextSunrise
         if (!(night > 0 && night < 1440)) return null
         val share = night / 7
+        // Same anchoring as nightSpan: Fajr belongs to the night that ended at this sunrise, so it is measured
+        // against that night at the latitude the rule settled on.
+        val prevSunset = PrayerSolar.solarDay(prevDateKey(dateKey), usedLat, longitude, timezone)?.sunset
+        val prevShare = if (prevSunset != null) {
+            val prevNight = 1440 - prevSunset + sun.sunrise!!
+            if (prevNight > 0 && prevNight < 1440) prevNight / 7 else share
+        } else share
         return Nearest(
-            fajr = nextSunrise - share, sunrise = sun.sunrise!!,
+            fajr = sun.sunrise!! - prevShare, sunrise = sun.sunrise!!,
             asr = sun.timeAtAsr(asrFactor), maghrib = sun.sunset!!,
             isha = sun.sunset!! + share, latitude = usedLat,
         )
@@ -151,7 +190,7 @@ object HighLatitude {
                 val wrapped = minutes + 1440
                 if (wrapped > previous) {
                     val suffix = Regex("^\\d{1,2}:\\d{2}(.*)$").find(next[key] ?: "")?.groupValues?.get(1) ?: ""
-                    next[key] = "%02d:%02d%s".format(wrapped / 60, wrapped % 60, suffix)
+                    next[key] = "%02d:%02d%s".format(java.util.Locale.ROOT, wrapped / 60, wrapped % 60, suffix)
                     previous = wrapped
                     continue
                 }
@@ -178,10 +217,10 @@ object HighLatitude {
             // next-day time (24:xx / 23:xx), never as "00:-30".
             val clock = Math.floorMod(total, 1440)
             val hour = if (total < 0) clock / 60 else total / 60
-            return "%02d:%02d".format(hour, clock % 60)
+            return "%02d:%02d".format(java.util.Locale.ROOT, hour, clock % 60)
         }
         fun finish(next: Map<String, String>, applied: String): Result {
-            if (orderProblems(next).isNotEmpty()) {
+            if (orderProblems(next, allowDayApart = true).isNotEmpty()) {
                 return Result(next, applied, if (applied == "middle")
                     WorshipChrome.tr("في اليوم ده الفجر والعشاء بيقعوا في نفس اللحظة بقاعدة منتصف الليل، فمفيش وقت مؤكد يتعرض أو يتنبّه عليه.")
                 else WorshipChrome.tr("قاعدة خطوط العرض العالية ما وصلتش لترتيب صحيح للصلوات في اليوم ده، فالمواقيت مش مؤكدة."))
@@ -193,10 +232,10 @@ object HighLatitude {
                 ?: return Result(normalized, "", WorshipChrome.tr("قاعدة «أقرب خط عرض» ما لقتش خط عرض بتغيب فيه الشمس في اليوم ده، فالمواقيت مش مؤكدة."))
             val next = LinkedHashMap(normalized)
             next["Fajr"] = keepDay(full.fajr, true) + suffix("Fajr")
-            next["Sunrise"] = keepDay(full.sunrise, true) + suffix("Sunrise")
+            next["Sunrise"] = keepDay(full.sunrise, false) + suffix("Sunrise")
             if (full.asr != null) next["Asr"] = keepDay(full.asr, true) + suffix("Asr")
             next["Maghrib"] = keepDay(full.maghrib, true) + suffix("Maghrib")
-            next["Isha"] = keepDay(full.isha, false) + suffix("Isha")
+            next["Isha"] = keepDay(full.isha, true) + suffix("Isha")
             return finish(next, rule.id)
         }
         val span = nightSpan(dateKey, latitude, longitude, timezone)
@@ -208,7 +247,7 @@ object HighLatitude {
             ?: return Result(normalized, "", WorshipChrome.tr("قاعدة خطوط العرض العالية المختارة مش قادرة تحدد الفجر والعشاء في اليوم ده."))
         val next = LinkedHashMap(normalized)
         next["Fajr"] = keepDay(produced.first, true) + suffix("Fajr")
-        next["Isha"] = keepDay(produced.second, false) + suffix("Isha")
+        next["Isha"] = keepDay(produced.second, true) + suffix("Isha")
         return finish(next, rule.id)
     }
 

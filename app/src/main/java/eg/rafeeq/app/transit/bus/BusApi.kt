@@ -128,11 +128,25 @@ object BusEndpoints {
         return "https://go-bus.com/api/getSeats?TripData_Id=$a&TripSubData_Id=$b"
     }
 
+    /**
+     * GoBus's own search page, opened on the trip's route.
+     *
+     * The parameter names are GoBus's, read from the page that consumes them: the search screen reads `from`, `to`,
+     * `firstDate`, `returnDate` and `typeTrip` from the query (verified in its own bundle, 22 Dec). The old URL used
+     * `departureStation`/`arrivalStation`, which nothing on the page reads — the whole query was ignored and the
+     * traveller landed on a generic search.
+     *
+     * The date is deliberately NOT sent, and this was measured rather than assumed: a link carrying
+     * `firstDate=2026-12-25T00:00:00.000Z` was opened cold in a browser (22 Dec, no clicking). The page replaced the
+     * parameter with its own timestamp (`firstDate=2026-12-22T13:00:39.128Z`) and listed Tuesday 22/12 trips - the
+     * day of the visit, not the day in the link. So a dated link would promise a day it cannot keep; the sheet prints
+     * the travel day instead and the traveller picks it on the site.
+     */
     fun gobusBookUrl(from: String, to: String): String {
         val f = stationCodeOf(from)
         val t = stationCodeOf(to)
         if (f.isEmpty() || t.isEmpty()) return GOBUS_SITE
-        return "https://go-bus.com/search?departureStation=$f&arrivalStation=$t&lang=ar"
+        return "https://go-bus.com/search?from=$f&to=$t&typeTrip=1"
     }
 
     /** High Jet trips. `from`/`to` are stop ids; empty means "any" and the parameter is omitted (as in the JS). */
@@ -282,7 +296,7 @@ class BusApi(
             operator = operator,
             map = BusSeatMap(
                 seats = counts.seats, total = counts.total, free = counts.free,
-                taken = counts.taken, unknown = counts.unknown,
+                taken = counts.taken, offline = counts.offline, unknown = counts.unknown,
                 readAtMillis = readAt.toEpochMilli(), sourceUrl = url,
             ),
             readAt = readAt, sourceUrl = url,

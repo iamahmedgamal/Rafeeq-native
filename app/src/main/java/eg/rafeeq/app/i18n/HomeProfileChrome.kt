@@ -69,6 +69,7 @@ object HomeProfileChrome {
         "الأوراق والرسوم وأقرب مكتب" to "Documents, fees and the nearest office",
         "أروح إزاي؟" to "How do I get there?",
         "مترو، ترددي، وقطارات" to "Metro, BRT and trains",
+        "مترو وباصات وقطارات في مكان واحد" to "Metro, buses and trains in one place",
         "صلاتك ومصحفك" to "Your prayer and your Mushaf",
         "مصحف أوفلاين بعد أول تحميل، مواقيت، وأذكار" to "Offline Mushaf after the first download, prayer times and adhkar",
         "فاتورتك بكام؟" to "How much is your bill?",
@@ -322,6 +323,12 @@ object HomeProfileChrome {
         "الإشعارات مش مفعّلة" to "Notifications are off",
         "اسمح" to "Allow",
         "أذونات التطبيق" to "App permissions",
+        // 22 Dec 2026, plan 4.1: the two rows became one, and the groups say what they hold.
+        "الإشعارات والأذونات" to "Notifications and permissions",
+        "التنبيهات والأذونات" to "Alerts and permissions",
+        "شغّالة · الموقع والإشعارات والبطارية" to "On · location, notifications and battery",
+        "محتاجة إذن · الموقع والإشعارات والبطارية" to "Needs permission · location, notifications and battery",
+        "المظهر واللغة" to "Appearance and language",
         "الموقع والإشعارات والبطارية" to "Location, notifications and battery",
         "المظهر والاهتزاز" to "Appearance and vibration",
         "المظهر" to "Appearance",
@@ -783,6 +790,16 @@ object HomeProfileChrome {
         "{h} و{n}" to "{h} and {n}",
         "{h} و {n}" to "{h} and {n}",
         "فريق رفيق" to "Rafeeq team",
+        // 21 Dec 2026 (Muse): the kit's own disclosure words were Arabic consts, so an English build read
+        // "افتح / اقفل / مفتوح / مقفول" aloud and showed them in the accessibility labels.
+        "افتح" to "Open",
+        "اقفل" to "Close",
+        "مفتوح" to "Expanded",
+        "مقفول" to "Collapsed",
+        "تقدّم الوقت بين الصلاتين" to "Time between the two prayers",
+        // 21 Dec 2026: the states added in this pass, so the English build says them in English too.
+        "ابعت أول رسالة وهنرد عليك هنا." to "Send the first message and we'll reply here.",
+        "بنجيب سعر الدولار…" to "Fetching the dollar rate…",
     )
 
     fun tr(ar: String, values: Map<String, Any?> = emptyMap()): String {

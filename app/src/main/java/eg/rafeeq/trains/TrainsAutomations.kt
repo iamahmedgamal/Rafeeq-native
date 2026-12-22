@@ -232,7 +232,10 @@ class TrainsRefreshWorker @JvmOverloads constructor(
 }
 
 /** Reminder before a saved trip ("your train leaves in an hour — leave now"). The WorkManager half of the reminder: fires the shared [fireTripReminder], which the exact alarm also fires — the first one claims the trip, the second stays silent. */
-class TripReminderWorker(
+// @JvmOverloads (21 Dec, Muse): WorkManager builds a worker by reflection and looks for (Context,
+// WorkerParameters). Without the annotation Kotlin emits no such constructor, so the reminder job failed with
+// NoSuchMethodException on every launch — the same bug TrainsRefreshWorker above already carries the fix for.
+class TripReminderWorker @JvmOverloads constructor(
     context: Context,
     params: WorkerParameters,
     private val repository: TrainsRepository = defaultRepository(context),

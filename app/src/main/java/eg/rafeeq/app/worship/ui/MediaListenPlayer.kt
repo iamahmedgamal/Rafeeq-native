@@ -136,6 +136,26 @@ class MediaListenPlayer(context: Context? = null) : ListenPlayer {
         }
     }
 
+    /**
+     * A true pause (Muse, 22 Dec: the notification's middle button is «إيقاف مؤقت» and must not be a stop).
+     * The instance and its position stay, so [resume] continues the same recitation where the listener left it.
+     */
+    fun pause() {
+        if (!playing) return
+        runCatching { player?.pause() }
+        playing = false
+    }
+
+    /** Continue a paused track. False when there is nothing to resume: the player was released or the stream ended. */
+    fun resume(): Boolean {
+        val mp = player ?: return false
+        return runCatching {
+            if (!mp.isPlaying) mp.start()
+            playing = true
+            true
+        }.getOrDefault(false)
+    }
+
     override fun stop() {
         generation++
         playing = false

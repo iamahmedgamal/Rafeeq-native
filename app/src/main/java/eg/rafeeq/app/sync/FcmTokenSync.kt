@@ -41,6 +41,23 @@ object FcmTokenSync {
                 )
             )
             val uid = backend.currentUid ?: return false
+            // Mirror to fcmTokens/{uid} (Muse #8, 22 Dec): firestore.rules allows a write there only for that
+            // signed-in uid and api/notify.js reads exactly that document. Without this the sender never saw a
+            // token - the client was writing users/{uid}/sync/meta only, which nothing sends from.
+            runCatching {
+                com.google.firebase.firestore.FirebaseFirestore.getInstance()
+                    .collection("fcmTokens")
+                    .document(uid)
+                    .set(
+                        hashMapOf<String, Any?>(
+                            "token" to token,
+                            "uid" to uid,
+                            "platform" to "android",
+                            "updatedAt" to now,
+                        ),
+                        com.google.firebase.firestore.SetOptions.merge(),
+                    )
+            }
             backend.upload(SyncDocs.META, SyncEnvelope(updatedAt = now, payload = payload), uid)
         } catch (e: Exception) {
             false

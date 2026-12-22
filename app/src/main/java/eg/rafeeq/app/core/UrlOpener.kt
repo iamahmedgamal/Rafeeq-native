@@ -39,11 +39,18 @@ class AndroidUrlOpener(private val ctx: Context) : UrlOpener {
     }
 
     companion object {
-        /** The only schemes a link in the app may carry. */
+        /**
+         * The only schemes a link in the app may carry. Case-insensitive, and the host has to be there (review,
+         * 22 Dec): a strict `startsWith("https://")` refused a link written `HTTPS://…`, and a length check alone let
+         * `http://a` through to the browser.
+         */
         fun isWebUrl(url: String): Boolean {
             val trimmed = url.trim()
-            if (!trimmed.startsWith("http://") && !trimmed.startsWith("https://")) return false
-            return trimmed.length > "https://".length
+            val lower = trimmed.lowercase()
+            if (!lower.startsWith("http://") && !lower.startsWith("https://")) return false
+            val rest = trimmed.substringAfter("://", "")
+            val host = rest.substringBefore('/').substringBefore('?').substringBefore('#')
+            return host.isNotBlank() && host.contains('.') && !host.startsWith('.') && !host.endsWith('.')
         }
     }
 }

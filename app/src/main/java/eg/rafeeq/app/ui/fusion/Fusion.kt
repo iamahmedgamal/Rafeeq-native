@@ -43,6 +43,7 @@ import eg.rafeeq.app.ui.theme.brandText
 import eg.rafeeq.app.ui.theme.mutedText
 import eg.rafeeq.app.ui.theme.onCardText
 import eg.rafeeq.app.ui.theme.rafeeqCard
+import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 /**
  * Rafeeq Fusion (Ahmed-approved design package, 2026-12-18), adapted to the
@@ -69,54 +70,22 @@ import eg.rafeeq.app.ui.theme.rafeeqCard
 object FusionTokens {
     val pageMargin = 16.dp
     val gap = 12.dp
-    val panelRadius = 18.dp
-    val ticketRadius = 16.dp
-    val tileRadius = 16.dp
+    val panelRadius = eg.rafeeq.app.ui.theme.RafeeqRadius.card
+    val ticketRadius = eg.rafeeq.app.ui.theme.RafeeqRadius.row
+    val tileRadius = eg.rafeeq.app.ui.theme.RafeeqRadius.row
     val tileIcon = 51.dp
-    val actionRadius = 13.dp
+    val actionRadius = eg.rafeeq.app.ui.theme.RafeeqRadius.control
+    /** The 8dp radius 21 places already used by hand: a chip, a small tile, an inline badge. A deliberate shape,
+     * not a drifting one, so it earns a name instead of being rounded to 13 or 16. */
+    val smallRadius = eg.rafeeq.app.ui.theme.RafeeqRadius.small
     val actionHeight = 50.dp
     val rowMinHeight = 65.dp
     val logoSize = 48.dp
-    val logoRadius = 12.dp
+    val logoRadius = eg.rafeeq.app.ui.theme.RafeeqRadius.control
     val minTarget = 48.dp
 }
 
-/** The Fusion panel: card surface, hairline, radius 18, 16dp inside. */
-@Composable
-fun FusionPanel(
-    modifier: Modifier = Modifier,
-    onClick: (() -> Unit)? = null,
-    contentDescription: String? = null,
-    contentSpacing: Dp = RafeeqSpacing.sm,
-    content: @Composable ColumnScope.() -> Unit,
-) {
-    val p = LocalRafeeq.current
-    val dark = LocalIsDark.current
-    val shape = RoundedCornerShape(FusionTokens.panelRadius)
-    val border = BorderStroke(1.dp, (if (dark) p.nightLine else p.line).copy(alpha = .60f))
-    val body: @Composable () -> Unit = {
-        Column(
-            Modifier.fillMaxWidth().padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.md),
-            verticalArrangement = Arrangement.spacedBy(contentSpacing),
-            content = content,
-        )
-    }
-    if (onClick != null) {
-        Surface(
-            onClick = onClick,
-            modifier = modifier.fillMaxWidth().heightIn(min = FusionTokens.minTarget)
-                .semantics(mergeDescendants = true) {
-                    role = Role.Button
-                    if (contentDescription != null) this.contentDescription = contentDescription
-                },
-            color = rafeeqCard(),
-            border = border,
-            shape = shape,
-        ) { body() }
-    } else {
-        Surface(modifier = modifier.fillMaxWidth(), color = rafeeqCard(), border = border, shape = shape) { body() }
-    }
-}
+
 
 /**
  * One Fusion list row (`.line`): at least 65dp, title over a muted subtitle,
@@ -246,7 +215,7 @@ fun FusionTripCard(
                     painter = painterResource(modeIcon(mode)),
                     contentDescription = null,
                     tint = p.mutedText,
-                    modifier = Modifier.size(18.dp),
+                    modifier = Modifier.size(16.dp),
                 )
                 Spacer(Modifier.size(RafeeqSpacing.xs))
                 Text(
@@ -277,12 +246,12 @@ fun FusionTripCard(
 
 /** The icon of the vehicle, never of the company: one coach icon covers every coach operator. */
 internal fun modeIcon(mode: TripMode): Int = when (mode) {
-    TripMode.TRAIN -> eg.rafeeq.app.R.drawable.lucide_train
+    TripMode.TRAIN -> eg.rafeeq.app.R.drawable.rf_transport_train
     // A coach and a city bus are two different vehicles to a person choosing one (main, 19 Dec): the coach keeps
     // Lucide's side-on bus, the city bus takes the front-on one, so the four modes are four shapes.
-    TripMode.COACH -> eg.rafeeq.app.R.drawable.lucide_bus
-    TripMode.CITY_BUS -> eg.rafeeq.app.R.drawable.lucide_bus_front
-    TripMode.METRO -> eg.rafeeq.app.R.drawable.lucide_tram_front
+    TripMode.COACH -> eg.rafeeq.app.R.drawable.rf_transport_bus
+    TripMode.CITY_BUS -> eg.rafeeq.app.R.drawable.rf_transport_bus_front
+    TripMode.METRO -> eg.rafeeq.app.R.drawable.rf_transport_tram_front
 }
 
 /** Open directory row. Keeps touch and TalkBack semantics without nesting another card. */
@@ -292,7 +261,7 @@ fun DirectoryEntry(onClick: () -> Unit, content: @Composable ColumnScope.() -> U
     Column(Modifier.fillMaxWidth()) {
         Column(
             Modifier.fillMaxWidth().heightIn(min = FusionTokens.minTarget)
-                .clip(RoundedCornerShape(12.dp))
+                .clip(RoundedCornerShape(RafeeqRadius.control))
                 .clickable(role = Role.Button, onClick = onClick)
                 .padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.sm),
             content = content,

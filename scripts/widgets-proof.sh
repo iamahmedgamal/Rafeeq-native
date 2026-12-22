@@ -292,6 +292,23 @@ clockmask() { sed -E 's/[0-9٠-٩]+(:[0-9٠-٩]+)+/#TIME#/g' "$1"; }
 # The phase's own list (main, 20 Dec): a phase run photographs its phase and nothing else. PHASE only chose the
 # expected names before, so every phase walked the whole sweep and the 15-minute cap cut it mid-way.
 PHASE_LIST=""
+svc_phase() {
+  # Stage 5 of the 468 proof (Ahmed, 22 Dec): the services tab «خلص ورقك». The loose «مشاويري» pair is gone from
+  # this screen and the directory card sits where it was. One shot and one probe, and the absence is asserted
+  # too: a frame alone cannot say "the pair is not here", a grep can.
+  set_lang light ar
+  restart_home
+  navtab paper >/dev/null 2>&1 || log "svc: tab paper did not open"
+  sleep 6
+  clear_overlays || true
+  dump
+  log "svc screen: $(grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text="//;s/"$//' | tr '\n' '|' | cut -c1-300)"
+  probe 65-services-ar 'دليل الخدمات' 20 || log "PROBE FAILED 65-services-ar: the services directory card is not on screen"
+  shot 65-services-ar
+  if grep -qF 'مشاويري' /tmp/ui.xml; then log "svc: مشاويري is still on screen — the item is not done"; else log "svc: مشاويري is not on screen"; fi
+  log "svc done"
+}
+
 case "${PHASE:-all}" in
   all|"") PHASE_LIST="" ;;
   *) PHASE_LIST="scripts/expected-${PHASE}.txt" ;;
@@ -522,6 +539,45 @@ for n in root.iter('node'):
     x1, y1, x2, y2 = r
     if x2 > fab[0] and x1 < fab[2] and y2 > fab[1] and y1 < fab[3]: hits.append(txt)
 print(sys.argv[2] + ': FAB ' + str(fab) + ' | نصوص تحته: ' + (', '.join(hits) if hits else 'مفيش'))
+# The bar's own top edge, from the tab labels themselves: the pill must never reach into it (22 Dec - it covered
+# «الرئيسية» on «حسابي» and nothing failed). The labels are the bar's content, so their top is its top.
+TAB_LABELS = {'الرئيسية', 'ورقك', 'مواصلات', 'صلاتك', 'حسابي'}
+# Only the bottom of the screen: «حسابي» is also the page's own header, and taking the topmost match read the header
+# at y=142 as the bar (run 51047329577). The tab labels are in the last quarter of the screen.
+h = int((root.get('bounds') or '[0,0][0,0]').replace('][', ',').strip('[]').split(',')[3] or 0) or 2532
+tops = [rect(n)[1] for n in root.iter('node')
+        if (n.get('text') or '').strip() in TAB_LABELS and rect(n) and rect(n)[1] > h * 0.75]
+# «Above the bar» is not a number to guess: the bar's own items are in the tree, so the check is whether the pill's
+# rectangle touches ANY of them - label or icon - wherever they sit. An earlier version subtracted a guessed 28dp from
+# the label's top and called a correct layout a 29dp gap (run 51049452238's predecessor), which is why the rule is
+# overlap with the items themselves, not distance from a constant.
+# The target is 4dp above the bar, not merely "not overlapping" (main, 22 Dec). The bar is the full-width container
+# that holds the tab labels; its top edge is the number the pill's bottom edge is measured against, and the tolerance is
+# one dp because a four-dp gap that drifts to twenty is a different design.
+items, bar_top = [], None
+for n in root.iter('node'):
+    r = rect(n)
+    if not r:
+        continue
+    txt = (n.get('text') or '').strip()
+    desc = (n.get('content-desc') or '').strip()
+    if txt in TAB_LABELS or desc in TAB_LABELS:
+        items.append((txt or desc, r))
+    if (r[2] - r[0]) > 0.9 * 1170 and 0.8 * 2532 < r[1] < 0.96 * 2532:
+        bar_top = r[1] if bar_top is None else min(bar_top, r[1])
+if bar_top is None:
+    print(sys.argv[2] + ': مفيش شريط تنقل في الشجرة — الفحص مش قادر يحكم')
+    raise SystemExit(1)
+hits = [name for name, r in items if r[2] > fab[0] and r[0] < fab[2] and r[3] > fab[1] and r[1] < fab[3]]
+if hits:
+    print(sys.argv[2] + ': FAB OVERLAPS NAV ITEMS — ' + ', '.join(hits) + ' | fab ' + str(fab))
+    raise SystemExit(1)
+density = 3.0  # the run's 1170px over 390dp
+gap_dp = (bar_top - fab[3]) / density
+if abs(gap_dp - 4.0) > 1.0:
+    print(sys.argv[2] + ': FAB GAP IS ' + ('%.1f' % gap_dp) + 'dp, expected 4±1 (fab bottom ' + str(fab[3]) + ', bar top ' + str(bar_top) + ')')
+    raise SystemExit(1)
+print(sys.argv[2] + ': FAB is ' + ('%.1f' % gap_dp) + 'dp above the bar (fab bottom ' + str(fab[3]) + ', bar top ' + str(bar_top) + ')')
 PYFAB
 }
 # الضغط على أول عنصر من نوع معيّن (خانة كتابة، مثلاً) — الشرط بيبقى على النوع مش على النص.
@@ -623,7 +679,11 @@ adb shell appops set "$PKG" android:mock_location allow >/dev/null 2>&1 || true
 adb emu geo fix 31.2357 30.0444 >/dev/null 2>&1 || true
 sleep 2
 adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
-adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 14
+adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1
+# The launch screen (plan 4.4) lives for about a second, so it is captured here by hand rather than through `shot`
+# (whose conditions are screens, not moments): the frame right after the tap is the only evidence the splash exists.
+sleep 1; adb exec-out screencap -p > "$OUT/02-cold-start.png" 2>/dev/null || true
+sleep 13
 clear_overlays || true
 tap "الرئيسية" >/dev/null 2>&1 || true; sleep 4
 log "snapshot seeded: $(adb shell run-as "$PKG" grep -c snapshot shared_prefs/rafeeq_widget.xml < /dev/null 2>/dev/null | tr -d '\r')"
@@ -631,6 +691,13 @@ log "snapshot seeded: $(adb shell run-as "$PKG" grep -c snapshot shared_prefs/ra
 # زر «اسأل رفيق»: دايرة R بلا نص (قرار أحمد 7 ديسمبر، تأكد 13 ديسمبر). بنقيس حدود اللمس من الشجرة
 # ونطبع النص/الوصف، عشان الإثبات يكون من الواجهة نفسها مش من الأرقام في الكود.
 dump; shot 01-ask-fab; keep 01-ask-fab; texts > "$OUT/01-ask-fab-text.txt"
+# AskFabRule hides the pill at the top of a scrollable home, so 01-ask-fab alone can never show it standing in its
+# band (472: the tree had it at [978,2016][1122,2160] while the frame had it at near-zero alpha). Drag the content
+# and take the picture that can actually be judged, then drag back.
+adb shell input swipe 585 1900 585 1500 400 >/dev/null 2>&1; sleep 3; clear_overlays || true
+dump; shot 01b-ask-fab-scrolled; keep 01b-ask-fab-scrolled; texts > "$OUT/01b-ask-fab-scrolled-text.txt"
+adb shell input swipe 585 1500 585 2100 400 >/dev/null 2>&1; sleep 3; clear_overlays || true
+dump; shot 01c-ask-fab-top; keep 01c-ask-fab-top
 python3 - /tmp/ui.xml > "$OUT/01-ask-fab-bounds.txt" <<'PYEOF'
 import sys, re, xml.etree.ElementTree as ET
 try: t = ET.parse(sys.argv[1])
@@ -929,7 +996,9 @@ adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
 clear_overlays || true
 navtab transit >/dev/null 2>&1 || hard_fail "transit" "تاب مواصلات مش اتفتح"
 clear_overlays || true
-probe 40-transit 'مخطط رحلة' || true
+# The screen's own title is «من مكان لمكان» now; «مخطط رحلة» was the old heading, so the probe kept saying the
+# screen was wrong while the frame was the trip planner (run 51007556171: the tree carried محطة الركوب / محطة النزول).
+probe 40-transit 'من مكان لمكان|محطة الركوب' || true
 if tap "القطارات"; then
   # «يوم السفر» جوه كارت الرحلة، والكارت بيتحمّل بعد التاب بشوية: رن 50536283102 صوّر الشرايح بس
   # لأن الـdump اتاخد قبل ما المحتوى يترسم (والبروب من غير مهلة بيسيب الشاشة على طول). مهلة 20
@@ -1065,6 +1134,14 @@ dump
 tapfirst '^قطار العاصمة$' >/dev/null 2>&1 || tap "قطار العاصمة" >/dev/null 2>&1 || true
 sleep 4; dump
 probe 45-lrt-tab 'حاسبة رحلات' || true
+# The date picker (Ahmed, 22 Dec: «الأيام فوق بعضها»): the harness never photographed it, so nobody could say
+# whether the Arabic weekday header still stacks. One shot of the calendar, on the same screen it is opened from.
+adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 1; dump
+if grep -qE 'يوم السفر|اختر التاريخ|Select date' /tmp/ui.xml 2>/dev/null; then
+  tap "يوم السفر" >/dev/null 2>&1 || true; sleep 3; clear_overlays || true
+  adb exec-out screencap -p > "$OUT/46-date-picker.png" 2>/dev/null || true
+  log "46-date-picker: captured (not in an expected list on purpose — it is evidence, not a gate)"
+fi
 tap "عدلي منصور" >/dev/null 2>&1 || true; sleep 3; dump
 tap "مدينة الفنون والثقافة" >/dev/null 2>&1 || true; sleep 4; dump
 # اختيار المحطة بيفتح ورقة اختيار (قايمة محطات) وبتفضل مفتوحة، فالبروب كان بيقرا القايمة نفسها ويقول
@@ -1076,7 +1153,13 @@ fi
 # السعر مش شرط هنا: تعريفة المونوريل مش معلنة على صفحة رسمية، والتطبيق نفسه بيقول كده في ملحوظة
 # التبادل («تعريفة المونوريل مش معلنة على صفحة رسمية»). الحارس بيدوّر على العنوان اللي بيثبت إن الشاشة
 # هي حاسبة المونوريل، مش على رقم ممكن ما يكونش موجود أصلًا (main، 20 Dec).
-probe 45-lrt-route 'المونوريل' 12 'مواصلات|Transit' || true
+# The sheet carries the LRT stations, not the word «المونوريل» (run 51007556171: عدلي منصور | العبور | المستقبل |
+# الشروق | نيو هليوبوليس | بدر | الروبيكي | حدائق العاصمة). Same screen, same shot, a string that is on it.
+# The tab condition was the thing failing, not the text: the route screen carries the stations (run 51016177188
+# logged «عدلي منصور | العبور | المستقبل | الشروق | …» in the very dump it called empty) while the selected-tab check
+# could not find a selected tab on a full-screen route view — probe() reports both as «مفيش في الشجرة». The station
+# list is the condition; the tab check is dropped here.
+probe 45-lrt-route 'حدائق العاصمة|الروبيكي|الشروق|المونوريل' 12 || true
 
 # آخر الشاشة: المساحة السفلية في ScreenScaffold (164dp = 84+48+32) المفروض تخلي الملحوظة تطلع
 # كاملة فوق زر «اسأل رفيق» لما نوصل لآخر السكرول، والزر نفسه بيختفي مع النزول (AskFabRule).
@@ -1496,7 +1579,9 @@ fabcheck 74-night-trains
 adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
 adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
 clear_overlays || true
-if tapscroll "دليل المنتجات"; then sleep 18; clear_overlays || true; probe 75-night-products 'مش في قائمة المقاطعة — غير مؤكد [0-9]+' 20 || true
+if tapscroll "دليل المنتجات"; then sleep 18; clear_overlays || true; # The row text sat below the fold; the screen was up (run 51007568183: «دليل المنتجات والبدائل | 6669 نتيجة |
+# الكل 6669 | مقاطعة 1377 | مش مقاطعة 3689»). The header is the proof that this is the products directory.
+    probe 75-night-products 'دليل المنتجات والبدائل|مقاطعة [0-9]+' 20 || true
 else log "PROBE FAILED 75-night-products: مفيش كارت «دليل المنتجات»"; fi
 
 # ============ ٨) ست شاشات لميوز في الوضع الغامق (طلب أحمد، ١٧ ديسمبر) ============
@@ -1829,6 +1914,19 @@ set_lang dark en
 products_sheet 91-sheet-en-boycotted "coca" 'Boycotted'
 products_sheet 92-sheet-en-notboycotted "spiro" 'Not boycotted'
 products_sheet 93-sheet-en-unconfirmed "nutella" 'Not on the boycott list — not confirmed'
+# Three screens in English (main, 22 Dec): the static sweep says no missing string, but nobody has LOOKED at the
+# screens in English. The language comes from the app's own setting (set_lang writes rfq_lang into the app's prefs,
+# never the device locale), and the screens are the ones that carry the Egyptian material — home, transit, products
+# — so a flipped layout or a translated proper noun shows up in the frame instead of in an argument.
+set_lang light en
+restart_home
+probe 94-home-en 'Rafeeq|Home|Prayer|Ask' 20 || true
+navtab transit >/dev/null 2>&1 || log "94-transit-en: transit tab did not open"
+sleep 8; clear_overlays || true
+probe 95-transit-en 'Transit|Train|Metro|From|To' 20 || true
+tapscroll "Products directory" "دليل المنتجات" >/dev/null 2>&1 || true
+sleep 14; clear_overlays || true
+probe 96-products-en 'Products|Boycott|Search' 20 || true
 # (f) شيت الشير — ميوز طلبت سكرين ريكورد قصير مش لقطة (١٧ ديسمبر). بنسجّل على الجهاز نفسه؛
 # لو إنكودر الإيميوليتر ما كتبش ملف، بنسيب فريمات بنفس الاسم بدل ما المكان يفضل فاضي — واللي
 # اتشاف يبقى مقروء من الأرتيفاكت مش متوهّم.
@@ -2966,8 +3064,379 @@ metro_phase() {
   log "metro done"
 }
 
+design_phase() {
+# ============ شاشات القطارات بالتصميم المقفول (٢١ ديسمبر) ============
+# الشاشة بقت شاشة مستقلة (main، ٤:٢١): شريطها ٥٢dp وعنوانها «القطارات»، والرجوع بيرجع لشبكة الأقسام.
+# الأربع لقطات هي الأربع شاشات اللي أحمد قفل تصميمها: النتائج، تايم لاين المحطات، شيت المحطة، شيت الفلترة.
+# التوقيت (main، ٤:٢٥): الشاشة بتترسم متأخر — ٤٥ ثانية بعد الدخول على التاب، و٢٠ ثانية بعد كل ضغطة تنقّل.
+# ومفيش خطوة لقطات جوه شرط ضغط: الضغطة اللي بتفشل بتتكتب في اللوج، والبروب بيتنفّذ بعدها بمهلته الكاملة،
+# عشان فشل ضغطة ما يبقاش فشل لقطة من غير سبب مكتوب.
+adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 14
+clear_overlays || true
+navtab transit >/dev/null 2>&1 || hard_fail "transit" "تاب مواصلات مش اتفتح"
+clear_overlays || true
+sleep 45
+dump
+tap "القطارات" || log "design: مفيش شيب «القطارات» — الشاشة مش مفتوحة"
+sleep 20
+dump
+log "design trains top: $(texts | cut -c1-260)"
+tap "اعرض القطارات" "اعرض" || log "design: مفيش زرار «اعرض القطارات»"
+sleep 20
+probe 70-trains-design-results 'قطار [0-9]|مفيش قطار|في الجدول بس|مفيش رحلات' 60 || log "PROBE FAILED 70-trains-design-results: النتائج ماجاتش في المهلة"
+fabcheck 70-trains-design-results || true
+tap "عرض المحطات" || log "design: مفيش «عرض المحطات» على الكارت"
+sleep 15
+probe 71-trains-design-stops 'توقف|قيام|المواعيد من جدول' 60 || log "PROBE FAILED 71-trains-design-stops: تايم لاين المحطات مافتحش"
+# الرجوع بسهم الشريط نفسه: زر الرجوع النظامي بيقفل التطبيق من هنا (الشاشة مش مسار في الـnav)
+tap "رجوع" >/dev/null 2>&1 || true
+sleep 6
+dump
+tap "القاهرة" || log "design: مفيش «القاهرة» في كارت المسار"
+sleep 8
+probe 72-trains-design-station 'محطة القيام|أبوتشت' 40 || log "PROBE FAILED 72-trains-design-station: شيت المحطة مافتحش"
+adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 5
+dump
+tap "فلترة" || log "design: مفيش شيب «فلترة»"
+sleep 8
+probe 73-trains-design-filter 'اعرض الرحلات|المتاح بس' 40 || log "PROBE FAILED 73-trains-design-filter: شيت الفلترة مافتحش"
+# 74: يوم لسه بيتباع — كارت فيه سعر ومقاعد (مش «في الجدول بس»)
+adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 5
+dump
+tap "بكرة" || log "design: مفيش شيب «بكرة»"
+sleep 25
+probe 74-trains-design-sale 'ج\.م|مقعد متاح|في الجدول بس|مفيش قطار' 60 || log "PROBE FAILED 74-trains-design-sale: مفيش كارت بسعر"
+# 75: نفس الشاشة في الوضع الفاتح
+set_lang light ar
+sleep 8
+clear_overlays || true
+navtab transit >/dev/null 2>&1 || log "design: تاب مواصلات مش اتفتح (فاتح)"
+clear_overlays || true
+sleep 45
+dump
+tap "القطارات" || log "design: مفيش شيب «القطارات» (فاتح)"
+sleep 20
+dump
+tap "اعرض القطارات" "اعرض" || log "design: مفيش «اعرض القطارات» (فاتح)"
+sleep 20
+probe 75-trains-design-light 'قطار [0-9]|مفيش قطار|في الجدول بس' 60 || log "PROBE FAILED 75-trains-design-light: شاشة القطارات الفاتحة ماجاتش"
+set_lang dark ar
+log "design done"
+}
+
+mushafaudio_phase() {
+# ============ التلاوة المسموعة (mp3quran v4) — ٢١ ديسمبر ============
+# التلات لقطات: كارت القارئ في إعدادات المصحف، التحميل وهو شغال، والحالة بعد التحميل (زر المسح).
+# القارئ مختار مسبقًا في تفضيلات الجهاز (rfq_mp3quran_recitation) عشان زر التحميل يبقى مفعّل من غير
+# ما نضغط قائمة منسدلة — واللقطة بتقول القارئ اللي اتختار. السورة = سورة صفحة ١ (الفاتحة، أصغر ملف).
+adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+printf '%s' '<?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><string name="rfq_perms_done">1</string><string name="theme">dark</string><string name="rafeeq_last_mushaf_page">1</string><string name="rfq_mp3quran_recitation">mahmoud-husary/r1</string></map>' > /tmp/rafeeq_local.xml
+adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null 2>&1
+adb shell run-as "$PKG" mkdir -p shared_prefs >/dev/null 2>&1 || true
+adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml >/dev/null 2>&1
+adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 14
+clear_overlays || true
+navtab prayer >/dev/null 2>&1 || log "mushafaudio: تاب صلاتك مش اتفتح"
+clear_overlays || true
+sleep 6; dump
+tap "المصحف" >/dev/null 2>&1 || true; sleep 8; dump
+probe 76-mushaf-audio-card 'إعدادات والتحميل' 40 || log "PROBE FAILED 76: شاشة المصحف مافتحتش"
+tap "إعدادات والتحميل" >/dev/null 2>&1 || log "mushafaudio: مفيش «إعدادات والتحميل»"
+# قائمة القراء بتيجي من الشبكة (mp3quran) — بنستنى ظهور اسم قارئ في الشجرة قبل اللقطة.
+probe 76-mushaf-audio-card 'التلاوة المسموعة' 90 || log "PROBE FAILED 76: كارت التلاوة ماظهرش"
+sleep 20; dump
+log "mushafaudio card: $(texts | cut -c1-300)"
+probe 76-mushaf-audio-card 'تحميل صوت السورة|مسح صوت السورة' 40 || log "PROBE FAILED 76: زر التحميل ماظهرش"
+# 77: التحميل نفسه — الضغطة بتقيس الحجم الأول ثم بتنزّل، فاللقطة بعد ٢٥ ثانية بتوري الحالة الجارية.
+if grep -qF 'تحميل صوت السورة' /tmp/ui.xml; then
+  tap "تحميل صوت السورة" >/dev/null 2>&1 || log "mushafaudio: الضغط على التحميل فشل"
+  sleep 25; dump
+  probe 77-mushaf-audio-download 'بيتنزّل|اتحمّل|مسح صوت السورة|الحجم|تعذر|مفيش صوت' 60 || log "PROBE FAILED 77: حالة التحميل ماظهرتش"
+fi
+# 78: بعد ما يخلص، الزر بيبقى «مسح صوت السورة» — بنستنى لحد ٣ دقايق (سورة الفاتحة ~1.4 ميجا).
+for i in 1 2 3 4 5 6; do
+  dump
+  grep -qF 'مسح صوت السورة' /tmp/ui.xml && break
+  sleep 25
+done
+dump
+if grep -qF 'مسح صوت السورة' /tmp/ui.xml; then
+  shot 78-mushaf-audio-ready; keep 78-mushaf-audio-ready
+  log "78-mushaf-audio-ready: الزر بقى «مسح صوت السورة»"
+else
+  log "PROBE FAILED 78: التحميل ماخلصش في المهلة — اللقطتين 76/77 هما الدليل"
+fi
+log "mushafaudio done"
+}
+
+mat_phase() { # mat_phase <light|dark|amoled|system> <suffix>
+# مصفوفة الأوضاع (طلب أحمد، ٢٢ ديسمبر): ٤ أوضاع × ٦ شاشات = ٢٤ لقطة. كل وضع مرحلة لوحده لأن سقف الخطوة
+# ١٥ دقيقة، والست لقطات بتخلص في حوالي ٤.
+local mode=$1 sfx=$2
+set_theme() {
+  adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+  printf '%s' "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><string name=\"rfq_perms_done\">1</string><string name=\"theme\">$1</string></map>" > /tmp/rafeeq_local.xml
+  adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null 2>&1
+  adb shell run-as "$PKG" mkdir -p shared_prefs >/dev/null 2>&1 || true
+  adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml >/dev/null 2>&1
+  adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
+  clear_overlays || true
+}
+set_theme "$mode"
+ensure_app || log "mat-$sfx: التطبيق ما فتحش"
+probe "90-home-$sfx" 'الخزنة' 20 || true
+navtab transit >/dev/null 2>&1 || true
+probe "91-transit-$sfx" 'مخطط رحلة|قطار العاصمة|محطة الركوب' 20 || true
+navtab paper >/dev/null 2>&1 || true
+probe "92-paper-$sfx" 'خلص ورقك|ورقك' 20 || true
+navtab prayer >/dev/null 2>&1 || true
+probe "93-prayer-$sfx" 'مواقيت الصلاة|المواقيت' 20 || true
+# المصحف من نفس التاب: القارئ بيرسم على canvas، فالدليل بصري والشرط نص الصفحة في الشجرة.
+tapx "المصحف" >/dev/null 2>&1 || tap "المصحف" >/dev/null 2>&1 || true; sleep 6
+probe "94-mushaf-$sfx" 'صفحة [0-9٠-٩]+ من المصحف' 20 || true
+adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
+navtab account >/dev/null 2>&1 || true
+probe "95-account-$sfx" 'حسابي|الاشتراك' 20 || true
+log "mat-$sfx done"
+}
+
+voice_phase() {
+# إثبات المسار الصوتي على الجهاز بعد ٤٧٤ (main، ٢٢ ديسمبر): الزر كان ميت قبل الصلاحية، فلازم يبان إن الضغط
+# بيفتح طلب الإذن، وإن الرفض بيرجّع رسالة Denied حقيقية، وإن الموافقة بتوصّل نتيجة (Heard أو رسالة فشل حقيقية).
+# التصوير على الحالات: 97 الطلب · 98 بعد الرفض · 99 بعد الموافقة.
+set_theme() {
+  adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+  printf '%s' "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><string name=\"rfq_perms_done\">1</string><string name=\"theme\">$1</string></map>" > /tmp/rafeeq_local.xml
+  adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null 2>&1
+  adb shell run-as "$PKG" mkdir -p shared_prefs >/dev/null 2>&1 || true
+  adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml >/dev/null 2>&1
+  adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
+  clear_overlays || true
+}
+open_expenses_add() {
+  # The expenses screen opens from the home card whose content-desc is «المصروفات» (HomeScreen:321). The paper tab
+  # was a guess and it left the run on the wrong screen (51049452238 logged no «بالصوت» at all).
+  restart_home
+  clear_overlays || true
+  tapdesc '^المصروفات$' >/dev/null 2>&1 || tap "مصروفات" "المصروفات" >/dev/null 2>&1 || true
+  sleep 4; clear_overlays || true
+  # «بالصوت» تحت طية شاشة المصروفات: الرن 51051784734 وصل الشاشة («مصروفاتي | صرفت الشهر ده | إعدادات بداية
+  # الشهر») وما لاقاش الزر لأنه محتاج سكرول، فبنمرّر لتحت ونبحث في كل مرة.
+  local i
+  for i in 1 2 3 4 5; do
+    dump
+    grep -qF 'بالصوت' /tmp/ui.xml && return 0
+    log "voice: الشاشة الحالية (محاولة $i): $(texts | cut -c1-220)"
+    adb shell input swipe 585 1800 585 900 350 >/dev/null 2>&1; sleep 2
+  done
+  dump
+  grep -qF 'بالصوت' /tmp/ui.xml && return 0
+  return 1
+}
+set_theme light
+ensure_app || log "voice: التطبيق ما فتحش"
+# الرفض بيحصل والتطبيق **متوقف**: سحب صلاحية وقت التشغيل بيقتل البروسيس، والرن اللي فات (51053875154) سحبها
+# والتطبيق شغال، فالتطبيق قام من جديد وموضعه في الشاشة رجع لفوق، فـ«بالصوت» مكانش في الشجرة والضغطة راحت
+# على الهوا (اللوج: الشجرة بعد الضغط مفيهاش «بالصوت» أصلًا). بنسحبها وهو واقف، وبعدها بنفتح الشاشة من الأول.
+adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+adb shell pm revoke "$PKG" android.permission.RECORD_AUDIO >/dev/null 2>&1 || true
+if ! open_expenses_add; then
+  log "PROBE FAILED voice: مفيش خانة «بالصوت» — المسار نفسه مش موجود"
+else
+  # ٩٧: إذن مرفوض من الأول — الضغط بيفتح طلب الصلاحية. اللقطة بـshot (بختم الهاش) مش screencap خام:
+  # 97 كانت بتطلع stamp_missing كل رن لأنها كانت الصورة الوحيدة اللي مش بتاخد الختم.
+  tap "بالصوت" >/dev/null 2>&1 || log "voice: الضغط على «بالصوت» مش لاقي الزرار"
+  sleep 3
+  shot 97-voice-permission || log "voice: لقطة 97 ماخدتش"
+  log "97: الشجرة بعد الضغط: $(texts | cut -c1-200)"
+  # لو الحوار ظهر، بنرفضه؛ ولو ماظهرش، الرفض اللي فوق كفاية والمكالمة بترجّع Denied
+  # حوار النظام بيطلع بالإنجليزي وبحروف كبيرة وأبوستروفى منحنية: «DON’T ALLOW» (رن 51056272742 ساب الحوار
+  # مفتوح لأنه كان بيدوّر على "Don't allow" بالشكل العادي، فالتطبيق ماوصلوش رفض أصلًا).
+  tap "DON’T ALLOW" "DON'T ALLOW" "Don’t allow" "Don't allow" "Deny" "رفض" "مش دلوقتي" >/dev/null 2>&1 || true
+  # الرسالة مش بتيجي في نفس الثانية: مستمع الصوت بيرجع بعد ما النظام يقفل الطلب. بنستنى لحد دقيقة
+  # ونطبع اللي على الشاشة في كل محاولة بدل ما نحكم من دامب واحد.
+  found=0
+  for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
+    dump
+    if grep -qF 'الإذن مرفوض' /tmp/ui.xml; then found=1; break; fi
+    # حوار النظام ممكن يظهر متأخر؛ بنرفضه في كل محاولة
+    tap "DON’T ALLOW" "DON'T ALLOW" "Don’t allow" "Don't allow" "Deny" "رفض" "مش دلوقتي" >/dev/null 2>&1 || true
+    sleep 3
+  done
+  if [ "$found" = 1 ]; then
+    shot 98-voice-denied; keep 98-voice-denied
+    log "98-voice-denied: رسالة الرفض ظاهرة"
+  else
+    log "PROBE FAILED 98-voice-denied: مفيش رسالة «الإذن مرفوض» في الشجرة — آخر شاشة: $(texts | cut -c1-220)"
+  fi
+  # ٩٩: بعد الموافقة — لازم تظهر نتيجة حقيقية (سمع / تعذر / مفيش تعرّف محلي)
+  adb shell pm grant "$PKG" android.permission.RECORD_AUDIO >/dev/null 2>&1 || true
+  tap "بالصوت" >/dev/null 2>&1 || true; sleep 6; dump
+  if grep -qE 'اتكلم دلوقتي|تعذر التقاط الصوت|مفيش فيه تعرّف صوت|تم تسجيل' /tmp/ui.xml; then
+    shot 99-voice-after-grant; keep 99-voice-after-grant
+    log "99-voice-after-grant: $(texts | cut -c1-200)"
+  else
+    log "PROBE FAILED 99-voice-after-grant: مفيش نتيجة صوتية في الشجرة"
+  fi
+fi
+log "voice done"
+}
+
+acct_phase() {
+# «حسابي» لوحدها (٢٢ ديسمبر): إعادة تصوير بعد تثبيت زرار R فوق شريط التنقل — لقطة واحدة بدل ستة.
+set_theme() {
+  adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+  printf '%s' "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><string name=\"rfq_perms_done\">1</string><string name=\"theme\">$1</string></map>" > /tmp/rafeeq_local.xml
+  adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null 2>&1
+  adb shell run-as "$PKG" mkdir -p shared_prefs >/dev/null 2>&1 || true
+  adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml >/dev/null 2>&1
+  adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
+  clear_overlays || true
+}
+set_theme light
+ensure_app || log "acct: التطبيق ما فتحش"
+navtab account >/dev/null 2>&1 || true
+probe 82-account 'حسابي|الاشتراك' 20 || true
+# The pill against the bar, on a screen that is not home: this is the check that did not exist when the pill sat on
+# the bar (22 Dec). It fails the step rather than printing a line nobody reads.
+fabcheck 82-account || hard_fail "82-account" "زرار R دخل في شريط التنقل"
+# Font scale 1.3: the bar's height is its content and its labels are capped at 1.3x, so this is the case a constant
+# would get wrong (main's reviewer, 22 Dec). Same screen, same check.
+adb shell settings put system font_scale 1.3 >/dev/null 2>&1 || true
+adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
+clear_overlays || true
+navtab account >/dev/null 2>&1 || true
+probe 96-account-font130 'حسابي|الاشتراك' 20 || true
+fabcheck 96-account-font130 || hard_fail "96-account-font130" "زرار R دخل في شريط التنقل عند تكبير الخط"
+adb shell settings put system font_scale 1.0 >/dev/null 2>&1 || true
+log "acct done"
+}
+
+picker_phase() {
+# منتقي التاريخ لوحده (٢٢ ديسمبر): في رن v475 على f11b684a الخمسة طلعوا واللقطة دي وحدها وقعت، لأن
+# الطريق ليها ثلاث ضغطات («القطارات» ← «اعرض القطارات» ← «يوم السفر») وأي واحدة تفوت بترجّع فورم فاضي.
+# مرحلة لوحدها بتخلّي إعادة المحاولة رخيصة بدل ما نعيد الخمسة كلهم.
+set_theme() { # set_theme <light|dark|amoled|system>
+  adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+  printf '%s' "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><string name=\"rfq_perms_done\">1</string><string name=\"theme\">$1</string></map>" > /tmp/rafeeq_local.xml
+  adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null 2>&1
+  adb shell run-as "$PKG" mkdir -p shared_prefs >/dev/null 2>&1 || true
+  adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml >/dev/null 2>&1
+  adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
+  clear_overlays || true
+}
+set_theme light
+ensure_app || log "picker: التطبيق ما فتحش"
+navtab transit >/dev/null 2>&1 || true
+transit_home || true
+sleep 3; clear_overlays || true
+# منتقي التاريخ على شاشة حاسبة المونوريل (LRT)، مش على «القطارات»: day_phase بيوصلها بـ«قطار العاصمة» ثم
+# «حاسبة رحلات»، والرنّين اللي فاتوا كانوا بيدوّروا على شيب «القطارات» فمش بيوصلوا. بنمشي نفس الطريق بالظبط.
+# الشاشة بتوصل بثلاث حالات مختلفة حسب وين الضغطة وقعت، فمفيش BACK أعمى (رن 51054998413: الضغطة مادخلتش
+# أصلًا، والـBACK اللي بعدها رجّعنا للرئيسية والحقل مكانش هناك). بنقرا الشجرة وبعدها نقرر:
+#   «بدّل المحطتين»        = شاشة اختيار المحطات، والحقل على اللي قبلها → BACK مرة
+#   «حاسبة رحلات … (LRT)»  = آسامي/بطاقة الحاسبة على شاشة المواصلات → دوس عليها
+#   «يوم السفر»            = إحنا في المكان الصح
+find_date_field() {
+  local i
+  for i in 1 2 3 4; do
+    dump
+    grep -qE 'يوم السفر|اختر التاريخ|Select date' /tmp/ui.xml 2>/dev/null && return 0
+    adb shell input swipe 585 1800 585 900 400 >/dev/null 2>&1; sleep 2
+  done
+  dump
+  grep -qE 'يوم السفر|اختر التاريخ|Select date' /tmp/ui.xml 2>/dev/null
+}
+reached=0
+for route in 1 2; do
+  restart_home
+  transit_home || true
+  scroll_top
+  dump
+  tapfirst '^قطار العاصمة$' >/dev/null 2>&1 || tap "قطار العاصمة" >/dev/null 2>&1 || true
+  sleep 4; clear_overlays || true; dump
+  log "picker: محاولة $route بعد «قطار العاصمة»: $(texts | cut -c1-200)"
+  # نفس مسار day_phase: بعد «قطار العاصمة» بتيجي BACK واحدة قبل البحث عن الحقل. المحاولات اللي فاتت كانت
+  # بتدوس على عنوان «حاسبة رحلات» وتفضل على نفس الشاشة من غير الـBACK، فالحقل ما ظهرش (رن 51057151122).
+  adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2; clear_overlays || true; dump
+  log "picker: محاولة $route بعد BACK: $(texts | cut -c1-200)"
+  if find_date_field; then reached=1; break; fi
+  log "picker: محاولة $route مالقيتش الحقل — الشاشة: $(texts | cut -c1-200)"
+done
+if [ "$reached" = 1 ]; then
+  tap "يوم السفر" "اختر التاريخ" >/dev/null 2>&1 || true; sleep 4; clear_overlays || true
+  shot 46-date-picker || log "picker: لقطة 46 ماخدتش"
+  keep 46-date-picker
+  log "46-date-picker: اللقطة اتاخدت"
+else
+  log "PROBE FAILED 46-date-picker: «يوم السفر» مش في الشجرة بعد محاولتين — الشاشة: $(texts | cut -c1-240)"
+fi
+}
+
+v475_phase() {
+# set_theme is defined inside night_phase, so a phase that runs alone never had it: the v475 run on daefff25 died
+# at its first shot with the launcher on screen (Search | Gallery | Home | Phone) because nothing started the app.
+# Same body, same prefs file, defined here so the phase stands on its own.
+set_theme() { # set_theme <light|dark|amoled|system>
+  adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+  printf '%s' "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><string name=\"rfq_perms_done\">1</string><string name=\"theme\">$1</string></map>" > /tmp/rafeeq_local.xml
+  adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null 2>&1
+  adb shell run-as "$PKG" mkdir -p shared_prefs >/dev/null 2>&1 || true
+  adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml >/dev/null 2>&1
+  adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
+  clear_overlays || true
+  STORED=$(adb shell run-as "$PKG" cat shared_prefs/rafeeq_local.xml 2>/dev/null | tr -d '\r' | grep -o 'name="theme">[a-z]*' | sed 's/.*>//' | head -1)
+  echo "theme=$1 stored=$STORED" >> "$OUT/theme-proof.txt"
+  log "theme=$1 stored=$STORED"
+}
+ensure_app || log "v475: التطبيق ما فتحش بعد ٣ محاولات"
+# ٢٢ ديسمبر، طلب أحمد عبر main: نسخة جاهزة على هاش واحد — الرئيسية بثلاث مظاهر (فاتح/غامق/أسود)،
+# المواصلات، حسابي، والتقويم. المصحف مرحلة لوحده (mushaf) لأن القارئ بيرسم على canvas ومساره مختلف.
+# نفس الشاشة بتتقلب بالإعداد، فالتلاتة بيتصوّروا بنفس الطريقة اللي night_phase بيستخدمها: كتابة
+# المفتاح theme في rafeeq_local.xml وإعادة تشغيل التطبيق، والبروب بيتأكد إن الشاشة هي هي.
+set_theme light
+probe 80-home-light 'الخزنة' 20 || true
+# المواصلات من الشريحة، مش من حالة سابقة: transit_home بيرجّع التاب لحالته الأولى.
+navtab transit >/dev/null 2>&1 || true
+transit_home || true
+probe 81-transit 'مخطط رحلة|قطار العاصمة' 20 'مواصلات' || true
+# التقويم هو منتقي التاريخ اللي أحمد سأل عنه («الأيام فوق بعضها»): بيطلع من «يوم السفر» في حاسبة
+# القطارات، فالطريق ليه هو نفس طريق day_phase — ومن غير اللفة دي اللقطة بتبقى شاشة تانية.
+dump
+tap "القطارات" >/dev/null 2>&1 || true; sleep 4; clear_overlays || true
+adb shell input swipe 585 1700 585 700 400 >/dev/null 2>&1; sleep 2
+tap "اعرض القطارات" "اعرض" >/dev/null 2>&1 || true; sleep 4; clear_overlays || true; dump
+if grep -qE 'يوم السفر|اختر التاريخ|Select date' /tmp/ui.xml 2>/dev/null; then
+  tap "يوم السفر" >/dev/null 2>&1 || true; sleep 3; clear_overlays || true
+  adb exec-out screencap -p > "$OUT/46-date-picker.png" 2>/dev/null || true
+  log "46-date-picker: اللقطة اتاخدت"
+else
+  log "46-date-picker: «يوم السفر» مش على الشاشة — مفيش لقطة"
+fi
+restart_home
+navtab account >/dev/null 2>&1 || true
+probe 82-account 'حسابي|الاشتراك' 20 || true
+set_theme dark
+probe 83-home-dark 'الخزنة' 20 || true
+set_theme amoled
+probe 84-home-amoled 'الخزنة' 20 || true
+log "v475 done"
+}
+
 case "${PHASE:-all}" in
   day) day_phase ;;
+  v475) v475_phase ;;
+  picker) picker_phase ;;
+  acct) acct_phase ;;
+  voice) voice_phase ;;
+  mat-light) mat_phase light light ;;
+  mat-dark) mat_phase dark dark ;;
+  mat-black) mat_phase amoled black ;;
+  mat-auto) mat_phase system auto ;;
+  design) design_phase ;;
+  mushafaudio) mushafaudio_phase ;;
   mushaf) mushaf_phase ;;
   night) night_phase ;;
   english) english_phase ;;
@@ -2991,6 +3460,16 @@ case "${PHASE:-all}" in
   # Split phases that reuse an existing phase function with a four-shot list (main, 20 Dec): a phase of nine
   # shots did not finish inside the 15-minute cap.
   d1a|d1b|d1c) day_phase ;;
+  # day1/day2/night1/night2/mushaf1/mushaf2/sheets1/sheets2 are the split phases the workflow's own input list
+  # offers, and they were never wired here: they fell through to the *) branch, ran the entire sweep, and the
+  # 15-minute step cap killed them mid-way (run 50915432179 night1 photographed none of its nine, run
+  # 50915428613 day1 lost five of sixteen). Each one now runs only the phase it is named after; the expected-*.txt
+  # list still decides which shots are taken.
+  day1|day2) day_phase ;;
+  night1|night2) night_phase ;;
+  mushaf1|mushaf2) mushaf_phase ;;
+  sheets1|sheets2) sheets_phase ;;
+  svc) svc_phase ;;
   e1) english_phase ;;
   n1a) night_phase ;;
   m1) mushaf_phase ;;

@@ -42,7 +42,9 @@ object AdhanScheduler {
     const val GRACE_MILLIS = 15 * 60 * 1000L
 
     /** Schedules one recorded-adhan alarm. Returns true when the alarm was set exactly. */
-    fun scheduleOne(ctx: Context, p: PrayerScheduler.Planned, channel: String, title: String): Boolean {
+    fun scheduleOne(
+        ctx: Context, p: PrayerScheduler.Planned, channel: String, title: String, body: String = "",
+    ): Boolean {
         val rawName = p.adhanRawName ?: return false
         val soundLabel = adhanSoundLabel(ctx, rawName)
         val i = Intent(ctx, AdhanAlarmReceiver::class.java)
@@ -53,6 +55,7 @@ object AdhanScheduler {
             .putExtra(AdhanAlarmReceiver.EXTRA_AFTER, p.afterDuaRawName ?: "")
             .putExtra(AdhanAlarmReceiver.EXTRA_CHANNEL, channel)
             .putExtra(AdhanAlarmReceiver.EXTRA_TITLE, title)
+            .putExtra(AdhanAlarmReceiver.EXTRA_BODY, body)
             .putExtra(AdhanAlarmReceiver.EXTRA_SOUND_LABEL, soundLabel)
         val pi = PendingIntent.getBroadcast(
             ctx, adhanAlarmId(p.id), i,
