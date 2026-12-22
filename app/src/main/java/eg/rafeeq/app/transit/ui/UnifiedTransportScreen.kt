@@ -400,7 +400,12 @@ private fun UnifiedTransportContent(
             !collectionFailed
         ) {
             item(key = "unified-starting") {
-                UnifiedStartingCard()
+                // Skeletons, not a bare spinner (22 Dec, the night's plan): the card that stood here was one 22dp
+                // circle and a sentence, so on a slow connection the screen had no shape and read as a hang. This
+                // is the same LoadingState every other list in the app already uses (services, schools, products,
+                // offices), so the transport tab stops being the odd one out and the rows that are coming are
+                // already drawn while each company answers.
+                eg.rafeeq.app.ui.kit.LoadingState(unifiedTr("بنبدأ البحث عن الرحلات…"))
             }
         }
 
@@ -924,35 +929,6 @@ private fun UnifiedIdleCard() {
                 text = unifiedTr(
                     "كل شركة هتظهر بنتيجتها، ولو مقدرناش نطابق محطة هنقولك السبب.",
                 ),
-            )
-        }
-    }
-}
-
-@Composable
-private fun UnifiedStartingCard() {
-    val p = LocalRafeeq.current
-
-    RfCard {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(
-                RafeeqSpacing.md,
-            ),
-        ) {
-            CircularProgressIndicator(
-                modifier = Modifier.size(22.dp),
-                color = p.calmCardAccent,
-                strokeWidth = 2.dp,
-            )
-
-            Text(
-                text = unifiedTr("بنبدأ البحث عن الرحلات…"),
-                fontSize = RafeeqType.body,
-                lineHeight = RafeeqType.lineHeight(RafeeqType.body),
-                color = p.mutedText,
-                modifier = Modifier.weight(1f),
             )
         }
     }
