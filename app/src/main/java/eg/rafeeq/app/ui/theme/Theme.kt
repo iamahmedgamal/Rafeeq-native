@@ -21,6 +21,7 @@ import androidx.compose.ui.text.style.LineHeightStyle
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.foundation.layout.Box
 import eg.rafeeq.app.R
+import androidx.compose.ui.graphics.luminance
 
 /**
  * Arabic dots and hamzas sit above the letter body («الأقسام الرئيسية»,
@@ -183,8 +184,13 @@ private fun SystemBars(dark: Boolean, background: androidx.compose.ui.graphics.C
         window.statusBarColor = background.toArgb()
         window.navigationBarColor = background.toArgb()
         val controller = androidx.core.view.WindowCompat.getInsetsController(window, view)
-        controller.isAppearanceLightStatusBars = !dark
-        controller.isAppearanceLightNavigationBars = !dark
+        // The icons follow the colour actually painted, not a boolean that can go stale (main, 22 Dec, list item 7):
+        // on «خلّص ورقك» the strip came out very light with white clock and icons under it, which is exactly what a
+        // `dark` flag disagreeing with the painted background looks like. Luminance cannot disagree with itself, so
+        // whatever a screen paints, the bars read against it.
+        val lightBars = background.luminance() > 0.5f
+        controller.isAppearanceLightStatusBars = lightBars
+        controller.isAppearanceLightNavigationBars = lightBars
         // Android 15+ ignores the two colours above: `setStatusBarColor` and `android:statusBarColor`
         // are deprecated and have no effect for an app targeting 35 or higher (the app targets 36), and
         // the window is forced edge-to-edge. The strip then shows whatever is behind the inset content —
