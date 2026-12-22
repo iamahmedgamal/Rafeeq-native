@@ -11,6 +11,12 @@ package eg.rafeeq.app.i18n
  */
 object ProTravelChrome {
     val en: Map<String, String> = mapOf(
+        // Play purchase verification (22 Dec): the server answers before anything is activated locally.
+        "تعذر التأكد من الاشتراك من السيرفر. جرّب «استرجاع المشتريات» بعد شوية." to "Could not confirm the subscription from the server. Try “Restore purchases” in a little while.",
+        "الاشتراك مش فعّال حالياً على جوجل بلاي." to "The subscription is not active on Google Play right now.",
+        "الاشتراك ما اتفعّلش على السيرفر (مفيش تاريخ صلاحية). جرّب «استرجاع المشتريات»." to "The subscription was not activated on the server (no expiry date). Try “Restore purchases”.",
+        "بيانات الشراء غير صحيحة" to "The purchase details are not valid",
+        "سجّل الدخول بحساب جوجل الأول عشان نربط اشتراكك بحسابك" to "Sign in with your Google account first so we can link your subscription to your account",
         "السفر" to "Travel",
         // Gold in «سفر وفلوس» (Muse brief 464, main 22 Dec): the section is gold and currencies now, and every
         // number carries its source and its day. Keys are the Arabic source strings, as everywhere in this file.
