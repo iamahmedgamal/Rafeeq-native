@@ -116,7 +116,14 @@ object GoldRates {
                 if (sb > ss) return null
             }
             val day = a.optString("asOf")
-            if (day.isEmpty()) return null
+            // The day is printed beside the prices, so it has to be a real day near the feed's own
+            // generation day (Cairo): an unparseable, future or long-past asOf would date a live-looking
+            // price with a day nobody can stand behind. A week back stays allowed for a closed market;
+            // the screen prints that day and the update time, so it never reads as today's.
+            val dayDate = try { java.time.LocalDate.parse(day) } catch (e: Exception) { return null }
+            val generatedDay = java.time.Instant.ofEpochMilli(generated)
+                .atZone(java.time.ZoneId.of("Africa/Cairo")).toLocalDate()
+            if (dayDate.isAfter(generatedDay.plusDays(1)) || dayDate.isBefore(generatedDay.minusDays(7))) return null
             if (asOf == null) asOf = day else if (asOf != day) return null
             quotes += Quote(row.id, row.label, buy, sell)
         }

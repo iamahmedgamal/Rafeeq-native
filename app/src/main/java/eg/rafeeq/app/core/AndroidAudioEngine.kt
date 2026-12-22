@@ -12,12 +12,26 @@ import eg.rafeeq.app.worship.AyahQueue
  * stream is played from the CDN the way legacy's <audio> element did.
  */
 class AndroidAudioEngine(private val context: Context) : AudioEngine {
+    init {
+        // One player only: the listen/adhan start stops this engine through the registry.
+        eg.rafeeq.app.worship.ui.ListenPlayback.registerExternalStopper(this) { stop() }
+    }
+
     private var player: MediaPlayer? = null
     private var onEndedCb: (() -> Unit)? = null
     private var onErrorCb: ((String) -> Unit)? = null
     @Volatile private var released = false
 
     override fun play(urls: List<String>, onEnded: () -> Unit, onError: (String) -> Unit): Boolean {
+        // A second play stops the first and removes its row (radio/surah or a running adhan).
+        eg.rafeeq.app.worship.ui.ListenPlayback.stopAll()
+        eg.rafeeq.app.worship.ui.ListenPlayback.stopExternal(except = this)
+        runCatching {
+            context.startService(
+                android.content.Intent(context, eg.rafeeq.app.notif.RafeeqAdhanService::class.java)
+                    .setAction(eg.rafeeq.app.notif.RafeeqAdhanService.ACTION_STOP)
+            )
+        }
         stop()
         if (urls.isEmpty()) {
             onError(AyahQueue.PLAY_FAILED)

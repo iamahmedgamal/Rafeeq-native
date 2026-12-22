@@ -100,23 +100,25 @@ fun WeatherFxStrip(weather: WeatherNow?, usdRate: Double?, abroadActive: Boolean
 private fun dollarLine(fxLabel: String, updatedAt: Long?, loading: Boolean = false): String {
     // "Not published" while the request is still in flight was a lie (21 Dec): the strip now says it is
     // loading, and only says "not published" once the load has finished without a rate.
-    if (fxLabel.isEmpty()) {
+    // A rate with no publication date is a number without a source date: it is hidden the same way an
+    // unpublished one is, never printed bare as if it were today's.
+    if (fxLabel.isEmpty() || updatedAt == null) {
         return if (loading) HomeProfileChrome.tr("بنجيب سعر الدولار…")
         else HomeProfileChrome.tr("سعر الدولار مش منشور")
     }
-    val hours = updatedAt?.let { (System.currentTimeMillis() - it) / 3_600_000.0 }
+    val hours = (System.currentTimeMillis() - updatedAt) / 3_600_000.0
     // Ahmed, 19 Dec: «أنا مش عايز أعرف آخر سعر، عايز أعرف الجنيه بكام دولار… حاجة مختصرة جدا ما لهاش أي تفسيرات، لو
     // حد داس عليها يظهر له كل الحاجات». One short chip: the rate and nothing else. The date and the words that
     // explained it live in the sheet behind the tap, where they are wanted. A rate nobody has published for four days
     // is the one exception — that is not a short chip, it is an answer we do not have.
-    return if (hours == null || hours < 96) HomeProfileChrome.tr("الدولار = {rate} ج.م", mapOf("rate" to fxLabel))
+    return if (hours < 96) HomeProfileChrome.tr("الدولار = {rate} ج.م", mapOf("rate" to fxLabel))
     else HomeProfileChrome.tr("سعر الدولار مش منشور")
 }
 
 /**
- * What the dollar chip opens (Ahmed, 19 Dec): the rate, when it was published, and the way into «سفر وفلوس». The strip
- * itself carries one short line and no explanations; the explanations are here, where he asked for them. Gold is not
- * on this sheet because the app holds no gold source — a number invented here would be the worst kind of decoration.
+ * What the dollar chip opens (Ahmed, 19 Dec): the rate, when it was published, where it came from, and the way into
+ * «سفر وفلوس». The strip itself carries one short line and no explanations; the explanations are here, where he asked
+ * for them. Gold is not duplicated on this sheet: it lives behind the button, in «سفر وفلوس», from Daleelak's feed.
  */
 @OptIn(androidx.compose.material3.ExperimentalMaterial3Api::class)
 @Composable
@@ -134,18 +136,26 @@ fun FxDetailsSheet(usdRate: Double?, updatedAt: Long?, onClose: () -> Unit, onOp
                 fontWeight = FontWeight.Bold, color = p.ink,
             )
             val rate = ExchangeDisplay.rateLabel(usdRate)
+            // No publication date, no number: the same rule the strip keeps.
+            val showRate = rate.isNotEmpty() && updatedAt != null
             Text(
-                if (rate.isEmpty()) HomeProfileChrome.tr("سعر الدولار مش منشور")
+                if (!showRate) HomeProfileChrome.tr("سعر الدولار مش منشور")
                 else HomeProfileChrome.tr("الدولار = {rate} ج.م", mapOf("rate" to rate)),
                 fontSize = RafeeqType.display, lineHeight = RafeeqType.lineHeight(RafeeqType.display),
-                fontWeight = FontWeight.Bold, color = if (rate.isEmpty()) p.mutedText else p.brand,
+                fontWeight = FontWeight.Bold, color = if (!showRate) p.mutedText else p.brand,
             )
-            if (updatedAt != null) {
-                val at = java.time.Instant.ofEpochMilli(updatedAt).atZone(java.time.ZoneId.systemDefault())
+            if (showRate && updatedAt != null) {
+                val at = java.time.Instant.ofEpochMilli(updatedAt).atZone(java.time.ZoneId.of("Africa/Cairo"))
                 Text(
                     HomeProfileChrome.tr("آخر تحديث: {date}", mapOf(
-                        "date" to eg.rafeeq.app.transit.DateFormat.travelDayShort(at.toLocalDate())
+                        "date" to eg.rafeeq.app.transit.DateFormat.travelDayShort(at.toLocalDate()) +
+                            " · " + at.format(java.time.format.DateTimeFormatter.ofPattern("HH:mm", java.util.Locale.US))
                     )),
+                    fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                    color = p.mutedText,
+                )
+                Text(
+                    HomeProfileChrome.tr("جنيه، أسعار العملات") + " · geneh.app",
                     fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
                     color = p.mutedText,
                 )

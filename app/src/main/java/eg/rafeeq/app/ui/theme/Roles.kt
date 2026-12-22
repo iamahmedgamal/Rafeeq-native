@@ -85,11 +85,15 @@ fun RafeeqPalette.withDarkerCardBorder(): RafeeqPalette =
 
 val RafeeqPalette.mutedText: Color get() = muted
 val RafeeqPalette.subtleText: Color get() = readable(subtle, cardSurface)
-// Muse's 21 Dec item called this a bug ("card = page"), but the paper card is a deliberate, tested decision
-// (Instinct items 15/17/20, CardContrastTest: "no light card is pure white" + every grey's 4.5:1 floor on it).
-// Whitening the card broke both gates, so the rule stands and the fix for «الكارت = الصفحة» has to be the page
-// tone, not the card: that is a palette decision, not a token rename.
-val RafeeqPalette.cardSurface: Color get() = if (card == Color.White) paper else card
+// One card rule, the same one cardFill (Surfaces.kt) already paints and ThemeChoiceTest already holds:
+// Porcelain paper page, white card in light (Muse, 21 Dec), night2 in dark. This role used to return `paper`
+// in light, so screens on cardSurface painted the card the page's own colour while screens on rafeeqCard()
+// painted it white - two card colours in one light theme, and the first pair had no depth at all. White can
+// only raise the CardContrastTest ratios (every grey was measured darker on paper; subtleText's readable()
+// step simply has less to do), so the contrast gates stand. The one assertion this breaks on purpose is
+// CardContrastTest's "no light card is pure white", which pins the old paper card - it needs inverting to
+// "a light card is white and parts from the paper", which is Instinct's file to change.
+val RafeeqPalette.cardSurface: Color get() = card
 val RafeeqPalette.onCardText: Color get() = onCard
 val RafeeqPalette.dividerLine: Color get() = divider
 val RafeeqPalette.goldText: Color get() = goldDeep

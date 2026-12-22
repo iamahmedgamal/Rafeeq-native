@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Widget text styles. RemoteViews layouts are inflated by the launcher, not by
+     AppCompat, so the app's Compose Alexandria family cannot reach them; a style is
+     the one handle a layout has. This base file is what Android 7 (minSdk 24) sees:
+     no font resource (font resources are API 26+), just the weight, so a bold widget
+     label stays bold there. values-v26/widget_styles.xml adds the Alexandria faces
+     on Android 8+. Every prayer-widget TextView/Chronometer carries one of these two
+     styles instead of a bare android:textStyle, so the face and the weight can never
+     drift apart per view. -->
+<resources>
+    <style name="RafeeqWidgetText" />
+    <style name="RafeeqWidgetTextBold">
+        <item name="android:textStyle">bold</item>
+    </style>
+</resources>

@@ -221,6 +221,9 @@ class RadioWidgetProvider : AppWidgetProvider() {
                     } else {
                         prefs.putLong(KEY_PENDING_AT, 0L)
                         prefs.putString(KEY_FAILED, message)
+                        // The last server failed: no sound, so no row claiming one either.
+                        ListenPlayback.clear()
+                        ListenPlaybackService.stop(context)
                         refreshAll(context)
                     }
                 },

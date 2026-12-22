@@ -11,6 +11,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import eg.rafeeq.app.ui.kit.RfTextAction
 import eg.rafeeq.app.ui.kit.RfButton
+import eg.rafeeq.app.i18n.HomeProfileChrome
 import eg.rafeeq.app.i18n.ProTravelChrome
 
 import androidx.compose.foundation.layout.*
@@ -222,14 +223,17 @@ private fun FxRatesCard(services: AppServices) {
                         if (index != presentCodes.lastIndex) Divider(color = MaterialTheme.colorScheme.outline.copy(alpha = .25f))
                     }
                 }
-                // The day the rates belong to, beside the rates themselves (the home strip already dates an old
-                // rate; this screen printed no day at all, so a weekend rate read as today's).
+                // When the rates were published, beside the rates themselves, with the time as well as the
+                // day (a same-day rate from this morning is not this evening's), and the source named on
+                // its own small line the way the gold card names Daleelak: the snapshot is only accepted
+                // from geneh.app (ExchangeRates.validGeneh), so that is the name printed, never a guess.
                 result?.updatedAt?.let { at ->
-                    val day = java.time.Instant.ofEpochMilli(at).atZone(java.time.ZoneId.of("Africa/Cairo"))
-                        .format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy", java.util.Locale.US))
-                    MutedText(ProTravelChrome.tr("أسعار العملات ليوم {day}.", mapOf("day" to day)), size = 12)
+                    val stamp = java.time.Instant.ofEpochMilli(at).atZone(java.time.ZoneId.of("Africa/Cairo"))
+                        .format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy · HH:mm", java.util.Locale.US))
+                    MutedText(HomeProfileChrome.tr("آخر تحديث: {date}", mapOf("date" to stamp)), size = 12)
                 }
                 if (result?.stale == true) MutedText(ProTravelChrome.tr("دي آخر أسعار وصلتنا، ممكن تكون اتغيرت."), size = 12)
+                MutedText(HomeProfileChrome.tr("جنيه، أسعار العملات") + " · geneh.app", size = 12)
                 // Converter for every listed currency, both directions, on the
                 // rounded rate the rows print (web parity). It was USD-only,
                 // one direction, and multiplied the raw four-decimal rate.
@@ -323,6 +327,11 @@ private fun GoldCard(services: AppServices) {
                     java.time.LocalDate.parse(r.snapshot.asOf).format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy", java.util.Locale.US))
                 }.getOrDefault(r.snapshot.asOf)
                 MutedText(ProTravelChrome.tr("أسعار تجار في مصر، مش السعر العالمي. الأسعار ليوم {day}.", mapOf("day" to day)), size = 12)
+                // The feed's own generation time beside its day: a price generated this morning and read
+                // tonight, or a cached one after a failed read, must not read as a live quote.
+                val stamp = java.time.Instant.ofEpochMilli(r.snapshot.generatedAt).atZone(java.time.ZoneId.of("Africa/Cairo"))
+                    .format(java.time.format.DateTimeFormatter.ofPattern("dd/MM/yyyy · HH:mm", java.util.Locale.US))
+                MutedText(HomeProfileChrome.tr("آخر تحديث: {date}", mapOf("date" to stamp)), size = 12)
                 if (r.stale) MutedText(ProTravelChrome.tr("دي آخر أسعار وصلتنا، ممكن تكون اتغيرت."), size = 12)
                 // Daleelak's licence asks for a visible link to the source next to the prices.
                 Text(

@@ -509,17 +509,27 @@ fun DesignTrainCard(
                     }
                 }
                 // The run: departure at the start, arrival at the end, duration and the line between them.
-                Row(
+                // Each end is as wide as its content, capped so the middle keeps its room: the cap is
+                // what is left of the row after the two 9dp gaps and a 72dp middle, halved, inside
+                // 88..120dp. At 320dp the row is 264dp (15dp card margins + 13dp row padding a side),
+                // so the cap is 88dp and the middle keeps at least 70dp; at 393dp the row is 337dp
+                // and the cap is the old 120dp, so the approved card is unchanged there.
+                androidx.compose.foundation.layout.BoxWithConstraints(
                     Modifier.fillMaxWidth().padding(horizontal = 13.dp).padding(top = 9.dp),
-                    verticalAlignment = Alignment.Top,
-                    horizontalArrangement = Arrangement.spacedBy(9.dp),
                 ) {
+                    val endMax = ((maxWidth - 18.dp - 72.dp) / 2).coerceIn(88.dp, 120.dp)
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.Top,
+                        horizontalArrangement = Arrangement.spacedBy(9.dp),
+                    ) {
                     TimeEnd(
                         label = TransitServicesChrome.tr("قيام"),
                         time = designTime(train.departIso),
                         station = train.from.displayName(),
                         alignEnd = false,
                         plusDay = false,
+                        maxWidth = endMax,
                     )
                     Column(
                         Modifier.weight(1f).padding(top = 2.dp),
@@ -546,7 +556,9 @@ fun DesignTrainCard(
                         station = train.to.displayName(),
                         alignEnd = true,
                         plusDay = nextDay,
+                        maxWidth = endMax,
                     )
+                    }
                 }
                 // The fare: a chip when the reply carried one, and the seats beside it.
                 if (price != null || seats != null) {
@@ -636,18 +648,28 @@ fun DesignTrainCard(
 }
 
 /** One end of the run: label, time (with «+1 يوم» when the arrival is the next day) and the station. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun TimeEnd(label: String, time: String, station: String, alignEnd: Boolean, plusDay: Boolean) {
+internal fun TimeEnd(label: String, time: String, station: String, alignEnd: Boolean, plusDay: Boolean, maxWidth: androidx.compose.ui.unit.Dp) {
     val p = LocalRafeeq.current
-    // 110dp was fixed: at 320dp width, or with the font scaled up, the station name was
-    // clipped and could not borrow a pixel from the middle column. It now flexes inside
-    // 96..120dp, and the middle column (weight 1f) absorbs the rest.
+    // Content width with a cap, no minimum. widthIn(min = 96, max = 120) plus the station's
+    // fillMaxWidth made both ends measure the full 120dp whatever they held, so at 320dp the
+    // middle column (weight 1f) was left 264 - 240 - 18 = 6dp and the duration and line were
+    // crushed. Now a short end is short, a long station ellipsises at the cap the row can
+    // afford, and the middle keeps the rest.
     Column(
-        Modifier.widthIn(min = 96.dp, max = 120.dp),
+        Modifier.widthIn(max = maxWidth),
         horizontalAlignment = if (alignEnd) Alignment.End else Alignment.Start,
     ) {
         Text(label, fontSize = 12.sp, lineHeight = RafeeqType.lineHeight(12.sp), fontWeight = FontWeight.Normal, color = p.mutedText, maxLines = 1)
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        // FlowRow, not Row: the 14sp time and «+1 يوم» together are wider than the cap at
+        // 320dp (about 95dp at font scale 1.0, about 122dp at 1.3), so the plus-day wraps
+        // under the time instead of overflowing or clipping. At 393dp the cap is 120dp and
+        // they stay on one line at scale 1.0, as approved.
+        androidx.compose.foundation.layout.FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalArrangement = Arrangement.spacedBy(1.dp),
+        ) {
             Text(
                 time, fontSize = 14.sp, lineHeight = RafeeqType.lineHeight(14.sp), fontWeight = FontWeight.ExtraBold, color = p.onCard,
                 maxLines = 1, softWrap = false,
@@ -664,7 +686,6 @@ internal fun TimeEnd(label: String, time: String, station: String, alignEnd: Boo
             station, fontSize = 12.sp, lineHeight = RafeeqType.lineHeight(12.sp), fontWeight = FontWeight.Medium, color = p.subtleText,
             maxLines = 1, overflow = TextOverflow.Ellipsis,
             textAlign = if (alignEnd) TextAlign.End else TextAlign.Start,
-            modifier = Modifier.fillMaxWidth(),
         )
     }
 }

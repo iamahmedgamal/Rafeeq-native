@@ -39,6 +39,7 @@
              other competed with the prayer in a 2x2 (lane C). The clock
              view stays, gone, for the provider's shared fill code. -->
         <TextView
+            style="@style/RafeeqWidgetTextBold"
             android:id="@+id/widget_clock"
             android:textDirection="ltr"
             android:layout_width="wrap_content"
@@ -46,10 +47,10 @@
             android:maxLines="1"
             android:textColor="#FFFFFF"
             android:textSize="11sp"
-            android:textStyle="bold"
             android:visibility="gone" />
 
         <TextView
+            style="@style/RafeeqWidgetText"
             android:id="@+id/widget_place"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -67,6 +68,7 @@
             android:layout_weight="1" />
 
         <TextView
+            style="@style/RafeeqWidgetTextBold"
             android:id="@+id/widget_next_label"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -75,10 +77,10 @@
             android:ellipsize="end"
             android:maxLines="2"
             android:textColor="#FFFFFF"
-            android:textSize="14sp"
-            android:textStyle="bold" />
+            android:textSize="15sp" />
 
         <TextView
+            style="@style/RafeeqWidgetTextBold"
             android:id="@+id/widget_next_time"
             android:textDirection="ltr"
             android:layout_width="wrap_content"
@@ -93,10 +95,10 @@
             android:paddingTop="2dp"
             android:paddingBottom="2dp"
             android:textColor="#123F46"
-            android:textSize="24sp"
-            android:textStyle="bold" />
+            android:textSize="26sp" />
 
         <TextView
+            style="@style/RafeeqWidgetTextBold"
             android:id="@+id/widget_countdown"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -104,17 +106,16 @@
             android:gravity="center"
             android:maxLines="2"
             android:textColor="#BDE5D9"
-            android:textSize="12sp"
-            android:textStyle="bold" />
+            android:textSize="12sp" />
 
         <Chronometer
+            style="@style/RafeeqWidgetTextBold"
             android:id="@+id/widget_countdown_tick"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
             android:textColor="#BDE5D9"
             android:textSize="10sp"
-            android:textStyle="bold"
             android:visibility="gone" />
 
         <!-- One spacer, so a taller cell grows the gap instead of squeezing
@@ -133,6 +134,7 @@
             android:progressDrawable="@drawable/rafeeq_widget_progress" />
 
         <TextView
+            style="@style/RafeeqWidgetText"
             android:id="@+id/widget_hijri"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
@@ -141,9 +143,10 @@
             android:maxLines="1"
             android:gravity="center"
             android:textColor="#A9C6BD"
-            android:textSize="10sp" />
+            android:textSize="11sp" />
 
         <TextView
+            style="@style/RafeeqWidgetText"
             android:id="@+id/widget_note"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

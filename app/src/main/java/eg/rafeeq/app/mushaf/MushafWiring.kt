@@ -68,6 +68,11 @@ class SharedPrefsMushafKeyValue(private val store: KeyValueStore) : MushafKeyVal
  * controller's current track stays on the same ayah the ear hears.
  */
 class MediaPlayerMushafAudioEngine : MushafAudioEngine {
+    init {
+        // One player only: the listen/adhan start stops this engine through the registry.
+        eg.rafeeq.app.worship.ui.ListenPlayback.registerExternalStopper(this) { stop() }
+    }
+
     /** Called when one track ends (or fails on every host): the controller advances. */
     var onTrackEnded: (() -> Unit)? = null
 
@@ -79,6 +84,9 @@ class MediaPlayerMushafAudioEngine : MushafAudioEngine {
     @Volatile private var released = false
 
     override fun play(queue: List<MushafPlaybackController.Track>, artist: String): Boolean {
+        // A second play stops the first and removes its row (radio/surah).
+        eg.rafeeq.app.worship.ui.ListenPlayback.stopAll()
+        eg.rafeeq.app.worship.ui.ListenPlayback.stopExternal(except = this)
         stop()
         if (queue.isEmpty()) return false
         released = false
@@ -152,6 +160,8 @@ class MediaPlayerMushafAudioEngine : MushafAudioEngine {
     }
 
     override fun resume() {
+        eg.rafeeq.app.worship.ui.ListenPlayback.stopAll()
+        eg.rafeeq.app.worship.ui.ListenPlayback.stopExternal(except = this)
         paused = false
         if (ready) runCatching { player?.start() }
     }

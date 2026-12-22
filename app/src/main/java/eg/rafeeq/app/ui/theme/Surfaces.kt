@@ -6,11 +6,10 @@ import androidx.compose.ui.graphics.Color
 /**
  * The card fill for the theme in use (Instinct review item 15: «الخلفية بياض ناصع»).
  *
- * The generated palette carries `card = Color.White` for every light theme, and that one value is what made a light
- * screen read as blank paper: on the home screenshot of build 451, 66% of the pixels were #FFFFFF while the theme's
- * own paper showed only at the margins. A card is now the theme's paper, and it separates from the page by the hairline
- * border every card already draws, so the light app is paper-coloured rather than white. Dark keeps night2, which is
- * the palette's own card surface there.
+ * The page is the theme's paper (classic Porcelain #F4F7F6) and the card is white in light (Muse, 21 Dec), so a
+ * card parts from the page by fill first and by the hairline border every card already draws second. Dark keeps
+ * night2, which is the palette's own card surface there. [eg.rafeeq.app.ui.theme.cardSurface] is this same rule
+ * as a palette role; the two must never disagree again.
  *
  * The rule lives here rather than in the generated palette because Palettes.kt is written by the theme generator and
  * must not be edited by hand.

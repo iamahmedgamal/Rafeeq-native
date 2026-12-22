@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Alexandria on the widget (Android 8+, where font resources exist). The bold style
+     names the drawn 700 face and turns textStyle back to normal: bold on top of a
+     drawn bold face is the synthetic smear Theme.kt refuses in Compose, and it clips
+     Arabic the same way in a widget. Regular text takes the 400 face. -->
+<resources>
+    <style name="RafeeqWidgetText">
+        <item name="android:fontFamily">@font/alexandria_ar_400</item>
+    </style>
+    <style name="RafeeqWidgetTextBold">
+        <item name="android:fontFamily">@font/alexandria_ar_700</item>
+        <item name="android:textStyle">normal</item>
+    </style>
+</resources>

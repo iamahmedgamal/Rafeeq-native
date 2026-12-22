@@ -59,7 +59,7 @@ class MediaListenPlayer(context: Context? = null) : ListenPlayer {
         // wired. 20s covers a slow mobile handshake without hanging the UI.
         val giveUp = Runnable {
             if (gen != generation) return@Runnable
-            stop()
+            terminalStop()
             onError(if (radio) ListenCopy.RADIO_TIMEOUT else ListenCopy.SURAH_CHECK_CONNECTION)
         }
         timeout = giveUp
@@ -78,7 +78,7 @@ class MediaListenPlayer(context: Context? = null) : ListenPlayer {
         val mp = try {
             MediaPlayer()
         } catch (_: Exception) {
-            stop()
+            terminalStop()
             onError(if (radio) ListenCopy.RADIO_UNAVAILABLE else ListenCopy.SURAH_PLAY_FAILED)
             return
         }
@@ -95,14 +95,14 @@ class MediaListenPlayer(context: Context? = null) : ListenPlayer {
                 if (gen != generation) return@setOnPreparedListener
                 cancelTimeout()
                 if (!requestFocus(gen)) {
-                    stop()
+                    terminalStop()
                     onError(WorshipChrome.tr("الصوت مش متاح دلوقتي. جرّب بعد ما تخلص المكالمة أو التشغيل التاني."))
                     return@setOnPreparedListener
                 }
                 try {
                     it.start()
                 } catch (_: IllegalStateException) {
-                    stop()
+                    terminalStop()
                     onError(if (radio) ListenCopy.RADIO_UNAVAILABLE else ListenCopy.SURAH_PLAY_FAILED)
                     return@setOnPreparedListener
                 }
@@ -114,13 +114,13 @@ class MediaListenPlayer(context: Context? = null) : ListenPlayer {
                 // A finished surah is not an error (empty message clears the
                 // screen's playing state). A live stream "completing" means
                 // the server dropped it — say so, and the screen reconnects
-                // on the next server instead of going silently quiet.
-                stop()
+                // reconnects on the next server instead of going silently quiet.
+                terminalStop()
                 onError(if (radio) ListenCopy.RADIO_STOPPED else "")
             }
             mp.setOnErrorListener { _, _, _ ->
                 if (gen == generation) {
-                    stop()
+                    terminalStop()
                     onError(if (radio) ListenCopy.RADIO_UNAVAILABLE else ListenCopy.SURAH_PLAY_FAILED)
                 }
                 true
@@ -128,7 +128,7 @@ class MediaListenPlayer(context: Context? = null) : ListenPlayer {
             mp.prepareAsync()
         } catch (e: Exception) {
             if (gen == generation) {
-                stop()
+                terminalStop()
                 onError(if (radio) ListenCopy.RADIO_UNAVAILABLE else ListenCopy.SURAH_NO_INTERNET)
             } else {
                 runCatching { mp.release() }
@@ -154,6 +154,19 @@ class MediaListenPlayer(context: Context? = null) : ListenPlayer {
             playing = true
             true
         }.getOrDefault(false)
+    }
+
+    /**
+     * A stop the playback reached on its own — ended, errored, timed out, lost focus. The
+     * notification row goes with the sound here, in the player, instead of depending on
+     * whichever screen lambda happens to still be alive to call the service stop. The plain
+     * [stop] stays for switching tracks and for the service's own stop, where the row is
+     * either reposted for the next track or removed by the service itself.
+     */
+    private fun terminalStop() {
+        stop()
+        ListenPlayback.clear()
+        ListenPlayback.appContext?.let { ListenPlaybackService.stop(it) }
     }
 
     override fun stop() {
@@ -220,7 +233,7 @@ class MediaListenPlayer(context: Context? = null) : ListenPlayer {
                     change == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT
                 ) {
                     val notify = currentOnError
-                    stop()
+                    terminalStop()
                     notify?.invoke("")
                 }
             }

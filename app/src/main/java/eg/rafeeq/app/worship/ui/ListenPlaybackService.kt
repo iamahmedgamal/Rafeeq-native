@@ -11,6 +11,7 @@ import android.content.pm.ServiceInfo
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.drawable.Icon
+import android.media.MediaMetadata
 import android.media.session.MediaSession
 import android.media.session.PlaybackState
 import android.os.Build
@@ -44,9 +45,52 @@ object ListenPlayback {
     @Volatile var isRadio: Boolean = false
         private set
 
+    /** Kept so a stop that starts outside a screen (a terminal player event, another player
+     *  taking over) can still reach the service and remove its row. */
+    @Volatile var appContext: Context? = null
+        private set
+
+    /**
+     * Every other sounding thing in the app (the Mushaf queue, the timed surah, the ayah
+     * engine, a sound preview) registers its stop here, keyed by itself so a dead screen's
+     * player is forgotten with it. One player only (Ahmed, 22 Dec): a second play stops the
+     * first, whichever pair it is — not only radio-versus-adhan.
+     */
+    private val externalStoppers =
+        java.util.Collections.synchronizedMap(java.util.WeakHashMap<Any, () -> Unit>())
+
+    fun registerExternalStopper(owner: Any, stop: () -> Unit) {
+        externalStoppers[owner] = stop
+    }
+
+    fun stopExternal(except: Any? = null) {
+        val stops = synchronized(externalStoppers) {
+            externalStoppers.entries.filter { it.key !== except }.map { it.value }
+        }
+        stops.forEach { runCatching(it) }
+    }
+
+    fun noteContext(context: Context) {
+        appContext = context.applicationContext
+    }
+
     @Synchronized
-    fun obtain(context: Context): MediaListenPlayer =
-        player ?: MediaListenPlayer(context.applicationContext).also { player = it }
+    fun obtain(context: Context): MediaListenPlayer {
+        appContext = context.applicationContext
+        return player ?: MediaListenPlayer(context.applicationContext).also { player = it }
+    }
+
+    /**
+     * The one stop every path goes through: the sound, the claimed state and the row all go
+     * together, so nothing is left saying «بيتشغّل دلوقتي» over silence. A player that is
+     * about to sound (Mushaf, ayah, preview) calls this first; so does the listen player
+     * itself when a stream ends, errors, times out or loses focus.
+     */
+    fun stopAll() {
+        player?.stop()
+        clear()
+        appContext?.let { ListenPlaybackService.stop(it) }
+    }
 
     fun mark(title: String, radio: Boolean) {
         this.title = title
@@ -88,6 +132,12 @@ class ListenPlaybackService : Service() {
         runCatching { session?.isActive = false; session?.release() }
         session = null
         runCatching { stopForeground(STOP_FOREGROUND_REMOVE) }
+        // stopForeground only removes a row this instance is foreground with. A paused row was
+        // reposted through NotificationManager, and a stop can also land on a fresh instance
+        // that never went foreground — cancel by id so the row goes either way.
+        runCatching {
+            (getSystemService(NOTIFICATION_SERVICE) as NotificationManager).cancel(FGS_ID)
+        }
         super.onDestroy()
     }
 
@@ -170,6 +220,9 @@ class ListenPlaybackService : Service() {
         ListenPlayback.clear()
         publish(PlaybackState.STATE_STOPPED)
         runCatching { stopForeground(STOP_FOREGROUND_REMOVE) }
+        runCatching {
+            (getSystemService(NOTIFICATION_SERVICE) as NotificationManager).cancel(FGS_ID)
+        }
         // The Quran widget shows the same player: a stop from the notification or the screen must reach it,
         // or the card keeps claiming audio that has ended.
         RadioWidgetProvider.refreshAll(this)
@@ -223,6 +276,20 @@ class ListenPlaybackService : Service() {
             .addAction(stop)
         artwork()?.let { builder.setLargeIcon(it) }
         session?.let { s ->
+            // The session carries what is playing, not only the state: without metadata the
+            // system's media controls (lock screen, Bluetooth) show a blank title.
+            runCatching {
+                s.setMetadata(
+                    MediaMetadata.Builder()
+                        .putString(MediaMetadata.METADATA_KEY_TITLE, title)
+                        .putString(
+                            MediaMetadata.METADATA_KEY_ARTIST,
+                            if (ListenPlayback.isRadio) WorshipChrome.tr("إذاعة القرآن الكريم")
+                            else WorshipChrome.tr("تلاوة")
+                        )
+                        .build()
+                )
+            }
             builder.setStyle(
                 Notification.MediaStyle()
                     .setMediaSession(s.sessionToken)
@@ -244,6 +311,9 @@ class ListenPlaybackService : Service() {
         fun start(context: Context, title: String) {
             // One player for all audio (Muse, 22 Dec): starting the player stops a running adhan and removes
             // its row, so two sounds never play over each other and no stale row is left behind.
+            // The Mushaf/ayah/preview players register their stops the same way, so they go too.
+            ListenPlayback.noteContext(context)
+            ListenPlayback.stopExternal()
             runCatching {
                 context.startService(
                     Intent(context, eg.rafeeq.app.notif.RafeeqAdhanService::class.java)

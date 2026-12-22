@@ -17,6 +17,11 @@ import android.os.Looper
  * seconds, like the React AdhanPicker, with a stop control on the row.
  */
 class SoundPreviews(private val ctx: Context) {
+    init {
+        // One player only: the listen/adhan start stops a preview through the registry.
+        eg.rafeeq.app.worship.ui.ListenPlayback.registerExternalStopper(this) { stop() }
+    }
+
     private val handler = Handler(Looper.getMainLooper())
     private var tone: Ringtone? = null
     private var media: android.media.MediaPlayer? = null
@@ -32,6 +37,9 @@ class SoundPreviews(private val ctx: Context) {
 
     /** Plays the named prayer's own voice announcement (the notification sound itself). */
     fun prayer(prayer: String, onEnd: () -> Unit): Boolean = try {
+        // A preview is a second play: it stops the radio/surah and removes its row first.
+        eg.rafeeq.app.worship.ui.ListenPlayback.stopAll()
+        eg.rafeeq.app.worship.ui.ListenPlayback.stopExternal(except = this)
         stop()
         val resId = ctx.resources.getIdentifier(NotifChannels.rawNameForPrayer(prayer), "raw", ctx.packageName)
         if (resId == 0) false else {
@@ -55,6 +63,8 @@ class SoundPreviews(private val ctx: Context) {
      */
     fun recorded(rawName: String, onEnd: () -> Unit): Boolean {
         return try {
+            eg.rafeeq.app.worship.ui.ListenPlayback.stopAll()
+            eg.rafeeq.app.worship.ui.ListenPlayback.stopExternal(except = this)
             stop()
             val resId = ctx.resources.getIdentifier(rawName, "raw", ctx.packageName)
             val player = when {

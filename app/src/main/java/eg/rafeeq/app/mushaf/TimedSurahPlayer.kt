@@ -50,6 +50,11 @@ class TimedSurahPlayer(
     private val handler = Handler(Looper.getMainLooper())
     private val listeners = mutableSetOf<Listener>()
 
+    init {
+        // One player only: the listen/adhan start stops this player through the registry.
+        eg.rafeeq.app.worship.ui.ListenPlayback.registerExternalStopper(this) { stop() }
+    }
+
     var state: State = State.IDLE
         private set
 
@@ -138,6 +143,9 @@ class TimedSurahPlayer(
     /** Starts (or restarts) the loaded surah. The only entry point that makes sound. */
     fun play(): Boolean {
         val mp = player ?: return false
+        // A second play stops the first and removes its row (radio/surah).
+        eg.rafeeq.app.worship.ui.ListenPlayback.stopAll()
+        eg.rafeeq.app.worship.ui.ListenPlayback.stopExternal(except = this)
         return try {
             mp.start()
             playing = true

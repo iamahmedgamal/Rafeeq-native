@@ -34,16 +34,17 @@
              view stays in the layout, gone, so the provider's shared fill
              code needs no size branch for its text. -->
         <TextView
+            style="@style/RafeeqWidgetTextBold"
             android:id="@+id/widget_clock"
             android:textDirection="ltr"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:textColor="#FFFFFF"
             android:textSize="15sp"
-            android:textStyle="bold"
             android:visibility="gone" />
 
         <TextView
+            style="@style/RafeeqWidgetTextBold"
             android:id="@+id/widget_place"
             android:layout_width="0dp"
             android:layout_height="wrap_content"
@@ -51,10 +52,10 @@
             android:ellipsize="end"
             android:maxLines="1"
             android:textColor="#E7F1EC"
-            android:textSize="12sp"
-            android:textStyle="bold" />
+            android:textSize="12sp" />
 
         <TextView
+            style="@style/RafeeqWidgetText"
             android:id="@+id/widget_hijri"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -80,14 +81,15 @@
         android:orientation="horizontal">
 
         <TextView
+            style="@style/RafeeqWidgetTextBold"
             android:id="@+id/widget_next_label"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:textColor="#FFFFFF"
-            android:textSize="20sp"
-            android:textStyle="bold" />
+            android:textSize="20sp" />
 
         <TextView
+            style="@style/RafeeqWidgetTextBold"
             android:id="@+id/widget_next_time"
             android:textDirection="ltr"
             android:layout_width="wrap_content"
@@ -99,8 +101,7 @@
             android:paddingTop="1dp"
             android:paddingBottom="1dp"
             android:textColor="#123F46"
-            android:textSize="28sp"
-            android:textStyle="bold" />
+            android:textSize="28sp" />
     </LinearLayout>
 
     <LinearLayout
@@ -111,21 +112,21 @@
         android:orientation="horizontal">
 
         <TextView
+            style="@style/RafeeqWidgetTextBold"
             android:id="@+id/widget_countdown"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:textColor="#BDE5D9"
             android:textSize="13sp"
-            android:textStyle="bold"
             android:maxLines="1" />
 
         <Chronometer
+            style="@style/RafeeqWidgetTextBold"
             android:id="@+id/widget_countdown_tick"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:textColor="#BDE5D9"
             android:textSize="13sp"
-            android:textStyle="bold"
             android:visibility="gone" />
     </LinearLayout>
 
@@ -149,15 +150,16 @@
             android:orientation="vertical">
 
             <TextView
+                style="@style/RafeeqWidgetTextBold"
                 android:id="@+id/widget_strip_label_0"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:maxLines="1"
                 android:textColor="#E5EFE9"
-                android:textSize="11sp"
-                android:textStyle="bold" />
+                android:textSize="11sp" />
 
             <TextView
+                style="@style/RafeeqWidgetText"
                 android:id="@+id/widget_strip_time_0"
                 android:textDirection="ltr"
                 android:layout_width="wrap_content"
@@ -176,15 +178,16 @@
             android:orientation="vertical">
 
             <TextView
+                style="@style/RafeeqWidgetTextBold"
                 android:id="@+id/widget_strip_label_1"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:maxLines="1"
                 android:textColor="#E5EFE9"
-                android:textSize="11sp"
-                android:textStyle="bold" />
+                android:textSize="11sp" />
 
             <TextView
+                style="@style/RafeeqWidgetText"
                 android:id="@+id/widget_strip_time_1"
                 android:textDirection="ltr"
                 android:layout_width="wrap_content"
@@ -203,15 +206,16 @@
             android:orientation="vertical">
 
             <TextView
+                style="@style/RafeeqWidgetTextBold"
                 android:id="@+id/widget_strip_label_2"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:maxLines="1"
                 android:textColor="#E5EFE9"
-                android:textSize="11sp"
-                android:textStyle="bold" />
+                android:textSize="11sp" />
 
             <TextView
+                style="@style/RafeeqWidgetText"
                 android:id="@+id/widget_strip_time_2"
                 android:textDirection="ltr"
                 android:layout_width="wrap_content"
@@ -230,15 +234,16 @@
             android:orientation="vertical">
 
             <TextView
+                style="@style/RafeeqWidgetTextBold"
                 android:id="@+id/widget_strip_label_3"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:maxLines="1"
                 android:textColor="#E5EFE9"
-                android:textSize="11sp"
-                android:textStyle="bold" />
+                android:textSize="11sp" />
 
             <TextView
+                style="@style/RafeeqWidgetText"
                 android:id="@+id/widget_strip_time_3"
                 android:textDirection="ltr"
                 android:layout_width="wrap_content"
@@ -257,15 +262,16 @@
             android:orientation="vertical">
 
             <TextView
+                style="@style/RafeeqWidgetTextBold"
                 android:id="@+id/widget_strip_label_4"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:maxLines="1"
                 android:textColor="#E5EFE9"
-                android:textSize="11sp"
-                android:textStyle="bold" />
+                android:textSize="11sp" />
 
             <TextView
+                style="@style/RafeeqWidgetText"
                 android:id="@+id/widget_strip_time_4"
                 android:textDirection="ltr"
                 android:layout_width="wrap_content"
@@ -284,15 +290,16 @@
             android:orientation="vertical">
 
             <TextView
+                style="@style/RafeeqWidgetTextBold"
                 android:id="@+id/widget_strip_label_5"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:maxLines="1"
                 android:textColor="#E5EFE9"
-                android:textSize="11sp"
-                android:textStyle="bold" />
+                android:textSize="11sp" />
 
             <TextView
+                style="@style/RafeeqWidgetText"
                 android:id="@+id/widget_strip_time_5"
                 android:textDirection="ltr"
                 android:layout_width="wrap_content"
@@ -319,6 +326,7 @@
         android:progressDrawable="@drawable/rafeeq_widget_progress" />
 
     <TextView
+        style="@style/RafeeqWidgetText"
         android:id="@+id/widget_gregorian"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
@@ -328,6 +336,7 @@
         android:textSize="10sp" />
 
     <TextView
+        style="@style/RafeeqWidgetText"
         android:id="@+id/widget_note"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"

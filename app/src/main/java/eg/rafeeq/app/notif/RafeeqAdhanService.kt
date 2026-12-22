@@ -61,7 +61,8 @@ class RafeeqAdhanService : Service() {
         // One player for all audio (Muse, 22 Dec): the adhan interrupts listening, stops it and removes its
         // row. It is not resumed afterwards - whether the recitation comes back on its own is Ahmed's call
         // and is still open, so nothing resumes it here.
-        runCatching { eg.rafeeq.app.worship.ui.ListenPlaybackService.stop(this) }
+        runCatching { eg.rafeeq.app.worship.ui.ListenPlayback.stopAll() }
+        runCatching { eg.rafeeq.app.worship.ui.ListenPlayback.stopExternal() }
         releasePlayer()
         startIntent = intent
         val rawName = intent.getStringExtra(EXTRA_RAW)?.takeIf { it.isNotEmpty() }
@@ -175,6 +176,11 @@ class RafeeqAdhanService : Service() {
     private fun finish() {
         releasePlayer()
         try { stopForeground(STOP_FOREGROUND_REMOVE) } catch (e: Exception) { }
+        // A stop can land on an instance that never went foreground (the row was reposted for
+        // the dua, or this start only carried ACTION_STOP): cancel by id so no «بيتشغّل» row stays.
+        runCatching {
+            (getSystemService(NOTIFICATION_SERVICE) as android.app.NotificationManager).cancel(FGS_ID)
+        }
         stopSelf()
     }
 
@@ -188,6 +194,10 @@ class RafeeqAdhanService : Service() {
 
     override fun onDestroy() {
         releasePlayer()
+        try { stopForeground(STOP_FOREGROUND_REMOVE) } catch (e: Exception) { }
+        runCatching {
+            (getSystemService(NOTIFICATION_SERVICE) as android.app.NotificationManager).cancel(FGS_ID)
+        }
         super.onDestroy()
     }
 

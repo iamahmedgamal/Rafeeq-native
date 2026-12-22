@@ -456,16 +456,16 @@ class PrayerWidgetProvider : AppWidgetProvider() {
             // Lane C (22 Dec): the 4x2 carried seven competing facts - clock,
             // place, Hijri, next prayer, countdown, six-time strip, progress
             // and a Gregorian date. The clock duplicates the status bar and
-            // the Gregorian line duplicates the Hijri one, so on DEFAULT
-            // both step aside and the hero + strip own the card. The 2x2
-            // drops the clock too: one prayer, centred, nothing at the ends
-            // competing with it. ROW/TALL keep theirs (room to spare).
-            if (size == WidgetSize.DEFAULT || size == WidgetSize.SMALL) {
-                views.setViewVisibility(R.id.widget_clock, View.GONE)
-            }
-            if (size == WidgetSize.DEFAULT) {
-                views.setViewVisibility(R.id.widget_gregorian, View.GONE)
-            }
+            // the Gregorian line duplicates the Hijri one, so both stepped
+            // aside there and on the 2x2. The same duplication was still live
+            // on the other two shapes - the 4x1, the smallest card, carried
+            // clock + Gregorian + Hijri + place + countdown around one prayer,
+            // and the 4x3 repeated both beside its six rows - so the rule is
+            // now every size: no wall clock, no second date. Each shape keeps
+            // what its area earns (hero alone on 2x2/4x1, hero + strip on
+            // 4x2, hero + six rows on 4x3) and nothing twice.
+            views.setViewVisibility(R.id.widget_clock, View.GONE)
+            views.setViewVisibility(R.id.widget_gregorian, View.GONE)
             // The widget carries Rafeeq's own identity, not a photograph (Muse, 19 Dec): a widget sits on someone's
             // home screen next to their own wallpaper, and a picture inside it competed with it. The home card keeps
             // the dashboard-chosen background; only the widget draws the brand gradient.
@@ -503,19 +503,10 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                     views.setTextViewText(R.id.widget_next_label, nextLabel)
                     views.setViewVisibility(R.id.widget_next_time, View.VISIBLE)
                     views.setTextViewText(R.id.widget_next_time, rowTimeText(state.nextTime, NEXT_TIME_MERIDIEM_COLOR))
-                    if (size != WidgetSize.SMALL) {
-                        views.setTextViewText(R.id.widget_gregorian, state.gregorian)
-                        // On the 4x3 the countdown, the Ramadan/Hijri line and
-                        // the Gregorian date share one row; in Ramadan season
-                        // the three together overflowed it and «16 د» ran
-                        // straight into «فاضل» with no gap (Ahmed, 2026-12-18).
-                        // The Ramadan line carries the Hijri date already, so
-                        // the Gregorian date steps aside for the season.
-                        views.setViewVisibility(
-                            R.id.widget_gregorian,
-                            if (size == WidgetSize.DEFAULT || (size == WidgetSize.TALL && ramadanLabel() != null)) View.GONE else View.VISIBLE
-                        )
-                    }
+                    // No Gregorian line on any size (see the clock note above):
+                    // the Hijri/Ramadan line is the widget's one date, so the
+                    // 4x3 row that used to overflow in Ramadan season now holds
+                    // countdown + that line only.
                     if (size == WidgetSize.TALL) {
                         renderRows(views, state, TALL_ROW_IDS, TALL_ROW_LABEL_IDS, TALL_ROW_TIME_IDS)
                     } else {
