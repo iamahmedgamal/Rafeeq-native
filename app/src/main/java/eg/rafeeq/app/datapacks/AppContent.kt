@@ -278,7 +278,7 @@ class AppContent private constructor(private val rows: List<ContentOverride>, va
                 date = (item["sourceDate"] as? String).orEmpty()
                 if (date.isNotEmpty()) {
                     val parsedDate = runCatching { LocalDate.parse(date) }.getOrNull() ?: return null
-                    if (parsedDate.toString() != date || parsedDate > today) return null
+                    if (parsedDate.toString() != date || parsedDate > today.plusDays(1)) return null
                 }
             } else {
                 val rawUrl = item["sourceUrl"] as? String ?: return null
@@ -287,7 +287,7 @@ class AppContent private constructor(private val rows: List<ContentOverride>, va
                 host = uri.host.lowercase()
                 date = item["sourceDate"] as? String ?: return null
                 val parsedDate = runCatching { LocalDate.parse(date) }.getOrNull() ?: return null
-                if (parsedDate.toString() != date || parsedDate > today) return null
+                if (parsedDate.toString() != date || parsedDate > today.plusDays(1)) return null
             }
 
             val patch = obj(item["patch"]) ?: return null
