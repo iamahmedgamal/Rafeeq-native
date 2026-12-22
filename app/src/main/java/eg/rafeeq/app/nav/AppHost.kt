@@ -152,7 +152,16 @@ fun AppHost(
     val shellGround = eg.rafeeq.app.mushaf.MushafReaderVisibility.ground ?: MaterialTheme.colorScheme.background
     Column(
         Modifier.fillMaxSize()
-            .then(if (mushafReaderOpen) Modifier else Modifier.statusBarsPadding())
+            // The navigation-bar inset belongs to the shell's root, not to the tab bar (main, 22 Dec). Inside the
+            // Scaffold it was already consumed, so `windowInsetsPadding(navigationBars)` on the bar resolved to
+            // zero and the bar drew underneath the system buttons: at 1.3x the labels were shaved exactly where
+            // the system bar starts, and a taller canvas changed nothing because the clip was never about height.
+            // Taken here - outside the Scaffold, from a source nothing has consumed - the whole shell sits above
+            // the system bar, and the reader keeps the full screen it needs.
+            .then(
+                if (mushafReaderOpen) Modifier
+                else Modifier.statusBarsPadding().navigationBarsPadding()
+            )
             .background(shellGround)
     ) {
     eg.rafeeq.app.core.CrashBanner()

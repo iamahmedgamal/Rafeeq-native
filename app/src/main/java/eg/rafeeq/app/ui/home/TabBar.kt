@@ -107,7 +107,6 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
                 // background has to run to the screen edge and the labels have to sit above the navigation bar.
                 // On the Row it padded the labels but left the surface short, which is the strip the screenshot
                 // showed under them.
-                .windowInsetsPadding(WindowInsets.navigationBars)
                 .onGloballyPositioned { coords ->
                     eg.rafeeq.app.ui.EdgeClearance.TabBarMetrics.heightPx = coords.size.height
                 }

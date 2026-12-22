@@ -43,7 +43,10 @@ jobs:
           fi
           git config user.name "rafeeq-prices-bot"
           git config user.email "prices@rafeeq.eg"
-          git add app/src/main/assets/data/transportPrices.index.json
+          # The index is not the only file the script writes: it also downloads the day's chunks into
+          # app/src/main/assets/data/transportPrices/{train,bus}/ (78 tracked files). Committing only the index left
+          # a new day's chunks on the runner's disk and the repository one day short (main's reviewer, 22 Dec).
+          git add app/src/main/assets/data/transportPrices/ app/src/main/assets/data/transportPrices.index.json
           git commit -m "prices: nightly sync of the transport index (web transport-open-day, 00:01 Cairo)"
           git push origin HEAD:fix/claude-pass
       - name: the tree matches what was published, day for day
