@@ -71,7 +71,12 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
     // «الشريط تحت الكارت مش جواه»). The card keeps the prayer and today's rows; the strip is a separate surface
     // with a clear gap above and below it, so it never reads as part of the prayer.
     Column(Modifier.fillMaxWidth()) {
-    Box(Modifier.fillMaxWidth().shadow(1.dp, shape).clip(shape).background(Color(0xFF07131B))) {
+    // Muse (brief 464) keeps her layout: the date sits UNDER the image. What broke in 465 was the strip's colour,
+    // not the placement - a white band (cardFill in light) beside a #F4F7F6 page read as the page. So the strip is
+    // now the card's own material: the same 0xFF07131B the card is drawn on, one clip and one shadow for both, and
+    // the card's own secondary-text treatment (white for the line, the same mint 85% the occasion already uses).
+    Column(Modifier.fillMaxWidth().shadow(1.dp, shape).clip(shape).background(Color(0xFF07131B))) {
+    Box(Modifier.fillMaxWidth()) {
       // The dashboard-chosen background, from the same stored choice the widget
       // draws (PrayerCardBackground.sync) — card and widget never disagree.
       val bgContext = androidx.compose.ui.platform.LocalContext.current
@@ -185,19 +190,6 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                 )
             } else Spacer(Modifier.height(6.dp))
             Spacer(Modifier.height(8.dp))
-            // The date and the occasion stay ON the card (Ahmed, 22 Dec, after the 465 build: pulling them out to
-            // a strip below the image put them on the page background). Quiet type over the same scrim as the rest
-            // of the card - not the old gold/white headline.
-            val today = java.time.LocalDate.now(PrayerCalendar.EGYPT).dayOfWeek
-            val occasion = HomePrayerText.liveLine(fastingTitle, today)
-            dateLine?.let { day ->
-                Text(day, fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.SemiBold,
-                    color = Color.White.copy(alpha = .92f), maxLines = 2, overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.fillMaxWidth())
-            }
-            if (occasion != null) Text(occasion, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Normal,
-                color = Color(0xFFBDE5D9).copy(alpha = .85f), maxLines = 1, overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.fillMaxWidth().padding(top = 2.dp))
             // Ramadan run-up (Ahmed, 2026-12-18): appears on its own within
             // 60 days of 1 Ramadan, hides in the month, returns yearly. The
             // card grows by this one line instead of squeezing the live line.
@@ -247,6 +239,24 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
             }
             Spacer(Modifier.height(20.dp))
         }
+      }
+      }
+      run {
+          val today = java.time.LocalDate.now(PrayerCalendar.EGYPT).dayOfWeek
+          val occasion = HomePrayerText.liveLine(fastingTitle, today)
+          if (dateLine != null || occasion != null) {
+              Column(
+                  Modifier.fillMaxWidth().background(Color(0xFF07131B)).padding(horizontal = 20.dp, vertical = 10.dp),
+                  verticalArrangement = Arrangement.spacedBy(2.dp),
+              ) {
+                  dateLine?.let { day -> Text(day, fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.SemiBold,
+                      color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth()) }
+                  occasion?.let { line -> Text(line, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                      fontWeight = FontWeight.Normal, color = Color(0xFFBDE5D9).copy(alpha = .85f), maxLines = 1,
+                      overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth()) }
+              }
+          }
+      }
       }
       if (rows.any) TodayRowsList(rows, onRow, onBand = true)
       }
