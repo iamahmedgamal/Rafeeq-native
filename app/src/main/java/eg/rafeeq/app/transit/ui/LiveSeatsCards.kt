@@ -332,10 +332,12 @@ internal fun tripDurationAr(departAt: String?, arriveAt: String?): String? {
     if (minutes <= 0) return null
     val hours = minutes / 60
     val rest = minutes % 60
+    // Looked up, not built (review, 22 Dec): the dictionary carries these three shapes, and the duration used to be
+    // assembled here in Arabic, so an English screen printed «2س 25د» beside English labels.
     return when {
-        hours > 0 && rest > 0 -> "${hours}س ${rest}د"
-        hours > 0 -> "${hours}س"
-        else -> "${rest}د"
+        hours > 0 && rest > 0 -> TransitServicesChrome.tr("{hours}س {rest}د", mapOf("hours" to hours, "rest" to rest))
+        hours > 0 -> TransitServicesChrome.tr("{hours}س", mapOf("hours" to hours))
+        else -> TransitServicesChrome.tr("{rest}د", mapOf("rest" to rest))
     }
 }
 
