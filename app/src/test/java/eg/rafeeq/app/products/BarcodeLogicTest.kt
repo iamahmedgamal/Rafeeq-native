@@ -93,4 +93,11 @@ class BarcodeLogicTest {
         assertEquals(1, merged.size)
         assertEquals("off:row-1", merged[0].id)
     }
+    @Test
+    fun qrPayloadContainingValidDigitsIsNotMistakenForAProduct() {
+        assertNull(BarcodeLogic.gtinOrNull("https://example.test/6221048702891"))
+        assertNull(BarcodeLogic.gtinOrNull("reference: 6221048702891"))
+        assertEquals("6221048702891", BarcodeLogic.gtinOrNull("٦٢٢١٠٤٨٧٠٢٨٩١"))
+        assertEquals("6221048702891", BarcodeLogic.gtinOrNull("6221 0487-0289 1"))
+    }
 }

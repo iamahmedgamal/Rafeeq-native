@@ -546,10 +546,12 @@ private fun WizardBlock(ui: SchoolsUi, onFlow: (String) -> Unit, onToggleDoc: (S
 private fun PortalsBlock(ink: Color) {
     val p = LocalRafeeq.current
     val uri = LocalUriHandler.current
+    val content = eg.rafeeq.app.datapacks.AppContentStore.current()
+    val portals = remember(content) { eg.rafeeq.app.datapacks.AppContentReaders.schoolPortals(SchoolsFlows.portals, content) }
     RfCard(Modifier.fillMaxWidth()) {
         // Polish (2026-12-10): the portal URLs were dead text — shown, never tappable. Each
         // row opens its portal now; the raw URL is gone, the name plus «افتح» is the row.
-        SchoolsFlows.portals.forEach { portal ->
+        portals.forEach { portal ->
             Row(
                 Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { uri.openUri(portal.url) }.padding(vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically
@@ -558,6 +560,7 @@ private fun PortalsBlock(ink: Color) {
                 Spacer(Modifier.width(8.dp))
                 Text(TransitServicesChrome.tr("افتح ↗"), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = p.brandText, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
+            portal.contentSource?.let { eg.rafeeq.app.datapacks.ContentAttribution(it) }
         }
     }
 }

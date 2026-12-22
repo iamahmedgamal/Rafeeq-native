@@ -55,11 +55,10 @@ object EdgeClearance {
     const val FAB_GAP_DP = 4f
 
     /**
-     * The band the shell reserves above the tab bar so no row can sit under the floating pill: the pill's
-     * bottom offset plus its touch target, minus the bar the offset is measured from (72 + 48 - 58 = 62dp).
-     * One number, one place — the shell and the tests read it here.
+     * The actual pill is placed above the measured tab bar with FAB_GAP_DP.
+     * Reserve only the touch target and that gap; the old fallback formula left an extra 10dp.
      */
-    const val FAB_BAND_DP = FAB_BOTTOM_OFFSET_DP + FAB_TOUCH_DP - TAB_BAR_HEIGHT_DP
+    const val FAB_BAND_DP = FAB_TOUCH_DP + FAB_GAP_DP
 
     /**
      * Whether a screen reserves [FAB_BAND_DP] at all (Ahmed, 22 Dec: a strip under the content).

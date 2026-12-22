@@ -408,6 +408,7 @@ class AppContent private constructor(private val rows: List<ContentOverride>, va
         }
         fun schoolDocumentId(label: String, serviceId: String?, index: Int): String =
             "doc-$index-${fnv(MiniJson.write(listOf(label, serviceId?.takeIf { it.isNotEmpty() })))}"
+        fun schoolPortalId(url: String): String = "sp-${fnv(url).padStart(8, '0')}"
         fun metroSubscriptionId(group: String, label: String): String = "ms-${fnv("$group|$label").padStart(8, '0')}"
     }
 }

@@ -17,6 +17,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.key
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -92,13 +94,16 @@ fun TransportPricesPanel(
         RfCard { ErrorStateCompact(TransitServicesChrome.tr(TransportPrices.INDEX_FAILED), onRetry = { reload++ }) }
         return
     }
+    var selectedBusDate by rememberSaveable(kind, initialBusDate) { mutableStateOf(initialBusDate) }
+    val dates = index.selectedDates(kind, selectedBusDate)
     Border {
         Column(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 10.dp)) {
             // The title is dated by this kind's own set: the kept scalar pair is the first BUS set, so the trains
             // panel must never be labelled with it. `panelDatesFor` is that set, and for trains it prefers today when
             // the index publishes today complete — otherwise the two panels in one app showed two travel days.
-            RfDisclosure(TransportPrices.title(kind, index.panelDatesFor(kind).travelDate), initiallyOpen = initiallyOpen) {
-                TransportPricesBody(kind, index, src, initialFrom, initialTo, initialBusDate, asyncRows = source == null)
+            RfDisclosure(TransportPrices.title(kind, dates?.travelDate ?: selectedBusDate.orEmpty()), initiallyOpen = initiallyOpen) {
+                TransportPricesBody(kind, index, src, initialFrom, initialTo, selectedBusDate, asyncRows = source == null,
+                    onSelectedBusDate = { selectedBusDate = it })
             }
         }
     }
@@ -113,11 +118,13 @@ fun TransportPricesBody(
     initialFrom: String = "",
     initialTo: String = "",
     initialBusDate: String? = null,
-    asyncRows: Boolean = false
+    asyncRows: Boolean = false,
+    onSelectedBusDate: ((String?) -> Unit)? = null,
 ) {
     val mode = TransportPrices.modeOf(kind)
     // The bus travel day. Null means no day picked, which is the first set — the index's own order, like React.
-    var busDate by remember(mode, initialBusDate) { mutableStateOf(initialBusDate) }
+    var localBusDate by rememberSaveable(mode, initialBusDate) { mutableStateOf(initialBusDate) }
+    val busDate = if (onSelectedBusDate != null) initialBusDate else localBusDate
     val origins = index.origins(mode, busDate)
     var from by remember(mode, initialFrom) { mutableStateOf(initialFrom) }
     var to by remember(mode, initialTo) { mutableStateOf(initialTo) }
@@ -131,18 +138,16 @@ fun TransportPricesBody(
     val syncLoaded = remember(mode, busDate, from, source, rowsReload) {
         if (asyncRows || entry == null) null else runCatching { source.rows(mode, entry.file) }
     }
-    val asyncLoadedState by produceState<Pair<String, Result<List<JMap>>>?>(
-        initialValue = null, mode, busDate, from, source, rowsReload,
-    ) {
-        if (asyncRows && entry != null) {
-            value = entry.file to kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                runCatching { source.rows(mode, entry.file) }
+    val asyncLoadedState by key(mode, busDate, from, source, rowsReload, entry?.file) {
+        produceState<Result<List<JMap>>?>(initialValue = null) {
+            if (asyncRows && entry != null) {
+                value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                    runCatching { source.rows(mode, entry.file) }
+                }
             }
         }
     }
-    val loaded = if (asyncRows) {
-        asyncLoadedState?.takeIf { it.first == entry?.file }?.second
-    } else syncLoaded
+    val loaded = if (asyncRows) asyncLoadedState else syncLoaded
     TransportPricesView(
         kind, index, from, to,
         rows = loaded?.getOrNull(),
@@ -154,7 +159,7 @@ fun TransportPricesBody(
         onMore = { limit += TransportPrices.PAGE },
         busDate = busDate,
         // A new day has other origins, so the picked origin/destination cannot carry over.
-        onBusDate = { busDate = it; from = ""; to = ""; limit = TransportPrices.PAGE }
+        onBusDate = { if (onSelectedBusDate != null) onSelectedBusDate(it) else localBusDate = it; from = ""; to = ""; limit = TransportPrices.PAGE }
     )
 }
 
@@ -184,19 +189,24 @@ fun TransportPricesView(
         // Item 13 (2026-12-09): no source links on this panel — sources live only in «مصادر المعلومات».
         // The sample note (freshness warning) stays.
         // Dated by this kind's own set, so a set read across two days prints its range, never one day.
-        Amber(TransportPrices.sampleNote(kind, index.panelDatesFor(kind)))
+        val dates = index.selectedDates(kind, busDate)
+        if (dates != null) Amber(TransportPrices.sampleNote(kind, dates))
         // The bus day picker. Null (nothing picked) is the first set; trains carry one set, so they get no picker.
         val busDates = index.busDates()
-        if (mode == "bus" && busDates.size > 1) {
+        if (mode == "bus" && (busDates.size > 1 || (dates == null && busDates.isNotEmpty()))) {
             SelectField(
-                busDates, busDate.orEmpty(), { onBusDate(it) },
+                busDates, dates?.travelDate ?: busDate.orEmpty(), { onBusDate(it) },
                 { if (it.isEmpty()) TransitServicesChrome.tr("يوم السفر") else DateFormat.dmy(it) }, Modifier.fillMaxWidth()
             )
         }
         // The publisher's own `running` state, said in the app the way the site says it (main, 20 Dec): today's day
         // when it is not marked complete. Today's trips that already ran are off sale, so the numbers are lower than
         // the day will end up - without this line the drop reads as missing data.
-        val shownDay = busDate?.takeIf { it.isNotEmpty() } ?: index.datesFor("bus").travelDate
+        if (dates == null) {
+            eg.rafeeq.app.ui.kit.EmptyState(TransitServicesChrome.tr("مفيش أسعار محفوظة لليوم ده."), TransitServicesChrome.tr("اختار اليوم"))
+            return@Column
+        }
+        val shownDay = dates.travelDate
         if (mode == "bus" && index.busDayRunning(shownDay)) {
             Muted(TransitServicesChrome.tr("رحلات النهاردة اللي قامت خلاص مش معروضة للبيع، فالأرقام بتقل مع ساعات اليوم."))
         }
@@ -214,6 +224,7 @@ fun TransportPricesView(
             )
         }
         if (entry != null && rowsFailed) ErrorStateCompact(TransitServicesChrome.tr(TransportPrices.ROWS_FAILED), onRetry)
+        else if (entry != null && rows == null) LoadingState(TransitServicesChrome.tr("جاري تحميل أسعار الخط…"), skeletons = false)
         if (from.isNotEmpty() && to.isNotEmpty() && rows != null && shown.isEmpty()) Muted(TransitServicesChrome.tr(TransportPrices.EMPTY))
         shown.take(limit).forEach { r -> TransportPriceRow(mode, r) }
         if (shown.size > limit) SmallButton(TransitServicesChrome.tr("اعرض أكتر ({n})", mapOf("n" to (shown.size - limit))), onMore)
