@@ -40,6 +40,7 @@ class AdhanAlarmReceiver : BroadcastReceiver() {
             .putExtra(RafeeqAdhanService.EXTRA_RAW, rawName)
             .putExtra(RafeeqAdhanService.EXTRA_AFTER, intent.getStringExtra(EXTRA_AFTER) ?: "")
             .putExtra(RafeeqAdhanService.EXTRA_TITLE, intent.getStringExtra(EXTRA_TITLE) ?: "")
+            .putExtra(RafeeqAdhanService.EXTRA_BODY, intent.getStringExtra(EXTRA_BODY) ?: "")
             .putExtra(RafeeqAdhanService.EXTRA_SOUND_LABEL, intent.getStringExtra(EXTRA_SOUND_LABEL) ?: "")
             .putExtra(RafeeqAdhanService.EXTRA_PRAYER, intent.getStringExtra(EXTRA_PRAYER) ?: "")
         try {
@@ -66,6 +67,7 @@ class AdhanAlarmReceiver : BroadcastReceiver() {
         const val EXTRA_AFTER = "after_dua_raw_name"
         const val EXTRA_CHANNEL = "channel"
         const val EXTRA_TITLE = "title"
+        const val EXTRA_BODY = "body"
         const val EXTRA_SOUND_LABEL = "sound_label"
     }
 }

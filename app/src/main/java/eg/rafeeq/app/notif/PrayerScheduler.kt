@@ -103,10 +103,27 @@ object PrayerScheduler {
             at != null && at.toEpochMilli() > nowMillis
         }
 
-    private fun pending(ctx: Context, id: Int, title: String, channel: String, cancel: Boolean = false): PendingIntent {
-        val i = Intent(ctx, NotifReceiver::class.java).putExtra("id", id).putExtra("title", title).putExtra("channel", channel)
+    private fun pending(
+        ctx: Context, id: Int, title: String, channel: String, cancel: Boolean = false, body: String = "",
+    ): PendingIntent {
+        val i = Intent(ctx, NotifReceiver::class.java).putExtra("id", id).putExtra("title", title)
+            .putExtra("channel", channel).putExtra("body", body)
         val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         return PendingIntent.getBroadcast(ctx, id, i, flags)
+    }
+
+    /**
+     * The one line under a prayer alert. Friday's dhuhr gets the Friday line; every other prayer gets the sentence
+     * the app has always carried («حافظ على صلاتك في وقتها — رفيق معاك في كل خطوة.»). Both are dictionary keys, so
+     * they translate with the rest of the notification.
+     */
+    internal fun adviceLine(prayer: String, atMillis: Long): String {
+        val friday = runCatching {
+            java.time.Instant.ofEpochMilli(atMillis)
+                .atZone(java.time.ZoneId.of("Africa/Cairo")).dayOfWeek == java.time.DayOfWeek.FRIDAY
+        }.getOrDefault(false)
+        return if (friday && prayer == "dhuhr") WorshipChrome.tr("جمعة مباركة · لا تنسَ سورة الكهف")
+        else WorshipChrome.tr("حافظ على صلاتك في وقتها — رفيق معاك في كل خطوة.")
     }
 
     /** Schedules the plan, replacing whatever was there. Exact when the system allows it, otherwise inexact. */
@@ -119,15 +136,20 @@ object PrayerScheduler {
         for (p in planned) {
             val label = PRAYERS.first { it.first == p.prayer }.second
             val channel = NotifChannels.adhanChannelId(p.prayer, p.silent, prefs.vibration)
-            val title = WorshipChrome.tr("حان الآن وقت صلاة {p}", mapOf("p" to WorshipChrome.tr(label)))
+            // Ahmed, 22 Dec: the alert carried only the prayer's name and nothing under it. The title is the full
+            // sentence again («حان الآن موعد صلاة الظهر»), and one line of advice sits under it. Both are strings the
+            // app already had — the advice line is the one the old build used, and on Friday's dhuhr it is the
+            // Friday line — so nothing here is invented.
+            val title = WorshipChrome.tr("حان الآن موعد صلاة {p}", mapOf("p" to WorshipChrome.tr(label)))
+            val body = adviceLine(p.prayer, p.atMillis)
             if (p.adhanRawName != null) {
                 // One alarm per prayer, not two: the recorded adhan replaces the plain notification alarm for
                 // this prayer. The receiver posts that same notification itself when the recording cannot play
                 // (late, missing, or the service refused), so the user never loses the alert.
                 adhanAlarms++
-                if (AdhanScheduler.scheduleOne(ctx, p, channel, title)) exact++ else inexact++
+                if (AdhanScheduler.scheduleOne(ctx, p, channel, title, body)) exact++ else inexact++
             } else {
-                val pi = pending(ctx, p.id, title, channel)
+                val pi = pending(ctx, p.id, title, channel, body = body)
                 // One shared decision, so a phone without the exact-alarm grant still gets the alarm, just not exact.
                 if (eg.rafeeq.app.core.AlarmPlan.set(ctx, p.atMillis, pi)) exact++ else inexact++
             }

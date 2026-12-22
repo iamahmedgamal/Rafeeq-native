@@ -32,8 +32,9 @@ class NotifReceiver : BroadcastReceiver() {
     }
 
     companion object {
-        // No body on purpose (Muse, 19 Dec): the prayer alert fires five times a day and the slogan added no
-        // information. The title carries the prayer name; the body stays empty.
+        // Empty by default, but a prayer alert no longer uses the default: Ahmed (22 Dec) asked for the full
+        // sentence on top and one line of advice under it, so PrayerScheduler now sends both. Muse's 19 Dec "no
+        // body" note is superseded by that — the line is one sentence, not a slogan repeated in the title.
         const val DEFAULT_BODY = ""
 
         /**

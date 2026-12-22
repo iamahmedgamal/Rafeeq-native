@@ -602,7 +602,10 @@ object WorshipChrome {
         "يستخدم نغمة النظام الافتراضية" to "Uses the system's default tone",
         "النغمة الافتراضية للموبايل" to "The phone's default tone",
         "حان الآن وقت صلاة {p}" to "It is time for {p} prayer",
+        // 22 Dec 2026: Ahmed asked for the full sentence back on the prayer alert.
+        "حان الآن موعد صلاة {p}" to "It is now time for {p} prayer",
         "حان الآن وقت الصلاة" to "It is time for prayer",
+        "حان الآن موعد الصلاة" to "It is now time for prayer",
         "تنبيه صامت شغّال بنجاح!" to "Silent alert is working!",
         "حان الآن وقت أذان الفجر — التنبيهات شغّالة بنجاح!" to "It is time for the Fajr adhan — notifications are working!",
         "الإذن مقفول — فعّل الإشعارات من إعدادات الموبايل." to "Permission is off — turn on notifications in your phone settings.",
