@@ -227,9 +227,11 @@ object SuperJetOwnNormalizers {
                     else -> false
                 },
             )
-            if (trips.size >= BUS_MAX_TRIPS) break
+            // The cap is a memory guard, not a filter (review, 22 Dec): breaking at BUS_MAX_TRIPS before the sort
+            // kept whichever rows the API happened to send first, so an unordered answer dropped the EARLIEST
+            // departures. Parse everything, sort, then take the cap.
         }
-        return trips.sortedBy { it.departAt }
+        return trips.sortedBy { it.departAt }.take(BUS_MAX_TRIPS)
     }
 
     /**
