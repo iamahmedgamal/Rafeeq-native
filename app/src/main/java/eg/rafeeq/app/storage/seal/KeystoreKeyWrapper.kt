@@ -135,10 +135,29 @@ object LocalSealProvider {
         val prefs = context.getSharedPreferences(KEY_PREFS, Context.MODE_PRIVATE)
         val stored = prefs.getString(DEK_KEY, null)
         if (!stored.isNullOrBlank()) {
-            val raw = wrapper.unwrap(LocalSeal.unb64(stored))
-            if (raw.size != LocalSeal.KEY_BYTES) throw IllegalStateException("data key is ${raw.size} bytes")
+            // The wrapped key is here but the Keystore will not open it: a restore to a new device, a reset Keystore,
+            // or an OEM provider that refuses. That is a LOCKED-OUT device, not one that cannot seal - it must never
+            // mint a fresh key over live sealed data, and it must never be reported as "store plain".
+            var raw: ByteArray? = null
+            var last: Exception? = null
+            for (attempt in 1..2) {
+                try {
+                    raw = wrapper.unwrap(LocalSeal.unb64(stored))
+                    last = null
+                    break
+                } catch (e: Exception) {
+                    last = e
+                }
+            }
+            val key = raw
+            if (key == null) {
+                status = STATUS_LOCKED_OUT
+                detail = "dek: " + (last?.javaClass?.simpleName ?: "unknown")
+                return null
+            }
+            if (key.size != LocalSeal.KEY_BYTES) throw IllegalStateException("data key is ${key.size} bytes")
             status = STATUS_READY
-            return LocalSeal(LocalSeal.keyOf(raw))
+            return LocalSeal(LocalSeal.keyOf(key))
         }
         // No wrapped key. Before treating this as a first run, check whether the device already holds sealed
         // data: if it does, the key is gone (a lost Keystore, preferences restored without it) and making a
@@ -152,7 +171,10 @@ object LocalSealProvider {
         // First run of a build with the seal: make the data key and store it wrapped. Plain values already
         // on disk stay readable (LocalSeal.openText hands them back untouched) until SealMigration re-seals them.
         val fresh = LocalSeal.randomKey()
-        prefs.edit().putString(DEK_KEY, LocalSeal.b64(wrapper.wrap(fresh.encoded))).commit()
+        // A key that did not reach the disk is a key that exists only in this process: everything it seals becomes
+        // unreadable on the next launch, and the launch after that sees sealed data with no wrapped key (locked out).
+        val saved = prefs.edit().putString(DEK_KEY, LocalSeal.b64(wrapper.wrap(fresh.encoded))).commit()
+        if (!saved) throw IllegalStateException("data key not persisted")
         status = STATUS_NEW
         return LocalSeal(fresh)
     }

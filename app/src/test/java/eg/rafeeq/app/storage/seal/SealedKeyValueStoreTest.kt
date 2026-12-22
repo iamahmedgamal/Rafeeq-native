@@ -162,7 +162,11 @@ class SealedKeyValueStoreTest {
         assertTrue(SealPresence.anySealedBytes(seal.sealBytes("[]".toByteArray())))
         assertFalse(SealPresence.anySealedBytes("[]".toByteArray()))
         assertFalse(SealPresence.anySealedBytes(null))
-        assertFalse("a short header is not the magic", SealPresence.anySealedBytes(LocalSeal.MAGIC))
+        // CHANGED 22 Dec: this line used to assert that a header-only file is NOT the seal. That is the defect the
+        // review named (item 6): a write cut off by a kill or a full disk leaves the magic and nothing else, and a
+        // device that reads it as "no sealed data" mints a fresh key over the only copy of the person's data.
+        // The magic alone is sealed data that stopped mid-write.
+        assertTrue("a header-only file is sealed data that stopped mid-write", SealPresence.anySealedBytes(LocalSeal.MAGIC))
     }
 
     @Test fun sealHealthOnlyAsksForAttentionWhenSomethingIsUnreadable() {

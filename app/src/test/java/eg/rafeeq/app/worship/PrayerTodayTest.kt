@@ -37,9 +37,23 @@ class PrayerTodayTest {
     }
 
     @Test
-    fun `a device fix keeps Egypt's date`() {
-        val place = PrayerPicker.resolve("", "", "", GeoFix(51.5074, -0.1278))
-        assertEquals(LocalDate.of(2027, 1, 1), PrayerToday.today(boundary, place, "Europe/London", ZoneId.of("Europe/London")))
+    fun `a device fix takes the date of where the phone is, not Cairo's`() {
+        // 18:30 on 31 December in New York, which is already 01:30 on 1 January in Cairo. A device fix is the person
+        // standing in New York, so the screen asks for and shows the 31st.
+        val place = PrayerPicker.resolve("", "", "", GeoFix(40.7128, -74.0060))
+        assertEquals(LocalDate.of(2026, 12, 31), PrayerToday.today(boundary, place, "America/New_York", ZoneId.of("America/New_York")))
+    }
+
+    @Test
+    fun `a device fix with no stored zone yet falls back to the phone's zone`() {
+        val place = PrayerPicker.resolve("", "", "", GeoFix(40.7128, -74.0060))
+        assertEquals(LocalDate.of(2026, 12, 31), PrayerToday.today(boundary, place, null, ZoneId.of("America/New_York")))
+    }
+
+    @Test
+    fun `a device fix in Egypt keeps Egypt's date`() {
+        val place = PrayerPicker.resolve("", "", "", GeoFix(30.0444, 31.2357))
+        assertEquals(LocalDate.of(2027, 1, 1), PrayerToday.today(boundary, place, "Africa/Cairo", ZoneId.of("Africa/Cairo")))
     }
 
     @Test

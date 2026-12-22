@@ -103,6 +103,9 @@ object VaultSync {
         val restored = rows.mapNotNull { Json.asObject(it) }
         if (restored.size != rows.size) return false
         val meta = root["meta"]?.let { VaultMeta.from(it) }
+        // A journal that HAS a meta the reader cannot parse is not a journal without one: answering null for it
+        // deleted the lock (salt and verifier) after putting the rows back, which leaves a vault nobody can open.
+        if (root["meta"] != null && meta == null) return false
         val lock = VaultLock(store)
         return try {
             docs.clear()
@@ -164,8 +167,12 @@ object VaultSync {
         // The new lock is saved last, so it never points at documents that
         // are not there yet.
         // A restore killed by a previous crash is undone before this one starts, so the vault being replaced is
-        // the one that existed, not the half-written remains of the last attempt.
-        recoverInterruptedRestore(store, docs)
+        // the one that existed, not the half-written remains of the last attempt. If that undo FAILS the original
+        // journal is still the only copy of the vault, so this restore must not run: writing over it would leave
+        // nothing to roll back to.
+        if (!recoverInterruptedRestore(store, docs) && store.get(JOURNAL_KEY) != null) {
+            return VaultApplyResult(false, 0, "restore_incomplete")
+        }
         val oldMeta = lock.meta()
         // A corrupt local file is not an empty vault to replace. Fail before
         // clear() so the only local copy remains exactly as it was.
