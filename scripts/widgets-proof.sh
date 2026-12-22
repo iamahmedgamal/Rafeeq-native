@@ -279,6 +279,23 @@ clockmask() { sed -E 's/[0-9٠-٩]+(:[0-9٠-٩]+)+/#TIME#/g' "$1"; }
 # The phase's own list (main, 20 Dec): a phase run photographs its phase and nothing else. PHASE only chose the
 # expected names before, so every phase walked the whole sweep and the 15-minute cap cut it mid-way.
 PHASE_LIST=""
+svc_phase() {
+  # Stage 5 of the 468 proof (Ahmed, 22 Dec): the services tab «خلص ورقك». The loose «مشاويري» pair is gone from
+  # this screen and the directory card sits where it was. One shot and one probe, and the absence is asserted
+  # too: a frame alone cannot say "the pair is not here", a grep can.
+  set_lang light ar
+  restart_home
+  navtab paper >/dev/null 2>&1 || log "svc: tab paper did not open"
+  sleep 6
+  clear_overlays || true
+  dump
+  log "svc screen: $(grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text="//;s/"$//' | tr '\n' '|' | cut -c1-300)"
+  probe 65-services-ar 'دليل الخدمات' 20 || log "PROBE FAILED 65-services-ar: the services directory card is not on screen"
+  shot 65-services-ar
+  if grep -qF 'مشاويري' /tmp/ui.xml; then log "svc: مشاويري is still on screen — the item is not done"; else log "svc: مشاويري is not on screen"; fi
+  log "svc done"
+}
+
 case "${PHASE:-all}" in
   all|"") PHASE_LIST="" ;;
   *) PHASE_LIST="scripts/expected-${PHASE}.txt" ;;
@@ -2985,6 +3002,16 @@ case "${PHASE:-all}" in
   # Split phases that reuse an existing phase function with a four-shot list (main, 20 Dec): a phase of nine
   # shots did not finish inside the 15-minute cap.
   d1a|d1b|d1c) day_phase ;;
+  # day1/day2/night1/night2/mushaf1/mushaf2/sheets1/sheets2 are the split phases the workflow's own input list
+  # offers, and they were never wired here: they fell through to the *) branch, ran the entire sweep, and the
+  # 15-minute step cap killed them mid-way (run 50915432179 night1 photographed none of its nine, run
+  # 50915428613 day1 lost five of sixteen). Each one now runs only the phase it is named after; the expected-*.txt
+  # list still decides which shots are taken.
+  day1|day2) day_phase ;;
+  night1|night2) night_phase ;;
+  mushaf1|mushaf2) mushaf_phase ;;
+  sheets1|sheets2) sheets_phase ;;
+  svc) svc_phase ;;
   e1) english_phase ;;
   n1a) night_phase ;;
   m1) mushaf_phase ;;
