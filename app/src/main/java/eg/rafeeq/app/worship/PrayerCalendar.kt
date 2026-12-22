@@ -49,9 +49,29 @@ object PrayerCalendar {
         }
     }
 
+    /** Minutes on the day's own clock, or null when the value is not a time this file can read. */
+    private val TIME_MINUTES = Regex("^(\\d{1,2}):([0-5]\\d)(?:\\s.*)?$")
+
+    private fun minutesOf(value: String?): Int? {
+        val m = TIME_MINUTES.find((value ?: "").trim()) ?: return null
+        val hour = m.groupValues[1].toInt()
+        if (hour > 47) return null
+        return hour * 60 + m.groupValues[2].toInt()
+    }
+
+    /**
+     * The days still ahead. The day's own last time ends it, not 23:59: a high-latitude day can carry Maghrib or Isha
+     * like 24:30 (a real time on the next morning), and dropping the day at 23:59 hid that Isha from the scheduler and
+     * from the next-prayer state while it was still ahead.
+     */
     fun upcomingPrayerDays(days: List<PrayerDay>, now: Instant): List<PrayerDay> =
         days.filter { day ->
-            val end = prayerInstant(day.dateKey, "23:59", zoneOf(day.timezone))
+            val last = day.timings.values.mapNotNull { minutesOf(it) }.maxOrNull() ?: 1439
+            val end = prayerInstant(
+                day.dateKey,
+                "%02d:%02d".format(java.util.Locale.ROOT, last / 60, last % 60),
+                zoneOf(day.timezone)
+            )
             end != null && end.isAfter(now)
         }.sortedBy { it.dateKey }.take(7)
 

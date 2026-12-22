@@ -85,11 +85,16 @@ class LocalSealTest {
         assertFalse(legacy.sealed)
     }
 
-    @Test fun emptyBytesAreMissingAndShortBytesAreNeverMistakenForSealed() {
+    @Test fun emptyBytesAreMissingAndAShortSealedFileIsUnreadable() {
         assertTrue(seal.openBytes(null) is LocalSeal.Opened.Missing)
         assertTrue(seal.openBytes(ByteArray(0)) is LocalSeal.Opened.Missing)
-        assertFalse(seal.isSealedBytes(LocalSeal.MAGIC))
+        // The magic alone is sealed data that stopped mid-write: it must be reported as sealed (so the provider does
+        // not mint a fresh key over it) and as unreadable (so a caller never parses the remains as a plain file).
+        assertTrue(seal.isSealedBytes(LocalSeal.MAGIC))
+        assertTrue(seal.isSealedBytes(LocalSeal.MAGIC + ByteArray(5)))
+        assertEquals("truncated", (seal.openBytes(LocalSeal.MAGIC + ByteArray(5)) as LocalSeal.Opened.Unreadable).detail)
         assertFalse(seal.isSealedBytes(null))
+        assertFalse("bytes that do not start with the magic are plain", seal.isSealedBytes("plain text".toByteArray()))
     }
 
     @Test fun theDataKeyIsWhatItSaysItIs() {

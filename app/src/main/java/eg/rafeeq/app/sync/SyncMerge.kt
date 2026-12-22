@@ -57,6 +57,19 @@ object SyncMerge {
         fun timeOf(key: String): Long = keyTimes[key] ?: docTime
     }
 
+    /**
+     * The keys whose array value merges row by row. Only these: a row merge is a union, so it is only safe where a
+     * deletion leaves a tombstone that strips the row afterwards (expenses and goals, plus their tombstone sidecars).
+     * For any other array key the union brought a deleted row back on the next sync, so those keys take whole-key
+     * last-write-wins instead (item 7).
+     */
+    private val ROW_MERGE_KEYS: Set<String> = setOf(
+        eg.rafeeq.app.expenses.ExpensesLog.EXPENSES_KEY,
+        eg.rafeeq.app.expenses.ExpensesLog.EXPENSES_DELETED_KEY,
+        eg.rafeeq.app.goals.GoalsStore.KEY,
+        eg.rafeeq.app.goals.GoalsStore.DELETED_KEY,
+    )
+
     private fun parse(payload: String, docTime: Long): Side? {
         val root = Json.asObject(Json.parse(payload)) ?: return null
         val rawKeys = Json.asObject(root["keys"]) ?: return null
@@ -110,8 +123,8 @@ object SyncMerge {
                 remote.deletedKeys[key] ?: Long.MIN_VALUE
             )
 
-            // Array-of-id-objects values merge row by row instead of whole-key.
-            if (localValue != null && remoteValue != null && localValue != remoteValue) {
+            // Array-of-id-objects values merge row by row instead of whole-key, for the keys that tombstone rows.
+            if (key in ROW_MERGE_KEYS && localValue != null && remoteValue != null && localValue != remoteValue) {
                 val rowMerged = mergeRows(localValue, remoteValue)
                 if (rowMerged != null) {
                     if (tombstone > maxOf(localTime, remoteTime)) {
