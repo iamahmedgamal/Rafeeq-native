@@ -1,0 +1,6 @@
+90-home-black
+91-transit-black
+92-paper-black
+93-prayer-black
+94-mushaf-black
+95-account-black

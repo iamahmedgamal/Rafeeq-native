@@ -1,0 +1,6 @@
+90-home-auto
+91-transit-auto
+92-paper-auto
+93-prayer-auto
+94-mushaf-auto
+95-account-auto

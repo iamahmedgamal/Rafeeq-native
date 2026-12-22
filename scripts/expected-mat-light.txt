@@ -1,0 +1,6 @@
+90-home-light
+91-transit-light
+92-paper-light
+93-prayer-light
+94-mushaf-light
+95-account-light

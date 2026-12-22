@@ -1,0 +1,6 @@
+90-home-dark
+91-transit-dark
+92-paper-dark
+93-prayer-dark
+94-mushaf-dark
+95-account-dark

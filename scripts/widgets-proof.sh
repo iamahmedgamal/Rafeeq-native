@@ -3017,6 +3017,37 @@ fi
 log "mushafaudio done"
 }
 
+mat_phase() { # mat_phase <light|dark|amoled|system> <suffix>
+# مصفوفة الأوضاع (طلب أحمد، ٢٢ ديسمبر): ٤ أوضاع × ٦ شاشات = ٢٤ لقطة. كل وضع مرحلة لوحده لأن سقف الخطوة
+# ١٥ دقيقة، والست لقطات بتخلص في حوالي ٤.
+local mode=$1 sfx=$2
+set_theme() {
+  adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+  printf '%s' "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><string name=\"rfq_perms_done\">1</string><string name=\"theme\">$1</string></map>" > /tmp/rafeeq_local.xml
+  adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null 2>&1
+  adb shell run-as "$PKG" mkdir -p shared_prefs >/dev/null 2>&1 || true
+  adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml >/dev/null 2>&1
+  adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
+  clear_overlays || true
+}
+set_theme "$mode"
+ensure_app || log "mat-$sfx: التطبيق ما فتحش"
+probe "90-home-$sfx" 'الخزنة' 20 || true
+navtab transit >/dev/null 2>&1 || true
+probe "91-transit-$sfx" 'مخطط رحلة|قطار العاصمة|محطة الركوب' 20 || true
+navtab paper >/dev/null 2>&1 || true
+probe "92-paper-$sfx" 'خلص ورقك|ورقك' 20 || true
+navtab prayer >/dev/null 2>&1 || true
+probe "93-prayer-$sfx" 'مواقيت الصلاة|المواقيت' 20 || true
+# المصحف من نفس التاب: القارئ بيرسم على canvas، فالدليل بصري والشرط نص الصفحة في الشجرة.
+tapx "المصحف" >/dev/null 2>&1 || tap "المصحف" >/dev/null 2>&1 || true; sleep 6
+probe "94-mushaf-$sfx" 'صفحة [0-9٠-٩]+ من المصحف' 20 || true
+adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
+navtab account >/dev/null 2>&1 || true
+probe "95-account-$sfx" 'حسابي|الاشتراك' 20 || true
+log "mat-$sfx done"
+}
+
 acct_phase() {
 # «حسابي» لوحدها (٢٢ ديسمبر): إعادة تصوير بعد تثبيت زرار R فوق شريط التنقل — لقطة واحدة بدل ستة.
 set_theme() {
@@ -3130,6 +3161,10 @@ case "${PHASE:-all}" in
   v475) v475_phase ;;
   picker) picker_phase ;;
   acct) acct_phase ;;
+  mat-light) mat_phase light light ;;
+  mat-dark) mat_phase dark dark ;;
+  mat-black) mat_phase amoled black ;;
+  mat-auto) mat_phase system auto ;;
   design) design_phase ;;
   mushafaudio) mushafaudio_phase ;;
   mushaf) mushaf_phase ;;

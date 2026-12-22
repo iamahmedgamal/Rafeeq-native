@@ -205,6 +205,10 @@ jobs:
             v475) LIST=scripts/expected-v475.txt ;;
             picker) LIST=scripts/expected-picker.txt ;;
             acct) LIST=scripts/expected-acct.txt ;;
+            mat-light) LIST=scripts/expected-mat-light.txt ;;
+            mat-dark) LIST=scripts/expected-mat-dark.txt ;;
+            mat-black) LIST=scripts/expected-mat-black.txt ;;
+            mat-auto) LIST=scripts/expected-mat-auto.txt ;;
             day2) LIST=scripts/expected-day2.txt ;;
             mushaf) LIST=scripts/expected-mushaf.txt ;;
             night) LIST=scripts/expected-night.txt ;;
