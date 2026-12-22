@@ -2510,6 +2510,39 @@ seat3_phase() {
   log "done"
 }
 
+# ============ الصوت: طلب الإذن · «الإذن مرفوض» · نتيجة حقيقية (main، 22 ديسمبر) ============
+# ورقة Data safety بتقول إن الصوت بيتعالج على الجهاز بس، ومينفعش تتقال من غير ما المسار يبان
+# شغال على جهاز: الحوار اللي بيطلع عند اللمس، والرفض اللي بيتقال، والمحاولة الحقيقية بعد الإذن.
+# الرفض بيتعمل بالرجوع (مفتاح ٤) مش بنص زر: نص أزرار النظام بيتغير مع لغة الجهاز.
+audio1_phase() {
+  set_lang light ar
+  restart_home
+  sleep 2; clear_overlays || true
+  navtab paper >/dev/null 2>&1 || hard_fail audio1 "تاب ورقك مش اتفتح"
+  sleep 3; clear_overlays || true
+  adb shell pm revoke "$PKG" android.permission.RECORD_AUDIO >/dev/null 2>&1 || true
+  dump
+  # «بالصوت» في لوحة المصروفات؛ لو مش في الشاشة الأولى ننزل ليه مرة واحدة.
+  if ! tap 'بالصوت' >/dev/null 2>&1; then
+    adb shell input swipe 585 1900 585 900 300
+    sleep 2; dump
+  fi
+  tap 'بالصوت' >/dev/null 2>&1 || hard_fail audio1 "زر «بالصوت» مش موجود"
+  sleep 2; dump
+  log "audio1: طلب الإذن — $(grep -o 'text="[^"]\{2,40\}"' /tmp/ui.xml | head -6 | tr '\n' ' ')"
+  shot 93-audio-permission
+  adb shell input keyevent 4
+  sleep 3; dump
+  log "audio1: بعد الرفض — $(texts | head -c 300)"
+  shot 94-audio-denied
+  adb shell pm grant "$PKG" android.permission.RECORD_AUDIO >/dev/null 2>&1 || true
+  tap 'بالصوت' >/dev/null 2>&1 || true
+  sleep 14; dump
+  log "audio1: بعد الإذن — $(texts | head -c 300)"
+  shot 95-audio-result
+  log "done"
+}
+
 # ============ منتقي محطة الهَب: بيطبّق الاختيار ولا لأ؟ (٢٠ ديسمبر) ============
 # لفة الذاكرة على الهَب جرّبت ٧ مرات والحقل فضل «اختار محطة». المنتقي اللي d1b أثبته هو
 # StationPickerRow في تاب القطارات — ده منتقي تاني خالص (BusPlacePickerRow)، وإثبات واحد مش
@@ -2967,6 +3000,7 @@ case "${PHASE:-all}" in
   pickhub) pickhub_phase ;;
   navaccount) navaccount_phase ;;
   seat3) seat3_phase ;;
+  audio1) audio1_phase ;;
   srcsheet) srcsheet_phase ;;
   pstates) pstates_phase ;;
   pstates2) pstates2_phase ;;
