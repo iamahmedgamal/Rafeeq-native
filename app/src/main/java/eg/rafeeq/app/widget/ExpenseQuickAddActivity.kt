@@ -119,13 +119,23 @@ class ExpenseQuickAddActivity : ComponentActivity() {
                                     val kv = KvExpenses(
                                         SyncingKeyValueStore(PrefsStore(applicationContext))
                                     )
-                                    val rows = ExpensesLog.loadExpenses(kv, now) + entry
+                                    // A corrupt file is not an empty one (P1, 22 Dec): loadExpenses answers an empty
+                                    // list for a document it cannot read, so saving on top of it wrote the log away
+                                    // and kept this one expense. The state read keeps the two apart, and a Broken
+                                    // log refuses the save instead of destroying the history.
+                                    val state = ExpensesLog.loadExpensesState(kv, now)
+                                    if (state is eg.rafeeq.app.storage.Stored.Broken) {
+                                        saving = false
+                                        error = ExpensesChrome.tr("السجل مش مقروء، عشان ما يتمسحش. افتح شاشة المصاريف وصلّحه الأول.")
+                                    } else {
+                                    val rows = eg.rafeeq.app.storage.StoredRead.valueOrEmpty(state) + entry
                                     if (ExpensesLog.saveExpenses(rows, kv)) {
                                         ExpensesWidgetProvider.refreshAll(applicationContext)
                                         finish()
                                     } else {
                                         saving = false
                                         error = ExpensesChrome.tr("ما اتحفظش، جرّب تاني")
+                                    }
                                     }
                                 }
                             })

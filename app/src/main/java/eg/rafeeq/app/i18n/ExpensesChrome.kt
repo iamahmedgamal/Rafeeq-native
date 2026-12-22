@@ -14,6 +14,7 @@ package eg.rafeeq.app.i18n
  */
 object ExpensesChrome {
     val en: Map<String, String> = mapOf(
+        "السجل مش مقروء، عشان ما يتمسحش. افتح شاشة المصاريف وصلّحه الأول." to "The log cannot be read, so it was not overwritten. Open the expenses screen and fix it first.",
         "هدف النهاردة: {title}" to "Today's goal: {title}",
         "لسه مفتوح. خطوة واحدة النهاردة وخلاص." to "Still open. One step today is enough.",
         "السنة" to "Year",
