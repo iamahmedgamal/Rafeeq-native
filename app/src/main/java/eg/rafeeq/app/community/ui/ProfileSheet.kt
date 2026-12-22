@@ -38,7 +38,7 @@ private fun JMap.n(k: String) = Js.number(this[k]).let { if (it.isNaN()) 0.0 els
 @Composable fun ProfileSheet(profile: JMap?, health: Boolean, onClose: () -> Unit) {
     val pal = LocalRafeeq.current; val dark = LocalIsDark.current
     val ink = if (dark) Color.White else pal.nile
-    val sub = Color(0xFF5E787D)
+    val sub = pal.subtle
     RfCard(Modifier.fillMaxWidth()) {
         if (profile == null) { LoadingState(); return@RfCard }
         val tier = CommunityProfile.tierForPoints(profile["points"] ?: 0.0)
@@ -51,7 +51,7 @@ private fun JMap.n(k: String) = Js.number(this[k]).let { if (it.isNaN()) 0.0 els
                     Text(profile.s("displayName").ifEmpty { CommunityChrome.tr("مستخدم رفيق") }, Modifier.weight(1f, fill = false), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = ink, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                     if (health && pro) Text("PRO", Modifier.clip(RoundedCornerShape(4.dp)).background(pal.nile).padding(horizontal = 4.dp, vertical = 1.dp), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.brass, maxLines = 1, softWrap = false)
                 }
-                if (profile.s("username").isNotEmpty()) Text("@${profile.s("username")}", fontSize = RafeeqType.caption, color = Color(0xFF8FA8AC), maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                if (profile.s("username").isNotEmpty()) Text("@${profile.s("username")}", fontSize = RafeeqType.caption, color = if (dark) pal.muted else pal.subtle, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                 Row(Modifier.clip(RoundedCornerShape(50)).background(pal.brand.copy(alpha = 0.12f)).padding(horizontal = 8.dp, vertical = 4.dp),
                     horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                     RankInsignia(tier.id, 20.dp)
@@ -99,6 +99,6 @@ private fun JMap.n(k: String) = Js.number(this[k]).let { if (it.isNaN()) 0.0 els
 @Composable private fun Stat(label: String, value: Int, color: Color, modifier: Modifier = Modifier) {
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         Text("$value", fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = color, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
-        Text(label, fontSize = RafeeqType.caption, color = Color(0xFF5E787D), maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+        Text(label, fontSize = RafeeqType.caption, color = pal.subtle, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
     }
 }
