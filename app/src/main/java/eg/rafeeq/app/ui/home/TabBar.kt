@@ -1,6 +1,7 @@
 package eg.rafeeq.app.ui.home
 
 import androidx.compose.foundation.LocalIndication
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.ui.graphics.ColorFilter
@@ -91,7 +92,14 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
         color = tabBarSurface(),
         tonalElevation = 0.dp,
     ) {
-        Column {
+        Column(
+            // The bar measures itself so the pill can stand above it rather than at a number typed once. Its height
+            // is its content, and the labels are capped at 1.3x, so at a large font scale the bar is taller than any
+            // constant would predict (main's reviewer, 22 Dec).
+            Modifier.onGloballyPositioned { coords ->
+                eg.rafeeq.app.ui.EdgeClearance.TabBarMetrics.heightPx = coords.size.height
+            }
+        ) {
             HorizontalDivider(color = pal.dividerLine)
             Row(Modifier.fillMaxWidth().navigationBarsPadding().selectableGroup()) {
                 tabs.forEach { t ->

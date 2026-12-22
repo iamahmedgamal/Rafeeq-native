@@ -231,6 +231,15 @@ object FabScroll {
  * bottom-right, on every screen except the assistant sheet itself, any
  * screen with the keyboard open, and the first-run permissions intro.
  */
+/** The bar's own measured height, or the fallback before it has been composed once. */
+@Composable
+private fun measuredTabBarDp(): androidx.compose.ui.unit.Dp {
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val px = eg.rafeeq.app.ui.EdgeClearance.TabBarMetrics.heightPx
+    val dp = if (px > 0) with(density) { px.toDp().value } else eg.rafeeq.app.ui.EdgeClearance.TAB_BAR_HEIGHT_DP
+    return eg.rafeeq.app.ui.EdgeClearance.fabBottomPaddingDp(dp).dp
+}
+
 @Composable
 fun AskFabHost(services: eg.rafeeq.app.core.AppServices, hidden: Boolean, scrollVisible: Boolean = false) {
     var askOpen by remember { mutableStateOf(false) }
@@ -248,7 +257,7 @@ fun AskFabHost(services: eg.rafeeq.app.core.AppServices, hidden: Boolean, scroll
             // button is in one spot on every screen. AskFab already counts the nav inset once.
             modifier = Modifier.padding(
                 end = 16.dp,
-                bottom = (eg.rafeeq.app.ui.EdgeClearance.TAB_BAR_HEIGHT_DP + 4f).dp,
+                bottom = measuredTabBarDp(),
             ),
         )
     }

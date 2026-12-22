@@ -526,6 +526,15 @@ for n in root.iter('node'):
     x1, y1, x2, y2 = r
     if x2 > fab[0] and x1 < fab[2] and y2 > fab[1] and y1 < fab[3]: hits.append(txt)
 print(sys.argv[2] + ': FAB ' + str(fab) + ' | نصوص تحته: ' + (', '.join(hits) if hits else 'مفيش'))
+# The bar's own top edge, from the tab labels themselves: the pill must never reach into it (22 Dec - it covered
+# «الرئيسية» on «حسابي» and nothing failed). The labels are the bar's content, so their top is its top.
+TAB_LABELS = {'الرئيسية', 'ورقك', 'مواصلات', 'صلاتك', 'حسابي'}
+tops = [rect(n)[1] for n in root.iter('node')
+        if (n.get('text') or '').strip() in TAB_LABELS and rect(n)]
+if tops and fab[3] > min(tops):
+    print(sys.argv[2] + ': FAB OVERLAPS THE TAB BAR — fab bottom ' + str(fab[3]) + ' > bar top ' + str(min(tops)))
+    raise SystemExit(1)
+print(sys.argv[2] + ': FAB clears the tab bar (fab bottom ' + str(fab[3]) + ', bar top ' + (str(min(tops)) if tops else '?') + ')')
 PYFAB
 }
 # الضغط على أول عنصر من نوع معيّن (خانة كتابة، مثلاً) — الشرط بيبقى على النوع مش على النص.
@@ -3063,6 +3072,19 @@ set_theme light
 ensure_app || log "acct: التطبيق ما فتحش"
 navtab account >/dev/null 2>&1 || true
 probe 82-account 'حسابي|الاشتراك' 20 || true
+# The pill against the bar, on a screen that is not home: this is the check that did not exist when the pill sat on
+# the bar (22 Dec). It fails the step rather than printing a line nobody reads.
+fabcheck 82-account || hard_fail "82-account" "زرار R دخل في شريط التنقل"
+# Font scale 1.3: the bar's height is its content and its labels are capped at 1.3x, so this is the case a constant
+# would get wrong (main's reviewer, 22 Dec). Same screen, same check.
+adb shell settings put system font_scale 1.3 >/dev/null 2>&1 || true
+adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
+clear_overlays || true
+navtab account >/dev/null 2>&1 || true
+probe 96-account-font130 'حسابي|الاشتراك' 20 || true
+fabcheck 96-account-font130 || hard_fail "96-account-font130" "زرار R دخل في شريط التنقل عند تكبير الخط"
+adb shell settings put system font_scale 1.0 >/dev/null 2>&1 || true
 log "acct done"
 }
 

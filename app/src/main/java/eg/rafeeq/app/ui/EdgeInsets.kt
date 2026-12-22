@@ -41,8 +41,15 @@ object EdgeClearance {
      * gesture bar, 3-button, or none.
      */
     const val FAB_BOTTOM_OFFSET_DP = 72f
+    /**
+     * The bar's height only as a FALLBACK: the real number is measured from the composed bar (TabBarMetrics), because
+     * the bar's height is its content and its labels are capped at 1.3x. At 1.3x the bar is about 62dp, so a pill
+     * placed from this constant would sit on it (main's reviewer, 22 Dec). Nothing in the layout reads this except
+     * when the bar has not been composed yet.
+     */
     const val TAB_BAR_HEIGHT_DP = 58f
-    const val FAB_GAP_ABOVE_TAB_BAR_DP = FAB_BOTTOM_OFFSET_DP - TAB_BAR_HEIGHT_DP
+    /** The gap the pill keeps above whatever the bar measures. */
+    const val FAB_GAP_DP = 4f
 
     /**
      * The band the shell reserves above the tab bar so no row can sit under the floating pill: the pill's
@@ -68,13 +75,24 @@ object EdgeClearance {
         tutorialOpen: Boolean,
     ): Boolean = tab != "perms" && !mushafReaderOpen && askEnabled && !tutorialOpen
 
-    /** Absolute FAB bottom edge distance from the physical screen bottom. */
-    fun fabBottomDp(navBarInsetDp: Float): Float =
-        navBarInsetDp.coerceAtLeast(0f) + FAB_BOTTOM_OFFSET_DP
+    /**
+     * Bottom padding for the pill the shell draws outside the Scaffold, so it stands above the bar instead of on it.
+     * One function, called by the only line that places that pill, and tested: the padding is the measured bar plus
+     * the gap, so a bigger font scale moves the pill with the bar. The dead pair this replaced (`fabBottomDp`,
+     * `fabGapAboveTabBarDp`) was tested and never called, which is how the pill ended up on the bar while the tests
+     * stayed green.
+     */
+    fun fabBottomPaddingDp(tabBarHeightDp: Float): Float =
+        tabBarHeightDp.coerceAtLeast(0f) + FAB_GAP_DP
 
-    /** Gap between FAB bottom edge and tab-bar top edge; nav inset cancels. */
-    fun fabGapAboveTabBarDp(navBarInsetDp: Float): Float =
-        fabBottomDp(navBarInsetDp) - (navBarInsetDp.coerceAtLeast(0f) + TAB_BAR_HEIGHT_DP)
+    /**
+     * What the tab bar measured when it was last composed, in pixels. The bar writes it from
+     * `onGloballyPositioned`; the shell reads it to place the pill. Zero before the first composition, which is why
+     * the reader falls back to [TAB_BAR_HEIGHT_DP] rather than to nothing.
+     */
+    object TabBarMetrics {
+        @Volatile var heightPx: Int = 0
+    }
 
     /**
      * Scroll-content bottom padding so the last row can scroll clear of
