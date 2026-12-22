@@ -318,9 +318,12 @@ class DawnCameraTest {
         val reference = DawnDescriptors.describe(cameraFrame(DawnTestScenes.placeA(), rotation = 0))
         val verification = DawnVerification(listOf(reference), startedAtMs = 0L)
         val live = cameraFrame(DawnTestScenes.placeA(), rotation = 0)
+        // Three frames AND a streak that holds for a second of real time (22 Dec review, P2): three frames a
+        // tenth of a second apart was a hundred milliseconds of proof.
         assertEquals(DawnOutcome.UNCLEAR, verification.onFrame(live, 100L))
         assertEquals(DawnOutcome.UNCLEAR, verification.onFrame(live, 200L))
-        assertEquals(DawnOutcome.MATCH, verification.onFrame(live, 300L))
+        assertEquals(DawnOutcome.UNCLEAR, verification.onFrame(live, 300L))
+        assertEquals(DawnOutcome.MATCH, verification.onFrame(live, 100L + DawnThresholds.CONSECUTIVE_HOLD_MS))
     }
 
     @Test
@@ -404,6 +407,36 @@ class DawnCameraTest {
     }
 
     @Test
+    fun aFullSizeFrameIsShrunkWhileDecodingSoTheBigArrayNeverExists() {
+        // The frame the camera actually delivers is 640x480; the matcher works at 192 px. Shrinking during the
+        // decode gives the same 192 px picture without the 1.2 MB of Ints the full ARGB frame used to need.
+        val frame = toYuv(DawnTestScenes.placeA())
+        val full = DawnYuv.toArgb(
+            frame.y, frame.u, frame.v, frame.width, frame.height,
+            frame.yRowStride, 1, frame.uvRowStride, frame.uvPixelStride,
+        )
+        val shrunk = DawnYuv.toArgb(
+            frame.y, frame.u, frame.v, frame.width, frame.height,
+            frame.yRowStride, 1, frame.uvRowStride, frame.uvPixelStride,
+            maxSide = DawnDescriptor.WORK_SIDE,
+        )
+        assertEquals(DawnDescriptor.WORK_SIDE, maxOf(shrunk.width, shrunk.height))
+        assertTrue("the full frame is bigger", maxOf(full.width, full.height) > maxOf(shrunk.width, shrunk.height))
+        // Same picture: every pixel is one the full frame holds at the sampled position.
+        for (y in 0 until shrunk.height) {
+            val sy = (y.toFloat() * full.height / shrunk.height).toInt().coerceIn(0, full.height - 1)
+            for (x in 0 until shrunk.width) {
+                val sx = (x.toFloat() * full.width / shrunk.width).toInt().coerceIn(0, full.width - 1)
+                assertEquals(
+                    "pixel $x,$y",
+                    full.argb[sy * full.width + sx],
+                    shrunk.argb[y * shrunk.width + x],
+                )
+            }
+        }
+    }
+
+    @Test
     fun theDeadlineOpensTheAlarmEvenIfEveryFrameIsFine() {
         val verification = DawnVerification(
             listOf(DawnDescriptors.describe(DawnTestScenes.placeA())),
@@ -424,10 +457,15 @@ class DawnCameraTest {
         )
         val dark = DawnTestScenes.brightness(cameraFrame(DawnTestScenes.placeA(), rotation = 0), 0.02f)
         var last = DawnOutcome.UNCLEAR
-        for (i in 0 until DawnThresholds.UNUSABLE_FRAMES_BEFORE_GIVING_UP + 1) {
-            last = DawnCameraLoop.outcomeOf({ dark }, verification, i * 100L)
+        // The window is a duration now (22 Dec review, P1): 30 fps for longer than UNUSABLE_MS.
+        var t = 0L
+        while (t <= DawnThresholds.UNUSABLE_MS_BEFORE_GIVING_UP) {
+            last = DawnCameraLoop.outcomeOf({ dark }, verification, t)
+            t += 33L
         }
+        last = DawnCameraLoop.outcomeOf({ dark }, verification, DawnThresholds.UNUSABLE_MS_BEFORE_GIVING_UP)
         assertEquals(DawnOutcome.EMERGENCY, last)
+        assertTrue("a dark room is not a proven dawn", !last.provesDawn)
     }
 
     /*

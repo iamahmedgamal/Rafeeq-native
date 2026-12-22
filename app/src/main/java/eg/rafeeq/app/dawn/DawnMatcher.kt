@@ -36,10 +36,19 @@ object DawnThresholds {
 
     /** Consecutive good frames before the alarm lets go, so one lucky frame is not proof. */
     const val CONSECUTIVE_FRAMES = 3
-    /** After this, the alarm opens by itself. The user is never held in front of a phone. */
+    /** After this, the attempt ends. The user is never held in front of a phone. */
     const val GIVE_UP_AFTER_MS = 45_000L
-    /** Unusable frames in a row that end the attempt instead of asking forever. */
-    const val UNUSABLE_FRAMES_BEFORE_GIVING_UP = 40
+    /**
+     * Unusable frames for this long end the attempt instead of asking forever. It is a DURATION, not a count of
+     * frames: the camera delivers 15-30 frames a second, so the old "40 frames" ended the attempt after about
+     * 1.5-3 seconds - two seconds of a covered lens was enough to finish the check without ever seeing the room.
+     */
+    const val UNUSABLE_MS_BEFORE_GIVING_UP = 8_000L
+    /**
+     * How long the good frames of a streak have to span. Three frames at 30 fps is a tenth of a second, which
+     * proves nothing about a person being up; the streak has to hold for a second of real time.
+     */
+    const val CONSECUTIVE_HOLD_MS = 1_000L
 
     const val W_HISTOGRAM = 0.40f
     const val W_EDGES = 0.25f
@@ -141,18 +150,33 @@ object DawnMatcher {
 }
 
 /**
- * What the alarm is allowed to do with one frame. There are exactly four
- * answers, and only one of them keeps the alarm ringing.
+ * What the alarm is allowed to do with one frame. There are exactly four answers, and only ONE of them is proof
+ * that the person got up: [provesDawn] is the property the proof screen must read, never the enum name.
+ *
+ * The distinction is the whole point of the feature: "the camera could not finish the check" (permission refused,
+ * a covered lens, a timeout, a camera that never opened, the person asking for help) is NOT "the person got up".
+ * The screen may stop the ringing in that case - nobody is left holding a phone - but the Fajr proof is not
+ * granted, and that is what [provesDawn] says.
  */
 enum class DawnOutcome {
-    /** This frame is the registered place, and the streak is long enough. */
+    /** This frame is the registered place, and the streak held long enough. The only outcome that proves anything. */
     MATCH,
     /** A clear frame of somewhere else: keep the alarm on and keep asking. */
     NO_MATCH,
     /** Too dark, too flat or too blurred to judge: ask for a better view, keep the alarm on. */
     UNCLEAR,
-    /** Open the alarm. Camera gone, permission gone, time out, or the user asked for help. */
-    EMERGENCY,
+    /**
+     * The check could not be completed: camera gone, permission gone, a timeout, an unreadable frame, or the
+     * person asking for help. NOT verified - see [provesDawn].
+     */
+    EMERGENCY;
+
+    /**
+     * Whether this outcome may be shown, credited or stored as "the person was up for Fajr". Only [MATCH].
+     * Written as a property so no screen has to decide it again, and so the one wrong answer is a test failure
+     * here instead of a granted proof on a phone.
+     */
+    val provesDawn: Boolean get() = this == MATCH
 }
 
 object DawnJudge {
@@ -181,14 +205,15 @@ object DawnJudge {
  */
 class DawnVerification(
     private val references: List<DawnDescriptor>,
-    private val startedAtMs: Long,
+    private var startedAtMs: Long,
 ) {
     init {
         require(references.isNotEmpty()) { "no registered place" }
     }
 
     private var streak = 0
-    private var unusable = 0
+    private var streakStartedAtMs = 0L
+    private var unusableSinceMs = -1L
     private var lastScore = 0f
     private var lastParts: DawnScoreParts? = null
     private var best = 0f
@@ -220,20 +245,25 @@ class DawnVerification(
 
         val quality = DawnQualityMeter.measure(frame)
         if (!quality.usable) {
-            unusable++
             streak = 0
-            if (unusable >= DawnThresholds.UNUSABLE_FRAMES_BEFORE_GIVING_UP) return DawnOutcome.EMERGENCY
+            // Measured in time, not in frames: a covered lens must not end the check before the person has had a
+            // chance to uncover it, and it must not take a minute of frames to end it either.
+            if (unusableSinceMs < 0L) unusableSinceMs = nowMs
+            if (nowMs - unusableSinceMs >= DawnThresholds.UNUSABLE_MS_BEFORE_GIVING_UP) return DawnOutcome.EMERGENCY
             return DawnOutcome.UNCLEAR
         }
-        unusable = 0
+        unusableSinceMs = -1L
 
         val score = score(frame)
         lastScore = score
         if (score > best) best = score
         return when (DawnJudge.judge(score, quality)) {
             DawnOutcome.MATCH -> {
+                if (streak == 0) streakStartedAtMs = nowMs
                 streak++
-                if (streak >= DawnThresholds.CONSECUTIVE_FRAMES) DawnOutcome.MATCH else DawnOutcome.UNCLEAR
+                // Enough frames AND long enough in real time: a tenth of a second of a lucky frame is not proof.
+                val held = nowMs - streakStartedAtMs >= DawnThresholds.CONSECUTIVE_HOLD_MS
+                if (streak >= DawnThresholds.CONSECUTIVE_FRAMES && held) DawnOutcome.MATCH else DawnOutcome.UNCLEAR
             }
             DawnOutcome.NO_MATCH -> {
                 streak = 0
@@ -246,11 +276,32 @@ class DawnVerification(
         }
     }
 
-    /** The camera could not open, or the permission went away: open the alarm, do not wait. */
+    /**
+     * The camera could not open, or the permission went away: the attempt ends, and it is NOT a verified dawn.
+     * The screen stops the ringing; the proof is not granted ([DawnOutcome.provesDawn] is false).
+     */
     fun cameraUnavailable(): DawnOutcome = DawnOutcome.EMERGENCY
 
-    /** The person pressed «مش قادر أصوّر»: open the alarm, and say it was an emergency. */
+    /** The person pressed «مش قادر أصوّر»: the ringing stops, and it is NOT a verified dawn. */
     fun userAskedForHelp(): DawnOutcome = DawnOutcome.EMERGENCY
+
+    /**
+     * Starts the attempt again on the same instance, for the screen's «جرّب تاني».
+     *
+     * A retry used to reuse this object as it stood: the streak, the deadline and the unusable clock were all
+     * counted from the FIRST attempt, so a retry after 45 seconds ended immediately and a retry after two good
+     * frames needed one more instead of three. Everything is measured from [nowMs] again.
+     */
+    fun restart(nowMs: Long) {
+        startedAtMs = nowMs
+        streak = 0
+        streakStartedAtMs = 0L
+        unusableSinceMs = -1L
+        lastScore = 0f
+        lastParts = null
+        best = 0f
+        framesSeen = 0
+    }
 
     fun lastScoreValue(): Float = lastScore
 
