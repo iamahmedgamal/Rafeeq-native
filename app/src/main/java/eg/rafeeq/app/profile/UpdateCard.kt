@@ -37,6 +37,8 @@ import eg.rafeeq.app.ui.kit.SectionTitle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.currentCoroutineContext
 import org.json.JSONObject
 import java.io.File
 import java.security.MessageDigest
@@ -198,6 +200,11 @@ object UpdateInstall {
      */
     suspend fun downloadStreaming(m: UpdateManifest, target: File, onProgress: (Int) -> Unit = {}): Result<File> =
         withContext(Dispatchers.IO) {
+            // Written to a side file and renamed only after the fingerprint matches (review, 7.3): every caller
+            // shared one fixed path, and a download whose screen was left behind kept writing into the file the
+            // next tap had just truncated - two writers interleaving, then a sha mismatch reported as "the
+            // published data does not match".
+            val part = File(target.path + ".part")
             try {
                 val conn = (java.net.URL(m.apkUrl).openConnection() as java.net.HttpURLConnection).apply {
                     connectTimeout = 15_000
@@ -215,9 +222,12 @@ object UpdateInstall {
                     val cap = if (m.size > 0) m.size else 256L * 1024 * 1024
                     var read = 0L
                     conn.inputStream.use { input ->
-                        target.outputStream().use { out ->
+                        part.outputStream().use { out ->
                             val buf = ByteArray(64 * 1024)
                             while (true) {
+                                // A cancelled download stops writing (review, 7.3): the loop had no cancellation
+                                // check, so leaving the screen left an IO thread writing an 18MB file.
+                                currentCoroutineContext().ensureActive()
                                 val n = input.read(buf)
                                 if (n <= 0) break
                                 read += n
@@ -230,12 +240,18 @@ object UpdateInstall {
                 } finally {
                     conn.disconnect()
                 }
-                if (!verify(target, m.apkSha256)) {
+                if (!verify(part, m.apkSha256)) {
+                    part.delete()
                     return@withContext Result.failure(IllegalStateException("البصمة مش مطابقة — التثبيت اتوقف"))
+                }
+                // The rename is the commit: a reader of `target` never sees a half-written APK.
+                if (!part.renameTo(target)) {
+                    part.copyTo(target, overwrite = true)
+                    part.delete()
                 }
                 Result.success(target)
             } catch (e: Exception) {
-                target.delete()
+                part.delete()
                 Result.failure(e)
             }
         }
