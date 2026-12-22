@@ -31,10 +31,12 @@ class LucideStrokeTest {
         }
     }
 
-    @Test fun thePathDataIsTheLucideSetNotAnApproximation() {
-        // landmark is the one with six strokes; a wrong copy would show up as a different count
-        assertEquals(6, LucidePaths.landmark.size)
-        assertEquals(7, LucidePaths.train.size)
-        assertTrue(LucidePaths.home.first().startsWith("m3 9 9-7"))
+    @Test fun thePathDataIsTheApprovedIconSetNotAnApproximation() {
+        // The tab bar draws the approved family's baked paths (22 Dec), not the Lucide strokes it used to: each tab
+        // icon is one baked string, so the guard is the shape of that string rather than a stroke count. A wrong
+        // copy of the family still shows up here instead of on the tab bar.
+        assertEquals(1, LucidePaths.landmark.size)
+        assertEquals(1, LucidePaths.train.size)
+        assertTrue(LucidePaths.home.first().startsWith("M 3 10.25L 12 3.25L 21 10.25"))
     }
 }
