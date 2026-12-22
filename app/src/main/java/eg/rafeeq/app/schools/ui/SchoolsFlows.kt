@@ -4,7 +4,7 @@ package eg.rafeeq.app.schools.ui
 object SchoolsFlows {
     data class Doc(val label: String, val serviceId: String?, val classification: String = "document", val contentSource: eg.rafeeq.app.datapacks.ContentSource? = null)
     data class Flow(val id: String, val label: String, val age: String, val steps: List<String>, val docs: List<Doc>, val contentSource: eg.rafeeq.app.datapacks.ContentSource? = null)
-    data class Portal(val name: String, val url: String)
+    data class Portal(val name: String, val url: String, val contentSource: eg.rafeeq.app.datapacks.ContentSource? = null)
 
     val all: List<Flow> = listOf(
         Flow(

@@ -186,7 +186,7 @@ fun AppHost(
                 mushafReaderOpen = mushafReaderOpen,
                 askEnabled = remote.isEnabled("ask", health),
                 tutorialOpen = tutorialOpen,
-            )
+            ) && WindowInsets.ime.getBottom(androidx.compose.ui.platform.LocalDensity.current) == 0
             // The pill is drawn here, in the shell, and not inside home's content (22 Dec). Home composed it and
             // pushed it into the band with `offset(y = FAB_BAND_DP)`; the band below is drawn AFTER the content, so
             // the pill was painted over by it — the tree had it at [978,2016][1122,2160] and the frame showed the
@@ -235,14 +235,16 @@ fun AppHost(
                             val depth = nav.stack.size
                             androidx.compose.runtime.SideEffect { lastDepth = depth }
                             val forward = depth >= lastDepth
+                            val routeOffsetPx = with(androidx.compose.ui.platform.LocalDensity.current) { 12.dp.roundToPx() }
+                            val routeDirection = if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl) -1 else 1
                             // spec() is @Composable, so it is called here and the lambdas below only read the result.
                             val fadeSpec = eg.rafeeq.app.ui.kit.RafeeqMotion.spec<Float>(eg.rafeeq.app.ui.kit.RafeeqMotion.BASE)
                             val offsetSpec = eg.rafeeq.app.ui.kit.RafeeqMotion.spec<androidx.compose.ui.unit.IntOffset>(eg.rafeeq.app.ui.kit.RafeeqMotion.BASE)
                             androidx.compose.animation.AnimatedContent(
                                 targetState = routeKey,
                                 transitionSpec = {
-                                    val enterOffset = if (forward) 12 else -12
-                                    val exitOffset = if (forward) -12 else 12
+                                    val enterOffset = (if (forward) routeOffsetPx else -routeOffsetPx) * routeDirection
+                                    val exitOffset = -enterOffset
                                     (androidx.compose.animation.fadeIn(animationSpec = fadeSpec) +
                                         androidx.compose.animation.slideInHorizontally(
                                             animationSpec = offsetSpec,
@@ -269,7 +271,7 @@ fun AppHost(
                 if (askPillHere) Spacer(Modifier.fillMaxWidth().height(fabBandDp).background(eg.rafeeq.app.ui.home.tabBarSurface()))
             }
             // Home publishes whether the pill belongs on screen and where its content has scrolled to; the shell
-            // only draws it. The 4dp sits the 48dp touch target inside the 62dp band, above the tab bar.
+            // only draws it. The 4dp sits the 48dp touch target inside the measured-height band, above the tab bar.
             if (askPillHere && cur.tab == "home" && eg.rafeeq.app.ui.home.AskPill.shown) {
                 eg.rafeeq.app.ui.home.AskFab(
                     scrollPx = eg.rafeeq.app.ui.home.AskPill.scrollPx.toInt(),

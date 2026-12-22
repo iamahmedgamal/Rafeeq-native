@@ -40,7 +40,6 @@ import androidx.compose.ui.semantics.disabled
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.PlatformTextStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.style.TextAlign
@@ -149,9 +148,9 @@ private fun pressScale(interaction: androidx.compose.foundation.interaction.Muta
  * *state* of it, not a second component. The numbers are the spec's, not a choice made here:
  *  - two heights only: 50dp normal, 48dp small (48 is the touch floor, never lower);
  *  - one radius, 13dp, normal/small/chip alike — no pill, no 12/14/11/20/16;
- *  - horizontal padding 16 normal / 12 small, vertical 0 (the height is fixed and the content centres);
+ *  - horizontal padding 16 normal / 12 small; height is a minimum so text can grow;
  *  - min width 96 normal / 64 small; icon-only is a 48x48 square inside a 48 target;
- *  - label: 15/20 normal, 13/18 small, one line, no wrap, ellipsis, centred, no font padding;
+ *  - label: kit type scale, up to two lines except compact chips; actual font padding retained;
  *  - icon 18 normal / 16 small, one 8dp gap, logical direction;
  *  - three colour families from the roles (primary / secondary / quiet); selected is a state, not a fourth;
  *  - pressed: 0.98 scale in 90ms plus 8% dim; disabled: muted surface and text, no border; loading: an
@@ -181,7 +180,7 @@ enum class RfActionFamily { Primary, Secondary, Quiet, Danger }
     val dark = LocalIsDark.current
     val interaction = remember { MutableInteractionSource() }
     val scale = pressScale(interaction)
-    val height = if (small) FusionTokens.minTarget else FusionTokens.actionHeight
+    val height = if (small || iconOnly) FusionTokens.minTarget else FusionTokens.actionHeight
     val radius = RoundedCornerShape(FusionTokens.actionRadius)
     val hPad = if (small && !chip) 12.dp else 16.dp
     val minW = if (small) 64.dp else 96.dp
@@ -196,23 +195,21 @@ enum class RfActionFamily { Primary, Secondary, Quiet, Danger }
     val edge: Color?
     val weight: FontWeight
     when {
-        !enabled -> { fill = if (dark) p.night else p.selectedFill; ink = p.mutedText; edge = null; weight = FontWeight.SemiBold }
+        !enabled -> { fill = p.surfaceMuted; ink = p.mutedText; edge = null; weight = FontWeight.SemiBold }
         selected -> { fill = p.selectedFill; ink = p.selectedText; edge = p.selectedBorder; weight = FontWeight.Bold }
         family == RfActionFamily.Primary -> { fill = p.brand; ink = p.paper; edge = null; weight = FontWeight.SemiBold }
-        family == RfActionFamily.Secondary -> { fill = p.cardSurface; ink = if (dark) p.paper else p.nile; edge = p.line; weight = FontWeight.SemiBold }
+        family == RfActionFamily.Secondary -> { fill = p.cardSurface; ink = if (dark) p.paper else p.nile; edge = if (dark) p.nightLine else p.line; weight = FontWeight.SemiBold }
         // Destructive: the danger role's ink on no fill, so «مسح الكل» reads as what it is without inventing
         // a colour outside the palette (Muse, 22 Dec).
         family == RfActionFamily.Danger -> { fill = Color.Transparent; ink = p.danger; edge = null; weight = FontWeight.SemiBold }
         else -> { fill = Color.Transparent; ink = p.brandText; edge = null; weight = FontWeight.SemiBold }
     }
-    val dim = if (enabled && !loading) 1f else 0.6f
 
     Row(
         modifier = modifier
             .heightIn(min = height)
-            .height(height)
-            .then(if (iconOnly) Modifier.width(height) else Modifier.widthIn(min = minW))
-            .graphicsLayer { scaleX = scale.value; scaleY = scale.value; alpha = dim }
+            .then(if (iconOnly) Modifier.size(height) else Modifier.widthIn(min = minW))
+            .graphicsLayer { scaleX = scale.value; scaleY = scale.value }
             .clip(radius)
             .background(fill)
             .then(if (edge != null) Modifier.border(if (selected) 1.5.dp else 1.dp, edge, radius) else Modifier)
@@ -224,11 +221,11 @@ enum class RfActionFamily { Primary, Secondary, Quiet, Danger }
                 onClick = onClick,
             )
             .semantics {
-                if (text != null) contentDescription = text
-                this.selected = selected
+                if (iconOnly && text != null) contentDescription = text
+                if (chip || selected) this.selected = selected
                 if (!enabled || loading) disabled()
             }
-            .padding(horizontal = if (iconOnly) 0.dp else hPad),
+            .padding(horizontal = if (iconOnly) 0.dp else hPad, vertical = if (iconOnly) 0.dp else 6.dp),
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -240,23 +237,22 @@ enum class RfActionFamily { Primary, Secondary, Quiet, Danger }
                 strokeWidth = 2.dp,
                 color = ink,
             )
-            if (text != null) Spacer(Modifier.width(8.dp))
+            if (!iconOnly && text != null) Spacer(Modifier.width(8.dp))
         } else if (iconRes != null) {
             Icon(painterResource(iconRes), null, tint = ink, modifier = Modifier.size(iconSize))
-            if (text != null) Spacer(Modifier.width(8.dp))
+            if (!iconOnly && text != null) Spacer(Modifier.width(8.dp))
         }
-        if (text != null) {
+        if (!iconOnly && text != null) {
             Text(
                 text,
                 fontSize = labelSize,
                 lineHeight = lineH,
                 fontWeight = weight,
                 color = ink,
-                maxLines = 1,
-                softWrap = false,
+                maxLines = if (chip) 1 else 2,
+                softWrap = !chip,
                 overflow = TextOverflow.Ellipsis,
                 textAlign = TextAlign.Center,
-                style = TextStyle(platformStyle = PlatformTextStyle(includeFontPadding = false)),
             )
         }
     }
@@ -329,7 +325,7 @@ fun Modifier.fadeHorizontalEdges(state: androidx.compose.foundation.lazy.LazyLis
     val p = LocalRafeeq.current
     val interaction = remember { MutableInteractionSource() }
     val scale = pressScale(interaction, pressedAt = 0.99f)
-    TextButton(onClick = onClick, enabled = enabled, interactionSource = interaction, modifier = modifier.heightIn(min = FusionTokens.actionHeight).graphicsLayer { scaleX = scale.value; scaleY = scale.value }) {
+    TextButton(onClick = onClick, enabled = enabled, interactionSource = interaction, modifier = modifier.heightIn(min = FusionTokens.actionHeight).graphicsLayer { scaleX = scale.value; scaleY = scale.value }, shape = RoundedCornerShape(FusionTokens.actionRadius), colors = ButtonDefaults.textButtonColors(contentColor = p.brandText, disabledContentColor = p.mutedText)) {
         Text(
             text, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
             fontWeight = FontWeight.Bold, textAlign = TextAlign.Center,
@@ -375,15 +371,15 @@ fun Modifier.fadeHorizontalEdges(state: androidx.compose.foundation.lazy.LazyLis
     // reads as a row of primary actions. The fill and border come from the selected family, never from [action].
     // Muse, 2026-12-16: the chosen chip is the wash surface with a 1dp brand border in both themes — the border,
     // not a different fill, is what says "chosen". On dark the wash is Nile Night (#123F46), so the label is white.
-    val fill = if (selected) p.selectedFill else (rafeeqCard())
-    val edge = if (selected) p.selectedBorder else (if (dark) p.nightLine else p.line)
-    val label = if (selected) p.selectedText else (if (dark) p.paper else p.nile)
+    val fill = if (!enabled) p.surfaceMuted else if (selected) p.selectedFill else rafeeqCard()
+    val edge = if (selected && enabled) p.selectedBorder else if (dark) p.nightLine else p.line
+    val label = if (!enabled) p.mutedText else if (selected) p.selectedText else if (dark) p.paper else p.nile
     val animatedFill by animateColorAsState(fill, RafeeqMotion.spec(RafeeqMotion.FAST), label = "rfchip-fill")
     val chipInteraction = remember { MutableInteractionSource() }
     val chipScale = pressScale(chipInteraction, pressedAt = 0.97f)
     // 48dp is the one chip height (the comment below still said 38dp from the old padding): the target
     // is the accessibility floor, and a caller can pass a weight without this fighting it.
-    Surface(onClick = onClick, enabled = enabled, interactionSource = chipInteraction, modifier = modifier.heightIn(min = 48.dp).graphicsLayer { scaleX = chipScale.value; scaleY = chipScale.value }.semantics(mergeDescendants = true) { this.selected = selected }, shape = RoundedCornerShape(50), color = animatedFill, border = BorderStroke(if (selected) 1.5.dp else 1.dp, edge)) {
+    Surface(onClick = onClick, enabled = enabled, interactionSource = chipInteraction, modifier = modifier.heightIn(min = 48.dp).graphicsLayer { scaleX = chipScale.value; scaleY = chipScale.value }.semantics(mergeDescendants = true) { this.selected = selected }, shape = RoundedCornerShape(FusionTokens.actionRadius), color = animatedFill, border = BorderStroke(if (selected && enabled) 1.5.dp else 1.dp, edge)) {
         // One line, never wrapped: a chip that wraps inside a tight row turns into a circle and clips in RTL.
         // 16dp sides / 10dp top-bottom (38dp tall): at 12/6 the label sat
         // against the tile edge — the squeezed-tile complaint.
@@ -664,12 +660,13 @@ fun ValueChip(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
             // Back points toward the start edge: right in Arabic, left in
             // English — never a fixed chevron_right, which pointed forward
             // (into the screen) on the English UI.
-            if (goBack != null) IconButton(onClick = goBack) {
-                Icon(
-                    painterResource(if (LocalLayoutDirection.current == LayoutDirection.Rtl) R.drawable.rf_chevron_right else R.drawable.rf_chevron_left),
-                    contentDescription = HomeProfileChrome.tr("رجوع"),
-                )
-            }
+            if (goBack != null) RfAction(
+                text = HomeProfileChrome.tr("رجوع"),
+                onClick = goBack,
+                family = RfActionFamily.Quiet,
+                iconOnly = true,
+                iconRes = if (LocalLayoutDirection.current == LayoutDirection.Rtl) R.drawable.rf_chevron_right else R.drawable.rf_chevron_left,
+            )
             // Item 19: the logo sat at the far END of this header, which is the LEFT in RTL - so it jumped from the
             // right on the home screen to the left on every other one. It is at the start here too now: the right
             // edge in Arabic, in the same place on every screen, and it still returns home.
@@ -715,16 +712,8 @@ fun ValueChip(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
             )
         }
         Column(
-            // Bottom clearance, counted once: Scaffold already hands this
-            // content the tab bar's height (which includes the navigation-bar
-            // inset the tab bar pads for), so no navigationBarsPadding here —
-            // that counted the bar twice. What remains is the Ask FAB floating
-            // above the tab bar: EdgeClearance's formula with the tab-bar
-            // height Scaffold already applied leaves 102dp inside the scroll,
-            // so the last row can always scroll clear of the FAB. The IME
-            // inset is this column's own (forms: expenses/community): it
-            // shrinks the viewport above the keyboard instead of padding
-            // inside the scroll.
+            // AppHost owns the space for the assistant and tab bar. Do not subtract another
+            // viewport band here; the IME alone shrinks the content when a form opens its keyboard.
             // weight(1f), not fillMaxSize(): inside the outer Column a
             // fillMaxSize child is measured at the FULL column height and
             // then placed below the header, so its bottom (and the bottom
@@ -740,19 +729,9 @@ fun ValueChip(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
                     // A top inset, because there was none: the first card started flush under the header row and
                     // the 28sp total in «مصروفاتي» read as clipped from above (Ahmed's video, frame 70, 19 Dec).
                     top = RafeeqSpacing.xs,
-                    // A full-height list (bottomClearance = false) carries the
-                    // clearance inside its own contentPadding instead, so its
-                    // viewport reaches the tab bar: with the padding out here
-                    // the list ended 102dp early, a card cut mid-line above a
-                    // blank band that swallows the scroll gesture (sweep
-                    // 02-vault, services still not scrolling).
-                    // At least the unified 96dp inside the scroll, so the
-                    // last row can always scroll clear of the FAB even if
-                    // the EdgeClearance formula ever shrinks.
-                    // 0 when the caller carries the clearance itself (a full-height list does), 96dp otherwise -
-                    // which is what this branch always meant to say (review, 22 Dec): both arms read 0, so every
-                    // screen that left the default lost its bottom clearance and its last card sat under the FAB.
-                    bottom = if (bottomClearance) 0.dp else 96.dp,
+                    // Retain the parameter for existing call sites; no per-screen assistant clearance
+                    // is needed now that the shell reserves it independently of the scrolling owner.
+                    bottom = 0.dp,
                 ),
             verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md), content = content
         )

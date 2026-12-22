@@ -51,6 +51,21 @@ object AppContentReaders {
             docs = docs, contentSource = row?.source ?: base.contentSource)
     }
 
+    fun schoolPortals(base: List<SchoolsFlows.Portal>, content: AppContent): List<SchoolsFlows.Portal> =
+        base.map { portal ->
+            val hit = content.row("schoolPortal", AppContent.schoolPortalId(portal.url)) ?: return@map portal
+            val replacement = hit.text("url")
+            // Preserve the web editor's link rule: government HTTPS or the existing official host.
+            if (replacement != null) {
+                val uri = runCatching { java.net.URI(replacement) }.getOrNull()
+                val host = uri?.host?.lowercase(java.util.Locale.ROOT)
+                val oldHost = runCatching { java.net.URI(portal.url).host?.lowercase(java.util.Locale.ROOT) }.getOrNull()
+                if (!"https".equals(uri?.scheme, ignoreCase = true) || uri?.userInfo != null ||
+                    host == null || !(host == "gov.eg" || host.endsWith(".gov.eg") || host == oldHost)) return@map portal
+            }
+            portal.copy(name = hit.text("name") ?: portal.name, url = replacement ?: portal.url, contentSource = hit.source)
+        }
+
     data class EmergencyText(val name: String, val number: String, val description: String, val source: ContentSource? = null)
     fun emergency(base: EmergencyText, content: AppContent): EmergencyText {
         val id = "em-${base.number.filter { it in '0'..'9' }}"

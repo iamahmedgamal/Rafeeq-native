@@ -54,6 +54,7 @@ internal object BarcodeDecoder {
      * @param rowStride طول الصف في الذاكرة، وبيبقى أكبر من العرض على أجهزة كتير (حشو).
      * @param rotationDegrees دوران الفريم من `ImageInfo` — صفر معناه «جرّب الأربع اتجاهات».
      */
+    @Synchronized // A previous camera session may still be draining its last frame.
     fun decodeLuma(
         bytes: ByteArray,
         width: Int,
@@ -62,7 +63,7 @@ internal object BarcodeDecoder {
         rotationDegrees: Int,
         pixelStride: Int = 1,
     ): String? {
-        if (width <= 0 || height <= 0) return null
+        if (width <= 0 || height <= 0 || pixelStride <= 0) return null
         val packed = pack(bytes, width, height, rowStride, pixelStride) ?: return null
         val attempts = if (rotationDegrees == 0) listOf(0, 90, 180, 270) else listOf(rotationDegrees)
         for (degrees in attempts) {
@@ -80,12 +81,14 @@ internal object BarcodeDecoder {
     /** The Y plane as a packed luminance array, honouring rowStride (some devices pad each row). */
     private fun pack(bytes: ByteArray, width: Int, height: Int, rowStride: Int, pixelStride: Int): ByteArray? {
         val stride = if (rowStride <= 0) width else rowStride
+        val rowBytes = (width - 1L) * pixelStride + 1L
+        val needed = (height - 1L) * stride + rowBytes
+        val pixels = width.toLong() * height
+        if (stride < rowBytes || needed > bytes.size || pixels > Int.MAX_VALUE) return null
         if (stride == width && pixelStride == 1) {
-            if (bytes.size < width * height) return null
-            return if (bytes.size == width * height) bytes else bytes.copyOfRange(0, width * height)
+            return if (bytes.size == pixels.toInt()) bytes else bytes.copyOfRange(0, pixels.toInt())
         }
-        if (bytes.size < (height - 1) * stride + width * pixelStride) return null
-        val out = ByteArray(width * height)
+        val out = ByteArray(pixels.toInt())
         for (y in 0 until height) {
             val base = y * stride
             for (x in 0 until width) {

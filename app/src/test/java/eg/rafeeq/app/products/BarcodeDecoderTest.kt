@@ -3,6 +3,7 @@ package eg.rafeeq.app.products
 import eg.rafeeq.app.qr.QrEncoder
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 /**
@@ -71,5 +72,14 @@ class BarcodeDecoderTest {
             assertEquals(payload, BarcodeDecoder.decodeLuma(bytes, w, h, rowStride = w, rotationDegrees = 0))
         }
         assertEquals("قارئ واحد لكل الفريمات، مش قارئ لكل فريم", 1, BarcodeDecoder.allocations)
+    }
+    @Test
+    fun pixelStrideFrameEndsAtLastPixelWithoutTrailingPadding() {
+        val (packed, w, h) = qrFrame()
+        val stride = w * 2 + 8
+        val bytes = ByteArray((h - 1) * stride + (w - 1) * 2 + 1)
+        for (y in 0 until h) for (x in 0 until w) bytes[y * stride + x * 2] = packed[y * w + x]
+        assertEquals(payload, BarcodeDecoder.decodeLuma(bytes, w, h, stride, 0, pixelStride = 2))
+        assertNull(BarcodeDecoder.decodeLuma(bytes.copyOf(bytes.size - 1), w, h, stride, 0, pixelStride = 2))
     }
 }

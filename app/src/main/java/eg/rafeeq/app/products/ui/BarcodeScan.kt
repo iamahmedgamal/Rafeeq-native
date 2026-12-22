@@ -27,6 +27,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.material3.Text
@@ -45,6 +46,7 @@ import eg.rafeeq.app.ui.kit.MutedText
 import eg.rafeeq.app.ui.kit.RfChip
 import eg.rafeeq.app.ui.theme.RafeeqSpacing
 import java.util.concurrent.Executors
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Barcode camera scan — batch 3.
@@ -92,7 +94,9 @@ fun BarcodeScanner(onCode: (String) -> Unit, onClose: () -> Unit, onManualEntry:
     // A decoded payload that is not a product barcode. Shown as it is, with one action the person presses.
     var scannedText by remember { mutableStateOf<String?>(null) }
     Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
-        if (granted && !cameraFailed) {
+        if (granted && scannedText != null) {
+            ScannedTextCard(raw = scannedText!!, onDismiss = { scannedText = null })
+        } else if (granted && !cameraFailed) {
             CameraPreview(
                 onScan = { outcome ->
                     when (outcome) {
@@ -103,7 +107,6 @@ fun BarcodeScanner(onCode: (String) -> Unit, onClose: () -> Unit, onManualEntry:
                 onError = { cameraFailed = true },
             )
             MutedText(ProductsSearchAssistantChrome.tr("وجّه الكاميرا على الباركود أو الـQR وهيلقطه لوحده."))
-            scannedText?.let { raw -> ScannedTextCard(raw = raw, onDismiss = { scannedText = null }) }
         } else if (granted) {
             // A black preview with «وجّه الكاميرا» is a dead control; say it failed and give the way out
             // (21 Dec): the message used to point at a manual field that was collapsed.
@@ -119,6 +122,9 @@ fun BarcodeScanner(onCode: (String) -> Unit, onClose: () -> Unit, onManualEntry:
             RfChip(ProductsSearchAssistantChrome.tr("فعّل الكاميرا"), selected = false) {
                 launcher.launch(Manifest.permission.CAMERA)
             }
+            if (onManualEntry != null) {
+                RfChip(ProductsSearchAssistantChrome.tr("اكتب الباركود يدويًا"), selected = false) { onManualEntry() }
+            }
         }
         RfChip(ProductsSearchAssistantChrome.tr("إغلاق المسح"), selected = false) { onClose() }
     }
@@ -126,18 +132,28 @@ fun BarcodeScanner(onCode: (String) -> Unit, onClose: () -> Unit, onManualEntry:
 
 @Composable
 private fun CameraPreview(onScan: (ScanOutcome) -> Unit, onError: () -> Unit = {}) {
-    val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
+    val currentOnScan by rememberUpdatedState(onScan)
+    val currentOnError by rememberUpdatedState(onError)
     val executor = remember { Executors.newSingleThreadExecutor() }
-    var delivered by remember { mutableStateOf(false) }
-    // The bound provider, so leaving the screen releases the camera (21 Dec, Muse): nothing unbound it, so the
-    // session stayed bound to the lifecycle after the sheet closed and the camera was never handed back.
+    val delivered = remember { AtomicBoolean(false) }
+    val disposed = remember { AtomicBoolean(false) }
+    // Only release our own use cases; ProcessCameraProvider is shared by the app.
     val providerRef = remember { arrayOfNulls<ProcessCameraProvider>(1) }
+    val useCases = remember { arrayOfNulls<androidx.camera.core.UseCase>(2) }
+
+    fun releaseCamera() {
+        (useCases[1] as? ImageAnalysis)?.clearAnalyzer()
+        val owned = useCases.filterNotNull().toTypedArray()
+        if (owned.isNotEmpty()) runCatching { providerRef[0]?.unbind(*owned) }
+        providerRef[0] = null
+        useCases.fill(null)
+    }
 
     DisposableEffect(Unit) {
         onDispose {
-            runCatching { providerRef[0]?.unbindAll() }
-            providerRef[0] = null
+            disposed.set(true)
+            releaseCamera()
             executor.shutdown()
         }
     }
@@ -146,13 +162,13 @@ private fun CameraPreview(onScan: (ScanOutcome) -> Unit, onError: () -> Unit = {
         modifier = Modifier.fillMaxWidth().height(260.dp),
         factory = { ctx ->
             val previewView = PreviewView(ctx)
+            val main = ContextCompat.getMainExecutor(ctx)
             val providerFuture = ProcessCameraProvider.getInstance(ctx)
             providerFuture.addListener({
-                // get() rethrows a failed camera-provider init (no camera,
-                // provider died): that is the cameraFailed state, not a crash.
+                if (disposed.get()) return@addListener
                 val provider = runCatching { providerFuture.get() }.getOrNull()
                 if (provider == null) {
-                    previewView.post { onError() }
+                    currentOnError()
                     return@addListener
                 }
                 val preview = Preview.Builder().build().also {
@@ -162,29 +178,32 @@ private fun CameraPreview(onScan: (ScanOutcome) -> Unit, onError: () -> Unit = {
                     .setBackpressureStrategy(ImageAnalysis.STRATEGY_KEEP_ONLY_LATEST)
                     .build()
                 analysis.setAnalyzer(executor) { image ->
-                    if (!delivered) {
-                        decode(image)?.let { outcome ->
-                            delivered = true
-                            // Release camera hardware immediately on first match instead of waiting for dispose (Item #7).
-                            previewView.post {
-                                runCatching { providerRef[0]?.unbindAll() }
-                                onScan(outcome)
+                    try {
+                        if (!disposed.get() && !delivered.get()) {
+                            val outcome = decode(image)
+                            if (outcome != null && delivered.compareAndSet(false, true)) {
+                                main.execute {
+                                    if (!disposed.get()) {
+                                        releaseCamera()
+                                        currentOnScan(outcome)
+                                    }
+                                }
                             }
                         }
+                    } finally {
+                        image.close()
                     }
-                    image.close()
                 }
                 providerRef[0] = provider
+                useCases[0] = preview
+                useCases[1] = analysis
                 runCatching {
-                    provider.unbindAll()
-                    provider.bindToLifecycle(
-                        lifecycleOwner,
-                        CameraSelector.DEFAULT_BACK_CAMERA,
-                        preview,
-                        analysis,
-                    )
-                }.onFailure { previewView.post { onError() } }
-            }, ContextCompat.getMainExecutor(ctx))
+                    provider.bindToLifecycle(lifecycleOwner, CameraSelector.DEFAULT_BACK_CAMERA, preview, analysis)
+                }.onFailure {
+                    releaseCamera()
+                    currentOnError()
+                }
+            }, main)
             previewView
         },
     )
