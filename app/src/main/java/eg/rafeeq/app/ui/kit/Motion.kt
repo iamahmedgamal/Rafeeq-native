@@ -1,6 +1,7 @@
 package eg.rafeeq.app.ui.kit
 
 import android.provider.Settings
+import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
@@ -35,5 +36,25 @@ object RafeeqMotion {
     fun <T> spec(durationMs: Int): FiniteAnimationSpec<T> {
         val reduce = reduced()
         return remember(durationMs, reduce) { if (reduce) snap() else tween(durationMs) }
+    }
+
+    /**
+     * Muse's curve (23 Dec): CubicBezier(0.22, 1, 0.36, 1) instead of a linear tween — an ease-out that settles
+     * rather than stopping dead. The three durations are the ones she named: 220 for a colour change (a button's
+     * family or selected state), 260 for something that opens (an office card), 90 for the tab bar's tint and fill,
+     * which changes on every tap and must not lag behind the finger. Reduce motion still collapses it to a snap.
+     *
+     * The spring she rejected (0.78 / 560) is not here on purpose: it overshoots and rings, which is the opposite
+     * of the calm the rest of the app is built on.
+     */
+    const val SMOOTH_MS = 220
+    const val SMOOTH_SLOW_MS = 260
+    const val SMOOTH_FAST_MS = 90
+    private val SMOOTH = CubicBezierEasing(0.22f, 1f, 0.36f, 1f)
+
+    @Composable
+    fun <T> smoothSpec(durationMs: Int = SMOOTH_MS): FiniteAnimationSpec<T> {
+        val reduce = reduced()
+        return remember(durationMs, reduce) { if (reduce) snap() else tween(durationMs, easing = SMOOTH) }
     }
 }

@@ -188,7 +188,23 @@ fun OfficesScreen(
                     // The card opens under the row that was tapped. After the whole
                     // page of sixty it opened off-screen and the tap looked dead.
                     if (card?.id == row.id) {
-                        card?.let { open -> CardBlock(row = open, onClose = { card = null }, onOpenMaps = { openMaps(it) }, ink = ink) }
+                        card?.let { open ->
+                            // Muse (23 Dec): the card opens instead of appearing — expand + fade on her curve at
+                            // 260ms. The state starts closed so the first frame is the animation's first frame,
+                            // and reduce motion turns the pair into a snap.
+                            androidx.compose.animation.AnimatedVisibility(
+                                visibleState = remember {
+                                    androidx.compose.animation.core.MutableTransitionState(false).apply { targetState = true }
+                                },
+                                enter = androidx.compose.animation.expandVertically(
+                                    animationSpec = eg.rafeeq.app.ui.kit.RafeeqMotion.smoothSpec(eg.rafeeq.app.ui.kit.RafeeqMotion.SMOOTH_SLOW_MS),
+                                ) + androidx.compose.animation.fadeIn(
+                                    animationSpec = eg.rafeeq.app.ui.kit.RafeeqMotion.smoothSpec(eg.rafeeq.app.ui.kit.RafeeqMotion.SMOOTH_SLOW_MS),
+                                ),
+                            ) {
+                                CardBlock(row = open, onClose = { card = null }, onOpenMaps = { openMaps(it) }, ink = ink)
+                            }
+                        }
                     }
                 }
 

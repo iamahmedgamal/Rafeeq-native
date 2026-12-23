@@ -229,14 +229,21 @@ enum class RfActionFamily { Primary, Secondary, Quiet, Danger }
         else -> { fill = Color.Transparent; ink = p.brandText; edge = null; weight = FontWeight.SemiBold }
     }
 
+    // Muse (23 Dec): a family or selected change is a colour transition on her curve, not a cut. The three
+    // colours move together on the same 220ms spec, and reduce motion snaps them.
+    val colourSpec = RafeeqMotion.smoothSpec<Color>(RafeeqMotion.SMOOTH_MS)
+    val liveFill by androidx.compose.animation.animateColorAsState(fill, animationSpec = colourSpec, label = "rfaction-fill")
+    val liveInk by androidx.compose.animation.animateColorAsState(ink, animationSpec = colourSpec, label = "rfaction-ink")
+    val liveEdge by androidx.compose.animation.animateColorAsState(edge ?: Color.Transparent, animationSpec = colourSpec, label = "rfaction-edge")
+
     Row(
         modifier = modifier
             .heightIn(min = height)
             .then(if (iconOnly) Modifier.size(height) else Modifier.widthIn(min = minW))
             .graphicsLayer { scaleX = scale.value; scaleY = scale.value; alpha = if (pressed && enabled && !loading) 0.92f else 1f }
             .clip(radius)
-            .background(fill)
-            .then(if (edge != null) Modifier.border(if (selected) 1.5.dp else 1.dp, edge, radius) else Modifier)
+            .background(liveFill)
+            .then(if (edge != null) Modifier.border(if (selected) 1.5.dp else 1.dp, liveEdge, radius) else Modifier)
             .clickable(
                 enabled = enabled && !loading,
                 role = Role.Button,
@@ -263,15 +270,15 @@ enum class RfActionFamily { Primary, Secondary, Quiet, Danger }
             ) {
                 if (loading) {
                     androidx.compose.material3.CircularProgressIndicator(
-                        modifier = Modifier.size(18.dp), strokeWidth = 2.dp, color = ink,
+                        modifier = Modifier.size(18.dp), strokeWidth = 2.dp, color = liveInk,
                     )
                 } else if (iconRes != null) {
-                    Icon(painterResource(iconRes), null, tint = ink, modifier = Modifier.size(iconSize))
+                    Icon(painterResource(iconRes), null, tint = liveInk, modifier = Modifier.size(iconSize))
                 }
                 if (!iconOnly && text != null) {
                     Spacer(Modifier.height(2.dp))
                     Text(
-                        text, fontSize = labelSize, lineHeight = lineH, fontWeight = weight, color = ink,
+                        text, fontSize = labelSize, lineHeight = lineH, fontWeight = weight, color = liveInk,
                         maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
                     )
                 }
@@ -280,11 +287,11 @@ enum class RfActionFamily { Primary, Secondary, Quiet, Danger }
             androidx.compose.material3.CircularProgressIndicator(
                 modifier = Modifier.size(18.dp),
                 strokeWidth = 2.dp,
-                color = ink,
+                color = liveInk,
             )
             if (!iconOnly && text != null) Spacer(Modifier.width(8.dp))
         } else if (iconRes != null) {
-            Icon(painterResource(iconRes), null, tint = ink, modifier = Modifier.size(iconSize))
+            Icon(painterResource(iconRes), null, tint = liveInk, modifier = Modifier.size(iconSize))
             if (!iconOnly && text != null) Spacer(Modifier.width(8.dp))
         }
         if (!stacked && !iconOnly && text != null) {
@@ -293,7 +300,7 @@ enum class RfActionFamily { Primary, Secondary, Quiet, Danger }
                 fontSize = labelSize,
                 lineHeight = lineH,
                 fontWeight = weight,
-                color = ink,
+                color = liveInk,
                 maxLines = 1,
                 softWrap = false,
                 overflow = TextOverflow.Ellipsis,

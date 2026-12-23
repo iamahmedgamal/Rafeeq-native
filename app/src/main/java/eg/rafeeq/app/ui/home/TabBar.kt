@@ -164,14 +164,16 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
                     // 60% ink measured 4.01:1 on the paper card; the muted role is the same grey at full strength (7.0:1).
                     // The move between the two is animated so a tab change reads as a change of place, not a jump
                     // (21 Dec). With reduce motion on, RafeeqMotion.spec collapses it to a snap.
+                    // Muse (23 Dec): the tab's own colour change rides her curve at 90ms — the fastest of the
+                    // three, because this happens on every tap and must not lag behind the finger.
                     val tint by androidx.compose.animation.animateColorAsState(
                         targetValue = if (active) primary else pal.mutedText,
-                        animationSpec = RafeeqMotion.spec(RafeeqMotion.FAST),
+                        animationSpec = RafeeqMotion.smoothSpec(RafeeqMotion.SMOOTH_FAST_MS),
                         label = "tab-tint",
                     )
                     val fill by androidx.compose.animation.animateColorAsState(
                         targetValue = if (active) pal.selectedFill else Color.Transparent,
-                        animationSpec = RafeeqMotion.spec(RafeeqMotion.FAST),
+                        animationSpec = RafeeqMotion.smoothSpec(RafeeqMotion.SMOOTH_FAST_MS),
                         label = "tab-fill",
                     )
                     // The chosen tab's icon lifts 6% and settles back; a press on any tab drops it to 0.96 — which is 4%
