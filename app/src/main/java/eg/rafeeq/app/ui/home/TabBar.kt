@@ -239,7 +239,11 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
                             // chrome, so its labels stop at the scale the cells were designed for and the short
                             // forms take over from 1.3 up; the content of every screen still follows the person's
                             // own scale in full.
-                            val target = 12f * fontScale.coerceIn(1f, 1.3f)
+                            // Divided back by the scale, because `sp` already scales: 12sp at 2.0x renders at 24dp,
+                            // which is why the 2.0x shot stayed huge after the cap went in (screens 51224511815 -
+                            // the labels were still 24sp). Written this way the label renders at 12 * min(scale,1.3)
+                            // dp at every scale: 12 at 1.0x, 15.6 at 1.3x and 15.6 at 2.0x, and the cells hold it.
+                            val target = 12f * fontScale.coerceIn(1f, 1.3f) / fontScale
                             val fit = remember(labelText, avail, target, labelWeight, shortLabel) {
                                 if (shortLabel) return@remember target to true
                                 var size = target
