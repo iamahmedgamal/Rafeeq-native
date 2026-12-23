@@ -134,7 +134,7 @@ class HomeTimeTest {
         assertEquals("صيام يوم عرفة", card("09-12-1448", "2026-12-17", 9))
         assertEquals("غدًا الاثنين", card("01-06-1448", "2026-12-13", 19))
         // An unsettled day and an Eid day carry no fast suggestion, whatever the weekday.
-        assertNull(eg.rafeeq.app.worship.WorshipHelpers.fastingForDay("01-06-1448", at("2026-12-14", 9), cairo, unresolved = true))
+        assertNull(eg.rafeeq.app.worship.WorshipHelpers.fastingForDay("20-06-1448", at("2026-12-14", 9), cairo, unresolved = true))
         assertNull(card("01-10-1448", "2026-12-14", 9))
     }
 }
