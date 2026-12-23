@@ -319,6 +319,36 @@ svc_phase() {
   log "svc done"
 }
 
+# deep1 (main, 23 Dec): «خلّص ورقك» بسكرول أعمق مع أرقام من الشجرة، وشيت الشرح من مساره الحقيقي
+# (تخطّي شاشة الترحيب من الواجهة، بعدين تاب لسه ما اتزارش).
+deep1_phase() {
+  set_lang light ar
+  restart_home; sleep 5
+  navtab paper || hard_fail deep1 "تاب ورقك مش اتفتح"
+  sleep 3; clear_overlays || true; sleep 2
+  scroll_to_end 40
+  sleep 3; raw_shot 99c-services-end
+  dump
+  {
+    echo "wm size: $(adb shell wm size 2>/dev/null | tr -d '\r')"
+    echo "font_scale: $(adb shell settings get system font_scale 2>/dev/null | tr -d '\r')"
+    echo "--- آخر ١٥ نص على الشاشة (الحدود) ---"
+    grep -o 'text="[^"]*"[^>]*bounds="[^"]*"' /tmp/ui.xml | tail -15
+    echo "--- زر R ---"
+    grep -o 'content-desc="[^"]*"[^>]*bounds="[^"]*"' /tmp/ui.xml | grep -iE 'رفيق|اسأل' | tail -3
+    echo "--- التاب بار ---"
+    grep -o 'text="[^"]*"[^>]*bounds="[^"]*"' /tmp/ui.xml | grep -E 'رئيسية|ورقك|مواصلات|صلاتك|حسابي' | tail -6
+  } > "$OUT/99c-bounds.txt" 2>&1 || true
+  # شيت الشرح: أول تشغيل نظيف، تخطّي الترحيب من الواجهة، وبعدها تاب لسه ما اتزارش.
+  adb shell pm clear "$PKG" >/dev/null 2>&1; sleep 2
+  adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 12
+  clear_overlays || true
+  sleep 2
+  navtab paper || true; sleep 4
+  raw_shot 103-tutorial-sheet
+  clear_overlays || true
+}
+
 case "${PHASE:-all}" in
   all|"") PHASE_LIST="" ;;
   *) PHASE_LIST="scripts/expected-${PHASE}.txt" ;;
@@ -643,7 +673,7 @@ tapscroll() { local i; for i in 1 2 3; do dump; tap "$@" && return 0; adb shell 
 # والقايمة كانت GOT IT / فهمت / إغلاق، فالأوفرلاي فضل واقف وقفل ٦ لقطات. الحروف الكبيرة/الصغيرة بتفرق.
 # حوار «التطبيق مش بيستجيب» بتاع اللانشر (Quickstep) بيقعد فوق الشاشة ويمنع التمرير (run 51258160508: لقطة 118
 # طلعت فيها نافذة Quickstep بدل الرئيسية، والجوب قال success). «Wait» بتسيبه يكمل، فبنضغطها أو بنرجّع بزر الرجوع.
-clear_overlays() { local i; for i in 1 2 3; do dump; if tap "GOT IT" || tap "Got it" || tap "فهمت" || tap "إغلاق" || tap "Close" || tap "تخطى دلوقتي"; then sleep 2; else return 1; fi; done; }
+clear_overlays() { local i; for i in 1 2 3; do dump; if tap "GOT IT" || tap "Got it" || tap "فهمت" || tap "إغلاق" || tap "Close" || tap "تخطى دلوقتي" || tap "تخطي دلوقتي"; then sleep 2; else return 1; fi; done; }
 dismiss_anr() {
   local i
   for i in 1 2 3; do
@@ -3655,6 +3685,7 @@ case "${PHASE:-all}" in
   day) day_phase ;;
   tabbar) tabbar_phase ;;
   bottom1) bottom_phase ;;
+  deep1) deep1_phase ;;
   v475) v475_phase ;;
   picker) picker_phase ;;
   acct) acct_phase ;;
