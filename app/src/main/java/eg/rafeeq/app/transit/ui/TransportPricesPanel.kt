@@ -192,6 +192,18 @@ fun TransportPricesView(
         // Dated by this kind's own set, so a set read across two days prints its range, never one day.
         val dates = index.selectedDates(kind, busDate)
         if (dates != null) Amber(TransportPrices.sampleNote(kind, dates))
+        // The publisher's own read stamp, warned about exactly as the site warns (main, 23 Dec): the app reads the
+        // live index, so a person here must see what a person on the site sees. Silent when the index carries no
+        // usable stamp - no warning and no claim that the numbers are fresh - and the line appears only past 26
+        // hours, with the hours rounded down.
+        TransportPrices.staleHours(System.currentTimeMillis(), index.readFinishedAtMs)?.let { hours ->
+            Amber(
+                TransitServicesChrome.tr(
+                    "آخر قراية للأسعار دي كانت قبل {hours} ساعة، فالأرقام مش النهاردة. راجعها قبل ما تعتمد عليها.",
+                    mapOf("hours" to hours),
+                )
+            )
+        }
         // The bus day picker. Null (nothing picked) is the first set; trains carry one set, so they get no picker.
         val busDates = index.busDates()
         if (mode == "bus" && (busDates.size > 1 || (dates == null && busDates.isNotEmpty()))) {

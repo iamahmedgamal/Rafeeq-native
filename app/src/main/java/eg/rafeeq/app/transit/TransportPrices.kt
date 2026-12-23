@@ -94,6 +94,26 @@ object TransportPrices {
     fun cairoToday(): String =
         runCatching { java.time.LocalDate.now(java.time.ZoneId.of("Africa/Cairo")).toString() }.getOrNull().orEmpty()
 
+    /** An ISO-8601 instant from the index, or null when it is empty or is not a real instant. */
+    fun parseInstant(raw: String): Long? =
+        if (raw.isBlank()) null
+        else runCatching { java.time.Instant.parse(raw).toEpochMilli() }.getOrNull()
+
+    /**
+     * The whole hours to put in the freshness warning, or null when there is nothing to say.
+     *
+     * The web's rule, transferred as it stands (main, 23 Dec): a missing or unreadable stamp is SILENT - no warning
+     * and no claim of freshness; the warning appears only when the read is MORE than 26 hours old (26 exactly does
+     * not warn); and the number printed is the hours rounded down. The app reads the live index at runtime, so a
+     * person in the app must see the same warning a person on the site sees.
+     */
+    fun staleHours(nowMs: Long, readFinishedAtMs: Long?): Int? {
+        val stamp = readFinishedAtMs ?: return null
+        val hours = (nowMs - stamp).toDouble() / 3_600_000.0
+        if (hours <= 26.0) return null
+        return kotlin.math.floor(hours).toInt()
+    }
+
     data class Index(
         val travelDate: String,
         val fetchedAt: String,
@@ -118,6 +138,12 @@ object TransportPrices {
          * Cairo today; a test passes a date so the day it asserts does not depend on when the suite runs.
          */
         val todayOverride: String? = null,
+        /**
+         * When the publisher finished the read that produced this index, from `meta.readFinishedAt`, as epoch millis.
+         * Null when the field is missing or is not a valid instant - and null means SILENT: no warning, and never a
+         * claim that the numbers are fresh (main, 23 Dec, the web's own rule).
+         */
+        val readFinishedAtMs: Long? = null,
     ) {
         /**
          * The origins a panel must list for the day it is showing.
@@ -349,6 +375,9 @@ object TransportPrices {
                 ?: Dates(T.strOr(meta["travelDateTrains"]), T.strOr(meta["fetchedAtTrains"]))
             val travelDate = busesDates.travelDate.ifEmpty { trainsDates.travelDate }
             val fetchedAt = busesDates.fetchedAt.ifEmpty { trainsDates.fetchedAt }
+            // The publisher's own read stamp (main, 23 Dec). Parsed here so the panel never has to know the format,
+            // and absent or unparseable is null rather than a guess.
+            val readFinishedAt = parseInstant(T.strOr(meta["readFinishedAt"]))
             if (travelDate.isEmpty() || fetchedAt.isEmpty()) return null
             return Index(
                 travelDate, fetchedAt, trainOrigins, firstBus?.origins ?: emptyList(), busSets, trainsDates, busesDates,
@@ -356,6 +385,7 @@ object TransportPrices {
                 (trainsObj["total"] as? Double)?.toInt() ?: 0,
                 trainSets,
                 todayOverride,
+                readFinishedAt,
             )
         }
         // Legacy single-set shape: one scalar pair for both kinds and a flat origins list on each side.
@@ -368,6 +398,7 @@ object TransportPrices {
             (busesObj["total"] as? Double)?.toInt() ?: 0,
             (trainsObj["total"] as? Double)?.toInt() ?: 0,
             trainSets,
+            readFinishedAt = readFinishedAt,
         )
     }
 

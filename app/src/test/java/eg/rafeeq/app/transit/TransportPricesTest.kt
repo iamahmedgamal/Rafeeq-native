@@ -424,6 +424,22 @@ class TransportPricesTest {
         assertEquals(index.busesDates, index.panelDatesFor("bus"))
     }
 
+    /**
+     * The freshness warning, with the web's rule transferred as it stands (main, 23 Dec): silent when the index
+     * carries no usable stamp, nothing at 26 hours exactly, and the hours rounded down in the line.
+     */
+    @Test fun theFreshnessWarningFollowsTheWebsRule() {
+        val now = 1_800_000_000_000L
+        val hour = 3_600_000L
+        assertNull("no stamp is silent", TransportPrices.staleHours(now, null))
+        assertNull("26 hours exactly does not warn", TransportPrices.staleHours(now, now - 26 * hour))
+        assertEquals("a minute past 26 warns with 26", 26, TransportPrices.staleHours(now, now - 26 * hour - 60_000))
+        assertEquals(30, TransportPrices.staleHours(now, now - 30 * hour - 59 * 60_000))
+        assertNull("an empty or unreadable stamp parses to nothing", TransportPrices.parseInstant(""))
+        assertNull(TransportPrices.parseInstant("not a time"))
+        assertEquals(now, TransportPrices.parseInstant("2027-01-15T08:00:00Z"))
+    }
+
     @Test fun theEnglishStationLineOnlyExistsForBusRowsThatCarryEnglishNames() {
         assertNull(TransportPrices.stationEnLine("train", headerTrainRows().first()))
         assertNull(TransportPrices.stationEnLine("bus", mapOf("origin" to "Cairo", "destination" to "Sohag")))

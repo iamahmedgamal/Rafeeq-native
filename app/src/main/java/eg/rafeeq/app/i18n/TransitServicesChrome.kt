@@ -208,6 +208,7 @@ object TransitServicesChrome {
         "آخر خطوط جربتها" to "Routes you tried recently",
         "آخر صفحة رسمية اتقرأت:" to "Last official page read:",
         "آخر قراءة" to "Last read",
+        "آخر قراية للأسعار دي كانت قبل {hours} ساعة، فالأرقام مش النهاردة. راجعها قبل ما تعتمد عليها." to "These prices were last read {hours} hours ago, so the numbers are not today’s. Check them before you rely on them.",
         "آخر قراءة الساعة" to "Last read at",
         "آخر مراجعة" to "Last reviewed",
         "ابحث" to "Search",
