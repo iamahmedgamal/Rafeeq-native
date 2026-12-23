@@ -146,9 +146,13 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
             // back to the platform font; Alexandria's glyphs are wider, so it reported «مواصلات» as fitting at
             // 15.6dp while the cell clamped it to exactly its 180px and the ت was cut (screens 51242287639,
             // shot 110: width 180 = avail 180, i.e. the text wanted more than the room it had).
+            // The floor is 8.5, not 10 (screens 51244810099): at 320dp the widest label measured 188px of ink
+            // against the 180px its cell gives it, so a 10sp floor stopped the loop above the size that fits and
+            // the label still clipped. The floor is only a stop for a pathological string; the number that
+            // matters is the one the measurement lands on, and it is logged below.
             val capSize = remember(tabs, cellRoom, rowScale, rowTextStyle) {
                 var size = 12f * rowScale.coerceIn(1f, 1.3f) / rowScale
-                while (size > 10f) {
+                while (size > 8.5f) {
                     val widest = tabs.maxOfOrNull { t ->
                         val text = if (shortMode && t.short.isNotEmpty()) t.short else t.label
                         rowMeasurer.measure(
