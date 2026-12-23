@@ -64,6 +64,9 @@ import eg.rafeeq.app.ui.theme.RafeeqSpacing
 import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.ui.theme.failure
 import eg.rafeeq.app.ui.theme.dangerActionBorder
+import eg.rafeeq.app.ui.theme.dividerLine
+import eg.rafeeq.app.ui.theme.mutedText
+import eg.rafeeq.app.ui.theme.onCardText
 import eg.rafeeq.app.ui.theme.dangerActionFill
 import eg.rafeeq.app.ui.theme.dangerActionText
 import eg.rafeeq.app.ui.theme.statusBadgeBorder
