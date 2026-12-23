@@ -579,6 +579,75 @@ trains1_phase() {
   log "trains1: done"
 }
 
+# audit1 (main, 23 Dec): one run that proves exactly what the Gemini audit pass changed, and nothing else.
+# 110 the governorate chips carry one «القاهرة» (106 spellings fold to 88 names), 111 the 627 rows behind it,
+# 112 the home pill on its 24dp gap, 113 the trains copy that replaced «رد الحجز», 114 the passport page whose
+# audit paragraph must not read as the answer, 115 the source badges in dark. Every shot is best-effort: a
+# missing step is logged and the rest still runs, and the .txt beside each frame carries the tree.
+audit1_phase() {
+  set_lang light ar
+  restart_home; sleep 5; clear_overlays || true; sleep 2
+  tapscroll "دليل المكاتب" >/dev/null 2>&1 || log "audit1: دليل المكاتب مش اتلاقى"
+  sleep 8; clear_overlays || true
+  dump
+  { echo "--- شرائح المحافظات ---"
+    grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text="//;s/"$//' | head -90
+    echo "--- «القاهرة» بالهمزة ---"; grep -o 'text="القاهرة"' /tmp/ui.xml | wc -l
+    echo "--- «القاهره» بالهاء ---"; grep -o 'text="القاهره"' /tmp/ui.xml | wc -l
+    echo "--- «الإسكندرية» ---"; grep -o 'text="الإسكندرية"' /tmp/ui.xml | wc -l
+    echo "--- «الاسكندرية» ---"; grep -o 'text="الاسكندرية"' /tmp/ui.xml | wc -l
+  } > "$OUT/110-offices-governorates.txt" 2>&1 || true
+  raw_shot 110-offices-governorates
+  if tap "القاهرة" >/dev/null 2>&1; then
+    sleep 5; clear_overlays || true
+    raw_shot 111-offices-cairo
+    dump
+    { echo "--- أول ٣٠ سطر في نتيجة القاهرة ---"
+      grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text="//;s/"$//' | head -30
+    } > "$OUT/111-offices-cairo.txt" 2>&1 || true
+  else
+    log "audit1: شريحة القاهرة مش اتلاقت"
+  fi
+  restart_home; sleep 4; clear_overlays || true
+  raw_shot 112-home-pill
+  dump
+  { echo "--- شريط التابات والبيل ---"
+    grep -o 'text="[^"]*"[^>]*bounds="[^"]*"' /tmp/ui.xml | tail -18
+  } > "$OUT/112-home-pill.txt" 2>&1 || true
+  navtab transit || log "audit1: تاب مواصلات مش اتفتح"
+  sleep 3; clear_overlays || true
+  tap "القطارات" >/dev/null 2>&1 || tapfirst 'القطارات' 200 >/dev/null 2>&1 || log "audit1: بلاطة القطارات مش اتلاقت"
+  sleep 4; clear_overlays || true
+  tap "اعرض القطارات" "اعرض" >/dev/null 2>&1 || log "audit1: زرار اعرض القطارات مش اتلاقى"
+  sleep 14; clear_overlays || true
+  raw_shot 113-trains-booking-data
+  dump
+  { echo "--- نصوص الحجز في شاشة القطارات ---"
+    grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text="//;s/"$//' | grep -E 'الحجز|رد ' | head -20
+  } > "$OUT/113-trains-booking-data.txt" 2>&1 || true
+  navtab paper || log "audit1: تاب ورقك مش اتفتح"
+  sleep 4; clear_overlays || true
+  tapscroll "خلّص ورقك" >/dev/null 2>&1 || true
+  sleep 6; clear_overlays || true
+  tapscroll "جواز السفر" >/dev/null 2>&1 || log "audit1: جواز السفر مش اتلاقى"
+  sleep 6; clear_overlays || true
+  raw_shot 114-passport-service
+  dump
+  { echo "--- صفحة جواز السفر ---"
+    grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text="//;s/"$//' | head -40
+  } > "$OUT/114-passport-service.txt" 2>&1 || true
+  set_lang dark ar
+  restart_home; sleep 5; clear_overlays || true
+  tapscroll "دليل المكاتب" >/dev/null 2>&1 || true
+  sleep 8; clear_overlays || true
+  dump
+  { echo "--- الشارات في الوضع الغامق ---"
+    grep -o 'text="مصدر رسمي"\|text="أكتر من مصدر"\|text="غير رسمي"' /tmp/ui.xml | sort | uniq -c
+  } > "$OUT/115-offices-dark-badges.txt" 2>&1 || true
+  raw_shot 115-offices-dark-badges
+  log "audit1: done"
+}
+
 case "${PHASE:-all}" in
   all|"") PHASE_LIST="" ;;
   *) PHASE_LIST="scripts/expected-${PHASE}.txt" ;;
@@ -3921,6 +3990,7 @@ case "${PHASE:-all}" in
   small1) small1_phase ;;
   theme1) theme1_phase ;;
   trains1) trains1_phase ;;
+  audit1) audit1_phase ;;
   v475) v475_phase ;;
   picker) picker_phase ;;
   acct) acct_phase ;;
