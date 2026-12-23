@@ -3577,24 +3577,28 @@ navtab paper
 sleep 3; clear_overlays || true
 tapscroll "قائمة الأوراق" >/dev/null 2>&1 || true
 sleep 4; clear_overlays || true
-# Run 51403700922 opened «الرقم التأميني وبرنت التأمينات»: tapscroll matched that card's body text, which mentions
-# the national ID card, and the phase then probed the wrong screen. The card title is matched EXACTLY here, with a
-# short scroll between attempts, and the page that opens is checked by its own header before anything is captured.
+# Two runs missed this card: 51403700922 tapped a card whose body mentions the ID card, and 51410480856's exact-node
+# tap found nothing because the title is a child of the card, not the clickable node. This walks the list, taps the
+# title node itself, and accepts the page only when its own case chips are on screen - otherwise it goes back and
+# keeps scrolling. No shot is written on a page that is not the card.
 opened=""
-for _ in 1 2 3 4 5 6; do
+for _ in 1 2 3 4 5 6 7 8; do
   dump
-  if tapx "بطاقة الرقم القومي" >/dev/null 2>&1; then opened=yes; break; fi
-  adb shell input swipe 585 1700 585 900 300 >/dev/null 2>&1 || true
+  if grep -q "أقل من 15" /tmp/ui.xml; then opened=yes; break; fi
+  if tapfirst '^بطاقة الرقم القومي$' 100 >/dev/null 2>&1; then
+    sleep 3; dump
+    if grep -q "أقل من 15" /tmp/ui.xml; then opened=yes; break; fi
+    adb shell input keyevent 4 >/dev/null 2>&1 || true
+    sleep 2
+  fi
+  adb shell input swipe 585 1700 585 900 350 >/dev/null 2>&1 || true
   sleep 2
 done
-sleep 3; dump
-if [ -z "$opened" ] || ! grep -q "بطاقة الرقم القومي" /tmp/ui.xml; then
-  echo "::error::idcard: the national-ID card did not open (opened='$opened') — no shot written"
+if [ -z "$opened" ]; then
+  echo "::error::idcard: the national-ID card did not open after 8 attempts — no shot written"
   return 0
 fi
 clear_overlays || true
-tapfirst 'أقل من 15' 200 >/dev/null 2>&1 || true
-sleep 3; dump
 probe 190-idcard-under15 'شهادة الميلاد|أقل من 15|مفيش بطاقة' 40 'مش موجود' || true
 tapfirst '15 سنة وأكتر' 200 >/dev/null 2>&1 || true
 sleep 3; dump
