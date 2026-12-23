@@ -260,6 +260,7 @@ jobs:
             terminals) LIST=scripts/expected-terminals.txt ;;
             papers) LIST=scripts/expected-papers.txt ;;
             avatar) LIST=scripts/expected-avatar.txt ;;
+            tabbar) LIST=scripts/expected-tabbar.txt ;;
             proof) LIST=scripts/expected-proof.txt ;;
             proof2) LIST=scripts/expected-proof2.txt ;;
             proof3) LIST=scripts/expected-proof3.txt ;;
