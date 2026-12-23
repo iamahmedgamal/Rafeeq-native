@@ -187,7 +187,7 @@ fun VaultScreen(
         if (active == null) rows else rows.map { row ->
             // A row that will not unseal must not draw as a nameless document with 0 photos.
             if (row["enc"] != null) runCatching { VaultCrypto.unsealDoc(active, row) }
-                .getOrElse { row + ("title" to VaultChrome.tr("مستند مش قابل للقراءة")) + ("cat" to VaultChrome.tr("البيانات المحفوظة تالفة أو برقم سري مختلف")) }
+                .getOrElse { row + ("title" to VaultChrome.tr("مستند مش قابل للقراءة")) + ("cat" to VaultChrome.tr("البيانات المحفوظة تالفة أو برقم سري مختلف")) + ("unreadable" to true) }
             else row
         }
     }
@@ -839,7 +839,7 @@ fun VaultScreen(
                                 color = onAccent(),
                                 modifier = Modifier.widthIn(min = FusionTokens.minTarget).heightIn(min = FusionTokens.minTarget).clickable { viewDoc = row }.padding(horizontal = 8.dp, vertical = 6.dp).wrapContentHeight(Alignment.CenterVertically)
                             )
-                            Text(
+                            if (row["unreadable"] != true) Text(
                                 VaultChrome.tr("تعديل"),
                                 fontSize = RafeeqType.caption,
                                 fontWeight = FontWeight.Bold,

@@ -158,7 +158,18 @@ fun VaultRecoveryScreen(
             }
             // A phone with no vault file gets its documents from the person's own Drive copy; the key comes from
             // the same recovery copy either way.
-            val backup = if (localEmpty) readDriveBackup?.let { runCatching { it() }.getOrNull() } else null
+            // A Drive copy that could not be read is not the same as a phone with no copy (Claude 26): the old line
+            // swallowed the failure into null and then ran recover() on an empty vault. A failure stops here with its
+            // own message, and only an absent copy falls through.
+            val backup = if (localEmpty && readDriveBackup != null) {
+                val read = runCatching { readDriveBackup.invoke() }
+                if (read.isFailure) {
+                    busy = false
+                    error = VaultChrome.tr("ما قدرناش نوصل لنسخة درايف دلوقتي. اتأكد من الاتصال وجرّب تاني.")
+                    return@launch
+                }
+                read.getOrNull()
+            } else null
             val outcome: Any = if (backup != null) {
                 VaultRecoveryFlow.adoptBackup(store, docs, backup, wrap, uid, newPin)
             } else {
