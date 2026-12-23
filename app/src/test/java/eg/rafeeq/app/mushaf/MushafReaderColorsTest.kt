@@ -96,11 +96,12 @@ class MushafReaderColorsTest {
         // two-line label, not by a chip of its own.
         val screen = source("eg/rafeeq/app/transit/ui/TransitScreen.kt")
         assertTrue("picker tiles must reserve room for two caption lines (84dp)", screen.contains("heightIn(min = 84.dp)"))
-        // The middle row still keeps the third slot empty and the two tiles at one-third each; the empty slot is now
-        // split in half on both sides so the row centres instead of hugging the RTL start (main, 23 Dec, from the
-        // 477 video: the two middle tiles read as shoved to one side).
-        assertTrue("middle row keeps an empty uniform slot", screen.contains("Spacer(Modifier.weight((3 - row.size) / 2f))"))
-        assertTrue("divider between main and secondary sections", screen.contains("TRANSIT_SECONDARY_SUBS.forEach"))
+        // Two rows of four, one grid (main, 23 Dec, final): the 3/2/3 layout left a short middle row and a rule
+        // between the two groups, and the screen read as unsymmetric. Eight sections chunked by four is the shape
+        // that ships, and the divider that cut the grid in two is gone with it.
+        assertTrue("the eight sections are laid out four per row", screen.contains("allSections.chunked(4)"))
+        assertTrue("all eight sections are in the one list", screen.contains("TRANSIT_MAIN_SUBS + TRANSIT_SECONDARY_SUBS"))
+        assertFalse("no rule cutting the grid into two groups", screen.contains("height(1.dp).background(p.dividerLine)"))
         val ui = source("eg/rafeeq/app/transit/ui/TransitUi.kt")
         assertTrue("the tile component must stay deleted", !ui.contains("TChipWithIcon"))
         val metro = source("eg/rafeeq/app/transit/ui/MetroTab.kt")

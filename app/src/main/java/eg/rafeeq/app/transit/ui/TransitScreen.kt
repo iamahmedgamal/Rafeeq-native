@@ -187,13 +187,16 @@ internal fun isUnifiedTransportRoute(route: String?): Boolean = route == UNIFIED
             // selection in the app. The banner above stays a card: it is an
             // entrance to another screen, not a section choice.
             val p = LocalRafeeq.current
+            // Two rows of four, one grid (main, 23 Dec, final): the eight sections were 3/2/3 with a divider between
+            // the five and the three, and the middle row's two tiles sat centred inside a three-tile width, so the
+            // screen read as unsymmetric beside a header that spans the full width. Four and four gives every tile
+            // the same width and the same height, no short row, no gap at either side, and no rule cutting the grid
+            // into two groups. The tile's selected border is drawn inside its own bounds, so selecting one never
+            // changes its size.
+            val allSections = TRANSIT_MAIN_SUBS + TRANSIT_SECONDARY_SUBS
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(TRANSIT_MAIN_SUBS.take(3), TRANSIT_MAIN_SUBS.drop(3)).forEach { row ->
+                allSections.chunked(4).forEach { row ->
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        // A short row keeps the three-tile width and centres itself (main, 23 Dec, from the 477
-                        // video: the two middle tiles were shoved to one side and the grid read as broken). The
-                        // empty slot is split in half, one on each side, so the tile width never changes.
-                        if (row.size < 3) Spacer(Modifier.weight((3 - row.size) / 2f))
                         row.forEach { (k, l) ->
                             TransitSectionTile(
                                 label = TransitServicesChrome.tr(l),
@@ -202,20 +205,6 @@ internal fun isUnifiedTransportRoute(route: String?): Boolean = route == UNIFIED
                                 modifier = Modifier.weight(1f),
                             ) { sub = k }
                         }
-                        if (row.size < 3) Spacer(Modifier.weight((3 - row.size) / 2f))
-                    }
-                }
-                Box(
-                    Modifier.fillMaxWidth().height(1.dp).background(p.dividerLine)
-                )
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TRANSIT_SECONDARY_SUBS.forEach { (k, l) ->
-                        TransitSectionTile(
-                            label = TransitServicesChrome.tr(l),
-                            selected = sub == k,
-                            iconRes = transitSectionIcon(k),
-                            modifier = Modifier.weight(1f),
-                        ) { sub = k }
                     }
                 }
             }
