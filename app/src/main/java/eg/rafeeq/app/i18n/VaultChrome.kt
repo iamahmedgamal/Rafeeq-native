@@ -14,7 +14,6 @@ package eg.rafeeq.app.i18n
 object VaultChrome {
     val en: Map<String, String> = mapOf(
         // Native mirror of the web dictionary (main, 23 Dec).
-        "تأكيد ببصمة الجهاز" to "Confirm with Biometrics",
         // Vault recovery (20 Dec 2026): the mail code, the new PIN, and the sentences that say what each one means.
         "استرجاع الخزنة" to "Recover the vault",
         "استرجاع الخزنة بحساب جوجل" to "Vault recovery with your Google account",
@@ -184,7 +183,6 @@ object VaultChrome {
         "مستند «{title}» هينتهي بكرة ({date})" to "“{title}” expires tomorrow ({date})",
         "تذكير: «{title}» هينتهي خلال {days} يوم ({date})" to "Reminder: “{title}” expires in {days} days ({date})",
         "تذكير مستندات الخزنة" to "Vault document reminder",
-        "محاولات غلط كتير. استنى {seconds} ثانية وجرّب تاني." to "Too many wrong attempts. Wait {seconds} seconds and try again.",
         "{count} مستند اتمسح من جهاز تاني، واتشال من هنا كمان" to "{count} document(s) were deleted on another device and removed here too",
         "مستند كان اتمسح على جهاز تاني ورجع، لأنه اتعدّل بعد المسح" to "A document deleted on another device came back because it was edited after the deletion",
         "الرقم السري غير صحيح" to "The PIN is not correct",
