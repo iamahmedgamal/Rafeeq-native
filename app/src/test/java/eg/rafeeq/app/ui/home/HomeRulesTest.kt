@@ -25,13 +25,13 @@ class HomeRulesTest {
     }
 
     @Test fun fabFollowsTheScrollRuleOnHomeToo() {
-        // Muse's ruling (main, 22 Dec): the button hides on a 24dp scroll down and returns on 24dp up, on home as on
-        // every other screen. The 20 Dec "always visible" stub this test used to pin is gone with the ruling.
+        // Muse's exact sequence (main, 22 Dec): (0,0) visible, (300,300) hidden, (260,-40) visible, (320,57) hidden,
+        // (0,-320) visible. The 20 Dec "always visible" stub this test used to pin is gone with the ruling.
         val s = AskFabRule.State()
-        assertTrue("visible on arrival", s.onScroll(scrollDp = 0f, deltaDp = 0f))
-        assertFalse("300dp down hides it", s.onScroll(scrollDp = 300f, deltaDp = 300f))
-        assertTrue("a 40dp scroll up brings it back", s.onScroll(scrollDp = 260f, deltaDp = -40f))
-        assertTrue("a stop changes nothing", s.onScroll(scrollDp = 260f, deltaDp = 0f))
-        assertTrue("returning to the top shows it", s.onScroll(scrollDp = 0f, deltaDp = -320f))
+        assertTrue("(0,0) is visible", s.onScroll(scrollDp = 0f, deltaDp = 0f))
+        assertFalse("(300,300) is hidden", s.onScroll(scrollDp = 300f, deltaDp = 300f))
+        assertTrue("(260,-40) is visible", s.onScroll(scrollDp = 260f, deltaDp = -40f))
+        assertFalse("(320,57) is hidden", s.onScroll(scrollDp = 320f, deltaDp = 57f))
+        assertTrue("(0,-320) is visible", s.onScroll(scrollDp = 0f, deltaDp = -320f))
     }
 }

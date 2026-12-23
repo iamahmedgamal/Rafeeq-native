@@ -86,10 +86,10 @@ private const val RECENT_KEY = "rfq_metro_recent"
 @Composable fun MetroTab(repo: TransitRepo, store: KeyValueStore, line4Enabled: Boolean = false) {
     val content = eg.rafeeq.app.datapacks.AppContentStore.current()
     val subscriptions = remember(repo, content) { eg.rafeeq.app.datapacks.AppContentReaders.metroSubscriptions(repo.subscriptions, content) }
-    var includeLine4 by rememberSaveable { mutableStateOf(line4Enabled) }
+    // Line 4 is under construction: never in the solver until it runs (muse, 22 Dec).
+    val includeLine4 = false
     var panel by rememberSaveable { mutableStateOf<String?>(null) }
     var paxReg by rememberSaveable { mutableStateOf(1) }; var paxSen by rememberSaveable { mutableStateOf(0) }; var paxDis by rememberSaveable { mutableStateOf(0) }
-    var options by rememberSaveable { mutableStateOf(false) }
     var from by rememberSaveable { mutableStateOf("") }; var to by rememberSaveable { mutableStateOf("") }
     var picker by rememberSaveable { mutableStateOf<String?>(null) }
     var mapOpen by rememberSaveable { mutableStateOf(false) }
@@ -126,6 +126,9 @@ private const val RECENT_KEY = "rfq_metro_recent"
                 calendarIcon = false,
                 onPickFrom = { picker = "from" },
                 onPickTo = { picker = "to" },
+                // The section already sits in the scaffold's 16dp, so the card adds none of its own and its edges
+                // line up with the section grid above it (main, 22 Dec, list item 6).
+                horizontalInset = 0.dp,
             )
 
             Row(
@@ -195,81 +198,9 @@ private const val RECENT_KEY = "rfq_metro_recent"
             )
         }
 
-        DesignCard {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 13.dp),
-            ) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = FusionTokens.actionHeight)
-                        .clickable { options = !options },
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(7.dp),
-                ) {
-                    Text(
-                        text = TransitServicesChrome.tr("خيارات إضافية"),
-                        fontSize = RafeeqType.label,
-                        lineHeight = RafeeqType.lineHeight(RafeeqType.label),
-                        fontWeight = FontWeight.SemiBold,
-                        color = LocalRafeeq.current.onCard,
-                        modifier = Modifier.weight(1f),
-                    )
-
-                    // The chevron turned in one frame while the body moved (21 Dec): same spec now.
-                    val optionsTurn by androidx.compose.animation.core.animateFloatAsState(
-                        targetValue = if (options) 180f else 0f,
-                        animationSpec = eg.rafeeq.app.ui.kit.RafeeqMotion.spec(eg.rafeeq.app.ui.kit.RafeeqMotion.FAST),
-                        label = "metro-options-turn",
-                    )
-                    Box(
-                        Modifier.rotate(optionsTurn)
-                    ) {
-                        Icon16(
-                            R.drawable.rf_chevron_down,
-                            mutedColor(),
-                            14,
-                        )
-                    }
-                }
-
-                if (options) {
-                    Box(
-                        Modifier
-                            .fillMaxWidth()
-                            .height(1.dp)
-                            .background(LocalRafeeq.current.dividerLine)
-                    )
-
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .heightIn(min = 48.dp)
-                            .padding(vertical = 11.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(7.dp),
-                    ) {
-                        Text(
-                            text = TransitServicesChrome.tr(
-                                "تضمين محطات الخط الرابع (قيد التنفيذ: حدائق الأشجار - الهرم - الفسطاط)"
-                            ),
-                            fontSize = RafeeqType.label,
-                            lineHeight = RafeeqType.lineHeight(RafeeqType.label),
-                            fontWeight = FontWeight.SemiBold,
-                            color = LocalRafeeq.current.onCard,
-                            modifier = Modifier.weight(1f),
-                        )
-
-                        DesignSwitch(
-                            checked = includeLine4,
-                            onChange = { includeLine4 = it },
-                        )
-                    }
-                }
-            }
-        }
+        // No «خيارات إضافية» box (muse, 22 Dec, through main): its only row was the line-4 switch, and line 4 is
+        // not open yet, so the box offered a control that changed nothing a rider can use. The switch is gone with
+        // the box and line 4 stays out of the route solver until it runs.
 
         val defs = listOf(
             "calc" to TransitServicesChrome.tr("احسب تكلفة مشوارك"),

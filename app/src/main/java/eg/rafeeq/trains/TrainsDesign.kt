@@ -260,9 +260,15 @@ fun TrainRouteCard(
     // The day itself is a control, not a label: the three chips are the quick path and this opens the calendar
     // (Ahmed, 21 Dec 2026).
     onPickDate: (() -> Unit)? = null,
+    /** Horizontal inset this card adds itself; the trains lists want 15dp, a padded section passes 0.dp. */
+    horizontalInset: androidx.compose.ui.unit.Dp = 15.dp,
 ) {
     val p = LocalRafeeq.current
-    Column(Modifier.padding(horizontal = 15.dp).padding(top = 4.dp)) {
+    // The horizontal inset is the caller's (main, 22 Dec, list item 6): the card carried 15dp of its own on top of
+    // the 16dp its container already gives it, so on the transit screen the stations card sat ~11dp narrower on each
+    // side than the section grid above it. The trains lists keep 15dp - they have no container padding - and the
+    // transit section, which already sits in the scaffold's 16dp, passes 0.dp so the card lines up with the grid.
+    Column(Modifier.padding(horizontal = horizontalInset).padding(top = 4.dp)) {
         DesignCard {
             Column {
                 Row(
