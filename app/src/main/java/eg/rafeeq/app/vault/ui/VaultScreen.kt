@@ -242,7 +242,12 @@ fun VaultScreen(
                         singleLine = true,
                         enabled = pin.length >= 6,
                         isError = mismatch,
-                        label = { Text(VaultChrome.tr("تأكيد الرقم")) },
+                        // A placeholder, not a label (main, 23 Dec): this was the only field in the vault that
+                        // used the label slot, and the label role draws at 3.26:1 on the dark field while the
+                        // placeholder draws at 6.08:1 - so the confirmation field, the one that matters most, was
+                        // the hardest to read. Every other field on this screen and on the recovery screen already
+                        // uses a placeholder, so this is also the consistent shape.
+                        placeholder = { Text(VaultChrome.tr("تأكيد الرقم"), fontSize = RafeeqType.body) },
                         visualTransformation = PasswordVisualTransformation(),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword), colors = eg.rafeeq.app.ui.kit.rfFieldColors())
                     if (mismatch) Text(VaultChrome.tr("الرقمين مش زي بعض"), color = onAccent())
