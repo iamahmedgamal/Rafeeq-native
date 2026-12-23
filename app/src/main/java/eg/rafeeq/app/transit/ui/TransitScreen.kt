@@ -253,7 +253,16 @@ internal fun isUnifiedTransportRoute(route: String?): Boolean = route == UNIFIED
             }
             // Polish (2026-12-10): the source names lived here — sources live only in
             // «مصادر المعلومات» in «حسابي». The generic warning stays; the pointer opens it.
-            MutedText(TransitServicesChrome.tr("الأسعار والمواعيد قد تتغير — اتأكد قبل السفر."))
+            // The line is fixed at the end of the screen, so it cannot be scrolled out from under the floating
+            // button the way a card can (main, 23 Dec): it keeps the button's own width plus its end inset and a
+            // gap clear, so it wraps before the button instead of disappearing behind it. Cards are untouched -
+            // a card can always be scrolled clear, and the fold is accepted as the cost of a floating button.
+            MutedText(
+                TransitServicesChrome.tr("الأسعار والمواعيد قد تتغير — اتأكد قبل السفر."),
+                modifier = Modifier.padding(
+                    end = (eg.rafeeq.app.ui.EdgeClearance.FAB_TOUCH_DP + 16f + 8f).dp,
+                ),
+            )
             // No clearance spacer here any more: ScreenScaffold's bottomClearance owns it (see above).
         }
     }
