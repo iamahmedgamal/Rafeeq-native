@@ -120,6 +120,12 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
                 // number that fits one scale is not a fix. What the bar gets is its own measurement - the log below
                 // records the height it measured against the height the Scaffold allocated, and the gap between the
                 // two is the real number to work from.
+                // The bar repeats the cell's own vertical padding below the row (main, 22 Dec): the labels were
+                // flush with the screen's last pixel while the bar had ~29px of its measured height unused, so the
+                // space exists and nothing was spending it. It is the same 4dp token the cell already uses top and
+                // bottom - not a number typed for one scale - and it sits inside the measured modifier, so
+                // TabBarMetrics carries it and the floating pill still stands above the bar.
+                .padding(bottom = 4.dp)
                 .onGloballyPositioned { coords ->
                     eg.rafeeq.app.ui.EdgeClearance.TabBarMetrics.heightPx = coords.size.height
                 }
@@ -290,6 +296,16 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
                                 // Visible, not Clip: the label must never be cut to prove it fits. If it ever needs
                                 // more room than the cell, that is a layout bug to see in a screenshot, not to hide.
                                 overflow = androidx.compose.ui.text.style.TextOverflow.Visible,
+                                // TEMPORARY (main, 22 Dec): the fit number above is the FONT SIZE; what decides
+                                // whether the last letter survives is the measured text WIDTH against the room the
+                                // cell gives it. Removed in the commit that closes the item.
+                                onTextLayout = { r ->
+                                    if (r.lineCount > 0) android.util.Log.d(
+                                        "RafeeqWidth",
+                                        "text=$labelText width=${r.size.width} avail=$avail " +
+                                            "font=${fit.first} scale=$fontScale",
+                                    )
+                                },
                             )
                         }
                         Spacer(Modifier.height(4.dp))
