@@ -11,8 +11,10 @@ class AppSettings(private val store: KeyValueStore) {
         val MODES = eg.rafeeq.app.ui.theme.NightModes.ALL.toSet()
         val HAPTIC = setOf("off", "light", "medium", "heavy")
     }
-    // First install opens dark (2026-12-16 decision); «تلقائي» remains an explicit option and a saved
-    // choice always wins untouched - NightModes.normalise is the one place that decides.
+    // No stored choice follows the phone, it does NOT open dark: NightModes.normalise turns a missing value into
+    // «تلقائي» (system), so a fresh install on a light phone opens light. A saved choice always wins untouched -
+    // normalise is the one place that decides. (The line here used to claim a dark first install; the code never
+    // did that, and the wrong claim sent a whole review after a theme bug that was not there.)
     var mode by mutableStateOf(eg.rafeeq.app.ui.theme.NightModes.normalise(store.get("theme"))); private set
     var appTheme by mutableStateOf(store.get("rfq_app_theme") ?: "classic"); private set
     var lang by mutableStateOf(store.get("rfq_lang")?.takeIf { it in setOf("ar","en") } ?: "ar"); private set

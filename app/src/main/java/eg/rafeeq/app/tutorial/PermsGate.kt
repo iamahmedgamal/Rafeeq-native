@@ -96,11 +96,13 @@ fun PermsScreen(
 fun PermsGateHost(services: AppServices, battery: BatteryExemption = NoBatteryExemption, content: @Composable () -> Unit) {
     var show by remember { mutableStateOf(PermsGate.shouldShow(services.store)) }
     if (!show) { content(); return }
-    // First impression is dark like the rest of the app (Ahmed, 2026-12-15): on a fresh install there is no
-    // stored mode yet, so following the phone rendered this screen white on a light phone while the app
-    // behind it was dark. Only a truly fresh install is forced: an upgrading user with a saved light
-    // choice keeps it here too — a saved choice never changes. Reopening from «حسابي» keeps the user's mode.
+    // The first run follows the same rule as the app behind it: no stored choice means «تلقائي», so the gate takes
+    // the phone's answer and a light phone gets a light gate. It used to be forced dark on a fresh install, which
+    // made the very first screen disagree with the app it opens into (main, 23 Dec: «شيل الفرض ده»). A saved
+    // choice — light, dark or amoled — is used as it is, here as everywhere.
     val freshInstall = services.store.get("theme") == null
+    val firstRunMode = eg.rafeeq.app.ui.theme.NightModes.normalise(services.store.get("theme"))
+    val firstRunDark = eg.rafeeq.app.ui.theme.NightModes.isDark(firstRunMode, androidx.compose.foundation.isSystemInDarkTheme())
     // The system bars follow themes.xml (the phone), so on a light phone the
     // navigation bar stayed white under this dark screen while every other
     // screen's bar was dark. Paint both bars the app's night colour with
@@ -112,7 +114,7 @@ fun PermsGateHost(services: AppServices, battery: BatteryExemption = NoBatteryEx
         val prevStatus = window?.statusBarColor
         val prevNav = window?.navigationBarColor
         val prevVis = window?.decorView?.systemUiVisibility
-        if (window != null && freshInstall) {
+        if (window != null && freshInstall && firstRunDark) {
             val night = android.graphics.Color.parseColor("#091D20")
             window.statusBarColor = night
             window.navigationBarColor = night
@@ -128,7 +130,7 @@ fun PermsGateHost(services: AppServices, battery: BatteryExemption = NoBatteryEx
             // wrote the XML theme's colour back over the bars: that value is captured before the app theme
             // composes, and it is the phone's, not the app's. Measured 20 Dec on 61-mushaf and 92-sheet-en:
             // a night screen under a paper strip with dark icons, with Theme.kt setting the night colour.
-            if (window != null && freshInstall) {
+            if (window != null && freshInstall && firstRunDark) {
                 if (prevStatus != null) window.statusBarColor = prevStatus
                 if (prevNav != null) window.navigationBarColor = prevNav
                 @Suppress("DEPRECATION")
@@ -136,7 +138,7 @@ fun PermsGateHost(services: AppServices, battery: BatteryExemption = NoBatteryEx
             }
         }
     }
-    RafeeqTheme(forceDark = freshInstall) {
+    RafeeqTheme(mode = firstRunMode) {
         PermsScreen(services, battery, showWelcome = true) { PermsGate.markDone(services.store); show = false }
     }
 }

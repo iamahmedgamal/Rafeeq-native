@@ -18,9 +18,11 @@ object NightModes {
     val ALL = listOf(LIGHT, NIGHT, AMOLED, SYSTEM)
 
     /**
-     * No stored choice follows the phone (Ahmed, 22 Dec 2026, after the 465 build rendered light on a dark
-     * phone): «التطبيق لازم يتبع النظام تلقائيًا». A saved valid choice is returned untouched - this only
-     * decides the missing/unknown case, so nobody who picked light, dark or amoled is overridden.
+     * No stored choice follows the phone: a missing or unknown value resolves to SYSTEM and the phone decides, so a
+     * fresh install on a light phone opens light. A saved valid choice is returned untouched - this only decides the
+     * missing/unknown case, so nobody who picked light, dark or amoled is overridden. (This comment used to carry a
+     * dated quote from the owner as the reason. There is no record of those words, so the behaviour is stated on its
+     * own and the attribution is gone.)
      */
     fun normalise(stored: String?): String =
         if (stored != null && stored in ALL) stored else SYSTEM
