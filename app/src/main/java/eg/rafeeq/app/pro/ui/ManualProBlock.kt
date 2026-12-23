@@ -280,7 +280,7 @@ fun ManualProBlock(
                         // The pill floats over this page and this control never scrolls away from it: the transfer
                         // tile ends before the pill instead of under it (main, 23 Dec, measured on 478).
                         .absolutePadding(right = eg.rafeeq.app.ui.EdgeClearance.FAB_END_RESERVE_DP.dp)
-                        .padding(start = 14.dp, vertical = 10.dp),
+                        .padding(start = 14.dp, top = 10.dp, bottom = 10.dp),
                     horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically
                 ) {
                     // One instruction, on the control: «ارفع صورة التحويل». The tile
