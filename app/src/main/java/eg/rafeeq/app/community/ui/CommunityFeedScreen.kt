@@ -104,6 +104,9 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
     // an email read posts/comments. A guest gets the sign-in state below and
     // no load is ever attempted for them (no loading, no permission error).
     var canRead by remember { mutableStateOf(CommunityGate.canRead(services.auth.user?.email)) }
+    // Read once per composition: the official identity and the moderation tools belong to the verified admin account
+    // (main, 23 Dec). The interface follows this flag; firestore.rules is what enforces it.
+    val adminNow = eg.rafeeq.app.community.CommunityAdmin.isAdmin(services.auth.user)
     var signInBusy by rememberSaveable { mutableStateOf(false) }
     var posts by remember { mutableStateOf<List<JMap>>(emptyList()) }
     var loading by rememberSaveable { mutableStateOf(false) }; var more by rememberSaveable { mutableStateOf(false) }; var error by rememberSaveable { mutableStateOf("") }
@@ -437,7 +440,7 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
             // The ask button is the screen's one action, so it takes the full width instead of half of it.
             RfButton(CommunityChrome.tr(if (showNew) "إلغاء" else "اسأل أو شارك تجربتك..."), { showNew = !showNew }, modifier = Modifier.fillMaxWidth())
             if (msg.isNotEmpty()) Text(msg, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = if (msgError) LocalRafeeq.current.failure else LocalRafeeq.current.goldText)
-            if (showNew) PostComposer(repo, health, proNow, false, onDone = { showNew = false; afterId = null; reload++ }, onMessage = { msgError = true; msg = it })
+            if (showNew) PostComposer(repo, health, proNow, adminNow, onDone = { showNew = false; afterId = null; reload++ }, onMessage = { msgError = true; msg = it })
             val shown = if (savedMode) savedPosts.filter { CommunityDoc.isVisible(it) && CommunityDoc.authorUid(it) !in blockedUids } else visible
             val shownLoading = if (savedMode) savedLoading else loading
             val shownError = if (savedMode) savedError else error
@@ -665,7 +668,7 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
                 // button, so an empty post had no way to receive its first comment. The empty line lives in
                 // the thread's own list area.
                 // (the "no comments yet" sentence moved inside CommentThread)
-                post = p, comments = comments, myVotes = commentVotes, isAdmin = false, myUid = myUid,
+                post = p, comments = comments, myVotes = commentVotes, isAdmin = adminNow, myUid = myUid,
                 highlightCommentId = highlightCommentId,
                 nowMs = now,
                 onOpenProfile = onOpenUserProfile,

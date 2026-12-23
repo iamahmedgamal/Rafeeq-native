@@ -4,7 +4,17 @@ import eg.rafeeq.app.storage.KeyValueStore
 import eg.rafeeq.app.storage.MemoryStore
 import java.time.Instant
 
-data class AuthUser(val uid: String, val name: String?, val email: String?, val photoUrl: String?)
+/**
+ * The signed-in account. [emailVerified] is the provider's own answer, not ours: an admin gate that trusts an
+ * unverified address is a gate anyone can walk through by typing it into a new account (main, 23 Dec).
+ */
+data class AuthUser(
+    val uid: String,
+    val name: String?,
+    val email: String?,
+    val photoUrl: String?,
+    val emailVerified: Boolean = false,
+)
 /**
  * Signed in or not. The Firebase implementation is [FirebaseAuthState]; [SignedOut] stays the default so a build
  * without a Firebase config still runs, and it refuses a sign-in rather than pretending one happened.

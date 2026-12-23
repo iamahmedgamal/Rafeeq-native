@@ -8,13 +8,14 @@ import kotlinx.coroutines.tasks.await
  * Maps whatever the SDK hands back onto the app's own type. A blank uid is nobody, and blank name/email/photo are
  * absent rather than empty strings, so a screen can tell "no name" from "a name that is empty".
  */
-fun authUserOf(uid: String?, name: String?, email: String?, photoUrl: String?): AuthUser? =
+fun authUserOf(uid: String?, name: String?, email: String?, photoUrl: String?, emailVerified: Boolean = false): AuthUser? =
     if (uid.isNullOrBlank()) null
     else AuthUser(
         uid = uid,
         name = name?.takeIf { it.isNotBlank() },
         email = email?.takeIf { it.isNotBlank() },
-        photoUrl = photoUrl?.takeIf { it.isNotBlank() }
+        photoUrl = photoUrl?.takeIf { it.isNotBlank() },
+        emailVerified = emailVerified,
     )
 
 /**
@@ -50,7 +51,7 @@ class FirebaseAuthState(
 
     override val user: AuthUser?
         get() = try {
-            auth.currentUser?.let { authUserOf(it.uid, it.displayName, it.email, it.photoUrl?.toString()) }
+            auth.currentUser?.let { authUserOf(it.uid, it.displayName, it.email, it.photoUrl?.toString(), it.isEmailVerified) }
         } catch (e: Exception) { null }
 
     override suspend fun idToken(): String? = try {
