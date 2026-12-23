@@ -347,7 +347,14 @@ object UpdateInstall {
  */
 @Composable
 fun UpdateCard(services: AppServices, currentBuild: Int = BuildConfig.VERSION_CODE) {
-    if (BuildConfig.PLAY_BUILD) return
+    if (BuildConfig.PLAY_BUILD) {
+        // The Play copy updates itself nowhere (main, 23 Dec: Rafeeq is live on Play, and Google's Device and
+        // Network Abuse policy forbids a store app from updating itself outside Play or pulling executable code
+        // from anywhere else). So the Play build renders no download, no installer and no progress: one row that
+        // answers "how do I update" with the store listing, which is where the update actually comes from.
+        PlayStoreUpdateCard()
+        return
+    }
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     var found by remember { mutableStateOf<UpdateManifest?>(null) }
@@ -404,6 +411,22 @@ fun UpdateCard(services: AppServices, currentBuild: Int = BuildConfig.VERSION_CO
             })
         }
         if (msg.isNotEmpty()) MutedText(msg)
+    }
+}
+
+/**
+ * The Play build's only update surface: a quiet card whose button opens the store listing.
+ *
+ * It carries no version number, no size and no promise of an in-app install - on Play the store owns the update,
+ * and the words here must not suggest otherwise.
+ */
+@Composable
+private fun PlayStoreUpdateCard() {
+    val ctx = LocalContext.current
+    RfCard {
+        SectionTitle(HomeProfileChrome.tr("تحديث جاهز"))
+        MutedText(HomeProfileChrome.tr("التحديثات بتيجي من جوجل بلاي. لو فيه نسخة أحدث، هتلاقيها على صفحة رفيق في المتجر."))
+        RfButton(HomeProfileChrome.tr("افتح صفحة المتجر"), onClick = { UpdateInstall.openStore(ctx) })
     }
 }
 

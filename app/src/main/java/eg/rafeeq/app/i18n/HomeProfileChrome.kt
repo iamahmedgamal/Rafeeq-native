@@ -173,6 +173,8 @@ object HomeProfileChrome {
         "ورقك" to "Your paperwork",
         "مواصلات" to "Transit",
         "صلاتك" to "Your prayer",
+        "التحديثات بتيجي من جوجل بلاي. لو فيه نسخة أحدث، هتلاقيها على صفحة رفيق في المتجر." to "Updates come from Google Play. If there is a newer version, you will find it on Rafeeq's store page.",
+        "افتح صفحة المتجر" to "Open the store page",
         "حسابي" to "My account",
         " · آخر قراءة" to " · last reading",
         // Muse, 18 Dec 2026: the English line has to be shorter than the Arabic one, so it is the compact form.
