@@ -215,6 +215,24 @@ object TransportPrices {
     } ?: emptyList()
 
     /** The snapshot index, or null when the asset is not the shape this panel reads. */
+    /**
+     * The day a screen opens on, derived from the sets themselves at read time (main, 22 Dec, matching the web's
+     * d80e8c05): today when the sets carry it, else the nearest COMPLETE day after it, else the last complete day,
+     * else the last day the file carries at all. [today] is Cairo today as the caller computed it. Returns null when
+     * there are no sets, so the caller can fall back to the published pair.
+     */
+    internal fun openDayFor(days: List<Pair<String, Boolean?>>, today: String): String? {
+        if (days.isEmpty()) return null
+        val dates = days.map { it.first }.filter { it.isNotEmpty() }.sorted()
+        if (dates.isEmpty()) return null
+        dates.firstOrNull { it == today }?.let { return it }
+        val completeAfter = dates.filter { it > today && days.first { d -> d.first == it }.second == true }
+        completeAfter.firstOrNull()?.let { return it }
+        val completeBefore = dates.filter { it < today && days.first { d -> d.first == it }.second == true }
+        completeBefore.lastOrNull()?.let { return it }
+        return dates.last()
+    }
+
     fun index(root: Any?, todayOverride: String? = null): Index? {
         val r = root as? JMap ?: return null
         val meta = r["meta"] as? JMap ?: return null
@@ -303,16 +321,27 @@ object TransportPrices {
             // about today instead - and on a night when the file carries today, the override never got a say.
             val today = todayOverride
                 ?: runCatching { java.time.LocalDate.now(java.time.ZoneId.of("Africa/Cairo")).toString() }.getOrNull().orEmpty()
-            val firstBus = busSets.firstOrNull { it.date == today }
-                ?: busSets.filter { it.complete == true }.maxByOrNull { it.travelDate }
-                ?: busSets.maxByOrNull { it.travelDate } ?: busSets.firstOrNull()
+            // The day is derived from the sets at READ TIME, and the stored scalar never picks it (main, 22 Dec,
+            // after the web fix d80e8c05). `meta.travelDateBuses` is written by transport-open-day at 00:01 Cairo,
+            // whose cron is dead, so between midnight and the 02:30 read the scalar still names yesterday and the
+            // app opened on yesterday while the file already carried today. openDayFor is the web's own order:
+            // today when the sets carry it, else the nearest COMPLETE day after it (the 00:05 case - tomorrow is
+            // already published before today's read lands), else the last complete day, else the last day at all.
+            val firstBus = openDayFor(busSets.map { it.date to it.complete }, today)
+                ?.let { picked -> busSets.firstOrNull { it.date == picked } }
             val busesDates = firstBus?.let { Dates(it.travelDate, it.fetchedAt, it.fetchedFrom, it.fetchedTo) }
                 ?: setDates(sets?.get("buses")).takeIf { it.travelDate.isNotEmpty() }
                 ?: Dates(T.strOr(meta["travelDateBuses"]), T.strOr(meta["fetchedAtBuses"]))
             // The flat `trains` list and the train dates stay exactly as the index publishes them (19 December,
             // main's contract): the dated sets are carried beside them for the day picker, and switching the
             // screen to them is its own change, not a side effect of reading the file.
-            val trainsDates = setDates(sets?.get("trains")).takeIf { it.travelDate.isNotEmpty() }
+            // Trains follow the same rule against their own sets, so the two panels can never disagree about the
+            // day the way they did on 20 Dec. When the trains carry no dated sets at all, the published pair is all
+            // there is and is used as before.
+            val firstTrain = openDayFor(trainSets.map { it.date to it.complete }, today)
+            val trainsDates = firstTrain?.let { d -> trainSets.firstOrNull { it.date == d } }
+                ?.let { Dates(it.travelDate, it.fetchedAt, it.fetchedFrom, it.fetchedTo) }
+                ?: setDates(sets?.get("trains")).takeIf { it.travelDate.isNotEmpty() }
                 ?: Dates(T.strOr(meta["travelDateTrains"]), T.strOr(meta["fetchedAtTrains"]))
             val travelDate = busesDates.travelDate.ifEmpty { trainsDates.travelDate }
             val fetchedAt = busesDates.fetchedAt.ifEmpty { trainsDates.fetchedAt }
