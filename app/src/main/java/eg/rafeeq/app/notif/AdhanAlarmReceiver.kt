@@ -56,7 +56,10 @@ class AdhanAlarmReceiver : BroadcastReceiver() {
         val id = intent.getIntExtra(EXTRA_ID, 0)
         val title = intent.getStringExtra(EXTRA_TITLE) ?: return
         val channel = intent.getStringExtra(EXTRA_CHANNEL) ?: return
-        NotifReceiver.post(ctx, id, title, channel)
+        // The advice line travels in the intent; dropping it here made the fallback read differently from the
+        // adhan it replaced (Gemini review, 23 Dec).
+        val body = intent.getStringExtra(EXTRA_BODY) ?: ""
+        NotifReceiver.post(ctx, id, title, channel, body)
     }
 
     companion object {

@@ -164,8 +164,8 @@ object GoalsStore {
     fun anchorKey(period: String, dueIso: String, nowMs: Long): String {
         val day = dueDay(dueIso) ?: java.time.Instant.ofEpochMilli(nowMs).atZone(java.time.ZoneId.systemDefault()).toLocalDate()
         return when (period) {
-            "year" -> "%04d".format(day.year)
-            "month" -> "%04d-%02d".format(day.year, day.monthValue)
+            "year" -> "%04d".format(java.util.Locale.US, day.year)
+            "month" -> "%04d-%02d".format(java.util.Locale.US, day.year, day.monthValue)
             else -> ""
         }
     }
@@ -179,8 +179,8 @@ object GoalsStore {
     fun effectivePeriodKey(goal: Goal): String {
         val due = dueDay(goal.due) ?: return goal.periodKey
         return when (goal.period) {
-            "year" -> "%04d".format(due.year)
-            "month" -> "%04d-%02d".format(due.year, due.monthValue)
+            "year" -> "%04d".format(java.util.Locale.US, due.year)
+            "month" -> "%04d-%02d".format(java.util.Locale.US, due.year, due.monthValue)
             else -> goal.periodKey
         }
     }
@@ -193,8 +193,8 @@ object GoalsStore {
     fun inPeriod(rows: List<Goal>, period: String, nowMs: Long): List<Goal> {
         val now = java.time.Instant.ofEpochMilli(nowMs).atZone(java.time.ZoneId.systemDefault()).toLocalDate()
         val want = when (period) {
-            "year" -> "%04d".format(now.year)
-            "month" -> "%04d-%02d".format(now.year, now.monthValue)
+            "year" -> "%04d".format(java.util.Locale.US, now.year)
+            "month" -> "%04d-%02d".format(java.util.Locale.US, now.year, now.monthValue)
             else -> return rows
         }
         return rows.filter { it.period == period && effectivePeriodKey(it) == want }

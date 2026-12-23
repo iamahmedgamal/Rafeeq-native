@@ -185,17 +185,22 @@ class UrlConnectionBusHttp(
         withTimeoutOrNull(readTimeoutMs.toLong() + connectTimeoutMs) {
             runCatching {
                 val conn = URL(url).openConnection() as HttpURLConnection
-                conn.requestMethod = "GET"
-                conn.setRequestProperty("Accept", "application/json")
-                conn.setRequestProperty("User-Agent", "Rafeeq/1.0 (+https://rafeeq-eg.pages.dev)")
-                conn.useCaches = false
-                conn.connectTimeout = connectTimeoutMs
-                conn.readTimeout = readTimeoutMs
-                conn.connect()
-                val status = conn.responseCode
-                if (status !in 200..299) return@runCatching BusHttpResponse(status, "")
-                val body = BufferedReader(InputStreamReader(conn.inputStream, Charsets.UTF_8)).use { it.readText() }
-                BusHttpResponse(status, body)
+                // Always release the socket, including the non-2xx path the retry loop walks (Gemini, 23 Dec).
+                try {
+                    conn.requestMethod = "GET"
+                    conn.setRequestProperty("Accept", "application/json")
+                    conn.setRequestProperty("User-Agent", "Rafeeq/1.0 (+https://rafeeq-eg.pages.dev)")
+                    conn.useCaches = false
+                    conn.connectTimeout = connectTimeoutMs
+                    conn.readTimeout = readTimeoutMs
+                    conn.connect()
+                    val status = conn.responseCode
+                    if (status !in 200..299) return@runCatching BusHttpResponse(status, "")
+                    val body = BufferedReader(InputStreamReader(conn.inputStream, Charsets.UTF_8)).use { it.readText() }
+                    BusHttpResponse(status, body)
+                } finally {
+                    conn.disconnect()
+                }
             }.getOrNull()
         }
     }

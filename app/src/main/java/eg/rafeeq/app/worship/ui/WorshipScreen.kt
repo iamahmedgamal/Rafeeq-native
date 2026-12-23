@@ -821,7 +821,8 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
                     eg.rafeeq.app.ui.kit.RfAction(
                         text = WorshipChrome.tr("تم"),
                         onClick = {
-                            val time = "%02d:%02d".format(picker.hour, picker.minute)
+                            // Latin digits: the stored key is parsed with a Latin regex (see AndroidDailyNotifier).
+                            val time = "%02d:%02d".format(java.util.Locale.US, picker.hour, picker.minute)
                             khatmaRemind = time
                             WorshipCache.saveKhatmaRemind(store, time)
                             val ok = services.notifier.scheduleDaily(

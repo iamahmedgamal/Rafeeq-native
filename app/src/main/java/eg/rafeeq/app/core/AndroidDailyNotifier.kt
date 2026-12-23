@@ -29,7 +29,10 @@ import java.time.ZoneId
  */
 class AndroidDailyNotifier(private val ctx: Context) : DailyNotifier {
     override fun scheduleDaily(id: Int, hour: Int, minute: Int, title: String, body: String): Boolean {
-        val time = "%02d:%02d".format(hour, minute)
+        // Latin digits on purpose (Gemini review, 23 Dec): String.format uses the default locale, so on an
+        // ar_EG phone this produced «٠٩:٣٠», KhatmaReminder's Latin regex refused it, and every daily reminder
+        // silently failed to arm.
+        val time = "%02d:%02d".format(java.util.Locale.US, hour, minute)
         // The "today or tomorrow" rule already lives in KhatmaReminder, tested there; this reuses it rather than
         // growing a second copy of it.
         val at = KhatmaReminder.nextOccurrence(time, Instant.now(), ZoneId.systemDefault())?.toEpochMilli() ?: return false

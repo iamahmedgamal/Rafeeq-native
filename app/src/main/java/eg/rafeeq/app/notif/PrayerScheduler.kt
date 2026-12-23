@@ -122,7 +122,8 @@ object PrayerScheduler {
             java.time.Instant.ofEpochMilli(atMillis)
                 .atZone(java.time.ZoneId.of("Africa/Cairo")).dayOfWeek == java.time.DayOfWeek.FRIDAY
         }.getOrDefault(false)
-        return if (friday && prayer == "dhuhr") WorshipChrome.tr("جمعة مباركة · متنساش سورة الكهف")
+        // Prayers.KEYS spells it «Dhuhr»; a lowercase compare meant the Friday line never appeared at all.
+        return if (friday && prayer.equals("dhuhr", ignoreCase = true)) WorshipChrome.tr("جمعة مباركة · متنساش سورة الكهف")
         else WorshipChrome.tr("حافظ على صلاتك في وقتها — رفيق معاك في كل خطوة.")
     }
 

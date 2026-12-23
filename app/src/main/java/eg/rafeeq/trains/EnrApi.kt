@@ -108,13 +108,19 @@ class UrlConnectionEnrHttp(
         withTimeoutOrNull(readTimeoutMs.toLong() + connectTimeoutMs) {
             runCatching {
                 val conn = URL(url).openConnection() as HttpURLConnection
-                conn.requestMethod = "GET"
-                conn.setRequestProperty("Accept", "application/json")
-                conn.connectTimeout = connectTimeoutMs
-                conn.readTimeout = readTimeoutMs
-                conn.connect()
-                if (conn.responseCode !in 200..299) return@runCatching null
-                BufferedReader(InputStreamReader(conn.inputStream, Charsets.UTF_8)).use { it.readText() }
+                // Always release the socket: the early return on a non-2xx left it open, and every retry opened
+                // another one (Gemini review, 23 Dec).
+                try {
+                    conn.requestMethod = "GET"
+                    conn.setRequestProperty("Accept", "application/json")
+                    conn.connectTimeout = connectTimeoutMs
+                    conn.readTimeout = readTimeoutMs
+                    conn.connect()
+                    if (conn.responseCode !in 200..299) return@runCatching null
+                    BufferedReader(InputStreamReader(conn.inputStream, Charsets.UTF_8)).use { it.readText() }
+                } finally {
+                    conn.disconnect()
+                }
             }.getOrNull()
         }
     }

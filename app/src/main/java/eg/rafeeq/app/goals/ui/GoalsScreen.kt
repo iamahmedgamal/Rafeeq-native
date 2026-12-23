@@ -226,7 +226,8 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
                         RfTextAction(ExpensesChrome.tr("اختار"), {
                             duePicker.selectedDateMillis?.let { ms ->
                                 val d = java.time.Instant.ofEpochMilli(ms).atZone(java.time.ZoneOffset.UTC).toLocalDate()
-                                dueText = "%02d/%02d/%04d".format(d.dayOfMonth, d.monthValue, d.year)
+                                // Latin digits: this text is parsed back by WorshipDateFormat.dmyToIso.
+                                dueText = "%02d/%02d/%04d".format(java.util.Locale.US, d.dayOfMonth, d.monthValue, d.year)
                                 dueError = ""
                             }
                             showDuePicker = false
