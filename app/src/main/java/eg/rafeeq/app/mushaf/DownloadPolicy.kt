@@ -50,7 +50,7 @@ object DownloadPolicy {
     /**
      * A size as the app shows it: Western digits (the app's rule outside the
      * Quran), one decimal only where it helps, and a unit word.
-     * 191343486 -> "182.5 ميجا", 935074 -> "913 كيلو", null -> "".
+     * 191343486 -> "182.5 ميجا", 935074 -> "913 كيلوبايت", null -> "".
      */
     fun formatSize(sizeBytes: Long?): String {
         val bytes = sizeBytes ?: return ""
@@ -64,7 +64,8 @@ object DownloadPolicy {
                 val text = if (rounded % 1.0 == 0.0) rounded.toLong().toString() else rounded.toString()
                 "$text ميجا"
             }
-            bytes >= kb -> "${Math.round(bytes / kb)} كيلو"
+            // «كيلو» alone is a kilogram in Arabic; the size line says the unit in full (Ahmed, 23 Dec).
+            bytes >= kb -> "${Math.round(bytes / kb)} كيلوبايت"
             else -> "$bytes بايت"
         }
     }
