@@ -31,6 +31,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import eg.rafeeq.app.i18n.HomeProfileChrome
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.R
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
@@ -90,8 +91,39 @@ fun HomeGridTileContent(c: HomeCard, showCheck: Boolean) {
             // maxLines = 2 a one-line label made its row shorter than the row above it, so at 1.3x - where more
             // labels wrap - the first row stood taller than the second and the grid lost its alignment. minLines
             // makes every tile the same height whatever its label does, which is the equality the grid is for.
-            Text(c.title, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = if (dark) Color.White else p.nile,
-                lineHeight = RafeeqType.lineHeight(RafeeqType.caption), textAlign = TextAlign.Center, minLines = 2, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            // The label shrinks to hold its own two lines instead of ending in an ellipsis (main, 23 Dec, from the
+            // scrolled 320 shot 118: «Office directo…» and «Travel and mo…»). Same rule as the transit tiles: the
+            // text is measured at the tile's own width in the tile's own font, the size steps down until both
+            // reserved lines hold it, and the floor is a rendered 9dp at any scale. The two lines stay reserved, so
+            // the grid keeps the equal-height rows minLines was added for.
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+                val gridScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
+                val tileStyle = androidx.compose.material3.LocalTextStyle.current.copy(
+                    fontWeight = FontWeight.Bold,
+                    color = if (dark) Color.White else p.nile,
+                    lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                    textAlign = TextAlign.Center,
+                )
+                val room = constraints.maxWidth.toFloat()
+                val size = remember(c.title, room, tileStyle, gridScale) {
+                    val floor = 9f / gridScale
+                    var sp = RafeeqType.caption.value
+                    while (sp > floor) {
+                        val laid = measurer.measure(
+                            androidx.compose.ui.text.AnnotatedString(c.title),
+                            style = tileStyle.copy(fontSize = sp.sp),
+                            maxLines = 2,
+                            constraints = androidx.compose.ui.unit.Constraints(maxWidth = room.toInt()),
+                        )
+                        if (!laid.hasVisualOverflow) break
+                        sp -= 0.25f
+                    }
+                    sp
+                }
+                Text(c.title, fontSize = size.sp, fontWeight = FontWeight.Bold, color = if (dark) Color.White else p.nile,
+                    lineHeight = RafeeqType.lineHeight(size.sp), textAlign = TextAlign.Center, minLines = 2, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            }
         }
         if (showCheck) Box(Modifier.align(Alignment.TopEnd)) { CheckBadge() }
     }
