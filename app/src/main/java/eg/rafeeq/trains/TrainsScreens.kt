@@ -298,10 +298,11 @@ fun TrainsScreen(
     // button stayed hidden on arrival (main, 21 Dec 2026 — six shots with no R).
     androidx.compose.runtime.LaunchedEffect(Unit) { eg.rafeeq.app.ui.home.FabScroll.px.value = 0 }
 
-    // «تتبّع رحلتي» (main, 24 Dec): the service, the ViewModel action and the reminder already existed with no
-    // button anywhere calling them, so the whole feature was unreachable. This is the wire, not a new feature: the
-    // button asks for fine location only when it is missing (the service must never start without it) and then
-    // hands the train to the action that already schedules the tracking and the 60-minute reminder.
+    // Trip tracking reaches the screen again (main, 24 Dec): the service, the ViewModel action and the reminder
+    // already existed with no control anywhere calling them, so the whole feature was unreachable. This is the
+    // wire, not a new feature: the card's control asks for fine location only when it is missing (the service must
+    // never start without it) and then hands the train to the action that already schedules the tracking and the
+    // 60-minute reminder. The label itself lives on the card, in TrainsDesign.kt.
     var pendingTrack by remember { mutableStateOf<Train?>(null) }
     val trackPermLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
         androidx.activity.result.contract.ActivityResultContracts.RequestPermission(),
