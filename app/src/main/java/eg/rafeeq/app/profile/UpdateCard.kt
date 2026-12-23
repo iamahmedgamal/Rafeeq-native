@@ -156,6 +156,9 @@ object UpdateRoute {
 }
 
 /** Download, fingerprint check, and the hand-off to the system installer. Nothing here installs silently. */
+/** The page that hands the same build out by hand, for anyone the in-app path cannot reach (main, 24 Dec). */
+const val INSTALL_PAGE = "https://rafeeq-eg.pages.dev/install"
+
 object UpdateInstall {
     /** Which manifest build was already downloaded and handed over, so the card goes quiet afterwards. */
     const val KEY_DOWNLOADED = "rfq_update_downloaded_build"
@@ -281,7 +284,61 @@ object UpdateInstall {
      * is sent to the one switch that fixes it; coming back and tapping again is the whole flow, which is what the
      * published build did with its `needs_permission` result.
      */
-    enum class Outcome { STARTED, NEEDS_PERMISSION, FAILED }
+    /**
+     * REJECTED is the download that is not the update we asked for: the file the installer was about to receive
+     * named another package, another build, or a certificate that is not the one already on the phone. It is a
+     * separate outcome from FAILED because the person can do nothing about it by pressing again - the next thing
+     * to try is the install page, not the same button.
+     */
+    enum class Outcome { STARTED, NEEDS_PERMISSION, FAILED, REJECTED }
+
+    private val infoFlags: Int
+        get() = if (android.os.Build.VERSION.SDK_INT >= 28) {
+            android.content.pm.PackageManager.GET_SIGNING_CERTIFICATES
+        } else {
+            @Suppress("DEPRECATION") android.content.pm.PackageManager.GET_SIGNATURES
+        }
+
+    /** The signing certificate of a package, installed or archived, as the same sha256 the release prints. */
+    private fun signerSha256(info: android.content.pm.PackageInfo?): String? = runCatching {
+        val bytes = if (android.os.Build.VERSION.SDK_INT >= 28) {
+            info?.signingInfo?.apkContentsSigners?.firstOrNull()?.toByteArray()
+        } else {
+            @Suppress("DEPRECATION") info?.signatures?.firstOrNull()?.toByteArray()
+        }
+        bytes?.let { sha256(it) }
+    }.getOrNull()
+
+    /**
+     * What the downloaded file claims to be, read from the file itself. The Capacitor wrapper checked all three of
+     * these before handing a file to the installer and the native path kept only the sha256 (security review, 24
+     * Dec): a manifest whose sha256 matched a file that is not this app, or is this app at another build, or is
+     * signed with a stranger's key, would have gone straight to the system installer.
+     */
+    fun verifyArchive(ctx: Context, f: File, expectedBuild: Int): Boolean {
+        val pm = ctx.packageManager
+        val archive = if (android.os.Build.VERSION.SDK_INT >= 33) {
+            pm.getPackageArchiveInfo(f.absolutePath, android.content.pm.PackageManager.PackageInfoFlags.of(infoFlags.toLong()))
+        } else {
+            pm.getPackageArchiveInfo(f.absolutePath, infoFlags)
+        } ?: return false
+        if (archive.packageName != UpdateCheck.PACKAGE) return false
+        // longVersionCode arrived in API 28 and minSdk is 24: the deprecated field is the same number below it.
+        val archiveBuild = if (android.os.Build.VERSION.SDK_INT >= 28) {
+            archive.longVersionCode
+        } else {
+            @Suppress("DEPRECATION") archive.versionCode.toLong()
+        }
+        if (archiveBuild != expectedBuild.toLong()) return false
+        val installed = if (android.os.Build.VERSION.SDK_INT >= 33) {
+            pm.getPackageInfo(ctx.packageName, android.content.pm.PackageManager.PackageInfoFlags.of(infoFlags.toLong()))
+        } else {
+            pm.getPackageInfo(ctx.packageName, infoFlags)
+        }
+        val mine = signerSha256(installed) ?: return false
+        val theirs = signerSha256(archive) ?: return false
+        return mine == theirs
+    }
 
     /**
      * The package that installed this copy, or null when the system does not say. `getInstallSourceInfo` needs
@@ -313,7 +370,10 @@ object UpdateInstall {
         if (runCatching { ctx.startActivity(market) }.isFailure) runCatching { ctx.startActivity(web) }
     }
 
-    fun install(ctx: Context, f: File): Outcome = try {
+    fun install(ctx: Context, f: File, expectedBuild: Int): Outcome = try {
+        // Before any permission prompt or hand-off: the file must be this app, at the build the manifest named,
+        // signed with the key already on this phone.
+        if (!verifyArchive(ctx, f, expectedBuild)) return Outcome.REJECTED
         // API 26+ only (review, 22 Dec): minSdk is 24, and canRequestPackageInstalls does not exist on 24/25 - it
         // throws NoSuchMethodError, which is an Error, so the catch below never saw it and the process died right
         // after an 18MB download on exactly the phones the comments say need the update most. Below 26 the system
@@ -382,12 +442,14 @@ fun UpdateCard(services: AppServices, currentBuild: Int = BuildConfig.VERSION_CO
                     // which is the allocation a low-heap Android 7 phone cannot spare.
                     val r = UpdateInstall.downloadStreaming(m, UpdateInstall.file(ctx))
                     r.onSuccess { f ->
-                        val outcome = UpdateInstall.install(ctx, f)
+                        val outcome = UpdateInstall.install(ctx, f, m.build)
                         msg = when (outcome) {
                             UpdateInstall.Outcome.STARTED -> HomeProfileChrome.tr("المثبت فتح. كمّل التثبيت من شاشة أندرويد.")
                             UpdateInstall.Outcome.NEEDS_PERMISSION ->
                                 HomeProfileChrome.tr("اسمح لرفيق بالتثبيت من الإعدادات اللي فتحت، وبعدين اضغط «نزّل وثبّت» تاني.")
                             UpdateInstall.Outcome.FAILED -> HomeProfileChrome.tr("معرفتش أفتح مثبت النظام. جرّب تاني.")
+                            UpdateInstall.Outcome.REJECTED ->
+                                HomeProfileChrome.tr("الملف اللي نزل مش نسخة رفيق الموقّعة، فمش هيتثبت. جرّب تنزّله من صفحة التثبيت.")
                         }
                         // Only a real hand-off quiets the card. Clearing it on NEEDS_PERMISSION/FAILED removed
                         // the very button the message tells the person to press again (the banner already
@@ -480,7 +542,7 @@ fun UpdateBanner(services: AppServices, currentBuild: Int = BuildConfig.VERSION_
                 scope.launch {
                     val r = UpdateInstall.downloadStreaming(m, UpdateInstall.file(ctx)) { pct = it }
                     r.onSuccess { f ->
-                        val outcome = UpdateInstall.install(ctx, f)
+                        val outcome = UpdateInstall.install(ctx, f, m.build)
                         notice = when (outcome) {
                             UpdateInstall.Outcome.STARTED ->
                                 HomeProfileChrome.tr("كمّل التثبيت من شاشة أندرويد. لو خرجت منها قبل التثبيت، تقدر تحاول تاني.")
@@ -488,6 +550,8 @@ fun UpdateBanner(services: AppServices, currentBuild: Int = BuildConfig.VERSION_
                                 HomeProfileChrome.tr("اسمح بتثبيت التطبيقات من الإعدادات ثم اضغط «حدّث» مرة أخرى.")
                             UpdateInstall.Outcome.FAILED ->
                                 HomeProfileChrome.tr("معرفتش أفتح مثبت النظام. جرّب تاني.")
+                            UpdateInstall.Outcome.REJECTED ->
+                                HomeProfileChrome.tr("الملف اللي نزل مش نسخة رفيق الموقّعة، فمش هيتثبت. جرّب تنزّله من صفحة التثبيت.")
                         }
                         pct = null
                         // Only a real hand-off to the installer hides the banner. When Android sent the person to
@@ -565,6 +629,8 @@ fun MandatoryUpdateGate(services: AppServices, currentBuild: Int = BuildConfig.V
                                 UpdateInstall.Outcome.NEEDS_PERMISSION ->
                                     HomeProfileChrome.tr("اسمح بتثبيت التطبيقات من الإعدادات ثم اضغط «حدّث دلوقتي» مرة أخرى.")
                                 UpdateInstall.Outcome.FAILED -> HomeProfileChrome.tr("معرفتش أفتح مثبت النظام. جرّب تاني.")
+                                UpdateInstall.Outcome.REJECTED ->
+                                    HomeProfileChrome.tr("الملف اللي نزل مش نسخة رفيق الموقّعة، فمش هيتثبت. نزّلها من صفحة التثبيت.")
                             }
                         }
                         r.onFailure { e ->
@@ -576,6 +642,26 @@ fun MandatoryUpdateGate(services: AppServices, currentBuild: Int = BuildConfig.V
             }
             if (notice.isNotEmpty()) MutedText(notice)
             if (m == null) RfButton(HomeProfileChrome.tr("حاول تاني"), onClick = { notice = ""; retry++ })
+            // The door in the wall (main, 24 Dec, security review): every failure above - no manifest, a blocked
+            // network, a sha that does not match, an installer that refuses - used to leave one button that
+            // repeated the same failure. This one leaves the app for the install page, which is the same build by
+            // hand. Secondary on purpose: retry stays the primary action, this is the way out.
+            Text(
+                HomeProfileChrome.tr("افتح صفحة التثبيت"),
+                fontSize = RafeeqType.caption,
+                fontWeight = FontWeight.SemiBold,
+                color = eg.rafeeq.app.ui.theme.LocalRafeeq.current.mutedText,
+                modifier = Modifier
+                    .clickable {
+                        runCatching {
+                            ctx.startActivity(
+                                Intent(Intent.ACTION_VIEW, Uri.parse(INSTALL_PAGE))
+                                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                            )
+                        }
+                    }
+                    .padding(top = 10.dp, bottom = 4.dp),
+            )
         }
     }
 }
