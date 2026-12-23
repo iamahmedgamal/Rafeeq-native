@@ -174,8 +174,8 @@
    "fees": [
     {
      "label": "رسوم البدل (الصفحة الرسمية مش بتذكرها)",
-     "price": "",
-     "state": "not_published",
+     "price": null,
+     "state": "notPublished",
      "verdictText": "صفحة الشروط والأحكام بتذكر الشروط والمستندات، ومفيش فيها قسم رسوم ولا مبلغ.",
      "source": "https://traffic.moi.gov.eg/Arabic/Pages/terms-drivinglicense-replacement-of-lost.aspx",
      "sourceKind": "official",
@@ -183,8 +183,8 @@
     },
     {
      "label": "بدل فاقد أو تالف — الرسم في جدول قانون المرور",
-     "price": "",
-     "state": "not_published",
+     "price": null,
+     "state": "notPublished",
      "verdictText": "الرسم حسب جدول قانون المرور — المبلغ المحصل بيظهر في الوحدة. الجدول على بوابة المرور، اتقرأ 8 ديسمبر 2026.",
      "source": "https://traffic.moi.gov.eg/Arabic/OurServices/InfoServices/TrafficLaw/Pages/Fees-tax-table.aspx",
      "sourceKind": "official",
@@ -310,8 +310,8 @@
    "fees": [
     {
      "label": "رسم التوكيل",
-     "price": "",
-     "state": "not_published",
+     "price": null,
+     "state": "notPublished",
      "verdictText": "صفحة الخدمة فيها وصف وشروط ومستندات، ومفيش فيها قسم رسوم ولا مبلغ، والرسم بيتحسب في مكتب التوثيق حسب نوع التوكيل.",
      "source": "https://digital.gov.eg/categories/terms/%D8%AA%D8%AD%D8%B1%D9%8A%D8%B1-%D8%AA%D9%88%D9%83%D9%8A%D9%84-%D8%B9%D8%A7%D9%85-%D9%81%D9%8A-%D8%A7%D9%84%D9%82%D8%B6%D8%A7%D9%8A%D8%A7-%D8%B9%D9%86-%D9%86%D9%81%D8%B3%D9%87",
      "sourceKind": "official",
@@ -421,8 +421,8 @@
    "fees": [
     {
      "label": "رسوم الوثيقة وخدمة البريد أو التوصيل الحالية غير منشورة في الصفحة المقروءة",
-     "price": "",
-     "state": "not_published",
+     "price": null,
+     "state": "notPublished",
      "verdictText": "الرسوم مش منشورة على الموقع الرسمي.",
      "source": "https://egyptpost.gov.eg/ar-eg/home/information-services/%D8%AE%D8%AF%D9%85%D8%A9-%D8%A7%D9%84%D8%A7%D8%AD%D9%88%D8%A7%D9%84-%D8%A7%D9%84%D9%85%D8%AF%D9%86%D9%8A%D8%A9/",
      "sourceKind": "official",
@@ -479,8 +479,8 @@
    "fees": [
     {
      "label": "رسوم المركز أو النقل حسب الخدمة؛ لم نتحقق من تعريفة أو إعفاء ينطبق على كل الحالات",
-     "price": "",
-     "state": "not_published",
+     "price": null,
+     "state": "notPublished",
      "verdictText": "الرسوم مش منشورة على الموقع الرسمي.",
      "source": "https://eao.gov.eg/home",
      "sourceKind": "official",
@@ -546,8 +546,8 @@
    "fees": [
     {
      "label": "رسم التوثيق",
-     "price": "",
-     "state": "not_published",
+     "price": null,
+     "state": "notPublished",
      "verdictText": "صفحة الخدمة فيها وصف وشروط ومستندات، ومفيش فيها قسم رسوم ولا مبلغ، والرسم بيتحسب في مكتب التوثيق حسب نوع الورقة.",
      "source": "https://digital.gov.eg/categories/terms/%D8%AA%D8%AD%D8%B1%D9%8A%D8%B1-%D8%AA%D9%88%D9%83%D9%8A%D9%84-%D8%B9%D8%A7%D9%85-%D8%B1%D8%B3%D9%85%D9%8A-%D8%B9%D9%86-%D9%86%D9%81%D8%B3%D9%87",
      "sourceKind": "official",
@@ -986,8 +986,8 @@
    "fees": [
     {
      "label": "رسم الرخصة",
-     "price": "",
-     "state": "not_published",
+     "price": null,
+     "state": "notPublished",
      "verdictText": "مفيش تعريفة منشورة للرخصة، والرسم بيتحدد في وحدة المرور حسب الحالة.",
      "source": "https://psm.gov.eg/Services/381?serviceName=%D8%A7%D8%B3%D8%AA%D8%AE%D8%B1%D8%A7%D8%AC-%D8%B1%D8%AE%D8%B5%D8%A9-%D9%82%D9%8A%D8%A7%D8%AF%D8%A9-%D8%AE%D8%A7%D8%B5%D8%A9-%D8%A3%D9%88-%D8%AF%D8%B1%D8%A7%D8%AC%D8%A9-%D9%86%D8%A7%D8%B1%D9%8A%D8%A9",
      "sourceKind": "official",
@@ -995,8 +995,8 @@
     },
     {
      "label": "الرسم في جدول قانون المرور (مصدر تاني غير صفحة الخدمة)",
-     "price": "",
-     "state": "not_published",
+     "price": null,
+     "state": "notPublished",
      "verdictText": "الرسم حسب جدول قانون المرور — المبلغ المحصل بيظهر في الوحدة. الجدول على بوابة المرور، اتقرأ 8 ديسمبر 2026.",
      "source": "https://traffic.moi.gov.eg/Arabic/OurServices/InfoServices/TrafficLaw/Pages/Fees-tax-table.aspx",
      "sourceKind": "official",
@@ -1139,8 +1139,8 @@
    "fees": [
     {
      "label": "لم تذكر الصفحات المقروءة تعريفة؛ مجانية الاستعلام أو البرنت المختوم غير محسومة",
-     "price": "",
-     "state": "not_published",
+     "price": null,
+     "state": "notPublished",
      "verdictText": "الرسوم مش منشورة على الموقع الرسمي.",
      "source": "https://www.nosi.gov.eg/ar/Services/Pages/Info/GetInsuredDetails.aspx",
      "sourceKind": "official",
@@ -1483,8 +1483,8 @@
    "fees": [
     {
      "label": "رسم التجديد",
-     "price": "",
-     "state": "not_published",
+     "price": null,
+     "state": "notPublished",
      "verdictText": "مفيش تعريفة منشورة للتجديد، والرسم بيتحدد في وحدة المرور حسب الحالة.",
      "source": "https://psm.gov.eg/services/384",
      "sourceKind": "official",
@@ -1492,8 +1492,8 @@
     },
     {
      "label": "الرسم في جدول قانون المرور (مصدر تاني غير صفحة الخدمة)",
-     "price": "",
-     "state": "not_published",
+     "price": null,
+     "state": "notPublished",
      "verdictText": "الرسم حسب جدول قانون المرور — المبلغ المحصل بيظهر في الوحدة. الجدول على بوابة المرور، اتقرأ 8 ديسمبر 2026.",
      "source": "https://traffic.moi.gov.eg/Arabic/OurServices/InfoServices/TrafficLaw/Pages/Fees-tax-table.aspx",
      "sourceKind": "official",
@@ -1837,8 +1837,8 @@
    "fees": [
     {
      "label": "رسم الشهادة",
-     "price": "",
-     "state": "not_published",
+     "price": null,
+     "state": "notPublished",
      "verdictText": "مفيش رسم منشور على صفحة الشهادة، والرسم بيظهر جوه الطلب.",
      "source": "https://digital.gov.eg/categories/terms/%D8%A7%D8%B5%D8%AF%D8%A7%D8%B1-%D8%B4%D9%87%D8%A7%D8%AF%D8%A9-%D9%88%D9%81%D8%A7%D8%A9-%D9%85%D9%85%D9%8A%D9%83%D9%86%D8%A9-%D9%85%D8%B7%D8%A8%D9%88%D8%B9%D8%A9-%D9%85%D8%B3%D8%A8%D9%82%D8%A7",
      "sourceKind": "official",
@@ -1912,8 +1912,8 @@
    "fees": [
     {
      "label": "الرسم الرسمي ومصاريف الخدمة أو التوصيل",
-     "price": "",
-     "state": "not_published",
+     "price": null,
+     "state": "notPublished",
      "verdictText": "مفيش تعريفة رسمية منشورة، والرسم بيتحدد حسب القناة والحالة.",
      "source": "https://www.khadamatmisr.gov.eg/node/66",
      "sourceKind": "official",
@@ -2181,8 +2181,8 @@
    "fees": [
     {
      "label": "رسم الشهادة",
-     "price": "",
-     "state": "not_published",
+     "price": null,
+     "state": "notPublished",
      "verdictText": "الرسوم حسب نوع الشهادة، والرسم بيتحدد في مكتب التجنيد.",
      "source": "https://seglat.mod.gov.eg/Application.aspx",
      "sourceKind": "official",
@@ -2273,8 +2273,8 @@
    "fees": [
     {
      "label": "الرسوم والغرامات الحالية لم تُحسم من المصدر الرسمي المقروء",
-     "price": "",
-     "state": "not_published",
+     "price": null,
+     "state": "notPublished",
      "verdictText": "الرسوم مش منشورة على الموقع الرسمي.",
      "source": "https://cso.moi.gov.eg/questions",
      "sourceKind": "official",
@@ -2363,8 +2363,8 @@
    "fees": [
     {
      "label": "رسم التصريح",
-     "price": "",
-     "state": "not_published",
+     "price": null,
+     "state": "notPublished",
      "verdictText": "مفيش مبلغ منشور على صفحة التجنيد، والرسم بيتحدد في مكتب التجنيد.",
      "source": "https://tagned.mod.gov.eg/18militaryServiceTravelPermissionC.aspx",
      "sourceKind": "official",
@@ -2446,8 +2446,8 @@
    "fees": [
     {
      "label": "رسم كعب العمل",
-     "price": "",
-     "state": "not_published",
+     "price": null,
+     "state": "notPublished",
      "verdictText": "مفيش رسم منشور على صفحة الخدمة، والرسم بيظهر جوه الطلب.",
      "source": "https://digital.gov.eg/categories/terms/%D8%A7%D8%B3%D8%AA%D8%AE%D8%B1%D8%A7%D8%AC-%D8%B4%D9%87%D8%A7%D8%AF%D8%A9-%D9%82%D9%8A%D8%AF",
      "sourceKind": "official",
@@ -2579,8 +2579,8 @@
    "fees": [
     {
      "label": "رسم البدل والنقل",
-     "price": "",
-     "state": "not_published",
+     "price": null,
+     "state": "notPublished",
      "verdictText": "مفيش رسم منشور على صفحة الخدمة، والرسم بيظهر جوه الطلب.",
      "source": "https://digital.gov.eg/categories/terms/%D8%A5%D8%B5%D8%AF%D8%A7%D8%B1-%D8%A8%D8%AF%D9%84-%D8%AA%D8%A7%D9%84%D9%81-%D8%A3%D9%88-%D9%81%D8%A7%D9%82%D8%AF-%D9%84%D8%A8%D8%B7%D8%A7%D9%82%D8%A9-%D8%AA%D9%85%D9%88%D9%8A%D9%86",
      "sourceKind": "official",
@@ -3042,8 +3042,8 @@
    "fees": [
     {
      "label": "لم نثبت السعر الحالي للخدمة المحددة",
-     "price": "",
-     "state": "not_published",
+     "price": null,
+     "state": "notPublished",
      "verdictText": "الرسوم مش منشورة على الموقع الرسمي.",
      "source": "https://www.moi.gov.eg/home/directoryservices",
      "sourceKind": "official",
@@ -3279,8 +3279,8 @@
    "fees": [
     {
      "label": "رسوم التقديم أو نطاق تحمل القرار للتكلفة لم تُحسم من المصدر المقروء",
-     "price": "",
-     "state": "not_published",
+     "price": null,
+     "state": "notPublished",
      "verdictText": "الرسوم مش منشورة على الموقع الرسمي.",
      "source": "https://www.smcegy.com/site/Services/Details.aspx?id=860",
      "sourceKind": "official",
@@ -3567,8 +3567,8 @@
    "fees": [
     {
      "label": "رسم شهادة السداد أو التظلم",
-     "price": "",
-     "state": "not_published",
+     "price": null,
+     "state": "notPublished",
      "verdictText": "صفحتا السداد والتظلم مش بتنشروا مبلغ: لا رسم شهادة ولا رسم تظلم. المستندات المطلوبة في صفحتي التظلم «لا يوجد»، والتظلم بيتنظر ويتفحص خلال مهلة منشورة بالساعات (اثنتين وسبعين ساعة عمل)، ولو اتقبل بيتعفى صاحبه من مقابل خدمة التظلم. مصاريف توصيل الشهادة بتظهر أثناء إنشاء الطلب.",
      "source": "https://digital.gov.eg/categories/terms/%D8%B3%D8%AF%D8%A7%D8%AF-%D9%85%D8%AE%D8%A7%D9%84%D9%81%D8%A7%D8%AA-%D8%B1%D8%AE%D8%B5-%D8%A7%D9%84%D9%82%D9%8A%D8%A7%D8%AF%D8%A9",
      "sourceKind": "official",
@@ -3678,8 +3678,8 @@
    "fees": [
     {
      "label": "لم نثبت السعر الحالي للخدمة المحددة",
-     "price": "",
-     "state": "not_published",
+     "price": null,
+     "state": "notPublished",
      "verdictText": "الرسوم مش منشورة على الموقع الرسمي.",
      "source": "https://eservices.eehc.gov.eg/",
      "sourceKind": "official",
@@ -3753,8 +3753,8 @@
    "fees": [
     {
      "label": "رسم المستخرج",
-     "price": "",
-     "state": "not_published",
+     "price": null,
+     "state": "notPublished",
      "verdictText": "مفيش رسم منشور على صفحة المستخرج، والرسم بيظهر جوه الطلب.",
      "source": "https://digital.gov.eg/categories/terms/%D9%85%D8%B3%D8%AA%D8%AE%D8%B1%D8%AC-%D8%B5%D9%88%D8%B1%D8%A9-%D8%B1%D8%B3%D9%85%D9%8A%D8%A9-%D9%85%D9%86-%D9%88%D8%AB%D9%8A%D9%82%D8%A9-%D8%B2%D9%88%D8%A7%D8%AC",
      "sourceKind": "official",
@@ -3863,8 +3863,8 @@
    "fees": [
     {
      "label": "رسم التوكيل",
-     "price": "",
-     "state": "not_published",
+     "price": null,
+     "state": "notPublished",
      "verdictText": "صفحة الخدمة فيها شروط ومستنداتها «لا يوجد»، ومفيش فيها قسم رسوم ولا مبلغ، والرسم بيتحسب في مكتب التوثيق.",
      "source": "https://digital.gov.eg/categories/terms/%D8%AA%D8%AD%D8%B1%D9%8A%D8%B1-%D8%AA%D9%88%D9%83%D9%8A%D9%84-%D8%A8%D9%8A%D8%B9-%D9%85%D8%B1%D9%83%D8%A8%D8%A9",
      "sourceKind": "official",
@@ -4328,8 +4328,8 @@
    "fees": [
     {
      "label": "لم نثبت السعر الحالي للخدمة المحددة",
-     "price": "",
-     "state": "not_published",
+     "price": null,
+     "state": "notPublished",
      "verdictText": "الرسوم مش منشورة على الموقع الرسمي.",
      "source": "https://eehc.gov.eg/cMSeehc/services/all.pdf",
      "sourceKind": "official",
@@ -4782,14 +4782,6 @@
      "sourceDate": "2026-12-09"
     },
     {
-     "label": "الكيروسين (لتر)",
-     "price": "",
-     "state": "not_published",
-     "verdictText": "البيان الرسمي الصادر 9 ديسمبر 2026 مش ذاكر سعر الكيروسين، ومفيش رقم منشور نعرضه؛ اسأل المحطة.",
-     "source": "https://www.nile.eg/%d9%84%d8%ac%d9%86%d8%a9-%d8%a7%d9%84%d8%aa%d8%b3%d8%b9%d9%8a%d8%b1-%d8%a7%d9%84%d8%aa%d9%84%d9%82%d8%a7%d8%a6%d9%89-%d9%84%d9%84%d9%85%d9%86%d8%aa%d8%ac%d8%a7%d8%aa-%d8%a7%d9%84%d8%a8%d8%aa%d8%b1-3",
-     "sourceKind": "official"
-    },
-    {
      "label": "أنبوبة البوتاجاز 12.5 كجم",
      "price": "300 جنيهًا للأسطوانة",
      "state": "current",
@@ -4812,6 +4804,14 @@
      "source": "https://www.nile.eg/%d9%84%d8%ac%d9%86%d8%a9-%d8%a7%d9%84%d8%aa%d8%b3%d8%b9%d9%8a%d8%b1-%d8%a7%d9%84%d8%aa%d9%84%d9%82%d8%a7%d8%a6%d9%89-%d9%84%d9%84%d9%85%d9%86%d8%aa%d8%ac%d8%a7%d8%aa-%d8%a7%d9%84%d8%a8%d8%aa%d8%b1-3",
      "sourceKind": "official",
      "sourceDate": "2026-12-09"
+    },
+    {
+     "label": "الكيروسين (لتر)",
+     "price": null,
+     "state": "notPublished",
+     "verdictText": "البيان الرسمي الصادر 9 ديسمبر 2026 مش ذاكر سعر الكيروسين، ومفيش رقم منشور نعرضه؛ اسأل المحطة.",
+     "source": "https://www.nile.eg/%d9%84%d8%ac%d9%86%d8%a9-%d8%a7%d9%84%d8%aa%d8%b3%d8%b9%d9%8a%d8%b1-%d8%a7%d9%84%d8%aa%d9%84%d9%82%d8%a7%d8%a6%d9%89-%d9%84%d9%84%d9%85%d9%86%d8%aa%d8%ac%d8%a7%d8%aa-%d8%a7%d9%84%d8%a8%d8%aa%d8%b1-3",
+     "sourceKind": "official"
     }
    ],
    "link": "https://www.petroleum.gov.eg/ar-eg/Pages/HomePage.aspx",
@@ -4887,22 +4887,6 @@
      "sourceKind": "official"
     },
     {
-     "label": "رخصة ملاكي بنزين 1601 إلى 2000 سم³",
-     "price": "",
-     "state": "not_published",
-     "verdictText": "الصفحة الرسمية بتقول القيمة بتختلف حسب الموديل وسعر السيارة الوارد من مصلحة الضرائب.",
-     "source": "https://traffic.moi.gov.eg/Arabic/OurServices/InfoServices/TrafficGuide/Pages/fees-for-licenses-extraction-for-private-car.aspx",
-     "sourceKind": "official"
-    },
-    {
-     "label": "رخصة ملاكي بنزين 2001 إلى 2500 سم³",
-     "price": "",
-     "state": "not_published",
-     "verdictText": "الصفحة الرسمية بتقول القيمة بتختلف حسب الموديل وسعر السيارة الوارد من مصلحة الضرائب.",
-     "source": "https://traffic.moi.gov.eg/Arabic/OurServices/InfoServices/TrafficGuide/Pages/fees-for-licenses-extraction-for-private-car.aspx",
-     "sourceKind": "official"
-    },
-    {
      "label": "رخصة ملاكي بنزين 2501 إلى 3000 سم³، موديل قبل 1979",
      "price": "523.6 جنيهًا",
      "state": "undated",
@@ -4913,6 +4897,22 @@
      "label": "رخصة ملاكي بنزين 2501 إلى 3000 سم³، موديل من 1980",
      "price": "673.79 جنيهًا",
      "state": "undated",
+     "source": "https://traffic.moi.gov.eg/Arabic/OurServices/InfoServices/TrafficGuide/Pages/fees-for-licenses-extraction-for-private-car.aspx",
+     "sourceKind": "official"
+    },
+    {
+     "label": "رخصة ملاكي بنزين 1601 إلى 2000 سم³",
+     "price": null,
+     "state": "notPublished",
+     "verdictText": "الصفحة الرسمية بتقول القيمة بتختلف حسب الموديل وسعر السيارة الوارد من مصلحة الضرائب.",
+     "source": "https://traffic.moi.gov.eg/Arabic/OurServices/InfoServices/TrafficGuide/Pages/fees-for-licenses-extraction-for-private-car.aspx",
+     "sourceKind": "official"
+    },
+    {
+     "label": "رخصة ملاكي بنزين 2001 إلى 2500 سم³",
+     "price": null,
+     "state": "notPublished",
+     "verdictText": "الصفحة الرسمية بتقول القيمة بتختلف حسب الموديل وسعر السيارة الوارد من مصلحة الضرائب.",
      "source": "https://traffic.moi.gov.eg/Arabic/OurServices/InfoServices/TrafficGuide/Pages/fees-for-licenses-extraction-for-private-car.aspx",
      "sourceKind": "official"
     }
@@ -5222,8 +5222,8 @@
    "fees": [
     {
      "label": "لم تذكر الصفحات المقروءة تعريفة؛ مجانية الاستعلام أو البرنت المختوم غير محسومة",
-     "price": "",
-     "state": "not_published",
+     "price": null,
+     "state": "notPublished",
      "verdictText": "الرسوم مش منشورة على الموقع الرسمي.",
      "source": "https://www.nosi.gov.eg/ar/Services/Pages/Info/GetInsuredDetails.aspx",
      "sourceKind": "official",
@@ -5381,8 +5381,8 @@
    "fees": [
     {
      "label": "رسم الفحص الفني",
-     "price": "",
-     "state": "not_published",
+     "price": null,
+     "state": "notPublished",
      "verdictText": "الصفحات الرسمية اللي راجعناها مش بتنشر رسم الفحص الفني، والرسم بيتحدد في وحدة المرور.",
      "source": "https://traffic.moi.gov.eg/Arabic/Pages/terms-vehicleslicense-renewal.aspx",
      "sourceKind": "official"
@@ -5497,8 +5497,8 @@
    "fees": [
     {
      "label": "قيمة العداد والمقايسة والرسوم حسب الطلب والشركة، غير متحققة هنا",
-     "price": "",
-     "state": "not_published",
+     "price": null,
+     "state": "notPublished",
      "verdictText": "الرسوم مش منشورة على الموقع الرسمي.",
      "source": "https://dsp.hcww.com.eg/",
      "sourceKind": "official",
@@ -5624,17 +5624,7 @@
    ],
    "checkedAt": "2026-12-01",
    "office": "الموقع المحدد من قطاع الأحوال المدنية بعد التحقق من خدمته وتشغيله",
-   "fees": [
-    {
-     "label": "الرسوم",
-     "price": "",
-     "state": "not_published",
-     "verdictText": "دي صفحة إعلان تشغيل السجل المدني الذكي، مش خدمة برسم؛ مفيش رسم منشور.",
-     "source": "https://cso.moi.gov.eg/news1",
-     "sourceKind": "official",
-     "note": "الصفحة اتقرأت 9 ديسمبر 2026: خبر تشغيل السجل المدني الذكي، من غير أي مبلغ."
-    }
-   ],
+   "fees": [],
    "feesReadAt": "2026-12-09",
    "fieldProvenance": {
     "current-fees": "دي صفحة إعلان تشغيل السجل المدني الذكي، مش خدمة برسم؛ مفيش رسم منشور. الصفحة اتقرأت 9 ديسمبر 2026، ومفيش مبلغ منشور عليها."
@@ -5697,17 +5687,7 @@
    "sourceNote": "المصدر لسه مش متأكد",
    "sourceDate": "2026-09-30",
    "office": "الوحدة والخدمة المتاحتان في حجز بوابة المرور بعد التحقق",
-   "fees": [
-    {
-     "label": "الرسوم",
-     "price": "",
-     "state": "not_published",
-     "verdictText": "دي صفحة تعريفية بوحدات المرور وخدماتها، مش خدمة برسم؛ مفيش رسم منشور.",
-     "source": "https://traffic.moi.gov.eg/Arabic/Pages/default.aspx",
-     "sourceKind": "official",
-     "note": "الصفحة اتقرأت 9 ديسمبر 2026: صفحة تعريفية من غير أي مبلغ."
-    }
-   ],
+   "fees": [],
    "feesReadAt": "2026-12-09",
    "fieldProvenance": {
     "appointment-availability": "قراءة 9 ديسمبر 2026: المواعيد المتاحة مش منشورة على الموقع الرسمي — بتظهر جوه حجز الموعد بس (https://traffic.moi.gov.eg/Arabic/Pages/terms-appointment-booking.aspx). الصفحة بتثبت وجود خدمة الحجز، مش وجود موعد متاح في وحدة بعينها.",
@@ -5824,17 +5804,7 @@
    ],
    "checkedAt": "2026-11-25",
    "office": "قسم الجوازات المختص بحسب الدليل، لا الأقرب تلقائيًا",
-   "fees": [
-    {
-     "label": "الرسوم",
-     "price": "",
-     "state": "not_published",
-     "verdictText": "دي صفحة تعريفية بمكاتب الجوازات والاختصاص المكاني، مش خدمة برسم؛ مفيش رسم منشور.",
-     "source": "https://moi.gov.eg/passports/home/index",
-     "sourceKind": "official",
-     "note": "الصفحة اتقرأت 9 ديسمبر 2026: نبذة عن الإدارة ومكاتبها، من غير أي مبلغ."
-    }
-   ],
+   "fees": [],
    "feesReadAt": "2026-12-09",
    "fieldProvenance": {
     "current-fees": "دي صفحة تعريفية بمكاتب الجوازات والاختصاص المكاني، مش خدمة برسم؛ مفيش رسم منشور. الصفحة اتقرأت 9 ديسمبر 2026، ومفيش مبلغ منشور عليها."
@@ -5921,8 +5891,8 @@
    "fees": [
     {
      "label": "لم نجد تعريفة في الصفحة المقروءة",
-     "price": "",
-     "state": "not_published",
+     "price": null,
+     "state": "notPublished",
      "verdictText": "الرسوم مش منشورة على الموقع الرسمي.",
      "source": "https://eta.gov.eg/ar/node/1381",
      "sourceKind": "official",
@@ -5993,8 +5963,8 @@
    "fees": [
     {
      "label": "الصفحة الرسمية لا تذكر مبلغًا للنقل غير سداد رسوم النماذج؛ المبلغ الحالي غير مؤكد",
-     "price": "",
-     "state": "not_published",
+     "price": null,
+     "state": "notPublished",
      "verdictText": "الصفحة بتقول إن رسوم النماذج بتتسدد في الجهة المنقول إليها المركبة، ومفيش مبلغ منشور.",
      "source": "https://traffic.moi.gov.eg/Arabic/OurServices/InfoServices/Pages/ServiceDetails.aspx?ServiceID=2",
      "sourceKind": "official",
@@ -6002,8 +5972,8 @@
     },
     {
      "label": "مش في جدول قانون المرور",
-     "price": "",
-     "state": "not_published",
+     "price": null,
+     "state": "notPublished",
      "verdictText": "الجدول مش فيه بند لنقل القيد أو الملكية؛ صفحة الخدمة بتتكلم عن رسوم النماذج بس. الجدول اتقرأ 8 ديسمبر 2026.",
      "source": "https://traffic.moi.gov.eg/Arabic/OurServices/InfoServices/TrafficLaw/Pages/Fees-tax-table.aspx",
      "sourceKind": "official",
@@ -6123,8 +6093,8 @@
    "fees": [
     {
      "label": "ماقدرناش نتأكد من الرسوم",
-     "price": "",
-     "state": "not_published",
+     "price": null,
+     "state": "notPublished",
      "verdictText": "صفحة تفاصيل الخدمة على بوابة مرور مصر بتقول «سداد الرسوم المقررة طبقاً لقانون المرور ولائحته التنفيذية»، ومفيش مبلغ منشور.",
      "source": "https://traffic.moi.gov.eg/Arabic/OurServices/InfoServices/Pages/ServiceDetails.aspx?ServiceID=6",
      "sourceKind": "official",
@@ -6232,8 +6202,8 @@
    "fees": [
     {
      "label": "رسم الوثيقة",
-     "price": "",
-     "state": "not_published",
+     "price": null,
+     "state": "notPublished",
      "verdictText": "قوائم مركز خدمات مصر مش منشورة برسم، والرسم بيتحدد في الفرع وقت التقديم.",
      "source": "https://digital.gov.eg/categories/terms/%D8%A5%D8%B5%D8%AF%D8%A7%D8%B1-%D9%82%D8%B3%D9%8A%D9%85%D8%A9-%D8%B7%D9%84%D8%A7%D9%82-%D9%85%D9%85%D9%8A%D9%83%D9%86%D8%A9-%D9%85%D8%B7%D8%A8%D9%88%D8%B9%D8%A9-%D9%85%D8%B3%D8%A8%D9%82%D8%A7",
      "sourceKind": "official",
@@ -6311,8 +6281,8 @@
    "fees": [
     {
      "label": "رسم التوكيل",
-     "price": "",
-     "state": "not_published",
+     "price": null,
+     "state": "notPublished",
      "verdictText": "صفحة الخدمة فيها شروط ومستندات، ومفيش فيها قسم رسوم ولا مبلغ، والرسم بيتحدد في مكتب التوثيق أو مركز خدمات مصر وقت التقديم.",
      "source": "https://digital.gov.eg/categories/terms/%D8%AA%D8%AD%D8%B1%D9%8A%D8%B1-%D8%AA%D9%88%D9%83%D9%8A%D9%84-%D9%81%D9%8A-%D8%A7%D9%84%D8%A3%D9%85%D9%88%D8%B1-%D8%A7%D9%84%D8%B2%D9%88%D8%AC%D9%8A%D8%A9-%D8%B9%D9%86-%D9%86%D9%81%D8%B3%D9%87",
      "sourceKind": "official",
@@ -6546,8 +6516,8 @@
    "fees": [
     {
      "label": "الضرائب والرسوم حسب قانون المرور ولائحته (الملاكي حسب سعة المحرك)؛ المبلغ غير منشور في الصفحة",
-     "price": "",
-     "state": "not_published",
+     "price": null,
+     "state": "notPublished",
      "verdictText": "الصفحة بتحدد أساس الضرائب: السعة اللترية للملاكي، وعدد الركاب للأجرة والأتوبيس، والوزن للنقل؛ ومفيش مبلغ منشور.",
      "source": "https://traffic.moi.gov.eg/Arabic/OurServices/InfoServices/Pages/ServiceDetails.aspx?ServiceID=3",
      "sourceKind": "official",
@@ -6682,8 +6652,8 @@
    "fees": [
     {
      "label": "الرسوم حسب قانون المرور ولائحته؛ المبلغ غير منشور في الصفحة",
-     "price": "",
-     "state": "not_published",
+     "price": null,
+     "state": "notPublished",
      "verdictText": "الصفحة بتقول «سداد الرسوم المقررة طبقاً لقانون المرور ولائحته التنفيذية»، ومفيش مبلغ منشور.",
      "source": "https://traffic.moi.gov.eg/Arabic/OurServices/InfoServices/Pages/ServiceDetails.aspx?ServiceID=7",
      "sourceKind": "official",
@@ -6691,8 +6661,8 @@
     },
     {
      "label": "مش في جدول قانون المرور",
-     "price": "",
-     "state": "not_published",
+     "price": null,
+     "state": "notPublished",
      "verdictText": "الجدول مش فيه بند لشهادة بيانات مركبة. الجدول اتقرأ 8 ديسمبر 2026.",
      "source": "https://traffic.moi.gov.eg/Arabic/OurServices/InfoServices/TrafficLaw/Pages/Fees-tax-table.aspx",
      "sourceKind": "official",
@@ -6790,8 +6760,8 @@
    "fees": [
     {
      "label": "الرسم غير معلن بالصفحة العامة؛ يظهر داخل الطلب بعد تسجيل الدخول",
-     "price": "",
-     "state": "not_published",
+     "price": null,
+     "state": "notPublished",
      "verdictText": "غير مؤكد.",
      "source": "https://digital.gov.eg/categories/terms/%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D8%B9%D9%84%D8%A7%D9%85-%D8%B9%D9%86-%D8%A7%D9%84%D8%B4%D9%8A%D9%83%D8%A7%D8%AA-%D8%A7%D9%84%D9%85%D8%B1%D8%AA%D8%AF%D8%A9",
      "sourceKind": "official",
@@ -6851,8 +6821,8 @@
    "fees": [
     {
      "label": "الرسم غير معلن بالصفحة العامة؛ يظهر داخل الطلب بعد تسجيل الدخول",
-     "price": "",
-     "state": "not_published",
+     "price": null,
+     "state": "notPublished",
      "verdictText": "غير مؤكد.",
      "source": "https://digital.gov.eg/categories/terms/%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D8%B9%D9%84%D8%A7%D9%85-%D8%B9%D9%86-%D8%A7%D9%84%D8%AA%D9%82%D8%B1%D9%8A%D8%B1-%D8%A7%D9%84%D8%A7%D8%A6%D8%AA%D9%85%D8%A7%D9%86%D9%8A",
      "sourceKind": "official",
@@ -6916,8 +6886,8 @@
    "fees": [
     {
      "label": "الرسم الحالي ومكان وموعد القياس غير متحققين من الصفحة العامة",
-     "price": "",
-     "state": "not_published",
+     "price": null,
+     "state": "notPublished",
      "verdictText": "غير مؤكد.",
      "source": "https://digital.gov.eg/categories/terms/%D8%A7%D8%B3%D8%AA%D8%AE%D8%B1%D8%A7%D8%AC-%D8%B4%D9%87%D8%A7%D8%AF%D8%A9-%D9%82%D9%8A%D8%A7%D8%B3-%D9%85%D8%B3%D8%AA%D9%88%D9%89-%D9%85%D9%87%D8%A7%D8%B1%D8%A9",
      "sourceKind": "official",
@@ -7051,8 +7021,8 @@
    "fees": [
     {
      "label": "الرسم الحالي ومدة الاستخراج غير متحققين من الصفحة العامة",
-     "price": "",
-     "state": "not_published",
+     "price": null,
+     "state": "notPublished",
      "verdictText": "غير مؤكد.",
      "source": "https://digital.gov.eg/categories/terms/%D8%A7%D8%B3%D8%AA%D8%AE%D8%B1%D8%A7%D8%AC-%D8%AA%D8%B1%D8%AE%D9%8A%D8%B5-%D9%85%D8%B2%D8%A7%D9%88%D9%84%D8%A9-%D9%85%D9%87%D9%86%D8%A9",
      "sourceKind": "official",
@@ -7176,8 +7146,8 @@
    "fees": [
     {
      "label": "الرسم الحالي والمدة غير متحققين",
-     "price": "",
-     "state": "not_published",
+     "price": null,
+     "state": "notPublished",
      "verdictText": "غير مؤكد.",
      "source": "https://digital.gov.eg/categories/terms/%D8%AA%D8%BA%D9%8A%D9%8A%D8%B1-%D8%A7%D9%84%D9%85%D9%87%D9%86%D8%A9-%D9%81%D9%8A-%D8%B4%D9%87%D8%A7%D8%AF%D8%A9-%D8%A7%D9%84%D9%82%D9%8A%D8%AF",
      "sourceKind": "official",
@@ -7287,8 +7257,8 @@
    "fees": [
     {
      "label": "وجود رسم غير مذكور في الصفحة العامة؛ لم نتحقق",
-     "price": "",
-     "state": "not_published",
+     "price": null,
+     "state": "notPublished",
      "verdictText": "غير مؤكد.",
      "source": "https://digital.gov.eg/categories/terms/%D8%A7%D9%84%D8%AA%D8%AD%D9%82%D9%82-%D9%85%D9%86-%D8%B5%D8%AD%D8%A9-%D8%B4%D9%87%D8%A7%D8%AF%D8%A9-%D9%82%D9%8A%D8%AF",
      "sourceKind": "official",
@@ -7351,8 +7321,8 @@
    "fees": [
     {
      "label": "ماقدرناش نتأكد من الرسوم",
-     "price": "",
-     "state": "not_published",
+     "price": null,
+     "state": "notPublished",
      "verdictText": "غير مؤكد.",
      "source": "https://digital.gov.eg/categories/terms/%D8%A7%D8%B3%D8%AA%D8%B9%D9%84%D8%A7%D9%85-%D8%B9%D9%86-%D8%A8%D9%8A%D8%A7%D9%86%D8%A7%D8%AA-%D8%A7%D9%84%D8%AF%D8%B9%D9%88%D9%8A",
      "sourceKind": "official",
@@ -7408,8 +7378,8 @@
    "fees": [
     {
      "label": "الرسم الحالي والمدة وطريقة الاستلام غير متحققة",
-     "price": "",
-     "state": "not_published",
+     "price": null,
+     "state": "notPublished",
      "verdictText": "غير مؤكد.",
      "source": "https://digital.gov.eg/categories/terms/%D8%A7%D8%B3%D8%AA%D8%AE%D8%B1%D8%A7%D8%AC-%D8%B4%D9%87%D8%A7%D8%AF%D8%A9-%D8%AA%D8%B5%D8%B1%D9%81%D8%A7%D8%AA-%D8%B9%D9%82%D8%A7%D8%B1%D9%8A%D8%A9",
      "sourceKind": "official",
@@ -7477,8 +7447,8 @@
    "fees": [
     {
      "label": "رسم حجز الميعاد",
-     "price": "",
-     "state": "not_published",
+     "price": null,
+     "state": "notPublished",
      "verdictText": "صفحة حجز الميعاد فيها شرط واحد ومستنداتها «لا يوجد»، ومفيش فيها رسم للحجز. الرسم بيفضل على التوثيق نفسه في المكتب.",
      "source": "https://digital.gov.eg/categories/terms/%D8%AD%D8%AC%D8%B2-%D9%85%D9%8A%D8%B9%D8%A7%D8%AF-%D8%AA%D9%88%D8%AB%D9%8A%D9%82",
      "sourceKind": "official",
@@ -7539,8 +7509,8 @@
    "fees": [
     {
      "label": "ماقدرناش نتأكد من الرسوم",
-     "price": "",
-     "state": "not_published",
+     "price": null,
+     "state": "notPublished",
      "verdictText": "غير مؤكد.",
      "source": "https://digital.gov.eg/categories/terms/%D9%85%D8%B3%D8%AA%D8%AE%D8%B1%D8%AC-%D8%B5%D9%88%D8%B1%D8%A9-%D8%B1%D8%B3%D9%85%D9%8A%D8%A9-%D9%85%D9%86-%D9%88%D8%AB%D9%8A%D9%82%D8%A9-%D8%B2%D9%88%D8%A7%D8%AC",
      "sourceKind": "official",
@@ -7600,8 +7570,8 @@
    "fees": [
     {
      "label": "ماقدرناش نتأكد من الرسوم",
-     "price": "",
-     "state": "not_published",
+     "price": null,
+     "state": "notPublished",
      "verdictText": "غير مؤكد.",
      "source": "https://digital.gov.eg/categories/terms/%D9%85%D8%B3%D8%AA%D8%AE%D8%B1%D8%AC-%D8%B5%D9%88%D8%B1%D8%A9-%D8%B1%D8%B3%D9%85%D9%8A%D8%A9-%D9%85%D9%86-%D9%88%D8%AB%D9%8A%D9%82%D8%A9-%D8%B7%D9%84%D8%A7%D9%82",
      "sourceKind": "official",
@@ -7659,8 +7629,8 @@
    "fees": [
     {
      "label": "الرسم غير مذكور في الصفحة",
-     "price": "",
-     "state": "not_published",
+     "price": null,
+     "state": "notPublished",
      "verdictText": "غير مؤكد.",
      "source": "https://digital.gov.eg/categories/terms/%D8%AA%D8%AD%D8%B1%D9%8A%D8%B1-%D8%A7%D9%82%D8%B1%D8%A7%D8%B1-%D8%B1%D8%B3%D9%85%D9%8A-%D8%A8%D8%B3%D9%81%D8%B1-%D8%A7%D9%84%D8%B2%D9%88%D8%AC%D8%A9",
      "sourceKind": "official",
@@ -7735,8 +7705,8 @@
    "fees": [
     {
      "label": "ماقدرناش نتأكد من الرسوم",
-     "price": "",
-     "state": "not_published",
+     "price": null,
+     "state": "notPublished",
      "verdictText": "غير مؤكد.",
      "source": "https://digital.gov.eg/categories/terms/%D8%A5%D9%82%D8%A7%D9%85%D8%A9-%D8%AF%D8%B9%D9%88%D9%89-%D9%85%D8%AF%D9%86%D9%8A%D8%A9",
      "sourceKind": "official",
@@ -7823,8 +7793,8 @@
    "fees": [
     {
      "label": "ماقدرناش نتأكد من الرسوم",
-     "price": "",
-     "state": "not_published",
+     "price": null,
+     "state": "notPublished",
      "verdictText": "غير مؤكد.",
      "source": "https://digital.gov.eg/categories/terms/%D8%A7%D8%B3%D8%AA%D8%B9%D9%84%D8%A7%D9%85-%D8%B9%D9%86-%D8%B1%D9%88%D9%84-%D8%AF%D8%B9%D9%88%D9%89",
      "sourceKind": "official",
@@ -7879,17 +7849,7 @@
     "المؤهلات الدراسية لرب الأسرة والأبناء والمقيمين"
    ],
    "steps": [],
-   "fees": [
-    {
-     "label": "الرسوم",
-     "price": "",
-     "state": "not_published",
-     "verdictText": "صفحة الخدمة على مصر الرقمية فيها وصف الخدمة وشروطها ومستنداتها، ومفيش فيها قسم رسوم ولا مبلغ منشور.",
-     "source": "https://digital.gov.eg/categories/terms/%D8%A7%D8%B3%D8%AA%D9%85%D8%A7%D8%B1%D8%A9-%D8%AA%D8%AD%D8%AF%D9%8A%D8%AB-%D8%A8%D9%8A%D8%A7%D9%86%D8%A7%D8%AA-%D8%A7%D9%84%D9%85%D9%88%D8%A7%D8%B7%D9%86",
-     "sourceKind": "official",
-     "note": "الصفحة اتقرأت 9 ديسمبر 2026: وصف وشروط ومستندات بس، من غير أي مبلغ."
-    }
-   ],
+   "fees": [],
    "link": "https://digital.gov.eg/categories/terms/%D8%A7%D8%B3%D8%AA%D9%85%D8%A7%D8%B1%D8%A9-%D8%AA%D8%AD%D8%AF%D9%8A%D8%AB-%D8%A8%D9%8A%D8%A7%D9%86%D8%A7%D8%AA-%D8%A7%D9%84%D9%85%D9%88%D8%A7%D8%B7%D9%86",
    "note": "تتيح هذه الخدمة للمستخدمين تحديث بياناتهم الشخصية لدى الجهة المختصة، وذلك لضمان دقة المعلومات المسجلة وتحسين جودة الخدمات المقدمة. الشروط: يجب أن تكون البيانات مطابقة تمامًا للبيانات الواردة في بطاقة الرقم القومي. وفي حال الحاجة إلى تصحيح أي من البيانات، يجب الرجوع الى الجهات صاحبة الولاية المختصة. تُعد البيانات المقدمة من خلال هذه الخدمة ملزمة قانونيًا. الالتزام بتقديم بيانات محدثة وخالية من أي معلومات مضللة أو خاطئة. استخدام الخدمة فقط للأغراض القانونية والشخصية. التحقق من صحة البيانات المقدمة قبل اعتماد التحديث. رفض أي طلب يحتوي على بيانات غير مكتملة أو مزيفة. لا تتحمل الجهة أي مسؤولية عن أي أضرار ناتجة عن إدخال بيانات غير صحيحة من قبل المستخدم. في حال اكتشاف أي تلاعب أو محاولة انتحال هوية، سيتم اتخاذ الإجراءات القانونية اللازمة. في حال اكتشاف بيانات مزيفة أو مضللة، تحتفظ الجهة بحق اتخاذ الإجراءات القانونية وفقًا للقوانين واللوائح المعمول بها. تخضع كافة البيانات المقدمة لسياسات الأمان الإلكتروني وحوكمة البيانات الحكومية.",
    "sourceUrl": "https://digital.gov.eg/categories/terms/%D8%A7%D8%B3%D8%AA%D9%85%D8%A7%D8%B1%D8%A9-%D8%AA%D8%AD%D8%AF%D9%8A%D8%AB-%D8%A8%D9%8A%D8%A7%D9%86%D8%A7%D8%AA-%D8%A7%D9%84%D9%85%D9%88%D8%A7%D8%B7%D9%86",
@@ -7976,17 +7936,7 @@
     "مستند إثبات الإقامة الفعلية بالوحدة"
    ],
    "steps": [],
-   "fees": [
-    {
-     "label": "الرسوم",
-     "price": "",
-     "state": "not_published",
-     "verdictText": "صفحة الخدمة على مصر الرقمية فيها وصف الخدمة وشروطها ومستنداتها، ومفيش فيها قسم رسوم ولا مبلغ منشور.",
-     "source": "https://digital.gov.eg/categories/terms/%D8%A7%D8%B3%D8%AA%D9%85%D8%A7%D8%B1%D8%A9-%D8%AA%D9%82%D8%AF%D9%8A%D9%85-%D8%B9%D9%84%D9%89-%D8%A7%D9%84%D8%B3%D9%83%D9%86-%D8%A7%D9%84%D8%A8%D8%AF%D9%8A%D9%84",
-     "sourceKind": "official",
-     "note": "الصفحة اتقرأت 9 ديسمبر 2026: وصف وشروط ومستندات بس، من غير أي مبلغ."
-    }
-   ],
+   "fees": [],
    "link": "https://digital.gov.eg/categories/terms/%D8%A7%D8%B3%D8%AA%D9%85%D8%A7%D8%B1%D8%A9-%D8%AA%D9%82%D8%AF%D9%8A%D9%85-%D8%B9%D9%84%D9%89-%D8%A7%D9%84%D8%B3%D9%83%D9%86-%D8%A7%D9%84%D8%A8%D8%AF%D9%8A%D9%84",
    "note": "تهدف خدمة 'السكن البديل' إلى تمكين المستأجرين الخاضعين لأحكام قوانين الإيجار القديمة من التقديم إلكترونيًا عن طريق منصة مصر الرقمية أو عن طريق برنامج الوكيل بمكاتب البريد للحصول على وحدة بديلة (سكنية أو غير سكنية)، وذلك تنفيذًا لأحكام القانون رقم 164 لسنة 2025 بشأن بعض الأحكام المتعلقة بقوانين إيجار الأماكن وإعادة تنظيم العلاقة بين المؤجر والمستأجر، ووفقًا لقرارات مجلس الوزراء ذات الصلة. تتيح المنصة للمستأجرين ما يلي: 1. تقديم الطلب إلكترونيًا بشكل آمن وسهل من خلال حساب المستخدم على المنصة. وفي المرحلة التالية: 1. رفع الشروط: يجب أن يكون مقدم الطلب مستأجراً أصلياً لوحدة سكنية أو غير سكنية، أو من امتد إليه عقد الإيجار وفقاً لأحكام القانونين رقمى 49 لسنة 1977 و136 لسنة 1981. يشترط أن يكون مقدم الطلب مقيمًا فعليًا بالوحدة المؤجرة وألا تكون مغلقة لمدة تزيد على سنة قبل التقديم. ألا يكون مقدم الطلب أو زوجه مالكًا لوحدة سكنية أو غير سكنية تصلح للاستخدام في ذات الغرض داخل جمهورية مصر العربية وقت تقديم الطلب. يجب أن تكون الوحدة المطلوب تخصيصها في نفس المحافظة التي تقع بها الوحدة الأصلية المطلوب إخلاؤها، وبنفس الغرض (سكني / غير سكني). استحقاق الوحدة البديلة بوحدة واحدة فقط حتى وإن تعدد من تعاقد أو امتد إليهم عقد الإيجار. يخضع فحص الطلبات لمراجعة دقيقة من الصندوق، ويحق له رفض الطلب في أي مرحلة في حالة تقديم بيانات غير صحيحة. يطبق في المراحل اللاحقة أولاً: معايير المفاضلة بين المتقدمين بعد التحقق من استيفاء الشروط، يقوم الصندوق بإعداد قائمتين مرتبتين بأسماء المستحقين في كل محافظة: قائمة للمستأجرين الأصليين، وقائمة لمن امتدت إليهم عقود الإيجار. يتم ترتيب الأسماء وفقًا للمعايير التالية: 1- معيار الدخل: الأولوية تُمنح حسب فئات الدخل المعتمدة من مجلس إدارة صندوق الإسكان الاجتماعي: الفئة الأولى بالرعاية. فئة محدودي الدخل. فئة متوسطي الدخل. فئة فوق متوسطي الدخل. 2 -معيار الحالة الاجتماعية: متزوج ويعول. أرمل أو مطلق ويعول. متزوج ولا يعول. أعزب (يشمل المطلق أو الأرمل غير العائل). وفي حالة التساوي تكون الأولوية للأسرة الأكبر عددًا. 3- معيار السن: تعطى الأولوية للأكبر سنًا، وفي حالة التساوي يُعاد الترتيب وفقًا للمعيارين السابقين. ثانياً: نظام تخصيص الوحدات تتم عملية التخصيص من خلال الوحدات المتاحة لدى الدولة، وفق أحد الأنظمة التالية: الإيجار. الإيجار المنتهي بالتملك. التمليك عن طريق التمويل العقاري. التمليك بنظام السداد النقدي أو بالتقسيط وفقًا لشروط الإعلانات الصادرة عن الصندوق. ثالثاً: التزامات المتقدم يلتزم المتقدم بإخلاء وتسليم العين المؤجرة فور صدور قرار التخصيص واستلام الوحدة البديلة. يلتزم المتقدم بتقديم إخطار بالإخلاء موثقًا بالشهر العقاري عند تخصيص وحدة بديلة كشرط أساسي لإتمام التخصيص والتسليم. يقر المتقدم بصحة جميع البيانات والمستندات المقدمة، ويتحمل المسؤولية القانونية الكاملة في حال ثبوت خلاف ذلك. للصندوق الحق في إلغاء التخصيص واسترداد الوحدة دون إنذار أو حكم قضائي إذا ثبت تقديم بيانات غير صحيحة. رابعاً: التظلمات يحق للمتقدم الذي تم رفض طلبه تقديم تظلم إلكتروني عبر المنصة خلال خمسة عشر (15) يومًا من تاريخ الإخطار بالرفض. ويتم فحص التظلم والبت فيه خلال شهر من تاريخ تقديمه من خلال لجنة مختصة تابعة للصندوق. خامساً: المسؤولية القانونية يُحال كل من يقدّم بيانات أو مستندات غير صحيحة إلى النيابة العامة طبقًا لأحكام المادة (215) من قانون العقوبات المصري، ويُلغى التخصيص فورًا دون أي تعويض للمخالف. سادساً: أحكام ختامية جميع الطلبات والمستندات التي ستقدم للصندوق تعتبر بيانات رسمية يُعتدّ بها قانونيًا. هذه الشروط والأحكام تسري على جميع المتقدمين للحصول على وحدات سكنية أو غير سكنية بديلة سواء تم التقديم إلكترونيًا عن طريق منصة مصر الرقمية أو عن طريق برنامج الوكيل بمكاتب البريد يحتفظ صندوق الإسكان الاجتماعي ودعم التمويل العقاري بالحق في تعديل أو تحديث هذه الشروط متى اقتضت الضرورة، أو عند صدور أي قواعد تكميلية من مجلس الوزراء على أن يعلن ذلك رسميًا عبر منصة مصر الرقمية.",
    "sourceUrl": "https://digital.gov.eg/categories/terms/%D8%A7%D8%B3%D8%AA%D9%85%D8%A7%D8%B1%D8%A9-%D8%AA%D9%82%D8%AF%D9%8A%D9%85-%D8%B9%D9%84%D9%89-%D8%A7%D9%84%D8%B3%D9%83%D9%86-%D8%A7%D9%84%D8%A8%D8%AF%D9%8A%D9%84",
@@ -8069,17 +8019,7 @@
    "online": "الصفحة الرسمية بتقول مفيش مستندات مطلوبة، واللينك الرسمي تحت.",
    "docs": [],
    "steps": [],
-   "fees": [
-    {
-     "label": "الرسوم",
-     "price": "",
-     "state": "not_published",
-     "verdictText": "صفحة الخدمة على مصر الرقمية فيها وصف الخدمة وشروطها ومستنداتها، ومفيش فيها قسم رسوم ولا مبلغ منشور.",
-     "source": "https://digital.gov.eg/categories/terms/%D8%A5%D8%B6%D8%A7%D9%81%D8%A9-%D9%85%D9%86%D8%B4%D8%A3%D8%A9-%D9%85%D8%B3%D8%AC%D9%84-%D8%BA%D9%8A%D8%B1-%D9%85%D8%AF%D8%B1%D8%AC%D9%87-%D8%AF%D8%A7%D8%AE%D9%84-%D8%B4%D8%B1%D9%83%D8%A7%D8%AA%D9%89",
-     "sourceKind": "official",
-     "note": "الصفحة اتقرأت 9 ديسمبر 2026: وصف وشروط ومستندات بس، من غير أي مبلغ."
-    }
-   ],
+   "fees": [],
    "link": "https://digital.gov.eg/categories/terms/%D8%A5%D8%B6%D8%A7%D9%81%D8%A9-%D9%85%D9%86%D8%B4%D8%A3%D8%A9-%D9%85%D8%B3%D8%AC%D9%84-%D8%BA%D9%8A%D8%B1-%D9%85%D8%AF%D8%B1%D8%AC%D9%87-%D8%AF%D8%A7%D8%AE%D9%84-%D8%B4%D8%B1%D9%83%D8%A7%D8%AA%D9%89",
    "note": "تُمكّنك هذه الخدمة من إضافة شركة غير مدرجة بحسابك على مصر الرقمية من مكانك. الشروط: مع عدم الإخلال بما نص عليه قانون السجل التجاري رقم 34 لسنة 1976 وتعديلاته ولائحته التنفيذية والقرارات الوزارية والقوانين ذات الصلة، يتم إتاحة بعض خدمات السجل التجاري على البوابة الموحدة للحكومة المصرية وطبقاً للاشتراطات والقواعد أدناه: تعريفات: الجهة : جهاز تنمية التجارة الداخلية (السجل التجاري). صاحب الشأن : هو الشخص المسئول عن المنشأة وله حق التعامل مع الجهة وحق الإدارة والتوقيع. طالب الخدمة : أي مواطن مصرى صادر له بطاقة رقم قومي سارية ومسموح له بالحصول على الخدمة البيانات المقدمة مسئولية صاحب الشأن واى بيانات غير سليمة او مخالفة للواقع تعرض مقدمها للمسائلة القانونية يجب أن تكون بطاقة الرقم القومي سارية لصاحب الشأن. صاحب الشأن هو المؤهل لطلب الخدمة دون غيره من خلال رقمه القومى المرتبط بحسابه على البوابه. اضافة منشأة يجب ان تكون مقيدة بالفعل داخل السجل التجارى ويمكن لصاحب الشأن اختيارها من خلال البحث عن منشأة. يمكن لصاحب الشأن اضافة عدد 3 طلبات اضافة بحد اقصى يمكن الحصول على تلك الخدمة مجاناً. يتم تنفيذ طلب الادارج بعد مراجعته بواسطة المراجعين واشعار العميل بحالة تنفيذ طلبه.",
    "sourceUrl": "https://digital.gov.eg/categories/terms/%D8%A5%D8%B6%D8%A7%D9%81%D8%A9-%D9%85%D9%86%D8%B4%D8%A3%D8%A9-%D9%85%D8%B3%D8%AC%D9%84-%D8%BA%D9%8A%D8%B1-%D9%85%D8%AF%D8%B1%D8%AC%D9%87-%D8%AF%D8%A7%D8%AE%D9%84-%D8%B4%D8%B1%D9%83%D8%A7%D8%AA%D9%89",
@@ -8120,17 +8060,7 @@
    "online": "الصفحة دي فيها الأوراق واللينك الرسمي بس؛ الرسوم والخطوات مش منشورة على البوابة. الخدمة متاحة إلكترونيًا عبر بوابة مصر الرقمية.",
    "docs": [],
    "steps": [],
-   "fees": [
-    {
-     "label": "الرسوم",
-     "price": "",
-     "state": "not_published",
-     "verdictText": "صفحة الخدمة على مصر الرقمية فيها وصف الخدمة وشروطها ومستنداتها، ومفيش فيها قسم رسوم ولا مبلغ منشور.",
-     "source": "https://digital.gov.eg/categories/terms/%D8%B7%D9%84%D8%A8-%D9%85%D9%88%D8%A7%D9%81%D9%82%D8%A9-%D9%81%D8%AD%D8%B5-%D8%A3%D9%85%D9%86%D9%8A",
-     "sourceKind": "official",
-     "note": "الصفحة اتقرأت 9 ديسمبر 2026: وصف وشروط ومستندات بس، من غير أي مبلغ."
-    }
-   ],
+   "fees": [],
    "link": "https://digital.gov.eg/categories/terms/%D8%B7%D9%84%D8%A8-%D9%85%D9%88%D8%A7%D9%81%D9%82%D8%A9-%D9%81%D8%AD%D8%B5-%D8%A3%D9%85%D9%86%D9%8A",
    "note": "تمكنك هذه الخدمة من طلب الفحص الأمنى المسبق قبل القيد بالسجل التجارى. الشروط: يجب موافاة جميع الشروط؛ حتى يتم الحصول على الخدمة يجب موافاة جميع الشروط؛ حتى يتم طلب قيد سجل تجارى (فردي) مع عدم الإخلال بما نص عليه قانون السجل التجاري رقم 34 لسنة 1976 وتعديلاته ولائحته التنفيذية والقرارات الوزارية والقوانين ذات الصلة، يتم إتاحة بعض خدمات السجل التجاري على البوابة الموحدة للحكومة مع عدم الإخلال بما نص عليه قانون السجل التجاري رقم 34 لسنة 1976 وتعديلاته ولائحته التنفيذية والقرارات الوزارية والقوانين ذات الصلة، يتم إتاحة بعض خدمات السجل التجاري على البوابة الموحدة للحكومة المصرية وطبقاً للاشتراطات والقواعد أدناه. تعريفات: الجهة: مكاتب السجل التجاري. صاحب الشأن أو من ينوب عنه بتوكيل رسمى: هو الشخص المسئول عن المنشأة وله حق التعامل مع الجهة وحق الإدارة والتوقيع. طالب الخدمة: الشخص المسئول عن المنشأة وله حق التعامل مع الجهة أو الأغراض خدمة طلب موافقة فحص امنى يجب أن يكون نشاط الشركة خاضع للفحص الأمني. يجب استيفاء",
    "sourceUrl": "https://digital.gov.eg/categories/terms/%D8%B7%D9%84%D8%A8-%D9%85%D9%88%D8%A7%D9%81%D9%82%D8%A9-%D9%81%D8%AD%D8%B5-%D8%A3%D9%85%D9%86%D9%8A",
@@ -8175,17 +8105,7 @@
     "إقرار يوقع بالمحكمة المختارة"
    ],
    "steps": [],
-   "fees": [
-    {
-     "label": "الرسوم",
-     "price": "",
-     "state": "not_published",
-     "verdictText": "صفحة الخدمة على مصر الرقمية فيها وصف الخدمة وشروطها ومستنداتها، ومفيش فيها قسم رسوم ولا مبلغ منشور.",
-     "source": "https://digital.gov.eg/categories/terms/%D8%AA%D8%B3%D8%AC%D9%8A%D9%84-%D9%85%D8%AD%D8%A7%D9%85%D9%8A",
-     "sourceKind": "official",
-     "note": "الصفحة اتقرأت 9 ديسمبر 2026: وصف وشروط ومستندات بس، من غير أي مبلغ."
-    }
-   ],
+   "fees": [],
    "link": "https://digital.gov.eg/categories/terms/%D8%AA%D8%B3%D8%AC%D9%8A%D9%84-%D9%85%D8%AD%D8%A7%D9%85%D9%8A",
    "note": "تُمكّنك هذه الخدمة بالتسجيل كمحامٍ على المنصة لخدمات المحاكم الشروط: يجب ان يكون كأرنية نقابة المحامين ساري.",
    "sourceUrl": "https://digital.gov.eg/categories/terms/%D8%AA%D8%B3%D8%AC%D9%8A%D9%84-%D9%85%D8%AD%D8%A7%D9%85%D9%8A",
@@ -8254,17 +8174,7 @@
     "البطاقة الضريبية"
    ],
    "steps": [],
-   "fees": [
-    {
-     "label": "الرسوم",
-     "price": "",
-     "state": "not_published",
-     "verdictText": "صفحة الخدمة على مصر الرقمية فيها وصف الخدمة وشروطها ومستنداتها، ومفيش فيها قسم رسوم ولا مبلغ منشور.",
-     "source": "https://digital.gov.eg/categories/terms/%D8%AA%D8%AD%D8%AF%D9%8A%D8%AB-%D8%A8%D9%8A%D8%A7%D9%86%D8%A7%D8%AA-%D9%83%D8%A7%D8%B1%D9%86%D9%8A%D8%A9-%D8%A7%D9%84%D9%86%D9%82%D8%A7%D8%A8%D8%A9-%D8%A7%D9%84%D8%AE%D8%A7%D8%B5-%D8%A8%D8%A7%D9%84%D9%85%D8%AD%D8%A7%D9%85%D9%8A",
-     "sourceKind": "official",
-     "note": "الصفحة اتقرأت 9 ديسمبر 2026: وصف وشروط ومستندات بس، من غير أي مبلغ."
-    }
-   ],
+   "fees": [],
    "link": "https://digital.gov.eg/categories/terms/%D8%AA%D8%AD%D8%AF%D9%8A%D8%AB-%D8%A8%D9%8A%D8%A7%D9%86%D8%A7%D8%AA-%D9%83%D8%A7%D8%B1%D9%86%D9%8A%D8%A9-%D8%A7%D9%84%D9%86%D9%82%D8%A7%D8%A8%D8%A9-%D8%A7%D9%84%D8%AE%D8%A7%D8%B5-%D8%A8%D8%A7%D9%84%D9%85%D8%AD%D8%A7%D9%85%D9%8A",
    "note": "تسمح لك هذه الخدمة بتحديث بيانات كارنيه النقابة الخاص بالمحامي. الشروط: يجب ان تكون بيانات المحامي صحيحة.",
    "sourceUrl": "https://digital.gov.eg/categories/terms/%D8%AA%D8%AD%D8%AF%D9%8A%D8%AB-%D8%A8%D9%8A%D8%A7%D9%86%D8%A7%D8%AA-%D9%83%D8%A7%D8%B1%D9%86%D9%8A%D8%A9-%D8%A7%D9%84%D9%86%D9%82%D8%A7%D8%A8%D8%A9-%D8%A7%D9%84%D8%AE%D8%A7%D8%B5-%D8%A8%D8%A7%D9%84%D9%85%D8%AD%D8%A7%D9%85%D9%8A",
@@ -8326,17 +8236,7 @@
    "online": "الصفحة الرسمية بتقول مفيش مستندات مطلوبة، واللينك الرسمي تحت.",
    "docs": [],
    "steps": [],
-   "fees": [
-    {
-     "label": "الرسوم",
-     "price": "",
-     "state": "not_published",
-     "verdictText": "صفحة الخدمة على مصر الرقمية فيها وصف الخدمة وشروطها ومستنداتها، ومفيش فيها قسم رسوم ولا مبلغ منشور.",
-     "source": "https://digital.gov.eg/categories/terms/%D8%B7%D9%84%D8%A8-%D9%81%D8%AA%D9%88%D9%89",
-     "sourceKind": "official",
-     "note": "الصفحة اتقرأت 9 ديسمبر 2026: وصف وشروط ومستندات بس، من غير أي مبلغ."
-    }
-   ],
+   "fees": [],
    "link": "https://digital.gov.eg/categories/terms/%D8%B7%D9%84%D8%A8-%D9%81%D8%AA%D9%88%D9%89",
    "note": "تمكنك هذه الخدمة من طلب فتوى من دار الإفتاء من مكانك الشروط: 1- اختر موضوع الفتوى مثل: (حج، صلاة، طلاق، ميراث،...). 2- أقصى عدد للحروف عند كتابة السؤال هو 1000 حرف. 3- الجواب على سؤالك يكون خلال يوم عمل 4- يرسل كل سؤال في نافذة مستقلة ولا يرسل أكثر من سؤال في نافذة واحدة 5- يكتب السؤال بطريقة واضحة 6- مسائل النزاع والخلاف يفضل فيها الحضور إلى مقر دار الإفتاء المصرية",
    "sourceUrl": "https://digital.gov.eg/categories/terms/%D8%B7%D9%84%D8%A8-%D9%81%D8%AA%D9%88%D9%89",
@@ -8381,17 +8281,7 @@
     "دراسة جدوى للمشروع المقترح"
    ],
    "steps": [],
-   "fees": [
-    {
-     "label": "الرسوم",
-     "price": "",
-     "state": "not_published",
-     "verdictText": "صفحة الخدمة على مصر الرقمية فيها وصف الخدمة وشروطها ومستنداتها، ومفيش فيها قسم رسوم ولا مبلغ منشور.",
-     "source": "https://digital.gov.eg/categories/terms/%D8%A5%D8%B3%D8%AA%D8%AE%D8%B1%D8%A7%D8%AC-%D9%85%D9%88%D8%A7%D9%81%D9%82%D8%A9-%D9%81%D9%86%D9%8A%D8%A9-%D9%84%D9%85%D8%B4%D8%B1%D9%88%D8%B9-%D8%AB%D8%B1%D9%88%D8%A9-%D8%AD%D9%8A%D9%88%D8%A7%D9%86%D9%8A%D8%A9",
-     "sourceKind": "official",
-     "note": "الصفحة اتقرأت 9 ديسمبر 2026: وصف وشروط ومستندات بس، من غير أي مبلغ."
-    }
-   ],
+   "fees": [],
    "link": "https://digital.gov.eg/categories/terms/%D8%A5%D8%B3%D8%AA%D8%AE%D8%B1%D8%A7%D8%AC-%D9%85%D9%88%D8%A7%D9%81%D9%82%D8%A9-%D9%81%D9%86%D9%8A%D8%A9-%D9%84%D9%85%D8%B4%D8%B1%D9%88%D8%B9-%D8%AB%D8%B1%D9%88%D8%A9-%D8%AD%D9%8A%D9%88%D8%A7%D9%86%D9%8A%D8%A9",
    "note": "تُمكّنك هذه الخدمة من إستخراج موافقة فنية لمشروع ثروة حيوانية الشروط: إرشادات الطلب المستندات : تقدم",
    "sourceUrl": "https://digital.gov.eg/categories/terms/%D8%A5%D8%B3%D8%AA%D8%AE%D8%B1%D8%A7%D8%AC-%D9%85%D9%88%D8%A7%D9%81%D9%82%D8%A9-%D9%81%D9%86%D9%8A%D8%A9-%D9%84%D9%85%D8%B4%D8%B1%D9%88%D8%B9-%D8%AB%D8%B1%D9%88%D8%A9-%D8%AD%D9%8A%D9%88%D8%A7%D9%86%D9%8A%D8%A9",
@@ -8460,17 +8350,7 @@
     "إيصال سداد المصروفات الإدارية"
    ],
    "steps": [],
-   "fees": [
-    {
-     "label": "الرسوم",
-     "price": "",
-     "state": "not_published",
-     "verdictText": "صفحة الخدمة على مصر الرقمية فيها وصف الخدمة وشروطها ومستنداتها، ومفيش فيها قسم رسوم ولا مبلغ منشور.",
-     "source": "https://digital.gov.eg/categories/terms/%D8%B7%D9%84%D8%A8-%D8%A7%D8%B3%D8%AA%D8%AE%D8%B1%D8%A7%D8%AC-%D8%AA%D8%B1%D8%A7%D8%AE%D9%8A%D8%B5-%D9%85%D9%86%D8%A7%D8%AD%D9%84-%D9%88-%D9%85%D9%86%D8%AA%D8%AC%D8%A7%D8%AA%D9%87%D8%A7",
-     "sourceKind": "official",
-     "note": "الصفحة اتقرأت 9 ديسمبر 2026: وصف وشروط ومستندات بس، من غير أي مبلغ."
-    }
-   ],
+   "fees": [],
    "link": "https://digital.gov.eg/categories/terms/%D8%B7%D9%84%D8%A8-%D8%A7%D8%B3%D8%AA%D8%AE%D8%B1%D8%A7%D8%AC-%D8%AA%D8%B1%D8%A7%D8%AE%D9%8A%D8%B5-%D9%85%D9%86%D8%A7%D8%AD%D9%84-%D9%88-%D9%85%D9%86%D8%AA%D8%AC%D8%A7%D8%AA%D9%87%D8%A7",
    "note": "تُمكّنك هذه الخدمة من طلب استخراج تراخيص مناحل ومنتجاتها الشروط: الالتزام بالضوابط المنصوص عليها بالقرارات الوزارية 1119 لسنة 1994م و147 لسنة 1988م و 2885 لسنة 2014م و 811 لسنة 1998م والخاص بالالتزام بتربية طوائف معينة من النحل في المناطق المعزولة المنصوص عليها بالقرارات الوزارية سالفة الذكر.",
    "sourceUrl": "https://digital.gov.eg/categories/terms/%D8%B7%D9%84%D8%A8-%D8%A7%D8%B3%D8%AA%D8%AE%D8%B1%D8%A7%D8%AC-%D8%AA%D8%B1%D8%A7%D8%AE%D9%8A%D8%B5-%D9%85%D9%86%D8%A7%D8%AD%D9%84-%D9%88-%D9%85%D9%86%D8%AA%D8%AC%D8%A7%D8%AA%D9%87%D8%A7",
@@ -8610,17 +8490,7 @@
     "صورة البطاقة الشخصية"
    ],
    "steps": [],
-   "fees": [
-    {
-     "label": "الرسوم",
-     "price": "",
-     "state": "not_published",
-     "verdictText": "صفحة الخدمة على مصر الرقمية فيها وصف الخدمة وشروطها ومستنداتها، ومفيش فيها قسم رسوم ولا مبلغ منشور.",
-     "source": "https://digital.gov.eg/categories/terms/%D8%B7%D9%84%D8%A8-%D8%A5%D8%B5%D8%AF%D8%A7%D8%B1-%D8%AA%D8%B1%D8%A7%D8%AE%D9%8A%D8%B5-%D8%AA%D8%B4%D8%BA%D9%8A%D9%84-%D9%85%D8%B2%D8%A7%D8%B1%D8%B9-%D8%A7%D9%84%D8%AF%D9%88%D8%A7%D8%AC%D9%86",
-     "sourceKind": "official",
-     "note": "الصفحة اتقرأت 9 ديسمبر 2026: وصف وشروط ومستندات بس، من غير أي مبلغ."
-    }
-   ],
+   "fees": [],
    "link": "https://digital.gov.eg/categories/terms/%D8%B7%D9%84%D8%A8-%D8%A5%D8%B5%D8%AF%D8%A7%D8%B1-%D8%AA%D8%B1%D8%A7%D8%AE%D9%8A%D8%B5-%D8%AA%D8%B4%D8%BA%D9%8A%D9%84-%D9%85%D8%B2%D8%A7%D8%B1%D8%B9-%D8%A7%D9%84%D8%AF%D9%88%D8%A7%D8%AC%D9%86",
    "note": "تمكنك هذه الخدمة من الحصول على ترخيص لتشغيل مزارع الدواجن ومعامل التفريخ الشروط: اقرار وتعهد توحيد نشاط من حيث نوع النشاط وتاريخ الدخـول التسكين وتاريخ الخروج البيع مع الالتزام بتطبيق اجـراءات الامن والأمان الحيوى بكل دقه داخل وخارج المزارع وذلك فى حالة ان موقـع المزرعه يقع بالقرب من مجموعه مزارع في نطاق 500 متر وذلك طبقا للقرار الوزارى رقم 368 لسنة 2017. يلغى ترخيص التشغيل في حالة الغاء نشاط المنشأه الخاصه بالانتاج الداجنى أو غلقها لاى سبب أو لعدم تجديد ترخيص التشغيل خلال ثلاث اشهر من تاريخ انتهاء سريان هذا الترخيص.",
    "sourceUrl": "https://digital.gov.eg/categories/terms/%D8%B7%D9%84%D8%A8-%D8%A5%D8%B5%D8%AF%D8%A7%D8%B1-%D8%AA%D8%B1%D8%A7%D8%AE%D9%8A%D8%B5-%D8%AA%D8%B4%D8%BA%D9%8A%D9%84-%D9%85%D8%B2%D8%A7%D8%B1%D8%B9-%D8%A7%D9%84%D8%AF%D9%88%D8%A7%D8%AC%D9%86",
@@ -8883,17 +8753,7 @@
     "مستند الحيازة أو الملكية"
    ],
    "steps": [],
-   "fees": [
-    {
-     "label": "الرسوم",
-     "price": "",
-     "state": "not_published",
-     "verdictText": "صفحة الخدمة على مصر الرقمية فيها وصف الخدمة وشروطها ومستنداتها، ومفيش فيها قسم رسوم ولا مبلغ منشور.",
-     "source": "https://digital.gov.eg/categories/terms/%D8%B7%D9%84%D8%A8-%D9%85%D9%88%D8%A7%D9%81%D9%82%D8%A9-%D8%A5%D8%AD%D9%84%D8%A7%D9%84-%D9%88%D8%AA%D8%AC%D8%AF%D9%8A%D8%AF-%D9%85%D8%B4%D8%B1%D9%88%D8%B9-%D8%A7%D9%84%D8%AF%D9%88%D8%A7%D8%AC%D9%86",
-     "sourceKind": "official",
-     "note": "الصفحة اتقرأت 9 ديسمبر 2026: وصف وشروط ومستندات بس، من غير أي مبلغ."
-    }
-   ],
+   "fees": [],
    "link": "https://digital.gov.eg/categories/terms/%D8%B7%D9%84%D8%A8-%D9%85%D9%88%D8%A7%D9%81%D9%82%D8%A9-%D8%A5%D8%AD%D9%84%D8%A7%D9%84-%D9%88%D8%AA%D8%AC%D8%AF%D9%8A%D8%AF-%D9%85%D8%B4%D8%B1%D9%88%D8%B9-%D8%A7%D9%84%D8%AF%D9%88%D8%A7%D8%AC%D9%86",
    "note": "تُمكّنك هذه الخدمة من إستخراج موافقة إحلال وتجديد مشروع الدواجن الخاص بك الشروط: اشتراطات لتقديم الخدمة: البعد عن الكتلة السكانية طبقاُ للقرار الوزاري رقم 368 لسنة 2017 الابعاد الوقائية المطلوبة طبقاً لنوع النشاط عن الانشطة الداجنة الأخرى طبقا للقرار الوزاري رقم 368 لسنة 2017 وكذلك موقف المزارع القريبة من الاقامة والترخيص في حالة وجودها زمن اداء الخدمة: بحد اقصى خمسة عشر يوماً من تاريخ قبول المعاينة مسارتقديم الطلب: يقوم مقدم الطلب بالدخول الى بوابة الخدمات الاليكترونية باستخدام اسم المستخدم وكلمة السر التي حصل عليها عند التسجيل على بوابة الخدمات الاليكترونية بعد استيفاء كافة بيانات نموذج الطلب (الاجبارية) وكذلك رفع المرفقات الاجبارية يصل الطلب الى الجهة المقررة مصنفا حسب نوعه لاستكمال دورة العمل عليه اجراءات و اشتراطات الطلب: بعد تقديم الطلب الالكترونى و قبوله يتم تحديد موعد للمعاينة الفنية للنشاط و بعد استيفاء المعاينه يتم استيفاء باقى اجراءات استخراج الترخيص.",
    "sourceUrl": "https://digital.gov.eg/categories/terms/%D8%B7%D9%84%D8%A8-%D9%85%D9%88%D8%A7%D9%81%D9%82%D8%A9-%D8%A5%D8%AD%D9%84%D8%A7%D9%84-%D9%88%D8%AA%D8%AC%D8%AF%D9%8A%D8%AF-%D9%85%D8%B4%D8%B1%D9%88%D8%B9-%D8%A7%D9%84%D8%AF%D9%88%D8%A7%D8%AC%D9%86",
@@ -9178,17 +9038,7 @@
    "online": "الصفحة دي فيها الأوراق واللينك الرسمي بس؛ الرسوم والخطوات مش منشورة على البوابة. الخدمة متاحة إلكترونيًا عبر بوابة مصر الرقمية.",
    "docs": [],
    "steps": [],
-   "fees": [
-    {
-     "label": "الرسوم",
-     "price": "",
-     "state": "not_published",
-     "verdictText": "الخدمة موسمية والمبلغ بيتحدد سنوياً من وزارة الأوقاف. مفيش قيمة صك منشورة، لا على صفحة الخدمة ولا على منصة الأوقاف نفسها: قسم «بيانات الصكوك والأسعار» موجود من غير أرقام، والشراء بيتم عبر منصة مصر الرقمية وإنستاباي وفوري والبنوك.",
-     "source": "https://digital.gov.eg/categories/terms/%D8%B5%D9%83-%D8%A7%D9%84%D8%A3%D8%B6%D8%AD%D9%8A%D8%A9",
-     "sourceKind": "official",
-     "note": "اتقرأت 9 ديسمبر 2026: صفحة الخدمة على مصر الرقمية بتقول «خدمة موسمية ويتم تحديد المبلغ للصك الواحد عن طريق وزارة الأوقاف سنويا» من غير رقم، وصفحات منصة الأوقاف (sukkuk وsukkuk/282 وsukkuk/283) مفيهاش سعر منشور، والشراء عبر مصر الرقمية وإنستاباي وفوري والبنوك."
-    }
-   ],
+   "fees": [],
    "link": "https://digital.gov.eg/categories/terms/%D8%B5%D9%83-%D8%A7%D9%84%D8%A3%D8%B6%D8%AD%D9%8A%D8%A9",
    "note": "خدمة موسمية ويتم تحديد المبلغ للصك الواحد عن طريق وزارة الأوقاف سنويا الشروط: مشروع صكوك أضاحي وإطعام الأوقاف هو مشروع الدولة المصرية تنفذه وزارة الأوقاف بالتعاون مع وزارتي التموين والتجارة الداخلية والتضامن الاجتماعي ومؤسسات الدولة المعنية بشئون الأسر الأولى بالرعاية، وهو مشروع وطني إنساني خدمي تطوعي ليس الهدف منه الربح المادي، وإنما تسعى وزارة الأوقاف فيه بجهد صادق حسبة لوجه الله ( عز وجل ) وصالح الوطن وتحقيق مصلحته من خلال توفير اللحوم للأسر الأولى بالرعاية على مستوى الجمهورية بعزة وكرامة. مشروع صكوك الأضاحي والإطعام تنفذه وزارة الأوقاف بدعم من العديد من مؤسسات الدولة الوطنية، ويتميز المشروع بوصول لحوم الأضاحي والإطعام وشنط السلع الغذائية كاملة إلى الأسر الأولى بالرعاية في كل عزة وكرامة. المبالغ التي يتم تحصيلها لصالح المشروع معفاة من أي مصاريف إدارية أو إعلانية أو أية خصومات، ويتم التعاقد بها لصالح المشروع بدون أي استقطاعات، وكامل الثمن يصل للمستحقين. المشروع يهدف إلى إبراز قيم التكافل والتضامن بين أفراد المجتمع، كما يراعي الوحدة الوطنية في إطار العمل الوطني المشترك والنسيج الوطني الواحد، ويبرز أسمى مفاهيم التسامح الديني والرقي الإنساني. كما يهدف المشروع إلى توفير اللحوم للأسر الأولى بالرعاية على مستوى الجمهورية، ويتم التعامل مع المستحقين الحقيقيين بمنتهى الاحترام والإنسانية، ونؤكد لهم أننا جميعًا في خدمتهم، وأن هذا إنما هو حقهم علينا وعلى المجتمع، ولا منة لأحد منا فيه، بل الفضل كله لله (عز وجل) في أن اختصنا بخدمتهم. التبرعات المقدمة عبر منصة مصر الرقمية غير قابلة للاسترداد بعد إتمام العملية، باستثناء الحالات التي تتعلق بخطأ تقني أو مشكلة في معاجلة الدفع. يتم التعامل مع بيانات المتبرعين بسرية تامة وفقًا لقانون حماية البيانات الشخصية، ولا يتم استخدام البيانات لأي أغراض تجارية أو تسويق، بل فقط لأغراض التبرع وتوثيق العمليات. يتم حفظ تفاصيل المعاملات المالية بسرية تامة، ولا يتم مشاركتها مع أطراف ثالثة. تحتفظ وزارة الأوقاف بالحق في المراجعة والتحقق من أي تبرع تم عبر المنصة لضمان التوافق مع اللوائح والضوابط القانونية والشرعية. تخضع هذه الخدمة إلى الموافقات والتنظيمات الحكومية المتعلقة بجمع التبرعات والخدمات الخيرية.",
    "sourceUrl": "https://digital.gov.eg/categories/terms/%D8%B5%D9%83-%D8%A7%D9%84%D8%A3%D8%B6%D8%AD%D9%8A%D8%A9",
@@ -9229,17 +9079,7 @@
    "online": "الصفحة دي فيها الأوراق واللينك الرسمي بس؛ الرسوم والخطوات مش منشورة على البوابة. الخدمة متاحة إلكترونيًا عبر بوابة مصر الرقمية.",
    "docs": [],
    "steps": [],
-   "fees": [
-    {
-     "label": "الرسوم",
-     "price": "",
-     "state": "not_published",
-     "verdictText": "الخدمة موسمية والمبلغ بيتحدد سنوياً من وزارة الأوقاف. مفيش قيمة صك منشورة، لا على صفحة الخدمة ولا على منصة الأوقاف نفسها: قسم «بيانات الصكوك والأسعار» موجود من غير أرقام، والشراء بيتم عبر منصة مصر الرقمية وإنستاباي وفوري والبنوك.",
-     "source": "https://digital.gov.eg/categories/terms/%D8%B5%D9%83-%D8%A7%D9%84%D8%A5%D8%B7%D8%B9%D8%A7%D9%85",
-     "sourceKind": "official",
-     "note": "اتقرأت 9 ديسمبر 2026: صفحة الخدمة على مصر الرقمية بتقول «خدمة موسمية ويتم تحديد المبلغ للصك الواحد عن طريق وزارة الأوقاف سنويا» من غير رقم، وصفحات منصة الأوقاف (sukkuk وsukkuk/282 وsukkuk/283) مفيهاش سعر منشور، والشراء عبر مصر الرقمية وإنستاباي وفوري والبنوك."
-    }
-   ],
+   "fees": [],
    "link": "https://digital.gov.eg/categories/terms/%D8%B5%D9%83-%D8%A7%D9%84%D8%A5%D8%B7%D8%B9%D8%A7%D9%85",
    "note": "خدمة موسمية ويتم تحديد المبلغ للصك الواحد عن طريق وزارة الأوقاف سنويا الشروط: مشروع صكوك أضاحي وإطعام الأوقاف هو مشروع الدولة المصرية تنفذه وزارة الأوقاف بالتعاون مع وزارتي التموين والتجارة الداخلية والتضامن الاجتماعي ومؤسسات الدولة المعنية بشئون الأسر الأولى بالرعاية، وهو مشروع وطني إنساني خدمي تطوعي ليس الهدف منه الربح المادي، وإنما تسعى وزارة الأوقاف فيه بجهد صادق حسبة لوجه الله ( عز وجل ) وصالح الوطن وتحقيق مصلحته من خلال توفير اللحوم للأسر الأولى بالرعاية على مستوى الجمهورية بعزة وكرامة. مشروع صكوك الأضاحي والإطعام تنفذه وزارة الأوقاف بدعم من العديد من مؤسسات الدولة الوطنية، ويتميز المشروع بوصول لحوم الأضاحي والإطعام وشنط السلع الغذائية كاملة إلى الأسر الأولى بالرعاية في كل عزة وكرامة. المبالغ التي يتم تحصيلها لصالح المشروع معفاة من أي مصاريف إدارية أو إعلانية أو أية خصومات، ويتم التعاقد بها لصالح المشروع بدون أي استقطاعات، وكامل الثمن يصل للمستحقين. المشروع يهدف إلى إبراز قيم التكافل والتضامن بين أفراد المجتمع، كما يراعي الوحدة الوطنية في إطار العمل الوطني المشترك والنسيج الوطني الواحد، ويبرز أسمى مفاهيم التسامح الديني والرقي الإنساني. كما يهدف المشروع إلى توفير اللحوم للأسر الأولى بالرعاية على مستوى الجمهورية، ويتم التعامل مع المستحقين الحقيقيين بمنتهى الاحترام والإنسانية، ونؤكد لهم أننا جميعًا في خدمتهم، وأن هذا إنما هو حقهم علينا وعلى المجتمع، ولا منة لأحد منا فيه، بل الفضل كله لله (عز وجل) في أن اختصنا بخدمتهم. التبرعات المقدمة عبر منصة مصر الرقمية غير قابلة للاسترداد بعد إتمام العملية، باستثناء الحالات التي تتعلق بخطأ تقني أو مشكلة في معاجلة الدفع. يتم التعامل مع بيانات المتبرعين بسرية تامة وفقًا لقانون حماية البيانات الشخصية، ولا يتم استخدام البيانات لأي أغراض تجارية أو تسويق، بل فقط لأغراض التبرع وتوثيق العمليات. يتم حفظ تفاصيل المعاملات المالية بسرية تامة، ولا يتم مشاركتها مع أطراف ثالثة. تحتفظ وزارة الأوقاف بالحق في المراجعة والتحقق من أي تبرع تم عبر المنصة لضمان التوافق مع اللوائح والضوابط القانونية والشرعية. تخضع هذه الخدمة إلى الموافقات والتنظيمات الحكومية المتعلقة بجمع التبرعات والخدمات الخيرية.",
    "sourceUrl": "https://digital.gov.eg/categories/terms/%D8%B5%D9%83-%D8%A7%D9%84%D8%A5%D8%B7%D8%B9%D8%A7%D9%85",
@@ -9280,17 +9120,7 @@
    "online": "الصفحة دي فيها الأوراق واللينك الرسمي بس؛ الرسوم والخطوات مش منشورة على البوابة. الخدمة متاحة إلكترونيًا عبر بوابة مصر الرقمية.",
    "docs": [],
    "steps": [],
-   "fees": [
-    {
-     "label": "الرسوم",
-     "price": "",
-     "state": "not_published",
-     "verdictText": "الخدمة تبرع مباشر من غير مبلغ محدد، وصفحة الخدمة مش منشورة فيها رسم.",
-     "source": "https://digital.gov.eg/categories/terms/%D8%B9%D9%85%D8%A7%D8%B1%D8%A9-%D8%A7%D9%84%D9%85%D8%B3%D8%A7%D8%AC%D8%AF",
-     "sourceKind": "official",
-     "note": "الصفحة اتقرأت 9 ديسمبر 2026: بتقول «خدمات التبرع المباشر بدون تحديد مبلغ معين»، من غير رقم."
-    }
-   ],
+   "fees": [],
    "link": "https://digital.gov.eg/categories/terms/%D8%B9%D9%85%D8%A7%D8%B1%D8%A9-%D8%A7%D9%84%D9%85%D8%B3%D8%A7%D8%AC%D8%AF",
    "note": "أحد خدمات التبرع المباشر بدون تحديد مبلغ معين مع مراعاة الشروط والأحكام. الشروط: تلتزم وزارة الأوقاف بتوجيه التبرعات الخاصة بعمارة المساجد في الاغراض المحددة لها و هي صيانة و ترميم و احلال المساجد و الاضرحة الملحقة بها و فرشها. يتم التعامل مع بيانات المتبرعين بسرية تامة وفقًا لقانون حماية البيانات الشخصية، ولا يتم استخدام البيانات لأي أغراض تجارية أو تسويق، بل فقط لأغراض التبرع وتوثيق العمليات. يتم حفظ تفاصيل المعاملات المالية بسرية تامة، ولا يتم مشاركتها مع أطراف ثالثة. تحتفظ وزارة الأوقاف بالحق في المراجعة والتحقق من أي تبرع تم عبر المنصة لضمان التوافق مع اللوائح والضوابط القانونية والشرعية. تخضع هذه الخدمة إلى الموافقات والتنظيمات الحكومية المتعلقة بجمع التبرعات والخدمات الخيرية.",
    "sourceUrl": "https://digital.gov.eg/categories/terms/%D8%B9%D9%85%D8%A7%D8%B1%D8%A9-%D8%A7%D9%84%D9%85%D8%B3%D8%A7%D8%AC%D8%AF",
@@ -9331,17 +9161,7 @@
    "online": "الصفحة دي فيها الأوراق واللينك الرسمي بس؛ الرسوم والخطوات مش منشورة على البوابة. الخدمة متاحة إلكترونيًا عبر بوابة مصر الرقمية.",
    "docs": [],
    "steps": [],
-   "fees": [
-    {
-     "label": "الرسوم",
-     "price": "",
-     "state": "not_published",
-     "verdictText": "الخدمة تبرع مباشر من غير مبلغ محدد، وصفحة الخدمة مش منشورة فيها رسم.",
-     "source": "https://digital.gov.eg/categories/terms/%D8%A7%D9%84%D9%86%D8%B0%D9%88%D8%B1",
-     "sourceKind": "official",
-     "note": "الصفحة اتقرأت 9 ديسمبر 2026: بتقول «خدمات التبرع المباشر بدون تحديد مبلغ معين»، من غير رقم."
-    }
-   ],
+   "fees": [],
    "link": "https://digital.gov.eg/categories/terms/%D8%A7%D9%84%D9%86%D8%B0%D9%88%D8%B1",
    "note": "أحد خدمات التبرع المباشر بدون تحديد مبلغ معين مع مراعاة الشروط والأحكام. الشروط: تلتزم وزارة الأوقاف بتوجيه التبرعات الخاصة بالنذور في الأغراض المحددة لها وهي ( صيانة وترميم المساجد وفرشها - تأسيس وتجهيز المكتبات الملحقة بالمساجد وتزويدها بالكتب الدينية - المسابقات الدينية التي تقيمها الوزارة ). يتم التعامل مع بيانات المتبرعين بسرية تامة وفقًا لقانون حماية البيانات الشخصية، ولا يتم استخدام البيانات لأي أغراض تجارية أو تسويق، بل فقط لأغراض التبرع وتوثيق العمليات. يتم حفظ تفاصيل المعاملات المالية بسرية تامة، ولا يتم مشاركتها مع أطراف ثالثة. تحتفظ وزارة الأوقاف بالحق في المراجعة والتحقق من أي تبرع تم عبر المنصة لضمان التوافق مع اللوائح والضوابط القانونية والشرعية. تخضع هذه الخدمة إلى الموافقات والتنظيمات الحكومية المتعلقة بجمع التبرعات والخدمات الخيرية.",
    "sourceUrl": "https://digital.gov.eg/categories/terms/%D8%A7%D9%84%D9%86%D8%B0%D9%88%D8%B1",
@@ -9382,17 +9202,7 @@
    "online": "الصفحة دي فيها الأوراق واللينك الرسمي بس؛ الرسوم والخطوات مش منشورة على البوابة. الخدمة متاحة إلكترونيًا عبر بوابة مصر الرقمية.",
    "docs": [],
    "steps": [],
-   "fees": [
-    {
-     "label": "الرسوم",
-     "price": "",
-     "state": "not_published",
-     "verdictText": "صفحة الخدمة على مصر الرقمية فيها وصف الخدمة وشروطها ومستنداتها، ومفيش فيها قسم رسوم ولا مبلغ منشور.",
-     "source": "https://digital.gov.eg/categories/terms/%D8%AD%D8%AC%D8%B2-%D8%AF%D9%88%D8%B1-%D8%A7%D9%84%D9%85%D9%86%D8%A7%D8%B3%D8%A8%D8%A7%D8%AA",
-     "sourceKind": "official",
-     "note": "الصفحة اتقرأت 9 ديسمبر 2026: وصف وشروط ومستندات بس، من غير أي مبلغ."
-    }
-   ],
+   "fees": [],
    "link": "https://digital.gov.eg/categories/terms/%D8%AD%D8%AC%D8%B2-%D8%AF%D9%88%D8%B1-%D8%A7%D9%84%D9%85%D9%86%D8%A7%D8%B3%D8%A8%D8%A7%D8%AA",
    "note": "حجز دور مناسبات لعقد قران والعزاء. الشروط: يمكن الحجز لأي يوم متاح على المنصة، بشرط أن يكون الحجز قبل الموعد المطلوب بيوم واحد على الأقل. لا يُسمح بالحجز في نفس يوم المناسبة (سواء عقد القران أو العزاء). في حال حدوث ظروف طارئة تستدعي إلغاء الحجز، يجب أن يتم الإلغاء قبل موعد الحجز بمدة لا تقل عن ٢٤ ساعة للعزاء، ٤٨ ساعة لعقد القران. لا يُسمح بإلغاء الحجز في نفس يوم المناسبة تحت أي ظرف، ولن يتم استرداد قيمة الحجز. في حالة الإلغاء على المنصة على المواطن التوجه إلى مديرية الأوقاف التابع لها الدار، وتقديم طلب استرداد قيمة الحجز على النموذج المعد لذلك بالمديرية. ويتم رد مبلغ الحجز ( غير شامل رسوم الخدمة على المنصة ) خلال واحد وعشرين يوم عمل، وذلك بعد خصم ۱٠ % رسوم الإلغاء.",
    "sourceUrl": "https://digital.gov.eg/categories/terms/%D8%AD%D8%AC%D8%B2-%D8%AF%D9%88%D8%B1-%D8%A7%D9%84%D9%85%D9%86%D8%A7%D8%B3%D8%A8%D8%A7%D8%AA",
@@ -9482,17 +9292,7 @@
    "online": "الصفحة الرسمية بتقول مفيش مستندات مطلوبة، واللينك الرسمي تحت.",
    "docs": [],
    "steps": [],
-   "fees": [
-    {
-     "label": "الرسوم",
-     "price": "",
-     "state": "not_published",
-     "verdictText": "صفحة الخدمة على مصر الرقمية فيها وصف الخدمة وشروطها ومستنداتها، ومفيش فيها قسم رسوم ولا مبلغ منشور.",
-     "source": "https://digital.gov.eg/categories/terms/%D8%AA%D8%AC%D8%AF%D9%8A%D8%AF-%D8%B9%D9%82%D8%AF",
-     "sourceKind": "official",
-     "note": "الصفحة اتقرأت 9 ديسمبر 2026: وصف وشروط ومستندات بس، من غير أي مبلغ."
-    }
-   ],
+   "fees": [],
    "link": "https://digital.gov.eg/categories/terms/%D8%AA%D8%AC%D8%AF%D9%8A%D8%AF-%D8%B9%D9%82%D8%AF",
    "note": "تجديد عقد على اﻷصول المسجلة للمواطن بدلالة الرقم القومي الشروط: العقود المتاحة لخدمة طلب التجديد هي العقود المتهية او التي اقترب موعد انتهائها خلال شهر من اليوم طلب تجديد العقد لا يعني ان العقد تم تجديده، انما هو مجرد طلب من المواطن للجهة لابداء الرغبة في التجديد، وكل جهة تقوم بدراسة الطلبات والرد على الطلب بالموافقة او الرفض والسبب",
    "sourceUrl": "https://digital.gov.eg/categories/terms/%D8%AA%D8%AC%D8%AF%D9%8A%D8%AF-%D8%B9%D9%82%D8%AF",
@@ -9533,17 +9333,7 @@
    "online": "الصفحة دي فيها الأوراق واللينك الرسمي بس؛ الرسوم والخطوات مش منشورة على البوابة. الخدمة متاحة إلكترونيًا عبر بوابة مصر الرقمية.",
    "docs": [],
    "steps": [],
-   "fees": [
-    {
-     "label": "الرسوم",
-     "price": "",
-     "state": "not_published",
-     "verdictText": "صفحة الخدمة على مصر الرقمية فيها وصف الخدمة وشروطها ومستنداتها، ومفيش فيها قسم رسوم ولا مبلغ منشور.",
-     "source": "https://digital.gov.eg/categories/terms/%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D8%B9%D9%84%D8%A7%D9%85-%D8%B9%D9%86-%D8%A7%D9%84%D9%85%D8%AF%D9%8A%D9%88%D9%86%D9%8A%D8%A7%D8%AA",
-     "sourceKind": "official",
-     "note": "الصفحة اتقرأت 9 ديسمبر 2026: وصف وشروط ومستندات بس، من غير أي مبلغ."
-    }
-   ],
+   "fees": [],
    "link": "https://digital.gov.eg/categories/terms/%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D8%B9%D9%84%D8%A7%D9%85-%D8%B9%D9%86-%D8%A7%D9%84%D9%85%D8%AF%D9%8A%D9%88%D9%86%D9%8A%D8%A7%D8%AA",
    "note": "الاستعلام عن المديونيات على اﻷصول المسجلة للمواطن بدلالة الرقم القومي الشروط: المديونيات الموجودة بالاستعلام طبقا لبيانات التعاقد مع الجهة وغير شاملة اي مصروفات اضافية (ادارية وغيرها)",
    "sourceUrl": "https://digital.gov.eg/categories/terms/%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D8%B9%D9%84%D8%A7%D9%85-%D8%B9%D9%86-%D8%A7%D9%84%D9%85%D8%AF%D9%8A%D9%88%D9%86%D9%8A%D8%A7%D8%AA",
@@ -9631,17 +9421,7 @@
    "online": "الصفحة الرسمية بتقول مفيش مستندات مطلوبة، واللينك الرسمي تحت.",
    "docs": [],
    "steps": [],
-   "fees": [
-    {
-     "label": "الرسوم",
-     "price": "",
-     "state": "not_published",
-     "verdictText": "صفحة الخدمة على مصر الرقمية فيها وصف الخدمة وشروطها ومستنداتها، ومفيش فيها قسم رسوم ولا مبلغ منشور.",
-     "source": "https://digital.gov.eg/categories/terms/%D8%AD%D8%AC%D8%B2-%D8%A7%D9%84%D9%88%D8%AD%D8%AF%D8%A7%D8%AA-%D8%A7%D9%84%D8%B3%D9%83%D9%86%D9%8A%D8%A9",
-     "sourceKind": "official",
-     "note": "الصفحة اتقرأت 9 ديسمبر 2026: وصف وشروط ومستندات بس، من غير أي مبلغ."
-    }
-   ],
+   "fees": [],
    "link": "https://digital.gov.eg/categories/terms/%D8%AD%D8%AC%D8%B2-%D8%A7%D9%84%D9%88%D8%AD%D8%AF%D8%A7%D8%AA-%D8%A7%D9%84%D8%B3%D9%83%D9%86%D9%8A%D8%A9",
    "note": "تتوفر هنا جميع الخدمات المتاحة على الطلب المقدم لحجز الوحدة حسب المرحلة المتواجد بها الطلب الشروط: لا يمكن التقدم لخدمة حجز وحدة سكنية دون سداد مبلغ جدية الحجز. يجب الاتزام بالمدة المحددة للحجز الالكتروني الواردة في كراسة الشروط. يتم التعاقد وفقاً لأحكام القانون رقم 59 لسنة 1979 بإنشاء هيئة المجتمعات العمرانية الجديدة وتعديلاته ، واللائحة العقارية لهيئة المجتمعات العمرانية الجديدة الصادرة بقرار وزير الإسكان رقم 3 لسنة 2001 وتعديلاته، والقانون رقم 27 لسنة 2018 في شأن تنظيم أحكام الشهر العقاري في المجتمعات العمرانية الجديدة وتعديلاته ، والقانون رقم 9 لسنه 2021 ، والقانون رقم 119 لسنة 2008 بإصدار قانون البناء الموحد ولائحته التنفيذية وتعديلاتهما والقرارات والضوابط الصادرة عن مجلس الوزراء فى هذا الشأن ، جز ًء مكملاً ومتمماً لبنوده وشروطه واحكامه.",
    "sourceUrl": "https://digital.gov.eg/categories/terms/%D8%AD%D8%AC%D8%B2-%D8%A7%D9%84%D9%88%D8%AD%D8%AF%D8%A7%D8%AA-%D8%A7%D9%84%D8%B3%D9%83%D9%86%D9%8A%D8%A9",
@@ -9685,17 +9465,7 @@
     "السجل التجاري"
    ],
    "steps": [],
-   "fees": [
-    {
-     "label": "الرسوم",
-     "price": "",
-     "state": "not_published",
-     "verdictText": "صفحة الخدمة على مصر الرقمية فيها وصف الخدمة وشروطها ومستنداتها، ومفيش فيها قسم رسوم ولا مبلغ منشور.",
-     "source": "https://digital.gov.eg/categories/terms/%D8%B7%D9%84%D8%A8-%D8%AA%D8%B1%D8%A7%D8%AE%D9%8A%D8%B5-%D8%A7%D9%84%D9%85%D8%AD%D8%A7%D9%84-%D8%A7%D9%84%D8%B9%D8%A7%D9%85%D8%A9",
-     "sourceKind": "official",
-     "note": "الصفحة اتقرأت 9 ديسمبر 2026: وصف وشروط ومستندات بس، من غير أي مبلغ."
-    }
-   ],
+   "fees": [],
    "link": "https://digital.gov.eg/categories/terms/%D8%B7%D9%84%D8%A8-%D8%AA%D8%B1%D8%A7%D8%AE%D9%8A%D8%B5-%D8%A7%D9%84%D9%85%D8%AD%D8%A7%D9%84-%D8%A7%D9%84%D8%B9%D8%A7%D9%85%D8%A9",
    "note": "تتوفر هنا جميع الخدمات المتاحة لتراخيص المحال العامة الشروط: شروط الحصول على ترخيص منشأة عامة : ١ - ان يكون طالب الترخيص شخص طبيعي لايقل سنة عن 21 سنة أو شخص اعتباري. ٢ - الالتزام بإدخال البيانات صحيحة ودقيقة، ويتحمل طالب الترخيص كامل المسؤولية القانونية عن أي بيانات غير صحيحة، وتقديم",
    "sourceUrl": "https://digital.gov.eg/categories/terms/%D8%B7%D9%84%D8%A8-%D8%AA%D8%B1%D8%A7%D8%AE%D9%8A%D8%B5-%D8%A7%D9%84%D9%85%D8%AD%D8%A7%D9%84-%D8%A7%D9%84%D8%B9%D8%A7%D9%85%D8%A9",
@@ -9747,17 +9517,7 @@
    "online": "الصفحة دي فيها الأوراق واللينك الرسمي بس؛ الرسوم والخطوات مش منشورة على البوابة. الخدمة متاحة إلكترونيًا عبر بوابة مصر الرقمية.",
    "docs": [],
    "steps": [],
-   "fees": [
-    {
-     "label": "الرسوم",
-     "price": "",
-     "state": "not_published",
-     "verdictText": "صفحة الخدمة على مصر الرقمية فيها وصف الخدمة وشروطها ومستنداتها، ومفيش فيها قسم رسوم ولا مبلغ منشور.",
-     "source": "https://digital.gov.eg/categories/terms/%D8%AA%D8%B3%D8%AC%D9%8A%D9%84-%D8%A7%D9%82%D8%B1%D8%A7%D8%B1-%D8%A7%D9%84%D8%B0%D9%85%D8%A9-%D8%A7%D9%84%D9%85%D8%A7%D9%84%D9%8A%D8%A9-%D9%84%D9%84%D9%85%D9%88%D8%B8%D9%81%D9%8A%D9%86",
-     "sourceKind": "official",
-     "note": "الصفحة اتقرأت 9 ديسمبر 2026: وصف وشروط ومستندات بس، من غير أي مبلغ."
-    }
-   ],
+   "fees": [],
    "link": "https://digital.gov.eg/categories/terms/%D8%AA%D8%B3%D8%AC%D9%8A%D9%84-%D8%A7%D9%82%D8%B1%D8%A7%D8%B1-%D8%A7%D9%84%D8%B0%D9%85%D8%A9-%D8%A7%D9%84%D9%85%D8%A7%D9%84%D9%8A%D8%A9-%D9%84%D9%84%D9%85%D9%88%D8%B8%D9%81%D9%8A%D9%86",
    "note": "تمكنك هذه الخدمة من تقديم إقرار الذمة المالية في حالة انك موظف الشروط: أن يكون طالب الخدمة سبق له تقديم الاقرار على البوابة أن يكون مازال خاضع طبقا لأحكام قانون الكسب",
    "sourceUrl": "https://digital.gov.eg/categories/terms/%D8%AA%D8%B3%D8%AC%D9%8A%D9%84-%D8%A7%D9%82%D8%B1%D8%A7%D8%B1-%D8%A7%D9%84%D8%B0%D9%85%D8%A9-%D8%A7%D9%84%D9%85%D8%A7%D9%84%D9%8A%D8%A9-%D9%84%D9%84%D9%85%D9%88%D8%B8%D9%81%D9%8A%D9%86",
@@ -9800,17 +9560,7 @@
    "online": "الصفحة الرسمية بتقول مفيش مستندات مطلوبة، واللينك الرسمي تحت.",
    "docs": [],
    "steps": [],
-   "fees": [
-    {
-     "label": "الرسوم",
-     "price": "",
-     "state": "not_published",
-     "verdictText": "صفحة الخدمة على مصر الرقمية فيها وصف الخدمة وشروطها ومستنداتها، ومفيش فيها قسم رسوم ولا مبلغ منشور.",
-     "source": "https://digital.gov.eg/categories/terms/%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D8%B9%D9%84%D8%A7%D9%85-%D8%B9%D9%86-%D8%A7%D9%82%D8%B1%D8%A7%D8%B1-%D8%A7%D9%84%D8%B0%D9%85%D8%A9-%D8%A7%D9%84%D9%85%D8%A7%D9%84%D9%8A%D8%A9",
-     "sourceKind": "official",
-     "note": "الصفحة اتقرأت 9 ديسمبر 2026: وصف وشروط ومستندات بس، من غير أي مبلغ."
-    }
-   ],
+   "fees": [],
    "link": "https://digital.gov.eg/categories/terms/%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D8%B9%D9%84%D8%A7%D9%85-%D8%B9%D9%86-%D8%A7%D9%82%D8%B1%D8%A7%D8%B1-%D8%A7%D9%84%D8%B0%D9%85%D8%A9-%D8%A7%D9%84%D9%85%D8%A7%D9%84%D9%8A%D8%A9",
    "note": "تسمح لك هذه الخدمة من الاستعلام عن إقرار الذمة المالية. الشروط: أن يكون طالب الخدمة سبق له تقديم الإقرار على البوابة أن يكون مازال خاضع طبقا لأحكام قانون الكسب",
    "sourceUrl": "https://digital.gov.eg/categories/terms/%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D8%B9%D9%84%D8%A7%D9%85-%D8%B9%D9%86-%D8%A7%D9%82%D8%B1%D8%A7%D8%B1-%D8%A7%D9%84%D8%B0%D9%85%D8%A9-%D8%A7%D9%84%D9%85%D8%A7%D9%84%D9%8A%D8%A9",
@@ -9854,17 +9604,7 @@
     "السجل التجاري"
    ],
    "steps": [],
-   "fees": [
-    {
-     "label": "الرسوم",
-     "price": "",
-     "state": "not_published",
-     "verdictText": "صفحة الخدمة على مصر الرقمية فيها وصف الخدمة وشروطها ومستنداتها، ومفيش فيها قسم رسوم ولا مبلغ منشور.",
-     "source": "https://digital.gov.eg/categories/terms/%D8%B3%D8%AF%D8%A7%D8%AF-%D8%A7%D9%84%D8%B1%D8%B3%D9%88%D9%85-%D8%A7%D9%84%D9%86%D9%87%D8%A7%D8%A6%D9%8A%D8%A9-%D9%84%D8%AA%D8%B1%D8%A7%D8%AE%D9%8A%D8%B5-%D8%A7%D9%84%D9%85%D8%AD%D8%A7%D9%84-%D8%A7%D9%84%D8%B9%D8%A7%D9%85%D8%A9",
-     "sourceKind": "official",
-     "note": "الصفحة اتقرأت 9 ديسمبر 2026: وصف وشروط ومستندات بس، من غير أي مبلغ."
-    }
-   ],
+   "fees": [],
    "link": "https://digital.gov.eg/categories/terms/%D8%B3%D8%AF%D8%A7%D8%AF-%D8%A7%D9%84%D8%B1%D8%B3%D9%88%D9%85-%D8%A7%D9%84%D9%86%D9%87%D8%A7%D8%A6%D9%8A%D8%A9-%D9%84%D8%AA%D8%B1%D8%A7%D8%AE%D9%8A%D8%B5-%D8%A7%D9%84%D9%85%D8%AD%D8%A7%D9%84-%D8%A7%D9%84%D8%B9%D8%A7%D9%85%D8%A9",
    "note": "تتوفر هنا جميع الخدمات المتاحة لسداد الرسوم النهائية لتراخيص المحال العامة الشروط: شروط الحصول على ترخيص منشأة عامة : ١ - ان يكون طالب الترخيص شخص طبيعي لايقل سنة عن 21 سنة أو شخص اعتباري. ٢ - الالتزام بإدخال البيانات صحيحة ودقيقة، ويتحمل طالب الترخيص كامل المسؤولية القانونية عن أي بيانات غير صحيحة، وتقديم",
    "sourceUrl": "https://digital.gov.eg/categories/terms/%D8%B3%D8%AF%D8%A7%D8%AF-%D8%A7%D9%84%D8%B1%D8%B3%D9%88%D9%85-%D8%A7%D9%84%D9%86%D9%87%D8%A7%D8%A6%D9%8A%D8%A9-%D9%84%D8%AA%D8%B1%D8%A7%D8%AE%D9%8A%D8%B5-%D8%A7%D9%84%D9%85%D8%AD%D8%A7%D9%84-%D8%A7%D9%84%D8%B9%D8%A7%D9%85%D8%A9",
@@ -9922,17 +9662,7 @@
     "أصل مستخرج المحاسبين والمراجعين وصورة كارنيه المحامي المصدق"
    ],
    "steps": [],
-   "fees": [
-    {
-     "label": "الرسوم",
-     "price": "",
-     "state": "not_published",
-     "verdictText": "صفحة الخدمة على بوابة GAFI بتوصف التأسيس وشروطه، ومفيش فيها رسم تأسيس منشور.",
-     "source": "https://portal.gafi.gov.eg/services/eServices/departmentService?DSID=3",
-     "sourceKind": "official",
-     "note": "الصفحة اتقرأت 9 ديسمبر 2026: وصف وشروط، من غير أي مبلغ."
-    }
-   ],
+   "fees": [],
    "link": "https://portal.gafi.gov.eg/services/eServices/departmentService?DSID=3",
    "note": "أحدث الأشكال القانونية للشركات فى القانون المصري ، استثناء من حكم المادة 505 من القانون المدني التى توجب ان تتكون الشركة من شريكين على الأقل ، يجوز لكل شخص طبيعي ، أو اعتباري في حدود الأغراض التي أنشئ من أجلها ، أن يؤسس بمفرده شركة من شركات الشخص الواحد ، وتكون هذه الشركة محدودة المسئولية.",
    "conditions": [
@@ -10063,17 +9793,7 @@
     "صور إثبات شخصية المؤسسين والشركاء والوكيل"
    ],
    "steps": [],
-   "fees": [
-    {
-     "label": "الرسوم",
-     "price": "",
-     "state": "not_published",
-     "verdictText": "صفحة الخدمة على بوابة GAFI بتوصف التأسيس وشروطه، ومفيش فيها رسم تأسيس منشور.",
-     "source": "https://portal.gafi.gov.eg/services/eServices/departmentService?DSID=6",
-     "sourceKind": "official",
-     "note": "الصفحة اتقرأت 9 ديسمبر 2026: وصف وشروط، من غير أي مبلغ."
-    }
-   ],
+   "fees": [],
    "link": "https://portal.gafi.gov.eg/services/eServices/departmentService?DSID=6",
    "note": "تم تعريف الشركة المساهمة وفقا للمادة 2 من القانون رقم 159 لسنة 1981 الذكر على أنها \"شركة ينقسم رأس مالها الى اسهم متساوية القيمة يمكن تداولها على الوجه المبين في القانون وتقتصر مسئولية المساهم على اداء قيمة الاسهم التي اكتتب فيها ولا يسأل عن ديون الشركة الا في حدود ما اكتتب فيه من اسهم. ويكون للشركة اسم تجارى يشتق من الغرض من انشائها ويجوز أن یتضمن الاسم التجاري للشركة اسماً أو لقباً لواحد أو أكثر من مؤسسیها. ويجوز طرح أسهمها للاكتتاب العام ويجوز أن تقيد في البورصة المصرية ويجب أن تقيد أسهمها لدى شركات الايداع والقيد المركزي ويتم تأسيسها بالهيئة وفقا لأحكام قانون الاستثمار رقم 72 لسنة 2017 أو القانون رقم 159 لسنة 1981",
    "conditions": [

@@ -9,7 +9,7 @@ What it changes in app/src/main/assets/data/services.json (BUILTIN):
                  without waiting for the model change;
   papers      <- new: name/kind/when/what/conditionalPapers per paper, for the paper detail screen;
   conditions  <- new: the case conditions that used to be mixed into docs;
-  fees        <- UNCHANGED, deliberately: see the comment in the loop (the rows the patch drops are not empty);
+  fees        <- the final patch's rows: 180, of which 55 are notPublished with a null price (never an empty list);
   feesNote    <- new when the patch has one;
   noDocs      <- kept for the 37 services that have no papers, so the page says why;
   the duplicate service named by duplicateOf is removed.
@@ -56,12 +56,17 @@ def main():
         svc["docs"] = p.get("docs") or []
         svc["papers"] = p.get("papers") or []
         svc["conditions"] = p.get("conditions") or []
-        # Fees are NOT taken from the patch. Measured on 23 Dec: every one of the 83 rows the patch drops is a row
-        # that still carries words - «الرسوم مش منشورة», «الرسم في جدول قانون المرور», «رسم التوكيل» - and none of
-        # them was empty. Dropping them would delete the honest "the page does not publish a price" line from 77
-        # services, which is the opposite of the rule this app holds (never invent a price, always say why) and of
-        # what Ahmed asked for (fees visible). The existing rows already carry a state, so they stay; only the note
-        # the patch adds is taken.
+        # Fees: the first patch dropped 83 rows that all still carried words, so it was refused. The final patch
+        # (rafeeq-papers-patch-85105f74) keeps them: 180 rows, 125 with a price and 55 marked notPublished with a
+        # null price, and only the 28 genuinely empty «الرسوم» rows are gone. A row that says «the page does not
+        # publish a price» is information, not an empty row - that is the rule this app holds (never invent a price,
+        # always say why) and what Ahmed asked for (fees visible). So the patch's fees are taken now, and the check
+        # below refuses any service that would lose its not-published line without gaining a feesNote.
+        if p.get("fees") is not None:
+            svc["fees"] = p["fees"]
+            kept = [f for f in p["fees"] if (f.get("price") or "").strip() or f.get("state") == "notPublished"]
+            if not kept and not p.get("feesNote"):
+                report["fees_empty_without_note"] += 1
         if p.get("feesNote"):
             svc["feesNote"] = p["feesNote"]
         if p.get("noDocs"):
@@ -73,6 +78,8 @@ def main():
     data["BUILTIN"] = out
     print(json.dumps(dict(report), ensure_ascii=False, indent=2))
     print("duplicates dropped:", seen_dup)
+    if report["fees_empty_without_note"]:
+        print("WARNING: services left with no fee row and no feesNote:", report["fees_empty_without_note"], file=sys.stderr)
     if report["docs_empty_without_reason"]:
         print("WARNING: services with no docs and no noDocs reason:", report["docs_empty_without_reason"], file=sys.stderr)
     if not a.write:
