@@ -166,10 +166,12 @@ internal fun logExpense(store: KeyValueStore, label: String, cost: Any?) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 SoftPill(TransitServicesChrome.tr("{n} {stations}", mapOf("n" to (st.size), "stations" to TransitServicesChrome.tr(eg.rafeeq.app.i18n.ArabicCount.stations(st.size)))))
-                // weight(1f): a long fares label wraps inside its own
-                // pill instead of pushing the count pill off the card.
-                if (T.truthy(n["faresUnannounced"])) SoftPill(TransitServicesChrome.tr("التعريفة مش معلنة على صفحة رسمية."), Modifier.weight(1f))
-                else if (n.s("fares").isNotEmpty()) SoftPill(n.s("fares"), Modifier.weight(1f))
+                // weight(1f, fill = false): a long fares label wraps inside its own pill instead of pushing the
+                // count pill off the card, and a short one stays as wide as its words (Claude's design review, 23
+                // Dec: with plain weight(1f) the pill's background stretched across the whole remaining row, so a
+                // two-word fare drew a wide empty lozenge).
+                if (T.truthy(n["faresUnannounced"])) SoftPill(TransitServicesChrome.tr("التعريفة مش معلنة على صفحة رسمية."), Modifier.weight(1f, fill = false))
+                else if (n.s("fares").isNotEmpty()) SoftPill(n.s("fares"), Modifier.weight(1f, fill = false))
             }
             if (T.truthy(n["hours"])) Muted(n.s("hours"))
             // Compact station rows: one Column child, so the card's own
