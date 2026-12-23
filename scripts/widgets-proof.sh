@@ -3563,6 +3563,7 @@ tabbar_phase() {
     } > "$OUT/$name-numbers.txt" 2>&1 || true
     dump
     grep -o 'text="[^"]*"[^>]*bounds="[^"]*"' /tmp/ui.xml | grep -E 'رئيسية|ورقك|مواصلات|صلاتك|حسابي|Home|Papers|Transit|Prayer|Account' > "$OUT/$name-tabbar.txt" 2>&1 || true
+    adb logcat -d -s RafeeqTabBarFit 2>/dev/null | tail -6 > "$OUT/$name-fit.txt" 2>&1 || true
     log "tabbar $name: $(cat "$OUT/$name-numbers.txt" | tr '\n' ' ')"
   }
   # 320dp هو الحالة الضيقة اللي فيها الخانة 64 والمتاح 60 — لو «مواصلات» اتقصّت هنا، السقف ينزل.
