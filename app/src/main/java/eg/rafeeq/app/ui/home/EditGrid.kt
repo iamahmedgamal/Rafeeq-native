@@ -50,10 +50,11 @@ import eg.rafeeq.app.ui.theme.RafeeqRadius
 @Composable
 fun HomeCardGrid(cards: List<HomeCard>, onOpen: (String) -> Unit) {
     val g = HomeModel.HomeGrid
+    val labelSize = rememberGridLabelSize(cards)
     Column(verticalArrangement = Arrangement.spacedBy(g.spacing)) {
         cards.chunked(g.COLUMNS).forEach { row ->
             Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(g.spacing)) {
-                row.forEach { c -> HomeGridTile(c, onOpen, Modifier.weight(1f).fillMaxHeight()) }
+                row.forEach { c -> HomeGridTile(c, onOpen, labelSize, Modifier.weight(1f).fillMaxHeight()) }
                 // No filler spacers (P3 item 4, 22 Dec): a short last row stretches its tiles across the
                 // full width (one tile = one wide tile, two = half width each) instead of leaving empty
                 // thirds beside them. Edit mode below keeps its equal cells for dragging.
@@ -62,8 +63,52 @@ fun HomeCardGrid(cards: List<HomeCard>, onOpen: (String) -> Unit) {
     }
 }
 
+
+/**
+ * The one size every grid tile's label draws at.
+ *
+ * Computed ONCE per grid from the screen width and the grid's own tokens, and handed to the tiles as a fixed number
+ * (main, 23 Dec). The first attempt measured inside each tile from a BoxWithConstraints width, while the row is
+ * measured with IntrinsicSize.Max: the app hung the UI thread and never came back after a relaunch (67bfa19f,
+ * bisected against 822e9e69 with the same harness). Nothing here is read back from layout, so nothing can feed on
+ * itself, and the cost is one pass over the titles per grid, not per tile per frame.
+ */
 @Composable
-private fun HomeGridTile(c: HomeCard, onOpen: (String) -> Unit, modifier: Modifier = Modifier) {
+private fun rememberGridLabelSize(cards: List<HomeCard>): Float {
+    val g = HomeModel.HomeGrid
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val screenWidthDp = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+    val gridTextStyle = androidx.compose.material3.LocalTextStyle.current.copy(
+        fontWeight = FontWeight.Bold,
+        lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+    )
+    val room = remember(screenWidthDp, density, g.COLUMNS, g.spacing) {
+        val outer = with(density) { (RafeeqSpacing.lg * 2 + g.spacing * (g.COLUMNS - 1)).toPx() }
+        val tile = (with(density) { screenWidthDp.dp.toPx() } - outer) / g.COLUMNS
+        (tile - with(density) { (RafeeqSpacing.sm * 2).toPx() }).coerceAtLeast(1f)
+    }
+    return remember(cards, room, gridTextStyle, density.fontScale) {
+        var sp = RafeeqType.caption.value
+        val floor = 9f / density.fontScale
+        while (sp > floor) {
+            val fits = cards.all { c ->
+                !measurer.measure(
+                    androidx.compose.ui.text.AnnotatedString(c.title),
+                    style = gridTextStyle.copy(fontSize = sp.sp),
+                    maxLines = 2,
+                    constraints = androidx.compose.ui.unit.Constraints(maxWidth = room.toInt()),
+                ).hasVisualOverflow
+            }
+            if (fits) break
+            sp -= 0.25f
+        }
+        sp
+    }
+}
+
+@Composable
+private fun HomeGridTile(c: HomeCard, onOpen: (String) -> Unit, labelSize: Float, modifier: Modifier = Modifier) {
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
     Surface(
@@ -71,13 +116,13 @@ private fun HomeGridTile(c: HomeCard, onOpen: (String) -> Unit, modifier: Modifi
         color = eg.rafeeq.app.ui.theme.rafeeqCard(),
         border = BorderStroke(1.dp, if (dark) p.nightLine else p.line), modifier = modifier
     ) {
-        HomeGridTileContent(c, showCheck = false)
+        HomeGridTileContent(c, showCheck = false, labelSize = labelSize)
     }
 }
 
 /** One tile body, shared by view and edit mode: icon tile on top, title under, centred. */
 @Composable
-fun HomeGridTileContent(c: HomeCard, showCheck: Boolean) {
+fun HomeGridTileContent(c: HomeCard, showCheck: Boolean, labelSize: Float) {
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
     val g = HomeModel.HomeGrid
@@ -90,8 +135,10 @@ fun HomeGridTileContent(c: HomeCard, showCheck: Boolean) {
             // maxLines = 2 a one-line label made its row shorter than the row above it, so at 1.3x - where more
             // labels wrap - the first row stood taller than the second and the grid lost its alignment. minLines
             // makes every tile the same height whatever its label does, which is the equality the grid is for.
-            Text(c.title, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = if (dark) Color.White else p.nile,
-                lineHeight = RafeeqType.lineHeight(RafeeqType.caption), textAlign = TextAlign.Center, minLines = 2, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            // The size the grid computed for its widest label: two lines hold every title at it, so the ellipsis
+            // below is unreachable and the reserved second line keeps every row the same height.
+            Text(c.title, fontSize = labelSize.sp, fontWeight = FontWeight.Bold, color = if (dark) Color.White else p.nile,
+                lineHeight = RafeeqType.lineHeight(labelSize.sp), textAlign = TextAlign.Center, minLines = 2, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
         if (showCheck) Box(Modifier.align(Alignment.TopEnd)) { CheckBadge() }
     }
@@ -112,6 +159,7 @@ fun EditGrid(cards: List<HomeCard>, onReorder: (List<String>) -> Unit, previewDr
     var pointer by remember { mutableStateOf(Offset.Zero) }
     val ids = cards.map { it.id }
     val g = HomeModel.HomeGrid
+    val labelSize = rememberGridLabelSize(cards)
     Column(verticalArrangement = Arrangement.spacedBy(g.spacing)) {
         cards.chunked(g.COLUMNS).forEachIndexed { rowIdx, row ->
             Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(g.spacing)) {
@@ -145,7 +193,7 @@ fun EditGrid(cards: List<HomeCard>, onReorder: (List<String>) -> Unit, previewDr
                                 )
                             }
                     ) {
-                        HomeGridTileContent(c, showCheck = true)
+                        HomeGridTileContent(c, showCheck = true, labelSize = labelSize)
                         // Visible drag handle: long-press alone was undiscoverable.
                         Box(
                             Modifier.align(Alignment.TopStart).padding(6.dp).size(28.dp)
