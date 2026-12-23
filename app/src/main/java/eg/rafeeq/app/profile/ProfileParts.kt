@@ -92,11 +92,14 @@ fun PfPermRow(icon: Int, label: String, reason: String, granted: Boolean, onOpen
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
     Column {
         Row(
-            // The pill stands over this card and a row cannot scroll out from under it, so every row keeps the
-            // pill's end space free: the switch ends before the pill instead of beneath it (main, 23 Dec).
-            Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onOpen)
-                .padding(start = 16.dp, top = 12.dp, bottom = 12.dp)
-                .absolutePadding(right = 16.dp + eg.rafeeq.app.ui.EdgeClearance.FAB_END_RESERVE_DP.dp),
+            // The pill stands over this card and a row cannot scroll out from under it. The reserve sits BEFORE
+            // clickable, not after it (main, 23 Dec): padding inside the clickable moved the switch away from the
+            // pill but left the tap target running underneath it - the frame still reported two overlapping
+            // clickables. Outside, the row ends where the pill starts.
+            Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                .absolutePadding(right = eg.rafeeq.app.ui.EdgeClearance.FAB_END_RESERVE_DP.dp)
+                .clickable(role = Role.Button, onClick = onOpen)
+                .padding(start = 16.dp, top = 12.dp, bottom = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
