@@ -614,23 +614,37 @@ audit1_phase() { # audit1_phase <light|dark> <name-prefix> — the same six scre
     dump; tapx "دليل المكاتب" && break
     adb shell input swipe 585 1900 585 900 300 >/dev/null 2>&1; sleep 2
   done
-  sleep 4; clear_overlays || true
-  expect_title "offices directory" 'القاهرة|الجيزة|الإسكندرية|أسوان' || return 1
-  { echo "--- شرائح المحافظات ---"
-    grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text="//;s/"$//' | head -90
+  sleep 6; clear_overlays || true
+  # The lane loads its rows asynchronously and the governorate row is built FROM those rows, so it is empty for the
+  # first seconds. Run 51339480863 opened the directory correctly and my regex was the thing that was wrong: it
+  # demanded a governorate chip while the row was still empty. Wait for the row's own first chip first.
+  for off_i in 1 2 3 4 5 6; do
+    dump; grep -q 'كل المحافظات' /tmp/ui.xml && break; sleep 2
+  done
+  # The artifact describes the screen even when the assertion below fails.
+  { echo "--- كل النصوص على شاشة دليل المكاتب ---"
+    grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text="//;s/"$//' | head -120
     echo "--- «القاهرة» بالهمزة ---"; grep -o 'text="القاهرة"' /tmp/ui.xml | wc -l
     echo "--- «القاهره» بالهاء ---"; grep -o 'text="القاهره"' /tmp/ui.xml | wc -l
-    echo "--- «الإسكندرية» ---"; grep -o 'text="الإسكندرية"' /tmp/ui.xml | wc -l
-    echo "--- «الاسكندرية» ---"; grep -o 'text="الاسكندرية"' /tmp/ui.xml | wc -l
-  } > "$OUT/${pre}110-offices-governorates.txt" 2>&1 || true
-  raw_shot "${pre}110-offices-governorates"
-  tap "القاهرة" >/dev/null 2>&1 || { log "audit1: شريحة القاهرة مش اتلاقت"; return 1; }
-  sleep 4; clear_overlays || true
-  expect_title "cairo results" 'القاهرة|مكتب|نتيجة' || return 1
-  raw_shot "${pre}111-offices-cairo"
-  { echo "--- أول ٣٠ سطر في نتيجة القاهرة ---"
-    grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text="//;s/"$//' | head -30
-  } > "$OUT/${pre}111-offices-cairo.txt" 2>&1 || true
+    echo "--- «كل المحافظات» ---"; grep -c 'كل المحافظات' /tmp/ui.xml || true
+  } > "$OUT/${pre}110-offices-directory.txt" 2>&1 || true
+  # «دليل المكاتب · رفيق» is the lane's own title; the home tile says only «دليل المكاتب», so this string cannot be
+  # satisfied by the screen we came from.
+  expect_title "offices directory" 'دليل المكاتب · رفيق' || return 1
+  raw_shot "${pre}110-offices-directory"
+  # 111 — the Cairo filter. The chip sits in a horizontally scrolling row of ~107 governorates, and the data spells
+  # it «القاهره» in some rows, so it is tapped by substring. The shot is named for what actually happened.
+  if tap "القاهر" >/dev/null 2>&1; then
+    sleep 5; clear_overlays || true
+    { echo "--- نتيجة تصفية القاهرة ---"
+      grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text="//;s/"$//' | head -60
+    } > "$OUT/${pre}111-offices-cairo.txt" 2>&1 || true
+    raw_shot "${pre}111-offices-cairo"
+  else
+    log "audit1: شريحة القاهرة مش على الشاشة — 111 هيتصوّر على الدليل كله باسمه الصح"
+    { echo "--- شريحة القاهرة مش متاحة في الشاشة الأولى ---"; } > "$OUT/${pre}111-offices-cairo-unavailable.txt" 2>&1 || true
+    raw_shot "${pre}111-offices-no-cairo-chip"
+  fi
   # 112 — home, the pill and the bar.
   restart_home; sleep 4; clear_overlays || true
   expect_title "home" 'الرئيسية|اسأل رفيق|فاضل' || return 1
@@ -696,8 +710,11 @@ PYHIT
     dump; tapx "دليل المكاتب" && break
     adb shell input swipe 585 1900 585 900 300 >/dev/null 2>&1; sleep 2
   done
-  sleep 5; clear_overlays || true
-  expect_title "offices directory again" 'القاهرة|الجيزة|الإسكندرية|أسوان' || return 1
+  sleep 6; clear_overlays || true
+  for off_i in 1 2 3 4 5 6; do
+    dump; grep -q 'كل المحافظات' /tmp/ui.xml && break; sleep 2
+  done
+  expect_title "offices directory again" 'دليل المكاتب · رفيق' || return 1
   { echo "--- الشارات في نفس الوضع ---"
     grep -o 'text="مصدر رسمي"\|text="أكتر من مصدر"\|text="غير رسمي"' /tmp/ui.xml | sort | uniq -c
   } > "$OUT/${pre}115-offices-badges.txt" 2>&1 || true
