@@ -48,25 +48,28 @@ class FirestoreCommunityRepository(
      * Firestore, which the rules allow for a signed-in account with an email.
      * Returns null on {ok:true}, else the server's own Arabic refusal.
      */
-    private suspend fun apiWrite(body: JSONObject, fallback: String): String? {
-        val user = auth.currentUser ?: return SIGNED_OUT_AR
+    private suspend fun apiWriteJson(body: JSONObject, fallback: String): Pair<JSONObject?, String?> {
+        val user = auth.currentUser ?: return null to SIGNED_OUT_AR
         val token = try { user.getIdToken(false).await().token } catch (e: kotlin.coroutines.cancellation.CancellationException) {
             throw e
         } catch (e: Exception) { null }
-        if (token.isNullOrBlank()) return SIGNED_OUT_AR
+        if (token.isNullOrBlank()) return null to SIGNED_OUT_AR
         return try {
             val res = http.postJson("/api/community", body, mapOf("Authorization" to "Bearer $token"))
             when {
-                res == null -> fallback
-                res.optBoolean("ok") -> null
-                else -> res.optString("error").ifBlank { fallback }
+                res == null -> null to fallback
+                res.optBoolean("ok") -> res to null
+                else -> res to res.optString("error").ifBlank { fallback }
             }
         } catch (e: kotlin.coroutines.cancellation.CancellationException) {
             throw e
         } catch (e: Exception) {
-            FailureText.failureText(e, "ar", fallback)
+            null to FailureText.failureText(e, "ar", fallback)
         }
     }
+
+    private suspend fun apiWrite(body: JSONObject, fallback: String): String? =
+        apiWriteJson(body, fallback).second
 
     private fun writeBody(action: String, vararg fields: Pair<String, Any?>): JSONObject =
         JSONObject().apply {
@@ -153,7 +156,8 @@ class FirestoreCommunityRepository(
     override suspend fun addComment(
         postId: String,
         parentCommentId: String?,
-        body: String
+        body: String,
+        replyToUsername: String?
     ): String? {
         if (auth.currentUser == null) return SIGNED_OUT_AR
         if (body.isBlank()) return CommunityChrome.tr("اكتب تعليقاً أولاً.")
@@ -162,6 +166,7 @@ class FirestoreCommunityRepository(
                 "create_comment",
                 "postId" to postId,
                 "parentCommentId" to (parentCommentId ?: ""),
+                "replyToUsername" to (replyToUsername ?: ""),
                 "body" to body.trim()
             ),
             CommunityChrome.tr("تعذّر إضافة التعليق، حاول مرة أخرى.")
@@ -323,7 +328,8 @@ class FirestoreCommunityRepository(
     override suspend fun report(
         postId: String,
         commentId: String?,
-        reason: String
+        reason: String,
+        note: String
     ): CommunityRepository.ReportOutcome {
         if (auth.currentUser == null) return CommunityRepository.ReportOutcome(
             false, message = SIGNED_OUT_AR
@@ -331,18 +337,19 @@ class FirestoreCommunityRepository(
         // The server stores the report, counts only trusted reporters toward
         // auto-hide at 3, and refuses a duplicate; the client never hides
         // content itself.
-        val err = apiWrite(
+        val (res, err) = apiWriteJson(
             writeBody(
                 "report",
                 "targetType" to if (commentId == null) "post" else "comment",
                 "postId" to postId,
                 "commentId" to (commentId ?: ""),
-                "reason" to reason
+                "reason" to reason,
+                "note" to note.trim().take(300)
             ),
             CommunityChrome.tr("تعذّر إرسال البلاغ، حاول مرة أخرى.")
         )
         return if (err == null) CommunityRepository.ReportOutcome(
-            accepted = true, message = CommunityChrome.tr("وصل البلاغ، شكرًا ليك.")
+            accepted = true, autoHidden = res?.optBoolean("autoHidden") == true, message = CommunityChrome.tr("وصل البلاغ، شكرًا ليك.")
         ) else CommunityRepository.ReportOutcome(false, message = err)
     }
 

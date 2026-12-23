@@ -4,6 +4,7 @@ import eg.rafeeq.app.ui.theme.RafeeqType
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
@@ -13,16 +14,21 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.ui.kit.RfButton
 import eg.rafeeq.app.ui.kit.RfChip
 import eg.rafeeq.app.ui.kit.RfTextAction
+import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.brandText
 import eg.rafeeq.app.ui.theme.goldSurface
+import eg.rafeeq.app.ui.theme.mutedText
 import eg.rafeeq.app.community.*
 import eg.rafeeq.app.i18n.CommunityChrome
 import eg.rafeeq.app.transit.JMap
@@ -44,14 +50,17 @@ private fun JMap.n(k: String) = Js.number(this[k]).let { if (it.isNaN()) 0 else 
 @Composable fun CommentThread(
     post: JMap, comments: List<JMap>, myVotes: Map<String, Int>, isAdmin: Boolean, myUid: String?,
     highlightCommentId: String? = null,
+    nowMs: Double = System.currentTimeMillis().toDouble(),
+    onOpenProfile: (uid: String) -> Unit = {},
     onVote: (commentId: String, v: Int) -> Unit,
-    onSubmit: (parentId: String?, body: String, onResult: (Boolean) -> Unit) -> Unit,
+    onSubmit: (parentId: String?, replyToUsername: String?, body: String, onResult: (Boolean) -> Unit) -> Unit,
     onDelete: (commentId: String) -> Unit, onReport: (commentId: String) -> Unit, onBest: (commentId: String) -> Unit
 ) {
     val visible = CommunityDoc.visibleComments(comments)
     val th = Comments.threads(visible)
     val locked = post["locked"] == true
     val isOwner = CommunityDoc.isMine(post, myUid)
+    var replyParentId by remember { mutableStateOf<String?>(null) }
     var replyTo by remember { mutableStateOf<JMap?>(null) }
     var draft by remember { mutableStateOf("") }
     var replySending by remember { mutableStateOf(false) }
@@ -76,38 +85,58 @@ private fun JMap.n(k: String) = Js.number(this[k]).let { if (it.isNaN()) 0 else 
             val id = c.s("id"); val best = id.isNotEmpty() && (post.s("bestAnswerId") == id || post.s("acceptedCommentId") == id)
             val highlighted = id == highlightCommentId
             Comment(
-                c, myVotes["comment_$id"] ?: 0, best = best, highlighted = highlighted,
+                c, myVotes["comment_$id"] ?: 0, best = best, highlighted = highlighted, nowMs = nowMs,
                 modifier = if (highlighted) Modifier.bringIntoViewRequester(highlightRequester) else Modifier,
+                onOpenProfile = { CommunityDoc.authorUid(c).takeIf { it.isNotEmpty() }?.let(onOpenProfile) },
                 onVote = { onVote(id, it) }
             )
             // FlowRow: the long best-answer label wraps instead of crushing رد/حذف/إبلاغ.
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (!locked) RfTextAction(CommunityChrome.tr("رد"), { replyTo = c; draft = if (c.s("authorUsername").isNotEmpty()) "@${c.s("authorUsername")} " else "" })
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                if (!locked) RfTextAction(CommunityChrome.tr("رد"), { replyParentId = id; replyTo = c; draft = if (c.s("authorUsername").isNotEmpty()) "@${c.s("authorUsername")} " else "" })
                 if (isOwner || isAdmin) RfTextAction(CommunityChrome.tr(if (best) "إزالة اختيار أفضل إجابة" else "اختيار أفضل إجابة"), { onBest(id) })
                 if (CommunityDoc.isMine(c, myUid) || isAdmin) RfTextAction(CommunityChrome.tr("حذف"), { onDelete(id) })
                 RfTextAction(CommunityChrome.tr("إبلاغ"), { onReport(id) })
             }
             th.replies[id].orEmpty().forEach { rc ->
-                val rcHighlighted = rc.s("id") == highlightCommentId
-                Box(Modifier.padding(start = 28.dp)) {
+                val rcId = rc.s("id")
+                val rcHighlighted = rcId == highlightCommentId
+                Column(Modifier.padding(start = 24.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Comment(
-                        rc, myVotes["comment_${rc.s("id")}"] ?: 0, highlighted = rcHighlighted,
+                        rc, myVotes["comment_$rcId"] ?: 0, highlighted = rcHighlighted, nowMs = nowMs,
                         modifier = if (rcHighlighted) Modifier.bringIntoViewRequester(highlightRequester) else Modifier,
-                        onVote = { onVote(rc.s("id"), it) }
+                        onOpenProfile = { CommunityDoc.authorUid(rc).takeIf { it.isNotEmpty() }?.let(onOpenProfile) },
+                        onVote = { onVote(rcId, it) }
                     )
+                    // Full reply-to-reply, delete, and report actions on nested replies (Facebook/Reddit parity).
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        if (!locked) RfTextAction(CommunityChrome.tr("رد"), {
+                            replyParentId = id
+                            replyTo = rc
+                            val handle = rc.s("authorUsername")
+                            draft = if (handle.isNotEmpty()) "@$handle " else ""
+                        })
+                        if (CommunityDoc.isMine(rc, myUid) || isAdmin) RfTextAction(CommunityChrome.tr("حذف"), { onDelete(rcId) })
+                        RfTextAction(CommunityChrome.tr("إبلاغ"), { onReport(rcId) })
+                    }
                 }
             }
-            if (replyTo?.s("id") == id) Row(Modifier.fillMaxWidth().padding(start = 28.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (replyParentId == id) Row(Modifier.fillMaxWidth().padding(start = 24.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 val target = replyTo
-                OutlinedTextField(draft, { draft = it }, Modifier.weight(1f), enabled = !replySending, placeholder = { Text(CommunityChrome.tr("رد على {username}...", mapOf("username" to target?.s("authorUsername")?.ifEmpty { target.s("authorName") }.orEmpty())), maxLines = 1, overflow = TextOverflow.Ellipsis) })
+                val targetHandle = target?.s("authorUsername")?.ifEmpty { target.s("authorName") }.orEmpty()
+                OutlinedTextField(
+                    draft, { draft = it }, Modifier.weight(1f), enabled = !replySending,
+                    shape = RoundedCornerShape(RafeeqRadius.control),
+                    colors = eg.rafeeq.app.ui.kit.rfFieldColors(),
+                    placeholder = { Text(CommunityChrome.tr("رد على {username}...", mapOf("username" to targetHandle)), maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                )
                 RfButton(
                     CommunityChrome.tr("رد"),
                     {
                         replySending = true
-                        onSubmit(id, draft) { success ->
+                        onSubmit(id, targetHandle.ifEmpty { null }, draft) { success ->
                             replySending = false
                             draft = ReplyDraft.afterSubmit(draft, success)
-                            if (success) replyTo = null
+                            if (success) { replyParentId = null; replyTo = null }
                         }
                     },
                     enabled = ReplyDraft.canSend(draft, replySending)
@@ -117,12 +146,17 @@ private fun JMap.n(k: String) = Js.number(this[k]).let { if (it.isNaN()) 0 else 
         if (locked) Text(CommunityChrome.tr("التعليقات مقفولة على المشاركة دي."), fontSize = RafeeqType.caption)
         else {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                OutlinedTextField(top, { top = it }, Modifier.weight(1f), enabled = !topSending, placeholder = { Text(CommunityChrome.tr("اكتب تعليقك أو منشن @username..."), maxLines = 1, overflow = TextOverflow.Ellipsis) })
+                OutlinedTextField(
+                    top, { top = it }, Modifier.weight(1f), enabled = !topSending,
+                    shape = RoundedCornerShape(RafeeqRadius.control),
+                    colors = eg.rafeeq.app.ui.kit.rfFieldColors(),
+                    placeholder = { Text(CommunityChrome.tr("اكتب تعليقك أو منشن @username..."), maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                )
                 RfButton(
                     CommunityChrome.tr("رد"),
                     {
                         topSending = true
-                        onSubmit(null, top) { success ->
+                        onSubmit(null, null, top) { success ->
                             topSending = false
                             top = ReplyDraft.afterSubmit(top, success)
                         }
@@ -135,19 +169,48 @@ private fun JMap.n(k: String) = Js.number(this[k]).let { if (it.isNaN()) 0 else 
 }
 
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
-@Composable private fun Comment(c: JMap, vote: Int, best: Boolean = false, highlighted: Boolean = false, modifier: Modifier = Modifier, onVote: (Int) -> Unit) {
-    val pal = LocalRafeeq.current
+@Composable private fun Comment(
+    c: JMap, vote: Int, best: Boolean = false, highlighted: Boolean = false,
+    nowMs: Double = System.currentTimeMillis().toDouble(),
+    modifier: Modifier = Modifier,
+    onOpenProfile: () -> Unit = {},
+    onVote: (Int) -> Unit
+) {
+    val pal = LocalRafeeq.current; val dark = LocalIsDark.current
     val frame = if (highlighted) {
         modifier.fillMaxWidth().clip(RoundedCornerShape(RafeeqRadius.control)).background(pal.goldSurface)
             .border(1.dp, pal.brass, RoundedCornerShape(RafeeqRadius.control)).padding(8.dp)
-    } else modifier.fillMaxWidth()
+    } else {
+        modifier.fillMaxWidth().clip(RoundedCornerShape(RafeeqRadius.control))
+            .background(if (dark) pal.night.copy(alpha = 0.55f) else pal.paper.copy(alpha = 0.7f))
+            .padding(8.dp)
+    }
     Column(frame, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(c.s("authorName") + if (c.s("authorUsername").isNotEmpty()) "  @${c.s("authorUsername")}" else "", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
-            if (best) Text(CommunityChrome.tr("أفضل إجابة"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.brandText, maxLines = 1, softWrap = false)
+        Row(Modifier.fillMaxWidth().clickable(onClick = onOpenProfile), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            AvatarView(c.s("authorAvatar"), c.s("authorFrame"), c["isOfficialRafeeq"] == true, c["authorIsPro"] == true, "sm")
+            Column(Modifier.weight(1f)) {
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Text(c.s("authorName"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = if (dark) pal.paper else pal.nile, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                    if (c.s("authorUsername").isNotEmpty() && "@" !in c.s("authorUsername")) Text("@${c.s("authorUsername")}", fontSize = RafeeqType.caption, color = pal.mutedText, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                    if (c["authorVerified"] == true) Text("✓", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.brandText)
+                    if (c.s("authorCustomTag").isNotEmpty()) Text(c.s("authorCustomTag"), Modifier.clip(RoundedCornerShape(50)).background(pal.brand.copy(alpha = 0.14f)).padding(horizontal = 6.dp, vertical = 1.dp), fontSize = 10.sp, fontWeight = FontWeight.Bold, color = pal.brandText, maxLines = 1, softWrap = false)
+                    if (best) Text(CommunityChrome.tr("أفضل إجابة"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.brandText, maxLines = 1, softWrap = false)
+                }
+                c["createdAtMs"]?.let { Text(communityRelTime(Js.number(it), nowMs), fontSize = 11.sp, color = pal.mutedText, maxLines = 1, softWrap = false) }
+            }
         }
-        if (c.s("replyToUsername").isNotEmpty()) Text(CommunityChrome.tr("↩ رداً على @{username}", mapOf("username" to c.s("replyToUsername"))), fontSize = RafeeqType.caption, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
-        Text(c.s("body"), fontSize = RafeeqType.caption)
+        if (c.s("replyToUsername").isNotEmpty()) Text(CommunityChrome.tr("↩ رداً على @{username}", mapOf("username" to c.s("replyToUsername"))), fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = pal.brandText, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+        val parts = Usernames.mentions(c.s("body")).parts
+        Text(
+            buildAnnotatedString {
+                parts.forEach { part ->
+                    if (part.handle != null) withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = pal.brandText, background = pal.brand.copy(alpha = 0.15f))) { append(part.text) }
+                    else append(part.text)
+                }
+            },
+            fontSize = RafeeqType.caption,
+            lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+        )
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             // Named votes, not emoji: there is no thumbs drawable in the lucide set
             // the app ships, and the selected fill/border already says which

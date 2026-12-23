@@ -24,7 +24,7 @@ interface CommunityRepository {
     suspend fun createPost(room: String, tag: String, title: String, body: String, asOfficial: Boolean): String? = OFFLINE
     suspend fun toggleLike(postId: String): String? = OFFLINE
     suspend fun toggleBookmark(postId: String): String? = OFFLINE
-    suspend fun addComment(postId: String, parentCommentId: String?, body: String): String? = OFFLINE
+    suspend fun addComment(postId: String, parentCommentId: String?, body: String, replyToUsername: String? = null): String? = OFFLINE
     /** Comments of one post, oldest first (legacy commentThreads + COMMENT_PAGE_SIZE paging). */
     suspend fun loadComments(postId: String, afterCommentId: String? = null): CommentPage = CommentPage(emptyList(), false, OFFLINE)
     /** vote is -1, 0 (clear) or 1, matching the legacy comment vote action. */
@@ -38,7 +38,7 @@ interface CommunityRepository {
     /** Saved posts, paged like the feed (legacy readSavedPostPage / SAVED_PAGE_SIZE). */
     suspend fun loadSaved(afterPostId: String?): FeedPage = FeedPage(emptyList(), false, OFFLINE)
     /** Post report when commentId is null, comment report otherwise (legacy action report). */
-    suspend fun report(postId: String, commentId: String?, reason: String): ReportOutcome = ReportOutcome(false, message = OFFLINE)
+    suspend fun report(postId: String, commentId: String?, reason: String, note: String = ""): ReportOutcome = ReportOutcome(false, message = OFFLINE)
     suspend fun markBestAnswer(postId: String, commentId: String?): String? = OFFLINE
     /** Public profile of one user (legacy openUserModal: users/{uid} plus that user's last posts). */
     suspend fun loadProfile(uid: String): ProfileResult = ProfileResult(null, OFFLINE)
