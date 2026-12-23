@@ -26,7 +26,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.platform.LocalContext
-import androidx.core.content.FileProvider
 import eg.rafeeq.app.BuildConfig
 import eg.rafeeq.app.core.AppServices
 import eg.rafeeq.app.core.Http
@@ -326,14 +325,9 @@ object UpdateInstall {
             )
             Outcome.NEEDS_PERMISSION
         } else {
-            val uri = FileProvider.getUriForFile(ctx, "${ctx.packageName}.fileprovider", f)
-            ctx.startActivity(
-                Intent(Intent.ACTION_VIEW).apply {
-                    setDataAndType(uri, "application/vnd.android.package-archive")
-                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
-                }
-            )
-            Outcome.STARTED
+            // The hand-off itself lives in the flavour source sets (main, 23 Dec): the website build compiles the
+            // real intent, the Play build compiles a no-op, so the Play artefact carries no install path at all.
+            if (UpdateInstallIntent.start(ctx, f)) Outcome.STARTED else Outcome.FAILED
         }
     } catch (e: Exception) {
         Outcome.FAILED
