@@ -3566,6 +3566,30 @@ log "done"
 # ============ ١٤) صفحة الورقة (١٩ ديسمبر) ============
 # الورقة بقى ليها صفحة: «تطلعها منين / إزاي تطلعها / بكام» بنفس ترتيب الويب. اللقطة بتوصلها من
 # قائمة الأوراق: خدمة «تصديق المستندات من الخارجية» (٧ أوراق)، وبعدين أول صف ورقة بيفتح صفحتها.
+# main, 23 Dec 20:09: the two id-card cases Ahmed named, photographed on whatever head is installed, so the same
+# phase on two shas is the before/after pair. The service page is reached through the papers directory, the case
+# chip is tapped first (the papers and the notice differ per case), and each shot proves its own text before it is
+# written - a case that opens on nothing leaves no file and says so.
+idcard_phase() {
+set_lang dark ar
+restart_home
+navtab paper
+sleep 3; clear_overlays || true
+tapscroll "قائمة الأوراق" >/dev/null 2>&1 || true
+sleep 4; clear_overlays || true
+tapscroll "بطاقة الرقم القومي" >/dev/null 2>&1 || tapfirst 'بطاقة الرقم القومي' 200 >/dev/null 2>&1 || true
+sleep 3; dump
+clear_overlays || true
+tapfirst 'أقل من 15' 200 >/dev/null 2>&1 || true
+sleep 3; dump
+probe 190-idcard-under15 'شهادة الميلاد|أقل من 15|مفيش بطاقة' 40 'مش موجود' || true
+tapfirst '15 سنة وأكتر' 200 >/dev/null 2>&1 || true
+sleep 3; dump
+probe 191-idcard-15plus 'استمارة الحصول على بطاقة الرقم القومي|إثبات الشخصية|بطاقة ضامن' 40 'مش موجود' || true
+adb shell input swipe 585 1700 585 900 350 >/dev/null 2>&1 || true
+sleep 2
+probe 192-idcard-15plus-papers 'الأوراق المطلوبة|استمارة|ضامن' 40 'مش موجود' || true
+}
 papers_phase() {
 set_lang dark ar
 restart_home
@@ -4561,6 +4585,7 @@ case "${PHASE:-all}" in
   prices) prices_phase ;;
   terminals) terminals_phase ;;
   papers) papers_phase ;;
+  idcard) idcard_phase ;;
   proof) proof_phase ;;
   proof2) proof2_phase ;;
   proof3) proof3_phase ;;
