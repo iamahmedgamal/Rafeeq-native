@@ -669,7 +669,7 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
                 // button, so an empty post had no way to receive its first comment. The empty line lives in
                 // the thread's own list area.
                 // (the "no comments yet" sentence moved inside CommentThread)
-                post = p, comments = comments, myVotes = commentVotes, isAdmin = adminNow, myUid = myUid,
+                post = p, comments = comments, myVotes = commentVotes, isAdmin = isAdmin, myUid = myUid,
                 highlightCommentId = highlightCommentId,
                 nowMs = now,
                 onOpenProfile = onOpenUserProfile,
