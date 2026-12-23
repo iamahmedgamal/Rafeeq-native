@@ -1,6 +1,7 @@
 package eg.rafeeq.app.ui.home
 
 import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.WindowInsets
@@ -50,7 +51,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.ui.theme.RafeeqRadius
 
-data class Tab(val id: String, val label: String, @DrawableRes val icon: Int)
+data class Tab(val id: String, val label: String, @DrawableRes val icon: Int, val short: String = "")
 
 /**
  * Legacy tabs, App.jsx line 1302: home, services, transit, worship, family, profile. Labels from i18nData.js
@@ -64,11 +65,18 @@ fun legacyTabs(disabledIds: Set<String> = emptySet()) = buildList {
     // clipped in the five equal tab slots (Instinct screenshot, 17 Dec 2026).
     // Full forms stay everywhere else; only the tab bar shortens.
     val en = Strings.lang == "en"
-    add(Tab("home", if (en) "Home" else HomeProfileChrome.tr("الرئيسية"), R.drawable.rf_home))
-    add(Tab("services", if (en) "Paperwork" else HomeProfileChrome.tr("خلّص ورقك"), R.drawable.rf_services_landmark))
-    add(Tab("transit", if (en) "Transit" else HomeProfileChrome.tr("مواصلات"), R.drawable.rf_transport_train))
-    add(Tab("worship", if (en) "Prayer" else HomeProfileChrome.tr("صلاتك"), R.drawable.rf_prayer_book_open))
-    add(Tab("profile", if (en) "Account" else HomeProfileChrome.tr("حسابي"), R.drawable.rf_account_user))
+    add(Tab("home", if (en) "Home" else HomeProfileChrome.tr("الرئيسية"), R.drawable.rf_home,
+        short = if (en) "Home" else "رئيسية"))
+    add(Tab("services", if (en) "Paperwork" else HomeProfileChrome.tr("خلّص ورقك"), R.drawable.rf_services_landmark,
+        // Muse's ruling (22 Dec): at 1.3x and above the tab bar carries the short forms - رئيسية · ورقك · مواصلات ·
+        // صلاتك · حسابي - one line each, no auto-shrink and no second line. Below 1.3x the full forms stay.
+        short = if (en) "Papers" else "ورقك"))
+    add(Tab("transit", if (en) "Transit" else HomeProfileChrome.tr("مواصلات"), R.drawable.rf_transport_train,
+        short = if (en) "Transit" else "مواصلات"))
+    add(Tab("worship", if (en) "Prayer" else HomeProfileChrome.tr("صلاتك"), R.drawable.rf_prayer_book_open,
+        short = if (en) "Prayer" else "صلاتك"))
+    add(Tab("profile", if (en) "Account" else HomeProfileChrome.tr("حسابي"), R.drawable.rf_account_user,
+        short = if (en) "Account" else "حسابي"))
 }.filter { it.id !in disabledIds }
 
 /**
@@ -107,8 +115,20 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
                 // background has to run to the screen edge and the labels have to sit above the navigation bar.
                 // On the Row it padded the labels but left the surface short, which is the strip the screenshot
                 // showed under them.
+                // Bottom padding, so the labels are not flush with the window's last pixel (main, 22 Dec, after
+                // 97c at 1.3x): the a11y bounds put the labels at y 2256..2364 on a 2532 canvas, and 2364 is exactly
+                // 2532 - 168, the first row of the system bar. The labels were drawn right up to the edge, so their
+                // bottom curve read as cut. The padding is inside the measured modifier, so TabBarMetrics carries it
+                // and the floating pill keeps standing above the bar rather than on it.
+                .padding(bottom = 6.dp)
                 .onGloballyPositioned { coords ->
                     eg.rafeeq.app.ui.EdgeClearance.TabBarMetrics.heightPx = coords.size.height
+                    // The two numbers main asked for, so the fix is pinned by numbers and not by a glance: the bar's
+                    // measured height, and the space the Scaffold hands it (the constraint this layout was given).
+                    android.util.Log.d(
+                        "RafeeqTabBar",
+                        "measured=${coords.size.height}px allocated=${coords.parentLayoutCoordinates?.size?.height}px",
+                    )
                 }
         ) {
             HorizontalDivider(color = pal.dividerLine)
@@ -212,17 +232,23 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
                         // second one. The bar's height is measured from what is composed (TabBarMetrics), so a
                         // two-line bar moves the floating pill with it instead of under it.
                         val fontScale = LocalDensity.current.fontScale
+                        // Muse's ruling (22 Dec): at 1.3x and above the bar uses the short forms, one line, the
+                        // size the person chose and no automatic shrink or wrap. Below 1.3x the full forms stay and
+                        // the measuring path below keeps them on one line where it can.
+                        val shortLabel = fontScale >= 1.3f && t.short.isNotEmpty()
+                        val labelText = if (shortLabel) t.short else t.label
                         val labelWeight = if (active) FontWeight.Bold else FontWeight.Medium
                         BoxWithConstraints(Modifier.fillMaxWidth().wrapContentHeight(unbounded = true), contentAlignment = Alignment.Center) {
                             val measurer = androidx.compose.ui.text.rememberTextMeasurer()
                             val avail = constraints.maxWidth.toFloat()
                             val target = 12f * fontScale.coerceIn(1f, 2f)
-                            val fit = remember(t.label, avail, target, labelWeight) {
+                            val fit = remember(labelText, avail, target, labelWeight, shortLabel) {
+                                if (shortLabel) return@remember target to true
                                 var size = target
                                 var width = Float.MAX_VALUE
                                 while (size > 10f) {
                                     width = measurer.measure(
-                                        androidx.compose.ui.text.AnnotatedString(t.label),
+                                        androidx.compose.ui.text.AnnotatedString(labelText),
                                         style = androidx.compose.ui.text.TextStyle(fontSize = size.sp, fontWeight = labelWeight),
                                     ).size.width.toFloat()
                                     if (width <= avail) break
@@ -233,7 +259,7 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
                                 size to (width <= avail)
                             }
                             Text(
-                                t.label,
+                                labelText,
                                 color = tint,
                                 fontSize = fit.first.sp,
                                 // No lineHeight here (22 Dec). A flat 1.2x multiplier is shorter than the font's own
