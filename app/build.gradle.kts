@@ -15,13 +15,15 @@ plugins { id("com.android.application"); id("org.jetbrains.kotlin.android"); id(
 // per release; a Play upload still needs the next number, which is what bumping this line gives it.
 // 478 (23 Dec, main): 477 went to the phone twice - the release before it stopped at the unit tests, so nothing
 // was published and the counter never moved, and a build number that repeats is a build nobody is offered as an
-// update. It is 478 here, and it can be raised from outside for a rebuild without editing this file: a CI run may
-// pass -PrafeeqVersionCode=479 or export RAFEEQ_VERSION_CODE=479, and the constant is only the floor.
-val playVersionCode = (
-    providers.gradleProperty("rafeeqVersionCode").orNull
-        ?: System.getenv("RAFEEQ_VERSION_CODE")
-        ?: "478"
-    ).toInt()
+// update. This line stays a plain literal on purpose: the release workflow's guard reads it with a sed on
+// `versionCode = <digits>` and resolves the `versionCode = playVersionCode` reference from it, so a multi-line
+// expression here reads as an empty versionCode and the release refuses (run 51355390447).
+val playVersionCode = 478
+
+// A rebuild can take a higher number without editing the file: -PrafeeqVersionCode=479 or RAFEEQ_VERSION_CODE=479.
+// The literal above stays the floor and stays greppable for the workflow's guard.
+val rafeeqVersionCodeOverride = (providers.gradleProperty("rafeeqVersionCode").orNull
+    ?: System.getenv("RAFEEQ_VERSION_CODE"))?.toIntOrNull()
 
 val googleServicesFile = file("google-services.json")
 val webClientId: String = if (googleServicesFile.exists()) {
@@ -124,12 +126,12 @@ android {
       // notifications and permissions, line-height tokens, six touch targets, and the digits test. Site 475, Play
       // flavour one ahead (476).
       // 477 (23 Dec): 476 is the build on the phone, so this build takes 477 - both flavours read the one counter.
-      versionCode = playVersionCode
+      versionCode = rafeeqVersionCodeOverride ?: playVersionCode
       buildConfigField("boolean", "PLAY_BUILD", "false")
     }
     create("play") {
       dimension = "channel"
-      versionCode = playVersionCode
+      versionCode = rafeeqVersionCodeOverride ?: playVersionCode
       buildConfigField("boolean", "PLAY_BUILD", "true")
     }
   }
