@@ -54,8 +54,8 @@ import eg.rafeeq.app.search.SearchIndex
 import org.json.JSONArray
 import eg.rafeeq.app.ui.theme.mutedText
 import eg.rafeeq.app.ui.kit.LoadingState
-import eg.rafeeq.app.ui.kit.RfButton
-import eg.rafeeq.app.ui.kit.RfButtonSecondary
+import eg.rafeeq.app.ui.kit.RfAction
+import eg.rafeeq.app.ui.kit.RfActionFamily
 import eg.rafeeq.app.ui.kit.RfCard
 import eg.rafeeq.app.ui.kit.RfChip
 import eg.rafeeq.app.ui.kit.ScreenScaffold
@@ -455,13 +455,13 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
                     variant?.duration?.let { Text(TransitServicesChrome.tr("المدة: {duration}", mapOf("duration" to it)), fontSize = RafeeqType.caption) }
                     variant?.contentSources?.forEach { eg.rafeeq.app.datapacks.ContentAttribution(it) }
                     Row(horizontalArrangement = Arrangement.spacedBy(FusionTokens.gap)) {
-                        if (service.phone.isNotBlank()) RfButton(TransitServicesChrome.tr("اتصل"), onClick = {
+                        if (service.phone.isNotBlank()) RfAction(TransitServicesChrome.tr("اتصل"), onClick = {
                             runCatching {
                                 context2.startActivity(android.content.Intent(android.content.Intent.ACTION_DIAL, android.net.Uri.parse("tel:" + service.phone.filter { it.isDigit() || it == '+' })))
                             }
-                        }, modifier = Modifier.weight(1f).heightIn(min = FusionTokens.actionHeight))
+                        }, modifier = Modifier.weight(1f))
                         val official = service.link.ifBlank { service.sourceUrl }
-                        if (official.startsWith("http")) RfButton(TransitServicesChrome.tr("الموقع الرسمي"), onClick = { services.urlOpener.open(official) }, modifier = Modifier.weight(1f).heightIn(min = FusionTokens.actionHeight))
+                        if (official.startsWith("http")) RfAction(TransitServicesChrome.tr("الموقع الرسمي"), onClick = { services.urlOpener.open(official) }, modifier = Modifier.weight(1f))
                     }
                     val officeText = variant?.office?.takeIf { it.isNotBlank() } ?: service.office
                     if (officeText.isNotBlank()) {
@@ -512,21 +512,23 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(FusionTokens.gap)) {
                         if (reminderDate == null) {
-                            RfButton(
+                            RfAction(
                                 TransitServicesChrome.tr("ذكّرني بتاريخ"),
                                 onClick = { pickDate = true },
-                                modifier = Modifier.weight(1f).heightIn(min = FusionTokens.actionHeight),
+                                modifier = Modifier.weight(1f),
                             )
                         } else {
-                            RfButtonSecondary(
+                            RfAction(
                                 TransitServicesChrome.tr("تعديل التذكير"),
                                 onClick = { pickDate = true },
-                                modifier = Modifier.weight(1f).heightIn(min = FusionTokens.actionHeight),
+                                modifier = Modifier.weight(1f),
+                                family = RfActionFamily.Secondary,
                             )
-                            RfButtonSecondary(
+                            RfAction(
                                 TransitServicesChrome.tr("إلغاء التذكير"),
                                 onClick = { ServiceReminders.cancel(services, service.id); reminderAt = null },
-                                modifier = Modifier.weight(1f).heightIn(min = FusionTokens.actionHeight),
+                                modifier = Modifier.weight(1f),
+                                family = RfActionFamily.Secondary,
                             )
                         }
                     }
@@ -535,7 +537,7 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
                         androidx.compose.material3.DatePickerDialog(
                             onDismissRequest = { pickDate = false },
                             confirmButton = {
-                                eg.rafeeq.app.ui.kit.RfTextAction(TransitServicesChrome.tr("اختار"), {
+                                RfAction(TransitServicesChrome.tr("اختار"), family = RfActionFamily.Quiet, onClick = {
                                     picker.selectedDateMillis?.let { ms ->
                                         val day = java.time.Instant.ofEpochMilli(ms)
                                             .atZone(java.time.ZoneOffset.UTC).toLocalDate()
@@ -547,7 +549,7 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
                                 })
                             },
                             dismissButton = {
-                                eg.rafeeq.app.ui.kit.RfTextAction(TransitServicesChrome.tr("إلغاء"), { pickDate = false })
+                                RfAction(TransitServicesChrome.tr("إلغاء"), family = RfActionFamily.Quiet, onClick = { pickDate = false })
                             },
                         ) { eg.rafeeq.app.ui.kit.ArabicDatePicker(state = picker) }
                     }
@@ -1135,9 +1137,9 @@ private fun ChecklistCard(
                 // away; source names/dates keep living in «مصادر المعلومات»
                 // (Ahmed, 2026-12-14), never as filler beside the fees.
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(FusionTokens.gap)) {
-                    RfButtonSecondary(TransitServicesChrome.tr("افتح تفاصيل الخدمة"), onClick = { nav.push("service:${service.id}") }, modifier = Modifier.weight(1f).heightIn(min = FusionTokens.actionHeight))
+                    RfAction(TransitServicesChrome.tr("افتح تفاصيل الخدمة"), onClick = { nav.push("service:${service.id}") }, modifier = Modifier.weight(1f), family = RfActionFamily.Secondary)
                     val official = service.link.ifBlank { service.sourceUrl }
-                    if (official.startsWith("http")) RfButton(TransitServicesChrome.tr("الموقع الرسمي"), onClick = { services.urlOpener.open(official) }, modifier = Modifier.weight(1f).heightIn(min = FusionTokens.actionHeight))
+                    if (official.startsWith("http")) RfAction(TransitServicesChrome.tr("الموقع الرسمي"), onClick = { services.urlOpener.open(official) }, modifier = Modifier.weight(1f))
                 }
             }
         }
