@@ -457,6 +457,64 @@ PYTHEME
   log "final1: done"
 }
 
+# small1 (main, 23 Dec): اللقطتين اللي ناقصين بس — أسفل صفحة الخدمة (قائمة الأوراق + التذكير) وصف المظهر
+# عند ٣٢٠، مع إثبات إن wm size وfont_scale نفذوا قبل اللقطة.
+small1_phase() {
+  set_lang light ar
+  restart_home; sleep 5; clear_overlays || true; sleep 2
+  navtab paper || log "small1: تاب ورقك مش اتفتح"
+  sleep 3; clear_overlays || true; sleep 2
+  tapscroll "مخالفات المرور" >/dev/null 2>&1 || tapfirst 'مخالفات المرور' 300 >/dev/null 2>&1 || log "small1: كارت مخالفات المرور مش اتلاقى"
+  sleep 4; clear_overlays || true
+  tapfirst 'استعلام|سداد' 200 >/dev/null 2>&1 || true
+  sleep 4; clear_overlays || true
+  for _i in 1 2 3; do
+    adb shell input swipe 540 1900 540 1000 350 >/dev/null 2>&1 || true
+    sleep 1
+  done
+  sleep 2; raw_shot 108-service-page-lower
+  dump
+  { echo "--- أسفل صفحة الخدمة ---"; grep -o 'text="[^"]*"[^>]*bounds="[^"]*"' /tmp/ui.xml | grep -E 'قائمة الأوراق|ذكّرني|تعديل التذكير|إلغاء التذكير|لم نثبت|تدقيق|الرسوم|الأوراق المطلوبة|المصدر|الموقع الرسمي'; } > "$OUT/108-service-page-lower.txt" 2>&1 || true
+  # صف المظهر عند ٣٢٠: الأوامر بتتنفذ وبتتأكد قبل اللقطة
+  adb shell wm size 960x2400 >/dev/null 2>&1; sleep 1
+  adb shell wm density 480 >/dev/null 2>&1; sleep 1
+  adb shell settings put system font_scale 1.3 >/dev/null 2>&1; sleep 1
+  adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 2
+  adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
+  clear_overlays || true; sleep 2
+  navtab account || log "small1: تاب حسابي مش اتفتح"
+  sleep 3; clear_overlays || true; sleep 2
+  for _i in 1 2 3 4 5 6 7 8 9 10; do
+    dump
+    python3 - /tmp/ui.xml <<'PYTHEME2' && break
+import sys, xml.etree.ElementTree as ET
+try: root = ET.parse(sys.argv[1]).getroot()
+except Exception: raise SystemExit(1)
+for n in root.iter('node'):
+    if 'المظهر' in (n.get('text') or ''):
+        b = n.get('bounds') or ''
+        try: y1 = int(b.split('][')[0].split(',')[1])
+        except Exception: raise SystemExit(1)
+        raise SystemExit(0 if 250 <= y1 <= 1700 else 1)
+raise SystemExit(1)
+PYTHEME2
+    adb shell input swipe 480 1800 480 800 350 >/dev/null 2>&1 || true
+    sleep 1
+  done
+  sleep 2
+  {
+    echo "wm size: $(adb shell wm size 2>/dev/null | tr -d '\r' | tr '\n' ' ')"
+    echo "wm density: $(adb shell wm density 2>/dev/null | tr -d '\r')"
+    echo "font_scale: $(adb shell settings get system font_scale 2>/dev/null | tr -d '\r')"
+  } > "$OUT/107-scale.txt" 2>&1 || true
+  raw_shot 107-theme-row-320-after
+  dump
+  { echo "--- صف المظهر ---"; grep -o 'text="[^"]*"[^>]*bounds="[^"]*"' /tmp/ui.xml | grep -E 'فاتح|غامق|أسود|تلقائي'; } > "$OUT/107-theme-row.txt" 2>&1 || true
+  adb shell wm size reset >/dev/null 2>&1; adb shell wm density reset >/dev/null 2>&1
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  log "small1: done"
+}
+
 case "${PHASE:-all}" in
   all|"") PHASE_LIST="" ;;
   *) PHASE_LIST="scripts/expected-${PHASE}.txt" ;;
@@ -3796,6 +3854,7 @@ case "${PHASE:-all}" in
   deep1) deep1_phase ;;
   svcpage) svcpage_phase ;;
   final1) final1_phase ;;
+  small1) small1_phase ;;
   v475) v475_phase ;;
   picker) picker_phase ;;
   acct) acct_phase ;;
