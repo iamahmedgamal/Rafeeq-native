@@ -109,9 +109,20 @@ fun PfPermRow(icon: Int, label: String, reason: String, granted: Boolean, onOpen
             // The switch carries the permission's name for TalkBack: the
             // row's texts are separate nodes, so without it the switch
             // announced only its checked state, unnamed.
+            // The switch in Rafeeq's own colours (main, 23 Dec: «ازرار ديفولت» was Ahmed's word for these
+            // controls). Brand for the on state, the card for the thumb, the muted text and hairline for the off
+            // state, so it belongs to the row it sits in instead of to Material.
             Switch(
                 checked = granted,
                 onCheckedChange = { onOpen() },
+                colors = SwitchDefaults.colors(
+                    checkedThumbColor = pfCard(),
+                    checkedTrackColor = LocalRafeeq.current.brand,
+                    checkedBorderColor = LocalRafeeq.current.brand,
+                    uncheckedThumbColor = LocalRafeeq.current.mutedText,
+                    uncheckedTrackColor = pfCard(),
+                    uncheckedBorderColor = pfLine(),
+                ),
                 modifier = Modifier.semantics { contentDescription = label },
             )
         }

@@ -740,13 +740,32 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
         // Worship.jsx:1300 - a <select> of "ختمة N يوماً", not chips.
         var planMenu by remember { mutableStateOf(false) }
         androidx.compose.material3.ExposedDropdownMenuBox(expanded = planMenu, onExpandedChange = { planMenu = it }) {
-            OutlinedTextField(
-                value = WorshipChrome.tr("ختمة {days} يوماً", mapOf("days" to (khatmaPlan))),
-                onValueChange = {},
-                readOnly = true,
-                trailingIcon = { androidx.compose.material3.ExposedDropdownMenuDefaults.TrailingIcon(expanded = planMenu) },
-                modifier = Modifier.fillMaxWidth().menuAnchor()
-            )
+            // A field in the app's own shape, not a Material default (main, 23 Dec: Ahmed's words for these
+            // controls were «ازرار ديفولت»). Same anatomy as the transit place field: card fill, one hairline,
+            // 12dp corners, the chevron at the end. The dropdown still anchors to it through menuAnchor().
+            Box(
+                Modifier.fillMaxWidth().menuAnchor().heightIn(min = 48.dp)
+                    .clip(RoundedCornerShape(RafeeqRadius.control))
+                    .background(rafeeqCard())
+                    .border(1.dp, eg.rafeeq.app.ui.theme.LocalRafeeq.current.line, RoundedCornerShape(RafeeqRadius.control))
+                    .padding(horizontal = 12.dp, vertical = 10.dp),
+            ) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        WorshipChrome.tr("ختمة {days} يوماً", mapOf("days" to (khatmaPlan))),
+                        Modifier.weight(1f),
+                        fontSize = RafeeqType.caption,
+                        color = eg.rafeeq.app.ui.theme.LocalRafeeq.current.ink,
+                        maxLines = 1,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    )
+                    Icon(
+                        painterResource(eg.rafeeq.app.R.drawable.rf_chevron_down), null,
+                        Modifier.size(16.dp),
+                        tint = eg.rafeeq.app.ui.theme.LocalRafeeq.current.mutedText,
+                    )
+                }
+            }
             ExposedDropdownMenu(expanded = planMenu, onDismissRequest = { planMenu = false }) {
                 Khatma.PLANS.forEach { days ->
                     DropdownMenuItem(text = { Text(WorshipChrome.tr("ختمة {days} يوماً", mapOf("days" to (days)))) }, onClick = {

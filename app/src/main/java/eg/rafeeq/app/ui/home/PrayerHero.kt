@@ -244,40 +244,47 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
           // only when the prayer itself is showing; on first run (next == null) it keeps its own line above.
           val ramadanPart = ramadanLine?.takeIf { showPrayer && next != null }
           if (dateLine != null || occasion != null || ramadanPart != null) {
-              val todayLine = listOfNotNull(dateLine, occasion, ramadanPart).joinToString(" · ")
-              // The band is the card's own bottom edge, so it carries the card's corners (main, 23 Dec, from the
-              // 477 video): painted square it poked out of the rounding at the bottom-left and read as the line
-              // leaving the card. Same colour, same padding, only the corners change.
+              // Two rows, not one sentence (main, 23 Dec, from Ahmed's words in the video: «الزحمه دي كلها ليه
+              // مش مترتبه»). The date, the occasion and the Ramadan run-up used to be joined with « · » into a
+              // single line that had to be shrunk to fit and still ellipsized at 320dp. The date and the Ramadan
+              // count now share the first row, the occasion takes a line of its own under it, and nothing has to
+              // be fitted down to stay inside the band. The clip above still protects the card's corners if the
+              // band grows.
               Column(
                   Modifier.fillMaxWidth()
                       .clip(RoundedCornerShape(bottomStart = FusionTokens.panelRadius, bottomEnd = FusionTokens.panelRadius))
                       .background(p.night)
                       .padding(horizontal = 20.dp, vertical = 10.dp),
               ) {
-                  // Two lines and a size that fits them (main, 23 Dec, from the 320 shots). The line is a whole
-                  // sentence - «الأربعاء، ١٤ رجب ١٤٤٨ · الأيام البيض · ٤٧ يوم» - and at 320dp@1.3 one line ended it
-                  // in an ellipsis; two lines alone were not enough either (screens 51258160508: «The White Days
-                  // (14 AH) · 47 …»). So the band measures its own sentence in its own font and steps the size down
-                  // until both lines hold it, never below a rendered 9dp, and never past two lines: the band keeps
-                  // its height and nothing is cut.
-                  BoxWithConstraints(Modifier.fillMaxWidth()) {
-                      // The shared rule (ui/kit/FitLabel.kt); the room is the band's own width, which the sentence
-                      // cannot change - the band is fillMaxWidth inside the card's column.
-                      val size = eg.rafeeq.app.ui.kit.rememberFittedLabelSize(
-                          texts = listOf(todayLine),
-                          roomPx = constraints.maxWidth.toFloat(),
-                          style = androidx.compose.material3.LocalTextStyle.current.copy(
-                              lineHeight = RafeeqType.lineHeight(13.sp),
-                              fontWeight = FontWeight.SemiBold,
-                              color = Color.White,
-                          ),
-                          startSp = 13f,
-                          maxLines = 2,
+                  if (dateLine != null || ramadanPart != null) Row(
+                      Modifier.fillMaxWidth(),
+                      horizontalArrangement = Arrangement.SpaceBetween,
+                      verticalAlignment = Alignment.CenterVertically,
+                  ) {
+                      if (dateLine != null) Text(
+                          dateLine, Modifier.weight(1f),
+                          fontSize = 13.sp, lineHeight = RafeeqType.lineHeight(13.sp),
+                          fontWeight = FontWeight.SemiBold, color = Color.White,
+                          maxLines = 1, overflow = TextOverflow.Ellipsis,
                       )
-                      Text(todayLine, fontSize = size.sp, lineHeight = RafeeqType.lineHeight(size.sp),
-                          fontWeight = FontWeight.SemiBold, color = Color.White, minLines = 1, maxLines = 2,
-                          overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth())
+                      if (ramadanPart != null) Text(
+                          ramadanPart,
+                          Modifier.padding(start = 8.dp)
+                              .clip(RoundedCornerShape(50))
+                              .background(p.mint.copy(alpha = 0.18f))
+                              .padding(horizontal = 8.dp, vertical = 2.dp),
+                          fontSize = 12.sp, lineHeight = RafeeqType.lineHeight(12.sp),
+                          fontWeight = FontWeight.Bold, color = p.mint,
+                          maxLines = 1, overflow = TextOverflow.Ellipsis,
+                      )
                   }
+                  if (occasion != null) Text(
+                      occasion,
+                      Modifier.padding(top = 2.dp),
+                      fontSize = 12.sp, lineHeight = RafeeqType.lineHeight(12.sp),
+                      fontWeight = FontWeight.SemiBold, color = p.brass,
+                      maxLines = 1, overflow = TextOverflow.Ellipsis,
+                  )
               }
           }
       }
