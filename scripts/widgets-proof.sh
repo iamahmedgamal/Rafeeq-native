@@ -737,6 +737,46 @@ PYHIT
   log "audit1: done"
 }
 
+# tile_measure (main, 23 Dec): the eight transit tiles' bounds out of the same hierarchy the frame came from.
+# «قياسات البلاطات الثمانية (x, width)» — a picture shows the shape, the numbers prove the symmetry, and the
+# numbers are read from the dump taken with the shot, not from a second look at the screen.
+tile_measure() { # tile_measure <name-without-.xml>
+  python3 - "$OUT/$1.xml" "$OUT/$1.txt" <<'PYMEAS'
+import sys, re, xml.etree.ElementTree as ET
+src, out = sys.argv[1], sys.argv[2]
+labels = ["المترو", "القطارات", "سوبر جيت", "النقل العام", "مواقف وميكروباص",
+          "الترددي BRT", "قطار العاصمة", "المونوريل"]
+rows, seen = [], set()
+try:
+    tree = ET.parse(src)
+except Exception as e:
+    open(out, "w", encoding="utf-8").write("no tree: %s\n" % e)
+    sys.exit()
+for n in tree.iter("node"):
+    blob = ((n.get("text") or "") + "|" + (n.get("content-desc") or "")).strip()
+    for i, lab in enumerate(labels):
+        if i in seen or lab not in blob:
+            continue
+        m = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", n.get("bounds") or "")
+        if not m:
+            continue
+        x1, y1, x2, y2 = map(int, m.groups())
+        seen.add(i)
+        rows.append((i, lab, x1, y1, x2 - x1, y2 - y1))
+        break
+lines = ["%-18s x=%4d w=%4d y=%4d h=%3d" % (lab, x, w, y, h)
+         for _, lab, x, y, w, h in sorted(rows)]
+with open(out, "w", encoding="utf-8") as f:
+    f.write("\n".join(lines) + ("\n" if lines else ""))
+    if rows:
+        f.write("widths: %s\n" % ",".join(str(w) for w in sorted({r[4] for r in rows})))
+    missing = [lab for i, lab in enumerate(labels) if i not in seen]
+    if missing:
+        f.write("missing: " + ", ".join(missing) + "\n")
+PYMEAS
+  cat "$OUT/$1.txt" 2>/dev/null
+}
+
 # v478 (main, 23 Dec): the screens build 478 actually changed, photographed on the hash that was delivered.
 # Light, Arabic, one frame each, and the phase never stops on a failed check - a wrong screen is marked.
 v478_phase() {
@@ -766,6 +806,31 @@ v478_phase() {
   expect_title "edit sheet" 'تعديل البروفايل|الصورة الرمزية'
   a1_shot "124-edit-sheet"
   log "v478: done"
+}
+
+# transit48 (main, 23 Dec): the 4x2 transit grid on the tree that changed it — light and dark, then one tile
+# selected in each theme. Two things the frame has to settle: every tile the same width, and a selected tile the
+# same size as an idle one (the border is drawn inside the tile, so selection must not move anything).
+transit48_phase() {
+  local th pre
+  for th in light dark; do
+    if [ "$th" = dark ]; then pre=132; else pre=130; fi
+    set_lang "$th" ar
+    restart_home; sleep 5; clear_overlays || true
+    expect_title "home" 'الرئيسية|اسأل رفيق|فاضل'
+    navtab transit || log "transit48: تاب مواصلات مش اتفتح ($th)"
+    sleep 3; clear_overlays || true
+    expect_title "transit grid" 'مواصلات|القطارات|BRT'
+    a1_shot "${pre}-transit-grid-$th"
+    dump; cp /tmp/ui.xml "$OUT/${pre}-transit-grid-$th.xml" 2>/dev/null || true
+    tile_measure "${pre}-transit-grid-$th"
+    tap "المونوريل" >/dev/null 2>&1 || log "transit48: المونوريل مش اتلاقى ($th)"
+    sleep 3; clear_overlays || true
+    a1_shot "$((pre + 1))-transit-selected-$th"
+    dump; cp /tmp/ui.xml "$OUT/$((pre + 1))-transit-selected-$th.xml" 2>/dev/null || true
+    tile_measure "$((pre + 1))-transit-selected-$th"
+  done
+  log "transit48: done"
 }
 
 case "${PHASE:-all}" in
@@ -4118,6 +4183,7 @@ case "${PHASE:-all}" in
   audit1light) audit1_phase light "L-" ;;
   audit1dark) audit1_phase dark "" ;;
   v478) v478_phase ;;
+  transit48) transit48_phase ;;
   v475) v475_phase ;;
   picker) picker_phase ;;
   acct) acct_phase ;;
