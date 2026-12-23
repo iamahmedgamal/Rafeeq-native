@@ -118,8 +118,9 @@ fun TutorialHost(
         // Not a Dialog (report39): a dialog window covers the tab bar and
         // eats the tab tap. AppHost bounds the overlay above the tab bar.
         // Keep the section visible for context; TutorialPanel owns its opaque surface.
-        // 0.78 is Ahmed's number and it stays: the section behind must read as context, not as a black screen.
-        val backdrop = Color.Black.copy(alpha = 0.78f)
+        // 0.45 (muse and Gemini, 23 Dec): at 0.78 the section behind read as a black screen, and the item said the
+        // guide must not hide what it explains. The panel keeps its own opaque surface, so its words stay legible.
+        val backdrop = Color.Black.copy(alpha = 0.45f)
         // The guide does not hold the screen (main, 22 Dec: «يتقفل بأي لمسة وميغطّيش المحتوى»). Every tap closes it -
         // the dimmed area and the panel's own body - so nobody has to find «فهمت» to get back to their work. The
         // panel keeps its own opaque surface so its words stay legible over whatever is behind.
