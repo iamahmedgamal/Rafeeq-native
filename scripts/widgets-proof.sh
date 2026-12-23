@@ -587,6 +587,10 @@ trains1_phase() {
 audit1_phase() {
   set_lang light ar
   restart_home; sleep 5; clear_overlays || true; sleep 2
+  # The offices lane is a route inside «خلّص ورقك», not a home tile: tapping «دليل المكاتب» from home landed on
+  # «دليل المنتجات» (run 51323881769, shot 110), so the tab comes first and the tile is found by scrolling there.
+  navtab paper || log "audit1: تاب ورقك مش اتفتح"
+  sleep 4; clear_overlays || true
   tapscroll "دليل المكاتب" >/dev/null 2>&1 || log "audit1: دليل المكاتب مش اتلاقى"
   sleep 8; clear_overlays || true
   dump
@@ -638,6 +642,8 @@ audit1_phase() {
   } > "$OUT/114-passport-service.txt" 2>&1 || true
   set_lang dark ar
   restart_home; sleep 5; clear_overlays || true
+  navtab paper >/dev/null 2>&1 || true
+  sleep 4; clear_overlays || true
   tapscroll "دليل المكاتب" >/dev/null 2>&1 || true
   sleep 8; clear_overlays || true
   dump
