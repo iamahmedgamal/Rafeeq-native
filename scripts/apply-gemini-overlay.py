@@ -102,6 +102,32 @@ def main():
             c["feesSource"] = fees["source"]
         report["fees_replaced"] += 1
 
+    # 6 - main's decision (23 Dec), not the data agent's: after the data fields moved out, seven cases were left with
+    # no papers, no notice and no noDocs. All seven are online inquiries, so the honest line is that there is nothing
+    # to submit - not an invented paper. It sits on the CASE, not the service: «insurance» and «criminal-record» have
+    # other cases with real papers, and a service-level reference would have silenced them too. If the data agent
+    # later says any of them is not an inquiry, its word wins and this block goes.
+    ONLINE_INQUIRY_LINE = "الخدمة دي استعلام أونلاين، مفيش ورق بيتقدم فيها."
+    ONLINE_INQUIRY_CASES = [
+        ("insurance", "online-inquiry"),
+        ("criminal-record", "online"),
+        ("travel-permit", "online"),
+        ("traffic-fines", "inquiry"),
+        ("social-insurance-print", "online-inquiry"),
+        ("work-stub-verify", "default"),
+        ("property-dispositions-cert", "default"),
+    ]
+    for sid, cid in ONLINE_INQUIRY_CASES:
+        c = case_of(sid, cid)
+        if c is None:
+            continue
+        if c.get("papers"):
+            problems.append(f"online-inquiry case has papers, refusing to mark it: {sid}/{cid}")
+            continue
+        c["noDocs"] = "reference"
+        c["noDocsLine"] = ONLINE_INQUIRY_LINE
+        report["online_inquiry_cases_marked"] += 1
+
     # The duplicate leaves the shipped list.
     services = [s for s in services if not s.get("duplicateOf")]
     base["services"] = services
@@ -114,6 +140,15 @@ def main():
     report["fees"] = sum(len(c.get("fees") or []) for s in services for c in (s.get("cases") or []))
     report["cases_without_papers"] = sum(
         1 for s in services for c in (s.get("cases") or []) if not (c.get("papers") or [])
+    )
+    # A case with no papers must say why: a notice, or a noDocs on the case or its service. Anything else opens on
+    # nothing, which is the defect Ahmed named.
+    report["cases_opening_on_nothing"] = sum(
+        1 for s in services for c in (s.get("cases") or [])
+        if not (c.get("papers") or [])
+        and not (c.get("notice") or "").strip()
+        and not (c.get("noDocs") or "").strip()
+        and not (s.get("noDocs") or "").strip()
     )
 
     print(json.dumps(dict(report), ensure_ascii=False, indent=2))
