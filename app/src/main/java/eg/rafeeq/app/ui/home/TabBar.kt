@@ -270,6 +270,18 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
                                 // Visible, not Clip: the label must never be cut to prove it fits. If it ever needs
                                 // more room than the cell, that is a layout bug to see in a screenshot, not to hide.
                                 overflow = androidx.compose.ui.text.style.TextOverflow.Visible,
+                                // Read-only diagnosis (main, 22 Dec): the box ends exactly at the first row of the
+                                // system bar, which is where it should end - so if the ink is cut, the ink is leaving
+                                // the box. These are the ink's own numbers against the box's, at whatever scale the
+                                // shot was taken, so the cause is read and not guessed. No style changes here.
+                                onTextLayout = { r ->
+                                    if (r.lineCount > 0) android.util.Log.d(
+                                        "RafeeqTabBarLabel",
+                                        "text=$labelText box=${r.size.height} lineTop=${r.getLineTop(0)} " +
+                                            "lineBottom=${r.getLineBottom(0)} baseline=${r.getLineBaseline(0)} " +
+                                            "fontSize=${fit.first} scale=$fontScale",
+                                    )
+                                },
                             )
                         }
                         Spacer(Modifier.height(4.dp))
