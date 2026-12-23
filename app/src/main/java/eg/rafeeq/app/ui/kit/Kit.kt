@@ -345,10 +345,15 @@ enum class RfActionFamily { Primary, Secondary, Quiet, Danger }
     // The one haptic in the app's kit, and it belongs to the primary action (main, 22 Dec): a tick on the button
     // that commits something, none on the quiet controls beside it - a phone that buzzes for every tap says nothing.
     val haptic = androidx.compose.ui.platform.LocalHapticFeedback.current
+    // A disabled primary action still has to look like a button (main, 23 Dec, the vault's «فعّل القفل»): its fill is
+    // [surfaceMuted], which on the night theme is the card's own colour, so the shape vanished and the label read as
+    // ordinary text - a 1.00:1 surface. The 1dp edge is the muted role at 75% over the card: 4.05:1 in the dark and
+    // 3.19:1 in the light against the surface it sits on, so the control is visible before it can be pressed, and the
+    // label keeps its 6.08:1 (dark) / 5.22:1 (light).
     Button(onClick = {
         if (enabled) haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
         onClick()
-    }, enabled = enabled, contentPadding = contentPadding, interactionSource = interaction, modifier = modifier.heightIn(min = FusionTokens.actionHeight).graphicsLayer { scaleX = scale.value; scaleY = scale.value }, shape = RoundedCornerShape(FusionTokens.actionRadius), colors = ButtonDefaults.buttonColors(containerColor = LocalRafeeq.current.brand, contentColor = LocalRafeeq.current.paper, disabledContainerColor = LocalRafeeq.current.surfaceMuted, disabledContentColor = LocalRafeeq.current.mutedText)) { Text(text, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+    }, enabled = enabled, contentPadding = contentPadding, interactionSource = interaction, modifier = modifier.heightIn(min = FusionTokens.actionHeight).graphicsLayer { scaleX = scale.value; scaleY = scale.value }, shape = RoundedCornerShape(FusionTokens.actionRadius), border = if (enabled) null else androidx.compose.foundation.BorderStroke(1.dp, LocalRafeeq.current.mutedText.copy(alpha = 0.75f)), colors = ButtonDefaults.buttonColors(containerColor = LocalRafeeq.current.brand, contentColor = LocalRafeeq.current.paper, disabledContainerColor = LocalRafeeq.current.surfaceMuted, disabledContentColor = LocalRafeeq.current.mutedText)) { Text(text, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis) }
 }
 /**
  * Secondary action: same height as [RfButton] but quiet - a line and the ink, no fill. Legacy uses this for the
@@ -1080,6 +1085,11 @@ fun rfFieldColors(): androidx.compose.material3.TextFieldColors {
         disabledTextColor = p.onCardText.copy(alpha = 0.85f),
         focusedPlaceholderColor = p.mutedText,
         unfocusedPlaceholderColor = p.mutedText,
+        // A field that is not editable yet still has to be readable (main, 23 Dec, the vault's «تأكيد الرقم»): the
+        // confirmation field is disabled until six digits are typed, and with no disabled slot set it fell to M3's
+        // default 38% grey - the 3.26:1 the review measured, on the one field that matters most.
+        disabledPlaceholderColor = p.mutedText,
+        disabledLabelColor = p.mutedText,
     )
 }
 

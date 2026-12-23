@@ -136,6 +136,12 @@ class ThemeContrastTest {
                 check(label, "error", onAccent, p.failure, "error")
                 check(label, "selected", p.selectedText, p.selectedFill, "selected")
                 check(label, "disabled", p.mutedText, p.surfaceMuted, "disabled fill")
+                // The disabled primary action still has to read as a control (main, 23 Dec, the vault's «فعّل القفل»
+                // at 1.00:1 surface): its fill is the card's own colour on the night theme, so the edge RfButton now
+                // draws is the only thing that makes the shape. It is the muted role at 75% over that fill - the same
+                // value the kit passes - and it has to clear the non-text floor of 3:1 on every palette and mode.
+                val disabledEdge = androidx.compose.ui.graphics.lerp(p.mutedText, p.surfaceMuted, 0.25f)
+                check(label, "disabled edge", disabledEdge, p.surfaceMuted, "disabled fill", min = 3.0)
             }
         }
         assertTrue("control contrast under its minimum:\n$failures", failures.isEmpty())

@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.lazy.LazyRow
@@ -169,12 +170,19 @@ private fun ServiceDirectory(catalog: List<GovernmentService>, services: AppServ
         // Bounded Box + fillMaxSize list (the trains shape that scrolls):
         // a weighted LazyColumn straight in the scaffold column left the
         // viewport short and the gesture dead in the sweep.
-        Box(Modifier.weight(1f).fillMaxWidth()) {
+        // The scroll edge is a line, not a slice (main, 23 Dec): a card scrolled up used to have its title cut
+        // mid-glyph at the header with nothing between them, which reads as a rendering fault. A hairline at the
+        // viewport's top edge and one step of padding above the first card give the list a boundary, so a card
+        // leaves the screen under a line instead of through the middle of its own text.
+        val headerLine = eg.rafeeq.app.ui.theme.LocalRafeeq.current.dividerLine
+        Box(Modifier.weight(1f).fillMaxWidth().drawBehind {
+            drawRect(headerLine, size = androidx.compose.ui.geometry.Size(size.width, 1.dp.toPx()))
+        }) {
         LazyColumn(
             Modifier.fillMaxSize(),
             state = androidx.compose.foundation.lazy.rememberLazyListState(),
             userScrollEnabled = true,
-            contentPadding = PaddingValues(bottom = (eg.rafeeq.app.ui.EdgeClearance.FAB_BAND_DP + 8f).dp),
+            contentPadding = PaddingValues(top = RafeeqSpacing.xs, bottom = (eg.rafeeq.app.ui.EdgeClearance.FAB_BAND_DP + 8f).dp),
             verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md),
         ) {
         // One directory header label (not per-card), EN only, and only
