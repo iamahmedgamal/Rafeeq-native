@@ -399,17 +399,46 @@ private fun TransitSectionTile(
             )
             Spacer(Modifier.height(4.dp))
         }
-        Text(
-            text = label,
-            color = if (selected) p.selectedText else p.onCard,
-            fontSize = RafeeqType.caption,
-            lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
-            fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.SemiBold,
-            // Both lines reserved, so a one-line label does not make its row shorter than the row above it.
-            minLines = 2,
-            maxLines = 2,
-            overflow = TextOverflow.Ellipsis,
-            textAlign = TextAlign.Center,
-        )
+        // The label shrinks to fit instead of ending in an ellipsis (main, 23 Dec, from shot 117): at 320dp@1.3
+        // «مواقف وميكروباص» drew as «مواقف وميكروبا…» - the same family as the tab bar's cut letter, one screen
+        // over. Two lines are already reserved, so the only lever left is the size: the label is measured at the
+        // tile's own width in the tile's own font and steps down until both lines fit, never below a rendered 9dp.
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+            val tileScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
+            val baseStyle = androidx.compose.material3.LocalTextStyle.current.copy(
+                lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.SemiBold,
+            )
+            val room = constraints.maxWidth.toFloat()
+            val size = remember(label, room, baseStyle, tileScale) {
+                val floor = 9f / tileScale
+                var sp = RafeeqType.caption.value
+                while (sp > floor) {
+                    val laid = measurer.measure(
+                        androidx.compose.ui.text.AnnotatedString(label),
+                        style = baseStyle.copy(fontSize = sp.sp),
+                        maxLines = 2,
+                        constraints = androidx.compose.ui.unit.Constraints(maxWidth = room.toInt()),
+                    )
+                    if (!laid.hasVisualOverflow) break
+                    sp -= 0.25f
+                }
+                sp
+            }
+            Text(
+                text = label,
+                color = if (selected) p.selectedText else p.onCard,
+                fontSize = size.sp,
+                lineHeight = RafeeqType.lineHeight(size.sp),
+                fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.SemiBold,
+                // Both lines reserved, so a one-line label does not make its row shorter than the row above it.
+                minLines = 2,
+                maxLines = 2,
+                // Only a single word wider than two lines can still reach this, and then a mark beats losing its end.
+                overflow = TextOverflow.Ellipsis,
+                textAlign = TextAlign.Center,
+            )
+        }
     }
 }
