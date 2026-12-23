@@ -641,6 +641,12 @@ audit1_phase() { # audit1_phase <light|dark> <name-prefix> — the same six scre
   # satisfied by the screen we came from.
   expect_title "offices directory" 'دليل المكاتب · رفيق'
   a1_shot "${pre}110-offices-directory"
+  # 116 — the bottom of that same scroll (main, 23 Dec). Removing the shell's 72dp band moved the clearance into
+  # the scroller, so the proof is a frame at the end of the scroll: the last chip row must sit above the tab bar,
+  # not under it.
+  scroll_to_end 10
+  sleep 2; clear_overlays || true
+  a1_shot "${pre}116-offices-end"
   # 111 — the Cairo filter. The chip sits in a horizontally scrolling row of ~107 governorates, and the data spells
   # it «القاهره» in some rows, so it is tapped by substring. The shot is named for what actually happened.
   if tap "القاهر" >/dev/null 2>&1; then
