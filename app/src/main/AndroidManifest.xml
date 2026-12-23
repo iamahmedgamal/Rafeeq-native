@@ -20,9 +20,12 @@
   <uses-permission android:name="android.permission.RECORD_AUDIO"/>
   <uses-permission android:name="android.permission.CAMERA"/>
   <uses-feature android:name="android.hardware.camera" android:required="false"/>
-  <!-- Foreground trip tracking (trains module, TrainTrackingService): location type, Android 14+. -->
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
-  <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION"/>
+  <!-- No location foreground service in this build (main, 24 Dec, Ahmed's call): the trip-tracking button was
+       removed on 21 Dec and nothing has started TrainTrackingService since, so the Play build declares no location
+       type and Play has no location foreground-service declaration to review. TrainTrackingService.kt and the
+       ViewModel action stay in the tree, parked: the next update rebuilds the feature properly. ACCESS_FINE and
+       ACCESS_COARSE_LOCATION stay - the office and school locators use them at the tap, not a background service. -->
   <!-- Recorded adhan playback (RafeeqAdhanService): mediaPlayback type, Android 14+. Without it the service
        cannot start in the foreground on targetSdk 34. -->
   <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK"/>
@@ -34,8 +37,6 @@
     <receiver android:name=".notif.BootReceiver" android:exported="true">
       <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/><action android:name="android.intent.action.MY_PACKAGE_REPLACED"/><action android:name="android.intent.action.TIMEZONE_CHANGED"/><action android:name="android.intent.action.TIME_SET"/></intent-filter>
     </receiver>
-    <!-- Live trip tracking (trains module). Fully qualified: the module's package is eg.rafeeq.trains, not eg.rafeeq.app. -->
-    <service android:name="eg.rafeeq.trains.TrainTrackingService" android:foregroundServiceType="location" android:exported="false"/>
     <!-- Recorded adhan playback: foreground service, mediaPlayback type (Android 14+ requires the type here and
          the FOREGROUND_SERVICE_MEDIA_PLAYBACK permission above). The playing notification carries the stop action. -->
     <service android:name=".notif.RafeeqAdhanService" android:foregroundServiceType="mediaPlayback" android:exported="false"/>

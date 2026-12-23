@@ -476,8 +476,6 @@ fun DesignTrainCard(
     departed: Boolean = false,
     onStations: () -> Unit,
     onBook: () -> Unit,
-    /** «تتبّع رحلتي» — null on a day that is not today, or on a train that already left. */
-    onTrack: (() -> Unit)? = null,
 ) {
     val p = LocalRafeeq.current
     val shown = TrainsDesignLogic.shownClass(train, selectedClass)
@@ -602,18 +600,6 @@ fun DesignTrainCard(
                             )
                         }
                     }
-                }
-                if (onTrack != null) {
-                    // The one action that turns the card into a followed trip (main, 24 Dec). It sits on its own
-                    // line above the footer: the footer is two links on one row, and a third control there is what
-                    // clipped «عرض المحطات» at the card edge.
-                    eg.rafeeq.app.ui.kit.RfAction(
-                        eg.rafeeq.app.i18n.TransitServicesChrome.tr("تتبّع رحلتي"),
-                        onTrack,
-                        Modifier.fillMaxWidth().padding(top = 10.dp),
-                        family = eg.rafeeq.app.ui.kit.RfActionFamily.Secondary,
-                        small = true,
-                    )
                 }
                 Box(Modifier.fillMaxWidth().padding(top = 11.dp).height(1.dp).background(p.dividerLine))
                 // Footer: the stops at the start, the booking at the end.

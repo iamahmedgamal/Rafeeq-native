@@ -298,26 +298,6 @@ fun TrainsScreen(
     // button stayed hidden on arrival (main, 21 Dec 2026 — six shots with no R).
     androidx.compose.runtime.LaunchedEffect(Unit) { eg.rafeeq.app.ui.home.FabScroll.px.value = 0 }
 
-    // Trip tracking reaches the screen again (main, 24 Dec): the service, the ViewModel action and the reminder
-    // already existed with no control anywhere calling them, so the whole feature was unreachable. This is the
-    // wire, not a new feature: the card's control asks for fine location only when it is missing (the service must
-    // never start without it) and then hands the train to the action that already schedules the tracking and the
-    // 60-minute reminder. The label itself lives on the card, in TrainsDesign.kt.
-    var pendingTrack by remember { mutableStateOf<Train?>(null) }
-    val trackPermLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
-        androidx.activity.result.contract.ActivityResultContracts.RequestPermission(),
-    ) { granted -> if (granted) pendingTrack?.let { viewModel.followTrip(it, context) }; pendingTrack = null }
-    val startTracking: (Train) -> Unit = { train ->
-        val granted = context.checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) ==
-            android.content.pm.PackageManager.PERMISSION_GRANTED
-        if (granted) {
-            viewModel.followTrip(train, context)
-        } else {
-            pendingTrack = train
-            trackPermLauncher.launch(android.Manifest.permission.ACCESS_FINE_LOCATION)
-        }
-    }
-
     // Departure-time filter (minutes-of-day, Cairo); -1 = any time.
     var after by rememberSaveable { mutableStateOf(-1) }
     var dayPartKey by rememberSaveable { mutableStateOf("") }
@@ -657,11 +637,6 @@ fun TrainsScreen(
                             departed = hasDeparted(train),
                             onStations = { viewModel.loadStops(train); stationsKey = key },
                             onBook = { bookTrain(context, train) },
-                            // A trip that already left cannot be tracked, and a future day has no trip to follow:
-                            // the action only appears on today's board, on a train still ahead.
-                            onTrack = if (date == today && !hasDeparted(train)) {
-                                { startTracking(train) }
-                            } else null,
                         )
                     }
                     // The timetable-only explanation sits under the trains, not above the first one: the
