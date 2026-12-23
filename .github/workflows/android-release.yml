@@ -14,7 +14,7 @@ jobs:
     # fix/claude-pass is allowed (22 Dec) so tonight's work can be built and downloaded as a run artifact
     # without moving main. The workflow only uploads the APK as an artifact - nothing is published to
     # Rafeeq-eg and nothing goes to Play, which still needs Ahmed's «انشر».
-    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/staging/held-native-release-2026-12-07' || github.ref == 'refs/heads/feat/night-merge-1219' || github.ref == 'refs/heads/fix/claude-pass'
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/staging/held-native-release-2026-12-07' || github.ref == 'refs/heads/feat/night-merge-1219' || github.ref == 'refs/heads/fix/claude-pass' || github.ref == 'refs/heads/fix/gemini-audit-pass'
     runs-on: ubuntu-latest
     timeout-minutes: 60
 
@@ -140,6 +140,46 @@ jobs:
             exit 1
           fi
           echo "APK signing certificate matches published app."
+
+      - name: Assemble and sign the Play bundle
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          # The Play upload is an AAB. Gradle's injected signing covers APKs; a bundle is a JAR, so it is signed with
+          # jarsigner and the same keystore, and the result is verified before it is uploaded (main, 23 Dec).
+          gradle :app:bundlePlayRelease --stacktrace --no-daemon \
+            -Dorg.gradle.jvmargs="-Xmx2g -XX:MaxMetaspaceSize=512m" \
+            -Dkotlin.daemon.jvmargs=-Xmx2g \
+            -PrequireGoogleServices=true
+          aab=$(ls app/build/outputs/bundle/playRelease/*.aab | head -1)
+          jarsigner -keystore "$RUNNER_TEMP/release.keystore" -storepass "$KEYSTORE_PASSWORD" \
+            -keypass "$KEY_PASSWORD" -sigalg SHA256withRSA -digestalg SHA-256 "$aab" "$KEY_ALIAS"
+          jarsigner -verify "$aab"
+          keytool -printcert -jarfile "$aab" | sed -n '1,6p' | tee aab-cert.txt
+
+      - name: Name and collect the signed bundle
+        id: aab
+        run: |
+          set -euo pipefail
+          src=$(ls app/build/outputs/bundle/playRelease/*.aab | head -1)
+          version=$(grep -o 'versionName = "[^"]*"' app/build.gradle.kts | head -1 | cut -d'"' -f2)
+          out="rafeeq-${version}-play-signed.aab"
+          cp "$src" "$out"
+          sha256sum "$out" | tee "$out.sha256"
+          echo "path=$out" >> "$GITHUB_OUTPUT"
+
+      - name: Upload the signed bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: rafeeq-play-aab-signed
+          path: |
+            ${{ steps.aab.outputs.path }}
+            ${{ steps.aab.outputs.path }}.sha256
+            aab-cert.txt
+          if-no-files-found: error
 
       - name: Name and collect the APK
         id: apk
