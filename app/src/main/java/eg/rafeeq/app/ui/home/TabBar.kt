@@ -121,12 +121,6 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
                 // two is the real number to work from.
                 .onGloballyPositioned { coords ->
                     eg.rafeeq.app.ui.EdgeClearance.TabBarMetrics.heightPx = coords.size.height
-                    // The two numbers main asked for, so the fix is pinned by numbers and not by a glance: the bar's
-                    // measured height, and the space the Scaffold hands it (the constraint this layout was given).
-                    android.util.Log.d(
-                        "RafeeqTabBar",
-                        "measured=${coords.size.height}px allocated=${coords.parentLayoutCoordinates?.size?.height}px",
-                    )
                 }
         ) {
             HorizontalDivider(color = pal.dividerLine)
@@ -239,7 +233,13 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
                         BoxWithConstraints(Modifier.fillMaxWidth().wrapContentHeight(unbounded = true), contentAlignment = Alignment.Center) {
                             val measurer = androidx.compose.ui.text.rememberTextMeasurer()
                             val avail = constraints.maxWidth.toFloat()
-                            val target = 12f * fontScale.coerceIn(1f, 2f)
+                            // Capped at 1.3, not 2.0 (main, 22 Dec, from 102-tabbar-20): at 2.0 the five cells
+                            // cannot hold 24sp labels - the 2.0x shot shows them overlapping each other and running
+                            // off the bar's bottom edge, while the bar's own numbers said it fitted. The bar is
+                            // chrome, so its labels stop at the scale the cells were designed for and the short
+                            // forms take over from 1.3 up; the content of every screen still follows the person's
+                            // own scale in full.
+                            val target = 12f * fontScale.coerceIn(1f, 1.3f)
                             val fit = remember(labelText, avail, target, labelWeight, shortLabel) {
                                 if (shortLabel) return@remember target to true
                                 var size = target
@@ -270,21 +270,6 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
                                 // Visible, not Clip: the label must never be cut to prove it fits. If it ever needs
                                 // more room than the cell, that is a layout bug to see in a screenshot, not to hide.
                                 overflow = androidx.compose.ui.text.style.TextOverflow.Visible,
-                                // Read-only diagnosis (main, 22 Dec): the box ends exactly at the first row of the
-                                // system bar, which is where it should end - so if the ink is cut, the ink is leaving
-                                // the box. These are the ink's own numbers against the box's, at whatever scale the
-                                // shot was taken, so the cause is read and not guessed. No style changes here.
-                                onTextLayout = { r ->
-                                    if (r.lineCount > 0) android.util.Log.d(
-                                        "RafeeqTabBarLabel",
-                                        // No getLineBaseline here: this Compose version's TextLayoutResult does not
-                                        // carry it, and the build said so (screens 51219785826). Top and bottom are
-                                        // the two numbers that answer the question anyway.
-                                        "text=$labelText box=${r.size.height} lineTop=${r.getLineTop(0)} " +
-                                            "lineBottom=${r.getLineBottom(0)} " +
-                                            "fontSize=${fit.first} scale=$fontScale",
-                                    )
-                                },
                             )
                         }
                         Spacer(Modifier.height(4.dp))
