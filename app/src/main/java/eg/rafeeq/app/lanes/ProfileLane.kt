@@ -273,6 +273,9 @@ object ProfileLane : LaneEntry {
                     signedIn = {
                         eg.rafeeq.app.pro.billing.ProBuyGate.signedIn(services.auth.user?.uid, services.auth.user?.email)
                     },
+                    // The same value the Pro wall sends, so both purchase paths bind the purchase to the buyer
+                    // (main, 23 Dec: the server compares it with the raw uid).
+                    accountId = { services.auth.user?.uid },
                 )
             } else {
                 eg.rafeeq.app.pro.ui.ManualProScreen(proReq, onBack = { nav.back() })

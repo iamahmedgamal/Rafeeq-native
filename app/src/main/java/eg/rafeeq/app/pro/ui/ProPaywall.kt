@@ -197,6 +197,13 @@ fun ProPaywallScreen(
     onBack: () -> Unit,
     /** Whether a Play purchase can be bound to an account right now; checked before the sheet, never after. */
     signedIn: () -> Boolean = { true },
+    /**
+     * The account Play should bind this purchase to, sent as `obfuscatedExternalAccountId` (main, 23 Dec). The server's
+     * `mayClaimPlayToken` compares it with the raw uid (`!accountId || String(accountId) === String(uid)`), so the
+     * value is the uid itself, never a hash. This screen used to launch with no id at all, so a purchase made here
+     * could not be tied to the buyer and the server's check passed on absence alone.
+     */
+    accountId: () -> String? = { null },
 ) {
     val p = LocalRafeeq.current
     val context = LocalContext.current
@@ -290,7 +297,7 @@ fun ProPaywallScreen(
                                 } else {
                                     scope.launch {
                                         controller.buy(product.productId, signedIn) { id ->
-                                            gateway.launchPurchase(activity, id)
+                                            gateway.launchPurchase(activity, id, accountId())
                                         }
                                     }
                                 }
