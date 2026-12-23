@@ -13,6 +13,31 @@ import eg.rafeeq.app.core.ArabicDigits.latinDigits
  * so both read null until the data is refreshed.
  */
 data class ServiceFee(val label: String, val price: String?, val state: String, val sourceDate: String? = null, val sourceUrl: String = "", val verdictText: String = "")
+/**
+ * One paper a person actually submits (main/Ahmed, 23 Dec: «الورقة ≠ الشرط»). The catalogue used to carry a flat
+ * `docs` list that mixed papers with case conditions, so «بطاقة 15 سنة وأكثر» showed twelve entries most of which
+ * nobody can prepare. A paper now carries its own detail — where it comes from, how it is submitted, which cases
+ * need it — so tapping it opens something real instead of nothing.
+ */
+data class ServicePaper(
+    val name: String,
+    /** form · copy · issued · photo — how the paper is obtained, for the detail screen. */
+    val kind: String = "",
+    /** The condition that decides whether this paper applies, when the data names one. */
+    val whenText: String? = null,
+    val what: String = "",
+    val from: String = "",
+    val how: String = "",
+    val fee: String? = null,
+    /** Case ids that need this paper; empty means it applies to the service as a whole. */
+    val cases: List<String> = emptyList(),
+    val source: String = "",
+    val readAt: String = "",
+)
+
+/** A condition that applies to a case — never a paper, and never drawn as a checklist row. */
+data class ServiceCondition(val kind: String = "", val text: String = "")
+
 data class GovernmentService(
     val id: String,
     val name: String,
@@ -34,7 +59,11 @@ data class GovernmentService(
     val noDocs: String = "",
     val noDocsLine: String = "",
     /** Web `sourceNote`: shown on the «كل المصادر» row when the map page needs qualifying. */
-    val sourceNote: String = ""
+    val sourceNote: String = "",
+    /** The real papers, with their details; `documents` stays the names the existing checklist reads. */
+    val papers: List<ServicePaper> = emptyList(),
+    /** The case conditions that used to be mixed into `documents`. */
+    val conditions: List<ServiceCondition> = emptyList(),
 )
 
 /**
@@ -80,7 +109,15 @@ object ServiceCatalog {
                         // Structural guard: a whole service object nested in fees (water inside
                         // electricity in the web data) is not a fee row; skip it, never render it.
                         if (fee.has("steps") || fee.has("docs") || fee.optString("label").isBlank()) continue
-                        val state = fee.optString("state", "missing")
+                        // The data's state names are not the screen's: the reviewed catalogue writes
+                        // «notPublished» (camelCase) and «undated», while FeeLine draws «not_published» and
+                        // «undated». Without this mapping a row with no price drew its label and nothing else -
+                        // the «الرسوم مش منشورة» line simply vanished for 54 rows across the catalogue
+                        // (measured on the final papers patch, 23 Dec).
+                        val state = when (val raw = fee.optString("state", "missing")) {
+                            "notPublished", "not_published" -> "not_published"
+                            else -> raw
+                        }
                         // "unconfirmed" values in the source are deliberately never rendered as prices.
                         val price = fee.optString("price").takeIf {
                             it.isNotBlank() && it != "غير مؤكد" && state != "unconfirmed"
@@ -107,11 +144,46 @@ object ServiceCatalog {
                     feesReadAt = item.optString("feesReadAt").takeIf { it.isNotBlank() },
                     phone = latinDigits(item.optString("phone").ifBlank { item.optString("hotline") }),
                     link = item.optString("link"),
-                    noDocs = item.optString("noDocs"), noDocsLine = latinDigits(item.optString("noDocsLine"))
+                    noDocs = item.optString("noDocs"), noDocsLine = latinDigits(item.optString("noDocsLine")),
+                    papers = papers(item.optJSONArray("papers")),
+                    conditions = conditions(item.optJSONArray("conditions")),
                 ))
             }
         }
     }.getOrDefault(emptyList())
+
+    /** The papers with their details, in the order the data lists them. A paper with no name is dropped. */
+    private fun papers(array: JSONArray?): List<ServicePaper> = buildList {
+        if (array == null) return@buildList
+        for (i in 0 until array.length()) {
+            val o = array.optJSONObject(i) ?: continue
+            val name = latinDigits(o.optString("name")).takeIf { it.isNotBlank() } ?: continue
+            add(
+                ServicePaper(
+                    name = name,
+                    kind = o.optString("kind"),
+                    whenText = o.optString("when").takeIf { it.isNotBlank() }?.let(::latinDigits),
+                    what = latinDigits(o.optString("what")),
+                    from = latinDigits(o.optString("from")),
+                    how = latinDigits(o.optString("how")),
+                    fee = o.optString("fee").takeIf { it.isNotBlank() }?.let(::latinDigits),
+                    cases = strings(o.optJSONArray("cases")),
+                    source = o.optString("source"),
+                    readAt = o.optString("readAt"),
+                )
+            )
+        }
+    }
+
+    /** The case conditions. A condition with no text is dropped rather than drawn as an empty row. */
+    private fun conditions(array: JSONArray?): List<ServiceCondition> = buildList {
+        if (array == null) return@buildList
+        for (i in 0 until array.length()) {
+            val o = array.optJSONObject(i) ?: continue
+            val text = latinDigits(o.optString("text")).takeIf { it.isNotBlank() } ?: continue
+            add(ServiceCondition(kind = o.optString("kind"), text = text))
+        }
+    }
 
     private fun strings(array: JSONArray?): List<String> = buildList {
         if (array == null) return@buildList

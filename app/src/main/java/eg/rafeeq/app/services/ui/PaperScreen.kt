@@ -1,6 +1,7 @@
 package eg.rafeeq.app.services.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -112,6 +113,39 @@ fun PaperGuideScreen(service: GovernmentService, caseId: String?, index: Int, ca
                 TransitServicesChrome.tr("مطلوبة في: ") + service.name + if (caseName != null) " — $caseName" else "",
                 fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.mutedText,
             )
+        }
+
+        // The paper's own record, straight from the reviewed catalogue (main, 23 Dec): every paper now carries what
+        // it is, where it comes from, how it is submitted, what it costs and where that was read. This card is why a
+        // tap on a paper never lands on an empty page - it does not depend on the rule table below finding an issuing
+        // service, which only ever covered the papers the fold happened to list.
+        val own = service.papers.firstOrNull { it.name == paper }
+        if (own != null && listOf(own.what, own.from, own.how, own.fee).any { !it.isNullOrBlank() }) {
+            RfCard {
+                SectionTitle(TransitServicesChrome.tr("تفاصيل الورقة"))
+                val line: (String, String?) -> Unit = { label, value ->
+                    if (!value.isNullOrBlank()) {
+                        Text(
+                            label + ": " + value,
+                            fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                        )
+                        Spacer(Modifier.height(4.dp))
+                    }
+                }
+                line(TransitServicesChrome.tr("إيه هي"), own.what)
+                line(TransitServicesChrome.tr("بتتجاب منين"), own.from)
+                line(TransitServicesChrome.tr("بتتقدم إزاي"), own.how)
+                line(TransitServicesChrome.tr("رسومها"), own.fee)
+                line(TransitServicesChrome.tr("بتنطبق إمتى"), own.whenText)
+                if (own.source.isNotBlank()) {
+                    Text(
+                        TransitServicesChrome.tr("المصدر"),
+                        fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                        fontWeight = FontWeight.Bold, color = p.brandText,
+                        modifier = Modifier.clickable { openPage(own.source) },
+                    )
+                }
+            }
         }
 
         if (notADocument && kindLine != null) {
