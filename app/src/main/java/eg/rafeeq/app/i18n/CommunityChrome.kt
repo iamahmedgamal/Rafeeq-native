@@ -372,6 +372,9 @@ object CommunityChrome {
         "تعذّر اختيار أفضل إجابة، حاول مرة أخرى." to "Could not choose the best answer. Try again.",
         "المجتمع غير متاح بدون اتصال بالخادم." to "The community is not available without a server connection.",
         "المشاركات والتعليقات للأعضاء المسجّلين بس. سجّل دخولك بحساب جوجل، وبعدها اختار غرفة واسأل أو شارك تجربتك." to "Posts and comments are for signed-in members only. Sign in with your Google account, then pick a room and ask or share your experience.",
+        // The comments' "load more" control (CommunityFeedScreen.kt:680, main 23 Dec): the only key the coverage
+        // gate still reported missing after the community batch.
+        "تحميل المزيد من التعليقات" to "Load more comments",
     )
 
     /** Arabic source in, display text out: English only when the chosen language is English. */

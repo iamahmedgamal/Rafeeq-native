@@ -228,6 +228,12 @@ object WorshipChrome {
         "بتوصي بيها {source}" to "Recommended by {source}",
         " بتوصي بيها " to "Recommended by ",
         "في البلاد اللي الشمس فيها مش بتوصل لزاوية الفجر والعشاء (زي شمال أوروبا في الصيف)، الليل بيتقسم بقاعدة منشورة. القاعدة بتتطبق على الأيام اللي المزوّد مش قادر يحسبها بس." to "In countries where the sun never reaches the Fajr and Isha angles (such as northern Europe in summer), the night is divided by a published rule. The rule applies only on days the provider cannot calculate.",
+        // The high-latitude rule sheet reads its label/note/source through this dictionary (HighLatitudeRule's
+        // accessors), so every rule's three strings must be here. MIDDLE's note was the one missing: an English
+        // user read the Arabic sentence. «صلاتك» moves here from HomeProfileChrome so the worship screen reads one
+        // dictionary (main, 23 Dec); the English text is unchanged.
+        "صلاتك" to "Your prayer",
+        "الفجر عند منتصف الليل اللي انتهى بشروق النهارده، والعشاء عند منتصف الليل اللي بيبدأ بعد مغرب النهارده." to "Fajr falls at the midnight that ended with today's sunrise, and Isha at the midnight that begins after today's sunset.",
         "الأُسبع" to "One-seventh of the night",
         "الليل يتقسم سبع أجزاء: الفجر قبل الشروق بجزء، والعشاء بعد المغرب بجزء." to "The night is divided into seven parts: Fajr is one part before sunrise, and Isha is one part after Maghrib.",
         "رابطة العالم الإسلامي (طريقة MWL)" to "Muslim World League (MWL method)",

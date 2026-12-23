@@ -18,7 +18,9 @@ plugins { id("com.android.application"); id("org.jetbrains.kotlin.android"); id(
 // update. This line stays a plain literal on purpose: the release workflow's guard reads it with a sed on
 // `versionCode = <digits>` and resolves the `versionCode = playVersionCode` reference from it, so a multi-line
 // expression here reads as an empty versionCode and the release refuses (run 51355390447).
-val playVersionCode = 479
+// 480 (23 Dec, main): 479 is the build Ahmed has on his phone, so the next release has to be 480 - a build number
+// that repeats is a build nobody is offered as an update, and two APKs with one number is worse than a slow counter.
+val playVersionCode = 480
 
 // A rebuild can take a higher number without editing the file: -PrafeeqVersionCode=479 or RAFEEQ_VERSION_CODE=479.
 // The literal above stays the floor and stays greppable for the workflow's guard.
