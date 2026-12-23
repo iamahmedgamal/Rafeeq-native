@@ -261,9 +261,9 @@ private fun httpsOk(u: String) = u.startsWith("https://")
                 val fareDisplay = FareDisplayLogic.publicFare(b)
                         androidx.compose.foundation.layout.FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
                     if (fareDisplay.state == FareDisplayLogic.State.VERIFIED) GoldPill(fareDisplay.label)
-                    Row(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
-                        if (b.s("from").isNotEmpty()) SmallButton(TransitServicesChrome.tr("خرائط البداية"), { uri.openUri(PublicTransitLogic.mapsSearchUrl(b.s("from"))) })
-                        if (b.s("to").isNotEmpty()) SmallButton(TransitServicesChrome.tr("خرائط النهاية"), { uri.openUri(PublicTransitLogic.mapsSearchUrl(b.s("to"))) })
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
+                        if (b.s("from").isNotEmpty()) SmallButton(TransitServicesChrome.tr("خرائط البداية"), { uri.openUri(PublicTransitLogic.mapsSearchUrl(b.s("from"))) }, Modifier.weight(1f))
+                        if (b.s("to").isNotEmpty()) SmallButton(TransitServicesChrome.tr("خرائط النهاية"), { uri.openUri(PublicTransitLogic.mapsSearchUrl(b.s("to"))) }, Modifier.weight(1f))
                     }
                 }
                 // Ahmed 2026-12-14: fare source/date/note live in «حسابي» > «مصادر المعلومات», not on the card.

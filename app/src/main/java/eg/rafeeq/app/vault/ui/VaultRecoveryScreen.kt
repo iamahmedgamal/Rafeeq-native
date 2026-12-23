@@ -244,7 +244,7 @@ fun VaultRecoveryScreen(
             }
             if (error.isNotEmpty()) {
                 Spacer(Modifier.height(8.dp))
-                Text(error, fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = onAccent())
+                Text(error, fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = eg.rafeeq.app.ui.theme.LocalRafeeq.current.failure)
             }
         }
     }

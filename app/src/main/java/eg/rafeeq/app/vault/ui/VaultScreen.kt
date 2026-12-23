@@ -250,10 +250,10 @@ fun VaultScreen(
                         placeholder = { Text(VaultChrome.tr("تأكيد الرقم"), fontSize = RafeeqType.body) },
                         visualTransformation = PasswordVisualTransformation(),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword), colors = eg.rafeeq.app.ui.kit.rfFieldColors())
-                    if (mismatch) Text(VaultChrome.tr("الرقمين مش زي بعض"), color = onAccent())
+                    if (mismatch) Text(VaultChrome.tr("الرقمين مش زي بعض"), color = LocalRafeeq.current.failure)
                     if (error.isNotEmpty()) {
                         Spacer(Modifier.height(8.dp))
-                        Text(error, fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = onAccent())
+                        Text(error, fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = LocalRafeeq.current.failure)
                     }
                     Spacer(Modifier.height(8.dp))
                     RfButton(VaultChrome.tr("فعّل القفل"), enabled = pin.length >= 6 && pin == confirmation, modifier = Modifier.fillMaxWidth(), onClick = {
@@ -289,7 +289,7 @@ fun VaultScreen(
                         visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword), colors = eg.rafeeq.app.ui.kit.rfFieldColors())
                     if (error.isNotEmpty()) {
                         Spacer(Modifier.height(8.dp))
-                        Text(error, fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = onAccent())
+                        Text(error, fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = LocalRafeeq.current.failure)
                     }
                     Spacer(Modifier.height(8.dp))
                     RfButton(VaultChrome.tr("فتح"), onClick = {
@@ -471,7 +471,7 @@ fun VaultScreen(
                     )
                     if (error.isNotEmpty()) {
                         Spacer(Modifier.height(8.dp))
-                        Text(error, fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = onAccent())
+                        Text(error, fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = LocalRafeeq.current.failure)
                     }
                     Spacer(Modifier.height(8.dp))
                     RfButton(VaultChrome.tr("حفظ في الخزنة"), onClick = {

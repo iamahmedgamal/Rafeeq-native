@@ -23,7 +23,7 @@ data class RafeeqPalette(val brand: Color, val brandLight: Color, val nile: Colo
      * [failureDeep] under the name the migration table uses, and a second name for one value is how a palette rots.
      */
     val warningSurface: Color = Color(0xFFFEF3C7), val warningInk: Color = Color(0xFF78350F),
-    val warningFill: Color = Color(0xFFD97706), val offlineInk: Color = Color(0xFF064E3B),
+    val warningFill: Color = Color(0xFFB45309), val offlineInk: Color = Color(0xFF064E3B),
     val brandDeep: Color = Color(0xFF0F766E), val hairlineSoft: Color = Color(0xFFDFE9E6),
     val surfaceMuted: Color = Color(0xFFEFF4F2), val inkMuted: Color = Color(0xFF2E434A),
     /**
@@ -58,7 +58,7 @@ data class RafeeqPalette(val brand: Color, val brandLight: Color, val nile: Colo
         dangerFill = Color(0xFFDC2626),   // red-600: the fill under white, the same in every theme
         warningSurface = Color(0xFF2A1F0B),
         warningInk = Color(0xFFFDE68A),
-        warningFill = Color(0xFFF59E0B),
+        warningFill = Color(0xFFB45309),
         offlineInk = Color(0xFFA7F3D0),
         brandDeep = Color(0xFF168B78),
         hairlineSoft = Color(0xFFDFE9E6),   // the same in both: it is a hairline on a card, not on the page

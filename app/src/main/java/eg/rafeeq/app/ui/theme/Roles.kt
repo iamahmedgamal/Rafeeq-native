@@ -36,7 +36,7 @@ val RafeeqPalette.selectedBorder: Color get() = if (isLightPalette) nile else br
 val RafeeqPalette.selectedOnFill: Color get() = mint
 
 /** The delete or remove confirm's fill. Nothing else. */
-val RafeeqPalette.destructive: Color get() = danger
+val RafeeqPalette.destructive: Color get() = dangerFill
 
 /** Anything that failed: message text, icon, outline, and a retry that follows a failure. */
 // dangerSoft (#DC2626) as caption text on the light paper measures
