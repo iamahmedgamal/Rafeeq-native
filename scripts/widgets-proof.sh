@@ -3577,8 +3577,21 @@ navtab paper
 sleep 3; clear_overlays || true
 tapscroll "قائمة الأوراق" >/dev/null 2>&1 || true
 sleep 4; clear_overlays || true
-tapscroll "بطاقة الرقم القومي" >/dev/null 2>&1 || tapfirst 'بطاقة الرقم القومي' 200 >/dev/null 2>&1 || true
+# Run 51403700922 opened «الرقم التأميني وبرنت التأمينات»: tapscroll matched that card's body text, which mentions
+# the national ID card, and the phase then probed the wrong screen. The card title is matched EXACTLY here, with a
+# short scroll between attempts, and the page that opens is checked by its own header before anything is captured.
+opened=""
+for _ in 1 2 3 4 5 6; do
+  dump
+  if tapx "بطاقة الرقم القومي" >/dev/null 2>&1; then opened=yes; break; fi
+  adb shell input swipe 585 1700 585 900 300 >/dev/null 2>&1 || true
+  sleep 2
+done
 sleep 3; dump
+if [ -z "$opened" ] || ! grep -q "بطاقة الرقم القومي" /tmp/ui.xml; then
+  echo "::error::idcard: the national-ID card did not open (opened='$opened') — no shot written"
+  return 0
+fi
 clear_overlays || true
 tapfirst 'أقل من 15' 200 >/dev/null 2>&1 || true
 sleep 3; dump
