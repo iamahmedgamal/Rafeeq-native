@@ -253,6 +253,11 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
                             // dp at every scale: 12 at 1.0x, 15.6 at 1.3x and 15.6 at 2.0x, and the cells hold it.
                             val target = 12f * fontScale.coerceIn(1f, 1.3f) / fontScale
                             val fit = remember(labelText, avail, target, labelWeight, shortLabel) {
+                                // Short labels never shrink (muse, 22 Dec: no auto-shrink). The measurement from
+                                // screens 51236303582 says they never needed to: at 320dp the room is 180px and every
+                                // short label measured 12.0 at the 1.3 cap, i.e. the loop below never ran a step. So
+                                // the label takes the cap and stays on one line.
+                                if (shortLabel) return@remember target to true
                                 var size = target
                                 var width = Float.MAX_VALUE
                                 while (size > 10f) {
@@ -271,13 +276,6 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
                                 // truncated label a failure. The 10sp floor still holds.
                                 size to (shortLabel || width <= avail)
                             }
-                            // Temporary, for this acceptance step only: the measured size the fit loop lands on, so
-                            // the number muse asked for is read and not guessed. Removed in the commit that closes
-                            // the item (main's condition: no diagnostic logging ships).
-                            if (shortLabel) android.util.Log.d(
-                                "RafeeqTabBarFit",
-                                "text=$labelText avail=${avail}dp-px fit=${fit.first} target=$target scale=$fontScale",
-                            )
                             Text(
                                 labelText,
                                 color = tint,
