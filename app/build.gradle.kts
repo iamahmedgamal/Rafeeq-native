@@ -13,7 +13,7 @@ plugins { id("com.android.application"); id("org.jetbrains.kotlin.android"); id(
 // 476 made the site build at 475 un-installable for exactly the people who came from the store. The published pair
 // 465/464 is that defect happening, not an old artifact. Both flavours carry playVersionCode now, and it moves once
 // per release; a Play upload still needs the next number, which is what bumping this line gives it.
-val playVersionCode = 478
+val playVersionCode = 477
 
 val googleServicesFile = file("google-services.json")
 val webClientId: String = if (googleServicesFile.exists()) {
@@ -115,9 +115,8 @@ android {
       // 475 (22 Dec): the plan-4 batch — monochrome icon, 82% sheets, splash, prayer alert text, one row for
       // notifications and permissions, line-height tokens, six touch targets, and the digits test. Site 475, Play
       // flavour one ahead (476).
-      // 477 (23 Dec): 476 is the build on the phone, so the site APK takes the next number and the Play flavour
-      // stays one ahead (playVersionCode 478). A repeated number is an APK nobody is offered as an update.
-      versionCode = 477
+      // 477 (23 Dec): 476 is the build on the phone, so this build takes 477 - both flavours read the one counter.
+      versionCode = playVersionCode
       buildConfigField("boolean", "PLAY_BUILD", "false")
     }
     create("play") {
