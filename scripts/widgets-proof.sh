@@ -57,8 +57,18 @@ restart_home() {
   done
   # Which activity is actually resumed after the relaunch — the log has to say whether the app came back or
   # the launcher did (19 Dec: five phases found the app drawer instead of the app).
-  local resumed
+  local resumed attempt
   resumed=$(adb shell dumpsys activity activities 2>/dev/null | grep -iE 'mResumedActivity|topResumedActivity' | head -1 | tr -d '\r')
+  # محاولتين كمان قبل الفشل (run 51269585455): أول إطلاق بعد إقلاع الإمولاتور الجديد فضل على اللانشر،
+  # ومفيش أي FATAL في اللوج — يعني الإطلاق اتأخر مش إن التطبيق وقع. لو التطبيق بيقع فعلًا، الثلاث محاولات
+  # هتفشل كلها وبرضه الفشل هيبان بصوت عالي.
+  for attempt in 1 2; do
+    case "$resumed" in *"$PKG"*) break ;; esac
+    log "restart_home: محاولة إطلاق إضافية $attempt — الشاشة: $resumed"
+    adb shell am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n "$PKG/.MainActivity" >/dev/null 2>&1 || true
+    for i in 1 2 3 4 5; do sleep 2; adb shell dumpsys activity activities 2>/dev/null | grep -q "topResumedActivity.*$PKG" && break; done
+    resumed=$(adb shell dumpsys activity activities 2>/dev/null | grep -iE 'mResumedActivity|topResumedActivity' | head -1 | tr -d '\r')
+  done
   log "resumed after restart: $resumed"
   # التطبيق مش في المقدمة يعني كل لقطة بعد كده بتصوّر اللانشر (main، 20 Dec — رن 50593338120 صوّر
   # اللانشر وسمّاه فشل بروب). الفشل هنا بصوت عالي، والمرحلة ما بتكملش.
