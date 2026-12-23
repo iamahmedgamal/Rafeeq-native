@@ -3472,6 +3472,11 @@ bottom_phase() {
   adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
   raw_shot 98-tutorial-open
   # ٥) زرار عربي بسطرين: تكبير الخط ١٫٣ (نفس الحد اللي البار بيتقاس عنده) على شاشة فيها أزرار أساسية.
+  # ٥-أ) «خلّص ورقك» من أولها عند ١٫٠× (main, 22 Dec): اللقطة 99 بتصوّر آخر الشاشة عند ١٫٣ بس، والعيوب
+  # اللي اتقالت عليها (جواز السفر المقصوص، اتجاه «١٠ سنة»، وصف بيكرر العنوان) في الكروت اللي فوق.
+  restart_home; sleep 5
+  navtab paper || true; sleep 3; clear_overlays || true; sleep 2
+  raw_shot 99a-services-top
   adb shell settings put system font_scale 1.3 >/dev/null 2>&1
   restart_home; sleep 5
   navtab paper || true; sleep 3; clear_overlays || true; sleep 2; scroll_to_end 10
@@ -3481,6 +3486,10 @@ bottom_phase() {
   raw_shot 95b-home-end-13
   navtab paper || true; sleep 3; clear_overlays || true; sleep 2; scroll_to_end 14; sleep 2
   raw_shot 96b-papers-end-13
+  # أعلى المواصلات عند ١٫٣× (main, 22 Dec): «محطة الركوب» بتلف سطرين و«احسب تكلفة مش…» بتتقص، والاتنين
+  # فوق الشاشة — لقطة النهاية مش بتشوفهم.
+  navtab transit || true; sleep 3; clear_overlays || true; sleep 2
+  raw_shot 97c-transit-top-13
   navtab transit || true; sleep 3; clear_overlays || true; sleep 2; scroll_to_end 14; sleep 2
   raw_shot 97b-transit-end-13
   # ٧) «تلقائي» في المواصلات عند ١٫٣×: النص اللي main شافه بيتقص، واللقطة هي اللي تقرر.
