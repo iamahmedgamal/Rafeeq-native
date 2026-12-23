@@ -3575,8 +3575,10 @@ set_lang dark ar
 restart_home
 navtab paper
 sleep 3; clear_overlays || true
-tapscroll "قائمة الأوراق" >/dev/null 2>&1 || true
-sleep 4; clear_overlays || true
+# NOT «قائمة الأوراق» first: that opens the papers list, where the entries are papers, not services - which is why
+# three runs found no «بطاقة الرقم القومي». The papers tab shows the services directory at its top level, and
+# svcpage_phase reaches a service page from exactly here.
+sleep 2; clear_overlays || true
 # Two runs missed this card: 51403700922 tapped a card whose body mentions the ID card, and 51410480856's exact-node
 # tap found nothing because the title is a child of the card, not the clickable node. This walks the list, taps the
 # title node itself, and accepts the page only when its own case chips are on screen - otherwise it goes back and
