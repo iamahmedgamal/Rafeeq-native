@@ -538,6 +538,11 @@ fun TrainsScreen(
     // says that instead of pointing at a time that has gone (Muse, 21 Dec 2026).
     val upcoming = (shown + timetableShown).filter { !hasDeparted(it) }
     val nextDeparture = upcoming.minByOrNull { departMinutesOfDay(it.departIso) ?: Int.MAX_VALUE }
+    // The cards read the same rule as the header (main, 23 Dec): a train that has already left is not on the screen
+    // at all. The header said «أقرب قيام 2:00 م» over a first card at 8:35 ص - one list filtered, one not, so the
+    // person read a time above and its opposite below.
+    val shownUpcoming = shown.filter { !hasDeparted(it) }
+    val timetableUpcoming = timetableShown.filter { !hasDeparted(it) }
 
     Column(Modifier.fillMaxSize()) {
         TrainsTopBar(TransitServicesChrome.tr("القطارات"), onBack)
@@ -606,7 +611,16 @@ fun TrainsScreen(
                             )
                         }
                     }
-                    items(shown, key = { "c-${it.number}|${it.departIso}" }) { train ->
+                    // Every train on the day has left: say so in the body too, not only in the header line.
+                    if (shownUpcoming.isEmpty() && timetableUpcoming.isEmpty() && (shown.isNotEmpty() || timetableShown.isNotEmpty())) {
+                        item {
+                            EmptyState(
+                                title = TransitServicesChrome.tr("مفيش قيام باقي في اليوم ده"),
+                                hint = TransitServicesChrome.tr("القطارات اللي فاتت مش معروضة — اختار يوم تاني أو بكرة."),
+                            )
+                        }
+                    }
+                    items(shownUpcoming, key = { "c-${it.number}|${it.departIso}" }) { train ->
                         val key = "${train.number}|${train.departIso}"
                         // «61 محطة» is part of the card, so the stops are fetched as the card comes into view
                         // instead of waiting for a tap on «عرض المحطات» (main, 21 Dec 2026).
@@ -620,7 +634,7 @@ fun TrainsScreen(
                             onBook = { bookTrain(context, train) },
                         )
                     }
-                    items(timetableShown, key = { "t-${it.number}|${it.departIso}" }) { train ->
+                    items(timetableUpcoming, key = { "t-${it.number}|${it.departIso}" }) { train ->
                         val key = "${train.number}|${train.departIso}"
                         androidx.compose.runtime.LaunchedEffect(key) { viewModel.loadStops(train) }
                         DesignTrainCard(
@@ -635,7 +649,7 @@ fun TrainsScreen(
                     // The timetable-only explanation sits under the trains, not above the first one: the
                     // cards themselves already carry no price or seats, and the note is still on the
                     // screen the moment a person wonders why (lane B, 22 Dec).
-                    if (timetableShown.isNotEmpty()) {
+                    if (timetableUpcoming.isNotEmpty()) {
                         item {
                             TrainListNote(
                                 TransitServicesChrome.tr(
