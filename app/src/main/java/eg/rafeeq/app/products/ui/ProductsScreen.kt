@@ -205,7 +205,9 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
     // on it the list ended in a ~198dp void.
     val openFacts = scanFacts
     ScreenScaffold(
-        ProductsSearchAssistantChrome.tr("دليل المنتجات والبدائل"),
+        // One name for one family (Ahmed, 17 Dec): the lane, the card and the banner all say «دليل المنتجات»;
+        // this title carried a retired «… والبدائل» label that the live config already bans.
+        ProductsSearchAssistantChrome.tr("دليل المنتجات"),
         nav,
         scroll = false,
         bottomClearance = false,
