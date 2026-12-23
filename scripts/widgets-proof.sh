@@ -594,7 +594,7 @@ PYTAP
 ); [ -n "${xy:-}" ] || return 1; set -- $xy; adb shell input tap "$1" "$2"; }
 scroll_top() { local i; for i in 1 2 3 4 5 6 7 8; do adb shell input swipe 585 900 585 1900 300 >/dev/null 2>&1; sleep 1; done; }
 # «وصلنا لآخر السكرول» شرط مقاس: بنسحب لحد ما الشجرة تبطّل تتغير، مش عدد سحبات ثابت.
-scroll_to_end() { local n=${1:-12} i=0 prev="" cur=""
+scroll_to_end() { local n=${1:-12} i=0 prev="" cur="" stall=0
   while [ $i -lt $n ]; do
     dump
     cur=$(python3 - /tmp/ui.xml <<'PYEND'
@@ -608,7 +608,16 @@ for n in root.iter('node'):
 print(len(ys), sum(ys))
 PYEND
 )
-    if [ "$cur" = "$prev" ]; then log "scroll_to_end: المحتوى وقف بعد $i سحبة"; return 0; fi
+    # سحبة واحدة من غير حركة مش معناها إن المحتوى خلص (run 51260878381: لقطة 118 اتصورت والمحتوى واقف
+    # عند أول الشاشة، والسجل قال «وقف بعد 1 سحبة» — التطبيق كان لسه بيحمّل المحتوى فالسحبة ضاعت). بنستنى
+    # ونعيد ٣ مرات قبل ما نصدّق إنه وقف.
+    if [ "$cur" = "$prev" ]; then
+      stall=$((stall + 1))
+      if [ $stall -ge 3 ]; then log "scroll_to_end: المحتوى وقف بعد $i سحبة (٣ محاولات من غير حركة)"; return 0; fi
+      sleep 3
+    else
+      stall=0
+    fi
     prev=$cur
     adb shell input swipe 585 1900 585 900 300 >/dev/null 2>&1; sleep 2
     i=$((i + 1))
@@ -3600,8 +3609,10 @@ tabbar_phase() {
   # حدّ الـviewport بيقطع آخر حاجة في السكرول، مش لأن الكارت قصير. اللقطة دي بتنزل لآخر الشاشة وبتصور
   # الكارت كامل - لو ظهر سليم يبقى مفيش عيب، ولو ظهر مقطوع يبقى عيب حقيقي.
   dismiss_anr || true
+  sleep 5
   scroll_to_end 14 || true
   dismiss_anr || true
+  sleep 2
   raw_shot 118-home-320-13-en-scrolled
   dump
   python3 - /tmp/ui.xml > "$OUT/118-home-320-13-en-scrolled-ask.txt" 2>&1 <<'PYASK' || true
