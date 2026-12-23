@@ -13,6 +13,8 @@ package eg.rafeeq.app.i18n
  */
 object VaultChrome {
     val en: Map<String, String> = mapOf(
+        // Native mirror of the web dictionary (main, 23 Dec).
+        "تأكيد ببصمة الجهاز" to "Confirm with Biometrics",
         // Vault recovery (20 Dec 2026): the mail code, the new PIN, and the sentences that say what each one means.
         "استرجاع الخزنة" to "Recover the vault",
         "استرجاع الخزنة بحساب جوجل" to "Vault recovery with your Google account",

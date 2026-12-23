@@ -11,6 +11,8 @@ package eg.rafeeq.app.i18n
  */
 object CommunityChrome {
     val en: Map<String, String> = mapOf(
+        // The report sheet's note field (main, 23 Dec): the key was in the code and missing here, so English showed Arabic.
+        "تفاصيل إضافية (اختياري)..." to "More details (optional)...",
         " اتأكد من الاتصال بالنت." to " Check your connection.",
         " مقدرناش نقرا المشاركات دلوقتي. اللي اتحمّل محفوظ؛ جرّب تاني." to " Read access was denied (permission-denied). The cause is not confirmed. Loaded posts are kept; retry.",
         " حاول تاني." to " Try again.",
