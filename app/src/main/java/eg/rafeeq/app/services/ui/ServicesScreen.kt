@@ -678,6 +678,32 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
                         )
                     }
                 }
+                // Conditions are not papers (main/Ahmed, 23 Dec: «الورقة ≠ الشرط»). The catalogue used to carry
+                // «خطاب من التأمينات لو بتشتغل في القطاع الخاص» and «عقد موثق لو بتغيّر محل الإقامة» inside the
+                // papers list, so a person was asked to prepare something nobody can prepare. They live in their own
+                // section now, drawn as sentences with a marker of what kind of condition they are - never as a tick
+                // box, because a condition is not a task you complete.
+                val conditionList = service.conditions
+                if (conditionList.isNotEmpty()) item {
+                    SectionTitle(TransitServicesChrome.tr("شروط لازم تعرفها"))
+                    RfCard {
+                        ArabicSourceLabel("الشروط — المصدر بالعربية")
+                        conditionList.forEach { c ->
+                            Row(Modifier.fillMaxWidth().padding(vertical = 5.dp), verticalAlignment = Alignment.Top) {
+                                Box(
+                                    Modifier.size(6.dp).padding(top = 6.dp)
+                                        .background(p.brandText, RoundedCornerShape(50)),
+                                )
+                                Spacer(Modifier.width(8.dp))
+                                Text(
+                                    c.text, fontSize = RafeeqType.caption,
+                                    lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                                    modifier = Modifier.weight(1f),
+                                )
+                            }
+                        }
+                    }
+                }
                 if (steps.isNotEmpty()) item {
                     SectionTitle(TransitServicesChrome.tr("تعمل إيه؟"))
                     RfCard {
