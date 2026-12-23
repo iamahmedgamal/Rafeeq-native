@@ -619,7 +619,22 @@ PYEND
 tapscroll() { local i; for i in 1 2 3; do dump; tap "$@" && return 0; adb shell input swipe 585 1900 585 900 300 >/dev/null 2>&1; sleep 2; done; return 1; }
 # رن 50342831600 (شيتات): أوفرلاي أول تشغيل «المصحب بيتحمّل أول مرة» أزراره Close / Got it بالإنجليزي،
 # والقايمة كانت GOT IT / فهمت / إغلاق، فالأوفرلاي فضل واقف وقفل ٦ لقطات. الحروف الكبيرة/الصغيرة بتفرق.
+# حوار «التطبيق مش بيستجيب» بتاع اللانشر (Quickstep) بيقعد فوق الشاشة ويمنع التمرير (run 51258160508: لقطة 118
+# طلعت فيها نافذة Quickstep بدل الرئيسية، والجوب قال success). «Wait» بتسيبه يكمل، فبنضغطها أو بنرجّع بزر الرجوع.
 clear_overlays() { local i; for i in 1 2 3; do dump; if tap "GOT IT" || tap "Got it" || tap "فهمت" || tap "إغلاق" || tap "Close" || tap "تخطى دلوقتي"; then sleep 2; else return 1; fi; done; }
+dismiss_anr() {
+  local i
+  for i in 1 2 3; do
+    dump
+    if grep -q 'isn.t responding\|لا يستجيب\|Wait' /tmp/ui.xml 2>/dev/null; then
+      tap "Wait|انتظر" || adb shell input keyevent KEYCODE_BACK
+      sleep 2
+    else
+      return 0
+    fi
+  done
+  return 0
+}
 widget_box() { # اطبع حدود ودجت الصلاة على الشاشة الرئيسية (أوسع عقدة فيها الوقت/الصلاة)
   python3 - /tmp/ui.xml <<'PY'
 import sys, re, xml.etree.ElementTree as ET
@@ -3584,7 +3599,9 @@ tabbar_phase() {
   # التمرير لآخر الرئيسية عند 320@1.3 (main, 23 Dec): كارت «اسأل مجرب» الإنجليزي بيبان مقطوع في 112 لأن
   # حدّ الـviewport بيقطع آخر حاجة في السكرول، مش لأن الكارت قصير. اللقطة دي بتنزل لآخر الشاشة وبتصور
   # الكارت كامل - لو ظهر سليم يبقى مفيش عيب، ولو ظهر مقطوع يبقى عيب حقيقي.
+  dismiss_anr || true
   scroll_to_end 14 || true
+  dismiss_anr || true
   raw_shot 118-home-320-13-en-scrolled
   dump
   python3 - /tmp/ui.xml > "$OUT/118-home-320-13-en-scrolled-ask.txt" 2>&1 <<'PYASK' || true
