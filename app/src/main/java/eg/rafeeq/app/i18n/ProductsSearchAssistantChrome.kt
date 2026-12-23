@@ -95,7 +95,6 @@ object ProductsSearchAssistantChrome {
         "اتبلّغ، شكرًا" to "Reported, thanks",
         "اتجاه القبلة" to "Qibla direction",
         "اتمسحت المحادثات المحفوظة." to "Saved conversations deleted.",
-        "اتنسخ" to "Copied",
         "اختار صورة JPG أو PNG أو WebP أو GIF سليمة، بحد أقصى 10 ميجابايت وأبعاد 8192 بكسل. الصورة السابقة محفوظة." to "Use a valid JPG, PNG, WebP or GIF up to 10 MiB and 8192 pixels per edge. Previous photo kept.",
         "اختار صورة باركود" to "Choose a barcode photo",
         "اسأل الطبيب أو الصيدلي عن الجرعة والعلاج." to "Ask your doctor or pharmacist about dosage and treatment.",
