@@ -395,9 +395,13 @@ fun BusBoardScreen(vm: BusViewModel) {
                                 // chevron (screenshot review 2026-12-17):
                                 // as bare teal text they read as fixed
                                 // information, not as choices.
+                                // Both chips carry weight(1f) (main, 23 Dec, run 837): at 1.4 against 1 they drew 557px and
+                                // 397px - a 160px difference between two choices of the same rank, one glued to each
+                                // margin. Equal weights give them the same width at any screen, the same rule the station
+                                // fields and the trains row follow.
                                 Row(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalAlignment = Alignment.CenterVertically) {
                                     Row(
-                                        Modifier.weight(1.4f).height(48.dp).clip(RoundedCornerShape(RafeeqRadius.control))
+                                        Modifier.weight(1f).height(48.dp).clip(RoundedCornerShape(RafeeqRadius.control))
                                             .background(p.actionSoft)
                                             .border(1.dp, p.dividerLine, RoundedCornerShape(RafeeqRadius.control))
                                             .clickable { showDatePicker = true }
