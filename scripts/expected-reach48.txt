@@ -1,5 +1,4 @@
-160-services-tab
-161-services-directory
-162-services-directory-scrolled
-163-service-page
-164-mushaf-reader
+160-services-directory
+161-services-directory-scrolled
+162-service-page
+163-mushaf-reader

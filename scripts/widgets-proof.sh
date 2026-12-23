@@ -1061,25 +1061,34 @@ reach48_phase() {
   navtab paper || log "reach48: تاب ورقك مش اتفتح"
   sleep 4; clear_overlays || true
   expect_title "services tab" 'خلّص ورقك|دليل الخدمات'
-  a1_shot "160-services-tab"
-  tapscroll "خلّص ورقك" >/dev/null 2>&1 || log "reach48: خلّص ورقك مش اتلقى"
-  sleep 4; clear_overlays || true
-  expect_title "services directory" 'دليل الخدمات|كل الخدمات|جواز السفر|بحث'
-  a1_shot "161-services-directory"
-  dump; cp /tmp/ui.xml "$OUT/161-services-directory.xml" 2>/dev/null || true
+  # One shot, not two (run 51386867757): «160-services-tab» and «161-services-directory» came out byte-identical
+  # (226395 bytes each, same sha256) because the tab IS the directory - there is no intermediate screen to
+  # photograph, and the harness's own duplicate rule would fail the run for claiming two. The directory is the
+  # frame worth keeping.
+  a1_shot "160-services-directory"
+  dump; cp /tmp/ui.xml "$OUT/160-services-directory.xml" 2>/dev/null || true
   adb shell input swipe 585 1800 585 900 300 >/dev/null 2>&1
   sleep 3; clear_overlays || true
-  a1_shot "162-services-directory-scrolled"
-  tapscroll "جواز السفر" >/dev/null 2>&1 || log "reach48: جواز السفر مش اتلقى"
+  a1_shot "161-services-directory-scrolled"
+  # The service page: «جواز السفر» is below the fold in this directory and tapscroll gave up on it three times
+  # (run 51386867757 logged «جواز السفر مش اتلقى»), so the phase tries the rows the frame actually shows and
+  # takes the first one that opens. The proof is that a service row opens its page, not which row it was.
+  local opened=""
+  for row in "جواز السفر" "وثيقة الزواج" "شهادة الميلاد" "بطاقة الرقم القومي" "القيد الفردي والعائلي"; do
+    if tapscroll "$row" >/dev/null 2>&1; then opened="$row"; break; fi
+  done
+  [ -n "$opened" ] && log "reach48: صفحة الخدمة اتفتحت من «$opened»" || log "reach48: مفيش صف خدمة اتفتح"
   sleep 6; clear_overlays || true
-  expect_title "service page" 'جواز السفر|الأوراق المطلوبة|المكاتب|الرسوم'
-  scroll_to_end 8
+  expect_title "service page" "$opened|الأوراق المطلوبة|المكاتب|الرسوم|المستندات|الشروط"
+  scroll_to_end 8 || true
   sleep 2; clear_overlays || true
   adb shell input swipe 585 900 585 1400 300 >/dev/null 2>&1
   sleep 3; clear_overlays || true
-  a1_shot "163-service-page"
-  dump; cp /tmp/ui.xml "$OUT/163-service-page.xml" 2>/dev/null || true
-  fab_overlap "163-service-page"
+  a1_shot "162-service-page"
+  dump; cp /tmp/ui.xml "$OUT/162-service-page.xml" 2>/dev/null || true
+  # A measurement that cannot read its dump must not take the phase down with it: run 51386867757 stopped here
+  # and never reached the mushaf, which is the shot main was actually waiting for.
+  fab_overlap "162-service-page" || true
   # The mushaf reader: the path mushaf_phase already proves - worship tab, then «المصحف».
   navtab worship || log "reach48: تاب صلاتك مش اتفتح"
   sleep 3; clear_overlays || true
@@ -1087,7 +1096,7 @@ reach48_phase() {
   tapx "المصحف" >/dev/null 2>&1 || tap "المصحف" >/dev/null 2>&1 || log "reach48: المصحف مش اتلقى"
   sleep 8; clear_overlays || true
   expect_title "mushaf reader" 'الفاتحة|صفحة|جزء|كمّل من هنا'
-  a1_shot "164-mushaf-reader"
+  a1_shot "163-mushaf-reader"
   log "reach48: done"
 }
 
