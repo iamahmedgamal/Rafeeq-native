@@ -103,6 +103,21 @@ jobs:
           done
           printf '%s' "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.keystore"
           echo "have_keystore=true" >> "$GITHUB_OUTPUT"
+
+      - name: Print the keystore's own certificate fingerprint
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
+        run: |
+          set -euo pipefail
+          # The run on bd36f95a refused to upload because the APK's signer did not match the published app's
+          # (8bb2c35b…73). This prints the fingerprint of the keystore the secrets actually hold, first thing, so the
+          # comparison is a fact instead of a guess - no build needed to read it.
+          echo "aliases in the keystore:"
+          keytool -list -keystore "$RUNNER_TEMP/release.keystore" -storepass "$KEYSTORE_PASSWORD" | sed -n '1,20p'
+          echo "SHA-256 of alias $KEY_ALIAS:"
+          keytool -list -v -keystore "$RUNNER_TEMP/release.keystore" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" \
+            | grep -i "SHA256:" || true
           echo "Signing inputs are present; certificate verification is required before assembly."
         id: keystore
 
