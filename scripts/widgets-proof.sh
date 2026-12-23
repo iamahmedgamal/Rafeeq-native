@@ -3524,6 +3524,21 @@ bottom_phase() {
   restart_home; sleep 4; clear_overlays || true; sleep 2; scroll_to_end 16; sleep 2
   raw_shot 95c-home-end-13-tall
   adb shell wm size 1170x2532 >/dev/null 2>&1; sleep 2
+  # ١٠) عند ٢٫٠× (main, 22 Dec): إصلاح التاب بار لازم يظبط على ١٫٠ و١٫٣ و٢٫٠، مش على المقاس اللي
+  # بنقف عنده. وبنلمّ سطر اللوج اللي التطبيق بيطبعه (المقيس مقابل المخصص) في نفس اللقطة.
+  adb shell settings put system font_scale 2.0 >/dev/null 2>&1
+  adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 2
+  adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
+  clear_overlays || true; sleep 2
+  raw_shot 102-tabbar-20
+  {
+    echo "wm size: $(adb shell wm size 2>/dev/null | tr -d '\r')"
+    echo "wm density: $(adb shell wm density 2>/dev/null | tr -d '\r')"
+    echo "font_scale: $(adb shell settings get system font_scale 2>/dev/null | tr -d '\r')"
+    adb logcat -d -s RafeeqTabBar 2>/dev/null | tail -5
+  } > "$OUT/102-tabbar-20-numbers.txt" 2>&1 || true
+  dump
+  grep -o 'text="[^"]*"[^>]*bounds="[^"]*"' /tmp/ui.xml | grep -E 'رئيسية|ورقك|مواصلات|صلاتك|حسابي' > "$OUT/102-tabbar-20-bounds.txt" 2>&1 || true
   adb shell settings put system font_scale 1.0 >/dev/null 2>&1
   log "bottom_phase: done"
 }
