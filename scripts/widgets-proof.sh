@@ -594,7 +594,10 @@ PYTAP
 ); [ -n "${xy:-}" ] || return 1; set -- $xy; adb shell input tap "$1" "$2"; }
 scroll_top() { local i; for i in 1 2 3 4 5 6 7 8; do adb shell input swipe 585 900 585 1900 300 >/dev/null 2>&1; sleep 1; done; }
 # «وصلنا لآخر السكرول» شرط مقاس: بنسحب لحد ما الشجرة تبطّل تتغير، مش عدد سحبات ثابت.
-scroll_to_end() { local n=${1:-12} i=0 prev="" cur="" stall=0
+# scroll_to_end [عدد السحبات] [x] [y1] [y2] — الإحداثيات اختيارية لأن نقطة البداية لازم تكون جوّه منطقة
+# السكرول. عند 320dp الرئيسية بتحجز شريط ٧٤dp تحت المحتوى، فسحبة بتبدأ من y=1900 بتبدأ بره السكرول
+# ومابتلمسوش (run 51263408595: «وقف بعد 3 سحبة» والمحتوى واقف عند أول الشاشة).
+scroll_to_end() { local n=${1:-12} sx=${2:-585} sy1=${3:-1900} sy2=${4:-900} i=0 prev="" cur="" stall=0
   while [ $i -lt $n ]; do
     dump
     cur=$(python3 - /tmp/ui.xml <<'PYEND'
@@ -619,7 +622,7 @@ PYEND
       stall=0
     fi
     prev=$cur
-    adb shell input swipe 585 1900 585 900 300 >/dev/null 2>&1; sleep 2
+    adb shell input swipe "$sx" "$sy1" "$sx" "$sy2" 300 >/dev/null 2>&1; sleep 2
     i=$((i + 1))
   done
   log "scroll_to_end: وصلنا الحد الأقصى ($n سحبة) والمحتوى لسه بيتحرك"
@@ -3610,7 +3613,7 @@ tabbar_phase() {
   # الكارت كامل - لو ظهر سليم يبقى مفيش عيب، ولو ظهر مقطوع يبقى عيب حقيقي.
   dismiss_anr || true
   sleep 5
-  scroll_to_end 14 || true
+  scroll_to_end 14 480 1600 600 || true
   dismiss_anr || true
   sleep 2
   raw_shot 118-home-320-13-en-scrolled
