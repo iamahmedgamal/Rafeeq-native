@@ -3544,8 +3544,50 @@ bottom_phase() {
   log "bottom_phase: done"
 }
 
+tabbar_phase() {
+# مصفوفة قبول التاب بار (muse, 22 Dec): 320 و390 × عربي/إنجليزي × فاتح/داكن × إيماءات/أزرار نظام،
+# والمحتوى عند ٢٫٠ يفضل ٢٫٠. كل لقطة بتتنقل بلا ريلانش بعد تغيير المقياس، لأن التطبيق الشغال بيحتفظ
+# بالقياس القديم.
+  local n
+  scale_shot() { # scale_shot <name> <size> <scale> <theme> <lang>
+    local name=$1 size=$2 scale=$3 theme=$4 lang=$5
+    adb shell wm size "$size" >/dev/null 2>&1; sleep 2
+    adb shell settings put system font_scale "$scale" >/dev/null 2>&1
+    set_lang "$theme" "$lang"
+    restart_home; sleep 4; clear_overlays || true; sleep 2
+    raw_shot "$name"
+    {
+      echo "wm size: $(adb shell wm size 2>/dev/null | tr -d '\r' | tail -1)"
+      echo "wm density: $(adb shell wm density 2>/dev/null | tr -d '\r' | tail -1)"
+      echo "font_scale: $(adb shell settings get system font_scale 2>/dev/null | tr -d '\r')"
+    } > "$OUT/$name-numbers.txt" 2>&1 || true
+    dump
+    grep -o 'text="[^"]*"[^>]*bounds="[^"]*"' /tmp/ui.xml | grep -E 'رئيسية|ورقك|مواصلات|صلاتك|حسابي|Home|Papers|Transit|Prayer|Account' > "$OUT/$name-tabbar.txt" 2>&1 || true
+    log "tabbar $name: $(cat "$OUT/$name-numbers.txt" | tr '\n' ' ')"
+  }
+  # 320dp هو الحالة الضيقة اللي فيها الخانة 64 والمتاح 60 — لو «مواصلات» اتقصّت هنا، السقف ينزل.
+  adb shell wm density 480 >/dev/null 2>&1
+  scale_shot 110-tabbar-320-13-ar-light 960x2400 1.3 light ar
+  scale_shot 111-tabbar-320-10-ar-light 960x2400 1.0 light ar
+  scale_shot 112-tabbar-320-13-en-light 960x2400 1.3 light en
+  scale_shot 113-tabbar-320-13-ar-dark  960x2400 1.3 dark ar
+  scale_shot 114-tabbar-390-20-ar-dark  1170x2532 2.0 dark ar
+  scale_shot 115-tabbar-390-13-en-light 1170x2532 1.3 light en
+  # أزرار النظام بدل الإيماءات على نفس الهاش.
+  adb shell settings put secure navigation_mode 0 >/dev/null 2>&1 || true
+  adb shell cmd overlay enable com.android.internal.systemui.navbar.threebutton >/dev/null 2>&1 || true
+  scale_shot 116-tabbar-390-13-ar-3button 1170x2532 1.3 light ar
+  adb shell settings put secure navigation_mode 2 >/dev/null 2>&1 || true
+  adb shell cmd overlay enable com.android.internal.systemui.navbar.gestural >/dev/null 2>&1 || true
+  adb shell wm size reset >/dev/null 2>&1; sleep 2
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  set_lang light ar
+  log "tabbar_phase: done"
+}
+
 case "${PHASE:-all}" in
   day) day_phase ;;
+  tabbar) tabbar_phase ;;
   bottom1) bottom_phase ;;
   v475) v475_phase ;;
   picker) picker_phase ;;
