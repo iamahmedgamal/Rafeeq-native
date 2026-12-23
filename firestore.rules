@@ -35,22 +35,6 @@ service cloud.firestore {
       return signedIn() && request.auth.uid == uid;
     }
 
-    // Who may act as the official Rafeeq account, or moderate other people's content (main, 23 Dec). One list, in one
-    // place, mirrored by CommunityAdmin.kt in the app - and this copy is the one that decides: the client's flag only
-    // draws the interface. A verified address is required, so typing an admin address into a new account is not a
-    // way in.
-    function adminEmail() {
-      return request.auth.token.email_verified == true
-        && request.auth.token.email is string
-        && request.auth.token.email.lower() in ['ahmedgamalhq@gmail.com'];
-    }
-
-    // The fields that make a post or comment read as the official account. Nobody but an admin may set them, on
-    // create or on a later edit - this is what a client-side check cannot promise.
-    function claimsOfficial(data) {
-      return data.keys().hasAny(['official', 'isOfficial', 'isOfficialRafeeq', 'authorVerified']);
-    }
-
     match /communityPosts/{postId} {
       allow get: if resource.data.status == 'active';
       // Clients always query with status == 'active'; the get rule above is the
@@ -62,17 +46,10 @@ service cloud.firestore {
         && request.resource.data.keys().hasAll(
           ['room', 'tag', 'title', 'body', 'authorUid', 'createdAt'])
         && request.resource.data.title is string
-        && request.resource.data.body is string
-        // The badge is drawn from these fields, so anyone could wear it: before this rule, `hasAll` let a client add
-        // `official: true` to its own post and render the verified check (23 Dec).
-        && (!claimsOfficial(request.resource.data) || adminEmail());
+        && request.resource.data.body is string;
       allow update: if signedIn() && (
-        // Owner edits their own post (title/body/status soft-delete) - but cannot grant themselves the official
-        // fields on a later edit either.
-        (resource.data.authorUid == request.auth.uid
-          && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(
-                ['official', 'isOfficial', 'isOfficialRafeeq', 'authorVerified'])
-              || adminEmail()))
+        // Owner edits their own post (title/body/status soft-delete).
+        resource.data.authorUid == request.auth.uid
         // Anyone signed in toggles a like: only the like fields may change.
         || request.resource.data.diff(resource.data).affectedKeys()
           .hasOnly(['likedBy', 'likeCount'])
@@ -98,9 +75,7 @@ service cloud.firestore {
           || request.resource.data.diff(resource.data).affectedKeys()
             .hasOnly(['upvoters', 'downvoters', 'voteCount'])
         );
-        // A moderator deletes someone else's comment, which the app already offers (CommentThread's isAdmin path);
-        // without this line that button would fail at the server.
-        allow delete: if isOwner(resource.data.authorUid) || adminEmail();
+        allow delete: if isOwner(resource.data.authorUid);
       }
     }
 
