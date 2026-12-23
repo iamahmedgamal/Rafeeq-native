@@ -367,9 +367,13 @@ private fun TransitSectionTile(
 ) {
     val p = LocalRafeeq.current
     val shape = RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.card)
+    // 84dp, not 72 (main, 22 Dec, list item 6): the tile draws a 24dp icon, a 4dp gap and two caption lines at
+    // 20dp each inside 8dp of padding - 84dp in all. At 72dp the label was squeezed into one line and «مواقف
+    // وميكروباص» came out as «مواقف وميكروب..»; at 1.3x it clipped further. heightIn rather than height so a larger
+    // font scale can still grow the tile instead of clipping it.
     Column(
         modifier = modifier
-            .height(72.dp)
+            .heightIn(min = 84.dp)
             .clip(shape)
             .background(if (selected) p.selectedFill else p.card)
             .border(
@@ -401,6 +405,8 @@ private fun TransitSectionTile(
             fontSize = RafeeqType.caption,
             lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
             fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.SemiBold,
+            // Both lines reserved, so a one-line label does not make its row shorter than the row above it.
+            minLines = 2,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center,
