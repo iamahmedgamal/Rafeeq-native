@@ -1,0 +1,107 @@
+[
+ {
+  "id": "superjet-own-19-5-5stars-2026-12-24",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "شرم - الرويسات",
+  "destination": "عبدالمنعم رياض",
+  "originAr": "شرم - الرويسات",
+  "destinationAr": "عبدالمنعم رياض",
+  "stopsAr": [
+   "شرم - الرويسات",
+   "عبدالمنعم رياض"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "01:00",
+  "priceTravelDate": "2026-12-24",
+  "priceFetchedAt": "2026-12-23",
+  "priceFetchedAtIso": "2026-12-23T01:39:39.766Z",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=19&station_to_id=5&date=2026-12-24",
+  "startFrom": 500,
+  "departureCount": 3,
+  "seatsAvailable": 43
+ },
+ {
+  "id": "superjet-own-19-144-5stars-2026-12-24",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "شرم - الرويسات",
+  "destination": "نادي السكة",
+  "originAr": "شرم - الرويسات",
+  "destinationAr": "نادي السكة",
+  "stopsAr": [
+   "شرم - الرويسات",
+   "نادي السكة"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "01:00",
+  "priceTravelDate": "2026-12-24",
+  "priceFetchedAt": "2026-12-23",
+  "priceFetchedAtIso": "2026-12-23T01:39:39.766Z",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=19&station_to_id=144&date=2026-12-24",
+  "startFrom": 500,
+  "departureCount": 3,
+  "seatsAvailable": 43
+ },
+ {
+  "id": "superjet-own-19-200-5stars-2026-12-24",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "شرم - الرويسات",
+  "destination": "دائري الجديد",
+  "originAr": "شرم - الرويسات",
+  "destinationAr": "دائري الجديد",
+  "stopsAr": [
+   "شرم - الرويسات",
+   "دائري الجديد"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "01:00",
+  "priceTravelDate": "2026-12-24",
+  "priceFetchedAt": "2026-12-23",
+  "priceFetchedAtIso": "2026-12-23T01:39:39.766Z",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=19&station_to_id=200&date=2026-12-24",
+  "startFrom": 500,
+  "departureCount": 3,
+  "seatsAvailable": 43
+ },
+ {
+  "id": "superjet-own-19-7-5stars-2026-12-24",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "شرم - الرويسات",
+  "destination": "محرم بك",
+  "originAr": "شرم - الرويسات",
+  "destinationAr": "محرم بك",
+  "stopsAr": [
+   "شرم - الرويسات",
+   "محرم بك"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "13:30",
+  "priceTravelDate": "2026-12-24",
+  "priceFetchedAt": "2026-12-23",
+  "priceFetchedAtIso": "2026-12-23T01:39:39.766Z",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=19&station_to_id=7&date=2026-12-24",
+  "startFrom": 690,
+  "departureCount": 2,
+  "seatsAvailable": 43
+ },
+ {
+  "id": "superjet-own-19-216-5stars-2026-12-24",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "شرم - الرويسات",
+  "destination": "الطور",
+  "originAr": "شرم - الرويسات",
+  "destinationAr": "الطور",
+  "stopsAr": [
+   "شرم - الرويسات",
+   "الطور"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "01:00",
+  "priceTravelDate": "2026-12-24",
+  "priceFetchedAt": "2026-12-23",
+  "priceFetchedAtIso": "2026-12-23T01:39:39.766Z",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=19&station_to_id=216&date=2026-12-24",
+  "startFrom": 135,
+  "departureCount": 3,
+  "seatsAvailable": 43
+ }
+]

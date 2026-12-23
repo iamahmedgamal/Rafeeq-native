@@ -1,0 +1,149 @@
+[
+ {
+  "id": "gobus-105-8-2026-12-24-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "ملوي",
+  "destination": "عبد المنعم رياض",
+  "originAr": "ملوي",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "ملوي",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "10:30",
+  "priceTravelDate": "2026-12-24",
+  "priceFetchedAt": "2026-12-23",
+  "priceFetchedAtIso": "2026-12-23T01:39:39.766Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=105&to=8&tripDate=24/12/2026",
+  "startFrom": 325,
+  "departureCount": 2,
+  "seatsAvailable": 45
+ },
+ {
+  "id": "gobus-105-8-2026-12-24-EliteBusinessClassM",
+  "operator": "Go Bus",
+  "origin": "ملوي",
+  "destination": "عبد المنعم رياض",
+  "originAr": "ملوي",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "ملوي",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "elitebusinessclassm",
+  "earliestDeparture": "14:15",
+  "priceTravelDate": "2026-12-24",
+  "priceFetchedAt": "2026-12-23",
+  "priceFetchedAtIso": "2026-12-23T01:39:39.766Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=105&to=8&tripDate=24/12/2026",
+  "startFrom": 375,
+  "departureCount": 1,
+  "seatsAvailable": 30
+ },
+ {
+  "id": "gobus-105-27-2026-12-24-EliteBusinessClassM",
+  "operator": "Go Bus",
+  "origin": "ملوي",
+  "destination": "محطة مدينه نصر",
+  "originAr": "ملوي",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "ملوي",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "elitebusinessclassm",
+  "earliestDeparture": "04:30",
+  "priceTravelDate": "2026-12-24",
+  "priceFetchedAt": "2026-12-23",
+  "priceFetchedAtIso": "2026-12-23T01:39:39.766Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=105&to=27&tripDate=24/12/2026",
+  "startFrom": 375,
+  "departureCount": 2,
+  "seatsAvailable": 30
+ },
+ {
+  "id": "gobus-105-27-2026-12-24-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "ملوي",
+  "destination": "محطة مدينه نصر",
+  "originAr": "ملوي",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "ملوي",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "10:30",
+  "priceTravelDate": "2026-12-24",
+  "priceFetchedAt": "2026-12-23",
+  "priceFetchedAtIso": "2026-12-23T01:39:39.766Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=105&to=27&tripDate=24/12/2026",
+  "startFrom": 325,
+  "departureCount": 2,
+  "seatsAvailable": 45
+ },
+ {
+  "id": "gobus-105-626-2026-12-24-EliteBusinessClassM",
+  "operator": "Go Bus",
+  "origin": "ملوي",
+  "destination": "جسر السويس",
+  "originAr": "ملوي",
+  "destinationAr": "جسر السويس",
+  "stopsAr": [
+   "ملوي",
+   "جسر السويس"
+  ],
+  "serviceClass": "elitebusinessclassm",
+  "earliestDeparture": "04:30",
+  "priceTravelDate": "2026-12-24",
+  "priceFetchedAt": "2026-12-23",
+  "priceFetchedAtIso": "2026-12-23T01:39:39.766Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=105&to=626&tripDate=24/12/2026",
+  "startFrom": 375,
+  "departureCount": 1,
+  "seatsAvailable": 31
+ },
+ {
+  "id": "gobus-105-98-2026-12-24-EliteBusinessClassM",
+  "operator": "Go Bus",
+  "origin": "ملوي",
+  "destination": "السادس من اكتوبر",
+  "originAr": "ملوي",
+  "destinationAr": "السادس من اكتوبر",
+  "stopsAr": [
+   "ملوي",
+   "السادس من اكتوبر"
+  ],
+  "serviceClass": "elitebusinessclassm",
+  "earliestDeparture": "04:30",
+  "priceTravelDate": "2026-12-24",
+  "priceFetchedAt": "2026-12-23",
+  "priceFetchedAtIso": "2026-12-23T01:39:39.766Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=105&to=98&tripDate=24/12/2026",
+  "startFrom": 375,
+  "departureCount": 2,
+  "seatsAvailable": 30
+ },
+ {
+  "id": "gobus-105-98-2026-12-24-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "ملوي",
+  "destination": "السادس من اكتوبر",
+  "originAr": "ملوي",
+  "destinationAr": "السادس من اكتوبر",
+  "stopsAr": [
+   "ملوي",
+   "السادس من اكتوبر"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "10:30",
+  "priceTravelDate": "2026-12-24",
+  "priceFetchedAt": "2026-12-23",
+  "priceFetchedAtIso": "2026-12-23T01:39:39.766Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=105&to=98&tripDate=24/12/2026",
+  "startFrom": 325,
+  "departureCount": 2,
+  "seatsAvailable": 45
+ }
+]

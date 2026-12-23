@@ -1,0 +1,86 @@
+[
+ {
+  "id": "superjet-own-262-3-5stars-2026-12-24",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "طهطا",
+  "destination": "رمسيس",
+  "originAr": "طهطا",
+  "destinationAr": "رمسيس",
+  "stopsAr": [
+   "طهطا",
+   "رمسيس"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "23:00",
+  "priceTravelDate": "2026-12-24",
+  "priceFetchedAt": "2026-12-23",
+  "priceFetchedAtIso": "2026-12-23T01:39:39.766Z",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=262&station_to_id=3&date=2026-12-24",
+  "startFrom": 360,
+  "departureCount": 1,
+  "seatsAvailable": 49
+ },
+ {
+  "id": "superjet-own-262-6-5stars-2026-12-24",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "طهطا",
+  "destination": "الجيزة",
+  "originAr": "طهطا",
+  "destinationAr": "الجيزة",
+  "stopsAr": [
+   "طهطا",
+   "الجيزة"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "23:00",
+  "priceTravelDate": "2026-12-24",
+  "priceFetchedAt": "2026-12-23",
+  "priceFetchedAtIso": "2026-12-23T01:39:39.766Z",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=262&station_to_id=6&date=2026-12-24",
+  "startFrom": 360,
+  "departureCount": 1,
+  "seatsAvailable": 49
+ },
+ {
+  "id": "superjet-own-262-144-5stars-2026-12-24",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "طهطا",
+  "destination": "نادي السكة",
+  "originAr": "طهطا",
+  "destinationAr": "نادي السكة",
+  "stopsAr": [
+   "طهطا",
+   "نادي السكة"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "23:00",
+  "priceTravelDate": "2026-12-24",
+  "priceFetchedAt": "2026-12-23",
+  "priceFetchedAtIso": "2026-12-23T01:39:39.766Z",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=262&station_to_id=144&date=2026-12-24",
+  "startFrom": 360,
+  "departureCount": 1,
+  "seatsAvailable": 49
+ },
+ {
+  "id": "superjet-own-262-188-5stars-2026-12-24",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "طهطا",
+  "destination": "عدلي منصور",
+  "originAr": "طهطا",
+  "destinationAr": "عدلي منصور",
+  "stopsAr": [
+   "طهطا",
+   "عدلي منصور"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "23:00",
+  "priceTravelDate": "2026-12-24",
+  "priceFetchedAt": "2026-12-23",
+  "priceFetchedAtIso": "2026-12-23T01:39:39.766Z",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=262&station_to_id=188&date=2026-12-24",
+  "startFrom": 360,
+  "departureCount": 1,
+  "seatsAvailable": 49
+ }
+]

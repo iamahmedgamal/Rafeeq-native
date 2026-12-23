@@ -1,0 +1,86 @@
+[
+ {
+  "id": "superjet-own-210-3-5stars-2026-12-24",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "قفط",
+  "destination": "رمسيس",
+  "originAr": "قفط",
+  "destinationAr": "رمسيس",
+  "stopsAr": [
+   "قفط",
+   "رمسيس"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "10:15",
+  "priceTravelDate": "2026-12-24",
+  "priceFetchedAt": "2026-12-23",
+  "priceFetchedAtIso": "2026-12-23T01:39:39.766Z",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=210&station_to_id=3&date=2026-12-24",
+  "startFrom": 475,
+  "departureCount": 3,
+  "seatsAvailable": 46
+ },
+ {
+  "id": "superjet-own-210-6-5stars-2026-12-24",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "قفط",
+  "destination": "الجيزة",
+  "originAr": "قفط",
+  "destinationAr": "الجيزة",
+  "stopsAr": [
+   "قفط",
+   "الجيزة"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "10:15",
+  "priceTravelDate": "2026-12-24",
+  "priceFetchedAt": "2026-12-23",
+  "priceFetchedAtIso": "2026-12-23T01:39:39.766Z",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=210&station_to_id=6&date=2026-12-24",
+  "startFrom": 475,
+  "departureCount": 3,
+  "seatsAvailable": 46
+ },
+ {
+  "id": "superjet-own-210-144-5stars-2026-12-24",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "قفط",
+  "destination": "نادي السكة",
+  "originAr": "قفط",
+  "destinationAr": "نادي السكة",
+  "stopsAr": [
+   "قفط",
+   "نادي السكة"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "10:15",
+  "priceTravelDate": "2026-12-24",
+  "priceFetchedAt": "2026-12-23",
+  "priceFetchedAtIso": "2026-12-23T01:39:39.766Z",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=210&station_to_id=144&date=2026-12-24",
+  "startFrom": 475,
+  "departureCount": 3,
+  "seatsAvailable": 46
+ },
+ {
+  "id": "superjet-own-210-188-5stars-2026-12-24",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "قفط",
+  "destination": "عدلي منصور",
+  "originAr": "قفط",
+  "destinationAr": "عدلي منصور",
+  "stopsAr": [
+   "قفط",
+   "عدلي منصور"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "10:15",
+  "priceTravelDate": "2026-12-24",
+  "priceFetchedAt": "2026-12-23",
+  "priceFetchedAtIso": "2026-12-23T01:39:39.766Z",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=210&station_to_id=188&date=2026-12-24",
+  "startFrom": 475,
+  "departureCount": 3,
+  "seatsAvailable": 46
+ }
+]

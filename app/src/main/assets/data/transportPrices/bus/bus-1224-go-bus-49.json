@@ -1,0 +1,338 @@
+[
+ {
+  "id": "gobus-30-87-2026-12-24-GoMini",
+  "operator": "Go Bus",
+  "origin": "المنصورة",
+  "destination": "التجمع الخامس",
+  "originAr": "المنصورة",
+  "destinationAr": "التجمع الخامس",
+  "stopsAr": [
+   "المنصورة",
+   "التجمع الخامس"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "06:45",
+  "priceTravelDate": "2026-12-24",
+  "priceFetchedAt": "2026-12-23",
+  "priceFetchedAtIso": "2026-12-23T01:39:39.766Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=30&to=87&tripDate=24/12/2026",
+  "startFrom": 300,
+  "departureCount": 15,
+  "seatsAvailable": 10
+ },
+ {
+  "id": "gobus-30-87-2026-12-24-GoMini-Tawfeer",
+  "operator": "Go Bus",
+  "origin": "المنصورة",
+  "destination": "التجمع الخامس",
+  "originAr": "المنصورة",
+  "destinationAr": "التجمع الخامس",
+  "stopsAr": [
+   "المنصورة",
+   "التجمع الخامس"
+  ],
+  "serviceClass": "gomini-tawfeer",
+  "earliestDeparture": "13:30",
+  "priceTravelDate": "2026-12-24",
+  "priceFetchedAt": "2026-12-23",
+  "priceFetchedAtIso": "2026-12-23T01:39:39.766Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=30&to=87&tripDate=24/12/2026",
+  "startFrom": 290,
+  "departureCount": 1,
+  "seatsAvailable": 9
+ },
+ {
+  "id": "gobus-30-27-2026-12-24-GoMini-Tawfeer",
+  "operator": "Go Bus",
+  "origin": "المنصورة",
+  "destination": "محطة مدينه نصر",
+  "originAr": "المنصورة",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "المنصورة",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "gomini-tawfeer",
+  "earliestDeparture": "06:30",
+  "priceTravelDate": "2026-12-24",
+  "priceFetchedAt": "2026-12-23",
+  "priceFetchedAtIso": "2026-12-23T01:39:39.766Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=30&to=27&tripDate=24/12/2026",
+  "startFrom": 280,
+  "departureCount": 7,
+  "seatsAvailable": 12
+ },
+ {
+  "id": "gobus-30-27-2026-12-24-GoMini",
+  "operator": "Go Bus",
+  "origin": "المنصورة",
+  "destination": "محطة مدينه نصر",
+  "originAr": "المنصورة",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "المنصورة",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "10:35",
+  "priceTravelDate": "2026-12-24",
+  "priceFetchedAt": "2026-12-23",
+  "priceFetchedAtIso": "2026-12-23T01:39:39.766Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=30&to=27&tripDate=24/12/2026",
+  "startFrom": 290,
+  "departureCount": 2,
+  "seatsAvailable": 10
+ },
+ {
+  "id": "gobus-30-27-2026-12-24-GoMini",
+  "operator": "Go Bus",
+  "origin": "المنصورة",
+  "destination": "محطة مدينه نصر",
+  "originAr": "المنصورة",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "المنصورة",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "21:35",
+  "priceTravelDate": "2026-12-24",
+  "priceFetchedAt": "2026-12-23",
+  "priceFetchedAtIso": "2026-12-23T01:39:39.766Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=30&to=27&tripDate=24/12/2026",
+  "startFrom": 280,
+  "departureCount": 1,
+  "seatsAvailable": 13
+ },
+ {
+  "id": "gobus-30-9-2026-12-24-GoMini-Tawfeer",
+  "operator": "Go Bus",
+  "origin": "المنصورة",
+  "destination": "مكتب نادي السكة",
+  "originAr": "المنصورة",
+  "destinationAr": "مكتب نادي السكة",
+  "stopsAr": [
+   "المنصورة",
+   "مكتب نادي السكة"
+  ],
+  "serviceClass": "gomini-tawfeer",
+  "earliestDeparture": "06:30",
+  "priceTravelDate": "2026-12-24",
+  "priceFetchedAt": "2026-12-23",
+  "priceFetchedAtIso": "2026-12-23T01:39:39.766Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=30&to=9&tripDate=24/12/2026",
+  "startFrom": 280,
+  "departureCount": 7,
+  "seatsAvailable": 12
+ },
+ {
+  "id": "gobus-30-9-2026-12-24-GoMini",
+  "operator": "Go Bus",
+  "origin": "المنصورة",
+  "destination": "مكتب نادي السكة",
+  "originAr": "المنصورة",
+  "destinationAr": "مكتب نادي السكة",
+  "stopsAr": [
+   "المنصورة",
+   "مكتب نادي السكة"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "10:35",
+  "priceTravelDate": "2026-12-24",
+  "priceFetchedAt": "2026-12-23",
+  "priceFetchedAtIso": "2026-12-23T01:39:39.766Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=30&to=9&tripDate=24/12/2026",
+  "startFrom": 290,
+  "departureCount": 2,
+  "seatsAvailable": 10
+ },
+ {
+  "id": "gobus-30-9-2026-12-24-GoMini",
+  "operator": "Go Bus",
+  "origin": "المنصورة",
+  "destination": "مكتب نادي السكة",
+  "originAr": "المنصورة",
+  "destinationAr": "مكتب نادي السكة",
+  "stopsAr": [
+   "المنصورة",
+   "مكتب نادي السكة"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "13:05",
+  "priceTravelDate": "2026-12-24",
+  "priceFetchedAt": "2026-12-23",
+  "priceFetchedAtIso": "2026-12-23T01:39:39.766Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=30&to=9&tripDate=24/12/2026",
+  "startFrom": 295,
+  "departureCount": 1,
+  "seatsAvailable": 12
+ },
+ {
+  "id": "gobus-30-9-2026-12-24-GoMini",
+  "operator": "Go Bus",
+  "origin": "المنصورة",
+  "destination": "مكتب نادي السكة",
+  "originAr": "المنصورة",
+  "destinationAr": "مكتب نادي السكة",
+  "stopsAr": [
+   "المنصورة",
+   "مكتب نادي السكة"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "21:35",
+  "priceTravelDate": "2026-12-24",
+  "priceFetchedAt": "2026-12-23",
+  "priceFetchedAtIso": "2026-12-23T01:39:39.766Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=30&to=9&tripDate=24/12/2026",
+  "startFrom": 280,
+  "departureCount": 1,
+  "seatsAvailable": 13
+ },
+ {
+  "id": "gobus-30-42-2026-12-24-GoMini",
+  "operator": "Go Bus",
+  "origin": "المنصورة",
+  "destination": "مدينة الرحاب",
+  "originAr": "المنصورة",
+  "destinationAr": "مدينة الرحاب",
+  "stopsAr": [
+   "المنصورة",
+   "مدينة الرحاب"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "06:45",
+  "priceTravelDate": "2026-12-24",
+  "priceFetchedAt": "2026-12-23",
+  "priceFetchedAtIso": "2026-12-23T01:39:39.766Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=30&to=42&tripDate=24/12/2026",
+  "startFrom": 305,
+  "departureCount": 14,
+  "seatsAvailable": 10
+ },
+ {
+  "id": "gobus-30-42-2026-12-24-GoMini-Tawfeer",
+  "operator": "Go Bus",
+  "origin": "المنصورة",
+  "destination": "مدينة الرحاب",
+  "originAr": "المنصورة",
+  "destinationAr": "مدينة الرحاب",
+  "stopsAr": [
+   "المنصورة",
+   "مدينة الرحاب"
+  ],
+  "serviceClass": "gomini-tawfeer",
+  "earliestDeparture": "13:30",
+  "priceTravelDate": "2026-12-24",
+  "priceFetchedAt": "2026-12-23",
+  "priceFetchedAtIso": "2026-12-23T01:39:39.766Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=30&to=42&tripDate=24/12/2026",
+  "startFrom": 295,
+  "departureCount": 1,
+  "seatsAvailable": 9
+ },
+ {
+  "id": "gobus-30-43-2026-12-24-GoMini",
+  "operator": "Go Bus",
+  "origin": "المنصورة",
+  "destination": "مدينتي",
+  "originAr": "المنصورة",
+  "destinationAr": "مدينتي",
+  "stopsAr": [
+   "المنصورة",
+   "مدينتي"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "06:45",
+  "priceTravelDate": "2026-12-24",
+  "priceFetchedAt": "2026-12-23",
+  "priceFetchedAtIso": "2026-12-23T01:39:39.766Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=30&to=43&tripDate=24/12/2026",
+  "startFrom": 310,
+  "departureCount": 14,
+  "seatsAvailable": 10
+ },
+ {
+  "id": "gobus-30-43-2026-12-24-GoMini-Tawfeer",
+  "operator": "Go Bus",
+  "origin": "المنصورة",
+  "destination": "مدينتي",
+  "originAr": "المنصورة",
+  "destinationAr": "مدينتي",
+  "stopsAr": [
+   "المنصورة",
+   "مدينتي"
+  ],
+  "serviceClass": "gomini-tawfeer",
+  "earliestDeparture": "13:30",
+  "priceTravelDate": "2026-12-24",
+  "priceFetchedAt": "2026-12-23",
+  "priceFetchedAtIso": "2026-12-23T01:39:39.766Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=30&to=43&tripDate=24/12/2026",
+  "startFrom": 300,
+  "departureCount": 1,
+  "seatsAvailable": 9
+ },
+ {
+  "id": "gobus-30-98-2026-12-24-GoMini",
+  "operator": "Go Bus",
+  "origin": "المنصورة",
+  "destination": "السادس من اكتوبر",
+  "originAr": "المنصورة",
+  "destinationAr": "السادس من اكتوبر",
+  "stopsAr": [
+   "المنصورة",
+   "السادس من اكتوبر"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "12:15",
+  "priceTravelDate": "2026-12-24",
+  "priceFetchedAt": "2026-12-23",
+  "priceFetchedAtIso": "2026-12-23T01:39:39.766Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=30&to=98&tripDate=24/12/2026",
+  "startFrom": 295,
+  "departureCount": 2,
+  "seatsAvailable": 10
+ },
+ {
+  "id": "gobus-30-64-2026-12-24-GoMini",
+  "operator": "Go Bus",
+  "origin": "المنصورة",
+  "destination": "سيدي جابر _ سموحة",
+  "originAr": "المنصورة",
+  "destinationAr": "سيدي جابر _ سموحة",
+  "stopsAr": [
+   "المنصورة",
+   "سيدي جابر _ سموحة"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "07:00",
+  "priceTravelDate": "2026-12-24",
+  "priceFetchedAt": "2026-12-23",
+  "priceFetchedAtIso": "2026-12-23T01:39:39.766Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=30&to=64&tripDate=24/12/2026",
+  "startFrom": 330,
+  "departureCount": 1,
+  "seatsAvailable": 11
+ },
+ {
+  "id": "gobus-30-145-2026-12-24-GoMini",
+  "operator": "Go Bus",
+  "origin": "المنصورة",
+  "destination": "ميامى",
+  "originAr": "المنصورة",
+  "destinationAr": "ميامى",
+  "stopsAr": [
+   "المنصورة",
+   "ميامى"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "07:00",
+  "priceTravelDate": "2026-12-24",
+  "priceFetchedAt": "2026-12-23",
+  "priceFetchedAtIso": "2026-12-23T01:39:39.766Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=30&to=145&tripDate=24/12/2026",
+  "startFrom": 330,
+  "departureCount": 1,
+  "seatsAvailable": 11
+ }
+]

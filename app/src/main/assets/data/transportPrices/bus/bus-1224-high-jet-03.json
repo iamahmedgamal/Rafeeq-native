@@ -1,0 +1,65 @@
+[
+ {
+  "id": "highjet-nasr-city-ghareb-2026-12-24",
+  "operator": "High Jet",
+  "origin": "nasr city",
+  "destination": "ghareb",
+  "originAr": "nasr city",
+  "destinationAr": "ghareb",
+  "stopsAr": [
+   "nasr city",
+   "ghareb"
+  ],
+  "serviceClass": null,
+  "earliestDeparture": "14:00",
+  "priceTravelDate": "2026-12-24",
+  "priceFetchedAt": "2026-12-23",
+  "priceFetchedAtIso": "2026-12-23T01:39:39.766Z",
+  "sourceUrl": "https://www.new.highjet-eg.com/api/trips.php?date=2026-12-24",
+  "startFrom": 375,
+  "departureCount": 1,
+  "seatsAvailable": null
+ },
+ {
+  "id": "highjet-nasr-city-fayrouz-2026-12-24",
+  "operator": "High Jet",
+  "origin": "nasr city",
+  "destination": "fayrouz",
+  "originAr": "nasr city",
+  "destinationAr": "fayrouz",
+  "stopsAr": [
+   "nasr city",
+   "fayrouz"
+  ],
+  "serviceClass": null,
+  "earliestDeparture": "14:00",
+  "priceTravelDate": "2026-12-24",
+  "priceFetchedAt": "2026-12-23",
+  "priceFetchedAtIso": "2026-12-23T01:39:39.766Z",
+  "sourceUrl": "https://www.new.highjet-eg.com/api/trips.php?date=2026-12-24",
+  "startFrom": 425,
+  "departureCount": 1,
+  "seatsAvailable": null
+ },
+ {
+  "id": "highjet-nasr-city-sakala-2026-12-24",
+  "operator": "High Jet",
+  "origin": "nasr city",
+  "destination": "sakala",
+  "originAr": "nasr city",
+  "destinationAr": "sakala",
+  "stopsAr": [
+   "nasr city",
+   "sakala"
+  ],
+  "serviceClass": null,
+  "earliestDeparture": "14:00",
+  "priceTravelDate": "2026-12-24",
+  "priceFetchedAt": "2026-12-23",
+  "priceFetchedAtIso": "2026-12-23T01:39:39.766Z",
+  "sourceUrl": "https://www.new.highjet-eg.com/api/trips.php?date=2026-12-24",
+  "startFrom": 425,
+  "departureCount": 1,
+  "seatsAvailable": null
+ }
+]
