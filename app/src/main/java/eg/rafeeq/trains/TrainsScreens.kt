@@ -79,8 +79,8 @@ import eg.rafeeq.app.ui.kit.fadeHorizontalEdges
 import eg.rafeeq.app.ui.kit.ErrorState
 import eg.rafeeq.app.ui.kit.LoadingState
 import eg.rafeeq.app.ui.kit.MutedText
-import eg.rafeeq.app.ui.kit.RfButton
-import eg.rafeeq.app.ui.kit.RfButtonSecondary
+import eg.rafeeq.app.ui.kit.RfAction
+import eg.rafeeq.app.ui.kit.RfActionFamily
 import eg.rafeeq.app.ui.kit.RfCard
 import eg.rafeeq.app.ui.kit.RfChip
 import eg.rafeeq.app.ui.kit.ValueChip
@@ -396,7 +396,7 @@ fun TrainsScreen(
                     lineHeight = RafeeqType.lineHeight(RafeeqType.title),
                 )
                 eg.rafeeq.app.ui.kit.ArabicDatePicker(state = pickerState)
-                RfButton(
+                RfAction(
                     text = TransitServicesChrome.tr("اختار"),
                     onClick = {
                         pickerState.selectedDateMillis?.let { ms ->
@@ -663,8 +663,7 @@ fun TrainsScreen(
                         title = TransitServicesChrome.tr("مفيش قطارات معروضة للبيع"),
                         hint = TransitServicesChrome.tr(s.messageAr),
                         action = {
-                            RfButtonSecondary(
-                                text = TransitServicesChrome.tr("افتح الحجز الرسمي"),
+                            RfAction(family = RfActionFamily.Secondary, text = TransitServicesChrome.tr("افتح الحجز الرسمي"),
                                 onClick = { openUrl(context, s.bookingUrl) },
                                 modifier = Modifier.fillMaxWidth(),
                             )
@@ -681,8 +680,7 @@ fun TrainsScreen(
                         )
                     }
                     item {
-                        RfButtonSecondary(
-                            text = TransitServicesChrome.tr("افتح الحجز الرسمي"),
+                        RfAction(family = RfActionFamily.Secondary, text = TransitServicesChrome.tr("افتح الحجز الرسمي"),
                             onClick = { openUrl(context, s.bookingUrl) },
                             modifier = Modifier.fillMaxWidth(),
                         )
@@ -861,7 +859,7 @@ fun TrainsSearchCard(
                 )
             }
             // Item 5 (Muse, 20 Dec): full card width, 50dp tall, 10dp above it, inside the card.
-            RfButton(
+            RfAction(
                 text = TransitServicesChrome.tr("اعرض القطارات"),
                 onClick = { onRouteChange(from, to, date); onSearch() },
                 enabled = from != null && to != null && from.id != to?.id,
@@ -932,7 +930,7 @@ fun TrainsSearchCard(
                     }
                 }
                 eg.rafeeq.app.ui.kit.ArabicDatePicker(state = pickerState)
-                RfButton(
+                RfAction(
                     text = TransitServicesChrome.tr("اختار"),
                     onClick = {
                         pickerState.selectedDateMillis?.let { ms ->
@@ -975,7 +973,7 @@ fun TrainsSearchCard(
                 }
                 TimePicker(state = timeState)
                 Row(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
-                    RfButton(
+                    RfAction(
                         text = TransitServicesChrome.tr("اختار"),
                         onClick = {
                             onDepartAfterChange(timeState.hour * 60 + timeState.minute)
@@ -983,8 +981,7 @@ fun TrainsSearchCard(
                         },
                         modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                     )
-                    RfButtonSecondary(
-                        text = TransitServicesChrome.tr("أي وقت"),
+                    RfAction(family = RfActionFamily.Secondary, text = TransitServicesChrome.tr("أي وقت"),
                         onClick = { onDepartAfterChange(null); showTimePicker = false },
                         modifier = Modifier.weight(1f).heightIn(min = 48.dp),
                     )
@@ -1296,8 +1293,7 @@ private fun TrainFilterSheet(
                 RfChip(text = if (english) "Any time" else "أي وقت", selected = dayPart == null && afterMinutes == null, onClick = { onDayPart(null); onAfter(null) })
                 DAY_PARTS.forEach { part -> RfChip(text = TransitServicesChrome.tr(part.labelAr), selected = dayPart?.key == part.key, onClick = { onDayPart(if (dayPart?.key == part.key) null else part) }) }
             }
-            RfButtonSecondary(
-                text = afterMinutes?.let { TransitServicesChrome.tr("القيام بعد {time}", mapOf("time" to ltr(formatMinutesOfDay(it)))) }
+            RfAction(family = RfActionFamily.Secondary, text = afterMinutes?.let { TransitServicesChrome.tr("القيام بعد {time}", mapOf("time" to ltr(formatMinutesOfDay(it)))) }
                     ?: TransitServicesChrome.tr("القيام بعد"),
                 onClick = { showExactTime = !showExactTime }, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
             )
@@ -1306,8 +1302,8 @@ private fun TrainFilterSheet(
                 val time = rememberTimePickerState(initialHour = initial / 60, initialMinute = initial % 60, is24Hour = true)
                 TimePicker(state = time)
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    RfButton(text = TransitServicesChrome.tr("اختار"), onClick = { onAfter(time.hour * 60 + time.minute); showExactTime = false }, modifier = Modifier.weight(1f).heightIn(min = 48.dp))
-                    RfButtonSecondary(text = if (english) "Clear time" else "مسح الوقت", onClick = { onAfter(null); showExactTime = false }, modifier = Modifier.weight(1f).heightIn(min = 48.dp))
+                    RfAction(text = TransitServicesChrome.tr("اختار"), onClick = { onAfter(time.hour * 60 + time.minute); showExactTime = false }, modifier = Modifier.weight(1f).heightIn(min = 48.dp))
+                    RfAction(family = RfActionFamily.Secondary, text = if (english) "Clear time" else "مسح الوقت", onClick = { onAfter(null); showExactTime = false }, modifier = Modifier.weight(1f).heightIn(min = 48.dp))
                 }
             }
             RfChip(text = TransitServicesChrome.tr("المتاح بس"), selected = availableOnly, onClick = { onAvailable(!availableOnly) })
@@ -1323,7 +1319,7 @@ private fun TrainFilterSheet(
                 }
             }
             MutedText(if (english) "Train types are not supplied by the booking source." else "نوع القطار مش متاح من مصدر الحجز.")
-            RfButton(text = if (english) "Show results" else "اعرض النتائج", onClick = onDismiss, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp))
+            RfAction(text = if (english) "Show results" else "اعرض النتائج", onClick = onDismiss, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp))
         }
     }
 }
@@ -1540,8 +1536,7 @@ fun TrainCard(train: Train, viewModel: TrainsViewModel, selectedClass: String = 
             // Item 4 (Muse, 21 Dec): seats first, then stations — the seat count is what a person acts on, and the
             // station list is the detail under it. The two buttons that used to sit here (trip tracking and a
             // crowding report) are gone with the crowding badge above.
-            RfButtonSecondary(
-                text = if (seatBusy.contains(key)) TransitServicesChrome.tr("بنسأل الحجز الرسمي…") else TransitServicesChrome.tr("اتأكد من المقاعد دلوقتي"),
+            RfAction(family = RfActionFamily.Secondary, text = if (seatBusy.contains(key)) TransitServicesChrome.tr("بنسأل الحجز الرسمي…") else TransitServicesChrome.tr("اتأكد من المقاعد دلوقتي"),
                 onClick = { viewModel.checkSeats(train) },
                 enabled = !seatBusy.contains(key),
                 modifier = Modifier.fillMaxWidth(),
@@ -1622,8 +1617,7 @@ fun TrainCard(train: Train, viewModel: TrainsViewModel, selectedClass: String = 
             }
             // Muse (21 Dec, answer 2 of the screenshot review): the seats button is the action, the station list is
             // the detail under it. Same words, less weight — a second filled button made the two read as a choice.
-            eg.rafeeq.app.ui.kit.RfTextAction(
-                text = if (stopsOpen) TransitServicesChrome.tr("اقفل المحطات") else TransitServicesChrome.tr("محطات القطار ومواعيدها"),
+            eg.rafeeq.app.ui.kit.RfAction(family = RfActionFamily.Quiet, text = if (stopsOpen) TransitServicesChrome.tr("اقفل المحطات") else TransitServicesChrome.tr("محطات القطار ومواعيدها"),
                 onClick = { stopsOpen = !stopsOpen; if (stopsOpen) viewModel.loadStops(train) },
                 modifier = Modifier.fillMaxWidth(),
             )
