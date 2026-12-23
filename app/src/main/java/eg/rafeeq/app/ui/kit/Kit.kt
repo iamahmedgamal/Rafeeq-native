@@ -829,6 +829,9 @@ fun ValueChip(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
                 overflow = TextOverflow.Ellipsis,
             )
         }
+        // Read once, before the layout: whether the keyboard is up decides the bottom reserve below.
+        val imeOpen = androidx.compose.foundation.layout.WindowInsets.ime
+            .getBottom(androidx.compose.ui.platform.LocalDensity.current) > 0
         Column(
             // AppHost owns the space for the assistant and tab bar. Do not subtract another
             // viewport band here; the IME alone shrinks the content when a form opens its keyboard.
@@ -850,7 +853,11 @@ fun ValueChip(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
                     // The clearance lives in the scroll now (main, 23 Dec): the shell no longer reserves a band
                     // above the tab bar, so the last row needs its own padding to reach clear of the floating pill.
                     // FAB_BAND_DP is the pill's touch target plus its gap - one number, shared with the pill.
-                    bottom = if (bottomClearance) (eg.rafeeq.app.ui.EdgeClearance.FAB_BAND_DP + 8f).dp else 16.dp,
+                    // Not while the keyboard is up (main, 23 Dec, Ahmed's composer frame 233900339): `.imePadding()`
+                    // above already lifts the content by the keyboard's height, and the pill's band stayed on top of
+                    // it - the pill is behind the keyboard, so that band was a strip of empty screen between the
+                    // composer and the keys. With the IME open the reserve is one step of breathing room, nothing more.
+                    bottom = if (imeOpen) RafeeqSpacing.sm else if (bottomClearance) (eg.rafeeq.app.ui.EdgeClearance.FAB_BAND_DP + 8f).dp else 16.dp,
                 ),
             verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md), content = content
         )
