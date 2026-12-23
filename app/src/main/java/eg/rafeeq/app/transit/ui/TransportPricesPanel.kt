@@ -34,7 +34,7 @@ import eg.rafeeq.app.transit.RoutePrice
 import eg.rafeeq.app.transit.TransportPriceStore
 import eg.rafeeq.app.transit.TransportPriceSource
 import eg.rafeeq.app.transit.TransportPrices
-import eg.rafeeq.app.transit.cairoToday
+import eg.rafeeq.app.transit.TransportPrices.cairoToday
 import eg.rafeeq.app.ui.kit.ErrorStateCompact
 import eg.rafeeq.app.ui.kit.LoadingState
 import eg.rafeeq.app.ui.kit.RfCard
