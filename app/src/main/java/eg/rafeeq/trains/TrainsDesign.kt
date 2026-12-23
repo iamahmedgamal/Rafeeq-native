@@ -476,6 +476,8 @@ fun DesignTrainCard(
     departed: Boolean = false,
     onStations: () -> Unit,
     onBook: () -> Unit,
+    /** «تتبّع رحلتي» — null on a day that is not today, or on a train that already left. */
+    onTrack: (() -> Unit)? = null,
 ) {
     val p = LocalRafeeq.current
     val shown = TrainsDesignLogic.shownClass(train, selectedClass)
@@ -601,6 +603,18 @@ fun DesignTrainCard(
                         }
                     }
                 }
+                if (onTrack != null) {
+                    // The one action that turns the card into a followed trip (main, 24 Dec). It sits on its own
+                    // line above the footer: the footer is two links on one row, and a third control there is what
+                    // clipped «عرض المحطات» at the card edge.
+                    eg.rafeeq.app.ui.kit.RfAction(
+                        eg.rafeeq.app.i18n.TransitServicesChrome.tr("تتبّع رحلتي"),
+                        onTrack,
+                        Modifier.fillMaxWidth().padding(top = 10.dp),
+                        family = eg.rafeeq.app.ui.kit.RfActionFamily.Secondary,
+                        small = true,
+                    )
+                }
                 Box(Modifier.fillMaxWidth().padding(top = 11.dp).height(1.dp).background(p.dividerLine))
                 // Footer: the stops at the start, the booking at the end.
                 Row(
@@ -613,7 +627,10 @@ fun DesignTrainCard(
                     Row(
                         Modifier
                             // وزن، مش عرض كامل: زر الحجز لازم ياخد مكانه الأول، وإلا fillMaxWidth بيقفله
-                            .then(if (train.onSale) Modifier else Modifier.weight(1f))
+                            // fill = false (Ahmed, 24 Dec): «عرض المحطات» and «احجز أونلاين» were clipped at the
+                            // card edge because the two rows were laid out at their full width and the card cut
+                            // what did not fit. A weighted row that need not fill takes only what is left.
+                            .then(if (train.onSale) Modifier.weight(1f, fill = false) else Modifier.weight(1f))
                             .clip(RoundedCornerShape(RafeeqRadius.small))
                             .clickable { onStations() }
                             .padding(horizontal = 7.dp)
@@ -624,7 +641,7 @@ fun DesignTrainCard(
                         Text(
                             TransitServicesChrome.tr("عرض المحطات"),
                             fontSize = 12.sp, lineHeight = RafeeqType.lineHeight(12.sp), fontWeight = FontWeight.Bold, color = p.subtleText,
-                            maxLines = 1,
+                            maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                         )
                         Text("›", fontSize = 14.sp, lineHeight = RafeeqType.lineHeight(14.sp), color = p.subtleText)
                     }

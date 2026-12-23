@@ -628,6 +628,10 @@ fun ValueChip(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
 /** The shimmer without the animation: the same three stops, so a still frame shows the shape the phone shows. */
 @Composable private fun SkeletonBlock(modifier: Modifier) {
     val p = LocalRafeeq.current
+    // On the dark ground the old 6%/12% washes were the same colour as the surface: the loading screen showed a
+    // sentence and nothing where the content would be (Ahmed, 24 Dec, from the 480 recording). The dark ground
+    // takes a heavier wash of the same two tokens — no new colour, just enough to be seen.
+    val darkGround = LocalIsDark.current
     // A shimmer that actually travels (21 Dec, Claude pass): the gradient was static, so the "skeleton"
     // was a grey box. The band slides across and freezes under reduced motion.
     val shift = if (RafeeqMotion.reduced()) 0f else {
@@ -642,9 +646,9 @@ fun ValueChip(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
     Box(
         modifier.drawWithCache {
             val brush = Brush.horizontalGradient(
-                0f to p.nile.copy(alpha = 0.06f),
-                0.5f to p.brand.copy(alpha = 0.12f),
-                1f to p.nile.copy(alpha = 0.06f),
+                0f to p.nile.copy(alpha = if (darkGround) 0.16f else 0.06f),
+                0.5f to p.brand.copy(alpha = if (darkGround) 0.28f else 0.12f),
+                1f to p.nile.copy(alpha = if (darkGround) 0.16f else 0.06f),
                 startX = shift * size.width,
                 endX = (shift + 1f) * size.width,
             )

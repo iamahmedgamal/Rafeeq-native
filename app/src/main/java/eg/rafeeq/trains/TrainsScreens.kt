@@ -298,6 +298,25 @@ fun TrainsScreen(
     // button stayed hidden on arrival (main, 21 Dec 2026 — six shots with no R).
     androidx.compose.runtime.LaunchedEffect(Unit) { eg.rafeeq.app.ui.home.FabScroll.px.value = 0 }
 
+    // «تتبّع رحلتي» (main, 24 Dec): the service, the ViewModel action and the reminder already existed with no
+    // button anywhere calling them, so the whole feature was unreachable. This is the wire, not a new feature: the
+    // button asks for fine location only when it is missing (the service must never start without it) and then
+    // hands the train to the action that already schedules the tracking and the 60-minute reminder.
+    var pendingTrack by remember { mutableStateOf<Train?>(null) }
+    val trackPermLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.RequestPermission(),
+    ) { granted -> if (granted) pendingTrack?.let { viewModel.followTrip(it, context) }; pendingTrack = null }
+    val startTracking: (Train) -> Unit = { train ->
+        val granted = context.checkSelfPermission(android.Manifest.permission.ACCESS_FINE_LOCATION) ==
+            android.content.pm.PackageManager.PERMISSION_GRANTED
+        if (granted) {
+            viewModel.followTrip(train, context)
+        } else {
+            pendingTrack = train
+            trackPermLauncher.launch(android.Manifest.permission.ACCESS_FINE_LOCATION)
+        }
+    }
+
     // Departure-time filter (minutes-of-day, Cairo); -1 = any time.
     var after by rememberSaveable { mutableStateOf(-1) }
     var dayPartKey by rememberSaveable { mutableStateOf("") }
@@ -440,7 +459,7 @@ fun TrainsScreen(
             )
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 0.dp),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = (eg.rafeeq.app.ui.EdgeClearance.FAB_BAND_DP + 8f).dp),
             ) {
                 item {
                     TrainRouteCard(
@@ -471,7 +490,7 @@ fun TrainsScreen(
             TrainsTopBar(TransitServicesChrome.tr("القطارات"), onBack)
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 0.dp),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = (eg.rafeeq.app.ui.EdgeClearance.FAB_BAND_DP + 8f).dp),
                 verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md),
             ) {
                 item {
@@ -549,7 +568,7 @@ fun TrainsScreen(
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             state = listState,
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 0.dp),
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = (eg.rafeeq.app.ui.EdgeClearance.FAB_BAND_DP + 8f).dp),
         ) {
             item {
                 TrainRouteCard(
@@ -620,7 +639,12 @@ fun TrainsScreen(
                             )
                         }
                     }
-                    items(shownUpcoming, key = { "c-${it.number}|${it.departIso}" }) { train ->
+                    // One list, one order (Ahmed, 24 Dec): the header promised «أقرب قيام» and then a
+                    // timetable-only train that leaves first sat below every on-sale card, so the line named a train
+                    // the person could not find. Both kinds now render in the order the header reads, so the first
+                    // card is the train that line names.
+                    val orderedUpcoming = sortTrains(shownUpcoming + timetableUpcoming, sortMode, selectedClass)
+                    items(orderedUpcoming, key = { "${it.number}|${it.departIso}" }) { train ->
                         val key = "${train.number}|${train.departIso}"
                         // «61 محطة» is part of the card, so the stops are fetched as the card comes into view
                         // instead of waiting for a tap on «عرض المحطات» (main, 21 Dec 2026).
@@ -632,18 +656,11 @@ fun TrainsScreen(
                             departed = hasDeparted(train),
                             onStations = { viewModel.loadStops(train); stationsKey = key },
                             onBook = { bookTrain(context, train) },
-                        )
-                    }
-                    items(timetableUpcoming, key = { "t-${it.number}|${it.departIso}" }) { train ->
-                        val key = "${train.number}|${train.departIso}"
-                        androidx.compose.runtime.LaunchedEffect(key) { viewModel.loadStops(train) }
-                        DesignTrainCard(
-                            train = train,
-                            selectedClass = selectedClass,
-                            stops = stopsMap[key],
-                            departed = hasDeparted(train),
-                            onStations = { viewModel.loadStops(train); stationsKey = key },
-                            onBook = { bookTrain(context, train) },
+                            // A trip that already left cannot be tracked, and a future day has no trip to follow:
+                            // the action only appears on today's board, on a train still ahead.
+                            onTrack = if (date == today && !hasDeparted(train)) {
+                                { startTracking(train) }
+                            } else null,
                         )
                     }
                     // The timetable-only explanation sits under the trains, not above the first one: the

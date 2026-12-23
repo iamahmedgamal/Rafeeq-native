@@ -20,7 +20,7 @@ plugins { id("com.android.application"); id("org.jetbrains.kotlin.android"); id(
 // expression here reads as an empty versionCode and the release refuses (run 51355390447).
 // 480 (23 Dec, main): 479 is the build Ahmed has on his phone, so the next release has to be 480 - a build number
 // that repeats is a build nobody is offered as an update, and two APKs with one number is worse than a slow counter.
-val playVersionCode = 480
+val playVersionCode = 481
 
 // A rebuild can take a higher number without editing the file: -PrafeeqVersionCode=479 or RAFEEQ_VERSION_CODE=479.
 // The literal above stays the floor and stays greppable for the workflow's guard.
