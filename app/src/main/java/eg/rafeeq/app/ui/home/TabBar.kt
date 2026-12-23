@@ -131,6 +131,50 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
                 }
         ) {
             HorizontalDivider(color = pal.dividerLine)
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val rowDensity = LocalDensity.current
+            val rowScale = rowDensity.fontScale
+            val rowTextStyle = androidx.compose.material3.LocalTextStyle.current
+            val rowMeasurer = androidx.compose.ui.text.rememberTextMeasurer()
+            // The room a cell gives its label: the row split evenly, less the cell's own 2dp side padding.
+            val cellRoom = constraints.maxWidth.toFloat() / tabs.size.coerceAtLeast(1) -
+                with(rowDensity) { 4.dp.toPx() }
+            val shortMode = rowScale >= 1.3f
+            // ONE cap for the whole bar (muse, 22 Dec): the labels do not shrink one by one, so the size that
+            // fits the widest of them is found once here and every tab draws at it.
+            // Measured in the bar's OWN text style. The earlier measurement built a bare TextStyle, which falls
+            // back to the platform font; Alexandria's glyphs are wider, so it reported «مواصلات» as fitting at
+            // 15.6dp while the cell clamped it to exactly its 180px and the ت was cut (screens 51242287639,
+            // shot 110: width 180 = avail 180, i.e. the text wanted more than the room it had).
+            val capSize = remember(tabs, cellRoom, rowScale, rowTextStyle) {
+                var size = 12f * rowScale.coerceIn(1f, 1.3f) / rowScale
+                while (size > 10f) {
+                    val widest = tabs.maxOfOrNull { t ->
+                        val text = if (shortMode && t.short.isNotEmpty()) t.short else t.label
+                        rowMeasurer.measure(
+                            androidx.compose.ui.text.AnnotatedString(text),
+                            style = rowTextStyle.copy(fontSize = size.sp, fontWeight = FontWeight.Bold),
+                        ).size.width.toFloat()
+                    } ?: 0f
+                    if (widest <= cellRoom) break
+                    size -= 0.25f
+                }
+                size
+            }
+            // TEMPORARY (main, 22 Dec): the number he asked for - what each label wants against the room the
+            // cell gives it, at the one cap the whole bar draws at. Out in the commit that closes the item.
+            remember(tabs, capSize, cellRoom, rowTextStyle, shortMode) {
+                android.util.Log.d("RafeeqWidth", "room=$cellRoom cap=$capSize scale=$rowScale")
+                tabs.forEach { t ->
+                    val text = if (shortMode && t.short.isNotEmpty()) t.short else t.label
+                    val need = rowMeasurer.measure(
+                        androidx.compose.ui.text.AnnotatedString(text),
+                        style = rowTextStyle.copy(fontSize = capSize.sp, fontWeight = FontWeight.Bold),
+                    ).size.width.toFloat()
+                    android.util.Log.d("RafeeqWidth", "text=$text need=$need room=$cellRoom cap=$capSize")
+                }
+                true
+            }
             Row(Modifier.fillMaxWidth().selectableGroup()) {
                 tabs.forEach { t ->
                     val active = t.id == selected
@@ -231,9 +275,8 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
                         // pinned flat they ignored a person who enlarged their text at all, and a flat cap at 1.3x
                         // still cut «خلّص ورقك» at a 1.3x font scale (the bottom1 round photographed «خلص ور...»).
                         // The label is measured now: it follows the person's scale up to 2x, shrinks only as far as
-                        // it must to stay inside its own cell, and if it still cannot fit on one line it takes a
-                        // second one. The bar's height is measured from what is composed (TabBarMetrics), so a
-                        // two-line bar moves the floating pill with it instead of under it.
+                        // it must to stay inside its own cell. The bar's height is measured from what is composed
+                        // (TabBarMetrics), so a taller bar moves the floating pill with it instead of under it.
                         val fontScale = LocalDensity.current.fontScale
                         // Muse's ruling (22 Dec): at 1.3x and above the bar uses the short forms, one line, the
                         // size the person chose and no automatic shrink or wrap. Below 1.3x the full forms stay and
@@ -245,8 +288,6 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
                         val labelText = if (shortLabel) t.short else t.label
                         val labelWeight = if (active) FontWeight.Bold else FontWeight.Medium
                         BoxWithConstraints(Modifier.fillMaxWidth().wrapContentHeight(unbounded = true), contentAlignment = Alignment.Center) {
-                            val measurer = androidx.compose.ui.text.rememberTextMeasurer()
-                            val avail = constraints.maxWidth.toFloat()
                             // Capped at 1.3, not 2.0 (main, 22 Dec, from 102-tabbar-20): at 2.0 the five cells
                             // cannot hold 24sp labels - the 2.0x shot shows them overlapping each other and running
                             // off the bar's bottom edge, while the bar's own numbers said it fitted. The bar is
@@ -257,60 +298,30 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
                             // which is why the 2.0x shot stayed huge after the cap went in (screens 51224511815 -
                             // the labels were still 24sp). Written this way the label renders at 12 * min(scale,1.3)
                             // dp at every scale: 12 at 1.0x, 15.6 at 1.3x and 15.6 at 2.0x, and the cells hold it.
-                            val target = 12f * fontScale.coerceIn(1f, 1.3f) / fontScale
-                            val fit = remember(labelText, avail, target, labelWeight, shortLabel) {
-                                // Short labels never shrink (muse, 22 Dec: no auto-shrink). The measurement from
-                                // screens 51236303582 says they never needed to: at 320dp the room is 180px and every
-                                // short label measured 12.0 at the 1.3 cap, i.e. the loop below never ran a step. So
-                                // the label takes the cap and stays on one line.
-                                if (shortLabel) return@remember target to true
-                                var size = target
-                                var width = Float.MAX_VALUE
-                                while (size > 10f) {
-                                    width = measurer.measure(
-                                        androidx.compose.ui.text.AnnotatedString(labelText),
-                                        style = androidx.compose.ui.text.TextStyle(fontSize = size.sp, fontWeight = labelWeight),
-                                    ).size.width.toFloat()
-                                    if (width <= avail) break
-                                    size -= 0.5f
-                                }
-                                // 10sp is the floor: below it the label stops being a label. Past that the text
-                                // wraps to a second line and the bar grows to hold it.
-                                // Short labels stay on ONE line, so they keep shrinking until they fit instead of
-                                // wrapping: at 320dp the room is 60dp and «مواصلات» did not fit at the 1.3 cap
-                                // (shot 110-tabbar-320-13-ar-light showed «مواصلا»), and muse's acceptance calls a
-                                // truncated label a failure. The 10sp floor still holds.
-                                size to (shortLabel || width <= avail)
-                            }
+                            // The bar's one cap, computed above from its widest label. No per-label shrink and
+                            // no second line: muse's acceptance calls a truncated label a failure, and a row of
+                            // labels at different sizes reads as a mistake.
+                            val target = capSize
                             Text(
                                 labelText,
                                 color = tint,
-                                fontSize = fit.first.sp,
+                                fontSize = target.sp,
                                 // No lineHeight here (22 Dec). A flat 1.2x multiplier is shorter than the font's own
                                 // ascent+descent, so at a large scale the line box clipped the Arabic descenders:
                                 // «الرئيسي» lost its ي, «مواصلا» its ت, and the whole row looked shaved at the
                                 // bottom edge. The font's natural line height always contains its own glyphs.
                                 fontWeight = labelWeight,
-                                maxLines = if (fit.second) 1 else 2,
+                                maxLines = 1,
                                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                                 // Visible, not Clip: the label must never be cut to prove it fits. If it ever needs
                                 // more room than the cell, that is a layout bug to see in a screenshot, not to hide.
                                 overflow = androidx.compose.ui.text.style.TextOverflow.Visible,
-                                // TEMPORARY (main, 22 Dec): the fit number above is the FONT SIZE; what decides
-                                // whether the last letter survives is the measured text WIDTH against the room the
-                                // cell gives it. Removed in the commit that closes the item.
-                                onTextLayout = { r ->
-                                    if (r.lineCount > 0) android.util.Log.d(
-                                        "RafeeqWidth",
-                                        "text=$labelText width=${r.size.width} avail=$avail " +
-                                            "font=${fit.first} scale=$fontScale",
-                                    )
-                                },
                             )
                         }
                         Spacer(Modifier.height(4.dp))
                     }
                 }
+            }
             }
         }
     }
