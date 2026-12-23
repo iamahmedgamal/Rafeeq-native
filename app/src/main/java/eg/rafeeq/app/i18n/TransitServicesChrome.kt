@@ -840,6 +840,9 @@ object TransitServicesChrome {
         // The services screens (main, 23 Dec): the conditions section and the paper detail card. These were drawn
         // without dictionary entries, so an English user read Arabic on the service page.
         "شروط لازم تعرفها" to "Conditions you should know",
+        // The values a request needs (a national number, a new governorate), drawn as their own section on the
+        // service page. Review, 23 Dec: this title had no English entry and would have shipped as Arabic in EN.
+        "بيانات الطلب" to "Request details",
         "تفاصيل الورقة" to "Paper details",
         "إيه هي" to "What it is",
         "بتتجاب منين" to "Where to get it",
