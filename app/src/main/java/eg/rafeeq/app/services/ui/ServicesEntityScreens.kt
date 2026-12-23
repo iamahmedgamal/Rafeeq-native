@@ -2,6 +2,7 @@ package eg.rafeeq.app.services.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -15,6 +16,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -84,14 +86,44 @@ internal fun EntityCard(entity: ServiceEntity, onClick: () -> Unit) {
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
-                if (entity.summary.isNotBlank()) Text(
-                    entity.summary,
-                    fontSize = 13.sp,
-                    lineHeight = RafeeqType.lineHeight(13.sp),
-                    color = p.mutedText,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                if (entity.summary.isNotBlank()) {
+                    // Whole choices only (main, 22 Dec, list item 5): the line used to be ellipsized mid-word, so
+                    // «بطاقة التموين» read «فصل نفسي · ن.». The description drops a whole trailing choice instead,
+                    // which keeps the card's shape (still at most two lines) and never shows half a word.
+                    BoxWithConstraints {
+                        val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+                        val lineStyle = androidx.compose.material3.LocalTextStyle.current.copy(
+                            fontSize = 13.sp,
+                            lineHeight = RafeeqType.lineHeight(13.sp),
+                            color = p.mutedText,
+                        )
+                        val room = constraints.maxWidth.toFloat()
+                        val parts = entity.summaryParts
+                        val line = remember(parts, room, lineStyle) {
+                            var shown = parts
+                            while (shown.size > 1) {
+                                val laid = measurer.measure(
+                                    androidx.compose.ui.text.AnnotatedString(shown.joinToString(" · ")),
+                                    style = lineStyle,
+                                    maxLines = 2,
+                                )
+                                if (!laid.hasVisualOverflow) break
+                                shown = shown.dropLast(1)
+                            }
+                            shown.joinToString(" · ")
+                        }
+                        Text(
+                            line,
+                            fontSize = 13.sp,
+                            lineHeight = RafeeqType.lineHeight(13.sp),
+                            color = p.mutedText,
+                            maxLines = 2,
+                            // Only a single choice that is longer than two lines can reach this, and then a mark
+                            // beats silently losing its end.
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
             }
             Spacer(Modifier.width(RafeeqSpacing.sm))
             if (entity.choices > 0) {

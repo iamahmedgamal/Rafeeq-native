@@ -62,9 +62,20 @@ data class ServiceEntity(
      */
     val summary: String
         get() {
-            val parts = if (opens) procedures.map { it.name } else cardOptions.map { it.label }
-            if (parts.size == 1 && parts[0].contains(name.trim())) return ""
+            val parts = summaryParts
+            if (parts.isEmpty()) return ""
             return parts.joinToString(" · ")
+        }
+
+    /**
+     * The same line as [summary], as the choices it is made of, so the card can drop a whole choice that does not
+     * fit instead of cutting one in half (main, 22 Dec, list item 5: «بطاقة التموين» read «فصل نفسي · ن.»).
+     */
+    val summaryParts: List<String>
+        get() {
+            val parts = if (opens) procedures.map { it.name } else cardOptions.map { it.label }
+            if (parts.size == 1 && parts[0].contains(name.trim())) return emptyList()
+            return parts
         }
 
     /** Search covers the name and every way people actually type it. */
