@@ -259,8 +259,11 @@ internal fun isUnifiedTransportRoute(route: String?): Boolean = route == UNIFIED
             // a card can always be scrolled clear, and the fold is accepted as the cost of a floating button.
             MutedText(
                 TransitServicesChrome.tr("الأسعار والمواعيد قد تتغير — اتأكد قبل السفر."),
-                modifier = Modifier.padding(
-                    end = eg.rafeeq.app.ui.EdgeClearance.FAB_END_RESERVE_DP.dp,
+                // absolutePadding(right), not padding(end): «end» is the physical LEFT in Arabic, and the pill
+                // stands on the physical right. The first run of this fix padded the wrong side and the line stayed
+                // under the button in the frame - the measurement is what caught it.
+                modifier = Modifier.absolutePadding(
+                    right = eg.rafeeq.app.ui.EdgeClearance.FAB_END_RESERVE_DP.dp,
                 ),
             )
             // No clearance spacer here any more: ScreenScaffold's bottomClearance owns it (see above).

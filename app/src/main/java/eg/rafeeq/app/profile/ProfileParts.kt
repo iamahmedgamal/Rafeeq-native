@@ -95,7 +95,8 @@ fun PfPermRow(icon: Int, label: String, reason: String, granted: Boolean, onOpen
             // The pill stands over this card and a row cannot scroll out from under it, so every row keeps the
             // pill's end space free: the switch ends before the pill instead of beneath it (main, 23 Dec).
             Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onOpen)
-                .padding(start = 16.dp, end = 16.dp + eg.rafeeq.app.ui.EdgeClearance.FAB_END_RESERVE_DP.dp, top = 12.dp, bottom = 12.dp),
+                .padding(start = 16.dp, top = 12.dp, bottom = 12.dp)
+                .absolutePadding(right = 16.dp + eg.rafeeq.app.ui.EdgeClearance.FAB_END_RESERVE_DP.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {

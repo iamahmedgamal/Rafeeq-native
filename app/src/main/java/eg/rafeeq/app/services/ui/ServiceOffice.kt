@@ -89,7 +89,7 @@ fun ServiceOfficeSection(services: AppServices, serviceId: String, serviceName: 
             // The pill floats over this page and this button never scrolls away from it, so the call to action
             // ends before the pill instead of under it (main, 23 Dec: it covered the primary action outright).
             modifier = Modifier.fillMaxWidth()
-                .padding(end = eg.rafeeq.app.ui.EdgeClearance.FAB_END_RESERVE_DP.dp)
+                .absolutePadding(right = eg.rafeeq.app.ui.EdgeClearance.FAB_END_RESERVE_DP.dp)
                 .heightIn(min = FusionTokens.actionHeight),
         )
     }

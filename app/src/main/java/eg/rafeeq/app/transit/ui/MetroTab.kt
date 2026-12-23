@@ -141,7 +141,10 @@ private const val RECENT_KEY = "rfq_metro_recent"
             }
             Spacer(Modifier.width(8.dp))
             TransitSwapButton(
-                TransitServicesChrome.tr("بدّل المحطتين")
+                TransitServicesChrome.tr("بدّل المحطتين"),
+                // 4dp: the card carries that inset above its own top edge, and without it the button's axis sat
+                // 12px above the fields' axis (measured, p1fix run 51371455397).
+                modifier = Modifier.padding(top = 4.dp),
             ) {
                 val previousFrom = from
                 from = to

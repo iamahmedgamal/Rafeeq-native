@@ -134,10 +134,10 @@ internal fun money(v: Any?): String = java.text.DecimalFormat("#,##0.###", java.
  * the two fields, the same size and the same drawn glyph wherever a from/to pair exists. No text-as-icon, no new
  * drawable — the glyph is six lines on a canvas, as it already was in three places.
  */
-@Composable internal fun TransitSwapButton(description: String, onClick: () -> Unit) {
+@Composable internal fun TransitSwapButton(description: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val p = LocalRafeeq.current
     Box(
-        Modifier.size(48.dp).clip(RoundedCornerShape(999.dp)).background(p.selectedFill)
+        modifier.size(48.dp).clip(RoundedCornerShape(999.dp)).background(p.selectedFill)
             .border(1.dp, p.selectedBorder, RoundedCornerShape(999.dp))
             .clickable(role = Role.Button, onClick = onClick)
             .semantics { contentDescription = description },
