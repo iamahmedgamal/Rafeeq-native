@@ -347,9 +347,23 @@ class MushafReader(
         playAyahAt(0)
     }
 
-    /** The reader's single play/stop toggle (same button, same call). */
+    /**
+     * The reader's single play/stop toggle (same button, same call).
+     *
+     * Ahmed, 23 Dec on build 479: «لما بفتح المصحف، وأنا فاتح الصورة، بدوس على استماع — بدون استلام ما بيشغّلش
+     * حاجة». He was right, and the cause was one line: [MushafPlaybackController.toggle] answers IDLE with `false`
+     * and does nothing ("the UI starts via playFromAyah"), and this was the only call the «استماع» button made. So
+     * with nothing already playing — which is every fresh open — the press went nowhere: no sound, no spinner, no
+     * message. The toggle now starts the page when there is nothing to toggle, which is what the button says it
+     * does. Stopping, pausing and resuming are unchanged.
+     */
     fun togglePlayback() {
-        playback.toggle()
+        if (playback.state == MushafPlaybackController.State.IDLE) {
+            // playAyahAt is the one entry point that starts sound; it reads the reciter fresh from the store.
+            playAyahAt(activeAyahIndex.coerceAtLeast(0))
+        } else {
+            playback.toggle()
+        }
         emit()
     }
 
