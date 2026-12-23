@@ -277,8 +277,11 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
                                 onTextLayout = { r ->
                                     if (r.lineCount > 0) android.util.Log.d(
                                         "RafeeqTabBarLabel",
+                                        // No getLineBaseline here: this Compose version's TextLayoutResult does not
+                                        // carry it, and the build said so (screens 51219785826). Top and bottom are
+                                        // the two numbers that answer the question anyway.
                                         "text=$labelText box=${r.size.height} lineTop=${r.getLineTop(0)} " +
-                                            "lineBottom=${r.getLineBottom(0)} baseline=${r.getLineBaseline(0)} " +
+                                            "lineBottom=${r.getLineBottom(0)} " +
                                             "fontSize=${fit.first} scale=$fontScale",
                                     )
                                 },
