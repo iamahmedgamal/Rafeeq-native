@@ -405,6 +405,14 @@ final1_phase() {
   raw_shot 106-service-page-ar
   dump
   { echo "--- صفحة الخدمة ---"; grep -o 'text="[^"]*"[^>]*bounds="[^"]*"' /tmp/ui.xml | tail -26; } > "$OUT/106-service-page.txt" 2>&1 || true
+  # أسفل صفحة الخدمة: «قائمة الأوراق» جوّه الصفحة وزرار التذكير بتاريخه (بند ٣ و٤)
+  for _i in 1 2 3; do
+    adb shell input swipe 540 1900 540 1000 350 >/dev/null 2>&1 || true
+    sleep 1
+  done
+  sleep 2; raw_shot 108-service-page-lower
+  dump
+  { echo "--- أسفل صفحة الخدمة ---"; grep -o 'text="[^"]*"[^>]*bounds="[^"]*"' /tmp/ui.xml | grep -E 'قائمة الأوراق|ذكّرني|تعديل التذكير|إلغاء التذكير|لم نثبت|تدقيق|الرسوم|الأوراق المطلوبة|المصدر' ; } > "$OUT/108-service-page-lower.txt" 2>&1 || true
   # ٤) صف المظهر عند ٣٢٠ — «بعد» (الـ«قبل» رن صغير على b6d45257)
   adb shell wm size 960x2400 >/dev/null 2>&1; adb shell wm density 480 >/dev/null 2>&1; sleep 2
   adb shell settings put system font_scale 1.3 >/dev/null 2>&1
@@ -413,9 +421,21 @@ final1_phase() {
   clear_overlays || true; sleep 2
   navtab account || log "final1: تاب حسابي مش اتفتح"
   sleep 3; clear_overlays || true; sleep 2
+  # «المظهر» بيظهر في الشجرة حتى وهو تحت الطية، فالشرط بقى: العقدة نفسها جوه الشاشة (y بين 300 و1800)
   for _i in 1 2 3 4 5 6 7 8 9 10; do
     dump
-    grep -qF 'المظهر' /tmp/ui.xml && break
+    python3 - /tmp/ui.xml <<'PYTHEME' && break
+import sys, xml.etree.ElementTree as ET
+try: root = ET.parse(sys.argv[1]).getroot()
+except Exception: raise SystemExit(1)
+for n in root.iter('node'):
+    if 'المظهر' in (n.get('text') or ''):
+        b = n.get('bounds') or ''
+        try: y1 = int(b.split('][')[0].split(',')[1])
+        except Exception: raise SystemExit(1)
+        raise SystemExit(0 if 300 <= y1 <= 1800 else 1)
+raise SystemExit(1)
+PYTHEME
     adb shell input swipe 480 1900 480 900 350 >/dev/null 2>&1 || true
     sleep 1
   done
