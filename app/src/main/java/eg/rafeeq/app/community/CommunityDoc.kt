@@ -219,6 +219,16 @@ object CommunityDoc {
         out["likeCount"] = likes
         out["dislikesCount"] = dislikes
         out["voteCount"] = (firstNum(raw, "voteCount") ?: (likes - dislikes).toDouble()).toInt()
+        // Which way the person reading voted (main, 23 Dec, Gemini item 3). The counts were already read here and the
+        // voter lists were already in hand, but the one thing the thread draws lived in a session map instead, so a
+        // vote vanished on the next load. The lists are the record; a comment that carries only counters reports no
+        // vote rather than a guessed one.
+        out["myVote"] = when {
+            myUid.isNullOrBlank() -> 0
+            myUid in upvoters -> 1
+            myUid in downvoters -> -1
+            else -> 0
+        }
         return out
     }
 

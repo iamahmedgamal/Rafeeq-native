@@ -110,6 +110,24 @@ class CommunityFixesTest {
         assertEquals(4, legacy["voteCount"])
     }
 
+    @Test fun theViewersOwnCommentVoteComesBackWithTheComment() {
+        // Gemini item 3, closed on 23 Dec: the thread drew the viewer's vote from a session map, so a like vanished
+        // on the next load. The voter lists were always in the document; this is the assertion that the reader's own
+        // direction is read out of them.
+        val raw = mapOf(
+            "authorUid" to "u2", "body" to "رد",
+            "upvoters" to listOf("u1", "u3"), "downvoters" to listOf("u4")
+        )
+        assertEquals(1, CommunityDoc.normalizeComment(raw, id = "c1", myUid = "u1")["myVote"])
+        assertEquals(-1, CommunityDoc.normalizeComment(raw, id = "c1", myUid = "u4")["myVote"])
+        assertEquals(0, CommunityDoc.normalizeComment(raw, id = "c1", myUid = "u9")["myVote"])
+        // Signed out: no vote is invented.
+        assertEquals(0, CommunityDoc.normalizeComment(raw, id = "c1")["myVote"])
+        // A legacy comment that carries counters only has no voter list to read, so it reports no vote.
+        val legacy = mapOf("uid" to "u3", "likesCount" to 5.0, "dislikesCount" to 1.0)
+        assertEquals(0, CommunityDoc.normalizeComment(legacy, id = "c2", myUid = "u3")["myVote"])
+    }
+
     @Test fun profileRecentPostsReachTheSheetKeys() {
         val profile = CommunityDoc.normalizeProfile(
             mapOf(

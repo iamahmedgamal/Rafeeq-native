@@ -154,7 +154,15 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
         commentsLoading = true; commentsError = ""
         scope.launch {
             val page = repo.loadComments(postId)
-            if (page.errorCode != null) commentsError = CommunityGate.errorText(page.errorCode) else commentsByPost = commentsByPost + (postId to page.comments)
+            if (page.errorCode != null) commentsError = CommunityGate.errorText(page.errorCode) else {
+                commentsByPost = commentsByPost + (postId to page.comments)
+                // The votes come back with the comments now (CommunityDoc.normalizeComment reads the voter lists),
+                // so a vote survives a reload instead of living in this session's map only (main, 23 Dec, Gemini
+                // item 3). Merged, not replaced: other posts' votes in the map stay.
+                commentVotes = commentVotes + page.comments.associate {
+                    "comment_${it.s("id")}" to it.n("myVote").toInt()
+                }
+            }
             commentsLoading = false
         }
     }
