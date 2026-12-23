@@ -20,6 +20,14 @@ on:
         # NoSuchElementException) — a red build for an environment reason, not for the code.
         # The gate stays a manual input until the renderer runs on CI.
         default: false
+      bundle:
+        description: "Also build the Play AAB and prove its manifest (no REQUEST_INSTALL_PACKAGES, no installer path)"
+        type: boolean
+        # main, 23 Dec: the delivery needs the Play bundle's own manifest, not a claim about the source tree. A
+        # separate aab-proof workflow could not be dispatched - GitHub resolves workflow_dispatch by name on the
+        # DEFAULT branch, and nothing here may be pushed to main - so the proof rides this workflow, which already
+        # exists there. Off by default: a plain build-check stays a plain build-check.
+        default: false
 
 # One live run per branch (main, 20 Dec): the queue held eight runs across eight throwaway branches and the
 # newest head waited behind all of them. A newer push to the same branch now cancels the run it supersedes;
@@ -111,6 +119,69 @@ jobs:
       # The merged manifest of each channel, as the build actually produced it (main, 22 Dec): the Play data-safety
       # answer turns on what is really in the Play manifest, not on what the source manifests say, and the only place
       # that shows both is this artefact. It rides the build that already runs rather than a build of its own.
+      - name: build the Play AAB and prove its manifest
+        if: inputs.bundle
+        run: |
+          set -euo pipefail
+          gradle :app:bundlePlayRelease --stacktrace -PrequireGoogleServices=true
+          aab=$(ls app/build/outputs/bundle/playRelease/*.aab | head -1)
+          apk=$(ls app/build/outputs/apk/play/debug/*.apk | head -1)
+          echo "bundle: $aab"; echo "play apk: $apk"
+          sha256sum "$aab" | tee aab-proof.txt
+          python3 - "$aab" "$apk" <<'PY' | tee -a aab-proof.txt
+          import sys, zipfile
+          aab_path, apk_path = sys.argv[1], sys.argv[2]
+          NEEDLE = b"REQUEST_INSTALL_PACKAGES"
+          INSTALLER = [b"application/vnd.android.package-archive",
+                       b"android.intent.action.INSTALL_PACKAGE",
+                       b"PackageInstaller"]
+          with zipfile.ZipFile(aab_path) as z:
+              names = z.namelist()
+              manifest = z.read("base/manifest/AndroidManifest.xml")
+              dex = [z.read(n) for n in names if n.endswith(".dex")]
+          print("== PLAY BUNDLE ==")
+          print("entries:", len(names), "| manifest bytes:", len(manifest), "| dex files:", len(dex))
+          in_manifest = NEEDLE in manifest
+          in_dex = any(NEEDLE in d for d in dex)
+          print("REQUEST_INSTALL_PACKAGES in bundle manifest:", in_manifest)
+          print("REQUEST_INSTALL_PACKAGES in bundle dex:", in_dex)
+          hits = [(n, tok.decode()) for blob, n in [(manifest, "manifest")] + [(d, f"dex{i}") for i, d in enumerate(dex)]
+                  for tok in INSTALLER if tok in blob]
+          print("installer-API tokens found:", hits if hits else "none")
+          bundle_has = in_manifest or in_dex or bool(hits)
+          print("== PLAY APK (debug) ==")
+          with zipfile.ZipFile(apk_path) as z:
+              apk_manifest = z.read("AndroidManifest.xml")
+              apk_dex = [z.read(n) for n in z.namelist() if n.endswith(".dex")]
+          print("REQUEST_INSTALL_PACKAGES in play apk manifest:", NEEDLE in apk_manifest)
+          print("REQUEST_INSTALL_PACKAGES in play apk dex:", any(NEEDLE in d for d in apk_dex))
+          print("== VERDICT ==")
+          print("play build free of the install path:", not bundle_has)
+          sys.exit(0 if not bundle_has else 1)
+          PY
+          echo "--- website apk, which must carry the self-update permission ---" | tee -a aab-proof.txt
+          site=$(ls app/build/outputs/apk/website/debug/*.apk | head -1)
+          python3 - "$site" <<'PY' | tee -a aab-proof.txt
+          import sys, zipfile
+          NEEDLE = b"REQUEST_INSTALL_PACKAGES"
+          with zipfile.ZipFile(sys.argv[1]) as z:
+              manifest = z.read("AndroidManifest.xml")
+              dex = [z.read(n) for n in z.namelist() if n.endswith(".dex")]
+          has = NEEDLE in manifest or any(NEEDLE in d for d in dex)
+          print("REQUEST_INSTALL_PACKAGES in website apk:", has)
+          sys.exit(0 if has else 1)
+          PY
+
+      - name: upload the Play bundle and its proof
+        if: inputs.bundle
+        uses: actions/upload-artifact@v4
+        with:
+          name: play-aab-and-proof
+          path: |
+            app/build/outputs/bundle/playRelease/*.aab
+            aab-proof.txt
+          if-no-files-found: error
+
       - name: upload merged manifests
         if: always()
         uses: actions/upload-artifact@v4
