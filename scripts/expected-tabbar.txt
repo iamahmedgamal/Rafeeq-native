@@ -1,4 +1,5 @@
 110-tabbar-320-13-ar-light
+117-tabbar-320-13-ar-light-selected
 111-tabbar-320-10-ar-light
 112-tabbar-320-13-en-light
 113-tabbar-320-13-ar-dark

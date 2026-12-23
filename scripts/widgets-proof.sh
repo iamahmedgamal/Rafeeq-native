@@ -3571,6 +3571,14 @@ tabbar_phase() {
   # 320dp هو الحالة الضيقة اللي فيها الخانة 64 والمتاح 60 — لو «مواصلات» اتقصّت هنا، السقف ينزل.
   adb shell wm density 480 >/dev/null 2>&1
   scale_shot 110-tabbar-320-13-ar-light 960x2400 1.3 light ar
+  # أسوأ حالة للتسمية (main, 22 Dec): التاب المختار بيتكتب Bold، فلو «مواصلات» هي المختارة عند 320
+  # لازم تتقاس وهي Bold. الصورة السابقة كانت وهوم مختار، وده مش أسوأ حالة. الضغط عليها وتصويرها.
+  dump; tap 'مواصلات|Transit' || true; sleep 3; clear_overlays || true; sleep 1
+  raw_shot 117-tabbar-320-13-ar-light-selected
+  adb logcat -d -s RafeeqWidth 2>/dev/null | tail -12 > "$OUT/117-tabbar-320-13-ar-light-selected-width.txt" 2>&1 || true
+  dump
+  grep -o 'text="[^"]*"[^>]*bounds="[^"]*"' /tmp/ui.xml | grep -E 'رئيسية|ورقك|مواصلات|صلاتك|حسابي' > "$OUT/117-tabbar-320-13-ar-light-selected-tabbar.txt" 2>&1 || true
+  log "tabbar 117-tabbar-320-13-ar-light-selected: $(tail -3 "$OUT/117-tabbar-320-13-ar-light-selected-width.txt" | tr '\n' ' ')"
   scale_shot 111-tabbar-320-10-ar-light 960x2400 1.0 light ar
   scale_shot 112-tabbar-320-13-en-light 960x2400 1.3 light en
   scale_shot 113-tabbar-320-13-ar-dark  960x2400 1.3 dark ar
