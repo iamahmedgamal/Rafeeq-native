@@ -583,20 +583,29 @@ trains1_phase() {
 # Every step confirms the screen it is on before it is photographed (main, 23 Dec): the first attempt shot five
 # wrong screens because a text tap landed on the products directory, so a phase now stops at the first mismatch
 # and writes the title it actually found to audit1-stop.txt instead of handing over a frame of the wrong screen.
-expect_title() { # expect_title <step> <regex...> — the screen must say one of these, or the phase stops
+# The shots are the proof, the assert is not the gate (main, 23 Dec): a failed check records what it expected and
+# what it found, marks the next frame WRONG-SCREEN, and the phase carries on to the next step. A run that stops at
+# the first mismatch costs a full cycle and hands over nothing.
+LAST_EXPECT_OK=1
+expect_title() { # expect_title <step> <regex...> — records a miss, never stops the phase
   local where=$1; shift
   local i want seen
   for i in 1 2 3 4 5 6; do
     dump
     for want in "$@"; do
-      if grep -qE "$want" /tmp/ui.xml; then log "audit1: $where ok ($want)"; return 0; fi
+      if grep -qE "$want" /tmp/ui.xml; then LAST_EXPECT_OK=1; log "audit1: $where ok ($want)"; return 0; fi
     done
     sleep 2
   done
+  LAST_EXPECT_OK=0
   seen=$(grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text="//;s/"$//' | grep -v '^$' | head -8 | tr '\n' '|')
-  log "audit1: STOP at $where — expected [$*] found [$seen]"
-  { echo "STOP at $where"; echo "expected: $*"; echo "found: $seen"; } > "$OUT/audit1-stop.txt"
-  return 1
+  log "audit1: MISS at $where — expected [$*] found [$seen]"
+  { echo "MISS at $where"; echo "expected: $*"; echo "found: $seen"; echo; } >> "$OUT/audit1-misses.txt"
+  return 0
+}
+a1_shot() { # a1_shot <name> — the frame is taken either way, and named for what it is
+  if [ "${LAST_EXPECT_OK:-1}" = 0 ]; then log "audit1: $1 marked WRONG-SCREEN"; raw_shot "$1-WRONG-SCREEN"; else raw_shot "$1"; fi
+  LAST_EXPECT_OK=1
 }
 
 audit1_phase() { # audit1_phase <light|dark> <name-prefix> — the same six screens, in the theme it is given
@@ -608,7 +617,7 @@ audit1_phase() { # audit1_phase <light|dark> <name-prefix> — the same six scre
   # through the paper tab is what broke the second attempt — it landed on «خلّص ورقك» and the phase stopped there
   # (run 51335857547, audit1-stop.txt). Back to home, exact-text tap so a neighbouring tile cannot win, and the
   # governorate chips are the proof the offices screen actually opened.
-  expect_title "home" 'الرئيسية|اسأل رفيق|فاضل' || return 1
+  expect_title "home" 'الرئيسية|اسأل رفيق|فاضل'
   local off_i
   for off_i in 1 2 3 4; do
     dump; tapx "دليل المكاتب" && break
@@ -630,8 +639,8 @@ audit1_phase() { # audit1_phase <light|dark> <name-prefix> — the same six scre
   } > "$OUT/${pre}110-offices-directory.txt" 2>&1 || true
   # «دليل المكاتب · رفيق» is the lane's own title; the home tile says only «دليل المكاتب», so this string cannot be
   # satisfied by the screen we came from.
-  expect_title "offices directory" 'دليل المكاتب · رفيق' || return 1
-  raw_shot "${pre}110-offices-directory"
+  expect_title "offices directory" 'دليل المكاتب · رفيق'
+  a1_shot "${pre}110-offices-directory"
   # 111 — the Cairo filter. The chip sits in a horizontally scrolling row of ~107 governorates, and the data spells
   # it «القاهره» in some rows, so it is tapped by substring. The shot is named for what actually happened.
   if tap "القاهر" >/dev/null 2>&1; then
@@ -639,16 +648,16 @@ audit1_phase() { # audit1_phase <light|dark> <name-prefix> — the same six scre
     { echo "--- نتيجة تصفية القاهرة ---"
       grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text="//;s/"$//' | head -60
     } > "$OUT/${pre}111-offices-cairo.txt" 2>&1 || true
-    raw_shot "${pre}111-offices-cairo"
+    a1_shot "${pre}111-offices-cairo"
   else
     log "audit1: شريحة القاهرة مش على الشاشة — 111 هيتصوّر على الدليل كله باسمه الصح"
     { echo "--- شريحة القاهرة مش متاحة في الشاشة الأولى ---"; } > "$OUT/${pre}111-offices-cairo-unavailable.txt" 2>&1 || true
-    raw_shot "${pre}111-offices-no-cairo-chip"
+    a1_shot "${pre}111-offices-no-cairo-chip"
   fi
   # 112 — home, the pill and the bar.
   restart_home; sleep 4; clear_overlays || true
-  expect_title "home" 'الرئيسية|اسأل رفيق|فاضل' || return 1
-  raw_shot "${pre}112-home-pill"
+  expect_title "home" 'الرئيسية|اسأل رفيق|فاضل'
+  a1_shot "${pre}112-home-pill"
   { echo "--- شريط التابات والبيل ---"
     grep -o 'text="[^"]*"[^>]*bounds="[^"]*"' /tmp/ui.xml | tail -18
   } > "$OUT/${pre}112-home-pill.txt" 2>&1 || true
@@ -679,33 +688,33 @@ for n in root.iter('node'):
         (n.get('content-desc') or '').strip(), x1, y1, x2, y2))
 PYHIT
   # 113 — trains: the tab, the tile, then the button that produces the board.
-  navtab transit || { log "audit1: تاب مواصلات مش اتفتح"; return 1; }
-  expect_title "transit tab" 'مواصلات|القطارات|Transit' || return 1
+  navtab transit || log "audit1: تاب مواصلات مش اتفتح"
+  expect_title "transit tab" 'مواصلات|القطارات|Transit'
   tap "القطارات" >/dev/null 2>&1 || tapfirst 'القطارات' 200 >/dev/null 2>&1 || true
   sleep 4; clear_overlays || true
-  expect_title "trains screen" 'اعرض القطارات|القطارات|قطار' || return 1
-  tap "اعرض القطارات" "اعرض" >/dev/null 2>&1 || { log "audit1: زرار اعرض القطارات مش اتلاقى"; return 1; }
+  expect_title "trains screen" 'اعرض القطارات|القطارات|قطار'
+  tap "اعرض القطارات" "اعرض" >/dev/null 2>&1 || log "audit1: زرار اعرض القطارات مش اتلاقى"
   sleep 14; clear_overlays || true
-  expect_title "trains board" 'الحجز|قطار|محطة' || return 1
-  raw_shot "${pre}113-trains-booking-data"
+  expect_title "trains board" 'الحجز|قطار|محطة'
+  a1_shot "${pre}113-trains-booking-data"
   { echo "--- نصوص الحجز في شاشة القطارات ---"
     grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text="//;s/"$//' | grep -E 'الحجز|رد ' | head -20
   } > "$OUT/${pre}113-trains-booking-data.txt" 2>&1 || true
   # 114 — passport: the services directory, then the service row itself.
-  navtab paper || { log "audit1: تاب ورقك مش اتفتح"; return 1; }
-  expect_title "services tab again" 'خلّص ورقك|دليل الخدمات' || return 1
+  navtab paper || log "audit1: تاب ورقك مش اتفتح"
+  expect_title "services tab again" 'خلّص ورقك|دليل الخدمات'
   tapscroll "خلّص ورقك" >/dev/null 2>&1 || true
   sleep 4; clear_overlays || true
-  tapscroll "جواز السفر" >/dev/null 2>&1 || { log "audit1: جواز السفر مش اتلاقى في القايمة"; return 1; }
+  tapscroll "جواز السفر" >/dev/null 2>&1 || log "audit1: جواز السفر مش اتلاقى في القايمة"
   sleep 5; clear_overlays || true
-  expect_title "passport page" 'جواز السفر|اختار حالتك|الأوراق المطلوبة' || return 1
-  raw_shot "${pre}114-passport-service"
+  expect_title "passport page" 'جواز السفر|اختار حالتك|الأوراق المطلوبة'
+  a1_shot "${pre}114-passport-service"
   { echo "--- صفحة جواز السفر ---"
     grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text="//;s/"$//' | head -40
   } > "$OUT/${pre}114-passport-service.txt" 2>&1 || true
   # 115 — the same directory again, in whatever theme this phase was told to use, confirmed before anything counts.
   restart_home; sleep 5; clear_overlays || true
-  expect_title "home again" 'الرئيسية|اسأل رفيق|فاضل' || return 1
+  expect_title "home again" 'الرئيسية|اسأل رفيق|فاضل'
   for off_i in 1 2 3 4; do
     dump; tapx "دليل المكاتب" && break
     adb shell input swipe 585 1900 585 900 300 >/dev/null 2>&1; sleep 2
@@ -714,11 +723,11 @@ PYHIT
   for off_i in 1 2 3 4 5 6; do
     dump; grep -q 'كل المحافظات' /tmp/ui.xml && break; sleep 2
   done
-  expect_title "offices directory again" 'دليل المكاتب · رفيق' || return 1
+  expect_title "offices directory again" 'دليل المكاتب · رفيق'
   { echo "--- الشارات في نفس الوضع ---"
     grep -o 'text="مصدر رسمي"\|text="أكتر من مصدر"\|text="غير رسمي"' /tmp/ui.xml | sort | uniq -c
   } > "$OUT/${pre}115-offices-badges.txt" 2>&1 || true
-  raw_shot "${pre}115-offices-badges"
+  a1_shot "${pre}115-offices-badges"
   log "audit1: done"
 }
 
