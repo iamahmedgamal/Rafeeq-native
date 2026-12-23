@@ -1614,6 +1614,11 @@ object TransitServicesChrome {
         "تفاصيل الحالة" to "Case details — Arabic source",
         "التنبيه — المصدر بالعربية" to "Notice — Arabic source",
         "قائمة الأوراق — المصدر بالعربية" to "Document list — Arabic source",
+        // The conditions card's own label. The web added this sentence in its dictionary (main, 23 Dec, ee6a3a74) as
+        // "Conditions — Arabic source", and the native side had no entry at all: the coverage check reads tr("...")
+        // literals, and this one reaches tr() through ArabicSourceLabel's parameter, so it counted as covered while
+        // the English screen showed Arabic. Same wording as the web, character for character.
+        "الشروط — المصدر بالعربية" to "Conditions — Arabic source",
         "خطوات التنفيذ — المصدر بالعربية" to "Steps — Arabic source",
         "أنواع الرسوم وقيمها — المصدر بالعربية" to "Fee types and amounts — Arabic source",
         "الملاحظات — المصدر بالعربية" to "Notes — Arabic source",
