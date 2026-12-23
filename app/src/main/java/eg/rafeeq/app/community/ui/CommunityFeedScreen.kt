@@ -559,11 +559,11 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
                         Text("✓", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.brandText, maxLines = 1, softWrap = false)
                     }
                     if (p["authorIsPro"] == true && !official) {
-                        Text("PRO", Modifier.clip(RoundedCornerShape(50)).background(pal.goldSurface).padding(horizontal = 5.dp, vertical = 1.dp), fontSize = 10.sp, fontWeight = FontWeight.Bold, color = pal.goldText, maxLines = 1, softWrap = false)
+                        Text("PRO", Modifier.clip(RoundedCornerShape(50)).background(pal.goldSurface).padding(horizontal = 5.dp, vertical = 1.dp), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.goldText, maxLines = 1, softWrap = false)
                     }
                     val customTag = (p["authorCustomTag"] as? Map<*, *>)?.get("label")?.toString().orEmpty()
                     if (customTag.isNotEmpty()) {
-                        Text(customTag, Modifier.clip(RoundedCornerShape(50)).background(pal.brand.copy(alpha = 0.14f)).padding(horizontal = 6.dp, vertical = 1.dp), fontSize = 10.sp, fontWeight = FontWeight.Bold, color = pal.brandText, maxLines = 1, softWrap = false)
+                        Text(customTag, Modifier.clip(RoundedCornerShape(50)).background(pal.brand.copy(alpha = 0.14f)).padding(horizontal = 6.dp, vertical = 1.dp), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.brandText, maxLines = 1, softWrap = false)
                     }
                 }
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {

@@ -190,7 +190,7 @@
    "order": 4,
    "home": [
     "ration-card",
-    "ration-card-service"
+    "ration-card"
    ],
    "opens": false,
    "card_options": [
@@ -220,13 +220,13 @@
     },
     {
      "label": "فصل نفسي",
-     "service_id": "ration-card-service",
+     "service_id": "ration-card",
      "row_type": "إجراء",
      "note": "كان خدمة مستقلة على مصر الرقمية قبل ما تتدمج."
     },
     {
      "label": "نقل من محافظة لمحافظة",
-     "service_id": "ration-card-service",
+     "service_id": "ration-card",
      "row_type": "إجراء",
      "note": "كان خدمة مستقلة على مصر الرقمية قبل ما تتدمج."
     }
