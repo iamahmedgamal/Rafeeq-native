@@ -115,12 +115,10 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
                 // background has to run to the screen edge and the labels have to sit above the navigation bar.
                 // On the Row it padded the labels but left the surface short, which is the strip the screenshot
                 // showed under them.
-                // Bottom padding, so the labels are not flush with the window's last pixel (main, 22 Dec, after
-                // 97c at 1.3x): the a11y bounds put the labels at y 2256..2364 on a 2532 canvas, and 2364 is exactly
-                // 2532 - 168, the first row of the system bar. The labels were drawn right up to the edge, so their
-                // bottom curve read as cut. The padding is inside the measured modifier, so TabBarMetrics carries it
-                // and the floating pill keeps standing above the bar rather than on it.
-                .padding(bottom = 6.dp)
+                // No hand-typed bottom padding (main, 22 Dec): 6dp is enough at 1.3x and nothing at 2.0x, and a
+                // number that fits one scale is not a fix. What the bar gets is its own measurement - the log below
+                // records the height it measured against the height the Scaffold allocated, and the gap between the
+                // two is the real number to work from.
                 .onGloballyPositioned { coords ->
                     eg.rafeeq.app.ui.EdgeClearance.TabBarMetrics.heightPx = coords.size.height
                     // The two numbers main asked for, so the fix is pinned by numbers and not by a glance: the bar's
