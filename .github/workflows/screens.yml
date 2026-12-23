@@ -251,6 +251,7 @@ jobs:
             bottom1) LIST=scripts/expected-bottom1.txt ;;
             deep1) LIST=scripts/expected-deep1.txt ;;
             svcpage) LIST=scripts/expected-svcpage.txt ;;
+            final1) LIST=scripts/expected-final1.txt ;;
             srcsheet) LIST=scripts/expected-srcsheet.txt ;;
             pstates) LIST=scripts/expected-pstates.txt ;;
             pstates2) LIST=scripts/expected-pstates2.txt ;;

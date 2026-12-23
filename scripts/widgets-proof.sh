@@ -369,6 +369,74 @@ svcpage_phase() {
   { echo "--- صفحة الخدمة ---"; grep -o 'text="[^"]*"[^>]*bounds="[^"]*"' /tmp/ui.xml | tail -24; } > "$OUT/106-service-page.txt" 2>&1 || true
 }
 
+# final1 (main, 23 Dec): الرن الواحد اللي بياخد كل الإثباتات الجاهزة. كل خطوة best-effort: مفيش
+# hard_fail، واللقطة بتتكتب مهما حصل، والآخر بيتقال الناقص بدل ما الرن كله يفشل.
+final1_phase() {
+  set_lang light ar
+  restart_home; sleep 5; clear_overlays || true; sleep 2
+  # ١) الخدمات: وش القسم + كيان واحد باختياراته
+  navtab paper || log "final1: تاب ورقك مش اتفتح"
+  sleep 3; clear_overlays || true; sleep 2
+  raw_shot 99a-services-top
+  dump
+  { echo "--- وش الخدمات ---"; grep -o 'text="[^"]*"[^>]*bounds="[^"]*"' /tmp/ui.xml | head -25; } > "$OUT/99a-bounds.txt" 2>&1 || true
+  # ٢) سكرول عميق لآخر حد + أرقام الشجرة (R والفجوة والتاب بار)
+  scroll_to_end 40
+  sleep 3; raw_shot 99c-services-end
+  dump
+  {
+    echo "wm size: $(adb shell wm size 2>/dev/null | tr -d '\r')"
+    echo "font_scale: $(adb shell settings get system font_scale 2>/dev/null | tr -d '\r')"
+    echo "--- آخر ١٥ نص (الحدود) ---"
+    grep -o 'text="[^"]*"[^>]*bounds="[^"]*"' /tmp/ui.xml | tail -15
+    echo "--- زر R ---"
+    grep -o 'content-desc="[^"]*"[^>]*bounds="[^"]*"' /tmp/ui.xml | grep -iE 'رفيق|اسأل' | tail -3
+    echo "--- التاب بار ---"
+    grep -o 'text="[^"]*"[^>]*bounds="[^"]*"' /tmp/ui.xml | grep -E 'رئيسية|ورقك|مواصلات|صلاتك|حسابي' | tail -6
+  } > "$OUT/99c-bounds.txt" 2>&1 || true
+  # ٣) كارت كيان ← أول إجراء ← صفحة الخدمة (بند ٣ و٤)
+  restart_home; sleep 5; clear_overlays || true; sleep 2
+  navtab paper || true; sleep 3; clear_overlays || true; sleep 2
+  tapscroll "مخالفات المرور" >/dev/null 2>&1 || tapfirst 'مخالفات المرور' 300 >/dev/null 2>&1 || log "final1: كارت مخالفات المرور مش اتلاقى"
+  sleep 4; clear_overlays || true
+  raw_shot 105-entity-page-ar
+  tapfirst 'استعلام|سداد|تجديد|إصدار|بدل' 200 >/dev/null 2>&1 || log "final1: مفيش إجراء في صفحة الكيان"
+  sleep 4; clear_overlays || true
+  raw_shot 106-service-page-ar
+  dump
+  { echo "--- صفحة الخدمة ---"; grep -o 'text="[^"]*"[^>]*bounds="[^"]*"' /tmp/ui.xml | tail -26; } > "$OUT/106-service-page.txt" 2>&1 || true
+  # ٤) صف المظهر عند ٣٢٠ — «بعد» (الـ«قبل» رن صغير على b6d45257)
+  adb shell wm size 960x2400 >/dev/null 2>&1; adb shell wm density 480 >/dev/null 2>&1; sleep 2
+  adb shell settings put system font_scale 1.3 >/dev/null 2>&1
+  adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 2
+  adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
+  clear_overlays || true; sleep 2
+  navtab account || log "final1: تاب حسابي مش اتفتح"
+  sleep 3; clear_overlays || true; sleep 2
+  for _i in 1 2 3 4 5 6 7 8 9 10; do
+    dump
+    grep -qF 'المظهر' /tmp/ui.xml && break
+    adb shell input swipe 480 1900 480 900 350 >/dev/null 2>&1 || true
+    sleep 1
+  done
+  sleep 2; raw_shot 107-theme-row-320-after
+  dump
+  { echo "--- صف المظهر ---"; grep -o 'text="[^"]*"[^>]*bounds="[^"]*"' /tmp/ui.xml | grep -E 'فاتح|غامق|أسود|تلقائي' ; } > "$OUT/107-theme-row.txt" 2>&1 || true
+  adb shell wm size reset >/dev/null 2>&1; adb shell wm density reset >/dev/null 2>&1
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  # ٥) شيت الشرح فوق المحتوى بالسكرم الجديد
+  adb shell pm clear "$PKG" >/dev/null 2>&1; sleep 2
+  adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 12
+  clear_overlays || true
+  sleep 2
+  navtab paper || true; sleep 4
+  raw_shot 103-tutorial-sheet
+  dump
+  { echo "--- شيت الشرح ---"; grep -o 'text="[^"]*"[^>]*bounds="[^"]*"' /tmp/ui.xml | tail -14; } > "$OUT/103-tutorial-sheet.txt" 2>&1 || true
+  clear_overlays || true
+  log "final1: done"
+}
+
 case "${PHASE:-all}" in
   all|"") PHASE_LIST="" ;;
   *) PHASE_LIST="scripts/expected-${PHASE}.txt" ;;
@@ -3707,6 +3775,7 @@ case "${PHASE:-all}" in
   bottom1) bottom_phase ;;
   deep1) deep1_phase ;;
   svcpage) svcpage_phase ;;
+  final1) final1_phase ;;
   v475) v475_phase ;;
   picker) picker_phase ;;
   acct) acct_phase ;;
