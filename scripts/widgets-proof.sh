@@ -746,23 +746,37 @@ import sys, re, xml.etree.ElementTree as ET
 src, out = sys.argv[1], sys.argv[2]
 labels = ["المترو", "القطارات", "سوبر جيت", "النقل العام", "مواقف وميكروباص",
           "الترددي BRT", "قطار العاصمة", "المونوريل"]
+def bounds(n):
+    m = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", n.get("bounds") or "")
+    return tuple(map(int, m.groups())) if m else None
 rows, seen = [], set()
 try:
     tree = ET.parse(src)
 except Exception as e:
     open(out, "w", encoding="utf-8").write("no tree: %s\n" % e)
     sys.exit()
+parent = {c: p for p in tree.iter() for c in p}
+def tile_of(n):
+    # The label lives inside the tile; the tile is the nearest clickable ancestor. The first run reported the
+    # label's own text bounds (widths 107,151,168,190,202,203) which says nothing about the grid.
+    cur = n
+    for _ in range(6):
+        if cur.get("clickable") == "true":
+            return cur
+        cur = parent.get(cur)
+        if cur is None:
+            break
+    return n
 for n in tree.iter("node"):
     blob = ((n.get("text") or "") + "|" + (n.get("content-desc") or "")).strip()
     for i, lab in enumerate(labels):
         if i in seen or lab not in blob:
             continue
-        m = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", n.get("bounds") or "")
-        if not m:
+        b = bounds(tile_of(n))
+        if b is None:
             continue
-        x1, y1, x2, y2 = map(int, m.groups())
         seen.add(i)
-        rows.append((i, lab, x1, y1, x2 - x1, y2 - y1))
+        rows.append((i, lab, b[0], b[1], b[2] - b[0], b[3] - b[1]))
         break
 lines = ["%-18s x=%4d w=%4d y=%4d h=%3d" % (lab, x, w, y, h)
          for _, lab, x, y, w, h in sorted(rows)]
@@ -770,6 +784,8 @@ with open(out, "w", encoding="utf-8") as f:
     f.write("\n".join(lines) + ("\n" if lines else ""))
     if rows:
         f.write("widths: %s\n" % ",".join(str(w) for w in sorted({r[4] for r in rows})))
+        f.write("heights: %s\n" % ",".join(str(h) for h in sorted({r[5] for r in rows})))
+        f.write("xs: %s\n" % ",".join(str(x) for x in sorted({r[2] for r in rows})))
     missing = [lab for i, lab in enumerate(labels) if i not in seen]
     if missing:
         f.write("missing: " + ", ".join(missing) + "\n")

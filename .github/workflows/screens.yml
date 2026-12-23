@@ -278,6 +278,9 @@ jobs:
             smoke) LIST=scripts/expected-smoke.txt ;;
             diag) LIST=scripts/expected-diag.txt ;;
             diag2) LIST=scripts/expected-diag2.txt ;;
+            transit48) LIST=scripts/expected-transit48.txt ;;
+            home48) LIST=scripts/expected-home48.txt ;;
+            v478) LIST=scripts/expected-v478.txt ;;
           esac
           # The have filter belongs here, after the phase list is picked: it used to sit above the case, so a
           # phase run (day/night/sheets/...) threw the filter away and demanded every name in its list even
