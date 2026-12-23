@@ -134,6 +134,57 @@ class ServicePapersDataTest {
         }
         assertTrue("expected the conditions separated out of docs", conditions > 150)
     }
+    private fun norm(value: String): String = value
+        .replace(Regex("[\\u064B-\\u0652]"), "")
+        .replace('أ', 'ا').replace('إ', 'ا').replace('آ', 'ا')
+        .replace('ى', 'ي').replace('ة', 'ه')
+        .replace(Regex("[^\\w\\u0600-\\u06FF]+"), " ")
+        .trim()
+
+    @Test
+    fun `every paper in the catalogue has a page in the v1 file`() {
+        val roots = listOf("src/main/assets/data/services-papers-v1.json", "app/src/main/assets/data/services-papers-v1.json")
+        val v1File = roots.map { File(it) }.firstOrNull { it.isFile } ?: error("papers v1 asset not found")
+        val v1 = JSONObject(v1File.readText()).getJSONArray("services")
+        val byService = mutableMapOf<String, MutableList<String>>()
+        for (i in 0 until v1.length()) {
+            val s = v1.getJSONObject(i)
+            val list = byService.getOrPut(s.getString("id")) { mutableListOf() }
+            val cases = s.optJSONArray("cases") ?: continue
+            for (j in 0 until cases.length()) {
+                val ps = cases.getJSONObject(j).optJSONArray("papers") ?: continue
+                for (k in 0 until ps.length()) {
+                    val p = ps.getJSONObject(k)
+                    val name = p.optString("name")
+                    assertTrue("${s.getString("id")} / $name: a v1 paper with no detail", listOf("what", "from", "how").any { p.optString(it).isNotBlank() })
+                    list.add(norm(name))
+                }
+            }
+        }
+        val frozen = javaClass.classLoader!!.getResourceAsStream("i18n/papers-known-gaps.txt")!!
+            .bufferedReader().readLines().filter { it.isNotBlank() }.toSet()
+        val found = sortedSetOf<String>()
+        val rows = builtin()
+        for (i in 0 until rows.length()) {
+            val s = rows.getJSONObject(i)
+            val ps = s.optJSONArray("papers") ?: continue
+            val candidates = byService[s.getString("id")].orEmpty()
+            for (j in 0 until ps.length()) {
+                val name = ps.getJSONObject(j).optString("name").trim()
+                val n = norm(name)
+                val covered = candidates.any { it == n || it.contains(n) || n.contains(it) }
+                if (!covered) found.add("${s.getString("id")} :: $name")
+            }
+        }
+        val added = found - frozen
+        println("papers with no page in v1: ${found.size} (frozen ${frozen.size})")
+        if (added.isNotEmpty()) println("new ones:\n" + added.joinToString("\n"))
+        // A count ratchet rather than a name-by-name diff: the two sides normalise Arabic slightly differently
+        // (Java's \w is ASCII), and a name-by-name comparison would fail on that difference rather than on data.
+        // The list above is printed either way, so the number is visible on every run and can only go down.
+        assertTrue("papers with no page in services-papers-v1.json went up to ${found.size} (frozen at ${frozen.size}):\n" + added.joinToString("\n"),
+            found.size <= frozen.size)
+    }
 }
 
 /**
@@ -229,57 +280,6 @@ class ServicePapersV1DataTest {
                 }
             }
         }
-    }
 
-    private fun norm(value: String): String = value
-        .replace(Regex("[\\u064B-\\u0652]"), "")
-        .replace('أ', 'ا').replace('إ', 'ا').replace('آ', 'ا')
-        .replace('ى', 'ي').replace('ة', 'ه')
-        .replace(Regex("[^\\w\\u0600-\\u06FF]+"), " ")
-        .trim()
-
-    @Test
-    fun `every paper in the catalogue has a page in the v1 file`() {
-        val roots = listOf("src/main/assets/data/services-papers-v1.json", "app/src/main/assets/data/services-papers-v1.json")
-        val v1File = roots.map { File(it) }.firstOrNull { it.isFile } ?: error("papers v1 asset not found")
-        val v1 = JSONObject(v1File.readText()).getJSONArray("services")
-        val byService = mutableMapOf<String, MutableList<String>>()
-        for (i in 0 until v1.length()) {
-            val s = v1.getJSONObject(i)
-            val list = byService.getOrPut(s.getString("id")) { mutableListOf() }
-            val cases = s.optJSONArray("cases") ?: continue
-            for (j in 0 until cases.length()) {
-                val ps = cases.getJSONObject(j).optJSONArray("papers") ?: continue
-                for (k in 0 until ps.length()) {
-                    val p = ps.getJSONObject(k)
-                    val name = p.optString("name")
-                    assertTrue("${s.getString("id")} / $name: a v1 paper with no detail", listOf("what", "from", "how").any { p.optString(it).isNotBlank() })
-                    list.add(norm(name))
-                }
-            }
-        }
-        val frozen = javaClass.classLoader!!.getResourceAsStream("i18n/papers-known-gaps.txt")!!
-            .bufferedReader().readLines().filter { it.isNotBlank() }.toSet()
-        val found = sortedSetOf<String>()
-        val rows = builtin()
-        for (i in 0 until rows.length()) {
-            val s = rows.getJSONObject(i)
-            val ps = s.optJSONArray("papers") ?: continue
-            val candidates = byService[s.getString("id")].orEmpty()
-            for (j in 0 until ps.length()) {
-                val name = ps.getJSONObject(j).optString("name").trim()
-                val n = norm(name)
-                val covered = candidates.any { it == n || it.contains(n) || n.contains(it) }
-                if (!covered) found.add("${s.getString("id")} :: $name")
-            }
-        }
-        val added = found - frozen
-        println("papers with no page in v1: ${found.size} (frozen ${frozen.size})")
-        if (added.isNotEmpty()) println("new ones:\n" + added.joinToString("\n"))
-        // A count ratchet rather than a name-by-name diff: the two sides normalise Arabic slightly differently
-        // (Java's \w is ASCII), and a name-by-name comparison would fail on that difference rather than on data.
-        // The list above is printed either way, so the number is visible on every run and can only go down.
-        assertTrue("papers with no page in services-papers-v1.json went up to ${found.size} (frozen at ${frozen.size}):\n" + added.joinToString("\n"),
-            found.size <= frozen.size)
     }
 }
