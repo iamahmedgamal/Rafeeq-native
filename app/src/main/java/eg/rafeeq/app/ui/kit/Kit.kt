@@ -93,7 +93,17 @@ import eg.rafeeq.app.ui.theme.RafeeqRadius
     // that gap, it does not replace a missing one.
     // The card edge is the card-border token, not the hairline (Ahmed, 21 Dec: «حد رفيع على الكارت في الفاتح»).
     // Same 1dp width, one step darker than the divider; the palette itself is not touched.
-    val border = BorderStroke(1.dp, if (dark) p.nightLine else p.cardBorder)
+    // Ahmed (23 Dec): in dark the card's top edge catches a little light instead of reading as a flat outline.
+    // A vertical gradient from 11% white to the existing nightLine, drawn as the border itself — no palette or
+    // role value changes, so every contrast gate measures exactly what it measured before.
+    val border = if (dark) {
+        BorderStroke(
+            1.dp,
+            Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.11f), p.nightLine)),
+        )
+    } else {
+        BorderStroke(1.dp, p.cardBorder)
+    }
     val body: @Composable () -> Unit = {
         Column(
             Modifier.fillMaxWidth().padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.md),

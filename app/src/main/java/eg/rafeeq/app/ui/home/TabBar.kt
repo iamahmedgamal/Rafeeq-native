@@ -186,7 +186,8 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
                             active -> 1.06f
                             else -> 1f
                         },
-                        animationSpec = RafeeqMotion.spec(RafeeqMotion.PRESS),
+                        // Ahmed (23 Dec): the mark grows on the spring; the press itself stays a short tween.
+                        animationSpec = RafeeqMotion.springSpec(),
                         label = "tab-icon",
                     )
                     // Role + selected state for TalkBack: without them the

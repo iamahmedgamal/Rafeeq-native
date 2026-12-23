@@ -197,9 +197,9 @@ fun OfficesScreen(
                                     androidx.compose.animation.core.MutableTransitionState(false).apply { targetState = true }
                                 },
                                 enter = androidx.compose.animation.expandVertically(
-                                    animationSpec = eg.rafeeq.app.ui.kit.RafeeqMotion.smoothSpec(eg.rafeeq.app.ui.kit.RafeeqMotion.SMOOTH_SLOW_MS),
+                                    animationSpec = eg.rafeeq.app.ui.kit.RafeeqMotion.springSpec(),
                                 ) + androidx.compose.animation.fadeIn(
-                                    animationSpec = eg.rafeeq.app.ui.kit.RafeeqMotion.smoothSpec(eg.rafeeq.app.ui.kit.RafeeqMotion.SMOOTH_SLOW_MS),
+                                    animationSpec = eg.rafeeq.app.ui.kit.RafeeqMotion.springSpec(),
                                 ),
                             ) {
                                 CardBlock(row = open, onClose = { card = null }, onOpenMaps = { openMaps(it) }, ink = ink)

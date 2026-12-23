@@ -4,6 +4,7 @@ import android.provider.Settings
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -56,5 +57,24 @@ object RafeeqMotion {
     fun <T> smoothSpec(durationMs: Int = SMOOTH_MS): FiniteAnimationSpec<T> {
         val reduce = reduced()
         return remember(durationMs, reduce) { if (reduce) snap() else tween(durationMs, easing = SMOOTH) }
+    }
+
+    /**
+     * The spring (Ahmed, 23 Dec: he decides, muse advises): damping 0.78, stiffness 560, for the transitions where
+     * movement is the point — something opening, or a mark growing. Colours stay on [smoothSpec]; a spring on a
+     * colour settles in the same place but reads as a wobble. Reduce motion still collapses it to a snap.
+     */
+    const val SPRING_DAMPING = 0.78f
+    const val SPRING_STIFFNESS = 560f
+
+    @Composable
+    fun <T> springSpec(
+        dampingRatio: Float = SPRING_DAMPING,
+        stiffness: Float = SPRING_STIFFNESS,
+    ): FiniteAnimationSpec<T> {
+        val reduce = reduced()
+        return remember(dampingRatio, stiffness, reduce) {
+            if (reduce) snap() else spring(dampingRatio = dampingRatio, stiffness = stiffness)
+        }
     }
 }
