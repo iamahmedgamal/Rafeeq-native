@@ -762,7 +762,7 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
                     Icon(
                         painterResource(eg.rafeeq.app.R.drawable.rf_chevron_down), null,
                         Modifier.size(16.dp),
-                        tint = eg.rafeeq.app.ui.theme.LocalRafeeq.current.mutedText,
+                        tint = eg.rafeeq.app.ui.theme.LocalRafeeq.current.muted,
                     )
                 }
             }
