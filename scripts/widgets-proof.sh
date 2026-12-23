@@ -1050,6 +1050,47 @@ p1fix_phase() {
   log "p1fix: done"
 }
 
+# reach48 (main, 23 Dec): the screens the sweep could not reach at all. Three of them have a path that already works
+# in audit1 and the mushaf phase, so this is that path applied where it was never applied - not a new guess:
+# «خلّص ورقك» opens the services directory (tapscroll on the row, the tab itself only lands on it), a service row
+# inside the directory opens the service page, and the mushaf reader opens from the worship tab.
+reach48_phase() {
+  set_lang light ar
+  restart_home; sleep 5; clear_overlays || true
+  expect_title "home" 'الرئيسية|اسأل رفيق|فاضل'
+  navtab paper || log "reach48: تاب ورقك مش اتفتح"
+  sleep 4; clear_overlays || true
+  expect_title "services tab" 'خلّص ورقك|دليل الخدمات'
+  a1_shot "160-services-tab"
+  tapscroll "خلّص ورقك" >/dev/null 2>&1 || log "reach48: خلّص ورقك مش اتلقى"
+  sleep 4; clear_overlays || true
+  expect_title "services directory" 'دليل الخدمات|كل الخدمات|جواز السفر|بحث'
+  a1_shot "161-services-directory"
+  dump; cp /tmp/ui.xml "$OUT/161-services-directory.xml" 2>/dev/null || true
+  adb shell input swipe 585 1800 585 900 300 >/dev/null 2>&1
+  sleep 3; clear_overlays || true
+  a1_shot "162-services-directory-scrolled"
+  tapscroll "جواز السفر" >/dev/null 2>&1 || log "reach48: جواز السفر مش اتلقى"
+  sleep 6; clear_overlays || true
+  expect_title "service page" 'جواز السفر|الأوراق المطلوبة|المكاتب|الرسوم'
+  scroll_to_end 8
+  sleep 2; clear_overlays || true
+  adb shell input swipe 585 900 585 1400 300 >/dev/null 2>&1
+  sleep 3; clear_overlays || true
+  a1_shot "163-service-page"
+  dump; cp /tmp/ui.xml "$OUT/163-service-page.xml" 2>/dev/null || true
+  fab_overlap "163-service-page"
+  # The mushaf reader: the path mushaf_phase already proves - worship tab, then «المصحف».
+  navtab worship || log "reach48: تاب صلاتك مش اتفتح"
+  sleep 3; clear_overlays || true
+  dump
+  tapx "المصحف" >/dev/null 2>&1 || tap "المصحف" >/dev/null 2>&1 || log "reach48: المصحف مش اتلقى"
+  sleep 8; clear_overlays || true
+  expect_title "mushaf reader" 'الفاتحة|صفحة|جزء|كمّل من هنا'
+  a1_shot "164-mushaf-reader"
+  log "reach48: done"
+}
+
 case "${PHASE:-all}" in
   all|"") PHASE_LIST="" ;;
   *) PHASE_LIST="scripts/expected-${PHASE}.txt" ;;
@@ -4403,6 +4444,7 @@ case "${PHASE:-all}" in
   transit48) transit48_phase ;;
   home48) home48_phase ;;
   p1fix) p1fix_phase ;;
+  reach48) reach48_phase ;;
   v475) v475_phase ;;
   picker) picker_phase ;;
   acct) acct_phase ;;
