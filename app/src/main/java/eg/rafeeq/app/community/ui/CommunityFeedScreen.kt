@@ -370,19 +370,22 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
         // no second padding/arrangement here, or the cards sit in a double frame.
         Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
             val roomsState = rememberLazyListState()
+            // One row of filters, not three (main, 23 Dec, from Ahmed's words in the video: «مش مترتبه»). The rooms,
+            // the two sorts, the saved toggle and the refresh action used to sit on two rows of different widths,
+            // and the refresh chip on its own line read as a fourth filter. They scroll together now, so the whole
+            // filter set is one band the eye can follow. Colours are untouched.
             LazyRow(state = roomsState, modifier = Modifier.fadeHorizontalEdges(roomsState), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 item { CChip(CommunityChrome.tr("الكل"), room == "all") { room = "all" } }
                 items(CommunityData.ROOMS.filter { it.id != "family" }) { r -> CChip(CommunityChrome.tr(r.label), room == r.id) { room = r.id } }
+                item { CChip(CommunityChrome.tr("الأحدث"), sort == "latest") { sort = "latest" } }
+                item { CChip(CommunityChrome.tr("الأكثر فائدة"), sort == "helpful") { sort = "helpful" } }
+                item { CChip(CommunityChrome.tr("المحفوظات"), savedMode) { savedMode = !savedMode; savedAfterId = null } }
+                // Refresh is an action among selection chips; as a chip it read as a fourth filter that is never
+                // chosen. Same small secondary shape, refresh mark, no selected state to lie about.
+                item { RfAction(CommunityChrome.tr("تحديث"), { afterId = null; reload++ }, family = RfActionFamily.Secondary, small = true, iconRes = eg.rafeeq.app.R.drawable.rf_refresh_cw) }
             }
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                CChip(CommunityChrome.tr("الأحدث"), sort == "latest") { sort = "latest" }; CChip(CommunityChrome.tr("الأكثر فائدة"), sort == "helpful") { sort = "helpful" }
-                CChip(CommunityChrome.tr("المحفوظات"), savedMode) { savedMode = !savedMode; savedAfterId = null }
-                // Refresh is an action among selection chips; as a chip it read as a
-                // fourth filter that is never chosen. Same small secondary shape,
-                // refresh mark, no selected state to lie about.
-                RfAction(CommunityChrome.tr("تحديث"), { afterId = null; reload++ }, family = RfActionFamily.Secondary, small = true, iconRes = eg.rafeeq.app.R.drawable.rf_refresh_cw)
-            }
-            RfButton(CommunityChrome.tr(if (showNew) "إلغاء" else "اسأل أو شارك تجربتك..."), { showNew = !showNew })
+            // The ask button is the screen's one action, so it takes the full width instead of half of it.
+            RfButton(CommunityChrome.tr(if (showNew) "إلغاء" else "اسأل أو شارك تجربتك..."), { showNew = !showNew }, modifier = Modifier.fillMaxWidth())
             if (msg.isNotEmpty()) Text(msg, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = if (msgError) LocalRafeeq.current.failure else LocalRafeeq.current.goldText)
             if (showNew) PostComposer(repo, health, proNow, false, onDone = { showNew = false; afterId = null; reload++ }, onMessage = { msgError = true; msg = it })
             val shown = if (savedMode) savedPosts.filter { CommunityDoc.isVisible(it) && CommunityDoc.authorUid(it) !in blockedUids } else visible
@@ -542,6 +545,9 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
         // FlowRow so at large font scales actions wrap instead of squeezing
         // each label into vertical letters. The counts are not bidi-isolated: an LTR run over «{n} إعجاب» read as
         // «إعجاب 0», and the Arabic paragraph direction already orders a leading number correctly.
+        // A rule between the post and its actions: the action row used to sit on the card as bare text with
+        // nothing marking where the post ends (main, 23 Dec: «مش مترتبه»).
+        androidx.compose.material3.HorizontalDivider(color = pal.line, thickness = 1.dp)
         FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
             val likedByMe = p["likedByMe"] == true || (myUid != null && myUid in CommunityDoc.stringList(p["likedBy"]))
             Text(CommunityChrome.tr("{n} إعجاب", mapOf("n" to p.n("likesCount").toInt())) + if (likedByMe) " ✓" else "", Modifier.heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onToggleLike).padding(horizontal = 8.dp).wrapContentHeight(Alignment.CenterVertically), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = if (likedByMe) pal.brand else pal.mutedText, maxLines = 1, softWrap = false)

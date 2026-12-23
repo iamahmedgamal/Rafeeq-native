@@ -123,9 +123,14 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
       Box(
           Modifier.matchParentSize().background(
               Brush.verticalGradient(
+                  // 0.30 -> 0.56, not 0.56 -> 0.77 (main, 23 Dec, from Ahmed's own words in the video: «بجانب
+                  // الخلفيه غامقه قوي بتاعه الازهر دي»). The old pair buried the Al-Azhar photograph under two
+                  // thirds of ink; the text on the card is white and gold on a dark scrim either way, so the card
+                  // keeps its contrast and the picture comes back. This is separate from the band clip fixed in
+                  // a5f7371c — both were real, and the clip stays exactly as it is.
                   listOf(
+                      Color(0xFF041C22).copy(alpha = 0.30f),
                       Color(0xFF041C22).copy(alpha = 0.56f),
-                      Color(0xFF041C22).copy(alpha = 0.77f),
                   )
               )
           )
