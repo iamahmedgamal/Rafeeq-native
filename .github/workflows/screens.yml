@@ -134,9 +134,12 @@ jobs:
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
       - name: nine screens at 390dp
-        # A step that runs past 15 minutes is cancelled, not waited out (Ahmed, 17 Dec): the
-        # 43-minute run 50143542120 produced nothing at all.
-        timeout-minutes: 15
+        # A step that runs past its cap is cancelled, not waited out (Ahmed, 17 Dec): the 43-minute run 50143542120
+        # produced nothing at all. The cap was 15 minutes, and 17 shots took 13 of them before it cut the phase off
+        # mid-list (run 51201749978), so a phase could never finish and every sweep needed a second run. 25 minutes
+        # fits a 16-shot phase at the rate the harness actually captures; the phase sizes above stay as they are, so
+        # nothing here turns into the open-ended run Ahmed rejected.
+        timeout-minutes: 25
         uses: reactivecircus/android-emulator-runner@v2
         env:
           OUT: shots
