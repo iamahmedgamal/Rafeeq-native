@@ -4446,31 +4446,43 @@ PYASK
 # Airplane mode gives (a) honestly - the reader fetches the DB on open, so with network it always lands in (b).
 mushafpress_phase() {
   set_lang light ar
+  # Run 51390510477 proved the first draft wrong: in airplane mode the reader cannot open at all (the page image is
+  # fetched on first use), so 170 photographed the worship tab behind a first-run sheet, 171 came out WRONG-SCREEN and
+  # 172 was the qibla card. The two states have to be built, not waited for:
+  #   1. with network, open the reader once so the page is cached and the coordinate DB lands;
+  #   2. delete ONLY databases/ayahinfo_1280.db (MushafConfig.AYAHINFO_ARCHIVE_ENTRY) - the page stays;
+  #   3. airplane mode, reopen: the page draws from cache, the hit test has no DB, and the long press must say so;
+  #   4. network back, press again: the fetch the press started lands and the actions row opens.
+  adb shell svc wifi enable >/dev/null 2>&1; adb shell svc data enable >/dev/null 2>&1
+  restart_home; sleep 5; clear_overlays || true
+  enter_mushaf || log "mushafpress: القارئ مش اتفتح (مع الشبكة، التجهيز)"
+  sleep 8
+  if ! grep -qE 'صفحة [0-9٠-٩]+ من المصحف' /tmp/ui.xml 2>/dev/null; then dump; fi
+  adb shell run-as "$PKG" ls databases 2>/dev/null | tee "$OUT/mushafpress-databases-before.txt" || true
+  adb shell run-as "$PKG" rm -f databases/ayahinfo_1280.db databases/ayahinfo_1280.db-journal >/dev/null 2>&1
+  adb shell run-as "$PKG" ls databases 2>/dev/null | tee "$OUT/mushafpress-databases-after.txt" || true
+  # (أ) page cached, coordinate DB gone, no network at all.
+  adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
   adb shell svc wifi disable >/dev/null 2>&1; adb shell svc data disable >/dev/null 2>&1
   sleep 2
-  restart_home; sleep 5; clear_overlays || true
-  enter_mushaf || log "mushafpress: القارئ مش اتفتح (بدون شبكة)"
-  sleep 4
+  restart_home; sleep 4; clear_overlays || true
+  enter_mushaf || log "mushafpress: القارئ مش اتفتح (بدون شبكة، بعد حذف القاعدة)"
+  sleep 5; clear_overlays || true
+  dump
+  if grep -qE 'صفحة [0-9٠-٩]+ من المصحف' /tmp/ui.xml 2>/dev/null; then LAST_EXPECT_OK=1; else LAST_EXPECT_OK=0; fi
   # A long press is a swipe that does not move: same point, 900ms.
   adb shell input swipe 585 1250 585 1250 900 >/dev/null 2>&1
   sleep 1
   raw_shot "170-mushaf-longpress-nodb"
   dump; cp /tmp/ui.xml "$OUT/170-mushaf-longpress-nodb.xml" 2>/dev/null || true
-  log "mushafpress: (أ) بدون قاعدة الآيات — الصورة والـXML محفوظين"
-  # Back online: the fetch the press started (or the next open) can land.
+  log "mushafpress: (أ) القاعدة محذوفة — الصورة والـXML محفوظين"
+  # (ب) network back: the press starts the fetch, and the row opens once it lands.
   adb shell svc wifi enable >/dev/null 2>&1; adb shell svc data enable >/dev/null 2>&1
   sleep 3
-  restart_home; sleep 4; clear_overlays || true
-  enter_mushaf || log "mushafpress: القارئ مش اتفتح (مع الشبكة)"
-  sleep 8
   adb shell input swipe 585 1250 585 1250 900 >/dev/null 2>&1
-  sleep 3
+  sleep 12
   dump
-  if grep -q 'استمع من هنا' /tmp/ui.xml 2>/dev/null; then
-    LAST_EXPECT_OK=1
-  else
-    LAST_EXPECT_OK=0
-  fi
+  if grep -q 'استمع من هنا' /tmp/ui.xml 2>/dev/null; then LAST_EXPECT_OK=1; else LAST_EXPECT_OK=0; fi
   a1_shot "171-mushaf-longpress-menu"
   cp /tmp/ui.xml "$OUT/171-mushaf-longpress-menu.xml" 2>/dev/null || true
   tap "استمع من هنا" >/dev/null 2>&1 || log "mushafpress: استمع من هنا مش اتلقى"
