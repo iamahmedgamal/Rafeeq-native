@@ -90,7 +90,10 @@ internal fun EntityCard(entity: ServiceEntity, onClick: () -> Unit) {
                 // A card whose summary is empty used to stand shorter than the card beside it (muse, 23 Dec); the
                 // description's own line is reserved so a row of cards reads as one grid.
                 if (entity.summary.isBlank()) {
-                    Spacer(Modifier.height(RafeeqType.lineHeight(13.sp) * 2))
+                    val twoLines = with(androidx.compose.ui.platform.LocalDensity.current) {
+                        RafeeqType.lineHeight(13.sp).toDp() * 2
+                    }
+                    Spacer(Modifier.height(twoLines))
                 }
                 if (entity.summary.isNotBlank()) {
                     // Whole choices only (main, 22 Dec, list item 5): the line used to be ellipsized mid-word, so
