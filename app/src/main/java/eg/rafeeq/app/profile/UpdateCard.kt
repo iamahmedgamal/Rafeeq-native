@@ -377,10 +377,12 @@ object UpdateInstall {
         if (runCatching { ctx.startActivity(market) }.isFailure) runCatching { ctx.startActivity(web) }
     }
 
-    fun install(ctx: Context, f: File, expectedBuild: Int): Outcome = try {
+    fun install(ctx: Context, f: File, expectedBuild: Int): Outcome {
         // Before any permission prompt or hand-off: the file must be this app, at the build the manifest named,
-        // signed with the key already on this phone.
+        // signed with the key already on this phone. A block body, not an expression body, because the refusal
+        // returns before the try: Kotlin does not allow return in an expression body (compile-check 51465619040).
         if (!verifyArchive(ctx, f, expectedBuild)) return Outcome.REJECTED
+        return try {
         // API 26+ only (review, 22 Dec): minSdk is 24, and canRequestPackageInstalls does not exist on 24/25 - it
         // throws NoSuchMethodError, which is an Error, so the catch below never saw it and the process died right
         // after an 18MB download on exactly the phones the comments say need the update most. Below 26 the system
@@ -396,8 +398,9 @@ object UpdateInstall {
             // real intent, the Play build compiles a no-op, so the Play artefact carries no install path at all.
             if (UpdateInstallIntent.start(ctx, f)) Outcome.STARTED else Outcome.FAILED
         }
-    } catch (e: Exception) {
-        Outcome.FAILED
+        } catch (e: Exception) {
+            Outcome.FAILED
+        }
     }
 }
 
