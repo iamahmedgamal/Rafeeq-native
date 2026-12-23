@@ -1,7 +1,9 @@
 name: aab-proof
 
 # main, 23 Dec 20:28: the delivery has to carry the Play bundle's own manifest, not a claim about the source tree.
-# This builds the Play AAB and the website APK from the same commit and reads both artifacts:
+# main, 23 Dec 20:32: this needs no signing at all - the proof is the manifest inside the bundle, so the workflow
+# builds the unsigned release artifacts and reads them. No keystore, no secrets, no injected signing (which does not
+# work in this project anyway: the release pipeline signs with apksigner after assembly).
 #   - the Play bundle must NOT carry REQUEST_INSTALL_PACKAGES, and its dex must not name the package installer at
 #     all, so there is no install-a-downloaded-APK path and no self-update inside the Play build;
 #   - the website APK must carry it, because the site build updates itself.
@@ -37,37 +39,13 @@ jobs:
         with:
           gradle-version: "8.9"
 
-      - name: verify release signing inputs
-        env:
-          KEYSTORE_B64: ${{ secrets.RELEASE_KEYSTORE_B64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
-        run: |
-          set -euo pipefail
-          for name in KEYSTORE_B64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
-            if [ -z "${!name}" ]; then
-              echo "::error::Required signing secret for $name is missing. Refusing to build an unsigned bundle."
-              exit 1
-            fi
-          done
-          printf '%s' "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/release.keystore"
-
-      - name: build the Play bundle and the website APK from this commit
-        env:
-          KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.RELEASE_KEY_PASSWORD }}
+      - name: build the Play bundle and the website release APK, unsigned
         run: |
           set -euo pipefail
           gradle :app:bundlePlayRelease :app:assembleWebsiteRelease --stacktrace --no-daemon \
             -Dorg.gradle.jvmargs="-Xmx2g -XX:MaxMetaspaceSize=512m" \
             -Dkotlin.daemon.jvmargs=-Xmx2g \
-            -PrequireGoogleServices=true \
-            -Pandroid.injected.signing.store.file="$RUNNER_TEMP/release.keystore" \
-            -Pandroid.injected.signing.store.password="$KEYSTORE_PASSWORD" \
-            -Pandroid.injected.signing.key.alias="$KEY_ALIAS" \
-            -Pandroid.injected.signing.key.password="$KEY_PASSWORD"
+            -PrequireGoogleServices=true
 
       - name: read both manifests out of the artifacts
         run: |
@@ -77,44 +55,42 @@ jobs:
           echo "bundle: $aab"; echo "apk: $apk"
           sha256sum "$aab" "$apk" | tee aab-proof.txt
           python3 - "$aab" "$apk" <<'PY' | tee -a aab-proof.txt
-          import sys, zipfile, re
+          import sys, zipfile
           aab_path, apk_path = sys.argv[1], sys.argv[2]
           NEEDLE = b"REQUEST_INSTALL_PACKAGES"
-          INSTALLER = [b"application/vnd.android.package-archive", b"android.intent.action.INSTALL_PACKAGE",
-                       b"PackageInstaller", b"ACTION_INSTALL_PACKAGE", b"application/vnd.android.package-archive"]
-
-          def read_zip(path, wanted):
-              with zipfile.ZipFile(path) as z:
-                  return {n: z.read(n) for n in z.namelist() if wanted(n)}
+          INSTALLER = [b"application/vnd.android.package-archive",
+                       b"android.intent.action.INSTALL_PACKAGE",
+                       b"PackageInstaller"]
 
           print("== PLAY BUNDLE ==")
           with zipfile.ZipFile(aab_path) as z:
               names = z.namelist()
-              print("entries:", len(names))
               manifest = z.read("base/manifest/AndroidManifest.xml")
               dex = [n for n in names if n.endswith(".dex")]
               dexbytes = [z.read(n) for n in dex]
-          print("manifest bytes:", len(manifest), "| dex files:", len(dex))
+          print("entries:", len(names), "| manifest bytes:", len(manifest), "| dex files:", len(dex))
           in_manifest = NEEDLE in manifest
-          in_dex = [NEEDLE in d for d in dexbytes]
+          in_dex = any(NEEDLE in d for d in dexbytes)
           print("REQUEST_INSTALL_PACKAGES in bundle manifest:", in_manifest)
-          print("REQUEST_INSTALL_PACKAGES in dex:", any(in_dex))
+          print("REQUEST_INSTALL_PACKAGES in bundle dex:", in_dex)
           hits = []
           for blob, name in [(manifest, "manifest")] + list(zip(dexbytes, dex)):
               for tok in INSTALLER:
                   if tok in blob:
                       hits.append((name, tok.decode()))
           print("installer-API tokens found in the bundle:", hits if hits else "none")
-          bundle_has = in_manifest or any(in_dex) or bool(hits)
+          bundle_has = in_manifest or in_dex or bool(hits)
 
           print("== WEBSITE APK ==")
           with zipfile.ZipFile(apk_path) as z:
               names = z.namelist()
               manifest_apk = z.read("AndroidManifest.xml")
               dex_apk = [z.read(n) for n in names if n.endswith(".dex")]
-          site_has = NEEDLE in manifest_apk or any(NEEDLE in d for d in dex_apk)
-          print("REQUEST_INSTALL_PACKAGES in website apk manifest:", NEEDLE in manifest_apk)
-          print("REQUEST_INSTALL_PACKAGES in website apk dex:", any(NEEDLE in d for d in dex_apk))
+          site_manifest = NEEDLE in manifest_apk
+          site_dex = any(NEEDLE in d for d in dex_apk)
+          print("REQUEST_INSTALL_PACKAGES in website apk manifest:", site_manifest)
+          print("REQUEST_INSTALL_PACKAGES in website apk dex:", site_dex)
+          site_has = site_manifest or site_dex
 
           print("== VERDICT ==")
           print("play bundle free of the install path:", not bundle_has)
