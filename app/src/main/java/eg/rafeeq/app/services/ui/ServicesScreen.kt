@@ -173,7 +173,7 @@ private fun ServiceDirectory(catalog: List<GovernmentService>, services: AppServ
             Modifier.fillMaxSize(),
             state = androidx.compose.foundation.lazy.rememberLazyListState(),
             userScrollEnabled = true,
-            contentPadding = PaddingValues(bottom = 0f.dp),
+            contentPadding = PaddingValues(bottom = (eg.rafeeq.app.ui.EdgeClearance.FAB_BAND_DP + 8f).dp),
             verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md),
         ) {
         // One directory header label (not per-card), EN only, and only
@@ -442,7 +442,7 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
     // The detail's own back row is the shared ScreenScaffold header now
     // («تفاصيل الخدمة», back, home logo); the list owns the scrolling.
     ScreenScaffold(TransitServicesChrome.tr("تفاصيل الخدمة"), nav, scroll = false, bottomClearance = false) {
-        LazyColumn(Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(top = RafeeqSpacing.xs, bottom = 0f.dp), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
+        LazyColumn(Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(top = RafeeqSpacing.xs, bottom = (eg.rafeeq.app.ui.EdgeClearance.FAB_BAND_DP + 8f).dp), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
             item {
                 RfCard {
                     ArabicSourceLabel("اسم الخدمة وبيانات التقديم")
@@ -799,7 +799,7 @@ private fun ServiceChecklistScreen(catalog: List<GovernmentService>, services: A
             Modifier.fillMaxSize(),
             state = androidx.compose.foundation.lazy.rememberLazyListState(),
             userScrollEnabled = true,
-            contentPadding = PaddingValues(bottom = 0f.dp),
+            contentPadding = PaddingValues(bottom = (eg.rafeeq.app.ui.EdgeClearance.FAB_BAND_DP + 8f).dp),
             verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md),
         ) {
         if (Strings.lang == "en" && filtered.isNotEmpty()) item {
