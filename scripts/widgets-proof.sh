@@ -1069,6 +1069,10 @@ reach48_phase() {
   dump; cp /tmp/ui.xml "$OUT/160-services-directory.xml" 2>/dev/null || true
   adb shell input swipe 585 1800 585 900 300 >/dev/null 2>&1
   sleep 3; clear_overlays || true
+  # Promo rule (main, 23 Dec, after the measurement): a floating «R» pill at rest covers 12,672 px² of the fourth
+  # card's text in this list, and it is gone the moment the list scrolls - so a promo frame is taken AFTER a small
+  # scroll, never at the top. The list already keeps the last card clear (ServicesScreen.kt:176, 80dp bottom inset);
+  # the at-rest overlap of a mid-list card is accepted until Muse rules on hiding the pill on list screens.
   a1_shot "161-services-directory-scrolled"
   # The service page: «جواز السفر» is below the fold in this directory and tapscroll gave up on it three times
   # (run 51386867757 logged «جواز السفر مش اتلقى»), so the phase tries the rows the frame actually shows and
