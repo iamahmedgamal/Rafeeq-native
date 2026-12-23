@@ -240,8 +240,14 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
           val ramadanPart = ramadanLine?.takeIf { showPrayer && next != null }
           if (dateLine != null || occasion != null || ramadanPart != null) {
               val todayLine = listOfNotNull(dateLine, occasion, ramadanPart).joinToString(" · ")
+              // The band is the card's own bottom edge, so it carries the card's corners (main, 23 Dec, from the
+              // 477 video): painted square it poked out of the rounding at the bottom-left and read as the line
+              // leaving the card. Same colour, same padding, only the corners change.
               Column(
-                  Modifier.fillMaxWidth().background(p.night).padding(horizontal = 20.dp, vertical = 10.dp),
+                  Modifier.fillMaxWidth()
+                      .clip(RoundedCornerShape(bottomStart = FusionTokens.panelRadius, bottomEnd = FusionTokens.panelRadius))
+                      .background(p.night)
+                      .padding(horizontal = 20.dp, vertical = 10.dp),
               ) {
                   // Two lines and a size that fits them (main, 23 Dec, from the 320 shots). The line is a whole
                   // sentence - «الأربعاء، ١٤ رجب ١٤٤٨ · الأيام البيض · ٤٧ يوم» - and at 320dp@1.3 one line ended it

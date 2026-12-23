@@ -26,6 +26,7 @@ import eg.rafeeq.app.R
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.actionSoft
+import eg.rafeeq.app.ui.theme.brandText
 import eg.rafeeq.app.ui.theme.dividerLine
 import eg.rafeeq.app.ui.theme.selectedBorder
 import eg.rafeeq.app.ui.theme.selectedFill
@@ -189,6 +190,10 @@ internal fun isUnifiedTransportRoute(route: String?): Boolean = route == UNIFIED
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(TRANSIT_MAIN_SUBS.take(3), TRANSIT_MAIN_SUBS.drop(3)).forEach { row ->
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        // A short row keeps the three-tile width and centres itself (main, 23 Dec, from the 477
+                        // video: the two middle tiles were shoved to one side and the grid read as broken). The
+                        // empty slot is split in half, one on each side, so the tile width never changes.
+                        if (row.size < 3) Spacer(Modifier.weight((3 - row.size) / 2f))
                         row.forEach { (k, l) ->
                             TransitSectionTile(
                                 label = TransitServicesChrome.tr(l),
@@ -197,9 +202,7 @@ internal fun isUnifiedTransportRoute(route: String?): Boolean = route == UNIFIED
                                 modifier = Modifier.weight(1f),
                             ) { sub = k }
                         }
-                        // The middle row holds two tiles and one empty slot of the
-                        // same weight: uniform tile width, no stretched tile.
-                        repeat(3 - row.size) { Spacer(Modifier.weight(1f)) }
+                        if (row.size < 3) Spacer(Modifier.weight((3 - row.size) / 2f))
                     }
                 }
                 Box(
@@ -394,7 +397,9 @@ private fun TransitSectionTile(
             Icon(
                 painter = painterResource(iconRes),
                 contentDescription = null,
-                tint = if (selected) p.selectedText else p.nile,
+                // nile is a light-theme ink: on the dark card it disappeared (main, 23 Dec: «الأيقونات باهتة جدًا»).
+                // brandText is the brand in light and mint on night, the role built for exactly this.
+                tint = if (selected) p.selectedText else p.brandText,
                 modifier = Modifier.size(24.dp),
             )
             Spacer(Modifier.height(4.dp))
