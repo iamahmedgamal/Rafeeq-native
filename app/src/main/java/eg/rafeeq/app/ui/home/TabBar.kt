@@ -146,13 +146,15 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
             // back to the platform font; Alexandria's glyphs are wider, so it reported «مواصلات» as fitting at
             // 15.6dp while the cell clamped it to exactly its 180px and the ت was cut (screens 51242287639,
             // shot 110: width 180 = avail 180, i.e. the text wanted more than the room it had).
-            // The floor is 8.5, not 10 (screens 51244810099): at 320dp the widest label measured 188px of ink
-            // against the 180px its cell gives it, so a 10sp floor stopped the loop above the size that fits and
-            // the label still clipped. The floor is only a stop for a pathological string; the number that
-            // matters is the one the measurement lands on, and it is logged below.
+            // The floor is a rendered 9dp, not a fixed sp number (screens 51244810099 and 51247439786). A flat 10sp
+            // floor stopped the loop above the size that fits at 320dp («مواصلات» measured 188px of ink against the
+            // 180px its cell gives it), and a flat 8.5 was still wrong at 2.0x: there the declared size starts at
+            // 7.8, already under the floor, so the loop never ran and the label kept a 1px overflow (390@2.0,
+            // shot 114). The floor now means the same thing at every scale - the label never renders below 9dp.
             val capSize = remember(tabs, cellRoom, rowScale, rowTextStyle) {
                 var size = 12f * rowScale.coerceIn(1f, 1.3f) / rowScale
-                while (size > 8.5f) {
+                val floor = 9f / rowScale
+                while (size > floor) {
                     val widest = tabs.maxOfOrNull { t ->
                         val text = if (shortMode && t.short.isNotEmpty()) t.short else t.label
                         rowMeasurer.measure(
@@ -164,20 +166,6 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
                     size -= 0.25f
                 }
                 size
-            }
-            // TEMPORARY (main, 22 Dec): the number he asked for - what each label wants against the room the
-            // cell gives it, at the one cap the whole bar draws at. Out in the commit that closes the item.
-            remember(tabs, capSize, cellRoom, rowTextStyle, shortMode) {
-                android.util.Log.d("RafeeqWidth", "room=$cellRoom cap=$capSize scale=$rowScale")
-                tabs.forEach { t ->
-                    val text = if (shortMode && t.short.isNotEmpty()) t.short else t.label
-                    val need = rowMeasurer.measure(
-                        androidx.compose.ui.text.AnnotatedString(text),
-                        style = rowTextStyle.copy(fontSize = capSize.sp, fontWeight = FontWeight.Bold),
-                    ).size.width.toFloat()
-                    android.util.Log.d("RafeeqWidth", "text=$text need=$need room=$cellRoom cap=$capSize")
-                }
-                true
             }
             Row(Modifier.fillMaxWidth().selectableGroup()) {
                 tabs.forEach { t ->
