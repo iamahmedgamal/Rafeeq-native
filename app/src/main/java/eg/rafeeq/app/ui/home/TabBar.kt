@@ -253,7 +253,6 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
                             // dp at every scale: 12 at 1.0x, 15.6 at 1.3x and 15.6 at 2.0x, and the cells hold it.
                             val target = 12f * fontScale.coerceIn(1f, 1.3f) / fontScale
                             val fit = remember(labelText, avail, target, labelWeight, shortLabel) {
-                                if (shortLabel) return@remember target to true
                                 var size = target
                                 var width = Float.MAX_VALUE
                                 while (size > 10f) {
@@ -266,8 +265,19 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
                                 }
                                 // 10sp is the floor: below it the label stops being a label. Past that the text
                                 // wraps to a second line and the bar grows to hold it.
-                                size to (width <= avail)
+                                // Short labels stay on ONE line, so they keep shrinking until they fit instead of
+                                // wrapping: at 320dp the room is 60dp and «مواصلات» did not fit at the 1.3 cap
+                                // (shot 110-tabbar-320-13-ar-light showed «مواصلا»), and muse's acceptance calls a
+                                // truncated label a failure. The 10sp floor still holds.
+                                size to (shortLabel || width <= avail)
                             }
+                            // Temporary, for this acceptance step only: the measured size the fit loop lands on, so
+                            // the number muse asked for is read and not guessed. Removed in the commit that closes
+                            // the item (main's condition: no diagnostic logging ships).
+                            if (shortLabel) android.util.Log.d(
+                                "RafeeqTabBarFit",
+                                "text=$labelText avail=${avail}dp-px fit=${fit.first} target=$target scale=$fontScale",
+                            )
                             Text(
                                 labelText,
                                 color = tint,
