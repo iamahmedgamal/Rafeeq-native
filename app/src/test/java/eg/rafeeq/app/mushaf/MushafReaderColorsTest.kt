@@ -96,7 +96,10 @@ class MushafReaderColorsTest {
         // two-line label, not by a chip of its own.
         val screen = source("eg/rafeeq/app/transit/ui/TransitScreen.kt")
         assertTrue("picker tiles must reserve room for two caption lines (84dp)", screen.contains("heightIn(min = 84.dp)"))
-        assertTrue("middle row keeps an empty uniform slot", screen.contains("repeat(3 - row.size)"))
+        // The middle row still keeps the third slot empty and the two tiles at one-third each; the empty slot is now
+        // split in half on both sides so the row centres instead of hugging the RTL start (main, 23 Dec, from the
+        // 477 video: the two middle tiles read as shoved to one side).
+        assertTrue("middle row keeps an empty uniform slot", screen.contains("Spacer(Modifier.weight((3 - row.size) / 2f))"))
         assertTrue("divider between main and secondary sections", screen.contains("TRANSIT_SECONDARY_SUBS.forEach"))
         val ui = source("eg/rafeeq/app/transit/ui/TransitUi.kt")
         assertTrue("the tile component must stay deleted", !ui.contains("TChipWithIcon"))

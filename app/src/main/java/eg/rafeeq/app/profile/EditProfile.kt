@@ -65,7 +65,7 @@ data class ProfileDraft(val displayName: String, val username: String, val avata
             Modifier.align(Alignment.BottomEnd).size(16.dp).clip(RoundedCornerShape(50))
                 .background(if (dark) p.night else Color.White).border(1.dp, pfLine(), RoundedCornerShape(50)),
             contentAlignment = Alignment.Center
-        ) { Icon(painterResource(eg.rafeeq.app.R.drawable.lucide_lock), null, Modifier.size(9.dp), tint = pfMuted()) }
+        ) { Icon(painterResource(eg.rafeeq.app.R.drawable.lucide_lock), null, Modifier.size(12.dp), tint = pfMuted()) }
     }
 }
 
@@ -81,7 +81,7 @@ data class ProfileDraft(val displayName: String, val username: String, val avata
         // A locked frame reads as locked instead of just faded, the same rule the avatar tiles follow.
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(text, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = if (sel) Color.White else color ?: if (dark) p.subtle else p.muted, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-            if (locked) Icon(painterResource(eg.rafeeq.app.R.drawable.lucide_lock), null, Modifier.size(10.dp), tint = if (sel) Color.White else pfMuted())
+            if (locked) Icon(painterResource(eg.rafeeq.app.R.drawable.lucide_lock), null, Modifier.size(12.dp), tint = if (sel) Color.White else pfMuted())
         }
     }
 }
