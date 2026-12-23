@@ -131,6 +131,9 @@ fun PfSegment(value: String, onChange: (String) -> Unit, options: List<Triple<St
             eg.rafeeq.app.ui.kit.RfAction(
                 text = l, onClick = { onChange(k) }, modifier = Modifier.weight(1f),
                 family = eg.rafeeq.app.ui.kit.RfActionFamily.Secondary, small = true, selected = sel, iconRes = ic,
+                // Four equal segments leave a quarter of the width for icon + word, and «تلقائي» was cut there
+                // (Ahmed's video, 23 Dec). Stacking gives the word the button's whole width.
+                stacked = options.size >= 4,
             )
         }
         // An action that belongs to this control rides inside the track, after a hairline, and never wears the

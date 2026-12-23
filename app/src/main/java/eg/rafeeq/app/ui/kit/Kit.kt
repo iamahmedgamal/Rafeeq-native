@@ -191,6 +191,12 @@ enum class RfActionFamily { Primary, Secondary, Quiet, Danger }
     iconRes: Int? = null,
     /** Icon-only: the label is announced, not drawn; the control is a 48x48 square inside a 48 target. */
     iconOnly: Boolean = false,
+    /**
+     * Icon above the label instead of beside it (23 Dec). A segmented control of four equal buttons leaves a
+     * quarter of the width for icon + gap + word, and «تلقائي» needs more than that at any font scale: the word
+     * was cut at 320dp. Stacking gives the word the button's whole width, and it is still this one control.
+     */
+    stacked: Boolean = false,
 ) {
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
@@ -199,7 +205,7 @@ enum class RfActionFamily { Primary, Secondary, Quiet, Danger }
     val height = if (small || chip || iconOnly) FusionTokens.minTarget else FusionTokens.actionHeight
     // Shape by function (2026-12-22): action r13, selection chip pill. The 52dp action and the r13 chip are cancelled.
     val radius = if (chip) RoundedCornerShape(percent = 50) else RoundedCornerShape(FusionTokens.actionRadius)
-    val hPad = if (small && !chip) 12.dp else 16.dp
+    val hPad = if (stacked) 4.dp else if (small && !chip) 12.dp else 16.dp
     val minW = if (small || chip) 64.dp else 96.dp
     val iconSize = if (small) 16.dp else 18.dp
     val labelSize = if (small || chip) RafeeqType.label else RafeeqType.body
@@ -249,7 +255,28 @@ enum class RfActionFamily { Primary, Secondary, Quiet, Danger }
     ) {
         // Loading takes the icon's place, never the label's (Muse, 22 Dec: «سبينر 18dp مكان الأيقونة/النص
         // يبقى، العرض ثابت لا يقفز»). Dropping the text too made the button shrink to its 96dp floor.
-        if (loading) {
+        if (stacked) {
+            Column(
+                Modifier.weight(1f).padding(vertical = 4.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
+            ) {
+                if (loading) {
+                    androidx.compose.material3.CircularProgressIndicator(
+                        modifier = Modifier.size(18.dp), strokeWidth = 2.dp, color = ink,
+                    )
+                } else if (iconRes != null) {
+                    Icon(painterResource(iconRes), null, tint = ink, modifier = Modifier.size(iconSize))
+                }
+                if (!iconOnly && text != null) {
+                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        text, fontSize = labelSize, lineHeight = lineH, fontWeight = weight, color = ink,
+                        maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
+                    )
+                }
+            }
+        } else if (loading) {
             androidx.compose.material3.CircularProgressIndicator(
                 modifier = Modifier.size(18.dp),
                 strokeWidth = 2.dp,
@@ -260,7 +287,7 @@ enum class RfActionFamily { Primary, Secondary, Quiet, Danger }
             Icon(painterResource(iconRes), null, tint = ink, modifier = Modifier.size(iconSize))
             if (!iconOnly && text != null) Spacer(Modifier.width(8.dp))
         }
-        if (!iconOnly && text != null) {
+        if (!stacked && !iconOnly && text != null) {
             Text(
                 text,
                 fontSize = labelSize,
