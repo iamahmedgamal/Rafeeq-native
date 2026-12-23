@@ -135,7 +135,6 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
             val rowDensity = LocalDensity.current
             val rowScale = rowDensity.fontScale
             val rowTextStyle = androidx.compose.material3.LocalTextStyle.current
-            val rowMeasurer = androidx.compose.ui.text.rememberTextMeasurer()
             // The room a cell gives its label: the row split evenly, less the cell's own 2dp side padding.
             val cellRoom = constraints.maxWidth.toFloat() / tabs.size.coerceAtLeast(1) -
                 with(rowDensity) { 4.dp.toPx() }
@@ -151,22 +150,14 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
             // 180px its cell gives it), and a flat 8.5 was still wrong at 2.0x: there the declared size starts at
             // 7.8, already under the floor, so the loop never ran and the label kept a 1px overflow (390@2.0,
             // shot 114). The floor now means the same thing at every scale - the label never renders below 9dp.
-            val capSize = remember(tabs, cellRoom, rowScale, rowTextStyle) {
-                var size = 12f * rowScale.coerceIn(1f, 1.3f) / rowScale
-                val floor = 9f / rowScale
-                while (size > floor) {
-                    val widest = tabs.maxOfOrNull { t ->
-                        val text = if (shortMode && t.short.isNotEmpty()) t.short else t.label
-                        rowMeasurer.measure(
-                            androidx.compose.ui.text.AnnotatedString(text),
-                            style = rowTextStyle.copy(fontSize = size.sp, fontWeight = FontWeight.Bold),
-                        ).size.width.toFloat()
-                    } ?: 0f
-                    if (widest <= cellRoom) break
-                    size -= 0.25f
-                }
-                size
-            }
+            val capSize = eg.rafeeq.app.ui.kit.rememberFittedLabelSize(
+                texts = tabs.map { t -> if (shortMode && t.short.isNotEmpty()) t.short else t.label },
+                roomPx = cellRoom,
+                // Bold is the worst case: the selected tab draws bold and any of the five can be the selected one.
+                style = rowTextStyle.copy(fontWeight = FontWeight.Bold),
+                startSp = 12f * rowScale.coerceIn(1f, 1.3f) / rowScale,
+                maxLines = 1,
+            )
             Row(Modifier.fillMaxWidth().selectableGroup()) {
                 tabs.forEach { t ->
                     val active = t.id == selected

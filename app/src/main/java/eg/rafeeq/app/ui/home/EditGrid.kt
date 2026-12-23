@@ -68,44 +68,31 @@ fun HomeCardGrid(cards: List<HomeCard>, onOpen: (String) -> Unit) {
 /**
  * The one size every grid tile's label draws at.
  *
- * Computed ONCE per grid from the screen width and the grid's own tokens, and handed to the tiles as a fixed number
- * (main, 23 Dec). The first attempt measured inside each tile from a BoxWithConstraints width, while the row is
- * measured with IntrinsicSize.Max: the app hung the UI thread and never came back after a relaunch (67bfa19f,
- * bisected against 822e9e69 with the same harness). Nothing here is read back from layout, so nothing can feed on
- * itself, and the cost is one pass over the titles per grid, not per tile per frame.
+ * The room is the screen width minus the grid's own tokens - a number the caller knows before layout - and the size
+ * itself comes from the shared rule in [eg.rafeeq.app.ui.kit.rememberFittedLabelSize]. The first attempt measured
+ * inside each tile from a BoxWithConstraints width while the row is measured with IntrinsicSize.Max: the app hung
+ * its UI thread and never came back after a relaunch (67bfa19f, bisected against 822e9e69 with the same harness).
  */
 @Composable
 private fun rememberGridLabelSize(cards: List<HomeCard>): Float {
     val g = HomeModel.HomeGrid
     val density = androidx.compose.ui.platform.LocalDensity.current
     val screenWidthDp = androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp
-    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
-    val gridTextStyle = androidx.compose.material3.LocalTextStyle.current.copy(
-        fontWeight = FontWeight.Bold,
-        lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
-    )
     val room = remember(screenWidthDp, density, g.COLUMNS, g.spacing) {
         val outer = with(density) { (RafeeqSpacing.lg * 2 + g.spacing * (g.COLUMNS - 1)).toPx() }
         val tile = (with(density) { screenWidthDp.dp.toPx() } - outer) / g.COLUMNS
         (tile - with(density) { (RafeeqSpacing.sm * 2).toPx() }).coerceAtLeast(1f)
     }
-    return remember(cards, room, gridTextStyle, density.fontScale) {
-        var sp = RafeeqType.caption.value
-        val floor = 9f / density.fontScale
-        while (sp > floor) {
-            val fits = cards.all { c ->
-                !measurer.measure(
-                    androidx.compose.ui.text.AnnotatedString(c.title),
-                    style = gridTextStyle.copy(fontSize = sp.sp),
-                    maxLines = 2,
-                    constraints = androidx.compose.ui.unit.Constraints(maxWidth = room.toInt()),
-                ).hasVisualOverflow
-            }
-            if (fits) break
-            sp -= 0.25f
-        }
-        sp
-    }
+    return eg.rafeeq.app.ui.kit.rememberFittedLabelSize(
+        texts = cards.map { it.title },
+        roomPx = room,
+        style = androidx.compose.material3.LocalTextStyle.current.copy(
+            fontWeight = FontWeight.Bold,
+            lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+        ),
+        startSp = RafeeqType.caption.value,
+        maxLines = 2,
+    )
 }
 
 @Composable

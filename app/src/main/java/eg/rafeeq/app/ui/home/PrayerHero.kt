@@ -250,29 +250,19 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                   // until both lines hold it, never below a rendered 9dp, and never past two lines: the band keeps
                   // its height and nothing is cut.
                   BoxWithConstraints(Modifier.fillMaxWidth()) {
-                      val measurer = androidx.compose.ui.text.rememberTextMeasurer()
-                      val bandScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
-                      val bandStyle = androidx.compose.material3.LocalTextStyle.current.copy(
-                          lineHeight = RafeeqType.lineHeight(13.sp),
-                          fontWeight = FontWeight.SemiBold,
-                          color = Color.White,
+                      // The shared rule (ui/kit/FitLabel.kt); the room is the band's own width, which the sentence
+                      // cannot change - the band is fillMaxWidth inside the card's column.
+                      val size = eg.rafeeq.app.ui.kit.rememberFittedLabelSize(
+                          texts = listOf(todayLine),
+                          roomPx = constraints.maxWidth.toFloat(),
+                          style = androidx.compose.material3.LocalTextStyle.current.copy(
+                              lineHeight = RafeeqType.lineHeight(13.sp),
+                              fontWeight = FontWeight.SemiBold,
+                              color = Color.White,
+                          ),
+                          startSp = 13f,
+                          maxLines = 2,
                       )
-                      val room = constraints.maxWidth.toFloat()
-                      val size = remember(todayLine, room, bandStyle, bandScale) {
-                          val floor = 9f / bandScale
-                          var sp = 13f
-                          while (sp > floor) {
-                              val laid = measurer.measure(
-                                  androidx.compose.ui.text.AnnotatedString(todayLine),
-                                  style = bandStyle.copy(fontSize = sp.sp),
-                                  maxLines = 2,
-                                  constraints = androidx.compose.ui.unit.Constraints(maxWidth = room.toInt()),
-                              )
-                              if (!laid.hasVisualOverflow) break
-                              sp -= 0.25f
-                          }
-                          sp
-                      }
                       Text(todayLine, fontSize = size.sp, lineHeight = RafeeqType.lineHeight(size.sp),
                           fontWeight = FontWeight.SemiBold, color = Color.White, minLines = 1, maxLines = 2,
                           overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth())
