@@ -242,11 +242,13 @@ private fun ServiceDirectory(catalog: List<GovernmentService>, services: AppServ
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Text(if (query.isBlank() && selectedSource == null) TransitServicesChrome.tr("دليل الخدمات") else TransitServicesChrome.tr("نتائج البحث"), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
             Spacer(Modifier.width(RafeeqSpacing.sm))
-            Text(
-                if (query.isBlank() && selectedSource == null)
-                    TransitServicesChrome.tr("{count} كيان", mapOf("count" to entities.size))
-                else TransitServicesChrome.tr("{count} خدمة", mapOf("count" to (filtered.size))),
-                fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.brandText, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            // The directory's own count left the face (muse, 23 Dec): «50 كيان» is an internal number, not something a
+            // person needs. A search result still says how many rows matched, because that answers the search.
+            if (!(query.isBlank() && selectedSource == null)) {
+                Text(
+                    TransitServicesChrome.tr("{count} خدمة", mapOf("count" to (filtered.size))),
+                    fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.brandText, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
         }
         }
         if (catalog.isEmpty()) item {
@@ -588,20 +590,24 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
                 }
             }
             if (casePicked && !(pickedCase != null && pickedCase.hideDocs)) {
-                if (docs.isNotEmpty()) item {
+                // Papers only (muse, 23 Dec): some cases carry a reviewer's remark in the papers list («… راجع نوع
+                // رخصتك», «صفحة السداد مكتوب فيها …»). A remark is not a paper a person can prepare, so it is not
+                // drawn here; when nothing real is left the section does not appear at all.
+                val papers = remember(docs) { docs.filterNot { it.isRemarkNotPaper() } }
+                if (papers.isNotEmpty()) item {
                     // A checklist, not a numbered wall (web parity): tick each paper as it is ready,
                     // persisted per service+case so leaving and returning keeps the ticks.
                     var have by remember(service.id, caseId) { mutableStateOf(loadDocHave(services)) }
-                    val doneCount = docs.count { have[docKey(service.id, caseId, it)] == true }
+                    val doneCount = papers.count { have[docKey(service.id, caseId, it)] == true }
                     SectionTitle(TransitServicesChrome.tr("الأوراق المطلوبة"))
                     RfCard {
                         Text(
-                            if (doneCount == docs.size) TransitServicesChrome.tr("أوراقك كلها متعلّم عليها. راجع الرسوم قبل الدفع، لأنها بتتغير.")
-                            else TransitServicesChrome.tr("جهّزت {done} من {total}", mapOf("done" to (doneCount), "total" to (docs.size))),
+                            if (doneCount == papers.size) TransitServicesChrome.tr("أوراقك كلها متعلّم عليها. راجع الرسوم قبل الدفع، لأنها بتتغير.")
+                            else TransitServicesChrome.tr("جهّزت {done} من {total}", mapOf("done" to (doneCount), "total" to (papers.size))),
                             fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brandText,
                         )
                         ArabicSourceLabel("قائمة الأوراق — المصدر بالعربية")
-                        docs.forEachIndexed { index, doc ->
+                        papers.forEachIndexed { index, doc ->
                             val key = docKey(service.id, caseId, doc)
                             val checked = have[key] == true
                             Row(
@@ -1257,4 +1263,14 @@ internal fun NoteBullets(text: String) {
             Text(part, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), modifier = Modifier.weight(1f))
         }
     }
+}
+
+/**
+ * A reviewer's remark, not a paper (muse, 23 Dec). The published pages sometimes answer with a sentence about what
+ * the page does not say; that sentence is evidence for us, never a document the person prepares.
+ */
+private fun String.isRemarkNotPaper(): Boolean {
+    val t = trim()
+    return t.contains("راجع") || t.contains("مكتوب فيها") || t.contains("بحسب قائمة الصفحة") ||
+        t.contains("لا يوجد مستندات") || t.contains("حسب النص المنشور") || t.contains("مش منشورة")
 }

@@ -190,7 +190,7 @@ fun ProfileScreen(
         }
         PfGroup(HomeProfileChrome.tr("المظهر واللغة")) {
             Column(Modifier.fillMaxWidth().padding(RafeeqSpacing.lg), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
-                Text(HomeProfileChrome.tr("المظهر"), fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = pfMuted())
+                // The group heading already says «المظهر واللغة»; this caption repeated «المظهر» under it (muse, 23 Dec).
                 // «تلقائي» is the sliders (system setting), not the smartphone outline:
                 // at 14dp that outline is an empty rectangle (Ahmed's video, 2026-12-14).
                 // Dark vs black are two different icons: moon for «غامق», star for «أسود».

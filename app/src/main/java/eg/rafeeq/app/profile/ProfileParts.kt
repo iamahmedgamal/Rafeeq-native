@@ -56,7 +56,9 @@ fun PfRow(icon: Int, label: String, onClick: () -> Unit, hint: String? = null, d
             }
             Column(Modifier.weight(1f)) {
                 Text(label, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.SemiBold, color = if (danger) p.danger else pfInk(), maxLines = 2, overflow = TextOverflow.Ellipsis)
-                if (!hint.isNullOrEmpty()) Text(hint, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = pfMuted(), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                // Three lines, not two (muse, 23 Dec): at 1.3x the two-line cap cut the sentence with «…» - «تنبيهاتك
+                // المه…» told the person nothing. A row grows to fit its own words instead.
+                if (!hint.isNullOrEmpty()) Text(hint, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = pfMuted(), maxLines = 3)
             }
             if (badge > 0) Text("$badge", Modifier.heightIn(min = 26.dp).clip(RoundedCornerShape(50)).background(p.brand).padding(horizontal = 8.dp).wrapContentHeight(Alignment.CenterVertically), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = Color.White)
             // One row template: icon, title, description, then either the row's own control (a switch) or the
