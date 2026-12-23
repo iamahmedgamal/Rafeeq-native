@@ -35,7 +35,7 @@ class TrainsScreenCopyTest {
         assertEquals(0, count(text, "مش معروض للبيع دلوقتي"))
         // 3: the reason is stated once, on the heading, and never again on a card.
         assertEquals(1, count(text, "مواعيدها من جدول السكة الحديد الرسمي"))
-        assertEquals(0, count(text, "التوافر من رد الحجز بس"))
+        assertEquals(0, count(text, "التوافر من بيانات الحجز الرسمية بس"))
     }
 
     @Test fun seatsComeBeforeStationsAndTrackingAndCrowdingAreGone() {

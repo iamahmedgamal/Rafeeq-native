@@ -362,10 +362,13 @@ object OfficesLogic {
         query: String = ""
     ): List<Office> {
         val nq = catalogSearchKey(query)
+        // The chosen governorate is folded the same way the rows are, so a chip that reads «القاهرة»
+        // also keeps the rows filed under «القاهره» (16 governorates are spelled more than one way).
+        val gk = if (group == ALL) null else groupKey(group)
         return rows.filter { o ->
             !o.hidden &&
                 (cat == ALL || o.cat == cat) &&
-                (group == ALL || o.group == group) &&
+                (gk == null || groupKey(o.group) == gk) &&
                 (nq.isEmpty() || officeSearchKey(o).contains(nq))
         }
     }
@@ -383,10 +386,11 @@ object OfficesLogic {
     /** Options come only from rows that match the other active filters, so no option leads to an empty list. */
     fun catOptions(rows: List<Office>, group: String = ALL, query: String = ""): List<String> {
         val nq = catalogSearchKey(query)
+        val gk = if (group == ALL) null else groupKey(group)
         val codes = linkedSetOf<String>()
         for (o in rows) {
             if (o.hidden || o.cat.isBlank()) continue
-            if (group != ALL && o.group != group) continue
+            if (gk != null && groupKey(o.group) != gk) continue
             if (nq.isNotEmpty() && !officeSearchKey(o).contains(nq)) continue
             codes.add(o.cat)
         }
@@ -403,15 +407,27 @@ object OfficesLogic {
 
     fun groupOptions(rows: List<Office>, cat: String = ALL, query: String = ""): List<String> {
         val nq = catalogSearchKey(query)
-        val set = linkedSetOf<String>()
+        // One option per folded spelling. The bundled file carries 106 spellings of 88 governorates:
+        // «القاهرة» and «القاهره», «أسوان» and «اسوان», «الإسكندرية»/«الاسكندرية»/«الاسكندريه». Listing
+        // them raw put two chips for one governorate on the filter, and picking either showed half its offices.
+        // The label is the spelling most rows use, so the chip reads the way the data mostly writes it.
+        val spellings = LinkedHashMap<String, LinkedHashMap<String, Int>>()
         for (o in rows) {
             if (o.hidden || o.group.isBlank()) continue
             if (cat != ALL && o.cat != cat) continue
             if (nq.isNotEmpty() && !officeSearchKey(o).contains(nq)) continue
-            set.add(o.group)
+            val per = spellings.getOrPut(groupKey(o.group)) { LinkedHashMap() }
+            per[o.group] = (per[o.group] ?: 0) + 1
         }
-        return listOf(ALL) + sortedArabic(set)
+        val labels = spellings.values.mapNotNull { per -> per.maxByOrNull { it.value }?.key }
+        return listOf(ALL) + sortedArabic(labels)
     }
+
+    /**
+     * The key a governorate is grouped and filtered by: the same folding the search uses, so «أ»/«ا», «ة»/«ه»
+     * and «ى»/«ي» spellings of one name are one option and one result set, never two.
+     */
+    fun groupKey(value: String?): String = catalogSearchKey(value)
 
     // ---- nearest -----------------------------------------------------------
 

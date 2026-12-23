@@ -297,7 +297,13 @@ private fun ServiceDirectory(catalog: List<GovernmentService>, services: AppServ
  * the app's own vocabulary of «we could not verify this» in ServiceCaseFlows; a line carrying one of them is shown
  * under the submission line, in caption size, and never as the answer to «إزاي أقدّم».
  */
-private val AUDIT_MARKERS = listOf("لم نثبت", "لم نتحقق", "مش متحقق", "غير متحقق", "متحققش")
+private val AUDIT_MARKERS = listOf(
+    "لم نثبت", "لم نتحقق", "مش متحقق", "غير متحقق", "متحققش",
+    // «اتفحص 7 ديسمبر 2026» and «كتالوج خدمات مصر الرقمية مافيهوش خدمة» are the same kind of sentence: a note
+    // about what we checked, not an answer to «إزاي أقدّم». The passport row carries both and was rendered as
+    // the submission answer, in body size, right above «الموقع الرسمي» (Gemini pass, 23 Dec).
+    "اتفحص", "كتالوج خدمات مصر الرقمية",
+)
 
 /**
  * EN-only source label (Muse decision 2026-12-17): the researched service

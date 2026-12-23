@@ -653,7 +653,7 @@ fun TrainsScreen(
                         item {
                             TrainListNote(
                                 TransitServicesChrome.tr(
-                                    "القطارات اللي في الجدول بس ملهاش سعر ولا مقاعد في رد الحجز — السعر والمقاعد على صفحة الحجز الرسمية.",
+                                    "القطارات اللي في الجدول بس ملهاش سعر ولا مقاعد في بيانات الحجز الرسمية — السعر والمقاعد على صفحة الحجز الرسمية.",
                                 ),
                             )
                         }
@@ -1457,7 +1457,7 @@ fun TimetableOnlyHeader() {
             lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
         )
         Text(
-            TransitServicesChrome.tr("مواعيدها من جدول السكة الحديد الرسمي. مفيش سعر ولا مقاعد ليها في رد الحجز، فمفيش رقم بنعرضه."),
+            TransitServicesChrome.tr("مواعيدها من جدول السكة الحديد الرسمي. مفيش سعر ولا مقاعد ليها في بيانات الحجز، فمفيش رقم بنعرضه."),
             fontSize = RafeeqType.caption, color = p.mutedText,
             lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
         )
@@ -1606,7 +1606,7 @@ fun TrainCard(train: Train, viewModel: TrainsViewModel, selectedClass: String = 
                         )
                     }
                     is SeatAvailability.NotFound -> Text(
-                        TransitServicesChrome.tr("راجع المحطة — القطار ده مش في رد الحجز الرسمي للخط والتاريخ ده، وده مش معناه إن التذاكر نفدت."),
+                        TransitServicesChrome.tr("راجع المحطة — القطار ده مش في بيانات الحجز الرسمية للخط والتاريخ ده، وده مش معناه إن التذاكر نفدت."),
                         fontSize = RafeeqType.caption,
                         lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
                     )

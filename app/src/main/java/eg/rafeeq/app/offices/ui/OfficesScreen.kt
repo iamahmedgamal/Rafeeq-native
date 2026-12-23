@@ -285,9 +285,12 @@ private fun OfficeRow(row: Office, marked: Boolean, km: Double?, onCard: () -> U
                 if (badge != null) Text(
                     badge,
                     fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold,
+                    // Text roles, not fills: `brand` is a fill colour and measures 2.74:1 on the dark card,
+                    // and ink at 60% alpha blends to 3.59:1 on white and never flips with the theme. brandText
+                    // is brand in light and mint on night (11.18:1); mutedText is the gated secondary tone.
                     color = when {
-                        row.official -> p.brand
-                        row.sourceCount() > 1 -> p.ink.copy(alpha = 0.6f)
+                        row.official -> p.brandText
+                        row.sourceCount() > 1 -> p.mutedText
                         else -> p.goldText
                     },
                     maxLines = 1, overflow = TextOverflow.Ellipsis
