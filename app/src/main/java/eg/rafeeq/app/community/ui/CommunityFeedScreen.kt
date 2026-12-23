@@ -26,6 +26,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.community.*
 import eg.rafeeq.app.i18n.CommunityChrome
 import eg.rafeeq.app.i18n.HomeProfileChrome
@@ -38,6 +39,9 @@ import eg.rafeeq.app.transit.JMap
 import eg.rafeeq.app.transit.MiniJson
 import eg.rafeeq.app.ui.kit.*
 import eg.rafeeq.app.ui.ltr
+// brandText is an extension property on RafeeqPalette (theme/Roles.kt), not a member: without the import every
+// `pal.brandText` in this file is an unresolved reference (compile-check on 3c7da6da).
+import eg.rafeeq.app.ui.theme.brandText
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import kotlinx.coroutines.launch
