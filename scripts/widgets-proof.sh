@@ -557,6 +557,28 @@ PYTH3
   log "theme1: done"
 }
 
+# trains1 (main, 23 Dec): نتيجة القطارات بعد توحيد الأزرار على RfAction — لقطة واحدة تبيّن الشكل الواحد.
+trains1_phase() {
+  set_lang light ar
+  restart_home; sleep 5; clear_overlays || true; sleep 2
+  navtab transit || log "trains1: تاب مواصلات مش اتفتح"
+  sleep 3; clear_overlays || true; sleep 2
+  tap "القطارات" >/dev/null 2>&1 || tapfirst 'القطارات' 200 >/dev/null 2>&1 || log "trains1: بلاطة القطارات مش اتلاقت"
+  sleep 4; clear_overlays || true; sleep 2
+  if tap "اعرض القطارات" "اعرض" >/dev/null 2>&1; then
+    sleep 14; clear_overlays || true
+    raw_shot 109-trains-result-buttons
+    dump
+    { echo "--- نتيجة القطارات ---"; grep -o 'text="[^"]*"[^>]*bounds="[^"]*"' /tmp/ui.xml | tail -24; } > "$OUT/109-trains-result.txt" 2>&1 || true
+    # ونزلة لتحت عشان الأزرار اللي تحت الطية
+    adb shell input swipe 540 1900 540 1000 350 >/dev/null 2>&1 || true; sleep 2
+    raw_shot 109b-trains-result-lower
+  else
+    log "trains1: زرار اعرض القطارات مش اتلاقى"
+  fi
+  log "trains1: done"
+}
+
 case "${PHASE:-all}" in
   all|"") PHASE_LIST="" ;;
   *) PHASE_LIST="scripts/expected-${PHASE}.txt" ;;
@@ -3898,6 +3920,7 @@ case "${PHASE:-all}" in
   final1) final1_phase ;;
   small1) small1_phase ;;
   theme1) theme1_phase ;;
+  trains1) trains1_phase ;;
   v475) v475_phase ;;
   picker) picker_phase ;;
   acct) acct_phase ;;

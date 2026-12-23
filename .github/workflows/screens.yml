@@ -254,6 +254,7 @@ jobs:
             final1) LIST=scripts/expected-final1.txt ;;
             small1) LIST=scripts/expected-small1.txt ;;
             theme1) LIST=scripts/expected-theme1.txt ;;
+            trains1) LIST=scripts/expected-trains1.txt ;;
             srcsheet) LIST=scripts/expected-srcsheet.txt ;;
             pstates) LIST=scripts/expected-pstates.txt ;;
             pstates2) LIST=scripts/expected-pstates2.txt ;;
