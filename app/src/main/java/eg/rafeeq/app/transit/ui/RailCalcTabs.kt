@@ -85,22 +85,26 @@ internal fun logExpense(store: KeyValueStore, label: String, cost: Any?) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         RfCard {
             Bold(TransitServicesChrome.tr("حاسبة رحلات قطار العاصمة (LRT) والمونوريل"), 12)
-            // All three line chips fit the card's full width at once
-            // (equal weights, 48dp tall, label may wrap to two lines):
-            // in a scrolling row the third chip was cut at the edge
-            // with only «ه» of «مونوريل غرب النيل» showing and no
-            // scroll cue at all (screenshot review 2026-12-18). Three
-            // known lines never need a scroll row to hide one of them.
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            // All three line chips fit the card's full width at once: in a scrolling row the third chip was cut
+            // at the edge with only «ه» of «مونوريل غرب النيل» showing and no scroll cue at all (screenshot review
+            // 2026-12-18). Three known lines never need a scroll row to hide one of them.
+            //
+            // IntrinsicSize.Min + fillMaxHeight, not weights alone (Claude's design review, 23 Dec): a weight
+            // distributes WIDTH. It never equalises height, so a chip whose name wrapped to three lines stood taller
+            // than its neighbours while this comment claimed the row stayed level - the comment was wrong, not the
+            // drawing. The row now measures its tallest chip and every chip fills that height.
+            Row(
+                Modifier.fillMaxWidth().height(androidx.compose.foundation.layout.IntrinsicSize.Min),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 nets.forEach { n -> val id = n.s("id")
-                    Box(Modifier.weight(1f)) {
+                    Box(Modifier.weight(1f).fillMaxHeight()) {
                         TChip(
                             when (id) { "lrt" -> TransitServicesChrome.tr("قطار العاصمة LRT"); "monorail_east" -> TransitServicesChrome.tr("مونوريل شرق النيل"); else -> TransitServicesChrome.tr("مونوريل غرب النيل") },
                             net == id,
-                            // heightIn, not height: a two-line label inside a fixed 48dp chip clipped, and the
-                            // three chips then had different visual heights (review, 20 Dec). The row's equal
-                            // weights make all three as tall as the tallest, so the row stays level.
-                            Modifier.fillMaxWidth(),
+                            // heightIn, not height: a two-line label inside a fixed 48dp chip clipped (review,
+                            // 20 Dec). fillMaxHeight then takes the row's tallest height, so the three are level.
+                            Modifier.fillMaxWidth().fillMaxHeight(),
                             // The whole name, however many lines it needs (main, 23 Dec, run 837): at one line
                             // each of the three drew as «قطار العا…» / «مونوريل …» / «مونوريل غ…». The names are
                             // «قطار العاصمة LRT» · «مونوريل شرق النيل» · «مونوريل غرب النيل» and none of them may
