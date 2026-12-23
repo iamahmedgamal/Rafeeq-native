@@ -155,9 +155,21 @@ class TransportPricesTest {
         assertEquals(defaultDay.origins.size, index.buses.size)
         // The trains' own dates are whatever the file's trains set names: the app never borrows the bus pair, and a
         // date written here would pin the calendar instead of the rule.
+        // The app's train day against the published set FOR THAT DAY, not against the published scalar (23 Dec 2026).
+        // `meta.sets.trains` names the newest published day; the app opens today when the sets carry it, which is the
+        // rule the picker follows and the reason the two stopped matching the morning the 24 December bundle landed
+        // while today was still the 23rd. The invariant being held is the one that matters: the day the app shows is
+        // a day the index really publishes, with the index's own dates for it - not a date the app invented, and not
+        // the bus pair borrowed for trains.
         val publishedTrainDates = obj(publishedSets()?.get("trains"))
-        assertEquals(T.strOr(publishedTrainDates?.get("travelDate")), index.datesFor("train").travelDate)
-        assertEquals(T.strOr(publishedTrainDates?.get("fetchedAt")), index.datesFor("train").fetchedAt)
+        val appTrainDay = index.datesFor("train").travelDate
+        val publishedTrainDay = obj(obj(published["trains"])?.get("sets"))?.let { sets -> obj(sets[appTrainDay]) }
+        assertNotNull("the app opened a train day the index does not publish: $appTrainDay", publishedTrainDay)
+        assertEquals(T.strOr(publishedTrainDay?.get("travelDate")), appTrainDay)
+        assertEquals(T.strOr(publishedTrainDay?.get("fetchedAt")), index.datesFor("train").fetchedAt)
+        // And the published scalar is still one of the days the file carries, so the two can only differ by the rule.
+        val publishedTrainDatesList = obj(obj(published["trains"])?.get("sets"))?.keys.orEmpty()
+        assertTrue(T.strOr(publishedTrainDates?.get("travelDate")) in publishedTrainDatesList)
         // The pin moves with the data, in the same commit (main, 20 Dec). 19 and 21 December were refused until
         // the web published their origin file names without spaces or brackets; on 20 Dec it did, the batch gate
         // took both, and their 199 origin chunks came with them (main: «شغّل المزامنة وخلّي الباندل فيه ٢٠ و٢١»).
