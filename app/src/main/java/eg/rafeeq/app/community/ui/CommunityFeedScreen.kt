@@ -641,11 +641,7 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
             actionLabel(eg.rafeeq.app.R.drawable.rf_community_message_square, if (expanded) CommunityChrome.tr("إخفاء التعليقات") else CommunityChrome.tr("{n} تعليق", mapOf("n" to p.n("commentsCount").toInt())), pal.brandText, onToggleComments)
             actionLabel(eg.rafeeq.app.R.drawable.rf_community_bookmark, CommunityChrome.tr(if (bookmarked) "محفوظة" else "احفظ"), if (bookmarked) pal.brandText else pal.mutedText, onToggleBookmark)
             actionLabel(eg.rafeeq.app.R.drawable.rf_share_2, CommunityChrome.tr("مشاركة"), pal.mutedText) {
-                val shareText = listOf(p.s("title"), p.s("body")).filter { it.isNotBlank() }.joinToString("
-
-") + "
-
-— اسأل مجرب · رفيق"
+                val shareText = listOf(p.s("title"), p.s("body")).filter { it.isNotBlank() }.joinToString("\n\n") + "\n\n— اسأل مجرب · رفيق"
                 val intent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
                     type = "text/plain"
                     putExtra(android.content.Intent.EXTRA_TEXT, shareText)
