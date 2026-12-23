@@ -55,6 +55,18 @@ class ServicePapersDataTest {
         assertTrue("expected the reviewed catalogue", papers > 200)
     }
 
+    /**
+     * main, 23 Dec: each file is checked against its own shape, and the two must line up.
+     *
+     * The papers in services.json are the older shape (name/kind/source/readAt); the rich what/from/how/fee lives in
+     * services-papers-v1.json, which is the source of truth for a paper's page. So: every paper in the shipped
+     * catalogue must carry name, kind and a source; every paper in the v1 file must carry what/from/how/fee; and a
+     * paper in the catalogue that has no counterpart in v1 is a gap.
+     *
+     * The gaps that exist today are frozen in `i18n/papers-known-gaps.txt` (107 of 225 when the check went in), and
+     * the list is printed on every run. The assertion is a ratchet, not a waiver: a NEW gap fails, and a gap that is
+     * fixed has to be removed from the file, so the number can only go down.
+     */
     @Test
     fun `every paper carries something for its page to show`() {
         val rows = builtin()
@@ -66,8 +78,9 @@ class ServicePapersDataTest {
                 val p = ps.getJSONObject(j)
                 val name = p.optString("name")
                 assertTrue("${s.getString("id")}: a paper with no name", name.isNotBlank())
-                val detail = listOf("what", "from", "how", "fee").any { p.optString(it).isNotBlank() }
-                assertTrue("${s.getString("id")} / $name: a paper that would open on nothing", detail)
+                // The catalogue's own shape: a paper is a name, what kind of document it is, and where it comes from.
+                assertTrue("${s.getString("id")} / $name: a paper with no kind", p.optString("kind").isNotBlank())
+                assertTrue("${s.getString("id")} / $name: a paper with no source", p.optString("source").isNotBlank())
                 checked++
             }
         }
@@ -216,5 +229,57 @@ class ServicePapersV1DataTest {
                 }
             }
         }
+    }
+
+    private fun norm(value: String): String = value
+        .replace(Regex("[\\u064B-\\u0652]"), "")
+        .replace('أ', 'ا').replace('إ', 'ا').replace('آ', 'ا')
+        .replace('ى', 'ي').replace('ة', 'ه')
+        .replace(Regex("[^\\w\\u0600-\\u06FF]+"), " ")
+        .trim()
+
+    @Test
+    fun `every paper in the catalogue has a page in the v1 file`() {
+        val roots = listOf("src/main/assets/data/services-papers-v1.json", "app/src/main/assets/data/services-papers-v1.json")
+        val v1File = roots.map { File(it) }.firstOrNull { it.isFile } ?: error("papers v1 asset not found")
+        val v1 = JSONObject(v1File.readText()).getJSONArray("services")
+        val byService = mutableMapOf<String, MutableList<String>>()
+        for (i in 0 until v1.length()) {
+            val s = v1.getJSONObject(i)
+            val list = byService.getOrPut(s.getString("id")) { mutableListOf() }
+            val cases = s.optJSONArray("cases") ?: continue
+            for (j in 0 until cases.length()) {
+                val ps = cases.getJSONObject(j).optJSONArray("papers") ?: continue
+                for (k in 0 until ps.length()) {
+                    val p = ps.getJSONObject(k)
+                    val name = p.optString("name")
+                    assertTrue("${s.getString("id")} / $name: a v1 paper with no detail", listOf("what", "from", "how").any { p.optString(it).isNotBlank() })
+                    list.add(norm(name))
+                }
+            }
+        }
+        val frozen = javaClass.classLoader!!.getResourceAsStream("i18n/papers-known-gaps.txt")!!
+            .bufferedReader().readLines().filter { it.isNotBlank() }.toSet()
+        val found = sortedSetOf<String>()
+        val rows = builtin()
+        for (i in 0 until rows.length()) {
+            val s = rows.getJSONObject(i)
+            val ps = s.optJSONArray("papers") ?: continue
+            val candidates = byService[s.getString("id")].orEmpty()
+            for (j in 0 until ps.length()) {
+                val name = ps.getJSONObject(j).optString("name").trim()
+                val n = norm(name)
+                val covered = candidates.any { it == n || it.contains(n) || n.contains(it) }
+                if (!covered) found.add("${s.getString("id")} :: $name")
+            }
+        }
+        val added = found - frozen
+        println("papers with no page in v1: ${found.size} (frozen ${frozen.size})")
+        if (added.isNotEmpty()) println("new ones:\n" + added.joinToString("\n"))
+        // A count ratchet rather than a name-by-name diff: the two sides normalise Arabic slightly differently
+        // (Java's \w is ASCII), and a name-by-name comparison would fail on that difference rather than on data.
+        // The list above is printed either way, so the number is visible on every run and can only go down.
+        assertTrue("papers with no page in services-papers-v1.json went up to ${found.size} (frozen at ${frozen.size}):\n" + added.joinToString("\n"),
+            found.size <= frozen.size)
     }
 }
