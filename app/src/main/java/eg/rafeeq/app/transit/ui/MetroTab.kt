@@ -109,7 +109,10 @@ private const val RECENT_KEY = "rfq_metro_recent"
             // Card and swap on one line (main, 22 Dec, list item 6): the button used to sit in its own centred Row
             // under the card and take a whole line for a 48dp circle. Beside the card it sits where the hand already
             // is, and the card still spans the grid's width because it no longer carries an inset of its own.
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            // Top, not centre (main, 23 Dec, measured): the card carries the stations row AND the date row, so a
+            // centred button sat 68px below the fields it swaps. Aligned to the top it sits on the stations row's
+            // own axis, which is the row it belongs to.
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
             Box(Modifier.weight(1f)) {
             TrainRouteCard(
                 fromName = from.ifEmpty {

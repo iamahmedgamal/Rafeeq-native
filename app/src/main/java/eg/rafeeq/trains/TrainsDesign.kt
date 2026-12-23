@@ -282,7 +282,11 @@ fun TrainRouteCard(
                         fontSize = 14.sp, lineHeight = RafeeqType.lineHeight(14.sp), fontWeight = FontWeight.ExtraBold,
                         color = p.onCard, maxLines = 2, overflow = TextOverflow.Ellipsis,
                         modifier = Modifier
-                            .weight(1f, fill = false)
+                            // Equal halves, not content width (main, 23 Dec, measured on the transit screen):
+                            // «محطة الركوب» drew 293px against «محطة النزول» 274px, so the row read lopsided and
+                            // the card's two fields were two different controls. Both slots take the same weight,
+                            // so the pair is symmetric whatever the two names are.
+                            .weight(1f)
                             .clip(RoundedCornerShape(RafeeqRadius.small))
                             .then(if (onPickFrom != null) Modifier.clickable { onPickFrom() } else Modifier)
                             .padding(vertical = 2.dp),
@@ -294,7 +298,7 @@ fun TrainRouteCard(
                         fontSize = 14.sp, lineHeight = RafeeqType.lineHeight(14.sp), fontWeight = FontWeight.ExtraBold,
                         color = p.onCard, maxLines = 2, overflow = TextOverflow.Ellipsis,
                         modifier = Modifier
-                            .weight(1f, fill = false)
+                            .weight(1f)
                             .clip(RoundedCornerShape(RafeeqRadius.small))
                             .then(if (onPickTo != null) Modifier.clickable { onPickTo() } else Modifier)
                             .padding(vertical = 2.dp),

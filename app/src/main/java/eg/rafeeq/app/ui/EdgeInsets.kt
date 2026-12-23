@@ -58,6 +58,14 @@ object EdgeClearance {
     const val FAB_BAND_DP = FAB_TOUCH_DP + FAB_GAP_DP
 
     /**
+     * How much end space a FIXED element keeps clear of the floating pill (main, 23 Dec): the pill's touch width,
+     * its 16dp end inset, and an 8dp gap - 72dp. A card can be scrolled out from under the pill, so a card needs
+     * nothing; a control that never scrolls cannot, so it reserves this and wraps or ends before the pill. One
+     * number, used by every fixed line, call to action and row, so there are no exceptions to remember.
+     */
+    const val FAB_END_RESERVE_DP = FAB_TOUCH_DP + 16f + 8f
+
+    /**
      * The band the shell reserves under the content, and it follows the pill (muse, 23 Dec, final ruling): with the
      * pill on screen the band is [FAB_BAND_DP] — the 48dp touch target plus the 24dp gap, the same pair the pill
      * stands in, so there is one number and no fourth. With the pill hidden — which is what scrolling down does —

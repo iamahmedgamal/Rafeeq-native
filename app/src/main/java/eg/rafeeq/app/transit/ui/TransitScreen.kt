@@ -260,7 +260,7 @@ internal fun isUnifiedTransportRoute(route: String?): Boolean = route == UNIFIED
             MutedText(
                 TransitServicesChrome.tr("الأسعار والمواعيد قد تتغير — اتأكد قبل السفر."),
                 modifier = Modifier.padding(
-                    end = (eg.rafeeq.app.ui.EdgeClearance.FAB_TOUCH_DP + 16f + 8f).dp,
+                    end = eg.rafeeq.app.ui.EdgeClearance.FAB_END_RESERVE_DP.dp,
                 ),
             )
             // No clearance spacer here any more: ScreenScaffold's bottomClearance owns it (see above).

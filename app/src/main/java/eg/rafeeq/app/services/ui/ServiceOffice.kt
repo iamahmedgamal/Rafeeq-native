@@ -86,7 +86,11 @@ fun ServiceOfficeSection(services: AppServices, serviceId: String, serviceName: 
                     failure = if (nearest == null) TransitServicesChrome.tr("مفيش مكتب بإحداثي رسمي في القايمة.") else null
                 }
             },
-            modifier = Modifier.fillMaxWidth().heightIn(min = FusionTokens.actionHeight),
+            // The pill floats over this page and this button never scrolls away from it, so the call to action
+            // ends before the pill instead of under it (main, 23 Dec: it covered the primary action outright).
+            modifier = Modifier.fillMaxWidth()
+                .padding(end = eg.rafeeq.app.ui.EdgeClearance.FAB_END_RESERVE_DP.dp)
+                .heightIn(min = FusionTokens.actionHeight),
         )
     }
     failure?.let {
