@@ -317,11 +317,16 @@ object UpdateInstall {
      */
     fun verifyArchive(ctx: Context, f: File, expectedBuild: Int): Boolean {
         val pm = ctx.packageManager
-        val archive = if (android.os.Build.VERSION.SDK_INT >= 33) {
-            pm.getPackageArchiveInfo(f.absolutePath, android.content.pm.PackageManager.PackageInfoFlags.of(infoFlags.toLong()))
-        } else {
-            pm.getPackageArchiveInfo(f.absolutePath, infoFlags)
-        } ?: return false
+        // The ?: wraps the whole conditional (review, 24 Dec): written after the else branch it bound to that
+        // branch alone, so on API 33+ a file that is not an APK returned null and was dereferenced instead of
+        // rejected - the person saw «معرفتش أفتح مثبت النظام» instead of the honest refusal.
+        val archive = (
+            if (android.os.Build.VERSION.SDK_INT >= 33) {
+                pm.getPackageArchiveInfo(f.absolutePath, android.content.pm.PackageManager.PackageInfoFlags.of(infoFlags.toLong()))
+            } else {
+                pm.getPackageArchiveInfo(f.absolutePath, infoFlags)
+            }
+            ) ?: return false
         if (archive.packageName != UpdateCheck.PACKAGE) return false
         // longVersionCode arrived in API 28 and minSdk is 24: the deprecated field is the same number below it.
         val archiveBuild = if (android.os.Build.VERSION.SDK_INT >= 28) {
@@ -624,7 +629,7 @@ fun MandatoryUpdateGate(services: AppServices, currentBuild: Int = BuildConfig.V
                         val r = UpdateInstall.downloadStreaming(m, UpdateInstall.file(ctx)) { pct = it }
                         r.onSuccess { f ->
                             pct = null
-                            notice = when (UpdateInstall.install(ctx, f)) {
+                            notice = when (UpdateInstall.install(ctx, f, m.build)) {
                                 UpdateInstall.Outcome.STARTED -> HomeProfileChrome.tr("كمّل التثبيت من شاشة أندرويد.")
                                 UpdateInstall.Outcome.NEEDS_PERMISSION ->
                                     HomeProfileChrome.tr("اسمح بتثبيت التطبيقات من الإعدادات ثم اضغط «حدّث دلوقتي» مرة أخرى.")
@@ -641,7 +646,12 @@ fun MandatoryUpdateGate(services: AppServices, currentBuild: Int = BuildConfig.V
                 })
             }
             if (notice.isNotEmpty()) MutedText(notice)
-            if (m == null) RfButton(HomeProfileChrome.tr("حاول تاني"), onClick = { notice = ""; retry++ })
+            // Retry was dead (review, 24 Dec): its condition was m == null, and while the wall is up the manifest
+            // is always non-null, so the counter never moved and the effect never ran again. A notice means the
+            // last attempt failed; that is exactly when the person needs the button.
+            if (notice.isNotEmpty() || m == null) {
+                RfButton(HomeProfileChrome.tr("حاول تاني"), onClick = { notice = ""; retry++ })
+            }
             // The door in the wall (main, 24 Dec, security review): every failure above - no manifest, a blocked
             // network, a sha that does not match, an installer that refuses - used to leave one button that
             // repeated the same failure. This one leaves the app for the install page, which is the same build by
