@@ -1804,6 +1804,7 @@ object TransitServicesChrome {
         "أسرع" to "Fastest",
         "أرخص" to "Cheapest",
         "أقرب قيام" to "Nearest departure",
+        "القطارات اللي فاتت مش معروضة — اختار يوم تاني أو بكرة." to "Trains that have already left are not shown — pick another day or tomorrow.",
         "بنراجع الرحلات…" to "Checking the trips...",
         "بعض المصادر مش متاحة دلوقتي" to "Some sources are not available right now",
         "مفيش نتائج مباشرة للتاريخ ده. راجع الشركة." to "No live results for this date. Check with the company.",
