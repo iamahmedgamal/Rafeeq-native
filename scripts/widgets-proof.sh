@@ -909,6 +909,64 @@ transit48_phase() {
   log "transit48: done"
 }
 
+# station_measure (main, 23 Dec): the two station fields and the swap button, from one dump. The review measured
+# 293px against 274px and the swap button 68px below the fields' axis; this prints the two fields' bounds, the
+# button's, and the two axis centres so «same width» and «same axis» are numbers in the artifact.
+station_measure() { # station_measure <name-without-.xml>
+  python3 - "$OUT/$1.xml" "$OUT/$1.txt" <<'PYSTN'
+import sys, re, xml.etree.ElementTree as ET
+src, out = sys.argv[1], sys.argv[2]
+def bounds(n):
+    m = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", n.get("bounds") or "")
+    return tuple(map(int, m.groups())) if m else None
+try:
+    tree = ET.parse(src)
+except Exception as e:
+    open(out, "w", encoding="utf-8").write("no tree: %s\n" % e)
+    sys.exit()
+parent = {c: p for p in tree.iter() for c in p}
+def clickable_of(n):
+    cur = n
+    for _ in range(8):
+        if cur.get("clickable") == "true":
+            return cur
+        cur = parent.get(cur)
+        if cur is None:
+            break
+    return n
+fields, swap = {}, None
+for n in tree.iter("node"):
+    blob = ((n.get("text") or "") + "|" + (n.get("content-desc") or "")).strip()
+    if "بدّل المحطتين" in blob and swap is None:
+        swap = bounds(clickable_of(n)) or bounds(n)
+    for key, lab in (("from", "محطة الركوب"), ("to", "محطة النزول")):
+        if key in fields or lab not in blob:
+            continue
+        b = bounds(clickable_of(n)) or bounds(n)
+        if b:
+            fields[key] = b
+lines = []
+for key in ("from", "to"):
+    b = fields.get(key)
+    lines.append("%s: %s" % (key, "missing" if b is None else
+                             "x=%d w=%d y=%d h=%d" % (b[0], b[2] - b[0], b[1], b[3] - b[1])))
+if "from" in fields and "to" in fields:
+    wf, wt = fields["from"][2] - fields["from"][0], fields["to"][2] - fields["to"][0]
+    lines.append("width diff: %d" % abs(wf - wt))
+    lines.append("row span: x %d..%d  (end margin %d)" % (
+        min(fields["from"][0], fields["to"][0]), max(fields["from"][2], fields["to"][2]),
+        max(fields["from"][2], fields["to"][2])))
+lines.append("swap: %s" % ("missing" if swap is None else
+                           "x=%d w=%d y=%d h=%d" % (swap[0], swap[2] - swap[0], swap[1], swap[3] - swap[1])))
+if swap is not None and "from" in fields:
+    field_axis = (fields["from"][1] + fields["from"][3]) / 2.0
+    swap_axis = (swap[1] + swap[3]) / 2.0
+    lines.append("axis diff: %d px (fields %.0f, swap %.0f)" % (abs(field_axis - swap_axis), field_axis, swap_axis))
+open(out, "w", encoding="utf-8").write("\n".join(lines) + "\n")
+PYSTN
+  cat "$OUT/$1.txt" 2>/dev/null
+}
+
 # home48 (main, 23 Dec): home at the END of its list, not in the middle. Two frames per theme: the end with the
 # button gone (that is what the rule does after a scroll down), and then a short scroll back up which brings the
 # button in — that second frame is the one that answers «does the button cover a card a finger can press», and
@@ -942,6 +1000,42 @@ home48_phase() {
     fab_overlap "$((pre + 1))-home-end-fab-$th"
   done
   log "home48: done"
+}
+
+# p1fix (main, 23 Dec): the two things the visual review measured, and the two fixed elements the pill was covering.
+# One theme (light) because these are geometry, not colour: the station fields' widths and the swap button's axis,
+# then the service call to action and the account rows with fab_overlap writing whether the pill still lands on them.
+p1fix_phase() {
+  set_lang light ar
+  restart_home; sleep 5; clear_overlays || true
+  expect_title "home" 'الرئيسية|اسأل رفيق|فاضل'
+  navtab transit || log "p1fix: تاب مواصلات مش اتفتح"
+  sleep 4; clear_overlays || true
+  expect_title "transit grid" 'مواصلات|القطارات|BRT'
+  a1_shot "150-transit-stations"
+  dump; cp /tmp/ui.xml "$OUT/150-transit-stations.xml" 2>/dev/null || true
+  station_measure "150-transit-stations"
+  # The service page: the nearest-office call to action is the primary action the pill was sitting on.
+  navtab paper || log "p1fix: تاب ورقك مش اتفتح"
+  sleep 4; clear_overlays || true
+  expect_title "services" 'خلّص ورقك|دليل الخدمات'
+  tapscroll "جواز السفر" >/dev/null 2>&1 || log "p1fix: جواز السفر مش اتلقى"
+  sleep 6; clear_overlays || true
+  expect_title "service page" 'جواز السفر|الأوراق المطلوبة|المكاتب'
+  scroll_to_end 8
+  sleep 2; clear_overlays || true
+  a1_shot "151-service-cta"
+  dump; cp /tmp/ui.xml "$OUT/151-service-cta.xml" 2>/dev/null || true
+  fab_overlap "151-service-cta"
+  navtab account || log "p1fix: تاب حسابي مش اتفتح"
+  sleep 4; clear_overlays || true
+  expect_title "account" 'حسابي|الإشعارات|الباقة'
+  scroll_to_end 8
+  sleep 2; clear_overlays || true
+  a1_shot "152-account-rows"
+  dump; cp /tmp/ui.xml "$OUT/152-account-rows.xml" 2>/dev/null || true
+  fab_overlap "152-account-rows"
+  log "p1fix: done"
 }
 
 case "${PHASE:-all}" in
@@ -4296,6 +4390,7 @@ case "${PHASE:-all}" in
   v478) v478_phase ;;
   transit48) transit48_phase ;;
   home48) home48_phase ;;
+  p1fix) p1fix_phase ;;
   v475) v475_phase ;;
   picker) picker_phase ;;
   acct) acct_phase ;;
