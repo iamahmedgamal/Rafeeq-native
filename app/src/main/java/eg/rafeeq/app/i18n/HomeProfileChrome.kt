@@ -673,7 +673,7 @@ object HomeProfileChrome {
         "تذكير رفيق" to "Rafeeq reminder",
         "الأذان" to "Adhan",
         "{surah} — آية {n}" to "{surah} — verse {n}",
-        "صورة {surah} — آية {n}" to "Surah {surah} — verse {n}",
+        "سورة {surah} — آية {n}" to "Surah {surah} — verse {n}",
         "بلاغ: {name}" to "Report: {name}",
         "رسالة" to "Message",
         "غير كده" to "Other",

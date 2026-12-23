@@ -318,6 +318,9 @@ object VaultChrome {
         "لازم تسجل دخول بجوجل الأول عشان النسخة تتحفظ في درايفك." to "You need to sign in with Google first so the copy is saved in your Drive.",
         "مفيش مستندات مشفّرة تتحفظ. اقفل الخزنة برقمك الأول." to "There are no encrypted documents to save. Lock the vault with your PIN first.",
         "ما قدرناش نوصل لدرايف. جرّب تاني." to "We could not reach Drive. Try again.",
+        // The recovery path's own failure line (Claude 26, added 40c68b4e): a Drive copy that cannot be read stops
+        // here instead of being swallowed. Same voice as the line above, and the same instruction at the end.
+        "ما قدرناش نوصل لنسخة درايف دلوقتي. اتأكد من الاتصال وجرّب تاني." to "We could not reach your Drive copy right now. Check your connection and try again.",
         "استرجاع من درايف" to "Restore from Drive",
         "الاسترجاع هيستبدل مستندات الخزنة الحالية ({count}) بنسخة درايف. اضغط «استرجاع من درايف» تاني للتأكيد." to "Restoring will replace the current vault documents ({count}) with the Drive copy. Tap “Restore from Drive” again to confirm.",
         "اترجع {count} مستند من درايفك. افتح الخزنة برقمك السري." to "{count} document(s) came back from your Drive. Open the vault with your PIN.",
