@@ -225,6 +225,9 @@ class BundledOfficesSource(private val readAsset: () -> String?) : OfficesSource
                 val url = o["sourceUrl"] as? String ?: ""
                 if (url.isNotBlank()) listOf(OfficeSource(url = url, kind = "official")) else emptyList()
             }
+            // coordinatesVerified = true means a person measured this pin against a source — not that a pin
+            // exists (main, 23 Dec). Four Cairo labour courts carried the flag with lat and lng transposed, so
+            // the badge vouched for a point 180 km away; a row we cannot vouch for must not carry it.
             val verified = o["coordinatesVerified"] as? Boolean ?: false
             val sourceUrl = o["sourceUrl"] as? String ?: ""
             val hasCoords = (o["lat"] as? Number) != null && (o["lng"] as? Number) != null
