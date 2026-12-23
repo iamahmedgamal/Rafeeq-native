@@ -3581,6 +3581,20 @@ tabbar_phase() {
   log "tabbar 117-tabbar-320-13-ar-light-selected: $(tail -3 "$OUT/117-tabbar-320-13-ar-light-selected-width.txt" | tr '\n' ' ')"
   scale_shot 111-tabbar-320-10-ar-light 960x2400 1.0 light ar
   scale_shot 112-tabbar-320-13-en-light 960x2400 1.3 light en
+  # التمرير لآخر الرئيسية عند 320@1.3 (main, 23 Dec): كارت «اسأل مجرب» الإنجليزي بيبان مقطوع في 112 لأن
+  # حدّ الـviewport بيقطع آخر حاجة في السكرول، مش لأن الكارت قصير. اللقطة دي بتنزل لآخر الشاشة وبتصور
+  # الكارت كامل - لو ظهر سليم يبقى مفيش عيب، ولو ظهر مقطوع يبقى عيب حقيقي.
+  scroll_to_end 14 || true
+  raw_shot 118-home-320-13-en-scrolled
+  dump
+  python3 - /tmp/ui.xml > "$OUT/118-home-320-13-en-scrolled-ask.txt" 2>&1 <<'PYASK' || true
+import re, sys, xml.etree.ElementTree as ET
+root = ET.parse(sys.argv[1]).getroot()
+for n in root.iter('node'):
+    t = (n.get('text') or '') + ' ' + (n.get('content-desc') or '')
+    if "tried" in t or "Ask" in t:
+        print(repr(n.get('text')), repr(n.get('content-desc')), n.get('bounds'))
+PYASK
   scale_shot 113-tabbar-320-13-ar-dark  960x2400 1.3 dark ar
   scale_shot 114-tabbar-390-20-ar-dark  1170x2532 2.0 dark ar
   scale_shot 115-tabbar-390-13-en-light 1170x2532 1.3 light en

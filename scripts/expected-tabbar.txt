@@ -2,6 +2,7 @@
 117-tabbar-320-13-ar-light-selected
 111-tabbar-320-10-ar-light
 112-tabbar-320-13-en-light
+118-home-320-13-en-scrolled
 113-tabbar-320-13-ar-dark
 114-tabbar-390-20-ar-dark
 115-tabbar-390-13-en-light
