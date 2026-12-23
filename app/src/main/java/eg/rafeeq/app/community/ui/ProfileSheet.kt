@@ -92,7 +92,7 @@ private fun JMap.n(k: String) = Js.number(this[k]).let { if (it.isNaN()) 0.0 els
                 Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(RafeeqRadius.control)).background(if (dark) pal.night else pal.paper).padding(horizontal = 10.dp, vertical = 6.dp),
                     verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(title, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = ink, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
-                    Text(CommunityChrome.tr("{n} إعجاب", mapOf("n" to up.n("likesCount").toInt())) + " · " + ltr(CommunityChrome.tr("{n} تعليق", mapOf("n" to up.n("commentsCount").toInt()))), fontSize = RafeeqType.caption, color = sub, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                    Text(CommunityChrome.tr("{n} إعجاب", mapOf("n" to ltr("${up.n("likesCount").toInt()}"))) + " · " + CommunityChrome.tr("{n} تعليق", mapOf("n" to ltr("${up.n("commentsCount").toInt()}"))), fontSize = RafeeqType.caption, color = sub, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
                 }
             }
         }

@@ -1034,6 +1034,7 @@ fun RfField(
         singleLine = singleLine,
         enabled = enabled,
         shape = RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.control),
+        colors = rfFieldColors(),
         textStyle = androidx.compose.ui.text.TextStyle(
             fontSize = RafeeqType.body,
             lineHeight = RafeeqType.lineHeight(RafeeqType.body),
@@ -1042,5 +1043,48 @@ fun RfField(
         placeholder = placeholder?.let { { Text(it, fontSize = RafeeqType.body, color = p.mutedText) } },
         leadingIcon = leading,
         trailingIcon = trailing,
+    )
+}
+
+/** Brand-themed OutlinedTextField colors matching Light, Dark, and AMOLED Rafeeq palettes. */
+@Composable
+fun rfFieldColors(): androidx.compose.material3.TextFieldColors {
+    val p = LocalRafeeq.current
+    return androidx.compose.material3.OutlinedTextFieldDefaults.colors(
+        focusedBorderColor = p.brandText,
+        unfocusedBorderColor = p.dividerLine,
+        disabledBorderColor = p.dividerLine.copy(alpha = 0.6f),
+        focusedLabelColor = p.brandText,
+        unfocusedLabelColor = p.mutedText,
+        cursorColor = p.brandText,
+        focusedTextColor = p.onCardText,
+        unfocusedTextColor = p.onCardText,
+        disabledTextColor = p.onCardText.copy(alpha = 0.85f),
+        focusedPlaceholderColor = p.mutedText,
+        unfocusedPlaceholderColor = p.mutedText,
+    )
+}
+
+/** Brand-themed Switch colors for all toggles across Light, Dark, and AMOLED palettes. */
+@Composable
+fun rfSwitchColors(): androidx.compose.material3.SwitchColors {
+    val p = LocalRafeeq.current
+    val dark = LocalIsDark.current
+    return androidx.compose.material3.SwitchDefaults.colors(
+        checkedThumbColor = Color.White,
+        checkedTrackColor = p.brand,
+        uncheckedThumbColor = if (dark) p.paper else p.nile,
+        uncheckedTrackColor = if (dark) p.night2 else p.surfaceMuted,
+        uncheckedBorderColor = p.dividerLine,
+    )
+}
+
+/** Brand-themed RadioButton colors for Light, Dark, and AMOLED palettes. */
+@Composable
+fun rfRadioColors(): androidx.compose.material3.RadioButtonColors {
+    val p = LocalRafeeq.current
+    return androidx.compose.material3.RadioButtonDefaults.colors(
+        selectedColor = p.brandText,
+        unselectedColor = p.mutedText,
     )
 }

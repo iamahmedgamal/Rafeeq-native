@@ -134,8 +134,7 @@ fun AllSourcesSheetBody(onClose: () -> Unit, openUrl: (String) -> Unit) {
             OutlinedTextField(
                 value = query, onValueChange = { query = it },
                 placeholder = { Text(HomeProfileChrome.tr("دوّر على خدمة، موقع، أو سطر"), fontSize = RafeeqType.caption) },
-                singleLine = true, modifier = Modifier.fillMaxWidth()
-            )
+                singleLine = true, modifier = Modifier.fillMaxWidth(), colors = eg.rafeeq.app.ui.kit.rfFieldColors())
             Text(HomeProfileChrome.tr("الرابط مش تأكيد إن الرسم ساري."), fontSize = RafeeqType.caption, color = muted)
             val term = query.trim().lowercase()
             val shown = if (term.isEmpty()) rows else rows.filter { it.haystack().contains(term) }

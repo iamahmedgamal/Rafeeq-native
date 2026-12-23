@@ -147,8 +147,7 @@ fun OfficesScreen(
                     label = { Text(OfficesCopy.SEARCH_LABEL, fontSize = RafeeqType.caption) },
                     placeholder = { Text(OfficesCopy.SEARCH_HINT, fontSize = RafeeqType.caption) },
                     singleLine = true,
-                    modifier = Modifier.fillMaxWidth()
-                )
+                    modifier = Modifier.fillMaxWidth(), colors = eg.rafeeq.app.ui.kit.rfFieldColors())
 
                 // Category chips: the filter compares codes, the chip shows the label.
                 androidx.compose.foundation.layout.FlowRow(

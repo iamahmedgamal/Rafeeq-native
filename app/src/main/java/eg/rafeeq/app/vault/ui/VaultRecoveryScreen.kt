@@ -220,8 +220,7 @@ fun VaultRecoveryScreen(
                     singleLine = true,
                     placeholder = { Text(VaultChrome.tr("الرقم السري الجديد"), fontSize = RafeeqType.body) },
                     visualTransformation = PasswordVisualTransformation(),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword)
-                )
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword), colors = eg.rafeeq.app.ui.kit.rfFieldColors())
                 Spacer(Modifier.height(8.dp))
                 OutlinedTextField(
                     value = confirmPin,
@@ -230,8 +229,7 @@ fun VaultRecoveryScreen(
                     singleLine = true,
                     placeholder = { Text(VaultChrome.tr("تأكيد الرقم"), fontSize = RafeeqType.body) },
                     visualTransformation = PasswordVisualTransformation(),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword)
-                )
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword), colors = eg.rafeeq.app.ui.kit.rfFieldColors())
                 Spacer(Modifier.height(8.dp))
                 RfButton(
                     VaultChrome.tr("احفظ الرقم الجديد"),

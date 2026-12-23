@@ -209,8 +209,7 @@ fun ListenScreen(services: AppServices, player: ListenPlayer = SilentPlayer, sta
                 readOnly = true,
                 label = { Text(WorshipChrome.tr("القارئ"), fontSize = RafeeqType.caption) },
                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = reciterMenu) },
-                modifier = Modifier.fillMaxWidth().menuAnchor()
-            )
+                modifier = Modifier.fillMaxWidth().menuAnchor(), colors = eg.rafeeq.app.ui.kit.rfFieldColors())
             ExposedDropdownMenu(expanded = reciterMenu, onDismissRequest = { reciterMenu = false }) {
                 WorshipData.RECITERS.forEach { rec ->
                     DropdownMenuItem(
@@ -234,8 +233,7 @@ fun ListenScreen(services: AppServices, player: ListenPlayer = SilentPlayer, sta
                 readOnly = true,
                 label = { Text(WorshipChrome.tr("السورة"), fontSize = RafeeqType.caption) },
                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = surahMenu) },
-                modifier = Modifier.fillMaxWidth().menuAnchor()
-            )
+                modifier = Modifier.fillMaxWidth().menuAnchor(), colors = eg.rafeeq.app.ui.kit.rfFieldColors())
             ExposedDropdownMenu(expanded = surahMenu, onDismissRequest = { surahMenu = false }) {
                 WorshipData.SURAHS.forEach { s ->
                     DropdownMenuItem(

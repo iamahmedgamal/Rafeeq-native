@@ -245,8 +245,7 @@ private fun DirectoryBlock(
             label = { Text(SchoolsCopy.SEARCH_LABEL, fontSize = RafeeqType.caption) },
             placeholder = { Text(SchoolsCopy.SEARCH_HINT, fontSize = RafeeqType.caption) },
             singleLine = true,
-            modifier = Modifier.fillMaxWidth()
-        )
+            modifier = Modifier.fillMaxWidth(), colors = eg.rafeeq.app.ui.kit.rfFieldColors())
 
         ChipRow(SchoolsCopy.RESET, ui.filters.region, (listOf(SchoolsLogic.ALL) + SchoolsCopy.REGIONS).distinct()) {
             onFilters(ui.filters.copy(region = it))

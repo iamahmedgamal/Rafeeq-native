@@ -193,7 +193,7 @@ private fun StationStop(name: String, colour: Color, interchange: Boolean, onCli
             // colours do not carry text: measured against the mint wash (#E8F4F1) line 1 is 4.59:1, line 2
             // 4.29:1, line 3 3.73:1 and line 4 2.83:1, so three of the four fail 4.5:1 at this 12sp bold size.
             // The ring keeps the line's colour and passes on the bar; the label stays readable.
-            color = p.nile,
+            color = if (eg.rafeeq.app.ui.theme.LocalIsDark.current) p.paper else p.nile,
             fontWeight = if (interchange) FontWeight.Bold else FontWeight.Medium,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,

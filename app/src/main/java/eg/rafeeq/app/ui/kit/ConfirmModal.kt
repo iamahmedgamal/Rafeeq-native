@@ -52,9 +52,7 @@ fun ConfirmPanel(title: String, message: String, onConfirm: () -> Unit, onCancel
                     .semantics { role = Role.Button; if (busy) stateDescription = UiKitChrome.tr("جاري التنفيذ…") }
                     .clickable(enabled = !busy && confirmEnabled, onClick = onConfirm).padding(horizontal = 12.dp, vertical = 10.dp), contentAlignment = Alignment.Center) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        if (busy) androidx.compose.material3.CircularProgressIndicator(
-                            modifier = Modifier.size(14.dp), strokeWidth = 2.dp, color = Color.White,
-                        )
+                        if (busy) RfSpinner(size = 14, color = Color.White, stroke = 2)
                         Text(if (busy) UiKitChrome.tr("جاري التنفيذ…") else confirmText, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = Color.White)
                     }
                 }

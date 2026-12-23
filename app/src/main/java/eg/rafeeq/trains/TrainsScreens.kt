@@ -1189,8 +1189,7 @@ fun StationPickerRow(label: String, station: EnrStation?, onPick: (EnrStation) -
                                 eg.rafeeq.app.ui.kit.RfAction(TransitServicesChrome.tr("امسح البحث"), { query = "" }, family = eg.rafeeq.app.ui.kit.RfActionFamily.Quiet, small = true)
                             }
                         } else null,
-                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                    )
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),colors = eg.rafeeq.app.ui.kit.rfFieldColors())
                     // Result count is always stated, so a narrowed list never reads as the whole catalogue.
                     Text(
                         TransitServicesChrome.tr("{n} {stations}", mapOf("n" to matches.size, "stations" to TransitServicesChrome.tr(eg.rafeeq.app.i18n.ArabicCount.stations(matches.size)))),

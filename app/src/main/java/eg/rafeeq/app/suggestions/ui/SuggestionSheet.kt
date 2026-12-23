@@ -177,8 +177,7 @@ fun SuggestionSheet(
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
                 label = { Text(SuggestionsChrome.tr("اسم المنتج"), fontSize = RafeeqType.caption) },
-                shape = RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.control),
-            )
+                shape = RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.control),colors = eg.rafeeq.app.ui.kit.rfFieldColors())
             OutlinedTextField(
                 value = gtin,
                 onValueChange = { gtin = it.filter(Char::isDigit).take(14) },
@@ -186,8 +185,7 @@ fun SuggestionSheet(
                 singleLine = true,
                 label = { Text(SuggestionsChrome.tr("الباركود (اختياري)"), fontSize = RafeeqType.caption) },
                 shape = RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.control),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-            )
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),colors = eg.rafeeq.app.ui.kit.rfFieldColors())
         }
         OutlinedTextField(
             value = text,
@@ -202,8 +200,7 @@ fun SuggestionSheet(
                     fontSize = RafeeqType.body,
                 )
             },
-            shape = RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.control),
-        )
+            shape = RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.control),colors = eg.rafeeq.app.ui.kit.rfFieldColors())
         val message = when {
             state.startsWith("problem:") -> state.removePrefix("problem:")
             state == "signin" -> SuggestionsChrome.tr("سجّل دخولك بحساب Google الأول عشان الاقتراح يتحسب لصاحب حساب.")

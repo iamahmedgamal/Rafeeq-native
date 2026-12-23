@@ -32,6 +32,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.ui.theme.LocalRafeeq
+import eg.rafeeq.app.ui.theme.onCardText
+import eg.rafeeq.app.ui.theme.brandText
 import java.io.File
 import eg.rafeeq.app.ui.theme.RafeeqRadius
 
@@ -146,13 +148,13 @@ fun CrashBanner(modifier: Modifier = Modifier) {
                 androidx.compose.foundation.layout.Column(Modifier.padding(16.dp)) {
                     androidx.compose.material3.Text(
                         LanesChrome.tr("تقرير الإغلاق"),
-                        fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = pal.ink,
+                        fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = pal.onCardText,
                     )
                     androidx.compose.foundation.layout.Spacer(Modifier.size(8.dp))
                     androidx.compose.foundation.rememberScrollState().let { scroll ->
                         androidx.compose.foundation.layout.Box(Modifier.heightIn(max = 360.dp).verticalScroll(scroll)) {
                             androidx.compose.foundation.text.selection.SelectionContainer {
-                                androidx.compose.material3.Text(report, fontSize = RafeeqType.caption, color = pal.ink)
+                                androidx.compose.material3.Text(report, fontSize = RafeeqType.caption, color = pal.onCardText)
                             }
                         }
                     }

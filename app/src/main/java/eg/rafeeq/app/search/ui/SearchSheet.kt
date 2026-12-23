@@ -103,8 +103,7 @@ fun SearchSheet(context: Context, onOpen: (String) -> Unit, onClose: () -> Unit,
                         value = q, onValueChange = { q = it.take(120) }, singleLine = true,
                         placeholder = { Text(ProductsSearchAssistantChrome.tr("خدمة، محطة، أتوبيس، طوارئ، سورة…"), fontSize = RafeeqType.label) },
                         trailingIcon = if (q.isNotEmpty()) {{ RfTextAction(ProductsSearchAssistantChrome.tr("مسح"), { q = "" }) }} else null,
-                        modifier = Modifier.weight(1f).focusRequester(focus)
-                    )
+                        modifier = Modifier.weight(1f).focusRequester(focus), colors = eg.rafeeq.app.ui.kit.rfFieldColors())
                     RfTextAction(ProductsSearchAssistantChrome.tr("إغلاق"), onClose)
                 }
                 Spacer(Modifier.height(12.dp))

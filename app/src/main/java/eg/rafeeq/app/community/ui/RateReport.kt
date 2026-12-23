@@ -34,17 +34,17 @@ import eg.rafeeq.app.ui.theme.RafeeqRadius
     val hasUrl = rateUrl.startsWith("https://")
     RfCard {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Btn(CommunityChrome.tr(if (hasUrl) "قيّم رفيق" else "ادّينا رأيك"), p.brass.copy(alpha = 0.15f), if (dark) p.brass else Color(0xFF78350F), Modifier.weight(1f)) { if (hasUrl) uri.openUri(rateUrl) else onRateFallback?.invoke() }
+            Btn(CommunityChrome.tr(if (hasUrl) "قيّم رفيق" else "ادّينا رأيك"), p.brass.copy(alpha = 0.15f), if (dark) p.brass else p.warningInk, Modifier.weight(1f)) { if (hasUrl) uri.openUri(rateUrl) else onRateFallback?.invoke() }
             Btn(CommunityChrome.tr("بلّغ عن مشكلة"), if (dark) p.night else p.surfaceMuted, if (dark) p.mint else p.nile, Modifier.weight(1f)) { open = !open; state = "idle" }
         }
         if (open && state != "sent") {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 ReportDraft.KINDS.forEach { (id, label) -> val sel = kind == id
-                    Text(CommunityChrome.tr(label), Modifier.clip(RoundedCornerShape(50)).background(if (sel) (if (dark) p.brand else p.nile) else if (dark) p.night else p.surfaceMuted).clickable { kind = id }.padding(horizontal = 12.dp, vertical = 10.dp),
+                    Text(CommunityChrome.tr(label), Modifier.heightIn(min = 44.dp).clip(RoundedCornerShape(50)).background(if (sel) (if (dark) p.brand else p.nile) else if (dark) p.night else p.surfaceMuted).clickable { kind = id }.padding(horizontal = 12.dp, vertical = 10.dp).wrapContentHeight(Alignment.CenterVertically),
                         fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = if (sel) Color.White else p.muted) }
             }
             OutlinedTextField(text, { if (it.length <= ReportDraft.MAX) { text = it; if (state == "short") state = "idle" } }, Modifier.fillMaxWidth(), minLines = 4,
-                placeholder = { Text(CommunityChrome.tr("إيه اللي حصل؟ ماتكتبش بياناتك الشخصية."), fontSize = RafeeqType.body) })
+                placeholder = { Text(CommunityChrome.tr("إيه اللي حصل؟ ماتكتبش بياناتك الشخصية."), fontSize = RafeeqType.body) }, colors = eg.rafeeq.app.ui.kit.rfFieldColors())
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Text(ltr("${text.length}/${ReportDraft.MAX}"), fontSize = RafeeqType.caption, color = p.muted)
                 Btn(CommunityChrome.tr(if (state == "sending") "جاري الإرسال…" else "إرسال"), p.brand, Color.White, Modifier, enabled = state != "sending") {
@@ -52,7 +52,7 @@ import eg.rafeeq.app.ui.theme.RafeeqRadius
                     if (!r.ok) state = "short" else { state = "sending"; scope.launch { state = try { onSubmitReport(r.payload!!); text = ""; "sent" } catch (e: Exception) { "failed" } } }
                 }
             }
-            if (state == "short") Text(CommunityChrome.tr("اكتب كلمتين على الأقل عشان نفهم المشكلة."), fontSize = RafeeqType.caption, color = if (dark) p.warning else Color(0xFF92400E))
+            if (state == "short") Text(CommunityChrome.tr("اكتب كلمتين على الأقل عشان نفهم المشكلة."), fontSize = RafeeqType.caption, color = p.warning)
             if (state == "failed") Text(CommunityChrome.tr("البلاغ ما اتبعتش. اتأكد من النت وجرّب تاني، وكلامك لسه موجود."), fontSize = RafeeqType.caption, color = p.danger)
         }
         if (state == "sent") Text(CommunityChrome.tr("وصلنا بلاغك، شكراً ليك."), Modifier.fillMaxWidth().clip(RoundedCornerShape(RafeeqRadius.control)).background(if (dark) p.brand.copy(alpha = 0.15f) else p.mintWash.copy(alpha = 0.6f)).padding(10.dp), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = ink)

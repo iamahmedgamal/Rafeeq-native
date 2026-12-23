@@ -186,8 +186,7 @@ private fun ServiceDirectory(catalog: List<GovernmentService>, services: AppServ
             value = query, onValueChange = { query = it }, modifier = Modifier.fillMaxWidth(),
             singleLine = true, shape = RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.control),
             placeholder = { Text(TransitServicesChrome.tr("دوّر على خدمة أو إجراء"), fontSize = RafeeqType.caption) },
-            leadingIcon = { Icon(painterResource(R.drawable.rf_search), contentDescription = TransitServicesChrome.tr("بحث"), modifier = Modifier.size(20.dp)) }
-        )
+            leadingIcon = { Icon(painterResource(R.drawable.rf_search), contentDescription = TransitServicesChrome.tr("بحث"), modifier = Modifier.size(20.dp)) }, colors = eg.rafeeq.app.ui.kit.rfFieldColors())
         }
         if (recent.isNotEmpty() && query.isBlank()) item {
           Column(verticalArrangement = Arrangement.spacedBy(FusionTokens.gap)) {
@@ -810,8 +809,7 @@ private fun ServiceChecklistScreen(catalog: List<GovernmentService>, services: A
             value = query, onValueChange = { query = it }, modifier = Modifier.fillMaxWidth(),
             singleLine = true, shape = RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.control),
             placeholder = { Text(TransitServicesChrome.tr("دوّر على خدمة أو إجراء"), fontSize = RafeeqType.caption) },
-            leadingIcon = { Icon(painterResource(R.drawable.rf_search), contentDescription = TransitServicesChrome.tr("بحث"), modifier = Modifier.size(20.dp)) }
-        )
+            leadingIcon = { Icon(painterResource(R.drawable.rf_search), contentDescription = TransitServicesChrome.tr("بحث"), modifier = Modifier.size(20.dp)) }, colors = eg.rafeeq.app.ui.kit.rfFieldColors())
         }
         item {
         // Category chips in one scrollable row; the end-edge fade is the cue

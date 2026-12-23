@@ -40,8 +40,8 @@ import kotlinx.coroutines.launch
         ) {
             CommunityData.POST_TAGS.forEach { t -> eg.rafeeq.app.ui.kit.RfChip(CommunityChrome.tr(t.label), tag == t.id, { tag = t.id }) }
         }
-        OutlinedTextField(title, { title = it }, Modifier.fillMaxWidth(), placeholder = { Text(CommunityChrome.tr("العنوان (اختياري)")) }, singleLine = true)
-        OutlinedTextField(body, { body = it }, Modifier.fillMaxWidth(), placeholder = { Text(CommunityChrome.tr("اكتب البوست هنا...")) }, minLines = 3)
+        OutlinedTextField(title, { title = it }, Modifier.fillMaxWidth(), placeholder = { Text(CommunityChrome.tr("العنوان (اختياري)")) }, singleLine = true, colors = eg.rafeeq.app.ui.kit.rfFieldColors())
+        OutlinedTextField(body, { body = it }, Modifier.fillMaxWidth(), placeholder = { Text(CommunityChrome.tr("اكتب البوست هنا...")) }, minLines = 3, colors = eg.rafeeq.app.ui.kit.rfFieldColors())
         if (!isPro) Text(CommunityChrome.tr("تقدر تعدّل البوست أول 15 دقيقة بعد النشر."), fontSize = RafeeqType.caption)
         if (isAdmin) Row { eg.rafeeq.app.ui.kit.RfCheckbox(official, { official = it }); Text(CommunityChrome.tr("النشر كحساب «رفيق» الرسمي الموثّق"), fontSize = RafeeqType.caption) }
         RfButton(text = CommunityChrome.tr(if (busy) "جاري النشر..." else "نشر المشاركة"), onClick = {

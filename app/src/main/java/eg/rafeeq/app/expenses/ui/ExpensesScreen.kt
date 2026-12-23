@@ -343,8 +343,7 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
             modifier = Modifier.fillMaxWidth().focusRequester(amountFocus),
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                placeholder = { Text(ExpensesChrome.tr("مثال: 150"), fontSize = RafeeqType.body) }
-            )
+                placeholder = { Text(ExpensesChrome.tr("مثال: 150"), fontSize = RafeeqType.body) }, colors = eg.rafeeq.app.ui.kit.rfFieldColors())
             Spacer(Modifier.height(8.dp))
             MutedText(ExpensesChrome.tr("التاريخ"))
             OutlinedTextField(
@@ -360,8 +359,7 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                placeholder = { Text(ltr("05/03/2026"), fontSize = RafeeqType.body) }
-            )
+                placeholder = { Text(ltr("05/03/2026"), fontSize = RafeeqType.body) }, colors = eg.rafeeq.app.ui.kit.rfFieldColors())
             Spacer(Modifier.height(8.dp))
             for (catRow in ExpensesLog.EXPENSE_CATS.chunked(3)) {
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -391,8 +389,7 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
                     onValueChange = { if (it.length <= 30) newCatText = it },
                     modifier = Modifier.weight(1f),
                     singleLine = true,
-                    placeholder = { Text(ExpensesChrome.tr("اسم التصنيف الجديد"), fontSize = RafeeqType.body) }
-                )
+                    placeholder = { Text(ExpensesChrome.tr("اسم التصنيف الجديد"), fontSize = RafeeqType.body) }, colors = eg.rafeeq.app.ui.kit.rfFieldColors())
                 RfButton(text = ExpensesChrome.tr("أضف"), onClick = {
                     val result = CustomCategories.add(customCats, newCatText, ExpensesLog.EXPENSE_CATS.map { it.label })
                     if (result.ok) {
@@ -417,8 +414,7 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
                 onValueChange = { if (it.length <= 80) note = it },
                 modifier = Modifier.fillMaxWidth(),
                 singleLine = true,
-                placeholder = { Text(ExpensesChrome.tr("ملحوظة (اختياري)"), fontSize = RafeeqType.body) }
-            )
+                placeholder = { Text(ExpensesChrome.tr("ملحوظة (اختياري)"), fontSize = RafeeqType.body) }, colors = eg.rafeeq.app.ui.kit.rfFieldColors())
             if (error.isNotEmpty()) {
                 Spacer(Modifier.height(8.dp))
                 Text(error, fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = p.danger)

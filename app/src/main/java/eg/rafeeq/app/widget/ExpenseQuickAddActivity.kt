@@ -80,8 +80,7 @@ class ExpenseQuickAddActivity : ComponentActivity() {
                             isError = error.isNotEmpty(),
                             enabled = !saving,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                            modifier = Modifier.fillMaxWidth().focusRequester(amountFocus)
-                        )
+                            modifier = Modifier.fillMaxWidth().focusRequester(amountFocus), colors = eg.rafeeq.app.ui.kit.rfFieldColors())
                         if (error.isNotEmpty()) {
                             Spacer(Modifier.height(8.dp))
                             Text(error, color = androidx.compose.material3.MaterialTheme.colorScheme.error)

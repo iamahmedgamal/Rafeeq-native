@@ -137,8 +137,7 @@ fun SupportScreen(
                         OutlinedTextField(
                             value = draft, onValueChange = { if (it.length <= 900) draft = it }, singleLine = true,
                             placeholder = { Text(HomeProfileChrome.tr("اكتب رسالتك..."), fontSize = RafeeqType.body) },
-                            modifier = Modifier.weight(1f), textStyle = LocalTextStyle.current.copy(fontSize = RafeeqType.body)
-                        )
+                            modifier = Modifier.weight(1f), textStyle = LocalTextStyle.current.copy(fontSize = RafeeqType.body), colors = eg.rafeeq.app.ui.kit.rfFieldColors())
                         Spacer(Modifier.width(RafeeqSpacing.sm))
                         RfButton(
                             HomeProfileChrome.tr("إرسال"),
@@ -179,8 +178,7 @@ fun SupportScreen(
                     OutlinedTextField(
                         value = HomeProfileChrome.tr(kind), onValueChange = {}, readOnly = true,
                         trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = kindMenu) },
-                        modifier = Modifier.fillMaxWidth().menuAnchor(), textStyle = LocalTextStyle.current.copy(fontSize = RafeeqType.body)
-                    )
+                        modifier = Modifier.fillMaxWidth().menuAnchor(), textStyle = LocalTextStyle.current.copy(fontSize = RafeeqType.body), colors = eg.rafeeq.app.ui.kit.rfFieldColors())
                     ExposedDropdownMenu(expanded = kindMenu, onDismissRequest = { kindMenu = false }) {
                         TicketRules.KINDS.forEach { k ->
                             DropdownMenuItem(text = { Text(HomeProfileChrome.tr(k), fontSize = RafeeqType.body) }, onClick = { kindMenu = false; kind = k })
@@ -191,20 +189,17 @@ fun SupportScreen(
                 OutlinedTextField(
                     value = name, onValueChange = { name = it }, singleLine = true,
                     placeholder = { Text(HomeProfileChrome.tr("اسمك"), fontSize = RafeeqType.body) },
-                    modifier = Modifier.fillMaxWidth(), textStyle = LocalTextStyle.current.copy(fontSize = RafeeqType.body)
-                )
+                    modifier = Modifier.fillMaxWidth(), textStyle = LocalTextStyle.current.copy(fontSize = RafeeqType.body), colors = eg.rafeeq.app.ui.kit.rfFieldColors())
                 Spacer(Modifier.height(RafeeqSpacing.sm))
                 OutlinedTextField(
                     value = email, onValueChange = { email = it }, singleLine = true,
                     placeholder = { Text(HomeProfileChrome.tr("البريد الإلكتروني"), fontSize = RafeeqType.body) },
-                    modifier = Modifier.fillMaxWidth(), textStyle = LocalTextStyle.current.copy(fontSize = RafeeqType.body, textDirection = androidx.compose.ui.text.style.TextDirection.Ltr)
-                )
+                    modifier = Modifier.fillMaxWidth(), textStyle = LocalTextStyle.current.copy(fontSize = RafeeqType.body, textDirection = androidx.compose.ui.text.style.TextDirection.Ltr), colors = eg.rafeeq.app.ui.kit.rfFieldColors())
                 Spacer(Modifier.height(RafeeqSpacing.sm))
                 OutlinedTextField(
                     value = text, onValueChange = { if (it.length <= 900) text = it }, minLines = 4,
                     placeholder = { Text(HomeProfileChrome.tr("اكتب رسالتك..."), fontSize = RafeeqType.body) },
-                    modifier = Modifier.fillMaxWidth(), textStyle = LocalTextStyle.current.copy(fontSize = RafeeqType.body)
-                )
+                    modifier = Modifier.fillMaxWidth(), textStyle = LocalTextStyle.current.copy(fontSize = RafeeqType.body), colors = eg.rafeeq.app.ui.kit.rfFieldColors())
                 Spacer(Modifier.height(12.dp))
                 if (error.isNotEmpty()) {
                     Text(HomeProfileChrome.tr(error), fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = scheme.error)

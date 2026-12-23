@@ -34,6 +34,7 @@ import eg.rafeeq.app.ui.kit.RfCard
 import eg.rafeeq.app.ui.kit.SectionTitle
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
+import eg.rafeeq.app.ui.theme.brandText
 import java.text.NumberFormat
 import java.util.Locale
 
@@ -120,7 +121,7 @@ object BillsLane : LaneEntry {
                 is InvoiceEstimate.Outcome.Valid -> {
                     RfCard {
                         MutedText(ExpensesChrome.tr("الإجمالي التقديري"), size = 12)
-                        Text(ExpensesChrome.tr("{amount} ج.م", mapOf("amount" to money(outcome.result.total))), fontSize = RafeeqType.display, fontWeight = FontWeight.Bold, color = palette.brand)
+                        Text(ExpensesChrome.tr("{amount} ج.م", mapOf("amount" to money(outcome.result.total))), fontSize = RafeeqType.display, fontWeight = FontWeight.Bold, color = palette.brandText)
                         Divider(Modifier.padding(vertical = 8.dp), color = MaterialTheme.colorScheme.outline.copy(alpha = .45f))
                         BreakdownRow(ExpensesChrome.tr("الاستهلاك ({usage} {unit})", mapOf("usage" to money(outcome.result.usage), "unit" to ExpensesChrome.tr(utility.unit))), outcome.result.consumption)
                         BreakdownRow(ExpensesChrome.tr("رسوم ثابتة"), outcome.result.fixedCharges)
@@ -140,7 +141,7 @@ object BillsLane : LaneEntry {
 @Composable private fun NumberField(label: String, value: String, onValue: (String) -> Unit, modifier: Modifier = Modifier) {
     OutlinedTextField(value = value, onValueChange = { raw -> onValue(raw.filter { it.isDigit() || it in ".,،٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹" }.take(14)) },
         modifier = modifier.fillMaxWidth(), label = { Text(label, Modifier.padding(end = 8.dp), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption)) }, singleLine = true,
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal))
+        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), colors = eg.rafeeq.app.ui.kit.rfFieldColors())
 }
 
 @Composable private fun BreakdownRow(label: String, amount: Double) {

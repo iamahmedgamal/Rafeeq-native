@@ -1122,8 +1122,7 @@ fun MushafReaderScreen(
                             steps = (MushafSettings.BRIGHTNESS_MAX -
                                 MushafSettings.BRIGHTNESS_MIN) /
                                 MushafSettings.BRIGHTNESS_STEP - 1,
-                            modifier = Modifier.weight(1f)
-                        )
+                            modifier = Modifier.weight(1f), colors = SliderDefaults.colors(thumbColor = colors.accentText, activeTrackColor = colors.accentText, inactiveTrackColor = colors.accentText.copy(alpha = 0.24f)))
                         Text(ltr(WorshipChrome.tr("{n}%", mapOf("n" to (brightness.toInt())))), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption))
                     }
                 }

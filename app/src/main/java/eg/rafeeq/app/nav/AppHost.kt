@@ -85,9 +85,16 @@ fun AppHost(
 ) {
     // Widget deep links land on their own screen, not home. Only known
     // section ids are honoured; anything else stays on home.
-    val knownRoutes = setOf("worship", "expenses")
-    LaunchedEffect(initialRoute) { initialRoute?.takeIf { it in knownRoutes }?.let { nav.open(it) } }
-    LaunchedEffect(routeRequest, routeNonce) { routeRequest?.takeIf { it in knownRoutes }?.let { nav.open(it) } }
+    val knownRoutes = setOf("worship", "expenses", "community", "inbox", "services", "transit", "profile")
+    fun openDeepRoute(raw: String?) {
+        if (raw.isNullOrBlank()) return
+        when {
+            raw.startsWith("post:") -> nav.open("community", raw)
+            raw in knownRoutes -> nav.open(raw)
+        }
+    }
+    LaunchedEffect(initialRoute) { openDeepRoute(initialRoute) }
+    LaunchedEffect(routeRequest, routeNonce) { openDeepRoute(routeRequest) }
     val cur = nav.current
     // Remote control: dashboard section toggles arrive as a data pack (local
     // read only). A disabled section is unreachable — tile/tab hidden by the

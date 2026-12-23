@@ -51,6 +51,7 @@ import eg.rafeeq.app.ui.theme.RafeeqRadius
 import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
+import eg.rafeeq.app.ui.theme.brandText
 import eg.rafeeq.app.ui.theme.selectedFill
 
 /** Lane G — travel preparation. Visa eligibility is never guessed without a verified country ruleset. */
@@ -93,7 +94,7 @@ object AbroadLane : LaneEntry {
 
             SectionTitle(ProTravelChrome.tr("رايح فين؟"))
             OutlinedTextField(value = destination, onValueChange = { destination = it.take(60); attempted = false; showSummary = false },
-                modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text(ProTravelChrome.tr("اسم البلد")) }, placeholder = { Text(ProTravelChrome.tr("مثال: ألمانيا")) })
+                modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text(ProTravelChrome.tr("اسم البلد")) }, placeholder = { Text(ProTravelChrome.tr("مثال: ألمانيا")) }, colors = eg.rafeeq.app.ui.kit.rfFieldColors())
             if (attempted) TravelPrep.destinationError(destination)?.let { Text(it, color = MaterialTheme.colorScheme.error, fontSize = RafeeqType.caption) }
 
             SectionTitle(ProTravelChrome.tr("غرض السفر"))
@@ -103,7 +104,7 @@ object AbroadLane : LaneEntry {
                         Modifier.fillMaxWidth().selectable(selected = purpose == item, role = Role.RadioButton) { purpose = item },
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        RadioButton(selected = purpose == item, onClick = null)
+                        RadioButton(selected = purpose == item, onClick = null, colors = eg.rafeeq.app.ui.kit.rfRadioColors())
                         Text(ProTravelChrome.tr(item.label), Modifier.weight(1f), fontSize = RafeeqType.label, lineHeight = RafeeqType.lineHeight(RafeeqType.label))
                     }
                     // Inset past the radio (48dp) to the label's own edge.
@@ -114,7 +115,7 @@ object AbroadLane : LaneEntry {
             RfCard {
                 Text(ProTravelChrome.tr("موقف التأشيرة"), fontWeight = FontWeight.Bold, color = if (dark) palette.paper else palette.ink)
                 Spacer(Modifier.height(8.dp))
-                Text(TravelPrep.statusLabel(destination), fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = palette.brand)
+                Text(TravelPrep.statusLabel(destination), fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = palette.brandText)
                 MutedText(ProTravelChrome.tr("مش هنعرض إن البلد من غير تأشيرة أو إن التأشيرة عند الوصول إلا لما تكون عندنا شروط موثقة ومحدثة لنفس الجنسية والغرض."), size = 12)
             }
 
@@ -217,7 +218,7 @@ private fun FxRatesCard(services: AppServices) {
                             CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
                                 Text(
                                     "1 $code = " + String.format(java.util.Locale.US, "%.2f", rate) + " " + ProTravelChrome.tr("جنيه"),
-                                    fontSize = RafeeqType.label, lineHeight = RafeeqType.lineHeight(RafeeqType.label), fontWeight = FontWeight.Bold, color = palette.brand,
+                                    fontSize = RafeeqType.label, lineHeight = RafeeqType.lineHeight(RafeeqType.label), fontWeight = FontWeight.Bold, color = palette.brandText,
                                 )
                             }
                         }
@@ -254,8 +255,7 @@ private fun FxRatesCard(services: AppServices) {
                         },
                         modifier = Modifier.fillMaxWidth(), singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                        label = { Text(if (egpToForeign) ProTravelChrome.tr("المبلغ بالجنيه") else ProTravelChrome.tr("المبلغ بـ{currency}", mapOf("currency" to (labels[convCode]?.let { ProTravelChrome.tr(it) } ?: convCode)))) },
-                    )
+                        label = { Text(if (egpToForeign) ProTravelChrome.tr("المبلغ بالجنيه") else ProTravelChrome.tr("المبلغ بـ{currency}", mapOf("currency" to (labels[convCode]?.let { ProTravelChrome.tr(it) } ?: convCode)))) },colors = eg.rafeeq.app.ui.kit.rfFieldColors())
                     eg.rafeeq.app.ui.kit.RfButtonSecondary(
                         modifier = Modifier.fillMaxWidth(),
                         text = if (egpToForeign) ProTravelChrome.tr("حوّل من {currency} للجنيه", mapOf("currency" to (labels[convCode]?.let { ProTravelChrome.tr(it) } ?: convCode))) else ProTravelChrome.tr("حوّل من الجنيه لـ{currency}", mapOf("currency" to (labels[convCode]?.let { ProTravelChrome.tr(it) } ?: convCode))),
@@ -338,7 +338,7 @@ private fun GoldCard(services: AppServices) {
                 Text(
                     ProTravelChrome.tr("المصدر: دليلك · getdaleelak.com"),
                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).wrapContentHeight(Alignment.CenterVertically).clickable(role = Role.Button) { runCatching { uri.openUri("https://getdaleelak.com") } },
-                    fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = palette.brand,
+                    fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = palette.brandText,
                 )
             }
         }

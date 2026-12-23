@@ -706,8 +706,7 @@ private fun BusPlacePickerRow(
                     onValueChange = { query = it },
                     placeholder = { Text(TransitServicesChrome.tr("اكتب اسم المحطة أو المدينة..."), fontSize = RafeeqType.body) },
                     singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
-                )
+                    modifier = Modifier.fillMaxWidth(),colors = eg.rafeeq.app.ui.kit.rfFieldColors())
                 // The rows live in a capped, self-scrolling list. They used to grow the page instead, so on a
                 // 390dp screen the «إلى» field — which sits ~216px lower than «من» — opened with its first row
                 // exactly at the fold: a search box, no stations, and nothing to tap (runner, 2026-12-16). The

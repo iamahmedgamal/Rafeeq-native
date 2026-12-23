@@ -262,8 +262,7 @@ fun MushafScreen(
                     onValueChange = { jump = it.filter { ch -> ch.isDigit() }.take(3) },
                     modifier = Modifier.width(110.dp),
                     singleLine = true,
-                    placeholder = { Text(WorshipChrome.tr("صفحة {n}", mapOf("n" to ltr("1-604"))), fontSize = RafeeqType.caption) }
-                )
+                    placeholder = { Text(WorshipChrome.tr("صفحة {n}", mapOf("n" to ltr("1-604"))), fontSize = RafeeqType.caption) }, colors = eg.rafeeq.app.ui.kit.rfFieldColors())
                 RfButton(WorshipChrome.tr("فتح"), enabled = jump.toIntOrNull()?.let { it in 1..Khatma.TOTAL_PAGES } == true, onClick = {
                     val n = jump.toIntOrNull()
                     if (n != null && n in 1..Khatma.TOTAL_PAGES) { jump = ""; openPage(n) }
@@ -478,8 +477,7 @@ fun MushafScreen(
             onValueChange = { query = it },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
-            placeholder = { Text(WorshipChrome.tr("أو ابحث باسم السورة..."), fontSize = RafeeqType.body) }
-        )
+            placeholder = { Text(WorshipChrome.tr("أو ابحث باسم السورة..."), fontSize = RafeeqType.body) }, colors = eg.rafeeq.app.ui.kit.rfFieldColors())
         if (query.trim().isNotEmpty()) {
             Spacer(Modifier.height(RafeeqSpacing.sm))
             val matches = WorshipData.SURAHS.filter { normalizeArabicSearch(it.name).contains(normalizeArabicSearch(query.trim())) }
@@ -517,8 +515,7 @@ private fun Select(value: String, items: List<String>, modifier: Modifier = Modi
             placeholder = if (placeholder.isNotEmpty()) ({ Text(placeholder, fontSize = RafeeqType.caption) }) else null,
             textStyle = androidx.compose.ui.text.TextStyle(fontSize = RafeeqType.caption),
             trailingIcon = { androidx.compose.material3.ExposedDropdownMenuDefaults.TrailingIcon(expanded = open) },
-            modifier = Modifier.fillMaxWidth().menuAnchor()
-        )
+            modifier = Modifier.fillMaxWidth().menuAnchor(), colors = eg.rafeeq.app.ui.kit.rfFieldColors())
         ExposedDropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             items.forEachIndexed { i, label ->
                 androidx.compose.material3.DropdownMenuItem(text = { Text(label, fontSize = RafeeqType.body) }, onClick = { open = false; onPick(i) })

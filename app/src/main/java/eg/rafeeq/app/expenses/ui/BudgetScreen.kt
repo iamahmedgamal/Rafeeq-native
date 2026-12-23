@@ -152,8 +152,7 @@ fun BudgetPanel(
             onValueChange = { smartText = it.take(200) },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
-            placeholder = { Text(ExpensesChrome.tr("مثال: 150 جنيه بنزين، أو الصق رسالة خصم البنك / إنستا باي..."), fontSize = RafeeqType.body) }
-        )
+            placeholder = { Text(ExpensesChrome.tr("مثال: 150 جنيه بنزين، أو الصق رسالة خصم البنك / إنستا باي..."), fontSize = RafeeqType.body) }, colors = eg.rafeeq.app.ui.kit.rfFieldColors())
         Spacer(Modifier.height(RafeeqSpacing.sm))
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             if (voiceAvailable) {
@@ -232,8 +231,7 @@ fun BudgetPanel(
             },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
-            placeholder = { Text("0", fontSize = RafeeqType.title) }
-        )
+            placeholder = { Text("0", fontSize = RafeeqType.title) }, colors = eg.rafeeq.app.ui.kit.rfFieldColors())
         Spacer(Modifier.height(8.dp))
         MutedText(ExpensesChrome.tr("الشهر: {month}", mapOf("month" to ExpensesLog.fmtMonth(month))))
         Spacer(Modifier.height(RafeeqSpacing.sm))
@@ -358,8 +356,7 @@ fun BudgetPanel(
                     },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
-                    placeholder = { Text("0", fontSize = RafeeqType.body) }
-                )
+                    placeholder = { Text("0", fontSize = RafeeqType.body) }, colors = eg.rafeeq.app.ui.kit.rfFieldColors())
             }
             Column(Modifier.fillMaxWidth()) {
                 MutedText(ExpensesChrome.tr("موبايل (ج.م، اختياري)"))
@@ -372,8 +369,7 @@ fun BudgetPanel(
                     },
                     modifier = Modifier.fillMaxWidth(),
                     singleLine = true,
-                    placeholder = { Text("0", fontSize = RafeeqType.body) }
-                )
+                    placeholder = { Text("0", fontSize = RafeeqType.body) }, colors = eg.rafeeq.app.ui.kit.rfFieldColors())
             }
         }
         Spacer(Modifier.height(RafeeqSpacing.xs))
@@ -400,7 +396,7 @@ fun BudgetPanel(
         for (item in history.mapNotNull { Json.asObject(it) }) {
             Spacer(Modifier.height(RafeeqSpacing.xs))
             val total = (item["total"] as? Number)?.toDouble() ?: 0.0
-            MutedText("${item["month"] as? String ?: ""} · ${ltr(ExpensesChrome.tr("{amount} ج.م", mapOf("amount" to Math.round(total))))}")
+            MutedText("${item["month"] as? String ?: ""} · ${ExpensesChrome.tr("{amount} ج.م", mapOf("amount" to ltr("${Math.round(total)}")))}")
         }
     }
 

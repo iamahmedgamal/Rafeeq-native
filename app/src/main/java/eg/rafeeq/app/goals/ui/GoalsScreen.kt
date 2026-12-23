@@ -184,8 +184,7 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
                 onValueChange = { if (it.length <= 100) title = it },
                 modifier = Modifier.fillMaxWidth().focusRequester(titleFocus),
                 singleLine = true,
-                placeholder = { Text(ExpensesChrome.tr("مثلاً: أخلص ورق تجديد الرخصة"), fontSize = RafeeqType.body) }
-            )
+                placeholder = { Text(ExpensesChrome.tr("مثلاً: أخلص ورق تجديد الرخصة"), fontSize = RafeeqType.body) }, colors = eg.rafeeq.app.ui.kit.rfFieldColors())
             Spacer(Modifier.height(8.dp))
             FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 for (cat in GoalsStore.CATEGORIES) {
@@ -216,8 +215,7 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
                         modifier = Modifier.semantics { contentDescription = ExpensesChrome.tr("اختار الموعد المستهدف من التقويم") },
                         family = eg.rafeeq.app.ui.kit.RfActionFamily.Quiet, iconOnly = true, iconRes = R.drawable.rf_calendar,
                     )
-                }
-            )
+                }, colors = eg.rafeeq.app.ui.kit.rfFieldColors())
             if (showDuePicker) {
                 val duePicker = rememberDatePickerState()
                 DatePickerDialog(
@@ -255,8 +253,7 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
                         onValueChange = { reminderTime = it.filter { c -> c.isDigit() || c == ':' }.take(5); reminderError = "" },
                         modifier = Modifier.weight(1f),
                         singleLine = true,
-                        label = { Text(ExpensesChrome.tr("الساعة (مثال: 20:30)"), fontSize = RafeeqType.body) },
-                    )
+                        label = { Text(ExpensesChrome.tr("الساعة (مثال: 20:30)"), fontSize = RafeeqType.body) },colors = eg.rafeeq.app.ui.kit.rfFieldColors())
                 }
             }
             if (reminderError.isNotEmpty()) {
