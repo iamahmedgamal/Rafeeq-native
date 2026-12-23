@@ -580,20 +580,35 @@ trains1_phase() {
 }
 
 # audit1 (main, 23 Dec): one run that proves exactly what the Gemini audit pass changed, and nothing else.
-# 110 the governorate chips carry one «القاهرة» (106 spellings fold to 88 names), 111 the 627 rows behind it,
-# 112 the home pill on its 24dp gap, 113 the trains copy that replaced «رد الحجز», 114 the passport page whose
-# audit paragraph must not read as the answer, 115 the source badges in dark. Every shot is best-effort: a
-# missing step is logged and the rest still runs, and the .txt beside each frame carries the tree.
+# Every step confirms the screen it is on before it is photographed (main, 23 Dec): the first attempt shot five
+# wrong screens because a text tap landed on the products directory, so a phase now stops at the first mismatch
+# and writes the title it actually found to audit1-stop.txt instead of handing over a frame of the wrong screen.
+expect_title() { # expect_title <step> <regex...> — the screen must say one of these, or the phase stops
+  local where=$1; shift
+  local i want seen
+  for i in 1 2 3 4 5 6; do
+    dump
+    for want in "$@"; do
+      if grep -qE "$want" /tmp/ui.xml; then log "audit1: $where ok ($want)"; return 0; fi
+    done
+    sleep 2
+  done
+  seen=$(grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text="//;s/"$//' | grep -v '^$' | head -8 | tr '\n' '|')
+  log "audit1: STOP at $where — expected [$*] found [$seen]"
+  { echo "STOP at $where"; echo "expected: $*"; echo "found: $seen"; } > "$OUT/audit1-stop.txt"
+  return 1
+}
+
 audit1_phase() {
   set_lang light ar
   restart_home; sleep 5; clear_overlays || true; sleep 2
-  # The offices lane is a route inside «خلّص ورقك», not a home tile: tapping «دليل المكاتب» from home landed on
-  # «دليل المنتجات» (run 51323881769, shot 110), so the tab comes first and the tile is found by scrolling there.
-  navtab paper || log "audit1: تاب ورقك مش اتفتح"
+  # 110/111 — the offices lane is a route inside «خلّص ورقك», never a home tile: from home «دليل المكاتب» landed
+  # on «دليل المنتجات» (run 51323881769). Tab first, confirm, then the tile, then confirm again.
+  navtab paper || { log "audit1: تاب ورقك مش اتفتح"; return 1; }
+  expect_title "services tab" 'خلّص ورقك|دليل الخدمات|Paperwork' || return 1
+  tapscroll "دليل المكاتب" >/dev/null 2>&1 || true
   sleep 4; clear_overlays || true
-  tapscroll "دليل المكاتب" >/dev/null 2>&1 || log "audit1: دليل المكاتب مش اتلاقى"
-  sleep 8; clear_overlays || true
-  dump
+  expect_title "offices directory" 'دليل المكاتب|Office directory' || return 1
   { echo "--- شرائح المحافظات ---"
     grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text="//;s/"$//' | head -90
     echo "--- «القاهرة» بالهمزة ---"; grep -o 'text="القاهرة"' /tmp/ui.xml | wc -l
@@ -602,51 +617,53 @@ audit1_phase() {
     echo "--- «الاسكندرية» ---"; grep -o 'text="الاسكندرية"' /tmp/ui.xml | wc -l
   } > "$OUT/110-offices-governorates.txt" 2>&1 || true
   raw_shot 110-offices-governorates
-  if tap "القاهرة" >/dev/null 2>&1; then
-    sleep 5; clear_overlays || true
-    raw_shot 111-offices-cairo
-    dump
-    { echo "--- أول ٣٠ سطر في نتيجة القاهرة ---"
-      grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text="//;s/"$//' | head -30
-    } > "$OUT/111-offices-cairo.txt" 2>&1 || true
-  else
-    log "audit1: شريحة القاهرة مش اتلاقت"
-  fi
+  tap "القاهرة" >/dev/null 2>&1 || { log "audit1: شريحة القاهرة مش اتلاقت"; return 1; }
+  sleep 4; clear_overlays || true
+  expect_title "cairo results" 'القاهرة|مكتب|نتيجة' || return 1
+  raw_shot 111-offices-cairo
+  { echo "--- أول ٣٠ سطر في نتيجة القاهرة ---"
+    grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text="//;s/"$//' | head -30
+  } > "$OUT/111-offices-cairo.txt" 2>&1 || true
+  # 112 — home, the pill and the bar.
   restart_home; sleep 4; clear_overlays || true
+  expect_title "home" 'الرئيسية|اسأل رفيق|فاضل' || return 1
   raw_shot 112-home-pill
-  dump
   { echo "--- شريط التابات والبيل ---"
     grep -o 'text="[^"]*"[^>]*bounds="[^"]*"' /tmp/ui.xml | tail -18
   } > "$OUT/112-home-pill.txt" 2>&1 || true
-  navtab transit || log "audit1: تاب مواصلات مش اتفتح"
-  sleep 3; clear_overlays || true
-  tap "القطارات" >/dev/null 2>&1 || tapfirst 'القطارات' 200 >/dev/null 2>&1 || log "audit1: بلاطة القطارات مش اتلاقت"
+  # 113 — trains: the tab, the tile, then the button that produces the board.
+  navtab transit || { log "audit1: تاب مواصلات مش اتفتح"; return 1; }
+  expect_title "transit tab" 'مواصلات|القطارات|Transit' || return 1
+  tap "القطارات" >/dev/null 2>&1 || tapfirst 'القطارات' 200 >/dev/null 2>&1 || true
   sleep 4; clear_overlays || true
-  tap "اعرض القطارات" "اعرض" >/dev/null 2>&1 || log "audit1: زرار اعرض القطارات مش اتلاقى"
+  expect_title "trains screen" 'اعرض القطارات|القطارات|قطار' || return 1
+  tap "اعرض القطارات" "اعرض" >/dev/null 2>&1 || { log "audit1: زرار اعرض القطارات مش اتلاقى"; return 1; }
   sleep 14; clear_overlays || true
+  expect_title "trains board" 'الحجز|قطار|محطة' || return 1
   raw_shot 113-trains-booking-data
-  dump
   { echo "--- نصوص الحجز في شاشة القطارات ---"
     grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text="//;s/"$//' | grep -E 'الحجز|رد ' | head -20
   } > "$OUT/113-trains-booking-data.txt" 2>&1 || true
-  navtab paper || log "audit1: تاب ورقك مش اتفتح"
-  sleep 4; clear_overlays || true
+  # 114 — passport: the services directory, then the service row itself.
+  navtab paper || { log "audit1: تاب ورقك مش اتفتح"; return 1; }
+  expect_title "services tab again" 'خلّص ورقك|دليل الخدمات' || return 1
   tapscroll "خلّص ورقك" >/dev/null 2>&1 || true
-  sleep 6; clear_overlays || true
-  tapscroll "جواز السفر" >/dev/null 2>&1 || log "audit1: جواز السفر مش اتلاقى"
-  sleep 6; clear_overlays || true
+  sleep 4; clear_overlays || true
+  tapscroll "جواز السفر" >/dev/null 2>&1 || { log "audit1: جواز السفر مش اتلاقى في القايمة"; return 1; }
+  sleep 5; clear_overlays || true
+  expect_title "passport page" 'جواز السفر|اختار حالتك|الأوراق المطلوبة' || return 1
   raw_shot 114-passport-service
-  dump
   { echo "--- صفحة جواز السفر ---"
     grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text="//;s/"$//' | head -40
   } > "$OUT/114-passport-service.txt" 2>&1 || true
+  # 115 — the same directory in dark, confirmed before anything is counted.
   set_lang dark ar
   restart_home; sleep 5; clear_overlays || true
-  navtab paper >/dev/null 2>&1 || true
-  sleep 4; clear_overlays || true
+  navtab paper >/dev/null 2>&1 || { log "audit1: تاب ورقك مش اتفتح (دارك)"; return 1; }
+  expect_title "services tab dark" 'خلّص ورقك|دليل الخدمات' || return 1
   tapscroll "دليل المكاتب" >/dev/null 2>&1 || true
-  sleep 8; clear_overlays || true
-  dump
+  sleep 5; clear_overlays || true
+  expect_title "offices directory dark" 'دليل المكاتب' || return 1
   { echo "--- الشارات في الوضع الغامق ---"
     grep -o 'text="مصدر رسمي"\|text="أكتر من مصدر"\|text="غير رسمي"' /tmp/ui.xml | sort | uniq -c
   } > "$OUT/115-offices-dark-badges.txt" 2>&1 || true
