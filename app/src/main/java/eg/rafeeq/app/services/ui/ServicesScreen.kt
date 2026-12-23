@@ -974,8 +974,11 @@ private fun ChecklistCard(
     val variant = pickedCase?.variantId?.let { ServiceCaseFlows.variantFor(service.id, it, content) }
     val caseReady = flow == null || pickedCase != null
     val noticeOnly = pickedCase != null && pickedCase.notice != null && pickedCase.hideDocs
-    val reviewed = remember(service.id, caseId) {
-        ServicePapers.casesFor(androidx.compose.ui.platform.LocalContext.current, service.id).firstOrNull { it.id == caseId }
+    // The context is read outside the remember block: a composable call inside a remember calculation is a
+    // compile error (compile-check 51401206832, line 970), and the reader only needs it to open the asset.
+    val reviewCtx = androidx.compose.ui.platform.LocalContext.current
+    val reviewed = remember(service.id, caseId, reviewCtx) {
+        ServicePapers.casesFor(reviewCtx, service.id).firstOrNull { it.id == caseId }
     }
     val docs = if (caseReady && !noticeOnly) {
         val reviewedDocs = reviewed?.papers?.map { it.name }.orEmpty()
