@@ -169,6 +169,10 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
                         // a bounded parent is what cut the second line at 1.3x. The cell takes the height its
                         // content needs and the bar grows with it; TabBarMetrics then reports the real number.
                         .wrapContentHeight(unbounded = true)
+                        .onGloballyPositioned { c ->
+                            // TEMPORARY: the cell's own height, so it can be compared with the label's line box.
+                            android.util.Log.d("RafeeqShave", "cell=${c.size.height} ${t.id}")
+                        }
                         // clip before clickable (21 Dec, Claude pass): the ripple used to fill the whole
                         // square cell instead of the rounded tint it belongs to.
                         // padding BEFORE clip (21 Dec, Claude pass): with clip first the tint was a rounded
@@ -290,6 +294,15 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
                                 // Visible, not Clip: the label must never be cut to prove it fits. If it ever needs
                                 // more room than the cell, that is a layout bug to see in a screenshot, not to hide.
                                 overflow = androidx.compose.ui.text.style.TextOverflow.Visible,
+                                // TEMPORARY measurement for the bottom-shave diagnosis (main, 22 Dec): the label's
+                                // own box and line against each other. Removed in the commit that closes the item.
+                                onTextLayout = { r ->
+                                    if (r.lineCount > 0) android.util.Log.d(
+                                        "RafeeqShave",
+                                        "text=$labelText box=${r.size.height} lineTop=${r.getLineTop(0)} " +
+                                            "lineBottom=${r.getLineBottom(0)} size=${fit.first} scale=$fontScale",
+                                    )
+                                },
                             )
                         }
                         Spacer(Modifier.height(4.dp))
