@@ -808,6 +808,66 @@ v478_phase() {
   log "v478: done"
 }
 
+# fab_overlap (main, 23 Dec): does the floating R cover anything a finger can press, and how far is the last card
+# from it. Read from the same hierarchy the frame came from: the button's own node, every clickable node, and the
+# tab bar's top edge. The frame shows the shape; this file is the number the shape has to satisfy.
+fab_overlap() { # fab_overlap <name-without-.xml>
+  python3 - "$OUT/$1.xml" "$OUT/$1.txt" <<'PYFAB'
+import sys, re, xml.etree.ElementTree as ET
+src, out = sys.argv[1], sys.argv[2]
+def bounds(n):
+    m = re.match(r"\[(\d+),(\d+)\]\[(\d+),(\d+)\]", n.get("bounds") or "")
+    return tuple(map(int, m.groups())) if m else None
+def label(n):
+    return ((n.get("text") or "").strip() or (n.get("content-desc") or "").strip())[:40]
+lines = []
+try:
+    tree = ET.parse(src)
+except Exception as e:
+    open(out, "w", encoding="utf-8").write("no tree: %s\n" % e)
+    sys.exit()
+nodes = list(tree.iter("node"))
+fab = None
+for n in nodes:
+    if "اسأل رفيق" in (n.get("content-desc") or ""):
+        fab = bounds(n)
+        break
+lines.append("fab: %s" % ("none on this frame" if fab is None else str(fab)))
+if fab is not None:
+    x1, y1, x2, y2 = fab
+    hits = []
+    for n in nodes:
+        if n.get("clickable") != "true":
+            continue
+        b = bounds(n)
+        if b is None or b == fab:
+            continue
+        if b[0] < x2 and b[2] > x1 and b[1] < y2 and b[3] > y1:
+            hits.append((label(n), b))
+    lines.append("clickable nodes under the fab: %d" % len(hits))
+    for lab, b in hits:
+        lines.append("  OVERLAP %-40s %s" % (lab, b))
+    if not hits:
+        lines.append("  none: the button covers no tappable target on this frame")
+# where the lowest tappable thing ends, so «the last card is clear» is a number
+cards = []
+for n in nodes:
+    if n.get("clickable") != "true":
+        continue
+    b = bounds(n)
+    if b is None or (fab is not None and b == fab):
+        continue
+    if b[3] - b[1] > 40:
+        cards.append((b[3], label(n), b))
+cards.sort(reverse=True)
+lines.append("lowest tappable rows (bottom edge, bounds):")
+for _, lab, b in cards[:4]:
+    lines.append("  %-40s %s" % (lab, b))
+open(out, "w", encoding="utf-8").write("\n".join(lines) + "\n")
+PYFAB
+  cat "$OUT/$1.txt" 2>/dev/null
+}
+
 # transit48 (main, 23 Dec): the 4x2 transit grid on the tree that changed it — light and dark, then one tile
 # selected in each theme. Two things the frame has to settle: every tile the same width, and a selected tile the
 # same size as an idle one (the border is drawn inside the tile, so selection must not move anything).
@@ -831,6 +891,41 @@ transit48_phase() {
     tile_measure "$((pre + 1))-transit-selected-$th"
   done
   log "transit48: done"
+}
+
+# home48 (main, 23 Dec): home at the END of its list, not in the middle. Two frames per theme: the end with the
+# button gone (that is what the rule does after a scroll down), and then a short scroll back up which brings the
+# button in — that second frame is the one that answers «does the button cover a card a finger can press», and
+# fab_overlap writes the answer as bounds, not as an opinion.
+home48_phase() {
+  local th pre i cur prev same
+  for th in light dark; do
+    if [ "$th" = dark ]; then pre=142; else pre=140; fi
+    set_lang "$th" ar
+    restart_home; sleep 5; clear_overlays || true
+    expect_title "home" 'الرئيسية|اسأل رفيق|فاضل'
+    prev=""; same=0
+    for i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14; do
+      dump
+      cur=$(grep -o 'text="[^"]*"' /tmp/ui.xml | md5sum | cut -c1-10)
+      if [ "$cur" = "$prev" ]; then same=$((same + 1)); else same=0; fi
+      prev=$cur
+      [ "$same" -ge 2 ] && break
+      adb shell input swipe 585 1900 585 700 260 >/dev/null 2>&1
+      sleep 2
+    done
+    clear_overlays || true
+    a1_shot "${pre}-home-end-$th"
+    dump; cp /tmp/ui.xml "$OUT/${pre}-home-end-$th.xml" 2>/dev/null || true
+    fab_overlap "${pre}-home-end-$th"
+    # Bring the button back in without leaving the bottom: a short scroll up, then the frame.
+    adb shell input swipe 585 900 585 1500 300 >/dev/null 2>&1
+    sleep 3; clear_overlays || true
+    a1_shot "$((pre + 1))-home-end-fab-$th"
+    dump; cp /tmp/ui.xml "$OUT/$((pre + 1))-home-end-fab-$th.xml" 2>/dev/null || true
+    fab_overlap "$((pre + 1))-home-end-fab-$th"
+  done
+  log "home48: done"
 }
 
 case "${PHASE:-all}" in
@@ -4184,6 +4279,7 @@ case "${PHASE:-all}" in
   audit1dark) audit1_phase dark "" ;;
   v478) v478_phase ;;
   transit48) transit48_phase ;;
+  home48) home48_phase ;;
   v475) v475_phase ;;
   picker) picker_phase ;;
   acct) acct_phase ;;
