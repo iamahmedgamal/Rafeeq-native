@@ -101,6 +101,11 @@ internal fun logExpense(store: KeyValueStore, label: String, cost: Any?) {
                             // three chips then had different visual heights (review, 20 Dec). The row's equal
                             // weights make all three as tall as the tallest, so the row stays level.
                             Modifier.fillMaxWidth(),
+                            // The whole name, however many lines it needs (main, 23 Dec, run 837): at one line
+                            // each of the three drew as «قطار العا…» / «مونوريل …» / «مونوريل غ…». The names are
+                            // «قطار العاصمة LRT» · «مونوريل شرق النيل» · «مونوريل غرب النيل» and none of them may
+                            // end in an ellipsis. The chips keep the widths their weights give them.
+                            labelMaxLines = Int.MAX_VALUE,
                         ) { net = id; val l = names(id); from = l.firstOrNull() ?: ""; to = l.getOrElse(minOf(5, l.size - 1)) { "" } }
                     }
                 }
@@ -114,7 +119,16 @@ internal fun logExpense(store: KeyValueStore, label: String, cost: Any?) {
             else if (solved != null) Inner {
                 // Review, 20 Dec (item 15): the fare pill sat alone on its own row — a 35dp lozenge with the rest
                 // of the line empty. It shares the row with the count line now, so neither is a lone island.
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                // The floating «R» pill stands on the physical right, and this fare chip is the first child of a
+                // row that starts at the physical right - so the chip's own corner was under the button (main,
+                // 23 Dec, run 837: chip 741-1002 x 2070-2139, button 978-1122 x 1980-2124). A fixed line cannot be
+                // scrolled clear, so it keeps the one reserve: absolutePadding(right), because «end» is the
+                // physical LEFT in Arabic.
+                Row(
+                    Modifier.fillMaxWidth().absolutePadding(right = eg.rafeeq.app.ui.EdgeClearance.FAB_END_RESERVE_DP.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
                     if (solved.fare == null) SoftPill(TransitServicesChrome.tr("التعريفة غير معلنة")) else BrandPill(TransitServicesChrome.tr("التذكرة: {fare} ج.م", mapOf("fare" to ltr("${solved.fare}"))))
                     Bold(TransitServicesChrome.tr("{count} {stations} · ~{minutes} {mins}", mapOf("count" to (solved.count), "stations" to TransitServicesChrome.tr(eg.rafeeq.app.i18n.ArabicCount.stations(solved.count)), "minutes" to (solved.minutes), "mins" to TransitServicesChrome.tr(eg.rafeeq.app.i18n.ArabicCount.minutes(solved.minutes)))), 12, modifier = Modifier.weight(1f))
                 }

@@ -210,15 +210,29 @@ enum class RfActionFamily { Primary, Secondary, Quiet, Danger }
      * was cut at 320dp. Stacking gives the word the button's whole width, and it is still this one control.
      */
     stacked: Boolean = false,
+    /**
+     * How many lines the label may take, and whether it may wrap at all (23 Dec). One by default: an action's label
+     * is one line and an ellipsis is honest on a button whose width is fixed by its row.
+     *
+     * A chip carrying a line's name is the exception. Three equal chips leave about 72dp of text each, and on the
+     * device (run 837) «قطار العاصمة LRT» drew as «قطار العا…», «مونوريل شرق النيل» as «مونوريل …» and the west line
+     * as «مونوريل غ…» — the accessibility tree held the full names, so the names were there and only the drawing cut
+     * them. Main's ruling: the whole name shows, two lines allowed, «…» under no circumstance. [Int.MAX_VALUE] means
+     * "as many lines as the name needs", so a 200% font scale grows the chip instead of cutting a glyph.
+     */
+    labelMaxLines: Int = 1,
 ) {
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
     val interaction = remember { MutableInteractionSource() }
     val scale = pressScale(interaction)
+    val wraps = labelMaxLines > 1
     val height = if (small || chip || iconOnly) FusionTokens.minTarget else FusionTokens.actionHeight
     // Shape by function (2026-12-22): action r13, selection chip pill. The 52dp action and the r13 chip are cancelled.
     val radius = if (chip) RoundedCornerShape(percent = 50) else RoundedCornerShape(FusionTokens.actionRadius)
-    val hPad = if (stacked) 4.dp else if (small && !chip) 12.dp else 16.dp
+    // A wrapping chip gives its sides back to the name: 16dp of padding on a 72dp chip is 22% of the width spent
+    // on air, and the name is what was being cut. The chip's own width does not change - its row's weight owns it.
+    val hPad = if (stacked) 4.dp else if (wraps && chip) 10.dp else if (small && !chip) 12.dp else 16.dp
     val minW = if (small || chip) 64.dp else 96.dp
     val iconSize = if (small) 16.dp else 18.dp
     val labelSize = if (small || chip) RafeeqType.label else RafeeqType.body
@@ -292,7 +306,8 @@ enum class RfActionFamily { Primary, Secondary, Quiet, Danger }
                     Spacer(Modifier.height(2.dp))
                     Text(
                         text, fontSize = labelSize, lineHeight = lineH, fontWeight = weight, color = liveInk,
-                        maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
+                        maxLines = labelMaxLines, softWrap = wraps,
+                        overflow = if (wraps) TextOverflow.Clip else TextOverflow.Ellipsis, textAlign = TextAlign.Center,
                     )
                 }
             }
@@ -314,9 +329,9 @@ enum class RfActionFamily { Primary, Secondary, Quiet, Danger }
                 lineHeight = lineH,
                 fontWeight = weight,
                 color = liveInk,
-                maxLines = 1,
-                softWrap = false,
-                overflow = TextOverflow.Ellipsis,
+                maxLines = labelMaxLines,
+                softWrap = wraps,
+                overflow = if (wraps) TextOverflow.Clip else TextOverflow.Ellipsis,
                 textAlign = TextAlign.Center,
             )
         }

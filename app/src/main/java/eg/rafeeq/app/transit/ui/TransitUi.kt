@@ -231,5 +231,16 @@ internal fun lineColorOf(line: String?): Color = when (line) { "line1" -> Color(
 
 /** Single-line pill chip (kit RfChip wraps inside tight rows). */
 /** A chip is a selected state of RfAction, not a component of its own (Muse, 22 Dec). */
-@Composable internal fun TChip(text: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) =
-    eg.rafeeq.app.ui.kit.RfAction(text, onClick, modifier, family = eg.rafeeq.app.ui.kit.RfActionFamily.Secondary, small = true, chip = true, selected = selected)
+/**
+ * [labelMaxLines] defaults to one line, like every action label. A chip that carries a whole line name passes
+ * [Int.MAX_VALUE]: three equal chips leave about 72dp of text each and the names were being cut with an ellipsis
+ * on the device (main, 23 Dec, run 837) - the chip grows instead, and the row's weights keep the three level.
+ */
+@Composable internal fun TChip(
+    text: String,
+    selected: Boolean,
+    modifier: Modifier = Modifier,
+    labelMaxLines: Int = 1,
+    onClick: () -> Unit,
+) =
+    eg.rafeeq.app.ui.kit.RfAction(text, onClick, modifier, family = eg.rafeeq.app.ui.kit.RfActionFamily.Secondary, small = true, chip = true, selected = selected, labelMaxLines = labelMaxLines)
