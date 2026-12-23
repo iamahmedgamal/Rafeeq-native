@@ -602,13 +602,19 @@ expect_title() { # expect_title <step> <regex...> — the screen must say one of
 audit1_phase() {
   set_lang light ar
   restart_home; sleep 5; clear_overlays || true; sleep 2
-  # 110/111 — the offices lane is a route inside «خلّص ورقك», never a home tile: from home «دليل المكاتب» landed
-  # on «دليل المنتجات» (run 51323881769). Tab first, confirm, then the tile, then confirm again.
-  navtab paper || { log "audit1: تاب ورقك مش اتفتح"; return 1; }
-  expect_title "services tab" 'خلّص ورقك|دليل الخدمات|Paperwork' || return 1
-  tapscroll "دليل المكاتب" >/dev/null 2>&1 || true
+  # 110/111 — «دليل المكاتب» is a HOME tile, not a services-tab row: HomeModel.kt:34 declares
+  # Base("offices", …دليل المكاتب…, rf_transport_map_pin) and Routes maps `offices` to OfficesLane. Routing in
+  # through the paper tab is what broke the second attempt — it landed on «خلّص ورقك» and the phase stopped there
+  # (run 51335857547, audit1-stop.txt). Back to home, exact-text tap so a neighbouring tile cannot win, and the
+  # governorate chips are the proof the offices screen actually opened.
+  expect_title "home" 'الرئيسية|اسأل رفيق|فاضل' || return 1
+  local off_i
+  for off_i in 1 2 3 4; do
+    dump; tapx "دليل المكاتب" && break
+    adb shell input swipe 585 1900 585 900 300 >/dev/null 2>&1; sleep 2
+  done
   sleep 4; clear_overlays || true
-  expect_title "offices directory" 'دليل المكاتب|Office directory' || return 1
+  expect_title "offices directory" 'القاهرة|الجيزة|الإسكندرية|أسوان' || return 1
   { echo "--- شرائح المحافظات ---"
     grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text="//;s/"$//' | head -90
     echo "--- «القاهرة» بالهمزة ---"; grep -o 'text="القاهرة"' /tmp/ui.xml | wc -l
@@ -659,11 +665,13 @@ audit1_phase() {
   # 115 — the same directory in dark, confirmed before anything is counted.
   set_lang dark ar
   restart_home; sleep 5; clear_overlays || true
-  navtab paper >/dev/null 2>&1 || { log "audit1: تاب ورقك مش اتفتح (دارك)"; return 1; }
-  expect_title "services tab dark" 'خلّص ورقك|دليل الخدمات' || return 1
-  tapscroll "دليل المكاتب" >/dev/null 2>&1 || true
+  expect_title "home dark" 'الرئيسية|اسأل رفيق|فاضل' || return 1
+  for off_i in 1 2 3 4; do
+    dump; tapx "دليل المكاتب" && break
+    adb shell input swipe 585 1900 585 900 300 >/dev/null 2>&1; sleep 2
+  done
   sleep 5; clear_overlays || true
-  expect_title "offices directory dark" 'دليل المكاتب' || return 1
+  expect_title "offices directory dark" 'القاهرة|الجيزة|الإسكندرية|أسوان' || return 1
   { echo "--- الشارات في الوضع الغامق ---"
     grep -o 'text="مصدر رسمي"\|text="أكتر من مصدر"\|text="غير رسمي"' /tmp/ui.xml | sort | uniq -c
   } > "$OUT/115-offices-dark-badges.txt" 2>&1 || true
