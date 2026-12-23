@@ -45,6 +45,7 @@ import eg.rafeeq.app.services.GovernmentService
 import eg.rafeeq.app.services.PaperGuide
 import eg.rafeeq.app.services.ServiceCaseFlows
 import eg.rafeeq.app.services.ServiceCatalog
+import eg.rafeeq.app.services.ServicePapers
 import eg.rafeeq.app.services.ServiceFee
 import eg.rafeeq.app.services.ServiceReminders
 import eg.rafeeq.app.search.SearchAliases
@@ -423,7 +424,18 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
     val pickedCase = flow?.cases?.firstOrNull { it.id == caseId }
     val variant = pickedCase?.variantId?.let { ServiceCaseFlows.variantFor(service.id, it, content) }
     val casePicked = flow == null || pickedCase != null
-    val docs = if (variant != null && variant.docs.isNotEmpty()) variant.docs else service.documents
+    // The reviewed catalogue wins where it covers this case (main, 23 Dec). Its papers are the real ones - 3 to 5 a
+    // person can prepare - and its conditions and request data are separate lists instead of one mixed `docs` list.
+    // ServiceCaseFlows stays the fallback for a service the file does not cover, so nothing disappears.
+    val reviewed = remember(service.id, caseId) {
+        ServicePapers.casesFor(context2, service.id).firstOrNull { it.id == caseId }
+    }
+    val reviewedDocs = reviewed?.papers?.map { it.name }.orEmpty()
+    val docs = when {
+        reviewedDocs.isNotEmpty() -> reviewedDocs
+        variant != null && variant.docs.isNotEmpty() -> variant.docs
+        else -> service.documents
+    }
     val steps = if (variant != null && variant.steps.isNotEmpty()) variant.steps else service.steps
     // A case's own fee rows replace the service's rows when they publish a price: the lost-passport
     // case must not print the 705 issue fee it does not pay, and the criminal-record in-person case
@@ -683,7 +695,7 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
                 // papers list, so a person was asked to prepare something nobody can prepare. They live in their own
                 // section now, drawn as sentences with a marker of what kind of condition they are - never as a tick
                 // box, because a condition is not a task you complete.
-                val conditionList = service.conditions
+                val conditionList = reviewed?.conditions?.takeIf { it.isNotEmpty() } ?: service.conditions
                 if (conditionList.isNotEmpty()) item {
                     SectionTitle(TransitServicesChrome.tr("شروط لازم تعرفها"))
                     RfCard {
@@ -698,6 +710,29 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
                                 Text(
                                     c.text, fontSize = RafeeqType.caption,
                                     lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                                    modifier = Modifier.weight(1f),
+                                )
+                            }
+                        }
+                    }
+                }
+                // The values the request needs, not documents (main, 23 Dec: «الرقم القومي لجميع أطراف التوكيل» is a
+                // field you fill, not a paper you bring). Kept out of the papers list so a checklist row is always
+                // something a person can hold.
+                val requestData = reviewed?.dataFields.orEmpty()
+                if (requestData.isNotEmpty()) item {
+                    SectionTitle(TransitServicesChrome.tr("بيانات الطلب"))
+                    RfCard {
+                        requestData.forEach { field ->
+                            Row(Modifier.fillMaxWidth().padding(vertical = 5.dp), verticalAlignment = Alignment.Top) {
+                                Text(
+                                    "•", color = p.mutedText,
+                                    fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                                )
+                                Spacer(Modifier.width(8.dp))
+                                Text(
+                                    field.name + if (field.what.isNotBlank() && field.what != field.name) " — " + field.what else "",
+                                    fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
                                     modifier = Modifier.weight(1f),
                                 )
                             }
@@ -931,8 +966,16 @@ private fun ChecklistCard(
     val variant = pickedCase?.variantId?.let { ServiceCaseFlows.variantFor(service.id, it, content) }
     val caseReady = flow == null || pickedCase != null
     val noticeOnly = pickedCase != null && pickedCase.notice != null && pickedCase.hideDocs
+    val reviewed = remember(service.id, caseId) {
+        ServicePapers.casesFor(androidx.compose.ui.platform.LocalContext.current, service.id).firstOrNull { it.id == caseId }
+    }
     val docs = if (caseReady && !noticeOnly) {
-        if (variant != null && variant.docs.isNotEmpty()) variant.docs else service.documents
+        val reviewedDocs = reviewed?.papers?.map { it.name }.orEmpty()
+        when {
+            reviewedDocs.isNotEmpty() -> reviewedDocs
+            variant != null && variant.docs.isNotEmpty() -> variant.docs
+            else -> service.documents
+        }
     } else emptyList()
     val steps = if (caseReady && !noticeOnly) {
         if (variant != null && variant.steps.isNotEmpty()) variant.steps else service.steps
