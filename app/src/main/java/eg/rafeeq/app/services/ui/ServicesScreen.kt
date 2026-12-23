@@ -593,7 +593,7 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
                 // Papers only (muse, 23 Dec): some cases carry a reviewer's remark in the papers list («… راجع نوع
                 // رخصتك», «صفحة السداد مكتوب فيها …»). A remark is not a paper a person can prepare, so it is not
                 // drawn here; when nothing real is left the section does not appear at all.
-                val papers = remember(docs) { docs.filterNot { it.isRemarkNotPaper() } }
+                val papers = docs.filterNot { it.isRemarkNotPaper() }
                 if (papers.isNotEmpty()) item {
                     // A checklist, not a numbered wall (web parity): tick each paper as it is ready,
                     // persisted per service+case so leaving and returning keeps the ticks.
