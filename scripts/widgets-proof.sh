@@ -637,6 +637,32 @@ audit1_phase() {
   { echo "--- شريط التابات والبيل ---"
     grep -o 'text="[^"]*"[^>]*bounds="[^"]*"' /tmp/ui.xml | tail -18
   } > "$OUT/112-home-pill.txt" 2>&1 || true
+  # item 6 (main, 23 Dec): who owns a tap between the pill and the «الرئيسية» tab. The pill's circle sits over the
+  # tab cell horizontally, so the question is which node is clickable in that band — the tab, or the AskFab root.
+  # Everything clickable in the bottom quarter of the screen, with its bounds, plus the raw tree.
+  cp /tmp/ui.xml "$OUT/112-home-tree.xml" 2>/dev/null || true
+  adb shell wm size > "$OUT/112-screen-size.txt" 2>&1 || true
+  python3 - /tmp/ui.xml > "$OUT/112-home-clickable.txt" 2>&1 <<'PYHIT'
+import sys, re, xml.etree.ElementTree as ET
+root = ET.parse(sys.argv[1]).getroot()
+W = H = 0
+for n in root.iter('node'):
+    m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
+    if m:
+        W = max(W, int(m.group(3))); H = max(H, int(m.group(4)))
+print('screen', W, H, 'bottom-quarter floor y =', int(H * 0.75))
+print('--- every clickable / long-clickable node in the bottom quarter ---')
+for n in root.iter('node'):
+    m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
+    if not m: continue
+    x1, y1, x2, y2 = map(int, m.groups())
+    if y1 < H * 0.75: continue
+    clk = n.get('clickable') == 'true' or n.get('long-clickable') == 'true'
+    if not clk and not (n.get('text') or '').strip(): continue
+    print('clickable=%s long=%s class=%s text=%r desc=%r bounds=[%d,%d][%d,%d]' % (
+        n.get('clickable'), n.get('long-clickable'), n.get('class'), (n.get('text') or '').strip(),
+        (n.get('content-desc') or '').strip(), x1, y1, x2, y2))
+PYHIT
   # 113 — trains: the tab, the tile, then the button that produces the board.
   navtab transit || { log "audit1: تاب مواصلات مش اتفتح"; return 1; }
   expect_title "transit tab" 'مواصلات|القطارات|Transit' || return 1
