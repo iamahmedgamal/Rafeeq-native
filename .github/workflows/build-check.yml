@@ -162,21 +162,20 @@ jobs:
           print("play build free of the install path:", not bundle_has)
           sys.exit(0 if not bundle_has else 1)
           PY
-          echo "--- website apk, which must carry the self-update permission ---" | tee -a aab-proof.txt
-          site=$(ls app/build/outputs/apk/website/debug/*.apk | head -1)
-          python3 - "$site" <<'PY' | tee -a aab-proof.txt
-          import sys, zipfile
-          NEEDLE = b"REQUEST_INSTALL_PACKAGES"
-          with zipfile.ZipFile(sys.argv[1]) as z:
-              manifest = z.read("AndroidManifest.xml")
-              dex = [z.read(n) for n in z.namelist() if n.endswith(".dex")]
-          has = NEEDLE in manifest or any(NEEDLE in d for d in dex)
-          print("REQUEST_INSTALL_PACKAGES in website apk:", has)
-          sys.exit(0 if has else 1)
-          PY
+          echo "--- website build, which must keep the self-update permission ---" | tee -a aab-proof.txt
+          # The website APK's manifest is binary XML, where a plain ASCII search can miss (the string pool may be
+          # UTF-16), so the permission is read from the merged manifest Gradle writes as text - the same file the
+          # packager feeds into the APK.
+          site_manifest=$(ls app/build/intermediates/merged_manifests/websiteDebug/*/AndroidManifest.xml 2>/dev/null | head -1)
+          [ -n "$site_manifest" ] || site_manifest=$(find app/build/intermediates -path '*websiteDebug*' -name AndroidManifest.xml | head -1)
+          echo "merged manifest: $site_manifest" | tee -a aab-proof.txt
+          grep -c "REQUEST_INSTALL_PACKAGES" "$site_manifest" | tee -a aab-proof.txt
+          grep -q "REQUEST_INSTALL_PACKAGES" "$site_manifest"
 
       - name: upload the Play bundle and its proof
-        if: inputs.bundle
+        # always(): a failed verdict must not cost us the artefact - the first proof run failed on its own check and
+        # took the bundle with it, so the build had to be repeated just to get the file.
+        if: always() && inputs.bundle
         uses: actions/upload-artifact@v4
         with:
           name: play-aab-and-proof
