@@ -348,10 +348,14 @@ private fun UnifiedTransportBanner(onClick: () -> Unit) {
  * monorail keeps the tram front with its pantograph, for the same reason.
  */
 private fun transitSectionIcon(key: String): Int? = when (key) {
-    "metro" -> R.drawable.ic_transport_metro
-    "trains" -> R.drawable.ic_transport_train
-    "intercity" -> R.drawable.rf_transport_bus
-    "buses" -> R.drawable.ic_transport_bus
+    // One family, one weight (main, 23 Dec, from Ahmed's video: the eight tiles read as «ديفولت» because four of
+    // them were solid `ic_transport_*` glyphs beside four thin `rf_transport_*` ones at strokeWidth 1.8). All eight
+    // are the line family now. There are seven transport line icons for eight sections, so two pairs repeat - and
+    // they repeat across rows (metro/monorail, trains/lrt), never side by side.
+    "metro" -> R.drawable.rf_transport_tram_front
+    "trains" -> R.drawable.rf_transport_train
+    "intercity" -> R.drawable.rf_transport_bus_front
+    "buses" -> R.drawable.rf_transport_bus
     "stands" -> R.drawable.rf_transport_map_pin
     "brt" -> R.drawable.rf_transport_route
     "lrt" -> R.drawable.rf_transport_train

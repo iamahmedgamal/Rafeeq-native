@@ -495,10 +495,11 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
                     // Never show an email on the card: accounts whose
                     // username is their email rendered «@ahmed@…» clipped
                     // (video 2026-12-14). The name above is enough.
-                    // Points bidi-isolated with ltr() so the number/word
-                    // order cannot flip inside the Arabic meta line.
+                    // Points are NOT wrapped in ltr() any more (main, 23 Dec, from Ahmed's video): forcing an LTR
+                    // run over «{n} نقطة» put the number on the left and the word on the right, so the line read
+                    // «نقطة 0». Left alone, the Arabic paragraph direction puts the number first, «0 نقطة».
                     if (p.s("authorUsername").isNotEmpty() && "@" !in p.s("authorUsername")) Text("@${p.s("authorUsername")}", fontSize = RafeeqType.caption, color = pal.mutedText, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
-                    if (!official) { RankInsignia(tier.id, 18.dp); Text(CommunityChrome.tr(tier.label) + " · " + ltr(CommunityChrome.tr("{n} نقطة", mapOf("n" to CommunityProfile.formatPoints(p["authorPoints"] ?: 0.0)))), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.brand, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis) }
+                    if (!official) { RankInsignia(tier.id, 18.dp); Text(CommunityChrome.tr(tier.label) + " · " + CommunityChrome.tr("{n} نقطة", mapOf("n" to CommunityProfile.formatPoints(p["authorPoints"] ?: 0.0))), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.brand, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis) }
                 }
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     p["createdAtMs"]?.let { Text(communityRelTime(Js.number(it), now), fontSize = RafeeqType.caption, color = pal.mutedText, maxLines = 1, softWrap = false) }
@@ -539,12 +540,12 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
         // toggle label — no second «التعليقات» word beside it — and spacing
         // is tight, so likes/comments/save/report share one line. Still a
         // FlowRow so at large font scales actions wrap instead of squeezing
-        // each label into vertical letters, and counts are bidi-isolated
-        // with ltr() so number/word order cannot flip.
+        // each label into vertical letters. The counts are not bidi-isolated: an LTR run over «{n} إعجاب» read as
+        // «إعجاب 0», and the Arabic paragraph direction already orders a leading number correctly.
         FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
             val likedByMe = p["likedByMe"] == true || (myUid != null && myUid in CommunityDoc.stringList(p["likedBy"]))
-            Text(ltr(CommunityChrome.tr("{n} إعجاب", mapOf("n" to p.n("likesCount").toInt()))) + if (likedByMe) " ✓" else "", Modifier.heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onToggleLike).padding(horizontal = 8.dp).wrapContentHeight(Alignment.CenterVertically), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = if (likedByMe) pal.brand else pal.mutedText, maxLines = 1, softWrap = false)
-            Text(if (expanded) CommunityChrome.tr("إخفاء التعليقات") else ltr(CommunityChrome.tr("{n} تعليق", mapOf("n" to p.n("commentsCount").toInt()))), Modifier.heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onToggleComments).padding(horizontal = 8.dp).wrapContentHeight(Alignment.CenterVertically), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = pal.brand, maxLines = 1, softWrap = false)
+            Text(CommunityChrome.tr("{n} إعجاب", mapOf("n" to p.n("likesCount").toInt())) + if (likedByMe) " ✓" else "", Modifier.heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onToggleLike).padding(horizontal = 8.dp).wrapContentHeight(Alignment.CenterVertically), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = if (likedByMe) pal.brand else pal.mutedText, maxLines = 1, softWrap = false)
+            Text(if (expanded) CommunityChrome.tr("إخفاء التعليقات") else CommunityChrome.tr("{n} تعليق", mapOf("n" to p.n("commentsCount").toInt())), Modifier.heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onToggleComments).padding(horizontal = 8.dp).wrapContentHeight(Alignment.CenterVertically), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = pal.brand, maxLines = 1, softWrap = false)
             Text(CommunityChrome.tr(if (bookmarked) "محفوظة" else "احفظ"), Modifier.heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onToggleBookmark).padding(horizontal = 8.dp).wrapContentHeight(Alignment.CenterVertically), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = if (bookmarked) pal.brand else pal.mutedText, maxLines = 1, softWrap = false)
             if (canEdit) Text(CommunityChrome.tr("تعديل"), Modifier.heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onStartEdit).padding(horizontal = 8.dp).wrapContentHeight(Alignment.CenterVertically), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = pal.brand, maxLines = 1, softWrap = false)
             if (canDelete) Text(CommunityChrome.tr("حذف"), Modifier.heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onDeletePost).padding(horizontal = 8.dp).wrapContentHeight(Alignment.CenterVertically), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = pal.failure, maxLines = 1, softWrap = false)
