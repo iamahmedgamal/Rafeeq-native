@@ -149,6 +149,7 @@ object WorshipChrome {
         "غدًا بداية الأيام البيض (13 هجرياً)" to "Tomorrow the White Days begin (13 AH)",
         "ذكّر نفسك بصيام 13 و14 و15 من الشهر الهجري." to "Remind yourself to fast the 13th, 14th and 15th of the Hijri month.",
         "صيام الاثنين" to "Monday fast",
+        "صيام اليوم" to "Fasting today",
         "صيام الخميس" to "Thursday fast",
         "تُعرض الأعمال يومي الاثنين والخميس." to "Deeds are presented on Mondays and Thursdays.",
         "صيام غدًا الاثنين" to "Fasting tomorrow, Monday",

@@ -72,7 +72,7 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
         val egyptTomorrow = eg.rafeeq.app.worship.HijriEgypt.dayFor(cairoDate.plusDays(1).toString())
         val resolvedHijri = if (egyptToday?.resolved == true) egyptToday.key() else hijri
         val resolvedTomorrow = if (egyptTomorrow?.resolved == true) egyptTomorrow.key() else tomorrowHijri
-        val reminder = eg.rafeeq.app.worship.WorshipHelpers.getFastingReminder(
+        val reminder = eg.rafeeq.app.worship.WorshipHelpers.fastingForDay(
             resolvedHijri, now, eg.rafeeq.app.worship.PrayerCalendar.EGYPT,
             unresolved = egyptToday?.resolved != true,
             afterMaghrib = afterMaghrib,

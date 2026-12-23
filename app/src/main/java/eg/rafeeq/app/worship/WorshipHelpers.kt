@@ -39,8 +39,14 @@ object WorshipHelpers {
     data class FastingReminder(val kind: String, val title: String, val detail: String)
 
     /**
+     * The MESSAGE path: what the app says the night before a fast, never on the day itself.
+     *
+     * A Monday or a Thursday gets nothing here (web parity, `src/utils/worshipHelpers.js` after Muse's 19 Dec
+     * decision): one fast must not produce three of them in the same evening, so the eve notice, the day's home
+     * line and the notification never name the same fast twice. The day itself is [fastingForDay]'s job.
+     *
      * [afterMaghrib]: today's fast has ended at sunset, so a reminder naming
-     * today's fast («صيام الخميس» on Thursday evening) must not show. Eve
+     * today's fast must not show. Eve
      * reminders for tomorrow («صيام غدًا الاثنين/الخميس», white-days eve) stay, and
      * a white day rolls to tomorrow's Hijri day number, which is what the
      * Hijri date already reads after Maghrib. Callers that cannot know the
@@ -77,13 +83,33 @@ object WorshipHelpers {
             }
         }
         if (hDay == 12) return FastingReminder("white", WorshipChrome.tr("غدًا بداية الأيام البيض (13 هجرياً)"), WorshipChrome.tr("ذكّر نفسك بصيام 13 و14 و15 من الشهر الهجري."))
-        if ((wd == 1 || wd == 4) && !afterMaghrib) {
-            return FastingReminder("sunnah", if (wd == 1) WorshipChrome.tr("صيام الاثنين") else WorshipChrome.tr("صيام الخميس"), WorshipChrome.tr("تُعرض الأعمال يومي الاثنين والخميس."))
-        }
         if (wd == 0 || wd == 3) {
             return FastingReminder("sunnah", if (wd == 0) WorshipChrome.tr("غدًا الاثنين") else WorshipChrome.tr("غدًا الخميس"), WorshipChrome.tr("سُنة مستحبة — انوِ الصيام قبل الفجر."))
         }
         return null
+    }
+
+    /**
+     * The CARD path: what the screen says about the day the person is living.
+     *
+     * The mirror of the web's `fastingForDay`: a dated fast or an eve notice wins as-is; then an unsettled day
+     * and an Eid day say nothing; then a Monday or a Thursday is named as today's fast, because a person opening
+     * the app on that morning should not have to remember last night's notice.
+     */
+    fun fastingForDay(hijriDateStr: String = "", now: Instant, zone: ZoneId? = null, unresolved: Boolean = false, afterMaghrib: Boolean = false): FastingReminder? {
+        getFastingReminder(hijriDateStr, now, zone, unresolved, afterMaghrib)?.let { return it }
+        if (unresolved) return null
+        val parts = hijriDateStr.split("-").map { it.toIntOrNull() ?: 0 }
+        val hDay = parts.getOrElse(0) { 0 }
+        val hMonth = parts.getOrElse(1) { 0 }
+        if ((hMonth == 12 && hDay in 10..13) || (hMonth == 10 && hDay in 1..2)) return null
+        val wd = if (zone != null) {
+            LocalDate.parse(PrayerCalendar.localDateKey(now, zone)).dayOfWeek.value % 7
+        } else {
+            ZonedDateTime.ofInstant(now, ZoneId.systemDefault()).dayOfWeek.value % 7
+        }
+        if (wd != 1 && wd != 4) return null
+        return FastingReminder("sunnah", WorshipChrome.tr("صيام اليوم"), WorshipChrome.tr("سُنة مستحبة — انوِ الصيام قبل الفجر."))
     }
 
     data class NextPrayer(val key: String, val label: String, val time: String, val minsLeft: Int)

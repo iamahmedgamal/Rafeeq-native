@@ -101,10 +101,11 @@ class HomeTimeTest {
             eg.rafeeq.app.worship.WorshipHelpers.getFastingReminder(
                 hijri, at(day, hour), cairo, afterMaghrib = afterMaghrib,
             )?.title
-        // Today's sunnah fast: named before Maghrib, gone after it.
-        assertEquals("صيام الخميس", reminder("01-06-1448", "2026-12-17", 16, false))
+        // The day itself says nothing on the message path (web parity): a Monday or a Thursday fast is named by
+        // the eve notice the night before and by the card on the day, never a third time here.
+        assertNull(reminder("01-06-1448", "2026-12-17", 16, false))
         assertNull(reminder("01-06-1448", "2026-12-17", 19, true))
-        assertEquals("صيام الاثنين", reminder("01-06-1448", "2026-12-14", 16, false))
+        assertNull(reminder("01-06-1448", "2026-12-14", 16, false))
         assertNull(reminder("01-06-1448", "2026-12-14", 19, true))
         // Tomorrow's fast is still named on its eve, before and after Maghrib.
         // Muse's eve copy (19 Dec): the title is «غدًا الخميس» / «غدًا الاثنين»; the fast is named in the
@@ -123,8 +124,17 @@ class HomeTimeTest {
         assertTrue(reminder("13-06-1448", "2026-12-17", 19, true)!!.contains("14"))
         assertNull(reminder("15-06-1448", "2026-12-17", 19, true))
         assertTrue(reminder("12-06-1448", "2026-12-17", 19, true)!!.contains("13"))
-        // A caller that cannot know Maghrib keeps the old all-day behaviour.
-        assertEquals("صيام الخميس",
-            eg.rafeeq.app.worship.WorshipHelpers.getFastingReminder("01-06-1448", at("2026-12-17", 19), cairo)?.title)
+        // The card answers the morning question, and it is the only place that names today's sunnah fast.
+        fun card(hijri: String, day: String, hour: Int) =
+            eg.rafeeq.app.worship.WorshipHelpers.fastingForDay(hijri, at(day, hour), cairo)?.title
+        assertEquals("صيام اليوم", card("01-06-1448", "2026-12-17", 9))
+        assertEquals("صيام اليوم", card("01-06-1448", "2026-12-14", 9))
+        assertNull(card("01-06-1448", "2026-12-15", 9))
+        // A dated fast stays the card's answer, and an eve notice wins over the day line.
+        assertEquals("صيام يوم عرفة", card("09-12-1448", "2026-12-17", 9))
+        assertEquals("غدًا الاثنين", card("01-06-1448", "2026-12-13", 19))
+        // An unsettled day and an Eid day carry no fast suggestion, whatever the weekday.
+        assertNull(eg.rafeeq.app.worship.WorshipHelpers.fastingForDay("01-06-1448", at("2026-12-14", 9), cairo, unresolved = true))
+        assertNull(card("01-10-1448", "2026-12-14", 9))
     }
 }

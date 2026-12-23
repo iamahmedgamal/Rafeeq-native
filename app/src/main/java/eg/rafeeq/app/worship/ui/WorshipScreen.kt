@@ -722,7 +722,7 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
         ?.let { !now.isBefore(it) }
         ?: (nextPrayer?.key == "Isha" ||
             (nextPrayer?.key == "Fajr" && nextPrayer.dateKey != state.todayKey))
-    val fasting = WorshipHelpers.getFastingReminder(
+    val fasting = WorshipHelpers.fastingForDay(
         if (egyptDay?.resolved == true) egyptDay.key() else snapshot?.hijri ?: "",
         now, PrayerCalendar.EGYPT, unresolved = egyptDay?.resolved != true,
         afterMaghrib = afterMaghrib,
