@@ -2039,6 +2039,7 @@ object TransitServicesChrome {
         "أسماء الخدمات والمكاتب والتصنيفات — المصدر بالعربية" to "Service names, offices and categories — Arabic source",
         "اسم الخدمة وبيانات التقديم — المصدر بالعربية" to "Service name and how to apply — Arabic source",
         "تفاصيل الحالة — المصدر بالعربية" to "Case details — Arabic source",
+        "دي بيانات {date}، وبيانات النهاردة لسه موصلتش" to "This is {date}'s data; today's has not arrived yet",
     )
 
     /** Arabic source in, display text out: English only when the chosen language is English. */
