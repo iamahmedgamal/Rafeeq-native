@@ -42,6 +42,7 @@ import androidx.compose.ui.Modifier
 import androidx.annotation.DrawableRes
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -184,7 +185,11 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
                             indication = LocalIndication.current,
                             role = Role.Tab,
                         ) { onSelect(t.id) }
-                        .semantics(mergeDescendants = true) { this.selected = active }
+                        .semantics(mergeDescendants = true) {
+                            this.selected = active
+                            // The full name, always, whatever the label draws (muse, 22 Dec: the cap is visual only).
+                            contentDescription = t.label
+                        }
                         .background(fill, RoundedCornerShape(RafeeqRadius.control)),
                         horizontalAlignment = Alignment.CenterHorizontally) {
                         Spacer(Modifier.height(4.dp))
@@ -228,6 +233,9 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
                         // size the person chose and no automatic shrink or wrap. Below 1.3x the full forms stay and
                         // the measuring path below keeps them on one line where it can.
                         val shortLabel = fontScale >= 1.3f && t.short.isNotEmpty()
+                        // TalkBack always hears the full name (muse, 22 Dec): the cap is visual only, so the short
+                        // form never reaches a screen reader. The semantics sit on the tab's own node, above the
+                        // visual text, so the announcement is the label the rest of the app uses.
                         val labelText = if (shortLabel) t.short else t.label
                         val labelWeight = if (active) FontWeight.Bold else FontWeight.Medium
                         BoxWithConstraints(Modifier.fillMaxWidth().wrapContentHeight(unbounded = true), contentAlignment = Alignment.Center) {

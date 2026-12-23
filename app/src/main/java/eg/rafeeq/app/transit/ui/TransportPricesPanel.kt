@@ -34,6 +34,7 @@ import eg.rafeeq.app.transit.RoutePrice
 import eg.rafeeq.app.transit.TransportPriceStore
 import eg.rafeeq.app.transit.TransportPriceSource
 import eg.rafeeq.app.transit.TransportPrices
+import eg.rafeeq.app.transit.cairoToday
 import eg.rafeeq.app.ui.kit.ErrorStateCompact
 import eg.rafeeq.app.ui.kit.LoadingState
 import eg.rafeeq.app.ui.kit.RfCard
@@ -207,6 +208,19 @@ fun TransportPricesView(
             return@Column
         }
         val shownDay = dates.travelDate
+        // A past day says it is a past day (main, 22 Dec, wording by muse): the stored scalar used to hide this by
+        // calling yesterday "today" until the 02:30 read landed. The date is the one actually on screen, and a person
+        // in a hurry reading the numbers is told, in a line, that today's data has not arrived - not left to infer it
+        // from a date they did not read.
+        val cairoToday = index.cairoToday()
+        if (shownDay.isNotEmpty() && shownDay < cairoToday) {
+            Muted(
+                TransitServicesChrome.tr(
+                    "دي بيانات {date}، وبيانات النهاردة لسه موصلتش",
+                    mapOf("date" to DateFormat.dmy(shownDay)),
+                )
+            )
+        }
         if (mode == "bus" && index.busDayRunning(shownDay)) {
             Muted(TransitServicesChrome.tr("رحلات النهاردة اللي قامت خلاص مش معروضة للبيع، فالأرقام بتقل مع ساعات اليوم."))
         }

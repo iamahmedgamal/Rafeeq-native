@@ -215,6 +215,10 @@ object TransportPrices {
     } ?: emptyList()
 
     /** The snapshot index, or null when the asset is not the shape this panel reads. */
+    /** Cairo today as the panels compare against, honouring a test's stated day. */
+    fun Index.cairoToday(): String = todayOverride
+        ?: java.time.LocalDate.now(java.time.ZoneId.of("Africa/Cairo")).toString()
+
     /**
      * The day a screen opens on, derived from the sets themselves at read time (main, 22 Dec, matching the web's
      * d80e8c05): today when the sets carry it, else the nearest COMPLETE day after it, else the last complete day,
