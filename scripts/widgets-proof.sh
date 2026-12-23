@@ -349,6 +349,26 @@ deep1_phase() {
   clear_overlays || true
 }
 
+# svcpage (main, 23 Dec): صفحة خدمة على الهيد الحالي — بند ٣ (مفيش جملة تدقيق) وبند ٤ (زرار التذكير
+# بتاريخه) محتاجين لقطة، و«قائمة الأوراق» بقت جوّه صفحة الخدمة بعد بنية الكيانات. الفلو ده بيدخل من
+# كارت الكيان ← أول إجراء ← صفحة الخدمة، وبياخد اللقطتين + أرقام الشجرة.
+svcpage_phase() {
+  set_lang light ar
+  restart_home; sleep 5
+  navtab paper || hard_fail svcpage "تاب ورقك مش اتفتح"
+  sleep 3; clear_overlays || true; sleep 2
+  tapscroll "مخالفات المرور" >/dev/null 2>&1 || tapfirst 'مخالفات المرور' 300 >/dev/null 2>&1 || true
+  sleep 4; clear_overlays || true
+  raw_shot 105-entity-page-ar
+  dump
+  { echo "--- صفحة الكيان ---"; grep -o 'text="[^"]*"[^>]*bounds="[^"]*"' /tmp/ui.xml | tail -20; } > "$OUT/105-entity-page.txt" 2>&1 || true
+  tapfirst 'استعلام|سداد|تجديد|إصدار|بدل' 200 >/dev/null 2>&1 || true
+  sleep 4; clear_overlays || true
+  raw_shot 106-service-page-ar
+  dump
+  { echo "--- صفحة الخدمة ---"; grep -o 'text="[^"]*"[^>]*bounds="[^"]*"' /tmp/ui.xml | tail -24; } > "$OUT/106-service-page.txt" 2>&1 || true
+}
+
 case "${PHASE:-all}" in
   all|"") PHASE_LIST="" ;;
   *) PHASE_LIST="scripts/expected-${PHASE}.txt" ;;
@@ -3686,6 +3706,7 @@ case "${PHASE:-all}" in
   tabbar) tabbar_phase ;;
   bottom1) bottom_phase ;;
   deep1) deep1_phase ;;
+  svcpage) svcpage_phase ;;
   v475) v475_phase ;;
   picker) picker_phase ;;
   acct) acct_phase ;;

@@ -250,6 +250,7 @@ jobs:
             seat3) LIST=scripts/expected-seat3.txt ;;
             bottom1) LIST=scripts/expected-bottom1.txt ;;
             deep1) LIST=scripts/expected-deep1.txt ;;
+            svcpage) LIST=scripts/expected-svcpage.txt ;;
             srcsheet) LIST=scripts/expected-srcsheet.txt ;;
             pstates) LIST=scripts/expected-pstates.txt ;;
             pstates2) LIST=scripts/expected-pstates2.txt ;;
