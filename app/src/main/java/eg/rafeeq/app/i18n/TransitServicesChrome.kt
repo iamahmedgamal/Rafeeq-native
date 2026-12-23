@@ -837,6 +837,15 @@ object TransitServicesChrome {
         "حاسبة تكلفة التذاكر" to "Ticket cost calculator",
         "حاسبة تكلفة التذاكر ({from} ← {to})" to "Ticket cost calculator ({from} → {to})",
         "حاسبة رحلات قطار العاصمة (LRT) والمونوريل" to "Capital Train (LRT) and monorail trip calculator",
+        // The services screens (main, 23 Dec): the conditions section and the paper detail card. These were drawn
+        // without dictionary entries, so an English user read Arabic on the service page.
+        "شروط لازم تعرفها" to "Conditions you should know",
+        "تفاصيل الورقة" to "Paper details",
+        "إيه هي" to "What it is",
+        "بتتجاب منين" to "Where to get it",
+        "بتتقدم إزاي" to "How to submit it",
+        "رسومها" to "Its fee",
+        "بتنطبق إمتى" to "When it applies",
         "حاسبة رحلات قطار العاصمة والمونوريل" to "Capital Train and monorail trip calculator",
         "حاسبة مسار وتذكرة الأتوبيس الترددي" to "BRT route and ticket calculator",
         "حاسبة مسار وتذكرة الأتوبيس الترددي (BRT)" to "BRT route and ticket calculator",

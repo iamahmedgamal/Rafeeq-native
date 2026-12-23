@@ -123,7 +123,7 @@ fun PaperGuideScreen(service: GovernmentService, caseId: String?, index: Int, ca
         if (own != null && listOf(own.what, own.from, own.how, own.fee).any { !it.isNullOrBlank() }) {
             RfCard {
                 SectionTitle(TransitServicesChrome.tr("تفاصيل الورقة"))
-                val line: (String, String?) -> Unit = { label, value ->
+                val line: @Composable (String, String?) -> Unit = { label, value ->
                     if (!value.isNullOrBlank()) {
                         Text(
                             label + ": " + value,
