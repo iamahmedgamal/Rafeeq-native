@@ -4427,6 +4427,46 @@ PYASK
   log "tabbar_phase: done"
 }
 
+# mushafpress (main, 23 Dec): the two states of the ayah long press, which Ahmed found dead on build 479.
+#   (a) no ayahinfo coordinate DB on the device: the press must SAY so and start the one-time fetch, not sit silent.
+#   (b) DB present: the press must open the selection actions row (استمع من هنا · تفسير · مشاركة · نسخ).
+# Airplane mode gives (a) honestly - the reader fetches the DB on open, so with network it always lands in (b).
+mushafpress_phase() {
+  set_lang light ar
+  adb shell svc wifi disable >/dev/null 2>&1; adb shell svc data disable >/dev/null 2>&1
+  sleep 2
+  restart_home; sleep 5; clear_overlays || true
+  enter_mushaf || log "mushafpress: القارئ مش اتفتح (بدون شبكة)"
+  sleep 4
+  # A long press is a swipe that does not move: same point, 900ms.
+  adb shell input swipe 585 1250 585 1250 900 >/dev/null 2>&1
+  sleep 1
+  raw_shot "170-mushaf-longpress-nodb"
+  dump; cp /tmp/ui.xml "$OUT/170-mushaf-longpress-nodb.xml" 2>/dev/null || true
+  log "mushafpress: (أ) بدون قاعدة الآيات — الصورة والـXML محفوظين"
+  # Back online: the fetch the press started (or the next open) can land.
+  adb shell svc wifi enable >/dev/null 2>&1; adb shell svc data enable >/dev/null 2>&1
+  sleep 3
+  restart_home; sleep 4; clear_overlays || true
+  enter_mushaf || log "mushafpress: القارئ مش اتفتح (مع الشبكة)"
+  sleep 8
+  adb shell input swipe 585 1250 585 1250 900 >/dev/null 2>&1
+  sleep 3
+  dump
+  if grep -q 'استمع من هنا' /tmp/ui.xml 2>/dev/null; then
+    LAST_EXPECT_OK=1
+  else
+    LAST_EXPECT_OK=0
+  fi
+  a1_shot "171-mushaf-longpress-menu"
+  cp /tmp/ui.xml "$OUT/171-mushaf-longpress-menu.xml" 2>/dev/null || true
+  tap "استمع من هنا" >/dev/null 2>&1 || log "mushafpress: استمع من هنا مش اتلقى"
+  sleep 6
+  raw_shot "172-mushaf-listen-from-here"
+  dump; cp /tmp/ui.xml "$OUT/172-mushaf-listen-from-here.xml" 2>/dev/null || true
+  log "mushafpress: done"
+}
+
 case "${PHASE:-all}" in
   day) day_phase ;;
   tabbar) tabbar_phase ;;
@@ -4445,6 +4485,7 @@ case "${PHASE:-all}" in
   home48) home48_phase ;;
   p1fix) p1fix_phase ;;
   reach48) reach48_phase ;;
+  mushafpress) mushafpress_phase ;;
   v475) v475_phase ;;
   picker) picker_phase ;;
   acct) acct_phase ;;
