@@ -23,24 +23,24 @@ import java.io.File
 class FabBandReservationTest {
 
     /**
-     * The band is the pill's own footprint: its 48dp touch target plus the 24dp gap it keeps above the bar.
+     * The band follows the pill (muse, 23 Dec, with numbers): 44dp circle + 12dp margin + 8dp gap = 64dp while the
+     * pill is on screen, and 24dp of breathing room once scrolling has hidden it - the pill hides as you scroll
+     * down, so a permanent 72dp was a strip of nothing under the content.
      *
-     * It used to be 72 + 48 - 58 = 62, the pill's offset above a FIXED tab-bar height. That constant is a fallback
-     * now - the real bar is measured from the composed one, and at a 1.3x font scale it is about 62dp - so the old
-     * formula reserved 10dp more than the pill covers and left that as a strip under the content (main's
-     * reviewer, 22 Dec). The band must not read TAB_BAR_HEIGHT_DP at all, which is what the second assertion
-     * pins: the number stays 72 whatever that fallback becomes.
+     * The old pin was the single 72 (48 touch target + 24 gap), which held the pill's footprint even when the pill
+     * was not there.
      */
-    @Test fun bandIsThePillHeightAboveTheBar() {
-        assertEquals(72f, EdgeClearance.FAB_BAND_DP, 0f)
-        assertEquals(
-            EdgeClearance.FAB_TOUCH_DP + EdgeClearance.FAB_GAP_DP,
-            EdgeClearance.FAB_BAND_DP,
-            0f,
-        )
-        // 62 was 72 + 48 - 58: the pill's offset above a FIXED bar height. Those constants are gone (the offset
-        // and the function that read it were dead in the app), so the old number is pinned as a number.
-        assertNotEquals(62f, EdgeClearance.FAB_BAND_DP)
+    @Test fun theBandFollowsThePill() {
+        assertEquals(64f, EdgeClearance.FAB_BAND_PILL_DP, 0f)
+        assertEquals(24f, EdgeClearance.FAB_BAND_NO_PILL_DP, 0f)
+        assertEquals(64f, EdgeClearance.fabBandFor(pillVisible = true), 0f)
+        assertEquals(24f, EdgeClearance.fabBandFor(pillVisible = false), 0f)
+        // 44 + 12 + 8, spelled out so a changed circle or margin moves this number too.
+        assertEquals(64f, EdgeClearance.FAB_SIZE_DP + 12f + 8f, 0f)
+        // 62 was 72 + 48 - 58: the pill's offset above a FIXED bar height, and 72 is the pair that ignored the
+        // hidden state. Neither may come back.
+        assertNotEquals(62f, EdgeClearance.FAB_BAND_PILL_DP)
+        assertNotEquals(72f, EdgeClearance.FAB_BAND_PILL_DP)
     }
 
     @Test fun aPlainTabWithThePillReservesTheBand() {

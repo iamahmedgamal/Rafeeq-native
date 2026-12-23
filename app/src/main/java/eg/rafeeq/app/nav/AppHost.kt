@@ -187,7 +187,9 @@ fun AppHost(
             // no scroller can carry a row under the button. Per-screen reserves stay as they are; this is the
             // guarantee that holds even on a screen nobody remembered to pad — and it is a guarantee about the
             // pill, so a screen without the pill does not pay for it.
-            val fabBandDp = eg.rafeeq.app.ui.EdgeClearance.FAB_BAND_DP.dp
+            // The band follows the pill: 64dp while it is on screen, 24dp once scrolling has hidden it (muse, 23 Dec).
+            val pillOnScreen = if (cur.tab == "home") eg.rafeeq.app.ui.home.AskPill.shown else askScrollVisible
+            val fabBandDp = eg.rafeeq.app.ui.EdgeClearance.fabBandFor(pillOnScreen).dp
             // The band is reserved exactly where the pill is composed below, read from one place, so a screen
             // without the pill keeps the whole viewport: home draws its own pill inside its own scroll, the
             // permissions intro has none, the Mushaf reader is a full-screen page the pill must not shrink, a
