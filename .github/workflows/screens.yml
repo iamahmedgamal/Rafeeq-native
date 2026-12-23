@@ -283,6 +283,7 @@ jobs:
             p1fix) LIST=scripts/expected-p1fix.txt ;;
             reach48) LIST=scripts/expected-reach48.txt ;;
             mushafpress) LIST=scripts/expected-mushafpress.txt ;;
+            adhkar1) LIST=scripts/expected-adhkar1.txt ;;
             v478) LIST=scripts/expected-v478.txt ;;
           esac
           # The have filter belongs here, after the phase list is picked: it used to sit above the case, so a

@@ -4480,6 +4480,31 @@ mushafpress_phase() {
   log "mushafpress: done"
 }
 
+# adhkar1 (main, 23 Dec): the two screens the sweep never reached and that need no account.
+#   الأذكار is section 3 of the worship screen (WorshipScreen.kt:81 «adhkar»), not a screen of its own, so the phase
+#   opens the worship tab and taps the section by its name.
+#   «الدعم» is not a screen: HomeRoute.kt:288 wires onSupport to onOpen("community"), so the support entry lands on the
+#   community, and the message surface is the inbox behind the app-bar bell. The phase captures both, and the log says
+#   which name went where, so nobody later mistakes the community for a support page that does not exist.
+adhkar1_phase() {
+  set_lang light ar
+  restart_home; sleep 5; clear_overlays || true
+  expect_title "home" 'الرئيسية|اسأل رفيق|فاضل'
+  navtab worship || log "adhkar1: تاب صلاتك مش اتفتح"
+  sleep 4; clear_overlays || true
+  tapscroll "الأذكار" >/dev/null 2>&1 || log "adhkar1: قسم الأذكار مش اتلقى"
+  sleep 4; clear_overlays || true
+  expect_title "adhkar" 'الأذكار|ابحث في الأذكار|ذكر'
+  a1_shot "180-adhkar-section"
+  dump; cp /tmp/ui.xml "$OUT/180-adhkar-section.xml" 2>/dev/null || true
+  restart_home; sleep 4; clear_overlays || true
+  tap "الإشعارات" >/dev/null 2>&1 || tapx "الإشعارات" >/dev/null 2>&1 || log "adhkar1: زرار الإشعارات مش اتلقى"
+  sleep 5; clear_overlays || true
+  a1_shot "181-inbox"
+  dump; cp /tmp/ui.xml "$OUT/181-inbox.xml" 2>/dev/null || true
+  log "adhkar1: done (الدعم بيودّي على المجتمع — HomeRoute.kt:288، مفيش شاشة دعم منفصلة)"
+}
+
 case "${PHASE:-all}" in
   day) day_phase ;;
   tabbar) tabbar_phase ;;
@@ -4499,6 +4524,7 @@ case "${PHASE:-all}" in
   p1fix) p1fix_phase ;;
   reach48) reach48_phase ;;
   mushafpress) mushafpress_phase ;;
+  adhkar1) adhkar1_phase ;;
   v475) v475_phase ;;
   picker) picker_phase ;;
   acct) acct_phase ;;
