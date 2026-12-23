@@ -737,6 +737,37 @@ PYHIT
   log "audit1: done"
 }
 
+# v478 (main, 23 Dec): the screens build 478 actually changed, photographed on the hash that was delivered.
+# Light, Arabic, one frame each, and the phase never stops on a failed check - a wrong screen is marked.
+v478_phase() {
+  set_lang light ar
+  restart_home; sleep 5; clear_overlays || true
+  expect_title "home" 'الرئيسية|اسأل رفيق|فاضل'
+  a1_shot "120-home-prayer-band"
+  navtab transit || log "v478: تاب مواصلات مش اتفتح"
+  sleep 3; clear_overlays || true
+  expect_title "transit grid" 'مواصلات|القطارات|BRT'
+  a1_shot "121-transit-icons"
+  navtab home || log "v478: تاب الرئيسية مش اتفتح"
+  sleep 2; clear_overlays || true
+  tap "اسأل مجرب" || log "v478: اسأل مجرب مش اتلاقى"
+  sleep 5; clear_overlays || true
+  expect_title "community" 'اسأل مجرب|شارك تجربتك|مشاركات'
+  a1_shot "122-community-post-bar"
+  navtab paper || log "v478: تاب ورقك مش اتفتح"
+  sleep 3; clear_overlays || true
+  scroll_to_end 12
+  sleep 2; clear_overlays || true
+  a1_shot "123-services-end"
+  navtab account || log "v478: تاب حسابي مش اتفتح"
+  sleep 3; clear_overlays || true
+  tap "تعديل" || log "v478: زرار تعديل مش اتلاقى"
+  sleep 4; clear_overlays || true
+  expect_title "edit sheet" 'تعديل البروفايل|الصورة الرمزية'
+  a1_shot "124-edit-sheet"
+  log "v478: done"
+}
+
 case "${PHASE:-all}" in
   all|"") PHASE_LIST="" ;;
   *) PHASE_LIST="scripts/expected-${PHASE}.txt" ;;
@@ -4086,6 +4117,7 @@ case "${PHASE:-all}" in
   audit1) audit1_phase light "" ;;
   audit1light) audit1_phase light "L-" ;;
   audit1dark) audit1_phase dark "" ;;
+  v478) v478_phase ;;
   v475) v475_phase ;;
   picker) picker_phase ;;
   acct) acct_phase ;;
