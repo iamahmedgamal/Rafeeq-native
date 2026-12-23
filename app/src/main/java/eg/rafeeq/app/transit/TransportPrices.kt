@@ -400,7 +400,7 @@ object TransportPrices {
             (busesObj["total"] as? Double)?.toInt() ?: 0,
             (trainsObj["total"] as? Double)?.toInt() ?: 0,
             trainSets,
-            readFinishedAt = readFinishedAt,
+            readFinishedAtMs = readFinishedAt,
         )
     }
 
