@@ -127,8 +127,8 @@ class HomeTimeTest {
         // The card answers the morning question, and it is the only place that names today's sunnah fast.
         fun card(hijri: String, day: String, hour: Int) =
             eg.rafeeq.app.worship.WorshipHelpers.fastingForDay(hijri, at(day, hour), cairo)?.title
-        assertEquals("صيام اليوم", card("01-06-1448", "2026-12-17", 9))
-        assertEquals("صيام اليوم", card("01-06-1448", "2026-12-14", 9))
+        assertEquals("صيام الخميس", card("01-06-1448", "2026-12-17", 9))
+        assertEquals("صيام الاثنين", card("01-06-1448", "2026-12-14", 9))
         assertNull(card("01-06-1448", "2026-12-15", 9))
         // A dated fast stays the card's answer, and an eve notice wins over the day line.
         assertEquals("صيام يوم عرفة", card("09-12-1448", "2026-12-17", 9))

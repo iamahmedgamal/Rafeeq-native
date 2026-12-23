@@ -109,7 +109,9 @@ object WorshipHelpers {
             ZonedDateTime.ofInstant(now, ZoneId.systemDefault()).dayOfWeek.value % 7
         }
         if (wd != 1 && wd != 4) return null
-        return FastingReminder("sunnah", WorshipChrome.tr("صيام اليوم"), WorshipChrome.tr("سُنة مستحبة — انوِ الصيام قبل الفجر."))
+        // The card names the day (Ahmed, 14 Dec: «صيام الاثنين» is clearer to a person standing in a day he knows
+        // than «صيام اليوم»). Only the message path is web-literal; the card is the port's own wording.
+        return FastingReminder("sunnah", if (wd == 1) WorshipChrome.tr("صيام الاثنين") else WorshipChrome.tr("صيام الخميس"), WorshipChrome.tr("سُنة مستحبة — انوِ الصيام قبل الفجر."))
     }
 
     data class NextPrayer(val key: String, val label: String, val time: String, val minsLeft: Int)

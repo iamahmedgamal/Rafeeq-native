@@ -23,8 +23,6 @@ class HomePrayerTextTest {
         assertEquals("صيام غدًا الاثنين · سُنة مستحبة", HomePrayerText.fastingLine("sunnah", "غدًا الاثنين"))
         assertEquals("صيام الخميس · سُنة مستحبة", HomePrayerText.fastingLine("sunnah", "صيام الخميس"))
         assertEquals("صيام الاثنين · سُنة مستحبة", HomePrayerText.fastingLine("sunnah", "صيام الاثنين"))
-        // The card's own title for a Monday/Thursday fast (web parity, 23 Dec): the day the person is living.
-        assertEquals("صيام اليوم · سُنة مستحبة", HomePrayerText.fastingLine("sunnah", "صيام اليوم"))
         assertEquals("شهر رمضان المبارك", HomePrayerText.fastingLine("ramadan", "شهر رمضان المبارك"))
     }
     @Test fun fastingLineMatchesTheActualWeekday() {
