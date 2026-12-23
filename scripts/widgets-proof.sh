@@ -515,6 +515,48 @@ PYTHEME2
   log "small1: done"
 }
 
+# theme1 (main, 23 Dec): صف المظهر عند ٣٢٠ لوحده — السكرول بيمشي لحد ما «تلقائي» نفسها تبقى جوه الشاشة.
+theme1_phase() {
+  set_lang light ar
+  adb shell wm size 960x2400 >/dev/null 2>&1; sleep 1
+  adb shell wm density 480 >/dev/null 2>&1; sleep 1
+  adb shell settings put system font_scale 1.3 >/dev/null 2>&1; sleep 1
+  adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 2
+  adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
+  clear_overlays || true; sleep 2
+  navtab account || log "theme1: تاب حسابي مش اتفتح"
+  sleep 3; clear_overlays || true; sleep 2
+  for _i in 1 2 3 4 5 6 7 8 9 10 11 12; do
+    dump
+    python3 - /tmp/ui.xml <<'PYTH3' && break
+import sys, xml.etree.ElementTree as ET
+try: root = ET.parse(sys.argv[1]).getroot()
+except Exception: raise SystemExit(1)
+for n in root.iter('node'):
+    if (n.get('text') or '').strip() in ('تلقائي', 'فاتح'):
+        b = n.get('bounds') or ''
+        try: y1 = int(b.split('][')[0].split(',')[1])
+        except Exception: raise SystemExit(1)
+        raise SystemExit(0 if 400 <= y1 <= 1750 else 1)
+raise SystemExit(1)
+PYTH3
+    adb shell input swipe 480 1700 480 900 350 >/dev/null 2>&1 || true
+    sleep 1
+  done
+  sleep 2
+  {
+    echo "wm size: $(adb shell wm size 2>/dev/null | tr -d '\r' | tr '\n' ' ')"
+    echo "wm density: $(adb shell wm density 2>/dev/null | tr -d '\r' | tr '\n' ' ')"
+    echo "font_scale: $(adb shell settings get system font_scale 2>/dev/null | tr -d '\r')"
+  } > "$OUT/107-scale.txt" 2>&1 || true
+  raw_shot 107-theme-row-320-after
+  dump
+  { echo "--- صف المظهر ---"; grep -o 'text="[^"]*"[^>]*bounds="[^"]*"' /tmp/ui.xml | grep -E 'فاتح|غامق|أسود|تلقائي'; } > "$OUT/107-theme-row.txt" 2>&1 || true
+  adb shell wm size reset >/dev/null 2>&1; adb shell wm density reset >/dev/null 2>&1
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  log "theme1: done"
+}
+
 case "${PHASE:-all}" in
   all|"") PHASE_LIST="" ;;
   *) PHASE_LIST="scripts/expected-${PHASE}.txt" ;;
@@ -3855,6 +3897,7 @@ case "${PHASE:-all}" in
   svcpage) svcpage_phase ;;
   final1) final1_phase ;;
   small1) small1_phase ;;
+  theme1) theme1_phase ;;
   v475) v475_phase ;;
   picker) picker_phase ;;
   acct) acct_phase ;;
