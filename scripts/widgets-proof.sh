@@ -3597,7 +3597,11 @@ for _ in 1 2 3 4 5 6 7 8; do
   sleep 2
 done
 if [ -z "$opened" ]; then
-  echo "::error::idcard: the national-ID card did not open after 8 attempts — no shot written"
+  # Three runs died here without saying what was on screen, which made the next attempt a guess. The tree goes to the
+  # artifact now: every text the directory actually holds, in order.
+  dump
+  { echo "--- what the directory showed ---"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text="//;s/"$//' | grep -v '^$' | head -80; } > "$OUT/idcard-tree.txt" 2>&1 || true
+  echo "::error::idcard: the national-ID card did not open after 8 attempts — see idcard-tree.txt"
   return 0
 fi
 clear_overlays || true
