@@ -88,6 +88,10 @@ object ServiceReminders {
      * instant and keeps the id, so editing a reminder is one call and cannot leave two alarms behind.
      */
     fun arm(services: AppServices, service: GovernmentService, atMillis: Long): Boolean {
+        // Was a reminder already armed for this service? An edit reuses the id, so a rejected new time must not
+        // drop the registry entry while the old alarm is still in AlarmManager (Gemini review, 23 Dec): that
+        // left an alarm nobody could cancel.
+        val hadExisting = idOf(registry(services), service.id) in BASE until BASE + SPAN
         val id = allocate(services, service.id)
         val ok = services.notifier.scheduleOnce(
             id, atMillis,
@@ -99,8 +103,9 @@ object ServiceReminders {
         )
         val reg = registry(services)
         if (!ok) {
-            // Nothing was armed; do not leave the UI claiming it was.
-            reg.remove(service.id)
+            // Nothing new was armed. Only forget the entry when there was nothing armed before - otherwise the
+            // previous alarm is still live and removing the entry makes it impossible to cancel.
+            if (!hadExisting) reg.remove(service.id)
         } else {
             reg.put(service.id, JSONObject().put("id", id).put("at", atMillis))
         }

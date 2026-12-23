@@ -50,7 +50,8 @@ class RafeeqAdhanService : Service() {
         when (intent?.action) {
             ACTION_STOP -> finish()
             ACTION_PLAY -> startAdhan(intent)
-            else -> { /* A stray start with no action plays nothing. */ }
+            // A stray start with no action plays nothing, and must not sit running without a foreground.
+            else -> stopSelf()
         }
         return START_NOT_STICKY
     }
@@ -65,6 +66,13 @@ class RafeeqAdhanService : Service() {
         runCatching { eg.rafeeq.app.worship.ui.ListenPlayback.stopExternal() }
         releasePlayer()
         startIntent = intent
+        val title = intent.getStringExtra(EXTRA_TITLE)?.takeIf { it.isNotEmpty() } ?: WorshipChrome.tr("حان الآن موعد الصلاة")
+        val soundLabel = intent.getStringExtra(EXTRA_SOUND_LABEL)?.takeIf { it.isNotEmpty() } ?: eg.rafeeq.app.i18n.NotificationsChrome.trIn(this, "الأذان")
+        // Foreground FIRST, before any branch can leave (Gemini review, 23 Dec): the receiver starts this with
+        // startForegroundService on API 26+, and a service that finishes without calling startForeground within
+        // the window throws ForegroundServiceDidNotStartInTimeException. The two early exits below used to skip it.
+        NotifChannels.ensure(this)
+        startForeground(FGS_ID, playingNotification(title, soundLabel))
         val rawName = intent.getStringExtra(EXTRA_RAW)?.takeIf { it.isNotEmpty() }
             ?: run { postPlainAndFinish(intent); return }
         // The recording can go missing between scheduling and firing (a cleared cache, a file the build never
@@ -72,11 +80,6 @@ class RafeeqAdhanService : Service() {
         // notification now posts first, so the prayer is still announced.
         if (!AdhanAudioStore.isAvailable(this, rawName)) { postPlainAndFinish(intent); return }
         afterRawName = intent.getStringExtra(EXTRA_AFTER)?.takeIf { it.isNotEmpty() }
-        val title = intent.getStringExtra(EXTRA_TITLE)?.takeIf { it.isNotEmpty() } ?: WorshipChrome.tr("حان الآن موعد الصلاة")
-        val soundLabel = intent.getStringExtra(EXTRA_SOUND_LABEL)?.takeIf { it.isNotEmpty() } ?: eg.rafeeq.app.i18n.NotificationsChrome.trIn(this, "الأذان")
-        // Foreground first: startForegroundService gives the service only a short window to call this.
-        NotifChannels.ensure(this)
-        startForeground(FGS_ID, playingNotification(title, soundLabel))
         playNamed(rawName, onEnd = { onAdhanEnded(title) })
     }
 

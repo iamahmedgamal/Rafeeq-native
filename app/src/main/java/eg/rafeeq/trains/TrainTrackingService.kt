@@ -122,13 +122,25 @@ class TrainTrackingService : Service() {
             stopSelf()
             return START_NOT_STICKY
         }
-        val number = intent?.getStringExtra(EXTRA_TRAIN_NUMBER) ?: return START_NOT_STICKY
-        startForeground(NOTIFICATION_ID, ongoingNotification(NotificationsChrome.trIn(this, "جارٍ تتبّع القطار {number}…", mapOf("number" to number))), ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION)
+        // A restart with a null intent (the system re-delivering START_STICKY) has nothing to track: stop the
+        // service instead of leaving it running without a foreground notification (Gemini review, 23 Dec).
+        val number = intent?.getStringExtra(EXTRA_TRAIN_NUMBER) ?: run { stopSelf(); return START_NOT_STICKY }
+        val ongoing = ongoingNotification(NotificationsChrome.trIn(this, "جارٍ تتبّع القطار {number}…", mapOf("number" to number)))
+        // The three-argument startForeground arrived in API 29; minSdk is 24, so Android 7-9 would throw
+        // NoSuchMethodError here. ListenPlaybackService already guards the same call the same way.
+        if (android.os.Build.VERSION.SDK_INT >= 29) {
+            startForeground(NOTIFICATION_ID, ongoing, android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION)
+        } else {
+            startForeground(NOTIFICATION_ID, ongoing)
+        }
         scope.launch {
             // Resolve the train from the repository (today's board) — the service
             // never trusts extras beyond number + date.
             val today = java.time.LocalDate.now(CAIRO_ZONE)
-            val date = intent.getStringExtra(EXTRA_DATE)?.let(java.time.LocalDate::parse) ?: today
+            // A malformed extra must not take the app down on the main dispatcher.
+            val date = intent.getStringExtra(EXTRA_DATE)
+                ?.let { runCatching { java.time.LocalDate.parse(it) }.getOrNull() }
+                ?: today
             val board = repository.dayBoardByIds(
                 // from/to are resolved from the saved trip, not from the intent:
                 // the coordinator passes them via the repository's "followed trip" store.
