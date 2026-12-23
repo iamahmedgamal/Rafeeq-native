@@ -242,8 +242,12 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
               Column(
                   Modifier.fillMaxWidth().background(p.night).padding(horizontal = 20.dp, vertical = 10.dp),
               ) {
+                  // Two lines, not one (main, 23 Dec, from the 320 shots): the weekday + Hijri line is a whole
+                  // sentence - «الأربعاء، ١٤ رجب ١٤٤٨ · الأيام البيض» - and one line ended it in an ellipsis at
+                  // 320dp («...الأيام ا»). It takes a second line when it needs one and stays on one when it does
+                  // not, so nothing is cut and nothing moves on a wide screen.
                   Text(todayLine, fontSize = 13.sp, lineHeight = RafeeqType.lineHeight(13.sp), fontWeight = FontWeight.SemiBold,
-                      color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth())
+                      color = Color.White, minLines = 1, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth())
               }
           }
       }
