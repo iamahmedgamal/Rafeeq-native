@@ -219,17 +219,17 @@ fun PaperGuideScreen(service: GovernmentService, caseId: String?, index: Int, ca
             record != null -> RfButton(
                 TransitServicesChrome.tr("افتح خدمة {name} كاملة", mapOf("name" to record.name)),
                 onClick = { nav.push("service:${record.id}") },
-                modifier = Modifier.fillMaxWidth().height(48.dp),
+                modifier = Modifier.fillMaxWidth(),
             )
             authority != null && authority.url.isNotBlank() -> RfButton(
                 TransitServicesChrome.tr("افتح صفحة الجهة"),
                 onClick = { openPage(authority.url) },
-                modifier = Modifier.fillMaxWidth().height(48.dp),
+                modifier = Modifier.fillMaxWidth(),
             )
             else -> RfButton(
                 TransitServicesChrome.tr("افتح صفحة الخدمة اللي بتطلبها"),
                 onClick = { nav.push("service:${service.id}") },
-                modifier = Modifier.fillMaxWidth().height(48.dp),
+                modifier = Modifier.fillMaxWidth(),
             )
         }
     }

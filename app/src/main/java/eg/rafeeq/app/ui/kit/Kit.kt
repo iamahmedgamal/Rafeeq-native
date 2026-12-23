@@ -489,8 +489,8 @@ fun Modifier.fadeHorizontalEdges(state: androidx.compose.foundation.lazy.LazyLis
                         (androidx.compose.ui.text.font.FontWeight.ExtraBold.weight - androidx.compose.ui.text.font.FontWeight.SemiBold.weight) * weightShift
                     ).toInt(),
             ),
-            maxLines = 1,
-            softWrap = false,
+            maxLines = 2,
+            softWrap = true,
             overflow = TextOverflow.Ellipsis,
             color = label,
         )

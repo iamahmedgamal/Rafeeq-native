@@ -287,17 +287,20 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
                             // The bar's one cap, computed above from its widest label. No per-label shrink and
                             // no second line: muse's acceptance calls a truncated label a failure, and a row of
                             // labels at different sizes reads as a mistake.
-                            val target = capSize
+                            // The system's own font scale, not a fixed dp→sp conversion (main, 23 Dec, P1): the tab
+                            // labels took 12.dp.toSp(), which cancels the person's text-size setting, so the five
+                            // tabs stayed small at 1.3x and 2.0x while every other label grew. The token size scales,
+                            // and a second line is allowed instead of squeezing the label.
                             Text(
                                 labelText,
                                 color = tint,
-                                fontSize = target.sp,
+                                fontSize = eg.rafeeq.app.ui.theme.RafeeqType.caption,
                                 // No lineHeight here (22 Dec). A flat 1.2x multiplier is shorter than the font's own
                                 // ascent+descent, so at a large scale the line box clipped the Arabic descenders:
                                 // «الرئيسي» lost its ي, «مواصلا» its ت, and the whole row looked shaved at the
                                 // bottom edge. The font's natural line height always contains its own glyphs.
                                 fontWeight = labelWeight,
-                                maxLines = 1,
+                                maxLines = 2,
                                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                                 // Visible, not Clip: the label must never be cut to prove it fits. If it ever needs
                                 // more room than the cell, that is a layout bug to see in a screenshot, not to hide.
