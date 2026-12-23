@@ -3477,6 +3477,9 @@ bottom_phase() {
   restart_home; sleep 5
   navtab paper || true; sleep 3; clear_overlays || true; sleep 2
   raw_shot 99a-services-top
+  # ونزلة واحدة في نفس الشاشة (main, 22 Dec): «جواز السفر» المقصوص و«١٠ سنة» اتجاهها ملخبط تحت الطية.
+  scroll_to_end 6; sleep 2
+  raw_shot 99b-services-scrolled
   adb shell settings put system font_scale 1.3 >/dev/null 2>&1
   restart_home; sleep 5
   navtab paper || true; sleep 3; clear_overlays || true; sleep 2; scroll_to_end 10
@@ -3488,8 +3491,21 @@ bottom_phase() {
   raw_shot 96b-papers-end-13
   # أعلى المواصلات عند ١٫٣× (main, 22 Dec): «محطة الركوب» بتلف سطرين و«احسب تكلفة مش…» بتتقص، والاتنين
   # فوق الشاشة — لقطة النهاية مش بتشوفهم.
+  # main's hypothesis (22 Dec): changing font_scale while the app is running leaves the root measured at the old
+  # scale, so the bar is pushed under the window edge and the labels look cut. Test it: hard relaunch at the new
+  # scale right before the shot, and print the numbers the judgement needs either way.
+  adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 2
+  adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
+  clear_overlays || true; sleep 2
   navtab transit || true; sleep 3; clear_overlays || true; sleep 2
   raw_shot 97c-transit-top-13
+  {
+    echo "wm size: $(adb shell wm size 2>/dev/null | tr -d '\r')"
+    echo "wm density: $(adb shell wm density 2>/dev/null | tr -d '\r')"
+    echo "font_scale: $(adb shell settings get system font_scale 2>/dev/null | tr -d '\r')"
+  } > "$OUT/97c-scale.txt" 2>&1 || true
+  dump
+  grep -o 'text="[^"]*"[^>]*bounds="[^"]*"' /tmp/ui.xml | grep -E 'الرئيسية|مواصلات|صلاتك|خلّص|حسابي' > "$OUT/97c-tabbar-bounds.txt" 2>&1 || true
   navtab transit || true; sleep 3; clear_overlays || true; sleep 2; scroll_to_end 14; sleep 2
   raw_shot 97b-transit-end-13
   # ٧) «تلقائي» في المواصلات عند ١٫٣×: النص اللي main شافه بيتقص، واللقطة هي اللي تقرر.
