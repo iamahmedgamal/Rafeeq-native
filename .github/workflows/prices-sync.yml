@@ -1,17 +1,20 @@
-# The transport index is published by the web every night at 00:01 Cairo (its `transport-open-day` job), and this
-# tree bundles a copy of it. Until now nothing brought that copy forward, so the sync gate went red every single day
-# on a difference nobody had caused - and a gate that is red every morning is a gate people learn to ignore.
+# The transport index is published by the web every night (its `transport-open-day` job), and this tree bundles a
+# copy of it. Until now nothing brought that copy forward, so the sync gate went red every single day on a
+# difference nobody had caused - and a gate that is red every morning is a gate people learn to ignore.
 #
-# This runs at 00:15 Cairo - 14 minutes after the web's job, deliberately, so the publish it reads is the finished
-# one - syncs the index, commits it, and only then asks the gate whether the tree matches what was published.
+# This used to run at 00:15 Cairo, 14 minutes after the web's old 00:01 publish. The read moved to 00:35Z and now
+# finishes around 02:05Z (04:05 Cairo) (main, 23 Dec), so 00:15 ran four hours BEFORE the read published: the gate
+# went green on the old data and turned red later the same morning. It runs at 05:30 Cairo now - the read has
+# published with half an hour to spare - syncs the index, commits it, and only then asks the gate whether the tree
+# matches what was published.
 #
 # Order matters and is the whole point: write, then check. A red here now means the sync itself failed, not that
 # yesterday's data is still sitting in the tree.
 name: Rafeeq — sync the transport index
 on:
   schedule:
-    # 22:15 UTC = 00:15 Africa/Cairo (UTC+2). After the web's 00:01 transport-open-day job.
-    - cron: '15 22 * * *'
+    # 03:30 UTC = 05:30 Africa/Cairo (UTC+2). After the web's daily read, which starts 00:35Z and finishes ~02:05Z.
+    - cron: '30 3 * * *'
   workflow_dispatch:
 permissions:
   contents: write
