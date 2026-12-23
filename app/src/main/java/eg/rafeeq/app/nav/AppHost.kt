@@ -187,16 +187,12 @@ fun AppHost(
             // no scroller can carry a row under the button. Per-screen reserves stay as they are; this is the
             // guarantee that holds even on a screen nobody remembered to pad — and it is a guarantee about the
             // pill, so a screen without the pill does not pay for it.
-            // The band follows the pill: 72dp while it is on screen (48 touch target + the 24dp gap the pill keeps
-            // above the bar), 24dp once scrolling has hidden it (muse, 23 Dec, final ruling).
-            val pillOnScreen = if (cur.tab == "home") eg.rafeeq.app.ui.home.AskPill.shown else askScrollVisible
-            val fabBandDp = eg.rafeeq.app.ui.EdgeClearance.fabBandFor(pillOnScreen).dp
-            // The band is reserved exactly where the pill is composed below, read from one place, so a screen
-            // without the pill keeps the whole viewport: home draws its own pill inside its own scroll, the
-            // permissions intro has none, the Mushaf reader is a full-screen page the pill must not shrink, a
-            // dashboard-disabled «ask» section has nothing to float, and the first-visit guide covers it.
-            // It used to be reserved on every screen at once, and on the night Mushaf that left a strip of the
-            // wrong surface under the page (Ahmed, 22 Dec: «شريط أبيض تحت»).
+            // The shell reserves no band at all now (main, 23 Dec): the strip under the content was one of the six
+            // things Ahmed filmed, and his own rule is that the floating pill sits over the content rather than
+            // pushing it up. The clearance is each scroller's own bottom padding (ScreenScaffold and HomeScreen).
+            // `askPillHere` still decides where the pill is drawn: home draws its own, the permissions intro has
+            // none, the Mushaf reader is a full-screen page the pill must not shrink, a dashboard-disabled «ask»
+            // section has nothing to float, and the first-visit guide covers it.
             val askPillHere = eg.rafeeq.app.ui.EdgeClearance.fabBandReserved(
                 tab = cur.tab,
                 mushafReaderOpen = mushafReaderOpen,
@@ -281,10 +277,10 @@ fun AppHost(
                         }
                     }
                 }
-                // The reserved band paints the tab bar's own surface, the same expression the bar itself uses,
-                // so it can never read as a strip of another material under the content: it is the top of the
-                // bar, not a gap above it. Same colour, no new token, nothing invented.
-                if (askPillHere) Spacer(Modifier.fillMaxWidth().height(fabBandDp).background(eg.rafeeq.app.ui.home.tabBarSurface()))
+                // No reserved band under the content (main, 23 Dec, from Ahmed's video 00:04-00:14: «شريط فاضي
+                // ضخم بيقص المحتوى»). The strip existed to keep the floating pill off the content, and Ahmed's own
+                // rule is that the pill floats over it: «الـR العائم ده عادي وثابت». The clearance moved into each
+                // scroller's own bottom padding instead, so the last row can still reach the top of the bar.
             }
             // Home publishes whether the pill belongs on screen and where its content has scrolled to; the shell
             // only draws it. The pill keeps FAB_GAP_DP above the tab bar here exactly as it does on every other

@@ -213,12 +213,19 @@ fun AskFab(
         ) {
             // 48dp touch target; the 44dp visual circle is centred in it.
             Box(
-                Modifier.graphicsLayer { translationY = 64.dp.toPx() * t }.alpha(1f - t)
+                // Hidden where it stands, never slid down (main, 23 Dec). The pill used to travel 64dp DOWN while
+                // it faded, and the gap between it and the tab bar is 33dp — so for the whole animation a live
+                // button sat on the «الرئيسية» cell and swallowed its tap, which is exactly the report: tapping
+                // home opened «اسأل رفيق». Scaling in place keeps the pill where the eye last saw it and never
+                // crosses the bar.
+                Modifier.graphicsLayer { scaleX = 1f - 0.35f * t; scaleY = 1f - 0.35f * t }.alpha(1f - t)
                     .size(eg.rafeeq.app.ui.EdgeClearance.FAB_TOUCH_DP.dp)
                     // The ripple is gone on purpose: the press state is the scale now (spec, press/release),
                     // and two press feedbacks on one button read as a stutter. Clickable stays for TalkBack.
                     .then(
-                        if (!shown && t > .99f) Modifier
+                        // Gone means gone on the first frame, not 99% into the fade: a button that keeps taking
+                        // taps while it disappears is a button over whatever is under it.
+                        if (!shown) Modifier
                         else Modifier.clickable(interactionSource = interaction, indication = null, onClick = onClick)
                     )
                     // Hidden means gone for TalkBack too, not an invisible button.

@@ -824,9 +824,10 @@ fun ValueChip(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
                     // A top inset, because there was none: the first card started flush under the header row and
                     // the 28sp total in «مصروفاتي» read as clipped from above (Ahmed's video, frame 70, 19 Dec).
                     top = RafeeqSpacing.xs,
-                    // Retain the parameter for existing call sites; no per-screen assistant clearance
-                    // is needed now that the shell reserves it independently of the scrolling owner.
-                    bottom = 0.dp,
+                    // The clearance lives in the scroll now (main, 23 Dec): the shell no longer reserves a band
+                    // above the tab bar, so the last row needs its own padding to reach clear of the floating pill.
+                    // FAB_BAND_DP is the pill's touch target plus its gap - one number, shared with the pill.
+                    bottom = if (bottomClearance) (eg.rafeeq.app.ui.EdgeClearance.FAB_BAND_DP + 8f).dp else 16.dp,
                 ),
             verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md), content = content
         )

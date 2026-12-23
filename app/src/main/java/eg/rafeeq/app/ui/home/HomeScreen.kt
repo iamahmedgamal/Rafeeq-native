@@ -118,10 +118,9 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
             // grid row scrolls clear of both the tab bar and the Ask FAB.
             // At least 96dp inside the scroll so the last row and the
             // reorder hint can always scroll clear of FAB + tab bar.
-            // The clearance is the shell's band now, not padding inside this scroll: home reserves the same 62dp
-            // band every other screen does, and the pill stands inside it (AskFab). Padding here could not fix the
-            // overlap anyway — at scroll 0 it just makes the scroll longer while the card stays under the pill.
-            bottom = 0f.dp),
+            // The shell's band is gone (main, 23 Dec), so home carries the clearance in its own scroll: the last
+            // grid row and the reorder hint can still scroll clear of the floating pill and the tab bar.
+            bottom = (eg.rafeeq.app.ui.EdgeClearance.FAB_BAND_DP + 8f).dp),
             verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
             // Above everything, like the build people are running today: an available update is the first
             // thing on the screen, and it disappears for good once it is dismissed or installed.

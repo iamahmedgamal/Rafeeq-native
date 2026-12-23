@@ -78,19 +78,38 @@ class FabBandReservationTest {
         return File(root, path).readText()
     }
 
-    /** One expression for the bar and the band: the shell paints the band with the bar's own surface. */
-    @Test fun theBandPaintsTheTabBarSurface() {
+    /**
+     * The shell draws no strip at all now (main, 23 Dec, from Ahmed's video 00:04-00:14: «شريط فاضي ضخم بيقص
+     * المحتوى»). The pill floats over the content — Ahmed's own rule, «الـR العائم ده عادي وثابت» — so the band that
+     * used to keep it off the content was protecting nobody and was costing 72dp of every screen.
+     *
+     * What must survive is the clearance: the last row still has to reach the top of the bar, so the padding moved
+     * into the scrollers themselves. Both halves are asserted here, because either one alone is a broken screen.
+     */
+    @Test fun theShellDrawsNoBandAndTheScrollersCarryTheClearance() {
         val appHost = source("eg/rafeeq/app/nav/AppHost.kt")
+        val kit = source("eg/rafeeq/app/ui/kit/Kit.kt")
+        val home = source("eg/rafeeq/app/ui/home/HomeScreen.kt")
         val tabBar = source("eg/rafeeq/app/ui/home/TabBar.kt")
-        assertTrue("AppHost must paint the reserved band with tabBarSurface()", appHost.contains("tabBarSurface()"))
-        assertTrue("RafeeqTabBar must paint itself with the same tabBarSurface()", tabBar.contains("color = tabBarSurface()"))
-        assertTrue(
-            "the band is reserved behind a condition, never unconditionally",
-            appHost.contains("if (askPillHere) Spacer("),
+        assertFalse(
+            "the shell must not reserve a solid band under the content",
+            appHost.contains("Spacer(Modifier.fillMaxWidth().height(fabBandDp)"),
         )
         assertFalse(
-            "the band must not be an always-on padding that paints the screen background",
-            appHost.contains("padding(bottom = fabBandDp).fillMaxSize()"),
+            "the shell must not compute a band height at all",
+            appHost.contains("fabBandDp"),
+        )
+        assertTrue(
+            "RafeeqTabBar still paints itself with its own surface",
+            tabBar.contains("color = tabBarSurface()"),
+        )
+        assertTrue(
+            "ScreenScaffold pads its own scroll by the pill's band when the screen carries the pill",
+            kit.contains("if (bottomClearance) (eg.rafeeq.app.ui.EdgeClearance.FAB_BAND_DP + 8f).dp"),
+        )
+        assertTrue(
+            "home pads its own scroll by the same band",
+            home.contains("bottom = (eg.rafeeq.app.ui.EdgeClearance.FAB_BAND_DP + 8f).dp)"),
         )
     }
 }
