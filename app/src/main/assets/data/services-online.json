@@ -1,929 +1,920 @@
 [
- {
-  "service_id": "travel-movements-cert",
-  "source": "https://www.khadamatmisr.gov.eg/node/55",
-  "readAt": "2026-12-08",
-  "name": "استخراج شهادة تحركات (الجوازات)",
-  "why": "الصفحة تصف التقديم لإدارة المراقبة والتسجيل أو أقسام الجوازات، والخطوات تقول قدّم بنفسك أو بوكيل",
-  "verifiedToday": false,
-  "status": "visit"
- },
- {
-  "service_id": "lost-driving-license",
-  "source": "https://traffic.moi.gov.eg/Arabic/Pages/terms-drivinglicense-replacement-of-lost.aspx",
-  "readAt": "2026-12-19",
-  "name": "بدل فاقد أو تالف رخصة القيادة",
-  "why": "بوابة مرور مصر تتيح بدل فاقد/تالف رخصة القيادة أونلاين بشروط",
-  "verifiedToday": true,
-  "status": "online"
- },
- {
-  "service_id": "legal-aid-notary",
-  "source": "https://digital.gov.eg/categories/terms/%D8%AA%D8%AD%D8%B1%D9%8A%D8%B1-%D8%AA%D9%88%D9%83%D9%8A%D9%84-%D8%B9%D8%A7%D9%85-%D9%81%D9%8A-%D8%A7%D9%84%D9%82%D8%B6%D8%A7%D9%8A%D8%A7-%D8%B9%D9%86-%D9%86%D9%81%D8%B3%D9%87",
-  "readAt": "2026-12-08",
-  "name": "توكيل رسمي عام في القضايا",
-  "why": "طلب أونلاين ثم حضور للتوقيع والتوثيق",
-  "verifiedToday": false,
-  "status": "visit"
- },
- {
-  "service_id": "post-services",
-  "source": "https://egyptpost.gov.eg/ar-eg/home/information-services/%D8%AE%D8%AF%D9%85%D8%A9-%D8%A7%D9%84%D8%A7%D8%AD%D9%88%D8%A7%D9%84-%D8%A7%D9%84%D9%85%D8%AF%D9%86%D9%8A%D8%A9/",
-  "readAt": "2026-12-08",
-  "name": "خدمات الأحوال المدنية عبر البريد المصري",
-  "why": "الصفحة تعرض الاستخراج والاستلام من مكاتب البريد، ولم يتحقق الطلب الإلكتروني",
-  "verifiedToday": false,
-  "status": "unknown"
- },
- {
-  "service_id": "notary",
-  "source": "https://digital.gov.eg/categories/terms/%D8%AA%D8%AD%D8%B1%D9%8A%D8%B1-%D8%AA%D9%88%D9%83%D9%8A%D9%84-%D8%B9%D8%A7%D9%85-%D8%B1%D8%B3%D9%85%D9%8A-%D8%B9%D9%86-%D9%86%D9%81%D8%B3%D9%87",
-  "readAt": "2026-12-08",
-  "name": "توثيق الشهر العقاري والتوكيلات",
-  "why": "طلب أونلاين ثم حضور للتوقيع والتوثيق",
-  "verifiedToday": false,
-  "status": "visit"
- },
- {
-  "service_id": "id-card",
-  "source": "https://cso.moi.gov.eg/about",
-  "readAt": "2026-12-19",
-  "name": "بطاقة الرقم القومي",
-  "why": "أول إصدار بحضور شخصي في منفذ محل الإقامة",
-  "verifiedToday": true,
-  "status": "visit"
- },
- {
-  "service_id": "passport",
-  "source": "https://moi.gov.eg/Passports/home/PassportRequiredPapers",
-  "readAt": "2026-12-19",
-  "name": "جواز السفر",
-  "why": "صفحة الجوازات تصف التقديم بالإدارة وفروعها، وكتالوج مصر الرقمية بلا خدمة جواز سفر",
-  "verifiedToday": true,
-  "status": "visit"
- },
- {
-  "service_id": "driving",
-  "source": "https://traffic.moi.gov.eg/Arabic/Pages/FAQ.aspx",
-  "readAt": "2026-12-08",
-  "name": "رخصة القيادة الخاصة (أول مرة)",
-  "why": "القائمة المنشورة تصف التقديم بمرور محل الإقامة",
-  "verifiedToday": false,
-  "status": "visit"
- },
- {
-  "service_id": "insurance",
-  "source": "https://www.nosi.gov.eg/ar/Services/Pages/Info/GetInsuredDetails.aspx",
-  "readAt": "2026-12-08",
-  "name": "الرقم التأميني وبرنت التأمينات",
-  "why": "الاستعلام عن الرقم التأميني إلكتروني، ولا إثبات لاستخراج برنت مختوم",
-  "verifiedToday": false,
-  "status": "unknown"
- },
- {
-  "service_id": "birth-cert",
-  "source": "https://cso.moi.gov.eg/about",
-  "readAt": "2026-12-19",
-  "name": "شهادة الميلاد المميكنة",
-  "why": "شهادة الميلاد المميكنة أونلاين مع التوصيل",
-  "verifiedToday": true,
-  "status": "online"
- },
- {
-  "service_id": "criminal-record",
-  "source": "https://www.moi.gov.eg/PublicSecurity/Home/Department1",
-  "readAt": "2026-12-09",
-  "name": "صحيفة الحالة الجنائية (الفيش)",
-  "why": "طلب الصحيفة المميكنة من مصر الرقمية",
-  "verifiedToday": false,
-  "status": "online"
- },
- {
-  "service_id": "driving-renew",
-  "source": "https://traffic.moi.gov.eg/Arabic/Pages/FAQ.aspx",
-  "readAt": "2026-12-08",
-  "name": "تجديد رخصة القيادة الخاصة",
-  "why": "القائمة المنشورة تصف التقديم بمرور محل الإقامة",
-  "verifiedToday": false,
-  "status": "visit"
- },
- {
-  "service_id": "passport-renew",
-  "source": "https://www.khadamatmisr.gov.eg/node/54",
-  "readAt": "2026-12-19",
-  "name": "تجديد جواز السفر",
-  "why": "المصادر تصف التقديم الحضوري داخل مصر",
-  "verifiedToday": true,
-  "status": "visit"
- },
- {
-  "service_id": "marriage-doc",
-  "source": "https://cso.moi.gov.eg/about",
-  "readAt": "2026-12-19",
-  "name": "وثيقة الزواج المميكنة (القسيمة)",
-  "why": "قسيمة الزواج المميكنة أونلاين",
-  "verifiedToday": true,
-  "status": "online"
- },
- {
-  "service_id": "death-cert",
-  "source": "https://digital.gov.eg/categories/terms/%D8%A7%D8%B5%D8%AF%D8%A7%D8%B1-%D8%B4%D9%87%D8%A7%D8%AF%D8%A9-%D9%88%D9%81%D8%A7%D8%A9-%D9%85%D9%85%D9%8A%D9%83%D9%86%D8%A9-%D9%85%D8%B7%D8%A8%D9%88%D8%B9%D8%A9-%D9%85%D8%B3%D8%A8%D9%82%D8%A7",
-  "readAt": "2026-12-19",
-  "name": "شهادة الوفاة المميكنة (استخراج نسخة)",
-  "why": "شهادة الوفاة المميكنة أونلاين مع التوصيل",
-  "verifiedToday": true,
-  "status": "online"
- },
- {
-  "service_id": "family-record",
-  "source": "https://www.khadamatmisr.gov.eg/node/66",
-  "readAt": "2026-12-19",
-  "name": "القيد العائلي",
-  "why": "صفحة القطاع تنص على أن القيد العائلي المميكن تاني مرة من الوثائق المستخرجة أونلاين",
-  "verifiedToday": true,
-  "status": "online"
- },
- {
-  "service_id": "id-lost",
-  "source": "https://digital.gov.eg/categories/terms/%D8%A8%D8%AF%D9%84-%D9%81%D8%A7%D9%82%D8%AF-%D8%A8%D8%B7%D8%A7%D9%82%D8%A9-%D8%A7%D9%84%D8%B1%D9%82%D9%85-%D8%A7%D9%84%D9%82%D9%88%D9%85%D9%8A",
-  "readAt": "2026-12-19",
-  "name": "بطاقة الرقم القومي: بدل فاقد أو تالف",
-  "why": "بدل الفاقد أونلاين من مصر الرقمية بشروط",
-  "verifiedToday": true,
-  "status": "online"
- },
- {
-  "service_id": "military-cert",
-  "source": "https://seglat.mod.gov.eg/Application.aspx",
-  "readAt": "2026-12-08",
-  "name": "شهادة الجيش (الموقف من التجنيد)",
-  "why": "حسب نوع الشهادة: بعض خدمات السجلات العسكرية إلكترونية وشهادة الإعفاء مسار مختلف",
-  "verifiedToday": false,
-  "status": "unknown"
- },
- {
-  "service_id": "address-change",
-  "source": "https://cso.moi.gov.eg/questions",
-  "readAt": "2026-12-08",
-  "name": "تغيير محل الإقامة في البطاقة",
-  "why": "صفحة القطاع تقول التغيير لا يتم من الموقع ويلزم تقديم المستندات للإدارة أو السجل المدني",
-  "verifiedToday": false,
-  "status": "visit"
- },
- {
-  "service_id": "travel-permit",
-  "source": "https://tagned.mod.gov.eg/18militaryServiceTravelPermissionC.aspx",
-  "readAt": "2026-12-08",
-  "name": "تصريح السفر (للشباب في سن التجنيد)",
-  "why": "طلب ودفع إلكتروني مع احتمال الحضور للإدارة أو المنطقة",
-  "verifiedToday": false,
-  "status": "visit"
- },
- {
-  "service_id": "work-stub",
-  "source": "https://www.labour.gov.eg/ar/%D8%A7%D9%84%D8%AE%D8%AF%D9%85%D8%A7%D8%AA/%D8%AE%D8%AF%D9%85%D8%A7%D8%AA-%D8%A7%D9%84%D9%85%D9%88%D8%A7%D8%B7%D9%86%D9%8A%D9%86/%D8%A7%D9%84%D8%AA%D8%B4%D8%BA%D9%8A%D9%84-%D9%88%D9%85%D8%B9%D9%84%D9%88%D9%85%D8%A7%D8%AA-%D8%B3%D9%88%D9%82-%D8%A7%D9%84%D8%B9%D9%85%D9%84/?tabId=7313&childId=7317&itemId=7340",
-  "readAt": "2026-12-08",
-  "name": "كعب العمل (شهادة القيد)",
-  "why": "طلب شهادة القيد على مصر الرقمية",
-  "verifiedToday": false,
-  "status": "online"
- },
- {
-  "service_id": "ration-card",
-  "source": "https://digital.gov.eg/categories/terms/%D8%A5%D8%B5%D8%AF%D8%A7%D8%B1-%D8%A8%D8%AF%D9%84-%D8%AA%D8%A7%D9%84%D9%81-%D8%A3%D9%88-%D9%81%D8%A7%D9%82%D8%AF-%D9%84%D8%A8%D8%B7%D8%A7%D9%82%D8%A9-%D8%AA%D9%85%D9%88%D9%8A%D9%86",
-  "readAt": "2026-12-08",
-  "name": "بطاقة التموين: بدل فاقد أو تالف، النقل، وضم الأفراد",
-  "why": "صفحات طلب منفصلة على مصر الرقمية",
-  "verifiedToday": false,
-  "status": "online"
- },
- {
-  "service_id": "integrated-card",
-  "source": "https://www.moss.gov.eg/%d8%a7%d9%84%d8%ae%d8%af%d9%85%d8%a7%d8%aa/%d8%a7%d9%84%d8%a3%d8%b4%d8%ae%d8%a7%d8%b5-%d8%b0%d9%88%d9%8a-%d8%a7%d9%84%d8%a7%d8%b9%d8%a7%d9%82%d8%a9/%d8%a8%d8%b7%d8%a7%d9%82%d8%a9-%d8%a5%d8%ab%d8%a8%d8%a7%d8%aa-%d8%a7%d9%84%d8%a5%d8%b9%d8%a7%d9%82%d8%a9-%d9%88%d8%a7%d9%84%d8%ae%d8%af%d9%85%d8%a7%d8%aa-%d8%a7%d9%84%d9%85%d8%aa%d9%83%d8%a7%d9%85%d9%84%d8%a9-%d8%a7%d9%84%d8%a5%d8%af%d8%a7%d8%b1%d8%a9-%d8%a7%d9%84%d8%b9%d8%a7%d9%85%d8%a9-%d9%84%d9%84%d8%aa%d8%b3%d8%ac%d9%8a%d9%84-%d9%88%d8%a7%d9%84%d8%aa%d9%88%d8%ac%d9%8a%d9%87/",
-  "readAt": "2026-12-08",
-  "name": "كارت الخدمات المتكاملة (للأشخاص ذوي الإعاقة)",
-  "why": "تقرير طبي ثم تقييم وظيفي بمكتب التأهيل",
-  "verifiedToday": false,
-  "status": "visit"
- },
- {
-  "service_id": "tax-card",
-  "source": "https://portal.eta.gov.eg/sites/default/files/2025-08/guide.of_.the_.egyptian.tax_.authority.services.second%20edition.pdf",
-  "readAt": "2026-12-08",
-  "name": "استخراج البطاقة الضريبية (لأول مرة)",
-  "why": "المنظومة الضريبية الإلكترونية تتيح الإصدار",
-  "verifiedToday": false,
-  "status": "online"
- },
- {
-  "service_id": "commercial-reg",
-  "source": "https://digital.gov.eg/categories/terms/%D8%B7%D9%84%D8%A8-%D9%85%D8%B3%D8%AA%D8%AE%D8%B1%D8%AC-%D8%B3%D8%AC%D9%84-%D8%AA%D8%AC%D8%A7%D8%B1%D9%8A",
-  "readAt": "2026-12-08",
-  "name": "استخراج أو تجديد السجل التجاري",
-  "why": "خدمات السجل التجاري على مصر الرقمية، وبعضها مقصور عليها",
-  "verifiedToday": false,
-  "status": "online"
- },
- {
-  "service_id": "work-permit",
-  "source": "https://www.mfa.gov.eg/ar/ConsularServicesAndTransactions/Details/84",
-  "readAt": "2026-12-08",
-  "name": "استخراج أو تجديد تصريح العمل بالخارج",
-  "why": "لم يثبت إتمام التجديد أونلاين ولا أن أول مرة حضوري فقط",
-  "verifiedToday": false,
-  "status": "unknown"
- },
- {
-  "service_id": "takaful",
-  "source": "https://www.moss.gov.eg/%D8%A7%D9%84%D8%AE%D8%AF%D9%85%D8%A7%D8%AA/%D8%A7%D9%84%D8%AD%D9%85%D8%A7%D9%8A%D8%A9-%D8%A7%D9%84%D8%A7%D8%AC%D8%AA%D9%85%D8%A7%D8%B9%D9%8A%D8%A9/%D8%A8%D8%B1%D9%86%D8%A7%D9%85%D8%AC-%D8%A7%D9%84%D8%AF%D8%B9%D9%85-%D8%A7%D9%84%D9%86%D9%82%D8%AF%D9%8A-%D8%A7%D9%84%D9%85%D8%B4%D8%B1%D9%88%D8%B7-%D8%AA%D9%83%D8%A7%D9%81%D9%84-%D9%88%D9%83%D8%B1%D8%A7%D9%85%D8%A9-%D8%A7%D9%84%D8%A5%D8%AF%D8%A7%D8%B1%D8%A9-%D8%A7%D9%84%D8%B9%D8%A7%D9%85%D8%A9-%D9%84%D9%84%D8%AF%D8%B9%D9%85-%D8%A7%D9%84%D9%86%D9%82%D8%AF%D9%8A/",
-  "readAt": "2026-12-08",
-  "name": "التقديم على معاش تكافل وكرامة",
-  "why": "التقديم الأول في الوحدة الاجتماعية التابعة لمحل السكن",
-  "verifiedToday": false,
-  "status": "visit"
- },
- {
-  "service_id": "gafi-company",
-  "source": "https://gafiadmin.gafi.gov.eg/style-library/ExtractedVirtualLibraries/7128/78ccc877976242ddb554fed4e6497e96/isc/ISC%20Guide%20Gafi%202026.pdf",
-  "readAt": "2026-12-08",
-  "name": "تأسيس شركة أو منشأة فردية (مركز خدمات المستثمرين)",
-  "why": "الدليل يصف التأسيس الإلكتروني بحساب وتوقيع إلكتروني",
-  "verifiedToday": false,
-  "status": "online"
- },
- {
-  "service_id": "traffic-fines",
-  "source": "https://digital.gov.eg/categories/terms/%D8%A7%D8%B3%D8%AA%D8%B9%D9%84%D8%A7%D9%85-%D8%B9%D9%86-%D9%85%D8%AE%D8%A7%D9%84%D9%81%D8%A7%D8%AA-%D8%B1%D8%AE%D8%B5-%D8%A7%D9%84%D9%82%D9%8A%D8%A7%D8%AF%D8%A9",
-  "readAt": "2026-12-19",
-  "name": "الاستعلام وسداد مخالفات المرور والتظلم",
-  "why": "الاستعلام والتظلم والسداد أونلاين على البوابة",
-  "verifiedToday": true,
-  "status": "online"
- },
- {
-  "service_id": "smart-electricity-meter",
-  "source": "https://eservices.eehc.gov.eg/",
-  "readAt": "2026-12-08",
-  "name": "التقديم على عداد كهرباء كودي أو ذكي",
-  "why": "المنصة تشرح طلب عداد كودي فقط، ولا تثبت بقية الأنواع",
-  "verifiedToday": false,
-  "status": "unknown"
- },
- {
-  "service_id": "marriage-cert",
-  "source": "https://digital.gov.eg/categories/terms/%D9%85%D8%B3%D8%AA%D8%AE%D8%B1%D8%AC-%D8%B5%D9%88%D8%B1%D8%A9-%D8%B1%D8%B3%D9%85%D9%8A%D8%A9-%D9%85%D9%86-%D9%88%D8%AB%D9%8A%D9%82%D8%A9-%D8%B2%D9%88%D8%A7%D8%AC",
-  "readAt": "2026-12-08",
-  "name": "مستخرج وثيقة زواج أو طلاق مميكنة",
-  "why": "إتاحة الطلب تتأكد من بيانات الحالة",
-  "verifiedToday": false,
-  "status": "unknown"
- },
- {
-  "service_id": "car-poa",
-  "source": "https://digital.gov.eg/categories/terms/%D8%AA%D8%AD%D8%B1%D9%8A%D8%B1-%D8%AA%D9%88%D9%83%D9%8A%D9%84-%D8%A8%D9%8A%D8%B9-%D9%85%D8%B1%D9%83%D8%A8%D8%A9",
-  "readAt": "2026-12-08",
-  "name": "توكيل بيع سيارة (الشهر العقاري)",
-  "why": "طلب أونلاين ثم حضور للتوقيع والتوثيق",
-  "verifiedToday": false,
-  "status": "visit"
- },
- {
-  "service_id": "real-estate-tax",
-  "source": "https://www.rta.gov.eg/",
-  "readAt": "2026-12-19",
-  "name": "الاستعلام وسداد الضريبة العقارية",
-  "why": "الدفع الإلكتروني منشور كقريبًا، ولم يثبت استعلام أو سداد إلكتروني",
-  "verifiedToday": true,
-  "status": "unknown"
- },
- {
-  "service_id": "income-tax",
-  "source": "https://eta.gov.eg/sites/default/files/2024-03/law_no.7-2024.pdf",
-  "readAt": "2026-12-08",
-  "name": "ضريبة الدخل على المرتبات والدخول الشخصية: الشرائح والإعفاء",
-  "why": "الخدمة إجراء على صاحب العمل، ولا إثبات لإجراء إلكتروني للموظف",
-  "verifiedToday": false,
-  "status": "unknown"
- },
- {
-  "service_id": "power-bill-installment",
-  "source": "https://eehc.gov.eg/cMSeehc/services/all.pdf",
-  "readAt": "2026-12-08",
-  "name": "جدولة مديونية أو تظلم فاتورة الكهرباء",
-  "why": "التقسيط من مركز خدمة العملاء",
-  "verifiedToday": false,
-  "status": "visit"
- },
- {
-  "service_id": "electricity-tariff",
-  "source": "https://egyptera.org/en/TarrifApril2026.aspx",
-  "readAt": "2026-12-08",
-  "name": "أسعار الكهرباء للمنازل: شرائح الاستهلاك الشهرية ورسم خدمة العملاء",
-  "why": "صفحة أسعار معلوماتية بلا خدمة تقديم",
-  "verifiedToday": false,
-  "status": "unknown"
- },
- {
-  "service_id": "water-tariff",
-  "source": "https://sys.ewra.gov.eg/bill-calc",
-  "readAt": "2026-12-08",
-  "name": "أسعار المياه للمنازل: شرائح الاستهلاك ومكونات الفاتورة",
-  "why": "صفحة أسعار معلوماتية بلا خدمة تقديم",
-  "verifiedToday": false,
-  "status": "unknown"
- },
- {
-  "service_id": "fuel-prices",
-  "source": "https://www.maspero.eg/economy/2026/12/10/1012843/%d9%84%d8%ac%d9%86%d8%a9-%d8%aa%d8%b3%d8%b9%d9%8a%d8%b1-%d8%a7%d9%84%d9%85%d9%86%d8%aa%d8%ac%d8%a7%d8%aa-%d8%a7%d9%84%d8%a8%d8%aa%d8%b1%d9%88%d9%84%d9%8a%d8%a9-%d8%aa%d9%82%d8%b1%d8%b1-%d8%aa%d8%ad%d8%b1%d9%8a%d9%83-%d8%a3%d8%b3%d8%b9%d8%a7%d8%b1-%d8%a7%d9%84%d8%a8%d9%86%d8%b2%d9%8a%d9%86-%d9%88%d8%a7%d9%84%d8%b3%d9%88%d9%84%d8%a7%d8%b1",
-  "readAt": "2026-12-10",
-  "name": "أسعار البنزين والسولار والكيروسين وأنبوبة البوتاجاز",
-  "why": "الأسعار معلنة، ولا خدمة إلكترونية",
-  "verifiedToday": false,
-  "status": "unknown"
- },
- {
-  "service_id": "car-license-renewal",
-  "source": "https://traffic.moi.gov.eg/Arabic/Pages/terms-vehicleslicense-renewal.aspx",
-  "readAt": "2026-12-19",
-  "name": "تجديد رخصة السيارة والفحص الفني",
-  "why": "تجديد رخصة المركبة أونلاين على بوابة مرور مصر بشروط",
-  "verifiedToday": true,
-  "status": "online"
- },
- {
-  "service_id": "ration-card",
-  "source": "https://digital.gov.eg/categories/terms/%D8%A5%D8%B5%D8%AF%D8%A7%D8%B1-%D8%A8%D8%AF%D9%84-%D8%AA%D8%A7%D9%84%D9%81-%D8%A3%D9%88-%D9%81%D8%A7%D9%82%D8%AF-%D9%84%D8%A8%D8%B7%D8%A7%D9%82%D8%A9-%D8%AA%D9%85%D9%88%D9%8A%D9%86",
-  "readAt": "2026-12-08",
-  "name": "خدمات بطاقة التموين (بدل تالف / فصل / نقل)",
-  "why": "صفحات طلب على مصر الرقمية",
-  "verifiedToday": false,
-  "status": "online"
- },
- {
-  "service_id": "tax-card-extract",
-  "source": "https://portal.eta.gov.eg/sites/default/files/2025-08/guide.of_.the_.egyptian.tax_.authority.services.second%20edition.pdf",
-  "readAt": "2026-12-08",
-  "name": "استخراج البطاقة الضريبية (للمشروعات والأعمال)",
-  "why": "المنظومة الإلكترونية أو المكاتب الأمامية أو المأمورية",
-  "verifiedToday": false,
-  "status": "online"
- },
- {
-  "service_id": "social-insurance-print",
-  "source": "https://www.nosi.gov.eg/ar/Services/Pages/Info/GetInsuredDetails.aspx",
-  "readAt": "2026-12-08",
-  "name": "استخراج برنت تأمينات اجتماعية (الرقم التأميني)",
-  "why": "الاستعلام إلكتروني، ولا إثبات لبرنت مختوم",
-  "verifiedToday": false,
-  "status": "unknown"
- },
- {
-  "service_id": "social-insurance-limits",
-  "source": "https://www.nosi.gov.eg/ar/News/Pages/2025-11-30.aspx",
-  "readAt": "2026-12-08",
-  "name": "حدود أجر الاشتراك التأميني والحد الأدنى والأقصى للمعاش",
-  "why": "إعلان أرقام بلا خدمة تقديم",
-  "verifiedToday": false,
-  "status": "unknown"
- },
- {
-  "service_id": "vehicle-inspection-renew",
-  "source": "https://traffic.moi.gov.eg/Arabic/Pages/terms-vehicleslicense-renewal.aspx",
-  "readAt": "2026-12-08",
-  "name": "تجديد رخصة سيارة ملاكي (فحص ودفع أونلاين)",
-  "why": "التجديد أونلاين على البوابة بشروط",
-  "verifiedToday": false,
-  "status": "online"
- },
- {
-  "service_id": "water-meter-install",
-  "source": "https://dsp.hcww.com.eg/",
-  "readAt": "2026-12-08",
-  "name": "توصيل وتركيب عداد مياه",
-  "why": "المنصة الرقمية تعرض تقديم طلبات الخدمة ومتابعتها",
-  "verifiedToday": false,
-  "status": "online"
- },
- {
-  "service_id": "cairo-giza-civil-malls",
-  "source": "https://cso.moi.gov.eg/news1",
-  "readAt": "2026-12-08",
-  "name": "مراكز السجل المدني المميكنة بالمولات (القاهرة والجيزة)",
-  "why": "الصفحة تنشر أماكن ماكينات الإصدار، وهي قائمة أماكن لا خدمة",
-  "verifiedToday": false,
-  "status": "unknown"
- },
- {
-  "service_id": "cairo-giza-traffic-units",
-  "source": "https://www.khadamatmisr.gov.eg/node/48",
-  "readAt": "2026-12-08",
-  "name": "وحدات المرور المميكنة والملصق الإلكتروني (القاهرة والجيزة)",
-  "why": "حجز المواعيد متاح، لكن الصف قائمة وحدات لا خدمة واحدة",
-  "verifiedToday": false,
-  "status": "unknown"
- },
- {
-  "service_id": "cairo-giza-passport-offices",
-  "source": "https://moi.gov.eg/Passports/home/PassportRequiredPapers",
-  "readAt": "2026-12-08",
-  "name": "مكاتب الجوازات في القاهرة والجيزة (الاختصاص المكاني)",
-  "why": "الأصل التقديم وفق الاختصاص المكاني",
-  "verifiedToday": false,
-  "status": "visit"
- },
- {
-  "service_id": "e-invoice-receipt",
-  "source": "https://eta.gov.eg/ar/node/1381",
-  "readAt": "2026-12-08",
-  "name": "الفاتورة الإلكترونية والإيصال الإلكتروني (للممولين)",
-  "why": "التسجيل على منصة الفاتورة الإلكترونية",
-  "verifiedToday": false,
-  "status": "online"
- },
- {
-  "service_id": "vehicle-ownership-transfer",
-  "source": "https://traffic.moi.gov.eg/Arabic/OurServices/InfoServices/Pages/ServiceDetails.aspx?ServiceID=2",
-  "readAt": "2026-12-08",
-  "name": "نقل قيد أو ملكية مركبة",
-  "why": "الصفحة تصف التقديم لقسم المرور، ولم يثبت نقل الملكية أونلاين",
-  "verifiedToday": false,
-  "status": "visit"
- },
- {
-  "service_id": "vehicle-license-lost",
-  "source": "https://traffic.moi.gov.eg/Arabic/OurServices/InfoServices/Pages/ServiceDetails.aspx?ServiceID=6",
-  "readAt": "2026-12-08",
-  "name": "بدل فاقد أو تالف رخصة السيارة (رخصة التسيير)",
-  "why": "بدل الفاقد أونلاين، وبدل التالف لم يجد له صفحة فاعتُبر حضوريًا",
-  "verifiedToday": false,
-  "status": "visit"
- },
- {
-  "service_id": "divorce-doc-mechanized",
-  "source": "https://digital.gov.eg/categories/terms/%D8%A5%D8%B5%D8%AF%D8%A7%D8%B1-%D9%82%D8%B3%D9%8A%D9%85%D8%A9-%D8%B7%D9%84%D8%A7%D9%82-%D9%85%D9%85%D9%8A%D9%83%D9%86%D8%A9-%D9%85%D8%B7%D8%A8%D9%88%D8%B9%D8%A9-%D9%85%D8%B3%D8%A8%D9%82%D8%A7",
-  "readAt": "2026-12-08",
-  "name": "وثيقة الطلاق المميكنة (مركز خدمات مصر)",
-  "why": "أونلاين بشروط على مصر الرقمية",
-  "verifiedToday": false,
-  "status": "online"
- },
- {
-  "service_id": "marital-affairs-poa",
-  "source": "https://digital.gov.eg/categories/terms/%D8%AA%D8%AD%D8%B1%D9%8A%D8%B1-%D8%AA%D9%88%D9%83%D9%8A%D9%84-%D9%81%D9%8A-%D8%A7%D9%84%D8%A3%D9%85%D9%88%D8%B1-%D8%A7%D9%84%D8%B2%D9%88%D8%AC%D9%8A%D8%A9-%D8%B9%D9%86-%D9%86%D9%81%D8%B3%D9%87",
-  "readAt": "2026-12-08",
-  "name": "توكيل في الأمور الزوجية (مركز خدمات مصر)",
-  "why": "طلب أونلاين ثم حضور للتوقيع في الموعد",
-  "verifiedToday": false,
-  "status": "visit"
- },
- {
-  "service_id": "mfa-attestation",
-  "source": "https://www.mfa.gov.eg/ar/RatificationOffices/AuthenticationProcedure",
-  "readAt": "2026-12-08",
-  "name": "تصديق المستندات من الخارجية (مكاتب التصديقات)",
-  "why": "لم يتحقق التقديم أو الدفع أونلاين",
-  "verifiedToday": false,
-  "status": "unknown"
- },
- {
-  "service_id": "vehicle-first-license",
-  "source": "https://traffic.moi.gov.eg/Arabic/OurServices/InfoServices/Pages/ServiceDetails.aspx?ServiceID=3",
-  "readAt": "2026-12-08",
-  "name": "استخراج رخصة تسيير مركبة لأول مرة (ترخيص سيارة جديدة)",
-  "why": "الصفحة تصف التقديم لقسم المرور",
-  "verifiedToday": false,
-  "status": "visit"
- },
- {
-  "service_id": "vehicle-data-certificate",
-  "source": "https://traffic.moi.gov.eg/Arabic/OurServices/InfoServices/Pages/ServiceDetails.aspx?ServiceID=7",
-  "readAt": "2026-12-08",
-  "name": "شهادة بيانات مركبة (للمرور أو للشهر العقاري)",
-  "why": "متاحة إلكترونيًا على بوابة مصر الرقمية",
-  "verifiedToday": false,
-  "status": "online"
- },
- {
-  "service_id": "iscore-bounced-cheques",
-  "source": "https://digital.gov.eg/categories/terms/%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D8%B9%D9%84%D8%A7%D9%85-%D8%B9%D9%86-%D8%A7%D9%84%D8%B4%D9%8A%D9%83%D8%A7%D8%AA-%D8%A7%D9%84%D9%85%D8%B1%D8%AA%D8%AF%D8%A9",
-  "readAt": "2026-12-08",
-  "name": "الاستعلام عن الشيكات المرتدة (iScore)",
-  "why": "تقرير عبر مصر الرقمية بعد تسجيل الدخول",
-  "verifiedToday": false,
-  "status": "online"
- },
- {
-  "service_id": "iscore-credit-report",
-  "source": "https://digital.gov.eg/categories/terms/%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D8%B9%D9%84%D8%A7%D9%85-%D8%B9%D9%86-%D8%A7%D9%84%D8%AA%D9%82%D8%B1%D9%8A%D8%B1-%D8%A7%D9%84%D8%A7%D8%A6%D8%AA%D9%85%D8%A7%D9%86%D9%8A",
-  "readAt": "2026-12-08",
-  "name": "الاستعلام عن التقرير الائتماني (iScore)",
-  "why": "تقرير عبر مصر الرقمية بعد تسجيل الدخول",
-  "verifiedToday": false,
-  "status": "online"
- },
- {
-  "service_id": "skill-measure-cert",
-  "source": "https://www.labour.gov.eg/ar/%D8%A7%D9%84%D8%AE%D8%AF%D9%85%D8%A7%D8%AA/%D8%AE%D8%AF%D9%85%D8%A7%D8%AA-%D8%A7%D9%84%D9%85%D9%88%D8%A7%D8%B7%D9%86%D9%8A%D9%86/%D8%A7%D9%84%D8%AA%D8%AF%D8%B1%D9%8A%D8%A8-%D8%A7%D9%84%D9%85%D9%87%D9%86%D9%8A/?tabId=7313&childId=7315&itemId=7336",
-  "readAt": "2026-12-08",
-  "name": "استخراج شهادة قياس مستوى المهارة",
-  "why": "الخدمة معروضة إلكترونيًا، واختبار القياس والاستلام لم يتحققا",
-  "verifiedToday": false,
-  "status": "unknown"
- },
- {
-  "service_id": "practice-license",
-  "source": "https://digital.gov.eg/categories/terms/%D8%A7%D8%B3%D8%AA%D8%AE%D8%B1%D8%A7%D8%AC-%D8%AA%D8%B1%D8%AE%D9%8A%D8%B5-%D9%85%D8%B2%D8%A7%D9%88%D9%84%D8%A9-%D9%85%D9%87%D9%86%D8%A9",
-  "readAt": "2026-12-08",
-  "name": "استخراج ترخيص مزاولة مهنة",
-  "why": "الخدمة معروضة على مصر الرقمية",
-  "verifiedToday": false,
-  "status": "online"
- },
- {
-  "service_id": "work-stub-profession-change",
-  "source": "https://digital.gov.eg/categories/terms/%D8%AA%D8%BA%D9%8A%D9%8A%D8%B1-%D8%A7%D9%84%D9%85%D9%87%D9%86%D8%A9-%D9%81%D9%8A-%D8%B4%D9%87%D8%A7%D8%AF%D8%A9-%D8%A7%D9%84%D9%82%D9%8A%D8%AF",
-  "readAt": "2026-12-08",
-  "name": "تغيير المهنة في شهادة القيد (كعب العمل)",
-  "why": "الخدمة معروضة على مصر الرقمية",
-  "verifiedToday": false,
-  "status": "online"
- },
- {
-  "service_id": "work-stub-verify",
-  "source": "https://digital.gov.eg/categories/terms/%D8%A7%D9%84%D8%AA%D8%AD%D9%82%D9%82-%D9%85%D9%86-%D8%B5%D8%AD%D8%A9-%D8%B4%D9%87%D8%A7%D8%AF%D8%A9-%D9%82%D9%8A%D8%AF",
-  "readAt": "2026-12-08",
-  "name": "التحقق من صحة شهادة القيد",
-  "why": "الخدمة على مصر الرقمية بعد تسجيل الدخول",
-  "verifiedToday": false,
-  "status": "online"
- },
- {
-  "service_id": "case-data-inquiry",
-  "source": "https://digital.gov.eg/categories/terms/%D8%A7%D8%B3%D8%AA%D8%B9%D9%84%D8%A7%D9%85-%D8%B9%D9%86-%D8%A8%D9%8A%D8%A7%D9%86%D8%A7%D8%AA-%D8%A7%D9%84%D8%AF%D8%B9%D9%88%D9%8A",
-  "readAt": "2026-12-08",
-  "name": "الاستعلام عن بيانات دعوى (للمحامين)",
-  "why": "استعلام أونلاين للمحامين",
-  "verifiedToday": false,
-  "status": "online"
- },
- {
-  "service_id": "property-dispositions-cert",
-  "source": "https://digital.gov.eg/categories/terms/%D8%A7%D8%B3%D8%AA%D8%AE%D8%B1%D8%A7%D8%AC-%D8%B4%D9%87%D8%A7%D8%AF%D8%A9-%D8%AA%D8%B5%D8%B1%D9%81%D8%A7%D8%AA-%D8%B9%D9%82%D8%A7%D8%B1%D9%8A%D8%A9",
-  "readAt": "2026-12-08",
-  "name": "استخراج شهادة تصرفات عقارية",
-  "why": "الخدمة معروضة على مصر الرقمية",
-  "verifiedToday": false,
-  "status": "online"
- },
- {
-  "service_id": "notary-appointment-booking",
-  "source": "https://digital.gov.eg/categories/terms/%D8%AD%D8%AC%D8%B2-%D9%85%D9%8A%D8%B9%D8%A7%D8%AF-%D8%AA%D9%88%D8%AB%D9%8A%D9%82",
-  "readAt": "2026-12-08",
-  "name": "حجز ميعاد في مكتب توثيق",
-  "why": "حجز الميعاد أونلاين",
-  "verifiedToday": false,
-  "status": "online"
- },
- {
-  "service_id": "marriage-doc-copy",
-  "source": "https://digital.gov.eg/categories/terms/%D9%85%D8%B3%D8%AA%D8%AE%D8%B1%D8%AC-%D8%B5%D9%88%D8%B1%D8%A9-%D8%B1%D8%B3%D9%85%D9%8A%D8%A9-%D9%85%D9%86-%D9%88%D8%AB%D9%8A%D9%82%D8%A9-%D8%B2%D9%88%D8%A7%D8%AC",
-  "readAt": "2026-12-08",
-  "name": "استخراج صورة رسمية من وثيقة زواج (مسلمين)",
-  "why": "أونلاين والتسليم بالبريد أو المكتب الرقمي",
-  "verifiedToday": false,
-  "status": "online"
- },
- {
-  "service_id": "divorce-doc-copy",
-  "source": "https://digital.gov.eg/categories/terms/%D9%85%D8%B3%D8%AA%D8%AE%D8%B1%D8%AC-%D8%B5%D9%88%D8%B1%D8%A9-%D8%B1%D8%B3%D9%85%D9%8A%D8%A9-%D9%85%D9%86-%D9%88%D8%AB%D9%8A%D9%82%D8%A9-%D8%B7%D9%84%D8%A7%D9%82",
-  "readAt": "2026-12-08",
-  "name": "استخراج صورة رسمية من وثيقة طلاق",
-  "why": "أونلاين والتسليم بالبريد أو المكتب الرقمي",
-  "verifiedToday": false,
-  "status": "online"
- },
- {
-  "service_id": "travel-declaration-family",
-  "source": "https://digital.gov.eg/categories/terms/%D8%AA%D8%AD%D8%B1%D9%8A%D8%B1-%D8%A7%D9%82%D8%B1%D8%A7%D8%B1-%D8%B1%D8%B3%D9%85%D9%8A-%D8%A8%D8%B3%D9%81%D8%B1-%D8%A7%D9%84%D8%B2%D9%88%D8%AC%D8%A9",
-  "readAt": "2026-12-08",
-  "name": "إقرار رسمي بسفر الزوجة أو الابن",
-  "why": "طلب أونلاين ثم حضور في الموعد المحدد",
-  "verifiedToday": false,
-  "status": "visit"
- },
- {
-  "service_id": "civil-case-filing-lawyer",
-  "source": "https://digital.gov.eg/categories/terms/%D8%A5%D9%82%D8%A7%D9%85%D8%A9-%D8%AF%D8%B9%D9%88%D9%89-%D9%85%D8%AF%D9%86%D9%8A%D8%A9",
-  "readAt": "2026-12-08",
-  "name": "إقامة دعوى مدنية بتوكيل عن مدعين (للمحامين)",
-  "why": "أونلاين للمحامين على مصر الرقمية",
-  "verifiedToday": false,
-  "status": "online"
- },
- {
-  "service_id": "case-inquiries-lawyer",
-  "source": "https://digital.gov.eg/categories/terms/%D8%A7%D8%B3%D8%AA%D8%B9%D9%84%D8%A7%D9%85-%D8%B9%D9%86-%D8%B1%D9%88%D9%84-%D8%AF%D8%B9%D9%88%D9%89",
-  "readAt": "2026-12-08",
-  "name": "الاستعلام عن رول دعوى، أو حدوث استئناف، أو مطالبات (للمحامين)",
-  "why": "استعلام أونلاين للمحامين",
-  "verifiedToday": false,
-  "status": "online"
- },
- {
-  "service_id": "dg-7551f8c9",
-  "source": "https://digital.gov.eg/categories/terms/%D8%A7%D8%B3%D8%AA%D9%85%D8%A7%D8%B1%D8%A9-%D8%AA%D8%AD%D8%AF%D9%8A%D8%AB-%D8%A8%D9%8A%D8%A7%D9%86%D8%A7%D8%AA-%D8%A7%D9%84%D9%85%D9%88%D8%A7%D8%B7%D9%86",
-  "readAt": "2026-12-09",
-  "name": "استمارة تحديث بيانات المواطن",
-  "why": "الخدمة متاحة إلكترونيًا عبر بوابة مصر الرقمية",
-  "verifiedToday": false,
-  "status": "online"
- },
- {
-  "service_id": "dg-e315192c",
-  "source": "https://digital.gov.eg/categories/terms/%D8%A7%D8%B3%D8%AA%D9%85%D8%A7%D8%B1%D8%A9-%D8%AA%D9%82%D8%AF%D9%8A%D9%85-%D8%B9%D9%84%D9%89-%D8%A7%D9%84%D8%B3%D9%83%D9%86-%D8%A7%D9%84%D8%A8%D8%AF%D9%8A%D9%84",
-  "readAt": "2026-12-09",
-  "name": "استمارة تقديم على السكن البديل",
-  "why": "الخدمة متاحة إلكترونيًا عبر بوابة مصر الرقمية",
-  "verifiedToday": false,
-  "status": "online"
- },
- {
-  "service_id": "dg-3dc64d7b",
-  "source": "https://digital.gov.eg/categories/terms/%D8%A5%D8%B6%D8%A7%D9%81%D8%A9-%D9%85%D9%86%D8%B4%D8%A3%D8%A9-%D9%85%D8%B3%D8%AC%D9%84-%D8%BA%D9%8A%D8%B1-%D9%85%D8%AF%D8%B1%D8%AC%D9%87-%D8%AF%D8%A7%D8%AE%D9%84-%D8%B4%D8%B1%D9%83%D8%A7%D8%AA%D9%89",
-  "readAt": "2026-12-08",
-  "name": "إضافة منشأة مسجله (غير مدرجه داخل شركاتى)",
-  "why": "الصفحة تعرض اللينك الرسمي بلا مستندات مطلوبة",
-  "verifiedToday": false,
-  "status": "online"
- },
- {
-  "service_id": "dg-446c7c53",
-  "source": "https://digital.gov.eg/categories/terms/%D8%B7%D9%84%D8%A8-%D9%85%D9%88%D8%A7%D9%81%D9%82%D8%A9-%D9%81%D8%AD%D8%B5-%D8%A3%D9%85%D9%86%D9%8A",
-  "readAt": "2026-12-09",
-  "name": "طلب موافقة فحص أمني",
-  "why": "الخدمة متاحة إلكترونيًا عبر بوابة مصر الرقمية",
-  "verifiedToday": false,
-  "status": "online"
- },
- {
-  "service_id": "dg-f606e914",
-  "source": "https://digital.gov.eg/categories/terms/%D8%AA%D8%B3%D8%AC%D9%8A%D9%84-%D9%85%D8%AD%D8%A7%D9%85%D9%8A",
-  "readAt": "2026-12-08",
-  "name": "تسجيل محامٍ",
-  "why": "الخدمة متاحة إلكترونيًا عبر بوابة مصر الرقمية",
-  "verifiedToday": false,
-  "status": "online"
- },
- {
-  "service_id": "dg-f9f3cca5",
-  "source": "https://digital.gov.eg/categories/terms/%D8%AA%D8%AD%D8%AF%D9%8A%D8%AB-%D8%A8%D9%8A%D8%A7%D9%86%D8%A7%D8%AA-%D9%83%D8%A7%D8%B1%D9%86%D9%8A%D8%A9-%D8%A7%D9%84%D9%86%D9%82%D8%A7%D8%A8%D8%A9-%D8%A7%D9%84%D8%AE%D8%A7%D8%B5-%D8%A8%D8%A7%D9%84%D9%85%D8%AD%D8%A7%D9%85%D9%8A",
-  "readAt": "2026-12-08",
-  "name": "تحديث بيانات كارنية النقابة الخاص بالمحامي",
-  "why": "الخدمة متاحة إلكترونيًا عبر بوابة مصر الرقمية",
-  "verifiedToday": false,
-  "status": "online"
- },
- {
-  "service_id": "dg-36cd89bc",
-  "source": "https://digital.gov.eg/categories/terms/%D8%B7%D9%84%D8%A8-%D9%81%D8%AA%D9%88%D9%89",
-  "readAt": "2026-12-08",
-  "name": "طلب فتوى",
-  "why": "الصفحة تعرض اللينك الرسمي بلا مستندات مطلوبة",
-  "verifiedToday": false,
-  "status": "online"
- },
- {
-  "service_id": "dg-0aa92537",
-  "source": "https://digital.gov.eg/categories/terms/%D8%A5%D8%B3%D8%AA%D8%AE%D8%B1%D8%A7%D8%AC-%D9%85%D9%88%D8%A7%D9%81%D9%82%D8%A9-%D9%81%D9%86%D9%8A%D8%A9-%D9%84%D9%85%D8%B4%D8%B1%D9%88%D8%B9-%D8%AB%D8%B1%D9%88%D8%A9-%D8%AD%D9%8A%D9%88%D8%A7%D9%86%D9%8A%D8%A9",
-  "readAt": "2026-12-09",
-  "name": "إستخراج موافقة فنية لمشروع ثروة حيوانية",
-  "why": "الخدمة متاحة إلكترونيًا عبر بوابة مصر الرقمية",
-  "verifiedToday": false,
-  "status": "online"
- },
- {
-  "service_id": "dg-7ef66d52",
-  "source": "https://digital.gov.eg/categories/terms/%D8%B7%D9%84%D8%A8-%D8%A7%D8%B3%D8%AA%D8%AE%D8%B1%D8%A7%D8%AC-%D8%AA%D8%B1%D8%A7%D8%AE%D9%8A%D8%B5-%D9%85%D9%86%D8%A7%D8%AD%D9%84-%D9%88-%D9%85%D9%86%D8%AA%D8%AC%D8%A7%D8%AA%D9%87%D8%A7",
-  "readAt": "2026-12-08",
-  "name": "طلب استخراج تراخيص مناحل ومنتجاتها",
-  "why": "الخدمة متاحة إلكترونيًا عبر بوابة مصر الرقمية",
-  "verifiedToday": false,
-  "status": "online"
- },
- {
-  "service_id": "dg-a734fc93",
-  "source": "https://digital.gov.eg/categories/terms/%D8%B7%D9%84%D8%A8-%D8%AA%D8%B1%D8%AE%D9%8A%D8%B5-%D8%B5%D9%88%D8%A8-%D9%84%D8%A5%D9%86%D8%AA%D8%A7%D8%AC-%D8%B4%D8%AA%D9%84%D8%A7%D8%AA-%D8%A7%D9%84%D8%AE%D8%B6%D8%B1",
-  "readAt": "2026-12-08",
-  "name": "طلب ترخيص صوب لإنتاج شتلات الخضر",
-  "why": "الخدمة متاحة إلكترونيًا عبر بوابة مصر الرقمية",
-  "verifiedToday": false,
-  "status": "online"
- },
- {
-  "service_id": "dg-d46626d1",
-  "source": "https://digital.gov.eg/categories/terms/%D8%B7%D9%84%D8%A8-%D8%A5%D8%B5%D8%AF%D8%A7%D8%B1-%D8%AA%D8%B1%D8%A7%D8%AE%D9%8A%D8%B5-%D8%AA%D8%B4%D8%BA%D9%8A%D9%84-%D9%85%D8%B2%D8%A7%D8%B1%D8%B9-%D8%A7%D9%84%D8%AF%D9%88%D8%A7%D8%AC%D9%86",
-  "readAt": "2026-12-08",
-  "name": "طلب إصدار تراخيص تشغيل مزارع الدواجن ومعامل التفريخ",
-  "why": "الخدمة متاحة إلكترونيًا عبر بوابة مصر الرقمية",
-  "verifiedToday": false,
-  "status": "online"
- },
- {
-  "service_id": "dg-1e92e9c0",
-  "source": "https://digital.gov.eg/categories/terms/%D8%B7%D9%84%D8%A8-%D8%A7%D8%B3%D8%AA%D8%AE%D8%B1%D8%A7%D8%AC-%D8%AA%D8%B1%D8%A7%D8%AE%D9%8A%D8%B5-%D8%AA%D8%B4%D8%BA%D9%8A%D9%84-%D9%85%D8%B2%D8%A7%D8%B1%D8%B9",
-  "readAt": "2026-12-08",
-  "name": "طلب استخراج تراخيص تشغيل مزارع الانتاج الحيواني",
-  "why": "الخدمة متاحة إلكترونيًا عبر بوابة مصر الرقمية",
-  "verifiedToday": false,
-  "status": "online"
- },
- {
-  "service_id": "dg-c9b1480e",
-  "source": "https://digital.gov.eg/categories/terms/%D8%A5%D8%B5%D8%AF%D8%A7%D8%B1-%D8%AA%D8%B1%D8%AE%D9%8A%D8%B5-%D8%AA%D8%B4%D8%BA%D9%8A%D9%84-%D9%85%D8%B1%D8%A7%D9%83%D8%B2-%D8%A5%D9%86%D8%AA%D8%A7%D8%AC-%D8%A7%D9%84%D8%A3%D9%84%D8%A8%D8%A7%D9%86",
-  "readAt": "2026-12-08",
-  "name": "إصدار ترخيص تشغيل مراكز إنتاج الألبان",
-  "why": "الخدمة متاحة إلكترونيًا عبر بوابة مصر الرقمية",
-  "verifiedToday": false,
-  "status": "online"
- },
- {
-  "service_id": "dg-b797442b",
-  "source": "https://digital.gov.eg/categories/terms/%D8%B7%D9%84%D8%A8-%D9%85%D9%88%D8%A7%D9%81%D9%82%D8%A9-%D8%A5%D8%AD%D9%84%D8%A7%D9%84-%D9%88%D8%AA%D8%AC%D8%AF%D9%8A%D8%AF-%D9%85%D8%B4%D8%B1%D9%88%D8%B9-%D8%A7%D9%84%D8%AF%D9%88%D8%A7%D8%AC%D9%86",
-  "readAt": "2026-12-08",
-  "name": "طلب موافقة إحلال وتجديد مشروع الدواجن",
-  "why": "الخدمة متاحة إلكترونيًا عبر بوابة مصر الرقمية",
-  "verifiedToday": false,
-  "status": "online"
- },
- {
-  "service_id": "dg-3116c4f8",
-  "source": "https://digital.gov.eg/categories/terms/%D8%B7%D9%84%D8%A8-%D8%AA%D8%B1%D8%AE%D9%8A%D8%B5-%D9%85%D8%B4%D8%AA%D9%84-%D9%84%D8%A5%D9%86%D8%AA%D8%A7%D8%AC-%D8%B4%D8%AA%D9%84%D8%A7%D8%AA-%D8%A7%D9%84%D8%AE%D8%B6%D8%B1",
-  "readAt": "2026-12-08",
-  "name": "طلب ترخيص مشتل لإنتاج شتلات الخضر",
-  "why": "الخدمة متاحة إلكترونيًا عبر بوابة مصر الرقمية",
-  "verifiedToday": false,
-  "status": "online"
- },
- {
-  "service_id": "dg-9d06dd0b",
-  "source": "https://digital.gov.eg/categories/terms/%D8%B7%D9%84%D8%A8-%D8%AA%D8%B1%D8%AE%D9%8A%D8%B5-%D9%85%D8%B4%D8%AA%D9%84-%D9%84%D8%A5%D9%86%D8%AA%D8%A7%D8%AC-%D8%B4%D8%AA%D9%84%D8%A7%D8%AA-%D8%A7%D9%84%D9%81%D8%B1%D8%A7%D9%88%D9%84%D8%A9",
-  "readAt": "2026-12-08",
-  "name": "طلب ترخيص مشتل لإنتاج شتلات الفراولة",
-  "why": "الخدمة متاحة إلكترونيًا عبر بوابة مصر الرقمية",
-  "verifiedToday": false,
-  "status": "online"
- },
- {
-  "service_id": "dg-d3c6f0b4",
-  "source": "https://digital.gov.eg/categories/terms/%D8%B7%D9%84%D8%A8-%D8%AA%D8%B1%D8%AE%D9%8A%D8%B5-%D8%A7%D9%86%D8%B4%D8%A7%D8%A1-%D8%AD%D8%AF%D9%8A%D9%82%D8%A9-%D9%81%D8%A7%D9%83%D9%87%D8%A9-%D8%A7%D8%B3%D8%AA%D9%87%D9%84%D8%A7%D9%83-%D8%B4%D8%AE%D8%B5%D9%89",
-  "readAt": "2026-12-08",
-  "name": "طلب ترخيص انشاء حديقة فاكهة استهلاك شخصى",
-  "why": "الخدمة متاحة إلكترونيًا عبر بوابة مصر الرقمية",
-  "verifiedToday": false,
-  "status": "online"
- },
- {
-  "service_id": "dg-a328c462",
-  "source": "https://digital.gov.eg/categories/terms/%D8%B5%D9%83-%D8%A7%D9%84%D8%A3%D8%B6%D8%AD%D9%8A%D8%A9",
-  "readAt": "2026-12-08",
-  "name": "صك الأضحية",
-  "why": "الخدمة متاحة إلكترونيًا عبر بوابة مصر الرقمية",
-  "verifiedToday": false,
-  "status": "online"
- },
- {
-  "service_id": "dg-3aef3ecc",
-  "source": "https://digital.gov.eg/categories/terms/%D8%B5%D9%83-%D8%A7%D9%84%D8%A5%D8%B7%D8%B9%D8%A7%D9%85",
-  "readAt": "2026-12-08",
-  "name": "صك الإطعام",
-  "why": "الخدمة متاحة إلكترونيًا عبر بوابة مصر الرقمية",
-  "verifiedToday": false,
-  "status": "online"
- },
- {
-  "service_id": "dg-1fcfbe2e",
-  "source": "https://digital.gov.eg/categories/terms/%D8%B9%D9%85%D8%A7%D8%B1%D8%A9-%D8%A7%D9%84%D9%85%D8%B3%D8%A7%D8%AC%D8%AF",
-  "readAt": "2026-12-08",
-  "name": "عمارة المساجد",
-  "why": "الخدمة متاحة إلكترونيًا عبر بوابة مصر الرقمية",
-  "verifiedToday": false,
-  "status": "online"
- },
- {
-  "service_id": "dg-8287338a",
-  "source": "https://digital.gov.eg/categories/terms/%D8%A7%D9%84%D9%86%D8%B0%D9%88%D8%B1",
-  "readAt": "2026-12-08",
-  "name": "النذور",
-  "why": "الخدمة متاحة إلكترونيًا عبر بوابة مصر الرقمية",
-  "verifiedToday": false,
-  "status": "online"
- },
- {
-  "service_id": "dg-67a10574",
-  "source": "https://digital.gov.eg/categories/terms/%D8%AD%D8%AC%D8%B2-%D8%AF%D9%88%D8%B1-%D8%A7%D9%84%D9%85%D9%86%D8%A7%D8%B3%D8%A8%D8%A7%D8%AA",
-  "readAt": "2026-12-08",
-  "name": "حجز دور المناسبات",
-  "why": "الخدمة متاحة إلكترونيًا عبر بوابة مصر الرقمية",
-  "verifiedToday": false,
-  "status": "online"
- },
- {
-  "service_id": "dg-8f82fce0",
-  "source": "https://digital.gov.eg/categories/terms/%D8%AD%D8%AC%D8%B2-%D9%85%D9%84%D8%AD%D9%82%D8%A7%D8%AA-%D8%A7%D9%84%D9%84%D8%AC%D9%86%D8%A9-%D8%A7%D9%84%D8%B9%D9%84%D9%8A%D8%A7",
-  "readAt": "2026-12-08",
-  "name": "حجز ملحقات اللجنة العليا",
-  "why": "الخدمة متاحة إلكترونيًا عبر بوابة مصر الرقمية",
-  "verifiedToday": false,
-  "status": "online"
- },
- {
-  "service_id": "dg-1bd80d68",
-  "source": "https://digital.gov.eg/categories/terms/%D8%AA%D8%AC%D8%AF%D9%8A%D8%AF-%D8%B9%D9%82%D8%AF",
-  "readAt": "2026-12-08",
-  "name": "طلب تجديد عقد",
-  "why": "الصفحة تعرض اللينك الرسمي بلا مستندات مطلوبة",
-  "verifiedToday": false,
-  "status": "online"
- },
- {
-  "service_id": "dg-9c79a761",
-  "source": "https://digital.gov.eg/categories/terms/%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D8%B9%D9%84%D8%A7%D9%85-%D8%B9%D9%86-%D8%A7%D9%84%D9%85%D8%AF%D9%8A%D9%88%D9%86%D9%8A%D8%A7%D8%AA",
-  "readAt": "2026-12-08",
-  "name": "الاستعلام عن المديونيات",
-  "why": "الخدمة متاحة إلكترونيًا عبر بوابة مصر الرقمية",
-  "verifiedToday": false,
-  "status": "online"
- },
- {
-  "service_id": "dg-df0bbf4f",
-  "source": "https://digital.gov.eg/categories/terms/%D8%B7%D9%84%D8%A8-%D8%AF%D9%81%D8%B9-%D8%AC%D8%AF%D9%8A%D8%A9-%D8%AD%D8%AC%D8%B2",
-  "readAt": "2026-12-08",
-  "name": "طلب دفع جدية حجز",
-  "why": "الصفحة تعرض اللينك الرسمي بلا مستندات مطلوبة",
-  "verifiedToday": false,
-  "status": "online"
- },
- {
-  "service_id": "dg-55a7e264",
-  "source": "https://digital.gov.eg/categories/terms/%D8%AD%D8%AC%D8%B2-%D8%A7%D9%84%D9%88%D8%AD%D8%AF%D8%A7%D8%AA-%D8%A7%D9%84%D8%B3%D9%83%D9%86%D9%8A%D8%A9",
-  "readAt": "2026-12-08",
-  "name": "حجز الوحدات السكنية",
-  "why": "الصفحة تعرض اللينك الرسمي بلا مستندات مطلوبة",
-  "verifiedToday": false,
-  "status": "online"
- },
- {
-  "service_id": "dg-d586f7cd",
-  "source": "https://digital.gov.eg/categories/terms/%D8%B7%D9%84%D8%A8-%D8%AA%D8%B1%D8%A7%D8%AE%D9%8A%D8%B5-%D8%A7%D9%84%D9%85%D8%AD%D8%A7%D9%84-%D8%A7%D9%84%D8%B9%D8%A7%D9%85%D8%A9",
-  "readAt": "2026-12-09",
-  "name": "طلب تراخيص المحال العامة",
-  "why": "الخدمة متاحة إلكترونيًا عبر بوابة مصر الرقمية",
-  "verifiedToday": false,
-  "status": "online"
- },
- {
-  "service_id": "dg-9d777963",
-  "source": "https://digital.gov.eg/categories/terms/%D8%AA%D8%B3%D8%AC%D9%8A%D9%84-%D8%A7%D9%82%D8%B1%D8%A7%D8%B1-%D8%A7%D9%84%D8%B0%D9%85%D8%A9-%D8%A7%D9%84%D9%85%D8%A7%D9%84%D9%8A%D8%A9-%D9%84%D9%84%D9%85%D9%88%D8%B8%D9%81%D9%8A%D9%86",
-  "readAt": "2026-12-08",
-  "name": "تسجيل اقرار الذمة المالية للموظفين",
-  "why": "الخدمة متاحة إلكترونيًا عبر بوابة مصر الرقمية",
-  "verifiedToday": false,
-  "status": "online"
- },
- {
-  "service_id": "dg-426679d0",
-  "source": "https://digital.gov.eg/categories/terms/%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D8%B9%D9%84%D8%A7%D9%85-%D8%B9%D9%86-%D8%A7%D9%82%D8%B1%D8%A7%D8%B1-%D8%A7%D9%84%D8%B0%D9%85%D8%A9-%D8%A7%D9%84%D9%85%D8%A7%D9%84%D9%8A%D8%A9",
-  "readAt": "2026-12-08",
-  "name": "الاستعلام عن إقرار الذمة المالية",
-  "why": "الصفحة تعرض اللينك الرسمي بلا مستندات مطلوبة",
-  "verifiedToday": false,
-  "status": "online"
- },
- {
-  "service_id": "dg-33434c39",
-  "source": "https://digital.gov.eg/categories/terms/%D8%B3%D8%AF%D8%A7%D8%AF-%D8%A7%D9%84%D8%B1%D8%B3%D9%88%D9%85-%D8%A7%D9%84%D9%86%D9%87%D8%A7%D8%A6%D9%8A%D8%A9-%D9%84%D8%AA%D8%B1%D8%A7%D8%AE%D9%8A%D8%B5-%D8%A7%D9%84%D9%85%D8%AD%D8%A7%D9%84-%D8%A7%D9%84%D8%B9%D8%A7%D9%85%D8%A9",
-  "readAt": "2026-12-09",
-  "name": "سداد الرسوم النهائية لتراخيص المحال العامة",
-  "why": "الخدمة متاحة إلكترونيًا عبر بوابة مصر الرقمية",
-  "verifiedToday": false,
-  "status": "online"
- },
- {
-  "service_id": "gafi-dsid3",
-  "source": "https://portal.gafi.gov.eg/services/eServices/departmentService?DSID=3",
-  "readAt": "2026-12-08",
-  "name": "تأسيس شركة الشخص الواحد (GAFI)",
-  "why": "لا ملاحظة بحث محفوظة للخدمة",
-  "verifiedToday": false,
-  "status": "unknown"
- },
- {
-  "service_id": "gafi-dsid6",
-  "source": "https://portal.gafi.gov.eg/services/eServices/departmentService?DSID=6",
-  "readAt": "2026-12-08",
-  "name": "تأسيس شركة مساهمة (GAFI)",
-  "why": "لا ملاحظة بحث محفوظة للخدمة",
-  "verifiedToday": false,
-  "status": "unknown"
- }
+  {
+    "service_id": "travel-movements-cert",
+    "source": "https://www.khadamatmisr.gov.eg/node/55",
+    "readAt": "2026-12-08",
+    "name": "استخراج شهادة تحركات (الجوازات)",
+    "why": "الصفحة تصف التقديم لإدارة المراقبة والتسجيل أو أقسام الجوازات، والخطوات تقول قدّم بنفسك أو بوكيل",
+    "verifiedToday": false,
+    "status": "visit"
+  },
+  {
+    "service_id": "lost-driving-license",
+    "source": "https://traffic.moi.gov.eg/Arabic/Pages/terms-drivinglicense-replacement-of-lost.aspx",
+    "readAt": "2026-12-19",
+    "name": "بدل فاقد أو تالف رخصة القيادة",
+    "why": "بوابة مرور مصر تتيح بدل فاقد/تالف رخصة القيادة أونلاين بشروط",
+    "verifiedToday": true,
+    "status": "online"
+  },
+  {
+    "service_id": "legal-aid-notary",
+    "source": "https://digital.gov.eg/categories/terms/%D8%AA%D8%AD%D8%B1%D9%8A%D8%B1-%D8%AA%D9%88%D9%83%D9%8A%D9%84-%D8%B9%D8%A7%D9%85-%D9%81%D9%8A-%D8%A7%D9%84%D9%82%D8%B6%D8%A7%D9%8A%D8%A7-%D8%B9%D9%86-%D9%86%D9%81%D8%B3%D9%87",
+    "readAt": "2026-12-08",
+    "name": "توكيل رسمي عام في القضايا",
+    "why": "طلب أونلاين ثم حضور للتوقيع والتوثيق",
+    "verifiedToday": false,
+    "status": "visit"
+  },
+  {
+    "service_id": "post-services",
+    "source": "https://egyptpost.gov.eg/ar-eg/home/information-services/%D8%AE%D8%AF%D9%85%D8%A9-%D8%A7%D9%84%D8%A7%D8%AD%D9%88%D8%A7%D9%84-%D8%A7%D9%84%D9%85%D8%AF%D9%86%D9%8A%D8%A9/",
+    "readAt": "2026-12-08",
+    "name": "خدمات الأحوال المدنية عبر البريد المصري",
+    "why": "الصفحة تعرض الاستخراج والاستلام من مكاتب البريد، ولم يتحقق الطلب الإلكتروني",
+    "verifiedToday": false,
+    "status": "unknown"
+  },
+  {
+    "service_id": "notary",
+    "source": "https://digital.gov.eg/categories/terms/%D8%AA%D8%AD%D8%B1%D9%8A%D8%B1-%D8%AA%D9%88%D9%83%D9%8A%D9%84-%D8%B9%D8%A7%D9%85-%D8%B1%D8%B3%D9%85%D9%8A-%D8%B9%D9%86-%D9%86%D9%81%D8%B3%D9%87",
+    "readAt": "2026-12-08",
+    "name": "توثيق الشهر العقاري والتوكيلات",
+    "why": "طلب أونلاين ثم حضور للتوقيع والتوثيق",
+    "verifiedToday": false,
+    "status": "visit"
+  },
+  {
+    "service_id": "id-card",
+    "source": "https://cso.moi.gov.eg/about",
+    "readAt": "2026-12-19",
+    "name": "بطاقة الرقم القومي",
+    "why": "أول إصدار بحضور شخصي في منفذ محل الإقامة",
+    "verifiedToday": true,
+    "status": "visit"
+  },
+  {
+    "service_id": "passport",
+    "source": "https://moi.gov.eg/Passports/home/PassportRequiredPapers",
+    "readAt": "2026-12-19",
+    "name": "جواز السفر",
+    "why": "صفحة الجوازات تصف التقديم بالإدارة وفروعها، وكتالوج مصر الرقمية بلا خدمة جواز سفر",
+    "verifiedToday": true,
+    "status": "visit"
+  },
+  {
+    "service_id": "driving",
+    "source": "https://traffic.moi.gov.eg/Arabic/Pages/FAQ.aspx",
+    "readAt": "2026-12-08",
+    "name": "رخصة القيادة الخاصة (أول مرة)",
+    "why": "القائمة المنشورة تصف التقديم بمرور محل الإقامة",
+    "verifiedToday": false,
+    "status": "visit"
+  },
+  {
+    "service_id": "insurance",
+    "source": "https://www.nosi.gov.eg/ar/Services/Pages/Info/GetInsuredDetails.aspx",
+    "readAt": "2026-12-08",
+    "name": "الرقم التأميني وبرنت التأمينات",
+    "why": "الاستعلام عن الرقم التأميني إلكتروني، ولا إثبات لاستخراج برنت مختوم",
+    "verifiedToday": false,
+    "status": "unknown"
+  },
+  {
+    "service_id": "birth-cert",
+    "source": "https://cso.moi.gov.eg/about",
+    "readAt": "2026-12-19",
+    "name": "شهادة الميلاد المميكنة",
+    "why": "شهادة الميلاد المميكنة أونلاين مع التوصيل",
+    "verifiedToday": true,
+    "status": "online"
+  },
+  {
+    "service_id": "criminal-record",
+    "source": "https://www.moi.gov.eg/PublicSecurity/Home/Department1",
+    "readAt": "2026-12-09",
+    "name": "صحيفة الحالة الجنائية (الفيش)",
+    "why": "طلب الصحيفة المميكنة من مصر الرقمية",
+    "verifiedToday": false,
+    "status": "online"
+  },
+  {
+    "service_id": "driving-renew",
+    "source": "https://traffic.moi.gov.eg/Arabic/Pages/FAQ.aspx",
+    "readAt": "2026-12-08",
+    "name": "تجديد رخصة القيادة الخاصة",
+    "why": "القائمة المنشورة تصف التقديم بمرور محل الإقامة",
+    "verifiedToday": false,
+    "status": "visit"
+  },
+  {
+    "service_id": "passport-renew",
+    "source": "https://www.khadamatmisr.gov.eg/node/54",
+    "readAt": "2026-12-19",
+    "name": "تجديد جواز السفر",
+    "why": "المصادر تصف التقديم الحضوري داخل مصر",
+    "verifiedToday": true,
+    "status": "visit"
+  },
+  {
+    "service_id": "marriage-doc",
+    "source": "https://cso.moi.gov.eg/about",
+    "readAt": "2026-12-19",
+    "name": "وثيقة الزواج المميكنة (القسيمة)",
+    "why": "قسيمة الزواج المميكنة أونلاين",
+    "verifiedToday": true,
+    "status": "online"
+  },
+  {
+    "service_id": "death-cert",
+    "source": "https://digital.gov.eg/categories/terms/%D8%A7%D8%B5%D8%AF%D8%A7%D8%B1-%D8%B4%D9%87%D8%A7%D8%AF%D8%A9-%D9%88%D9%81%D8%A7%D8%A9-%D9%85%D9%85%D9%8A%D9%83%D9%86%D8%A9-%D9%85%D8%B7%D8%A8%D9%88%D8%B9%D8%A9-%D9%85%D8%B3%D8%A8%D9%82%D8%A7",
+    "readAt": "2026-12-19",
+    "name": "شهادة الوفاة المميكنة (استخراج نسخة)",
+    "why": "شهادة الوفاة المميكنة أونلاين مع التوصيل",
+    "verifiedToday": true,
+    "status": "online"
+  },
+  {
+    "service_id": "family-record",
+    "source": "https://www.khadamatmisr.gov.eg/node/66",
+    "readAt": "2026-12-19",
+    "name": "القيد العائلي",
+    "why": "صفحة القطاع تنص على أن القيد العائلي المميكن تاني مرة من الوثائق المستخرجة أونلاين",
+    "verifiedToday": true,
+    "status": "online"
+  },
+  {
+    "service_id": "id-lost",
+    "source": "https://digital.gov.eg/categories/terms/%D8%A8%D8%AF%D9%84-%D9%81%D8%A7%D9%82%D8%AF-%D8%A8%D8%B7%D8%A7%D9%82%D8%A9-%D8%A7%D9%84%D8%B1%D9%82%D9%85-%D8%A7%D9%84%D9%82%D9%88%D9%85%D9%8A",
+    "readAt": "2026-12-19",
+    "name": "بطاقة الرقم القومي: بدل فاقد أو تالف",
+    "why": "بدل الفاقد أونلاين من مصر الرقمية بشروط",
+    "verifiedToday": true,
+    "status": "online"
+  },
+  {
+    "service_id": "military-cert",
+    "source": "https://seglat.mod.gov.eg/Application.aspx",
+    "readAt": "2026-12-08",
+    "name": "شهادة الجيش (الموقف من التجنيد)",
+    "why": "حسب نوع الشهادة: بعض خدمات السجلات العسكرية إلكترونية وشهادة الإعفاء مسار مختلف",
+    "verifiedToday": false,
+    "status": "unknown"
+  },
+  {
+    "service_id": "address-change",
+    "source": "https://cso.moi.gov.eg/questions",
+    "readAt": "2026-12-08",
+    "name": "تغيير محل الإقامة في البطاقة",
+    "why": "صفحة القطاع تقول التغيير لا يتم من الموقع ويلزم تقديم المستندات للإدارة أو السجل المدني",
+    "verifiedToday": false,
+    "status": "visit"
+  },
+  {
+    "service_id": "travel-permit",
+    "source": "https://tagned.mod.gov.eg/18militaryServiceTravelPermissionC.aspx",
+    "readAt": "2026-12-08",
+    "name": "تصريح السفر (للشباب في سن التجنيد)",
+    "why": "طلب ودفع إلكتروني مع احتمال الحضور للإدارة أو المنطقة",
+    "verifiedToday": false,
+    "status": "visit"
+  },
+  {
+    "service_id": "work-stub",
+    "source": "https://www.labour.gov.eg/ar/%D8%A7%D9%84%D8%AE%D8%AF%D9%85%D8%A7%D8%AA/%D8%AE%D8%AF%D9%85%D8%A7%D8%AA-%D8%A7%D9%84%D9%85%D9%88%D8%A7%D8%B7%D9%86%D9%8A%D9%86/%D8%A7%D9%84%D8%AA%D8%B4%D8%BA%D9%8A%D9%84-%D9%88%D9%85%D8%B9%D9%84%D9%88%D9%85%D8%A7%D8%AA-%D8%B3%D9%88%D9%82-%D8%A7%D9%84%D8%B9%D9%85%D9%84/?tabId=7313&childId=7317&itemId=7340",
+    "readAt": "2026-12-08",
+    "name": "كعب العمل (شهادة القيد)",
+    "why": "طلب شهادة القيد على مصر الرقمية",
+    "verifiedToday": false,
+    "status": "online"
+  },
+  {
+    "service_id": "ration-card",
+    "source": "https://digital.gov.eg/categories/terms/%D8%A5%D8%B5%D8%AF%D8%A7%D8%B1-%D8%A8%D8%AF%D9%84-%D8%AA%D8%A7%D9%84%D9%81-%D8%A3%D9%88-%D9%81%D8%A7%D9%82%D8%AF-%D9%84%D8%A8%D8%B7%D8%A7%D9%82%D8%A9-%D8%AA%D9%85%D9%88%D9%8A%D9%86",
+    "readAt": "2026-12-08",
+    "name": "بطاقة التموين: بدل فاقد أو تالف، النقل، وضم الأفراد",
+    "why": "صفحات طلب منفصلة على مصر الرقمية",
+    "verifiedToday": false,
+    "status": "online"
+  },
+  {
+    "service_id": "integrated-card",
+    "source": "https://www.moss.gov.eg/%d8%a7%d9%84%d8%ae%d8%af%d9%85%d8%a7%d8%aa/%d8%a7%d9%84%d8%a3%d8%b4%d8%ae%d8%a7%d8%b5-%d8%b0%d9%88%d9%8a-%d8%a7%d9%84%d8%a7%d8%b9%d8%a7%d9%82%d8%a9/%d8%a8%d8%b7%d8%a7%d9%82%d8%a9-%d8%a5%d8%ab%d8%a8%d8%a7%d8%aa-%d8%a7%d9%84%d8%a5%d8%b9%d8%a7%d9%82%d8%a9-%d9%88%d8%a7%d9%84%d8%ae%d8%af%d9%85%d8%a7%d8%aa-%d8%a7%d9%84%d9%85%d8%aa%d9%83%d8%a7%d9%85%d9%84%d8%a9-%d8%a7%d9%84%d8%a5%d8%af%d8%a7%d8%b1%d8%a9-%d8%a7%d9%84%d8%b9%d8%a7%d9%85%d8%a9-%d9%84%d9%84%d8%aa%d8%b3%d8%ac%d9%8a%d9%84-%d9%88%d8%a7%d9%84%d8%aa%d9%88%d8%ac%d9%8a%d9%87/",
+    "readAt": "2026-12-08",
+    "name": "كارت الخدمات المتكاملة (للأشخاص ذوي الإعاقة)",
+    "why": "تقرير طبي ثم تقييم وظيفي بمكتب التأهيل",
+    "verifiedToday": false,
+    "status": "visit"
+  },
+  {
+    "service_id": "tax-card",
+    "source": "https://portal.eta.gov.eg/sites/default/files/2025-08/guide.of_.the_.egyptian.tax_.authority.services.second%20edition.pdf",
+    "readAt": "2026-12-08",
+    "name": "استخراج البطاقة الضريبية (لأول مرة)",
+    "why": "المنظومة الضريبية الإلكترونية تتيح الإصدار",
+    "verifiedToday": false,
+    "status": "online"
+  },
+  {
+    "service_id": "commercial-reg",
+    "source": "https://digital.gov.eg/categories/terms/%D8%B7%D9%84%D8%A8-%D9%85%D8%B3%D8%AA%D8%AE%D8%B1%D8%AC-%D8%B3%D8%AC%D9%84-%D8%AA%D8%AC%D8%A7%D8%B1%D9%8A",
+    "readAt": "2026-12-08",
+    "name": "استخراج أو تجديد السجل التجاري",
+    "why": "خدمات السجل التجاري على مصر الرقمية، وبعضها مقصور عليها",
+    "verifiedToday": false,
+    "status": "online"
+  },
+  {
+    "service_id": "work-permit",
+    "source": "https://www.mfa.gov.eg/ar/ConsularServicesAndTransactions/Details/84",
+    "readAt": "2026-12-08",
+    "name": "استخراج أو تجديد تصريح العمل بالخارج",
+    "why": "لم يثبت إتمام التجديد أونلاين ولا أن أول مرة حضوري فقط",
+    "verifiedToday": false,
+    "status": "unknown"
+  },
+  {
+    "service_id": "takaful",
+    "source": "https://www.moss.gov.eg/%D8%A7%D9%84%D8%AE%D8%AF%D9%85%D8%A7%D8%AA/%D8%A7%D9%84%D8%AD%D9%85%D8%A7%D9%8A%D8%A9-%D8%A7%D9%84%D8%A7%D8%AC%D8%AA%D9%85%D8%A7%D8%B9%D9%8A%D8%A9/%D8%A8%D8%B1%D9%86%D8%A7%D9%85%D8%AC-%D8%A7%D9%84%D8%AF%D8%B9%D9%85-%D8%A7%D9%84%D9%86%D9%82%D8%AF%D9%8A-%D8%A7%D9%84%D9%85%D8%B4%D8%B1%D9%88%D8%B7-%D8%AA%D9%83%D8%A7%D9%81%D9%84-%D9%88%D9%83%D8%B1%D8%A7%D9%85%D8%A9-%D8%A7%D9%84%D8%A5%D8%AF%D8%A7%D8%B1%D8%A9-%D8%A7%D9%84%D8%B9%D8%A7%D9%85%D8%A9-%D9%84%D9%84%D8%AF%D8%B9%D9%85-%D8%A7%D9%84%D9%86%D9%82%D8%AF%D9%8A/",
+    "readAt": "2026-12-08",
+    "name": "التقديم على معاش تكافل وكرامة",
+    "why": "التقديم الأول في الوحدة الاجتماعية التابعة لمحل السكن",
+    "verifiedToday": false,
+    "status": "visit"
+  },
+  {
+    "service_id": "gafi-company",
+    "source": "https://gafiadmin.gafi.gov.eg/style-library/ExtractedVirtualLibraries/7128/78ccc877976242ddb554fed4e6497e96/isc/ISC%20Guide%20Gafi%202026.pdf",
+    "readAt": "2026-12-08",
+    "name": "تأسيس شركة أو منشأة فردية (مركز خدمات المستثمرين)",
+    "why": "الدليل يصف التأسيس الإلكتروني بحساب وتوقيع إلكتروني",
+    "verifiedToday": false,
+    "status": "online"
+  },
+  {
+    "service_id": "traffic-fines",
+    "source": "https://digital.gov.eg/categories/terms/%D8%A7%D8%B3%D8%AA%D8%B9%D9%84%D8%A7%D9%85-%D8%B9%D9%86-%D9%85%D8%AE%D8%A7%D9%84%D9%81%D8%A7%D8%AA-%D8%B1%D8%AE%D8%B5-%D8%A7%D9%84%D9%82%D9%8A%D8%A7%D8%AF%D8%A9",
+    "readAt": "2026-12-19",
+    "name": "الاستعلام وسداد مخالفات المرور والتظلم",
+    "why": "الاستعلام والتظلم والسداد أونلاين على البوابة",
+    "verifiedToday": true,
+    "status": "online"
+  },
+  {
+    "service_id": "smart-electricity-meter",
+    "source": "https://eservices.eehc.gov.eg/",
+    "readAt": "2026-12-08",
+    "name": "التقديم على عداد كهرباء كودي أو ذكي",
+    "why": "المنصة تشرح طلب عداد كودي فقط، ولا تثبت بقية الأنواع",
+    "verifiedToday": false,
+    "status": "unknown"
+  },
+  {
+    "service_id": "marriage-cert",
+    "source": "https://digital.gov.eg/categories/terms/%D9%85%D8%B3%D8%AA%D8%AE%D8%B1%D8%AC-%D8%B5%D9%88%D8%B1%D8%A9-%D8%B1%D8%B3%D9%85%D9%8A%D8%A9-%D9%85%D9%86-%D9%88%D8%AB%D9%8A%D9%82%D8%A9-%D8%B2%D9%88%D8%A7%D8%AC",
+    "readAt": "2026-12-08",
+    "name": "مستخرج وثيقة زواج أو طلاق مميكنة",
+    "why": "إتاحة الطلب تتأكد من بيانات الحالة",
+    "verifiedToday": false,
+    "status": "unknown"
+  },
+  {
+    "service_id": "car-poa",
+    "source": "https://digital.gov.eg/categories/terms/%D8%AA%D8%AD%D8%B1%D9%8A%D8%B1-%D8%AA%D9%88%D9%83%D9%8A%D9%84-%D8%A8%D9%8A%D8%B9-%D9%85%D8%B1%D9%83%D8%A8%D8%A9",
+    "readAt": "2026-12-08",
+    "name": "توكيل بيع سيارة (الشهر العقاري)",
+    "why": "طلب أونلاين ثم حضور للتوقيع والتوثيق",
+    "verifiedToday": false,
+    "status": "visit"
+  },
+  {
+    "service_id": "real-estate-tax",
+    "source": "https://www.rta.gov.eg/",
+    "readAt": "2026-12-19",
+    "name": "الاستعلام وسداد الضريبة العقارية",
+    "why": "الدفع الإلكتروني منشور كقريبًا، ولم يثبت استعلام أو سداد إلكتروني",
+    "verifiedToday": true,
+    "status": "unknown"
+  },
+  {
+    "service_id": "income-tax",
+    "source": "https://eta.gov.eg/sites/default/files/2024-03/law_no.7-2024.pdf",
+    "readAt": "2026-12-08",
+    "name": "ضريبة الدخل على المرتبات والدخول الشخصية: الشرائح والإعفاء",
+    "why": "الخدمة إجراء على صاحب العمل، ولا إثبات لإجراء إلكتروني للموظف",
+    "verifiedToday": false,
+    "status": "unknown"
+  },
+  {
+    "service_id": "power-bill-installment",
+    "source": "https://eehc.gov.eg/cMSeehc/services/all.pdf",
+    "readAt": "2026-12-08",
+    "name": "جدولة مديونية أو تظلم فاتورة الكهرباء",
+    "why": "التقسيط من مركز خدمة العملاء",
+    "verifiedToday": false,
+    "status": "visit"
+  },
+  {
+    "service_id": "electricity-tariff",
+    "source": "https://egyptera.org/en/TarrifApril2026.aspx",
+    "readAt": "2026-12-08",
+    "name": "أسعار الكهرباء للمنازل: شرائح الاستهلاك الشهرية ورسم خدمة العملاء",
+    "why": "صفحة أسعار معلوماتية بلا خدمة تقديم",
+    "verifiedToday": false,
+    "status": "unknown"
+  },
+  {
+    "service_id": "water-tariff",
+    "source": "https://sys.ewra.gov.eg/bill-calc",
+    "readAt": "2026-12-08",
+    "name": "أسعار المياه للمنازل: شرائح الاستهلاك ومكونات الفاتورة",
+    "why": "صفحة أسعار معلوماتية بلا خدمة تقديم",
+    "verifiedToday": false,
+    "status": "unknown"
+  },
+  {
+    "service_id": "fuel-prices",
+    "source": "https://www.maspero.eg/economy/2026/12/10/1012843/%d9%84%d8%ac%d9%86%d8%a9-%d8%aa%d8%b3%d8%b9%d9%8a%d8%b1-%d8%a7%d9%84%d9%85%d9%86%d8%aa%d8%ac%d8%a7%d8%aa-%d8%a7%d9%84%d8%a8%d8%aa%d8%b1%d9%88%d9%84%d9%8a%d8%a9-%d8%aa%d9%82%d8%b1%d8%b1-%d8%aa%d8%ad%d8%b1%d9%8a%d9%83-%d8%a3%d8%b3%d8%b9%d8%a7%d8%b1-%d8%a7%d9%84%d8%a8%d9%86%d8%b2%d9%8a%d9%86-%d9%88%d8%a7%d9%84%d8%b3%d9%88%d9%84%d8%a7%d8%b1",
+    "readAt": "2026-12-10",
+    "name": "أسعار البنزين والسولار والكيروسين وأنبوبة البوتاجاز",
+    "why": "الأسعار معلنة، ولا خدمة إلكترونية",
+    "verifiedToday": false,
+    "status": "unknown"
+  },
+  {
+    "service_id": "car-license-renewal",
+    "source": "https://traffic.moi.gov.eg/Arabic/Pages/terms-vehicleslicense-renewal.aspx",
+    "readAt": "2026-12-19",
+    "name": "تجديد رخصة السيارة والفحص الفني",
+    "why": "تجديد رخصة المركبة أونلاين على بوابة مرور مصر بشروط",
+    "verifiedToday": true,
+    "status": "online"
+  },
+  {
+    "service_id": "tax-card-extract",
+    "source": "https://portal.eta.gov.eg/sites/default/files/2025-08/guide.of_.the_.egyptian.tax_.authority.services.second%20edition.pdf",
+    "readAt": "2026-12-08",
+    "name": "استخراج البطاقة الضريبية (للمشروعات والأعمال)",
+    "why": "المنظومة الإلكترونية أو المكاتب الأمامية أو المأمورية",
+    "verifiedToday": false,
+    "status": "online"
+  },
+  {
+    "service_id": "social-insurance-print",
+    "source": "https://www.nosi.gov.eg/ar/Services/Pages/Info/GetInsuredDetails.aspx",
+    "readAt": "2026-12-08",
+    "name": "استخراج برنت تأمينات اجتماعية (الرقم التأميني)",
+    "why": "الاستعلام إلكتروني، ولا إثبات لبرنت مختوم",
+    "verifiedToday": false,
+    "status": "unknown"
+  },
+  {
+    "service_id": "social-insurance-limits",
+    "source": "https://www.nosi.gov.eg/ar/News/Pages/2025-11-30.aspx",
+    "readAt": "2026-12-08",
+    "name": "حدود أجر الاشتراك التأميني والحد الأدنى والأقصى للمعاش",
+    "why": "إعلان أرقام بلا خدمة تقديم",
+    "verifiedToday": false,
+    "status": "unknown"
+  },
+  {
+    "service_id": "vehicle-inspection-renew",
+    "source": "https://traffic.moi.gov.eg/Arabic/Pages/terms-vehicleslicense-renewal.aspx",
+    "readAt": "2026-12-08",
+    "name": "تجديد رخصة سيارة ملاكي (فحص ودفع أونلاين)",
+    "why": "التجديد أونلاين على البوابة بشروط",
+    "verifiedToday": false,
+    "status": "online"
+  },
+  {
+    "service_id": "water-meter-install",
+    "source": "https://dsp.hcww.com.eg/",
+    "readAt": "2026-12-08",
+    "name": "توصيل وتركيب عداد مياه",
+    "why": "المنصة الرقمية تعرض تقديم طلبات الخدمة ومتابعتها",
+    "verifiedToday": false,
+    "status": "online"
+  },
+  {
+    "service_id": "cairo-giza-civil-malls",
+    "source": "https://cso.moi.gov.eg/news1",
+    "readAt": "2026-12-08",
+    "name": "مراكز السجل المدني المميكنة بالمولات (القاهرة والجيزة)",
+    "why": "الصفحة تنشر أماكن ماكينات الإصدار، وهي قائمة أماكن لا خدمة",
+    "verifiedToday": false,
+    "status": "unknown"
+  },
+  {
+    "service_id": "cairo-giza-traffic-units",
+    "source": "https://www.khadamatmisr.gov.eg/node/48",
+    "readAt": "2026-12-08",
+    "name": "وحدات المرور المميكنة والملصق الإلكتروني (القاهرة والجيزة)",
+    "why": "حجز المواعيد متاح، لكن الصف قائمة وحدات لا خدمة واحدة",
+    "verifiedToday": false,
+    "status": "unknown"
+  },
+  {
+    "service_id": "cairo-giza-passport-offices",
+    "source": "https://moi.gov.eg/Passports/home/PassportRequiredPapers",
+    "readAt": "2026-12-08",
+    "name": "مكاتب الجوازات في القاهرة والجيزة (الاختصاص المكاني)",
+    "why": "الأصل التقديم وفق الاختصاص المكاني",
+    "verifiedToday": false,
+    "status": "visit"
+  },
+  {
+    "service_id": "e-invoice-receipt",
+    "source": "https://eta.gov.eg/ar/node/1381",
+    "readAt": "2026-12-08",
+    "name": "الفاتورة الإلكترونية والإيصال الإلكتروني (للممولين)",
+    "why": "التسجيل على منصة الفاتورة الإلكترونية",
+    "verifiedToday": false,
+    "status": "online"
+  },
+  {
+    "service_id": "vehicle-ownership-transfer",
+    "source": "https://traffic.moi.gov.eg/Arabic/OurServices/InfoServices/Pages/ServiceDetails.aspx?ServiceID=2",
+    "readAt": "2026-12-08",
+    "name": "نقل قيد أو ملكية مركبة",
+    "why": "الصفحة تصف التقديم لقسم المرور، ولم يثبت نقل الملكية أونلاين",
+    "verifiedToday": false,
+    "status": "visit"
+  },
+  {
+    "service_id": "vehicle-license-lost",
+    "source": "https://traffic.moi.gov.eg/Arabic/OurServices/InfoServices/Pages/ServiceDetails.aspx?ServiceID=6",
+    "readAt": "2026-12-08",
+    "name": "بدل فاقد أو تالف رخصة السيارة (رخصة التسيير)",
+    "why": "بدل الفاقد أونلاين، وبدل التالف لم يجد له صفحة فاعتُبر حضوريًا",
+    "verifiedToday": false,
+    "status": "visit"
+  },
+  {
+    "service_id": "divorce-doc-mechanized",
+    "source": "https://digital.gov.eg/categories/terms/%D8%A5%D8%B5%D8%AF%D8%A7%D8%B1-%D9%82%D8%B3%D9%8A%D9%85%D8%A9-%D8%B7%D9%84%D8%A7%D9%82-%D9%85%D9%85%D9%8A%D9%83%D9%86%D8%A9-%D9%85%D8%B7%D8%A8%D9%88%D8%B9%D8%A9-%D9%85%D8%B3%D8%A8%D9%82%D8%A7",
+    "readAt": "2026-12-08",
+    "name": "وثيقة الطلاق المميكنة (مركز خدمات مصر)",
+    "why": "أونلاين بشروط على مصر الرقمية",
+    "verifiedToday": false,
+    "status": "online"
+  },
+  {
+    "service_id": "marital-affairs-poa",
+    "source": "https://digital.gov.eg/categories/terms/%D8%AA%D8%AD%D8%B1%D9%8A%D8%B1-%D8%AA%D9%88%D9%83%D9%8A%D9%84-%D9%81%D9%8A-%D8%A7%D9%84%D8%A3%D9%85%D9%88%D8%B1-%D8%A7%D9%84%D8%B2%D9%88%D8%AC%D9%8A%D8%A9-%D8%B9%D9%86-%D9%86%D9%81%D8%B3%D9%87",
+    "readAt": "2026-12-08",
+    "name": "توكيل في الأمور الزوجية (مركز خدمات مصر)",
+    "why": "طلب أونلاين ثم حضور للتوقيع في الموعد",
+    "verifiedToday": false,
+    "status": "visit"
+  },
+  {
+    "service_id": "mfa-attestation",
+    "source": "https://www.mfa.gov.eg/ar/RatificationOffices/AuthenticationProcedure",
+    "readAt": "2026-12-08",
+    "name": "تصديق المستندات من الخارجية (مكاتب التصديقات)",
+    "why": "لم يتحقق التقديم أو الدفع أونلاين",
+    "verifiedToday": false,
+    "status": "unknown"
+  },
+  {
+    "service_id": "vehicle-first-license",
+    "source": "https://traffic.moi.gov.eg/Arabic/OurServices/InfoServices/Pages/ServiceDetails.aspx?ServiceID=3",
+    "readAt": "2026-12-08",
+    "name": "استخراج رخصة تسيير مركبة لأول مرة (ترخيص سيارة جديدة)",
+    "why": "الصفحة تصف التقديم لقسم المرور",
+    "verifiedToday": false,
+    "status": "visit"
+  },
+  {
+    "service_id": "vehicle-data-certificate",
+    "source": "https://traffic.moi.gov.eg/Arabic/OurServices/InfoServices/Pages/ServiceDetails.aspx?ServiceID=7",
+    "readAt": "2026-12-08",
+    "name": "شهادة بيانات مركبة (للمرور أو للشهر العقاري)",
+    "why": "متاحة إلكترونيًا على بوابة مصر الرقمية",
+    "verifiedToday": false,
+    "status": "online"
+  },
+  {
+    "service_id": "iscore-bounced-cheques",
+    "source": "https://digital.gov.eg/categories/terms/%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D8%B9%D9%84%D8%A7%D9%85-%D8%B9%D9%86-%D8%A7%D9%84%D8%B4%D9%8A%D9%83%D8%A7%D8%AA-%D8%A7%D9%84%D9%85%D8%B1%D8%AA%D8%AF%D8%A9",
+    "readAt": "2026-12-08",
+    "name": "الاستعلام عن الشيكات المرتدة (iScore)",
+    "why": "تقرير عبر مصر الرقمية بعد تسجيل الدخول",
+    "verifiedToday": false,
+    "status": "online"
+  },
+  {
+    "service_id": "iscore-credit-report",
+    "source": "https://digital.gov.eg/categories/terms/%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D8%B9%D9%84%D8%A7%D9%85-%D8%B9%D9%86-%D8%A7%D9%84%D8%AA%D9%82%D8%B1%D9%8A%D8%B1-%D8%A7%D9%84%D8%A7%D8%A6%D8%AA%D9%85%D8%A7%D9%86%D9%8A",
+    "readAt": "2026-12-08",
+    "name": "الاستعلام عن التقرير الائتماني (iScore)",
+    "why": "تقرير عبر مصر الرقمية بعد تسجيل الدخول",
+    "verifiedToday": false,
+    "status": "online"
+  },
+  {
+    "service_id": "skill-measure-cert",
+    "source": "https://www.labour.gov.eg/ar/%D8%A7%D9%84%D8%AE%D8%AF%D9%85%D8%A7%D8%AA/%D8%AE%D8%AF%D9%85%D8%A7%D8%AA-%D8%A7%D9%84%D9%85%D9%88%D8%A7%D8%B7%D9%86%D9%8A%D9%86/%D8%A7%D9%84%D8%AA%D8%AF%D8%B1%D9%8A%D8%A8-%D8%A7%D9%84%D9%85%D9%87%D9%86%D9%8A/?tabId=7313&childId=7315&itemId=7336",
+    "readAt": "2026-12-08",
+    "name": "استخراج شهادة قياس مستوى المهارة",
+    "why": "الخدمة معروضة إلكترونيًا، واختبار القياس والاستلام لم يتحققا",
+    "verifiedToday": false,
+    "status": "unknown"
+  },
+  {
+    "service_id": "practice-license",
+    "source": "https://digital.gov.eg/categories/terms/%D8%A7%D8%B3%D8%AA%D8%AE%D8%B1%D8%A7%D8%AC-%D8%AA%D8%B1%D8%AE%D9%8A%D8%B5-%D9%85%D8%B2%D8%A7%D9%88%D9%84%D8%A9-%D9%85%D9%87%D9%86%D8%A9",
+    "readAt": "2026-12-08",
+    "name": "استخراج ترخيص مزاولة مهنة",
+    "why": "الخدمة معروضة على مصر الرقمية",
+    "verifiedToday": false,
+    "status": "online"
+  },
+  {
+    "service_id": "work-stub-profession-change",
+    "source": "https://digital.gov.eg/categories/terms/%D8%AA%D8%BA%D9%8A%D9%8A%D8%B1-%D8%A7%D9%84%D9%85%D9%87%D9%86%D8%A9-%D9%81%D9%8A-%D8%B4%D9%87%D8%A7%D8%AF%D8%A9-%D8%A7%D9%84%D9%82%D9%8A%D8%AF",
+    "readAt": "2026-12-08",
+    "name": "تغيير المهنة في شهادة القيد (كعب العمل)",
+    "why": "الخدمة معروضة على مصر الرقمية",
+    "verifiedToday": false,
+    "status": "online"
+  },
+  {
+    "service_id": "work-stub-verify",
+    "source": "https://digital.gov.eg/categories/terms/%D8%A7%D9%84%D8%AA%D8%AD%D9%82%D9%82-%D9%85%D9%86-%D8%B5%D8%AD%D8%A9-%D8%B4%D9%87%D8%A7%D8%AF%D8%A9-%D9%82%D9%8A%D8%AF",
+    "readAt": "2026-12-08",
+    "name": "التحقق من صحة شهادة القيد",
+    "why": "الخدمة على مصر الرقمية بعد تسجيل الدخول",
+    "verifiedToday": false,
+    "status": "online"
+  },
+  {
+    "service_id": "case-data-inquiry",
+    "source": "https://digital.gov.eg/categories/terms/%D8%A7%D8%B3%D8%AA%D8%B9%D9%84%D8%A7%D9%85-%D8%B9%D9%86-%D8%A8%D9%8A%D8%A7%D9%86%D8%A7%D8%AA-%D8%A7%D9%84%D8%AF%D8%B9%D9%88%D9%8A",
+    "readAt": "2026-12-08",
+    "name": "الاستعلام عن بيانات دعوى (للمحامين)",
+    "why": "استعلام أونلاين للمحامين",
+    "verifiedToday": false,
+    "status": "online"
+  },
+  {
+    "service_id": "property-dispositions-cert",
+    "source": "https://digital.gov.eg/categories/terms/%D8%A7%D8%B3%D8%AA%D8%AE%D8%B1%D8%A7%D8%AC-%D8%B4%D9%87%D8%A7%D8%AF%D8%A9-%D8%AA%D8%B5%D8%B1%D9%81%D8%A7%D8%AA-%D8%B9%D9%82%D8%A7%D8%B1%D9%8A%D8%A9",
+    "readAt": "2026-12-08",
+    "name": "استخراج شهادة تصرفات عقارية",
+    "why": "الخدمة معروضة على مصر الرقمية",
+    "verifiedToday": false,
+    "status": "online"
+  },
+  {
+    "service_id": "notary-appointment-booking",
+    "source": "https://digital.gov.eg/categories/terms/%D8%AD%D8%AC%D8%B2-%D9%85%D9%8A%D8%B9%D8%A7%D8%AF-%D8%AA%D9%88%D8%AB%D9%8A%D9%82",
+    "readAt": "2026-12-08",
+    "name": "حجز ميعاد في مكتب توثيق",
+    "why": "حجز الميعاد أونلاين",
+    "verifiedToday": false,
+    "status": "online"
+  },
+  {
+    "service_id": "marriage-doc-copy",
+    "source": "https://digital.gov.eg/categories/terms/%D9%85%D8%B3%D8%AA%D8%AE%D8%B1%D8%AC-%D8%B5%D9%88%D8%B1%D8%A9-%D8%B1%D8%B3%D9%85%D9%8A%D8%A9-%D9%85%D9%86-%D9%88%D8%AB%D9%8A%D9%82%D8%A9-%D8%B2%D9%88%D8%A7%D8%AC",
+    "readAt": "2026-12-08",
+    "name": "استخراج صورة رسمية من وثيقة زواج (مسلمين)",
+    "why": "أونلاين والتسليم بالبريد أو المكتب الرقمي",
+    "verifiedToday": false,
+    "status": "online"
+  },
+  {
+    "service_id": "divorce-doc-copy",
+    "source": "https://digital.gov.eg/categories/terms/%D9%85%D8%B3%D8%AA%D8%AE%D8%B1%D8%AC-%D8%B5%D9%88%D8%B1%D8%A9-%D8%B1%D8%B3%D9%85%D9%8A%D8%A9-%D9%85%D9%86-%D9%88%D8%AB%D9%8A%D9%82%D8%A9-%D8%B7%D9%84%D8%A7%D9%82",
+    "readAt": "2026-12-08",
+    "name": "استخراج صورة رسمية من وثيقة طلاق",
+    "why": "أونلاين والتسليم بالبريد أو المكتب الرقمي",
+    "verifiedToday": false,
+    "status": "online"
+  },
+  {
+    "service_id": "travel-declaration-family",
+    "source": "https://digital.gov.eg/categories/terms/%D8%AA%D8%AD%D8%B1%D9%8A%D8%B1-%D8%A7%D9%82%D8%B1%D8%A7%D8%B1-%D8%B1%D8%B3%D9%85%D9%8A-%D8%A8%D8%B3%D9%81%D8%B1-%D8%A7%D9%84%D8%B2%D9%88%D8%AC%D8%A9",
+    "readAt": "2026-12-08",
+    "name": "إقرار رسمي بسفر الزوجة أو الابن",
+    "why": "طلب أونلاين ثم حضور في الموعد المحدد",
+    "verifiedToday": false,
+    "status": "visit"
+  },
+  {
+    "service_id": "civil-case-filing-lawyer",
+    "source": "https://digital.gov.eg/categories/terms/%D8%A5%D9%82%D8%A7%D9%85%D8%A9-%D8%AF%D8%B9%D9%88%D9%89-%D9%85%D8%AF%D9%86%D9%8A%D8%A9",
+    "readAt": "2026-12-08",
+    "name": "إقامة دعوى مدنية بتوكيل عن مدعين (للمحامين)",
+    "why": "أونلاين للمحامين على مصر الرقمية",
+    "verifiedToday": false,
+    "status": "online"
+  },
+  {
+    "service_id": "case-inquiries-lawyer",
+    "source": "https://digital.gov.eg/categories/terms/%D8%A7%D8%B3%D8%AA%D8%B9%D9%84%D8%A7%D9%85-%D8%B9%D9%86-%D8%B1%D9%88%D9%84-%D8%AF%D8%B9%D9%88%D9%89",
+    "readAt": "2026-12-08",
+    "name": "الاستعلام عن رول دعوى، أو حدوث استئناف، أو مطالبات (للمحامين)",
+    "why": "استعلام أونلاين للمحامين",
+    "verifiedToday": false,
+    "status": "online"
+  },
+  {
+    "service_id": "dg-7551f8c9",
+    "source": "https://digital.gov.eg/categories/terms/%D8%A7%D8%B3%D8%AA%D9%85%D8%A7%D8%B1%D8%A9-%D8%AA%D8%AD%D8%AF%D9%8A%D8%AB-%D8%A8%D9%8A%D8%A7%D9%86%D8%A7%D8%AA-%D8%A7%D9%84%D9%85%D9%88%D8%A7%D8%B7%D9%86",
+    "readAt": "2026-12-09",
+    "name": "استمارة تحديث بيانات المواطن",
+    "why": "الخدمة متاحة إلكترونيًا عبر بوابة مصر الرقمية",
+    "verifiedToday": false,
+    "status": "online"
+  },
+  {
+    "service_id": "dg-e315192c",
+    "source": "https://digital.gov.eg/categories/terms/%D8%A7%D8%B3%D8%AA%D9%85%D8%A7%D8%B1%D8%A9-%D8%AA%D9%82%D8%AF%D9%8A%D9%85-%D8%B9%D9%84%D9%89-%D8%A7%D9%84%D8%B3%D9%83%D9%86-%D8%A7%D9%84%D8%A8%D8%AF%D9%8A%D9%84",
+    "readAt": "2026-12-09",
+    "name": "استمارة تقديم على السكن البديل",
+    "why": "الخدمة متاحة إلكترونيًا عبر بوابة مصر الرقمية",
+    "verifiedToday": false,
+    "status": "online"
+  },
+  {
+    "service_id": "dg-3dc64d7b",
+    "source": "https://digital.gov.eg/categories/terms/%D8%A5%D8%B6%D8%A7%D9%81%D8%A9-%D9%85%D9%86%D8%B4%D8%A3%D8%A9-%D9%85%D8%B3%D8%AC%D9%84-%D8%BA%D9%8A%D8%B1-%D9%85%D8%AF%D8%B1%D8%AC%D9%87-%D8%AF%D8%A7%D8%AE%D9%84-%D8%B4%D8%B1%D9%83%D8%A7%D8%AA%D9%89",
+    "readAt": "2026-12-08",
+    "name": "إضافة منشأة مسجله (غير مدرجه داخل شركاتى)",
+    "why": "الصفحة تعرض اللينك الرسمي بلا مستندات مطلوبة",
+    "verifiedToday": false,
+    "status": "online"
+  },
+  {
+    "service_id": "dg-446c7c53",
+    "source": "https://digital.gov.eg/categories/terms/%D8%B7%D9%84%D8%A8-%D9%85%D9%88%D8%A7%D9%81%D9%82%D8%A9-%D9%81%D8%AD%D8%B5-%D8%A3%D9%85%D9%86%D9%8A",
+    "readAt": "2026-12-09",
+    "name": "طلب موافقة فحص أمني",
+    "why": "الخدمة متاحة إلكترونيًا عبر بوابة مصر الرقمية",
+    "verifiedToday": false,
+    "status": "online"
+  },
+  {
+    "service_id": "dg-f606e914",
+    "source": "https://digital.gov.eg/categories/terms/%D8%AA%D8%B3%D8%AC%D9%8A%D9%84-%D9%85%D8%AD%D8%A7%D9%85%D9%8A",
+    "readAt": "2026-12-08",
+    "name": "تسجيل محامٍ",
+    "why": "الخدمة متاحة إلكترونيًا عبر بوابة مصر الرقمية",
+    "verifiedToday": false,
+    "status": "online"
+  },
+  {
+    "service_id": "dg-f9f3cca5",
+    "source": "https://digital.gov.eg/categories/terms/%D8%AA%D8%AD%D8%AF%D9%8A%D8%AB-%D8%A8%D9%8A%D8%A7%D9%86%D8%A7%D8%AA-%D9%83%D8%A7%D8%B1%D9%86%D9%8A%D8%A9-%D8%A7%D9%84%D9%86%D9%82%D8%A7%D8%A8%D8%A9-%D8%A7%D9%84%D8%AE%D8%A7%D8%B5-%D8%A8%D8%A7%D9%84%D9%85%D8%AD%D8%A7%D9%85%D9%8A",
+    "readAt": "2026-12-08",
+    "name": "تحديث بيانات كارنية النقابة الخاص بالمحامي",
+    "why": "الخدمة متاحة إلكترونيًا عبر بوابة مصر الرقمية",
+    "verifiedToday": false,
+    "status": "online"
+  },
+  {
+    "service_id": "dg-36cd89bc",
+    "source": "https://digital.gov.eg/categories/terms/%D8%B7%D9%84%D8%A8-%D9%81%D8%AA%D9%88%D9%89",
+    "readAt": "2026-12-08",
+    "name": "طلب فتوى",
+    "why": "الصفحة تعرض اللينك الرسمي بلا مستندات مطلوبة",
+    "verifiedToday": false,
+    "status": "online"
+  },
+  {
+    "service_id": "dg-0aa92537",
+    "source": "https://digital.gov.eg/categories/terms/%D8%A5%D8%B3%D8%AA%D8%AE%D8%B1%D8%A7%D8%AC-%D9%85%D9%88%D8%A7%D9%81%D9%82%D8%A9-%D9%81%D9%86%D9%8A%D8%A9-%D9%84%D9%85%D8%B4%D8%B1%D9%88%D8%B9-%D8%AB%D8%B1%D9%88%D8%A9-%D8%AD%D9%8A%D9%88%D8%A7%D9%86%D9%8A%D8%A9",
+    "readAt": "2026-12-09",
+    "name": "إستخراج موافقة فنية لمشروع ثروة حيوانية",
+    "why": "الخدمة متاحة إلكترونيًا عبر بوابة مصر الرقمية",
+    "verifiedToday": false,
+    "status": "online"
+  },
+  {
+    "service_id": "dg-7ef66d52",
+    "source": "https://digital.gov.eg/categories/terms/%D8%B7%D9%84%D8%A8-%D8%A7%D8%B3%D8%AA%D8%AE%D8%B1%D8%A7%D8%AC-%D8%AA%D8%B1%D8%A7%D8%AE%D9%8A%D8%B5-%D9%85%D9%86%D8%A7%D8%AD%D9%84-%D9%88-%D9%85%D9%86%D8%AA%D8%AC%D8%A7%D8%AA%D9%87%D8%A7",
+    "readAt": "2026-12-08",
+    "name": "طلب استخراج تراخيص مناحل ومنتجاتها",
+    "why": "الخدمة متاحة إلكترونيًا عبر بوابة مصر الرقمية",
+    "verifiedToday": false,
+    "status": "online"
+  },
+  {
+    "service_id": "dg-a734fc93",
+    "source": "https://digital.gov.eg/categories/terms/%D8%B7%D9%84%D8%A8-%D8%AA%D8%B1%D8%AE%D9%8A%D8%B5-%D8%B5%D9%88%D8%A8-%D9%84%D8%A5%D9%86%D8%AA%D8%A7%D8%AC-%D8%B4%D8%AA%D9%84%D8%A7%D8%AA-%D8%A7%D9%84%D8%AE%D8%B6%D8%B1",
+    "readAt": "2026-12-08",
+    "name": "طلب ترخيص صوب لإنتاج شتلات الخضر",
+    "why": "الخدمة متاحة إلكترونيًا عبر بوابة مصر الرقمية",
+    "verifiedToday": false,
+    "status": "online"
+  },
+  {
+    "service_id": "dg-d46626d1",
+    "source": "https://digital.gov.eg/categories/terms/%D8%B7%D9%84%D8%A8-%D8%A5%D8%B5%D8%AF%D8%A7%D8%B1-%D8%AA%D8%B1%D8%A7%D8%AE%D9%8A%D8%B5-%D8%AA%D8%B4%D8%BA%D9%8A%D9%84-%D9%85%D8%B2%D8%A7%D8%B1%D8%B9-%D8%A7%D9%84%D8%AF%D9%88%D8%A7%D8%AC%D9%86",
+    "readAt": "2026-12-08",
+    "name": "طلب إصدار تراخيص تشغيل مزارع الدواجن ومعامل التفريخ",
+    "why": "الخدمة متاحة إلكترونيًا عبر بوابة مصر الرقمية",
+    "verifiedToday": false,
+    "status": "online"
+  },
+  {
+    "service_id": "dg-1e92e9c0",
+    "source": "https://digital.gov.eg/categories/terms/%D8%B7%D9%84%D8%A8-%D8%A7%D8%B3%D8%AA%D8%AE%D8%B1%D8%A7%D8%AC-%D8%AA%D8%B1%D8%A7%D8%AE%D9%8A%D8%B5-%D8%AA%D8%B4%D8%BA%D9%8A%D9%84-%D9%85%D8%B2%D8%A7%D8%B1%D8%B9",
+    "readAt": "2026-12-08",
+    "name": "طلب استخراج تراخيص تشغيل مزارع الانتاج الحيواني",
+    "why": "الخدمة متاحة إلكترونيًا عبر بوابة مصر الرقمية",
+    "verifiedToday": false,
+    "status": "online"
+  },
+  {
+    "service_id": "dg-c9b1480e",
+    "source": "https://digital.gov.eg/categories/terms/%D8%A5%D8%B5%D8%AF%D8%A7%D8%B1-%D8%AA%D8%B1%D8%AE%D9%8A%D8%B5-%D8%AA%D8%B4%D8%BA%D9%8A%D9%84-%D9%85%D8%B1%D8%A7%D9%83%D8%B2-%D8%A5%D9%86%D8%AA%D8%A7%D8%AC-%D8%A7%D9%84%D8%A3%D9%84%D8%A8%D8%A7%D9%86",
+    "readAt": "2026-12-08",
+    "name": "إصدار ترخيص تشغيل مراكز إنتاج الألبان",
+    "why": "الخدمة متاحة إلكترونيًا عبر بوابة مصر الرقمية",
+    "verifiedToday": false,
+    "status": "online"
+  },
+  {
+    "service_id": "dg-b797442b",
+    "source": "https://digital.gov.eg/categories/terms/%D8%B7%D9%84%D8%A8-%D9%85%D9%88%D8%A7%D9%81%D9%82%D8%A9-%D8%A5%D8%AD%D9%84%D8%A7%D9%84-%D9%88%D8%AA%D8%AC%D8%AF%D9%8A%D8%AF-%D9%85%D8%B4%D8%B1%D9%88%D8%B9-%D8%A7%D9%84%D8%AF%D9%88%D8%A7%D8%AC%D9%86",
+    "readAt": "2026-12-08",
+    "name": "طلب موافقة إحلال وتجديد مشروع الدواجن",
+    "why": "الخدمة متاحة إلكترونيًا عبر بوابة مصر الرقمية",
+    "verifiedToday": false,
+    "status": "online"
+  },
+  {
+    "service_id": "dg-3116c4f8",
+    "source": "https://digital.gov.eg/categories/terms/%D8%B7%D9%84%D8%A8-%D8%AA%D8%B1%D8%AE%D9%8A%D8%B5-%D9%85%D8%B4%D8%AA%D9%84-%D9%84%D8%A5%D9%86%D8%AA%D8%A7%D8%AC-%D8%B4%D8%AA%D9%84%D8%A7%D8%AA-%D8%A7%D9%84%D8%AE%D8%B6%D8%B1",
+    "readAt": "2026-12-08",
+    "name": "طلب ترخيص مشتل لإنتاج شتلات الخضر",
+    "why": "الخدمة متاحة إلكترونيًا عبر بوابة مصر الرقمية",
+    "verifiedToday": false,
+    "status": "online"
+  },
+  {
+    "service_id": "dg-9d06dd0b",
+    "source": "https://digital.gov.eg/categories/terms/%D8%B7%D9%84%D8%A8-%D8%AA%D8%B1%D8%AE%D9%8A%D8%B5-%D9%85%D8%B4%D8%AA%D9%84-%D9%84%D8%A5%D9%86%D8%AA%D8%A7%D8%AC-%D8%B4%D8%AA%D9%84%D8%A7%D8%AA-%D8%A7%D9%84%D9%81%D8%B1%D8%A7%D9%88%D9%84%D8%A9",
+    "readAt": "2026-12-08",
+    "name": "طلب ترخيص مشتل لإنتاج شتلات الفراولة",
+    "why": "الخدمة متاحة إلكترونيًا عبر بوابة مصر الرقمية",
+    "verifiedToday": false,
+    "status": "online"
+  },
+  {
+    "service_id": "dg-d3c6f0b4",
+    "source": "https://digital.gov.eg/categories/terms/%D8%B7%D9%84%D8%A8-%D8%AA%D8%B1%D8%AE%D9%8A%D8%B5-%D8%A7%D9%86%D8%B4%D8%A7%D8%A1-%D8%AD%D8%AF%D9%8A%D9%82%D8%A9-%D9%81%D8%A7%D9%83%D9%87%D8%A9-%D8%A7%D8%B3%D8%AA%D9%87%D9%84%D8%A7%D9%83-%D8%B4%D8%AE%D8%B5%D9%89",
+    "readAt": "2026-12-08",
+    "name": "طلب ترخيص انشاء حديقة فاكهة استهلاك شخصى",
+    "why": "الخدمة متاحة إلكترونيًا عبر بوابة مصر الرقمية",
+    "verifiedToday": false,
+    "status": "online"
+  },
+  {
+    "service_id": "dg-a328c462",
+    "source": "https://digital.gov.eg/categories/terms/%D8%B5%D9%83-%D8%A7%D9%84%D8%A3%D8%B6%D8%AD%D9%8A%D8%A9",
+    "readAt": "2026-12-08",
+    "name": "صك الأضحية",
+    "why": "الخدمة متاحة إلكترونيًا عبر بوابة مصر الرقمية",
+    "verifiedToday": false,
+    "status": "online"
+  },
+  {
+    "service_id": "dg-3aef3ecc",
+    "source": "https://digital.gov.eg/categories/terms/%D8%B5%D9%83-%D8%A7%D9%84%D8%A5%D8%B7%D8%B9%D8%A7%D9%85",
+    "readAt": "2026-12-08",
+    "name": "صك الإطعام",
+    "why": "الخدمة متاحة إلكترونيًا عبر بوابة مصر الرقمية",
+    "verifiedToday": false,
+    "status": "online"
+  },
+  {
+    "service_id": "dg-1fcfbe2e",
+    "source": "https://digital.gov.eg/categories/terms/%D8%B9%D9%85%D8%A7%D8%B1%D8%A9-%D8%A7%D9%84%D9%85%D8%B3%D8%A7%D8%AC%D8%AF",
+    "readAt": "2026-12-08",
+    "name": "عمارة المساجد",
+    "why": "الخدمة متاحة إلكترونيًا عبر بوابة مصر الرقمية",
+    "verifiedToday": false,
+    "status": "online"
+  },
+  {
+    "service_id": "dg-8287338a",
+    "source": "https://digital.gov.eg/categories/terms/%D8%A7%D9%84%D9%86%D8%B0%D9%88%D8%B1",
+    "readAt": "2026-12-08",
+    "name": "النذور",
+    "why": "الخدمة متاحة إلكترونيًا عبر بوابة مصر الرقمية",
+    "verifiedToday": false,
+    "status": "online"
+  },
+  {
+    "service_id": "dg-67a10574",
+    "source": "https://digital.gov.eg/categories/terms/%D8%AD%D8%AC%D8%B2-%D8%AF%D9%88%D8%B1-%D8%A7%D9%84%D9%85%D9%86%D8%A7%D8%B3%D8%A8%D8%A7%D8%AA",
+    "readAt": "2026-12-08",
+    "name": "حجز دور المناسبات",
+    "why": "الخدمة متاحة إلكترونيًا عبر بوابة مصر الرقمية",
+    "verifiedToday": false,
+    "status": "online"
+  },
+  {
+    "service_id": "dg-8f82fce0",
+    "source": "https://digital.gov.eg/categories/terms/%D8%AD%D8%AC%D8%B2-%D9%85%D9%84%D8%AD%D9%82%D8%A7%D8%AA-%D8%A7%D9%84%D9%84%D8%AC%D9%86%D8%A9-%D8%A7%D9%84%D8%B9%D9%84%D9%8A%D8%A7",
+    "readAt": "2026-12-08",
+    "name": "حجز ملحقات اللجنة العليا",
+    "why": "الخدمة متاحة إلكترونيًا عبر بوابة مصر الرقمية",
+    "verifiedToday": false,
+    "status": "online"
+  },
+  {
+    "service_id": "dg-1bd80d68",
+    "source": "https://digital.gov.eg/categories/terms/%D8%AA%D8%AC%D8%AF%D9%8A%D8%AF-%D8%B9%D9%82%D8%AF",
+    "readAt": "2026-12-08",
+    "name": "طلب تجديد عقد",
+    "why": "الصفحة تعرض اللينك الرسمي بلا مستندات مطلوبة",
+    "verifiedToday": false,
+    "status": "online"
+  },
+  {
+    "service_id": "dg-9c79a761",
+    "source": "https://digital.gov.eg/categories/terms/%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D8%B9%D9%84%D8%A7%D9%85-%D8%B9%D9%86-%D8%A7%D9%84%D9%85%D8%AF%D9%8A%D9%88%D9%86%D9%8A%D8%A7%D8%AA",
+    "readAt": "2026-12-08",
+    "name": "الاستعلام عن المديونيات",
+    "why": "الخدمة متاحة إلكترونيًا عبر بوابة مصر الرقمية",
+    "verifiedToday": false,
+    "status": "online"
+  },
+  {
+    "service_id": "dg-df0bbf4f",
+    "source": "https://digital.gov.eg/categories/terms/%D8%B7%D9%84%D8%A8-%D8%AF%D9%81%D8%B9-%D8%AC%D8%AF%D9%8A%D8%A9-%D8%AD%D8%AC%D8%B2",
+    "readAt": "2026-12-08",
+    "name": "طلب دفع جدية حجز",
+    "why": "الصفحة تعرض اللينك الرسمي بلا مستندات مطلوبة",
+    "verifiedToday": false,
+    "status": "online"
+  },
+  {
+    "service_id": "dg-55a7e264",
+    "source": "https://digital.gov.eg/categories/terms/%D8%AD%D8%AC%D8%B2-%D8%A7%D9%84%D9%88%D8%AD%D8%AF%D8%A7%D8%AA-%D8%A7%D9%84%D8%B3%D9%83%D9%86%D9%8A%D8%A9",
+    "readAt": "2026-12-08",
+    "name": "حجز الوحدات السكنية",
+    "why": "الصفحة تعرض اللينك الرسمي بلا مستندات مطلوبة",
+    "verifiedToday": false,
+    "status": "online"
+  },
+  {
+    "service_id": "dg-d586f7cd",
+    "source": "https://digital.gov.eg/categories/terms/%D8%B7%D9%84%D8%A8-%D8%AA%D8%B1%D8%A7%D8%AE%D9%8A%D8%B5-%D8%A7%D9%84%D9%85%D8%AD%D8%A7%D9%84-%D8%A7%D9%84%D8%B9%D8%A7%D9%85%D8%A9",
+    "readAt": "2026-12-09",
+    "name": "طلب تراخيص المحال العامة",
+    "why": "الخدمة متاحة إلكترونيًا عبر بوابة مصر الرقمية",
+    "verifiedToday": false,
+    "status": "online"
+  },
+  {
+    "service_id": "dg-9d777963",
+    "source": "https://digital.gov.eg/categories/terms/%D8%AA%D8%B3%D8%AC%D9%8A%D9%84-%D8%A7%D9%82%D8%B1%D8%A7%D8%B1-%D8%A7%D9%84%D8%B0%D9%85%D8%A9-%D8%A7%D9%84%D9%85%D8%A7%D9%84%D9%8A%D8%A9-%D9%84%D9%84%D9%85%D9%88%D8%B8%D9%81%D9%8A%D9%86",
+    "readAt": "2026-12-08",
+    "name": "تسجيل اقرار الذمة المالية للموظفين",
+    "why": "الخدمة متاحة إلكترونيًا عبر بوابة مصر الرقمية",
+    "verifiedToday": false,
+    "status": "online"
+  },
+  {
+    "service_id": "dg-426679d0",
+    "source": "https://digital.gov.eg/categories/terms/%D8%A7%D9%84%D8%A7%D8%B3%D8%AA%D8%B9%D9%84%D8%A7%D9%85-%D8%B9%D9%86-%D8%A7%D9%82%D8%B1%D8%A7%D8%B1-%D8%A7%D9%84%D8%B0%D9%85%D8%A9-%D8%A7%D9%84%D9%85%D8%A7%D9%84%D9%8A%D8%A9",
+    "readAt": "2026-12-08",
+    "name": "الاستعلام عن إقرار الذمة المالية",
+    "why": "الصفحة تعرض اللينك الرسمي بلا مستندات مطلوبة",
+    "verifiedToday": false,
+    "status": "online"
+  },
+  {
+    "service_id": "dg-33434c39",
+    "source": "https://digital.gov.eg/categories/terms/%D8%B3%D8%AF%D8%A7%D8%AF-%D8%A7%D9%84%D8%B1%D8%B3%D9%88%D9%85-%D8%A7%D9%84%D9%86%D9%87%D8%A7%D8%A6%D9%8A%D8%A9-%D9%84%D8%AA%D8%B1%D8%A7%D8%AE%D9%8A%D8%B5-%D8%A7%D9%84%D9%85%D8%AD%D8%A7%D9%84-%D8%A7%D9%84%D8%B9%D8%A7%D9%85%D8%A9",
+    "readAt": "2026-12-09",
+    "name": "سداد الرسوم النهائية لتراخيص المحال العامة",
+    "why": "الخدمة متاحة إلكترونيًا عبر بوابة مصر الرقمية",
+    "verifiedToday": false,
+    "status": "online"
+  },
+  {
+    "service_id": "gafi-dsid3",
+    "source": "https://portal.gafi.gov.eg/services/eServices/departmentService?DSID=3",
+    "readAt": "2026-12-08",
+    "name": "تأسيس شركة الشخص الواحد (GAFI)",
+    "why": "لا ملاحظة بحث محفوظة للخدمة",
+    "verifiedToday": false,
+    "status": "unknown"
+  },
+  {
+    "service_id": "gafi-dsid6",
+    "source": "https://portal.gafi.gov.eg/services/eServices/departmentService?DSID=6",
+    "readAt": "2026-12-08",
+    "name": "تأسيس شركة مساهمة (GAFI)",
+    "why": "لا ملاحظة بحث محفوظة للخدمة",
+    "verifiedToday": false,
+    "status": "unknown"
+  }
 ]
