@@ -12,6 +12,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -242,12 +243,40 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
               Column(
                   Modifier.fillMaxWidth().background(p.night).padding(horizontal = 20.dp, vertical = 10.dp),
               ) {
-                  // Two lines, not one (main, 23 Dec, from the 320 shots): the weekday + Hijri line is a whole
-                  // sentence - «الأربعاء، ١٤ رجب ١٤٤٨ · الأيام البيض» - and one line ended it in an ellipsis at
-                  // 320dp («...الأيام ا»). It takes a second line when it needs one and stays on one when it does
-                  // not, so nothing is cut and nothing moves on a wide screen.
-                  Text(todayLine, fontSize = 13.sp, lineHeight = RafeeqType.lineHeight(13.sp), fontWeight = FontWeight.SemiBold,
-                      color = Color.White, minLines = 1, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth())
+                  // Two lines and a size that fits them (main, 23 Dec, from the 320 shots). The line is a whole
+                  // sentence - «الأربعاء، ١٤ رجب ١٤٤٨ · الأيام البيض · ٤٧ يوم» - and at 320dp@1.3 one line ended it
+                  // in an ellipsis; two lines alone were not enough either (screens 51258160508: «The White Days
+                  // (14 AH) · 47 …»). So the band measures its own sentence in its own font and steps the size down
+                  // until both lines hold it, never below a rendered 9dp, and never past two lines: the band keeps
+                  // its height and nothing is cut.
+                  BoxWithConstraints(Modifier.fillMaxWidth()) {
+                      val measurer = androidx.compose.ui.text.rememberTextMeasurer()
+                      val bandScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
+                      val bandStyle = androidx.compose.material3.LocalTextStyle.current.copy(
+                          lineHeight = RafeeqType.lineHeight(13.sp),
+                          fontWeight = FontWeight.SemiBold,
+                          color = Color.White,
+                      )
+                      val room = constraints.maxWidth.toFloat()
+                      val size = remember(todayLine, room, bandStyle, bandScale) {
+                          val floor = 9f / bandScale
+                          var sp = 13f
+                          while (sp > floor) {
+                              val laid = measurer.measure(
+                                  androidx.compose.ui.text.AnnotatedString(todayLine),
+                                  style = bandStyle.copy(fontSize = sp.sp),
+                                  maxLines = 2,
+                                  constraints = androidx.compose.ui.unit.Constraints(maxWidth = room.toInt()),
+                              )
+                              if (!laid.hasVisualOverflow) break
+                              sp -= 0.25f
+                          }
+                          sp
+                      }
+                      Text(todayLine, fontSize = size.sp, lineHeight = RafeeqType.lineHeight(size.sp),
+                          fontWeight = FontWeight.SemiBold, color = Color.White, minLines = 1, maxLines = 2,
+                          overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth())
+                  }
               }
           }
       }
