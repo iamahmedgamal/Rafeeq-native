@@ -58,14 +58,14 @@ object EdgeClearance {
     const val FAB_BAND_DP = FAB_TOUCH_DP + FAB_GAP_DP
 
     /**
-     * The band the shell reserves under the content, and it follows the pill (muse, 23 Dec, with numbers): with the
-     * pill on screen the band is the 44dp circle, a 12dp margin and an 8dp gap = 64dp; with the pill hidden - which
-     * is what scrolling down does - only 24dp of breathing room is left, not a permanent 72dp of nothing.
+     * The band the shell reserves under the content, and it follows the pill (muse, 23 Dec, final ruling): with the
+     * pill on screen the band is [FAB_BAND_DP] — the 48dp touch target plus the 24dp gap, the same pair the pill
+     * stands in, so there is one number and no fourth. With the pill hidden — which is what scrolling down does —
+     * only 24dp of breathing room is left, not a permanent 72dp of nothing.
      */
-    const val FAB_BAND_PILL_DP = 64f
     const val FAB_BAND_NO_PILL_DP = 24f
 
-    fun fabBandFor(pillVisible: Boolean): Float = if (pillVisible) FAB_BAND_PILL_DP else FAB_BAND_NO_PILL_DP
+    fun fabBandFor(pillVisible: Boolean): Float = if (pillVisible) FAB_BAND_DP else FAB_BAND_NO_PILL_DP
 
     /**
      * Whether a screen reserves [FAB_BAND_DP] at all (Ahmed, 22 Dec: a strip under the content).

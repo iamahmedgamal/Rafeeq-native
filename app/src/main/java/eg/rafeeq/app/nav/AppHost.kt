@@ -187,7 +187,8 @@ fun AppHost(
             // no scroller can carry a row under the button. Per-screen reserves stay as they are; this is the
             // guarantee that holds even on a screen nobody remembered to pad — and it is a guarantee about the
             // pill, so a screen without the pill does not pay for it.
-            // The band follows the pill: 64dp while it is on screen, 24dp once scrolling has hidden it (muse, 23 Dec).
+            // The band follows the pill: 72dp while it is on screen (48 touch target + the 24dp gap the pill keeps
+            // above the bar), 24dp once scrolling has hidden it (muse, 23 Dec, final ruling).
             val pillOnScreen = if (cur.tab == "home") eg.rafeeq.app.ui.home.AskPill.shown else askScrollVisible
             val fabBandDp = eg.rafeeq.app.ui.EdgeClearance.fabBandFor(pillOnScreen).dp
             // The band is reserved exactly where the pill is composed below, read from one place, so a screen
@@ -286,14 +287,15 @@ fun AppHost(
                 if (askPillHere) Spacer(Modifier.fillMaxWidth().height(fabBandDp).background(eg.rafeeq.app.ui.home.tabBarSurface()))
             }
             // Home publishes whether the pill belongs on screen and where its content has scrolled to; the shell
-            // only draws it. The 4dp sits the 48dp touch target inside the measured-height band, above the tab bar.
+            // only draws it. The pill keeps FAB_GAP_DP above the tab bar here exactly as it does on every other
+            // screen (muse, 23 Dec: no special case for home), and the band above is FAB_TOUCH_DP + FAB_GAP_DP.
             if (askPillHere && cur.tab == "home" && eg.rafeeq.app.ui.home.AskPill.shown) {
                 eg.rafeeq.app.ui.home.AskFab(
                     scrollPx = eg.rafeeq.app.ui.home.AskPill.scrollPx.toInt(),
                     onClick = { eg.rafeeq.app.ui.home.AskPill.request() },
                     forceVisible = eg.rafeeq.app.ui.home.AskPill.forceVisible,
                     scrollable = eg.rafeeq.app.ui.home.AskPill.scrollable,
-                    modifier = Modifier.padding(end = 16.dp, bottom = 4.dp),
+                    modifier = Modifier.padding(end = 16.dp, bottom = eg.rafeeq.app.ui.EdgeClearance.FAB_GAP_DP.dp),
                 )
             }
             }

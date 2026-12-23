@@ -23,24 +23,20 @@ import java.io.File
 class FabBandReservationTest {
 
     /**
-     * The band follows the pill (muse, 23 Dec, with numbers): 44dp circle + 12dp margin + 8dp gap = 64dp while the
-     * pill is on screen, and 24dp of breathing room once scrolling has hidden it - the pill hides as you scroll
-     * down, so a permanent 72dp was a strip of nothing under the content.
+     * The band follows the pill, and it is the pill's own pair (muse, 23 Dec, final ruling): 48dp touch target +
+     * 24dp gap = 72dp while the pill is on screen, and 24dp of breathing room once scrolling has hidden it — the
+     * pill hides as you scroll down, so a permanent 72dp was a strip of nothing under the content.
      *
-     * The old pin was the single 72 (48 touch target + 24 gap), which held the pill's footprint even when the pill
-     * was not there.
+     * There is no fourth number: the band and the pill's bottom are built from FAB_TOUCH_DP and FAB_GAP_DP, and the
+     * home pill uses the same FAB_GAP_DP as every other screen.
      */
     @Test fun theBandFollowsThePill() {
-        assertEquals(64f, EdgeClearance.FAB_BAND_PILL_DP, 0f)
+        assertEquals(24f, EdgeClearance.FAB_GAP_DP, 0f)
+        assertEquals(EdgeClearance.FAB_TOUCH_DP + EdgeClearance.FAB_GAP_DP, EdgeClearance.FAB_BAND_DP, 0f)
+        assertEquals(72f, EdgeClearance.FAB_BAND_DP, 0f)
+        assertEquals(72f, EdgeClearance.fabBandFor(pillVisible = true), 0f)
         assertEquals(24f, EdgeClearance.FAB_BAND_NO_PILL_DP, 0f)
-        assertEquals(64f, EdgeClearance.fabBandFor(pillVisible = true), 0f)
         assertEquals(24f, EdgeClearance.fabBandFor(pillVisible = false), 0f)
-        // 44 + 12 + 8, spelled out so a changed circle or margin moves this number too.
-        assertEquals(64f, EdgeClearance.FAB_SIZE_DP + 12f + 8f, 0f)
-        // 62 was 72 + 48 - 58: the pill's offset above a FIXED bar height, and 72 is the pair that ignored the
-        // hidden state. Neither may come back.
-        assertNotEquals(62f, EdgeClearance.FAB_BAND_PILL_DP)
-        assertNotEquals(72f, EdgeClearance.FAB_BAND_PILL_DP)
     }
 
     @Test fun aPlainTabWithThePillReservesTheBand() {
