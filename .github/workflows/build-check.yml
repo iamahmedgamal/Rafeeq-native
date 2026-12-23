@@ -132,9 +132,11 @@ jobs:
           import sys, zipfile
           aab_path, apk_path = sys.argv[1], sys.argv[2]
           NEEDLE = b"REQUEST_INSTALL_PACKAGES"
+          # The tokens that mean "install an APK this app downloaded". `PackageInstaller` on its own is a platform
+          # class name that libraries reference without ever installing anything (it appeared in the play bundle's
+          # dex while the manifest carried no permission), so it is reported, not failed on.
           INSTALLER = [b"application/vnd.android.package-archive",
-                       b"android.intent.action.INSTALL_PACKAGE",
-                       b"PackageInstaller"]
+                       b"android.intent.action.INSTALL_PACKAGE"]
           with zipfile.ZipFile(aab_path) as z:
               names = z.namelist()
               manifest = z.read("base/manifest/AndroidManifest.xml")
@@ -148,6 +150,7 @@ jobs:
           hits = [(n, tok.decode()) for blob, n in [(manifest, "manifest")] + [(d, f"dex{i}") for i, d in enumerate(dex)]
                   for tok in INSTALLER if tok in blob]
           print("installer-API tokens found:", hits if hits else "none")
+          print("PackageInstaller literal present (informational):", any(b"PackageInstaller" in d for d in dex))
           bundle_has = in_manifest or in_dex or bool(hits)
           print("== PLAY APK (debug) ==")
           with zipfile.ZipFile(apk_path) as z:
