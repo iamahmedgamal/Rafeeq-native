@@ -1,6 +1,7 @@
-110-offices-governorates
+110-offices-directory
 111-offices-cairo
+111-offices-no-cairo-chip
 112-home-pill
 113-trains-booking-data
 114-passport-service
-115-offices-dark-badges
+115-offices-badges

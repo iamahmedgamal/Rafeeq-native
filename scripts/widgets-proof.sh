@@ -740,6 +740,10 @@ if [ -n "$PHASE_LIST" ] && [ -f "$PHASE_LIST" ]; then PHASE_NAMES=" $(tr '\n' ' 
 phase_allows() { # phase_allows <name>
   [ -z "$PHASE_NAMES" ] && return 0
   case "$PHASE_NAMES" in *" $1 "*) return 0 ;; esac
+  # A frame marked WRONG-SCREEN is still the frame the phase asked for, and it is the one most worth keeping:
+  # the allow-list must not swallow it (run 51341341721 wrote no 110/111 at all because the names had changed
+  # and nothing said so).
+  case "$1" in *-WRONG-SCREEN) case "$PHASE_NAMES" in *" ${1%-WRONG-SCREEN} "*) return 0 ;; esac ;; esac
   return 1
 }
 
