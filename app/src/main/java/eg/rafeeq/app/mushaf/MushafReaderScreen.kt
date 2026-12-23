@@ -687,9 +687,13 @@ fun MushafReaderScreen(
                                         chromeVisible = !chromeVisible
                                     }
                                 }
-                                // Playing: seek to the tapped ayah; a miss is a no-op.
+                                // Playing: seek to the tapped ayah. A tap on the empty ground brings the chrome
+                                // back instead of doing nothing (Claude's review, 23 Dec): while the chrome was
+                                // hidden and a recitation was running, a tap off the verses was a no-op, so the
+                                // only way to stop the audio was the system Back. The audio is not cut by a stray
+                                // tap - the strip with «إيقاف» comes in and the person decides.
                                 state.isPlaying -> {
-                                    if (hitIndex != null) reader.playAyahAt(hitIndex)
+                                    if (hitIndex != null) reader.playAyahAt(hitIndex) else chromeVisible = !chromeVisible
                                 }
                                 // Otherwise the tap toggles the chrome, on the page or off it.
                                 else -> chromeVisible = !chromeVisible
@@ -697,8 +701,11 @@ fun MushafReaderScreen(
                         },
                         onLongPress = { offset ->
                             // Select the ayah under the finger, or extend the existing selection to a
-                            // range (anchor = current selection start).
-                            val hitIndex = ayahAt(offset, pageBitmap)
+                            // range (anchor = current selection start). Magnified, the drawn rect no longer
+                            // matches fitTapToBitmapPx's mapping, so the press does not resolve a verse at all -
+                            // the same guard the single tap has had since the zoom batch (Claude's review, 23 Dec:
+                            // the long press could select the wrong ayah while zoomed).
+                            val hitIndex = if (zoom <= 1.01f) ayahAt(offset, pageBitmap) else null
                             if (hitIndex != null) {
                                 selection = selection?.let { current ->
                                     val anchor = current.first
