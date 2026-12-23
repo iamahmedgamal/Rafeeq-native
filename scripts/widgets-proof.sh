@@ -3478,7 +3478,8 @@ bottom_phase() {
   navtab paper || true; sleep 3; clear_overlays || true; sleep 2
   raw_shot 99a-services-top
   # ونزلة واحدة في نفس الشاشة (main, 22 Dec): «جواز السفر» المقصوص و«١٠ سنة» اتجاهها ملخبط تحت الطية.
-  scroll_to_end 6; sleep 2
+  # كل الشاشة لتحت (main, 22 Dec): نزلة واحدة وقفت عند «قانون ومحاكم» وكارت الجوازات لسه تحت.
+  scroll_to_end 14; sleep 2
   raw_shot 99b-services-scrolled
   adb shell settings put system font_scale 1.3 >/dev/null 2>&1
   restart_home; sleep 5
