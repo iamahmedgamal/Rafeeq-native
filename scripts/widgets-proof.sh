@@ -3536,6 +3536,7 @@ bottom_phase() {
     echo "wm density: $(adb shell wm density 2>/dev/null | tr -d '\r')"
     echo "font_scale: $(adb shell settings get system font_scale 2>/dev/null | tr -d '\r')"
     adb logcat -d -s RafeeqTabBar 2>/dev/null | tail -5
+    adb logcat -d -s RafeeqTabBarLabel 2>/dev/null | tail -8
   } > "$OUT/102-tabbar-20-numbers.txt" 2>&1 || true
   dump
   grep -o 'text="[^"]*"[^>]*bounds="[^"]*"' /tmp/ui.xml | grep -E 'رئيسية|ورقك|مواصلات|صلاتك|حسابي' > "$OUT/102-tabbar-20-bounds.txt" 2>&1 || true
