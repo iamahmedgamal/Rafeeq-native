@@ -548,14 +548,29 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
         // A rule between the post and its actions: the action row used to sit on the card as bare text with
         // nothing marking where the post ends (main, 23 Dec: «مش مترتبه»).
         androidx.compose.material3.HorizontalDivider(color = pal.line, thickness = 1.dp)
+        // Each action carries its mark (main, 23 Dec): the row was six bare words with nothing to aim at. Same
+        // colours, same 48dp targets, same order - only the icon is new.
+        @Composable fun actionLabel(icon: Int, text: String, color: androidx.compose.ui.graphics.Color, onClick: () -> Unit) {
+            Row(
+                Modifier.heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                androidx.compose.material3.Icon(
+                    androidx.compose.ui.res.painterResource(icon), null,
+                    Modifier.size(16.dp), tint = color,
+                )
+                Text(text, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = color, maxLines = 1, softWrap = false)
+            }
+        }
         FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
             val likedByMe = p["likedByMe"] == true || (myUid != null && myUid in CommunityDoc.stringList(p["likedBy"]))
-            Text(CommunityChrome.tr("{n} إعجاب", mapOf("n" to p.n("likesCount").toInt())) + if (likedByMe) " ✓" else "", Modifier.heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onToggleLike).padding(horizontal = 8.dp).wrapContentHeight(Alignment.CenterVertically), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = if (likedByMe) pal.brand else pal.mutedText, maxLines = 1, softWrap = false)
-            Text(if (expanded) CommunityChrome.tr("إخفاء التعليقات") else CommunityChrome.tr("{n} تعليق", mapOf("n" to p.n("commentsCount").toInt())), Modifier.heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onToggleComments).padding(horizontal = 8.dp).wrapContentHeight(Alignment.CenterVertically), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = pal.brand, maxLines = 1, softWrap = false)
-            Text(CommunityChrome.tr(if (bookmarked) "محفوظة" else "احفظ"), Modifier.heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onToggleBookmark).padding(horizontal = 8.dp).wrapContentHeight(Alignment.CenterVertically), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = if (bookmarked) pal.brand else pal.mutedText, maxLines = 1, softWrap = false)
-            if (canEdit) Text(CommunityChrome.tr("تعديل"), Modifier.heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onStartEdit).padding(horizontal = 8.dp).wrapContentHeight(Alignment.CenterVertically), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = pal.brand, maxLines = 1, softWrap = false)
-            if (canDelete) Text(CommunityChrome.tr("حذف"), Modifier.heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onDeletePost).padding(horizontal = 8.dp).wrapContentHeight(Alignment.CenterVertically), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = pal.failure, maxLines = 1, softWrap = false)
-            Text(CommunityChrome.tr("إبلاغ"), Modifier.heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onReportPost).padding(horizontal = 8.dp).wrapContentHeight(Alignment.CenterVertically), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = pal.mutedText, maxLines = 1, softWrap = false)
+            actionLabel(eg.rafeeq.app.R.drawable.rf_prayer_star, CommunityChrome.tr("{n} إعجاب", mapOf("n" to p.n("likesCount").toInt())) + if (likedByMe) " ✓" else "", if (likedByMe) pal.brand else pal.mutedText, onToggleLike)
+            actionLabel(eg.rafeeq.app.R.drawable.rf_community_message_square, if (expanded) CommunityChrome.tr("إخفاء التعليقات") else CommunityChrome.tr("{n} تعليق", mapOf("n" to p.n("commentsCount").toInt())), pal.brand, onToggleComments)
+            actionLabel(eg.rafeeq.app.R.drawable.rf_community_inbox, CommunityChrome.tr(if (bookmarked) "محفوظة" else "احفظ"), if (bookmarked) pal.brand else pal.mutedText, onToggleBookmark)
+            if (canEdit) actionLabel(eg.rafeeq.app.R.drawable.rf_pencil, CommunityChrome.tr("تعديل"), pal.brand, onStartEdit)
+            if (canDelete) actionLabel(eg.rafeeq.app.R.drawable.rf_trash_2, CommunityChrome.tr("حذف"), pal.failure, onDeletePost)
+            actionLabel(eg.rafeeq.app.R.drawable.rf_ban, CommunityChrome.tr("إبلاغ"), pal.mutedText, onReportPost)
         }
         if (expanded) {
             Spacer(Modifier.height(RafeeqSpacing.sm))

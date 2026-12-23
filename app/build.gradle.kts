@@ -13,7 +13,15 @@ plugins { id("com.android.application"); id("org.jetbrains.kotlin.android"); id(
 // 476 made the site build at 475 un-installable for exactly the people who came from the store. The published pair
 // 465/464 is that defect happening, not an old artifact. Both flavours carry playVersionCode now, and it moves once
 // per release; a Play upload still needs the next number, which is what bumping this line gives it.
-val playVersionCode = 477
+// 478 (23 Dec, main): 477 went to the phone twice - the release before it stopped at the unit tests, so nothing
+// was published and the counter never moved, and a build number that repeats is a build nobody is offered as an
+// update. It is 478 here, and it can be raised from outside for a rebuild without editing this file: a CI run may
+// pass -PrafeeqVersionCode=479 or export RAFEEQ_VERSION_CODE=479, and the constant is only the floor.
+val playVersionCode = (
+    providers.gradleProperty("rafeeqVersionCode").orNull
+        ?: System.getenv("RAFEEQ_VERSION_CODE")
+        ?: "478"
+    ).toInt()
 
 val googleServicesFile = file("google-services.json")
 val webClientId: String = if (googleServicesFile.exists()) {
