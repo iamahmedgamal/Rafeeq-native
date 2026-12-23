@@ -551,8 +551,15 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
         // Each action carries its mark (main, 23 Dec): the row was six bare words with nothing to aim at. Same
         // colours, same 48dp targets, same order - only the icon is new.
         @Composable fun actionLabel(icon: Int, text: String, color: androidx.compose.ui.graphics.Color, onClick: () -> Unit) {
+            // A button, not a word (main, 23 Dec, from Ahmed's words: «الزراير اللي عليه تحس إنها كلام مكتوب ومش
+            // شكل زراير»). A pill of the card's own surface with one hairline round it, an icon and the label
+            // inside: the shape every action in the app already has, and it still wraps at large font scales.
+            val pill = androidx.compose.foundation.shape.RoundedCornerShape(50)
             Row(
-                Modifier.heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 8.dp),
+                Modifier.heightIn(min = 40.dp).clip(pill).background(pal.card)
+                    .border(1.dp, pal.line, pill)
+                    .clickable(role = Role.Button, onClick = onClick)
+                    .padding(horizontal = 10.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
             ) {
