@@ -262,9 +262,14 @@ internal fun isUnifiedTransportRoute(route: String?): Boolean = route == UNIFIED
                 // absolutePadding(right), not padding(end): «end» is the physical LEFT in Arabic, and the pill
                 // stands on the physical right. The first run of this fix padded the wrong side and the line stayed
                 // under the button in the frame - the measurement is what caught it.
-                modifier = Modifier.absolutePadding(
-                    right = eg.rafeeq.app.ui.EdgeClearance.FAB_END_RESERVE_DP.dp,
-                ),
+                modifier = Modifier
+                    .absolutePadding(
+                        right = eg.rafeeq.app.ui.EdgeClearance.FAB_END_RESERVE_DP.dp,
+                    )
+                    // Ahmed's frame of 480 (f10): the end reserve kept the text out of the pill's column, but the
+                    // line still sat on the pill's own row and read as pinned against it. It now keeps the pill's
+                    // band under it, so the two are separated vertically and the line stands on its own.
+                    .padding(bottom = eg.rafeeq.app.ui.EdgeClearance.FAB_BAND_DP.dp),
             )
             // No clearance spacer here any more: ScreenScaffold's bottomClearance owns it (see above).
         }
