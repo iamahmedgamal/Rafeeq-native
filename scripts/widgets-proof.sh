@@ -599,8 +599,9 @@ expect_title() { # expect_title <step> <regex...> — the screen must say one of
   return 1
 }
 
-audit1_phase() {
-  set_lang light ar
+audit1_phase() { # audit1_phase <light|dark> <name-prefix> — the same six screens, in the theme it is given
+  local th=${1:-light} pre=${2:-}
+  set_lang "$th" ar
   restart_home; sleep 5; clear_overlays || true; sleep 2
   # 110/111 — «دليل المكاتب» is a HOME tile, not a services-tab row: HomeModel.kt:34 declares
   # Base("offices", …دليل المكاتب…, rf_transport_map_pin) and Routes maps `offices` to OfficesLane. Routing in
@@ -621,28 +622,28 @@ audit1_phase() {
     echo "--- «القاهره» بالهاء ---"; grep -o 'text="القاهره"' /tmp/ui.xml | wc -l
     echo "--- «الإسكندرية» ---"; grep -o 'text="الإسكندرية"' /tmp/ui.xml | wc -l
     echo "--- «الاسكندرية» ---"; grep -o 'text="الاسكندرية"' /tmp/ui.xml | wc -l
-  } > "$OUT/110-offices-governorates.txt" 2>&1 || true
-  raw_shot 110-offices-governorates
+  } > "$OUT/${pre}110-offices-governorates.txt" 2>&1 || true
+  raw_shot "${pre}110-offices-governorates"
   tap "القاهرة" >/dev/null 2>&1 || { log "audit1: شريحة القاهرة مش اتلاقت"; return 1; }
   sleep 4; clear_overlays || true
   expect_title "cairo results" 'القاهرة|مكتب|نتيجة' || return 1
-  raw_shot 111-offices-cairo
+  raw_shot "${pre}111-offices-cairo"
   { echo "--- أول ٣٠ سطر في نتيجة القاهرة ---"
     grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text="//;s/"$//' | head -30
-  } > "$OUT/111-offices-cairo.txt" 2>&1 || true
+  } > "$OUT/${pre}111-offices-cairo.txt" 2>&1 || true
   # 112 — home, the pill and the bar.
   restart_home; sleep 4; clear_overlays || true
   expect_title "home" 'الرئيسية|اسأل رفيق|فاضل' || return 1
-  raw_shot 112-home-pill
+  raw_shot "${pre}112-home-pill"
   { echo "--- شريط التابات والبيل ---"
     grep -o 'text="[^"]*"[^>]*bounds="[^"]*"' /tmp/ui.xml | tail -18
-  } > "$OUT/112-home-pill.txt" 2>&1 || true
+  } > "$OUT/${pre}112-home-pill.txt" 2>&1 || true
   # item 6 (main, 23 Dec): who owns a tap between the pill and the «الرئيسية» tab. The pill's circle sits over the
   # tab cell horizontally, so the question is which node is clickable in that band — the tab, or the AskFab root.
   # Everything clickable in the bottom quarter of the screen, with its bounds, plus the raw tree.
-  cp /tmp/ui.xml "$OUT/112-home-tree.xml" 2>/dev/null || true
-  adb shell wm size > "$OUT/112-screen-size.txt" 2>&1 || true
-  python3 - /tmp/ui.xml > "$OUT/112-home-clickable.txt" 2>&1 <<'PYHIT'
+  cp /tmp/ui.xml "$OUT/${pre}112-home-tree.xml" 2>/dev/null || true
+  adb shell wm size > "$OUT/${pre}112-screen-size.txt" 2>&1 || true
+  python3 - /tmp/ui.xml > "$OUT/${pre}112-home-clickable.txt" 2>&1 <<'PYHIT'
 import sys, re, xml.etree.ElementTree as ET
 root = ET.parse(sys.argv[1]).getroot()
 W = H = 0
@@ -672,10 +673,10 @@ PYHIT
   tap "اعرض القطارات" "اعرض" >/dev/null 2>&1 || { log "audit1: زرار اعرض القطارات مش اتلاقى"; return 1; }
   sleep 14; clear_overlays || true
   expect_title "trains board" 'الحجز|قطار|محطة' || return 1
-  raw_shot 113-trains-booking-data
+  raw_shot "${pre}113-trains-booking-data"
   { echo "--- نصوص الحجز في شاشة القطارات ---"
     grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text="//;s/"$//' | grep -E 'الحجز|رد ' | head -20
-  } > "$OUT/113-trains-booking-data.txt" 2>&1 || true
+  } > "$OUT/${pre}113-trains-booking-data.txt" 2>&1 || true
   # 114 — passport: the services directory, then the service row itself.
   navtab paper || { log "audit1: تاب ورقك مش اتفتح"; return 1; }
   expect_title "services tab again" 'خلّص ورقك|دليل الخدمات' || return 1
@@ -684,24 +685,23 @@ PYHIT
   tapscroll "جواز السفر" >/dev/null 2>&1 || { log "audit1: جواز السفر مش اتلاقى في القايمة"; return 1; }
   sleep 5; clear_overlays || true
   expect_title "passport page" 'جواز السفر|اختار حالتك|الأوراق المطلوبة' || return 1
-  raw_shot 114-passport-service
+  raw_shot "${pre}114-passport-service"
   { echo "--- صفحة جواز السفر ---"
     grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text="//;s/"$//' | head -40
-  } > "$OUT/114-passport-service.txt" 2>&1 || true
-  # 115 — the same directory in dark, confirmed before anything is counted.
-  set_lang dark ar
+  } > "$OUT/${pre}114-passport-service.txt" 2>&1 || true
+  # 115 — the same directory again, in whatever theme this phase was told to use, confirmed before anything counts.
   restart_home; sleep 5; clear_overlays || true
-  expect_title "home dark" 'الرئيسية|اسأل رفيق|فاضل' || return 1
+  expect_title "home again" 'الرئيسية|اسأل رفيق|فاضل' || return 1
   for off_i in 1 2 3 4; do
     dump; tapx "دليل المكاتب" && break
     adb shell input swipe 585 1900 585 900 300 >/dev/null 2>&1; sleep 2
   done
   sleep 5; clear_overlays || true
-  expect_title "offices directory dark" 'القاهرة|الجيزة|الإسكندرية|أسوان' || return 1
-  { echo "--- الشارات في الوضع الغامق ---"
+  expect_title "offices directory again" 'القاهرة|الجيزة|الإسكندرية|أسوان' || return 1
+  { echo "--- الشارات في نفس الوضع ---"
     grep -o 'text="مصدر رسمي"\|text="أكتر من مصدر"\|text="غير رسمي"' /tmp/ui.xml | sort | uniq -c
-  } > "$OUT/115-offices-dark-badges.txt" 2>&1 || true
-  raw_shot 115-offices-dark-badges
+  } > "$OUT/${pre}115-offices-badges.txt" 2>&1 || true
+  raw_shot "${pre}115-offices-badges"
   log "audit1: done"
 }
 
@@ -4047,7 +4047,9 @@ case "${PHASE:-all}" in
   small1) small1_phase ;;
   theme1) theme1_phase ;;
   trains1) trains1_phase ;;
-  audit1) audit1_phase ;;
+  audit1) audit1_phase light "" ;;
+  audit1light) audit1_phase light "L-" ;;
+  audit1dark) audit1_phase dark "" ;;
   v475) v475_phase ;;
   picker) picker_phase ;;
   acct) acct_phase ;;
