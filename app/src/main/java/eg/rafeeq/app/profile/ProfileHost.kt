@@ -84,7 +84,7 @@ fun ProfileHost(
             adhanChoice = adhanChoice, onAdhanChange = onAdhanChange, adhanPreviewId = adhanPreviewId, rawExists = rawExists,
             adhanStatus = adhanStatus)
     }
-    if (editInitial != null) PfSheet(sheet == "edit", HomeProfileChrome.tr("تعديل البروفايل"), { sheet = null }) { EditProfileBody(editInitial, isPro, editBusy, editMessage, ownedAvatars = ownedAvatars, ownedFrames = ownedFrames, onSave = onSaveProfile, onOpenPro = onSubscribe) }
+    if (editInitial != null) PfSheet(sheet == "edit", HomeProfileChrome.tr("تعديل البروفايل"), { sheet = null }, scrollable = false) { EditProfileBody(editInitial, isPro, editBusy, editMessage, ownedAvatars = ownedAvatars, ownedFrames = ownedFrames, onSave = onSaveProfile, onOpenPro = onSubscribe) }
     PfSheet(sheet == "themes", HomeProfileChrome.tr("ثيمات الألوان"), { sheet = null }) {
         ThemesSheetBody(
             appTheme, isPro, grantedThemes, themeMsg,

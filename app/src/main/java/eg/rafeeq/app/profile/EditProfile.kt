@@ -4,6 +4,9 @@ import eg.rafeeq.app.i18n.HomeProfileChrome
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.res.painterResource
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -54,7 +57,16 @@ data class ProfileDraft(val displayName: String, val username: String, val avata
 @Composable private fun pickTile(selected: Boolean, locked: Boolean = false, onClick: () -> Unit, content: @Composable () -> Unit) {
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
     Box(Modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp).clip(RoundedCornerShape(RafeeqRadius.control)).let { if (selected) it.background(if (dark) p.brand.copy(alpha = 0.15f) else p.mintWash).border(2.dp, p.brand, RoundedCornerShape(RafeeqRadius.control)) else it }
-        .clickable(onClick = onClick).padding(4.dp).let { if (locked) it.alpha(0.4f) else it }, contentAlignment = Alignment.Center) { content() }
+        .clickable(onClick = onClick).padding(4.dp), contentAlignment = Alignment.Center) {
+        // The dimming alone said nothing: a faded avatar read as broken, not as locked (main, 23 Dec). The dim stays
+        // lighter and the tile carries a lock the person can see, so the state is named instead of implied.
+        Box(Modifier.let { if (locked) it.alpha(0.5f) else it }) { content() }
+        if (locked) Box(
+            Modifier.align(Alignment.BottomEnd).size(16.dp).clip(RoundedCornerShape(50))
+                .background(if (dark) p.night else Color.White).border(1.dp, pfLine(), RoundedCornerShape(50)),
+            contentAlignment = Alignment.Center
+        ) { Icon(painterResource(eg.rafeeq.app.R.drawable.lucide_lock), null, Modifier.size(9.dp), tint = pfMuted()) }
+    }
 }
 
 @Composable private fun studioName(text: String, pro: Boolean) {
@@ -65,8 +77,12 @@ data class ProfileDraft(val displayName: String, val username: String, val avata
 
 @Composable private fun chip(text: String, sel: Boolean, locked: Boolean = false, color: Color? = null, onClick: () -> Unit) {
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
-    Box(Modifier.clip(RoundedCornerShape(RafeeqRadius.control)).background(if (sel) p.brand else if (dark) p.night else p.paper).heightIn(min = 48.dp).clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 6.dp).let { if (locked) it.alpha(0.4f) else it }) {
-        Text(text, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = if (sel) Color.White else color ?: if (dark) p.subtle else p.muted, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+    Box(Modifier.clip(RoundedCornerShape(RafeeqRadius.control)).background(if (sel) p.brand else if (dark) p.night else p.paper).heightIn(min = 48.dp).clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 6.dp).let { if (locked) it.alpha(0.55f) else it }) {
+        // A locked frame reads as locked instead of just faded, the same rule the avatar tiles follow.
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(text, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = if (sel) Color.White else color ?: if (dark) p.subtle else p.muted, maxLines = 1, softWrap = false, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            if (locked) Icon(painterResource(eg.rafeeq.app.R.drawable.lucide_lock), null, Modifier.size(10.dp), tint = if (sel) Color.White else pfMuted())
+        }
     }
 }
 
@@ -127,7 +143,11 @@ fun EditProfileBody(
     val shownBackground = if (catalog.visible(background, "background", isPro) != null) background else ""
     val previewing = prevAv.isNotEmpty() || prevFrame.isNotEmpty()
 
-    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    // The save action is pinned to the sheet's base and the fields scroll under it (main, 23 Dec: «ثبّت زرار الحفظ
+    // في قاعدة الشيت... الحفظ لازم يبان من غير سكرول»). It used to be the last item of one long scroll, so on a
+    // phone it sat several screens below the fold.
+    Column(Modifier.fillMaxSize()) {
+    Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
             AvatarView(prevAv.ifEmpty { shownAv }, prevFrame.ifEmpty { shownFrame }, isPro = isPro || previewing, size = "md")
             if (previewing) Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -143,7 +163,9 @@ fun EditProfileBody(
         Column { fieldLabel(HomeProfileChrome.tr("النوع")); FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { CommunityData.GENDERS.forEach { g -> chip(g.label, gen == g.id) { gen = g.id } } } }
         Column {
             fieldLabel(HomeProfileChrome.tr("الصورة الرمزية"))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp), maxItemsInEachRow = 5) {
+            // A short last row used to sit against the RTL start with three empty cells beside it; centred, the
+            // leftover cells split evenly (main, 23 Dec: «وسّط الصف الأخير»).
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(8.dp), maxItemsInEachRow = 5) {
                 // The web's order (App.jsx:1068): the free avatars, then the dashboard's custom avatars, then the
                 // pro and vip ones. A custom avatar is the published image this member may carry, plus their own.
                 CommunityData.AVATARS.filter { !it.proOnly && !it.vipOnly }.filter { it.id == av || it.id !in NON_FACE_AVATARS }.forEach { a ->
@@ -177,7 +199,7 @@ fun EditProfileBody(
         val studioAvatars = catalog.ofKind("avatar")
         if (studioAvatars.isNotEmpty()) Column {
             fieldLabel(HomeProfileChrome.tr("صور الاستوديو"))
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp), maxItemsInEachRow = 5) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(8.dp), maxItemsInEachRow = 5) {
                 studioAvatars.forEach { a ->
                     pickTile(selected = av == a.id, locked = a.proOnly && !isPro, onClick = {
                         if (a.proOnly && !isPro) onOpenPro() else { prevAv = ""; av = a.id }
@@ -227,10 +249,13 @@ fun EditProfileBody(
                 PRO_NAME_COLORS.forEach { nc -> chip(HomeProfileChrome.tr(nc.label), color == nc.hex, color = if (nc.hex.isEmpty()) null else Color(android.graphics.Color.parseColor(nc.hex))) { color = nc.hex } }
             }
         }
+    }
+    Column(Modifier.fillMaxWidth().padding(top = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         if (localMsg.isNotEmpty()) Text(localMsg, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = p.danger)
         if (message.isNotEmpty()) Text(message, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = p.brandText)
         Box(Modifier.fillMaxWidth().heightIn(min = 50.dp).clip(RoundedCornerShape(RafeeqRadius.control)).background(p.brand).let { if (busy) it.alpha(0.6f) else it.clickable { if (name.isBlank()) localMsg = HomeProfileChrome.tr("اكتب الاسم الظاهر الأول.") else { localMsg = ""; onSave(ProfileDraft(name.trim(), user, shownAv, shownFrame, gen, if (isPro) color else "", shownBackground)) } } }.padding(vertical = 12.dp), contentAlignment = Alignment.Center) {
             Text(if (busy) HomeProfileChrome.tr("جاري الحفظ...") else HomeProfileChrome.tr("حفظ"), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = Color.White)
         }
+    }
     }
 }

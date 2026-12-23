@@ -211,7 +211,7 @@ fun PfSheetPanel(title: String, onClose: () -> Unit, modifier: Modifier = Modifi
 }
 
 @Composable
-fun PfSheet(open: Boolean, title: String, onClose: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+fun PfSheet(open: Boolean, title: String, onClose: () -> Unit, scrollable: Boolean = true, content: @Composable ColumnScope.() -> Unit) {
     if (!open) return
     // decorFitsSystemWindows = false (Ahmed, 22 Dec: «وزرار حفظ متقطع تحت حرف الشاشة»): inside a Dialog the
         // window insets read as zero unless the window stops fitting them itself, so statusBarsPadding() and
@@ -228,7 +228,7 @@ fun PfSheet(open: Boolean, title: String, onClose: () -> Unit, content: @Composa
         // dismiss area, or the sheet traps the user (main, 2026-12-19).
         Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f)).clickable(onClick = onClose).statusBarsPadding().navigationBarsPadding(), contentAlignment = Alignment.BottomCenter) {
             // The panel owns its own maximum now; a second cap here only fought it.
-            PfSheetPanel(title, onClose, Modifier.clickable(enabled = false) {}, content = content)
+            PfSheetPanel(title, onClose, Modifier.clickable(enabled = false) {}, scrollable = scrollable, content = content)
         }
     }
 }
