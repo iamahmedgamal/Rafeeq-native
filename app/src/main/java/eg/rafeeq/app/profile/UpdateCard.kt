@@ -1,6 +1,8 @@
 package eg.rafeeq.app.profile
 
 import eg.rafeeq.app.ui.theme.RafeeqType
+import eg.rafeeq.app.ui.theme.LocalRafeeq
+import eg.rafeeq.app.ui.theme.mutedText
 
 import eg.rafeeq.app.i18n.HomeProfileChrome
 
@@ -660,7 +662,7 @@ fun MandatoryUpdateGate(services: AppServices, currentBuild: Int = BuildConfig.V
                 HomeProfileChrome.tr("افتح صفحة التثبيت"),
                 fontSize = RafeeqType.caption,
                 fontWeight = FontWeight.SemiBold,
-                color = eg.rafeeq.app.ui.theme.LocalRafeeq.current.mutedText,
+                color = LocalRafeeq.current.mutedText,
                 modifier = Modifier
                     .clickable {
                         runCatching {
