@@ -393,6 +393,8 @@ object TransportPrices {
         val fetchedAt = T.strOr(meta["fetchedAt"])
         if (travelDate.isEmpty() || fetchedAt.isEmpty()) return null
         val dates = Dates(travelDate, fetchedAt)
+        // The same read stamp on the legacy shape: an index without the field stays silent, exactly as above.
+        val readFinishedAt = parseInstant(T.strOr(meta["readFinishedAt"]))
         return Index(
             travelDate, fetchedAt, trainOrigins, originsOf(busesObj["origins"]), emptyList(), dates, dates,
             (busesObj["total"] as? Double)?.toInt() ?: 0,
