@@ -1015,15 +1015,25 @@ p1fix_phase() {
   a1_shot "150-transit-stations"
   dump; cp /tmp/ui.xml "$OUT/150-transit-stations.xml" 2>/dev/null || true
   station_measure "150-transit-stations"
+  # 153 (main, 23 Dec): the fixed price line after the end space moved to the physical right. The line sits at the
+  # bottom of the transit screen and never scrolls, so this frame is the only proof that the pill is off it.
+  a1_shot "153-transit-source-line"
+  dump; cp /tmp/ui.xml "$OUT/153-transit-source-line.xml" 2>/dev/null || true
+  fab_overlap "153-transit-source-line"
   # The service page: the nearest-office call to action is the primary action the pill was sitting on.
   navtab paper || log "p1fix: تاب ورقك مش اتفتح"
   sleep 4; clear_overlays || true
   expect_title "services" 'خلّص ورقك|دليل الخدمات'
+  tapscroll "خلّص ورقك" >/dev/null 2>&1 || log "p1fix: خلّص ورقك مش اتلقى"
+  sleep 4; clear_overlays || true
+  expect_title "services directory" 'دليل الخدمات|كل الخدمات|جواز السفر'
   tapscroll "جواز السفر" >/dev/null 2>&1 || log "p1fix: جواز السفر مش اتلقى"
   sleep 6; clear_overlays || true
   expect_title "service page" 'جواز السفر|الأوراق المطلوبة|المكاتب'
   scroll_to_end 8
   sleep 2; clear_overlays || true
+  adb shell input swipe 585 900 585 1400 300 >/dev/null 2>&1
+  sleep 3; clear_overlays || true
   a1_shot "151-service-cta"
   dump; cp /tmp/ui.xml "$OUT/151-service-cta.xml" 2>/dev/null || true
   fab_overlap "151-service-cta"
@@ -1032,6 +1042,8 @@ p1fix_phase() {
   expect_title "account" 'حسابي|الإشعارات|الباقة'
   scroll_to_end 8
   sleep 2; clear_overlays || true
+  adb shell input swipe 585 900 585 1400 300 >/dev/null 2>&1
+  sleep 3; clear_overlays || true
   a1_shot "152-account-rows"
   dump; cp /tmp/ui.xml "$OUT/152-account-rows.xml" 2>/dev/null || true
   fab_overlap "152-account-rows"
