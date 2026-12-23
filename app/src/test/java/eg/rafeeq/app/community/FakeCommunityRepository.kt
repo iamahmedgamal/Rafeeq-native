@@ -15,7 +15,9 @@ class FakeCommunityRepository(private val posts: List<JMap> = SAMPLE, private va
         return CommunityRepository.CommentPage(SAMPLE_COMMENTS[postId].orEmpty(), false)
     }
     override suspend fun toggleCommentVote(postId: String, commentId: String, vote: Int): String? = null
-    override suspend fun report(postId: String, commentId: String?, reason: String): CommunityRepository.ReportOutcome =
+    // note is the interface's fourth parameter (the pack added it for the report sheet's free-text field).
+    // A three-parameter override stopped overriding anything and the unit-test source would not compile.
+    override suspend fun report(postId: String, commentId: String?, reason: String, note: String): CommunityRepository.ReportOutcome =
         if (failWith != null) CommunityRepository.ReportOutcome(false, message = CommunityRepository.OFFLINE) else CommunityRepository.ReportOutcome(true)
     override suspend fun deleteComment(postId: String, commentId: String): String? = null
     override suspend fun editPost(postId: String, title: String, body: String): String? = null
