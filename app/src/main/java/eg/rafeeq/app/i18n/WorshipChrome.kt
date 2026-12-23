@@ -233,6 +233,8 @@ object WorshipChrome {
         // user read the Arabic sentence. «صلاتك» moves here from HomeProfileChrome so the worship screen reads one
         // dictionary (main, 23 Dec); the English text is unchanged.
         "صلاتك" to "Your prayer",
+        "تحديد الآية محتاج بيانات الآيات — بننزّلها دلوقتي، وبعدها الضغطة هتشتغل." to "Selecting a verse needs the verse data - downloading it now, and the press will work after that.",
+        "تحديد الآية محتاج بيانات الآيات، ومش قادرين ننزّلها دلوقتي." to "Selecting a verse needs the verse data, and it cannot be downloaded right now.",
         "الفجر عند منتصف الليل اللي انتهى بشروق النهارده، والعشاء عند منتصف الليل اللي بيبدأ بعد مغرب النهارده." to "Fajr falls at the midnight that ended with today's sunrise, and Isha at the midnight that begins after today's sunset.",
         "الأُسبع" to "One-seventh of the night",
         "الليل يتقسم سبع أجزاء: الفجر قبل الشروق بجزء، والعشاء بعد المغرب بجزء." to "The night is divided into seven parts: Fajr is one part before sunrise, and Isha is one part after Maghrib.",

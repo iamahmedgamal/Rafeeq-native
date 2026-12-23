@@ -21,6 +21,7 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.animation.core.Animatable
+import android.widget.Toast
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -696,14 +697,29 @@ fun MushafReaderScreen(
                         },
                         onLongPress = { offset ->
                             // Select the ayah under the finger, or extend the existing selection to a
-                            // range (anchor = current selection start). A miss is a no-op.
+                            // range (anchor = current selection start).
                             val hitIndex = ayahAt(offset, pageBitmap)
                             if (hitIndex != null) {
                                 selection = selection?.let { current ->
                                     val anchor = current.first
                                     minOf(anchor, hitIndex)..maxOf(anchor, hitIndex)
                                 } ?: (hitIndex..hitIndex)
+                            } else if (!state.highlightsAvailable) {
+                                // Ahmed, 23 Dec on build 479: «الضغطة المطولة على الآية مابتعملش حاجة خالص».
+                                // The hit test needs the ayahinfo coordinate DB, and without it ayahAt is
+                                // null for every press - so the finger got nothing: no selection, no actions
+                                // row, no word. This is the same silent-path family as «استماع». The press now
+                                // says what is missing and starts the one-time fetch itself, instead of
+                                // waiting for the person to find the banner under the chrome.
+                                val msg = if (onRetryAyahinfo != null)
+                                    WorshipChrome.tr("تحديد الآية محتاج بيانات الآيات — بننزّلها دلوقتي، وبعدها الضغطة هتشتغل.")
+                                else
+                                    WorshipChrome.tr("تحديد الآية محتاج بيانات الآيات، ومش قادرين ننزّلها دلوقتي.")
+                                Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
+                                onRetryAyahinfo?.invoke()
                             }
+                            // A press that lands on the page's blank paper with the DB present stays a
+                            // miss: there is no ayah there to answer for.
                         },
                         onDoubleTap = { selection = null },
                     )
