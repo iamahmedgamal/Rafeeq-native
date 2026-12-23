@@ -291,8 +291,6 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
                                 // more room than the cell, that is a layout bug to see in a screenshot, not to hide.
                                 overflow = androidx.compose.ui.text.style.TextOverflow.Visible,
                             )
-                                },
-                            )
                         }
                         Spacer(Modifier.height(4.dp))
                     }
