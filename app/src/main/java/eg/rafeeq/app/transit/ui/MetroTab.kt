@@ -106,6 +106,11 @@ private const val RECENT_KEY = "rfq_metro_recent"
         val stationsAvailable = repo.metroStations.isNotEmpty()
 
         if (stationsAvailable) {
+            // Card and swap on one line (main, 22 Dec, list item 6): the button used to sit in its own centred Row
+            // under the card and take a whole line for a 48dp circle. Beside the card it sits where the hand already
+            // is, and the card still spans the grid's width because it no longer carries an inset of its own.
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Box(Modifier.weight(1f)) {
             TrainRouteCard(
                 fromName = from.ifEmpty {
                     TransitServicesChrome.tr("محطة الركوب")
@@ -130,18 +135,15 @@ private const val RECENT_KEY = "rfq_metro_recent"
                 // line up with the section grid above it (main, 22 Dec, list item 6).
                 horizontalInset = 0.dp,
             )
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.Center,
+            }
+            Spacer(Modifier.width(8.dp))
+            TransitSwapButton(
+                TransitServicesChrome.tr("بدّل المحطتين")
             ) {
-                TransitSwapButton(
-                    TransitServicesChrome.tr("بدّل المحطتين")
-                ) {
-                    val previousFrom = from
-                    from = to
-                    to = previousFrom
-                }
+                val previousFrom = from
+                from = to
+                to = previousFrom
+            }
             }
         } else {
             TrainListNote(
