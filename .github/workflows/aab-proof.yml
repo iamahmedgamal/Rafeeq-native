@@ -8,6 +8,7 @@ name: aab-proof
 #     all, so there is no install-a-downloaded-APK path and no self-update inside the Play build;
 #   - the website APK must carry it, because the site build updates itself.
 # Nothing is published and nothing is uploaded to Play: the workflow writes two artifacts and one proof file.
+# The one secret it needs is GOOGLE_SERVICES_JSON, which every build in this repo needs for a working Google sign-in.
 on:
   workflow_dispatch:
 
