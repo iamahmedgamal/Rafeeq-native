@@ -18,6 +18,10 @@ import eg.rafeeq.app.storage.HomeHintStore
 @Composable
 fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -> Unit) {
     val health = services.flags.healthFeatures
+    // Sharing the card of the day from Home, not only from the cards lane (Gemini's 48-shot review, item 19): the
+    // card is drawn as a share poster and carries the app's own mark, so the one place a person sees it every day
+    // had no way to send it. Same renderer and same file as the lane - one implementation, two doors.
+    val shareScope = androidx.compose.runtime.rememberCoroutineScope()
     var order by remember { mutableStateOf(HomeOrderStore.load(services.store)) }
     var hintSeen by remember { mutableStateOf(HomeHintStore.seen(services.store)) }
     // First session on this install, captured before the effect below marks
@@ -290,6 +294,19 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
         onSaveOrder = { order = it; HomeOrderStore.save(services.store, it) },
         updateBanner = { eg.rafeeq.app.profile.UpdateBanner(services) },
         onOpen = onOpen, onTab = onTab, onAsk = { askOpen = true }, onSearch = { searchOpen = true }, onTour = { tourStep = 0 }, onBell = { onOpen("inbox") }, onSupport = { onOpen("community") },
+        onShareCard = { card ->
+            if (services.exportIo.available()) shareScope.launch {
+                runCatching {
+                    val bytes = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                        eg.rafeeq.app.cards.DailyCardShareImage.render(card, eg.rafeeq.app.cards.DailyCardShareImage.Format.STORY)
+                    }
+                    services.exportIo.share(
+                        eg.rafeeq.app.cards.DailyCardShareImage.fileName(card, eg.rafeeq.app.cards.DailyCardShareImage.Format.STORY),
+                        "image/png", bytes,
+                    )
+                }
+            }
+        },
     )
     // The search box is a screen over the app's own data, opened from the field at the top of the home.
     if (searchOpen) eg.rafeeq.app.search.ui.SearchSheet(
