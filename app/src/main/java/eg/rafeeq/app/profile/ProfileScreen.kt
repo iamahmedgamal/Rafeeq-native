@@ -325,7 +325,13 @@ private fun SignedOutCard(actions: ProfileActions, busy: Boolean, error: String,
             // Busy keeps it filled but muted, so it reads as working rather than as a second, tappable control.
             Surface(Modifier.fillMaxWidth().heightIn(min = 50.dp).clickable(enabled = !busy, role = Role.Button) { actions.signInWithGoogle() }, shape = RoundedCornerShape(FusionTokens.actionRadius), color = if (busy) pfLine().copy(alpha = 0.45f) else p.brand, border = if (busy) BorderStroke(1.dp, pfLine()) else null) {
                 Row(Modifier.padding(vertical = RafeeqSpacing.md), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
-                    GoogleG(); Spacer(Modifier.width(RafeeqSpacing.md))
+                    // The mark sits on white, not on the green fill (main, 25 Dec, from the independent review,
+                    // item 5): Google's four colours on a saturated brand green is the one pairing the branding
+                    // rules call out - the blue and the green of the G disappear into the fill and the mark reads
+                    // as a smudge. A white disc behind it is the standard treatment and leaves the button's own
+                    // colour alone.
+                    Box(Modifier.size(28.dp).clip(CircleShape).background(Color.White), contentAlignment = Alignment.Center) { GoogleG() }
+                    Spacer(Modifier.width(RafeeqSpacing.md))
                     Text(if (busy) HomeProfileChrome.tr("جارٍ الدخول...") else HomeProfileChrome.tr("المتابعة بجوجل"), fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = if (busy) pfMuted() else androidx.compose.ui.graphics.Color.White)
                 }
             }
