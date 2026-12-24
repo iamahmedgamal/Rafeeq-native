@@ -1295,12 +1295,21 @@ private fun NextPrayerClock(label: String, target: Long, urgent: Boolean, onElap
         Text(label, fontSize = RafeeqType.heading, fontWeight = FontWeight.Bold, color = onInk())
     }
     val time: @Composable () -> Unit = {
-        Text(timer, fontSize = RafeeqType.heading, fontWeight = FontWeight.SemiBold,
-            color = if (urgent) p.warning else onAccent(),
-            style = androidx.compose.ui.text.TextStyle(
-                textDirection = androidx.compose.ui.text.style.TextDirection.Ltr,
-                fontFeatureSettings = "tnum",
-            ))
+        // The clock gets the same one-line label it got on Home (Ahmed, 24 Dec, D6-06 and D4-07): a bare 08:08:38
+        // beside a prayer name does not say what it counts to. Same words, same dictionary entry as the home card.
+        Column(horizontalAlignment = Alignment.Start) {
+            Text(
+                eg.rafeeq.app.i18n.HomeProfileChrome.tr("فاضل على الأذان"),
+                fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                fontWeight = FontWeight.Medium, color = p.mint.copy(alpha = 0.85f),
+            )
+            Text(timer, fontSize = RafeeqType.heading, fontWeight = FontWeight.SemiBold,
+                color = if (urgent) p.warning else onAccent(),
+                style = androidx.compose.ui.text.TextStyle(
+                    textDirection = androidx.compose.ui.text.style.TextDirection.Ltr,
+                    fontFeatureSettings = "tnum",
+                ))
+        }
     }
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         if (maxWidth.value < 290f * androidx.compose.ui.platform.LocalDensity.current.fontScale) {
