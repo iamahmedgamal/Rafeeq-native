@@ -5126,11 +5126,15 @@ designitems_phase() { # designitems_phase <light|dark>
       raw_shot "D7-05-prayer-times-$w-$th"
       adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
     fi
+    if [ "$w" = "320" ]; then MTX=0.496; else MTX=0.586; fi
+    tap_frac "$MTX" 0.153; sleep 6; clear_overlays || true
     dump
-    if tapx "المصحف" >/dev/null 2>&1 || tap "المصحف" >/dev/null 2>&1; then sleep 5; clear_overlays || true
+    if grep -qE 'Viewing full screen|كمّل من هنا|صفحة [0-9٠-٩]+ من المصحف' /tmp/ui.xml; then
       raw_shot "D7-06-mushaf-entry-$w-$th"
-      adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
+    else
+      log "designitems: mushaf entry did not open ($w/$th)"
     fi
+    adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
     navtab transit >/dev/null 2>&1 || true; sleep 3; clear_overlays || true
     raw_shot "D5-10-transit-$w-$th"
     if tap "من مكان لمكان" >/dev/null 2>&1; then sleep 4; clear_overlays || true
@@ -5142,11 +5146,15 @@ designitems_phase() { # designitems_phase <light|dark>
       fi
       adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
     fi
+    if [ "$w" = "320" ]; then CTX=0.266; CTY=0.294; else CTX=0.618; CTY=0.263; fi
+    tap_frac "$CTX" "$CTY"; sleep 5; clear_overlays || true
     dump
-    if tap "القطارات" >/dev/null 2>&1; then sleep 4; clear_overlays || true
+    if grep -q 'محطة القيام' /tmp/ui.xml; then
       raw_shot "D5-05-trains-$w-$th"
-      adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
+    else
+      log "designitems: trains screen did not open ($w/$th)"
     fi
+    adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
     navtab paper >/dev/null 2>&1 || true; sleep 3; clear_overlays || true
     raw_shot "D5-11-services-$w-$th"
   done
