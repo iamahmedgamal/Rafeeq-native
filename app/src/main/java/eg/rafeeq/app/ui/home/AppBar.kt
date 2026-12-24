@@ -100,7 +100,12 @@ fun SearchField(value: String = "", onChange: (String) -> Unit = {}, onOpen: (()
             ),
             contentDescription = HomeProfileChrome.tr("افتح البحث"),
             tint = p.muted,
-            modifier = Modifier.padding(start = RafeeqSpacing.lg).size(16.dp),
+            // The two glyphs in the pill now mirror each other (main, 25 Dec, from the ten-shot review: the «‹» at
+            // the end read as a back button sitting loose in the field). The magnifier sits 20dp from its edge with
+            // the row's 8dp to the text; the chevron sat 20dp from its edge plus another 16dp of its own, so it
+            // floated away from the sentence and became a control of its own. Same 8dp as the other side: it is
+            // the end of the field, not a button in it. The chevron stays.
+            modifier = Modifier.size(16.dp),
         )
     }
 }
