@@ -5121,10 +5121,12 @@ designitems_phase() { # designitems_phase <light|dark>
     raw_shot "D4-11-account-$w-$th"
     navtab prayer >/dev/null 2>&1 || true; sleep 3; clear_overlays || true
     raw_shot "D6-06-prayer-$w-$th"
+    dump
     if tap "مواقيت الصلاة" >/dev/null 2>&1; then sleep 3; clear_overlays || true
       raw_shot "D7-05-prayer-times-$w-$th"
       adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
     fi
+    dump
     if tapx "المصحف" >/dev/null 2>&1 || tap "المصحف" >/dev/null 2>&1; then sleep 5; clear_overlays || true
       raw_shot "D7-06-mushaf-entry-$w-$th"
       adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
@@ -5140,6 +5142,7 @@ designitems_phase() { # designitems_phase <light|dark>
       fi
       adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
     fi
+    dump
     if tap "القطارات" >/dev/null 2>&1; then sleep 4; clear_overlays || true
       raw_shot "D5-05-trains-$w-$th"
       adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
