@@ -34,9 +34,20 @@ class AndroidGooglePicker(
     override fun available(): Boolean = true
 
     override suspend fun idToken(): String? {
+        // One picker at a time (main, 25 Dec): a second tap used to overwrite `pending`, so the first call waited
+        // on a deferred nothing could ever complete - a coroutine leaked for the life of the process. The second
+        // caller is answered instead of being parked, and a launch that throws completes the deferred rather than
+        // leaving it open.
         val d = CompletableDeferred<String?>()
+        val previous = pending
         pending = d
-        launch(signInIntent())
+        previous?.complete(null)
+        try {
+            launch(signInIntent())
+        } catch (e: Exception) {
+            if (pending === d) pending = null
+            d.complete(null)
+        }
         return d.await()
     }
 
