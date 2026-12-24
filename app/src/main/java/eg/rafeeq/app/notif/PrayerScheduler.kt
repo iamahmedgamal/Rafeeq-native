@@ -123,6 +123,9 @@ object PrayerScheduler {
                 .atZone(java.time.ZoneId.of("Africa/Cairo")).dayOfWeek == java.time.DayOfWeek.FRIDAY
         }.getOrDefault(false)
         // Prayers.KEYS spells it «Dhuhr»; a lowercase compare meant the Friday line never appeared at all.
+        // Both lines are the web app's, not ours: the everyday one is the body its adhan notification carried
+        // (web commit 037ec746, src/utils/adhanPlan.js:64), and the Friday one is from its DEFAULT_SMART_TEMPLATES
+        // (src/utils/notificationPrefs.js:199-211). The sources are named here so nobody has to guess later.
         return if (friday && prayer.equals("dhuhr", ignoreCase = true)) WorshipChrome.tr("جمعة مباركة · متنساش سورة الكهف")
         else WorshipChrome.tr("حافظ على صلاتك في وقتها — رفيق معاك في كل خطوة.")
     }
@@ -138,10 +141,20 @@ object PrayerScheduler {
             val label = PRAYERS.first { it.first == p.prayer }.second
             val channel = NotifChannels.adhanChannelId(p.prayer, p.silent, prefs.vibration)
             // Ahmed, 22 Dec: the alert carried only the prayer's name and nothing under it. The title is the full
-            // sentence again («حان الآن موعد صلاة الظهر»), and one line of advice sits under it. Both are strings the
-            // app already had — the advice line is the one the old build used, and on Friday's dhuhr it is the
-            // Friday line — so nothing here is invented.
-            val title = WorshipChrome.tr("حان الآن موعد صلاة {p}", mapOf("p" to WorshipChrome.tr(label)))
+            // sentence again, and one line of advice sits under it. Neither is written here — both are the words the
+            // web app already ships, and the places they come from are named so the next reader can check them
+            // instead of taking this comment's word:
+            //
+            // - The title is «حان الآن موعد أذان {label}» (WorshipChrome has the English of the same key), which is his own phrasing, quoted from his voice note of
+            //   7 Dec («حان الآن موعد أذان الفجر، حان الآن موعد أذان الظهر»). The web repo pins it with
+            //   `tests/adhanWordingIsHisPhrase.test.mjs`, which rejects «حان الآن وقت صلاة». It said «موعد صلاة» here
+            //   until 24 Dec; that was our paraphrase of his sentence, not his sentence.
+            // - The advice line «حافظ على صلاتك في وقتها — رفيق معاك في كل خطوة.» is the notification body the web
+            //   app used (web commit 037ec746: src/utils/adhanPlan.js:64, src/utils/liveNotices.js:78,
+            //   src/utils/notificationPrefs.js:567), still in the dictionary at src/utils/worshipI18n.js:557.
+            // - The Friday line «جمعة مباركة · متنساش سورة الكهف» comes from the web's DEFAULT_SMART_TEMPLATES
+            //   (src/utils/notificationPrefs.js:199-211), which is the only advice list that repo has.
+            val title = WorshipChrome.tr("حان الآن موعد أذان {label}", mapOf("label" to WorshipChrome.tr(label)))
             val body = adviceLine(p.prayer, p.atMillis)
             if (p.adhanRawName != null) {
                 // One alarm per prayer, not two: the recorded adhan replaces the plain notification alarm for
