@@ -760,7 +760,12 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
                         WorshipChrome.tr("ختمة {days} يوماً", mapOf("days" to (khatmaPlan))),
                         Modifier.weight(1f),
                         fontSize = RafeeqType.caption,
-                        color = eg.rafeeq.app.ui.theme.LocalRafeeq.current.ink,
+                        // The field's value reads as text, in the theme's own text colour (main, 24 Dec: «ختمة 30
+                        // يومًا» was washed out on the dark card). `ink` is the LIGHT theme's text colour - #123F46
+                        // on a #0F292D card - so the value looked disabled in dark mode. Paper on dark, ink on light,
+                        // the same pair every other field in this file uses.
+                        color = if (LocalIsDark.current) eg.rafeeq.app.ui.theme.LocalRafeeq.current.paper
+                                else eg.rafeeq.app.ui.theme.LocalRafeeq.current.ink,
                         maxLines = 1,
                         overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                     )
