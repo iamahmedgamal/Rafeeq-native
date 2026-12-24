@@ -4564,6 +4564,39 @@ adhkar1_phase() {
   log "adhkar1: done (الدعم بيودّي على المجتمع — HomeRoute.kt:288، مفيش شاشة دعم منفصلة)"
 }
 
+# ============ dark4 (main, 24 Dec): أربع شاشات في مظهر واحد ============
+# الطلب: الرئيسية والمواصلات والصلاة والخزنة، غامق، ومن هاش واحد. قبل كده الرئيسية والمواصلات
+# كانوا بيتصوّروا فاتح في مرحلة، والصلاة والخزنة غامق في مرحلة تانية — فأي حكم على تناسق اللون
+# بينهم كان بيقارن مظهرين. هنا المظهر بيتقفل على «غامق» قبل أول فريم، وبيتقرأ من التفضيلات بعد
+# كل فريم، فالصورة نفسها هي اللي بتقول إنها غامق.
+dark4_phase() {
+  d4_theme() { # d4_theme <light|dark> — نفس set_theme في night_phase، على نطاق المرحلة دي
+    adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+    printf '%s' "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><string name=\"rfq_perms_done\">1</string><string name=\"theme\">$1</string></map>" > /tmp/rafeeq_local.xml
+    adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null 2>&1
+    adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml >/dev/null 2>&1
+    adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
+    clear_overlays || true
+    local stored
+    stored=$(adb shell run-as "$PKG" cat shared_prefs/rafeeq_local.xml 2>/dev/null | tr -d '\r' | grep -o 'name="theme">[a-z]*' | sed 's/.*>//' | head -1)
+    echo "theme=$1 stored=$stored" >> "$OUT/theme-proof.txt"
+    log "dark4 theme=$1 stored=$stored"
+  }
+  d4_theme dark
+  probe 80-dark4-home 'الخزنة' 20 || true
+  fabcheck 80-dark4-home || true
+  navtab transit; sleep 5; clear_overlays || true
+  probe 81-dark4-transit 'مواصلات|المواصلات|القطارات' 20 || true
+  navtab prayer; sleep 5; clear_overlays || true
+  probe 82-dark4-prayer 'مواقيت الصلاة|المواقيت' 20 || true
+  navtab home; sleep 4; clear_overlays || true
+  # الخزنة من كارت الرئيسية، زي 72 في night_phase.
+  dump; tap "الخزنة" >/dev/null 2>&1 || true; sleep 4; clear_overlays || true
+  probe 83-dark4-vault 'الرقم السري|إضافة مستند|مستند' 20 || true
+  log "dark4: done"
+}
+
+
 case "${PHASE:-all}" in
   day) day_phase ;;
   tabbar) tabbar_phase ;;
@@ -4596,6 +4629,7 @@ case "${PHASE:-all}" in
   mushafaudio) mushafaudio_phase ;;
   mushaf) mushaf_phase ;;
   night) night_phase ;;
+  dark4) dark4_phase ;;
   english) english_phase ;;
   sheets) sheets_phase ;;
   delta) delta_phase ;;
