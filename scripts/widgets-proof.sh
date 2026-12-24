@@ -3028,6 +3028,13 @@ PYCHK
   ) || return 1
   adb shell input tap ${xy% *} ${xy#* } >/dev/null 2>&1
 }
+
+# اللي بيطلب التثبيت وليه — من الـlogcat نفسه، مش من صورة النتيجة (main، ٢٤ ديسمبر).
+capture_update_log() { # capture_update_log <name>
+  adb shell logcat -d -v brief 2>/dev/null | grep -iE 'rafeeq|update|install|packageinstaller|MandatoryUpdate|UpdateInstall' | tail -300 > "$OUT/$1-update-logcat.txt" 2>/dev/null || true
+  log "logcat: $(wc -l < "$OUT/$1-update-logcat.txt" 2>/dev/null || echo 0) lines"
+}
+
 checklist_phase() {
 # ٢٤ ديسمبر: المرحلة كانت بتدوس بالاسم («استخراج البطاقة الضريبية») والكتالوج غيّر الأسماء، فبقت تفتح
 # «استخراج أو تجديد السجل التجاري». بقت تدوس بالـbounds على الكيانات، وتقرا شجرة اللقطة نفسها، والإثبات
@@ -3036,6 +3043,8 @@ set_lang dark ar
 restart_home
 shot 001-home-after-sheet
 keep 001-home-after-sheet
+# أول حاجة بعد الإقلاع: اللي حصل في الـlogcat قبل أي دوسة.
+capture_update_log 001-launch
 navtab paper
 sleep 3; clear_overlays || true
 tapscroll "قائمة الأوراق" >/dev/null 2>&1 || true
