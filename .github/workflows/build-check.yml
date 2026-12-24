@@ -203,17 +203,6 @@ jobs:
           path: app/build/outputs/apk/*/debug/*.apk
           if-no-files-found: error
 
-      # لما الرن بيشغّل لقطات التصميم، الصور نفسها بترجع كـartifact: اللقطة اللي بتتولد
-      # جوه الرن هي الدليل اللي بيتشاف، ومش منطقي تتبني وتضيع. بتتحمّل بس لما paparazzi
-      # يكون مطلوب، وبتنزل تحذير مش فشل لو مفيش صور.
-      - name: upload design snapshots
-        if: inputs.paparazzi
-        uses: actions/upload-artifact@v4
-        with:
-          name: design-snapshots
-          path: app/src/test/snapshots/images/*.png
-          if-no-files-found: warn
-
       - name: verdict
         if: always()
         run: |
