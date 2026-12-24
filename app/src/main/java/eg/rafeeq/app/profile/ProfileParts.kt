@@ -99,8 +99,16 @@ fun PfPermRow(icon: Int, label: String, reason: String, granted: Boolean, onOpen
             // `end`, not `absolutePadding(right)`: the reserve belongs to the END side, which is the left one in
             // Arabic, so the absolute form pushed every permission row 72dp to the start and left its icon on a
             // different vertical line from the rows above it (b4-4/b4-6/b4-7).
+            // Only the last row keeps the pill's reserve (main, 25 Dec, from the independent review, item 1): the
+            // pill stands over the BOTTOM of this card, so reserving 72dp on every row pushed all three switches in
+            // from the card's edge while the chevron rows above sat on it - two axes in one screen, and the
+            // description squeezed into a narrower column than it needs. The last row still ends where the pill
+            // starts; the rows above it now run to the card's own edge like every other row.
             Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                .padding(end = eg.rafeeq.app.ui.EdgeClearance.FAB_END_RESERVE_DP.dp)
+                .then(
+                    if (last) Modifier.padding(end = eg.rafeeq.app.ui.EdgeClearance.FAB_END_RESERVE_DP.dp)
+                    else Modifier,
+                )
                 .clickable(role = Role.Button, onClick = onOpen)
                 .padding(start = 16.dp, top = 12.dp, bottom = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
