@@ -16,6 +16,10 @@ object VaultChrome {
         // Native mirror of the web dictionary (main, 23 Dec).
         // Vault recovery (20 Dec 2026): the mail code, the new PIN, and the sentences that say what each one means.
         "استرجاع الخزنة" to "Recover the vault",
+        "سؤال الأمان" to "Security question",
+        "اختار سؤال واكتب إجابته. الإجابة دي هي الباب الوحيد للخزنة لو نسيت الرقم — مفيش استرجاع من غيرها، ومفيش حد يقدر يرجعها لك." to "Pick a question and write its answer. This answer is the only way back into the vault if you forget the PIN. There is no recovery without it, and nobody can restore it for you.",
+        "إجابتك" to "Your answer",
+        "الإجابة قصيرة — ٤ حروف على الأقل" to "The answer is too short — at least 4 characters",
         "استرجاع الخزنة بحساب جوجل" to "Vault recovery with your Google account",
         "لو فعّلت الاسترجاع ونسيت الرقم السري، تسجيل الدخول بنفس حساب جوجل هيفتح الخزنة. ده معناه إن الخزنة ما بقتش محمية بالرقم السري لوحده: أي حد يقدر يدخل حساب جوجل بتاعك ويوصل لملف الخزنة يقدر يفتح مستنداتك. لو ما فعّلتوش، نسيان الرقم السري معناه إن المستندات مش هتتفتح تاني، ومفيش إعادة تعيين." to "If you turn on recovery and forget your PIN, signing in with the same Google account will open the vault. That means the vault is no longer protected by your PIN alone: anyone who can sign in to your Google account and reach the vault file can open your documents. If you leave recovery off, forgetting your PIN means the documents can never be opened again, and there is no reset.",
         "فعّل الاسترجاع" to "Turn on recovery",

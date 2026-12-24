@@ -123,6 +123,10 @@ fun VaultScreen(
     val p = LocalRafeeq.current
     var meta by remember { mutableStateOf(lock.meta()) }
     var pin by remember { mutableStateOf("") }
+    // The security question and its answer (Ahmed, 24 Dec): the vault's second key is what the person answers,
+    // not their account id. Both live only in this composition until the lock is created.
+    var question by remember { mutableStateOf(eg.rafeeq.app.vault.VaultAnswer.QUESTIONS.first()) }
+    var answer by remember { mutableStateOf("") }
     var error by remember { mutableStateOf("") }
     var unlocked by remember { mutableStateOf(startUnlocked || startKey != null) }
     var key by remember { mutableStateOf<SecretKey?>(startKey) }
@@ -258,12 +262,41 @@ fun VaultScreen(
                         visualTransformation = PasswordVisualTransformation(),
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword), colors = eg.rafeeq.app.ui.kit.rfFieldColors(placeholder = LocalRafeeq.current.onCardText.copy(alpha = 0.75f)))
                     if (mismatch) Text(VaultChrome.tr("الرقمين مش زي بعض"), color = LocalRafeeq.current.failure)
+                    Spacer(Modifier.height(12.dp))
+                    SectionTitle(VaultChrome.tr("سؤال الأمان"))
+                    Text(
+                        VaultChrome.tr("اختار سؤال واكتب إجابته. الإجابة دي هي الباب الوحيد للخزنة لو نسيت الرقم — مفيش استرجاع من غيرها، ومفيش حد يقدر يرجعها لك."),
+                        fontSize = RafeeqType.caption,
+                        lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                        color = onInk().copy(alpha = 0.88f),
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    androidx.compose.foundation.layout.FlowRow(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        eg.rafeeq.app.vault.VaultAnswer.QUESTIONS.forEach { q ->
+                            RfChip(q, selected = question == q, onClick = { question = q; error = "" })
+                        }
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    OutlinedTextField(
+                        value = answer,
+                        onValueChange = { answer = it.take(80); error = "" },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        placeholder = { Text(VaultChrome.tr("إجابتك"), fontSize = RafeeqType.body) },
+                        colors = eg.rafeeq.app.ui.kit.rfFieldColors(placeholder = LocalRafeeq.current.onCardText.copy(alpha = 0.75f)))
+                    if (answer.isNotEmpty() && !eg.rafeeq.app.vault.VaultAnswer.usable(answer)) {
+                        Text(VaultChrome.tr("الإجابة قصيرة — ٤ حروف على الأقل"), color = LocalRafeeq.current.failure)
+                    }
                     if (error.isNotEmpty()) {
                         Spacer(Modifier.height(8.dp))
                         Text(error, fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = LocalRafeeq.current.failure)
                     }
                     Spacer(Modifier.height(8.dp))
-                    RfButton(VaultChrome.tr("فعّل القفل"), enabled = pin.length >= 6 && pin == confirmation, modifier = Modifier.fillMaxWidth(), onClick = {
+                    RfButton(VaultChrome.tr("فعّل القفل"), enabled = pin.length >= 6 && pin == confirmation && eg.rafeeq.app.vault.VaultAnswer.usable(answer), modifier = Modifier.fillMaxWidth(), onClick = {
                         if (!Regex("^\\d{6,}$").matches(pin)) {
                             error = VaultChrome.tr("اختر رقم سري من 6 أرقام على الأقل")
                         } else {
@@ -274,6 +307,15 @@ fun VaultScreen(
                                 meta = created.meta
                                 key = created.key
                                 unlocked = true
+                                // The wrap is sealed under the ANSWER, on Dispatchers.Default (310k rounds):
+                                // the screen stays alive while the key is derived, and the recovery copy is the
+                                // person's, not their account's.
+                                scope.launch {
+                                    eg.rafeeq.app.vault.VaultRecoveryFlow.prepareWithAnswer(
+                                        services.store, created.key, question, answer,
+                                    )
+                                    answer = ""
+                                }
                                 confirmation = ""
                                 pin = ""
                                 error = ""
