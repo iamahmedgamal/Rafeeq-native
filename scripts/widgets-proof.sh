@@ -1404,6 +1404,23 @@ for n in root.iter('node'):
             print((x1 + x2) // 2, (y1 + y2) // 2); break
 PYTAP
 ); [ -n "${xy:-}" ] || return 1; set -- $xy; adb shell input tap "$1" "$2"; }
+tap_scrolling() { # tap_scrolling <text> [<max_steps>] — يمشي القائمة خطوة خطوة ويدوّر على النص
+  # scroll_to_end once and then tap is what lost 83-dark4-vault at 2.0 (run 51535522621): one long scroll can pass
+  # straight over the card, and uiautomator only dumps what is on screen at that moment, so the tap then looks for
+  # a label that was never in the tree. Small steps, a dump at each one.
+  local t=$1 n=${2:-8} i w x
+  w=$(adb shell wm size 2>/dev/null | tr -d '\r' | awk -F'[: x]+' '/Override|Physical/ {print $3; exit}')
+  [ -n "$w" ] || w=1170
+  x=$((w / 2))
+  dump; tap "$t" >/dev/null 2>&1 && return 0
+  for i in $(seq 1 "$n"); do
+    adb shell input swipe "$x" 1700 "$x" 1100 300 >/dev/null 2>&1; sleep 1
+    dump
+    tap "$t" >/dev/null 2>&1 && return 0
+  done
+  return 1
+}
+
 scroll_top() { local i; for i in 1 2 3 4 5 6 7 8; do adb shell input swipe 585 900 585 1900 300 >/dev/null 2>&1; sleep 1; done; }
 # «وصلنا لآخر السكرول» شرط مقاس: بنسحب لحد ما الشجرة تبطّل تتغير، مش عدد سحبات ثابت.
 # scroll_to_end [عدد السحبات] [x] [y1] [y2] — الإحداثيات اختيارية لأن نقطة البداية لازم تكون جوّه منطقة
@@ -4743,7 +4760,7 @@ dark4_phase() {
   # الخزنة من كارت الرئيسية، زي 72 في night_phase.
   # Scroll to the card before tapping it: on a narrow width it is not in the first viewport, and a blind tap on
   # nothing is how 83 disappeared without the log saying so.
-  dump; tap "الخزنة" >/dev/null 2>&1 || { scroll_to_end 8 >/dev/null 2>&1 || true; sleep 2; dump; tap "الخزنة" >/dev/null 2>&1 || { scroll_top >/dev/null 2>&1 || true; sleep 2; dump; tap "الخزنة" >/dev/null 2>&1 || log "dark4: «الخزنة» مش اتلقى بعد التمرير"; }; }
+  tap_scrolling "الخزنة" 10 || log "dark4: «الخزنة» مش اتلقى بعد التمرير"
   sleep 4; clear_overlays || true
   probe 83-dark4-vault 'الرقم السري|إضافة مستند|مستند' 20 || true
   log "dark4: done"
