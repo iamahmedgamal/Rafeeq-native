@@ -5113,7 +5113,7 @@ designitems_phase() { # designitems_phase <light|dark>
     restart_home; sleep 5; clear_overlays || true
     navtab home >/dev/null 2>&1 || true; sleep 3; scroll_top || true; sleep 2; clear_overlays || true
     raw_shot "D4-07-home-top-$w-$th"
-    scroll_until "مصروفات" 6 >/dev/null 2>&1 || true; sleep 2; clear_overlays || true
+    scroll_until "الخزنة" 3 >/dev/null 2>&1 || true; sleep 2; clear_overlays || true
     raw_shot "D4-05-home-mid-$w-$th"
     scroll_to_end 6 >/dev/null 2>&1 || true; sleep 2; clear_overlays || true
     raw_shot "D5-08-home-end-$w-$th"
@@ -5121,11 +5121,156 @@ designitems_phase() { # designitems_phase <light|dark>
     raw_shot "D4-11-account-$w-$th"
     navtab prayer >/dev/null 2>&1 || true; sleep 3; clear_overlays || true
     raw_shot "D6-06-prayer-$w-$th"
-    if tap "المواقيت" >/dev/null 2>&1; then sleep 3; clear_overlays || true
+    if tap "مواقيت الصلاة" >/dev/null 2>&1; then sleep 3; clear_overlays || true
       raw_shot "D7-05-prayer-times-$w-$th"
       adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
     fi
-    if tap "المصحف" >/dev/null 2>&1; then sleep 5; clear_overlays || true
+    if chip_tap '^المصحف
+      raw_shot "D7-06-mushaf-entry-$w-$th"
+      adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
+    fi
+    navtab transit >/dev/null 2>&1 || true; sleep 3; clear_overlays || true
+    raw_shot "D5-10-transit-$w-$th"
+    if tap "من مكان لمكان" >/dev/null 2>&1; then sleep 4; clear_overlays || true
+      raw_shot "D6-05-transit-search-$w-$th"
+      if tapx "EditText" >/dev/null 2>&1 || tap "اسم المدينة|اسم المحطة" >/dev/null 2>&1; then
+        sleep 2; type_text "Shobra" 3 >/dev/null 2>&1 || log "designitems: الكتابة في بحث المواصلات ما وصلتش"
+        sleep 3; clear_overlays || true
+        raw_shot "D6-02-transit-keyboard-$w-$th"
+      fi
+      adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
+    fi
+    if tap "القطارات" >/dev/null 2>&1; then sleep 4; clear_overlays || true
+      raw_shot "D5-05-trains-$w-$th"
+      adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
+    fi
+    navtab paper >/dev/null 2>&1 || true; sleep 3; clear_overlays || true
+    raw_shot "D5-11-services-$w-$th"
+  done
+  adb shell wm size reset >/dev/null 2>&1
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  log "designitems: done ($th)"
+}
+
+case "${PHASE:-all}" in
+  day) day_phase ;;
+  tabbar) tabbar_phase ;;
+  bottom1) bottom_phase ;;
+  deep1) deep1_phase ;;
+  svcpage) svcpage_phase ;;
+  final1) final1_phase ;;
+  small1) small1_phase ;;
+  theme1) theme1_phase ;;
+  trains1) trains1_phase ;;
+  audit1) audit1_phase light "" ;;
+  audit1light) audit1_phase light "L-" ;;
+  audit1dark) audit1_phase dark "" ;;
+  v478) v478_phase ;;
+  transit48) transit48_phase ;;
+  home48) home48_phase ;;
+  p1fix) p1fix_phase ;;
+  reach48) reach48_phase ;;
+  mushafpress) mushafpress_phase ;;
+  azanproof) azanproof_phase ;;
+  wardproof) wardproof_phase ;;
+  mushafend) mushafend_phase ;;
+  mushafmargins) mushafmargins_phase ;;
+  designitems-light) designitems_phase light ;;
+  designitems-dark) designitems_phase dark ;;
+  adhkar1) adhkar1_phase ;;
+  v475) v475_phase ;;
+  picker) picker_phase ;;
+  acct) acct_phase ;;
+  voice) voice_phase ;;
+  mat-light) mat_phase light light ;;
+  mat-dark) mat_phase dark dark ;;
+  mat-black) mat_phase amoled black ;;
+  mat-auto) mat_phase system auto ;;
+  design) design_phase ;;
+  mushafaudio) mushafaudio_phase ;;
+  mushaf) mushaf_phase ;;
+  night) night_phase ;;
+  dark4) dark4_phase ;;
+  english) english_phase ;;
+  sheets) sheets_phase ;;
+  delta) delta_phase ;;
+  enlight) enlight_phase ;;
+  smoke) smoke_phase ;;
+  diag) diag_sources_phase ;;
+  diag2) diag2_phase ;;
+  checklist) checklist_phase ;;
+  caseflows) caseflows_phase ;;
+  prices) prices_phase ;;
+  terminals) terminals_phase ;;
+  papers) papers_phase ;;
+  idcard) idcard_phase ;;
+  proof) proof_phase ;;
+  proof2) proof2_phase ;;
+  proof3) proof3_phase ;;
+  proof4) proof4_phase ;;
+  before1) before1_phase ;;
+  avatar) avatar_phase ;;
+  # Split phases that reuse an existing phase function with a four-shot list (main, 20 Dec): a phase of nine
+  # shots did not finish inside the 15-minute cap.
+  d1a|d1b|d1c) day_phase ;;
+  # day1/day2/night1/night2/mushaf1/mushaf2/sheets1/sheets2 are the split phases the workflow's own input list
+  # offers, and they were never wired here: they fell through to the *) branch, ran the entire sweep, and the
+  # 15-minute step cap killed them mid-way (run 50915432179 night1 photographed none of its nine, run
+  # 50915428613 day1 lost five of sixteen). Each one now runs only the phase it is named after; the expected-*.txt
+  # list still decides which shots are taken.
+  day1|day2) day_phase ;;
+  night1|night2) night_phase ;;
+  mushaf1|mushaf2) mushaf_phase ;;
+  sheets1|sheets2) sheets_phase ;;
+  svc) svc_phase ;;
+  e1) english_phase ;;
+  n1a) night_phase ;;
+  m1) mushaf_phase ;;
+  m2) metro_phase ;;
+  e2) e2_phase ;;
+  x36) x36_phase ;;
+  pickhub) pickhub_phase ;;
+  navaccount) navaccount_phase ;;
+  seat3) seat3_phase ;;
+  audio1) audio1_phase ;;
+  srcsheet) srcsheet_phase ;;
+  pstates) pstates_phase ;;
+  pstates2) pstates2_phase ;;
+  t32) t32_phase ;;
+  *) day_phase; mushaf_phase; night_phase; english_phase; sheets_phase ;;
+esac
+# الكراش قبل أي تفسير: لو التطبيق بيموت، اللوج هو الدليل مش التخمين. بعد كل مرحلة، مهما كانت.
+adb logcat -d -b crash 2>&1 | tail -120 > "$OUT/logcat-crash.txt" || true
+adb logcat -d 2>/dev/null | grep -iE "rafeeq|AndroidRuntime|FATAL|am_proc|ActivityManager" | tail -200 > "$OUT/logcat-app.txt" || true
+adb shell dumpsys activity activities 2>/dev/null | grep -iE 'mResumedActivity|topResumedActivity|mFocusedApp' | head -5 > "$OUT/resumed.txt" || true
+# أي لقطة من غير ختم (00-first-run بتيجي من الوركفلو قبل السكربت، وwproof-card-before بتتصوّر في نقطة
+# مش بتنادي الختم) بتتختم هنا، عشان كل صورة في الطقم تبقى دليل قايم بذاته (قرار الوالد، ١٨ ديسمبر).
+stamp_missing() {
+  local f b
+  for f in "$OUT"/*.png; do
+    [ -s "$f" ] || continue
+    b=${f%.png}
+    [ -s "$b.hash.txt" ] || { stamp "$f"; log "stamp_missing: $(basename "$f")"; }
+  done
+}
+# صورتين بنفس البكسلات = إثبات واحد بإسمين، مهما اختلفت البايتات (ميتاداتا الـPNG بتخلي الـsha مختلف).
+# المقارنة على البكسلات نفسها عن طريق ImageMagick، والنتيجة بتتحفظ في duplicates.txt جوه الأرتيفاكت.
+dupe_report() {
+  local f h
+  : > "$OUT/duplicates.txt"
+  for f in "$OUT"/*.png; do
+    [ -s "$f" ] || continue
+    h=$(convert "$f" -depth 8 rgb:- 2>/dev/null | sha256sum | cut -d' ' -f1)
+    printf '%s %s\n' "$h" "$(basename "$f")"
+  done | sort > /tmp/pixhash.txt
+  awk '{ if ($1==prev) { if (!shown) { print "DUPLICATE " prevname; shown=1 } print "DUPLICATE " $2 } else shown=0; prev=$1; prevname=$2 }' /tmp/pixhash.txt > "$OUT/duplicates.txt"
+  log "distinct images: $(cut -d' ' -f1 /tmp/pixhash.txt | sort -u | wc -l) of $(ls "$OUT"/*.png 2>/dev/null | wc -l) files"
+  log "duplicate pairs reported: $(grep -c DUPLICATE "$OUT/duplicates.txt" 2>/dev/null || echo 0)"
+}
+stamp_missing
+dupe_report
+report_remaining "scripts/expected-${PHASE:-day}.txt"
+ >/dev/null 2>&1; then sleep 5; clear_overlays || true
       raw_shot "D7-06-mushaf-entry-$w-$th"
       adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
     fi
