@@ -236,13 +236,10 @@ if (!withPaparazzi) {
 dependencies {
   coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
   // Run #24: the ~50 Paparazzi shot files live in src/test, so every testDebugUnitTest compiles them
-  // while the Paparazzi library was never on the test classpath. The plugin is declared at the same
-  // version in the root build file.
-  // 1.3.4 -> 1.3.5 (24 Dec): every shot test died at RENDER time on JDK 17 with
-  // UninitializedPropertyAccessException at PaparazziSdk.kt:585 - the layoutlib SDK never finished
-  // initialising - which is why -Ppaparazzi=true had been switched off in CI. 1.3.5 carries the JDK 17
-  // layoutlib support. Nothing else in the build changes with it.
-  testImplementation("app.cash.paparazzi:paparazzi:1.3.5")
+  // while the Paparazzi library was never on the test classpath. 1.3.4 matches this module
+  // (Kotlin 1.9.24, compileSdk 34); the plugin is already declared at the same version in the
+  // root build file.
+  testImplementation("app.cash.paparazzi:paparazzi:1.3.4")
   testImplementation("androidx.compose.ui:ui-tooling-preview")
   debugImplementation("androidx.compose.ui:ui-tooling")
   testImplementation("junit:junit:4.13.2")
