@@ -734,6 +734,19 @@ fun ValueChip(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
  * same frame with no back arrow at all — only the title and the home logo. Existing callers passing a
  * non-null Nav are unaffected.
  */
+/**
+ * The content's bottom reserve (main, 24 Dec). With the keyboard up, `.imePadding()` above has already
+ * lifted the content by the keyboard's own height, so what is left is one step of breathing room: the
+ * FAB band stacked on top of the IME was a strip of empty screen between the composer and the keys
+ * (Ahmed's composer frame 233900339). Pulled out of the layout so a test pins the rule, not a phone.
+ */
+internal fun contentBottomReserve(imeOpen: Boolean, bottomClearance: Boolean): androidx.compose.ui.unit.Dp =
+    when {
+        imeOpen -> RafeeqSpacing.sm
+        bottomClearance -> eg.rafeeq.app.ui.EdgeClearance.FAB_BAND_DP.dp
+        else -> 16.dp
+    }
+
 @Composable fun ScreenScaffold(title: String, nav: Nav? = null, onBack: (() -> Unit)? = null, scroll: Boolean = true, bottomClearance: Boolean = true, content: @Composable ColumnScope.() -> Unit) {
     // The screen owns its scroll; the shell's Ask FAB reads it through
     // FabScroll. Only a plain scrolling column publishes a range: with
@@ -869,7 +882,7 @@ fun ValueChip(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
                     // above already lifts the content by the keyboard's height, and the pill's band stayed on top of
                     // it - the pill is behind the keyboard, so that band was a strip of empty screen between the
                     // composer and the keys. With the IME open the reserve is one step of breathing room, nothing more.
-                    bottom = if (imeOpen) RafeeqSpacing.sm else if (bottomClearance) eg.rafeeq.app.ui.EdgeClearance.FAB_BAND_DP.dp else 16.dp,
+                    bottom = contentBottomReserve(imeOpen, bottomClearance),
                 ),
             verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md), content = content
         )
