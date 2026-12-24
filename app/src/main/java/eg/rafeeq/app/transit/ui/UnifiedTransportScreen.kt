@@ -755,6 +755,7 @@ private fun UnifiedSearchForm(
                 onTextChanged = onFromChanged,
                 onKindChanged = onFromKindChanged,
                 onPick = { picked -> onFromChanged(picked); if (toText.isNotBlank()) onSearch() },
+                imeAction = androidx.compose.ui.text.input.ImeAction.Next,
             )
 
             Row(
@@ -788,6 +789,7 @@ private fun UnifiedSearchForm(
                 onTextChanged = onToChanged,
                 onKindChanged = onToKindChanged,
                 onPick = { picked -> onToChanged(picked); if (fromText.isNotBlank()) onSearch() },
+                imeAction = androidx.compose.ui.text.input.ImeAction.Search,
             )
 
             Row(
@@ -913,6 +915,7 @@ private fun UnifiedPlaceField(
     onTextChanged: (String) -> Unit,
     onKindChanged: (Boolean) -> Unit,
     onPick: ((String) -> Unit)? = null,
+    imeAction: androidx.compose.ui.text.input.ImeAction = androidx.compose.ui.text.input.ImeAction.Done,
 ) {
     val p = LocalRafeeq.current
 
@@ -931,6 +934,12 @@ private fun UnifiedPlaceField(
             label = label,
             placeholder = if (isStop) unifiedTr("اسم المحطة") else unifiedTr("اسم المدينة"),
             singleLine = true,
+            // «منين؟» sends the person to «رايح فين؟» and «رايح فين؟» runs the search (Gemini's 48-shot review,
+            // item 5): both fields used to say «تم», which closed the keyboard on a form that was not finished.
+            keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
+                imeAction = imeAction,
+                keyboardType = androidx.compose.ui.text.input.KeyboardType.Text,
+            ),
         )
 
         // Suggestions come from the bundled station catalogue and nowhere else (main, 24 Dec): two letters

@@ -1084,6 +1084,10 @@ fun RfField(
     enabled: Boolean = true,
     leading: (@Composable () -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
+    // The action key is the field's own business (Gemini's 48-shot review, item 5): a two-field search whose
+    // first field says «تم» closes the keyboard instead of moving to the second one. Default stays null, so every
+    // existing caller keeps the platform's own choice.
+    keyboardOptions: androidx.compose.foundation.text.KeyboardOptions? = null,
 ) {
     val p = LocalRafeeq.current
     androidx.compose.material3.OutlinedTextField(
@@ -1102,6 +1106,7 @@ fun RfField(
         placeholder = placeholder?.let { { Text(it, fontSize = RafeeqType.body, color = p.mutedText) } },
         leadingIcon = leading,
         trailingIcon = trailing,
+        keyboardOptions = keyboardOptions ?: androidx.compose.foundation.text.KeyboardOptions.Default,
     )
 }
 
