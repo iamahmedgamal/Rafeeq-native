@@ -323,26 +323,15 @@ internal fun isUnifiedTransportRoute(route: String?): Boolean = route == UNIFIED
  * the transport section is never empty. Keyed by section so switching
  * tabs retries cleanly.
  */
+@Suppress("UNUSED_PARAMETER")
 @Composable
 private fun SectionGuard(sectionKey: String, content: @Composable () -> Unit) {
-    var failed by rememberSaveable(sectionKey) { mutableStateOf(false) }
-    if (failed) {
-        EmptyState(
-            TransitServicesChrome.tr("القسم ده مش متاح دلوقتي"),
-            TransitServicesChrome.tr("حصلت مشكلة في تحميل القسم ده. جرّب قسم تاني أو ارجع بعد شوية.")
-        )
-    } else {
-        // Composition-time guard: catches synchronous source failures
-        // (bad pack, missing asset) at first compose of the section.
-        val result = runCatching { content() }
-        if (result.isFailure) {
-            LaunchedEffect(sectionKey) { failed = true }
-            EmptyState(
-                TransitServicesChrome.tr("القسم ده مش متاح دلوقتي"),
-                TransitServicesChrome.tr("حصلت مشكلة في تحميل القسم ده. جرّب قسم تاني أو ارجع بعد شوية.")
-            )
-        }
-    }
+    // No try/catch around a composable (main, 24 Dec): runCatching cannot undo a half-built composition - it
+    // swallows the throw, leaves whatever was already composed on screen, and the frame that follows is a lie
+    // about a section that never loaded. A section protects itself where its DATA is read (each one renders its
+    // own empty or error card), and a real composition failure belongs in the crash report.
+    // `sectionKey` stays in the signature so the call sites keep naming their section.
+    content()
 }
 
 /**

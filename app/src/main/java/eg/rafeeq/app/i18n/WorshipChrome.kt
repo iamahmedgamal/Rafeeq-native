@@ -194,7 +194,7 @@ object WorshipChrome {
         "افتح الإعدادات وفعّل الإشعارات" to "Open Settings and turn notifications on",
         "من شريط العنوان فوق: اضغط على علامة القفل واسمح بالإشعارات، وبعدين اضغط الزرار ده تاني." to "In the address bar above, tap the padlock icon, allow notifications, then tap this button again.",
         "تعذر إلغاء تنبيهات الموقع القديمة. ممكن أوقاتها تكون غير صحيحة؛ اقفل إشعارات رفيق من إعدادات الجهاز مؤقتاً وجرّب التحديث تاني." to "We could not cancel the old location alerts. Their times may be wrong; turn Rafeeq notifications off temporarily in device settings and try updating again.",
-        "المواقيت محتاجة نت عشان تتحمّل. وصّل النت وافتح رافِق مرة واحدة وهتتحمّل لوحدها." to "Prayer times need internet to load. Connect and open Rafeeq once and they will load by themselves.",
+        "المواقيت محتاجة نت عشان تتحمّل. وصّل النت وافتح رفيق مرة واحدة وهتتحمّل لوحدها." to "Prayer times need internet to load. Connect and open Rafeeq once and they will load by themselves.",
         "جارٍ تحديث المواقيت..." to "Updating prayer times...",
         "المواقيت ما اتحدثتش." to "The prayer times did not update.",
         "مش قادرين نجيب المواقيت دلوقتي." to "We cannot fetch the prayer times right now.",
@@ -597,7 +597,7 @@ object WorshipChrome {
         "المواقيت دي على جدول {body} المنشور (قُرئ في {date})، وفيه {detail}. {note}" to "These times follow the published {body} timetable (read on {date}), and it includes {detail}. {note}",
         "{done} من {total} {unit}" to "Page {done} of {total}",
         "القبلة على {degrees}° {north}، يعني ناحية {dir}.{tail}" to "The qibla is at {degrees}° {north}, towards the {dir}.{tail}",
-        "بعد {hours}{minutes}د" to "in {hours}{minutes}",
+        "بعد {hours}{minutes}د" to "in {hours}{minutes}m",
         "جارٍ تحميل المصحف…" to "Loading the Mushaf…",
         // 18 Dec 2026: the Android notification channel names and descriptions (NotifChannels).
         "الأذان قيد التشغيل" to "Adhan playing",

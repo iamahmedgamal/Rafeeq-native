@@ -76,6 +76,13 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
     val titleFocus = remember { FocusRequester() }
 
     fun save(next: List<GoalsStore.Goal>) {
+        // The same guard ExpensesScreen carries (main, 24 Dec): a payload that would not parse cannot be written
+        // over, or the only copy of the person's goals is replaced by whatever this screen holds. Refuse, and say
+        // why on the line that already carries the form's errors.
+        if (goalsUnreadable) {
+            dueError = ExpensesChrome.tr("أهدافك المحفوظة على الجهاز مش قابلة للقراءة. ده مش معناه إن مفيش أهداف.")
+            return
+        }
         val kept = GoalsStore.withoutDeleted(next, store.get(GoalsStore.DELETED_KEY))
         items = kept
         store.set(GoalsStore.KEY, GoalsStore.write(kept, store.get(GoalsStore.DELETED_KEY)))
@@ -85,10 +92,13 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
     }
 
     fun deleteGoal(doomed: GoalsStore.Goal) {
-        // Tombstone first, so a stale copy from another device cannot resurrect it.
+        // List first, tombstone after (main, 24 Dec): the tombstone used to be written before the save, so a save
+        // the device refused still left a tombstone behind that deleted the goal on the next load anyway. The
+        // tombstone's job is to stop another device resurrecting it, which only matters once this write landed.
         val (next, sidecar) = GoalsStore.delete(items, doomed.id, store.get(GoalsStore.DELETED_KEY), services.clock().toEpochMilli())
-        store.set(GoalsStore.DELETED_KEY, sidecar)
+        val before = store.get(GoalsStore.KEY)
         save(next)
+        if (store.get(GoalsStore.KEY) != before) store.set(GoalsStore.DELETED_KEY, sidecar)
     }
 
     // Milestones count everything ever finished; the header counts the list you are looking at. «أنجزت 10» earned

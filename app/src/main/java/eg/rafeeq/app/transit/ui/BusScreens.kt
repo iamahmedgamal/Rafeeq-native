@@ -811,7 +811,7 @@ private fun BusOperatorGroupSection(
                                 )
                                 RfButtonSecondary(
                                     text = TransitServicesChrome.tr("احجز أونلاين ↗"),
-                                    onClick = { uri.openUri(state.bookUrl) },
+                                    onClick = { runCatching { uri.openUri(state.bookUrl) } },
                                     modifier = Modifier.fillMaxWidth(),
                                 )
                             }
@@ -880,7 +880,7 @@ private fun BusOperatorGroupSection(
                             if (state.bookUrl.isNotEmpty()) {
                                 RfButtonSecondary(
                                     text = TransitServicesChrome.tr("احجز أونلاين ↗"),
-                                    onClick = { uri.openUri(state.bookUrl) },
+                                    onClick = { runCatching { uri.openUri(state.bookUrl) } },
                                 )
                             }
                         }
@@ -908,7 +908,7 @@ private fun HandoffBusCard(descriptor: BusOperatorDescriptor, reasonAr: String) 
             FlowRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
                 val booking = descriptor.bookingUrl ?: descriptor.siteUrl
                 if (!booking.isNullOrEmpty()) {
-                    RfButton(text = TransitServicesChrome.tr("افتح موقع الحجز ↗"), onClick = { uri.openUri(booking) })
+                    RfButton(text = TransitServicesChrome.tr("افتح موقع الحجز ↗"), onClick = { runCatching { uri.openUri(booking) } })
                 }
                 descriptor.dialNumber?.let { number ->
                     RfButtonSecondary(
@@ -1040,9 +1040,9 @@ private fun LiveBusTripCard(trip: BusTrip, bookUrl: String, companyNameAr: Strin
                 verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
             ) {
                 if (trip.bookable && !isSnapshot) {
-                    RfButton(text = TransitServicesChrome.tr("احجز أونلاين ↗"), onClick = { uri.openUri(bookUrl) })
+                    RfButton(text = TransitServicesChrome.tr("احجز أونلاين ↗"), onClick = { runCatching { uri.openUri(bookUrl) } })
                 } else if (isSnapshot) {
-                    RfButtonSecondary(text = TransitServicesChrome.tr("احجز أونلاين ↗"), onClick = { uri.openUri(bookUrl) })
+                    RfButtonSecondary(text = TransitServicesChrome.tr("احجز أونلاين ↗"), onClick = { runCatching { uri.openUri(bookUrl) } })
                 }
                 if (trip.operator == BusOperatorIds.GOBUS && trip.tripDataId != null) {
                     RfButtonSecondary(

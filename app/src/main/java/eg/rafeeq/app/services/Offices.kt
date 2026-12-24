@@ -42,11 +42,16 @@ object Offices {
     }
 
     @Volatile private var cached: List<Office>? = null
+    @Volatile private var cachedKey: String? = null
 
     fun all(context: Context): List<Office> {
-        cached?.let { return it }
+        // Keyed by the installed pack identity (main, 24 Dec): a published offices guide never reached a running
+        // process, because the cache had no version in its key.
+        val key = eg.rafeeq.app.datapacks.DataPacks.installedVersion(context, "officesData").toString() +
+            ":" + eg.rafeeq.app.datapacks.DataPacks.installedHash(context, "officesData")
+        cached?.takeIf { cachedKey == key }?.let { return it }
         return synchronized(this) {
-            cached ?: runCatching {
+            cached?.takeIf { cachedKey == key } ?: runCatching {
                 // A dashboard publish first, the asset in the APK as the floor — the same order the services and
                 // transit loaders read in.
                 val text = eg.rafeeq.app.datapacks.DataPacks.readInstalledText(context, "officesData")
@@ -74,7 +79,7 @@ object Offices {
                         )
                     }
                 }
-            }.getOrDefault(emptyList()).also { cached = it }
+            }.getOrDefault(emptyList()).also { cached = it; cachedKey = key }
         }
     }
 

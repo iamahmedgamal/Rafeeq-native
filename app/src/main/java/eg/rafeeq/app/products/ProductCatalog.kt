@@ -118,8 +118,12 @@ object ProductCatalog {
 
     /** Installed dashboard diff when present, otherwise the bundled asset, plus the OFF rows. */
     fun load(context: Context): List<Product> {
+        // The verdicts are a pack of their own (VERDICT_PACK_ID): a new verdicts release left the product cache
+        // key untouched, so the list kept serving the old verdicts until the process died.
         val key = eg.rafeeq.app.datapacks.DataPacks.installedVersion(context, PACK_ID).toString() +
-            ":" + eg.rafeeq.app.datapacks.DataPacks.installedHash(context, PACK_ID)
+            ":" + eg.rafeeq.app.datapacks.DataPacks.installedHash(context, PACK_ID) +
+            ":" + eg.rafeeq.app.datapacks.DataPacks.installedVersion(context, VERDICT_PACK_ID).toString() +
+            ":" + eg.rafeeq.app.datapacks.DataPacks.installedHash(context, VERDICT_PACK_ID)
         cached?.takeIf { cachedKey == key }?.let { return it }
         return synchronized(this) {
             cached?.takeIf { cachedKey == key } ?: loadFresh(context).also {

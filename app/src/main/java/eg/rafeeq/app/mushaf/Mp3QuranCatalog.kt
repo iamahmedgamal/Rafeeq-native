@@ -115,7 +115,7 @@ class Mp3QuranCatalog(
         fun playableBase(recitation: Mp3QuranV4.Recitation): String? {
             if (recitation.fileTemplate != TEMPLATE_3D) return null
             val base = recitation.audioBase?.trimEnd('/') ?: return null
-            if (!base.startsWith("http")) return null
+            if (!base.startsWith("https://")) return null
             return base
         }
 

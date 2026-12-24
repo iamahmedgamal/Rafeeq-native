@@ -57,7 +57,7 @@ object VaultPinWarning {
     const val TITLE = "قبل ما تعمل الرقم السري"
     const val BODY =
         "الرقم السري ده هو المفتاح الوحيد لخزنتك. لو نسيته، محدش يقدر يفتح الخزنة — " +
-            "لا إحنا ولا أي حد، ومفيش زرار إعادة تعيين. احفظه في مكان آمن بره التليفون."
+            "لا إحنا ولا أي حد. احفظه في مكان آمن بره التليفون."
 
     fun shouldShow(store: KeyValueStore, vaultAlreadyHasPin: Boolean): Boolean =
         !vaultAlreadyHasPin && store.get(ACK_KEY) != "1"

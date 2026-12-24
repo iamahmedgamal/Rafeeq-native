@@ -170,7 +170,6 @@ object TransitServicesChrome {
         "(مسافة خط مستقيم تقريبية)" to "(approximate straight-line distance)",
         "(مواقع الشركات نفسها، مش رفيق)" to "(the companies' own websites, not Rafeeq)",
         ")، والقطارات يوم" to "), and trains on",
-        ").join(' · ')}. النتيجة الفاضية مش دليل إن الخط موقوف، والسعر عينة يوم واحد." to ").join(' · ')}. An empty result is not proof the route is suspended, and the price is a one-day sample.",
         "))}. المواعيد تتغير حسب اليوم والموسم — اتأكد قبل الحجز." to ")). Times vary by day and season — check before booking.",
         "{distance} كم · يومياً 6 ص – 12 م (كل 5–10 د)" to "{distance} km · daily 6 AM – 12 PM (every 5–10 min)",
         "{n} محطة)" to "{n} stations)",

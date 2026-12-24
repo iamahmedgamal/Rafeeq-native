@@ -160,8 +160,10 @@ object PostEdit {
     private fun toMs(v: Any?): Double {
         if (!Js.truthy(v)) return Double.NaN
         return when (v) {
-            is Map<*, *> -> (v["toDateMs"] as? Double) ?: (v["seconds"] as? Double)?.let { it * 1000 } ?: Double.NaN
-            is Double -> v
+            // Firestore hands back Long, and `as? Double` turned every real timestamp into NaN - the post then
+            // looked undated and the fifteen-minute window was unknowable. Any Number is a number here.
+            is Map<*, *> -> (v["toDateMs"] as? Number)?.toDouble() ?: (v["seconds"] as? Number)?.let { it.toDouble() * 1000 } ?: Double.NaN
+            is Number -> v.toDouble()
             is String -> Js.parseDate(v)
             else -> Double.NaN
         }
