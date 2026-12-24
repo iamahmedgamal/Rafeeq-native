@@ -25,7 +25,9 @@ plugins { id("com.android.application"); id("org.jetbrains.kotlin.android"); id(
 // 483 (main, 24 Dec): 482 was handed over at 13:36 with a different signature, and two files with one number
 // is a build nobody can tell apart - Play refuses a repeated versionCode and a phone offers neither. This build
 // takes 483.
-val playVersionCode = 483
+// 484 (main, 24 Dec): 483 exists as an artifact from run #136 with a different signature, so the big build takes
+// the next number - two files with one number is a build nobody can tell apart.
+val playVersionCode = 484
 
 // A rebuild can take a higher number without editing the file: -PrafeeqVersionCode=479 or RAFEEQ_VERSION_CODE=479.
 // The literal above stays the floor and stays greppable for the workflow's guard.
