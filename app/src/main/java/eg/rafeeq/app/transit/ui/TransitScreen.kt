@@ -475,8 +475,8 @@ private fun TransitSectionTile(
             Text(
                 text = label,
                 color = if (selected) p.selectedText else p.onCard,
-                fontSize = size.sp,
-                lineHeight = RafeeqType.lineHeight(size.sp),
+                fontSize = RafeeqType.caption,
+                lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
                 fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.SemiBold,
                 // No cap and no overflow parameter (muse, 24 Dec, and main's reviewer, 24 Dec): the label takes as
                 // many lines as it needs and the row grows to hold them. A cap of two made «height follows the font»
