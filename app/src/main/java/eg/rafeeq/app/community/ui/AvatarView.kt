@@ -130,7 +130,12 @@ internal fun DrawScope.drawGlyph(shape: String, fg: Color, accent: Color) {
     val dim = when (size) { "sm" -> 36.dp; "lg" -> 56.dp; else -> 44.dp }
     val p = LocalRafeeq.current
     if (isOfficial || avatarId == "rafeeq_official" || avatarId == "official" || avatarId == "rafeeq_logo") {
-        Box(Modifier.size(dim).clip(CircleShape).background(p.nile).border(2.dp, p.brass, CircleShape), contentAlignment = Alignment.Center) { Text("R", color = Color.White, fontWeight = FontWeight.Bold, fontSize = RafeeqType.title) }
+        // The official avatar is the app's own mark, not a letter that stands for it (main, 24 Dec, from Ahmed:
+        // «شارة الـR في الهيدر لسه حرف R في مربع»). Same size, same place, same brass ring: only the drawing
+        // changes, and the vector scales to every avatar size without losing the R, the leg or the gold dot.
+        Box(Modifier.size(dim).clip(CircleShape).background(p.nile).border(2.dp, p.brass, CircleShape), contentAlignment = Alignment.Center) {
+            Image(painterResource(R.drawable.ic_rafeeq_logo), contentDescription = null, modifier = Modifier.fillMaxSize().clip(CircleShape))
+        }
         return
     }
     // Nullable on purpose: a value that is not a built-in avatar (a studio asset id, a custom avatar's data URI,
