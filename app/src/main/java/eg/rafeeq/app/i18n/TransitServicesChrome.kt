@@ -375,7 +375,6 @@ object TransitServicesChrome {
         "مفيش خطوات منشورة عندنا لاستخراج الورقة دي؛ اسأل الجهة اللي بتطلبها." to "We hold no published steps for getting this paper; ask the authority that requires it.",
         "مفيش رسم منشور عندنا للورقة دي؛ اسأل الجهة اللي بتطلبها." to "We hold no published fee for this paper; ask the authority that requires it.",
         "إزاي بتتحسب" to "How it's calculated",
-        "اسأل المكتب" to "Ask the office",
         "اسأل مجرب" to "Ask someone who's tried it",
         "استخدم نفس الاختيارات على بوابة السكة الحديد." to "Use the same choices on the railway portal.",
         "اسحب القائمة لتكبيرها أو تصغيرها" to "Drag the list to enlarge or shrink it",

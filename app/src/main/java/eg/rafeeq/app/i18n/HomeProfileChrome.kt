@@ -771,7 +771,6 @@ object HomeProfileChrome {
         "ادخل الاستهلاك وهتعرف التكلفة التقديرية." to "Enter the consumption and you will get the estimated cost.",
         "أرقام الطوارئ" to "Emergency numbers",
         "اضغط الرقم للاتصال" to "Tap the number to call",
-        "اضغط على الرقم للاتصال." to "Tap the number to call.",
         "أرقام ساخنة" to "Hotlines",
         // 19 Dec 2026: the prayer card's countdown in words (HomeCountdown). Worded as minutes and hours,
         // never as a clock, so an English app reads the same sentence shape as the Arabic one.
