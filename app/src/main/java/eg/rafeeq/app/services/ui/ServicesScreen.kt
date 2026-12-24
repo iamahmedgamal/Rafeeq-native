@@ -564,7 +564,11 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
                     if (footerBits.isNotEmpty()) {
                         Spacer(Modifier.height(RafeeqSpacing.md))
                         Text(
-                            footerBits.joinToString(" · "),
+                            // The separator binds to the word before it (Ahmed, 24 Dec, D5-11): with a plain space a
+                            // wrap at 320 could start the second line with a bare «·» and an orphaned fragment, which
+                            // reads like a broken list. A no-break space on both sides keeps the dot at the end of the
+                            // line it belongs to, and the design's inline separator is unchanged.
+                            footerBits.joinToString("\u00A0·\u00A0"),
                             fontSize = RafeeqType.caption,
                             lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
                             color = p.mutedText,
