@@ -132,7 +132,10 @@ fun ProfileScreen(
             PfPermRow(
                 icon = R.drawable.rf_transport_map_pin,
                 label = HomeProfileChrome.tr("الموقع (GPS)"),
-                reason = HomeProfileChrome.tr("عشان مواقيت الصلاة والطقس يتظبطوا على مكانك بالظبط."),
+                // One short line (main, 24 Dec, D4-11 (ب)): the reserve that keeps this row out from under the
+                // floating R button costs the text column about 72dp, and the long sentence wrapped to two lines
+                // and then a word per line at 320. The detail lives on the permissions screen this row opens.
+                reason = HomeProfileChrome.tr("لمواقيت الصلاة والطقس."),
                 granted = perms.first,
                 onOpen = onOpenPermissions,
             )

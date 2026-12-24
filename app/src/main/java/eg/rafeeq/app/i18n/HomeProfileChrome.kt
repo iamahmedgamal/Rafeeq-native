@@ -127,6 +127,7 @@ object HomeProfileChrome {
         "اضغط مطوّل على أي قسم واسحبه للمكان اللي تحبه." to "Long-press any section and drag it where you like.",
         "جولة سريعة" to "Quick tour",
         "اسأل مجرب، تجارب المجتمع" to "Ask someone who's tried it — community experiences",
+        "لمواقيت الصلاة والطقس." to "For prayer times and weather.",
         "تجارب ناس حقيقية من المجتمع" to "Real experiences from real people in the community",
         "اسأل ناس جرّبت الخدمة قبلك" to "Ask people who used the service before you",
         "مصروفات النهارده" to "Today's expenses",
