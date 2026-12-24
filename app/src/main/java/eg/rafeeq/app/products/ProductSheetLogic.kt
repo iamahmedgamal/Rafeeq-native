@@ -316,8 +316,11 @@ object ProductSheetLogic {
     /** Report button + state wording, legacy sheet verbatim where it exists. */
     const val REPORT_BUTTON = "بلّغ إن فيه حاجة غلط في بيانات المنتج"
     const val REPORT_SENDING = "جارٍ التبليغ…"
+    // The sentence used to say the report carried the product name and nothing about the person. Neither was true
+    // (main, 24 Dec): the name is no longer sent, and a report travels on the account that filed it. It now says what
+    // the payload is, and the same three facts are in the privacy section and the published policy.
     const val REPORT_SENT =
-        "وصل البلاغ ومعاه اسم المنتج والباركود، من غير أي بيانات عنك."
+        "وصل البلاغ. بيتبعت من حسابك، ومحتواه الباركود ووقت الإبلاغ — مفيش اسم منتج ولا حاجة تانية."
     const val REPORT_LIMIT =
         "وصلنا الحد اليومي للبلاغات من الجهاز ده. جرّب تاني بكرة."
     const val REPORT_FAILED =
