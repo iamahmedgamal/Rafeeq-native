@@ -134,15 +134,19 @@ internal fun money(v: Any?): String = java.text.DecimalFormat("#,##0.###", java.
  * the two fields, the same size and the same drawn glyph wherever a from/to pair exists. No text-as-icon, no new
  * drawable — the glyph is six lines on a canvas, as it already was in three places.
  */
-@Composable internal fun TransitSwapButton(description: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+@Composable internal fun TransitSwapButton(description: String, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) {
     val p = LocalRafeeq.current
+    // Disabled is a look, not only a flag (Gemini's 48-shot review, item 12): the button kept its selected fill and
+    // its full-strength glyph over two empty fields. It keeps its size and its 48dp target, loses the click, and
+    // its ink drops to the muted colour.
     Box(
-        modifier.size(48.dp).clip(RoundedCornerShape(999.dp)).background(p.selectedFill)
-            .border(1.dp, p.selectedBorder, RoundedCornerShape(999.dp))
-            .clickable(role = Role.Button, onClick = onClick)
+        modifier.size(48.dp).clip(RoundedCornerShape(999.dp))
+            .background(if (enabled) p.selectedFill else p.selectedFill.copy(alpha = .5f))
+            .border(1.dp, if (enabled) p.selectedBorder else p.selectedBorder.copy(alpha = .5f), RoundedCornerShape(999.dp))
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .semantics { contentDescription = description },
         contentAlignment = Alignment.Center,
-    ) { TransitSwapGlyph(color = p.selectedText) }
+    ) { TransitSwapGlyph(color = if (enabled) p.selectedText else p.mutedText) }
 }
 
 /** Two vertical arrows: up on the right, down on the left. */

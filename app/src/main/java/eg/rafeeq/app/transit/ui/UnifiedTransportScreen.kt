@@ -772,6 +772,9 @@ private fun UnifiedSearchForm(
 
                 TransitSwapButton(
                     unifiedTr("بدّل القيام والوصول"),
+                    // Nothing to swap while both fields are empty (Gemini's 48-shot review, item 12): a lit round
+                    // button over two empty fields promises an action that does nothing.
+                    enabled = fromText.isNotBlank() || toText.isNotBlank(),
                 ) {
                     onSwap()
                 }
@@ -936,9 +939,13 @@ private fun UnifiedPlaceField(
             singleLine = true,
             // «منين؟» sends the person to «رايح فين؟» and «رايح فين؟» runs the search (Gemini's 48-shot review,
             // item 5): both fields used to say «تم», which closed the keyboard on a form that was not finished.
+            // autoCorrect off (Gemini's 48-shot review, item 5): the field takes station and city names, and the
+            // keyboard was correcting «Shobra» to «Shoves». The parameter is `autoCorrect` because this project
+            // sits on compose-bom 2024.06.00 (Foundation 1.6.8), where `autoCorrectEnabled` does not exist yet.
             keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(
                 imeAction = imeAction,
                 keyboardType = androidx.compose.ui.text.input.KeyboardType.Text,
+                autoCorrect = false,
             ),
         )
 
