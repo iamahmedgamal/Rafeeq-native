@@ -633,7 +633,6 @@ object HomeProfileChrome {
         "فيه بيانات كبيرة على المزامنة السحابية ومحفوظة على تليفونك بس دلوقتي." to "Some data is too large for cloud sync and is saved on your phone only right now.",
         "عدّلت نفس البيانات من تليفونين، فخدنا الأحدث. راجع آخر تعديلاتك للتأكد." to "The same data was edited on two phones, so we kept the newer one. Check your latest edits to be sure.",
         "قبل ما تعمل الرقم السري" to "Before you set the PIN",
-        "الرقم السري ده هو المفتاح الوحيد لخزنتك. لو نسيته، محدش يقدر يفتح الخزنة — لا إحنا ولا أي حد، ومفيش زرار إعادة تعيين. احفظه في مكان آمن بره التليفون." to "This PIN is the only key to your vault. If you forget it, nobody can open the vault — not us and not anyone else, and there is no reset button. Keep it somewhere safe outside the phone.",
         "فهمت، هحفظ الرقم في مكان آمن" to "Got it, I will keep the number somewhere safe",
         // 18 Dec 2026: the quick tour and the inbox card (Tour, Inbox).
         "جولة سريعة ({n} / {total})" to "Quick tour ({n} / {total})",
