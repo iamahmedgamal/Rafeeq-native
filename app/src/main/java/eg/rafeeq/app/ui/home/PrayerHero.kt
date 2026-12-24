@@ -106,23 +106,38 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
           }
       }
       val bgBitmap = bgBitmapState.value
+      // The photograph is a strip on the card's END edge now, not a full-bleed background (Muse, 24 Dec):
+      // 96 solid + 48 of fade = 144, so no text ever stands on the picture or on its fade, and the card keeps the
+      // minaret without the gold label fighting it. The numbers are hers: 96 | 48 | 16 | 182 | 16 = 358.
+      // matchParentSize, not fillMaxHeight: this Box's height comes from the text column beside it, so the strip
+      // has to be measured against the parent that the column has already sized.
+      Box(Modifier.matchParentSize()) {
+      Box(Modifier.align(Alignment.CenterEnd).width(144.dp).fillMaxHeight()) {
       if (bgBitmap != null) {
           Image(
               bitmap = bgBitmap,
               contentDescription = null,
               contentScale = ContentScale.Crop,
-              alignment = Alignment.BottomCenter,
+              alignment = Alignment.BottomStart,
               modifier = Modifier.matchParentSize(),
           )
       } else Image(
           painter = painterResource(bgPreset ?: R.drawable.al_azhar_night),
           contentDescription = null,
-          // Muse, 16 Dec: the agreed 1200x498 crop is never re-cropped. Full height, building
-          // edge kept; a wider card extends the empty sky, a narrower one loses sky only.
+          // The building edge is what the strip must keep, so the crop is anchored to the source's bottom start.
           contentScale = ContentScale.Crop,
-          alignment = Alignment.BottomCenter,
+          alignment = Alignment.BottomStart,
           modifier = Modifier.matchParentSize(),
       )
+      // Solid for the outer 96, then a 48 fade into the card's own colour. Geometric (left to right), so it does
+      // not flip with the layout direction: left is the outer edge, right is the side the text lives on.
+      Box(Modifier.matchParentSize().background(Brush.horizontalGradient(
+          0f to Color.Transparent,
+          (96f / 144f) to Color.Transparent,
+          1f to p.night,
+      )))
+      }
+      }
       Box(
           Modifier.matchParentSize().background(
               Brush.verticalGradient(
@@ -144,7 +159,10 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
         // One target only: when the retry button is showing it is the
         // target, and the whole-card tap steps aside instead of nesting
         // a second button with the same action inside the first.
-        Column(Modifier.fillMaxWidth().heightIn(min = 140.dp).clickable(enabled = !noTimesFailed, onClick = onClick).padding(horizontal = 20.dp)) {
+        // start 16 (the card's own padding) and end 160 = 96 + 48 + 16, the strip plus its fade plus the safety
+        // gap Muse set; the text column is what is left, 182 on a 358 card.
+        Column(Modifier.fillMaxWidth().heightIn(min = 140.dp).clickable(enabled = !noTimesFailed, onClick = onClick)
+            .padding(start = 16.dp, end = 160.dp, top = 16.dp, bottom = 16.dp)) {
         Spacer(Modifier.height(16.dp))
         if (next != null) {
             val nowMs = homeClock(1000L) { System.currentTimeMillis() }
