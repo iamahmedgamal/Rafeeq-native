@@ -49,6 +49,11 @@ import eg.rafeeq.app.ui.theme.RafeeqRadius
  * dashboard and the app reads that back through Entitlements.
  */
 
+/** True while a checkout screen is open, so AppHost can drop the tab bar. Same shape as MushafReaderVisibility. */
+object ProCheckoutVisibility {
+    var open by mutableStateOf(false)
+}
+
 @Composable private fun mpInk() = if (LocalIsDark.current) Color(0xFFE5E7EB) else LocalRafeeq.current.ink
 @Composable private fun mpMuted() = if (LocalIsDark.current) LocalRafeeq.current.subtle else LocalRafeeq.current.muted
 @Composable private fun mpPaper() = if (LocalIsDark.current) LocalRafeeq.current.night2 else Color.White
@@ -95,6 +100,10 @@ fun ManualProBlock(
     }
     val plan = plans.firstOrNull { it.id == planId }
     val route = routes.firstOrNull { it.id == methodId }
+    // PayPal is a route, not a substring of a remembered id (main, 24 Dec): the id came back null on the first
+    // frame, so the dollar counterpart and the per-month figure both disappeared until a method was chosen.
+    val hasPaypalRoute = routes.any { it.id.contains("paypal", true) || it.label.contains("PayPal", true) || it.label.contains("باي بال") }
+    val isPaypalRoute = route != null && (route.id.contains("paypal", true) || route.label.contains("PayPal", true) || route.label.contains("باي بال"))
     val ready = plan != null && route != null && shot != null && !busy && !sent
 
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -217,7 +226,7 @@ fun ManualProBlock(
                                 // dollar prices against a pound monthly plan showed 58% on the yearly plan instead
                                 // of 28% (main, 21 Dec).
                                 val saving = eg.rafeeq.app.pro.ManualPro.savingPercent(
-                                    plans, pl, methodId?.contains("paypal", true) == true,
+                                    plans, pl, isPaypalRoute,
                                 )
                                 if (saving > 0) {
                                     Surface(shape = RoundedCornerShape(RafeeqRadius.small), color = p.brand.copy(alpha = if (dark) 0.28f else 0.14f)) {
@@ -232,7 +241,7 @@ fun ManualProBlock(
                             if (pl.months > 1) {
                                 // Same currency as the price beside it: the per-month figure is an aside, and an
                                 // aside in a different currency than the number it explains is worse than none.
-                                val paypal = methodId?.contains("paypal", true) == true && pl.amountUsd > 0
+                                val paypal = isPaypalRoute && pl.amountUsd > 0
                                 val perMonth = if (paypal) pl.amountUsd / pl.months else pl.amount / pl.months
                                 Text(
                                     if (paypal) ProTravelChrome.tr("يعادل \${amount} شهريًا", mapOf("amount" to String.format(java.util.Locale.US, "%.2f", perMonth)))
@@ -247,7 +256,16 @@ fun ManualProBlock(
                         // theme clears 4.5:1 for this 13sp price.
                         // The price follows the route the person picked: EGP on InstaPay, dollars on PayPal
                         // (Ahmed, 21 Dec — the screen kept showing pounds after switching to PayPal).
-                        Text(pl.priceTextFor(methodId), fontSize = RafeeqType.label, fontWeight = FontWeight.Bold, color = if (selected) p.brandText else mpInk())
+                        Column(horizontalAlignment = Alignment.End) {
+                            Text(pl.priceTextFor(methodId), fontSize = RafeeqType.label, fontWeight = FontWeight.Bold, color = if (selected) p.brandText else mpInk())
+                            // The pound price with the dollar it stands for (main, 24 Dec): PayPal is charged in
+                            // dollars, so a person comparing methods saw two numbers in two currencies with no
+                            // bridge between them.
+                            if (!isPaypalRoute && hasPaypalRoute && pl.amountUsd > 0) {
+                                val usd = String.format(java.util.Locale.US, "%.2f", pl.amountUsd.toDouble()).removeSuffix(".00")
+                                Text("\u2248 \$$usd", fontSize = RafeeqType.caption, color = mpMuted())
+                            }
+                        }
                     }
                 }
             }
@@ -360,6 +378,11 @@ fun ManualProBlock(
 @Composable
 fun ManualProScreen(request: ProRequest, onBack: () -> Unit) {
     if (eg.rafeeq.app.BuildConfig.PLAY_BUILD) return
+    // The tab bar has no business under a checkout: it is the way out of the flow, not part of it.
+    DisposableEffect(Unit) {
+        ProCheckoutVisibility.open = true
+        onDispose { ProCheckoutVisibility.open = false }
+    }
     LaunchedEffect(Unit) { request.load() }
     Column(
         Modifier.fillMaxSize().verticalScroll(rememberScrollState())
