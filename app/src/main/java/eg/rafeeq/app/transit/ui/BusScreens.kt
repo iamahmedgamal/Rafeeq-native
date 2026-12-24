@@ -450,13 +450,17 @@ fun BusBoardScreen(vm: BusViewModel) {
                             Box(
                                 Modifier.fillMaxWidth().height(FusionTokens.actionHeight).clip(RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.card))
                                     .background(if (canSearch) p.brand else if (LocalIsDark.current) p.night2 else p.paper)
-                                    .then(if (canSearch) Modifier else Modifier.border(1.dp, p.dividerLine, RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.card)))
+                                    // Dimmer while disabled (Gemini's 48-shot review, item 12): the paper fill and a
+                                    // full-strength hairline read as a live button in the light theme, so the edge and
+                                    // the label both step back. Nothing moves and nothing changes size - the button is
+                                    // still where it will be when it turns on.
+                                    .then(if (canSearch) Modifier else Modifier.border(1.dp, p.dividerLine.copy(alpha = .55f), RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.card)))
                                     .clickable(enabled = canSearch) { vm.loadBoard() },
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Text(
                                     TransitServicesChrome.tr("اعرض الرحلات"),
-                                    color = if (canSearch) Color.White else p.mutedText,
+                                    color = if (canSearch) Color.White else p.mutedText.copy(alpha = .65f),
                                     fontWeight = FontWeight.Bold, fontSize = RafeeqType.body,
                                     lineHeight = RafeeqType.lineHeight(RafeeqType.body),
                                     maxLines = 1, overflow = TextOverflow.Ellipsis,
