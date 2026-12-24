@@ -226,9 +226,13 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
                     }
                 }
             }
-            if (!edit) Text(HomeProfileChrome.tr("اضغط مطوّل على أي قسم واسحبه للمكان اللي تحبه."), fontSize = RafeeqType.caption, color = sub, modifier = Modifier.padding(horizontal = 2.dp))
+            // The hint exists to be used once (Ahmed, 24 Dec, D4-16): `orderHintSeen` was passed in from HomeRoute
+            // and read by nothing, so the drag instruction stayed on Home for the life of the install and kept
+            // telling people to do something they had already done. It now retires after the first reorder, which
+            // is the moment HomeHintStore already records.
+            if (!edit && !orderHintSeen) Text(HomeProfileChrome.tr("اضغط مطوّل على أي قسم واسحبه للمكان اللي تحبه."), fontSize = RafeeqType.caption, color = sub, modifier = Modifier.padding(horizontal = 2.dp))
             if (groupTitle.isNotEmpty()) Text(groupTitle, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = sub, modifier = Modifier.padding(horizontal = 2.dp))
-            if (edit) Text(HomeProfileChrome.tr("اضغط مطوّل على أي قسم واسحبه للمكان اللي تحبه."), fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = sub, modifier = Modifier.padding(horizontal = 2.dp))
+            if (edit && !orderHintSeen) Text(HomeProfileChrome.tr("اضغط مطوّل على أي قسم واسحبه للمكان اللي تحبه."), fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = sub, modifier = Modifier.padding(horizontal = 2.dp))
 
             if (edit) EditGrid(gridCards, onReorder = { onSaveOrder(it); onOrderHintSeen() }) else HomeCardGrid(gridCards, onOpen = onOpen)
             }
