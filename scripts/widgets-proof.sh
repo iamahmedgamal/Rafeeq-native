@@ -4264,6 +4264,18 @@ navtab prayer >/dev/null 2>&1 || true
 probe "93-prayer-$sfx" 'مواقيت الصلاة|المواقيت' 20 || true
 # المصحف من نفس التاب: القارئ بيرسم على canvas، فالدليل بصري والشرط نص الصفحة في الشجرة.
 tapx "المصحف" >/dev/null 2>&1 || tap "المصحف" >/dev/null 2>&1 || true; sleep 6
+# (main, 24 Dec) الدوسة الواحدة كانت بتوقف على شاشة إعدادات المصحف («كمّل من هنا»)، فالفريم 94-mushaf-*
+# ماكانش بيتصوّر في المصفوفتين — نفس لوب enter_mushaf اللي في mushaf_phase، بس بالاسم ده.
+mat_mushaf_i=0
+while [ "$mat_mushaf_i" -lt 5 ]; do
+  dump
+  grep -qE 'صفحة [0-9٠-٩]+ من المصحف' /tmp/ui.xml && break
+  if grep -qF 'كمّل من هنا' /tmp/ui.xml && tap_after_scroll 'كمّل من هنا' >/dev/null 2>&1; then
+    sleep 6; mat_mushaf_i=$((mat_mushaf_i+1)); continue
+  fi
+  if chip_tap '^المصحف$' >/dev/null 2>&1; then sleep 6; fi
+  sleep 3; mat_mushaf_i=$((mat_mushaf_i+1))
+done
 probe "94-mushaf-$sfx" 'صفحة [0-9٠-٩]+ من المصحف' 20 || true
 adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
 navtab account >/dev/null 2>&1 || true
