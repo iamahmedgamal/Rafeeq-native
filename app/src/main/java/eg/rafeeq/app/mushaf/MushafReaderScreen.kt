@@ -563,7 +563,9 @@ fun MushafReaderScreen(
             file = state.pageFile.takeIf {
                 state.pageState == MushafReader.PageState.READY && state.format == MushafPageFormat.PNG
             },
-            trim = state.page == 1,
+            // Every page, not only the opener (main, 24 Dec): the sheet's blank margins differ from page to
+            // page, so the trim is measured per page and cached with it, never copied from another page.
+            trim = true,
             page = state.page,
         )
         // The last page actually painted. A turn keeps it on screen while the next page decodes,
@@ -755,7 +757,9 @@ fun MushafReaderScreen(
                                 // trimmed page was drawn at the sheet's own ratio and top-aligned, so the
                                 // text sat in the top half over a large void). ContentScale.Fit on the
                                 // trimmed bitmap fills the area and centres it.
-                                .fillMaxSize().padding(if (effectiveChromeVisible) 8.dp else 0.dp),
+                                // 90% is the ceiling (main, 24 Dec): after the margins are trimmed the page can
+                                // fit by width, and an uncapped Fit would then run it edge to edge.
+                                .fillMaxSize().fillMaxWidth(0.9f).padding(if (effectiveChromeVisible) 8.dp else 0.dp),
                             // No drag offset here: the held page is what the reader is looking
                             // at while the next one loads, so it stays put. The slide belongs to
                             // the incoming page, which draws through the READY branch.
@@ -819,7 +823,7 @@ fun MushafReaderScreen(
                                     // Same rule as the held page above: the page fills the viewport and is
                                     // centred, trimmed or not. The tap mapping below reads the drawn size,
                                     // so it stays in step with what is on screen.
-                                    .fillMaxSize().padding(if (effectiveChromeVisible) 8.dp else 0.dp)
+                                    .fillMaxSize().fillMaxWidth(0.9f).padding(if (effectiveChromeVisible) 8.dp else 0.dp)
                                     // The page follows the finger; graphicsLayer keeps this a draw
                                     // offset, so layout (and the tap mapping below) never moves.
                                     .graphicsLayer {
@@ -1537,41 +1541,38 @@ internal const val PAGE_TURN_FRACTION = 0.18f
  * thick enough that nothing printed is missed.
  */
 private fun trimToInk(source: android.graphics.Bitmap): TrimmedPage {
-    val step = 4
-    var minX = source.width; var minY = source.height; var maxX = -1; var maxY = -1
-    var y = 0
-    while (y < source.height) {
+    // Blank rows at the top and the bottom only (main, 24 Dec). The sides are never touched: the sheet's frame
+    // is part of the page, and the width the person sees comes from Fit, not from a crop.
+    // A row is blank only when every sampled pixel on it is paper - one pixel of ink keeps the row.
+    val step = 2
+    fun rowHasInk(y: Int): Boolean {
         var x = 0
         while (x < source.width) {
             val px = source.getPixel(x, y)
             val lum = (android.graphics.Color.red(px) * 299 +
                 android.graphics.Color.green(px) * 587 +
                 android.graphics.Color.blue(px) * 114) / 1000
-            if (lum < 190) {
-                if (x < minX) minX = x
-                if (x > maxX) maxX = x
-                if (y < minY) minY = y
-                if (y > maxY) maxY = y
-            }
+            if (lum < 190) return true
             x += step
         }
-        y += step
+        return false
     }
-    if (maxX < 0 || maxY - minY > source.height * 0.92f) {
-        val cropH = (source.height * 0.54f).toInt().coerceIn(1, source.height)
-        return TrimmedPage(
-            android.graphics.Bitmap.createBitmap(source, 0, 0, source.width, cropH), 0, 0
-        )
-    }
-    val marginX = (source.width * 0.015f).toInt()
-    val marginY = (source.height * 0.015f).toInt()
-    val left = (minX - marginX).coerceAtLeast(0)
-    val top = (minY - marginY).coerceAtLeast(0)
-    val right = (maxX + step + marginX).coerceAtMost(source.width)
-    val bottom = (maxY + step + marginY).coerceAtMost(source.height)
+    var top = 0
+    while (top < source.height && !rowHasInk(top)) top++
+    // A page with no ink at all is not a page to trim: leave it exactly as it arrived.
+    if (top >= source.height) return TrimmedPage(source, 0, 0)
+    var bottom = source.height - 1
+    while (bottom > top && !rowHasInk(bottom)) bottom--
+    // 1% of the sheet kept above and below the ink, so the trim never touches a stroke's own breathing room.
+    val margin = (source.height * 0.01f).toInt()
+    val y0 = (top - margin).coerceAtLeast(0)
+    val y1 = (bottom + 1 + margin).coerceAtMost(source.height)
+    // Anything past 45% of the sheet is not a margin, it is the page: leave it whole rather than scale a page
+    // that would then jump against its neighbours. No aggressive trimming on the Quran.
+    if ((y1 - y0) < source.height * 0.55f) return TrimmedPage(source, 0, 0)
+    if (y0 == 0 && y1 == source.height) return TrimmedPage(source, 0, 0)
     return TrimmedPage(
-        android.graphics.Bitmap.createBitmap(source, left, top, right - left, bottom - top),
-        left, top
+        android.graphics.Bitmap.createBitmap(source, 0, y0, source.width, y1 - y0), 0, y0
     )
 }
 
