@@ -194,9 +194,18 @@ internal fun isUnifiedTransportRoute(route: String?): Boolean = route == UNIFIED
             // into two groups. The tile's selected border is drawn inside its own bounds, so selecting one never
             // changes its size.
             val allSections = TRANSIT_MAIN_SUBS + TRANSIT_SECONDARY_SUBS
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                allSections.chunked(4).forEach { row ->
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            // Two columns at 320, four from 390 up (muse, 24 Dec, revised): 2 x 138 + 12 = 288 is the content width
+            // at 320, and every label fits on its own line at full width. The four-column grid only fitted there by
+            // auto-shrinking the label to about 74%, which took 13sp down to 9.6sp - below the readable floor and a
+            // silent cancellation of the person's own font scale. A taller grid beats a tile that fits by making its
+            // text unreadable, so the shrink is gone from these tiles and the column count carries the fit instead.
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val twoColumns = maxWidth < 390.dp
+            val columns = if (twoColumns) 2 else 4
+            val gap = if (twoColumns) 12.dp else 8.dp
+            Column(verticalArrangement = Arrangement.spacedBy(gap)) {
+                allSections.chunked(columns).forEach { row ->
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap)) {
                         row.forEach { (k, l) ->
                             TransitSectionTile(
                                 label = TransitServicesChrome.tr(l),
@@ -207,6 +216,7 @@ internal fun isUnifiedTransportRoute(route: String?): Boolean = route == UNIFIED
                         }
                     }
                 }
+            }
             }
         }
         // Full width: the scaffold's 16dp on both sides, no side lane and no
@@ -413,9 +423,8 @@ private fun TransitSectionTile(
         BoxWithConstraints(Modifier.fillMaxWidth()) {
         val tileWidth = maxWidth
         val iconDp = if (tileWidth < 74.dp) 22.dp else 24.dp
-        // Read once, here: inside the Column below the BoxWithConstraints scope is shadowed and `constraints`
-        // resolves to the wrong receiver (compile-check 51473784955).
-        val roomPx = constraints.maxWidth.toFloat()
+        // The tile's pixel width is no longer read here: nothing measures a label against it any more. The
+        // BoxWithConstraints stays for the icon step below.
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
         if (iconRes != null) {
             Icon(
@@ -434,22 +443,10 @@ private fun TransitSectionTile(
         // tile's own width in the tile's own font and steps down until both lines fit, never below a rendered 9dp.
             // The size comes from the shared rule (ui/kit/FitLabel.kt); the room is this tile's own width, which the
             // label cannot change - the tile is fillMaxWidth inside a weighted row.
-            val labelStyle = androidx.compose.material3.LocalTextStyle.current.copy(
-                lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
-                fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.SemiBold,
-            )
-            val forWrap = eg.rafeeq.app.ui.kit.rememberFittedLabelSize(
-                texts = listOf(label), roomPx = roomPx, style = labelStyle,
-                startSp = RafeeqType.caption.value, maxLines = 2,
-            )
-            // «القطارات» drew as «القطارا» + «ت» at 320dp (Ahmed, 24 Dec): the loop asked whether the whole label
-            // fitted two lines, and a word broken across those two lines says yes. The longest word has to fit one
-            // line at the size chosen, or the size steps down until it does.
-            val forWord = eg.rafeeq.app.ui.kit.rememberFittedLabelSize(
-                texts = listOf(label.split(' ').maxByOrNull { it.length } ?: label), roomPx = roomPx, style = labelStyle,
-                startSp = RafeeqType.caption.value, maxLines = 1,
-            )
-            val size = minOf(forWrap, forWord)
+            // One size, the label's own (muse, 24 Dec): the tile no longer measures itself down to fit. What makes
+            // it fit is the two-column grid at 320; a label that still runs long wraps to the second line the row
+            // already reserves rather than being cut, and nothing here reads the person's font scale back down.
+            val size = RafeeqType.caption.value
             Text(
                 text = label,
                 color = if (selected) p.selectedText else p.onCard,
