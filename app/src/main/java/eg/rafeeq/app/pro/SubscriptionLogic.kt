@@ -64,14 +64,14 @@ object SubscriptionLogic {
 
     fun playBoughtMessage(expiresAt: String?) =
         if (expiresAt.isNullOrBlank()) ProTravelChrome.tr("تمام، Pro بقى شغال على حسابك.")
-        else ProTravelChrome.tr("تم تفعيل رفيق Pro بنجاح حتى {date}", mapOf("date" to fmtDate(expiresAt)))
+        else ProTravelChrome.tr("رفيق Pro اتفعّل لحد {date}.", mapOf("date" to fmtDate(expiresAt)))
     fun playRestoredMessage(expiresAt: String?) =
         if (expiresAt.isNullOrBlank()) ProTravelChrome.tr("لقينا اشتراكك، Pro شغال.")
         else ProTravelChrome.tr("تم استرجاع اشتراكك حتى {date}", mapOf("date" to fmtDate(expiresAt)))
     val PLAY_RESTORE_NONE: String get() = ProTravelChrome.tr("مش لاقيين اشتراك نربطه من الموبايل ده. لو اشتركت بحساب رفيق تاني، سجّل الدخول بيه وهيظهر اشتراكك تلقائي.")
     val PLAY_RESTORE_FAILED: String get() = ProTravelChrome.tr("تعذر استرجاع الاشتراك")
     val PLAY_BUY_FAILED: String get() = ProTravelChrome.tr("العملية اتلغت أو ما اكتملتش")
-    fun redeemedMessage(r: RedeemResult) = ProTravelChrome.tr("تم تفعيل باقة {package} بنجاح حتى {date}", mapOf("package" to if (r.packageName.isNullOrEmpty()) "Pro" else ProLogic.displayPackageName(r.packageName), "date" to fmtDate(r.expiresAt)))
+    fun redeemedMessage(r: RedeemResult) = ProTravelChrome.tr("باقة {package} اتفعّلت لحد {date}.", mapOf("package" to if (r.packageName.isNullOrEmpty()) "Pro" else ProLogic.displayPackageName(r.packageName), "date" to fmtDate(r.expiresAt)))
     val REDEEM_FAILED: String get() = ProTravelChrome.tr("تعذر تفعيل الكود")
     /**
      * The plan row's own name. Play subscription ids are full Console ids while the manual plans use short ids.

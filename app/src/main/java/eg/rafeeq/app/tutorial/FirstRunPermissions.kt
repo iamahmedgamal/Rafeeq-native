@@ -40,15 +40,15 @@ import eg.rafeeq.app.ui.theme.RafeeqRadius
  *
  * Legacy's notes promise «تنبيه الأذان» in two places. There is no adhan feature in this build and the notification
  * sound is the phone's own, so both notes say «تنبيه الصلاة» instead. Everything else is legacy's wording, byte for
- * byte, including «تقدر تتخطى دلوقتي وترجع لهم في أي وقت من «حسابي»».
+ * byte, including «تقدر تتخطّي وترجع لهم في أي وقت من «حسابي»».
  */
 object PermsCopy {
     const val welcomeTitle = "أهلًا بيك في رفيق"
     const val welcomeValue = "صلاتك وخدماتك ومواصلاتك في مكان واحد."
-    const val welcomeNote = "خطوتين ضبط سريع عشان المواقيت والتنبيهات تشتغل صح. ولو تخطيت دلوقتي، هنطلب كل إذن تاني بس لما تحتاجه فعلًا."
+    const val welcomeNote = "خطوتين سريعين للضبط عشان المواقيت والتنبيهات تشتغل صح. ولو تخطيت دلوقتي، هنطلب كل إذن لوحده لما تحتاجه فعلًا."
     const val setupPerms = "ظبط الأذونات"
     const val title = "أذونات رفيق"
-    const val intro = "شوية ضبط سريع عشان الخدمات المهمة تشتغل صح. تقدر تتخطى دلوقتي وترجع لهم في أي وقت من «حسابي»."
+    const val intro = "شوية ضبط سريع عشان الخدمات المهمة تشتغل صح. تقدر تتخطّي وترجع لهم في أي وقت من «حسابي»."
     const val locationTitle = "الموقع (GPS)"
     val locationNote = HomeProfileChrome.tr("عشان مواقيت الصلاة والطقس تتظبط على مكانك بالظبط.")
     const val notifTitle = "الإشعارات"
@@ -63,7 +63,7 @@ object PermsCopy {
     const val allowNotif = "اسمح بالإشعارات"
     const val openSettings = "افتح الإعدادات"
     const val busy = "جاري…"
-    const val skip = "تخطى دلوقتي"
+    const val skip = "تخطّي"
     const val start = "يلا نبدأ"
     const val next = "التالي"
     const val back = "رجوع"

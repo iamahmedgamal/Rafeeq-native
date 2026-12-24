@@ -58,10 +58,10 @@ object NotificationsChrome {
         " · بعد {eta} د" to " · in {eta} min",
         "{metres} م" to "{metres} m",
         "{km} كم" to "{km} km",
-        "رحلة واحدة هذا الأسبوع" to "1 trip this week",
-        "رحلتين هذا الأسبوع" to "2 trips this week",
-        "{n} رحلات هذا الأسبوع" to "{n} trips this week",
-        "{n} رحلة هذا الأسبوع" to "{n} trips this week",
+        "رحلة واحدة الأسبوع ده" to "1 trip this week",
+        "رحلتين الأسبوع ده" to "2 trips this week",
+        "{n} رحلات الأسبوع ده" to "{n} trips this week",
+        "{n} رحلة الأسبوع ده" to "{n} trips this week",
         " — أكثر خط: {route}" to " — most-used line: {route}",
 
         // The expenses widget, which draws its own text with no screen around it.

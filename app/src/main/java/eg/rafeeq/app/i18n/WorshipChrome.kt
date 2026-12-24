@@ -396,7 +396,7 @@ object WorshipChrome {
         "مجمع الملك فهد لطباعة المصحف الشريف (عبر AlQuran Cloud & EveryAyah) · الهيئة المصرية العامة للمساحة (عبر AlAdhan) · حصن المسلم · التاريخ الهجري حسب تقويم مزوّد المواقيت (AlAdhan)" to "King Fahd Complex for the Printing of the Noble Mushaf (via AlQuran Cloud & EveryAyah) · Egyptian General Authority of Survey (via AlAdhan) · Hisn al-Muslim · Hijri date by the prayer-times provider's calendar (AlAdhan)",
         "تفسير آيات صفحة {page} ({surah})" to "Tafsir of the ayahs on page {page} ({surah})",
         "جاري تحميل تفسير الصفحة {page}..." to "Loading the tafsir for page {page}...",
-        "تعذر جلب التفسير حالياً — تأكد من الاتصال بالإنترنت لمرة واحدة ليتم حفظه تلقائياً." to "Could not fetch the tafsir right now — connect to the internet once so it can be saved automatically.",
+        "مقدرناش نجيب التفسير دلوقتي. اتصل بالنت مرة واحدة وهنحفظه تلقائي." to "Could not fetch the tafsir right now — connect to the internet once so it can be saved automatically.",
         "منظم ختمة القرآن" to "Quran khatma planner",
         "ختمة 15 يوماً" to "15-day khatma",
         "ختمة 30 يوماً" to "30-day khatma",
@@ -486,7 +486,7 @@ object WorshipChrome {
         "تعذر تشغيل البث حالياً — تأكد من الاتصال بالإنترنت وجرّب بعد شوية." to "Could not play the stream right now — check your internet connection and try again shortly.",
         "مقدرتش أشغّل التلاوة. اتأكد من اتصالك بالنت وحاول تاني." to "I could not play the recitation. Check your internet connection and try again.",
         "مش قادرين نشغّل التلاوة. اتأكد من النت." to "Could not play the recitation. Check your internet and try again.",
-        "هذا القارئ متاح آية آية فقط. اختر قارئاً آخر لتلاوة السورة كاملة." to "This reciter is available ayah by ayah only. Choose another reciter for a whole-surah recitation.",
+        "القارئ ده بيقرا آية آية بس. اختار قارئ تاني لو عايز السورة كاملة." to "This reciter is available ayah by ayah only. Choose another reciter for a whole-surah recitation.",
         "هذا القارئ متاح للسورة كاملة فقط. اختر قارئاً آخر لتلاوة آية واحدة." to "This reciter is available for whole surahs only. Choose another reciter to recite a single ayah.",
         "التلاوة الكاملة مش متاحة للقارئ ده حالياً. جرّب قارئ تاني." to "The complete recitation is not available for this reciter right now. Try another reciter.",
         "مصدر السورة كاملة ما استجابش، فبنكملها آية آية بنفس القارئ." to "The whole-surah source did not respond, so we are continuing ayah by ayah with the same reciter.",
@@ -688,7 +688,7 @@ object WorshipChrome {
         "من مصحف المدينة..." to "from the Madinah Mushaf...",
         "وقت العصر —" to "Asr time -",
         // 21 Dec 2026: the states added in this pass, so the English build says them in English too.
-        "تعذّر جلب التفسير حالياً — تأكد من الاتصال بالإنترنت وحاول تاني." to "Couldn't fetch the tafsir right now — check your internet connection and try again.",
+        "مقدرناش نجيب التفسير دلوقتي. اتصل بالنت مرة واحدة وهنحفظه تلقائي." to "Couldn't fetch the tafsir right now — check your internet connection and try again.",
         "مقدرتش أمسح الملف — جرّب تاني" to "Couldn't delete the file — try again",
     )
 

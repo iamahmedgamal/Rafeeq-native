@@ -1321,7 +1321,7 @@ private fun TafsirSheet(
                 }
                 MushafTafsirRepository.State.Error -> {
                     Text(
-                        text = WorshipChrome.tr("تعذّر جلب التفسير حالياً — تأكد من الاتصال بالإنترنت وحاول تاني."),
+                        text = WorshipChrome.tr("مقدرناش نجيب التفسير دلوقتي. اتصل بالنت مرة واحدة وهنحفظه تلقائي."),
                         modifier = Modifier.padding(top = 24.dp),
                         fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body)
                     )
