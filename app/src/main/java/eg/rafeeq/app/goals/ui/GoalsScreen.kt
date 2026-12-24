@@ -203,10 +203,19 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
             }
             Spacer(Modifier.height(8.dp))
             // The period decides which list the goal lands in. «الشهر» is the default: most goals are monthly.
+            // «الفترة: » moved out of the three chips and became the row's own caption (Gemini's 48-shot review,
+            // item 1): repeating it inside each chip made every chip carry 8 characters it did not need, so at 320
+            // the third one was squeezed to an empty 18dp strip with no text at all, and at 390 it wrapped to two
+            // lines. The caption says it once, and the three chips are now one word each.
+            Text(
+                ExpensesChrome.tr("الفترة"),
+                fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                color = LocalRafeeq.current.mutedText,
+            )
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                RfChip(ExpensesChrome.tr("الفترة: الشهر"), period == "month") { period = "month" }
-                RfChip(ExpensesChrome.tr("الفترة: السنة"), period == "year") { period = "year" }
-                RfChip(ExpensesChrome.tr("الفترة: مفتوح"), period == "open") { period = "open" }
+                RfChip(ExpensesChrome.tr("الشهر"), period == "month") { period = "month" }
+                RfChip(ExpensesChrome.tr("السنة"), period == "year") { period = "year" }
+                RfChip(ExpensesChrome.tr("مفتوح"), period == "open") { period = "open" }
             }
             Spacer(Modifier.height(8.dp))
             // Item 13: this was a placeholder and a cursor in an empty box, so it read as decoration rather than a

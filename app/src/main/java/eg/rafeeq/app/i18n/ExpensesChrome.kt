@@ -18,6 +18,8 @@ object ExpensesChrome {
         "هدف النهاردة: {title}" to "Today's goal: {title}",
         "لسه مفتوح. خطوة واحدة النهاردة وخلاص." to "Still open. One step today is enough.",
         "السنة" to "Year",
+        "مفتوح" to "Open-ended",
+        "الفترة" to "Period",
         "قادم" to "Upcoming",
         "فات وقته" to "Overdue",
         "بعد كده" to "Later",
