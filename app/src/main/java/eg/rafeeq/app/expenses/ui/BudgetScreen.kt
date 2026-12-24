@@ -226,8 +226,19 @@ fun BudgetPanel(
         OutlinedTextField(
             value = limitText,
             onValueChange = { raw ->
-                limitText = raw.filter { ch -> ch.isDigit() || ch == '.' }.take(12)
-                kv.set(LIMIT_KEY, limitText)
+                // One decimal point at most (main, 24 Dec). "12.3.4" used to be accepted and stored, and the reader
+                // turns it into NaN, so the budget the person typed vanished without a word.
+                var seenDot = false
+                val cleaned = buildString {
+                    for (ch in raw) {
+                        when {
+                            ch.isDigit() -> append(ch)
+                            ch == '.' && !seenDot -> { seenDot = true; append(ch) }
+                        }
+                    }
+                }.take(12)
+                limitText = cleaned
+                kv.set(LIMIT_KEY, cleaned)
             },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,

@@ -1812,22 +1812,25 @@ private fun UnifiedFilterRow(
     mode: UnifiedResultOrder.Mode,
     onModeClick: () -> Unit,
 ) {
+    // None of the three is a toggle, so none of them is drawn as one (main, 24 Dec): the chip's own text carries its
+    // value - the day, «القيام بعد ٦:٠٠ م», the order - and a chip that is permanently filled says "chosen" about a
+    // control that was never not chosen. The fill is reserved for a real either/or, which these are not.
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         RfChip(text = dateLabel, selected = false, onClick = onDateClick)
         RfChip(
             text = eg.rafeeq.app.transit.DepartAfterText.label(afterMinutes) {
                 UnifiedResultOrder.clockLabel(it)
             },
-            selected = afterMinutes != null,
+            selected = false,
             onClick = onAfterClick,
         )
         RfChip(
             text = when (mode) {
-                UnifiedResultOrder.Mode.Fastest -> unifiedTr("الأسرع")
-                UnifiedResultOrder.Mode.Cheapest -> unifiedTr("الأرخص")
-                UnifiedResultOrder.Mode.Nearest -> unifiedTr("الأقرب في المغادرة")
+                UnifiedResultOrder.Mode.Fastest -> unifiedTr("الترتيب: الأسرع")
+                UnifiedResultOrder.Mode.Cheapest -> unifiedTr("الترتيب: الأرخص")
+                UnifiedResultOrder.Mode.Nearest -> unifiedTr("الترتيب: الأقرب في المغادرة")
             },
-            selected = true,
+            selected = false,
             onClick = onModeClick,
         )
     }
