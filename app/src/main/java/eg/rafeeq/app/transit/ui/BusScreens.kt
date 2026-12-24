@@ -281,7 +281,7 @@ fun BusBoardScreen(vm: BusViewModel) {
                 // list. Now one 48dp field naming the filter and its value,
                 // with a chevron; the company row opens under it.
                 Row(
-                    Modifier.fillMaxWidth().height(48.dp).clip(RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.card))
+                    Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.card))
                         .background(p.actionSoft)
                         .border(1.dp, p.dividerLine, RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.card))
                         .clickable { companiesOpen = !companiesOpen }
@@ -401,7 +401,7 @@ fun BusBoardScreen(vm: BusViewModel) {
                                 // fields and the trains row follow.
                                 Row(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalAlignment = Alignment.CenterVertically) {
                                     Row(
-                                        Modifier.weight(1f).height(48.dp).clip(RoundedCornerShape(RafeeqRadius.control))
+                                        Modifier.weight(1f).heightIn(min = 48.dp).clip(RoundedCornerShape(RafeeqRadius.control))
                                             .background(p.actionSoft)
                                             .border(1.dp, p.dividerLine, RoundedCornerShape(RafeeqRadius.control))
                                             .clickable { showDatePicker = true }
@@ -419,7 +419,7 @@ fun BusBoardScreen(vm: BusViewModel) {
                                         Icon(painterResource(R.drawable.rf_chevron_down), contentDescription = null, tint = p.brandText, modifier = Modifier.size(16.dp))
                                     }
                                     Row(
-                                        Modifier.weight(1f).height(48.dp).clip(RoundedCornerShape(RafeeqRadius.control))
+                                        Modifier.weight(1f).heightIn(min = 48.dp).clip(RoundedCornerShape(RafeeqRadius.control))
                                             .background(p.actionSoft)
                                             .border(1.dp, p.dividerLine, RoundedCornerShape(RafeeqRadius.control))
                                             .clickable { showTimePicker = true }
@@ -640,7 +640,7 @@ private fun BusPlacePickerRow(
         // It is a sibling 48dp target beside the field now: same line, no extra row, no nesting.
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Box(
-            Modifier.weight(1f).height(48.dp).clip(RoundedCornerShape(RafeeqRadius.control))
+            Modifier.weight(1f).heightIn(min = 48.dp).clip(RoundedCornerShape(RafeeqRadius.control))
                 .background(p.actionSoft)
                 .clickable { expanded = !expanded }.padding(horizontal = RafeeqSpacing.sm),
             contentAlignment = Alignment.CenterStart,
@@ -675,7 +675,7 @@ private fun BusPlacePickerRow(
             // Same line as the field (the 16 Dec review kept it off its own row), but its own 48dp target with
             // its own edge, so it reads and behaves as a button beside the field, never as part of it.
             Box(
-                Modifier.padding(start = RafeeqSpacing.xs).height(48.dp).widthIn(min = 48.dp)
+                Modifier.padding(start = RafeeqSpacing.xs).heightIn(min = 48.dp).widthIn(min = 48.dp)
                     .clip(RoundedCornerShape(RafeeqRadius.control)).background(p.actionSoft)
                     .clickable(role = androidx.compose.ui.semantics.Role.Button) { onDirections() }
                     .padding(horizontal = RafeeqSpacing.sm),

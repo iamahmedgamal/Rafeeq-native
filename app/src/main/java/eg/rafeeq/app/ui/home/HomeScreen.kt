@@ -212,7 +212,9 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
                 }
                 // In edit mode the FAB hides, so these pills need no lane.
                 Row( horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalAlignment = Alignment.CenterVertically) {
-                    val pill = Modifier.height(48.dp).clip(RoundedCornerShape(50))
+                    // heightIn, not height (main, 24 Dec): a fixed 48 with Arabic text inside clips the label at a
+                    // large font scale, and the pill has room to grow.
+                    val pill = Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(50))
                     val line = BorderStroke(1.dp, if (dark) p.nightLine else p.line)
                     if (edit) Box(pill.background(p.brand).clickable { edit = false }.padding(horizontal = RafeeqSpacing.lg), contentAlignment = Alignment.Center) {
                         Text(HomeProfileChrome.tr("تم"), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = Color.White, maxLines = 1, softWrap = false)
