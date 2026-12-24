@@ -268,7 +268,14 @@ class MainActivity : ComponentActivity() {
       }
       RafeeqTheme(theme = st.effectiveTheme(unlocked), mode = st.mode, lang = st.lang) {
         // first run shows the permissions screen before the app, once (rfq_perms_done)
-        eg.rafeeq.app.tutorial.PermsGateHost(services, eg.rafeeq.app.core.AndroidBatteryExemption(applicationContext)) { AppHost(services, initialRoute = intent.getStringExtra("rafeeq_route"), routeRequest = widgetRoute.value?.first, routeNonce = widgetRoute.value?.second ?: 0L) }
+        // The first frame of a first launch is the brand, not a permission dialog (Muse, 24 Dec): symbol over
+        // wordmark, theme background, no words and no button, once per install.
+        val (firstRunDue, markFirstRunSeen) = eg.rafeeq.app.tutorial.rememberFirstRunDue()
+        if (firstRunDue) {
+            eg.rafeeq.app.tutorial.FirstRunWelcome(onDone = markFirstRunSeen)
+        } else {
+            eg.rafeeq.app.tutorial.PermsGateHost(services, eg.rafeeq.app.core.AndroidBatteryExemption(applicationContext)) { AppHost(services, initialRoute = intent.getStringExtra("rafeeq_route"), routeRequest = widgetRoute.value?.first, routeNonce = widgetRoute.value?.second ?: 0L) }
+        }
       }
       }
     }
