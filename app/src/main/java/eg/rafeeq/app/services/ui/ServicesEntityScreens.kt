@@ -36,11 +36,9 @@ import eg.rafeeq.app.ui.kit.ScreenScaffold
 import eg.rafeeq.app.ui.kit.SectionTitle
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
-import eg.rafeeq.app.ui.theme.RafeeqRadius
 import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.ui.theme.RafeeqSpacing
 import eg.rafeeq.app.ui.theme.brandText
-import eg.rafeeq.app.ui.theme.selectedFill
 import eg.rafeeq.app.ui.theme.mutedText
 
 /**

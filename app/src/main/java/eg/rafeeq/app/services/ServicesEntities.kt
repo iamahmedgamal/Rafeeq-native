@@ -45,7 +45,10 @@ data class ServiceEntity(
     val procedures: List<EntityProcedure>,
     val secondaryButtons: List<EntityAction>,
 ) {
-    /** The number on the card's badge: how many choices the card carries. */
+    /** The number on the card's badge: how many choices the card carries.
+     *  The badge itself is gone (Muse, 24 Dec), so nothing reads this today. It stays because it is the one
+     *  place that answers «how many choices is this card» and the choice-count work in P1 will ask again;
+     *  deleting it would only mean writing the same expression twice more. */
     val choices: Int get() = if (opens) procedures.size else cardOptions.size
 
     /** Where a tap on the card goes: its first procedure, or its first choice. */
