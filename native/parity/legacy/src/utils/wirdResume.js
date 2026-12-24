@@ -6,6 +6,9 @@
 // rafeeq_mushaf_bookmarks); the audio position is the one new key, added only
 // because the player never stored where it stopped.
 
+import { SURAHS } from '../data/worship.js'
+import { SURAH_START_PAGES, surahForPage } from '../data/mushafSurahs.js'
+
 const PAGE_KEY = 'rafeeq_last_mushaf_page'
 const SURAH_KEY = 'rafeeq_last_mushaf_surah'
 const BOOKMARK_KEY = 'rafeeq_mushaf_bookmarks'
@@ -132,8 +135,19 @@ export function readWirdResume() {
   if (!page && audio) page = audio.page
   if (!page && storedPage && (storedPage > 1 || bookmarks.length)) page = storedPage
   if (!page) return null
-  const surahName = cleanText(readPage && read?.surahName ? read.surahName : surah?.name)
-  const surahNum = Number(read?.surahNum) || Number(surah?.num) || 0
+  // The surah is derived from the page when the stored one does not match it (24 Dec 2026): a resume record
+  // without a surah name printed «الفاتحة · صفحة 14», and page 14 of the Madinah mushaf is Al-Baqarah. The stored
+  // number still wins when it really is the surah of this page - a surah that shares a page with the next one is
+  // the reason this is a match check and not a plain overwrite.
+  const expectedSurah = surahForPage(page)
+  const rawSurahNum = Number(read?.surahNum) || Number(surah?.num) || 0
+  const surahMatchesPage = rawSurahNum >= 1 && rawSurahNum <= 114 &&
+    (rawSurahNum === expectedSurah || SURAH_START_PAGES[rawSurahNum - 1] === page)
+  const surahNum = surahMatchesPage ? rawSurahNum : expectedSurah
+  const rawSurahName = cleanText(readPage && read?.surahName ? read.surahName : surah?.name)
+  const surahName = surahMatchesPage && rawSurahName
+    ? rawSurahName
+    : cleanText(SURAHS[surahNum - 1]?.[1])
   return {
     page,
     surahNum: Number.isFinite(surahNum) ? surahNum : 0,
