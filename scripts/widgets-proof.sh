@@ -2310,6 +2310,25 @@ probe 79-sources-open 'المصادر' 15 || true
 log "remaining on this phase: none-by-name (الأحجام بتتسمّى من الجهاز)"
 }
 
+# الطريق للقارئ خطوتين: شيب «المصحف» في «أقسام العبادات» بيفتح شاشة المصحف، و«كمّل من هنا» بيفتح القارئ.
+# (main, 24 Dec) الدالة دي كانت متعرّفة جوه بلوك `if ! probe 61-mushaf` في mushaf_phase، فمرحلة
+# mushafpress — اللي بتشتغل لوحدها — كانت بتنادي اسم مش موجود، و`enter_mushaf || log` كانت بتطبع
+# «القارئ مش اتفتح» من غير ما تحاول أصلًا (رن 51616134041: 171/172 على شاشة «صلاتك»). اتطلّعت هنا
+# عشان أي مرحلة تحتاج القارئ تلاقيها.
+enter_mushaf() {
+  local i=0
+  while [ "$i" -lt 5 ]; do
+    dump
+    if grep -qE 'صفحة [0-9٠-٩]+ من المصحف' /tmp/ui.xml; then log "mushaf: القارئ مفتوح (محاولة $i)"; return 0; fi
+    if grep -qF 'كمّل من هنا' /tmp/ui.xml; then
+      tap_after_scroll 'كمّل من هنا' && { log "mushaf: «كمّل من هنا» اتضغطت ($i)"; sleep 6; i=$((i+1)); continue; }
+    fi
+    if chip_tap '^المصحف$'; then sleep 6; i=$((i+1)); continue; fi
+    log "mushaf: الشاشة الحالية: $(grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text="//;s/"$//' | tr '\n' '|' | cut -c1-200)"
+    i=$((i+1)); sleep 3
+  done
+  return 1
+}
 mushaf_phase() {
 # المرحلة دي بتشتغل لوحدها كمان، مش بعد النهاري: لازم التطبيق يفتح الأول، وإلا الشجرة تبقى شاشة
 # اللانشر (رن 50252479898: «Search | Gallery | Home | Phone» والـ٣ لقطات وقعوا).
@@ -2346,20 +2365,6 @@ if ! probe 61-mushaf 'صفحة [0-9]+ من المصحف' 10; then
   # الاستكمال)، وزرار «كمّل من هنا» هو اللي بيفتح القارئ. الرن 50569457435 وقف على «أقسام العبادات»
   # والشيب قدامه في الشجرة، فالضغطة الواحدة مش مضمونة. بنمشي الخطوتين في لوب بيقرأ الشجرة كل مرة،
   # وبنسجّل اللي حصل في اللوج بدل ما نفشل بصمت.
-  enter_mushaf() {
-    local i=0
-    while [ "$i" -lt 5 ]; do
-      dump
-      if grep -qE 'صفحة [0-9٠-٩]+ من المصحف' /tmp/ui.xml; then log "mushaf: القارئ مفتوح (محاولة $i)"; return 0; fi
-      if grep -qF 'كمّل من هنا' /tmp/ui.xml; then
-        tap_after_scroll 'كمّل من هنا' && { log "mushaf: «كمّل من هنا» اتضغطت ($i)"; sleep 6; i=$((i+1)); continue; }
-      fi
-      if chip_tap '^المصحف$'; then sleep 6; i=$((i+1)); continue; fi
-      log "mushaf: الشاشة الحالية: $(grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text="//;s/"$//' | tr '\n' '|' | cut -c1-200)"
-      i=$((i+1)); sleep 3
-    done
-    return 1
-  }
   enter_mushaf || log "PROBE FAILED 61-mushaf: ماعرفتش أوصل للقارئ"
   sleep 4; dump
   tap "فهمت" >/dev/null 2>&1 || true; sleep 2
