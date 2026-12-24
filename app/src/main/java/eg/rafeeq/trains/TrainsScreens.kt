@@ -230,17 +230,23 @@ private fun SwapGlyph(color: Color) {
 private fun TrainsTopBar(title: String, onBack: (() -> Unit)?) {
     val p = LocalRafeeq.current
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    // The bar sits on the page axis and its back control is a real target (Muse, 24 Dec: 16 to the card edge, and
+    // the leading edge follows a 48 target when one exists). It was a 12dp row with a 24dp chevron as the tap
+    // target — under her 48 floor — so the title started at 44 with a back button and 12 without, two different
+    // edges on the same screen. Now the target is 48 and the title follows it with no gap: 16, or 16 + 48.
     Row(
-        Modifier.fillMaxWidth().height(52.dp).padding(horizontal = 12.dp),
+        Modifier.fillMaxWidth().height(52.dp).padding(horizontal = RafeeqSpacing.lg),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        if (onBack != null) {
+        if (onBack != null) Box(
+            Modifier.size(48.dp).clip(CircleShape).clickable { onBack() },
+            contentAlignment = Alignment.Center,
+        ) {
             Icon(
                 painterResource(if (rtl) R.drawable.rf_chevron_right else R.drawable.rf_chevron_left),
                 contentDescription = TransitServicesChrome.tr("رجوع"),
                 tint = p.subtleText,
-                modifier = Modifier.size(24.dp).clip(CircleShape).clickable { onBack() },
+                modifier = Modifier.size(24.dp),
             )
         }
         Text(

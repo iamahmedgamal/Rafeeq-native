@@ -523,9 +523,16 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
                     }
                     val officeText = variant?.office?.takeIf { it.isNotBlank() } ?: service.office
                     if (officeText.isNotBlank()) {
+                        // The marker means «do not claim this», so it means it for both flags (main, 24 Dec). The
+                        // online line already refused to answer with an audit remark; the office line answered with
+                        // it anyway. No row trips this today, which is why the asymmetry would have sat here until
+                        // the first service whose office we could not verify.
+                        val officeIsAudit = AUDIT_MARKERS.any { officeText.contains(it) }
                         Spacer(Modifier.height(RafeeqSpacing.sm))
-                        Text(TransitServicesChrome.tr("مكان التقديم"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brandText)
-                        Text(officeText, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption))
+                        // The label is the claim («this is where you submit»), so a remark never sits under it: the
+                        // note stands on its own, in the same caption size and muted colour the online remark uses.
+                        if (!officeIsAudit) Text(TransitServicesChrome.tr("مكان التقديم"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brandText)
+                        Text(officeText, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = if (officeIsAudit) p.mutedText else androidx.compose.ui.graphics.Color.Unspecified)
                     }
                     // The office part, drawn only where the app can answer (main, 19 Dec): traffic and insurance
                     // compute the nearest from an official coordinate, passports and tax offices show their list
@@ -535,7 +542,12 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
                     // المصدر وتاريخ آخر مراجعة في فوتر صغير تحت الصفحة (Muse، ٢٤ ديسمبر)، من الحقول اللي
                     // الكتالوج بيشيلها فعلًا: sourceTitle/source وcheckedAt. مفيش تاريخ مخترع — لو الحقل
                     // فاضي السطر ما بيتكتبش خالص.
-                    val footerSource = service.sourceTitle.ifBlank { service.source }
+                    // The clause names a source, so it never prints a URL (main's reviewer, 24 Dec): `sourceTitle`
+                    // is the human name, while `source` can be a bare link, and a link belongs behind something
+                    // tappable, never inline in a sentence. A row with no title has no source clause at all instead
+                    // of a link in prose - no row does that today, which is exactly why it would ship unnoticed and
+                    // surface on the first new service someone adds.
+                    val footerSource = service.sourceTitle.takeIf { it.isNotBlank() && !it.startsWith("http") }
                     val footerBits = listOfNotNull(
                         footerSource.takeIf { it.isNotBlank() }?.let { TransitServicesChrome.tr("المصدر: {src}", mapOf("src" to it)) },
                         service.checkedAt.takeIf { it.isNotBlank() }?.let { TransitServicesChrome.tr("آخر مراجعة: {d}", mapOf("d" to it)) },

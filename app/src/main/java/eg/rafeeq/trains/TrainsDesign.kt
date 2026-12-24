@@ -261,7 +261,7 @@ fun TrainRouteCard(
     // (Ahmed, 21 Dec 2026).
     onPickDate: (() -> Unit)? = null,
     /** Horizontal inset this card adds itself; the trains lists want 15dp, a padded section passes 0.dp. */
-    horizontalInset: androidx.compose.ui.unit.Dp = 15.dp,
+    horizontalInset: androidx.compose.ui.unit.Dp = 16.dp,
 ) {
     val p = LocalRafeeq.current
     // The horizontal inset is the caller's (main, 22 Dec, list item 6): the card carried 15dp of its own on top of
@@ -272,7 +272,7 @@ fun TrainRouteCard(
         DesignCard {
             Column {
                 Row(
-                    Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = 13.dp).padding(vertical = 8.dp),
+                    Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = 16.dp).padding(vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
@@ -305,8 +305,8 @@ fun TrainRouteCard(
                     )
                     if (onPickTo != null) StationCaret(p.subtleText)
                 }
-                // Divider inset to the card's 13dp content edge, not edge-to-edge.
-                Box(Modifier.fillMaxWidth().padding(horizontal = 13.dp).height(1.dp).background(p.dividerLine))
+                // Divider inset to the card's content edge (16, one value with the row above it), not edge-to-edge.
+                Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp).height(1.dp).background(p.dividerLine))
                 // The whole line is the date control at a 48dp target; the calendar glyph alone was a 20dp
                 // tap target (lane B, 22 Dec). The glyph stays as the cue, the row carries the action.
                 Row(
@@ -317,7 +317,7 @@ fun TrainRouteCard(
                                 .semantics { contentDescription = TransitServicesChrome.tr("اختار اليوم") }
                             else Modifier,
                         )
-                        .padding(horizontal = 13.dp).padding(vertical = 4.dp),
+                        .padding(horizontal = 16.dp).padding(vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(7.dp),
                 ) {
@@ -391,7 +391,7 @@ fun TrainDayChips(
     // «بعد بكرة» ellipsised inside its own chip. The days keep an equal 88dp floor and the filter wraps
     // under them only when the row truly runs out (320dp / EN / large font).
     androidx.compose.foundation.layout.FlowRow(
-        Modifier.fillMaxWidth().padding(horizontal = 15.dp).padding(top = 8.dp),
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -454,7 +454,7 @@ fun TrainCountRow(count: Int, date: LocalDate, onClick: (() -> Unit)? = null) {
         modifier = Modifier
             .fillMaxWidth()
             .then(if (onClick != null) Modifier.clickable { onClick() } else Modifier)
-            .padding(horizontal = 15.dp)
+            .padding(horizontal = 16.dp)
             .padding(top = 11.dp, bottom = 2.dp),
     )
 }
@@ -489,12 +489,12 @@ fun DesignTrainCard(
     val stationCount = TrainsDesignLogic.stationsCountText(stops)
     val nextDay = designNextDay(train)
 
-    Column(Modifier.padding(horizontal = 15.dp).padding(vertical = 6.dp)) {
+    Column(Modifier.padding(horizontal = 16.dp).padding(vertical = 6.dp)) {
         DesignCard {
             Column {
                 // Header: «قطار 80» then the class the booking reply named.
                 Row(
-                    Modifier.fillMaxWidth().padding(horizontal = 13.dp).padding(top = 11.dp),
+                    Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 11.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(7.dp),
                 ) {
@@ -525,7 +525,7 @@ fun DesignTrainCard(
                 // so the cap is 88dp and the middle keeps at least 70dp; at 393dp the row is 337dp
                 // and the cap is the old 120dp, so the approved card is unchanged there.
                 androidx.compose.foundation.layout.BoxWithConstraints(
-                    Modifier.fillMaxWidth().padding(horizontal = 13.dp).padding(top = 9.dp),
+                    Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 9.dp),
                 ) {
                     val endMax = ((maxWidth - 18.dp - 72.dp) / 2).coerceIn(88.dp, 120.dp)
                     Row(
@@ -573,7 +573,7 @@ fun DesignTrainCard(
                 // The fare: a chip when the reply carried one, and the seats beside it.
                 if (price != null || seats != null) {
                     Row(
-                        Modifier.fillMaxWidth().padding(horizontal = 13.dp).padding(top = 9.dp),
+                        Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 9.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
@@ -732,7 +732,7 @@ fun TrainReturnCard(fromName: String, toName: String, onGo: () -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
-            .padding(horizontal = 15.dp)
+            .padding(horizontal = 16.dp)
             .padding(top = 11.dp)
             .clip(CardShape)
             .background(p.card)
@@ -775,7 +775,7 @@ fun TrainListNote(text: String) {
     Text(
         text,
         fontSize = 12.sp, lineHeight = RafeeqType.lineHeight(12.sp), color = p.mutedText, textAlign = TextAlign.Center,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 15.dp).padding(top = 10.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 10.dp),
     )
 }
 
@@ -793,7 +793,7 @@ fun StationsTimeline(stops: List<TrainStop>?, loading: Boolean) {
         stops == null || stops.isEmpty() -> TrainListNote(
             TransitServicesChrome.tr("مش لاقيين مواعيد محطات القطار ده في جدول اليوم الرسمي، فمش بنعرضها."),
         )
-        else -> Column(Modifier.fillMaxWidth().padding(horizontal = 15.dp).padding(top = 4.dp)) {
+        else -> Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 4.dp)) {
             stops.forEachIndexed { index, stop ->
                 val first = index == 0
                 val last = index == stops.lastIndex
@@ -897,7 +897,7 @@ fun StationSheet(
     }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 15.dp).padding(bottom = 18.dp)) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 18.dp)) {
             Text(label, fontSize = 15.sp, lineHeight = RafeeqType.lineHeight(15.sp), fontWeight = FontWeight.ExtraBold, color = p.onCard)
             Spacer(Modifier.height(11.dp))
             Row(
@@ -1038,7 +1038,7 @@ fun DesignFilterSheet(
             Modifier
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 15.dp)
+                .padding(horizontal = 16.dp)
                 .padding(bottom = 18.dp)
                 // The sheet draws to the bottom edge, and the system navigation bar sat on top of «اعرض
                 // الرحلات» (main, 21 Dec 2026 — shot 73). The inset is the bar's own height.
