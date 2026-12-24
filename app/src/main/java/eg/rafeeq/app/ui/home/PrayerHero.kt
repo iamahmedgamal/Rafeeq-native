@@ -225,12 +225,17 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                 Text(androidx.compose.ui.text.buildAnnotatedString {
                     pushStyle(androidx.compose.ui.text.SpanStyle(color = p.brass)); append(parts[0]); pop()
                     if (parts.size > 1) { append(" · "); pushStyle(androidx.compose.ui.text.SpanStyle(color = Color.White)); append(parts[1]); pop() }
-                }, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                // Two lines, not one with an ellipsis (Ahmed, 24 Dec, measured at 200% on 390dp): the fasting
+                // line was cut mid-sentence at a large text size. The card grows; the band's own clip protects the
+                // corners, and nothing here is worth losing the end of a sentence for.
+                }, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold, maxLines = 2,
                     modifier = Modifier.fillMaxWidth().padding(top = 12.dp))
             }
             ramadanLine?.let { ramadan ->
+                // The Ramadan run-up wraps instead of ellipsising (Ahmed, 24 Dec, 200% on 390dp): «فاضل 46 يوم على
+                // رمضان» was cut to «فاضل 46 يوم على رم…» at a large text size.
                 Text(ramadan, fontSize = RafeeqType.label, lineHeight = RafeeqType.lineHeight(RafeeqType.label), fontWeight = FontWeight.Bold,
-                    color = p.mint, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    color = p.mint, maxLines = 2,
                     modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
             }
             Spacer(Modifier.height(20.dp))
