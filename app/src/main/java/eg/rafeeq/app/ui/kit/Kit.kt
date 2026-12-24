@@ -729,15 +729,16 @@ fun ValueChip(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
  * FAB band stacked on top of the IME was a strip of empty screen between the composer and the keys
  * (Ahmed's composer frame 233900339). Pulled out of the layout so a test pins the rule, not a phone.
  *
- * The clearance is written as its own `if (bottomClearance)` line on purpose: FabBandReservationTest
- * asserts that exact expression in this file, and it is the claim that the screen which carries the
- * pill still pads its scroll by the pill's band. Splitting it into a `when` kept the behaviour and
- * broke the claim, which is the one thing the test exists for.
+ * FabBandReservationTest calls this instead of grepping for the expression (main, 24 Dec): a test that
+ * asserts the shape of a line breaks when the line is rewritten for a good reason, and the claim it
+ * carries - a screen with the pill pads its scroll by the pill's band - is about the value, not the syntax.
  */
-internal fun contentBottomReserve(imeOpen: Boolean, bottomClearance: Boolean): androidx.compose.ui.unit.Dp {
-    val clearance = if (bottomClearance) eg.rafeeq.app.ui.EdgeClearance.FAB_BAND_DP.dp else 16.dp
-    return if (imeOpen) RafeeqSpacing.sm else clearance
-}
+internal fun contentBottomReserve(imeOpen: Boolean, bottomClearance: Boolean): androidx.compose.ui.unit.Dp =
+    when {
+        imeOpen -> RafeeqSpacing.sm
+        bottomClearance -> eg.rafeeq.app.ui.EdgeClearance.FAB_BAND_DP.dp
+        else -> 16.dp
+    }
 
 /** Screen frame for lane sub-screens: top bar with back (legacy chevron), title, scrollable content. */
 /**

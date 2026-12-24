@@ -120,9 +120,13 @@ class FabBandReservationTest {
             "RafeeqTabBar still paints itself with its own surface",
             tabBar.contains("color = tabBarSurface()"),
         )
-        assertTrue(
+        // The value, not the shape of the line (main, 24 Dec): the previous assertion looked for the expression
+        // in the source, so rewriting it into a `when` - same behaviour - turned this test red. It calls the
+        // function now, so any spelling that keeps the rule passes and any change to the rule fails.
+        assertEquals(
             "ScreenScaffold pads its own scroll by the pill's band when the screen carries the pill",
-            kit.contains("if (bottomClearance) eg.rafeeq.app.ui.EdgeClearance.FAB_BAND_DP.dp"),
+            eg.rafeeq.app.ui.EdgeClearance.FAB_BAND_DP.dp,
+            eg.rafeeq.app.ui.kit.contentBottomReserve(imeOpen = false, bottomClearance = true),
         )
         assertTrue(
             "home pads its own scroll by the same band",
