@@ -4105,6 +4105,11 @@ clear_overlays || true
 sleep 45
 dump
 tap "القطارات" || log "design: مفيش شيب «القطارات» — الشاشة مش مفتوحة"
+# The search card before the board is asked for (24 Dec): items 7 and 8 are measured on this screen - the station
+# label and the field under it - and no phase captured it, so the audit's numbers could only be re-checked against
+# a build that no longer exists. Taken here, with its tree, before «اعرض القطارات» leaves the screen.
+sleep 2; clear_overlays || true
+dump; shot 69-trains-search; keep 69-trains-search
 sleep 20
 dump
 log "design trains top: $(texts | cut -c1-260)"
