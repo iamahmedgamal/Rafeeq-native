@@ -33,6 +33,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
+import androidx.compose.material3.TimePicker
+import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
@@ -66,6 +68,7 @@ import eg.rafeeq.app.transit.DateFormat
 import eg.rafeeq.app.transit.unified.DepartureOrigin
 import eg.rafeeq.app.transit.unified.UnifiedBooking
 import eg.rafeeq.app.transit.unified.UnifiedDeparture
+import eg.rafeeq.app.transit.unified.UnifiedResultOrder
 import eg.rafeeq.app.transit.unified.UnifiedMode
 import eg.rafeeq.app.transit.unified.UnifiedOperatorResult
 import eg.rafeeq.app.transit.unified.UnifiedOperatorStatus
@@ -245,6 +248,14 @@ private fun UnifiedTransportContent(
         mutableStateOf(false)
     }
 
+    // The three chips above the results (main, 24 Dec): the date the search is for, a departure time floor, and the
+    // one order the list is sorted by. -1 is "any time", the same sentinel the intercity board uses, so the state
+    // survives a save and a restore without a nullable Int in rememberSaveable.
+    var sortMode by rememberSaveable { mutableStateOf(UnifiedResultOrder.Mode.Nearest) }
+    var departAfter by rememberSaveable { mutableStateOf(-1) }
+    var showTimePicker by rememberSaveable { mutableStateOf(false) }
+    val afterMinutes = departAfter.takeIf { it >= 0 }
+
     var request by remember(engine) {
         mutableStateOf<UnifiedScreenRequest?>(null)
     }
@@ -418,6 +429,23 @@ private fun UnifiedTransportContent(
                 )
             }
 
+            item(key = "unified-filters") {
+                UnifiedFilterRow(
+                    dateLabel = DateFormat.travelDay(selectedDate, LocalDate.now(CAIRO_ZONE)),
+                    onDateClick = { showDatePicker = true },
+                    afterMinutes = afterMinutes,
+                    onAfterClick = { showTimePicker = true },
+                    mode = sortMode,
+                    onModeClick = {
+                        sortMode = when (sortMode) {
+                            UnifiedResultOrder.Mode.Nearest -> UnifiedResultOrder.Mode.Fastest
+                            UnifiedResultOrder.Mode.Fastest -> UnifiedResultOrder.Mode.Cheapest
+                            UnifiedResultOrder.Mode.Cheapest -> UnifiedResultOrder.Mode.Nearest
+                        }
+                    },
+                )
+            }
+
             /*
              * The engine supplies operator states separately from
              * departures. Render every state, in its supplied order,
@@ -462,13 +490,25 @@ private fun UnifiedTransportContent(
             }
 
             /*
-             * Direct projection of the engine's list.
-             *
-             * No sortedBy, filter, distinctBy, grouping, fare
-             * arithmetic, availability inference or source lookup.
+             * The engine's list, ordered by the one rule in UnifiedResultOrder (main, 24 Dec) and filtered by the
+             * departure-time floor the chip sets. That object replaced the copy inside UnifiedDepartures.kt, which
+             * nothing called. Still no distinctBy, grouping, fare arithmetic, availability inference or source
+             * lookup: the rows are the engine's rows, only their order and the time floor are the screen's.
              */
             items(
-                items = snapshot.departures,
+                items = remember(snapshot.departures, afterMinutes, sortMode) {
+                    UnifiedResultOrder.apply(
+                        rows = snapshot.departures,
+                        after = afterMinutes,
+                        mode = sortMode,
+                        keys = UnifiedResultOrder.Keys(
+                            minutesOfDay = { d -> d.departure?.let { it.hour * 60 + it.minute } },
+                            durationMinutes = { d -> d.durationMinutes },
+                            fare = { d -> d.fareEgp },
+                            operator = { d -> d.operatorNameAr },
+                        ),
+                    )
+                },
                 key = { departure ->
                     "unified-trip:${departure.id}"
                 },
@@ -540,6 +580,32 @@ private fun UnifiedTransportContent(
                 }
             }
         }
+    }
+
+    if (showTimePicker) {
+        val timeState = rememberTimePickerState(
+            initialHour = (afterMinutes ?: (8 * 60)) / 60,
+            initialMinute = (afterMinutes ?: (8 * 60)) % 60,
+            is24Hour = true,
+        )
+        // A picker is not a confirmation: the app's own panel, the same one the intercity board opens (main, 22 Dec).
+        eg.rafeeq.app.ui.kit.RfPickerDialog(
+            open = showTimePicker,
+            title = unifiedTr("القيام بعد"),
+            onDismiss = { showTimePicker = false },
+            content = { TimePicker(state = timeState) },
+            actions = {
+                eg.rafeeq.app.ui.kit.RfTextAction(unifiedTr("اختار"), {
+                    departAfter = timeState.hour * 60 + timeState.minute
+                    showTimePicker = false
+                })
+                eg.rafeeq.app.ui.kit.RfTextAction(unifiedTr("أي وقت"), {
+                    departAfter = -1
+                    showTimePicker = false
+                })
+                eg.rafeeq.app.ui.kit.RfTextAction(unifiedTr("إلغاء"), { showTimePicker = false })
+            },
+        )
     }
 
     if (showDatePicker) {
@@ -1721,4 +1787,42 @@ private fun UnifiedMutedText(
         lineHeight = RafeeqType.lineHeight(RafeeqType.label),
         modifier = modifier,
     )
+}
+
+/**
+ * The three chips above the results (main, 24 Dec): the travel day, the departure-time floor, and the one order the
+ * list is sorted by. They control the trips list and nothing else - the eight section tiles are not filters.
+ *
+ * The date is display, not a second picker: the value comes from the screen's own date and the chip opens the picker
+ * the screen already has. The order has exactly three choices, and «أفضل» is not one of them.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun UnifiedFilterRow(
+    dateLabel: String,
+    onDateClick: () -> Unit,
+    afterMinutes: Int?,
+    onAfterClick: () -> Unit,
+    mode: UnifiedResultOrder.Mode,
+    onModeClick: () -> Unit,
+) {
+    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        RfChip(text = dateLabel, selected = false, onClick = onDateClick)
+        RfChip(
+            text = eg.rafeeq.app.transit.DepartAfterText.label(afterMinutes) {
+                UnifiedResultOrder.clockLabel(it)
+            },
+            selected = afterMinutes != null,
+            onClick = onAfterClick,
+        )
+        RfChip(
+            text = when (mode) {
+                UnifiedResultOrder.Mode.Fastest -> unifiedTr("الأسرع")
+                UnifiedResultOrder.Mode.Cheapest -> unifiedTr("الأرخص")
+                UnifiedResultOrder.Mode.Nearest -> unifiedTr("الأقرب في المغادرة")
+            },
+            selected = true,
+            onClick = onModeClick,
+        )
+    }
 }
