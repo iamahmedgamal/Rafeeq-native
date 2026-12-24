@@ -308,7 +308,10 @@ internal fun isUnifiedTransportRoute(route: String?): Boolean = route == UNIFIED
                     // Ahmed's frame of 480 (f10): the end reserve kept the text out of the pill's column, but the
                     // line still sat on the pill's own row and read as pinned against it. It now keeps the pill's
                     // band under it, so the two are separated vertically and the line stands on its own.
-                    .padding(bottom = eg.rafeeq.app.ui.EdgeClearance.FAB_BAND_DP.dp),
+                    // 16dp of air under the line (main, 25 Dec, from the independent review, item 11): it sat 1-2dp
+                    // over the tab bar and read as part of it. The fixed footer stays fixed and the space above it
+                    // is untouched - only the gap between the line and the bar changes.
+                    .padding(bottom = eg.rafeeq.app.ui.EdgeClearance.FAB_BAND_DP.dp + 16.dp),
             )
             // No clearance spacer here any more: ScreenScaffold's bottomClearance owns it (see above).
         }
