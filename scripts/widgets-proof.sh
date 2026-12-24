@@ -4869,6 +4869,9 @@ dark4_phase() {
   # prayer probe the tab never opened - run 51577165022 lost 82-dark4-prayer that way, its own dump showing «Shobra»
   # and «رجوع» instead of prayer times. A frame may not cost another frame.
   if ! have_shot 93-dark4-transit-search; then
+    # 93 is last, so it cannot assume the app is still on transit: the community steps before it leave the feed up,
+    # and run 51579138329 lost the frame exactly there («النص مش في الشجرة») because the banner was not on screen.
+    navtab transit; sleep 5; clear_overlays || true
     tap "من مكان لمكان" >/dev/null 2>&1 || log "dark4: بانر البحث الموحّد مش اتلقى"
     sleep 4; clear_overlays || true
     tapx "EditText" >/dev/null 2>&1 || tap "اسم المدينة|اسم المحطة" >/dev/null 2>&1 || log "dark4: خانة البحث مش اتلقّت"
