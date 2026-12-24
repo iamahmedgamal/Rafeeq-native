@@ -36,7 +36,22 @@ class FirestoreEntitlements(
         return try {
             val snap = firestore.collection(COLLECTION).document(uid).get().await()
             if (auth.currentUser?.uid != uid) return false
-            answer = Answer(uid, snap.data?.let { SubscriptionDocs.from(it) })
+            val parsed = snap.data?.let { SubscriptionDocs.from(it) }
+            val effective = if (parsed == null) null else {
+                val merged = LastKnownEntitlement.effective(parsed, LastKnownEntitlement.load(uid))
+                // Only a clean read is worth remembering: the fallback must never overwrite the good values it used.
+                if (!merged.expiresUnreadable && merged.expiresAtMs != null && parsed.expiresAtMs != null) {
+                    LastKnownEntitlement.save(uid, parsed)
+                }
+                merged
+            }
+            answer = Answer(uid, effective)
+            // Unreadable and nothing remembered: the honest answer is "not known yet", not "free" - resolved stays
+            // false so every screen keeps waiting instead of downgrading the account.
+            if (parsed?.expiresUnreadable == true && effective?.expiresAtMs == null) {
+                answer = null
+                return false
+            }
             pro
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
@@ -60,6 +75,10 @@ object SubscriptionDocs {
     fun from(m: Map<String, Any?>): SubscriptionDoc = SubscriptionDoc(
         tier = m["tier"] as? String,
         status = m["status"] as? String,
+        // A field that is present but will not parse is UNKNOWN, not absent (Ahmed, 24 Dec): the old shape made it
+        // hasExpiresAt = false, which reads as "free" and would strip Pro from a paying subscriber over one bad
+        // write. The caller answers with the last known state and asks the server again.
+        expiresUnreadable = m["expiresAt"] != null && ms(m["expiresAt"]) == null,
         expiresAtMs = ms(m["expiresAt"]),
         graceUntilMs = ms(m["graceUntil"]),
         graceForExpiryMs = ms(m["graceForExpiry"]),

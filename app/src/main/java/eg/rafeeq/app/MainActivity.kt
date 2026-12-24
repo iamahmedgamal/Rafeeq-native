@@ -56,6 +56,9 @@ class MainActivity : ComponentActivity() {
     // had no channels at all — and Android 8+ drops a notification whose channel does not exist without telling the
     // app anything. They exist before anything can post now; the call is idempotent and costs one pass per process.
     try { eg.rafeeq.app.notif.NotifChannels.ensureOnce(applicationContext) } catch (e: Exception) { }
+    // The last subscription state this device read cleanly, so one garbled expiry cannot cost a paying
+    // subscriber Pro (Ahmed, 24 Dec).
+    eg.rafeeq.app.core.LastKnownEntitlement.init(applicationContext)
     val location = AndroidLocationProvider(applicationContext) {
       CompletableDeferred<Boolean>().also { d ->
         synchronized(pendingLocation) { pendingLocation.addLast(d) }
