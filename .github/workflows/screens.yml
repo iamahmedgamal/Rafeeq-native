@@ -31,7 +31,7 @@ on:
         # Each phase is sized to finish inside the 15-minute step cap at the rate the harness actually
         # captures (~2 shots a minute): night 18, sheets 16, mushaf 3, english 2, day split into day1/day2 at
         # 16 each. «all» is 69 shots, does not fit, and is kept only for a deliberate overrun.
-        description: "all | targeted | day1 | day2 | mushaf1 | mushaf2 | review4 | night1 | night2 | english | enlight | sheets1 | sheets2 | delta | checklist | caseflows | prices | terminals | papers | idcard | avatar | proof | proof2 | proof3 | proof4 | before1 | pstates | pstates2 | srcsheet | seat3 | mushafaudio | design | bottom1 | dark4 | azanproof | wardproof | mushafend | mushafmargins"
+        description: "all | targeted | day1 | day2 | mushaf1 | mushaf2 | review4 | night1 | night2 | english | enlight | sheets1 | sheets2 | delta | checklist | caseflows | prices | terminals | papers | idcard | avatar | proof | proof2 | proof3 | proof4 | before1 | pstates | pstates2 | srcsheet | seat3 | mushafaudio | design | bottom1 | dark4 | azanproof | wardproof | mushafend | mushafmargins | designitems-light | designitems-dark"
         required: false
         default: "all"
       app_sha:
@@ -310,6 +310,8 @@ jobs:
             wardproof) LIST=scripts/expected-wardproof.txt ;;
             mushafend) LIST=scripts/expected-mushafend.txt ;;
             mushafmargins) LIST=scripts/expected-mushafmargins.txt ;;
+            designitems-light) LIST=scripts/expected-designitems-light.txt ;;
+            designitems-dark) LIST=scripts/expected-designitems-dark.txt ;;
             adhkar1) LIST=scripts/expected-adhkar1.txt ;;
             v478) LIST=scripts/expected-v478.txt ;;
           esac
