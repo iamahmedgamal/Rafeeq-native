@@ -66,7 +66,8 @@ class RafeeqAdhanService : Service() {
         runCatching { eg.rafeeq.app.worship.ui.ListenPlayback.stopExternal() }
         releasePlayer()
         startIntent = intent
-        val title = intent.getStringExtra(EXTRA_TITLE)?.takeIf { it.isNotEmpty() } ?: WorshipChrome.tr("حان الآن موعد الصلاة")
+        val title = intent.getStringExtra(EXTRA_TITLE)?.takeIf { it.isNotEmpty() }
+            ?: PrayerScheduler.adhanTitle(PrayerScheduler.prayerLabel(intent.getStringExtra(AdhanAlarmReceiver.EXTRA_PRAYER)))
         val soundLabel = intent.getStringExtra(EXTRA_SOUND_LABEL)?.takeIf { it.isNotEmpty() } ?: eg.rafeeq.app.i18n.NotificationsChrome.trIn(this, "الأذان")
         // Foreground FIRST, before any branch can leave (Gemini review, 23 Dec): the receiver starts this with
         // startForegroundService on API 26+, and a service that finishes without calling startForeground within
@@ -94,7 +95,7 @@ class RafeeqAdhanService : Service() {
         runCatching {
             val id = intent.getIntExtra(AdhanAlarmReceiver.EXTRA_ID, 0)
             val title = intent.getStringExtra(EXTRA_TITLE)?.takeIf { it.isNotEmpty() }
-                ?: WorshipChrome.tr("حان الآن وقت الصلاة")
+                ?: PrayerScheduler.adhanTitle(PrayerScheduler.prayerLabel(intent.getStringExtra(AdhanAlarmReceiver.EXTRA_PRAYER)))
             val channel = intent.getStringExtra(AdhanAlarmReceiver.EXTRA_CHANNEL)
                 ?.takeIf { it.isNotEmpty() }
                 ?: NotifChannels.PRAYERS.first().third

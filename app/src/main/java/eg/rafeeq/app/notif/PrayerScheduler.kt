@@ -28,6 +28,23 @@ object PrayerScheduler {
     /** Key and untranslated name come from [eg.rafeeq.app.worship.Prayers]; the alarm ids stay here. */
     val PRAYERS = eg.rafeeq.app.worship.Prayers.KEYS.map { it to eg.rafeeq.app.worship.Prayers.ARABIC.getValue(it) }
 
+    /** The Arabic name of a prayer from its key, or null for a key this app does not know. */
+    internal fun prayerLabel(key: String?): String? =
+        PRAYERS.firstOrNull { it.first.equals(key, ignoreCase = true) }?.second
+
+    /**
+     * The one place the adhan notification's title is written, so no path can carry a different sentence.
+     *
+     * With a prayer it is «حان الآن موعد أذان الظهر» — his own phrasing from his voice note of 7 Dec, and the
+     * template the web repo pins with tests/adhanWordingIsHisPhrase.test.mjs. Without one there is nothing honest to
+     * put after «أذان», so it says «حان الآن موعد الصلاة» and names no prayer. The sentence the web test rejects,
+     * «حان الآن وقت صلاة», is not produced anywhere: it used to be the plain-notification fallback in
+     * RafeeqAdhanService, and a fallback that ships a rejected sentence is still a rejected sentence reaching a phone.
+     */
+    internal fun adhanTitle(prayerLabel: String?): String =
+        if (prayerLabel.isNullOrBlank()) WorshipChrome.tr("حان الآن موعد الصلاة")
+        else WorshipChrome.tr("حان الآن موعد أذان {label}", mapOf("label" to WorshipChrome.tr(prayerLabel)))
+
     /**
      * [adhanRawName] is the bundled raw-resource name (without the extension) of the recording to play for this
      * prayer, or null when this prayer keeps the plain notification (the default voice announcement, a silent
@@ -154,7 +171,7 @@ object PrayerScheduler {
             //   src/utils/notificationPrefs.js:567), still in the dictionary at src/utils/worshipI18n.js:557.
             // - The Friday line «جمعة مباركة · متنساش سورة الكهف» comes from the web's DEFAULT_SMART_TEMPLATES
             //   (src/utils/notificationPrefs.js:199-211), which is the only advice list that repo has.
-            val title = WorshipChrome.tr("حان الآن موعد أذان {label}", mapOf("label" to WorshipChrome.tr(label)))
+            val title = adhanTitle(label)
             val body = adviceLine(p.prayer, p.atMillis)
             if (p.adhanRawName != null) {
                 // One alarm per prayer, not two: the recorded adhan replaces the plain notification alarm for
