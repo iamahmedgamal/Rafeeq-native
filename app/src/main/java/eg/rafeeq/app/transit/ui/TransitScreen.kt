@@ -413,6 +413,9 @@ private fun TransitSectionTile(
         BoxWithConstraints(Modifier.fillMaxWidth()) {
         val tileWidth = maxWidth
         val iconDp = if (tileWidth < 74.dp) 22.dp else 24.dp
+        // Read once, here: inside the Column below the BoxWithConstraints scope is shadowed and `constraints`
+        // resolves to the wrong receiver (compile-check 51473784955).
+        val roomPx = constraints.maxWidth.toFloat()
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
         if (iconRes != null) {
             Icon(
@@ -435,7 +438,6 @@ private fun TransitSectionTile(
                 lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
                 fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.SemiBold,
             )
-            val roomPx = constraints.maxWidth.toFloat()
             val forWrap = eg.rafeeq.app.ui.kit.rememberFittedLabelSize(
                 texts = listOf(label), roomPx = roomPx, style = labelStyle,
                 startSp = RafeeqType.caption.value, maxLines = 2,
