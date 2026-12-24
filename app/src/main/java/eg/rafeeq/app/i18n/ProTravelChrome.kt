@@ -114,7 +114,7 @@ object ProTravelChrome {
         "ارفع صورة التحويل" to "Upload the transfer screenshot",
         "اختار صورة ↑" to "Choose an image ↑",
         "غيّر" to "Change",
-        "الطلب بيتبعت للمراجعة، وبنفعّل رفيق Pro على حسابك بعد ما نتأكد من التحويل. التفعيل مش فوري." to "The request is sent for review, and we activate Rafeeq Pro on your account after verifying the transfer. Activation is not instant.",
+        "الطلب بيتبعت للمراجعة، والتفعيل يدوي بعد تأكيد التحويل — هيوصلك إشعار أول ما يتفعّل. لو عدّى ٢٤ ساعة من غير تفعيل، كلّمنا." to "The request goes for review, and activation is manual once the transfer is confirmed — you get a notification the moment it is active. If 24 hours pass without activation, message us.",
         "بنبعت الطلب..." to "Sending the request...",
         "إرسال الطلب" to "Send the request",
         "رجوع" to "Back",

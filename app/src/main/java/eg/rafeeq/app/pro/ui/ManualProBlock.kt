@@ -326,7 +326,7 @@ fun ManualProBlock(
             // The request is reviewed by hand and nothing here activates anything. Said before the button rather than
             // after the tap, so nobody pays expecting the feature to unlock the moment they submit.
             Text(
-                ProTravelChrome.tr("الطلب بيتبعت للمراجعة، وبنفعّل رفيق Pro على حسابك بعد ما نتأكد من التحويل. التفعيل مش فوري."),
+                ProTravelChrome.tr("الطلب بيتبعت للمراجعة، والتفعيل يدوي بعد تأكيد التحويل — هيوصلك إشعار أول ما يتفعّل. لو عدّى ٢٤ ساعة من غير تفعيل، كلّمنا."),
                 fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = mpMuted()
             )
 
