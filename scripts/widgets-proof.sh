@@ -2356,9 +2356,15 @@ tapx "المصحف" >/dev/null 2>&1 || tap "المصحف" >/dev/null 2>&1 || tru
 mushaf_canvas_shot() { # mushaf_canvas_shot <name>
   [ -s "$OUT/$1.png" ] && return 0
   dump
-  grep -q 'Viewing full screen' /tmp/ui.xml 2>/dev/null || return 1
-  shot "$1"; keep "$1"
-  log "$1: القارئ في ملء الشاشة (canvas) — اللقطة اتاخدت، والدليل بصري مش من الشجرة"
+  # (main, 24 Dec) «Viewing full screen» سطر تلميح بيختفي لوحده: رن 51624455189 وصل القارئ فعلًا، والبديل
+  # رفض يصوّر لأن التلميح كان اختفى قبل الـdump الجديد. شكل القارئ نفسه هو الإشارة اللي بتفضل: في ملء
+  # الشاشة مفيش شريط تابات في الشجرة.
+  if grep -q 'Viewing full screen' /tmp/ui.xml 2>/dev/null || ! grep -qE 'الرئيسية|حسابي' /tmp/ui.xml; then
+    shot "$1"; keep "$1"
+    log "$1: القارئ في ملء الشاشة (canvas) — اللقطة اتاخدت، والدليل بصري مش من الشجرة"
+    return 0
+  fi
+  return 1
 }
 if ! probe 61-mushaf 'صفحة [0-9]+ من المصحف' 10; then
   # الطريق للقارئ خطوتين: شيب «المصحف» في «أقسام العبادات» بيفتح شاشة المصحف (كارت التحميل + كارت
@@ -4286,8 +4292,13 @@ done
 # والدليل هو الصورة. وBACK مرتين: الأولى بتخرج من ملء الشاشة والتانية بتقفل القارئ، وإلا التاب
 # اللي بعده (account) بيتحسب مش موجود و95 تفشل (رن 51618722299).
 probe "94-mushaf-$sfx" 'صفحة [0-9٠-٩]+ من المصحف' 20 || mushaf_canvas_shot "94-mushaf-$sfx" || true
-adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
-adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
+# (main, 24 Dec) BACK مرتين مش كفاية: رن 51624455189 فضل جوّه القارئ و95 فشلت. بنسحب لحد ما شريط
+# التابات يرجع، بحد أقصى ٤.
+mat_back_i=0
+while [ "$mat_back_i" -lt 4 ]; do
+  dump; grep -qE 'حسابي|الرئيسية' /tmp/ui.xml && break
+  adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2; mat_back_i=$((mat_back_i+1))
+done
 navtab account >/dev/null 2>&1 || true
 probe "95-account-$sfx" 'حسابي|الاشتراك' 20 || true
 log "mat-$sfx done"
