@@ -311,6 +311,11 @@ fun AskMojarrabCard(onClick: () -> Unit) {
         }
         Column(Modifier.weight(1f)) {
             Text(HomeProfileChrome.tr("اسأل مجرب"), fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = if (dark) Color.White else p.nile, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            // One line under the title, from copy that already exists (main, 24 Dec, D4-06): the card was a bare
+            // name, so nobody who had not opened it knew what was behind it. The line is the dictionary's own
+            // description of the section - the same words the card already announced to a screen reader - so no
+            // new copy was written and no i18n key was added.
+            Text(HomeProfileChrome.tr("اسأل مجرب، تجارب المجتمع"), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = if (dark) p.mint else p.mutedText, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         }
         ForwardChevron(tint = if (dark) p.mint else p.brand)
     }
