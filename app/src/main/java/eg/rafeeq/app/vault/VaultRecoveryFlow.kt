@@ -25,6 +25,9 @@ object VaultRecoveryFlow {
     /** The wrap itself. It travels in the settings sync group, so the account holds the only copy a reset needs. */
     const val KEY_WRAP = "rfq_vault_recovery"
 
+    /** The chosen security question, beside the wrap it belongs to. Never the answer. */
+    const val KEY_QUESTION = "rfq_vault_recovery_question"
+
     /** "1" once this device has a recovery wrap. The screen uses it to know whether to offer the path at all. */
     const val KEY_ON = "rfq_vault_recovery_on"
 
@@ -100,6 +103,38 @@ object VaultRecoveryFlow {
     /** The wrap stored on this device, or null when there is none (or it is malformed). */
     fun readWrap(store: KeyValueStore): RecoveryWrap? = RecoveryWrap.parse(store.get(KEY_WRAP))
 
+    /**
+     * The question the person chose, stored next to the wrap: the restore screen has to show it before it can ask
+     * for the answer, and the question is not a secret (the answer is, and it is never stored).
+     */
+    fun question(store: KeyValueStore): String? = store.get(KEY_QUESTION)?.takeIf { it.isNotBlank() }
+
+    /**
+     * Enrols the vault under a security question (Ahmed, 24 Dec). The wrap is sealed under a key derived from the
+     * ANSWER, not from the account id: an account takeover no longer opens the vault, and the person is the only
+     * one who can answer.
+     *
+     * The KDF is 310k PBKDF2 rounds, so it is run on [kotlinx.coroutines.Dispatchers.Default] — on the main thread
+     * it would freeze the screen for about a fifth of a second on a fast phone and much longer on a cheap one.
+     */
+    suspend fun prepareWithAnswer(
+        store: KeyValueStore,
+        vaultKey: SecretKey,
+        question: String,
+        answer: String,
+        nowMs: Long = System.currentTimeMillis()
+    ): RecoveryWrap? {
+        if (!VaultAnswer.usable(answer)) return null
+        return kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            val salt = VaultRecoveryKey.newSaltB64()
+            val kek = VaultRecoveryKey.kekForAnswer(answer, salt)
+            val wrap = VaultRecoveryKey.wrap(vaultKey, kek, VaultRecoveryKey.SOURCE_ANSWER, salt, nowMs)
+            saveWrap(store, wrap)
+            store.set(KEY_QUESTION, question)
+            wrap
+        }
+    }
+
     fun saveWrap(store: KeyValueStore, wrap: RecoveryWrap) {
         store.set(KEY_WRAP, Json.write(wrap.toMap()))
         store.set(KEY_ON, "1")
@@ -107,6 +142,7 @@ object VaultRecoveryFlow {
 
     fun clear(store: KeyValueStore) {
         store.remove(KEY_WRAP)
+        store.remove(KEY_QUESTION)
         store.remove(KEY_ON)
     }
 

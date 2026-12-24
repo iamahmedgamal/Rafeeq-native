@@ -40,6 +40,14 @@ object VaultRecoveryKey {
     const val SOURCE_ACCOUNT = "account"
     const val SOURCE_PHRASE = "phrase"
 
+    /**
+     * The answer to a security question (Ahmed, 24 Dec). Its own source name, not a reuse of [SOURCE_PHRASE]:
+     * the phrase is a generated string this app alphabet-restricts, an answer is whatever the person typed, and
+     * the two must never be normalised into each other — a wrap written under one and read under the other would
+     * report [WrongKey] on a correct answer.
+     */
+    const val SOURCE_ANSWER = "answer"
+
     /** PBKDF2 cost per kind. The account KEK is computed once per recovery; the phrase one on setup too. */
     const val ACCOUNT_ITERATIONS = 120_000
     const val PHRASE_ITERATIONS = 310_000
@@ -102,10 +110,15 @@ object VaultRecoveryKey {
     fun kekForPhrase(phrase: String, saltB64: String): SecretKey =
         derive(normalizePhrase(phrase), saltB64, PHRASE_ITERATIONS)
 
+    /** KEK for [SOURCE_ANSWER]: the person's own answer, in the one shape [VaultAnswer.normalize] gives it. */
+    fun kekForAnswer(answer: String, saltB64: String): SecretKey =
+        derive(VaultAnswer.normalize(answer), saltB64, PHRASE_ITERATIONS)
+
     /** The KEK for a named source and salt. One place decides which KDF a source uses. */
     fun kekFor(source: String, secret: String, saltB64: String): SecretKey = when (source) {
         SOURCE_ACCOUNT -> kekForAccount(secret, saltB64)
         SOURCE_PHRASE -> kekForPhrase(secret, saltB64)
+        SOURCE_ANSWER -> kekForAnswer(secret, saltB64)
         else -> throw IllegalArgumentException("unknown recovery source")
     }
 
