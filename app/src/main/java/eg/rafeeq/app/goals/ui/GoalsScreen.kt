@@ -137,7 +137,9 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
         Column(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(RafeeqRadius.sheet)).background(p.nile).padding(20.dp)
         ) {
-            Text(ExpensesChrome.tr("أهدافك وإنجازاتك"), fontSize = RafeeqType.heading, fontWeight = FontWeight.Bold, color = p.paper)
+            // The scaffold above already says «أهدافك» (Gemini's 48-shot review, item 7): the card repeated the
+            // screen's own name in its biggest type, and that line plus its 16dp was the height that pushed the
+            // save button under the fold on every width. The card keeps the numbers it exists for.
             if (items.isNotEmpty()) {
                 Spacer(Modifier.height(16.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
