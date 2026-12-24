@@ -186,7 +186,7 @@ fun AppHost(
         // (both covered the page and its slider in Ahmed's video). The
         // reader host owns the flag; every other screen is untouched.
         Scaffold(containerColor = MaterialTheme.colorScheme.background, bottomBar = {
-            if (!mushafReaderOpen) RafeeqTabBar(legacyTabs(disabledIds), selected = if (cur.tab in NavState.TABS) cur.tab else nav.stack.firstOrNull { it.tab in NavState.TABS && it.tab != "home" }?.tab ?: "home", onSelect = { nav.open(it) })
+            if (!mushafReaderOpen && !eg.rafeeq.app.pro.ui.ProCheckoutVisibility.open) RafeeqTabBar(legacyTabs(disabledIds), selected = if (cur.tab in NavState.TABS) cur.tab else nav.stack.firstOrNull { it.tab in NavState.TABS && it.tab != "home" }?.tab ?: "home", onSelect = { nav.open(it) })
         }) { pad ->
             // The floating «اسأل رفيق» button reserves its band once, here, and only where it is composed
             // (Ahmed, 22 Dec: «الحجز يبقى على مستوى الـAppHost مش على كل شاشة لوحدها»). Its top edge sits
