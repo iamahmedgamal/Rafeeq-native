@@ -314,7 +314,9 @@ fun ManualProBlock(
                     Text(
                         shot?.let { ProTravelChrome.tr("الصورة جاهزة · {size}", mapOf("size" to ManualPaymentRules.bytesLabel(it.bytes))) } ?: ProTravelChrome.tr("ارفع صورة التحويل"),
                         Modifier.weight(1f).padding(end = 8.dp),
-                        fontSize = RafeeqType.label, lineHeight = RafeeqType.lineHeight(RafeeqType.label), fontWeight = FontWeight.Bold, color = if (shot == null) p.brandText else mpInk()
+                        // Medium, not Bold (Ahmed, 24 Dec, D4-12): at Bold the instruction carried the same weight as
+                        // a section title, so asking for the receipt read as a reprimand instead of a step.
+                        fontSize = RafeeqType.label, lineHeight = RafeeqType.lineHeight(RafeeqType.label), fontWeight = FontWeight.Medium, color = if (shot == null) p.brandText else mpInk()
                     )
                     if (shot != null) {
                         Text(ProTravelChrome.tr("غيّر"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brandText)
