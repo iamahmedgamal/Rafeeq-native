@@ -216,15 +216,10 @@ internal fun isUnifiedTransportRoute(route: String?): Boolean = route == UNIFIED
             // scaffold's padding, so a change to either moves the tile width and the comparison follows it - the
             // earlier version compared the content width against a literal 358, which would have quietly drawn two
             // columns on a 390 phone the day the padding became 20.
-            val fourColumnGap = 8.dp
-            val fourColumnTile = (maxWidth - fourColumnGap * 3) / 4
-            // 83.5 = 67.5dp of text plus 16dp of padding, and the text figure is two lines of a 16-character label
-            // at 13sp. Both numbers come from the text, not from the screen.
-            val minTileWidth = 83.5.dp
             val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
-            val twoColumns = fourColumnTile < minTileWidth || fontScale >= 1.2f
-            val columns = if (twoColumns) 2 else 4
-            val gap = if (twoColumns) 12.dp else fourColumnGap
+            val columns = TransitGrid.columns(maxWidth.value, fontScale)
+            val twoColumns = columns == 2
+            val gap = if (twoColumns) TransitGrid.TWO_COLUMN_GAP_DP.dp else TransitGrid.FOUR_COLUMN_GAP_DP.dp
             Column(verticalArrangement = Arrangement.spacedBy(gap)) {
                 allSections.chunked(columns).forEach { row ->
                     // IntrinsicSize.Max so every tile in a row is as tall as the tallest label in it (muse, 24 Dec):
@@ -419,6 +414,34 @@ private fun transitSectionIcon(key: String): Int? = when (key) {
 }
 
 /** One section tile: icon over a two-line label, 72dp tall, width from the row. */
+/**
+ * How many columns the transit section grid draws (muse, 24 Dec). Pure arithmetic on purpose: the rule is the thing
+ * worth testing, and a test that greps the composable's source text for `chunked(4)` was asserting the spelling of a
+ * rule rather than the rule - it went red the day the rule changed, which is the only thing it ever caught.
+ *
+ * The count follows the NARROWER of two constraints:
+ *  - the tile a four-column grid would produce, against [MIN_TILE_DP] - the width at which a 16-character label at
+ *    13sp still takes two lines inside the tile's own padding;
+ *  - the person's font scale, against [TWO_COLUMN_SCALE] - 1.17 is where two lines stop fitting a four-column tile
+ *    at 390 (57.5dp of text per line against 67.5dp available), and 1.2 is the first tenth above it.
+ */
+internal object TransitGrid {
+    /** 83.5 = 67.5dp of text (two lines of a 16-character label at 13sp) plus 16dp of padding. */
+    const val MIN_TILE_DP = 83.5f
+    const val TWO_COLUMN_SCALE = 1.2f
+    const val FOUR_COLUMN_GAP_DP = 8f
+    const val TWO_COLUMN_GAP_DP = 12f
+
+    fun columns(
+        contentWidthDp: Float,
+        fontScale: Float,
+        gapDp: Float = FOUR_COLUMN_GAP_DP,
+    ): Int {
+        val fourColumnTile = (contentWidthDp - gapDp * 3) / 4
+        return if (fourColumnTile < MIN_TILE_DP || fontScale >= TWO_COLUMN_SCALE) 2 else 4
+    }
+}
+
 @Composable
 private fun TransitSectionTile(
     label: String,

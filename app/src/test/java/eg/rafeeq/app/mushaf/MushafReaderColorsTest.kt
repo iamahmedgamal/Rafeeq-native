@@ -100,7 +100,9 @@ class MushafReaderColorsTest {
         // Two rows of four, one grid (main, 23 Dec, final): the 3/2/3 layout left a short middle row and a rule
         // between the two groups, and the screen read as unsymmetric. Eight sections chunked by four is the shape
         // that ships, and the divider that cut the grid in two is gone with it.
-        assertTrue("the eight sections are laid out four per row", screen.contains("allSections.chunked(4)"))
+        // The column count is no longer asserted here, and no longer asserted as source text anywhere (main, 24 Dec):
+        // it moved to TransitGridColumnsTest, which calls the rule with a width and a scale and checks the boundaries.
+        // This test is about the mushaf reader's colours and has no business reading the transport grid's spelling.
         assertTrue("all eight sections are in the one list", screen.contains("TRANSIT_MAIN_SUBS + TRANSIT_SECONDARY_SUBS"))
         assertFalse("no rule cutting the grid into two groups", screen.contains("height(1.dp).background(p.dividerLine)"))
         val ui = source("eg/rafeeq/app/transit/ui/TransitUi.kt")
