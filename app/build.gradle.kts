@@ -135,7 +135,12 @@ android {
       // notifications and permissions, line-height tokens, six touch targets, and the digits test. Site 475, Play
       // flavour one ahead (476).
       // 477 (23 Dec): 476 is the build on the phone, so this build takes 477 - both flavours read the one counter.
-      versionCode = rafeeqVersionCodeOverride ?: playVersionCode
+      // 485 (main, 24 Dec): two APKs carrying 484 came out of two different heads, and that is a build nobody can
+      // tell apart. The Play counter stays where the store needs it (playVersionCode, 484) and the site build -
+      // the one handed to a person, and the internal one - takes 485 and up, so it is always the newer of the two
+      // and never collides with the store's. A literal, not `playVersionCode + 1`: the release workflow reads
+      // `versionCode = <digits>` out of this file and refuses a multi-line expression (run 51355390447).
+      versionCode = rafeeqVersionCodeOverride ?: 485
       buildConfigField("boolean", "PLAY_BUILD", "false")
     }
     create("play") {
