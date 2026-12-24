@@ -691,7 +691,7 @@ object HomeProfileChrome {
         "المواقيت محتاجة نت أول مرة، وبعدها بتشتغل من المحفوظ." to "Prayer times need internet the first time; after that they work from saved data.",
         "تعذر تأكيد البروفايل الحالي. مفيش تغيير اتحفظ." to "Couldn't confirm your current profile. Nothing was saved.",
         "الاسم الجديد لازم يكون من {min} إلى 20 حرف أو رقم. الاسم الحالي المخصص من الإدارة ممكن يفضل زي ما هو." to "The new username must be {min} to 20 letters or numbers. Your current admin-assigned name can stay as it is.",
-        "اكتب الاسم اللي هيظهر للناس، من حرف لـ40 حرف. اسم واحد يكفي، ومش لازم الاسم الرسمي. اسم واحد يكفي، ومش لازم الاسم الرسمي." to "Enter a display name of 1 to 40 characters. One name is enough; it doesn't have to be your official name.",
+        "اكتب الاسم اللي هيظهر للناس، من حرف لـ40 حرف. اسم واحد يكفي، ومش لازم الاسم الرسمي." to "Enter a display name of 1 to 40 characters. One name is enough; it doesn't have to be your official name.",
         "الخلفية غير صالحة." to "That background isn't valid.",
         "الصورة أو الإطار ده مش متاح دلوقتي. حدّث التطبيق وجرّب تاني." to "That asset isn't published or needs an active subscription.",
         "مقدرناش نتأكد إن الصورة أو الإطار ده ساري. مفيش تغيير اتحفظ، جرّب تاني." to "We couldn't confirm this asset's reward is active. Nothing was saved; try again.",
