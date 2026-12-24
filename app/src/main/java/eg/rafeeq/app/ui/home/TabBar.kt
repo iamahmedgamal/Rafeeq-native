@@ -150,6 +150,23 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
             // 180px its cell gives it), and a flat 8.5 was still wrong at 2.0x: there the declared size starts at
             // 7.8, already under the floor, so the loop never ran and the label kept a 1px overflow (390@2.0,
             // shot 114). The floor now means the same thing at every scale - the label never renders below 9dp.
+            // The size the labels actually draw at. capSize above answers the one-line question the bar used to
+            // ask; since 23 Dec a label may take a second line, so the bar needs the two-line answer, and it needs
+            // the longest-word answer so a narrow cell cannot break a word in half (Ahmed, 24 Dec: at 200% every
+            // label split mid-word, and «القطارات» did the same at 320dp@1.3).
+            val barLabels = tabs.map { t -> if (shortMode && t.short.isNotEmpty()) t.short else t.label }
+            val barStyle = rowTextStyle.copy(fontWeight = FontWeight.Bold)
+            val barStartSp = 12f * rowScale.coerceIn(1f, 1.3f) / rowScale
+            val labelSize = minOf(
+                eg.rafeeq.app.ui.kit.rememberFittedLabelSize(
+                    texts = barLabels, roomPx = cellRoom, style = barStyle,
+                    startSp = barStartSp, maxLines = 2,
+                ),
+                eg.rafeeq.app.ui.kit.rememberFittedLabelSize(
+                    texts = barLabels.map { l -> l.split(' ').maxByOrNull { it.length } ?: l },
+                    roomPx = cellRoom, style = barStyle, startSp = barStartSp, maxLines = 1,
+                ),
+            )
             val capSize = eg.rafeeq.app.ui.kit.rememberFittedLabelSize(
                 texts = tabs.map { t -> if (shortMode && t.short.isNotEmpty()) t.short else t.label },
                 roomPx = cellRoom,
@@ -294,7 +311,12 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
                             Text(
                                 labelText,
                                 color = tint,
-                                fontSize = eg.rafeeq.app.ui.theme.RafeeqType.caption,
+                                // The bar's own size, not the person's scale taken raw (Ahmed, 24 Dec): at 200%
+                                // all five labels split mid-word and the second half was clipped. Two numbers
+                                // decide it, both bar-wide so the five still draw at one size (muse, 22 Dec):
+                                // labelSize fits every label in two lines, and labelWordSize fits every label's
+                                // longest word on one line - a word broken across the two lines is not "fitted".
+                                fontSize = labelSize.sp,
                                 // No lineHeight here (22 Dec). A flat 1.2x multiplier is shorter than the font's own
                                 // ascent+descent, so at a large scale the line box clipped the Arabic descenders:
                                 // «الرئيسي» lost its ي, «مواصلا» its ت, and the whole row looked shaved at the
