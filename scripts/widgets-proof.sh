@@ -4796,24 +4796,6 @@ dark4_phase() {
   fabcheck 84-dark4-home-end || true
   navtab transit; sleep 5; clear_overlays || true
   probe 81-dark4-transit 'مواصلات|المواصلات|القطارات' 20 || true
-  # 93 (main, 24 Dec): خانة البحث في المواصلات بنص مكتوب. «النص بيتداخل مع سهم الرجوع» حكم على صورة، مش على
-  # كود — فالفريم ده هو الدليل. البانر بيفتح البحث الموحّد، والخانة بتاخد ASCII بس (`input text` مش بيكتب عربي)،
-  # واللقطة بتتاخد بعد ما النص يبان في الشجرة، مش بعد الكتابة وبس.
-  if ! have_shot 93-dark4-transit-search; then
-    tap "من مكان لمكان" >/dev/null 2>&1 || log "dark4: بانر البحث الموحّد مش اتلقى"
-    sleep 4; clear_overlays || true
-    tapx "EditText" >/dev/null 2>&1 || tap "اسم المدينة|اسم المحطة" >/dev/null 2>&1 || log "dark4: خانة البحث مش اتلقّت"
-    sleep 2
-    type_text "Shobra" 3 >/dev/null 2>&1 || log "dark4: الكتابة في الخانة ما وصلتش"
-    sleep 3; clear_overlays || true
-    dump
-    if grep -q 'Shobra' /tmp/ui.xml; then
-      shot 93-dark4-transit-search; keep 93-dark4-transit-search
-      log "dark4: 93 اتصوّرت — خانة البحث فيها نص مكتوب"
-    else
-      log "dark4: 93 مش اتصوّرت — النص مش في الشجرة"
-    fi
-  fi
   navtab prayer; sleep 5; clear_overlays || true
   probe 82-dark4-prayer 'مواقيت الصلاة|المواقيت' 20 || true
   navtab home; sleep 4; clear_overlays || true
@@ -4875,6 +4857,29 @@ dark4_phase() {
     log "dark4: 86 اتصوّرت — فيه بوست بشارة موثّق/مشرف في الشجرة"
   else
     log "dark4: 86 مش اتصوّرت — مفيش «✓» في الشجرة، يعني مفيش بوست موثّق أو مشرف ظاهر"
+  fi
+  # 93 (main, 24 Dec): خانة البحث في المواصلات بنص مكتوب. «النص بيتداخل مع سهم الرجوع» حكم على صورة، مش على
+  # كود — فالفريم ده هو الدليل. البانر بيفتح البحث الموحّد، والخانة بتاخد ASCII بس (`input text` مش بيكتب عربي)،
+  # واللقطة بتتاخد بعد ما النص يبان في الشجرة، مش بعد الكتابة وبس.
+  # 93 goes LAST (24 Dec): opening the unified search pushes a screen inside the tab, and when it ran before the
+  # prayer probe the tab never opened - run 51577165022 lost 82-dark4-prayer that way, its own dump showing «Shobra»
+  # and «رجوع» instead of prayer times. A frame may not cost another frame.
+  if ! have_shot 93-dark4-transit-search; then
+    tap "من مكان لمكان" >/dev/null 2>&1 || log "dark4: بانر البحث الموحّد مش اتلقى"
+    sleep 4; clear_overlays || true
+    tapx "EditText" >/dev/null 2>&1 || tap "اسم المدينة|اسم المحطة" >/dev/null 2>&1 || log "dark4: خانة البحث مش اتلقّت"
+    sleep 2
+    type_text "Shobra" 3 >/dev/null 2>&1 || log "dark4: الكتابة في الخانة ما وصلتش"
+    sleep 3; clear_overlays || true
+    dump
+    if grep -q 'Shobra' /tmp/ui.xml; then
+      shot 93-dark4-transit-search; keep 93-dark4-transit-search
+      log "dark4: 93 اتصوّرت — خانة البحث فيها نص مكتوب"
+    else
+      log "dark4: 93 مش اتصوّرت — النص مش في الشجرة"
+    fi
+    adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1 || true
+    sleep 2; clear_overlays || true
   fi
   log "dark4: done"
 }
