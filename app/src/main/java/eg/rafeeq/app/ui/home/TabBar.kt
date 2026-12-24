@@ -150,10 +150,10 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
             // 180px its cell gives it), and a flat 8.5 was still wrong at 2.0x: there the declared size starts at
             // 7.8, already under the floor, so the loop never ran and the label kept a 1px overflow (390@2.0,
             // shot 114). The floor now means the same thing at every scale - the label never renders below 9dp.
-            // The size the labels actually draw at. capSize above answers the one-line question the bar used to
-            // ask; since 23 Dec a label may take a second line, so the bar needs the two-line answer, and it needs
-            // the longest-word answer so a narrow cell cannot break a word in half (Ahmed, 24 Dec: at 200% every
-            // label split mid-word, and «القطارات» did the same at 320dp@1.3).
+            // The size the labels actually draw at, and the only one: since 23 Dec a label may take a second line,
+            // so the bar asks the two-line question, and it asks it of the longest word so a narrow cell cannot
+            // break a word in half (Ahmed, 24 Dec: at 200% every label split mid-word, and «القطارات» did the same
+            // at 320dp@1.3). There is no separate one-line measurement any more.
             val barLabels = tabs.map { t -> if (shortMode && t.short.isNotEmpty()) t.short else t.label }
             val barStyle = rowTextStyle.copy(fontWeight = FontWeight.Bold)
             val barStartSp = 12f * rowScale.coerceIn(1f, 1.3f) / rowScale

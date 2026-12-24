@@ -134,19 +134,8 @@ internal fun EntityCard(entity: ServiceEntity, onClick: () -> Unit) {
                 }
             }
             Spacer(Modifier.width(RafeeqSpacing.sm))
-            if (entity.choices > 0) {
-                Text(
-                    entity.choices.toString(),
-                    fontSize = 13.sp,
-                    lineHeight = RafeeqType.lineHeight(13.sp),
-                    fontWeight = FontWeight.SemiBold,
-                    color = p.brandText,
-                    modifier = Modifier
-                        .heightIn(min = 26.dp)
-                        .background(p.selectedFill, RoundedCornerShape(RafeeqRadius.small))
-                        .padding(horizontal = 10.dp, vertical = 3.dp),
-                )
-            }
+            // The bare «1» «5» «3» badge is gone (Muse, 24 Dec): a number with no noun says nothing, and the
+            // card already names its choices under the title. The chevron alone says the card opens.
             Spacer(Modifier.width(RafeeqSpacing.xs))
             EndChevron(p.brandText)
         }
