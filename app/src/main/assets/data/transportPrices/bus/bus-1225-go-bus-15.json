@@ -1,0 +1,65 @@
+[
+ {
+  "id": "gobus-611-8-2026-12-25-GoMini-Tawfeer",
+  "operator": "Go Bus",
+  "origin": "نزهة بيتش _ راس سدر",
+  "destination": "عبد المنعم رياض",
+  "originAr": "نزهة بيتش _ راس سدر",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "نزهة بيتش _ راس سدر",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "gomini-tawfeer",
+  "earliestDeparture": "14:10",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T00:54:21.562Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=611&to=8&tripDate=25/12/2026",
+  "startFrom": 440,
+  "departureCount": 1,
+  "seatsAvailable": 14
+ },
+ {
+  "id": "gobus-611-15-2026-12-25-GoMini-Tawfeer",
+  "operator": "Go Bus",
+  "origin": "نزهة بيتش _ راس سدر",
+  "destination": "الجيزة",
+  "originAr": "نزهة بيتش _ راس سدر",
+  "destinationAr": "الجيزة",
+  "stopsAr": [
+   "نزهة بيتش _ راس سدر",
+   "الجيزة"
+  ],
+  "serviceClass": "gomini-tawfeer",
+  "earliestDeparture": "14:10",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T00:54:21.562Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=611&to=15&tripDate=25/12/2026",
+  "startFrom": 440,
+  "departureCount": 1,
+  "seatsAvailable": 14
+ },
+ {
+  "id": "gobus-611-87-2026-12-25-GoMini-Tawfeer",
+  "operator": "Go Bus",
+  "origin": "نزهة بيتش _ راس سدر",
+  "destination": "التجمع الخامس",
+  "originAr": "نزهة بيتش _ راس سدر",
+  "destinationAr": "التجمع الخامس",
+  "stopsAr": [
+   "نزهة بيتش _ راس سدر",
+   "التجمع الخامس"
+  ],
+  "serviceClass": "gomini-tawfeer",
+  "earliestDeparture": "14:10",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T00:54:21.562Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=611&to=87&tripDate=25/12/2026",
+  "startFrom": 440,
+  "departureCount": 1,
+  "seatsAvailable": 14
+ }
+]

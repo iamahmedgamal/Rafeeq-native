@@ -1,0 +1,44 @@
+[
+ {
+  "id": "gobus-106-27-2026-12-25-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "نويبع",
+  "destination": "محطة مدينه نصر",
+  "originAr": "نويبع",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "نويبع",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "17:00",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T00:54:21.562Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=106&to=27&tripDate=25/12/2026",
+  "startFrom": 850,
+  "departureCount": 1,
+  "seatsAvailable": 47
+ },
+ {
+  "id": "gobus-106-51-2026-12-25-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "نويبع",
+  "destination": "محطة جوباص شرم",
+  "originAr": "نويبع",
+  "destinationAr": "محطة جوباص شرم",
+  "stopsAr": [
+   "نويبع",
+   "محطة جوباص شرم"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "17:00",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T00:54:21.562Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=106&to=51&tripDate=25/12/2026",
+  "startFrom": 320,
+  "departureCount": 1,
+  "seatsAvailable": 47
+ }
+]

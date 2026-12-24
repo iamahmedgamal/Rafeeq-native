@@ -1,0 +1,233 @@
+[
+ {
+  "id": "gobus-59-8-2026-12-25-GoMini",
+  "operator": "Go Bus",
+  "origin": "عرب سات - نبق",
+  "destination": "عبد المنعم رياض",
+  "originAr": "عرب سات - نبق",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "عرب سات - نبق",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "01:15",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T00:54:21.562Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=59&to=8&tripDate=25/12/2026",
+  "startFrom": 735,
+  "departureCount": 9,
+  "seatsAvailable": 2
+ },
+ {
+  "id": "gobus-59-8-2026-12-25-GoMini",
+  "operator": "Go Bus",
+  "origin": "عرب سات - نبق",
+  "destination": "عبد المنعم رياض",
+  "originAr": "عرب سات - نبق",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "عرب سات - نبق",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "09:00",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T00:54:21.562Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=59&to=8&tripDate=25/12/2026",
+  "startFrom": 730,
+  "departureCount": 1,
+  "seatsAvailable": 12
+ },
+ {
+  "id": "gobus-59-8-2026-12-25-GoMini",
+  "operator": "Go Bus",
+  "origin": "عرب سات - نبق",
+  "destination": "عبد المنعم رياض",
+  "originAr": "عرب سات - نبق",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "عرب سات - نبق",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "12:00",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T00:54:21.562Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=59&to=8&tripDate=25/12/2026",
+  "startFrom": 720,
+  "departureCount": 2,
+  "seatsAvailable": 10
+ },
+ {
+  "id": "gobus-59-8-2026-12-25-AeroFirstClass",
+  "operator": "Go Bus",
+  "origin": "عرب سات - نبق",
+  "destination": "عبد المنعم رياض",
+  "originAr": "عرب سات - نبق",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "عرب سات - نبق",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "aerofirstclass",
+  "earliestDeparture": "15:30",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T00:54:21.562Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=59&to=8&tripDate=25/12/2026",
+  "startFrom": 1000,
+  "departureCount": 1,
+  "seatsAvailable": 21
+ },
+ {
+  "id": "gobus-59-8-2026-12-25-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "عرب سات - نبق",
+  "destination": "عبد المنعم رياض",
+  "originAr": "عرب سات - نبق",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "عرب سات - نبق",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "23:30",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T00:54:21.562Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=59&to=8&tripDate=25/12/2026",
+  "startFrom": 550,
+  "departureCount": 1,
+  "seatsAvailable": 44
+ },
+ {
+  "id": "gobus-59-15-2026-12-25-GoMini",
+  "operator": "Go Bus",
+  "origin": "عرب سات - نبق",
+  "destination": "الجيزة",
+  "originAr": "عرب سات - نبق",
+  "destinationAr": "الجيزة",
+  "stopsAr": [
+   "عرب سات - نبق",
+   "الجيزة"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "06:30",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T00:54:21.562Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=59&to=15&tripDate=25/12/2026",
+  "startFrom": 735,
+  "departureCount": 2,
+  "seatsAvailable": 2
+ },
+ {
+  "id": "gobus-59-15-2026-12-25-GoMini",
+  "operator": "Go Bus",
+  "origin": "عرب سات - نبق",
+  "destination": "الجيزة",
+  "originAr": "عرب سات - نبق",
+  "destinationAr": "الجيزة",
+  "stopsAr": [
+   "عرب سات - نبق",
+   "الجيزة"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "09:00",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T00:54:21.562Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=59&to=15&tripDate=25/12/2026",
+  "startFrom": 730,
+  "departureCount": 1,
+  "seatsAvailable": 12
+ },
+ {
+  "id": "gobus-59-15-2026-12-25-GoMini",
+  "operator": "Go Bus",
+  "origin": "عرب سات - نبق",
+  "destination": "الجيزة",
+  "originAr": "عرب سات - نبق",
+  "destinationAr": "الجيزة",
+  "stopsAr": [
+   "عرب سات - نبق",
+   "الجيزة"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "18:45",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T00:54:21.562Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=59&to=15&tripDate=25/12/2026",
+  "startFrom": 720,
+  "departureCount": 1,
+  "seatsAvailable": 10
+ },
+ {
+  "id": "gobus-59-15-2026-12-25-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "عرب سات - نبق",
+  "destination": "الجيزة",
+  "originAr": "عرب سات - نبق",
+  "destinationAr": "الجيزة",
+  "stopsAr": [
+   "عرب سات - نبق",
+   "الجيزة"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "23:30",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T00:54:21.562Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=59&to=15&tripDate=25/12/2026",
+  "startFrom": 550,
+  "departureCount": 1,
+  "seatsAvailable": 44
+ },
+ {
+  "id": "gobus-59-87-2026-12-25-AeroFirstClass",
+  "operator": "Go Bus",
+  "origin": "عرب سات - نبق",
+  "destination": "التجمع الخامس",
+  "originAr": "عرب سات - نبق",
+  "destinationAr": "التجمع الخامس",
+  "stopsAr": [
+   "عرب سات - نبق",
+   "التجمع الخامس"
+  ],
+  "serviceClass": "aerofirstclass",
+  "earliestDeparture": "15:30",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T00:54:21.562Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=59&to=87&tripDate=25/12/2026",
+  "startFrom": 1000,
+  "departureCount": 1,
+  "seatsAvailable": 21
+ },
+ {
+  "id": "gobus-59-87-2026-12-25-GoMini",
+  "operator": "Go Bus",
+  "origin": "عرب سات - نبق",
+  "destination": "التجمع الخامس",
+  "originAr": "عرب سات - نبق",
+  "destinationAr": "التجمع الخامس",
+  "stopsAr": [
+   "عرب سات - نبق",
+   "التجمع الخامس"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "18:45",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T00:54:21.562Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=59&to=87&tripDate=25/12/2026",
+  "startFrom": 720,
+  "departureCount": 1,
+  "seatsAvailable": 10
+ }
+]

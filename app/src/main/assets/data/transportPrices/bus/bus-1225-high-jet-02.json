@@ -1,0 +1,65 @@
+[
+ {
+  "id": "highjet-ahmed-helmi-ghareb-2026-12-25",
+  "operator": "High Jet",
+  "origin": "ahmed helmi",
+  "destination": "ghareb",
+  "originAr": "ahmed helmi",
+  "destinationAr": "ghareb",
+  "stopsAr": [
+   "ahmed helmi",
+   "ghareb"
+  ],
+  "serviceClass": null,
+  "earliestDeparture": "14:00",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T00:54:21.562Z",
+  "sourceUrl": "https://www.new.highjet-eg.com/api/trips.php?date=2026-12-25",
+  "startFrom": 375,
+  "departureCount": 1,
+  "seatsAvailable": null
+ },
+ {
+  "id": "highjet-ahmed-helmi-fayrouz-2026-12-25",
+  "operator": "High Jet",
+  "origin": "ahmed helmi",
+  "destination": "fayrouz",
+  "originAr": "ahmed helmi",
+  "destinationAr": "fayrouz",
+  "stopsAr": [
+   "ahmed helmi",
+   "fayrouz"
+  ],
+  "serviceClass": null,
+  "earliestDeparture": "14:00",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T00:54:21.562Z",
+  "sourceUrl": "https://www.new.highjet-eg.com/api/trips.php?date=2026-12-25",
+  "startFrom": 425,
+  "departureCount": 1,
+  "seatsAvailable": null
+ },
+ {
+  "id": "highjet-ahmed-helmi-sakala-2026-12-25",
+  "operator": "High Jet",
+  "origin": "ahmed helmi",
+  "destination": "sakala",
+  "originAr": "ahmed helmi",
+  "destinationAr": "sakala",
+  "stopsAr": [
+   "ahmed helmi",
+   "sakala"
+  ],
+  "serviceClass": null,
+  "earliestDeparture": "14:00",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T00:54:21.562Z",
+  "sourceUrl": "https://www.new.highjet-eg.com/api/trips.php?date=2026-12-25",
+  "startFrom": 425,
+  "departureCount": 1,
+  "seatsAvailable": null
+ }
+]

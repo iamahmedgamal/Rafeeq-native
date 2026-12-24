@@ -1,0 +1,65 @@
+[
+ {
+  "id": "gobus-43-1-2026-12-25-GoMini",
+  "operator": "Go Bus",
+  "origin": "مدينتي",
+  "destination": "الغردقة",
+  "originAr": "مدينتي",
+  "destinationAr": "الغردقة",
+  "stopsAr": [
+   "مدينتي",
+   "الغردقة"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "00:10",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T00:54:21.562Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=43&to=1&tripDate=25/12/2026",
+  "startFrom": 770,
+  "departureCount": 7,
+  "seatsAvailable": 9
+ },
+ {
+  "id": "gobus-43-3-2026-12-25-GoMini",
+  "operator": "Go Bus",
+  "origin": "مدينتي",
+  "destination": "الرويسات",
+  "originAr": "مدينتي",
+  "destinationAr": "الرويسات",
+  "stopsAr": [
+   "مدينتي",
+   "الرويسات"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "01:50",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T00:54:21.562Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=43&to=3&tripDate=25/12/2026",
+  "startFrom": 720,
+  "departureCount": 10,
+  "seatsAvailable": 5
+ },
+ {
+  "id": "gobus-43-51-2026-12-25-GoMini",
+  "operator": "Go Bus",
+  "origin": "مدينتي",
+  "destination": "محطة جوباص شرم",
+  "originAr": "مدينتي",
+  "destinationAr": "محطة جوباص شرم",
+  "stopsAr": [
+   "مدينتي",
+   "محطة جوباص شرم"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "01:50",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T00:54:21.562Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=43&to=51&tripDate=25/12/2026",
+  "startFrom": 720,
+  "departureCount": 10,
+  "seatsAvailable": 5
+ }
+]

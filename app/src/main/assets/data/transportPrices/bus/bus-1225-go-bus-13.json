@@ -1,0 +1,107 @@
+[
+ {
+  "id": "gobus-1164-87-2026-12-25-GoMini",
+  "operator": "Go Bus",
+  "origin": "ماونتن فيو 1 (دايره كامب)",
+  "destination": "التجمع الخامس",
+  "originAr": "ماونتن فيو 1 (دايره كامب)",
+  "destinationAr": "التجمع الخامس",
+  "stopsAr": [
+   "ماونتن فيو 1 (دايره كامب)",
+   "التجمع الخامس"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "12:15",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T00:54:21.562Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=1164&to=87&tripDate=25/12/2026",
+  "startFrom": 450,
+  "departureCount": 1,
+  "seatsAvailable": 13
+ },
+ {
+  "id": "gobus-1164-87-2026-12-25-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "ماونتن فيو 1 (دايره كامب)",
+  "destination": "التجمع الخامس",
+  "originAr": "ماونتن فيو 1 (دايره كامب)",
+  "destinationAr": "التجمع الخامس",
+  "stopsAr": [
+   "ماونتن فيو 1 (دايره كامب)",
+   "التجمع الخامس"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "13:00",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T00:54:21.562Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=1164&to=87&tripDate=25/12/2026",
+  "startFrom": 385,
+  "departureCount": 1,
+  "seatsAvailable": 43
+ },
+ {
+  "id": "gobus-1164-27-2026-12-25-GoMini",
+  "operator": "Go Bus",
+  "origin": "ماونتن فيو 1 (دايره كامب)",
+  "destination": "محطة مدينه نصر",
+  "originAr": "ماونتن فيو 1 (دايره كامب)",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "ماونتن فيو 1 (دايره كامب)",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "12:15",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T00:54:21.562Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=1164&to=27&tripDate=25/12/2026",
+  "startFrom": 450,
+  "departureCount": 1,
+  "seatsAvailable": 13
+ },
+ {
+  "id": "gobus-1164-27-2026-12-25-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "ماونتن فيو 1 (دايره كامب)",
+  "destination": "محطة مدينه نصر",
+  "originAr": "ماونتن فيو 1 (دايره كامب)",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "ماونتن فيو 1 (دايره كامب)",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "13:00",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T00:54:21.562Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=1164&to=27&tripDate=25/12/2026",
+  "startFrom": 385,
+  "departureCount": 1,
+  "seatsAvailable": 43
+ },
+ {
+  "id": "gobus-1164-9-2026-12-25-GoMini",
+  "operator": "Go Bus",
+  "origin": "ماونتن فيو 1 (دايره كامب)",
+  "destination": "مكتب نادي السكة",
+  "originAr": "ماونتن فيو 1 (دايره كامب)",
+  "destinationAr": "مكتب نادي السكة",
+  "stopsAr": [
+   "ماونتن فيو 1 (دايره كامب)",
+   "مكتب نادي السكة"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "12:15",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T00:54:21.562Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=1164&to=9&tripDate=25/12/2026",
+  "startFrom": 450,
+  "departureCount": 1,
+  "seatsAvailable": 13
+ }
+]

@@ -1,0 +1,23 @@
+[
+ {
+  "id": "gobus-670-57-2026-12-25-EliteBusinessClassV",
+  "operator": "Go Bus",
+  "origin": "ستودا",
+  "destination": "الاقصر",
+  "originAr": "ستودا",
+  "destinationAr": "الاقصر",
+  "stopsAr": [
+   "ستودا",
+   "الاقصر"
+  ],
+  "serviceClass": "elitebusinessclassv",
+  "earliestDeparture": "19:00",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T00:54:21.562Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=670&to=57&tripDate=25/12/2026",
+  "startFrom": 1100,
+  "departureCount": 1,
+  "seatsAvailable": 34
+ }
+]

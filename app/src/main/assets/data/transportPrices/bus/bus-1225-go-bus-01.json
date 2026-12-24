@@ -1,0 +1,275 @@
+[
+ {
+  "id": "gobus-8-1-2026-12-25-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "عبد المنعم رياض",
+  "destination": "الغردقة",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "الغردقة",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "الغردقة"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "01:00",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T00:54:21.562Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=8&to=1&tripDate=25/12/2026",
+  "startFrom": 600,
+  "departureCount": 11,
+  "seatsAvailable": 33
+ },
+ {
+  "id": "gobus-8-1-2026-12-25-BusinessClassDD",
+  "operator": "Go Bus",
+  "origin": "عبد المنعم رياض",
+  "destination": "الغردقة",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "الغردقة",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "الغردقة"
+  ],
+  "serviceClass": "businessclassdd",
+  "earliestDeparture": "01:15",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T00:54:21.562Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=8&to=1&tripDate=25/12/2026",
+  "startFrom": 700,
+  "departureCount": 4,
+  "seatsAvailable": 24
+ },
+ {
+  "id": "gobus-8-1-2026-12-25-AeroFirstClass",
+  "operator": "Go Bus",
+  "origin": "عبد المنعم رياض",
+  "destination": "الغردقة",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "الغردقة",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "الغردقة"
+  ],
+  "serviceClass": "aerofirstclass",
+  "earliestDeparture": "02:00",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T00:54:21.562Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=8&to=1&tripDate=25/12/2026",
+  "startFrom": 1300,
+  "departureCount": 2,
+  "seatsAvailable": 23
+ },
+ {
+  "id": "gobus-8-1-2026-12-25-GoMini",
+  "operator": "Go Bus",
+  "origin": "عبد المنعم رياض",
+  "destination": "الغردقة",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "الغردقة",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "الغردقة"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "02:00",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T00:54:21.562Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=8&to=1&tripDate=25/12/2026",
+  "startFrom": 770,
+  "departureCount": 2,
+  "seatsAvailable": 11
+ },
+ {
+  "id": "gobus-8-1-2026-12-25-Royal",
+  "operator": "Go Bus",
+  "origin": "عبد المنعم رياض",
+  "destination": "الغردقة",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "الغردقة",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "الغردقة"
+  ],
+  "serviceClass": "royal",
+  "earliestDeparture": "02:15",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T00:54:21.562Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=8&to=1&tripDate=25/12/2026",
+  "startFrom": 900,
+  "departureCount": 2,
+  "seatsAvailable": 21
+ },
+ {
+  "id": "gobus-8-1-2026-12-25-EliteBusinessClassM",
+  "operator": "Go Bus",
+  "origin": "عبد المنعم رياض",
+  "destination": "الغردقة",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "الغردقة",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "الغردقة"
+  ],
+  "serviceClass": "elitebusinessclassm",
+  "earliestDeparture": "02:30",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T00:54:21.562Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=8&to=1&tripDate=25/12/2026",
+  "startFrom": 850,
+  "departureCount": 5,
+  "seatsAvailable": 21
+ },
+ {
+  "id": "gobus-8-606-2026-12-25-EliteBusinessClassM",
+  "operator": "Go Bus",
+  "origin": "عبد المنعم رياض",
+  "destination": "مكتب الأحياء",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "مكتب الأحياء",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "مكتب الأحياء"
+  ],
+  "serviceClass": "elitebusinessclassm",
+  "earliestDeparture": "02:30",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T00:54:21.562Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=8&to=606&tripDate=25/12/2026",
+  "startFrom": 850,
+  "departureCount": 2,
+  "seatsAvailable": 21
+ },
+ {
+  "id": "gobus-8-606-2026-12-25-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "عبد المنعم رياض",
+  "destination": "مكتب الأحياء",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "مكتب الأحياء",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "مكتب الأحياء"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "23:59",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T00:54:21.562Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=8&to=606&tripDate=25/12/2026",
+  "startFrom": 600,
+  "departureCount": 1,
+  "seatsAvailable": 48
+ },
+ {
+  "id": "gobus-8-3-2026-12-25-GoMini",
+  "operator": "Go Bus",
+  "origin": "عبد المنعم رياض",
+  "destination": "الرويسات",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "الرويسات",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "الرويسات"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "00:15",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T00:54:21.562Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=8&to=3&tripDate=25/12/2026",
+  "startFrom": 720,
+  "departureCount": 12,
+  "seatsAvailable": 5
+ },
+ {
+  "id": "gobus-8-3-2026-12-25-Royal",
+  "operator": "Go Bus",
+  "origin": "عبد المنعم رياض",
+  "destination": "الرويسات",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "الرويسات",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "الرويسات"
+  ],
+  "serviceClass": "royal",
+  "earliestDeparture": "01:30",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T00:54:21.562Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=8&to=3&tripDate=25/12/2026",
+  "startFrom": 1000,
+  "departureCount": 1,
+  "seatsAvailable": 15
+ },
+ {
+  "id": "gobus-8-3-2026-12-25-BusinessClassDD",
+  "operator": "Go Bus",
+  "origin": "عبد المنعم رياض",
+  "destination": "الرويسات",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "الرويسات",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "الرويسات"
+  ],
+  "serviceClass": "businessclassdd",
+  "earliestDeparture": "02:30",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T00:54:21.562Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=8&to=3&tripDate=25/12/2026",
+  "startFrom": 750,
+  "departureCount": 1,
+  "seatsAvailable": 50
+ },
+ {
+  "id": "gobus-8-3-2026-12-25-AeroFirstClass",
+  "operator": "Go Bus",
+  "origin": "عبد المنعم رياض",
+  "destination": "الرويسات",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "الرويسات",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "الرويسات"
+  ],
+  "serviceClass": "aerofirstclass",
+  "earliestDeparture": "04:30",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T00:54:21.562Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=8&to=3&tripDate=25/12/2026",
+  "startFrom": 1000,
+  "departureCount": 1,
+  "seatsAvailable": 23
+ },
+ {
+  "id": "gobus-8-3-2026-12-25-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "عبد المنعم رياض",
+  "destination": "الرويسات",
+  "originAr": "عبد المنعم رياض",
+  "destinationAr": "الرويسات",
+  "stopsAr": [
+   "عبد المنعم رياض",
+   "الرويسات"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "08:31",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T00:54:21.562Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=8&to=3&tripDate=25/12/2026",
+  "startFrom": 550,
+  "departureCount": 4,
+  "seatsAvailable": 32
+ }
+]

@@ -1,0 +1,68 @@
+[
+ {
+  "id": "bluebus-EGCAI-EGALE-2026-12-25-FARE-4",
+  "operator": "Blue Bus",
+  "origin": "القاهرة",
+  "destination": "الإسكندرية",
+  "originAr": "القاهرة",
+  "destinationAr": "الإسكندرية",
+  "stopsAr": [
+   "القاهرة",
+   "الإسكندرية"
+  ],
+  "serviceClass": "fare-4",
+  "earliestDeparture": "07:30",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T00:54:21.562Z",
+  "sourceUrl": "https://booking.bluebus.com.eg/guides/blue-bus-timetable",
+  "dataSource": "https://book.api.distribusion.com/api/connections?departureCity=EGCAI&arrivalCity=EGALE&departureDate=2026-12-25&pax=1&locale=en&currency=EGP",
+  "startFrom": 326,
+  "departureCount": 1,
+  "seatsAvailable": null
+ },
+ {
+  "id": "bluebus-EGCAI-EGHRG-2026-12-25-FARE-5",
+  "operator": "Blue Bus",
+  "origin": "القاهرة",
+  "destination": "الغردقة",
+  "originAr": "القاهرة",
+  "destinationAr": "الغردقة",
+  "stopsAr": [
+   "القاهرة",
+   "الغردقة"
+  ],
+  "serviceClass": "fare-5",
+  "earliestDeparture": "00:01",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T00:54:21.562Z",
+  "sourceUrl": "https://booking.bluebus.com.eg/guides/blue-bus-timetable",
+  "dataSource": "https://book.api.distribusion.com/api/connections?departureCity=EGCAI&arrivalCity=EGHRG&departureDate=2026-12-25&pax=1&locale=en&currency=EGP",
+  "startFrom": 542,
+  "departureCount": 12,
+  "seatsAvailable": null
+ },
+ {
+  "id": "bluebus-EGCAI-EGHRG-2026-12-25-FARE-2",
+  "operator": "Blue Bus",
+  "origin": "القاهرة",
+  "destination": "الغردقة",
+  "originAr": "القاهرة",
+  "destinationAr": "الغردقة",
+  "stopsAr": [
+   "القاهرة",
+   "الغردقة"
+  ],
+  "serviceClass": "fare-2",
+  "earliestDeparture": "02:00",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T00:54:21.562Z",
+  "sourceUrl": "https://booking.bluebus.com.eg/guides/blue-bus-timetable",
+  "dataSource": "https://book.api.distribusion.com/api/connections?departureCity=EGCAI&arrivalCity=EGHRG&departureDate=2026-12-25&pax=1&locale=en&currency=EGP",
+  "startFrom": 945,
+  "departureCount": 6,
+  "seatsAvailable": null
+ }
+]

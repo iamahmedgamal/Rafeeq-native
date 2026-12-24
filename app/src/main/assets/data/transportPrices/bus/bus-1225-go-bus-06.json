@@ -1,0 +1,191 @@
+[
+ {
+  "id": "gobus-98-64-2026-12-25-GoMini",
+  "operator": "Go Bus",
+  "origin": "السادس من اكتوبر",
+  "destination": "سيدي جابر _ سموحة",
+  "originAr": "السادس من اكتوبر",
+  "destinationAr": "سيدي جابر _ سموحة",
+  "stopsAr": [
+   "السادس من اكتوبر",
+   "سيدي جابر _ سموحة"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "08:26",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T00:54:21.562Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=98&to=64&tripDate=25/12/2026",
+  "startFrom": 390,
+  "departureCount": 2,
+  "seatsAvailable": 7
+ },
+ {
+  "id": "gobus-98-64-2026-12-25-GoMini-Tawfeer",
+  "operator": "Go Bus",
+  "origin": "السادس من اكتوبر",
+  "destination": "سيدي جابر _ سموحة",
+  "originAr": "السادس من اكتوبر",
+  "destinationAr": "سيدي جابر _ سموحة",
+  "stopsAr": [
+   "السادس من اكتوبر",
+   "سيدي جابر _ سموحة"
+  ],
+  "serviceClass": "gomini-tawfeer",
+  "earliestDeparture": "22:41",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T00:54:21.562Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=98&to=64&tripDate=25/12/2026",
+  "startFrom": 390,
+  "departureCount": 1,
+  "seatsAvailable": 14
+ },
+ {
+  "id": "gobus-98-18-2026-12-25-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "السادس من اكتوبر",
+  "destination": "محرم بك",
+  "originAr": "السادس من اكتوبر",
+  "destinationAr": "محرم بك",
+  "stopsAr": [
+   "السادس من اكتوبر",
+   "محرم بك"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "06:25",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T00:54:21.562Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=98&to=18&tripDate=25/12/2026",
+  "startFrom": 280,
+  "departureCount": 2,
+  "seatsAvailable": 44
+ },
+ {
+  "id": "gobus-98-635-2026-12-25-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "السادس من اكتوبر",
+  "destination": "الكيلو 21",
+  "originAr": "السادس من اكتوبر",
+  "destinationAr": "الكيلو 21",
+  "stopsAr": [
+   "السادس من اكتوبر",
+   "الكيلو 21"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "06:25",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T00:54:21.562Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=98&to=635&tripDate=25/12/2026",
+  "startFrom": 280,
+  "departureCount": 2,
+  "seatsAvailable": 44
+ },
+ {
+  "id": "gobus-98-145-2026-12-25-GoMini",
+  "operator": "Go Bus",
+  "origin": "السادس من اكتوبر",
+  "destination": "ميامى",
+  "originAr": "السادس من اكتوبر",
+  "destinationAr": "ميامى",
+  "stopsAr": [
+   "السادس من اكتوبر",
+   "ميامى"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "07:45",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T00:54:21.562Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=98&to=145&tripDate=25/12/2026",
+  "startFrom": 315,
+  "departureCount": 2,
+  "seatsAvailable": 13
+ },
+ {
+  "id": "gobus-98-145-2026-12-25-GoMini",
+  "operator": "Go Bus",
+  "origin": "السادس من اكتوبر",
+  "destination": "ميامى",
+  "originAr": "السادس من اكتوبر",
+  "destinationAr": "ميامى",
+  "stopsAr": [
+   "السادس من اكتوبر",
+   "ميامى"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "17:26",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T00:54:21.562Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=98&to=145&tripDate=25/12/2026",
+  "startFrom": 400,
+  "departureCount": 1,
+  "seatsAvailable": 11
+ },
+ {
+  "id": "gobus-98-145-2026-12-25-GoMini-Tawfeer",
+  "operator": "Go Bus",
+  "origin": "السادس من اكتوبر",
+  "destination": "ميامى",
+  "originAr": "السادس من اكتوبر",
+  "destinationAr": "ميامى",
+  "stopsAr": [
+   "السادس من اكتوبر",
+   "ميامى"
+  ],
+  "serviceClass": "gomini-tawfeer",
+  "earliestDeparture": "22:41",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T00:54:21.562Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=98&to=145&tripDate=25/12/2026",
+  "startFrom": 400,
+  "departureCount": 1,
+  "seatsAvailable": 14
+ },
+ {
+  "id": "gobus-98-63-2026-12-25-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "السادس من اكتوبر",
+  "destination": "قنا",
+  "originAr": "السادس من اكتوبر",
+  "destinationAr": "قنا",
+  "stopsAr": [
+   "السادس من اكتوبر",
+   "قنا"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "22:00",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T00:54:21.562Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=98&to=63&tripDate=25/12/2026",
+  "startFrom": 605,
+  "departureCount": 1,
+  "seatsAvailable": 34
+ },
+ {
+  "id": "gobus-98-57-2026-12-25-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "السادس من اكتوبر",
+  "destination": "الاقصر",
+  "originAr": "السادس من اكتوبر",
+  "destinationAr": "الاقصر",
+  "stopsAr": [
+   "السادس من اكتوبر",
+   "الاقصر"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "22:00",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T00:54:21.562Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=98&to=57&tripDate=25/12/2026",
+  "startFrom": 650,
+  "departureCount": 1,
+  "seatsAvailable": 34
+ }
+]

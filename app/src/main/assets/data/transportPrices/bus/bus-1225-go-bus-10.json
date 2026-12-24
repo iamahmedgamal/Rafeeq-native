@@ -1,0 +1,23 @@
+[
+ {
+  "id": "gobus-145-68-2026-12-25-GoMini-Tawfeer",
+  "operator": "Go Bus",
+  "origin": "ميامى",
+  "destination": "مرسى مطروح",
+  "originAr": "ميامى",
+  "destinationAr": "مرسى مطروح",
+  "stopsAr": [
+   "ميامى",
+   "مرسى مطروح"
+  ],
+  "serviceClass": "gomini-tawfeer",
+  "earliestDeparture": "06:30",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T00:54:21.562Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=145&to=68&tripDate=25/12/2026",
+  "startFrom": 310,
+  "departureCount": 1,
+  "seatsAvailable": 12
+ }
+]

@@ -1,0 +1,65 @@
+[
+ {
+  "id": "gobus-245-8-2026-12-25-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "بورتو ساوث بيتش",
+  "destination": "عبد المنعم رياض",
+  "originAr": "بورتو ساوث بيتش",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "بورتو ساوث بيتش",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "13:25",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T00:54:21.562Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=245&to=8&tripDate=25/12/2026",
+  "startFrom": 385,
+  "departureCount": 1,
+  "seatsAvailable": 43
+ },
+ {
+  "id": "gobus-245-8-2026-12-25-GoMini",
+  "operator": "Go Bus",
+  "origin": "بورتو ساوث بيتش",
+  "destination": "عبد المنعم رياض",
+  "originAr": "بورتو ساوث بيتش",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "بورتو ساوث بيتش",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "13:35",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T00:54:21.562Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=245&to=8&tripDate=25/12/2026",
+  "startFrom": 430,
+  "departureCount": 1,
+  "seatsAvailable": 12
+ },
+ {
+  "id": "gobus-245-15-2026-12-25-GoMini",
+  "operator": "Go Bus",
+  "origin": "بورتو ساوث بيتش",
+  "destination": "الجيزة",
+  "originAr": "بورتو ساوث بيتش",
+  "destinationAr": "الجيزة",
+  "stopsAr": [
+   "بورتو ساوث بيتش",
+   "الجيزة"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "13:35",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T00:54:21.562Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=245&to=15&tripDate=25/12/2026",
+  "startFrom": 430,
+  "departureCount": 1,
+  "seatsAvailable": 12
+ }
+]

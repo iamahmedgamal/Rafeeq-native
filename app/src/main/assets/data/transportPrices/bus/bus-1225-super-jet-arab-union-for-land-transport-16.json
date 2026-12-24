@@ -1,0 +1,233 @@
+[
+ {
+  "id": "superjet-own-18-5-5stars-2026-12-25",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "الغردقة",
+  "destination": "عبدالمنعم رياض",
+  "originAr": "الغردقة",
+  "destinationAr": "عبدالمنعم رياض",
+  "stopsAr": [
+   "الغردقة",
+   "عبدالمنعم رياض"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "12:00",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T00:54:21.562Z",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=18&station_to_id=5&date=2026-12-25",
+  "startFrom": 440,
+  "departureCount": 3,
+  "seatsAvailable": 47
+ },
+ {
+  "id": "superjet-own-18-6-5stars-2026-12-25",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "الغردقة",
+  "destination": "الجيزة",
+  "originAr": "الغردقة",
+  "destinationAr": "الجيزة",
+  "stopsAr": [
+   "الغردقة",
+   "الجيزة"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "12:00",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T00:54:21.562Z",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=18&station_to_id=6&date=2026-12-25",
+  "startFrom": 440,
+  "departureCount": 2,
+  "seatsAvailable": 47
+ },
+ {
+  "id": "superjet-own-18-144-5stars-2026-12-25",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "الغردقة",
+  "destination": "نادي السكة",
+  "originAr": "الغردقة",
+  "destinationAr": "نادي السكة",
+  "stopsAr": [
+   "الغردقة",
+   "نادي السكة"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "12:00",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T00:54:21.562Z",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=18&station_to_id=144&date=2026-12-25",
+  "startFrom": 440,
+  "departureCount": 3,
+  "seatsAvailable": 47
+ },
+ {
+  "id": "superjet-own-18-188-5stars-2026-12-25",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "الغردقة",
+  "destination": "عدلي منصور",
+  "originAr": "الغردقة",
+  "destinationAr": "عدلي منصور",
+  "stopsAr": [
+   "الغردقة",
+   "عدلي منصور"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "12:00",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T00:54:21.562Z",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=18&station_to_id=188&date=2026-12-25",
+  "startFrom": 440,
+  "departureCount": 2,
+  "seatsAvailable": 47
+ },
+ {
+  "id": "superjet-own-18-7-5stars-2026-12-25",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "الغردقة",
+  "destination": "محرم بك",
+  "originAr": "الغردقة",
+  "destinationAr": "محرم بك",
+  "stopsAr": [
+   "الغردقة",
+   "محرم بك"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "14:30",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T00:54:21.562Z",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=18&station_to_id=7&date=2026-12-25",
+  "startFrom": 640,
+  "departureCount": 2,
+  "seatsAvailable": 46
+ },
+ {
+  "id": "superjet-own-18-29-5stars-2026-12-25",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "الغردقة",
+  "destination": "الاقــصر",
+  "originAr": "الغردقة",
+  "destinationAr": "الاقــصر",
+  "stopsAr": [
+   "الغردقة",
+   "الاقــصر"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "17:30",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T00:54:21.562Z",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=18&station_to_id=29&date=2026-12-25",
+  "startFrom": 360,
+  "departureCount": 1,
+  "seatsAvailable": 49
+ },
+ {
+  "id": "superjet-own-18-111-5stars-2026-12-25",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "الغردقة",
+  "destination": "سوهاج",
+  "originAr": "الغردقة",
+  "destinationAr": "سوهاج",
+  "stopsAr": [
+   "الغردقة",
+   "سوهاج"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "14:00",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T00:54:21.562Z",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=18&station_to_id=111&date=2026-12-25",
+  "startFrom": 310,
+  "departureCount": 1,
+  "seatsAvailable": 48
+ },
+ {
+  "id": "superjet-own-18-120-5stars-2026-12-25",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "الغردقة",
+  "destination": "المنيا",
+  "originAr": "الغردقة",
+  "destinationAr": "المنيا",
+  "stopsAr": [
+   "الغردقة",
+   "المنيا"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "13:15",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T00:54:21.562Z",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=18&station_to_id=120&date=2026-12-25",
+  "startFrom": 350,
+  "departureCount": 1,
+  "seatsAvailable": 48
+ },
+ {
+  "id": "superjet-own-18-184-5stars-2026-12-25",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "الغردقة",
+  "destination": "ملوي",
+  "originAr": "الغردقة",
+  "destinationAr": "ملوي",
+  "stopsAr": [
+   "الغردقة",
+   "ملوي"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "13:15",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T00:54:21.562Z",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=18&station_to_id=184&date=2026-12-25",
+  "startFrom": 365,
+  "departureCount": 1,
+  "seatsAvailable": 48
+ },
+ {
+  "id": "superjet-own-18-209-5stars-2026-12-25",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "الغردقة",
+  "destination": "ابو قرقاص",
+  "originAr": "الغردقة",
+  "destinationAr": "ابو قرقاص",
+  "stopsAr": [
+   "الغردقة",
+   "ابو قرقاص"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "13:15",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T00:54:21.562Z",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=18&station_to_id=209&date=2026-12-25",
+  "startFrom": 355,
+  "departureCount": 1,
+  "seatsAvailable": 48
+ },
+ {
+  "id": "superjet-own-18-125-5stars-2026-12-25",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "الغردقة",
+  "destination": "قنا",
+  "originAr": "الغردقة",
+  "destinationAr": "قنا",
+  "stopsAr": [
+   "الغردقة",
+   "قنا"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "17:30",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T00:54:21.562Z",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=18&station_to_id=125&date=2026-12-25",
+  "startFrom": 325,
+  "departureCount": 1,
+  "seatsAvailable": 49
+ }
+]

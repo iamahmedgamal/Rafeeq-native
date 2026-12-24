@@ -1,0 +1,44 @@
+[
+ {
+  "id": "gobus-51-129-2026-12-25-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "محطة جوباص شرم",
+  "destination": "طابا هايتس",
+  "originAr": "محطة جوباص شرم",
+  "destinationAr": "طابا هايتس",
+  "stopsAr": [
+   "محطة جوباص شرم",
+   "طابا هايتس"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "04:45",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T00:54:21.562Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=51&to=129&tripDate=25/12/2026",
+  "startFrom": 310,
+  "departureCount": 1,
+  "seatsAvailable": 44
+ },
+ {
+  "id": "gobus-51-378-2026-12-25-GoMini",
+  "operator": "Go Bus",
+  "origin": "محطة جوباص شرم",
+  "destination": "بورسعيد وسط البلد",
+  "originAr": "محطة جوباص شرم",
+  "destinationAr": "بورسعيد وسط البلد",
+  "stopsAr": [
+   "محطة جوباص شرم",
+   "بورسعيد وسط البلد"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "15:00",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T00:54:21.562Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=51&to=378&tripDate=25/12/2026",
+  "startFrom": 770,
+  "departureCount": 1,
+  "seatsAvailable": 10
+ }
+]
