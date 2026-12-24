@@ -40,6 +40,10 @@ on:
         default: ""
       # لما يتحدد، الرن بيقفّل البناء والاختبارات وبينزّل الـAPK من اللينك ده بدل ما يبني debug —
       # ده مسار الـsmoke على النسخة الموقّعة نفسها: نفس الملف اللي المستخدم بينزّله، من غير دقايق بناء.
+      theme:
+        description: "light | dark — بيمشي عن طريق النظام (cmd uimode night) والتطبيق على theme=system. فاضي = زي ما المرحلة بتحدد"
+        required: false
+        default: ""
       font_scale:
         description: "مقياس خط النظام (1.0 افتراضي · 1.3 · 2.0) — القص بيبان عند 2.0"
         required: false
@@ -175,6 +179,8 @@ jobs:
           # هاش كود التطبيق آخر كوميت لمس app/ أو src/ — كوميتات الهارنس ما بتحرّكهوش (ميوز، ١٨ ديسمبر).
           APP_SHA: ${{ inputs.app_sha }}
           APK_URL: ${{ inputs.apk_url }}
+          # المظهر بيتحكم من النظام: cmd uimode night + theme=system. الفريم بيثبت إن التطبيق بيتبع النظام.
+          THEME_INPUT: ${{ inputs.theme }}
         with:
           api-level: 34
           target: default

@@ -2629,12 +2629,28 @@ sub_shot 90-sub-en dark en
 # (e2, 20 Dec) reached its first line and had no set_lang to call.
 set_lang() { # set_lang <theme> <lang>
   adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
-  printf '%s' "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><string name=\"rfq_perms_done\">1</string><string name=\"theme\">$1</string><string name=\"rfq_lang\">$2</string></map>" > /tmp/rafeeq_local.xml
+  # THEME_INPUT (main, 24 Dec): لما الرن بيحدد light|dark، التطبيق بيتحط على theme=system والنظام هو اللي
+  # بيقول فاتح ولا غامق (cmd uimode night). كده الفريم بيثبت إن التطبيق بيتبع النظام، مش إن الهارنس كتب pref.
+  # والاتنين بيتسجلوا في theme-proof.txt مع كل تبديل.
+  local theme_val="$1"
+  if [ -n "${THEME_INPUT:-}" ]; then
+    case "$THEME_INPUT" in
+      light) adb shell cmd uimode night no >/dev/null 2>&1; theme_val=system ;;
+      dark)  adb shell cmd uimode night yes >/dev/null 2>&1; theme_val=system ;;
+    esac
+    local um
+    um=$(adb shell cmd uimode night 2>/dev/null | tr -d '\r')
+    echo "theme_input=$THEME_INPUT uimode=$um theme_written=$theme_val lang=$2" >> "$OUT/theme-proof.txt"
+  fi
+  printf '%s' "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><string name=\"rfq_perms_done\">1</string><string name=\"theme\">$theme_val</string><string name=\"rfq_lang\">$2</string></map>" > /tmp/rafeeq_local.xml
   adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null 2>&1
   adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml >/dev/null 2>&1
   adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
   clear_overlays || true
-  log "lang=$2 theme=$1"
+  local stored
+  stored=$(adb shell run-as "$PKG" cat shared_prefs/rafeeq_local.xml 2>/dev/null | tr -d '\r' | grep -o '<string name="theme">[a-z]*' | sed 's/.*>//' | head -1)
+  echo "stored=$stored" >> "$OUT/theme-proof.txt"
+  log "lang=$2 theme=$theme_val stored=$stored uimode_input=${THEME_INPUT:-none}"
 }
 
 badge() { # badge <outfile> <regex> — الحكم من نفس شجرة اللقطة
