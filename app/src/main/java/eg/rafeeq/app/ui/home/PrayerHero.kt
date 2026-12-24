@@ -215,13 +215,13 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                 fontWeight = FontWeight.Medium, color = p.mint.copy(alpha = 0.85f),
             )
             Text(
-                HomeTime.countdown(nowMs, target).padStart(8, '0'),
+                // In words, not a stopwatch (main, 25 Dec): «5 س 56 د». The full hh:mm:ss stays in the
+                // accessibility description below, where it costs nobody a second of decoding.
+                HomeTime.countdownWords(nowMs, target),
                 fontSize = RafeeqType.heading, lineHeight = RafeeqType.lineHeight(RafeeqType.heading),
                 fontWeight = FontWeight.SemiBold, color = p.mint,
-                style = androidx.compose.ui.text.TextStyle(
-                    textDirection = androidx.compose.ui.text.style.TextDirection.Ltr,
-                    fontFeatureSettings = "tnum",
-                ),
+                // No forced LTR here any more: the line is Arabic words with numbers in it («5 س 56 د»), and a
+                // left-to-right direction reorders it. The accessibility description keeps the full stopwatch.
                 modifier = Modifier.clearAndSetSemantics {
                     contentDescription = HomeProfileChrome.tr("فاضل على صلاة {next_label} {timer}", mapOf("next_label" to next.label, "timer" to timer))
                 },

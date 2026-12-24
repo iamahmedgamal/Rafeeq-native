@@ -16,6 +16,18 @@ object HomeTime {
      * a prayer is read in minutes, and a per-second redraw is noise on a card
      * whose point is calm. Rounds up, so the last minute never reads 0:00.
      */
+    /**
+     * The countdown in words (main, 25 Dec, from the ten-shot review): «5 س 56 د». A raw 05:56:21 on the card
+     * does not say whether that is five hours or five minutes, and the person reading it should not have to
+     * work it out. Rounds up like [countdownMinutes], and drops the hours when there are none.
+     */
+    fun countdownWords(now: Long, target: Long): String {
+        val minutes = ((target - now).coerceAtLeast(0L) + 59_999L) / 60_000L
+        val hours = minutes / 60
+        val rest = minutes % 60
+        return if (hours > 0) "$hours س $rest د" else "$rest د"
+    }
+
     fun countdownMinutes(now: Long, target: Long): String {
         val minutes = ((target - now).coerceAtLeast(0L) + 59_999L) / 60_000L
         return "%d:%02d".format(Locale.US, minutes / 60, minutes % 60)
