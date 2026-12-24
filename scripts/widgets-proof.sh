@@ -3128,7 +3128,10 @@ def b(n):
 def dp(px):
     return round(px * 160.0 / density, 1)
 checks = [n for n in root.iter('node') if (n.get('checkable') or '') == 'true']
-tall = [n for n in checks if b(n) and (b(n)[3] - b(n)[1]) >= 144]
+# العتبة بالـdp مش بالبكسل: الجهاز بيطلع density=420 مش 480، فـ144px كانت 54.9dp مش 48 — وده اللي خلّى
+# touch_targets_48=0/1 على صف سليم في الرن 51505253555.
+min_px = 48 * density / 160.0
+tall = [n for n in checks if b(n) and (b(n)[3] - b(n)[1]) >= min_px]
 hs = [dp(b(n)[3] - b(n)[1]) for n in checks if b(n)]
 lines = [f"rows={len(checks)}", f"row_heights_dp={hs}",
          f"touch_targets_48={len(tall)}/{len(checks)}", f"density={density}"]
