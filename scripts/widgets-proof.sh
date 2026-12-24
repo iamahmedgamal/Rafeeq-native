@@ -4281,7 +4281,12 @@ while [ "$mat_mushaf_i" -lt 5 ]; do
   if chip_tap '^المصحف$' >/dev/null 2>&1; then sleep 6; fi
   sleep 3; mat_mushaf_i=$((mat_mushaf_i+1))
 done
-probe "94-mushaf-$sfx" 'صفحة [0-9٠-٩]+ من المصحف' 20 || true
+# (main, 24 Dec) القارئ بيرسم على canvas وفي «ملء الشاشة» نص الصفحة مش في الشجرة، فالفريم كان بيتفشل
+# والـphase بيسيبه. نفس بديل mushaf_phase: لو الشجرة بتقول «Viewing full screen» يبقى القارئ مفتوح
+# والدليل هو الصورة. وBACK مرتين: الأولى بتخرج من ملء الشاشة والتانية بتقفل القارئ، وإلا التاب
+# اللي بعده (account) بيتحسب مش موجود و95 تفشل (رن 51618722299).
+probe "94-mushaf-$sfx" 'صفحة [0-9٠-٩]+ من المصحف' 20 || mushaf_canvas_shot "94-mushaf-$sfx" || true
+adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
 adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
 navtab account >/dev/null 2>&1 || true
 probe "95-account-$sfx" 'حسابي|الاشتراك' 20 || true
