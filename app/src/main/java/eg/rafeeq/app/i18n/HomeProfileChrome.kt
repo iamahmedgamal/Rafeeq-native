@@ -625,6 +625,7 @@ object HomeProfileChrome {
         "آية من القرآن" to "A verse from the Quran",
         "نصيحة من رفيق" to "Advice from Rafeeq",
         "عشان تحفظ مصروفاتك ومستنداتك وتشارك في «اسأل مجرب» من أي جهاز." to "So your expenses and documents are saved and you can join the community from any device.",
+        "فاضل على الأذان" to "Time to the adhan",
         "نصيحة من رفيق، مش حديث ولا آية" to "Advice from Rafeeq — not a hadith or a verse",
         "القرآن الكريم" to "The Holy Quran",
         "القرآن الكريم · {ref}" to "The Holy Quran · {ref}",

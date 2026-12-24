@@ -174,6 +174,13 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                     }
                 }
             }
+            // A label over the timer (Ahmed, 24 Dec, D4-07): a bare 08:10:29 under the prayer name is a number
+            // nobody asked for - the eye cannot tell whether it counts up or down, or what it is counting to.
+            Text(
+                HomeProfileChrome.tr("فاضل على الأذان"),
+                fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                fontWeight = FontWeight.Medium, color = p.mint.copy(alpha = 0.85f),
+            )
             Text(
                 HomeTime.countdown(nowMs, target).padStart(8, '0'),
                 fontSize = RafeeqType.heading, lineHeight = RafeeqType.lineHeight(RafeeqType.heading),

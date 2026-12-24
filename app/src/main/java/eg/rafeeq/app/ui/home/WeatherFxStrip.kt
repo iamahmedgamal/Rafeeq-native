@@ -58,9 +58,13 @@ fun WeatherFxStrip(weather: WeatherNow?, usdRate: Double?, abroadActive: Boolean
                 Icon(painterResource(R.drawable.rf_cloud_sun), null, tint = p.brandText, modifier = Modifier.size(16.dp))
                 val place = WeatherLatin.display(city, english) { HomeProfileChrome.tr(it) }
                 val condition = WeatherLatin.display(entry.label, english) { HomeProfileChrome.tr(it) }
+                // One line, always (Ahmed, 24 Dec, D5-08): at 320 the strip stacked into two rows and the taller
+                // card pushed «مصروفات» and «الخزنة» off the first screen. The city line now truncates instead of
+                // wrapping, so the strip keeps one row at every width.
                 Text("$place ${entry.tempC}° $condition" + if (entry.stale) HomeProfileChrome.tr(" · آخر قراءة") else "",
                     fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
-                    fontWeight = FontWeight.Medium, color = ink)
+                    fontWeight = FontWeight.Medium, color = ink,
+                    maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
             }
         }
     }
@@ -71,20 +75,13 @@ fun WeatherFxStrip(weather: WeatherNow?, usdRate: Double?, abroadActive: Boolean
                 fontWeight = FontWeight.SemiBold, color = if (fxLabel.isNotEmpty()) fxColor else ink.copy(alpha = .80f))
         }
     }
-    BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = RafeeqSpacing.xs)) {
-        val scale = androidx.compose.ui.platform.LocalDensity.current.fontScale
-        if (maxWidth.value < 275f * scale.coerceAtLeast(1f)) {
-            Column(Modifier.fillMaxWidth()) {
-                weatherCell(Modifier.fillMaxWidth())
-                Box(Modifier.align(Alignment.End)) { fxCell() }
-            }
-        } else {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                if (entry != null && city != null) weatherCell(Modifier.weight(1f))
-                else Spacer(Modifier.weight(1f))
-                fxCell()
-            }
-        }
+    // One row at every width (Ahmed, 24 Dec, D5-08): the narrow branch stacked the two cells into two rows, which
+    // made the strip twice as tall on a 320 screen and pushed the cards under it out of the first view. The weather
+    // line takes the space it is given and truncates; the rate keeps its own width.
+    Row(Modifier.fillMaxWidth().padding(horizontal = RafeeqSpacing.xs), verticalAlignment = Alignment.CenterVertically) {
+        if (entry != null && city != null) weatherCell(Modifier.weight(1f))
+        else Spacer(Modifier.weight(1f))
+        fxCell()
     }
 }
 
