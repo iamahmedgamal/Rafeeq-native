@@ -5191,6 +5191,45 @@ designitems_phase() { # designitems_phase <light|dark>
   log "designitems: done ($th)"
 }
 
+bottoms_phase() { # bottoms_phase <light|dark> — آخر كل شاشة (main، ٢٥ ديسمبر): آخر كارت مقطوع تحت الشريط/الـFAB؟
+  local th=${1:-light} w=390
+  adb shell wm size 1170x2532 >/dev/null 2>&1
+  adb shell wm density 480 >/dev/null 2>&1
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  set_lang "$th" ar
+  restart_home; sleep 5; clear_overlays || true
+  # (١) الرئيسية: سحب ثابت بنص الشاشة — «الخزنة» باينة من أول شاشة، فـscroll_until كان بيسيب الصفحة زي ما هي
+  navtab home >/dev/null 2>&1 || true; sleep 3; scroll_top || true; sleep 2; clear_overlays || true
+  adb shell input swipe 585 1900 585 800 400; sleep 3; clear_overlays || true
+  raw_shot "D4-05-home-mid-$w-$th"
+  scroll_to_end 8 >/dev/null 2>&1 || true; sleep 2; clear_overlays || true
+  raw_shot "B-home-end-$w-$th"
+  # (٢) خلّص ورقك
+  navtab paper >/dev/null 2>&1 || true; sleep 3; clear_overlays || true
+  scroll_to_end 8 >/dev/null 2>&1 || true; sleep 2; clear_overlays || true
+  raw_shot "B-papers-end-$w-$th"
+  # (٣) حسابي
+  navtab account >/dev/null 2>&1 || true; sleep 3; clear_overlays || true
+  scroll_to_end 8 >/dev/null 2>&1 || true; sleep 2; clear_overlays || true
+  raw_shot "B-account-end-$w-$th"
+  # (٤) المواقيت جوه صلاتك
+  navtab prayer >/dev/null 2>&1 || true; sleep 3; clear_overlays || true
+  scroll_to_end 8 >/dev/null 2>&1 || true; sleep 2; clear_overlays || true
+  raw_shot "B-prayer-end-$w-$th"
+  # (٥) المصحف
+  dump
+  if tapx "المصحف" >/dev/null 2>&1; then
+    local mi
+    for mi in 1 2 3 4 5 6 7 8; do sleep 2; dump; grep -qE 'كمّل من هنا|صفحة 1-604|الفاتحة · صفحة' /tmp/ui.xml && break; done
+    scroll_to_end 8 >/dev/null 2>&1 || true; sleep 2; clear_overlays || true
+    raw_shot "B-mushaf-end-$w-$th"
+  else
+    log "bottoms: شيب المصحف مش موجود ($th)"
+  fi
+  adb shell wm size reset >/dev/null 2>&1
+  log "bottoms: done ($th)"
+}
+
 cardonly_phase() { # cardonly_phase <light|dark> — كارت الصلاة في الرئيسية بس (D4-07-home-top-390)
   local th=${1:-light} w=390
   adb shell wm size 1170x2532 >/dev/null 2>&1
@@ -5236,6 +5275,8 @@ case "${PHASE:-all}" in
   designitems-dark) designitems_phase dark ;;
   cardonly-light) cardonly_phase light ;;
   cardonly-dark) cardonly_phase dark ;;
+  bottoms-light) bottoms_phase light ;;
+  bottoms-dark) bottoms_phase dark ;;
   adhkar1) adhkar1_phase ;;
   v475) v475_phase ;;
   picker) picker_phase ;;
