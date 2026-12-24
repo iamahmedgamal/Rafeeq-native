@@ -3077,26 +3077,30 @@ idx = int(sys.argv[2])
 def b(n):
     m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
     return tuple(int(x) for x in m.groups()) if m else None
+def sub(n):
+    return ''.join((c.get('text') or '') for c in n.iter('node')).strip()
 cards = []
 for n in root.iter('node'):
     if (n.get('clickable') or '') != 'true':
         continue
-    if len((n.get('text') or '').strip()) < 6:
-        continue
     bb = b(n)
-    if not bb or bb[3] - bb[1] < 120:
+    # The card's text lives in a child, never on the clickable node itself (checked in the tree from
+    # run 51489443404: 11 clickable nodes, every one with an empty text and the content in its subtree).
+    if not bb or bb[3] - bb[1] < 180 or bb[3] > 2100:
         continue
-    cards.append((bb[1], bb, (n.get('text') or '').strip()))
+    if len(sub(n)) < 6:
+        continue
+    cards.append((bb[1], bb))
 cards.sort(key=lambda c: c[0])
 if idx >= len(cards):
     sys.exit(1)
-y, bb, text = cards[idx]
+bb = cards[idx][1]
 print((bb[0] + bb[2]) // 2, (bb[1] + bb[3]) // 2)
 PYCARD
 }
 
 # كارت الخدمة اللي فيه عدّاد ورق، بمطابقة النص «جهّزت N من M» مش بالاسم.
-counter_xy() { # counter_xy — prints "x y" and the service name on stderr
+counter_xy() { # counter_xy — first line the service name, second line "x y"; nothing when no counter
   python3 - "/tmp/ui.xml" <<'PYCNT'
 import re, sys, xml.etree.ElementTree as ET
 root = ET.parse(sys.argv[1]).getroot()
