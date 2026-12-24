@@ -16,7 +16,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
@@ -76,9 +75,12 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
     Column(Modifier.fillMaxWidth()) {
     // Muse (brief 464) keeps her layout: the date sits UNDER the image. What broke in 465 was the strip's colour,
     // not the placement - a white band (cardFill in light) beside a #F4F7F6 page read as the page. So the strip is
-    // now the card's own material: the same 0xFF07131B the card is drawn on, one clip and one shadow for both, and
+    // now the card's own material: the same 0xFF07131B the card is drawn on, one clip for both, and
     // the card's own secondary-text treatment (white for the line, the same mint 85% the occasion already uses).
-    Column(Modifier.fillMaxWidth().shadow(1.dp, shape).clip(shape).background(p.night)) {
+    // No shadow (Muse, 24 Dec, D4-05): the other three cards on this screen are flat, and a lifted hero beside
+    // three flat ones read as a different material rather than a different importance. The card keeps its own
+    // colour and its own clip, which is what separated it in the first place.
+    Column(Modifier.fillMaxWidth().clip(shape).background(p.night)) {
     Box(Modifier.fillMaxWidth()) {
       // The dashboard-chosen background, from the same stored choice the widget
       // draws (PrayerCardBackground.sync) — card and widget never disagree.

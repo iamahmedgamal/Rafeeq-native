@@ -327,7 +327,7 @@ fun ExpensesHomeCard(total: String?, onClick: () -> Unit, onAdd: () -> Unit = on
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
     Row(modifier.clip(RoundedCornerShape(FusionTokens.panelRadius)).background(p.cardSurface)
-        .border(BorderStroke(1.dp, (if (dark) p.nightLine else p.line).copy(alpha = .58f)), RoundedCornerShape(FusionTokens.panelRadius))
+        .border(BorderStroke(1.dp, if (dark) p.nightLine else p.line), RoundedCornerShape(FusionTokens.panelRadius))
         .clickable(onClick = onClick).semantics { contentDescription = HomeProfileChrome.tr("المصروفات") }
         .padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.sm),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
@@ -376,7 +376,7 @@ fun VaultHomeCard(onClick: () -> Unit, modifier: Modifier = Modifier, compact: B
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
     Row(modifier.clip(RoundedCornerShape(FusionTokens.panelRadius)).background(p.cardSurface)
-            .border(BorderStroke(1.dp, (if (dark) p.nightLine else p.line).copy(alpha = .58f)), RoundedCornerShape(FusionTokens.panelRadius))
+            .border(BorderStroke(1.dp, if (dark) p.nightLine else p.line), RoundedCornerShape(FusionTokens.panelRadius))
             .clickable(onClick = onClick).semantics { contentDescription = HomeProfileChrome.tr("الخزنة") }
             // Full width, 16dp both sides, no side lane for the FAB (Ahmed,
             // 2026-12-18: «مش عايز زحزحة والعرض يكون كامل»): the only FAB
