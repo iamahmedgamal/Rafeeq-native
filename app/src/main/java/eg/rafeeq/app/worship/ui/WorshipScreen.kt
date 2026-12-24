@@ -58,6 +58,7 @@ import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.fusion.FusionLineRow
 import eg.rafeeq.app.ui.fusion.FusionTokens
 import eg.rafeeq.app.ui.theme.RafeeqType
+import eg.rafeeq.app.ui.theme.mutedText
 import eg.rafeeq.app.ui.theme.brandText
 import eg.rafeeq.app.ui.theme.failure
 import eg.rafeeq.app.ui.theme.goldText
@@ -1313,7 +1314,10 @@ private fun NextPrayerClock(label: String, target: Long, urgent: Boolean, onElap
             Text(
                 eg.rafeeq.app.i18n.HomeProfileChrome.tr("فاضل على الأذان"),
                 fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
-                fontWeight = FontWeight.Medium, color = p.mint.copy(alpha = 0.85f),
+                // Readable, not decorative (main, 25 Dec, from the independent review, item 8): mint at 85% on this
+                // card measured 1.37-1.54:1 in the light theme - the label all but disappeared. mutedText is the
+                // palette's secondary-text role: 5.80:1 on white in the light theme and 8.63:1 on the dark card.
+                fontWeight = FontWeight.Medium, color = p.mutedText,
             )
             Text(timer, fontSize = RafeeqType.heading, fontWeight = FontWeight.SemiBold,
                 color = if (urgent) p.warning else onAccent(),
