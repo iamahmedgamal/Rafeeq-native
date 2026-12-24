@@ -1,7 +1,6 @@
 package eg.rafeeq.app.core
 
 import eg.rafeeq.app.pro.ProLogic
-import eg.rafeeq.app.pro.SubscriptionDocs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
