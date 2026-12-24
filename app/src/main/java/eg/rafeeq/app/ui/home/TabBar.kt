@@ -179,16 +179,24 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
             // drawn, plus every English form, so the cap holds for a person who switches language and does not have
             // to be recomputed per label at runtime. Nothing adapts label by label - this is a declared size the
             // five obey.
-            val bothLanguages = remember {
+            // Measured on the SHORT forms only, in both languages (muse, 24 Dec): those are the words the bar draws
+            // at any scale above 1.3, and the rulers she named are «مواصلات» and `Account`. The full names and the
+            // TalkBack label are announced and never drawn, so they are not part of a visual measurement - measuring
+            // «Paperwork» while the bar shows «Papers» is what produced a 5.0sp bar and she called that an app error.
+            val bothLanguagesShort = remember {
                 listOf(legacyTabs(english = true), legacyTabs(english = false))
                     .flatten()
-                    .flatMap { listOf(it.label, it.short) }
+                    .map { if (it.short.isNotEmpty()) it.short else it.label }
                     .filter { it.isNotEmpty() }
             }
-            val capTexts = barLabels + bothLanguages
+            val capTexts = barLabels + bothLanguagesShort
+            // A visible floor of 12dp, which is the default size at 1.0 (muse, 24 Dec): the cap is never allowed to
+            // take a label under it. If the measured cap lands below the floor the floor wins and what does not fit
+            // is hers to re-rule - we do not shrink past it, and the bar never falls back to icons alone: a person
+            // who enlarged their text needs the word, and an icon by itself is a memory test.
             val labelSize = eg.rafeeq.app.ui.kit.rememberFittedLabelSize(
                 texts = capTexts, roomPx = cellRoom, style = barStyle,
-                startSp = barStartSp, maxLines = 1,
+                startSp = barStartSp, maxLines = 1, floorDp = 12f,
             )
             // The bar's label size is decided above and drawn from labelSize.sp; the bold worst-case measure that
             // used to sit here (capSize) was no longer read by anything and ran a real text measurement on every
