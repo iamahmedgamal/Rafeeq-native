@@ -5253,6 +5253,26 @@ mbottom_phase() { # mbottom_phase <light|dark> — آخر شاشة المصحف 
   log "mbottom: done ($th)"
 }
 
+papersdiag_phase() { # papersdiag_phase — «خلّص ورقك»: آخر الشاشة، وبعدها ٣ سوايب جوه الليستة (main، ٢٥ ديسمبر)
+  local th w i
+  adb shell wm size 1170x2532 >/dev/null 2>&1
+  adb shell wm density 480 >/dev/null 2>&1
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  w=390
+  for th in dark light; do
+    set_lang "$th" ar
+    restart_home; sleep 5; clear_overlays || true
+    navtab paper >/dev/null 2>&1 || true; sleep 3; clear_overlays || true
+    scroll_to_end 8 >/dev/null 2>&1 || true; sleep 2; clear_overlays || true
+    dump; raw_shot "D-papers-end0-$w-$th"
+    for i in 1 2 3; do adb shell input swipe 585 1800 585 900 500; sleep 2; done
+    sleep 1; clear_overlays || true; dump
+    raw_shot "D-papers-deep3-$w-$th"
+  done
+  adb shell wm size reset >/dev/null 2>&1
+  log "papersdiag: done"
+}
+
 cardonly_phase() { # cardonly_phase <light|dark> — كارت الصلاة في الرئيسية بس (D4-07-home-top-390)
   local th=${1:-light} w=390
   adb shell wm size 1170x2532 >/dev/null 2>&1
@@ -5302,6 +5322,7 @@ case "${PHASE:-all}" in
   bottoms-dark) bottoms_phase dark ;;
   mbottom-light) mbottom_phase light ;;
   mbottom-dark) mbottom_phase dark ;;
+  papersdiag) papersdiag_phase ;;
   adhkar1) adhkar1_phase ;;
   v475) v475_phase ;;
   picker) picker_phase ;;
