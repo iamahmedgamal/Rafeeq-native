@@ -1082,7 +1082,7 @@ fun RfField(
 
 /** Brand-themed OutlinedTextField colors matching Light, Dark, and AMOLED Rafeeq palettes. */
 @Composable
-fun rfFieldColors(): androidx.compose.material3.TextFieldColors {
+fun rfFieldColors(placeholder: androidx.compose.ui.graphics.Color? = null): androidx.compose.material3.TextFieldColors {
     val p = LocalRafeeq.current
     return androidx.compose.material3.OutlinedTextFieldDefaults.colors(
         focusedBorderColor = p.brandText,
@@ -1094,8 +1094,11 @@ fun rfFieldColors(): androidx.compose.material3.TextFieldColors {
         focusedTextColor = p.onCardText,
         unfocusedTextColor = p.onCardText,
         disabledTextColor = p.onCardText.copy(alpha = 0.85f),
-        focusedPlaceholderColor = p.mutedText,
-        unfocusedPlaceholderColor = p.mutedText,
+        // A placeholder is the only thing naming some fields, so it cannot be the faintest text on the card:
+        // the audit measured the vault's dark placeholder at 3.26:1 against a twin field at 6.08:1. Callers
+        // that rely on the placeholder pass a colour; the rest keep mutedText, which is a label's colour.
+        focusedPlaceholderColor = placeholder ?: p.mutedText,
+        unfocusedPlaceholderColor = placeholder ?: p.mutedText,
         // A field that is not editable yet still has to be readable (main, 23 Dec, the vault's «تأكيد الرقم»): the
         // confirmation field is disabled until six digits are typed, and with no disabled slot set it fell to M3's
         // default 38% grey - the 3.26:1 the review measured, on the one field that matters most.

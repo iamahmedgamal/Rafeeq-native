@@ -234,7 +234,7 @@ fun VaultScreen(
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
                         placeholder = { Text(VaultChrome.tr("6 أرقام على الأقل"), fontSize = RafeeqType.body) },
-                        visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword), colors = eg.rafeeq.app.ui.kit.rfFieldColors())
+                        visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword), colors = eg.rafeeq.app.ui.kit.rfFieldColors(placeholder = LocalRafeeq.current.onCardText.copy(alpha = 0.75f)))
                     Spacer(Modifier.height(8.dp))
                     OutlinedTextField(
                         value = confirmation,
@@ -250,7 +250,7 @@ fun VaultScreen(
                         // uses a placeholder, so this is also the consistent shape.
                         placeholder = { Text(VaultChrome.tr("تأكيد الرقم"), fontSize = RafeeqType.body) },
                         visualTransformation = PasswordVisualTransformation(),
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword), colors = eg.rafeeq.app.ui.kit.rfFieldColors())
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword), colors = eg.rafeeq.app.ui.kit.rfFieldColors(placeholder = LocalRafeeq.current.onCardText.copy(alpha = 0.75f)))
                     if (mismatch) Text(VaultChrome.tr("الرقمين مش زي بعض"), color = LocalRafeeq.current.failure)
                     if (error.isNotEmpty()) {
                         Spacer(Modifier.height(8.dp))
@@ -287,7 +287,7 @@ fun VaultScreen(
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
                         placeholder = { Text(VaultChrome.tr("الرقم السري"), fontSize = RafeeqType.body) },
-                        visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword), colors = eg.rafeeq.app.ui.kit.rfFieldColors())
+                        visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword), colors = eg.rafeeq.app.ui.kit.rfFieldColors(placeholder = LocalRafeeq.current.onCardText.copy(alpha = 0.75f)))
                     if (error.isNotEmpty()) {
                         Spacer(Modifier.height(8.dp))
                         Text(error, fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = LocalRafeeq.current.failure)
@@ -448,7 +448,7 @@ fun VaultScreen(
                         onValueChange = { title = it; error = "" },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
-                        placeholder = { Text(if (cat == "أوراق أخرى") VaultChrome.tr("اسم المستند (إجباري)") else VaultChrome.tr("اسم المستند"), fontSize = RafeeqType.body) }, colors = eg.rafeeq.app.ui.kit.rfFieldColors())
+                        placeholder = { Text(if (cat == "أوراق أخرى") VaultChrome.tr("اسم المستند (إجباري)") else VaultChrome.tr("اسم المستند"), fontSize = RafeeqType.body) }, colors = eg.rafeeq.app.ui.kit.rfFieldColors(placeholder = LocalRafeeq.current.onCardText.copy(alpha = 0.75f)))
                     Spacer(Modifier.height(8.dp))
                     MutedText(VaultChrome.tr("تاريخ الانتهاء للتذكير (اختياري):"))
                     OutlinedTextField(
@@ -456,7 +456,7 @@ fun VaultScreen(
                         onValueChange = { expiry = WorshipDateFormat.maskDmy(it) },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
-                        placeholder = { Text(VaultChrome.tr("يوم/شهر/سنة"), fontSize = RafeeqType.body) }, colors = eg.rafeeq.app.ui.kit.rfFieldColors())
+                        placeholder = { Text(VaultChrome.tr("يوم/شهر/سنة"), fontSize = RafeeqType.body) }, colors = eg.rafeeq.app.ui.kit.rfFieldColors(placeholder = LocalRafeeq.current.onCardText.copy(alpha = 0.75f)))
                     Spacer(Modifier.height(8.dp))
                     RfButton(
                         if (images.isEmpty()) VaultChrome.tr(VaultChrome.tr("رفع صور المستند (صورة أو أكثر)")) else VaultChrome.tr(VaultChrome.tr("إضافة صورة أخرى (تم اختيار {count})"), mapOf("count" to images.size)),
@@ -674,7 +674,7 @@ fun VaultScreen(
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
                         placeholder = { Text(VaultChrome.tr("الرقم السري"), fontSize = RafeeqType.body) },
-                        visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword), colors = eg.rafeeq.app.ui.kit.rfFieldColors())
+                        visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword), colors = eg.rafeeq.app.ui.kit.rfFieldColors(placeholder = LocalRafeeq.current.onCardText.copy(alpha = 0.75f)))
                     Spacer(Modifier.height(8.dp))
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         RfButton(if (importing) VaultChrome.tr("جاري التحقق والاستيراد…") else VaultChrome.tr("تحقق واستورد النسخة"), enabled = !importing, onClick = {
