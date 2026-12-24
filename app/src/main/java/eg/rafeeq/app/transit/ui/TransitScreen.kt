@@ -468,7 +468,10 @@ private fun TransitSectionTile(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        // The icon sits on the label's reading edge, not in the middle (main, 24 Dec, option أ): the labels start on
+        // the right (Ahmed's own rule), so a centred icon left every tile with its mark floating off the text's
+        // axis. Start is layout-direction aware, so the mark and the first letter share one line at any width.
+        Column(horizontalAlignment = Alignment.Start) {
         if (iconRes != null) {
             Icon(
                 painter = painterResource(iconRes),

@@ -91,20 +91,6 @@ fun ProfileScreen(
             if (user != null) SignedInCard(user, tierPoints, referralInvitee, referralInviter, shareMessage, shareUrl, actions, message, rewardsLive, onEdit = { onOpenSheet("edit") })
             else SignedOutCard(actions, gBusy, signInError, message)
         }
-        // The build number sits under the account card, not at the foot of the page (main, 22 Dec): the first support
-        // question is «أي نسخة؟», and the line at the bottom was never on screen without a scroll - the 82-account
-        // frame of 475 did not contain it at all.
-        Text(
-            "Rafeeq v$versionName · build $buildNo",
-            // A permanent address, not a one-off probe (main, 22 Dec): the harness can find this line by name on any
-            // run, and a testTag says nothing to TalkBack, so the screen is unchanged for the person reading it.
-            Modifier.fillMaxWidth().testTag("profile-version").padding(bottom = RafeeqSpacing.sm),
-            fontSize = RafeeqType.caption,
-            lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
-            textAlign = TextAlign.Center,
-            color = pfMuted(),
-            style = TextStyle(textDirection = TextDirection.Ltr),
-        )
         // Packages entry near the top of the account, reachable without
         // scrolling to the account tools at the page end.
         PfGroup(null) {
@@ -256,6 +242,17 @@ fun ProfileScreen(
                 color = p.danger,
             )
         }
+        // The build number lives in the footer again (main, 24 Dec): in the middle of the page it read as part of
+        // the account card. The testTag stays, so the harness can still find the line by name on any run.
+        Text(
+            "Rafeeq v$versionName · build $buildNo",
+            Modifier.fillMaxWidth().testTag("profile-version").padding(bottom = RafeeqSpacing.sm),
+            fontSize = RafeeqType.caption,
+            lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+            textAlign = TextAlign.Center,
+            color = pfMuted(),
+            style = TextStyle(textDirection = TextDirection.Ltr),
+        )
 
         // No end spacer in the scaffold frame (P3 item 18): AppHost reserves the FAB band once
         // for every screen (Ahmed, 22 Dec), and a 0dp spacer here still cost the scaffold
@@ -310,6 +307,15 @@ private fun SignedOutCard(actions: ProfileActions, busy: Boolean, error: String,
         Column(Modifier.padding(RafeeqSpacing.lg), horizontalAlignment = Alignment.CenterHorizontally) {
             Box(Modifier.padding(bottom = RafeeqSpacing.sm).size(40.dp).clip(RoundedCornerShape(RafeeqRadius.control)).background(if (dark) p.brand.copy(alpha = 0.15f) else p.mintWash), contentAlignment = Alignment.Center) { Icon(painterResource(R.drawable.rf_account_user), null, Modifier.size(20.dp), tint = p.brandText) }
             Text(HomeProfileChrome.tr("سجّل دخولك"), fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = pfInk())
+            // «سجّل دخولك» asked for an account without saying what it buys (main, 24 Dec).
+            Text(
+                HomeProfileChrome.tr("عشان تحفظ مصروفاتك ومستنداتك وتشارك في «اسأل مجرب» من أي جهاز."),
+                Modifier.padding(top = RafeeqSpacing.xs),
+                fontSize = RafeeqType.caption,
+                lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                textAlign = TextAlign.Center,
+                color = pfMuted(),
+            )
             Spacer(Modifier.height(RafeeqSpacing.md))
             Surface(Modifier.fillMaxWidth().heightIn(min = 50.dp).clickable(enabled = !busy, role = Role.Button) { actions.signInWithGoogle() }, shape = RoundedCornerShape(FusionTokens.actionRadius), color = rafeeqCard(), border = BorderStroke(1.dp, if (busy) pfLine() else p.brand.copy(alpha = 0.45f))) {
                 Row(Modifier.padding(vertical = RafeeqSpacing.md), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
