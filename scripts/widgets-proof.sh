@@ -4718,7 +4718,11 @@ dark4_phase() {
     log "dark4 theme=$1 stored=$stored"
   }
   d4_theme dark
-  probe 80-dark4-home 'الخزنة' 20 || true
+  # The home probe asked for «الخزنة», which at 320dp sits below the fold — uiautomator only dumps what is on
+  # screen, so the probe timed out and the frame was never taken (run 51519079493: 80 and 83 both missing and the
+  # job red on a narrow width while 390 was green). The condition is now the home header's own word, which is on
+  # screen at every width, and the card is scrolled to before it is tapped.
+  probe 80-dark4-home 'الخزنة|رفيق' 20 || true
   fabcheck 80-dark4-home || true
   navtab transit; sleep 5; clear_overlays || true
   probe 81-dark4-transit 'مواصلات|المواصلات|القطارات' 20 || true
@@ -4726,7 +4730,10 @@ dark4_phase() {
   probe 82-dark4-prayer 'مواقيت الصلاة|المواقيت' 20 || true
   navtab home; sleep 4; clear_overlays || true
   # الخزنة من كارت الرئيسية، زي 72 في night_phase.
-  dump; tap "الخزنة" >/dev/null 2>&1 || true; sleep 4; clear_overlays || true
+  # Scroll to the card before tapping it: on a narrow width it is not in the first viewport, and a blind tap on
+  # nothing is how 83 disappeared without the log saying so.
+  dump; tap "الخزنة" >/dev/null 2>&1 || { scroll_to_end 4 >/dev/null 2>&1 || true; sleep 2; dump; tap "الخزنة" >/dev/null 2>&1 || log "dark4: «الخزنة» مش اتلقى بعد التمرير"; }
+  sleep 4; clear_overlays || true
   probe 83-dark4-vault 'الرقم السري|إضافة مستند|مستند' 20 || true
   log "dark4: done"
 }
