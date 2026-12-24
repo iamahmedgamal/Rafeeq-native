@@ -138,7 +138,6 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
             // The room a cell gives its label: the row split evenly, less the cell's own 2dp side padding.
             val cellRoom = constraints.maxWidth.toFloat() / tabs.size.coerceAtLeast(1) -
                 with(rowDensity) { 4.dp.toPx() }
-            val shortMode = rowScale >= 1.3f
             // ONE cap for the whole bar (muse, 22 Dec): the labels do not shrink one by one, so the size that
             // fits the widest of them is found once here and every tab draws at it.
             // Measured in the bar's OWN text style. The earlier measurement built a bare TextStyle, which falls
@@ -150,22 +149,27 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
             // 180px its cell gives it), and a flat 8.5 was still wrong at 2.0x: there the declared size starts at
             // 7.8, already under the floor, so the loop never ran and the label kept a 1px overflow (390@2.0,
             // shot 114). The floor now means the same thing at every scale - the label never renders below 9dp.
-            // The size the labels actually draw at, and the only one: since 23 Dec a label may take a second line,
-            // so the bar asks the two-line question, and it asks it of the longest word so a narrow cell cannot
-            // break a word in half (Ahmed, 24 Dec: at 200% every label split mid-word, and «القطارات» did the same
-            // at 320dp@1.3). There is no separate one-line measurement any more.
-            val barLabels = tabs.map { t -> if (shortMode && t.short.isNotEmpty()) t.short else t.label }
+            // One line, always (muse, 24 Dec - the 23 Dec decision was one line, and ellipsis was rejected; the
+            // comment that used to sit here saying a label may take a second line was simply wrong and sent two of us
+            // down the wrong path tonight). The set is chosen by measurement, not by a scale number: the FULL names
+            // are drawn only when the longest of them fits one line in the room a cell gives, and otherwise the whole
+            // SHORT set is used together - never one short label among four full ones, which is what put «ورقك» on
+            // its own line under «خلّص» while the other four sat on one.
             val barStyle = rowTextStyle.copy(fontWeight = FontWeight.Bold)
             val barStartSp = 12f * rowScale.coerceIn(1f, 1.3f) / rowScale
-            val labelSize = minOf(
-                eg.rafeeq.app.ui.kit.rememberFittedLabelSize(
-                    texts = barLabels, roomPx = cellRoom, style = barStyle,
-                    startSp = barStartSp, maxLines = 2,
-                ),
-                eg.rafeeq.app.ui.kit.rememberFittedLabelSize(
-                    texts = barLabels.map { l -> l.split(' ').maxByOrNull { it.length } ?: l },
-                    roomPx = cellRoom, style = barStyle, startSp = barStartSp, maxLines = 1,
-                ),
+            val fullLabels = tabs.map { it.label }
+            val shortLabels = tabs.map { if (it.short.isNotEmpty()) it.short else it.label }
+            // The helper steps the size DOWN until the text fits, so the question "does it fit at the declared size"
+            // is answered by whether it had to step at all.
+            val fullAtDeclared = eg.rafeeq.app.ui.kit.rememberFittedLabelSize(
+                texts = fullLabels, roomPx = cellRoom, style = barStyle,
+                startSp = barStartSp, maxLines = 1,
+            )
+            val fullFits = fullAtDeclared >= barStartSp - 0.01f
+            val barLabels = if (fullFits) fullLabels else shortLabels
+            val labelSize = eg.rafeeq.app.ui.kit.rememberFittedLabelSize(
+                texts = barLabels, roomPx = cellRoom, style = barStyle,
+                startSp = barStartSp, maxLines = 1,
             )
             // The bar's label size is decided above and drawn from labelSize.sp; the bold worst-case measure that
             // used to sit here (capSize) was no longer read by anything and ran a real text measurement on every
@@ -275,11 +279,9 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
                         // The label is measured now: it follows the person's scale up to 2x, shrinks only as far as
                         // it must to stay inside its own cell. The bar's height is measured from what is composed
                         // (TabBarMetrics), so a taller bar moves the floating pill with it instead of under it.
-                        val fontScale = LocalDensity.current.fontScale
-                        // Muse's ruling (22 Dec): at 1.3x and above the bar uses the short forms, one line, the
-                        // size the person chose and no automatic shrink or wrap. Below 1.3x the full forms stay and
-                        // the measuring path below keeps them on one line where it can.
-                        val shortLabel = fontScale >= 1.3f && t.short.isNotEmpty()
+                        // The whole bar draws the same set, decided once above by measurement (muse, 24 Dec):
+                        // full names when the longest fits one line, the short set together when it does not.
+                        val shortLabel = !fullFits && t.short.isNotEmpty()
                         // TalkBack always hears the full name (muse, 22 Dec): the cap is visual only, so the short
                         // form never reaches a screen reader. The semantics sit on the tab's own node, above the
                         // visual text, so the announcement is the label the rest of the app uses.
@@ -307,17 +309,18 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
                                 labelText,
                                 color = tint,
                                 // The bar's own size, not the person's scale taken raw (Ahmed, 24 Dec): at 200%
-                                // all five labels split mid-word and the second half was clipped. Two numbers
-                                // decide it, both bar-wide so the five still draw at one size (muse, 22 Dec):
-                                // labelSize fits every label in two lines, and labelWordSize fits every label's
-                                // longest word on one line - a word broken across the two lines is not "fitted".
+                                // all five labels split mid-word and the second half was clipped. One number decides
+                                // it, bar-wide, so the five draw at one size (muse, 22 Dec): labelSize is the size at
+                                // which every label of the chosen SET fits one line in its cell.
                                 fontSize = labelSize.sp,
                                 // No lineHeight here (22 Dec). A flat 1.2x multiplier is shorter than the font's own
                                 // ascent+descent, so at a large scale the line box clipped the Arabic descenders:
                                 // «الرئيسي» lost its ي, «مواصلا» its ت, and the whole row looked shaved at the
                                 // bottom edge. The font's natural line height always contains its own glyphs.
                                 fontWeight = labelWeight,
-                                maxLines = 2,
+                                // One line (muse, 24 Dec): the set is chosen so that it fits, so a second line is
+                                // never the answer - and if it ever does not fit, Visible shows it instead of hiding it.
+                                maxLines = 1,
                                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                                 // Visible, not Clip: the label must never be cut to prove it fits. If it ever needs
                                 // more room than the cell, that is a layout bug to see in a screenshot, not to hide.
