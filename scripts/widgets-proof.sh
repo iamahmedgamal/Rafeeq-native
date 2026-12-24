@@ -5101,6 +5101,57 @@ mushafmargins_phase() {
   log "mushafmargins: done"
 }
 
+# designitems (main، ٢٤ ديسمبر): بنود جيميناي اللي محتاجة فريم «قبل» — على ٣٢٠ والعرض العادي، والهيد جوّه الصورة.
+# كل فريم اسمه بيقول البند الأساسي + الشاشة + المقاس + الثيم؛ والبنود اللي بتتقاسم شاشة بتتغطى بفريم واحد
+designitems_phase() { # designitems_phase <light|dark>
+  local th=${1:-light} w
+  for w in 320 390; do
+    if [ "$w" = "320" ]; then adb shell wm size 960x2400 >/dev/null 2>&1; else adb shell wm size 1170x2532 >/dev/null 2>&1; fi
+    adb shell wm density 480 >/dev/null 2>&1
+    adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+    set_lang "$th" ar
+    restart_home; sleep 5; clear_overlays || true
+    navtab home >/dev/null 2>&1 || true; sleep 3; scroll_top || true; sleep 2; clear_overlays || true
+    raw_shot "D4-07-home-top-$w-$th"
+    scroll_until "مصروفات" 6 >/dev/null 2>&1 || true; sleep 2; clear_overlays || true
+    raw_shot "D4-05-home-mid-$w-$th"
+    scroll_to_end 6 >/dev/null 2>&1 || true; sleep 2; clear_overlays || true
+    raw_shot "D5-08-home-end-$w-$th"
+    navtab account >/dev/null 2>&1 || true; sleep 3; clear_overlays || true
+    raw_shot "D4-11-account-$w-$th"
+    navtab prayer >/dev/null 2>&1 || true; sleep 3; clear_overlays || true
+    raw_shot "D6-06-prayer-$w-$th"
+    if tap "المواقيت" >/dev/null 2>&1; then sleep 3; clear_overlays || true
+      raw_shot "D7-05-prayer-times-$w-$th"
+      adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
+    fi
+    if tap "المصحف" >/dev/null 2>&1; then sleep 5; clear_overlays || true
+      raw_shot "D7-06-mushaf-entry-$w-$th"
+      adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
+    fi
+    navtab transit >/dev/null 2>&1 || true; sleep 3; clear_overlays || true
+    raw_shot "D5-10-transit-$w-$th"
+    if tap "من مكان لمكان" >/dev/null 2>&1; then sleep 4; clear_overlays || true
+      raw_shot "D6-05-transit-search-$w-$th"
+      if tapx "EditText" >/dev/null 2>&1 || tap "اسم المدينة|اسم المحطة" >/dev/null 2>&1; then
+        sleep 2; type_text "Shobra" 3 >/dev/null 2>&1 || log "designitems: الكتابة في بحث المواصلات ما وصلتش"
+        sleep 3; clear_overlays || true
+        raw_shot "D6-02-transit-keyboard-$w-$th"
+      fi
+      adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
+    fi
+    if tap "القطارات" >/dev/null 2>&1; then sleep 4; clear_overlays || true
+      raw_shot "D5-05-trains-$w-$th"
+      adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
+    fi
+    navtab paper >/dev/null 2>&1 || true; sleep 3; clear_overlays || true
+    raw_shot "D5-11-services-$w-$th"
+  done
+  adb shell wm size reset >/dev/null 2>&1
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  log "designitems: done ($th)"
+}
+
 case "${PHASE:-all}" in
   day) day_phase ;;
   tabbar) tabbar_phase ;;
@@ -5124,6 +5175,8 @@ case "${PHASE:-all}" in
   wardproof) wardproof_phase ;;
   mushafend) mushafend_phase ;;
   mushafmargins) mushafmargins_phase ;;
+  designitems-light) designitems_phase light ;;
+  designitems-dark) designitems_phase dark ;;
   adhkar1) adhkar1_phase ;;
   v475) v475_phase ;;
   picker) picker_phase ;;
