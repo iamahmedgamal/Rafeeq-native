@@ -1158,9 +1158,17 @@ fun StationPickerRow(label: String, station: EnrStation?, onPick: (EnrStation) -
             color = p.mutedText,
             modifier = Modifier.padding(start = RafeeqSpacing.sm, bottom = 4.dp),
         )
+        // The same field the transport hub draws (main, 25 Dec, from the independent review, item 3): a 1dp edge
+        // and a chevron at the end. The trains field was a bare mint wash with no edge and no cue, so it read as a
+        // filled label rather than something that opens a picker, and the two screens spoke two shapes for one
+        // control. The wash and the ink stay exactly as they were; the edge and the chevron are the hub's.
         Row(
             Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(RafeeqRadius.control))
-                .background(p.actionSoft),
+                .background(p.actionSoft)
+                .border(
+                    BorderStroke(1.dp, if (LocalIsDark.current) p.nightLine else p.line),
+                    RoundedCornerShape(RafeeqRadius.control),
+                ),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(
@@ -1174,7 +1182,15 @@ fun StationPickerRow(label: String, station: EnrStation?, onPick: (EnrStation) -
                 // The field sits on [actionSoft], which follows the theme now (light mint / #1E4149), so the value
                 // takes [actionSoftText] — dark nile on light, paper on dark — instead of a fixed ink that only read
                 // on one of them.
-                Text(station?.displayName() ?: TransitServicesChrome.tr("اختار محطة"), color = p.actionSoftText, fontWeight = FontWeight.Bold, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth())
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(station?.displayName() ?: TransitServicesChrome.tr("اختار محطة"), color = p.actionSoftText, fontWeight = FontWeight.Bold, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                    Icon(
+                        painterResource(if (expanded) R.drawable.rf_chevron_up else R.drawable.rf_chevron_down),
+                        contentDescription = null,
+                        tint = p.actionSoftText.copy(alpha = 0.75f),
+                        modifier = Modifier.size(16.dp),
+                    )
+                }
             }
         }
         // Review, 20 Dec (items 15 and 40): the picker was a two-row strip inside the card — «٣٩ محطة» and two

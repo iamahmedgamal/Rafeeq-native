@@ -139,7 +139,11 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
       // matchParentSize, not fillMaxHeight: this Box's height comes from the text column beside it, so the strip
       // has to be measured against the parent that the column has already sized.
       Box(Modifier.matchParentSize()) {
-      Box(Modifier.align(Alignment.CenterEnd).width(144.dp).fillMaxHeight()) {
+      // 144 x 110, anchored to the card's top (main, 25 Dec, after measuring the source): the photograph is
+      // 1200 x 498 - 2.4:1 - and cropping it into a 144-wide strip the card's full height took a tall sliver of a
+      // wide picture, so the window held sky and the minaret fell outside it. 144 x 110 is 1.3:1, a window the
+      // source can actually fill with its subject.
+      Box(Modifier.align(Alignment.TopEnd).width(144.dp).height(110.dp)) {
       if (bgBitmap != null) {
           Image(
               bitmap = bgBitmap,
@@ -148,7 +152,7 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
               // Anchored on the SUBJECT, not the edge (main, 25 Dec, after the measurement): the lit part of this
               // photograph sits at x = 0.25 from the left, and BottomStart showed the leftmost 40% - sky with the
               // minaret at its very edge. The bias picks the window whose centre lands on 0.25.
-              alignment = androidx.compose.ui.BiasAlignment(-0.83f, 1f),
+              alignment = androidx.compose.ui.BiasAlignment(-0.90f, 0f),
               modifier = Modifier.matchParentSize(),
           )
       } else Image(
@@ -156,15 +160,11 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
           contentDescription = null,
           // Same bias for the packaged preset: the subject sits at x = 0.25 of this crop too.
           contentScale = ContentScale.Crop,
-          alignment = androidx.compose.ui.BiasAlignment(-0.83f, 1f),
+          alignment = androidx.compose.ui.BiasAlignment(-0.90f, 0f),
           modifier = Modifier.matchParentSize(),
       )
-      // A lift on the picture itself (main, 25 Dec, after the «بعد» frames): al_azhar_night has a mean luma of
-      // 21/255, so inside a 144dp strip the minaret read as an empty dark rectangle in both themes. A flat white
-      // veil at 12% over the photograph's own area only - never over the text band, and it is a painter-level
-      // treatment, so it lifts whatever image the dashboard hands us, not this one file. 12% sits inside the
-      // 10-18% band main set, and the fade below still runs on top of it.
-      Box(Modifier.matchParentSize().background(Color.White.copy(alpha = 0.12f)))
+      // The 12% white veil that used to sit here is gone (main, 25 Dec): it lifted a flat area into a purple
+      // sheen instead of revealing the photograph. The framing above is the fix; brightness was never the problem.
       // Solid for the outer 96, then a 48 fade into the card's own colour. Geometric (left to right), so it does
       // not flip with the layout direction: left is the outer edge, right is the side the text lives on.
       Box(Modifier.matchParentSize().background(Brush.horizontalGradient(
