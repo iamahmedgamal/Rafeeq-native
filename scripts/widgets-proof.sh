@@ -1421,6 +1421,25 @@ tap_scrolling() { # tap_scrolling <text> [<max_steps>] — يمشي القائم
   return 1
 }
 
+# scroll_until() { # scroll_until <label> [<max_steps>] — يسكرول لحد ما النص يبان في الشجرة، من غير ما يدوس
+# الفرق عن tap_scrolling إنه بيسكرول الأول وبعدين يدوس من مسار goto: عند 2.0 كارت الخزنة تحت الطية، فدوسة
+# على الفراغ هي اللي ضيّعت 83 (main، ٢٤ ديسمبر). اللي بيقرر «بان ولا لأ» هو نفس اللي بيقرر مكان الدوس
+# (scripts/tap-label.py)، فمفيش نظامين للبحث.
+scroll_until() {
+  local t=$1 n=${2:-10} i w x
+  w=$(adb shell wm size 2>/dev/null | tr -d '\r' | awk -F'[: x]+' '/Override|Physical/ {print $3; exit}')
+  [ -n "$w" ] || w=1170
+  x=$((w / 2))
+  dump
+  [ -n "$(python3 scripts/tap-label.py /tmp/ui.xml "$t" 2>/dev/null || true)" ] && return 0
+  for i in $(seq 1 "$n"); do
+    adb shell input swipe "$x" 1700 "$x" 1100 300 >/dev/null 2>&1; sleep 1
+    dump
+    [ -n "$(python3 scripts/tap-label.py /tmp/ui.xml "$t" 2>/dev/null || true)" ] && return 0
+  done
+  return 1
+}
+
 scroll_top() { local i; for i in 1 2 3 4 5 6 7 8; do adb shell input swipe 585 900 585 1900 300 >/dev/null 2>&1; sleep 1; done; }
 # «وصلنا لآخر السكرول» شرط مقاس: بنسحب لحد ما الشجرة تبطّل تتغير، مش عدد سحبات ثابت.
 # scroll_to_end [عدد السحبات] [x] [y1] [y2] — الإحداثيات اختيارية لأن نقطة البداية لازم تكون جوّه منطقة
@@ -4765,7 +4784,13 @@ dark4_phase() {
   # الخزنة من كارت الرئيسية، زي 72 في night_phase.
   # Scroll to the card before tapping it: on a narrow width it is not in the first viewport, and a blind tap on
   # nothing is how 83 disappeared without the log saying so.
-  tap_scrolling "الخزنة" 10 || log "dark4: «الخزنة» مش اتلقى بعد التمرير"
+  # الكارت تحت الطية عند 2.0، فالتلات خطوات بالترتيب: يبان، وبعدين دوس من مسار goto، وبعدين صوّر. الدوس على
+  # الفراغ هو اللي ضيّع اللقطة قبل كده، والـprobe بعديه بيدوّر على شاشة الخزنة وهو لسه على الرئيسية.
+  if scroll_until "الخزنة" 12; then
+    goto "الخزنة" || log "dark4: «الخزنة» بان في الشجرة ومااتداسش"
+  else
+    log "dark4: «الخزنة» مش ظهر بعد 12 سكرة — الشجرة اللي شافها الـprobe محفوظة في /tmp/ui.xml"
+  fi
   sleep 4; clear_overlays || true
   probe 83-dark4-vault 'الرقم السري|إضافة مستند|مستند' 20 || true
   log "dark4: done"
