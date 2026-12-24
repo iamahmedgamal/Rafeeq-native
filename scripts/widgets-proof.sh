@@ -1430,11 +1430,15 @@ scroll_until() {
   w=$(adb shell wm size 2>/dev/null | tr -d '\r' | awk -F'[: x]+' '/Override|Physical/ {print $3; exit}')
   [ -n "$w" ] || w=1170
   x=$((w / 2))
-  dump
+  # كل سكرة بتسيب شجرتها (main، ٢٤ ديسمبر): «الكارت مش في الشجرة النهائية» سؤال مختلف عن «الكارت ما بانش في
+  # ولا سكرة». الرن 51562681084 خلّى ٨٣ مقطوعة والعقد الوحيدة اللي كانت بتتحفظ هي الأخيرة، فما كانش ممكن نعرف
+  # إذا الكارت عدّ قدامنا ولا ما اتولدش أصلًا. دلوقتي كل خطوة بتتحفظ باسمها.
+  dump; cp /tmp/ui.xml "$OUT/${t//\//_}-scroll-0.xml" 2>/dev/null || true
   [ -n "$(python3 scripts/tap-label.py /tmp/ui.xml "$t" 2>/dev/null || true)" ] && return 0
   for i in $(seq 1 "$n"); do
     adb shell input swipe "$x" 1700 "$x" 1100 300 >/dev/null 2>&1; sleep 1
     dump
+    cp /tmp/ui.xml "$OUT/${t//\//_}-scroll-$i.xml" 2>/dev/null || true
     [ -n "$(python3 scripts/tap-label.py /tmp/ui.xml "$t" 2>/dev/null || true)" ] && return 0
   done
   return 1
