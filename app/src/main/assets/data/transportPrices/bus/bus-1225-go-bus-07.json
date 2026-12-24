@@ -1,44 +1,23 @@
 [
  {
-  "id": "gobus-51-129-2026-12-25-SuperGoD",
+  "id": "gobus-626-36-2026-12-25-SuperGoD",
   "operator": "Go Bus",
-  "origin": "محطة جوباص شرم",
-  "destination": "طابا هايتس",
-  "originAr": "محطة جوباص شرم",
-  "destinationAr": "طابا هايتس",
+  "origin": "جسر السويس",
+  "destination": "اسيوط المعلمين",
+  "originAr": "جسر السويس",
+  "destinationAr": "اسيوط المعلمين",
   "stopsAr": [
-   "محطة جوباص شرم",
-   "طابا هايتس"
+   "جسر السويس",
+   "اسيوط المعلمين"
   ],
   "serviceClass": "supergod",
-  "earliestDeparture": "04:45",
+  "earliestDeparture": "19:15",
   "priceTravelDate": "2026-12-25",
   "priceFetchedAt": "2026-12-24",
-  "priceFetchedAtIso": "2026-12-24T00:54:21.562Z",
-  "sourceUrl": "https://go-bus.com/api/getTrips?from=51&to=129&tripDate=25/12/2026",
-  "startFrom": 310,
+  "priceFetchedAtIso": "2026-12-24T02:30:41.055Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=626&to=36&tripDate=25/12/2026",
+  "startFrom": 400,
   "departureCount": 1,
-  "seatsAvailable": 44
- },
- {
-  "id": "gobus-51-378-2026-12-25-GoMini",
-  "operator": "Go Bus",
-  "origin": "محطة جوباص شرم",
-  "destination": "بورسعيد وسط البلد",
-  "originAr": "محطة جوباص شرم",
-  "destinationAr": "بورسعيد وسط البلد",
-  "stopsAr": [
-   "محطة جوباص شرم",
-   "بورسعيد وسط البلد"
-  ],
-  "serviceClass": "gomini",
-  "earliestDeparture": "15:00",
-  "priceTravelDate": "2026-12-25",
-  "priceFetchedAt": "2026-12-24",
-  "priceFetchedAtIso": "2026-12-24T00:54:21.562Z",
-  "sourceUrl": "https://go-bus.com/api/getTrips?from=51&to=378&tripDate=25/12/2026",
-  "startFrom": 770,
-  "departureCount": 1,
-  "seatsAvailable": 10
+  "seatsAvailable": 49
  }
 ]

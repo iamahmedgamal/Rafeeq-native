@@ -1,0 +1,65 @@
+[
+ {
+  "id": "gobus-40-18-2026-12-25-EliteBusinessClassM",
+  "operator": "Go Bus",
+  "origin": "دهب",
+  "destination": "محرم بك",
+  "originAr": "دهب",
+  "destinationAr": "محرم بك",
+  "stopsAr": [
+   "دهب",
+   "محرم بك"
+  ],
+  "serviceClass": "elitebusinessclassm",
+  "earliestDeparture": "15:00",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T02:30:41.055Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=40&to=18&tripDate=25/12/2026",
+  "startFrom": 1450,
+  "departureCount": 1,
+  "seatsAvailable": 30
+ },
+ {
+  "id": "gobus-40-18-2026-12-25-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "دهب",
+  "destination": "محرم بك",
+  "originAr": "دهب",
+  "destinationAr": "محرم بك",
+  "stopsAr": [
+   "دهب",
+   "محرم بك"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "19:01",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T02:30:41.055Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=40&to=18&tripDate=25/12/2026",
+  "startFrom": 880,
+  "departureCount": 1,
+  "seatsAvailable": 43
+ },
+ {
+  "id": "gobus-40-635-2026-12-25-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "دهب",
+  "destination": "الكيلو 21",
+  "originAr": "دهب",
+  "destinationAr": "الكيلو 21",
+  "stopsAr": [
+   "دهب",
+   "الكيلو 21"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "19:01",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T02:30:41.055Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=40&to=635&tripDate=25/12/2026",
+  "startFrom": 880,
+  "departureCount": 1,
+  "seatsAvailable": 43
+ }
+]

@@ -1,0 +1,23 @@
+[
+ {
+  "id": "gobus-188-9-2026-12-25-GoMini",
+  "operator": "Go Bus",
+  "origin": "جراند اوشن",
+  "destination": "مكتب نادي السكة",
+  "originAr": "جراند اوشن",
+  "destinationAr": "مكتب نادي السكة",
+  "stopsAr": [
+   "جراند اوشن",
+   "مكتب نادي السكة"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "12:59",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T02:30:41.055Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=188&to=9&tripDate=25/12/2026",
+  "startFrom": 430,
+  "departureCount": 1,
+  "seatsAvailable": 13
+ }
+]

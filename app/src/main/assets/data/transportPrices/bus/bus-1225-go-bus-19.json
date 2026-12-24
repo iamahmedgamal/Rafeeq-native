@@ -1,86 +1,23 @@
 [
  {
-  "id": "gobus-7-18-2026-12-25-GoMini",
+  "id": "gobus-635-36-2026-12-25-SuperGoD",
   "operator": "Go Bus",
-  "origin": "قرية الجونة",
-  "destination": "محرم بك",
-  "originAr": "قرية الجونة",
-  "destinationAr": "محرم بك",
+  "origin": "الكيلو 21",
+  "destination": "اسيوط المعلمين",
+  "originAr": "الكيلو 21",
+  "destinationAr": "اسيوط المعلمين",
   "stopsAr": [
-   "قرية الجونة",
-   "محرم بك"
-  ],
-  "serviceClass": "gomini",
-  "earliestDeparture": "12:29",
-  "priceTravelDate": "2026-12-25",
-  "priceFetchedAt": "2026-12-24",
-  "priceFetchedAtIso": "2026-12-24T00:54:21.562Z",
-  "sourceUrl": "https://go-bus.com/api/getTrips?from=7&to=18&tripDate=25/12/2026",
-  "startFrom": 830,
-  "departureCount": 1,
-  "seatsAvailable": 12
- },
- {
-  "id": "gobus-7-18-2026-12-25-SuperGoD",
-  "operator": "Go Bus",
-  "origin": "قرية الجونة",
-  "destination": "محرم بك",
-  "originAr": "قرية الجونة",
-  "destinationAr": "محرم بك",
-  "stopsAr": [
-   "قرية الجونة",
-   "محرم بك"
+   "الكيلو 21",
+   "اسيوط المعلمين"
   ],
   "serviceClass": "supergod",
-  "earliestDeparture": "21:30",
+  "earliestDeparture": "11:05",
   "priceTravelDate": "2026-12-25",
   "priceFetchedAt": "2026-12-24",
-  "priceFetchedAtIso": "2026-12-24T00:54:21.562Z",
-  "sourceUrl": "https://go-bus.com/api/getTrips?from=7&to=18&tripDate=25/12/2026",
-  "startFrom": 900,
+  "priceFetchedAtIso": "2026-12-24T02:30:41.055Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=635&to=36&tripDate=25/12/2026",
+  "startFrom": 720,
   "departureCount": 1,
-  "seatsAvailable": 58
- },
- {
-  "id": "gobus-7-635-2026-12-25-GoMini",
-  "operator": "Go Bus",
-  "origin": "قرية الجونة",
-  "destination": "الكيلو 21",
-  "originAr": "قرية الجونة",
-  "destinationAr": "الكيلو 21",
-  "stopsAr": [
-   "قرية الجونة",
-   "الكيلو 21"
-  ],
-  "serviceClass": "gomini",
-  "earliestDeparture": "12:29",
-  "priceTravelDate": "2026-12-25",
-  "priceFetchedAt": "2026-12-24",
-  "priceFetchedAtIso": "2026-12-24T00:54:21.562Z",
-  "sourceUrl": "https://go-bus.com/api/getTrips?from=7&to=635&tripDate=25/12/2026",
-  "startFrom": 830,
-  "departureCount": 1,
-  "seatsAvailable": 12
- },
- {
-  "id": "gobus-7-145-2026-12-25-GoMini",
-  "operator": "Go Bus",
-  "origin": "قرية الجونة",
-  "destination": "ميامى",
-  "originAr": "قرية الجونة",
-  "destinationAr": "ميامى",
-  "stopsAr": [
-   "قرية الجونة",
-   "ميامى"
-  ],
-  "serviceClass": "gomini",
-  "earliestDeparture": "12:29",
-  "priceTravelDate": "2026-12-25",
-  "priceFetchedAt": "2026-12-24",
-  "priceFetchedAtIso": "2026-12-24T00:54:21.562Z",
-  "sourceUrl": "https://go-bus.com/api/getTrips?from=7&to=145&tripDate=25/12/2026",
-  "startFrom": 830,
-  "departureCount": 1,
-  "seatsAvailable": 12
+  "seatsAvailable": 45
  }
 ]

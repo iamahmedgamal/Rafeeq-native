@@ -1,65 +1,107 @@
 [
  {
-  "id": "gobus-43-1-2026-12-25-GoMini",
+  "id": "gobus-670-18-2026-12-25-BusinessClassDD",
   "operator": "Go Bus",
-  "origin": "مدينتي",
-  "destination": "الغردقة",
-  "originAr": "مدينتي",
-  "destinationAr": "الغردقة",
+  "origin": "ستودا",
+  "destination": "محرم بك",
+  "originAr": "ستودا",
+  "destinationAr": "محرم بك",
   "stopsAr": [
-   "مدينتي",
-   "الغردقة"
+   "ستودا",
+   "محرم بك"
   ],
-  "serviceClass": "gomini",
-  "earliestDeparture": "00:10",
+  "serviceClass": "businessclassdd",
+  "earliestDeparture": "07:00",
   "priceTravelDate": "2026-12-25",
   "priceFetchedAt": "2026-12-24",
-  "priceFetchedAtIso": "2026-12-24T00:54:21.562Z",
-  "sourceUrl": "https://go-bus.com/api/getTrips?from=43&to=1&tripDate=25/12/2026",
-  "startFrom": 770,
-  "departureCount": 7,
-  "seatsAvailable": 9
+  "priceFetchedAtIso": "2026-12-24T02:30:41.055Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=670&to=18&tripDate=25/12/2026",
+  "startFrom": 350,
+  "departureCount": 1,
+  "seatsAvailable": 44
  },
  {
-  "id": "gobus-43-3-2026-12-25-GoMini",
+  "id": "gobus-670-18-2026-12-25-SuperGoD",
   "operator": "Go Bus",
-  "origin": "مدينتي",
-  "destination": "الرويسات",
-  "originAr": "مدينتي",
-  "destinationAr": "الرويسات",
+  "origin": "ستودا",
+  "destination": "محرم بك",
+  "originAr": "ستودا",
+  "destinationAr": "محرم بك",
   "stopsAr": [
-   "مدينتي",
-   "الرويسات"
+   "ستودا",
+   "محرم بك"
   ],
-  "serviceClass": "gomini",
-  "earliestDeparture": "01:50",
+  "serviceClass": "supergod",
+  "earliestDeparture": "17:05",
   "priceTravelDate": "2026-12-25",
   "priceFetchedAt": "2026-12-24",
-  "priceFetchedAtIso": "2026-12-24T00:54:21.562Z",
-  "sourceUrl": "https://go-bus.com/api/getTrips?from=43&to=3&tripDate=25/12/2026",
-  "startFrom": 720,
-  "departureCount": 10,
-  "seatsAvailable": 5
+  "priceFetchedAtIso": "2026-12-24T02:30:41.055Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=670&to=18&tripDate=25/12/2026",
+  "startFrom": 310,
+  "departureCount": 1,
+  "seatsAvailable": 47
  },
  {
-  "id": "gobus-43-51-2026-12-25-GoMini",
+  "id": "gobus-670-635-2026-12-25-SuperGoD",
   "operator": "Go Bus",
-  "origin": "مدينتي",
-  "destination": "محطة جوباص شرم",
-  "originAr": "مدينتي",
-  "destinationAr": "محطة جوباص شرم",
+  "origin": "ستودا",
+  "destination": "الكيلو 21",
+  "originAr": "ستودا",
+  "destinationAr": "الكيلو 21",
   "stopsAr": [
-   "مدينتي",
-   "محطة جوباص شرم"
+   "ستودا",
+   "الكيلو 21"
   ],
-  "serviceClass": "gomini",
-  "earliestDeparture": "01:50",
+  "serviceClass": "supergod",
+  "earliestDeparture": "17:05",
   "priceTravelDate": "2026-12-25",
   "priceFetchedAt": "2026-12-24",
-  "priceFetchedAtIso": "2026-12-24T00:54:21.562Z",
-  "sourceUrl": "https://go-bus.com/api/getTrips?from=43&to=51&tripDate=25/12/2026",
-  "startFrom": 720,
-  "departureCount": 10,
-  "seatsAvailable": 5
+  "priceFetchedAtIso": "2026-12-24T02:30:41.055Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=670&to=635&tripDate=25/12/2026",
+  "startFrom": 310,
+  "departureCount": 1,
+  "seatsAvailable": 47
+ },
+ {
+  "id": "gobus-670-63-2026-12-25-EliteBusinessClassV",
+  "operator": "Go Bus",
+  "origin": "ستودا",
+  "destination": "قنا",
+  "originAr": "ستودا",
+  "destinationAr": "قنا",
+  "stopsAr": [
+   "ستودا",
+   "قنا"
+  ],
+  "serviceClass": "elitebusinessclassv",
+  "earliestDeparture": "19:00",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T02:30:41.055Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=670&to=63&tripDate=25/12/2026",
+  "startFrom": 920,
+  "departureCount": 1,
+  "seatsAvailable": 34
+ },
+ {
+  "id": "gobus-670-57-2026-12-25-EliteBusinessClassV",
+  "operator": "Go Bus",
+  "origin": "ستودا",
+  "destination": "الاقصر",
+  "originAr": "ستودا",
+  "destinationAr": "الاقصر",
+  "stopsAr": [
+   "ستودا",
+   "الاقصر"
+  ],
+  "serviceClass": "elitebusinessclassv",
+  "earliestDeparture": "19:00",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T02:30:41.055Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=670&to=57&tripDate=25/12/2026",
+  "startFrom": 1100,
+  "departureCount": 1,
+  "seatsAvailable": 34
  }
 ]
