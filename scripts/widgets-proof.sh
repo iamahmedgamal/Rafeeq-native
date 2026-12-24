@@ -5129,8 +5129,9 @@ designitems_phase() { # designitems_phase <light|dark>
     fi
     dump
     if tapx "المصحف" >/dev/null 2>&1; then
-      sleep 6; clear_overlays || true; dump
-      if grep -qE 'Viewing full screen|كمّل من هنا|صفحة [0-9٠-٩]+ من' /tmp/ui.xml; then
+      local mi
+      for mi in 1 2 3 4 5 6 7 8; do sleep 2; dump; grep -qE 'كمّل من هنا|صفحة 1-604|الفاتحة · صفحة' /tmp/ui.xml && break; done
+      if grep -qE 'كمّل من هنا|صفحة 1-604|الفاتحة · صفحة' /tmp/ui.xml; then
         raw_shot "D7-06-mushaf-entry-$w-$th"
       else
         log "designitems: مدخل المصحف ما اتطابقش ($w/$th)"
@@ -5164,9 +5165,11 @@ designitems_phase() { # designitems_phase <light|dark>
       fi
       adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
     fi
-    dump
-    if tapx "القطارات" >/dev/null 2>&1; then
-      sleep 5; clear_overlays || true; dump
+    restart_home; sleep 4; clear_overlays || true
+    navtab transit >/dev/null 2>&1 || true; sleep 3; clear_overlays || true; dump
+    if tap "القطارات" >/dev/null 2>&1; then
+      local ti
+      for ti in 1 2 3 4 5 6 7 8 9 10; do sleep 2; dump; grep -q 'محطة القيام' /tmp/ui.xml && break; done
       if grep -q 'محطة القيام' /tmp/ui.xml; then
         raw_shot "D5-05-trains-$w-$th"
       else
