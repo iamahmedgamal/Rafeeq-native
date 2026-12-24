@@ -1499,6 +1499,8 @@ object TransitServicesChrome {
         "قطار {number} مبقاش معروض للبيع" to "Train {number} is no longer on sale",
         "دليل المكاتب · رفيق" to "Offices directory · Rafeeq",
         "دليل المكاتب" to "Offices directory",
+        "المصدر: {src}" to "Source: {src}",
+        "آخر مراجعة: {d}" to "Last reviewed: {d}",
         "جاري تحميل دليل المكاتب من التطبيق." to "Loading the offices directory from the app.",
         "دليل المكاتب ما اتحمّلتش." to "The offices directory didn't load.",
         "تحديث دليل المكاتب ما اكتملش. جرّب تاني، ولو فضلت المشكلة راجع المكتب قبل ما تروح." to "The offices directory update didn't finish. Try again, and if it persists, check with the office before you go.",

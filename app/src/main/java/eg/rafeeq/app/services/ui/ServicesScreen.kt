@@ -502,6 +502,23 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
                     // with a maps search by name, and a service whose offices the app does not hold shows nothing
                     // instead of a button that opens an empty directory.
                     ServiceOfficeSection(services, service.id, service.name)
+                    // المصدر وتاريخ آخر مراجعة في فوتر صغير تحت الصفحة (Muse، ٢٤ ديسمبر)، من الحقول اللي
+                    // الكتالوج بيشيلها فعلًا: sourceTitle/source وcheckedAt. مفيش تاريخ مخترع — لو الحقل
+                    // فاضي السطر ما بيتكتبش خالص.
+                    val footerSource = service.sourceTitle.ifBlank { service.source }
+                    val footerBits = listOfNotNull(
+                        footerSource.takeIf { it.isNotBlank() }?.let { TransitServicesChrome.tr("المصدر: {src}", mapOf("src" to it)) },
+                        service.checkedAt.takeIf { it.isNotBlank() }?.let { TransitServicesChrome.tr("آخر مراجعة: {d}", mapOf("d" to it)) },
+                    )
+                    if (footerBits.isNotEmpty()) {
+                        Spacer(Modifier.height(RafeeqSpacing.md))
+                        Text(
+                            footerBits.joinToString(" · "),
+                            fontSize = RafeeqType.caption,
+                            lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                            color = p.mutedText,
+                        )
+                    }
                     // The two doors the directory used to carry on its face, where they belong: inside the page of
                     // the service the person is actually reading. They stay (Ahmed, 22 Dec) — each one now says
                     // what is behind it, with its icon and chevron, instead of two bare half-width buttons.
