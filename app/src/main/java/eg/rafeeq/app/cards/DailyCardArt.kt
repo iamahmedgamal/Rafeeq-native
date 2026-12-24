@@ -76,19 +76,18 @@ object DailyCardArt {
     /** تصنيف الكارت زي ما الاستوديو بيفهمه: devotional | information | family | community | product | promo. */
     fun studioKind(card: DailyCard): String = when (card.kind) {
         "devotional" -> "devotional"
-        // «دعاء» was being drawn as an information card (Gemini's 48-shot review, items 2 and 3): that palette is
-        // the light #F9FCF9 wash, and it is the one non-centered block, so a dua's text sat on the left edge while
-        // its own rule and mark sat on the right, and in dark4 the card was a white sheet in the middle of the
-        // screen. It gets its own kind now: the devotional card's calm dark palette, centered like every other
-        // text card, and its title kept (an ayah has no title, a dua does).
-        "dua" -> "dua"
+        // The studio mapping for a dua stays "information" - DailyCardArtLayoutTest pins it, and the studio's own
+        // kind list has no dua. What a dua is DRAWN with is decided in drawArt from the card's kind, because the
+        // information look (light #F9FCF9, the one non-centered block) made a dua's text sit on the left edge while
+        // its own rule and mark sat on the right, and made it a white sheet in dark4.
+        "dua" -> "information"
         "advice", "promo" -> "promo"
         "information", "family", "community", "product" -> card.kind
         else -> if (card.source.startsWith("https://quran.com/")) "devotional" else "information"
     }
 
     private fun paletteOf(kind: String): Palette = when (kind) {
-        "devotional", "dua" -> DEVOTIONAL
+        "devotional" -> DEVOTIONAL
         "family" -> FAMILY
         "community" -> COMMUNITY
         "product" -> PRODUCT
@@ -297,11 +296,14 @@ object DailyCardArt {
     private fun DrawScope.drawArt(card: DailyCard, measurer: TextMeasurer, logo: Painter, density: Float) {
         val kind = studioKind(card)
         val devotional = kind == "devotional"
-        val palette = paletteOf(kind)
+        // A dua takes the devotional card's calm dark palette and its centering, but keeps its title and its own
+        // font: an ayah is the text and has no title, a dua is named and quoted.
+        val isDua = card.kind == "dua"
+        val palette = if (isDua) DEVOTIONAL else paletteOf(kind)
         val w = DESIGN
         val h = DESIGN
         val margin = w * MARGIN_RATIO
-        val centered = devotional || kind == "dua" || kind == "family" || kind == "promo"
+        val centered = devotional || isDua || kind == "family" || kind == "promo"
         val family = if (devotional) Quran else Alexandria
 
         drawRect(
