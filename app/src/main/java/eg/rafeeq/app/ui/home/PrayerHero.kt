@@ -138,21 +138,11 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
       )))
       }
       }
-      Box(
-          Modifier.matchParentSize().background(
-              Brush.verticalGradient(
-                  // 0.30 -> 0.56, not 0.56 -> 0.77 (main, 23 Dec, from Ahmed's own words in the video: «بجانب
-                  // الخلفيه غامقه قوي بتاعه الازهر دي»). The old pair buried the Al-Azhar photograph under two
-                  // thirds of ink; the text on the card is white and gold on a dark scrim either way, so the card
-                  // keeps its contrast and the picture comes back. This is separate from the band clip fixed in
-                  // a5f7371c — both were real, and the clip stays exactly as it is.
-                  listOf(
-                      Color(0xFF041C22).copy(alpha = 0.30f),
-                      Color(0xFF041C22).copy(alpha = 0.56f),
-                  )
-              )
-          )
-      )
+      // The full-card scrim is gone (main, 24 Dec, after the 390 frames): it was there to keep white and gold type
+      // readable on the photograph, and no type stands on the photograph any more - it has its own strip and the
+      // text has its own column. Left in, it buried the minaret (the strip read as an empty dark rectangle) and it
+      // tinted the text area a different shade from the date band below it, so the card looked split in the dark
+      // theme. The strip keeps its own 48dp fade; nothing else changes place or size.
       Column(Modifier.fillMaxWidth()) {
       if (showPrayer) // 20dp horizontal inset (was 16): the live fasting line sat stuck to
         // the card image's edge over the lit minaret (sweep 01-home).
