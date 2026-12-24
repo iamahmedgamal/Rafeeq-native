@@ -1127,12 +1127,16 @@ fun StationPickerRow(label: String, station: EnrStation?, onPick: (EnrStation) -
         // The «حدد من الخريطة» action that lived inside each field is gone (Ahmed, 21 Dec: «ايه لازمة أعرض من الخريطة
         // دي؟ ما نبحث عادي ليه زراير ملهاش لازمة وخلاص»). The field opens the station list and that is the whole
         // interaction — the station sheet still carries its own directions row for a station already chosen.
+        // The label sits on the same leading edge as the value inside the field under it (main, 24 Dec): it had no
+        // horizontal inset while the value had 8 start and 4 end, so the label's ink ended at the card's edge and the
+        // value's ended 8dp short of it - two edges for one component. Measured on 69-trains-search at 390: label
+        // 914-1122, value 60-1098 inside a card that ends at 1122 and 48.
         Text(
             label,
             fontSize = RafeeqType.caption,
             lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
             color = p.mutedText,
-            modifier = Modifier.padding(bottom = 4.dp),
+            modifier = Modifier.padding(start = RafeeqSpacing.sm, bottom = 4.dp),
         )
         Row(
             Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(RafeeqRadius.control))
@@ -1142,7 +1146,9 @@ fun StationPickerRow(label: String, station: EnrStation?, onPick: (EnrStation) -
             Box(
                 Modifier.weight(1f).fillMaxHeight()
                     .clickable { expanded = !expanded }
-                    .padding(start = RafeeqSpacing.sm, end = RafeeqSpacing.xs),
+                    // Symmetric (main, 24 Dec): 8 start and 4 end put the value 8dp from the card's edge on one side
+                    // and 4dp on the other, which is the 1038-wide field the audit measured inside 48..1122.
+                    .padding(horizontal = RafeeqSpacing.sm),
                 contentAlignment = Alignment.CenterStart,
             ) {
                 // The field sits on [actionSoft], which follows the theme now (light mint / #1E4149), so the value
