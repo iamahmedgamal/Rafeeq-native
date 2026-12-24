@@ -200,7 +200,20 @@ internal fun isUnifiedTransportRoute(route: String?): Boolean = route == UNIFIED
             // silent cancellation of the person's own font scale. A taller grid beats a tile that fits by making its
             // text unreadable, so the shrink is gone from these tiles and the column count carries the fit instead.
             BoxWithConstraints(Modifier.fillMaxWidth()) {
-            val twoColumns = maxWidth < 390.dp
+            // The column count follows the NARROWER of two constraints, the width and the font scale (muse, 24 Dec).
+            //
+            // The breakpoint is derived, not chosen. A 16-character label at 13sp needs about 115dp of text width on
+            // one line, so about 57.5dp per line when it takes two, and a tile gives its own width minus 16dp of
+            // padding. At 390 the scaffold hands this grid 358, so a four-column tile is (358 - 24) / 4 = 83.5dp and
+            // its text gets 67.5dp. Two lines therefore stop fitting when 57.5 x scale passes 67.5, which is 1.17.
+            // The switch is at 1.2 - the first tenth of a scale step above that - so from 1.2 up a 390 screen drops
+            // to two columns, where the tile is 173dp and the name stays whole and wide instead of tall and narrow.
+            //
+            // The open line cap below is the last-resort guarantee, not the design: it is what keeps a label intact
+            // when even two columns are not enough, at a scale nobody has a screen for.
+            val contentWidthAt390 = 358.dp
+            val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
+            val twoColumns = maxWidth < contentWidthAt390 || fontScale >= 1.2f
             val columns = if (twoColumns) 2 else 4
             val gap = if (twoColumns) 12.dp else 8.dp
             Column(verticalArrangement = Arrangement.spacedBy(gap)) {
