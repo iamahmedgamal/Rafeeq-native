@@ -240,6 +240,24 @@ object WorshipHelpers {
         val previousAt: Instant? = null
     )
 
+    /**
+     * The zone a place's day is reckoned in. An Egypt place always reckons in Africa/Cairo: a stale/foreign zone
+     * stamped on its days shifted the home countdown by the zone difference (Asr 2:39 read as 12 minutes away at
+     * 12:26 in Instinct's screenshot), while the widget clock showed the foreign zone's hour. Known foreign cities
+     * keep their own zone untouched.
+     *
+     * A member, not a local inside getDatedPrayerState (main, 24 Dec): PrayerRefresh needs the same answer to decide
+     * whether «today» is still today, and a local function cannot be reached from there.
+     * Nullable on purpose: PrayerCalendar.zoneOf returns null for a blank or unparseable zone, and prayerInstant
+     * already falls back to EGYPT for null.
+     */
+    fun zoneFor(day: PrayerDay, fallbackTimezone: String = "Africa/Cairo"): ZoneId? {
+        val gov = day.gov.trim()
+        val egypt = gov.split("·", "-", ",", "/").map { it.trim() }
+            .any { it == "مصر" || it == "القاهرة" || it.equals("Egypt", true) || it.equals("Cairo", true) }
+        return if (egypt) PrayerCalendar.EGYPT else PrayerCalendar.zoneOf(day.timezone ?: fallbackTimezone)
+    }
+
     fun getDatedPrayerState(snapshot: PrayerDay?, calendar: List<PrayerDay>?, now: Instant): DatedState {
         val days = LinkedHashMap<String, PrayerDay>()
         val timezone = snapshot?.timezone?.takeIf { it.isNotBlank() }
@@ -261,24 +279,10 @@ object WorshipHelpers {
                 if (day.timings.isNotEmpty() && day.dateKey in nearbyKeys) days[day.dateKey] = day
             }
         }
-        // An Egypt place always reckons in Africa/Cairo: a stale/foreign zone stamped
-        // on its days shifted the home countdown by the zone difference (Asr 2:39
-        // read as 12 minutes away at 12:26 in Instinct's screenshot), while the
-        // widget clock showed the foreign zone's hour. Known foreign cities keep
-        // their own zone untouched.
-        // Nullable on purpose: PrayerCalendar.zoneOf returns null for a blank or unparseable
-        // zone, and prayerInstant already falls back to EGYPT for null. Muse's bundle declared
-        // this non-null and did not compile (run 50151896577: WorshipHelpers.kt:242:57).
-        fun zoneFor(day: PrayerDay): ZoneId? {
-            val gov = day.gov.trim()
-            val egypt = gov.split("·", "-", ",", "/").map { it.trim() }
-                .any { it == "مصر" || it == "القاهرة" || it.equals("Egypt", true) || it.equals("Cairo", true) }
-            return if (egypt) PrayerCalendar.EGYPT else PrayerCalendar.zoneOf(day.timezone ?: timezone)
-        }
         val prayers = days.values.filter { HighLatitude.dayUsable(it) }.flatMap { day ->
             PrayerCalendar.PRAYER_LIST.mapNotNull { (key, label) ->
                 val time = day.timings[key]
-                val at = PrayerCalendar.prayerInstant(day.dateKey, time, zoneFor(day))
+                val at = PrayerCalendar.prayerInstant(day.dateKey, time, zoneFor(day, timezone))
                 if (time == null || at == null) null else DatedPrayer(key, label, day.dateKey, time, at)
             }
         }.sortedBy { it.at }
