@@ -55,6 +55,19 @@ import eg.rafeeq.app.ui.theme.RafeeqRadius
 data class Tab(val id: String, val label: String, @DrawableRes val icon: Int, val short: String = "")
 
 /**
+ * The English label pairs, kept beside the tabs so the bar can measure its cap in BOTH languages (muse, 24 Dec):
+ * a cap derived from the Arabic labels alone would be right for one language and wrong for the other, and the bar
+ * is the same bar after the person switches. Long form first, short form second.
+ */
+private val TAB_LABELS_EN = listOf(
+    "Home" to "Home",
+    "Paperwork" to "Papers",
+    "Transit" to "Transit",
+    "Prayer" to "Prayer",
+    "Account" to "Account",
+)
+
+/**
  * Legacy tabs, App.jsx line 1302: home, services, transit, worship, family, profile. Labels from i18nData.js
  * (ar). Icons are the legacy Lucide 0.383.0 set (ISC).
  *
@@ -167,8 +180,13 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
             )
             val fullFits = fullAtDeclared >= barStartSp - 0.01f
             val barLabels = if (fullFits) fullLabels else shortLabels
+            // One ceiling for the whole bar, in both languages (muse, 24 Dec): the Arabic set that is about to be
+            // drawn, plus every English form, so the cap holds for a person who switches language and does not have
+            // to be recomputed per label at runtime. Nothing adapts label by label - this is a declared size the
+            // five obey.
+            val capTexts = barLabels + TAB_LABELS_EN.flatMap { listOf(it.first, it.second) }
             val labelSize = eg.rafeeq.app.ui.kit.rememberFittedLabelSize(
-                texts = barLabels, roomPx = cellRoom, style = barStyle,
+                texts = capTexts, roomPx = cellRoom, style = barStyle,
                 startSp = barStartSp, maxLines = 1,
             )
             // The bar's label size is decided above and drawn from labelSize.sp; the bold worst-case measure that
