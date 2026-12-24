@@ -260,6 +260,13 @@ fun TrainRouteCard(
     // The day itself is a control, not a label: the three chips are the quick path and this opens the calendar
     // (Ahmed, 21 Dec 2026).
     onPickDate: (() -> Unit)? = null,
+    /**
+     * The glyph in front of [nextLine]. A clock belongs beside a duration («مدة تقديرية: 12 دقيقة»); beside an
+     * instruction («اختار محطة الركوب والنزول…») it promised a schedule that line does not carry (main, 25 Dec,
+     * from the ten-shot review). Callers that pass an instruction line set this false; every other call keeps the
+     * clock it has always drawn.
+     */
+    leadingGlyph: Boolean = true,
     /** Horizontal inset this card adds itself; the trains lists want 15dp, a padded section passes 0.dp. */
     horizontalInset: androidx.compose.ui.unit.Dp = 16.dp,
     /**
@@ -343,7 +350,7 @@ fun TrainRouteCard(
                 ) {
                     // No duplicate calendar: when the date button at the end
                     // already carries it, the leading slot stays empty.
-                    if (!(calendarIcon && onPickDate != null)) Icon(
+                    if (leadingGlyph && !(calendarIcon && onPickDate != null)) Icon(
                         painterResource(if (calendarIcon) R.drawable.rf_calendar else R.drawable.rf_clock),
                         contentDescription = null,
                         tint = p.mutedText,

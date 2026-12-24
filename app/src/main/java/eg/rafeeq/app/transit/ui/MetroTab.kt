@@ -127,6 +127,9 @@ private const val RECENT_KEY = "rfq_metro_recent"
                     )
                 },
                 calendarIcon = false,
+                // A clock beside the instruction line read as a timetable it does not have; the duration line
+                // keeps its clock (main, 25 Dec, ten-shot item 9).
+                leadingGlyph = route != null,
                 onPickFrom = { picker = "from" },
                 onPickTo = { picker = "to" },
                 // The section already sits in the scaffold's 16dp, so the card adds none of its own and its edges
