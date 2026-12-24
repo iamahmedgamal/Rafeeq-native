@@ -20,6 +20,7 @@ object ExpensesChrome {
         "السنة" to "Year",
         "مفتوح" to "Open",
         "الفترة" to "Period",
+        "التصنيف" to "Category",
         "قادم" to "Upcoming",
         "فات وقته" to "Overdue",
         "بعد كده" to "Later",

@@ -196,6 +196,14 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
                 singleLine = true,
                 placeholder = { Text(ExpensesChrome.tr("مثلاً: أخلص ورق تجديد الرخصة"), fontSize = RafeeqType.body) }, colors = eg.rafeeq.app.ui.kit.rfFieldColors())
             Spacer(Modifier.height(8.dp))
+            // The six categories had no heading (Gemini's 48-shot review, item 7): three rows of chips between
+            // two fields read as part of the title field above them. The caption names the row, like «الفترة»
+            // names the one under it.
+            Text(
+                ExpensesChrome.tr("التصنيف"),
+                fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                color = LocalRafeeq.current.mutedText,
+            )
             FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 for (cat in GoalsStore.CATEGORIES) {
                     RfChip(cat, selected = category == cat, onClick = { category = cat })
