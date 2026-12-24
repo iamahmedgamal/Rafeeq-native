@@ -155,7 +155,10 @@ object PrayerScheduler {
         var inexact = 0
         var adhanAlarms = 0
         for (p in planned) {
-            val label = PRAYERS.first { it.first == p.prayer }.second
+            // Skip, never throw (Gemini review, 24 Dec): `first {}` on an unknown key killed the whole schedule()
+            // call after cancelAll() had already run - every alarm gone and nothing put back. A plan carrying a
+            // prayer this build does not know now costs that one alarm, not all of them.
+            val label = PRAYERS.firstOrNull { it.first == p.prayer }?.second ?: continue
             val channel = NotifChannels.adhanChannelId(p.prayer, p.silent, prefs.vibration)
             // Ahmed, 22 Dec: the alert carried only the prayer's name and nothing under it. The title is the full
             // sentence again, and one line of advice sits under it. Neither is written here — both are the words the
