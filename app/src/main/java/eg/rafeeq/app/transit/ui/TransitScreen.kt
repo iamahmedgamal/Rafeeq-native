@@ -211,10 +211,12 @@ internal fun isUnifiedTransportRoute(route: String?): Boolean = route == UNIFIED
                         Modifier.fillMaxWidth().height(IntrinsicSize.Max),
                         horizontalArrangement = Arrangement.spacedBy(gap),
                     ) {
-                        // The icon follows the tile's width (Ahmed, 24 Dec): a fixed 24dp read as 30% of the tile at
-                        // 320 and 21% at 430, so it drops a step on the narrow one.
-                        val tileWidth = (maxWidth - gap * (columns - 1)) / columns
-                        val iconDp = if (tileWidth < 74.dp) 22.dp else 24.dp
+                        // One icon size at every breakpoint (main, 24 Dec): the 22dp step existed for the four-column
+                        // grid at 320, where a tile was 66dp wide and a 24dp icon read as a third of it. Two columns
+                        // are the narrow layout now, so the narrowest tile in the app is 138dp and the step is
+                        // unreachable - and an icon that grew with the tile would give a 320 phone and a 390 phone
+                        // two different apps. 24 everywhere.
+                        val iconDp = 24.dp
                         row.forEach { (k, l) ->
                             TransitSectionTile(
                                 label = TransitServicesChrome.tr(l),
