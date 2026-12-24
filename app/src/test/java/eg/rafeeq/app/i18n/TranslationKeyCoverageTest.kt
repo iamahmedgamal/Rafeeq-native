@@ -58,6 +58,39 @@ class TranslationKeyCoverageTest {
         return found
     }
 
+    /**
+     * A dictionary is a `mapOf`, and a repeated key silently keeps the last value. Nothing warns: the file compiles,
+     * both lines are readable, and the loser disappears at runtime.
+     *
+     * That is how a strings commit made the same Arabic sentence twice with two different English values and shipped
+     * the wrong one - the entry we meant to delete was the one that survived. It also flattened «تخطّي» to a single
+     * entry whose English had been «Skip for now» in one place and «Skip» in the other, and left «مكتب» defined as
+     * both «office» and «Office» so a mid-sentence badge could pick up a capital.
+     *
+     * DictData is excluded and named rather than silently skipped: it holds two maps in one file (Arabic labels and
+     * English labels, both keyed by an id), so the same id appearing twice there is the structure, not a collision.
+     */
+    @Test
+    fun noDictionaryDefinesTheSameKeyTwice() {
+        val pair = Regex("^\\s*\"((?:[^\"\\\\]|\\\\.)*)\"\\s+to\\s+\"")
+        val offenders = mutableListOf<String>()
+        File(root, "eg/rafeeq/app/i18n").walkTopDown()
+            .filter { it.isFile && it.extension == "kt" && it.name != "DictData.kt" }
+            .forEach { file ->
+                val seen = mutableMapOf<String, Int>()
+                file.readLines().forEachIndexed { index, line ->
+                    val key = pair.find(line)?.groupValues?.get(1) ?: return@forEachIndexed
+                    val first = seen.putIfAbsent(key, index + 1)
+                    if (first != null) offenders += "  «$key» at ${file.name}:$first and again at line ${index + 1}"
+                }
+            }
+        assertTrue(
+            "these keys are defined twice in one dictionary, so the second value silently wins:\n" +
+                offenders.joinToString("\n"),
+            offenders.isEmpty(),
+        )
+    }
+
     @Test
     fun everyStringTheAppAsksToTranslateHasAnEnglishEntry() {
         val keys = dictionaryKeys()

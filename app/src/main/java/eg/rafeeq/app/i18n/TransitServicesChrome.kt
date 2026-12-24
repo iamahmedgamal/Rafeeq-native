@@ -1501,8 +1501,6 @@ object TransitServicesChrome {
         "دليل المكاتب" to "Offices directory",
         "المصدر: {src}" to "Source: {src}",
         "أونلاين + مكتب" to "Online + office",
-        "أونلاين" to "Online",
-        "مكتب" to "Office",
         "آخر مراجعة: {d}" to "Last reviewed: {d}",
         "جاري تحميل دليل المكاتب من التطبيق." to "Loading the offices directory from the app.",
         "دليل المكاتب ما اتحمّلتش." to "The offices directory didn't load.",

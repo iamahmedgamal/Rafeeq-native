@@ -688,7 +688,6 @@ object WorshipChrome {
         "من مصحف المدينة..." to "from the Madinah Mushaf...",
         "وقت العصر —" to "Asr time -",
         // 21 Dec 2026: the states added in this pass, so the English build says them in English too.
-        "مقدرناش نجيب التفسير دلوقتي. اتصل بالنت مرة واحدة وهنحفظه تلقائي." to "Couldn't fetch the tafsir right now — check your internet connection and try again.",
         "مقدرتش أمسح الملف — جرّب تاني" to "Couldn't delete the file — try again",
     )
 
