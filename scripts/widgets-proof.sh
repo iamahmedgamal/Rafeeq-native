@@ -4220,7 +4220,9 @@ probe 76-mushaf-audio-card 'تحميل صوت السورة|مسح صوت الس�
 if grep -qF 'تحميل صوت السورة' /tmp/ui.xml; then
   tap "تحميل صوت السورة" >/dev/null 2>&1 || log "mushafaudio: الضغط على التحميل فشل"
   sleep 25; dump
-  probe 77-mushaf-audio-download 'بيتنزّل|اتحمّل|مسح صوت السورة|الحجم|تعذر|مفيش صوت' 60 || log "PROBE FAILED 77: حالة التحميل ماظهرتش"
+  # 180, not 60 (main, 24 Dec): the audio download did not finish inside a minute on the runner, so 77 failed and
+  # 78 behind it never got its frame - the reader was the one screen the sweep could not show at all.
+  probe 77-mushaf-audio-download 'بيتنزّل|اتحمّل|مسح صوت السورة|الحجم|تعذر|مفيش صوت' 180 || log "PROBE FAILED 77: حالة التحميل ماظهرتش"
 fi
 # 78: بعد ما يخلص، الزر بيبقى «مسح صوت السورة» — بنستنى لحد ٣ دقايق (سورة الفاتحة ~1.4 ميجا).
 for i in 1 2 3 4 5 6; do
