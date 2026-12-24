@@ -129,7 +129,8 @@ class AndroidVaultDrive(private val ctx: Context) : VaultDrive {
     /** Clears the cached token and asks for a new one: the 401 path, not a retry loop. */
     private fun refreshToken(): String? {
         val account = try { GoogleSignIn.getLastSignedInAccount(ctx)?.account } catch (e: Exception) { null } ?: return null
-        cachedToken?.let { runCatching { GoogleAuthUtil.clearToken(ctx, account.name, scope) } }
+        // clearToken takes the token itself in this Play Services version, not (context, account, scope).
+        cachedToken?.let { old -> runCatching { GoogleAuthUtil.clearToken(ctx, old) } }
         cachedToken = null
         return runCatching { GoogleAuthUtil.getToken(ctx, account, scope) }.getOrNull()?.also { cachedToken = it }
     }
