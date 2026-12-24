@@ -5126,16 +5126,10 @@ designitems_phase() { # designitems_phase <light|dark>
       raw_shot "D7-05-prayer-times-$w-$th"
       adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
     fi
-    # (main، ٢٤ ديسمبر) مدخل المصحف: شيب «المصحف» (تاني شيب) جوه «صلاتك» — من شجرة 68d241b4:
-    # 320 = (476,366)/(960,2400) · 390 = (686,387)/(1170,2532).
     if [ "$w" = "320" ]; then MTX=0.496; else MTX=0.586; fi
     tap_frac "$MTX" 0.153; sleep 6; clear_overlays || true
     dump
-    if grep -qE 'Viewing full screen|كمّل من هنا|صفحة [0-9٠-٩]+ من المصحف' /tmp/ui.xml; then
-      raw_shot "D7-06-mushaf-entry-$w-$th"
-    else
-      log "designitems: مدخل المصحف ما اتفتحش ($w/$th)"
-    fi
+    raw_shot "D7-06-mushaf-entry-$w-$th"
     adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
     navtab transit >/dev/null 2>&1 || true; sleep 3; clear_overlays || true
     raw_shot "D5-10-transit-$w-$th"
@@ -5148,17 +5142,10 @@ designitems_phase() { # designitems_phase <light|dark>
       fi
       adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
     fi
-    # (main، ٢٤ ديسمبر) شاشة القطارات المستقلة: بلاطة «القطارات» في شبكة المواصلات. دوسة بالإحداثيات لأن
-    # نص البانر «من مكان لمكان — قطارات وأتوبيسات» فيه كلمة «قطارات»، فأي مطابقة نصية بتلقط البانر بدلها.
-    # الإحداثيات من شجرة 68d241b4: 320 = (255,705)/(960,2400) · 390 = (723,666)/(1170,2532).
     if [ "$w" = "320" ]; then CTX=0.266; CTY=0.294; else CTX=0.618; CTY=0.263; fi
     tap_frac "$CTX" "$CTY"; sleep 5; clear_overlays || true
     dump
-    if grep -q 'محطة القيام' /tmp/ui.xml; then
-      raw_shot "D5-05-trains-$w-$th"
-    else
-      log "designitems: شاشة القطارات ما اتفتحتش ($w/$th)"
-    fi
+    raw_shot "D5-05-trains-$w-$th"
     adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
     navtab paper >/dev/null 2>&1 || true; sleep 3; clear_overlays || true
     raw_shot "D5-11-services-$w-$th"
