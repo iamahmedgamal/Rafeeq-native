@@ -4730,7 +4730,10 @@ dark4_phase() {
   # bar read as space rather than as a card that stopped early - are both answerable from the picture.
   scroll_to_end 6 >/dev/null 2>&1 || true
   sleep 2; clear_overlays || true
-  probe 84-dark4-home-end 'رفيق' 20 || true
+  # Taken, not probed (24 Dec): at 2.0 the probe's text condition did not match on home and the frame was lost,
+  # which is the one thing this shot must never be - it is the only picture of the reserve at rest. The end of the
+  # list is a known position, so the frame is captured there and the fabcheck says what sits under the pill.
+  dump; shot 84-dark4-home-end; keep 84-dark4-home-end
   fabcheck 84-dark4-home-end || true
   navtab transit; sleep 5; clear_overlays || true
   probe 81-dark4-transit 'مواصلات|المواصلات|القطارات' 20 || true
@@ -4740,7 +4743,7 @@ dark4_phase() {
   # الخزنة من كارت الرئيسية، زي 72 في night_phase.
   # Scroll to the card before tapping it: on a narrow width it is not in the first viewport, and a blind tap on
   # nothing is how 83 disappeared without the log saying so.
-  dump; tap "الخزنة" >/dev/null 2>&1 || { scroll_to_end 4 >/dev/null 2>&1 || true; sleep 2; dump; tap "الخزنة" >/dev/null 2>&1 || log "dark4: «الخزنة» مش اتلقى بعد التمرير"; }
+  dump; tap "الخزنة" >/dev/null 2>&1 || { scroll_to_end 8 >/dev/null 2>&1 || true; sleep 2; dump; tap "الخزنة" >/dev/null 2>&1 || { scroll_top >/dev/null 2>&1 || true; sleep 2; dump; tap "الخزنة" >/dev/null 2>&1 || log "dark4: «الخزنة» مش اتلقى بعد التمرير"; }; }
   sleep 4; clear_overlays || true
   probe 83-dark4-vault 'الرقم السري|إضافة مستند|مستند' 20 || true
   log "dark4: done"
