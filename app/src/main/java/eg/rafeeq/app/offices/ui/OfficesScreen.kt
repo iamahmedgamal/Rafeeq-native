@@ -1,7 +1,8 @@
-@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+@file:OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class, androidx.compose.material3.ExperimentalMaterial3Api::class)
 
 package eg.rafeeq.app.offices.ui
 
+import eg.rafeeq.app.R
 import eg.rafeeq.app.i18n.SchoolsChrome
 import eg.rafeeq.app.i18n.TransitServicesChrome
 import androidx.compose.foundation.clickable
@@ -17,6 +18,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import eg.rafeeq.app.ui.theme.RafeeqSpacing
 import eg.rafeeq.app.ui.theme.RafeeqType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
