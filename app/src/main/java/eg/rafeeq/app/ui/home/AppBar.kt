@@ -33,6 +33,7 @@ import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.RafeeqRadius
 import eg.rafeeq.app.ui.theme.RafeeqSpacing
+import eg.rafeeq.app.ui.theme.subtleText
 
 /** App.jsx:1368-1388 home header. Logo 34dp (rounded 28%), name «رفيق» 16sp bold, bell in a 48dp round touch target. No Pro badge: Pro identity lives in «حسابي» only. Item 7 (2026-12-09): the logo is the way home, like the Facebook logo — it returns to the home tab from anywhere it appears. */
 @Composable
@@ -84,7 +85,10 @@ fun SearchField(value: String = "", onChange: (String) -> Unit = {}, onOpen: (()
             // One line, always (Ahmed, 24 Dec, D5-09): the placeholder is a sentence, and at 320 it wrapped to a
             // second line, which grew the pill into a two-row block above the fold. The field itself is singleLine,
             // so the placeholder is the only thing that could ever make the pill taller than its 48.
-            if (value.isEmpty()) Text(HomeProfileChrome.tr("خدمة، مدرسة، منتج، محطة، سورة…"), fontSize = RafeeqType.label, fontWeight = FontWeight.Normal, color = p.muted, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            // Readable in the dark theme too (main, 25 Dec, from the ten-shot review): `p.muted` on the dark card
+            // sat under AA, and the placeholder is the only thing naming what the field searches. `subtleText` is
+            // the palette's next step up and is defined for both themes.
+            if (value.isEmpty()) Text(HomeProfileChrome.tr("خدمة، مدرسة، منتج، محطة، سورة…"), fontSize = RafeeqType.label, fontWeight = FontWeight.Normal, color = if (dark) p.subtleText else p.muted, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         }
         // The far end of the pill was empty because it is a door, not a field (Muse, 2026-12-19: «(ب) شيفرون
         // صغير»). A small chevron there says «this opens something», and nothing else: it is not a clear button

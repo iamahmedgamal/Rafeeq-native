@@ -320,7 +320,10 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                           ramadanPart,
                           Modifier
                               .clip(RoundedCornerShape(50))
-                              .background(p.mint.copy(alpha = 0.18f))
+                              // A stronger wash in the dark theme (main, 25 Dec): mint on an 18% mint pill was
+                              // grey on grey at night, and the Ramadan run-up is the one line on the card that
+                              // asks the person to prepare for something.
+                              .background(p.mint.copy(alpha = if (LocalIsDark.current) 0.30f else 0.18f))
                               .padding(horizontal = 8.dp, vertical = 2.dp),
                           fontSize = 12.sp, lineHeight = RafeeqType.lineHeight(12.sp),
                           fontWeight = FontWeight.Bold, color = p.mint,
