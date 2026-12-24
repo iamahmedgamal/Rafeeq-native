@@ -559,6 +559,10 @@ object WorshipChrome {
         "بعد {h}س {m}د" to "in {h}h {m}m",
         "{h}س " to "{h}h ",
         "حان الآن موعد أذان {label}" to "It is now time for the {label} adhan",
+        // The reader's brightness percentage (MushafReaderScreen). Same in both languages, and it has to be an entry
+        // rather than a passthrough so the coverage test can see it: a missing key is invisible until an English
+        // reader hits that one slider.
+        "{n}%" to "{n}%",
         "دعاء بعد الأذان" to "Dua after the adhan",
         "تنبيه صلاة {label}" to "{label} prayer alert",
         "تنبيه صوتي لوقت صلاة {label}" to "Voice alert for {label} prayer time",

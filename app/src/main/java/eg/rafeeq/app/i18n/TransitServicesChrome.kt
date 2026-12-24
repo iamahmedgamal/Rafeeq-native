@@ -1513,6 +1513,16 @@ object TransitServicesChrome {
         "ابحث في دليل المكاتب" to "Search the offices directory",
         "ابحث باسم المكتب أو المحافظة أو العنوان..." to "Search by office name, governorate or address...",
         "كل أنواع المكاتب" to "All office types",
+        // The offices directory's own labels (24 Dec). They were used through tr() with no English entry, so in
+        // English the directory would have shown these five in Arabic. TranslationKeyCoverageTest is what found
+        // them and what keeps the next one from shipping the same way.
+        "تصنيف" to "Category",
+        "محافظة" to "Governorate",
+        "الخدمات والرسوم" to "Services and fees",
+        "الرسوم مش منشورة للتصنيف ده لسه." to "No published fee for this category yet.",
+        "الرسوم مش منشورة للخدمة دي لسه." to "No published fee for this service yet.",
+        "و{count} أنواع تانية" to "and {count} more types",
+        "{count} ورقة" to "{count} papers",
         "كل المحافظات" to "All governorates",
         "عرض بيانات المكتب" to "View office details",
         "مصدر رسمي" to "Official source",
