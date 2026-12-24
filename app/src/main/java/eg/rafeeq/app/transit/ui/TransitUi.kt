@@ -115,7 +115,15 @@ internal fun money(v: Any?): String = java.text.DecimalFormat("#,##0.###", java.
     Row(
         Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(RafeeqRadius.control))
             .background(if (chosen) p.selectedFill else paperBg())
-            .border(1.dp, if (chosen) p.selectedBorder else lineColor(), RoundedCornerShape(RafeeqRadius.control))
+            // The field's edge is the muted ink at 40%, not the hairline (main, 25 Dec, from the independent
+            // review, item 12): p.line is #DCE6E3 on a white card - about 1.2:1 - so the field read as an unframed
+            // wash. The selected state keeps its own brand border; only the resting edge changes, and it changes
+            // for every place field that shares this composable.
+            .border(
+                1.dp,
+                if (chosen) p.selectedBorder else p.mutedText.copy(alpha = 0.4f),
+                RoundedCornerShape(RafeeqRadius.control),
+            )
             .clickable(role = Role.Button, onClick = onClick).padding(horizontal = 12.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
