@@ -80,9 +80,9 @@ fun legacyTabs(
         // Muse's ruling (22 Dec): at 1.3x and above the tab bar carries the short forms - رئيسية · ورقك · مواصلات ·
         // صلاتك · حسابي - one line each, no auto-shrink and no second line. Below 1.3x the full forms stay.
         short = if (en) "Papers" else "ورقك"))
-    add(Tab("transit", if (en) "Transit" else HomeProfileChrome.tr("مواصلات"), R.drawable.rf_transport_train,
+    add(Tab("transit", if (en) "Transit" else HomeProfileChrome.tr("مواصلات"), R.drawable.rf_transport_bus,
         short = if (en) "Transit" else "مواصلات"))
-    add(Tab("worship", if (en) "Prayer" else HomeProfileChrome.tr("صلاتك"), R.drawable.rf_prayer_book_open,
+    add(Tab("worship", if (en) "Prayer" else HomeProfileChrome.tr("صلاتك"), R.drawable.rf_prayer_moon,
         short = if (en) "Prayer" else "صلاتك"))
     add(Tab("profile", if (en) "Account" else HomeProfileChrome.tr("حسابي"), R.drawable.rf_account_user,
         short = if (en) "Account" else "حسابي"))
@@ -276,7 +276,9 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
                             R.drawable.rf_home -> LucidePaths.home
                             R.drawable.rf_services_landmark -> LucidePaths.landmark
                             R.drawable.rf_transport_train -> LucidePaths.train
+                            R.drawable.rf_transport_bus -> LucidePaths.bus
                             R.drawable.rf_prayer_book_open -> LucidePaths.book_open
+                            R.drawable.rf_prayer_moon -> LucidePaths.moon
                             R.drawable.rf_expenses_baby -> LucidePaths.baby
                             // The account tab's own icon (21 Dec): without this line the fifth tab had no
                             // icon at all and its label sat higher than the other four.
