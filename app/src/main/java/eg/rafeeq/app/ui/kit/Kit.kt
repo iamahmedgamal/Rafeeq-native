@@ -886,7 +886,14 @@ internal fun contentBottomReserve(imeOpen: Boolean, bottomClearance: Boolean): a
                     // above already lifts the content by the keyboard's height, and the pill's band stayed on top of
                     // it - the pill is behind the keyboard, so that band was a strip of empty screen between the
                     // composer and the keys. With the IME open the reserve is one step of breathing room, nothing more.
-                    bottom = contentBottomReserve(imeOpen, bottomClearance),
+                    // A screen that opts out of the FAB band still has to clear the TAB BAR (main, 25 Dec, from
+                    // the ten-shot review): `bottomClearance = false` answered 16dp, which cleared nothing, and
+                    // the last card of every such screen (services, profile, products, worship, the mushaf) was
+                    // cut under the bar with the floating R over it. The rule lives here, once, not in five
+                    // screens. The pinned value in ContentBottomReserveTest is untouched: this is the scaffold's
+                    // own padding, added on top of whatever the screen already reserved for itself.
+                    bottom = contentBottomReserve(imeOpen, bottomClearance) +
+                        if (!imeOpen && !bottomClearance) eg.rafeeq.app.ui.EdgeClearance.TAB_BAR_HEIGHT_DP.dp else 0.dp,
                 ),
             verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md), content = content
         )
