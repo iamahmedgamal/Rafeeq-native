@@ -208,6 +208,10 @@ jobs:
             adb install -r /tmp/prebuilt.apk | tee shots/install.txt
             adb shell pm clear eg.rafeeq.app >/dev/null 2>&1
             for perm in android.permission.ACCESS_FINE_LOCATION android.permission.ACCESS_COARSE_LOCATION android.permission.POST_NOTIFICATIONS; do adb shell pm grant eg.rafeeq.app "$perm" >/dev/null 2>&1 || true; done
+            # التطبيق بيطلب تثبيت تحديث لما يلاقي نفسه أقدم من المنشور، فبيفتح شاشة «تثبيت تطبيقات مجهولة» —
+            # وكل الفريمات بعد ٠٢:٥٩ بقت صورة شاشة النظام، وكل navtab بيفشل لأن التطبيق مش في المقدمة (main، ٢٤ ديسمبر).
+            # الرفض الصامت هنا بيخلي الطلب يفشل بهدوء والتطبيق يكمل، فالصور تبقى للتطبيق مش للإعدادات.
+            adb shell appops set eg.rafeeq.app REQUEST_INSTALL_PACKAGES ignore >/dev/null 2>&1 || true
             # The first-run sheet is the screen 0b1d11e2 changes, so it is captured before the flag is written.
             adb shell monkey -p eg.rafeeq.app -c android.intent.category.LAUNCHER 1 >/dev/null 2>&1 || true
             sleep 5
