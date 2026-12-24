@@ -787,6 +787,7 @@ object TransitServicesChrome {
         "تذكرة حمراء" to "Red ticket",
         "تذكرة خضراء" to "Green ticket",
         "تذكرة صفراء" to "Yellow ticket",
+        "تذكرة ٢٤ محطة وأكثر" to "A 24-station ticket or more",
         "ترتيب الأسعار" to "Sort fares",
         "ترددي BRT: {from} ← {to}" to "BRT: {from} → {to}",
         "تركب" to "You board",

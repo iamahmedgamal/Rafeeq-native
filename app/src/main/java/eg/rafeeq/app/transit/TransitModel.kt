@@ -51,7 +51,15 @@ internal object T {
 }
 
 object TransitModel {
-    fun ticketTierName(count: Int) = if (count <= 9) "تذكرة صفراء" else if (count <= 16) "تذكرة خضراء" else if (count <= 23) "تذكرة حمراء" else "تذكرة صفراء"
+    // Four tiers, and the fourth had no name of its own: everything over 23 stations came back as «تذكرة صفراء»,
+    // the same name as the 9-station tier (main, 24 Dec). MetroFare has no fourth colour name either - its fourth
+    // tier is a fare range - so the fourth tier is DESCRIBED by its range rather than given an invented colour.
+    fun ticketTierName(count: Int) = when {
+        count <= 9 -> "تذكرة صفراء"
+        count <= 16 -> "تذكرة خضراء"
+        count <= 23 -> "تذكرة حمراء"
+        else -> "تذكرة ٢٤ محطة وأكثر"
+    }
     fun seniorFare(fare: Int) = max(4, T.round(fare * 0.5).toInt())
     const val DISABLED_FARE = 5
     fun calcTotal(fare: Int, reg: Int, sen: Int, dis: Int) = reg * fare + sen * seniorFare(fare) + dis * DISABLED_FARE
