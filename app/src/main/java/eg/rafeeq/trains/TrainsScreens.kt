@@ -837,10 +837,23 @@ fun TrainsSearchCard(
             run {
                 val cairoNow = java.time.ZonedDateTime.now(CAIRO_ZONE)
                 if (cairoNow.hour >= 19 && date == cairoNow.toLocalDate().plusDays(1)) {
-                    Text(
-                        TransitServicesChrome.tr("بيع نفس اليوم قفل — دي رحلات بكرة"),
-                        fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.mutedText,
-                    )
+                    // A notice, not a caption (main, 25 Dec, from the ten-shot review): it sat in the same grey as
+                    // the labels around it, and the one thing it has to say is «the day you are looking at is
+                    // closed». The palette already owns the pair for this — warningSurface under warningInk —
+                    // so the row is a wash with ink at full strength, no icon, no box taller than its sentence.
+                    Row(
+                        Modifier.fillMaxWidth()
+                            .clip(RoundedCornerShape(RafeeqRadius.control))
+                            .background(p.warningSurface)
+                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            TransitServicesChrome.tr("بيع نفس اليوم قفل — دي رحلات بكرة"),
+                            fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                            color = p.warningInk,
+                        )
+                    }
                 }
             }
             // Item 4 (Muse, 20 Dec): three equal value chips - the travel day, the departure, the order - and
