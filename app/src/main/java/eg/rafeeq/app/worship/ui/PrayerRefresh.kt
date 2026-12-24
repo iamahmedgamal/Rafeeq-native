@@ -30,7 +30,13 @@ object PrayerRefresh {
 
     suspend fun ensure(ctx: Context, store: KeyValueStore, now: Instant = Instant.now()): List<PrayerDay> {
         val cached = WorshipCache.calendar(store).ifEmpty { listOfNotNull(WorshipCache.snapshot(store)) }
-        val todayKey = now.atZone(ZoneId.systemDefault()).toLocalDate().toString()
+        // The day is the PRAYER PLACE's day, not the phone's (main, 24 Dec): for someone in a zone behind Cairo the
+        // device date is still yesterday while the times on screen are already today's, so «النهاردة» decided the
+        // refresh against the wrong day and the calendar could be a day short. The cached day carries the place's
+        // own zone; with nothing cached there is no place yet, and the device zone is all there is.
+        val placeZone = cached.firstOrNull()?.let { eg.rafeeq.app.worship.WorshipHelpers.zoneFor(it) }
+            ?: ZoneId.systemDefault()
+        val todayKey = now.atZone(placeZone).toLocalDate().toString()
         if (coversToday(cached, todayKey)) return cached
         val countryKey = store.get(PrayerPicker.COUNTRY_KEY).orEmpty()
         val countryCity = store.get(PrayerPicker.COUNTRY_CITY_KEY).orEmpty()
