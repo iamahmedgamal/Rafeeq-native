@@ -4,10 +4,11 @@
 opened=0; entity_name=""; service_name=""
 # المستوى التاني مش بيوري «جهّزت» (الرن 51492740596: الكيان اتفتح، والعدّاد مش موجود جوه)، فبندوس
 # كمان مرة على أول كارت خدمة، وبنعتبر إننا وصلنا لما عنوان «الأوراق المطلوبة» يبقى في الشجرة.
-has_papers() { grep -qF 'الأوراق المطلوبة' /tmp/ui.xml; }
-# الشجرة بتتقرا بعد dump صريح هنا: الرن 51496344654 داس على كارت «مصروفات» بتاع الرئيسية، يعني
-# /tmp/ui.xml اللي وصل للفة كان شاشة الرئيسية مش دليل الأوراق اللي الـprobe شافها.
-dump
+has_papers() { grep -qF 'الأوراق المطلوبة' "${WALK_TREE:-/tmp/ui.xml}"; }
+# اللفة بتقرا شجرة اللقطة 100 نفسها، مش /tmp/ui.xml الحي.
+WALK_TREE="$OUT/100-checklist-empty-ar-tree.xml"
+[ -s "$WALK_TREE" ] || WALK_TREE=/tmp/ui.xml
+cp "$WALK_TREE" /tmp/ui.xml 2>/dev/null || true
 for _e in 0 1 2 3 4 5; do
   xy=$(card_xy "$_e") || break
   entity_name=$(python3 - "/tmp/ui.xml" "$_e" <<'PYNAME'
@@ -1254,6 +1255,9 @@ probe() { # probe <name> <regex> [<wait-seconds>] [<selected-tab-regex>]
       texts > /tmp/texts-a.txt
       crash_check "probe $name"
       shot "$name"; keep "$name"
+      # الشجرة بتتحفظ لحظة اللقطة (main، ٢٤ ديسمبر): الرن 51498385644 أثبت إن التطبيق بيرجع للرئيسية
+      # بين اللقطة والخطوة اللي بعدها، فاللي بيقرا /tmp/ui.xml بعدين بيقرا شاشة تانية خالص.
+      cp /tmp/ui.xml "$OUT/$name-tree.xml" 2>/dev/null || true
       dump
       texts > /tmp/texts-b.txt
       if cmp -s /tmp/texts-a.txt /tmp/texts-b.txt; then
