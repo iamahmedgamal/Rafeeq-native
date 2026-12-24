@@ -105,9 +105,13 @@ fun WorshipScreen(services: AppServices, nav: Nav, onOpenQibla: (() -> Unit)? = 
         // Muse (brief 464, item 5, final call 22 Dec): ONE WRAPPED ROW - a FlowRow, not a LazyRow and no
         // horizontal scroll. Every tab is visible, on a second line if the width needs it, and nothing is
         // cut at the frame edge or faded. This supersedes the LazyRow + fadeHorizontalEdges attempt.
+        // Five tabs wrap 3 + 2, and a start-aligned second row left one side of the strip empty (main, 25 Dec,
+        // from the ten-shot review, item 21: «السطر التاني محاذي يمين بسايب فراغ شمال»). Centred, not scrollable:
+        // Muse's call of 22 Dec stands - one wrapped FlowRow, every tab visible, no LazyRow and no horizontal
+        // scroll - and the only thing that moves is where the two short rows sit inside the width.
         FlowRow(
             Modifier.fillMaxWidth().semantics { contentDescription = WorshipChrome.tr("صلاتك") },
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             TABS.forEach { (id, label) ->
