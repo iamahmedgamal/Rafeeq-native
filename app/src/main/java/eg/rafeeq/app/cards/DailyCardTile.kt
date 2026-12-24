@@ -70,7 +70,10 @@ fun DailyCardTile(card: DailyCard, onClick: (() -> Unit)? = null, onShare: (() -
         Spacer(Modifier.height(6.dp))
         // الكارت نفسه بيتعرض كصورة تصميم (أحمد، 2026-12-23): العنوان والنص وسطر المصدر
         // واللوجو كلهم جوه الرسم، فمفيش نص مكرر تحته. الرسم شغال أوفلاين ومش بيحمّل صورة.
-        DailyCardArt.CardArt(card, Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(RafeeqRadius.row)))
+        // The art's corners take the card's own radius, not the row's (main, 25 Dec, from the independent review,
+        // item 13): a row radius inside a card radius read as a rectangle dropped into a card - the two edges were
+        // different shapes in the same frame. One radius family, one shape.
+        DailyCardArt.CardArt(card, Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(RafeeqRadius.card)))
         Spacer(Modifier.height(12.dp))
         Row(
             Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
