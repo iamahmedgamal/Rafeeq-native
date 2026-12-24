@@ -349,7 +349,7 @@ object ProductsSearchAssistantChrome {
         "هوية العلامة التجارية مش متحققة في السجل ده. تشابه اسم المنتج وحده مش دليل إنه تابع لشركة بنفس الاسم." to "This record has no verified brand identity. A matching product name alone does not prove ownership.",
         "وجّه الكاميرا على الباركود وهيلقطه لوحده." to "Point the camera at the barcode and it will capture it automatically.",
         "وجّه الكاميرا للباركود وخلي الرقم واضح جوه الصورة." to "Point the camera at the barcode and keep the number clear in the frame.",
-        "وصل البلاغ. بيتبعت من حسابك، ومحتواه الباركود ووقت الإبلاغ — مفيش اسم منتج ولا حاجة تانية." to "Report received. It is sent from your account, and it carries the barcode and the time of the report - no product name and nothing else.",
+        "وصل البلاغ. بيتبعت من حسابك، ومحتواه الباركود ووقت الإبلاغ واسم المنتج اللي على الشاشة." to "Report received. It goes out from your account, and it carries the barcode, the time of the report, and the product name shown on screen.",
         "وصلت للحد اليومي للأسئلة الذكية." to "You have reached the daily limit for smart questions.",
         "وصلت للحد اليومي للأسئلة." to "You have reached the daily question limit.",
         "وصلنا الحد اليومي للبلاغات من الجهاز ده. جرّب تاني بكرة." to "The daily report limit for this device is reached. Try again tomorrow.",

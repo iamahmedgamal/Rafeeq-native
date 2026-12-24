@@ -57,13 +57,13 @@ class FirestoreProductReporter(
         )
         if (!allowed) return ProductReporter.Outcome.Limit
         saveCapState(next)
-        // The barcode and the time of the report, and nothing else (main, 24 Dec). The product name used to ride
-        // along, and the question that settles it is not where the name came from but what we need it for: the
-        // barcode alone already says which product is missing from the catalogue, so the name adds nothing we use
-        // and it is one more thing leaving a person's phone. The in-app privacy sentence and the published policy
-        // both have to describe this payload exactly, so a field added here is a field added in three places.
+        // The barcode, the time of the report, and the product name as it was shown on screen (main, 24 Dec). The
+        // name is not decoration: it is what lets us add the missing product without asking the person to retype it.
+        // Nothing about the person rides along - no uid, no device id. The in-app privacy sentence and the published
+        // policy both have to describe this payload exactly, so a field added here is a field added in three places.
         val payload = buildMap<String, Any> {
             put("gtin", target.code)
+            if (target.name.isNotEmpty()) put("name", target.name)
             put(
                 "ts",
                 com.google.firebase.firestore.FieldValue.serverTimestamp(),
