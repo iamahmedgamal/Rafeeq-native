@@ -356,8 +356,12 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
             // «غيّر المكان» is the kit's small secondary action with the place mark on it (Muse, 22 Dec):
             // 48dp, radius 13, icon 16, label 13/600. It sat on the date's line as bare text with a ▾ glyph;
             // the mark makes it a control at a glance and the row keeps one shape.
+            // «تغيير» and not «غيّر المكان» (Gemini's 48-shot review, item 6): the four-word label took about
+            // 125dp out of a row that also has to hold the place line, so at 320 the place clipped to «هيئة الـ…».
+            // The pin icon already says what is being changed, and the whole label stays in the action's own
+            // accessibility name below.
             eg.rafeeq.app.ui.kit.RfAction(
-                text = if (controlsOpen) WorshipChrome.tr("اقفل") else WorshipChrome.tr("غيّر المكان"),
+                text = if (controlsOpen) WorshipChrome.tr("اقفل") else WorshipChrome.tr("تغيير"),
                 onClick = { controlsOpen = !controlsOpen },
                 family = eg.rafeeq.app.ui.kit.RfActionFamily.Secondary,
                 small = true,

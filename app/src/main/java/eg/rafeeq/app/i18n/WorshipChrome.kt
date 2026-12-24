@@ -80,6 +80,7 @@ object WorshipChrome {
         "حسب موقع الجهاز" to "Based on device location",
         "استخدم موقعي" to "Use my location",
         "غيّر المكان" to "Change place",
+        "تغيير" to "Change",
         "الفجر" to "Fajr",
         "الشروق" to "Sunrise",
         "الظهر" to "Dhuhr",
