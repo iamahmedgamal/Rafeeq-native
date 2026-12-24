@@ -62,6 +62,11 @@ import eg.rafeeq.app.ui.theme.RafeeqRadius
 @Composable
 fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: String? = null, rows: TodayRows = TodayRows(), showPrayer: Boolean = true, noTimesFailed: Boolean = false, onClick: () -> Unit = {}, onRow: (String) -> Unit = {}, dateLine: String? = null, footer: (@Composable () -> Unit)? = null) {
     val p = LocalRafeeq.current
+    // One material for the whole card, and in the night theme it is the card surface, not p.night (main, 25 Dec,
+    // from the «بعد» frames): the page behind is the night family, so a p.night card had no edge and the band under
+    // the progress bar read as sitting on the page instead of inside the card. Light keeps p.night exactly as
+    // approved; dark takes the card role, which is the same surface every other card on this screen uses.
+    val cardBase = if (LocalIsDark.current) p.card else p.night
     val shape = RoundedCornerShape(FusionTokens.panelRadius)
     val next = state?.next
     val ramadanLine = RamadanCountdown.labelFor(
@@ -85,7 +90,7 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
     // the hairline it uses on night surfaces, p.nightLine: one 1dp ring in the dark only, so the card is a card
     // again and the light theme keeps the flat, borderless material it was approved with.
     Column(
-        Modifier.fillMaxWidth().clip(shape).background(p.night)
+        Modifier.fillMaxWidth().clip(shape).background(cardBase)
             .then(if (LocalIsDark.current) Modifier.border(1.dp, p.nightLine, shape) else Modifier)
     ) {
     Box(Modifier.fillMaxWidth()) {
@@ -312,7 +317,7 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
               Column(
                   Modifier.fillMaxWidth()
                       .clip(RoundedCornerShape(bottomStart = FusionTokens.panelRadius, bottomEnd = FusionTokens.panelRadius))
-                      .background(p.night)
+                      .background(cardBase)
                       .padding(horizontal = 16.dp, vertical = 10.dp),
               ) {
                   // The band stacks at a large text size (Ahmed, 24 Dec, measured at 200% on 390dp): the date and
