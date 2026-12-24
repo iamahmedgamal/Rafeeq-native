@@ -262,6 +262,12 @@ fun TrainRouteCard(
     onPickDate: (() -> Unit)? = null,
     /** Horizontal inset this card adds itself; the trains lists want 15dp, a padded section passes 0.dp. */
     horizontalInset: androidx.compose.ui.unit.Dp = 16.dp,
+    /**
+     * The control that swaps the two stations, drawn between them (muse, 24 Dec). It replaces the arrow rather than
+     * sitting beside the card: outside the card it took 48dp plus its gap off the row and pushed both fields 28dp
+     * off the page's centre, which is the whole defect it looked like an inset. Null keeps the plain arrow.
+     */
+    swapSlot: (@Composable () -> Unit)? = null,
 ) {
     val p = LocalRafeeq.current
     // The horizontal inset is the caller's (main, 22 Dec, list item 6): the card carried 15dp of its own on top of
@@ -291,8 +297,14 @@ fun TrainRouteCard(
                             .then(if (onPickFrom != null) Modifier.clickable { onPickFrom() } else Modifier)
                             .padding(vertical = 2.dp),
                     )
-                    // From -> to follows reading direction: left in Arabic, right in English.
-                    Text(if (LocalLayoutDirection.current == LayoutDirection.Rtl) "←" else "→", fontSize = 13.sp, lineHeight = RafeeqType.lineHeight(13.sp), color = p.brandText)
+                    // From -> to follows reading direction: left in Arabic, right in English. When the swap control
+                    // is here it takes the arrow's place, so the two fields stay symmetric around one centred
+                    // target instead of around a glyph.
+                    if (swapSlot != null) {
+                        Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) { swapSlot() }
+                    } else {
+                        Text(if (LocalLayoutDirection.current == LayoutDirection.Rtl) "←" else "→", fontSize = 13.sp, lineHeight = RafeeqType.lineHeight(13.sp), color = p.brandText)
+                    }
                     Text(
                         toName,
                         fontSize = 14.sp, lineHeight = RafeeqType.lineHeight(14.sp), fontWeight = FontWeight.ExtraBold,
@@ -306,7 +318,15 @@ fun TrainRouteCard(
                     if (onPickTo != null) StationCaret(p.subtleText)
                 }
                 // Divider inset to the card's content edge (16, one value with the row above it), not edge-to-edge.
-                Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp).height(1.dp).background(p.dividerLine))
+                // The line breaks around the swap target instead of running under it (main, 24 Dec): two segments
+                // of equal weight with the target's own 48 between them, so the break is centred by construction and
+                // does not depend on how wide the two station names happen to be.
+                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.weight(1f).height(1.dp).background(p.dividerLine))
+                    // Width only: a sized Spacer would make this row 48 tall and add 47dp of height to the card.
+                    if (swapSlot != null) Spacer(Modifier.width(48.dp))
+                    Box(Modifier.weight(1f).height(1.dp).background(p.dividerLine))
+                }
                 // The whole line is the date control at a 48dp target; the calendar glyph alone was a 20dp
                 // tap target (lane B, 22 Dec). The glyph stays as the cue, the row carries the action.
                 Row(
