@@ -270,6 +270,19 @@ class MainActivity : ComponentActivity() {
       }
     }
   }
+  /**
+   * A system prompt still open when the activity goes away leaves its caller suspended for ever (Gemini review,
+   * 24 Dec): the result callback is registered on the instance that asked, so a recreated activity never delivers
+   * it and the coroutine waiting on the deferred never resumes - the screen stays "asking" with nothing coming.
+   * Settling every waiter as refused on destroy is the honest answer: nothing was granted.
+   */
+  override fun onDestroy() {
+    synchronized(pendingLocation) { pendingLocation.forEach { if (!it.isCompleted) it.complete(false) }; pendingLocation.clear() }
+    synchronized(pendingMic) { pendingMic.forEach { if (!it.isCompleted) it.complete(false) }; pendingMic.clear() }
+    synchronized(pendingNotif) { pendingNotif.forEach { if (!it.isCompleted) it.complete(false) }; pendingNotif.clear() }
+    super.onDestroy()
+  }
+
   override fun onResume() {
     super.onResume()
     // Resume-time sync, at most every 15 minutes (see SyncBootstrap): this is what
