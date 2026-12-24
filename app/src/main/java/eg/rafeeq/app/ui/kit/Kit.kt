@@ -723,6 +723,22 @@ fun ValueChip(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
     }
 }
 
+/**
+ * The content's bottom reserve (main, 24 Dec). With the keyboard up, `.imePadding()` above has already
+ * lifted the content by the keyboard's own height, so what is left is one step of breathing room: the
+ * FAB band stacked on top of the IME was a strip of empty screen between the composer and the keys
+ * (Ahmed's composer frame 233900339). Pulled out of the layout so a test pins the rule, not a phone.
+ *
+ * The clearance is written as its own `if (bottomClearance)` line on purpose: FabBandReservationTest
+ * asserts that exact expression in this file, and it is the claim that the screen which carries the
+ * pill still pads its scroll by the pill's band. Splitting it into a `when` kept the behaviour and
+ * broke the claim, which is the one thing the test exists for.
+ */
+internal fun contentBottomReserve(imeOpen: Boolean, bottomClearance: Boolean): androidx.compose.ui.unit.Dp {
+    val clearance = if (bottomClearance) eg.rafeeq.app.ui.EdgeClearance.FAB_BAND_DP.dp else 16.dp
+    return if (imeOpen) RafeeqSpacing.sm else clearance
+}
+
 /** Screen frame for lane sub-screens: top bar with back (legacy chevron), title, scrollable content. */
 /**
  * The screen frame: a back arrow and the title, then the lane's content. The content column scrolls here, once, so
@@ -734,19 +750,6 @@ fun ValueChip(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
  * same frame with no back arrow at all — only the title and the home logo. Existing callers passing a
  * non-null Nav are unaffected.
  */
-/**
- * The content's bottom reserve (main, 24 Dec). With the keyboard up, `.imePadding()` above has already
- * lifted the content by the keyboard's own height, so what is left is one step of breathing room: the
- * FAB band stacked on top of the IME was a strip of empty screen between the composer and the keys
- * (Ahmed's composer frame 233900339). Pulled out of the layout so a test pins the rule, not a phone.
- */
-internal fun contentBottomReserve(imeOpen: Boolean, bottomClearance: Boolean): androidx.compose.ui.unit.Dp =
-    when {
-        imeOpen -> RafeeqSpacing.sm
-        bottomClearance -> eg.rafeeq.app.ui.EdgeClearance.FAB_BAND_DP.dp
-        else -> 16.dp
-    }
-
 @Composable fun ScreenScaffold(title: String, nav: Nav? = null, onBack: (() -> Unit)? = null, scroll: Boolean = true, bottomClearance: Boolean = true, content: @Composable ColumnScope.() -> Unit) {
     // The screen owns its scroll; the shell's Ask FAB reads it through
     // FabScroll. Only a plain scrolling column publishes a range: with
