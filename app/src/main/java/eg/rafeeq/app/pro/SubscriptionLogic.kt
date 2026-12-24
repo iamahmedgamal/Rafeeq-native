@@ -81,5 +81,8 @@ object SubscriptionLogic {
         id == "quarterly" || id.endsWith("_quarterly") -> ProTravelChrome.tr("3 شهور (مصر فقط)")
         else -> ProTravelChrome.tr("شهري")
     }
-    fun canRedeem(code: String, busy: Boolean) = !(busy || code.trim().length < 4)
+    // The same cleaning the redeem itself sends (reviewer, 24 Dec): `trim().length` counted punctuation, so a
+    // code of dashes lit the button and then failed at the server. Whatever `canRedeem` allows must be a code the
+    // server would actually look up.
+    fun canRedeem(code: String, busy: Boolean) = !(busy || PromoRedeemLogic.cleanCode(code).length < 4)
 }

@@ -32,7 +32,8 @@ class FirebaseGoogleExchange(private val auth: FirebaseAuth) : GoogleTokenExchan
             val result = auth.signInWithCredential(GoogleAuthProvider.getCredential(idToken, null)).await()
             val u = result.user ?: return null
             authUserOf(u.uid, u.displayName, u.email, u.photoUrl?.toString())
-        } catch (e: Exception) { null }
+        } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+        catch (e: Exception) { null }
     }
 }
 
@@ -56,7 +57,8 @@ class FirebaseAuthState(
 
     override suspend fun idToken(): String? = try {
         auth.currentUser?.getIdToken(false)?.await()?.token
-    } catch (e: Exception) { null }
+    } catch (e: kotlinx.coroutines.CancellationException) { throw e }
+    catch (e: Exception) { null }
 
     /** True when the exchange produced a session. A refused or expired Google token is a plain false, not a crash. */
     override suspend fun signInWithGoogle(idToken: String): Boolean =
