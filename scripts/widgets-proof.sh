@@ -5188,6 +5188,24 @@ designitems_phase() { # designitems_phase <light|dark>
   log "designitems: done ($th)"
 }
 
+cardonly_phase() { # cardonly_phase <light|dark> — كارت الصلاة في الرئيسية بس (D4-07-home-top-390)
+  local th=${1:-light} w=390
+  adb shell wm size 1170x2532 >/dev/null 2>&1
+  adb shell wm density 480 >/dev/null 2>&1
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  set_lang "$th" ar
+  restart_home; sleep 5; clear_overlays || true
+  navtab home >/dev/null 2>&1 || true; sleep 3; scroll_top || true; sleep 2; clear_overlays || true
+  dump
+  if grep -q 'الفجر' /tmp/ui.xml; then
+    raw_shot "D4-07-home-top-$w-$th"
+  else
+    log "cardonly: الرئيسية ما اتطابقتش ($th)"
+  fi
+  adb shell wm size reset >/dev/null 2>&1
+  log "cardonly: done ($th)"
+}
+
 case "${PHASE:-all}" in
   day) day_phase ;;
   tabbar) tabbar_phase ;;
@@ -5213,6 +5231,8 @@ case "${PHASE:-all}" in
   mushafmargins) mushafmargins_phase ;;
   designitems-light) designitems_phase light ;;
   designitems-dark) designitems_phase dark ;;
+  cardonly-light) cardonly_phase light ;;
+  cardonly-dark) cardonly_phase dark ;;
   adhkar1) adhkar1_phase ;;
   v475) v475_phase ;;
   picker) picker_phase ;;
