@@ -315,7 +315,7 @@ fun AskMojarrabCard(onClick: () -> Unit) {
             // name, so nobody who had not opened it knew what was behind it. The line is the dictionary's own
             // description of the section - the same words the card already announced to a screen reader - so no
             // new copy was written and no i18n key was added.
-            Text(HomeProfileChrome.tr("اسأل مجرب، تجارب المجتمع"), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = if (dark) p.mint else p.mutedText, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            Text(HomeProfileChrome.tr("تجارب ناس حقيقية من المجتمع"), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = if (dark) p.mint else p.mutedText, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         }
         ForwardChevron(tint = if (dark) p.mint else p.brand)
     }
