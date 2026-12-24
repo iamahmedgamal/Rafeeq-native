@@ -178,7 +178,15 @@ private fun ServiceDirectory(catalog: List<GovernmentService>, services: AppServ
         // leaves the screen under a line instead of through the middle of its own text.
         val headerLine = eg.rafeeq.app.ui.theme.LocalRafeeq.current.dividerLine
         Box(Modifier.weight(1f).fillMaxWidth().drawBehind {
+            // The same boundary at the bottom (main, 24 Dec, from b5-5): the top edge had its hairline, the bottom
+            // had none, so the last card left the screen through the middle of its own text against the tab bar.
+            // A card now leaves under a line at both ends instead of through its own glyphs.
             drawRect(headerLine, size = androidx.compose.ui.geometry.Size(size.width, 1.dp.toPx()))
+            drawRect(
+                headerLine,
+                topLeft = androidx.compose.ui.geometry.Offset(0f, size.height - 1.dp.toPx()),
+                size = androidx.compose.ui.geometry.Size(size.width, 1.dp.toPx()),
+            )
         }) {
         LazyColumn(
             Modifier.fillMaxSize(),
