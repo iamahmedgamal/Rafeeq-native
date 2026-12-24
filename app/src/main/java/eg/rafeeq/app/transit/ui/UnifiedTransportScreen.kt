@@ -339,6 +339,24 @@ private fun UnifiedTransportContent(
     }
 
     val snapshot = result
+
+    // The one order and the departure-time floor (main, 24 Dec). Computed here, above the LazyColumn: its item scope
+    // is not a composable context, so a remember inside items() does not compile.
+    val orderedDepartures = remember(snapshot, afterMinutes, sortMode) {
+        snapshot?.let { current ->
+            UnifiedResultOrder.apply(
+                rows = current.departures,
+                after = afterMinutes,
+                mode = sortMode,
+                keys = UnifiedResultOrder.Keys(
+                    minutesOfDay = { d -> d.departure?.let { it.hour * 60 + it.minute } },
+                    durationMinutes = { d -> d.durationMinutes },
+                    fare = { d -> d.fareEgp },
+                    operator = { d -> d.operatorNameAr },
+                ),
+            )
+        } ?: emptyList()
+    }
     val submitted = request != null
 
     LazyColumn(
@@ -496,19 +514,7 @@ private fun UnifiedTransportContent(
              * lookup: the rows are the engine's rows, only their order and the time floor are the screen's.
              */
             items(
-                items = remember(snapshot.departures, afterMinutes, sortMode) {
-                    UnifiedResultOrder.apply(
-                        rows = snapshot.departures,
-                        after = afterMinutes,
-                        mode = sortMode,
-                        keys = UnifiedResultOrder.Keys(
-                            minutesOfDay = { d -> d.departure?.let { it.hour * 60 + it.minute } },
-                            durationMinutes = { d -> d.durationMinutes },
-                            fare = { d -> d.fareEgp },
-                            operator = { d -> d.operatorNameAr },
-                        ),
-                    )
-                },
+                items = orderedDepartures,
                 key = { departure ->
                     "unified-trip:${departure.id}"
                 },
