@@ -446,27 +446,21 @@ private fun TransitSectionTile(
             )
             Spacer(Modifier.height(4.dp))
         }
-        // The label shrinks to fit instead of ending in an ellipsis (main, 23 Dec, from shot 117): at 320dp@1.3
-        // «مواقف وميكروباص» drew as «مواقف وميكروبا…» - the same family as the tab bar's cut letter, one screen
-        // over. Two lines are already reserved, so the only lever left is the size: the label is measured at the
-        // tile's own width in the tile's own font and steps down until both lines fit, never below a rendered 9dp.
-            // The size comes from the shared rule (ui/kit/FitLabel.kt); the room is this tile's own width, which the
-            // label cannot change - the tile is fillMaxWidth inside a weighted row.
-            // One size, the label's own (muse, 24 Dec): the tile no longer measures itself down to fit. What makes
-            // it fit is the two-column grid at 320; a label that still runs long wraps to the second line the row
-            // already reserves rather than being cut, and nothing here reads the person's font scale back down.
-            val size = RafeeqType.caption.value
+        // One size, the label's own (muse, 24 Dec): the tile no longer measures itself down to fit and no longer
+        // steps to a smaller size to squeeze a word in. What makes it fit is the grid - two columns at 320, four
+        // from 390 up - and a label that still runs long takes another line, which the row grows to hold. Nothing
+        // here reads the person's font scale back down, and nothing cuts a word to hide that it did not fit.
             Text(
                 text = label,
                 color = if (selected) p.selectedText else p.onCard,
                 fontSize = size.sp,
                 lineHeight = RafeeqType.lineHeight(size.sp),
                 fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.SemiBold,
-                // The second line is not reserved (muse, 24 Dec, her own words): at 1.0 the label is one line and the
-                // row is one line tall, with no empty line sitting under it; at 1.3 a long label wraps to two and
-                // the row grows to fit. The height follows the font, not the worst case. No ellipsis either - the
-                // grid row keeps every tile the same height, so a taller label makes a taller row, not a cut word.
-                maxLines = 2,
+                // No cap and no overflow parameter (muse, 24 Dec, and main's reviewer, 24 Dec): the label takes as
+                // many lines as it needs and the row grows to hold them. A cap of two made «height follows the font»
+                // false - the box grew and the text inside it could not - and the default overflow is Clip, so at
+                // 1.5x and above a word was cut with nothing to say it had been. At 1.0 this is one line, at 1.3 two,
+                // and at 2.0 however many it takes; nothing is cut and nothing is hidden at any scale.
                 // Start, not Center (Ahmed, 24 Dec): a one-line label sat right while a two-line one centred itself,
                 // so a row of equal tiles had labels on two different edges. Every label now starts on the reading
                 // edge, whatever number of lines it takes.
