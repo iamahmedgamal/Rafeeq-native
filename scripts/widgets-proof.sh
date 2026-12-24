@@ -3129,7 +3129,11 @@ PYNAME
 
 rows_proof() { # rows_proof <name> — الأرقام جنب الفريم
   local name=$1 d
-  d=$(adb shell wm density 2>/dev/null | tr -dc '0-9' | head -c 3)
+  # الـoverride هو الكثافة اللي التخطيط بيتقاس بيها، مش الفيزيائية: `wm density` بيطبع
+  # «Physical density: 420» و«Override density: 480»، وأول رقم في المخرَج هو الفيزيائي. الرن
+  # 51505253555 قرا 420 وكتب touch_targets_48=0/1 على صف سليم (main، ٢٤ ديسمبر).
+  d=$(adb shell wm density 2>/dev/null | grep -i 'override' | tr -dc '0-9' | head -c 3)
+  [ -n "$d" ] || d=$(adb shell wm density 2>/dev/null | tr -dc '0-9' | head -c 3)
   [ -n "$d" ] || d=480
   python3 - "/tmp/ui.xml" "$OUT/$name-rows.txt" "$d" <<'PYROW' || true
 import re, sys, xml.etree.ElementTree as ET
