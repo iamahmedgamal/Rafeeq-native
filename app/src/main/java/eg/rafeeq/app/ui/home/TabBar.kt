@@ -54,18 +54,6 @@ import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 data class Tab(val id: String, val label: String, @DrawableRes val icon: Int, val short: String = "")
 
-/**
- * The English label pairs, kept beside the tabs so the bar can measure its cap in BOTH languages (muse, 24 Dec):
- * a cap derived from the Arabic labels alone would be right for one language and wrong for the other, and the bar
- * is the same bar after the person switches. Long form first, short form second.
- */
-private val TAB_LABELS_EN = listOf(
-    "Home" to "Home",
-    "Paperwork" to "Papers",
-    "Transit" to "Transit",
-    "Prayer" to "Prayer",
-    "Account" to "Account",
-)
 
 /**
  * Legacy tabs, App.jsx line 1302: home, services, transit, worship, family, profile. Labels from i18nData.js
@@ -73,12 +61,19 @@ private val TAB_LABELS_EN = listOf(
  *
  * «بيتك» is removed from both builds (Ahmed, 13 Dec 2026): no tab, no tile, no page inside «حسابي».
  */
-fun legacyTabs(disabledIds: Set<String> = emptySet()) = buildList {
+fun legacyTabs(
+    disabledIds: Set<String> = emptySet(),
+    // The bar measures its cap over BOTH languages, and it gets the other one by running this same construction
+    // (muse, 24 Dec; main's reviewer, 24 Dec). A parallel list of English strings was a third copy of labels that
+    // already live here and in the translation table, and a stale copy does not show a cut label - with Visible
+    // overflow it shows two labels on top of each other, which is worse than the thing we were fixing.
+    english: Boolean = Strings.lang == "en",
+) = buildList {
     // Tab labels are one short word in English: the full dictionary forms
     // («Get your paperwork done», «Your prayer», «My account») collided and
     // clipped in the five equal tab slots (Instinct screenshot, 17 Dec 2026).
     // Full forms stay everywhere else; only the tab bar shortens.
-    val en = Strings.lang == "en"
+    val en = english
     add(Tab("home", if (en) "Home" else HomeProfileChrome.tr("الرئيسية"), R.drawable.rf_home,
         short = if (en) "Home" else "رئيسية"))
     add(Tab("services", if (en) "Paperwork" else HomeProfileChrome.tr("خلّص ورقك"), R.drawable.rf_services_landmark,
@@ -184,7 +179,13 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
             // drawn, plus every English form, so the cap holds for a person who switches language and does not have
             // to be recomputed per label at runtime. Nothing adapts label by label - this is a declared size the
             // five obey.
-            val capTexts = barLabels + TAB_LABELS_EN.flatMap { listOf(it.first, it.second) }
+            val bothLanguages = remember {
+                listOf(legacyTabs(english = true), legacyTabs(english = false))
+                    .flatten()
+                    .flatMap { listOf(it.label, it.short) }
+                    .filter { it.isNotEmpty() }
+            }
+            val capTexts = barLabels + bothLanguages
             val labelSize = eg.rafeeq.app.ui.kit.rememberFittedLabelSize(
                 texts = capTexts, roomPx = cellRoom, style = barStyle,
                 startSp = barStartSp, maxLines = 1,
