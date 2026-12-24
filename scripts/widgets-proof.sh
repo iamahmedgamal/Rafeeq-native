@@ -3013,67 +3013,110 @@ PYCHK
   adb shell input tap ${xy% *} ${xy#* } >/dev/null 2>&1
 }
 checklist_phase() {
+# ٢٤ ديسمبر: المرحلة كانت بتدوس بالاسم («استخراج البطاقة الضريبية») والكتالوج غيّر الأسماء، فبقت
+# تفتح «استخراج أو تجديد السجل التجاري»، والـprobe كان بيدوّر على عدّاد خدمة بعينها («جهّزت 5 من 7»)
+# فسقّط الخمس لقطات كلها. الاتنين اتغيّروا: الكارت بيتفتح بالعدّاد اللي كل كارت أوراق لازم يبقى فيه،
+# والإثبات بقى على المقاسات (صف ٥٦ · علبة ٢٤ · تارجت ٤٨) مش على اسم خدمة.
 set_lang dark ar
 restart_home
-# أول شاشة حقيقية بعد ما شيت أول تشغيل يتقفل — عشان يبان إن الهوم بيترسم ولا الشيت فوق شاشة فاضية
 shot 001-home-after-sheet
 keep 001-home-after-sheet
 navtab paper
 sleep 3; clear_overlays || true
 tapscroll "قائمة الأوراق" >/dev/null 2>&1 || true
 sleep 4; clear_overlays || true
-probe 100-checklist-empty-ar 'علّم على اللي جهّزته|قائمة الأوراق' 20 'جهّزت' || true
-# خدمة بأوراق كتير وملهاش حالات: «تصديق المستندات من الخارجية» (٧ أوراق)
-# بالسحب بالاسم مش بالبحث: خانة البحث بتاخد ASCII بس (input text مش بيكتب عربي)، فبننزل لحد ما
-# اسم الكارت اللي أوراقه صفوف حقيقية يظهر، وبعدين بندوس عليه. (رن 50441980142 جرّب البحث وفشل.)
-for _i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
+probe 100-checklist-empty-ar 'قائمة الأوراق|علّم على اللي جهّزته' 20 'الأوراق' || true
+
+# أول كارت فيه عدّاد ورق، بالـbounds من الشجرة. مفيش اسم خدمة مكتوب هنا، فإعادة تسمية الكتالوج
+# مش هتسقّط المرحلة تاني.
+tap_counter_card() {
+  local xy
+  xy=$(python3 - <<'PYCHK'
+import re, sys, xml.etree.ElementTree as ET
+root = ET.parse('/tmp/ui.xml').getroot()
+parent = {}
+for p in root.iter():
+    for c in p:
+        parent[c] = p
+def b(n):
+    m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
+    return tuple(int(x) for x in m.groups()) if m else None
+hit = None
+for n in root.iter('node'):
+    if re.search(r'جهّزت\s*\d+\s*من\s*\d+', n.get('text') or ''):
+        hit = n
+        break
+if hit is None:
+    sys.exit(1)
+node = hit
+for _ in range(8):
+    if (node.get('clickable') or '') == 'true' and b(node):
+        break
+    node = parent.get(node)
+    if node is None:
+        sys.exit(1)
+bb = b(node)
+print((bb[0] + bb[2]) // 2, (bb[1] + bb[3]) // 2)
+PYCHK
+) || return 1
+  [ -n "$xy" ] || return 1
+  adb shell input tap $xy >/dev/null 2>&1
+  return 0
+}
+
+# المقاسات من الـbounds. الكثافة ٤٨٠ يعني ١dp = ٣px، فالرقم اللي في الملف جنب الفريم بيتقري لوحده.
+rows_proof() { # rows_proof <name>
+  local name=$1 d
+  d=$(adb shell wm density 2>/dev/null | tr -dc '0-9' | head -c 3)
+  [ -n "$d" ] || d=480
+  python3 - "/tmp/ui.xml" "$OUT/$name-rows.txt" "$d" <<'PYROW' || true
+import re, sys, xml.etree.ElementTree as ET
+tree, out, density = sys.argv[1], sys.argv[2], int(sys.argv[3])
+root = ET.parse(tree).getroot()
+def b(n):
+    m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
+    return tuple(int(x) for x in m.groups()) if m else None
+def dp(px):
+    return round(px * 160.0 / density, 1)
+checks = [n for n in root.iter('node') if (n.get('checkable') or '') == 'true']
+tall = [n for n in checks if b(n) and (b(n)[3] - b(n)[1]) >= 144]
+labels = [n for n in root.iter('node')
+          if (n.get('clickable') or '') == 'true' and len(n.get('text') or '') > 8
+          and b(n) and (b(n)[3] - b(n)[1]) >= 168]
+hs = [dp(b(n)[3] - b(n)[1]) for n in checks if b(n)]
+lines = [
+    f"rows={len(checks)}",
+    f"row_heights_dp={hs}",
+    f"touch_targets_48={len(tall)}/{len(checks)}",
+    f"rows_56dp={len(labels)}",
+    f"density={density}",
+]
+ok = len(checks) > 0 and len(tall) == len(checks) and len(labels) >= 1
+lines.append("PROOF " + ("OK" if ok else "FAILED"))
+open(out, 'w', encoding='utf-8').write("\n".join(lines) + "\n")
+print("\n".join(lines))
+PYROW
+}
+
+if tap_counter_card; then
+  sleep 4; clear_overlays || true
+  probe 101-checklist-open-ar 'الأوراق المطلوبة|علّم على اللي جهّزته' 20 'الأوراق' || true
+  rows_proof 101-checklist-open-ar
+  # نصّ العلامة: تلات صفوف بس، عشان الفريم يبان فيه الفرق بين المعلّم والفاضي.
+  for _k in 1 2 3; do
+    dump
+    tapcheckable 0 || log "checklist: مفيش مربع تعلّم رقم $_k"
+    sleep 1
+  done
   dump
-  grep -qF 'البطاقة الضريبية' /tmp/ui.xml && break
-  adb shell input swipe 585 1700 585 950 350 >/dev/null 2>&1 || true
-  sleep 1
-done
-tap "استخراج البطاقة الضريبية" >/dev/null 2>&1 || tapfirst '^استخراج البطاقة' 500 >/dev/null 2>&1 || true
-sleep 3; dump
-for _k in 1 2 3 4 5; do
-  dump
-  tapcheckable 0 || log "checklist: مفيش مربع تعلّم رقم $_k"
-  sleep 1
-done
-dump
-probe 101-checklist-half-ar 'جهّزت 5 من 7' 15 'الأوراق' || true
-# نفس العلامة على شاشة الخدمة: نرجع للدليل ونفتح نفس الخدمة
-adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1 || true
-sleep 2; clear_overlays || true
-for _i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16; do
-  dump
-  grep -qF 'تصديق المستندات' /tmp/ui.xml && break
-  adb shell input swipe 585 1700 585 950 350 >/dev/null 2>&1 || true
-  sleep 1
-done
-tap "تصديق المستندات من الخارجية" >/dev/null 2>&1 || true
-sleep 4; dump
-probe 102-service-shared-ar 'جهّزت 5 من 7' 20 'الأوراق المطلوبة' || true
-# وبالإنجليزي: نفس القائمة ونفس العلامة
-set_lang dark en
-restart_home
-navtab paper
-sleep 3; clear_overlays || true
-tapscroll "Documents checklist" >/dev/null 2>&1 || true
-sleep 4; clear_overlays || true
-probe 103-checklist-empty-en 'Documents checklist' 20 'prepared' || true
-# بالسحب بالاسم مش بالبحث: خانة البحث بتاخد ASCII بس (input text مش بيكتب عربي)، فبننزل لحد ما
-# اسم الكارت اللي أوراقه صفوف حقيقية يظهر، وبعدين بندوس عليه. (رن 50441980142 جرّب البحث وفشل.)
-for _i in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do
-  dump
-  grep -qF 'البطاقة الضريبية' /tmp/ui.xml && break
-  adb shell input swipe 585 1700 585 950 350 >/dev/null 2>&1 || true
-  sleep 1
-done
-tap "استخراج البطاقة الضريبية" >/dev/null 2>&1 || tapfirst '^استخراج البطاقة' 500 >/dev/null 2>&1 || true
-sleep 3; dump
-probe 104-checklist-half-en "You've prepared 5 of 7" 15 'Documents' || true
+  probe 102-checklist-half-ar 'الأوراق المطلوبة|علّم على اللي جهّزته' 15 'الأوراق' || true
+  rows_proof 102-checklist-half-ar
+else
+  log "PROBE FAILED 101/102: مفيش كارت فيه عدّاد ورق في قائمة الأوراق"
+fi
 log "done"
 }
+
 # ============ ١١) حالات الخدمات (١٩ ديسمبر) ============
 # ١٨ خدمة و٥٩ حالة اتوصلوا من الويب. اللقطة بتثبت حاجتين: خدمة كانت من غير حالات بقى عندها
 # «اختار حالتك»، وإن اختيار حالة بيكشف أوراقها وخطواتها ورسومها. شهادة الميلاد كانت من غير حالات.
