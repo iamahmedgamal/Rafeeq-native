@@ -373,6 +373,11 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
             val line = listOfNotNull(hijri.takeIf { it.isNotBlank() }, readable).joinToString(" · ")
             if (line.isNotBlank()) MutedText(line)
         }
+        // The last alarm rebuild failed (main, 24 Dec): the phone may have no alarms this week, and until now
+        // nothing on any screen said so. One muted line, where the person is already looking at prayer times.
+        if (eg.rafeeq.app.notif.NotifReplanStatus.failedReason(store) != null) {
+            MutedText(WorshipChrome.tr("آخر محاولة لبناء منبهات الصلاة فشلت — التطبيق هيجرّب تاني لما تفتحه. لو المنبهات مش شغالة، اتأكد من إذن المنبهات الدقيقة."))
+        }
         if (controlsOpen) {
         // 1.2 place picker, in the web app's own shape (Worship.jsx:1449-1485): a country select that always shows,
         // a city select for a country that ships a city list, a plain note for one that does not, and the governorate

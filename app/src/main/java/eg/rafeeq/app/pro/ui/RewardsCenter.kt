@@ -130,7 +130,10 @@ fun RewardsCenter(
     }
 
     val submitGuard = remember { java.util.concurrent.atomic.AtomicBoolean(false) }
-    fun submit(f: suspend () -> RewardsResult<Unit>, refresh: Boolean = true) {
+    var redeemRequest by rememberSaveable { mutableStateOf<Pair<String, String>?>(null) }
+    // onOk runs only on a definitive answer from the server, which is what lets the redeem id below be reused
+    // across retries and then released (main, 24 Dec).
+    fun submit(f: suspend () -> RewardsResult<Unit>, refresh: Boolean = true, onOk: () -> Unit = {}) {
         if (busy || !submitGuard.compareAndSet(false, true)) return
         busy = true; message = ""
         scope.launch {
@@ -142,6 +145,7 @@ fun RewardsCenter(
                     is RewardsResult.Err -> { data = null; storeError = true }
                 }
             }
+            if (out is RewardsResult.Ok) onOk()
             message = if (out is RewardsResult.Ok) ProTravelChrome.tr("تم الحفظ.") else (out as RewardsResult.Err).message
           } finally {
             busy = false
@@ -243,9 +247,15 @@ fun RewardsCenter(
                         Text(ProTravelChrome.tr("متأكد إنك عايز تبدّل {cost} نقطة بـ«{title}»؟", mapOf("cost" to row.cost, "title" to rewardTitle(row))) + (data?.let { " " + ProTravelChrome.tr("رصيدك بعدها {points} نقطة.", mapOf("points" to it.balance - row.cost)) } ?: ""), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), color = ink)
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Btn(ProTravelChrome.tr("استبدال"), brand, ink, true, enabled = !busy) {
-                                val requestId = "redeem-" + row.id + "-" + System.currentTimeMillis()
+                                // The id has to survive a lost reply (main, 24 Dec): when the call succeeds and the
+                                // answer never arrives the screen says «تعذر الاتصال», the person taps again, and a
+                                // fresh id made that a SECOND redemption off their balance. One id per reward for as
+                                // long as the screen is open, released only on a definitive answer.
+                                val requestId = redeemRequest?.takeIf { it.first == row.id }?.second
+                                    ?: ("redeem-" + row.id + "-" + java.util.UUID.randomUUID().toString())
+                                        .also { redeemRequest = row.id to it }
                                 confirmRedeem = null
-                                submit({ api.redeem(row.id, requestId) })
+                                submit({ api.redeem(row.id, requestId) }, onOk = { redeemRequest = null })
                             }
                             Btn(ProTravelChrome.tr("إلغاء"), brand, ink, false) { confirmRedeem = null }
                         }

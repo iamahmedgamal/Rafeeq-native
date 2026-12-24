@@ -173,7 +173,11 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
                             services.store,
                             System.currentTimeMillis(),
                         )
-                    } catch (e: Exception) { }
+                        eg.rafeeq.app.notif.NotifReplanStatus.clear(services.store)
+                    } catch (e: Exception) {
+                        android.util.Log.e("RafeeqReplan", "the alarm window could not be rebuilt after the fetch", e)
+                        eg.rafeeq.app.notif.NotifReplanStatus.recordFailure(services.store, e.toString())
+                    }
                 }.start()
             }
         }

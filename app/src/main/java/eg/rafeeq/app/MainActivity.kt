@@ -264,13 +264,16 @@ class MainActivity : ComponentActivity() {
     // one moment the app is certainly running, so the window is rebuilt here too — ReplanGuard drops a repeat inside
     // the same minute, and a pass that finds the same plan costs nothing.
     Thread {
+      val store = eg.rafeeq.app.storage.PrefsStore(applicationContext)
       try {
-        eg.rafeeq.app.notif.NotifReplan.fromStore(
-          applicationContext,
-          eg.rafeeq.app.storage.PrefsStore(applicationContext),
-          System.currentTimeMillis(),
-        )
-      } catch (e: Exception) { }
+        eg.rafeeq.app.notif.NotifReplan.fromStore(applicationContext, store, System.currentTimeMillis())
+        eg.rafeeq.app.notif.NotifReplanStatus.clear(store)
+      } catch (e: Exception) {
+        // A throw here is a week with no prayer alarms (main, 24 Dec): it used to be caught and dropped, so the
+        // phone went silent and nothing anywhere said why. Logged, recorded, and «صلاتك» shows it.
+        android.util.Log.e("RafeeqReplan", "the alarm window could not be rebuilt", e)
+        eg.rafeeq.app.notif.NotifReplanStatus.recordFailure(store, e.toString())
+      }
     }.start()
     askNotificationPermissionOnce()
     // Widgets are snapshots: refresh both whenever the app comes forward so
