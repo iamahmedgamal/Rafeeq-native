@@ -145,7 +145,7 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
             val rowTextStyle = androidx.compose.material3.LocalTextStyle.current
             // The room a cell gives its label: the row split evenly, less the cell's own 2dp side padding.
             val cellRoom = constraints.maxWidth.toFloat() / tabs.size.coerceAtLeast(1) -
-                with(rowDensity) { 4.dp.toPx() }
+                with(rowDensity) { 6.dp.toPx() }
             // ONE cap for the whole bar (muse, 22 Dec): the labels do not shrink one by one, so the size that
             // fits the widest of them is found once here and every tab draws at it.
             // Measured in the bar's OWN text style. The earlier measurement built a bare TextStyle, which falls
@@ -252,7 +252,7 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
                         // square cell instead of the rounded tint it belongs to.
                         // padding BEFORE clip (21 Dec, Claude pass): with clip first the tint was a rounded
                         // rectangle with its corners cut, not the pill it is meant to be.
-                        .padding(horizontal = 2.dp, vertical = 4.dp)
+                        .padding(horizontal = 1.dp, vertical = 4.dp)
                         // No clip on the cell (main, 22 Dec): the rounded clip was cutting the label's descenders
                         // at 1.3x - the accessibility tree showed the label inside its box while the pixels were
                         // shaved, which is a draw-time clip, not a layout one. The tint keeps its rounded shape
@@ -314,7 +314,7 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
                         // visual text, so the announcement is the label the rest of the app uses.
                         val labelText = if (shortLabel) t.short else t.label
                         val labelWeight = if (active) FontWeight.Bold else FontWeight.Medium
-                        BoxWithConstraints(Modifier.fillMaxWidth().wrapContentHeight(unbounded = true), contentAlignment = Alignment.Center) {
+                        BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = 2.dp).wrapContentHeight(unbounded = true), contentAlignment = Alignment.Center) {
                             // Capped at 1.3, not 2.0 (main, 22 Dec, from 102-tabbar-20): at 2.0 the five cells
                             // cannot hold 24sp labels - the 2.0x shot shows them overlapping each other and running
                             // off the bar's bottom edge, while the bar's own numbers said it fitted. The bar is

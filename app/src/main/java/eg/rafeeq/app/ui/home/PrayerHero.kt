@@ -260,7 +260,7 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                   Modifier.fillMaxWidth()
                       .clip(RoundedCornerShape(bottomStart = FusionTokens.panelRadius, bottomEnd = FusionTokens.panelRadius))
                       .background(p.night)
-                      .padding(horizontal = 20.dp, vertical = 10.dp),
+                      .padding(horizontal = 16.dp, vertical = 10.dp),
               ) {
                   // The band stacks at a large text size (Ahmed, 24 Dec, measured at 200% on 390dp): the date and
                   // the Ramadan pill shared one row, and the pill — squeezed into what the date left — drew
@@ -313,7 +313,7 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                       Modifier.padding(top = 2.dp),
                       fontSize = 12.sp, lineHeight = RafeeqType.lineHeight(12.sp),
                       fontWeight = FontWeight.SemiBold, color = p.brass,
-                      maxLines = 1, overflow = TextOverflow.Ellipsis,
+                      maxLines = 2, overflow = TextOverflow.Ellipsis,
                   )
               }
           }
@@ -331,7 +331,7 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                 // In dark the strip's fill IS the screen colour, so the weather and dollar line floated with
                 // no edge at all (21 Dec, Ahmed's video). One hairline, the same token the cards use.
                 .border(
-                    BorderStroke(1.dp, p.nightLine),
+                    BorderStroke(1.dp, if (LocalIsDark.current) p.nightLine else p.line),
                     RoundedCornerShape(FusionTokens.panelRadius),
                 )
                 // One inset only (Ahmed, 22 Dec: the frame read too big). The footer content brings its own
