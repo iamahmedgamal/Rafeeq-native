@@ -378,14 +378,14 @@ object OfficesLogic {
         // first card was Hurghada while the person was in Cairo, under a button that said «أقرب مكتب لي الآن».
         // Without a confirmed location the app has no distance to order by, so it orders by the two things it
         // does know. The nearest block, when a location is confirmed, is a separate answer above this list.
-        // Written as an explicit Comparator with both parameter types on purpose. compareBy/thenBy resolved
-        // `it` to String at this call site twice in a row (build-check #971 on ae02ed37, compile-check #290 on
-        // 94c1415e), and an office list ordered by a comparator the compiler and I disagree about is not worth
-        // another red run: this version has nothing to infer.
+        // An explicit Comparator, because the real bug was mine and not the compiler's: officeSearchKey takes
+        // an Office and I passed it a.name, so build-check #971 and compile-check #290 both said «inferred type
+        // is String but Office was expected» and I read it as an inference problem twice. Ordering by the
+        // folded NAME is also what «governorate then name» means; officeSearchKey folds the whole row.
         return kept.sortedWith(
             Comparator { a: Office, b: Office ->
                 val byGroup = groupKey(a.group).compareTo(groupKey(b.group))
-                if (byGroup != 0) byGroup else officeSearchKey(a.name).compareTo(officeSearchKey(b.name))
+                if (byGroup != 0) byGroup else catalogSearchKey(a.name).compareTo(catalogSearchKey(b.name))
             },
         )
     }

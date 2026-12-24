@@ -650,11 +650,11 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
                                         },
                                     contentAlignment = Alignment.Center,
                                 ) {
-                                    eg.rafeeq.app.ui.kit.RfCheckbox(checked = checked, onCheckedChange = null)
+                                    eg.rafeeq.app.ui.kit.RfCheckbox(checked = checked, onCheckedChange = null, modifier = Modifier.size(24.dp))
                                 }
                                 Spacer(Modifier.width(RafeeqSpacing.xs))
                                 Row(
-                                    Modifier.weight(1f).heightIn(min = FusionTokens.minTarget)
+                                    Modifier.weight(1f).heightIn(min = 56.dp)
                                         .clickable(role = Role.Button) { nav.push(PaperGuide.route(service.id, caseId, index)) },
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
@@ -1120,11 +1120,11 @@ private fun ChecklistCard(
                                                 .toggleable(value = checked, role = Role.Checkbox) { onToggleDoc(key, !checked) },
                                             contentAlignment = Alignment.Center,
                                         ) {
-                                            eg.rafeeq.app.ui.kit.RfCheckbox(checked = checked, onCheckedChange = null)
+                                            eg.rafeeq.app.ui.kit.RfCheckbox(checked = checked, onCheckedChange = null, modifier = Modifier.size(24.dp))
                                         }
                                         Spacer(Modifier.width(RafeeqSpacing.xs))
                                         Row(
-                                            Modifier.weight(1f).heightIn(min = FusionTokens.minTarget)
+                                            Modifier.weight(1f).heightIn(min = 56.dp)
                                                 .clickable(role = Role.Button) { nav.push(PaperGuide.route(service.id, caseId, index)) },
                                             verticalAlignment = Alignment.CenterVertically,
                                         ) {
