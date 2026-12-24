@@ -32,6 +32,7 @@ import eg.rafeeq.app.R
 import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.RafeeqRadius
+import eg.rafeeq.app.ui.theme.RafeeqSpacing
 
 /** App.jsx:1368-1388 home header. Logo 34dp (rounded 28%), name «رفيق» 16sp bold, bell in a 48dp round touch target. No Pro badge: Pro identity lives in «حسابي» only. Item 7 (2026-12-09): the logo is the way home, like the Facebook logo — it returns to the home tab from anywhere it appears. */
 @Composable
@@ -65,7 +66,10 @@ fun SearchField(value: String = "", onChange: (String) -> Unit = {}, onOpen: (()
     val dark = LocalIsDark.current
     val shape = RoundedCornerShape(RafeeqRadius.row)
     Row(
-        Modifier.fillMaxWidth().shadow(1.dp, shape).clip(shape).background(eg.rafeeq.app.ui.theme.rafeeqCard()).border(BorderStroke(1.dp, if (dark) p.nightLine else p.line), shape).padding(horizontal = 12.dp).defaultMinSize(minHeight = 48.dp)
+        Modifier.fillMaxWidth().shadow(1.dp, shape).clip(shape).background(eg.rafeeq.app.ui.theme.rafeeqCard()).border(BorderStroke(1.dp, if (dark) p.nightLine else p.line)
+            // 16 inside the field, not 12 (Muse, 24 Dec): the field is a card, so its content sits where a card's
+            // content sits - 16 page edge + 16 = 32 - instead of on a 28 axis of its own.
+            .padding(horizontal = RafeeqSpacing.lg).defaultMinSize(minHeight = 48.dp)
             // With a search screen behind it the box is a tap target, not a field that swallows typing and does nothing.
             .then(if (onOpen != null) Modifier.clickable(role = androidx.compose.ui.semantics.Role.Button) { onOpen() } else Modifier),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -89,7 +93,7 @@ fun SearchField(value: String = "", onChange: (String) -> Unit = {}, onOpen: (()
             ),
             contentDescription = HomeProfileChrome.tr("افتح البحث"),
             tint = p.muted,
-            modifier = Modifier.padding(start = 12.dp).size(16.dp),
+            modifier = Modifier.padding(start = RafeeqSpacing.lg).size(16.dp),
         )
     }
 }

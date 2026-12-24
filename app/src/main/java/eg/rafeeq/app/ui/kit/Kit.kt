@@ -773,7 +773,10 @@ fun ValueChip(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
         // hosted standalone still clears the status bar. Counted once either way.
         // 56dp after the system inset (review, 19 Dec): 4dp above and below the 48dp touch target, instead of the
         // 8dp that made a 64dp header and left a 17.5dp gap over the first card.
-        Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.xs), verticalAlignment = Alignment.CenterVertically) {
+        // The header's leading control sits on the page edge, the same 16 as every card below it (Muse, 24 Dec:
+        // one axis, one gap, no element resting on another). It was 8, so the back arrow and the logo floated 8dp
+        // outside the axis the rest of the screen is drawn on.
+        Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.xs), verticalAlignment = Alignment.CenterVertically) {
             // No back control on a tab root (P3 item 19): the stack there is [home, tab], so
             // canGoBack alone put a chevron on services/transit/worship/profile whose only job
             // was returning home — the tab bar already does that, in the open. A pushed screen
@@ -823,7 +826,10 @@ fun ValueChip(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
                 title,
                 // The screen's own title is a heading, so TalkBack can jump to it instead of reading the
                 // header as three unlabelled lines (21 Dec, Claude pass).
-                Modifier.weight(1f).padding(start = RafeeqSpacing.sm).semantics {
+                // No gap of its own: the title's leading edge follows the 48dp target in front of it (Muse, 24 Dec),
+                // so it lands at 16 + 48 with no back button and 16 + 48 + 48 with one - the same two places it
+                // already occupied, which is why this moves the header's edge and not the title.
+                Modifier.weight(1f).semantics {
                     heading()
                 },
                 fontSize = RafeeqType.title,
