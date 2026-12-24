@@ -4724,6 +4724,14 @@ dark4_phase() {
   # screen at every width, and the card is scrolled to before it is tapped.
   probe 80-dark4-home 'الخزنة|رفيق' 20 || true
   fabcheck 80-dark4-home || true
+  # The reserve can only be judged at the END of the list (main, 24 Dec): mid-scroll it does not apply, so a frame
+  # taken there shows the pill over a card and proves nothing about clearance. Scrolled to the end the last card
+  # rests against the reserve, and the two questions - does the card clear the circle, and does the gap above the
+  # bar read as space rather than as a card that stopped early - are both answerable from the picture.
+  scroll_to_end 6 >/dev/null 2>&1 || true
+  sleep 2; clear_overlays || true
+  probe 84-dark4-home-end 'رفيق' 20 || true
+  fabcheck 84-dark4-home-end || true
   navtab transit; sleep 5; clear_overlays || true
   probe 81-dark4-transit 'مواصلات|المواصلات|القطارات' 20 || true
   navtab prayer; sleep 5; clear_overlays || true
