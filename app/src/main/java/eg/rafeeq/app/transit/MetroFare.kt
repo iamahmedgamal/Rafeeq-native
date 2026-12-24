@@ -42,8 +42,9 @@ object MetroFare {
     }
 
     /** All four tiers in one line, for display under the route summary. */
-    val TIERS_LINE: String =
-        TransitServicesChrome.tr("شرائح التذاكر: 9 محطات 10 ج · 16 محطة 12 ج · 23 محطة 15 ج · 39 محطة 20 ج")
+    // A getter (main, 24 Dec): the sentence used to freeze in the language the process started in.
+    val TIERS_LINE: String
+        get() = TransitServicesChrome.tr("شرائح التذاكر: 9 محطات 10 ج · 16 محطة 12 ج · 23 محطة 15 ج · 39 محطة 20 ج")
 
     /**
      * True when any leg of the route runs on line 1 or line 2, whose fares

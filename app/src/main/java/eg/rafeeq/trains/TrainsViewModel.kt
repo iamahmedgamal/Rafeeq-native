@@ -117,12 +117,18 @@ class TrainsViewModel(
         _availableOnly.value = value
     }
 
+    /** The board request in flight, if any: a newer route or date must not be overwritten by an older answer. */
+    private var boardJob: kotlinx.coroutines.Job? = null
+
     fun loadBoard() {
         val from = _from.value ?: return
         val to = _to.value ?: return
         val date = _date.value
         if (from.id == to.id) return // UI prevents this; the repository refuses it too
-        viewModelScope.launch {
+        // Cancel first (main, 24 Dec): two taps on different dates left both requests running, and whichever
+        // answered last wrote its board over the newer one.
+        boardJob?.cancel()
+        boardJob = viewModelScope.launch {
             _uiState.value = TrainsUiState.Loading
             val state = repository.dayBoard(from, to, date)
             if (state is TrainsUiState.Live) {

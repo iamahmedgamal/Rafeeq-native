@@ -156,7 +156,9 @@ class HandoffBusOperator(override val descriptor: BusOperatorDescriptor) : BusOp
 }
 
 object BusOperators {
-    val ALL: List<BusOperatorProvider> = listOf(
+    // lazy, not a stored val (main, 24 Dec): the list was built at class load and two of its rows carry
+    // LanesChrome.tr(...), so those hand-off reasons froze in the process's first language.
+    val ALL: List<BusOperatorProvider> by lazy { listOf(
         LiveGoBusProvider(),
         LiveHighJetProvider(),
         LiveDistribusionProvider(BusOperatorIds.SUPERJET, "سوبر جيت"),
@@ -179,7 +181,7 @@ object BusOperators {
                 dialNumber = "5900",
             ),
         ),
-    )
+    ) }
 
     fun byId(id: String): BusOperatorProvider? = ALL.firstOrNull { it.descriptor.id == id }
     fun live(): List<BusOperatorProvider> = ALL.filter { it.descriptor.kind == BusOperatorKind.LIVE }

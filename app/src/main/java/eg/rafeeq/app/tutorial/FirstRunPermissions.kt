@@ -50,7 +50,8 @@ object PermsCopy {
     const val title = "أذونات رفيق"
     const val intro = "شوية ضبط سريع عشان الخدمات المهمة تشتغل صح. تقدر تتخطّي وترجع لهم في أي وقت من «حسابي»."
     const val locationTitle = "الموقع (GPS)"
-    val locationNote = HomeProfileChrome.tr("عشان مواقيت الصلاة والطقس تتظبط على مكانك بالظبط.")
+    // A getter (main, 24 Dec): same class-load problem as the other five.
+    val locationNote: String get() = HomeProfileChrome.tr("عشان مواقيت الصلاة والطقس تتظبط على مكانك بالظبط.")
     const val notifTitle = "الإشعارات"
     const val notifNote = "عشان يوصلك تنبيه الصلاة وتنبيهاتك المهمة في معادها."
     const val batteryTitle = "توفير البطارية"

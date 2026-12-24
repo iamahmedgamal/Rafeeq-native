@@ -163,7 +163,16 @@ class TrainTrackingService : Service() {
 
     private fun onFix(location: Location) {
         val current = train ?: return
-        lastFixAt = Instant.now()
+        // lastFixAt was written and never read (main, 24 Dec): a session that lost the train an hour ago kept
+        // running - a foreground notification, GPS and a wake lock for a trip nobody is on. A gap of an hour
+        // between fixes ends the session instead.
+        val previous = lastFixAt
+        val now = Instant.now()
+        if (previous != null && java.time.Duration.between(previous, now).toMinutes() >= 60) {
+            stopSelf()
+            return
+        }
+        lastFixAt = now
         val fix = GpsFix(location.latitude, location.longitude, Instant.now(), location.accuracy)
         val eval = TripTracker.evaluate(current, stops, fix, trackerState)
         _position.value = eval.position
