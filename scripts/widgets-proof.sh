@@ -1445,6 +1445,20 @@ scroll_until() {
 }
 
 scroll_top() { local i; for i in 1 2 3 4 5 6 7 8; do adb shell input swipe 585 900 585 1900 300 >/dev/null 2>&1; sleep 1; done; }
+# tap_scrolled <label> [tries]: بعد السكرول، الشجرة اللي السكرول وقف عندها هي اللي تتضغط، بس القايمة بتستقر
+# بين الدَمب والصباع والضغطة بترجع فاضية — «اسأل مجرب» بان في الشجرة ومااتداسش (main، ٢٤ ديسمبر). فبنجدّد الشجرة
+# ونعيد، ولما نفشل بنطبع التسميات اللي على الشاشة فعلًا، عشان الرن الجاي يقول الشاشة كان فيها إيه بدل «فشلت».
+tap_scrolled() {
+  local t=$1 n=${2:-3} i labels
+  for i in $(seq 1 "$n"); do
+    dump
+    tap "$t" >/dev/null 2>&1 && return 0
+    sleep 2
+  done
+  labels=$(grep -o 'text="[^"]\{2,24\}"' /tmp/ui.xml 2>/dev/null | head -10 | tr '\n' ' ')
+  log "tap_scrolled: «$t» مش موجود بعد $n محاولات — اللي على الشاشة: $labels"
+  return 1
+}
 # «وصلنا لآخر السكرول» شرط مقاس: بنسحب لحد ما الشجرة تبطّل تتغير، مش عدد سحبات ثابت.
 # scroll_to_end [عدد السحبات] [x] [y1] [y2] — الإحداثيات اختيارية لأن نقطة البداية لازم تكون جوّه منطقة
 # السكرول. عند 320dp الرئيسية بتحجز شريط ٧٤dp تحت المحتوى، فسحبة بتبدأ من y=1900 بتبدأ بره السكرول
@@ -4782,9 +4796,31 @@ dark4_phase() {
   fabcheck 84-dark4-home-end || true
   navtab transit; sleep 5; clear_overlays || true
   probe 81-dark4-transit 'مواصلات|المواصلات|القطارات' 20 || true
+  # 93 (main, 24 Dec): خانة البحث في المواصلات بنص مكتوب. «النص بيتداخل مع سهم الرجوع» حكم على صورة، مش على
+  # كود — فالفريم ده هو الدليل. البانر بيفتح البحث الموحّد، والخانة بتاخد ASCII بس (`input text` مش بيكتب عربي)،
+  # واللقطة بتتاخد بعد ما النص يبان في الشجرة، مش بعد الكتابة وبس.
+  if ! have_shot 93-dark4-transit-search; then
+    tap "من مكان لمكان" >/dev/null 2>&1 || log "dark4: بانر البحث الموحّد مش اتلقى"
+    sleep 4; clear_overlays || true
+    tapx "EditText" >/dev/null 2>&1 || tap "اسم المدينة|اسم المحطة" >/dev/null 2>&1 || log "dark4: خانة البحث مش اتلقّت"
+    sleep 2
+    type_text "Shobra" 3 >/dev/null 2>&1 || log "dark4: الكتابة في الخانة ما وصلتش"
+    sleep 3; clear_overlays || true
+    dump
+    if grep -q 'Shobra' /tmp/ui.xml; then
+      shot 93-dark4-transit-search; keep 93-dark4-transit-search
+      log "dark4: 93 اتصوّرت — خانة البحث فيها نص مكتوب"
+    else
+      log "dark4: 93 مش اتصوّرت — النص مش في الشجرة"
+    fi
+  fi
   navtab prayer; sleep 5; clear_overlays || true
   probe 82-dark4-prayer 'مواقيت الصلاة|المواقيت' 20 || true
   navtab home; sleep 4; clear_overlays || true
+  # الرئيسية بتفضل على آخر سكرول من 84، و`navtab home` بيرجّع للتاب مش لأول القايمة، و`scroll_until` بيسحب في
+  # اتجاه واحد بس (لتحت) — فالكارت فوقنا وإحنا بنسحب لتحت ١٢ مرة، وده سبب غياب 83 (main، ٢٤ ديسمبر). سطر واحد
+  # بيرجّع القايمة لأولها قبل ما ندور على الكارت.
+  scroll_top || true
   # الخزنة من كارت الرئيسية، زي 72 في night_phase.
   # Scroll to the card before tapping it: on a narrow width it is not in the first viewport, and a blind tap on
   # nothing is how 83 disappeared without the log saying so.
@@ -4794,7 +4830,7 @@ dark4_phase() {
     # الدوسة من نفس الشجرة اللي الـscroll وقف عندها (main، ٢٤ ديسمبر). `goto` بيعمل dump جديد، وبين السكرول
     # والدَمب القايمة بتتحرك، فالنص اللي لسه كان في الشجرة بيختفي والضغطة بترجع فاضية — وده بالظبط اللي حصل
     # لـ«اسأل مجرب» في رن 51562681084: «بان في الشجرة ومااتداسش».
-    tap "الخزنة" >/dev/null 2>&1 || log "dark4: «الخزنة» بان في الشجرة ومااتداسش"
+    tap_scrolled "الخزنة" 3 || true
   else
     log "dark4: «الخزنة» مش ظهر بعد 12 سكرة — الشجرة اللي شافها الـprobe محفوظة في /tmp/ui.xml"
   fi
@@ -4804,7 +4840,7 @@ dark4_phase() {
   # كل واحدة بتتحاول، وكل واحدة بتقول في اللوج وصلت ولا لأ — الناقص بلا كلام هو اللي بنحاول نمنعه.
   restart_home; sleep 4; clear_overlays || true
   if scroll_until "اسأل مجرب" 8; then
-    tap "اسأل مجرب" >/dev/null 2>&1 || log "dark4: «اسأل مجرب» بان في الشجرة ومااتداسش"
+    tap_scrolled "اسأل مجرب" 3 || true
   else
     log "dark4: كارت «اسأل مجرب» مش ظهر على الرئيسية"
   fi
