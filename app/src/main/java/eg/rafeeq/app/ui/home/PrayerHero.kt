@@ -187,15 +187,18 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                     lineHeight = RafeeqType.lineHeight(RafeeqType.label), fontWeight = FontWeight.SemiBold,
                     color = Color(0xFFFFD78A))
             }
+            // One BoxWithConstraints for the whole block (Muse, 24 Dec): on a narrow card the appointment drops
+            // BELOW the counter instead of stacking under the name, so the width has to be known where the counter
+            // is drawn, not only where the name row is.
             BoxWithConstraints(Modifier.fillMaxWidth()) {
                 val scale = androidx.compose.ui.platform.LocalDensity.current.fontScale
-                if (maxWidth.value < 270f * scale.coerceAtLeast(1f)) {
-                    Column(Modifier.fillMaxWidth()) { name(); appointment() }
+                val narrow = maxWidth.value < 270f * scale.coerceAtLeast(1f)
+                if (narrow) {
+                    name()
                 } else {
-                    // The appointment moved INTO the text column, next to the name, with the 8dp gap Muse set
-                    // (24 Dec): it used to be pushed to the far edge by SpaceBetween, which is the strip of the
-                    // card where the minaret photograph is, and gold on stone measured about 1.8:1. Beside the
-                    // name it sits on the card's own surface.
+                    // The appointment sits INSIDE the text column, next to the name, with the 8dp gap Muse set:
+                    // it used to be pushed to the far edge by SpaceBetween, which is the strip of the card where
+                    // the minaret photograph is, and gold on stone measured about 1.8:1.
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         name()
@@ -203,7 +206,6 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                         Spacer(Modifier.weight(1f))
                     }
                 }
-            }
             // A label over the timer (Ahmed, 24 Dec, D4-07): a bare 08:10:29 under the prayer name is a number
             // nobody asked for - the eye cannot tell whether it counts up or down, or what it is counting to.
             Text(
@@ -234,6 +236,9 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                     description = HomeProfileChrome.tr("الوقت اللي عدى من الصلاة اللي فاتت لصلاة {next_label}", mapOf("next_label" to (next.label))),
                 )
             } else Spacer(Modifier.height(6.dp))
+            // Narrow card: the appointment goes under the counter, its last line in the column (Muse, 24 Dec).
+            if (narrow) { Spacer(Modifier.height(8.dp)); appointment() }
+            }   // end of the width-aware block
             Spacer(Modifier.height(12.dp))
         } else {
             // First run, cache still empty: the home is fetching the default place (Cairo unless one was
