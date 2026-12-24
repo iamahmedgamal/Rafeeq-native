@@ -167,7 +167,6 @@ internal fun money(v: Any?): String = java.text.DecimalFormat("#,##0.###", java.
         drawLine(color, Offset(w * 0.18f, h * 0.68f), Offset(w * 0.18f + head, h * 0.68f + head), stroke, StrokeCap.Round)
     }
 }
-}
 
 /**
  * A from/to field whose options open in a dropdown under it, drawn with [TransitPlaceField] so the trains and the
