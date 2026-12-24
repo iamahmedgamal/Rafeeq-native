@@ -236,7 +236,7 @@ fun MushafScreen(
         Spacer(Modifier.height(RafeeqSpacing.xs))
         MutedText(if (effectiveCached > 0) WorshipChrome.tr("{n} صفحة محفوظة أوفلاين", mapOf("n" to ltr("$effectiveCached"))) else WorshipChrome.tr("حمّل جزءاً للقراءة بدون إنترنت"))
         Spacer(Modifier.height(RafeeqSpacing.sm))
-        // Worship.jsx:1134-1136 - three actions on one wrapping row, the resume one primary and last.
+        // Worship.jsx:1134-1136 - the two secondary actions on one wrapping row; the primary action is below them, full width.
         FlowRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
             RfChip(WorshipChrome.tr("التفسير الميسر"), selected = false, onClick = { openPage(goPage) })
             // A toggle action, not a selection chip that never reads selected:
@@ -248,8 +248,13 @@ fun MushafScreen(
                 small = true,
                 selected = settingsOpen,
             )
-            RfButton(WorshipChrome.tr("كمّل من هنا"), onClick = { openPage(goPage) })
         }
+        // The primary action gets its own line, the card's full width (main, 25 Dec, from the ten-shot review:
+        // «كمّل من هنا» → بعرض الكارت). Inside the FlowRow it was content-width on a wrapped line, so on a 390dp
+        // phone it read as a stray chip under two secondary buttons instead of the one thing the card is for.
+        // The two secondary actions keep the wrapping row; this one is not a chip and never wraps.
+        Spacer(Modifier.height(RafeeqSpacing.sm))
+        RfButton(WorshipChrome.tr("كمّل من هنا"), onClick = { openPage(goPage) }, modifier = Modifier.fillMaxWidth())
         // Item 13 (2026-12-09): the source line lived inside this card; sources live only in
         // «مصادر المعلومات» in «حسابي» now.
         // Worship.jsx:1140-1147 - reciter select, page field and «فتح», only with the settings open.
