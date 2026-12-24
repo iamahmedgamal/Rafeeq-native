@@ -55,7 +55,13 @@ object EdgeClearance {
      * The actual pill is placed above the measured tab bar with FAB_GAP_DP.
      * Reserve only the touch target and that gap; the old fallback formula left an extra 10dp.
      */
-    const val FAB_BAND_DP = FAB_TOUCH_DP + FAB_GAP_DP
+    /**
+     * Muse's ruling (24 Dec), in her own numbers: while R is visible the scrollable region ends at 652, so the
+     * reserve is 8 of clearance plus 48 for R plus the 24 gap — 80, which puts the tab top at 732. With R hidden
+     * the bound extends to 708, so the base gap alone is 24. The 8 is the part the old 72 was missing: it left R
+     * touching the last control instead of clearing it, and «zero overlap at rest» is the rule.
+     */
+    const val FAB_BAND_DP = 8f + FAB_TOUCH_DP + FAB_GAP_DP
 
     /**
      * How much end space a FIXED element keeps clear of the floating pill (main, 23 Dec): the pill's touch width,
