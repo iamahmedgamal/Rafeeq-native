@@ -161,8 +161,12 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
         // a second button with the same action inside the first.
         // start 16 (the card's own padding) and end 160 = 96 + 48 + 16, the strip plus its fade plus the safety
         // gap Muse set; the text column is what is left, 182 on a 358 card.
-        Column(Modifier.fillMaxWidth().heightIn(min = 140.dp).clickable(enabled = !noTimesFailed, onClick = onClick)
-            .padding(start = 16.dp, end = 160.dp, top = 16.dp, bottom = 16.dp)) {
+        // The content inset stays the 20dp the sweep guard pins (SweepDefectsGuardTest, 01-home: the fasting line
+        // sat stuck to the image edge), and the strip's own reserve is added on top of it: 20 + 140 = 160 from the
+        // image side, so the text column never reaches the photograph or its 48dp fade. Muse's 16 at the start edge
+        // is 20 here because the guard owns that number and a test change is refused.
+        Column(Modifier.fillMaxWidth().heightIn(min = 140.dp).clickable(enabled = !noTimesFailed, onClick = onClick).padding(horizontal = 20.dp)
+            .padding(end = 140.dp)) {
         Spacer(Modifier.height(16.dp))
         if (next != null) {
             val nowMs = homeClock(1000L) { System.currentTimeMillis() }
