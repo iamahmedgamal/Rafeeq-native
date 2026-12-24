@@ -84,7 +84,7 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
                 // it at the start, so it jumped across the phone between screens. It opens the bar here too, and the
                 // word «رفيق» follows it, so the header reads the same everywhere.
                 Box(Modifier.size(FusionTokens.logoSize).clip(CircleShape).clickable { onOpen("home") }.semantics { contentDescription = HomeProfileChrome.tr("الرئيسية") }, contentAlignment = Alignment.Center) {
-                    Image(painterResource(R.drawable.ic_rafeeq_logo), null, modifier = Modifier.size(34.dp).clip(RoundedCornerShape(28)).border(1.dp, if (dark) p.nightLine else p.line, RoundedCornerShape(28)))
+                    Image(painterResource(if (dark) R.drawable.ic_rafeeq_logo_dark else R.drawable.ic_rafeeq_logo_light), null, modifier = Modifier.size(34.dp).clip(RoundedCornerShape(28)).border(1.dp, if (dark) p.nightLine else p.line, RoundedCornerShape(28)))
                 }
                 Text(
                     if (isPro) HomeProfileChrome.tr("رفيق Pro") else HomeProfileChrome.tr("رفيق"),

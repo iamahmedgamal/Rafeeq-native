@@ -134,7 +134,7 @@ internal fun DrawScope.drawGlyph(shape: String, fg: Color, accent: Color) {
         // «شارة الـR في الهيدر لسه حرف R في مربع»). Same size, same place, same brass ring: only the drawing
         // changes, and the vector scales to every avatar size without losing the R, the leg or the gold dot.
         Box(Modifier.size(dim).clip(CircleShape).background(p.nile).border(2.dp, p.brass, CircleShape), contentAlignment = Alignment.Center) {
-            Image(painterResource(R.drawable.ic_rafeeq_logo), contentDescription = null, modifier = Modifier.fillMaxSize().clip(CircleShape))
+            Image(painterResource(if (eg.rafeeq.app.ui.theme.LocalIsDark.current) R.drawable.ic_rafeeq_logo_dark else R.drawable.ic_rafeeq_logo_light), contentDescription = null, modifier = Modifier.fillMaxSize().clip(CircleShape))
         }
         return
     }
