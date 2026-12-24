@@ -83,17 +83,8 @@ fun SearchField(value: String = "", onChange: (String) -> Unit = {}, onOpen: (()
             // because it is a door, not a field; the least it can do is say what it opens).
             if (value.isEmpty()) Text(HomeProfileChrome.tr("خدمة، مدرسة، منتج، محطة، سورة…"), fontSize = RafeeqType.label, fontWeight = FontWeight.Normal, color = p.muted)
         }
-        // The far end of the pill was empty because it is a door, not a field (Muse, 2026-12-19: «(ب) شيفرون
-        // صغير»). A small chevron there says «this opens something», and nothing else: it is not a clear button
-        // and not an input, and it adds no second target — the whole pill is still the one tap.
-        if (onOpen != null) Icon(
-            painterResource(
-                if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl)
-                    R.drawable.rf_chevron_left else R.drawable.rf_chevron_right
-            ),
-            contentDescription = HomeProfileChrome.tr("افتح البحث"),
-            tint = p.muted,
-            modifier = Modifier.padding(start = RafeeqSpacing.lg).size(16.dp),
-        )
+        // The chevron that used to sit at the far end is gone (Ahmed, 24 Dec, D4-13): with the magnifier already
+        // on the pill, a second arrow on the other side made the door read like a list row with somewhere to go.
+        // The whole pill is still the one tap, and its label still says what it searches.
     }
 }
