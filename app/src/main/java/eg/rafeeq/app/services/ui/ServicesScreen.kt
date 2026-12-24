@@ -492,12 +492,21 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
                         }
                         if (chLabel.isNotEmpty()) {
                             Spacer(Modifier.height(RafeeqSpacing.xs))
+                            // Green means it can be done from the phone, red means it needs a visit (main, 24 Dec):
+                            // the pill existed but said the channel in the same brand ink either way, so «أونلاين»
+                            // and «مكتب» looked identical at a glance. Both channels keeps the neutral brand ink -
+                            // it is neither a promise nor a warning.
+                            val chInk = when {
+                                chOnline && !chOffice -> p.brandDeep
+                                !chOnline && chOffice -> p.dangerFill
+                                else -> p.brandText
+                            }
                             Text(
                                 chLabel,
                                 fontSize = RafeeqType.caption,
                                 lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
                                 fontWeight = FontWeight.SemiBold,
-                                color = p.brandText,
+                                color = chInk,
                                 maxLines = 1,
                                 modifier = Modifier
                                     .heightIn(min = 26.dp)
