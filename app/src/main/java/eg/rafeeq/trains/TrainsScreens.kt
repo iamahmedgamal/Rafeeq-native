@@ -883,7 +883,7 @@ fun TrainsSearchCard(
                 )
                 ValueChip(
                     text = when (sort) {
-                        TrainSort.NEAREST -> TransitServicesChrome.tr("الأقرب في المغادرة")
+                        TrainSort.NEAREST -> TransitServicesChrome.tr("الأقرب مغادرة")
                         TrainSort.FASTEST -> TransitServicesChrome.tr("الأسرع")
                         TrainSort.CHEAPEST -> TransitServicesChrome.tr("الأرخص")
                     },

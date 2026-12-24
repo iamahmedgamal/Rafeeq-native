@@ -1194,6 +1194,10 @@ object TransitServicesChrome {
         "الترتيب: الأرخص" to "Order: cheapest",
         "الترتيب: الأقرب في المغادرة" to "Order: nearest departure",
         "الأقرب في المغادرة" to "Nearest departure",
+        // The chip's own label, short enough for one line at 390dp (main, 25 Dec, from the independent review):
+        // «الأقرب في المغادرة» wrapped to two lines and made its chip read as a different size from the two beside
+        // it. The sheet rows keep the long form.
+        "الأقرب مغادرة" to "Nearest departure",
         "الأسرع" to "Fastest",
         "الأرخص" to "Cheapest",
         "وقت اليوم" to "Time of day",
