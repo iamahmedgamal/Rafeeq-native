@@ -172,11 +172,24 @@ object WirdResumeReader {
             ?: Json.number(surah["num"])?.toInt()?.takeIf { it in 1..114 } ?: 0
         val surahMatchesPage = rawSurahNum != 0 &&
             (rawSurahNum == expectedSurah || MushafIndex.SURAH_START_PAGES.getOrNull(rawSurahNum - 1) == page)
-        val surahNum = if (surahMatchesPage) rawSurahNum else expectedSurah
+        // When the position came from the audio record, its own surah is the precise one: a surah can start on a
+        // page and the listener stopped a few pages later, and the page alone only knows the surah it starts
+        // (Gemini review, 24 Dec). Only trusted while it really covers this page.
+        val fromAudio = readPage == 0 && audio != null && audio.page == page && audio.surah in 1..114 &&
+            (audio.surah == expectedSurah || MushafIndex.SURAH_START_PAGES.getOrNull(audio.surah - 1) == page)
+        val surahNum = when {
+            fromAudio -> audio!!.surah
+            surahMatchesPage -> rawSurahNum
+            else -> expectedSurah
+        }
         val readSurahName = Json.string(read?.get("surahName"))
         val rawSurahName = cleanText(if (readPage != 0 && !readSurahName.isNullOrEmpty()) readSurahName else Json.string(surah["name"]))
-        val surahName = if (surahMatchesPage && rawSurahName.isNotEmpty()) rawSurahName
-            else cleanText(WorshipData.SURAHS.getOrNull(surahNum - 1)?.name)
+        val audioSurahName = audio?.surahName?.takeIf { fromAudio && it.isNotBlank() }
+        val surahName = when {
+            audioSurahName != null -> audioSurahName
+            surahMatchesPage && rawSurahName.isNotEmpty() -> rawSurahName
+            else -> cleanText(WorshipData.SURAHS.getOrNull(surahNum - 1)?.name)
+        }
         return WirdResume(
             page = page,
             surahNum = surahNum,

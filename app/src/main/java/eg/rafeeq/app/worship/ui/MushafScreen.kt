@@ -226,7 +226,13 @@ fun MushafScreen(
             ?: WorshipChrome.tr("الفاتحة")
         // Worship.jsx:1130 - with nothing read yet the card still names الفاتحة · صفحة 1; it never shows an
         // empty state, so neither do we.
-        Text(WorshipChrome.tr("{surah} · صفحة {page}", mapOf("surah" to (r?.surahName?.takeIf { it.isNotBlank() } ?: r?.surahNum?.takeIf { it in 1..114 }?.let { WorshipData.SURAHS.getOrNull(it - 1)?.name } ?: fallbackSurah), "page" to ltr("$page"))), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = p.onCardText)
+        // The surah name goes through the dictionary (Gemini review, 24 Dec): the stored and derived names are
+        // Arabic, so the English build printed an Arabic word inside an English line. A name the dictionary does
+        // not carry stays Arabic, which is the honest fallback for a proper noun.
+        val surahLabel = r?.surahName?.takeIf { it.isNotBlank() }
+            ?: r?.surahNum?.takeIf { it in 1..114 }?.let { WorshipData.SURAHS.getOrNull(it - 1)?.name }
+            ?: fallbackSurah
+        Text(WorshipChrome.tr("{surah} · صفحة {page}", mapOf("surah" to WorshipChrome.tr(surahLabel), "page" to ltr("$page"))), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = p.onCardText)
         Spacer(Modifier.height(RafeeqSpacing.xs))
         MutedText(if (effectiveCached > 0) WorshipChrome.tr("{n} صفحة محفوظة أوفلاين", mapOf("n" to ltr("$effectiveCached"))) else WorshipChrome.tr("حمّل جزءاً للقراءة بدون إنترنت"))
         Spacer(Modifier.height(RafeeqSpacing.sm))

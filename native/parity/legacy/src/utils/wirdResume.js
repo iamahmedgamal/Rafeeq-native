@@ -143,11 +143,14 @@ export function readWirdResume() {
   const rawSurahNum = Number(read?.surahNum) || Number(surah?.num) || 0
   const surahMatchesPage = rawSurahNum >= 1 && rawSurahNum <= 114 &&
     (rawSurahNum === expectedSurah || SURAH_START_PAGES[rawSurahNum - 1] === page)
-  const surahNum = surahMatchesPage ? rawSurahNum : expectedSurah
+  // The audio record knows the surah the listener actually stopped in; the page only knows the surah it starts.
+  const fromAudio = !readPage && audio && audio.page === page && audio.surah >= 1 && audio.surah <= 114 &&
+    (audio.surah === expectedSurah || SURAH_START_PAGES[audio.surah - 1] === page)
+  const surahNum = fromAudio ? audio.surah : (surahMatchesPage ? rawSurahNum : expectedSurah)
   const rawSurahName = cleanText(readPage && read?.surahName ? read.surahName : surah?.name)
-  const surahName = surahMatchesPage && rawSurahName
-    ? rawSurahName
-    : cleanText(SURAHS[surahNum - 1]?.[1])
+  const surahName = fromAudio && audio.surahName
+    ? audio.surahName
+    : (surahMatchesPage && rawSurahName ? rawSurahName : cleanText(SURAHS[surahNum - 1]?.[1]))
   return {
     page,
     surahNum: Number.isFinite(surahNum) ? surahNum : 0,
