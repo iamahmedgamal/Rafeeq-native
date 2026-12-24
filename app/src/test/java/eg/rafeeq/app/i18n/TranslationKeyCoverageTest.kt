@@ -91,6 +91,33 @@ class TranslationKeyCoverageTest {
         )
     }
 
+    /**
+     * The one dictionary where a key can exist in Arabic and be missing from English.
+     *
+     * Every chrome dictionary is a single `mapOf("عربي" to "English")`, so a key and its translation are the same
+     * line and the state cannot exist. DictData is the exception: it carries two maps, `ar` and `en`, keyed by the
+     * same ids, so an id added to one and not the other is silent - the app shows Arabic to an English reader, which
+     * is the one outcome the English requirement calls zero.
+     *
+     * Both directions are asserted. An id only in `en` is a translation of nothing, and that is a mistake too.
+     */
+    @Test
+    fun dictDataHasTheSameIdsInBothLanguages() {
+        val source = File(root, "eg/rafeeq/app/i18n/DictData.kt").readText()
+        fun ids(mapName: String): Set<String> {
+            val start = source.indexOf("val $mapName: Map<String, String> = mapOf(")
+            assertTrue("DictData has no \"$mapName\" map", start >= 0)
+            val end = source.indexOf("\n    )", start)
+            assertTrue("could not find the end of the \"$mapName\" map", end > start)
+            return Regex("\"([^\"]+)\" to \"").findAll(source.substring(start, end))
+                .map { it.groupValues[1] }.toSet()
+        }
+        val ar = ids("ar")
+        val en = ids("en")
+        assertTrue("these ids are in the Arabic map with no English label: ${(ar - en).sorted()}", ar - en == emptySet<String>())
+        assertTrue("these ids are in the English map with no Arabic label: ${(en - ar).sorted()}", en - ar == emptySet<String>())
+    }
+
     @Test
     fun everyStringTheAppAsksToTranslateHasAnEnglishEntry() {
         val keys = dictionaryKeys()
