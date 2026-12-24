@@ -3025,38 +3025,32 @@ navtab paper
 sleep 3; clear_overlays || true
 tapscroll "قائمة الأوراق" >/dev/null 2>&1 || true
 sleep 4; clear_overlays || true
-probe 100-checklist-empty-ar 'قائمة الأوراق|علّم على اللي جهّزته' 20 'الأوراق' || true
+probe 100-checklist-empty-ar 'خلّص ورقك|قائمة الأوراق' 20 'ورقك' || true
 
 # أول كارت فيه عدّاد ورق، بالـbounds من الشجرة. مفيش اسم خدمة مكتوب هنا، فإعادة تسمية الكتالوج
 # مش هتسقّط المرحلة تاني.
-tap_counter_card() {
+tap_first_card() { # tap_first_card — the topmost card in the list body, by bounds, never by name
   local xy
   xy=$(python3 - <<'PYCHK'
 import re, sys, xml.etree.ElementTree as ET
 root = ET.parse('/tmp/ui.xml').getroot()
-parent = {}
-for p in root.iter():
-    for c in p:
-        parent[c] = p
 def b(n):
     m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
     return tuple(int(x) for x in m.groups()) if m else None
-hit = None
+best = None
 for n in root.iter('node'):
-    if re.search(r'جهّزت\s*\d+\s*من\s*\d+', n.get('text') or ''):
-        hit = n
-        break
-if hit is None:
+    if (n.get('clickable') or '') != 'true':
+        continue
+    if len((n.get('text') or '').strip()) < 6:
+        continue
+    bb = b(n)
+    if not bb or bb[3] - bb[1] < 120:
+        continue
+    if best is None or bb[1] < best[1]:
+        best = bb
+if best is None:
     sys.exit(1)
-node = hit
-for _ in range(8):
-    if (node.get('clickable') or '') == 'true' and b(node):
-        break
-    node = parent.get(node)
-    if node is None:
-        sys.exit(1)
-bb = b(node)
-print((bb[0] + bb[2]) // 2, (bb[1] + bb[3]) // 2)
+print((best[0] + best[2]) // 2, (best[1] + best[3]) // 2)
 PYCHK
 ) || return 1
   [ -n "$xy" ] || return 1
@@ -3098,9 +3092,16 @@ print("\n".join(lines))
 PYROW
 }
 
-if tap_counter_card; then
+# الدليل بيعرض كيانات (مرور وسيارات، الأحوال المدنية…) وكل واحد جواه خدماته، فالصفوف اللي فيها
+# «جهّزت N من M» بتبقى على المستوى التالت: كيان ← خدمة ← كارت الخدمة. الاتنين الأولانيين بالـbounds.
+opened=0
+if tap_first_card; then
   sleep 4; clear_overlays || true
-  probe 101-checklist-open-ar 'الأوراق المطلوبة|علّم على اللي جهّزته' 20 'الأوراق' || true
+  dump
+  if tap_first_card; then sleep 4; clear_overlays || true; opened=1; fi
+fi
+if [ "$opened" = 1 ]; then
+  probe 101-checklist-open-ar 'الأوراق المطلوبة|جهّزت|علّم على اللي جهّزته' 20 'الأوراق' || true
   rows_proof 101-checklist-open-ar
   # نصّ العلامة: تلات صفوف بس، عشان الفريم يبان فيه الفرق بين المعلّم والفاضي.
   for _k in 1 2 3; do
@@ -3112,7 +3113,7 @@ if tap_counter_card; then
   probe 102-checklist-half-ar 'الأوراق المطلوبة|علّم على اللي جهّزته' 15 'الأوراق' || true
   rows_proof 102-checklist-half-ar
 else
-  log "PROBE FAILED 101/102: مفيش كارت فيه عدّاد ورق في قائمة الأوراق"
+  log "PROBE FAILED 101/102: مفيش كارت اتفتح من دليل الأوراق"
 fi
 log "done"
 }
