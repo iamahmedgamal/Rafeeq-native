@@ -244,17 +244,6 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                     contentDescription = HomeProfileChrome.tr("فاضل على صلاة {next_label} {timer}", mapOf("next_label" to next.label, "timer" to timer))
                 },
             )
-            val fraction = HomeTime.remaining(nowMs, state.previousAt?.toEpochMilli(), target)
-            Spacer(Modifier.height(8.dp))
-            if (fraction != null) {
-                // The shared bar: brand elapsed, a quiet line for the rest - the same component and meaning
-                // as the worship screen (Kit.PrayerProgressBar, Muse 22 Dec: one colour plus a light track).
-                PrayerProgressBar(
-                    onPhoto = true,
-                    elapsedFraction = 1f - fraction,
-                    description = HomeProfileChrome.tr("الوقت اللي عدى من الصلاة اللي فاتت لصلاة {next_label}", mapOf("next_label" to (next.label))),
-                )
-            } else Spacer(Modifier.height(6.dp))
             Spacer(Modifier.height(12.dp))
         } else {
             // First run, cache still empty: the home is fetching the default place (Cairo unless one was
@@ -298,6 +287,24 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                     modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
             }
             Spacer(Modifier.height(20.dp))
+        }
+        // The bar takes the card's width, edge to edge, under the whole text block (main, 25 Dec, from the
+        // independent review, item 2): it used to live inside the text column, which carries a 140dp reserve for
+        // the photograph, so it measured 49% of the card and read as cut rather than as a design. It is outside
+        // that reserve now - 20dp from each card edge, the card's own padding, and nothing else.
+        state?.next?.let { barNext ->
+            val barFraction = HomeTime.remaining(
+                homeClock(1000L) { System.currentTimeMillis() },
+                state?.previousAt?.toEpochMilli(),
+                barNext.at.toEpochMilli(),
+            )
+            if (barFraction != null) {
+                PrayerProgressBar(
+                    elapsedFraction = 1f - barFraction,
+                    modifier = Modifier.padding(horizontal = 20.dp),
+                    description = HomeProfileChrome.tr("الوقت اللي عدى من الصلاة اللي فاتت لصلاة {next_label}", mapOf("next_label" to (barNext.label))),
+                )
+            }
         }
       }
       run {
