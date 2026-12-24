@@ -99,23 +99,31 @@ class SealedPrefs(
     fun getInt(key: String, def: Int): Int = p.getInt(key, def)
     fun putInt(key: String, value: Int, commit: Boolean = false): Boolean = write(key, value, commit)
     fun contains(key: String): Boolean = p.contains(key)
-    fun keys(): Set<String> = p.all.keys.toSet()
+    // The file's own bookkeeping is not the caller's data: `rfq_plain_pending` is a Boolean and every
+    // `rfq_lost:` entry is a rescue copy. Handing them out made any `getString` over keys() throw a
+    // ClassCastException, and made a wipe or a sync treat a rescue copy as a live value (Gemini review, 24 Dec).
+    fun keys(): Set<String> = p.all.keys.filterNot { it == plainFlag || it.startsWith(LOST_PREFIX) }.toSet()
     fun remove(key: String) { p.edit().remove(key).apply() }
 
     /** Every string value already in this file, sealed in place. Answers how many it rewrote. */
+    @Synchronized
     fun resealPlain(): Int {
         val seal = sealOf() ?: return 0
+        // One editor, one commit (Gemini review, 24 Dec): a separate apply per key could land on top of a value
+        // another thread wrote while this pass was running, and the flag used to clear in an apply of its own -
+        // so a pass that half finished could leave plaintext on disk with nothing saying so. The flag now clears
+        // only if the same commit that carries the sealed values succeeded.
+        val editor = p.edit()
         var rewritten = 0
         for ((key, value) in p.all) {
+            if (key == plainFlag || key.startsWith(LOST_PREFIX)) continue
             val raw = value as? String ?: continue
             if (raw.isBlank() || seal.isSealedText(raw)) continue
-            p.edit().putString(key, seal.sealText(raw)).apply()
+            editor.putString(key, seal.sealText(raw))
             rewritten++
         }
-        // Cleared only after the pass finished (main, 24 Dec): clearing it first would drop the warning if the loop
-        // threw half way, and the values it never reached would stay unsealed with nothing left to say so.
-        p.edit().putBoolean(plainFlag, false).apply()
-        return rewritten
+        editor.putBoolean(plainFlag, false)
+        return if (editor.commit()) rewritten else 0
     }
 
     private fun keepSealedWithoutKey(key: String) {
@@ -128,7 +136,10 @@ class SealedPrefs(
     private fun keepWhatCannotBeOpened(key: String, seal: LocalSeal) {
         val raw = p.getString(key, null) ?: return
         if (!seal.isSealedText(raw)) return
-        if (!SealHealth.needsAttention() && seal.openText(raw) !is LocalSeal.Opened.Unreadable) return
+        // One unreadable key says nothing about this one. The old condition skipped the check entirely once
+        // SealHealth had flagged anything, so every sealed key written afterwards was copied into rfq_lost: and
+        // marked as lost - a good value filed as a casualty (Gemini review, 24 Dec).
+        if (seal.openText(raw) !is LocalSeal.Opened.Unreadable) return
         if (!p.contains(LOST_PREFIX + key)) {
             p.edit().putString(LOST_PREFIX + key, raw).apply()
         }

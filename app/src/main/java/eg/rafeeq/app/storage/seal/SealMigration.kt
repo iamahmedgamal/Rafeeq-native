@@ -105,7 +105,10 @@ object SealMigration {
             rewritten++
         }
         if (rewritten == 0) return 0
-        editor.commit()
+        // A failed commit is a failed migration (Gemini review, 24 Dec): the old code ignored the result and
+        // returned the count anyway, so a disk that refused the write still looked like a clean sweep. Throwing
+        // lets run() mark the pass failed and keep the marker off, so the next launch tries again.
+        check(editor.commit()) { "seal sweep could not write $name" }
         return rewritten
     }
 
