@@ -20,7 +20,7 @@ for n in root.iter('node'):
     if (n.get('clickable') or '') != 'true':
         continue
     bb = b(n)
-    if not bb or bb[3] - bb[1] < 180 or bb[3] > 2100:
+    if not bb or bb[3] - bb[1] < 140 or bb[3] > 2100:
         continue
     if len(sub(n)) < 6:
         continue
@@ -32,6 +32,9 @@ PYNAME
   adb shell input tap $xy >/dev/null 2>&1 || break
   sleep 4; clear_overlays || true
   dump
+  # الشجرة بتتحفظ مهما حصل. ست رنات ضاعت وأنا بجرّب من غير ما أشوف الشاشة اللي فشلت (main، ٢٤ ديسمبر):
+  # المرة الجاية اللي المسار فيها غلط، الدليل يبقى في الأرتيفاكت مش في التخمين.
+  cp /tmp/ui.xml "$OUT/101-entity-tree-$_e.xml" 2>/dev/null || true
   if has_papers; then opened=1; break; fi
   # مستوى الخدمة
   xy2=$(card_xy 0) || xy2=""
@@ -49,7 +52,7 @@ for n in root.iter('node'):
     if (n.get('clickable') or '') != 'true':
         continue
     bb = b(n)
-    if not bb or bb[3] - bb[1] < 180 or bb[3] > 2100:
+    if not bb or bb[3] - bb[1] < 140 or bb[3] > 2100:
         continue
     if len(sub(n)) < 6:
         continue
@@ -61,6 +64,7 @@ PYNAME2
     adb shell input tap $xy2 >/dev/null 2>&1 || true
     sleep 4; clear_overlays || true
     dump
+    cp /tmp/ui.xml "$OUT/101-service-tree-$_e.xml" 2>/dev/null || true
     if has_papers; then opened=1; break; fi
   fi
   adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
@@ -3117,7 +3121,7 @@ for n in root.iter('node'):
     bb = b(n)
     # The card's text lives in a child, never on the clickable node itself (checked in the tree from
     # run 51489443404: 11 clickable nodes, every one with an empty text and the content in its subtree).
-    if not bb or bb[3] - bb[1] < 180 or bb[3] > 2100:
+    if not bb or bb[3] - bb[1] < 140 or bb[3] > 2100:
         continue
     if len(sub(n)) < 6:
         continue
@@ -3221,7 +3225,7 @@ for n in root.iter('node'):
     if (n.get('clickable') or '') != 'true':
         continue
     bb = b(n)
-    if not bb or bb[3] - bb[1] < 180 or bb[3] > 2100:
+    if not bb or bb[3] - bb[1] < 140 or bb[3] > 2100:
         continue
     if len(sub(n)) < 6:
         continue
