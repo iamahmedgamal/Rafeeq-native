@@ -15,6 +15,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -800,6 +802,7 @@ fun TrainsSearchCard(
                     value = numberQuery,
                     onValueChange = onNumberQueryChange,
                     singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, autoCorrect = false),
                     textStyle = androidx.compose.ui.text.TextStyle(
                         color = p.actionSoftText,
                         fontSize = RafeeqType.body,
@@ -1226,6 +1229,11 @@ fun StationPickerRow(label: String, station: EnrStation?, onPick: (EnrStation) -
                         onValueChange = { query = it },
                         placeholder = { Text(TransitServicesChrome.tr("اكتب اسم المحطة..."), fontSize = RafeeqType.body) },
                         singleLine = true,
+                        // No autocorrect and no suggestion strip (main, 25 Dec, from the independent review, item 6):
+                        // the station names are Arabic proper nouns, and an English keyboard offered to replace them
+                        // with English words - the field is a lookup, not prose. The train-number field below takes
+                        // no suggestions either.
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, autoCorrect = false),
                         trailingIcon = if (query.isNotEmpty()) {
                             {
                                 eg.rafeeq.app.ui.kit.RfAction(TransitServicesChrome.tr("امسح البحث"), { query = "" }, family = eg.rafeeq.app.ui.kit.RfActionFamily.Quiet, small = true)
