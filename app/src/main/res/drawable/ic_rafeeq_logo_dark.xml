@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The mark in the dark theme, exactly the kit's dark tile (Rafeeq_Brand_Kit, rafeeq-icon-dark-512):
+<!-- The mark in the dark theme, exactly the kit's dark tile (Rafeeq_Brand_Kit, rafeeq-icon-dark.svg):
      ground #091D20, R #F7F8F4, the leg #7EDAC7, the gold dot #F4B942. The app's own ic_rafeeq_logo.xml
-     carried the leg in mint #BDE5D9 on a #123F46 ground, which is not the kit's mark (main, 24 Dec:
-     «الرجل مينت وبتنتهي بنقطة ذهبية»). Geometry is unchanged - only the four colours the kit fixes. -->
-
+     carried the leg in mint #BDE5D9 on a #123F46 ground, which is not the kit's mark (main, 24 Dec).
+     Geometry is identical to the kit's (R path, leg curve, dot at 160,158 r11, corners 44) - colours only. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="200dp" android:height="200dp" android:viewportWidth="200" android:viewportHeight="200">
   <path android:fillColor="#091D20" android:pathData="M44,0 H156 A44,44 0 0 1 200,44 V156 A44,44 0 0 1 156,200 H44 A44,44 0 0 1 0,156 V44 A44,44 0 0 1 44,0 Z"/>
   <path android:strokeColor="#F7F8F4" android:strokeWidth="17" android:strokeLineCap="round" android:strokeLineJoin="round" android:pathData="M68,152 V50 H108 A29,29 0 0 1 108,108 H68"/>
   <path android:strokeColor="#7EDAC7" android:strokeWidth="17" android:strokeLineCap="round" android:pathData="M108,108 C130,112 128,138 148,150"/>
