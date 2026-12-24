@@ -106,38 +106,6 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
           }
       }
       val bgBitmap = bgBitmapState.value
-      // The photograph is a strip on the card's END edge now, not a full-bleed background (Muse, 24 Dec):
-      // 96 solid + 48 of fade = 144, so no text ever stands on the picture or on its fade, and the card keeps the
-      // minaret without the gold label fighting it. The numbers are hers: 96 | 48 | 16 | 182 | 16 = 358.
-      // matchParentSize, not fillMaxHeight: this Box's height comes from the text column beside it, so the strip
-      // has to be measured against the parent that the column has already sized.
-      Box(Modifier.matchParentSize()) {
-      Box(Modifier.align(Alignment.CenterEnd).width(144.dp).fillMaxHeight()) {
-      if (bgBitmap != null) {
-          Image(
-              bitmap = bgBitmap,
-              contentDescription = null,
-              contentScale = ContentScale.Crop,
-              alignment = Alignment.BottomStart,
-              modifier = Modifier.matchParentSize(),
-          )
-      } else Image(
-          painter = painterResource(bgPreset ?: R.drawable.al_azhar_night),
-          contentDescription = null,
-          // The building edge is what the strip must keep, so the crop is anchored to the source's bottom start.
-          contentScale = ContentScale.Crop,
-          alignment = Alignment.BottomStart,
-          modifier = Modifier.matchParentSize(),
-      )
-      // Solid for the outer 96, then a 48 fade into the card's own colour. Geometric (left to right), so it does
-      // not flip with the layout direction: left is the outer edge, right is the side the text lives on.
-      Box(Modifier.matchParentSize().background(Brush.horizontalGradient(
-          0f to Color.Transparent,
-          (96f / 144f) to Color.Transparent,
-          1f to p.night,
-      )))
-      }
-      }
       Box(
           Modifier.matchParentSize().background(
               Brush.verticalGradient(
@@ -153,6 +121,41 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
               )
           )
       )
+      // The photograph is a strip on the card's END edge now, not a full-bleed background (Muse, 24 Dec):
+      // 96 solid + 48 of fade = 144, so no text ever stands on the picture or on its fade, and the card keeps the
+      // minaret without the gold label fighting it. The numbers are hers: 96 | 48 | 16 | 182 | 16 = 358.
+      // matchParentSize, not fillMaxHeight: this Box's height comes from the text column beside it, so the strip
+      // has to be measured against the parent that the column has already sized.
+      Box(Modifier.matchParentSize()) {
+      Box(Modifier.align(Alignment.CenterEnd).width(144.dp).fillMaxHeight()) {
+      if (bgBitmap != null) {
+          Image(
+              bitmap = bgBitmap,
+              contentDescription = null,
+              contentScale = ContentScale.Crop,
+              // Anchored on the SUBJECT, not the edge (main, 25 Dec, after the measurement): the lit part of this
+              // photograph sits at x = 0.25 from the left, and BottomStart showed the leftmost 40% - sky with the
+              // minaret at its very edge. The bias picks the window whose centre lands on 0.25.
+              alignment = androidx.compose.ui.BiasAlignment(-0.83f, 1f),
+              modifier = Modifier.matchParentSize(),
+          )
+      } else Image(
+          painter = painterResource(bgPreset ?: R.drawable.al_azhar_night),
+          contentDescription = null,
+          // Same bias for the packaged preset: the subject sits at x = 0.25 of this crop too.
+          contentScale = ContentScale.Crop,
+          alignment = androidx.compose.ui.BiasAlignment(-0.83f, 1f),
+          modifier = Modifier.matchParentSize(),
+      )
+      // Solid for the outer 96, then a 48 fade into the card's own colour. Geometric (left to right), so it does
+      // not flip with the layout direction: left is the outer edge, right is the side the text lives on.
+      Box(Modifier.matchParentSize().background(Brush.horizontalGradient(
+          0f to Color.Transparent,
+          (96f / 144f) to Color.Transparent,
+          1f to p.night,
+      )))
+      }
+      }
       Column(Modifier.fillMaxWidth()) {
       if (showPrayer) // 20dp horizontal inset (was 16): the live fasting line sat stuck to
         // the card image's edge over the lit minaret (sweep 01-home).
