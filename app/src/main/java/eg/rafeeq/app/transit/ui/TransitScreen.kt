@@ -205,13 +205,23 @@ internal fun isUnifiedTransportRoute(route: String?): Boolean = route == UNIFIED
             val gap = if (twoColumns) 12.dp else 8.dp
             Column(verticalArrangement = Arrangement.spacedBy(gap)) {
                 allSections.chunked(columns).forEach { row ->
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(gap)) {
+                    // IntrinsicSize.Max so every tile in a row is as tall as the tallest label in it (muse, 24 Dec):
+                    // a wrapped label at 1.3 grows the row instead of leaving one tile taller than its neighbours.
+                    Row(
+                        Modifier.fillMaxWidth().height(IntrinsicSize.Max),
+                        horizontalArrangement = Arrangement.spacedBy(gap),
+                    ) {
+                        // The icon follows the tile's width (Ahmed, 24 Dec): a fixed 24dp read as 30% of the tile at
+                        // 320 and 21% at 430, so it drops a step on the narrow one.
+                        val tileWidth = (maxWidth - gap * (columns - 1)) / columns
+                        val iconDp = if (tileWidth < 74.dp) 22.dp else 24.dp
                         row.forEach { (k, l) ->
                             TransitSectionTile(
                                 label = TransitServicesChrome.tr(l),
                                 selected = sub == k,
                                 iconRes = transitSectionIcon(k),
-                                modifier = Modifier.weight(1f),
+                                modifier = Modifier.weight(1f).fillMaxHeight(),
+                                iconDp = iconDp,
                             ) { sub = k }
                         }
                     }
@@ -391,6 +401,10 @@ private fun TransitSectionTile(
     selected: Boolean,
     iconRes: Int?,
     modifier: Modifier = Modifier,
+    // The icon's size comes from the grid, which is the only place that knows the tile's width (muse, 24 Dec). The
+    // tile used to measure itself with a BoxWithConstraints, and a subcomposed layout inside a row that is measured
+    // by its intrinsic height is not supported - the row that keeps every tile the same height is exactly that row.
+    iconDp: androidx.compose.ui.unit.Dp = 24.dp,
     onClick: () -> Unit,
 ) {
     val p = LocalRafeeq.current
@@ -418,13 +432,6 @@ private fun TransitSectionTile(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
-        // One width decides both (Ahmed, 24 Dec): the icon was a fixed 24dp at every width, so it read as 30% of
-        // the tile at 320dp and 21% at 430dp. It follows the tile now and drops a step on the narrow one.
-        BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val tileWidth = maxWidth
-        val iconDp = if (tileWidth < 74.dp) 22.dp else 24.dp
-        // The tile's pixel width is no longer read here: nothing measures a label against it any more. The
-        // BoxWithConstraints stays for the icon step below.
         Column(horizontalAlignment = Alignment.CenterHorizontally) {
         if (iconRes != null) {
             Icon(
@@ -453,18 +460,17 @@ private fun TransitSectionTile(
                 fontSize = size.sp,
                 lineHeight = RafeeqType.lineHeight(size.sp),
                 fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.SemiBold,
-                // Both lines reserved, so a one-line label does not make its row shorter than the row above it.
-                minLines = 2,
+                // The second line is not reserved (muse, 24 Dec, her own words): at 1.0 the label is one line and the
+                // row is one line tall, with no empty line sitting under it; at 1.3 a long label wraps to two and
+                // the row grows to fit. The height follows the font, not the worst case. No ellipsis either - the
+                // grid row keeps every tile the same height, so a taller label makes a taller row, not a cut word.
                 maxLines = 2,
-                // Only a single word wider than two lines can still reach this, and then a mark beats losing its end.
-                overflow = TextOverflow.Ellipsis,
                 // Start, not Center (Ahmed, 24 Dec): a one-line label sat right while a two-line one centred itself,
                 // so a row of equal tiles had labels on two different edges. Every label now starts on the reading
                 // edge, whatever number of lines it takes.
                 textAlign = TextAlign.Start,
                 modifier = Modifier.fillMaxWidth(),
             )
-        }
         }
     }
 }
