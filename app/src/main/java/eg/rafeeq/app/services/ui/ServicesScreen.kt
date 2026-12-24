@@ -467,6 +467,35 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
                 RfCard {
                     ArabicSourceLabel("اسم الخدمة وبيانات التقديم")
                     Text(service.name, fontSize = RafeeqType.heading, lineHeight = RafeeqType.lineHeight(RafeeqType.heading), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurface)
+                    // قناة التقديم بادج واحد بدل ما تكون جوه سطر نص (Muse، ٢٤ ديسمبر): أونلاين / مكتب /
+                    // «أونلاين + مكتب». البادج بيتحدد من الحقول اللي الكتالوج بيشيلها — online وoffice —
+                    // ومش بيطلع لما الاتنين فاضيين. ٢٦ بارتفاع، pill، بنفس لون البادجات في التطبيق.
+                    run {
+                        val chOnline = (variant?.online?.takeIf { it.isNotBlank() } ?: service.online)
+                            .takeIf { it.isNotBlank() && AUDIT_MARKERS.none { m -> it.contains(m) } } != null
+                        val chOffice = (variant?.office?.takeIf { it.isNotBlank() } ?: service.office).isNotBlank()
+                        val chLabel = when {
+                            chOnline && chOffice -> TransitServicesChrome.tr("أونلاين + مكتب")
+                            chOnline -> TransitServicesChrome.tr("أونلاين")
+                            chOffice -> TransitServicesChrome.tr("مكتب")
+                            else -> ""
+                        }
+                        if (chLabel.isNotEmpty()) {
+                            Spacer(Modifier.height(RafeeqSpacing.xs))
+                            Text(
+                                chLabel,
+                                fontSize = RafeeqType.caption,
+                                lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                                fontWeight = FontWeight.SemiBold,
+                                color = p.brandText,
+                                maxLines = 1,
+                                modifier = Modifier
+                                    .heightIn(min = 26.dp)
+                                    .background(p.selectedFill, RoundedCornerShape(percent = 50))
+                                    .padding(horizontal = 10.dp, vertical = 3.dp),
+                            )
+                        }
+                    }
                     Spacer(Modifier.height(RafeeqSpacing.sm))
                     // The submission line, and only the submission line: several variants carry an audit remark in
                     // the same field («لم نثبت طلب تجديد إلكتروني مكتمل»), which is a note to us, not a sentence for
