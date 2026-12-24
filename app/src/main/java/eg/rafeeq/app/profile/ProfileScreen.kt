@@ -320,10 +320,13 @@ private fun SignedOutCard(actions: ProfileActions, busy: Boolean, error: String,
                 color = pfMuted(),
             )
             Spacer(Modifier.height(RafeeqSpacing.md))
-            Surface(Modifier.fillMaxWidth().heightIn(min = 50.dp).clickable(enabled = !busy, role = Role.Button) { actions.signInWithGoogle() }, shape = RoundedCornerShape(FusionTokens.actionRadius), color = rafeeqCard(), border = BorderStroke(1.dp, if (busy) pfLine() else p.brand.copy(alpha = 0.45f))) {
+            // Solid, not outlined (Gemini's 48-shot review, item 17): a hairline around a card-coloured button
+            // inside a card is the weakest thing on the screen, and this is the one action the card exists for.
+            // Busy keeps it filled but muted, so it reads as working rather than as a second, tappable control.
+            Surface(Modifier.fillMaxWidth().heightIn(min = 50.dp).clickable(enabled = !busy, role = Role.Button) { actions.signInWithGoogle() }, shape = RoundedCornerShape(FusionTokens.actionRadius), color = if (busy) pfLine().copy(alpha = 0.45f) else p.brand, border = if (busy) BorderStroke(1.dp, pfLine()) else null) {
                 Row(Modifier.padding(vertical = RafeeqSpacing.md), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                     GoogleG(); Spacer(Modifier.width(RafeeqSpacing.md))
-                    Text(if (busy) HomeProfileChrome.tr("جارٍ الدخول...") else HomeProfileChrome.tr("المتابعة بجوجل"), fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = pfInk())
+                    Text(if (busy) HomeProfileChrome.tr("جارٍ الدخول...") else HomeProfileChrome.tr("المتابعة بجوجل"), fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = if (busy) pfMuted() else androidx.compose.ui.graphics.Color.White)
                 }
             }
             if (error.isNotEmpty()) Text(error, Modifier.padding(top = RafeeqSpacing.sm), fontSize = RafeeqType.caption, color = p.danger)
