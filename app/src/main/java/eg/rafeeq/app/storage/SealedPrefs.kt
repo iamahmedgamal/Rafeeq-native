@@ -24,8 +24,16 @@ class SealedPrefs(
     private val sealOf: () -> LocalSeal?,
 ) {
 
-    /** Set when a write had to go to disk unsealed; cleared after the first successful reseal pass. */
-    @Volatile private var plainTextMayExist = false
+    /**
+     * The marker that a write had to go to disk unsealed. It lives IN THE FILE, not in a field (main, 24 Dec): an
+     * in-memory flag forgets everything when the process dies, so a write made while the key was unavailable and a
+     * later launch that HAS the key would never know to repair it - the plaintext would sit there for the life of
+     * the install. A flag key is cheap and survives exactly as long as the data it warns about.
+     */
+    private val plainFlag = "rfq_plain_pending"
+
+    /** True when this file carries the unsealed-write marker. */
+    fun hasPendingPlainText(): Boolean = p.getBoolean(plainFlag, false)
 
     /** The value, or [def] when nothing is stored (or what is stored cannot be opened). */
     fun getString(key: String, def: String): String = open(key) ?: def
@@ -71,8 +79,8 @@ class SealedPrefs(
         if (seal == null) {
             // Locked out: keep the sealed bytes this write would cover, then write (see SealedKeyValueStore).
             // The write still happens - losing the person's data would be worse than a temporary plaintext value -
-            // and it is recorded so the next write with a key repairs it.
-            plainTextMayExist = true
+            // and the marker goes on disk so a later process, one that has the key, still knows to repair it.
+            p.edit().putBoolean(plainFlag, true).apply()
             keepSealedWithoutKey(key)
             return write(key, value, commit)
         }
@@ -80,8 +88,7 @@ class SealedPrefs(
         // Anything that had to be written while the key was unavailable is sealed now that it is here (main, 24
         // Dec): resealPlain had no caller at all, so a value written during a lock-out stayed in plaintext on disk
         // for the life of the install. One pass per process, on the first write that finds the key.
-        if (plainTextMayExist) {
-            plainTextMayExist = false
+        if (hasPendingPlainText()) {
             runCatching { resealPlain() }
         }
         return write(key, seal.sealText(value), commit)
@@ -105,6 +112,9 @@ class SealedPrefs(
             p.edit().putString(key, seal.sealText(raw)).apply()
             rewritten++
         }
+        // Cleared only after the pass finished (main, 24 Dec): clearing it first would drop the warning if the loop
+        // threw half way, and the values it never reached would stay unsealed with nothing left to say so.
+        p.edit().putBoolean(plainFlag, false).apply()
         return rewritten
     }
 

@@ -25,6 +25,10 @@ data class PrayerCountry(
 data class PrayerCountryCity(val ar: String, val en: String, val lat: Double, val lng: Double)
 
 object PrayerCountryTables {
+    // Two names are corrected away from the published list (main, 24 Dec): the source spells «المسكيك» and
+    // «صيربيا», which are not Arabic country names - «المكسيك» (Mexico) and «صربيا» (Serbia) are. Both rows carry
+    // nameUnsourced = true, the flag the model already has for a name that did not come from the source, so the
+    // provenance stays honest and the source hash is untouched.
     const val SOURCE_PRAYER_COUNTRIES = "09319444ce8c205b7aada8d556cee839d92975109f3c9cd12eb7df1c322a5296"
     const val SOURCE_PRAYER_COUNTRY_CITIES = "8426963e18fa4d82d4f48577d3f1b98045d97d20897186c9617d2d9b51110919"
 
@@ -87,7 +91,7 @@ object PrayerCountryTables {
         PrayerCountry(code = "KW", name = "الكويت", lat = 29.07694, lng = 48.08389, method = 9, city = "الأحمدي"),
         PrayerCountry(code = "MV", name = "المالديف", lat = 4.17521, lng = 73.50916, method = 1, city = "ماليه"),
         PrayerCountry(code = "HU", name = "المجر", lat = 47.49835, lng = 19.04045, method = 13, city = "بودابست"),
-        PrayerCountry(code = "MX", name = "المسكيك", lat = 19.42847, lng = -99.12766, method = 2, city = "مدينة مكسيكو"),
+        PrayerCountry(code = "MX", name = "المكسيك", lat = 19.42847, lng = -99.12766, method = 2, city = "مدينة مكسيكو", nameUnsourced = true),
         PrayerCountry(code = "MA", name = "المغرب", lat = 33.58831, lng = -7.61138, method = 21, city = "الدار البيضاء"),
         PrayerCountry(code = "GB", name = "المملكة المتحدة", lat = 51.50853, lng = -0.12574, method = 3, city = "لندن"),
         PrayerCountry(code = "NO", name = "النرويج", lat = 59.91273, lng = 10.74609, method = 3, city = "أوسلو"),
@@ -198,7 +202,7 @@ object PrayerCountryTables {
         PrayerCountry(code = "SC", name = "سيشل", lat = -4.62001, lng = 55.45501, method = 8, city = "فكتوريا"),
         PrayerCountry(code = "SX", name = "سينت مارتن", lat = 18.026, lng = -63.04582, method = 2, city = "فيليبسبورغ"),
         PrayerCountry(code = "MK", name = "شمال مقدونيا", lat = 41.99646, lng = 21.43141, method = 13, city = "إسكوبية"),
-        PrayerCountry(code = "RS", name = "صيربيا", lat = 44.80401, lng = 20.46513, method = 13, city = "بلغراد"),
+        PrayerCountry(code = "RS", name = "صربيا", lat = 44.80401, lng = 20.46513, method = 13, city = "بلغراد", nameUnsourced = true),
         PrayerCountry(code = "TJ", name = "طاجيكستان", lat = 38.53575, lng = 68.77905, method = 1, city = "دوشنبة"),
         PrayerCountry(code = "OM", name = "عمان", lat = 23.58413, lng = 58.40778, method = 16, city = "مسقط"),
         PrayerCountry(code = "GM", name = "غامبيا", lat = 13.43833, lng = -16.67806, method = 21, city = "سيريكوندا"),
