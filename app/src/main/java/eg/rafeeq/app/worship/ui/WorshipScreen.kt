@@ -391,7 +391,8 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
                 onValueChange = {}, readOnly = true,
                 textStyle = androidx.compose.ui.text.TextStyle(fontSize = RafeeqType.caption),
                 trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = countryMenu) },
-                modifier = Modifier.fillMaxWidth().menuAnchor()
+                modifier = Modifier.fillMaxWidth().menuAnchor(),
+                colors = eg.rafeeq.app.ui.kit.rfFieldColors(),
             )
             ExposedDropdownMenu(expanded = countryMenu, onDismissRequest = { countryMenu = false }) {
                 countryOptions.forEach { (code, label) ->
@@ -427,7 +428,8 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
                     onValueChange = {}, readOnly = true,
                     textStyle = androidx.compose.ui.text.TextStyle(fontSize = RafeeqType.caption),
                     trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = countryCityMenu) },
-                    modifier = Modifier.fillMaxWidth().menuAnchor()
+                    modifier = Modifier.fillMaxWidth().menuAnchor(),
+                    colors = eg.rafeeq.app.ui.kit.rfFieldColors(),
                 )
                 ExposedDropdownMenu(expanded = countryCityMenu, onDismissRequest = { countryCityMenu = false }) {
                     countryCities.forEach { (cityAr, label) ->
@@ -457,7 +459,8 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
                     onValueChange = {}, readOnly = true,
                     textStyle = androidx.compose.ui.text.TextStyle(fontSize = RafeeqType.caption),
                     trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = cityMenu) },
-                    modifier = Modifier.fillMaxWidth().menuAnchor()
+                    modifier = Modifier.fillMaxWidth().menuAnchor(),
+                    colors = eg.rafeeq.app.ui.kit.rfFieldColors(),
                 )
                 ExposedDropdownMenu(expanded = cityMenu, onDismissRequest = { cityMenu = false }) {
                     cityOptions.forEach { (key, chipLabel) ->
@@ -752,7 +755,7 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
                 Modifier.fillMaxWidth().menuAnchor().heightIn(min = 48.dp)
                     .clip(RoundedCornerShape(RafeeqRadius.control))
                     .background(rafeeqCard())
-                    .border(1.dp, eg.rafeeq.app.ui.theme.LocalRafeeq.current.line, RoundedCornerShape(RafeeqRadius.control))
+                    .border(1.dp, if (LocalIsDark.current) eg.rafeeq.app.ui.theme.LocalRafeeq.current.nightLine else eg.rafeeq.app.ui.theme.LocalRafeeq.current.line, RoundedCornerShape(RafeeqRadius.control))
                     .padding(horizontal = 12.dp, vertical = 10.dp),
             ) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
@@ -776,9 +779,13 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
                     )
                 }
             }
-            ExposedDropdownMenu(expanded = planMenu, onDismissRequest = { planMenu = false }) {
+            ExposedDropdownMenu(
+                expanded = planMenu,
+                onDismissRequest = { planMenu = false },
+                modifier = Modifier.background(rafeeqCard()),
+            ) {
                 Khatma.PLANS.forEach { days ->
-                    DropdownMenuItem(text = { Text(WorshipChrome.tr("ختمة {days} يوماً", mapOf("days" to (days)))) }, onClick = {
+                    DropdownMenuItem(text = { Text(WorshipChrome.tr("ختمة {days} يوماً", mapOf("days" to (days))), color = onInk()) }, onClick = {
                         planMenu = false; khatmaPlan = days; WorshipCache.saveKhatmaPlan(store, days)
                     })
                 }
@@ -905,7 +912,7 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             for ((key, label) in PrayerCalendar.PRAYER_LIST) {
                 val on = todayLog[key] == true
-                val line = if (on) p.brand else p.line
+                val line = if (on) p.brand else if (LocalIsDark.current) p.nightLine else p.line
                 val fill = if (on) p.brand else (if (LocalIsDark.current) p.night else p.paper)
                 val tint = if (on) p.paper else onInk()
                 Column(
@@ -1038,7 +1045,8 @@ private fun AdhkarBody(services: AppServices, initialAllCategories: Boolean = fa
         onValueChange = { query = it },
         modifier = Modifier.fillMaxWidth(),
         singleLine = true,
-        placeholder = { Text(WorshipChrome.tr("ابحث في الأذكار أو الاستخارة أو السفر..."), fontSize = RafeeqType.body) }
+        placeholder = { Text(WorshipChrome.tr("ابحث في الأذكار أو الاستخارة أو السفر..."), fontSize = RafeeqType.body) },
+        colors = eg.rafeeq.app.ui.kit.rfFieldColors(),
     )
     // Legacy wraps all nine categories (Worship.jsx:1368), but at 320dp that puts the first dhikr at the
     // halfway point of the screen on a tab people open to read. Compact row instead: the first three plus

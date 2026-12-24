@@ -353,7 +353,7 @@ enum class RfActionFamily { Primary, Secondary, Quiet, Danger }
     Button(onClick = {
         if (enabled) haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
         onClick()
-    }, enabled = enabled, contentPadding = contentPadding, interactionSource = interaction, modifier = modifier.heightIn(min = FusionTokens.actionHeight).graphicsLayer { scaleX = scale.value; scaleY = scale.value }, shape = RoundedCornerShape(FusionTokens.actionRadius), border = if (enabled) null else androidx.compose.foundation.BorderStroke(1.dp, LocalRafeeq.current.mutedText.copy(alpha = 0.75f)), colors = ButtonDefaults.buttonColors(containerColor = LocalRafeeq.current.brand, contentColor = LocalRafeeq.current.paper, disabledContainerColor = LocalRafeeq.current.surfaceMuted, disabledContentColor = LocalRafeeq.current.mutedText)) { Text(text, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+    }, enabled = enabled, contentPadding = contentPadding, interactionSource = interaction, modifier = modifier.heightIn(min = FusionTokens.actionHeight).graphicsLayer { scaleX = scale.value; scaleY = scale.value }, shape = RoundedCornerShape(FusionTokens.actionRadius), border = if (enabled) null else androidx.compose.foundation.BorderStroke(1.dp, LocalRafeeq.current.mutedText.copy(alpha = 0.35f)), colors = ButtonDefaults.buttonColors(containerColor = LocalRafeeq.current.brand, contentColor = LocalRafeeq.current.paper, disabledContainerColor = LocalRafeeq.current.surfaceMuted, disabledContentColor = LocalRafeeq.current.mutedText.copy(alpha = 0.65f))) { Text(text, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis) }
 }
 /**
  * Secondary action: same height as [RfButton] but quiet - a line and the ink, no fill. Legacy uses this for the
@@ -909,7 +909,7 @@ internal fun contentBottomReserve(imeOpen: Boolean, bottomClearance: Boolean): a
     // what is left is already said by the track and the numeric countdown. 4dp at radius 2, elapsed in the
     // brand role, the rest as the line at 30%.
     val elapsedColor = p.brand
-    val trackColor = p.line.copy(alpha = 0.30f)
+    val trackColor = if (dark) p.nightLine.copy(alpha = 0.65f) else p.line.copy(alpha = 0.30f)
     val elapsed = elapsedFraction.coerceIn(0f, 1f)
     // One bar, two tones (Muse, 2026-12-19: «التقدّم يبدو شريطين»). It used to be a Row of two rounded pills
     // with a 3dp gap, so the elapsed and remaining halves read as two separate bars with a hole between them,

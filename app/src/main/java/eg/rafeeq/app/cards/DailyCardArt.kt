@@ -270,12 +270,16 @@ object DailyCardArt {
 
     @Composable
     fun CardArt(card: DailyCard, modifier: Modifier = Modifier) {
-        val measurer = rememberTextMeasurer(cacheSize = 64)
         val logo = painterResource(R.drawable.ic_rafeeq_logo)
         // كل الحساب بوحدات التصميم (١٠٨٠): كثافة ١ وfontScale ١ معناها إن الـsp = البكسل =
         // وحدة التصميم، والرسم نفسه بيتكبّر بـscale على مقاس الكارت. كده إعداد خط المستخدم
         // ما بيكسرش التصميم، والقياس والرسم بيتكلموا نفس الوحدة.
         CompositionLocalProvider(LocalDensity provides Density(1f, fontScale = 1f)) {
+            // الـmeasurer لازم يتولد **جوه** الـprovider: `rememberTextMeasurer` بياخد الكثافة
+            // من الـcomposition وقت الإنشاء. لما كان بره، كان بيقيس بكثافة الجهاز (٢.٥ مثلًا)
+            // والـstyleFor بيقسّم على ١، فالنص كان بيتقاس/يترسم ٢.٥× والمسافة بين السطور
+            // محسوبة بالحجم التصميمي — سطور راكبة فوق بعض وطالعة بره الكارت (عيب b6-5).
+            val measurer = rememberTextMeasurer(cacheSize = 64)
             Canvas(modifier) {
                 val s = size.minDimension / DESIGN
                 scale(s, s, pivot = Offset.Zero) {
