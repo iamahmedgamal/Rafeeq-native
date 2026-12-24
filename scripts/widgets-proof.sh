@@ -4686,12 +4686,23 @@ tabbar_phase() {
   # التمرير لآخر الرئيسية عند 320@1.3 (main, 23 Dec): كارت «اسأل مجرب» الإنجليزي بيبان مقطوع في 112 لأن
   # حدّ الـviewport بيقطع آخر حاجة في السكرول، مش لأن الكارت قصير. اللقطة دي بتنزل لآخر الشاشة وبتصور
   # الكارت كامل - لو ظهر سليم يبقى مفيش عيب، ولو ظهر مقطوع يبقى عيب حقيقي.
-  dismiss_anr || true
-  sleep 5
-  scroll_to_end 14 480 1600 600 || true
-  dismiss_anr || true
-  sleep 2
-  raw_shot 118-home-320-13-en-scrolled
+  # (main, 24 Dec) the frame is named home but nothing checked we were on home: the app restores the
+  # last tab, and run 51618623409 photographed the account screen under the home name. Open the tab by
+  # name, check its title, and name the frame WRONG-SCREEN when it is not home.
+  navtab home >/dev/null 2>&1 || true
+  sleep 3; clear_overlays || true
+  expect_title "home-en-320" 'Rafeeq|Home|Ask|Prayer'
+  if [ "${LAST_EXPECT_OK:-0}" = "1" ]; then
+    dismiss_anr || true
+    sleep 3
+    scroll_to_end 14 480 1600 600 || true
+    dismiss_anr || true
+    sleep 2
+    raw_shot 118-home-320-13-en-scrolled
+  else
+    log "tabbar 118: the screen is not the English home - naming the frame WRONG-SCREEN"
+    raw_shot 118-home-320-13-en-scrolled-WRONG-SCREEN
+  fi
   dump
   python3 - /tmp/ui.xml > "$OUT/118-home-320-13-en-scrolled-ask.txt" 2>&1 <<'PYASK' || true
 import re, sys, xml.etree.ElementTree as ET
@@ -4731,6 +4742,11 @@ mushafpress_phase() {
   #   4. network back, press again: the fetch the press started lands and the actions row opens.
   adb shell svc wifi enable >/dev/null 2>&1; adb shell svc data enable >/dev/null 2>&1
   restart_home; sleep 5; clear_overlays || true
+  # (main, 24 Dec) enter_mushaf starts from the prayer tab: it tries the resume card then the mushaf chip,
+  # and neither exists on home. mushaf_phase taps the prayer tab and the chip before the loop; without the
+  # same two taps the loop spins on home and reports that the reader never opened (run 51624648637).
+  tap "صلاتك" >/dev/null 2>&1 || true; sleep 3; dump
+  tapx "المصحف" >/dev/null 2>&1 || tap "المصحف" >/dev/null 2>&1 || true; sleep 6
   enter_mushaf || log "mushafpress: القارئ مش اتفتح (مع الشبكة، التجهيز)"
   sleep 8
   if ! grep -qE 'صفحة [0-9٠-٩]+ من المصحف' /tmp/ui.xml 2>/dev/null; then dump; fi
@@ -4742,6 +4758,8 @@ mushafpress_phase() {
   adb shell svc wifi disable >/dev/null 2>&1; adb shell svc data disable >/dev/null 2>&1
   sleep 2
   restart_home; sleep 4; clear_overlays || true
+  tap "صلاتك" >/dev/null 2>&1 || true; sleep 3; dump
+  tapx "المصحف" >/dev/null 2>&1 || tap "المصحف" >/dev/null 2>&1 || true; sleep 6
   enter_mushaf || log "mushafpress: القارئ مش اتفتح (بدون شبكة، بعد حذف القاعدة)"
   sleep 5; clear_overlays || true
   dump
