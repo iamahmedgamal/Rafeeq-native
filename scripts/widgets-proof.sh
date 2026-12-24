@@ -5122,33 +5122,66 @@ designitems_phase() { # designitems_phase <light|dark>
     navtab prayer >/dev/null 2>&1 || true; sleep 3; clear_overlays || true
     raw_shot "D6-06-prayer-$w-$th"
     dump
-    if tap "مواقيت الصلاة" >/dev/null 2>&1; then sleep 3; clear_overlays || true
+    if grep -q 'مواقيت الصلاة' /tmp/ui.xml; then
       raw_shot "D7-05-prayer-times-$w-$th"
-      adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
+    else
+      log "designitems: شاشة المواقيت ما اتطابقتش ($w/$th)"
     fi
-    if [ "$w" = "320" ]; then MTX=0.496; else MTX=0.586; fi
-    tap_frac "$MTX" 0.153; sleep 6; clear_overlays || true
     dump
-    raw_shot "D7-06-mushaf-entry-$w-$th"
-    adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
-    navtab transit >/dev/null 2>&1 || true; sleep 3; clear_overlays || true
-    raw_shot "D5-10-transit-$w-$th"
-    if tap "من مكان لمكان" >/dev/null 2>&1; then sleep 4; clear_overlays || true
-      raw_shot "D6-05-transit-search-$w-$th"
-      if tapx "EditText" >/dev/null 2>&1 || tap "اسم المدينة|اسم المحطة" >/dev/null 2>&1; then
-        sleep 2; type_text "Shobra" 3 >/dev/null 2>&1 || log "designitems: الكتابة في بحث المواصلات ما وصلتش"
-        sleep 3; clear_overlays || true
-        raw_shot "D6-02-transit-keyboard-$w-$th"
+    if tapx "المصحف" >/dev/null 2>&1; then
+      sleep 6; clear_overlays || true; dump
+      if grep -qE 'Viewing full screen|كمّل من هنا|صفحة [0-9٠-٩]+ من' /tmp/ui.xml; then
+        raw_shot "D7-06-mushaf-entry-$w-$th"
+      else
+        log "designitems: مدخل المصحف ما اتطابقش ($w/$th)"
+      fi
+    else
+      log "designitems: شيب المصحف مش موجود ($w/$th)"
+    fi
+    restart_home; sleep 4; clear_overlays || true
+    navtab transit >/dev/null 2>&1 || true; sleep 3; clear_overlays || true; dump
+    if grep -q 'القطارات' /tmp/ui.xml; then
+      raw_shot "D5-10-transit-$w-$th"
+    else
+      log "designitems: المواصلات ما اتفتحتش ($w/$th)"
+    fi
+    if tap "من مكان لمكان" >/dev/null 2>&1; then sleep 4; clear_overlays || true; dump
+      if grep -q 'EditText' /tmp/ui.xml; then
+        raw_shot "D6-05-transit-search-$w-$th"
+        if tapclass EditText >/dev/null 2>&1; then
+          sleep 2; type_text "Shobra" 3 >/dev/null 2>&1 || log "designitems: الكتابة في بحث المواصلات ما وصلتش"
+          sleep 3; dump
+          if field_text 2>/dev/null | grep -qi 'shobra'; then
+            raw_shot "D6-02-transit-keyboard-$w-$th"
+          else
+            log "designitems: الكيبورد ما اتطابقش ($w/$th)"
+          fi
+        else
+          log "designitems: خانة البحث مش موجودة ($w/$th)"
+        fi
+      else
+        log "designitems: بحث المواصلات ما اتفتحش ($w/$th)"
       fi
       adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
     fi
-    if [ "$w" = "320" ]; then CTX=0.266; CTY=0.294; else CTX=0.618; CTY=0.263; fi
-    tap_frac "$CTX" "$CTY"; sleep 5; clear_overlays || true
     dump
-    raw_shot "D5-05-trains-$w-$th"
-    adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
-    navtab paper >/dev/null 2>&1 || true; sleep 3; clear_overlays || true
-    raw_shot "D5-11-services-$w-$th"
+    if tapx "القطارات" >/dev/null 2>&1; then
+      sleep 5; clear_overlays || true; dump
+      if grep -q 'محطة القيام' /tmp/ui.xml; then
+        raw_shot "D5-05-trains-$w-$th"
+      else
+        log "designitems: شاشة القطارات ما اتطابقتش ($w/$th)"
+      fi
+    else
+      log "designitems: بلاطة القطارات مش موجودة ($w/$th)"
+    fi
+    restart_home; sleep 4; clear_overlays || true
+    navtab paper >/dev/null 2>&1 || true; sleep 3; clear_overlays || true; dump
+    if grep -q 'دليل الخدمات' /tmp/ui.xml; then
+      raw_shot "D5-11-services-$w-$th"
+    else
+      log "designitems: دليل الخدمات ما اتفتحش ($w/$th)"
+    fi
   done
   adb shell wm size reset >/dev/null 2>&1
   adb shell settings put system font_scale 1.0 >/dev/null 2>&1
