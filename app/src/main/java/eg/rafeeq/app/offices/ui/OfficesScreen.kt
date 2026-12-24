@@ -40,7 +40,9 @@ import eg.rafeeq.app.ui.theme.mutedText
 /**
  * دليل المكاتب, ported from legacy `components/OfficesDirectory.jsx` (plain list, no map pins)
  * and `components/Places.jsx` (nearest + maps link), against the bundled `data/offices.json`.
- * Strings live in OfficesCopy; data, search and nearest live in OfficesReader.
+ * Strings live in OfficesCopy; data and search live in OfficesReader. The nearest lookup is gone with its card
+ * (main, 24 Dec): «الأقرب» needs an accurate location, a confirmed pin and a real calculation, and the app has no
+ * confirmed pin - without one the list is ordered by governorate and name, which is what it already does.
  *
  * Sources rule (Ahmed): source titles and URLs live ONLY in the Profile «مصادر المعلومات» tab.
  * This screen shows only the source badge (official / more than one source / unofficial), never a source link.
@@ -62,12 +64,6 @@ fun OfficesScreen(
     var group by remember { mutableStateOf(OfficesLogic.ALL) }
     var visible by remember { mutableStateOf(OfficesLogic.PAGE_SIZE) }
     var card by remember { mutableStateOf<Office?>(null) }
-    var nearest by remember { mutableStateOf(NearestPhase.IDLE) }
-    var nearestId by remember { mutableStateOf<String?>(null) }
-    var nearestKm by remember { mutableStateOf<Double?>(null) }
-    // Bumped on every filter change: a location answer that arrives after the
-    // slice changed must not paint a result computed for the old slice.
-    var nearestGen by remember { mutableStateOf(0) }
     /** Which filter sheet is open: "cat", "gov", or null. */
     var sheet by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
@@ -91,8 +87,6 @@ fun OfficesScreen(
     fun resetFilters(newCat: String = cat, newGroup: String = group, newQuery: String = query) {
         cat = newCat; group = newGroup; query = newQuery
         visible = OfficesLogic.PAGE_SIZE
-        nearest = NearestPhase.IDLE; nearestId = null; nearestKm = null
-        nearestGen++
     }
 
     val filtered = remember(rows, cat, group, query) { OfficesLogic.filter(rows, cat, group, query) }
@@ -103,27 +97,6 @@ fun OfficesScreen(
     fun openMaps(row: Office) {
         val url = row.mapsUrl() ?: return
         services.urlOpener.open(url)
-    }
-
-    fun findNearest() {
-        if (nearest == NearestPhase.BUSY) return
-        nearest = NearestPhase.BUSY
-        val gen = nearestGen
-        val slice = filtered
-        scope.launch {
-            val coords = location.coords()
-            if (gen != nearestGen) return@launch
-            if (coords == null) {
-                nearest = NearestPhase.DENIED
-            } else {
-                val best = OfficesLogic.nearest(slice, coords)
-                if (best == null) nearest = NearestPhase.EMPTY
-                else {
-                    nearestId = best.first.id; nearestKm = best.second
-                    nearest = NearestPhase.RESULT
-                }
-            }
-        }
     }
 
     val p = LocalRafeeq.current
@@ -185,13 +158,7 @@ fun OfficesScreen(
                 if (filtered.isEmpty()) EmptyState(OfficesCopy.NO_RESULTS)
 
                 shown.forEach { row ->
-                    OfficeRow(
-                        row = row,
-                        marked = nearestId == row.id,
-                        km = if (nearestId == row.id) nearestKm else null,
-                        onCard = { card = row },
-                        ink = ink
-                    )
+                    OfficeRow(row = row, onCard = { card = row }, ink = ink)
                     // The card opens under the row that was tapped. After the whole
                     // page of sixty it opened off-screen and the tap looked dead.
                     if (card?.id == row.id) {
@@ -280,61 +247,8 @@ fun OfficesScreen(
 
 private enum class Phase { LOADING, READY, FAILED, EMPTY }
 
-private enum class NearestPhase { IDLE, BUSY, RESULT, DENIED, EMPTY }
-
 @Composable
-private fun NearestBlock(
-    nearest: NearestPhase,
-    nearestId: String?,
-    nearestKm: Double?,
-    rows: List<Office>,
-    onNearest: () -> Unit,
-    onOpenMaps: (Office) -> Unit,
-    ink: Color
-) {
-    RfCard(Modifier.fillMaxWidth()) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            RfButton(
-                if (nearest == NearestPhase.BUSY) OfficesCopy.NEAREST_BUSY else OfficesCopy.NEAREST,
-                onNearest,
-                enabled = nearest != NearestPhase.BUSY
-            )
-        }
-        when (nearest) {
-            NearestPhase.RESULT -> {
-                val row = rows.firstOrNull { it.id == nearestId }
-                if (row != null) {
-                    Text(
-                        OfficesCopy.nearestResult(HamzaFix.fixHamza(row.name) ?: row.name, OfficesLogic.formatKm(nearestKm)),
-                        fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = ink
-                    )
-                    val subtitle = OfficesCopy.subtitle(row.cat, row.group, row.area)
-                    if (subtitle.isNotBlank()) MutedText(subtitle)
-                    // The nearest office always has coordinates; they are
-                    // verified on 970 of the 978 official rows, unverified
-                    // on the rest — the line says which.
-                    MutedText(
-                        if (row.coordinatesVerified) OfficesCopy.verifiedCoordsLine(row.coordinateVerifiedAt)
-                        else OfficesCopy.UNVERIFIED_COORDS_LINE
-                    )
-                    NearestMetroLine(row)
-                    if (row.hasCoordinates) {
-                        if (row.coordinatesVerified) RfButton(OfficesCopy.OPEN_MAPS, { onOpenMaps(row) })
-                        else UnverifiedOfficeRoute(row, onOpenMaps)
-                    }
-                }
-            }
-            NearestPhase.DENIED, NearestPhase.EMPTY -> MutedText(
-                if (nearest == NearestPhase.DENIED) OfficesCopy.NEAREST_DENIED else OfficesCopy.NEAREST_EMPTY
-            )
-            NearestPhase.IDLE -> MutedText(OfficesCopy.NEAREST_HINT)
-            else -> Unit
-        }
-    }
-}
-
-@Composable
-private fun OfficeRow(row: Office, marked: Boolean, km: Double?, onCard: () -> Unit, ink: Color) {
+private fun OfficeRow(row: Office, onCard: () -> Unit, ink: Color) {
     val p = LocalRafeeq.current
     RfCard(Modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
@@ -368,9 +282,6 @@ private fun OfficeRow(row: Office, marked: Boolean, km: Double?, onCard: () -> U
                     },
                     maxLines = 1, overflow = TextOverflow.Ellipsis
                 )
-                if (marked && km != null) {
-                    Text(TransitServicesChrome.tr("{km} كم", mapOf("km" to OfficesLogic.formatKm(km))), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = p.brandText, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
             }
         }
         RfButton(OfficesCopy.CARD_BUTTON, onCard)
