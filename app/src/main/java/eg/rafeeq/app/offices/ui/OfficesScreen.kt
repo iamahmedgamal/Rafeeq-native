@@ -178,7 +178,7 @@ fun OfficesScreen(
                                     animationSpec = eg.rafeeq.app.ui.kit.RafeeqMotion.springSpec(),
                                 ),
                             ) {
-                                CardBlock(row = open, onClose = { card = null }, onOpenMaps = { openMaps(it) }, ink = ink)
+                                CardBlock(row = open, onClose = { card = null }, onOpenMaps = { openMaps(it) }, onOpenService = { id -> card = null; nav.push("service:" + id) }, ink = ink)
                             }
                         }
                     }
@@ -291,7 +291,7 @@ private fun OfficeRow(row: Office, onCard: () -> Unit, ink: Color) {
 }
 
 @Composable
-private fun CardBlock(row: Office, onClose: () -> Unit, onOpenMaps: (Office) -> Unit, ink: Color) {
+private fun CardBlock(row: Office, onClose: () -> Unit, onOpenMaps: (Office) -> Unit, onOpenService: (String) -> Unit, ink: Color) {
     RfCard(Modifier.fillMaxWidth()) {
         Text(HamzaFix.fixHamza(row.name) ?: row.name, fontSize = RafeeqType.title, lineHeight = RafeeqType.lineHeight(RafeeqType.title), fontWeight = FontWeight.Bold, color = ink)
         val subtitle = OfficesCopy.subtitle(row.cat, row.group, row.area)
@@ -301,6 +301,10 @@ private fun CardBlock(row: Office, onClose: () -> Unit, onOpenMaps: (Office) -> 
         if (row.hours.isNotBlank()) MutedText(OfficesCopy.cardHours(row.hours))
         if (row.phone.isNotBlank()) MutedText(OfficesCopy.cardPhone(row.phone))
         if (row.note.isNotBlank()) MutedText(OfficesCopy.cardNote(row.note))
+        // What this office's category can actually do for you, from the service catalogue: the fee the source
+        // published, the channel the service is done in, and the way into the service's own page. The directory used
+        // to name the office and stop there, which answers «where» and not «what do I bring and what does it cost».
+        OfficeServicesBlock(cat = row.cat, ink = ink, onOpenService = onOpenService)
         // Coordinates: a direct maps link at the real coordinates when the row has them, and the
         // verification line with it — verified rows say so with the date, unverified rows say
         // so plainly. Never a name search, never a pin presented as verified.
@@ -319,6 +323,53 @@ private fun CardBlock(row: Office, onClose: () -> Unit, onOpenMaps: (Office) -> 
     }
 }
 
+
+/**
+ * The services a directory category covers, with the one fact that decides whether a person gets up and goes: what
+ * it costs and whether it can be started online.
+ *
+ * Every line is the catalogue's own, and the rules are the service page's rules, applied to a summary: a fee is
+ * printed only when its price is a published figure ([ServiceFacts.feeLine] skips «غير مؤكد» and empty rows), the
+ * channel badge is [OnlineBadge] — which draws nothing for UNKNOWN, because a neutral badge is still a claim — and a
+ * category the catalogue does not cover says so instead of borrowing a neighbouring category's tariff.
+ */
+@Composable
+private fun OfficeServicesBlock(cat: String, ink: Color, onOpenService: (String) -> Unit) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val services = remember(cat) { eg.rafeeq.app.offices.OfficeServices.forCat(context, cat) }
+    if (cat.isBlank()) return
+    SectionTitle(TransitServicesChrome.tr("الخدمات والرسوم"))
+    if (services.isEmpty()) {
+        MutedText(TransitServicesChrome.tr("الرسوم مش منشورة للتصنيف ده لسه."))
+        return
+    }
+    services.forEach { service ->
+        val status = remember(service.id) { eg.rafeeq.app.services.ServiceOnline.of(context, service.id)?.status }
+        val fee = remember(service.id) { eg.rafeeq.app.services.ServiceFacts.feeLine(service.fees) }
+        val more = remember(service.id) { eg.rafeeq.app.services.ServiceFacts.moreFees(service.fees) }
+        val papers = remember(service.id) { eg.rafeeq.app.services.ServiceFacts.papersCount(service) }
+        Column(
+            Modifier.fillMaxWidth().clickable { onOpenService(service.id) }.padding(vertical = RafeeqSpacing.xs),
+            verticalArrangement = Arrangement.spacedBy(2.dp),
+        ) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    HamzaFix.fixHamza(service.name) ?: service.name,
+                    fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body),
+                    fontWeight = FontWeight.Bold, color = ink, modifier = Modifier.weight(1f),
+                )
+                eg.rafeeq.app.services.ui.OnlineBadge(status)
+            }
+            if (fee != null) {
+                MutedText(fee)
+                if (more > 0) MutedText(TransitServicesChrome.tr("و{count} أنواع تانية", mapOf("count" to more)))
+            } else {
+                MutedText(TransitServicesChrome.tr("الرسوم مش منشورة للخدمة دي لسه."))
+            }
+            if (papers > 0) MutedText(TransitServicesChrome.tr("{count} ورقة", mapOf("count" to papers)))
+        }
+    }
+}
 
 @Composable
 private fun NearestMetroLine(row: Office) {
