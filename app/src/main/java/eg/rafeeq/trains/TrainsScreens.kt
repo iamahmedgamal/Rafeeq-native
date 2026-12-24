@@ -440,7 +440,7 @@ fun TrainsScreen(
             )
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = (eg.rafeeq.app.ui.EdgeClearance.FAB_BAND_DP + 8f).dp),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = eg.rafeeq.app.ui.EdgeClearance.FAB_BAND_DP.dp),
             ) {
                 item {
                     TrainRouteCard(
@@ -471,7 +471,7 @@ fun TrainsScreen(
             TrainsTopBar(TransitServicesChrome.tr("القطارات"), onBack)
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = (eg.rafeeq.app.ui.EdgeClearance.FAB_BAND_DP + 8f).dp),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = eg.rafeeq.app.ui.EdgeClearance.FAB_BAND_DP.dp),
                 verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md),
             ) {
                 item {
@@ -549,7 +549,7 @@ fun TrainsScreen(
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             state = listState,
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = (eg.rafeeq.app.ui.EdgeClearance.FAB_BAND_DP + 8f).dp),
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = eg.rafeeq.app.ui.EdgeClearance.FAB_BAND_DP.dp),
         ) {
             item {
                 TrainRouteCard(

@@ -52,16 +52,19 @@ object EdgeClearance {
     const val FAB_GAP_DP = 24f
 
     /**
-     * The actual pill is placed above the measured tab bar with FAB_GAP_DP.
-     * Reserve only the touch target and that gap; the old fallback formula left an extra 10dp.
+     * The clearance R keeps above the last control (Muse, 24 Dec: «zero overlap at rest»). It is its own term, not a
+     * fudge folded into the total: the band is clearance + touch + gap, and the test asserts that relationship so the
+     * number cannot drift away from the rule that produces it. The old 72 was exactly this term missing — it left R
+     * touching the last control instead of clearing it.
      */
+    const val FAB_CLEARANCE_DP = 8f
+
     /**
      * Muse's ruling (24 Dec), in her own numbers: while R is visible the scrollable region ends at 652, so the
-     * reserve is 8 of clearance plus 48 for R plus the 24 gap — 80, which puts the tab top at 732. With R hidden
-     * the bound extends to 708, so the base gap alone is 24. The 8 is the part the old 72 was missing: it left R
-     * touching the last control instead of clearing it, and «zero overlap at rest» is the rule.
+     * reserve is 8 of clearance plus 48 for R plus the 24 gap — 80, which puts the tab top at 732. With R hidden the
+     * bound extends to 708, so the base gap alone is 24.
      */
-    const val FAB_BAND_DP = 8f + FAB_TOUCH_DP + FAB_GAP_DP
+    const val FAB_BAND_DP = FAB_CLEARANCE_DP + FAB_TOUCH_DP + FAB_GAP_DP
 
     /**
      * How much end space a FIXED element keeps clear of the floating pill (main, 23 Dec): the pill's touch width,
@@ -73,11 +76,11 @@ object EdgeClearance {
 
     /**
      * The band the shell reserves under the content, and it follows the pill (muse, 23 Dec, final ruling): with the
-     * pill on screen the band is [FAB_BAND_DP] — the 48dp touch target plus the 24dp gap, the same pair the pill
-     * stands in, so there is one number and no fourth. With the pill hidden — which is what scrolling down does —
-     * only 24dp of breathing room is left, not a permanent 72dp of nothing.
+     * pill on screen the band is [FAB_BAND_DP] — clearance, the 48dp touch target, and the 24dp gap, the same terms
+     * the pill stands in. With the pill hidden — which is what scrolling down does — only the gap is left, not a
+     * permanent 80dp of nothing.
      */
-    const val FAB_BAND_NO_PILL_DP = 24f
+    const val FAB_BAND_NO_PILL_DP = FAB_GAP_DP
 
     fun fabBandFor(pillVisible: Boolean): Float = if (pillVisible) FAB_BAND_DP else FAB_BAND_NO_PILL_DP
 

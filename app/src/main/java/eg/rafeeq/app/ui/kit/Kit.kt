@@ -856,12 +856,14 @@ fun ValueChip(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
                     top = RafeeqSpacing.xs,
                     // The clearance lives in the scroll now (main, 23 Dec): the shell no longer reserves a band
                     // above the tab bar, so the last row needs its own padding to reach clear of the floating pill.
-                    // FAB_BAND_DP is the pill's touch target plus its gap - one number, shared with the pill.
+                    // FAB_BAND_DP is the whole reserve now (muse, 24 Dec): 8 of clearance + the pill's 48 target +
+                    // the 24 gap = 80. It used to be that sum plus another 8 written here, which is how a number
+                    // Muse never saw ended up 8dp larger than the one she ruled.
                     // Not while the keyboard is up (main, 23 Dec, Ahmed's composer frame 233900339): `.imePadding()`
                     // above already lifts the content by the keyboard's height, and the pill's band stayed on top of
                     // it - the pill is behind the keyboard, so that band was a strip of empty screen between the
                     // composer and the keys. With the IME open the reserve is one step of breathing room, nothing more.
-                    bottom = if (imeOpen) RafeeqSpacing.sm else if (bottomClearance) (eg.rafeeq.app.ui.EdgeClearance.FAB_BAND_DP + 8f).dp else 16.dp,
+                    bottom = if (imeOpen) RafeeqSpacing.sm else if (bottomClearance) eg.rafeeq.app.ui.EdgeClearance.FAB_BAND_DP.dp else 16.dp,
                 ),
             verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md), content = content
         )

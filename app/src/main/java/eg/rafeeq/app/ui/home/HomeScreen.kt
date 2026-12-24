@@ -120,7 +120,7 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
             // reorder hint can always scroll clear of FAB + tab bar.
             // The shell's band is gone (main, 23 Dec), so home carries the clearance in its own scroll: the last
             // grid row and the reorder hint can still scroll clear of the floating pill and the tab bar.
-            bottom = (eg.rafeeq.app.ui.EdgeClearance.FAB_BAND_DP + 8f).dp),
+            bottom = eg.rafeeq.app.ui.EdgeClearance.FAB_BAND_DP.dp),
             verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
             // Above everything, like the build people are running today: an available update is the first
             // thing on the screen, and it disappears for good once it is dismissed or installed.
