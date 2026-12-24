@@ -3,6 +3,7 @@
 package eg.rafeeq.app.goals.ui
 
 import eg.rafeeq.app.i18n.ExpensesChrome
+import eg.rafeeq.app.i18n.HomeProfileChrome
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.selection.toggleable
@@ -223,7 +224,9 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 RfChip(ExpensesChrome.tr("الشهر"), period == "month") { period = "month" }
                 RfChip(ExpensesChrome.tr("السنة"), period == "year") { period = "year" }
-                RfChip(ExpensesChrome.tr("مفتوح"), period == "open") { period = "open" }
+                // «مفتوح» lives in HomeProfileChrome already; a second copy in ExpensesChrome would make two
+                // dictionaries define one key, which TranslationKeyCoverageTest refuses.
+                RfChip(HomeProfileChrome.tr("مفتوح"), period == "open") { period = "open" }
             }
             Spacer(Modifier.height(8.dp))
             // Item 13: this was a placeholder and a cursor in an empty box, so it read as decoration rather than a
