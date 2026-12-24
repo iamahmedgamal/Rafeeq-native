@@ -22,7 +22,10 @@ plugins { id("com.android.application"); id("org.jetbrains.kotlin.android"); id(
 // that repeats is a build nobody is offered as an update, and two APKs with one number is worse than a slow counter.
 // 482 (main, 24 Dec): 481 is on Play, so the build Ahmed installs takes 482 - an APK with the number already
 // published is never offered as an update. The number lives here, where it is greppable, not in a workflow env.
-val playVersionCode = 482
+// 483 (main, 24 Dec): 482 was handed over at 13:36 with a different signature, and two files with one number
+// is a build nobody can tell apart - Play refuses a repeated versionCode and a phone offers neither. This build
+// takes 483.
+val playVersionCode = 483
 
 // A rebuild can take a higher number without editing the file: -PrafeeqVersionCode=479 or RAFEEQ_VERSION_CODE=479.
 // The literal above stays the floor and stays greppable for the workflow's guard.
