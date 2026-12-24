@@ -378,8 +378,10 @@ object OfficesLogic {
         // first card was Hurghada while the person was in Cairo, under a button that said «أقرب مكتب لي الآن».
         // Without a confirmed location the app has no distance to order by, so it orders by the two things it
         // does know. The nearest block, when a location is confirmed, is a separate answer above this list.
+        // The receiver type is spelled out: with two selectors the inference picked the single-selector
+        // overload and read the second lambda as the comparator, which is the compile error on ae02ed37.
         return kept.sortedWith(
-            compareBy({ groupKey(it.group) }, { officeSearchKey(it.name) }),
+            compareBy<Office> { groupKey(it.group) }.thenBy { officeSearchKey(it.name) },
         )
     }
 
