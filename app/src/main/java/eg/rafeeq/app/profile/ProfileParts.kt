@@ -125,7 +125,10 @@ fun PfPermRow(icon: Int, label: String, reason: String, granted: Boolean, onOpen
                 checked = granted,
                 onCheckedChange = { onOpen() },
                 colors = SwitchDefaults.colors(
-                    checkedThumbColor = pfCard(),
+                    // The thumb is the card's own colour, which is a dark surface in the dark theme — so a checked
+                    // switch drew a dark disc inside a green track and read as half-off (Gemini's 48-shot review,
+                    // item 17). On dark the thumb is white; light keeps the card.
+                    checkedThumbColor = if (dark) androidx.compose.ui.graphics.Color.White else pfCard(),
                     checkedTrackColor = LocalRafeeq.current.brand,
                     checkedBorderColor = LocalRafeeq.current.brand,
                     uncheckedThumbColor = LocalRafeeq.current.mutedText,
