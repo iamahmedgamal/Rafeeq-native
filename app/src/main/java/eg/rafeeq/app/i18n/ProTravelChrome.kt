@@ -114,7 +114,7 @@ object ProTravelChrome {
         "ارفع صورة التحويل" to "Upload the transfer screenshot",
         "اختار صورة ↑" to "Choose an image ↑",
         "غيّر" to "Change",
-        "الطلب بيتبعت للمراجعة، والتفعيل يدوي بعد تأكيد التحويل — هيوصلك إشعار أول ما يتفعّل. لو عدّى ٢٤ ساعة من غير تفعيل، كلّمنا." to "The request goes for review, and activation is manual once the transfer is confirmed — you get a notification the moment it is active. If 24 hours pass without activation, message us.",
+        "الطلب بيتبعت للمراجعة، والتفعيل يدوي بعد تأكيد التحويل — هيوصلك إشعار أول ما يتفعّل." to "The request goes for review, and activation is manual once the transfer is confirmed — you get a notification the moment it is active.",
         "بنبعت الطلب..." to "Sending the request...",
         "إرسال الطلب" to "Send the request",
         "رجوع" to "Back",
