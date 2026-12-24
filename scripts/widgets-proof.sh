@@ -3046,7 +3046,12 @@ probe 100-checklist-empty-ar 'خلّص ورقك|قائمة الأوراق' 20 '�
 WALK_TREE="$OUT/100-checklist-empty-ar-tree.xml"
 [ -s "$WALK_TREE" ] || WALK_TREE=/tmp/ui.xml
 cp "$WALK_TREE" /tmp/ui.xml 2>/dev/null || true
-has_papers() { grep -qF 'الأوراق المطلوبة' /tmp/ui.xml; }
+# العلامة اللي بتقول «إحنا على شاشة فيها صفوف ورق» هي وجود مربعات تعلّم، مش عنوان. من الأرتيفاكت بتاع
+# الرن 51503442834: `101-entity-tree-2.xml` عنوانه «خلّص ورقك» وفيه **٨ checkable** — يعني الصفوف على
+# مستوى الكيان مش على مستوى تالت زي ما كنا بنفترض.
+has_papers() {
+  [ "$(grep -o 'checkable="true"' /tmp/ui.xml 2>/dev/null | wc -l)" -ge 1 ]
+}
 
 card_xy() { # card_xy <n> — مركز الكارت رقم <n> من فوق، أو فاضي
   python3 - "/tmp/ui.xml" "${1:-0}" <<'PYCARD'
