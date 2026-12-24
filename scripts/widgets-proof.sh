@@ -4904,6 +4904,85 @@ dark4_phase() {
 }
 
 
+# azanproof (main, 24 Dec): the adhan notification itself, photographed. Nothing in this harness ever proved it: the
+# two sentences live in PrayerScheduler.kt:46 (title «حان الآن موعد الصلاة», or «حان الآن موعد أذان {label}» with a
+# prayer name) and :147 (body «حافظ على صلاتك في وقتها — رفيق معاك في كل خطوة.»), and no screenshot of the app can
+# show a notification. So: «حسابي» -> «الإشعارات» (ProfileScreen.kt:155) -> the test button
+# «جرّب تنبيه الصلاة بعد 5 ثواني» (NotifSheet.kt:458) -> open the shade -> screencap. dumpsys notification is kept
+# beside the frame as the machine-readable proof, because a shade screenshot alone does not say which app posted it.
+azanproof_phase() {
+  set_lang dark ar
+  restart_home; sleep 5; clear_overlays || true
+  navtab account; sleep 5; clear_overlays || true
+  tap "الإشعارات" >/dev/null 2>&1 || log "azanproof: صف «الإشعارات» مش اتلقى في «حسابي»"
+  sleep 4; clear_overlays || true
+  local i
+  for i in 1 2 3 4 5 6; do
+    dump
+    grep -q 'جرّب تنبيه الصلاة' /tmp/ui.xml && break
+    adb shell input swipe 585 1800 585 900 300 >/dev/null 2>&1
+    sleep 2
+  done
+  dump
+  if grep -q 'جرّب تنبيه الصلاة' /tmp/ui.xml; then
+    tap "جرّب تنبيه الصلاة" >/dev/null 2>&1 || log "azanproof: زرار التنبيه التجريبي مش اتضغط"
+    sleep 9
+    adb shell cmd statusbar expand-notifications >/dev/null 2>&1 || true
+    sleep 4
+    raw_shot "95-dark4-azan-notification"
+    keep 95-dark4-azan-notification
+    adb shell dumpsys notification --noredact > "$OUT/95-dark4-azan-notification-dumpsys.txt" 2>/dev/null \
+      || adb shell dumpsys notification > "$OUT/95-dark4-azan-notification-dumpsys.txt" 2>/dev/null || true
+    dump
+    if grep -q 'حان الآن' /tmp/ui.xml 2>/dev/null || grep -q 'حان الآن' "$OUT/95-dark4-azan-notification-dumpsys.txt" 2>/dev/null; then
+      log "azanproof: 95 اتصوّرت — نص الأذان موجود في الشيد أو في dumpsys"
+    else
+      log "azanproof: 95 اتصوّرت بس «حان الآن» مش في الشجرة ولا في dumpsys — الشيد غالبًا مقفول، والدليل في dumpsys"
+    fi
+    adb shell cmd statusbar collapse >/dev/null 2>&1 || true
+  else
+    raw_shot "95-dark4-azan-notification-missing"
+    log "azanproof: زرار «جرّب تنبيه الصلاة» مش في الشجرة | اللي على الشاشة: $(grep -o 'text="[^"]\{2,24\}"' /tmp/ui.xml 2>/dev/null | head -12 | tr '\n' ' ')"
+  fi
+  log "azanproof: done"
+}
+
+# wardproof (main, 24 Dec): «الورد اليومي» has a sentence in the code (WorshipScreen.kt:782; the three dictionary
+# forms at WorshipChrome.kt:406-408) and no frame in any phase. The line sits inside the khatma plan on the worship
+# screen, so the phase opens the prayer tab, scrolls until the sentence is in the tree, and photographs that screen.
+wardproof_phase() {
+  set_lang dark ar
+  restart_home; sleep 5; clear_overlays || true
+  navtab prayer; sleep 5; clear_overlays || true
+  local i
+  for i in 1 2 3 4 5 6 7 8; do
+    dump
+    grep -q 'الورد اليومي' /tmp/ui.xml && break
+    adb shell input swipe 585 1800 585 900 300 >/dev/null 2>&1
+    sleep 2
+  done
+  dump
+  if grep -q 'الورد اليومي' /tmp/ui.xml; then
+    shot 96-dark4-daily-ward; keep 96-dark4-daily-ward
+    log "wardproof: 96 اتصوّرت — سطر الورد اليومي في الشجرة"
+  else
+    raw_shot 96-dark4-daily-ward-missing
+    log "wardproof: 96 مش اتصوّرت — «الورد اليومي» مش في الشجرة | اللي على الشاشة: $(grep -o 'text="[^"]\{2,24\}"' /tmp/ui.xml 2>/dev/null | head -12 | tr '\n' ' ')"
+  fi
+  log "wardproof: done"
+}
+
+# mushafend (main, 24 Dec): scripts/mushaf-bottom.sh was written for the cut under the last page's button strip and
+# then never wired to a phase, so the fix it exists to prove was never photographed. The phase runs it with the
+# sweep's own OUT and keeps its four frames: the last page (604), 604 after «التالي», the out-of-range page (605)
+# and the long Baqara page (14).
+mushafend_phase() {
+  set_lang dark ar
+  restart_home; sleep 5; clear_overlays || true
+  OUT="$OUT" bash scripts/mushaf-bottom.sh || log "mushafend: mushaf-bottom.sh رجع بمشكلة"
+  log "mushafend: done"
+}
+
 case "${PHASE:-all}" in
   day) day_phase ;;
   tabbar) tabbar_phase ;;
@@ -4923,6 +5002,9 @@ case "${PHASE:-all}" in
   p1fix) p1fix_phase ;;
   reach48) reach48_phase ;;
   mushafpress) mushafpress_phase ;;
+  azanproof) azanproof_phase ;;
+  wardproof) wardproof_phase ;;
+  mushafend) mushafend_phase ;;
   adhkar1) adhkar1_phase ;;
   v475) v475_phase ;;
   picker) picker_phase ;;
