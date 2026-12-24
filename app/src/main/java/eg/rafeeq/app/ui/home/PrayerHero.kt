@@ -59,6 +59,7 @@ import eg.rafeeq.app.ui.theme.RafeeqRadius
  * would either clip the Ramadan line or re-crop the photograph, so the
  * crop stays BottomCenter and only sky is ever lost.
  */
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: String? = null, rows: TodayRows = TodayRows(), showPrayer: Boolean = true, noTimesFailed: Boolean = false, onClick: () -> Unit = {}, onRow: (String) -> Unit = {}, dateLine: String? = null, footer: (@Composable () -> Unit)? = null) {
     val p = LocalRafeeq.current
@@ -268,7 +269,7 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                   val stackBand = androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.5f
                   val dateText: @Composable () -> Unit = {
                       if (dateLine != null) Text(
-                          dateLine, if (stackBand) Modifier else Modifier.weight(1f),
+                          dateLine, Modifier,
                           fontSize = 13.sp, lineHeight = RafeeqType.lineHeight(13.sp),
                           fontWeight = FontWeight.SemiBold, color = Color.White,
                           maxLines = 2,
@@ -277,7 +278,7 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                   val ramadanPill: @Composable () -> Unit = {
                       if (ramadanPart != null) Text(
                           ramadanPart,
-                          Modifier.padding(start = if (stackBand) 0.dp else 8.dp)
+                          Modifier
                               .clip(RoundedCornerShape(50))
                               .background(p.mint.copy(alpha = 0.18f))
                               .padding(horizontal = 8.dp, vertical = 2.dp),
@@ -293,10 +294,17 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                               dateText(); ramadanPill()
                           }
                       } else {
-                          Row(
+                          // A row of two things that both grow cannot hold at every width (Ahmed's screenshot,
+                          // 24 Dec, 320dp at 1.3): the date sat on weight(1f) beside the pill, the pill took its
+                          // own width first, and what was left of the date was narrower than «الخميس» - Compose
+                          // broke the word («الخ» / «مي») and its last letter ran past the band. The 1.5 stacking
+                          // threshold below was a hand-picked number that answered a different case. FlowRow asks
+                          // the width instead of the scale: the date takes what it needs, the pill keeps its own
+                          // width and drops to the next line when the row is full. Nothing is squeezed, ever.
+                          FlowRow(
                               Modifier.fillMaxWidth(),
-                              horizontalArrangement = Arrangement.SpaceBetween,
-                              verticalAlignment = Alignment.CenterVertically,
+                              horizontalArrangement = Arrangement.spacedBy(8.dp),
+                              verticalArrangement = Arrangement.spacedBy(4.dp),
                           ) { dateText(); ramadanPill() }
                       }
                   }
