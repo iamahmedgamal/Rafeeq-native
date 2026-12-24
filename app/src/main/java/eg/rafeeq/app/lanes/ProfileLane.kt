@@ -258,8 +258,21 @@ object ProfileLane : LaneEntry {
             if (eg.rafeeq.app.BuildConfig.PLAY_BUILD) {
                 val proContext = androidx.compose.ui.platform.LocalContext.current
                 val billingGateway = remember { PlayBillingGateway(proContext) }
+                // The connection is closed with the screen (main, 24 Dec): a gateway left connected past its route
+                // keeps a Play billing client bound to a screen that is gone.
+                androidx.compose.runtime.DisposableEffect(billingGateway) {
+                    onDispose { billingGateway.endConnection() }
+                }
+                // Verified, not acknowledged blind (main, 24 Dec, P0): this route used to hand the raw gateway to
+                // the paywall, so a purchase was acknowledged on the device and the server never heard about it -
+                // the buyer was charged, could not restore, and stayed Free everywhere. Every purchase and restore
+                // now goes through POST /api/promo {action:"play_verify"} before it counts, exactly like the wall.
+                val playVerifier = remember { eg.rafeeq.app.pro.billing.HttpPlayVerifier(services.http, services.auth) }
+                val verifiedGateway = remember {
+                    VerifiedBillingGateway(billingGateway, playVerifier) { services.auth.user?.uid }
+                }
                 val entitlementStore = remember {
-                    EntitlementStore(billingGateway, serverSubscription = {
+                    EntitlementStore(verifiedGateway, serverSubscription = {
                         // Merge, not replace: server subscription (Firestore
                         // subscriptions/{uid} via services.entitlements) OR
                         // Play purchase grants Pro. Refresh each open.
@@ -268,7 +281,7 @@ object ProfileLane : LaneEntry {
                     })
                 }
                 ProPaywallScreen(
-                    billingGateway, entitlementStore,
+                    verifiedGateway, entitlementStore,
                     onBack = { nav.back() },
                     signedIn = {
                         eg.rafeeq.app.pro.billing.ProBuyGate.signedIn(services.auth.user?.uid, services.auth.user?.email)
@@ -403,6 +416,24 @@ object ProfileLane : LaneEntry {
                 eg.rafeeq.app.profile.UpdateCard(services)
                 eg.rafeeq.app.sync.ui.SyncStatusCard()
                 eg.rafeeq.app.pro.ui.ProBanner(isPro = proNow, loading = false, upsellEnabled = true, onClick = { nav.push("pro") })
+                // The card sells through the same verified Play path as the wall (main, 24 Dec, P0). It was mounted
+                // with NoPlayBilling, which is why a Play user read «الاشتراك مش مفتوح» on a build that sells it.
+                val cardHost = eg.rafeeq.app.ui.theme.LocalHostActivity.current
+                val cardContext = androidx.compose.ui.platform.LocalContext.current
+                val cardGateway = remember { PlayBillingGateway(cardContext) }
+                androidx.compose.runtime.DisposableEffect(cardGateway) { onDispose { cardGateway.endConnection() } }
+                val cardBilling: eg.rafeeq.app.pro.PlayBilling = remember {
+                    if (!eg.rafeeq.app.BuildConfig.PLAY_BUILD) eg.rafeeq.app.pro.NoPlayBilling
+                    else eg.rafeeq.app.pro.ui.WallPlayBilling(
+                        gateway = cardGateway,
+                        verifier = eg.rafeeq.app.pro.billing.HttpPlayVerifier(services.http, services.auth),
+                        accountId = { services.auth.user?.uid },
+                        signedIn = {
+                            eg.rafeeq.app.pro.billing.ProBuyGate.signedIn(services.auth.user?.uid, services.auth.user?.email)
+                        },
+                        activity = { eg.rafeeq.app.pro.ui.resolveHostActivity(cardHost, cardContext) },
+                    )
+                }
                 eg.rafeeq.app.pro.ui.SubscriptionCard(
                     // The account's own answer, not a build flag: a Pro user was once handed null here and saw the
                     // «اشترك عبر جوجل بلاي» prompt. The expiry date is not known on this screen, and the card says
@@ -420,6 +451,7 @@ object ProfileLane : LaneEntry {
                     // and offering the manual route inside the store build is the reason a review gets rejected,
                     // so the Play channel sells through Play and nothing else. The website APK keeps it.
                     manualAvailable = !eg.rafeeq.app.BuildConfig.PLAY_BUILD,
+                    billing = cardBilling,
                     // Code redemption is not a sale: it runs in both builds, through the same
                     // server gates as the web. Without this the seam stayed NoPromoRedeemer and
                     // the code field never rendered in the native app at all.
@@ -446,5 +478,33 @@ object ProfileLane : LaneEntry {
             },
             notifActions = gatedActions, notifMessage = notifMsg, notifPreviewPlaying = previewPlaying,
         )
+    }
+}
+
+/**
+ * The paywall's gateway, with the server's answer in the path (main, 24 Dec, P0): a purchase is verified against
+ * POST /api/promo {action:"play_verify"} before it is acknowledged, so the server knows the token, the buyer's Pro
+ * survives a reinstall, and a refund has something to revoke. Acknowledging on the device alone charges the person
+ * and tells nobody. Everything else is the same gateway, delegated.
+ */
+private class VerifiedBillingGateway(
+    private val gateway: eg.rafeeq.app.pro.billing.PlayBillingGateway,
+    private val verifier: eg.rafeeq.app.pro.billing.HttpPlayVerifier,
+    private val accountId: () -> String?,
+) : eg.rafeeq.app.pro.billing.BillingGateway by gateway {
+    override suspend fun launchPurchase(
+        activity: android.app.Activity,
+        productId: String,
+        obfuscatedAccountId: String?,
+    ): eg.rafeeq.app.pro.billing.PurchaseOutcome {
+        val outcome = gateway.launchPurchase(activity, productId, obfuscatedAccountId ?: accountId())
+        if (outcome is eg.rafeeq.app.pro.billing.PurchaseOutcome.Success) {
+            val verified = verifier.verify(outcome.purchase.purchaseToken, productId)
+            // Server acknowledges through the Play Developer API; the client ack is only the fallback.
+            if (verified.ackPending && !outcome.purchase.acknowledged) {
+                runCatching { gateway.acknowledge(outcome.purchase.purchaseToken) }
+            }
+        }
+        return outcome
     }
 }
