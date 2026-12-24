@@ -96,7 +96,7 @@ object LanesChrome {
         "أدلة المصالح الحكومية والرسوم" to "Government services and fees guides",
         "دليل المنتجات" to "The products directory",
         "دليل المدارس" to "The schools directory",
-        "اسأل مجرب" to "Ask Rafeeq",
+        "اسأل مجرب" to "Ask someone who's tried it",
         "اسأل رفيق" to "Ask Rafeeq",
         "أسعار العملات والدهب الحية" to "Live currency and gold prices",
         "تحديث المواقيت والطقس والبيانات الجديدة" to "Refreshing times, weather and new data",

@@ -47,7 +47,7 @@ object ExpensesChrome {
         "نوفمبر" to "November",
         "ديسمبر" to "December",
         "أكل وشرب" to "Food & drink",
-        "مواصلات" to "Transport",
+        "مواصلات" to "Transit",
         "تسوق" to "Shopping",
         "البيت" to "Home",
         "صحة" to "Health",

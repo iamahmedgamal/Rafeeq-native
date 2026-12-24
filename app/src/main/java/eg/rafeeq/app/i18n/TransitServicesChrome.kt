@@ -1382,7 +1382,7 @@ object TransitServicesChrome {
         "اضغط على الرقم للاتصال على طول." to "Tap a number to call straight away.",
         "اتصال بـ{name}، {number}" to "Call {name}, {number}",
         "الأرقام من صفحات الجهات الرسمية، اتراجعت 8 ديسمبر 2026." to "Numbers from the authorities' official pages, reviewed 8 December 2026.",
-        "النجدة" to "Police emergency",
+        "النجدة" to "Emergency help",
         "بلاغات الشرطة والطوارئ الأمنية العاجلة" to "Police reports and urgent security emergencies",
         "الإسعاف" to "Ambulance",
         "حالات الطوارئ الطبية والحوادث الحرجة" to "Medical emergencies and critical accidents",
