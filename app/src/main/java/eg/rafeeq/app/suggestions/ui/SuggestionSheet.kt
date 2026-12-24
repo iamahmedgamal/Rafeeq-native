@@ -222,7 +222,7 @@ fun SuggestionSheet(
                 RfButton(SuggestionsChrome.tr("تمام"), onClick = onClose, modifier = Modifier.fillMaxWidth())
             }
             else -> RfButton(
-                text = if (state == "sending") SuggestionsChrome.tr("جاري الإرسال…") else SuggestionsChrome.tr("إرسال الاقتراح"),
+                text = if (state == "sending") SuggestionsChrome.tr("جارٍ الإرسال…") else SuggestionsChrome.tr("إرسال الاقتراح"),
                 enabled = state != "sending",
                 modifier = Modifier.fillMaxWidth(),
                 onClick = {

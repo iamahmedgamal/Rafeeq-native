@@ -315,7 +315,7 @@ object ProductSheetLogic {
 
     /** Report button + state wording, legacy sheet verbatim where it exists. */
     const val REPORT_BUTTON = "بلّغ إن فيه حاجة غلط في بيانات المنتج"
-    const val REPORT_SENDING = "جاري التبليغ…"
+    const val REPORT_SENDING = "جارٍ التبليغ…"
     const val REPORT_SENT =
         "وصل البلاغ ومعاه اسم المنتج والباركود، من غير أي بيانات عنك."
     const val REPORT_LIMIT =

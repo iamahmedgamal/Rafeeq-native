@@ -77,7 +77,7 @@ object RadioWidgetLogic {
             state.loading -> RadioWidgetFrame(
                 title = title,
                 name = radioName,
-                sub = WorshipChrome.tr("جاري التشغيل… اضغط للإلغاء"),
+                sub = WorshipChrome.tr("جارٍ التشغيل… اضغط للإلغاء"),
                 glyph = GLYPH_CANCEL,
                 action = RadioWidgetAction.CANCEL,
                 indicator = RadioWidgetIndicator.NONE,

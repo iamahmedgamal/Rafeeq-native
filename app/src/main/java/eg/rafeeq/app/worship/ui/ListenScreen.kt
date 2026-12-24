@@ -261,7 +261,7 @@ fun ListenScreen(services: AppServices, player: ListenPlayer = SilentPlayer, sta
         ) {
             RfButtonSecondary(WorshipChrome.tr("السابقة"), onClick = { playSurah(stepSurah(surah, -1)) }, modifier = Modifier.weight(1f), contentPadding = tight)
             RfButton(
-                if (surahLoading) WorshipChrome.tr("جاري التشغيل… اضغط للإلغاء") else if (playing) WorshipChrome.tr("إيقاف") else WorshipChrome.tr("تشغيل"),
+                if (surahLoading) WorshipChrome.tr("جارٍ التشغيل… اضغط للإلغاء") else if (playing) WorshipChrome.tr("إيقاف") else WorshipChrome.tr("تشغيل"),
                 onClick = {
                     if (playing || surahLoading) { playing = false; surahLoading = false; player.stop(); ListenPlayback.clear(); ListenPlaybackService.stop(servicesContext()) }
                     else playSurah(surah)
@@ -298,7 +298,7 @@ fun ListenScreen(services: AppServices, player: ListenPlayer = SilentPlayer, sta
             MutedText(WorshipChrome.tr("بث مباشر."))
             Spacer(Modifier.height(16.dp))
             RfButton(
-                if (radioLoading) WorshipChrome.tr("جاري التشغيل… اضغط للإلغاء")
+                if (radioLoading) WorshipChrome.tr("جارٍ التشغيل… اضغط للإلغاء")
                 else if (radioPlaying) WorshipChrome.tr("إيقاف مؤقت") else WorshipChrome.tr("تشغيل البث المباشر"),
                 onClick = {
                     if (radioPlaying || radioLoading) {

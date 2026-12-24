@@ -62,7 +62,7 @@ object PermsCopy {
     const val allowLocation = "اسمح بالموقع"
     const val allowNotif = "اسمح بالإشعارات"
     const val openSettings = "افتح الإعدادات"
-    const val busy = "جاري…"
+    const val busy = "جارٍ…"
     const val skip = "تخطّي"
     const val start = "يلا نبدأ"
     const val next = "التالي"

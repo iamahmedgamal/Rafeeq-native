@@ -40,7 +40,7 @@ object SuggestionsChrome {
         "إيه المنتج اللي ناقص؟ ولو تعرف البديل اكتبه." to "Which product is missing? Add the alternative if you know one.",
         "اكتب الاقتراح بالتفصيل" to "Write the suggestion",
         "إرسال الاقتراح" to "Send suggestion",
-        "جاري الإرسال…" to "Sending…",
+        "جارٍ الإرسال…" to "Sending…",
         "وصلنا اقتراحك واتحفظ على السيرفر. فريق رفيق بيراجعه، ولو اتقبل بتاخد نقاط على حسابك." to "Your suggestion reached us and is saved. Our team reviews it, and an accepted one earns you points.",
         "تمام" to "Done",
         "سجّل دخولك بحساب Google الأول عشان الاقتراح يتحسب لصاحب حساب." to "Sign in with Google first so the suggestion belongs to an account.",

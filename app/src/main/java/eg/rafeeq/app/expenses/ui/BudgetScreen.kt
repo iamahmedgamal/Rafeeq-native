@@ -77,7 +77,7 @@ fun BudgetPanel(
     var visibleEntries by rememberSaveable { mutableStateOf(8) }
     var smartText by rememberSaveable { mutableStateOf("") }
     // Not saveable: a restored "true" after process death left the button stuck
-    // on «جاري الاستماع...» with the guard refusing every retry.
+    // on «جارٍ الاستماع...» with the guard refusing every retry.
     var voiceBusy by remember { mutableStateOf(false) }
     var voiceMsg by rememberSaveable { mutableStateOf("") }
     // The success flag is state, not a startsWith on a translated string: in English the comparison silently failed
@@ -157,7 +157,7 @@ fun BudgetPanel(
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             if (voiceAvailable) {
                 RfButton(
-                    text = if (voiceBusy) ExpensesChrome.tr("جاري الاستماع...") else ExpensesChrome.tr("بالصوت"),
+                    text = if (voiceBusy) ExpensesChrome.tr("جارٍ الاستماع...") else ExpensesChrome.tr("بالصوت"),
                     onClick = {
                         if (!voiceBusy) {
                             scope.launch {

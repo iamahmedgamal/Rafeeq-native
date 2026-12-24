@@ -250,7 +250,7 @@ fun TransportPricesView(
             )
         }
         if (entry != null && rowsFailed) ErrorStateCompact(TransitServicesChrome.tr(TransportPrices.ROWS_FAILED), onRetry)
-        else if (entry != null && rows == null) LoadingState(TransitServicesChrome.tr("جاري تحميل أسعار الخط…"), skeletons = false)
+        else if (entry != null && rows == null) LoadingState(TransitServicesChrome.tr("جارٍ تحميل أسعار الخط…"), skeletons = false)
         if (from.isNotEmpty() && to.isNotEmpty() && rows != null && shown.isEmpty()) Muted(TransitServicesChrome.tr(TransportPrices.EMPTY))
         shown.take(limit).forEach { r -> TransportPriceRow(mode, r) }
         if (shown.size > limit) SmallButton(TransitServicesChrome.tr("اعرض أكتر ({n})", mapOf("n" to (shown.size - limit))), onMore)

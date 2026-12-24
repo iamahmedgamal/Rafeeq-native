@@ -258,7 +258,7 @@ fun SupportScreen(
         } else if (load == null) {
             // Loading has its own component (21 Dec): a card of grey text read as an empty record.
             eg.rafeeq.app.ui.kit.LoadingState(
-                HomeProfileChrome.tr("جاري تحميل سجل المحادثات…"),
+                HomeProfileChrome.tr("جارٍ تحميل سجل المحادثات…"),
                 skeletons = false,
             )
         } else if (load is TicketLoad.Failed) {

@@ -1033,7 +1033,7 @@ private fun UnifiedOperatorStateRow(
 
     val statusLabel = when (operator.status) {
         UnifiedOperatorStatus.LOADING ->
-            unifiedTr("جاري البحث")
+            unifiedTr("جارٍ البحث")
 
         UnifiedOperatorStatus.RESULTS ->
             unifiedTr("وصلت الرحلات")

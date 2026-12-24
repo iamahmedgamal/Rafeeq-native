@@ -562,7 +562,7 @@ fun TrainsScreen(
                     fromName = (from ?: board?.from)?.displayName() ?: "",
                     toName = (to ?: board?.to)?.displayName() ?: "",
                     nextLine = when (val routeState = state) {
-                        TrainsUiState.Idle, TrainsUiState.Loading -> TransitServicesChrome.tr("جاري التحميل…")
+                        TrainsUiState.Idle, TrainsUiState.Loading -> TransitServicesChrome.tr("جارٍ التحميل…")
                         is TrainsUiState.Failed -> TransitServicesChrome.tr("مش عارف دلوقتي")
                         is TrainsUiState.Empty -> TransitServicesChrome.tr("مفيش قطارات معروضة للبيع")
                         is TrainsUiState.Live -> nextDeparture?.let {
@@ -599,7 +599,7 @@ fun TrainsScreen(
             }
             when (val s = state) {
                 TrainsUiState.Idle, TrainsUiState.Loading -> item {
-                    LoadingState(label = TransitServicesChrome.tr("جاري التحميل…"))
+                    LoadingState(label = TransitServicesChrome.tr("جارٍ التحميل…"))
                 }
                 is TrainsUiState.Live -> {
                     // A stale-data note stays before the trains it describes, as a plain line — a card

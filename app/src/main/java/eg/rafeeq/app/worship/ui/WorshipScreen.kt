@@ -582,7 +582,7 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
     // a failed refresh only gets the compact row when there are times already showing that it failed to replace.
     val hasTimes = !state.today?.timings.isNullOrEmpty()
     if (refreshing) {
-        LoadingState(WorshipChrome.tr("جاري تحديث المواقيت..."))
+        LoadingState(WorshipChrome.tr("جارٍ تحديث المواقيت..."))
     } else if (failed && hasTimes) {
         ErrorStateCompact(WorshipChrome.tr("المواقيت ما اتحدثتش."), onRetry = { scope.launch { refresh() } }, retryLabel = WorshipChrome.tr("جرّب تاني"))
     } else if (PrayerRefreshLine.showsNoTimesLine(failed, hasTimes)) {

@@ -120,7 +120,7 @@ fun ManualProBlock(
         } else {
             if (config == null) {
                 // Still loading: «الدفع مش متاح» here was a false alarm on every open.
-                Text(ProTravelChrome.tr("جاري تحميل الباقات..."), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = mpMuted())
+                Text(ProTravelChrome.tr("جارٍ تحميل الباقات..."), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = mpMuted())
             } else if (routes.isEmpty()) {
                 // No links from the dashboard yet: say that, and show no button that goes nowhere.
                 Text(ProTravelChrome.tr(ManualPro.ROUTES_MISSING), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.warning)
@@ -319,7 +319,7 @@ fun ManualProBlock(
                 // line the person needs next, so it reads like an instruction, not a footnote. Loading and
                 // no-routes states name themselves here too, so the disabled button is never unexplained.
                 val why = when {
-                    config == null -> ProTravelChrome.tr("جاري تحميل الباقات...")
+                    config == null -> ProTravelChrome.tr("جارٍ تحميل الباقات...")
                     routes.isEmpty() || plans.isEmpty() -> ProTravelChrome.tr(ManualPro.ROUTES_MISSING)
                     else -> ManualPaymentRules.validate(plan, route, shot?.dataUrl.orEmpty())
                 }

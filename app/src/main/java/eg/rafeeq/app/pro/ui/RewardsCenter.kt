@@ -178,7 +178,7 @@ fun RewardsCenter(
                             }
                         }
                     } else if (data == null) {
-                        Text(ProTravelChrome.tr("جاري تحميل رصيدك والمكافآت…"), fontSize = RafeeqType.body, color = muted)
+                        Text(ProTravelChrome.tr("جارٍ تحميل رصيدك والمكافآت…"), fontSize = RafeeqType.body, color = muted)
                     }
                     data?.let { d ->
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -217,7 +217,7 @@ fun RewardsCenter(
                             }
                         }
                     } else if (view == "store" && message.isEmpty()) {
-                        Text(ProTravelChrome.tr("جاري تحميل المتجر…"), fontSize = RafeeqType.body, color = muted)
+                        Text(ProTravelChrome.tr("جارٍ تحميل المتجر…"), fontSize = RafeeqType.body, color = muted)
                     }
                     if (view == "board") {
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -226,7 +226,7 @@ fun RewardsCenter(
                         }
                         val rows = board
                         when {
-                            rows == null && message.isEmpty() -> Text(ProTravelChrome.tr("جاري تحميل الترتيب…"), fontSize = RafeeqType.body, color = muted)
+                            rows == null && message.isEmpty() -> Text(ProTravelChrome.tr("جارٍ تحميل الترتيب…"), fontSize = RafeeqType.body, color = muted)
                             rows.isNullOrEmpty() -> if (message.isEmpty()) Text(ProTravelChrome.tr("مفيش مساهمين ظاهرين في الفترة دي."), fontSize = RafeeqType.body, color = muted) else Unit
                             else -> rows.forEachIndexed { i, r ->
                                 Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(RafeeqRadius.small)).background(paper).padding(8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {

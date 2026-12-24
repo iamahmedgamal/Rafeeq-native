@@ -75,7 +75,7 @@ data class ReportTarget(val postId: String, val commentId: String? = null, val t
         }
         if (error.isNotEmpty()) { Spacer(Modifier.height(8.dp)); Text(error, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = pal.failure) }
         Spacer(Modifier.height(12.dp))
-        Text(CommunityChrome.tr(if (sending) "جاري الإرسال…" else "إرسال البلاغ"),
+        Text(CommunityChrome.tr(if (sending) "جارٍ الإرسال…" else "إرسال البلاغ"),
             Modifier.fillMaxWidth().heightIn(min = eg.rafeeq.app.ui.fusion.FusionTokens.actionHeight).clip(RoundedCornerShape(RafeeqRadius.control)).background(if (sending) pal.dangerFill.copy(alpha = .6f) else pal.dangerFill)
                 .clickable(enabled = !sending, onClick = onSend).padding(vertical = 10.dp).wrapContentHeight(Alignment.CenterVertically),
             fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = Color.White, textAlign = androidx.compose.ui.text.style.TextAlign.Center, maxLines = 1, softWrap = false)

@@ -66,7 +66,7 @@ object NotifCopy {
     val AUDIO_FAIL get() = HomeProfileChrome.tr("مقدرناش نشغّل الصوت. اتأكد إن صوت الموبايل مرفوع.")
     val TONE_OK get() = HomeProfileChrome.tr("تم تشغيل نغمة الإشعار")
     val TONE_FAIL get() = HomeProfileChrome.tr("مقدرناش نشغّل الصوت. اتأكد إن صوت الموبايل مرفوع.")
-    val PREPARING get() = HomeProfileChrome.tr("جاري تجهيز إشعار تجريبي...")
+    val PREPARING get() = HomeProfileChrome.tr("جارٍ تجهيز إشعار تجريبي...")
     val TEST_FAIL get() = HomeProfileChrome.tr("فشل الاختبار: ")
     val FALLBACK get() = HomeProfileChrome.tr("حاول مرة أخرى.")
     val NO_SCHEDULE get() = HomeProfileChrome.tr("تعذر جدولة الإشعار.")
@@ -456,7 +456,7 @@ fun NotifSheetBody(
         }
 
         Box(Modifier.fillMaxWidth().heightIn(min = 50.dp).clip(RoundedCornerShape(RafeeqRadius.control)).background(p.brand).clickable(enabled = !testBusy, role = Role.Button) { actions.testNotification() }.padding(vertical = RafeeqSpacing.md), contentAlignment = Alignment.Center) {
-            Text(if (testBusy) HomeProfileChrome.tr("جاري الاختبار...") else HomeProfileChrome.tr("جرّب تنبيه الصلاة بعد 5 ثواني"), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = if (testBusy) p.paper.copy(alpha = 0.6f) else p.paper)
+            Text(if (testBusy) HomeProfileChrome.tr("جارٍ الاختبار...") else HomeProfileChrome.tr("جرّب تنبيه الصلاة بعد 5 ثواني"), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = if (testBusy) p.paper.copy(alpha = 0.6f) else p.paper)
         }
         if (message.isNotEmpty()) {
             Surface(shape = RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.control), color = if (dark) p.brand.copy(alpha = 0.15f) else p.mintWash.copy(alpha = 0.7f)) {

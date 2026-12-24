@@ -579,7 +579,7 @@ fun ValueChip(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
 }
 
 /**
- * Legacy LoadingState (components/ui/StateViews.jsx:54): a card with the spinner and «جاري التحميل...», then
+ * Legacy LoadingState (components/ui/StateViews.jsx:54): a card with the spinner and «جارٍ التحميل...», then
  * skeletons where the content will be, so the screen does not jump when it arrives.
  */
 @Composable fun LoadingState(label: String? = null, skeletons: Boolean = true) {
@@ -613,7 +613,7 @@ fun ValueChip(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
                 modifier = Modifier.size(16.dp).graphicsLayer { rotationZ = spin },
             )
             Spacer(Modifier.width(RafeeqSpacing.sm))
-            Text(label ?: eg.rafeeq.app.i18n.HomeProfileChrome.tr("جاري التحميل..."), fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = p.subtleText)
+            Text(label ?: eg.rafeeq.app.i18n.HomeProfileChrome.tr("جارٍ التحميل..."), fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = p.subtleText)
         }
         if (skeletons) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {

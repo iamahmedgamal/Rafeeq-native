@@ -47,7 +47,7 @@ import eg.rafeeq.app.ui.theme.RafeeqRadius
                 placeholder = { Text(CommunityChrome.tr("إيه اللي حصل؟ ماتكتبش بياناتك الشخصية."), fontSize = RafeeqType.body) }, colors = eg.rafeeq.app.ui.kit.rfFieldColors())
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Text(ltr("${text.length}/${ReportDraft.MAX}"), fontSize = RafeeqType.caption, color = p.muted)
-                Btn(CommunityChrome.tr(if (state == "sending") "جاري الإرسال…" else "إرسال"), p.brand, Color.White, Modifier, enabled = state != "sending") {
+                Btn(CommunityChrome.tr(if (state == "sending") "جارٍ الإرسال…" else "إرسال"), p.brand, Color.White, Modifier, enabled = state != "sending") {
                     val r = ReportDraft.build(text, kind, appVersion)
                     if (!r.ok) state = "short" else { state = "sending"; scope.launch { state = try { onSubmitReport(r.payload!!); text = ""; "sent" } catch (e: Exception) { "failed" } } }
                 }

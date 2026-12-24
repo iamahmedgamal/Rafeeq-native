@@ -1314,7 +1314,7 @@ private fun TafsirSheet(
             when (val s = tafsirState) {
                 MushafTafsirRepository.State.Loading -> {
                     Text(
-                        text = WorshipChrome.tr("جاري تحميل تفسير الصفحة {page}...", mapOf("page" to (state.page))),
+                        text = WorshipChrome.tr("جارٍ تحميل تفسير الصفحة {page}...", mapOf("page" to (state.page))),
                         modifier = Modifier.padding(vertical = 32.dp),
                         fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body)
                     )

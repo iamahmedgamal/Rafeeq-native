@@ -64,7 +64,7 @@ object LanesChrome {
         "البريد الإلكتروني" to "Email",
         "بنبعت…" to "Sending…",
         "تذاكرك" to "Your tickets",
-        "جاري تحميل سجل المحادثات…" to "Loading the conversation history…",
+        "جارٍ تحميل سجل المحادثات…" to "Loading the conversation history…",
         "حاول تاني" to "Try again",
         "لسه مفيش محادثات." to "No conversations yet.",
         "اضغط «رسالة جديدة» وابعتلنا أي حاجة على بالك." to "Tap «New message» and send us anything on your mind.",
