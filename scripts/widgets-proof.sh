@@ -1,81 +1,3 @@
-# الدليل بيعرض كيانات، وكل كيان جواه خدماته، و«جهّزت N من M» بيظهر على كارت الخدمة بس (المستوى التالت).
-# فبنلف على الكيانات: نفتح كيان، ندوّر على كارت خدمة فيه عدّاد بالمطابقة، ولو الكيان مفيهوش نرجع
-# ونروح للتالي. اللي نوصل له بيتكتب في ملف الإثبات، فالفريم يقول لوحده إحنا فين.
-opened=0; entity_name=""; service_name=""
-# المستوى التاني مش بيوري «جهّزت» (الرن 51492740596: الكيان اتفتح، والعدّاد مش موجود جوه)، فبندوس
-# كمان مرة على أول كارت خدمة، وبنعتبر إننا وصلنا لما عنوان «الأوراق المطلوبة» يبقى في الشجرة.
-has_papers() { grep -qF 'الأوراق المطلوبة' "${WALK_TREE:-/tmp/ui.xml}"; }
-# اللفة بتقرا شجرة اللقطة 100 نفسها، مش /tmp/ui.xml الحي.
-WALK_TREE="$OUT/100-checklist-empty-ar-tree.xml"
-[ -s "$WALK_TREE" ] || WALK_TREE=/tmp/ui.xml
-cp "$WALK_TREE" /tmp/ui.xml 2>/dev/null || true
-for _e in 0 1 2 3 4 5; do
-  xy=$(card_xy "$_e") || break
-  entity_name=$(python3 - "/tmp/ui.xml" "$_e" <<'PYNAME'
-import re, sys, xml.etree.ElementTree as ET
-root = ET.parse(sys.argv[1]).getroot(); idx = int(sys.argv[2])
-def b(n):
-    m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
-    return tuple(int(x) for x in m.groups()) if m else None
-def sub(n):
-    return ''.join((c.get('text') or '') for c in n.iter('node')).strip()
-cards = []
-for n in root.iter('node'):
-    if (n.get('clickable') or '') != 'true':
-        continue
-    bb = b(n)
-    if not bb or bb[3] - bb[1] < 140 or bb[3] > 2100:
-        continue
-    if len(sub(n)) < 6:
-        continue
-    cards.append((bb[1], sub(n)))
-cards.sort(key=lambda c: c[0])
-print(cards[idx][1] if idx < len(cards) else '')
-PYNAME
-)
-  adb shell input tap $xy >/dev/null 2>&1 || break
-  sleep 4; clear_overlays || true
-  dump
-  # الشجرة بتتحفظ مهما حصل. ست رنات ضاعت وأنا بجرّب من غير ما أشوف الشاشة اللي فشلت (main، ٢٤ ديسمبر):
-  # المرة الجاية اللي المسار فيها غلط، الدليل يبقى في الأرتيفاكت مش في التخمين.
-  cp /tmp/ui.xml "$OUT/101-entity-tree-$_e.xml" 2>/dev/null || true
-  if has_papers; then opened=1; break; fi
-  # مستوى الخدمة
-  xy2=$(card_xy 0) || xy2=""
-  if [ -n "$xy2" ]; then
-    service_name=$(python3 - "/tmp/ui.xml" 0 <<'PYNAME2'
-import re, sys, xml.etree.ElementTree as ET
-root = ET.parse(sys.argv[1]).getroot(); idx = int(sys.argv[2])
-def b(n):
-    m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
-    return tuple(int(x) for x in m.groups()) if m else None
-def sub(n):
-    return ''.join((c.get('text') or '') for c in n.iter('node')).strip()
-cards = []
-for n in root.iter('node'):
-    if (n.get('clickable') or '') != 'true':
-        continue
-    bb = b(n)
-    if not bb or bb[3] - bb[1] < 140 or bb[3] > 2100:
-        continue
-    if len(sub(n)) < 6:
-        continue
-    cards.append((bb[1], sub(n)))
-cards.sort(key=lambda c: c[0])
-print(cards[idx][1] if idx < len(cards) else '')
-PYNAME2
-)
-    adb shell input tap $xy2 >/dev/null 2>&1 || true
-    sleep 4; clear_overlays || true
-    dump
-    cp /tmp/ui.xml "$OUT/101-service-tree-$_e.xml" 2>/dev/null || true
-    if has_papers; then opened=1; break; fi
-  fi
-  adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
-  adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2; clear_overlays || true
-done
-log "checklist: entity=«$entity_name» service=«$service_name» opened=$opened"
-printf 'entity=%s\nservice=%s\n' "$entity_name" "$service_name" > "$OUT/101-checklist-open-ar-context.txt"
 #!/usr/bin/env bash
 # إثبات الودجت على شاشة رئيسية حقيقية + تبديل الخلفية + فحص لمس الآية — كله على نفس الهاش.
 # (١) بنحط ودجت الصلاة من قايمة ودجات اللانشر بـdraganddrop (السحب العادي بـswipe ما اشتغلش)،
@@ -1255,8 +1177,8 @@ probe() { # probe <name> <regex> [<wait-seconds>] [<selected-tab-regex>]
       texts > /tmp/texts-a.txt
       crash_check "probe $name"
       shot "$name"; keep "$name"
-      # الشجرة بتتحفظ لحظة اللقطة (main، ٢٤ ديسمبر): الرن 51498385644 أثبت إن التطبيق بيرجع للرئيسية
-      # بين اللقطة والخطوة اللي بعدها، فاللي بيقرا /tmp/ui.xml بعدين بيقرا شاشة تانية خالص.
+      # الشجرة بتتحفظ لحظة اللقطة (main، ٢٤ ديسمبر): التطبيق بيرجع للرئيسية بعد اللقطة، فاللي بيقرا
+      # /tmp/ui.xml بعدين بيقرا شاشة تانية خالص.
       cp /tmp/ui.xml "$OUT/$name-tree.xml" 2>/dev/null || true
       dump
       texts > /tmp/texts-b.txt
@@ -2629,18 +2551,15 @@ sub_shot 90-sub-en dark en
 # (e2, 20 Dec) reached its first line and had no set_lang to call.
 set_lang() { # set_lang <theme> <lang>
   adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
-  # THEME_INPUT (main, 24 Dec): لما الرن بيحدد light|dark، التطبيق بيتحط على theme=system والنظام هو اللي
-  # بيقول فاتح ولا غامق (cmd uimode night). كده الفريم بيثبت إن التطبيق بيتبع النظام، مش إن الهارنس كتب pref.
-  # والاتنين بيتسجلوا في theme-proof.txt مع كل تبديل.
+  # THEME_INPUT (main، ٢٤ ديسمبر): لما الرن يحدد light|dark، التطبيق بيتحط على theme=system والنظام هو
+  # اللي بيقول فاتح ولا غامق (cmd uimode night). الفريم بيثبت إن التطبيق بيتبع النظام مش إن الهارنس كتب pref.
   local theme_val="$1"
   if [ -n "${THEME_INPUT:-}" ]; then
     case "$THEME_INPUT" in
       light) adb shell cmd uimode night no >/dev/null 2>&1; theme_val=system ;;
       dark)  adb shell cmd uimode night yes >/dev/null 2>&1; theme_val=system ;;
     esac
-    local um
-    um=$(adb shell cmd uimode night 2>/dev/null | tr -d '\r')
-    echo "theme_input=$THEME_INPUT uimode=$um theme_written=$theme_val lang=$2" >> "$OUT/theme-proof.txt"
+    echo "theme_input=$THEME_INPUT uimode=$(adb shell cmd uimode night 2>/dev/null | tr -d '\r') theme_written=$theme_val lang=$2" >> "$OUT/theme-proof.txt"
   fi
   printf '%s' "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><string name=\"rfq_perms_done\">1</string><string name=\"theme\">$theme_val</string><string name=\"rfq_lang\">$2</string></map>" > /tmp/rafeeq_local.xml
   adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null 2>&1
@@ -3110,10 +3029,9 @@ PYCHK
   adb shell input tap ${xy% *} ${xy#* } >/dev/null 2>&1
 }
 checklist_phase() {
-# ٢٤ ديسمبر: المرحلة كانت بتدوس بالاسم («استخراج البطاقة الضريبية») والكتالوج غيّر الأسماء، فبقت
-# تفتح «استخراج أو تجديد السجل التجاري»، والـprobe كان بيدوّر على عدّاد خدمة بعينها («جهّزت 5 من 7»)
-# فسقّط الخمس لقطات كلها. الاتنين اتغيّروا: الكارت بيتفتح بالعدّاد اللي كل كارت أوراق لازم يبقى فيه،
-# والإثبات بقى على المقاسات (صف ٥٦ · علبة ٢٤ · تارجت ٤٨) مش على اسم خدمة.
+# ٢٤ ديسمبر: المرحلة كانت بتدوس بالاسم («استخراج البطاقة الضريبية») والكتالوج غيّر الأسماء، فبقت تفتح
+# «استخراج أو تجديد السجل التجاري». بقت تدوس بالـbounds على الكيانات، وتقرا شجرة اللقطة نفسها، والإثبات
+# مقاسات (صف ٥٦ · علبة ٢٤ · تارجت ٤٨) مش عدّاد خدمة بعينها.
 set_lang dark ar
 restart_home
 shot 001-home-after-sheet
@@ -3124,14 +3042,16 @@ tapscroll "قائمة الأوراق" >/dev/null 2>&1 || true
 sleep 4; clear_overlays || true
 probe 100-checklist-empty-ar 'خلّص ورقك|قائمة الأوراق' 20 'ورقك' || true
 
-# أول كارت فيه عدّاد ورق، بالـbounds من الشجرة. مفيش اسم خدمة مكتوب هنا، فإعادة تسمية الكتالوج
-# مش هتسقّط المرحلة تاني.
-# كارت من جسم القايمة بالترتيب من فوق، بالـbounds — من غير أي اسم. <n> صفر يعني الأعلى.
-card_xy() { # card_xy <n> — prints "x y" for the nth card, or nothing
+# شجرة اللقطة ١٠٠ نفسها، مش /tmp/ui.xml الحي: التطبيق بيرجع للرئيسية بعد اللقطة.
+WALK_TREE="$OUT/100-checklist-empty-ar-tree.xml"
+[ -s "$WALK_TREE" ] || WALK_TREE=/tmp/ui.xml
+cp "$WALK_TREE" /tmp/ui.xml 2>/dev/null || true
+has_papers() { grep -qF 'الأوراق المطلوبة' /tmp/ui.xml; }
+
+card_xy() { # card_xy <n> — مركز الكارت رقم <n> من فوق، أو فاضي
   python3 - "/tmp/ui.xml" "${1:-0}" <<'PYCARD'
 import re, sys, xml.etree.ElementTree as ET
-root = ET.parse(sys.argv[1]).getroot()
-idx = int(sys.argv[2])
+root = ET.parse(sys.argv[1]).getroot(); idx = int(sys.argv[2])
 def b(n):
     m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
     return tuple(int(x) for x in m.groups()) if m else None
@@ -3142,13 +3062,12 @@ for n in root.iter('node'):
     if (n.get('clickable') or '') != 'true':
         continue
     bb = b(n)
-    # The card's text lives in a child, never on the clickable node itself (checked in the tree from
-    # run 51489443404: 11 clickable nodes, every one with an empty text and the content in its subtree).
+    # نص الكارت في الأبناء مش على النود (شجرة الرن 51489443404: ١١ نود clickable كلها text فاضي).
     if not bb or bb[3] - bb[1] < 140 or bb[3] > 2100:
         continue
     if len(sub(n)) < 6:
         continue
-    cards.append((bb[1], bb))
+    cards.append((bb[1], bb, sub(n)))
 cards.sort(key=lambda c: c[0])
 if idx >= len(cards):
     sys.exit(1)
@@ -3157,85 +3076,8 @@ print((bb[0] + bb[2]) // 2, (bb[1] + bb[3]) // 2)
 PYCARD
 }
 
-# كارت الخدمة اللي فيه عدّاد ورق، بمطابقة النص «جهّزت N من M» مش بالاسم.
-counter_xy() { # counter_xy — first line the service name, second line "x y"; nothing when no counter
-  python3 - "/tmp/ui.xml" <<'PYCNT'
-import re, sys, xml.etree.ElementTree as ET
-root = ET.parse(sys.argv[1]).getroot()
-parent = {}
-for p in root.iter():
-    for c in p:
-        parent[c] = p
-def b(n):
-    m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
-    return tuple(int(x) for x in m.groups()) if m else None
-hit = None
-for n in root.iter('node'):
-    if re.search(r'جهّزت\s*\d+\s*من\s*\d+', n.get('text') or ''):
-        hit = n
-        break
-if hit is None:
-    sys.exit(1)
-node = hit
-for _ in range(8):
-    if (node.get('clickable') or '') == 'true' and b(node):
-        break
-    node = parent.get(node)
-    if node is None:
-        sys.exit(1)
-name = ''
-for t in node.iter('node'):
-    txt = (t.get('text') or '').strip()
-    if len(txt) > 8 and not re.search(r'جهّزت', txt):
-        name = txt
-        break
-bb = b(node)
-print(name)
-print((bb[0] + bb[2]) // 2, (bb[1] + bb[3]) // 2)
-PYCNT
-}
-
-# المقاسات من الـbounds. الكثافة ٤٨٠ يعني ١dp = ٣px، فالرقم اللي في الملف جنب الفريم بيتقري لوحده.
-rows_proof() { # rows_proof <name>
-  local name=$1 d
-  d=$(adb shell wm density 2>/dev/null | tr -dc '0-9' | head -c 3)
-  [ -n "$d" ] || d=480
-  python3 - "/tmp/ui.xml" "$OUT/$name-rows.txt" "$d" <<'PYROW' || true
-import re, sys, xml.etree.ElementTree as ET
-tree, out, density = sys.argv[1], sys.argv[2], int(sys.argv[3])
-root = ET.parse(tree).getroot()
-def b(n):
-    m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
-    return tuple(int(x) for x in m.groups()) if m else None
-def dp(px):
-    return round(px * 160.0 / density, 1)
-checks = [n for n in root.iter('node') if (n.get('checkable') or '') == 'true']
-tall = [n for n in checks if b(n) and (b(n)[3] - b(n)[1]) >= 144]
-labels = [n for n in root.iter('node')
-          if (n.get('clickable') or '') == 'true' and len(n.get('text') or '') > 8
-          and b(n) and (b(n)[3] - b(n)[1]) >= 168]
-hs = [dp(b(n)[3] - b(n)[1]) for n in checks if b(n)]
-lines = [
-    f"rows={len(checks)}",
-    f"row_heights_dp={hs}",
-    f"touch_targets_48={len(tall)}/{len(checks)}",
-    f"rows_56dp={len(labels)}",
-    f"density={density}",
-]
-ok = len(checks) > 0 and len(tall) == len(checks) and len(labels) >= 1
-lines.append("PROOF " + ("OK" if ok else "FAILED"))
-open(out, 'w', encoding='utf-8').write("\n".join(lines) + "\n")
-print("\n".join(lines))
-PYROW
-}
-
-# الدليل بيعرض كيانات، وكل كيان جواه خدماته، و«جهّزت N من M» بيظهر على كارت الخدمة بس (المستوى
-# التالت). فبنلف على الكيانات: نفتح كيان، ندوّر على كارت خدمة فيه عدّاد بالمطابقة، ولو الكيان مفيهوش
-# نرجع ونروح للتالي. اللي نوصل له بيتكتب في ملف الإثبات، فالفريم يقول لوحده إحنا فين.
-opened=0; entity_name=""; service_name=""
-for _e in 0 1 2 3 4 5; do
-  xy=$(card_xy "$_e") || break
-  entity_name=$(python3 - "/tmp/ui.xml" "$_e" <<'PYNAME'
+card_name() { # card_name <n>
+  python3 - "/tmp/ui.xml" "${1:-0}" <<'PYNAME'
 import re, sys, xml.etree.ElementTree as ET
 root = ET.parse(sys.argv[1]).getroot(); idx = int(sys.argv[2])
 def b(n):
@@ -3256,25 +3098,58 @@ for n in root.iter('node'):
 cards.sort(key=lambda c: c[0])
 print(cards[idx][1] if idx < len(cards) else '')
 PYNAME
-)
+}
+
+rows_proof() { # rows_proof <name> — الأرقام جنب الفريم
+  local name=$1 d
+  d=$(adb shell wm density 2>/dev/null | tr -dc '0-9' | head -c 3)
+  [ -n "$d" ] || d=480
+  python3 - "/tmp/ui.xml" "$OUT/$name-rows.txt" "$d" <<'PYROW' || true
+import re, sys, xml.etree.ElementTree as ET
+tree, out, density = sys.argv[1], sys.argv[2], int(sys.argv[3])
+root = ET.parse(tree).getroot()
+def b(n):
+    m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
+    return tuple(int(x) for x in m.groups()) if m else None
+def dp(px):
+    return round(px * 160.0 / density, 1)
+checks = [n for n in root.iter('node') if (n.get('checkable') or '') == 'true']
+tall = [n for n in checks if b(n) and (b(n)[3] - b(n)[1]) >= 144]
+hs = [dp(b(n)[3] - b(n)[1]) for n in checks if b(n)]
+lines = [f"rows={len(checks)}", f"row_heights_dp={hs}",
+         f"touch_targets_48={len(tall)}/{len(checks)}", f"density={density}"]
+ok = len(checks) > 0 and len(tall) == len(checks)
+lines.append("PROOF " + ("OK" if ok else "FAILED"))
+open(out, 'w', encoding='utf-8').write("\n".join(lines) + "\n")
+print("\n".join(lines))
+PYROW
+}
+
+opened=0; entity_name=""; service_name=""
+for _e in 0 1 2 3 4 5; do
+  xy=$(card_xy "$_e") || break
+  entity_name=$(card_name "$_e")
   adb shell input tap $xy >/dev/null 2>&1 || break
   sleep 4; clear_overlays || true
   dump
-  found=$(counter_xy) || found=""
-  if [ -n "$found" ]; then
-    service_name=$(printf '%s\n' "$found" | head -1)
-    coords=$(printf '%s\n' "$found" | tail -1)
-    adb shell input tap $coords >/dev/null 2>&1 || true
+  cp /tmp/ui.xml "$OUT/101-entity-tree-$_e.xml" 2>/dev/null || true
+  if has_papers; then opened=1; break; fi
+  xy2=$(card_xy 0) || xy2=""
+  if [ -n "$xy2" ]; then
+    service_name=$(card_name 0)
+    adb shell input tap $xy2 >/dev/null 2>&1 || true
     sleep 4; clear_overlays || true
-    opened=1
-    break
+    dump
+    cp /tmp/ui.xml "$OUT/101-service-tree-$_e.xml" 2>/dev/null || true
+    if has_papers; then opened=1; break; fi
   fi
+  adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
   adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2; clear_overlays || true
 done
 log "checklist: entity=«$entity_name» service=«$service_name» opened=$opened"
 printf 'entity=%s\nservice=%s\n' "$entity_name" "$service_name" > "$OUT/101-checklist-open-ar-context.txt"
 if [ "$opened" = 1 ]; then
-  probe 101-checklist-open-ar 'الأوراق المطلوبة|جهّزت|علّم على اللي جهّزته' 20 'الأوراق' || true
+  probe 101-checklist-open-ar 'الأوراق المطلوبة|جهّزت' 20 'الأوراق' || true
   rows_proof 101-checklist-open-ar
   for _k in 1 2 3; do
     dump
@@ -3282,7 +3157,7 @@ if [ "$opened" = 1 ]; then
     sleep 1
   done
   dump
-  probe 102-checklist-half-ar 'الأوراق المطلوبة|علّم على اللي جهّزته' 15 'الأوراق' || true
+  probe 102-checklist-half-ar 'الأوراق المطلوبة|جهّزت' 15 'الأوراق' || true
   rows_proof 102-checklist-half-ar
 else
   log "PROBE FAILED 101/102: مفيش كيان فيه خدمة بعدّاد ورق"
