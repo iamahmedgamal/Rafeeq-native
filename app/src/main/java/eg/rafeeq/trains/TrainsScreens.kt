@@ -770,7 +770,10 @@ fun TrainsSearchCard(
                 horizontalArrangement = Arrangement.Start,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                eg.rafeeq.app.ui.kit.RfAction(TransitServicesChrome.tr("بدّل المحطتين"), onSwap, family = eg.rafeeq.app.ui.kit.RfActionFamily.Quiet)
+                // The same swap control every other transport screen has (main, 25 Dec): this one was a quiet text
+                // button in the middle of the card, which does not read as a control at all. One component, one
+                // glyph, one 48dp target - not a second implementation of the same idea.
+                eg.rafeeq.app.transit.ui.TransitSwapButton(TransitServicesChrome.tr("بدّل المحطتين")) { onSwap() }
             }
             StationPickerRow(label = TransitServicesChrome.tr("محطة النزول"), station = to, onPick = { onRouteChange(from, it, date) })
             // Item 17 (Muse, 20 Dec): a thin search line right under the two fields. 48dp tall, actionSoft

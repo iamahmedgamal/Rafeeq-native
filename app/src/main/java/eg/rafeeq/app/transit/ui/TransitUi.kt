@@ -149,20 +149,24 @@ internal fun money(v: Any?): String = java.text.DecimalFormat("#,##0.###", java.
     ) { TransitSwapGlyph(color = if (enabled) p.selectedText else p.mutedText) }
 }
 
-/** Two vertical arrows: up on the right, down on the left. */
+/** Two horizontal arrows (main, 25 Dec, from the ten-shot review): the fields sit side by side, so the glyph
+ *  that says «swap these two» is ⇄, not ↑↓. Top arrow runs one way, bottom arrow runs back. */
 @Composable private fun TransitSwapGlyph(color: Color) {
     Canvas(Modifier.size(20.dp)) {
         val w = size.width
         val h = size.height
         val stroke = 2.dp.toPx()
         val head = 4.dp.toPx()
-        drawLine(color, Offset(w * 0.68f, h * 0.82f), Offset(w * 0.68f, h * 0.18f), stroke, StrokeCap.Round)
-        drawLine(color, Offset(w * 0.68f, h * 0.14f), Offset(w * 0.68f - head, h * 0.14f + head), stroke, StrokeCap.Round)
-        drawLine(color, Offset(w * 0.68f, h * 0.14f), Offset(w * 0.68f + head, h * 0.14f + head), stroke, StrokeCap.Round)
-        drawLine(color, Offset(w * 0.32f, h * 0.18f), Offset(w * 0.32f, h * 0.82f), stroke, StrokeCap.Round)
-        drawLine(color, Offset(w * 0.32f, h * 0.86f), Offset(w * 0.32f - head, h * 0.86f - head), stroke, StrokeCap.Round)
-        drawLine(color, Offset(w * 0.32f, h * 0.86f), Offset(w * 0.32f + head, h * 0.86f - head), stroke, StrokeCap.Round)
+        // Top: left to right, head at the right end.
+        drawLine(color, Offset(w * 0.18f, h * 0.32f), Offset(w * 0.82f, h * 0.32f), stroke, StrokeCap.Round)
+        drawLine(color, Offset(w * 0.82f, h * 0.32f), Offset(w * 0.82f - head, h * 0.32f - head), stroke, StrokeCap.Round)
+        drawLine(color, Offset(w * 0.82f, h * 0.32f), Offset(w * 0.82f - head, h * 0.32f + head), stroke, StrokeCap.Round)
+        // Bottom: right to left, head at the left end.
+        drawLine(color, Offset(w * 0.82f, h * 0.68f), Offset(w * 0.18f, h * 0.68f), stroke, StrokeCap.Round)
+        drawLine(color, Offset(w * 0.18f, h * 0.68f), Offset(w * 0.18f + head, h * 0.68f - head), stroke, StrokeCap.Round)
+        drawLine(color, Offset(w * 0.18f, h * 0.68f), Offset(w * 0.18f + head, h * 0.68f + head), stroke, StrokeCap.Round)
     }
+}
 }
 
 /**
