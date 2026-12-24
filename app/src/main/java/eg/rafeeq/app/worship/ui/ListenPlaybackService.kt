@@ -262,10 +262,12 @@ class ListenPlaybackService : Service() {
             else @Suppress("DEPRECATION") Notification.Builder(this)
         builder
             .setSmallIcon(R.mipmap.ic_launcher)
-            .setContentTitle(title)
-            // Title is what is playing, the second line is what kind of audio it is (Muse: سورة/إذاعة).
+            // A notification title is one line and the system cuts it: «إذاعة القرآن الكريم من القاهرة» reached
+            // the status bar as «القرآن الكريم من» (Ahmed's screenshot, 24 Dec). The title now carries the short
+            // name and the city moves to the second line, so the system drops «من القاهرة» first, not the name.
+            .setContentTitle(if (ListenPlayback.isRadio) WorshipChrome.tr("إذاعة القرآن الكريم") else title)
             .setContentText(
-                if (ListenPlayback.isRadio) WorshipChrome.tr("إذاعة القرآن الكريم")
+                if (ListenPlayback.isRadio) WorshipChrome.tr("من القاهرة")
                 else WorshipChrome.tr("تلاوة")
             )
             .setOngoing(playing)

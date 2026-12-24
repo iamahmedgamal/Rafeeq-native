@@ -468,6 +468,7 @@ object WorshipChrome {
         "({n} منهم مش دقيقين لأن إذن المنبهات الدقيقة مرفوض.)" to "({n} of them are not exact because the exact-alarm permission is denied.)",
         "إذاعة القرآن الكريم — القاهرة" to "Cairo Quran Radio",
         "إذاعة القرآن الكريم من القاهرة" to "Quran Radio from Cairo",
+        "من القاهرة" to "From Cairo",
         "بث مباشر · تطبيق رفيق" to "Live broadcast · Rafeeq app",
         "بث مباشر." to "Live broadcast.",
         "بث صوتي مباشر." to "Live audio broadcast.",
