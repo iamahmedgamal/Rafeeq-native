@@ -14,8 +14,14 @@ jobs:
     # fix/claude-pass is allowed (22 Dec) so tonight's work can be built and downloaded as a run artifact
     # without moving main. The workflow only uploads the APK as an artifact - nothing is published to
     # Rafeeq-eg and nothing goes to Play, which still needs Ahmed's «انشر».
-    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/staging/held-native-release-2026-12-07' || github.ref == 'refs/heads/feat/night-merge-1219' || github.ref == 'refs/heads/fix/claude-pass' || github.ref == 'refs/heads/fix/gemini-audit-pass'
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/staging/held-native-release-2026-12-07' || github.ref == 'refs/heads/feat/night-merge-1219' || github.ref == 'refs/heads/fix/claude-pass' || github.ref == 'refs/heads/fix/gemini-audit-pass' || github.ref == 'refs/heads/build-482/transit-icons'
     runs-on: ubuntu-latest
+    env:
+      # main (24 Dec): the build Ahmed installs is a SIGNED release, and it has to carry versionCode 482 - the
+      # number after the 481 that is on Play. build-482/transit-icons is allowed so the shipping branch can be
+      # built without moving main; the literal in app/build.gradle.kts stays the greppable floor and this
+      # override moves this build only. Nothing is published: the workflow uploads artifacts and stops.
+      RAFEEQ_VERSION_CODE: "482"
     timeout-minutes: 60
 
     steps:
