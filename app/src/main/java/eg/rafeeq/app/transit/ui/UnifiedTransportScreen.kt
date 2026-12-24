@@ -1,6 +1,7 @@
 package eg.rafeeq.app.transit.ui
 
 import androidx.compose.foundation.ExperimentalFoundationApi
+import eg.rafeeq.app.ui.theme.onCardText
 import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.ui.kit.RfTextAction
 import androidx.compose.foundation.background
@@ -54,6 +55,7 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -752,6 +754,7 @@ private fun UnifiedSearchForm(
                 isStop = fromIsStop,
                 onTextChanged = onFromChanged,
                 onKindChanged = onFromKindChanged,
+                onPick = { picked -> onFromChanged(picked); if (toText.isNotBlank()) onSearch() },
             )
 
             Row(
@@ -784,6 +787,7 @@ private fun UnifiedSearchForm(
                 isStop = toIsStop,
                 onTextChanged = onToChanged,
                 onKindChanged = onToKindChanged,
+                onPick = { picked -> onToChanged(picked); if (fromText.isNotBlank()) onSearch() },
             )
 
             Row(
@@ -908,6 +912,7 @@ private fun UnifiedPlaceField(
     isStop: Boolean,
     onTextChanged: (String) -> Unit,
     onKindChanged: (Boolean) -> Unit,
+    onPick: ((String) -> Unit)? = null,
 ) {
     val p = LocalRafeeq.current
 
@@ -927,6 +932,35 @@ private fun UnifiedPlaceField(
             placeholder = if (isStop) unifiedTr("اسم المحطة") else unifiedTr("اسم المدينة"),
             singleLine = true,
         )
+
+        // Suggestions come from the bundled station catalogue and nowhere else (main, 24 Dec): two letters
+        // minimum, six at most, names that begin with the typed letters first. Nothing is remembered or sent
+        // anywhere, and an empty result hides the list instead of saying «no results» above the keyboard.
+        if (isStop) {
+            val suggestions = eg.rafeeq.trains.EnrStations.suggest(text)
+            if (suggestions.isNotEmpty()) {
+                RfCard {
+                    Column(Modifier.fillMaxWidth()) {
+                        suggestions.forEach { station ->
+                            Text(
+                                station.ar,
+                                Modifier
+                                    .fillMaxWidth()
+                                    .clickable(role = Role.Button) {
+                                        if (onPick != null) onPick(station.ar) else onTextChanged(station.ar)
+                                    }
+                                    .padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.xs),
+                                fontSize = RafeeqType.body,
+                                lineHeight = RafeeqType.lineHeight(RafeeqType.body),
+                                color = p.onCardText,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
+                }
+            }
+        }
 
         Row(
             modifier = Modifier.fillMaxWidth(),
