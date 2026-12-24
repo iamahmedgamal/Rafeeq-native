@@ -255,10 +255,15 @@ object TransportPrices {
         if (days.isEmpty()) return null
         val dates = days.map { it.first }.filter { it.isNotEmpty() }.sorted()
         if (dates.isEmpty()) return null
-        dates.firstOrNull { it == today }?.let { return it }
-        val completeAfter = dates.filter { it > today && days.first { d -> d.first == it }.second == true }
+        // Today wins unless the publisher has SAID it is incomplete (main, 25 Dec): a day still being read
+        // (`complete` absent) is today and stays today; a day published with complete = false is a partial day -
+        // 670 bus rows against 1424 - and opening on it shows a hole as if it were the whole day. Those fall
+        // through to the last complete day below.
+        val completeOf = { d: String -> days.firstOrNull { it.first == d }?.second }
+        dates.firstOrNull { it == today && completeOf(it) != false }?.let { return it }
+        val completeAfter = dates.filter { it > today && completeOf(it) == true }
         completeAfter.firstOrNull()?.let { return it }
-        val completeBefore = dates.filter { it < today && days.first { d -> d.first == it }.second == true }
+        val completeBefore = dates.filter { it < today && completeOf(it) == true }
         completeBefore.lastOrNull()?.let { return it }
         return dates.last()
     }
