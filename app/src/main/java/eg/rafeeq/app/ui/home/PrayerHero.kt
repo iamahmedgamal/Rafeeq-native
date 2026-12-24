@@ -158,9 +158,11 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                 Text(next.label, fontSize = RafeeqType.display, lineHeight = RafeeqType.lineHeight(RafeeqType.display),
                     fontWeight = FontWeight.Bold, color = Color.White)
             }
+            // 13sp/600 (Muse, 24 Dec): the appointment is a label beside the prayer's name, not a second heading -
+            // at title size it competed with «الفجر» and its gold sat far from the column that names it.
             val appointment: @Composable () -> Unit = {
-                if (nextTime != "—") Text(nextTime, fontSize = RafeeqType.title,
-                    lineHeight = RafeeqType.lineHeight(RafeeqType.title), fontWeight = FontWeight.SemiBold,
+                if (nextTime != "—") Text(nextTime, fontSize = RafeeqType.label,
+                    lineHeight = RafeeqType.lineHeight(RafeeqType.label), fontWeight = FontWeight.SemiBold,
                     color = Color(0xFFFFD78A))
             }
             BoxWithConstraints(Modifier.fillMaxWidth()) {
@@ -168,11 +170,15 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                 if (maxWidth.value < 270f * scale.coerceAtLeast(1f)) {
                     Column(Modifier.fillMaxWidth()) { name(); appointment() }
                 } else {
+                    // The appointment moved INTO the text column, next to the name, with the 8dp gap Muse set
+                    // (24 Dec): it used to be pushed to the far edge by SpaceBetween, which is the strip of the
+                    // card where the minaret photograph is, and gold on stone measured about 1.8:1. Beside the
+                    // name it sits on the card's own surface.
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.SpaceBetween) {
-                        Box(Modifier.weight(1f)) { name() }
-                        Spacer(Modifier.width(8.dp))
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        name()
                         appointment()
+                        Spacer(Modifier.weight(1f))
                     }
                 }
             }
