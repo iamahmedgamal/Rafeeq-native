@@ -18,12 +18,28 @@ parent = {child: node for node in root.iter('node') for child in node}
 
 
 def centre(node):
+    """The centre of the first box in this node's ancestry that is big enough to tap.
+
+    Two passes, and the order matters. The first takes the nearest ancestor whose box is a real
+    target. The second accepts any box at all, however small, because a tap that lands on a 6px
+    label still lands on the card behind it - and returning nothing is what made «اسأل مجرب» visible
+    in the tree and untappable in run 51562681084, where the label and every ancestor up to the
+    root measured under the 8px threshold the first pass insists on.
+    """
     cur = node
     while cur is not None:
         m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', cur.get('bounds') or '')
         if m:
             x1, y1, x2, y2 = map(int, m.groups())
             if x2 - x1 > 8 and y2 - y1 > 8:
+                return (x1 + x2) // 2, (y1 + y2) // 2
+        cur = parent.get(cur)
+    cur = node
+    while cur is not None:
+        m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', cur.get('bounds') or '')
+        if m:
+            x1, y1, x2, y2 = map(int, m.groups())
+            if x2 > x1 and y2 > y1:
                 return (x1 + x2) // 2, (y1 + y2) // 2
         cur = parent.get(cur)
     return None
