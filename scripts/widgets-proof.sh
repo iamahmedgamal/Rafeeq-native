@@ -5200,6 +5200,7 @@ bottoms_phase() { # bottoms_phase <light|dark> — آخر كل شاشة (main، 
   restart_home; sleep 5; clear_overlays || true
   # (١) الرئيسية: سحب ثابت بنص الشاشة — «الخزنة» باينة من أول شاشة، فـscroll_until كان بيسيب الصفحة زي ما هي
   navtab home >/dev/null 2>&1 || true; sleep 3; scroll_top || true; sleep 2; clear_overlays || true
+  raw_shot "D4-07-home-top-$w-$th"
   adb shell input swipe 585 1900 585 800 400; sleep 3; clear_overlays || true
   raw_shot "D4-05-home-mid-$w-$th"
   scroll_to_end 8 >/dev/null 2>&1 || true; sleep 2; clear_overlays || true
