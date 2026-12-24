@@ -3171,18 +3171,53 @@ print("\n".join(lines))
 PYROW
 }
 
-# الدليل بيعرض كيانات (مرور وسيارات، الأحوال المدنية…) وكل واحد جواه خدماته، فالصفوف اللي فيها
-# «جهّزت N من M» بتبقى على المستوى التالت: كيان ← خدمة ← كارت الخدمة. الاتنين الأولانيين بالـbounds.
-opened=0
-if tap_first_card; then
+# الدليل بيعرض كيانات، وكل كيان جواه خدماته، و«جهّزت N من M» بيظهر على كارت الخدمة بس (المستوى
+# التالت). فبنلف على الكيانات: نفتح كيان، ندوّر على كارت خدمة فيه عدّاد بالمطابقة، ولو الكيان مفيهوش
+# نرجع ونروح للتالي. اللي نوصل له بيتكتب في ملف الإثبات، فالفريم يقول لوحده إحنا فين.
+opened=0; entity_name=""; service_name=""
+for _e in 0 1 2 3 4 5; do
+  xy=$(card_xy "$_e") || break
+  entity_name=$(python3 - "/tmp/ui.xml" "$_e" <<'PYNAME'
+import re, sys, xml.etree.ElementTree as ET
+root = ET.parse(sys.argv[1]).getroot(); idx = int(sys.argv[2])
+def b(n):
+    m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
+    return tuple(int(x) for x in m.groups()) if m else None
+def sub(n):
+    return ''.join((c.get('text') or '') for c in n.iter('node')).strip()
+cards = []
+for n in root.iter('node'):
+    if (n.get('clickable') or '') != 'true':
+        continue
+    bb = b(n)
+    if not bb or bb[3] - bb[1] < 180 or bb[3] > 2100:
+        continue
+    if len(sub(n)) < 6:
+        continue
+    cards.append((bb[1], sub(n)))
+cards.sort(key=lambda c: c[0])
+print(cards[idx][1] if idx < len(cards) else '')
+PYNAME
+)
+  adb shell input tap $xy >/dev/null 2>&1 || break
   sleep 4; clear_overlays || true
   dump
-  if tap_first_card; then sleep 4; clear_overlays || true; opened=1; fi
-fi
+  found=$(counter_xy) || found=""
+  if [ -n "$found" ]; then
+    service_name=$(printf '%s\n' "$found" | head -1)
+    coords=$(printf '%s\n' "$found" | tail -1)
+    adb shell input tap $coords >/dev/null 2>&1 || true
+    sleep 4; clear_overlays || true
+    opened=1
+    break
+  fi
+  adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2; clear_overlays || true
+done
+log "checklist: entity=«$entity_name» service=«$service_name» opened=$opened"
+printf 'entity=%s\nservice=%s\n' "$entity_name" "$service_name" > "$OUT/101-checklist-open-ar-context.txt"
 if [ "$opened" = 1 ]; then
   probe 101-checklist-open-ar 'الأوراق المطلوبة|جهّزت|علّم على اللي جهّزته' 20 'الأوراق' || true
   rows_proof 101-checklist-open-ar
-  # نصّ العلامة: تلات صفوف بس، عشان الفريم يبان فيه الفرق بين المعلّم والفاضي.
   for _k in 1 2 3; do
     dump
     tapcheckable 0 || log "checklist: مفيش مربع تعلّم رقم $_k"
@@ -3192,7 +3227,7 @@ if [ "$opened" = 1 ]; then
   probe 102-checklist-half-ar 'الأوراق المطلوبة|علّم على اللي جهّزته' 15 'الأوراق' || true
   rows_proof 102-checklist-half-ar
 else
-  log "PROBE FAILED 101/102: مفيش كارت اتفتح من دليل الأوراق"
+  log "PROBE FAILED 101/102: مفيش كيان فيه خدمة بعدّاد ورق"
 fi
 log "done"
 }
