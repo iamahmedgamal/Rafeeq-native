@@ -4,7 +4,9 @@ package eg.rafeeq.app.offices.ui
 
 import eg.rafeeq.app.i18n.SchoolsChrome
 import eg.rafeeq.app.i18n.TransitServicesChrome
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.OutlinedTextField
@@ -66,6 +68,8 @@ fun OfficesScreen(
     // Bumped on every filter change: a location answer that arrives after the
     // slice changed must not paint a result computed for the old slice.
     var nearestGen by remember { mutableStateOf(0) }
+    /** Which filter sheet is open: "cat", "gov", or null. */
+    var sheet by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
 
     fun refresh() {
@@ -135,12 +139,15 @@ fun OfficesScreen(
             Phase.FAILED -> ErrorState(OfficesCopy.SOURCE_FAILED, { refresh() }, OfficesCopy.RETRY, OfficesCopy.SOURCE_FAILED_HINT)
             Phase.EMPTY -> EmptyState(TransitServicesChrome.tr("مفيش مكاتب مسجلة دلوقتي."))
             Phase.READY -> {
-                NearestBlock(
-                    nearest = nearest, nearestId = nearestId, nearestKm = nearestKm,
-                    rows = rows, onNearest = { findNearest() }, onOpenMaps = { openMaps(it) },
-                    ink = ink
-                )
-
+                // Search, then ONE filter row, then results (muse, 24 Dec). The budget before the first result is
+                // 140dp - 16 above the field, the 48 field, 12, the 48 filter row, 16 - and everything that used to
+                // stand between the person and their answer is inside the two sheets: a nearest card with its own
+                // buttons, a wrapping wall of category chips, and a scrolling row of governorate chips.
+                //
+                // The nearest card is gone rather than moved. Muse's rule is «الأقرب» only with an accurate location,
+                // a confirmed pin and a real calculation, and without one the list is ordered by governorate and name;
+                // the app has no confirmed pin, so the card was offering a claim it could not keep - and its buttons
+                // were the ones sitting under the floating R.
                 OutlinedTextField(
                     value = query,
                     onValueChange = { resetFilters(newQuery = it) },
@@ -149,29 +156,30 @@ fun OfficesScreen(
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(), colors = eg.rafeeq.app.ui.kit.rfFieldColors())
 
-                // Category chips: the filter compares codes, the chip shows the label.
-                androidx.compose.foundation.layout.FlowRow(
-                    Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
-                ) {
-                    (if (cat in catOptions) catOptions else catOptions + cat).forEach { option ->
-                        val label = if (option == OfficesLogic.ALL) OfficesCopy.CAT_ALL else OfficesLogic.catLabel(option)
-                        RfChip(TransitServicesChrome.tr(label), cat == option, { resetFilters(newCat = option, newGroup = OfficesLogic.ALL) })
-                    }
+                Spacer(Modifier.height(RafeeqSpacing.md))
+                // One row, two controls, both 48 (muse, 24 Dec). Each opens the full list in a sheet: the category
+                // list and the ~107 governorates were a wrapping wall and a scrolling row that ate the screen before
+                // a single result.
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
+                    val catText = if (cat == OfficesLogic.ALL) TransitServicesChrome.tr(OfficesCopy.CAT_ALL)
+                        else OfficesLogic.catLabel(cat)
+                    val govText = if (group == OfficesLogic.ALL) TransitServicesChrome.tr(OfficesCopy.GROUP_ALL) else group
+                    RfAction(
+                        text = catText,
+                        onClick = { sheet = "cat" },
+                        modifier = Modifier.weight(1f),
+                        family = eg.rafeeq.app.ui.kit.RfActionFamily.Secondary,
+                        iconRes = R.drawable.rf_services_landmark,
+                    )
+                    RfAction(
+                        text = govText,
+                        onClick = { sheet = "gov" },
+                        modifier = Modifier.weight(1f),
+                        family = eg.rafeeq.app.ui.kit.RfActionFamily.Secondary,
+                        iconRes = R.drawable.rf_transport_map_pin,
+                    )
                 }
-
-                // Governorate chips: up to ~107 options, so one scrollable row, not a wrapping wall.
-                Row(
-                    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), // edge-gate: allow ~107 governorate chips; a wrapping wall is unreadable at 320dp
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    (if (group in groupOptions) groupOptions else groupOptions + group).forEach { option ->
-                        val label = if (option == OfficesLogic.ALL) OfficesCopy.GROUP_ALL else option
-                        RfChip(TransitServicesChrome.tr(label), group == option, { resetFilters(newGroup = option) })
-                    }
-                }
+                Spacer(Modifier.height(RafeeqSpacing.lg))
 
                 MutedText(OfficesCopy.countOf(shown.size, filtered.size))
                 if (filtered.isEmpty()) EmptyState(OfficesCopy.NO_RESULTS)
@@ -218,6 +226,55 @@ fun OfficesScreen(
 
         MutedText(OfficesCopy.FOOTNOTE)
         Spacer(Modifier.height(102.dp))
+
+        // The two filter sheets (muse, 24 Dec). «الكل» is first in each, and the current value is marked, so the
+        // sheet says where the person already is before it offers anywhere else.
+        val sheetOptions: List<Pair<String, String>>? = when (sheet) {
+            "cat" -> (if (cat in catOptions) catOptions else catOptions + cat).map { option ->
+                option to TransitServicesChrome.tr(if (option == OfficesLogic.ALL) OfficesCopy.CAT_ALL else OfficesLogic.catLabel(option))
+            }
+            "gov" -> (if (group in groupOptions) groupOptions else groupOptions + group).map { option ->
+                option to TransitServicesChrome.tr(if (option == OfficesLogic.ALL) OfficesCopy.GROUP_ALL else option)
+            }
+            else -> null
+        }
+        if (sheetOptions != null) {
+            androidx.compose.material3.ModalBottomSheet(onDismissRequest = { sheet = null }) {
+                Column(Modifier.fillMaxWidth().padding(horizontal = RafeeqSpacing.lg)) {
+                    Text(
+                        if (sheet == "cat") TransitServicesChrome.tr("تصنيف") else TransitServicesChrome.tr("محافظة"),
+                        fontSize = RafeeqType.title, fontWeight = FontWeight.Bold,
+                        modifier = Modifier.padding(bottom = RafeeqSpacing.sm),
+                    )
+                    LazyColumn(Modifier.fillMaxWidth().heightIn(max = 420.dp)) {
+                        items(sheetOptions.size) { i ->
+                            val (option, label) = sheetOptions[i]
+                            val chosen = if (sheet == "cat") cat == option else group == option
+                            Row(
+                                Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                                    .clickable {
+                                        if (sheet == "cat") resetFilters(newCat = option, newGroup = OfficesLogic.ALL)
+                                        else resetFilters(newGroup = option)
+                                        sheet = null
+                                    }
+                                    .padding(vertical = RafeeqSpacing.sm),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Text(
+                                    label,
+                                    fontSize = RafeeqType.body,
+                                    fontWeight = if (chosen) FontWeight.Bold else FontWeight.Normal,
+                                    color = if (chosen) p.brandText else ink,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                if (chosen) Text("✓", fontSize = RafeeqType.body, color = p.brandText)
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(RafeeqSpacing.md))
+                }
+            }
+        }
     }
 }
 
