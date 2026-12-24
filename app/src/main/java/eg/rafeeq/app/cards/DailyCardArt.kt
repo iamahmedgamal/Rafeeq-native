@@ -76,14 +76,19 @@ object DailyCardArt {
     /** تصنيف الكارت زي ما الاستوديو بيفهمه: devotional | information | family | community | product | promo. */
     fun studioKind(card: DailyCard): String = when (card.kind) {
         "devotional" -> "devotional"
-        "dua" -> "information"
+        // «دعاء» was being drawn as an information card (Gemini's 48-shot review, items 2 and 3): that palette is
+        // the light #F9FCF9 wash, and it is the one non-centered block, so a dua's text sat on the left edge while
+        // its own rule and mark sat on the right, and in dark4 the card was a white sheet in the middle of the
+        // screen. It gets its own kind now: the devotional card's calm dark palette, centered like every other
+        // text card, and its title kept (an ayah has no title, a dua does).
+        "dua" -> "dua"
         "advice", "promo" -> "promo"
         "information", "family", "community", "product" -> card.kind
         else -> if (card.source.startsWith("https://quran.com/")) "devotional" else "information"
     }
 
     private fun paletteOf(kind: String): Palette = when (kind) {
-        "devotional" -> DEVOTIONAL
+        "devotional", "dua" -> DEVOTIONAL
         "family" -> FAMILY
         "community" -> COMMUNITY
         "product" -> PRODUCT
@@ -296,7 +301,7 @@ object DailyCardArt {
         val w = DESIGN
         val h = DESIGN
         val margin = w * MARGIN_RATIO
-        val centered = devotional || kind == "family" || kind == "promo"
+        val centered = devotional || kind == "dua" || kind == "family" || kind == "promo"
         val family = if (devotional) Quran else Alexandria
 
         drawRect(
