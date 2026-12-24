@@ -368,12 +368,19 @@ object OfficesLogic {
         // The chosen governorate is folded the same way the rows are, so a chip that reads «القاهرة»
         // also keeps the rows filed under «القاهره» (16 governorates are spelled more than one way).
         val gk = if (group == ALL) null else groupKey(group)
-        return rows.filter { o ->
+        val kept = rows.filter { o ->
             !o.hidden &&
                 (cat == ALL || o.cat == cat) &&
                 (gk == null || groupKey(o.group) == gk) &&
                 (nq.isEmpty() || officeSearchKey(o).contains(nq))
         }
+        // Governorate, then name (Muse, 24 Dec): the list was drawn in whatever order the asset holds, so the
+        // first card was Hurghada while the person was in Cairo, under a button that said «أقرب مكتب لي الآن».
+        // Without a confirmed location the app has no distance to order by, so it orders by the two things it
+        // does know. The nearest block, when a location is confirmed, is a separate answer above this list.
+        return kept.sortedWith(
+            compareBy({ groupKey(it.group) }, { officeSearchKey(it.name) }),
+        )
     }
 
     /** Any filter change resets paging to the first page; this is the one place that decides it. */

@@ -1,5 +1,6 @@
 package eg.rafeeq.app.services.ui
 
+import eg.rafeeq.app.core.ArabicDigits
 import eg.rafeeq.app.i18n.Strings
 import eg.rafeeq.app.i18n.TransitServicesChrome
 
@@ -753,8 +754,16 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
                         ArabicSourceLabel("خطوات التنفيذ — المصدر بالعربية")
                         steps.forEachIndexed { index, step ->
                             Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.Top) {
-                                Box(Modifier.size(24.dp).background(p.brand.copy(alpha = .12f), RoundedCornerShape(RafeeqRadius.small)), contentAlignment = Alignment.Center) {
-                                    Text("${index + 1}", color = p.brandText, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold)
+                                Box(
+                                    Modifier
+                                        // ٢٤dp كانت أرضية صلبة والقلم بيكبر مع مقياس الخط، فالرقم كان بيتقطع عند 200%. الأرضية
+                                        // فضلت ٢٤ (نفس شكل الشبكة) والعلبة بقت تكبر مع الكلمة بدل ما تقصها.
+                                        .defaultMinSize(minWidth = 24.dp, minHeight = 24.dp)
+                                        .background(p.brand.copy(alpha = .12f), RoundedCornerShape(RafeeqRadius.small))
+                                        .padding(horizontal = 5.dp, vertical = 1.dp),
+                                    contentAlignment = Alignment.Center,
+                                ) {
+                                    Text(ArabicDigits.of(index + 1), color = p.brandText, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold)
                                 }
                                 Spacer(Modifier.width(8.dp))
                                 Text(step, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), modifier = Modifier.weight(1f))
@@ -1165,8 +1174,16 @@ private fun ChecklistCard(
                             Column {
                                 steps.forEachIndexed { index, step ->
                                     Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.Top) {
-                                        Box(Modifier.size(24.dp).background(p.brand.copy(alpha = .12f), RoundedCornerShape(RafeeqRadius.small)), contentAlignment = Alignment.Center) {
-                                            Text("${index + 1}", color = p.brandText, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold)
+                                        Box(
+                                            Modifier
+                                                // ٢٤dp كانت أرضية صلبة والقلم بيكبر مع مقياس الخط، فالرقم كان بيتقطع عند 200%. الأرضية
+                                                // فضلت ٢٤ (نفس شكل الشبكة) والعلبة بقت تكبر مع الكلمة بدل ما تقصها.
+                                                .defaultMinSize(minWidth = 24.dp, minHeight = 24.dp)
+                                                .background(p.brand.copy(alpha = .12f), RoundedCornerShape(RafeeqRadius.small))
+                                                .padding(horizontal = 5.dp, vertical = 1.dp),
+                                            contentAlignment = Alignment.Center,
+                                        ) {
+                                            Text(ArabicDigits.of(index + 1), color = p.brandText, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold)
                                         }
                                         Spacer(Modifier.width(8.dp))
                                         Text(step, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), modifier = Modifier.weight(1f))

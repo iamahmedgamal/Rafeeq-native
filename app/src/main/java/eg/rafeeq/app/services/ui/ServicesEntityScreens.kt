@@ -227,15 +227,17 @@ internal fun ServiceEntityPage(entity: ServiceEntity, nav: Nav) {
             lineHeight = RafeeqType.lineHeight(20.sp),
             fontWeight = FontWeight.ExtraBold,
         )
-        Text(
-            entity.section + " · " + TransitServicesChrome.tr(
-                if (entity.opens) "{count} إجراء" else "{count} اختيار",
-                mapOf("count" to entity.choices),
-            ),
-            fontSize = 13.sp,
-            lineHeight = RafeeqType.lineHeight(13.sp),
-            color = p.mutedText,
-        )
+        // جوه الكيان مفيش سطر ملخص (main، ٢٤ ديسمبر): كل اختيار بقى كارت لوحده تحت، فملخص لقايمة
+        // هتتعرض كاملة redundant — و«قسم · ٧ اختيارات» كان بيقول الرقم ده مرتين. القسم بيفضل بس
+        // لما يضيف معلومة مش مكررة في العنوان اللي فوقه.
+        if (entity.section.isNotBlank() && entity.section != entity.name) {
+            Text(
+                entity.section,
+                fontSize = 13.sp,
+                lineHeight = RafeeqType.lineHeight(13.sp),
+                color = p.mutedText,
+            )
+        }
         Spacer(Modifier.heightIn(min = 4.dp))
         for (procedure in entity.procedures) {
             val target = procedure.firstServiceId ?: continue
