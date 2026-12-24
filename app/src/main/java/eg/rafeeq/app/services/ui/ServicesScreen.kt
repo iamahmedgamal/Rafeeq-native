@@ -1404,7 +1404,10 @@ internal fun OnlineBadge(status: eg.rafeeq.app.services.ServiceOnline.Status?) {
 @Composable
 internal fun NoteBullets(text: String) {
     val p = LocalRafeeq.current
-    val parts = text.split(Regex("(?<=[.،؛])\\s+")).map { it.trim() }.filter { it.isNotEmpty() }
+    // «؛» و«·» فواصل بين بنود، مش جوه بند (main، ٢٤ ديسمبر): الوصف كان بيتعرض فقرة واحدة فيها القنوات
+    // والمدة و«٧٢ ساعة» كلها، فمحدش بيقراها. كل بند على سطر — مفيش كلمة اتزادت أو اتشالت أو اتغيرت.
+    // «.» و«،» بيتقسموا بس لو بعدهم مسافة، لأنهم ممكن يجوا جوه جملة واحدة.
+    val parts = text.split(Regex("(?<=[؛·])\\s*|(?<=[.،])\\s+")).map { it.trim() }.filter { it.isNotEmpty() }
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         for (part in parts) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Text("•", fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.brandText)
