@@ -627,7 +627,11 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
         val tableDay = state.today?.dateKey
         val cairoToday = java.time.LocalDate.now(PrayerCalendar.EGYPT)
         val dayLabel = tableDay?.let { key ->
-            val date = eg.rafeeq.app.worship.WorshipDateFormat.arabicDate(key) ?: key
+            // No year on this line (Gemini's 48-shot review, item 6): «النهارده · 24 ديسمبر 2026» in a row that
+            // already says «مواقيت الصلاة» was the widest thing in the header and clipped at 320, and the year is
+            // the one part of it nobody is checking - the rows are today's and tomorrow's by definition.
+            val date = (eg.rafeeq.app.worship.WorshipDateFormat.arabicDate(key) ?: key)
+                .replace(Regex("\\s*\\d{4}$"), "")
             when (key) {
                 cairoToday.plusDays(1).toString() -> WorshipChrome.tr("بكرة · {d}", mapOf("d" to date))
                 cairoToday.toString() -> WorshipChrome.tr("النهارده · {d}", mapOf("d" to date))
