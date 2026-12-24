@@ -736,8 +736,12 @@ fun TrainsSearchCard(
                     .padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.md),
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
+                    // The band used to repeat the screen's own name, which the top bar had already said two lines
+                    // above it (Ahmed, 24 Dec, D5-06). The band is the search, so it now carries the search's name -
+                    // the same headline the transport hub's own band uses, already in the dictionary - and the
+                    // subtitle underneath still says what it searches.
                     Text(
-                        TransitServicesChrome.tr("القطارات"),
+                        TransitServicesChrome.tr("من مكان لمكان"),
                         color = Color.White,
                         fontWeight = FontWeight.Bold,
                         fontSize = RafeeqType.title,
