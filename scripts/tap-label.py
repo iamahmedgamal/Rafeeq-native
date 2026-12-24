@@ -29,10 +29,44 @@ def centre(node):
     return None
 
 
+def clickable_target(node):
+    """The node a finger should land on: the nearest clickable ancestor, or the node itself.
+
+    A label inside a card is not the card. Tapping the label's own centre usually still works, but
+    it fails the moment the label sits in a card whose clickable region starts elsewhere, or when
+    two screens are stacked and the label's coordinates belong to the one underneath - which is what
+    happened to 83-dark4-vault in run 51558202123: the scroll found «الخزنة», the tap landed, and the
+    run went on to probe the vault screen while the app was still on home.
+
+    Walking up to the clickable ancestor is what a person does when they tap a card: they hit the
+    card, not the word in it.
+    """
+    cur = node
+    while cur is not None:
+        if (cur.get('clickable') or '') == 'true':
+            return cur
+        cur = parent.get(cur)
+    return node
+
+
+matches = []
 for node in root.iter('node'):
     hay = (node.get('text') or '') + ' ' + (node.get('content-desc') or '')
     if any(n and n in hay for n in needles):
-        c = centre(node)
+        matches.append(node)
+
+# A clickable target wins over a bare label: the first match that resolves to a clickable ancestor is
+# the one worth tapping, even if a plain label appeared earlier in the tree.
+for node in matches:
+    target = clickable_target(node)
+    if (target.get('clickable') or '') == 'true':
+        c = centre(target)
         if c:
             print(c[0], c[1])
-            break
+            sys.exit(0)
+
+for node in matches:
+    c = centre(node)
+    if c:
+        print(c[0], c[1])
+        break
