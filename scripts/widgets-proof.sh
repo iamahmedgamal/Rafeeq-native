@@ -4902,8 +4902,12 @@ dark4_phase() {
   else
     # الفشل بيسيب دليله (main، ٢٤ ديسمبر): الشجرة واللقطة والتسميات اللي على الشاشة. من غيرهم السؤال «الدوسة غلط
     # ولا الكومبوزر بيفتح ويقفل» مالوش جواب إلا بالتخمين، والرن الجاي يجاوب من غير ما نعيد نفس النقاش.
-    keep 85-dark4-community-composer-missing
-    adb exec-out screencap -p > "$OUT/85-dark4-community-composer-missing.png" 2>/dev/null || true
+    # (main, 24 Dec) «اسأل مجرب» is account-only: with no session the screen behind the card is the guest gate
+    # (CommunityFeedScreen.kt:397-420 — `if (!canRead) CommunityGuest(...)`, and CommunityGate.canRead is a
+    # signed-in account with an email), so there is no composer to photograph. The frame is kept and named for
+    # what it is, the way 118 is - the picture is the evidence of why the frame is missing, not a log line.
+    keep 85-dark4-community-composer-WRONG-SCREEN
+    adb exec-out screencap -p > "$OUT/85-dark4-community-composer-WRONG-SCREEN.png" 2>/dev/null || true
     log "dark4: 85 مش اتصوّرت — مفيش خانة كتابة في الشجرة | اللي على الشاشة: $(grep -o 'text="[^"]\{2,24\}"' /tmp/ui.xml 2>/dev/null | head -12 | tr '\n' ' ')"
   fi
   # 87 مستقل عن 85 (main، ٢٤ ديسمبر): بند جوه فرع نجاح بند تاني معناه إن فشل واحد بيخفي اتنين، وده اللي حصل في
@@ -4913,7 +4917,11 @@ dark4_phase() {
   if grep -q 'النشر كحساب' /tmp/ui.xml; then
     log "dark4: 87 أدوات الإدارة ظاهرة (مفتاح النشر الرسمي في الكومبوزر) — الحساب مشرف"
   else
-    log "dark4: 87 أدوات الإدارة مش ظاهرة — الحساب اللي في الإيميوليتر مش المشرف المتحقق (CommunityAdmin.isAdmin)، ومفيش هوية محقونة في بناء الهارنس"
+    # The switch is drawn only for CommunityAdmin.isAdmin: a provider-verified address on its one-item list
+    # (CommunityAdmin.kt:22-32). No session at all means no switch, and the frame says so by name.
+    adb exec-out screencap -p > "$OUT/87-dark4-community-admin-path-WRONG-SCREEN.png" 2>/dev/null || true
+    keep 87-dark4-community-admin-path-WRONG-SCREEN
+    log "dark4: 87 أدوات الإدارة مش ظاهرة — الحساب اللي في الإيميوليتر مش المشرف المتحقق (CommunityAdmin.isAdmin)، ومفيش هوية محقونة في بناء الهارنس | اللي على الشاشة: $(grep -o 'text="[^"]\{2,24\}"' /tmp/ui.xml 2>/dev/null | head -12 | tr '\n' ' ')"
   fi
   # 86: بوست بشارة المشرف — الشارة «✓» جنب الاسم (CommunityFeedScreen.kt:558)، مش كلمة نقدر ندوّر عليها.
   tap "إلغاء" >/dev/null 2>&1 || adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1 || true
@@ -4923,7 +4931,11 @@ dark4_phase() {
     shot 86-dark4-community-badge; keep 86-dark4-community-badge
     log "dark4: 86 اتصوّرت — فيه بوست بشارة موثّق/مشرف في الشجرة"
   else
-    log "dark4: 86 مش اتصوّرت — مفيش «✓» في الشجرة، يعني مفيش بوست موثّق أو مشرف ظاهر"
+    # The badge is drawn from the post's own data (CommunityFeedScreen.kt:558-559: `official || authorVerified`),
+    # so any viewer would see it on the admin's post - but the feed itself is behind the same sign-in gate.
+    adb exec-out screencap -p > "$OUT/86-dark4-community-badge-WRONG-SCREEN.png" 2>/dev/null || true
+    keep 86-dark4-community-badge-WRONG-SCREEN
+    log "dark4: 86 مش اتصوّرت — مفيش «✓» في الشجرة، يعني مفيش بوست موثّق أو مشرف ظاهر | اللي على الشاشة: $(grep -o 'text="[^"]\{2,24\}"' /tmp/ui.xml 2>/dev/null | head -12 | tr '\n' ' ')"
   fi
   # 93 (main, 24 Dec): خانة البحث في المواصلات بنص مكتوب. «النص بيتداخل مع سهم الرجوع» حكم على صورة، مش على
   # كود — فالفريم ده هو الدليل. البانر بيفتح البحث الموحّد، والخانة بتاخد ASCII بس (`input text` مش بيكتب عربي)،
