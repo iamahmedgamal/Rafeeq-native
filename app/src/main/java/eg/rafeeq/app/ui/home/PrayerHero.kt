@@ -80,7 +80,14 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
     // No shadow (Muse, 24 Dec, D4-05): the other three cards on this screen are flat, and a lifted hero beside
     // three flat ones read as a different material rather than a different importance. The card keeps its own
     // colour and its own clip, which is what separated it in the first place.
-    Column(Modifier.fillMaxWidth().clip(shape).background(p.night)) {
+    // In the night theme the card's base is p.night and the page behind it is the same family, so the card had no
+    // edge at all (main, 25 Dec, from the ten-shot review: «الكارت مش منفصل بصريًا»). The palette already carries
+    // the hairline it uses on night surfaces, p.nightLine: one 1dp ring in the dark only, so the card is a card
+    // again and the light theme keeps the flat, borderless material it was approved with.
+    Column(
+        Modifier.fillMaxWidth().clip(shape).background(p.night)
+            .then(if (LocalIsDark.current) Modifier.border(1.dp, p.nightLine, shape) else Modifier)
+    ) {
     Box(Modifier.fillMaxWidth()) {
       // The dashboard-chosen background, from the same stored choice the widget
       // draws (PrayerCardBackground.sync) — card and widget never disagree.
