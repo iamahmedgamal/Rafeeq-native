@@ -138,11 +138,21 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
       )))
       }
       }
-      // The full-card scrim is gone (main, 24 Dec, after the 390 frames): it was there to keep white and gold type
-      // readable on the photograph, and no type stands on the photograph any more - it has its own strip and the
-      // text has its own column. Left in, it buried the minaret (the strip read as an empty dark rectangle) and it
-      // tinted the text area a different shade from the date band below it, so the card looked split in the dark
-      // theme. The strip keeps its own 48dp fade; nothing else changes place or size.
+      Box(
+          Modifier.matchParentSize().background(
+              Brush.verticalGradient(
+                  // 0.30 -> 0.56, not 0.56 -> 0.77 (main, 23 Dec, from Ahmed's own words in the video: «بجانب
+                  // الخلفيه غامقه قوي بتاعه الازهر دي»). The old pair buried the Al-Azhar photograph under two
+                  // thirds of ink; the text on the card is white and gold on a dark scrim either way, so the card
+                  // keeps its contrast and the picture comes back. This is separate from the band clip fixed in
+                  // a5f7371c — both were real, and the clip stays exactly as it is.
+                  listOf(
+                      Color(0xFF041C22).copy(alpha = 0.30f),
+                      Color(0xFF041C22).copy(alpha = 0.56f),
+                  )
+              )
+          )
+      )
       Column(Modifier.fillMaxWidth()) {
       if (showPrayer) // 20dp horizontal inset (was 16): the live fasting line sat stuck to
         // the card image's edge over the lit minaret (sweep 01-home).
@@ -177,18 +187,15 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                     lineHeight = RafeeqType.lineHeight(RafeeqType.label), fontWeight = FontWeight.SemiBold,
                     color = Color(0xFFFFD78A))
             }
-            // One BoxWithConstraints for the whole block (Muse, 24 Dec): on a narrow card the appointment drops
-            // BELOW the counter instead of stacking under the name, so the width has to be known where the counter
-            // is drawn, not only where the name row is.
             BoxWithConstraints(Modifier.fillMaxWidth()) {
                 val scale = androidx.compose.ui.platform.LocalDensity.current.fontScale
-                val narrow = maxWidth.value < 270f * scale.coerceAtLeast(1f)
-                if (narrow) {
-                    name()
+                if (maxWidth.value < 270f * scale.coerceAtLeast(1f)) {
+                    Column(Modifier.fillMaxWidth()) { name(); appointment() }
                 } else {
-                    // The appointment sits INSIDE the text column, next to the name, with the 8dp gap Muse set:
-                    // it used to be pushed to the far edge by SpaceBetween, which is the strip of the card where
-                    // the minaret photograph is, and gold on stone measured about 1.8:1.
+                    // The appointment moved INTO the text column, next to the name, with the 8dp gap Muse set
+                    // (24 Dec): it used to be pushed to the far edge by SpaceBetween, which is the strip of the
+                    // card where the minaret photograph is, and gold on stone measured about 1.8:1. Beside the
+                    // name it sits on the card's own surface.
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         name()
@@ -196,6 +203,7 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                         Spacer(Modifier.weight(1f))
                     }
                 }
+            }
             // A label over the timer (Ahmed, 24 Dec, D4-07): a bare 08:10:29 under the prayer name is a number
             // nobody asked for - the eye cannot tell whether it counts up or down, or what it is counting to.
             Text(
@@ -226,9 +234,6 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                     description = HomeProfileChrome.tr("الوقت اللي عدى من الصلاة اللي فاتت لصلاة {next_label}", mapOf("next_label" to (next.label))),
                 )
             } else Spacer(Modifier.height(6.dp))
-            // Narrow card: the appointment goes under the counter, its last line in the column (Muse, 24 Dec).
-            if (narrow) { Spacer(Modifier.height(8.dp)); appointment() }
-            }   // end of the width-aware block
             Spacer(Modifier.height(12.dp))
         } else {
             // First run, cache still empty: the home is fetching the default place (Cairo unless one was
