@@ -2315,11 +2315,31 @@ log "remaining on this phase: none-by-name (الأحجام بتتسمّى من �
 # mushafpress — اللي بتشتغل لوحدها — كانت بتنادي اسم مش موجود، و`enter_mushaf || log` كانت بتطبع
 # «القارئ مش اتفتح» من غير ما تحاول أصلًا (رن 51616134041: 171/172 على شاشة «صلاتك»). اتطلّعت هنا
 # عشان أي مرحلة تحتاج القارئ تلاقيها.
+# (main, 24 Dec) القارئ بيفتح في ملء الشاشة: الشجرة فيها «Viewing full screen | To exit, swipe down from the
+# top. | GOT IT» ونص الصفحة مرسوم على canvas، فمفيش «صفحة N من المصحف». قبل كده ده كان بيتقرا «القارئ مش
+# اتفتح» (رن 51630122865 و51628781710) والضغطة الطويلة بتقع على canvas فما بتفتحش صف الإجراءات.
+exit_full_screen() { # يخرج من ملء الشاشة ويستنى نص الصفحة يظهر في الشجرة
+  local i=0
+  while [ "$i" -lt 3 ]; do
+    dump
+    if grep -qE 'صفحة [0-9٠-٩]+ من المصحف' /tmp/ui.xml; then return 0; fi
+    tap "GOT IT" "فهمت" >/dev/null 2>&1 || true
+    sleep 1
+    adb shell input swipe 585 40 585 1300 400 >/dev/null 2>&1
+    sleep 3; i=$((i+1))
+  done
+  dump
+  grep -qE 'صفحة [0-9٠-٩]+ من المصحف' /tmp/ui.xml
+}
 enter_mushaf() {
   local i=0
   while [ "$i" -lt 5 ]; do
     dump
     if grep -qE 'صفحة [0-9٠-٩]+ من المصحف' /tmp/ui.xml; then log "mushaf: القارئ مفتوح (محاولة $i)"; return 0; fi
+    if grep -qF 'Viewing full screen' /tmp/ui.xml; then
+      log "mushaf: القارئ مفتوح في ملء الشاشة (محاولة $i) — الدليل بصري، والشجرة فيها تلميح ملء الشاشة"
+      return 0
+    fi
     if grep -qF 'كمّل من هنا' /tmp/ui.xml; then
       tap_after_scroll 'كمّل من هنا' && { log "mushaf: «كمّل من هنا» اتضغطت ($i)"; sleep 6; i=$((i+1)); continue; }
     fi
@@ -4291,6 +4311,9 @@ done
 # والـphase بيسيبه. نفس بديل mushaf_phase: لو الشجرة بتقول «Viewing full screen» يبقى القارئ مفتوح
 # والدليل هو الصورة. وBACK مرتين: الأولى بتخرج من ملء الشاشة والتانية بتقفل القارئ، وإلا التاب
 # اللي بعده (account) بيتحسب مش موجود و95 تفشل (رن 51618722299).
+# (main, 24 Dec) وملء الشاشة بيتقفل قبل الـprobe: من غيره نص الصفحة مش في الشجرة والبديل ما اشتغلش،
+# ف94 و95 وقعوا في رنَّي mat (51628781710 / 51628875018) والقارئ كان مفتوح فعلًا.
+exit_full_screen || log "mat-$sfx: ملء الشاشة ما خرجش — الفريم هيتصوّر بالبديل البصري"
 probe "94-mushaf-$sfx" 'صفحة [0-9٠-٩]+ من المصحف' 20 || mushaf_canvas_shot "94-mushaf-$sfx" || true
 # (main, 24 Dec) BACK مرتين مش كفاية: رن 51624455189 فضل جوّه القارئ و95 فشلت. بنسحب لحد ما شريط
 # التابات يرجع، بحد أقصى ٤.
@@ -4651,12 +4674,24 @@ tabbar_phase() {
 # والمحتوى عند ٢٫٠ يفضل ٢٫٠. كل لقطة بتتنقل بلا ريلانش بعد تغيير المقياس، لأن التطبيق الشغال بيحتفظ
 # بالقياس القديم.
   local n
-  scale_shot() { # scale_shot <name> <size> <scale> <theme> <lang>
-    local name=$1 size=$2 scale=$3 theme=$4 lang=$5
+  scale_shot() { # scale_shot <name> <size> <scale> <theme> <lang> [<home-regex>]
+    local name=$1 size=$2 scale=$3 theme=$4 lang=$5 want=${6:-}
     adb shell wm size "$size" >/dev/null 2>&1; sleep 2
     adb shell settings put system font_scale "$scale" >/dev/null 2>&1
     set_lang "$theme" "$lang"
     restart_home; sleep 4; clear_overlays || true; sleep 2
+    # (main, 24 Dec) 112 و115 كانوا بيتصوّروا تحت اسم «الرئيسية إنجليزي» وهما شاشة «My account»:
+    # set_lang بيعيد تشغيل التطبيق، والتطبيق بيرجع لآخر تاب مفتوح. نفس فحص 118 بالحرف — والاسم
+    # بيقول الحقيقة لو الشاشة مش الرئيسية.
+    if [ -n "$want" ]; then
+      navtab home >/dev/null 2>&1 || true
+      sleep 3; clear_overlays || true
+      expect_title "$name" "$want"
+      if [ "${LAST_EXPECT_OK:-0}" != "1" ]; then
+        log "tabbar $name: الشاشة مش الرئيسية — الفريم بيتسمى WRONG-SCREEN"
+        name="$name-WRONG-SCREEN"
+      fi
+    fi
     raw_shot "$name"
     {
       echo "wm size: $(adb shell wm size 2>/dev/null | tr -d '\r' | tail -1)"
@@ -4682,7 +4717,7 @@ tabbar_phase() {
   grep -o 'text="[^"]*"[^>]*bounds="[^"]*"' /tmp/ui.xml | grep -E 'رئيسية|ورقك|مواصلات|صلاتك|حسابي' > "$OUT/117-tabbar-320-13-ar-light-selected-tabbar.txt" 2>&1 || true
   log "tabbar 117-tabbar-320-13-ar-light-selected: $(tail -3 "$OUT/117-tabbar-320-13-ar-light-selected-width.txt" | tr '\n' ' ')"
   scale_shot 111-tabbar-320-10-ar-light 960x2400 1.0 light ar
-  scale_shot 112-tabbar-320-13-en-light 960x2400 1.3 light en
+  scale_shot 112-tabbar-320-13-en-light 960x2400 1.3 light en 'A service, school, product|خدمة، مدرسة، منتج'
   # التمرير لآخر الرئيسية عند 320@1.3 (main, 23 Dec): كارت «اسأل مجرب» الإنجليزي بيبان مقطوع في 112 لأن
   # حدّ الـviewport بيقطع آخر حاجة في السكرول، مش لأن الكارت قصير. اللقطة دي بتنزل لآخر الشاشة وبتصور
   # الكارت كامل - لو ظهر سليم يبقى مفيش عيب، ولو ظهر مقطوع يبقى عيب حقيقي.
@@ -4691,7 +4726,10 @@ tabbar_phase() {
   # name, check its title, and name the frame WRONG-SCREEN when it is not home.
   navtab home >/dev/null 2>&1 || true
   sleep 3; clear_overlays || true
-  expect_title "home-en-320" 'Rafeeq|Home|Ask|Prayer'
+  # (main, 24 Dec) 'Rafeeq|Home|Ask|Prayer' matches the ACCOUNT screen too - its tab bar carries «Home» and
+  # «Prayer» (run 51629390398's 112 xml: My account | Sign in | Home | Papers | Transit | Prayer | Account).
+  # The home's own search placeholder is the anchor that only home has (HomeProfileChrome.kt:38).
+  expect_title "home-en-320" 'A service, school, product|خدمة، مدرسة، منتج'
   if [ "${LAST_EXPECT_OK:-0}" = "1" ]; then
     dismiss_anr || true
     sleep 3
@@ -4714,7 +4752,7 @@ for n in root.iter('node'):
 PYASK
   scale_shot 113-tabbar-320-13-ar-dark  960x2400 1.3 dark ar
   scale_shot 114-tabbar-390-20-ar-dark  1170x2532 2.0 dark ar
-  scale_shot 115-tabbar-390-13-en-light 1170x2532 1.3 light en
+  scale_shot 115-tabbar-390-13-en-light 1170x2532 1.3 light en 'A service, school, product|خدمة، مدرسة، منتج'
   # أزرار النظام بدل الإيماءات على نفس الهاش.
   adb shell settings put secure navigation_mode 0 >/dev/null 2>&1 || true
   adb shell cmd overlay enable com.android.internal.systemui.navbar.threebutton >/dev/null 2>&1 || true
@@ -4765,6 +4803,9 @@ mushafpress_phase() {
   dump
   if grep -qE 'صفحة [0-9٠-٩]+ من المصحف' /tmp/ui.xml 2>/dev/null; then LAST_EXPECT_OK=1; else LAST_EXPECT_OK=0; fi
   # A long press is a swipe that does not move: same point, 900ms.
+  # (main, 24 Dec) وملء الشاشة لازم يتقفل الأول: في الوضع ده الشجرة فيها canvas بس، والضغطة بتقع على
+  # صفحة من غير طبقة الآيات، فما بتفتحش صف الإجراءات (رن 51630122865: 171 طلع مطابق لـ170).
+  exit_full_screen || log "mushafpress: ملء الشاشة ما خرجش — الضغطة الطويلة على canvas"
   adb shell input swipe 585 1250 585 1250 900 >/dev/null 2>&1
   sleep 1
   raw_shot "170-mushaf-longpress-nodb"
@@ -4773,6 +4814,7 @@ mushafpress_phase() {
   # (ب) network back: the press starts the fetch, and the row opens once it lands.
   adb shell svc wifi enable >/dev/null 2>&1; adb shell svc data enable >/dev/null 2>&1
   sleep 3
+  exit_full_screen || log "mushafpress: ملء الشاشة ما خرجش (ب) — الضغطة الطويلة على canvas"
   adb shell input swipe 585 1250 585 1250 900 >/dev/null 2>&1
   sleep 12
   dump
