@@ -24,6 +24,9 @@ class SealedPrefs(
     private val sealOf: () -> LocalSeal?,
 ) {
 
+    /** Set when a write had to go to disk unsealed; cleared after the first successful reseal pass. */
+    @Volatile private var plainTextMayExist = false
+
     /** The value, or [def] when nothing is stored (or what is stored cannot be opened). */
     fun getString(key: String, def: String): String = open(key) ?: def
 
@@ -67,10 +70,20 @@ class SealedPrefs(
         val seal = sealOf()
         if (seal == null) {
             // Locked out: keep the sealed bytes this write would cover, then write (see SealedKeyValueStore).
+            // The write still happens - losing the person's data would be worse than a temporary plaintext value -
+            // and it is recorded so the next write with a key repairs it.
+            plainTextMayExist = true
             keepSealedWithoutKey(key)
             return write(key, value, commit)
         }
         keepWhatCannotBeOpened(key, seal)
+        // Anything that had to be written while the key was unavailable is sealed now that it is here (main, 24
+        // Dec): resealPlain had no caller at all, so a value written during a lock-out stayed in plaintext on disk
+        // for the life of the install. One pass per process, on the first write that finds the key.
+        if (plainTextMayExist) {
+            plainTextMayExist = false
+            runCatching { resealPlain() }
+        }
         return write(key, seal.sealText(value), commit)
     }
 

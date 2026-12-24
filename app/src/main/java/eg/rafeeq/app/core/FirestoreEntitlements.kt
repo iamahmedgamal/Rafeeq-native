@@ -41,7 +41,10 @@ class FirestoreEntitlements(
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (_: Exception) {
-            if (auth.currentUser?.uid == uid && current == null) answer = Answer(uid, null)
+            // A failed read is UNRESOLVED, not «not Pro» (main, 24 Dec): the old line stored an Answer with a null
+            // document, which made `resolved` true and `pro` false - so a paying subscriber on a dropped signal was
+            // treated as free by every screen that waits for `resolved`. Keeping the last answer is the same rule
+            // the class doc states; with no answer yet, `answer` stays null and `resolved` stays false.
             pro
         }
     }
