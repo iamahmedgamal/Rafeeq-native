@@ -66,7 +66,7 @@ fun SearchField(value: String = "", onChange: (String) -> Unit = {}, onOpen: (()
     val dark = LocalIsDark.current
     val shape = RoundedCornerShape(RafeeqRadius.row)
     Row(
-        Modifier.fillMaxWidth().shadow(1.dp, shape).clip(shape).background(eg.rafeeq.app.ui.theme.rafeeqCard()).border(BorderStroke(1.dp, if (dark) p.nightLine else p.line)
+        Modifier.fillMaxWidth().shadow(1.dp, shape).clip(shape).background(eg.rafeeq.app.ui.theme.rafeeqCard()).border(BorderStroke(1.dp, if (dark) p.nightLine else p.line), shape)
             // 16 inside the field, not 12 (Muse, 24 Dec): the field is a card, so its content sits where a card's
             // content sits - 16 page edge + 16 = 32 - instead of on a 28 axis of its own.
             .padding(horizontal = RafeeqSpacing.lg).defaultMinSize(minHeight = 48.dp)

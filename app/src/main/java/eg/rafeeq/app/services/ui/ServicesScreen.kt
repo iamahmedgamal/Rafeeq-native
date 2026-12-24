@@ -549,7 +549,7 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
                     // surface on the first new service someone adds.
                     val footerSource = service.sourceTitle.takeIf { it.isNotBlank() && !it.startsWith("http") }
                     val footerBits = listOfNotNull(
-                        footerSource.takeIf { it.isNotBlank() }?.let { TransitServicesChrome.tr("المصدر: {src}", mapOf("src" to it)) },
+                        footerSource?.takeIf { it.isNotBlank() }?.let { TransitServicesChrome.tr("المصدر: {src}", mapOf("src" to it)) },
                         service.checkedAt.takeIf { it.isNotBlank() }?.let { TransitServicesChrome.tr("آخر مراجعة: {d}", mapOf("d" to it)) },
                     )
                     if (footerBits.isNotEmpty()) {
