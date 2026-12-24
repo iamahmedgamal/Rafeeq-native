@@ -10,5 +10,5 @@
     <path android:pathData="M12 4.6V7.4" android:fillColor="#00000000" android:strokeColor="#FF000000" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round"/>
     <path android:pathData="M7.4 7.4H16.6Q19 7.4 19 9.6V15.6Q19 17.8 16.6 17.8H7.4Q5 17.8 5 15.6V9.6Q5 7.4 7.4 7.4Z" android:fillColor="#00000000" android:strokeColor="#FF000000" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round"/>
     <path android:pathData="M5 11.4H19" android:fillColor="#00000000" android:strokeColor="#FF000000" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round"/>
-    <path android:pathData="M12 11.4V17.8" android:fillColor="#00000000" android:strokeColor="#FF000000" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+    <path android:pathData="M12 11.4V17.8M8.6 11.4V17.8" android:fillColor="#00000000" android:strokeColor="#FF000000" android:strokeWidth="1.8" android:strokeLineCap="round" android:strokeLineJoin="round"/>
 </vector>
