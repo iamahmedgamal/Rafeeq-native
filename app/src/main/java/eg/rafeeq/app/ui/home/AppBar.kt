@@ -81,7 +81,10 @@ fun SearchField(value: String = "", onChange: (String) -> Unit = {}, onOpen: (()
             // منتج، محطة، سورة…») while the home kept a schools section behind this very field, so the field
             // promised less than it searches (Muse, 2026-12-19: «بحث نصفه فارغ» — the pill's far half is empty
             // because it is a door, not a field; the least it can do is say what it opens).
-            if (value.isEmpty()) Text(HomeProfileChrome.tr("خدمة، مدرسة، منتج، محطة، سورة…"), fontSize = RafeeqType.label, fontWeight = FontWeight.Normal, color = p.muted)
+            // One line, always (Ahmed, 24 Dec, D5-09): the placeholder is a sentence, and at 320 it wrapped to a
+            // second line, which grew the pill into a two-row block above the fold. The field itself is singleLine,
+            // so the placeholder is the only thing that could ever make the pill taller than its 48.
+            if (value.isEmpty()) Text(HomeProfileChrome.tr("خدمة، مدرسة، منتج، محطة، سورة…"), fontSize = RafeeqType.label, fontWeight = FontWeight.Normal, color = p.muted, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
         }
         // The chevron that used to sit at the far end is gone (Ahmed, 24 Dec, D4-13): with the magnifier already
         // on the pill, a second arrow on the other side made the door read like a list row with somewhere to go.
