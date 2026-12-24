@@ -81,7 +81,9 @@ fun DailyCardTile(card: DailyCard, onClick: (() -> Unit)? = null, onShare: (() -
         ) {
             // سطر المصدر بقى جوه الرسم، فالنص ده بيفضل بس لو مفيش رسم… وهو دايماً موجود،
             // فبنحتفظ بالمساحة لزر المشاركة.
-            Spacer(Modifier.weight(1f))
+            // The button sits on the card's START edge (main, 25 Dec, item 13): a weight(1f) spacer ahead of it
+            // pushed it to the far end and left a third of the row empty beside it, so «مشاركة» read as a control
+            // that had floated away from the card it belongs to.
             if (onShare != null) {
                 Row(
                     Modifier.clip(RoundedCornerShape(50))
