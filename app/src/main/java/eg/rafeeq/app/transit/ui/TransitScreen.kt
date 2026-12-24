@@ -358,14 +358,19 @@ private fun transitSectionIcon(key: String): Int? = when (key) {
     // them were solid `ic_transport_*` glyphs beside four thin `rf_transport_*` ones at strokeWidth 1.8). All eight
     // are the line family now. There are seven transport line icons for eight sections, so two pairs repeat - and
     // they repeat across rows (metro/monorail, trains/lrt), never side by side.
+    // Eight tiles, eight drawings (Ahmed, 24 Dec, measured at 320/390/430dp): metro and monorail were the same
+    // tram front (IoU 0.978), trains and the capital train were pixel-identical (IoU 1.000), BRT carried the route
+    // line the «مسار الخطوط» button uses, and «مواقف» carried the map pin this app uses for a place everywhere
+    // else. Each one has its own silhouette now: a car hanging from a beam, a light car under a pantograph, a bus
+    // beside a lane divider, and a P sign.
     "metro" -> R.drawable.rf_transport_tram_front
     "trains" -> R.drawable.rf_transport_train
     "intercity" -> R.drawable.rf_transport_bus_front
     "buses" -> R.drawable.rf_transport_bus
-    "stands" -> R.drawable.rf_transport_map_pin
-    "brt" -> R.drawable.rf_transport_route
-    "lrt" -> R.drawable.rf_transport_train
-    "monorail" -> R.drawable.rf_transport_tram_front
+    "stands" -> R.drawable.rf_transport_parking
+    "brt" -> R.drawable.rf_transport_brt
+    "lrt" -> R.drawable.rf_transport_lrt
+    "monorail" -> R.drawable.rf_transport_monorail
     else -> null
 }
 
@@ -403,6 +408,12 @@ private fun TransitSectionTile(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
+        // One width decides both (Ahmed, 24 Dec): the icon was a fixed 24dp at every width, so it read as 30% of
+        // the tile at 320dp and 21% at 430dp. It follows the tile now and drops a step on the narrow one.
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val tileWidth = maxWidth
+        val iconDp = if (tileWidth < 74.dp) 22.dp else 24.dp
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
         if (iconRes != null) {
             Icon(
                 painter = painterResource(iconRes),
@@ -410,7 +421,7 @@ private fun TransitSectionTile(
                 // nile is a light-theme ink: on the dark card it disappeared (main, 23 Dec: «الأيقونات باهتة جدًا»).
                 // brandText is the brand in light and mint on night, the role built for exactly this.
                 tint = if (selected) p.selectedText else p.brandText,
-                modifier = Modifier.size(24.dp),
+                modifier = Modifier.size(iconDp),
             )
             Spacer(Modifier.height(4.dp))
         }
@@ -418,19 +429,25 @@ private fun TransitSectionTile(
         // «مواقف وميكروباص» drew as «مواقف وميكروبا…» - the same family as the tab bar's cut letter, one screen
         // over. Two lines are already reserved, so the only lever left is the size: the label is measured at the
         // tile's own width in the tile's own font and steps down until both lines fit, never below a rendered 9dp.
-        BoxWithConstraints(Modifier.fillMaxWidth()) {
             // The size comes from the shared rule (ui/kit/FitLabel.kt); the room is this tile's own width, which the
             // label cannot change - the tile is fillMaxWidth inside a weighted row.
-            val size = eg.rafeeq.app.ui.kit.rememberFittedLabelSize(
-                texts = listOf(label),
-                roomPx = constraints.maxWidth.toFloat(),
-                style = androidx.compose.material3.LocalTextStyle.current.copy(
-                    lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
-                    fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.SemiBold,
-                ),
-                startSp = RafeeqType.caption.value,
-                maxLines = 2,
+            val labelStyle = androidx.compose.material3.LocalTextStyle.current.copy(
+                lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                fontWeight = if (selected) FontWeight.ExtraBold else FontWeight.SemiBold,
             )
+            val roomPx = constraints.maxWidth.toFloat()
+            val forWrap = eg.rafeeq.app.ui.kit.rememberFittedLabelSize(
+                texts = listOf(label), roomPx = roomPx, style = labelStyle,
+                startSp = RafeeqType.caption.value, maxLines = 2,
+            )
+            // «القطارات» drew as «القطارا» + «ت» at 320dp (Ahmed, 24 Dec): the loop asked whether the whole label
+            // fitted two lines, and a word broken across those two lines says yes. The longest word has to fit one
+            // line at the size chosen, or the size steps down until it does.
+            val forWord = eg.rafeeq.app.ui.kit.rememberFittedLabelSize(
+                texts = listOf(label.split(' ').maxByOrNull { it.length } ?: label), roomPx = roomPx, style = labelStyle,
+                startSp = RafeeqType.caption.value, maxLines = 1,
+            )
+            val size = minOf(forWrap, forWord)
             Text(
                 text = label,
                 color = if (selected) p.selectedText else p.onCard,
@@ -442,8 +459,13 @@ private fun TransitSectionTile(
                 maxLines = 2,
                 // Only a single word wider than two lines can still reach this, and then a mark beats losing its end.
                 overflow = TextOverflow.Ellipsis,
-                textAlign = TextAlign.Center,
+                // Start, not Center (Ahmed, 24 Dec): a one-line label sat right while a two-line one centred itself,
+                // so a row of equal tiles had labels on two different edges. Every label now starts on the reading
+                // edge, whatever number of lines it takes.
+                textAlign = TextAlign.Start,
+                modifier = Modifier.fillMaxWidth(),
             )
+        }
         }
     }
 }
