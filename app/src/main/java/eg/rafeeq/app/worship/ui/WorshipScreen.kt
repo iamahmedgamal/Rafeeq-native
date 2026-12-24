@@ -113,7 +113,11 @@ fun WorshipScreen(services: AppServices, nav: Nav, onOpenQibla: (() -> Unit)? = 
         FlowRow(
             Modifier.fillMaxWidth().semantics { contentDescription = WorshipChrome.tr("صلاتك") },
             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+            // 4dp between the two rows, not 8 (main, 25 Dec, from the independent review, item 9): the strip was
+            // eating ~120dp of the screen before any content. The chips keep their 48dp target - that is the floor,
+            // and two rows of it plus a gap is 100dp, so this is the tightest the wrapped shape goes without
+            // shrinking the tap target. Muse's one-wrapped-row decision stands; nothing scrolls.
+            verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             TABS.forEach { (id, label) ->
                 RfChip(label, selected = tab == id, onClick = { tab = id })
