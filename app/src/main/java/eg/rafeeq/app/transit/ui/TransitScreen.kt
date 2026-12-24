@@ -211,11 +211,20 @@ internal fun isUnifiedTransportRoute(route: String?): Boolean = route == UNIFIED
             //
             // The open line cap below is the last-resort guarantee, not the design: it is what keeps a label intact
             // when even two columns are not enough, at a scale nobody has a screen for.
-            val contentWidthAt390 = 358.dp
+            // The width half asks the question the grid is about to answer anyway: how wide would a four-column
+            // tile be here, and is that narrower than a tile has to be. It does not restate the screen's width or the
+            // scaffold's padding, so a change to either moves the tile width and the comparison follows it - the
+            // earlier version compared the content width against a literal 358, which would have quietly drawn two
+            // columns on a 390 phone the day the padding became 20.
+            val fourColumnGap = 8.dp
+            val fourColumnTile = (maxWidth - fourColumnGap * 3) / 4
+            // 83.5 = 67.5dp of text plus 16dp of padding, and the text figure is two lines of a 16-character label
+            // at 13sp. Both numbers come from the text, not from the screen.
+            val minTileWidth = 83.5.dp
             val fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale
-            val twoColumns = maxWidth < contentWidthAt390 || fontScale >= 1.2f
+            val twoColumns = fourColumnTile < minTileWidth || fontScale >= 1.2f
             val columns = if (twoColumns) 2 else 4
-            val gap = if (twoColumns) 12.dp else 8.dp
+            val gap = if (twoColumns) 12.dp else fourColumnGap
             Column(verticalArrangement = Arrangement.spacedBy(gap)) {
                 allSections.chunked(columns).forEach { row ->
                     // IntrinsicSize.Max so every tile in a row is as tall as the tallest label in it (muse, 24 Dec):
