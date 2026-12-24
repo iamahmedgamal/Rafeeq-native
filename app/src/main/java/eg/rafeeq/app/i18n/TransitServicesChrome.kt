@@ -1168,7 +1168,7 @@ object TransitServicesChrome {
         "مفيش خطوط مطابقة للبحث ده." to "No routes match this search.",
         "مفيش رحلات راجعة للخط والتاريخ ده. جرّب محطة تانية أو تاريخ تاني." to "No return trips for this route and date. Try another station or date.",
         "مفيش رحلات ظاهرة بالشكل ده. ده مش دليل إن الخط موقوف — يمكن اليوم ده مفيش رحلة أو الحجز لسه مفتحش. راجع موقع الشركة للتأكيد." to "No trips are showing this way. That is not proof the route is suspended — there may be no trip that day, or booking may not have opened yet. Check the company website to confirm.",
-        "مفيش رحلات للخط ده في اليوم ده حسب الشركة — ده مش معناه إن الخط موقوف." to "No trips on this route on this day according to the company — that doesn't mean the route is suspended.",
+        "الشركة مش ناشرة رحلة على الخط ده." to "The company has not published a trip on this line.",
         "مفيش رحلات معروضة للبيع دلوقتي على الموقع الرسمي، ودي رحلات اليوم من جدول السكة الحديد." to "No trips are on sale right now on the official site; these are today's trips from the railway timetable.",
         "مفيش سعر ولا مقاعد ليها في بيانات الحجز، فمفيش رقم بنعرضه." to "No fare or seats for it in the booking data, so no number is shown.",
         "مفيش صفحة رسمية منشورة لتعريفة محافظة {gov} لحد الآن، فمفيش أرقام نعرضها." to "No official page is published for the {gov} governorate fare yet, so there are no numbers to show.",
