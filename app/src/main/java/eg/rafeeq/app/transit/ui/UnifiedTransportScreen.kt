@@ -860,7 +860,7 @@ private fun UnifiedSearchForm(
                         if (hasBothInputs) {
                             p.brand
                         } else {
-                            p.night2
+                            p.actionSoft
                         },
                     )
                     .then(

@@ -209,26 +209,31 @@ fun VaultScreen(
                 var confirmation by remember { mutableStateOf("") }
                 val mismatch = confirmation.isNotEmpty() && confirmation.length >= pin.length && confirmation != pin
                 RfCard {
-                    SectionTitle(VaultChrome.tr("الخزنة"))
-                    // Explain the whole path before asking for a PIN: the old
-                    // screen opened on the PIN field, so a first-time person
-                    // could not tell what the vault was for or that adding a
-                    // document comes after the lock. Copy matches the code:
-                    // saving needs the key, so nothing is stored unencrypted
-                    // here, and no document is added before the PIN exists.
-                    MutedText(
-                        VaultChrome.tr(VaultChrome.tr("احفظ صور مستنداتك المهمة هنا: بطاقة، جواز سفر، رخصة، أو أي ورقة. عيّن الرقم السري الأول، وبعدها اضغط «إضافة مستند» واختار نوعه وصوره."))
+                    // Title once: the screen bar already says «الخزنة», so the card says what to do, not the name again.
+                    SectionTitle(VaultChrome.tr("عيّن رقم سري للخزنة"))
+                    // Three lines, not twelve: what is kept, where it is kept, and the way back. The faint wall of
+                    // text read as a warning and washed out on the dark card (b6-4/b6-8).
+                    Text(
+                        VaultChrome.tr("• احفظ صور بطاقتك وجوازك وأوراقك المهمة مشفّرة على جهازك."),
+                        fontSize = RafeeqType.caption,
+                        lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                        color = onInk().copy(alpha = 0.88f),
                     )
-                    MutedText(
-                        VaultChrome.tr(VaultChrome.tr("المستند بيتحفظ على جهازك مشفّر بالرقم السري ده، ومش بيترفع على سيرفرات رفيق إلا لو فعّلت النسخة السحابية المشفّرة بنفسك. من غير الرقم السري مفيش مستند بيتحفظ في الخزنة."))
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        VaultChrome.tr("• مفيش حاجة بتترفع على السيرفر إلا لو فعّلت نسخة درايف بنفسك."),
+                        fontSize = RafeeqType.caption,
+                        lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                        color = onInk().copy(alpha = 0.88f),
                     )
-                    // The two questions the review said the paragraph has to answer (19 Dec): where it is kept (above)
-                    // and what happens if the PIN is forgotten. The answer changed on 21 Dec: creating the lock
-                    // enrolls recovery, so the way back is the account, not only the encrypted backup.
-                    MutedText(
-                        VaultChrome.tr("لو نسيت الرقم السري، الاسترجاع بحساب جوجل اختيار بتفعّله بنفسك بعد ما تفتح الخزنة. من غير تفعيله، نسيان الرقم السري معناه إن المستندات مش هتتفتح تاني، ومفيش إعادة تعيين.")
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        VaultChrome.tr("• الاسترجاع بحساب جوجل اختياري بعد الفتح؛ من غيره نسيان الرقم يعني عدم فتح المستندات."),
+                        fontSize = RafeeqType.caption,
+                        lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                        color = onInk().copy(alpha = 0.88f),
                     )
-                    MutedText(VaultChrome.tr("عيّن رقم سري للخزنة"))
+                    Spacer(Modifier.height(10.dp))
                     OutlinedTextField(
                         value = pin,
                         onValueChange = { pin = it.filter { ch -> ch.isDigit() }.take(12); confirmation = ""; error = "" },

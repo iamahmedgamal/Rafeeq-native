@@ -354,6 +354,9 @@ object VaultChrome {
         "«{title}» بيخلص بكرة. جدّده قبل ما يقف." to "“{title}” expires tomorrow. Renew it before it stops.",
         "«{title}» بيخلص خلال {days} يوم. جدّده قبل ما يقف." to "“{title}” expires in {days} days. Renew it before it stops.",
         "الخزنة مش قابلة للفتح دلوقتي. مفيش حاجة اتمسحت، وجرّب الاسترجاع." to "The vault cannot open right now. Nothing was deleted; try restoring.",
+        "• احفظ صور بطاقتك وجوازك وأوراقك المهمة مشفّرة على جهازك." to "• Keep photos of your ID, passport and important papers encrypted on your device.",
+        "• مفيش حاجة بتترفع على السيرفر إلا لو فعّلت نسخة درايف بنفسك." to "• Nothing is uploaded to a server unless you turn on your own Drive copy.",
+        "• الاسترجاع بحساب جوجل اختياري بعد الفتح؛ من غيره نسيان الرقم يعني عدم فتح المستندات." to "• Google recovery is optional after unlocking; without it a forgotten PIN means the documents cannot be opened.",
     )
 
     /** Arabic source in, display text out: English only when the chosen language is English. */
