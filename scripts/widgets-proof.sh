@@ -5088,6 +5088,19 @@ mushafend_phase() {
   log "mushafend: done"
 }
 
+# mushafmargins (main، ٢٤ ديسمبر): القارئ بقى بيقصّ الهوامش البيضا (بحد أقصى ٤٥٪) وعرضه مسقوف عند ٩٠٪.
+# الفريمات دي بتجاوب سؤال واحد: هل صفحة ٢ (قصيرة) وصفحة عادية (٣/٤) بيطلعوا بعرض نص مختلف بشكل باين؟
+mushafmargins_phase() {
+  set_lang dark ar
+  restart_home; sleep 5; clear_overlays || true
+  OUT="$OUT" bash scripts/mushaf-margins.sh || log "mushafmargins: mushaf-margins.sh رجع بمشكلة"
+  local f
+  for f in "$OUT"/21[0-2]-mushaf-margins-page*.png; do
+    [ -s "$f" ] && stamp "$f"
+  done
+  log "mushafmargins: done"
+}
+
 case "${PHASE:-all}" in
   day) day_phase ;;
   tabbar) tabbar_phase ;;
@@ -5110,6 +5123,7 @@ case "${PHASE:-all}" in
   azanproof) azanproof_phase ;;
   wardproof) wardproof_phase ;;
   mushafend) mushafend_phase ;;
+  mushafmargins) mushafmargins_phase ;;
   adhkar1) adhkar1_phase ;;
   v475) v475_phase ;;
   picker) picker_phase ;;
