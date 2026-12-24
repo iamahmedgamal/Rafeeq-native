@@ -96,7 +96,17 @@ tap_after_scroll() { # tap_after_scroll <label> — يمرّر لتحت لحد �
   done
   return 1
 }
-dump() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1; }
+# The tree carries bidi isolates around mixed Arabic/digit runs: the log from run 51475991370 shows «قطار ⁦163⁩»,
+# not «قطار 163», so a probe written as «قطار [0-9]» missed a row that was on the screen, and 42-trains-result,
+# 44-station-sheet and 45-lrt-route were reported missing in every run of the night. The isolates are invisible
+# and carry no meaning for a text match, so they are stripped once here instead of being worked around in each
+# probe with «.{0,3}» between a word and its number.
+dump() {
+  adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1
+  adb pull /sdcard/ui.xml /tmp/ui.xml >/dev/null 2>&1
+  sed -i -e 's/\xe2\x81\xa6//g' -e 's/\xe2\x81\xa7//g' -e 's/\xe2\x81\xa8//g' -e 's/\xe2\x81\xa9//g' \
+         -e 's/\xe2\x80\x8e//g' -e 's/\xe2\x80\x8f//g' /tmp/ui.xml 2>/dev/null || true
+}
 # كل لقطة بتطبع الهاش اللي اتبنت منه في ركنها، من السكربت نفسه — عشان الصورة تبقى دليل قايم
 # بذاته مش محتاجة تقرير جنبها (ميوز، ١٨ ديسمبر). لو مفيش ImageMagick على الماكينة بنكتب ملف
 # الهاش جنب الصورة وبنقول في اللوج إن الطباعة ما حصلتش، بدل ما ندّعي إنها حصلت.
