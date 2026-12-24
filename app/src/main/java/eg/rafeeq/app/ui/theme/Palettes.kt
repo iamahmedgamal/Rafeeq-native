@@ -65,7 +65,7 @@ data class RafeeqPalette(val brand: Color, val brandLight: Color, val nile: Colo
         surfaceMuted = Color(0xFF0F292D),
         inkMuted = Color(0xFFC4D6D2),
         warning = Color(0xFFFCD34D),   // amber-300
-        muted = Color(0xFF8FA8AC),   // brand grey, slate-400 tier
+        muted = Color(0xFFB0C7CA),   // brand grey, higher legibility on dark4 cards (~8.4:1 on night2)
         subtle = Color(0xFFC4D6D2),   // brand grey, slate-300 tier
         card = night2,
         onCard = paper,

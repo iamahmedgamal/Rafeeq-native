@@ -246,6 +246,23 @@ class MainActivity : ComponentActivity() {
         // the same way LocalHostActivity already is.
         androidx.activity.compose.LocalActivityResultRegistryOwner provides this@MainActivity,
       ) {
+      // كيبورد النظام بياخد وضعه من نافذة التطبيق مش من ألوان كومبوز، فكان بيفتح أبيض فاقع
+      // وسط الثيم الغامق (b6-7). المزامنة هنا على مستوى التطبيق كله (API 31+).
+      androidx.compose.runtime.LaunchedEffect(st.mode) {
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+          val umm = getSystemService(android.app.UiModeManager::class.java) ?: return@LaunchedEffect
+          val currentNight = resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK
+          when (st.mode) {
+            "dark", "amoled" -> if (currentNight != android.content.res.Configuration.UI_MODE_NIGHT_YES) {
+              umm.setApplicationNightMode(android.app.UiModeManager.MODE_NIGHT_YES)
+            }
+            "light" -> if (currentNight != android.content.res.Configuration.UI_MODE_NIGHT_NO) {
+              umm.setApplicationNightMode(android.app.UiModeManager.MODE_NIGHT_NO)
+            }
+            else -> umm.setApplicationNightMode(android.app.UiModeManager.MODE_NIGHT_AUTO)
+          }
+        }
+      }
       RafeeqTheme(theme = st.effectiveTheme(unlocked), mode = st.mode, lang = st.lang) {
         // first run shows the permissions screen before the app, once (rfq_perms_done)
         eg.rafeeq.app.tutorial.PermsGateHost(services, eg.rafeeq.app.core.AndroidBatteryExemption(applicationContext)) { AppHost(services, initialRoute = intent.getStringExtra("rafeeq_route"), routeRequest = widgetRoute.value?.first, routeNonce = widgetRoute.value?.second ?: 0L) }
