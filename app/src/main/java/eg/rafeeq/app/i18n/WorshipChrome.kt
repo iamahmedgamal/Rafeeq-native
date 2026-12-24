@@ -691,6 +691,7 @@ object WorshipChrome {
         "وقت العصر —" to "Asr time -",
         // 21 Dec 2026: the states added in this pass, so the English build says them in English too.
         "مقدرتش أمسح الملف — جرّب تاني" to "Couldn't delete the file — try again",
+        "وصلت لآخر صفحة في المصحف — تقبّل الله ختمتك" to "You've reached the last page of the mushaf — may Allah accept your completion",
     )
 
     /** Arabic source in, display text out: English only when the chosen language is English. */

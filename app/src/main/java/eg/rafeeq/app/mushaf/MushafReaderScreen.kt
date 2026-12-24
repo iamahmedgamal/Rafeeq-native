@@ -645,6 +645,13 @@ fun MushafReaderScreen(
                                 // No page that way (first or last): the page springs back rather
                                 // than sliding into a wall.
                                 dragScope.launch { pageDrag.animateTo(0f, pageMotion) }
+                                if (turn > 0 && state.page >= MushafConfig.TOTAL_PAGES) {
+                                    Toast.makeText(
+                                        context,
+                                        WorshipChrome.tr("وصلت لآخر صفحة في المصحف — تقبّل الله ختمتك"),
+                                        Toast.LENGTH_SHORT,
+                                    ).show()
+                                }
                             } else {
                                 // The incoming page starts off the edge the drag was heading for
                                 // and slides in, so the turn reads as a page moving.
@@ -748,7 +755,7 @@ fun MushafReaderScreen(
                                 // trimmed page was drawn at the sheet's own ratio and top-aligned, so the
                                 // text sat in the top half over a large void). ContentScale.Fit on the
                                 // trimmed bitmap fills the area and centres it.
-                                .fillMaxSize().padding(8.dp),
+                                .fillMaxSize().padding(if (effectiveChromeVisible) 8.dp else 0.dp),
                             // No drag offset here: the held page is what the reader is looking
                             // at while the next one loads, so it stays put. The slide belongs to
                             // the incoming page, which draws through the READY branch.
@@ -812,7 +819,7 @@ fun MushafReaderScreen(
                                     // Same rule as the held page above: the page fills the viewport and is
                                     // centred, trimmed or not. The tap mapping below reads the drawn size,
                                     // so it stays in step with what is on screen.
-                                    .fillMaxSize().padding(8.dp)
+                                    .fillMaxSize().padding(if (effectiveChromeVisible) 8.dp else 0.dp)
                                     // The page follows the finger; graphicsLayer keeps this a draw
                                     // offset, so layout (and the tap mapping below) never moves.
                                     .graphicsLayer {
