@@ -4793,6 +4793,44 @@ dark4_phase() {
   fi
   sleep 4; clear_overlays || true
   probe 83-dark4-vault 'الرقم السري|إضافة مستند|مستند' 20 || true
+  # «اسأل مجرب»: التلاتة اللي أحمد بلّغ عنهم (أنكور 233905125 و233923647) في نفس الرن (main، ٢٤ ديسمبر).
+  # كل واحدة بتتحاول، وكل واحدة بتقول في اللوج وصلت ولا لأ — الناقص بلا كلام هو اللي بنحاول نمنعه.
+  restart_home; sleep 4; clear_overlays || true
+  if scroll_until "اسأل مجرب" 8; then
+    goto "اسأل مجرب" || log "dark4: «اسأل مجرب» بان في الشجرة ومااتداسش"
+  else
+    log "dark4: كارت «اسأل مجرب» مش ظهر على الرئيسية"
+  fi
+  sleep 5; clear_overlays || true
+  # 85: الكومبوزر والكيبورد مفتوح — الفراغ الأبيض اللي كان فوق الكيبورد (CommunityFeedScreen.kt:441 بيفتح PostComposer)
+  tap "اسأل أو شارك تجربتك..." >/dev/null 2>&1 || tap "اسأل أو شارك" >/dev/null 2>&1 || log "dark4: مدخل الكومبوزر مش اتلقى"
+  sleep 3; clear_overlays || true
+  tap "اكتب المشاركة" >/dev/null 2>&1 || tapx "EditText" >/dev/null 2>&1 || true
+  sleep 3; clear_overlays || true
+  dump
+  if grep -q 'EditText' /tmp/ui.xml; then
+    shot 85-dark4-community-composer; keep 85-dark4-community-composer
+    log "dark4: 85 اتصوّرت — الكيبورد مفتوح والخانة في الشجرة"
+    # 87: أدوات الإدارة. الدخول ليها هو مفتاح «النشر كحساب رفيق الرسمي» اللي بيظهر للمشرف بس (PostComposer.kt:46)،
+    # فوجوده في الشجرة هو الدليل على إن المسار موجود للحساب ده.
+    if grep -q 'النشر كحساب' /tmp/ui.xml; then
+      log "dark4: 87 أدوات الإدارة ظاهرة (مفتاح النشر الرسمي في الكومبوزر) — الحساب مشرف"
+    else
+      log "dark4: 87 أدوات الإدارة مش ظاهرة — الحساب اللي في الإيميوليتر مش المشرف المتحقق (CommunityAdmin.isAdmin)"
+    fi
+  else
+    log "dark4: 85 مش اتصوّرت — مفيش خانة كتابة في الشجرة، يعني الكومبوزر ما اتفتحش"
+  fi
+  # 86: بوست بشارة المشرف — الشارة «✓» جنب الاسم (CommunityFeedScreen.kt:558)، مش كلمة نقدر ندوّر عليها.
+  tap "إلغاء" >/dev/null 2>&1 || adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1 || true
+  sleep 3; clear_overlays || true
+  dump
+  if grep -q '✓' /tmp/ui.xml; then
+    shot 86-dark4-community-badge; keep 86-dark4-community-badge
+    log "dark4: 86 اتصوّرت — فيه بوست بشارة موثّق/مشرف في الشجرة"
+  else
+    log "dark4: 86 مش اتصوّرت — مفيش «✓» في الشجرة، يعني مفيش بوست موثّق أو مشرف ظاهر"
+  fi
   log "dark4: done"
 }
 
