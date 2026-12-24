@@ -167,14 +167,9 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
                     roomPx = cellRoom, style = barStyle, startSp = barStartSp, maxLines = 1,
                 ),
             )
-            val capSize = eg.rafeeq.app.ui.kit.rememberFittedLabelSize(
-                texts = tabs.map { t -> if (shortMode && t.short.isNotEmpty()) t.short else t.label },
-                roomPx = cellRoom,
-                // Bold is the worst case: the selected tab draws bold and any of the five can be the selected one.
-                style = rowTextStyle.copy(fontWeight = FontWeight.Bold),
-                startSp = 12f * rowScale.coerceIn(1f, 1.3f) / rowScale,
-                maxLines = 1,
-            )
+            // The bar's label size is decided above and drawn from labelSize.sp; the bold worst-case measure that
+            // used to sit here (capSize) was no longer read by anything and ran a real text measurement on every
+            // composition (main, 24 Dec).
             Row(Modifier.fillMaxWidth().selectableGroup()) {
                 tabs.forEach { t ->
                     val active = t.id == selected

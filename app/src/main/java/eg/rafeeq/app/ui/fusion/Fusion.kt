@@ -83,6 +83,9 @@ object FusionTokens {
     val logoSize = 48.dp
     val logoRadius = eg.rafeeq.app.ui.theme.RafeeqRadius.control
     val minTarget = 48.dp
+    /** A checklist row: taller than a plain row because two lines of Arabic sit in it (Muse, 24 Dec). A token,
+     * not a number written at the call site, so the next screen copies the name instead of the 56. */
+    val checklistRow = 56.dp
 }
 
 

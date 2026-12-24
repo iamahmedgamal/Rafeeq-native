@@ -654,7 +654,7 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
                                 }
                                 Spacer(Modifier.width(RafeeqSpacing.xs))
                                 Row(
-                                    Modifier.weight(1f).heightIn(min = 56.dp)
+                                    Modifier.weight(1f).heightIn(min = FusionTokens.checklistRow)
                                         .clickable(role = Role.Button) { nav.push(PaperGuide.route(service.id, caseId, index)) },
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
@@ -1124,7 +1124,7 @@ private fun ChecklistCard(
                                         }
                                         Spacer(Modifier.width(RafeeqSpacing.xs))
                                         Row(
-                                            Modifier.weight(1f).heightIn(min = 56.dp)
+                                            Modifier.weight(1f).heightIn(min = FusionTokens.checklistRow)
                                                 .clickable(role = Role.Button) { nav.push(PaperGuide.route(service.id, caseId, index)) },
                                             verticalAlignment = Alignment.CenterVertically,
                                         ) {
