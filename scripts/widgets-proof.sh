@@ -2188,6 +2188,19 @@ ensure_app() { # محاولة ١ زي باقي المراحل، وبعدها ا�
     fi
     dump
     if grep -q 'eg.rafeeq.app' /tmp/ui.xml 2>/dev/null; then return 0; fi
+    # تطبيق تاني في المقدمة (شاشة إعدادات أندرويد، متصفح WebView، أي حاجة): BACK مرة وإعادة فتح رفيق،
+    # وبعدها نكمل. من غير الحارس ده كل الفريمات بعد كده بتبقى صور لتطبيق مش بتاعنا (main، ٢٤ ديسمبر).
+    local top
+    top=$(adb shell dumpsys activity activities 2>/dev/null | grep -m1 'topResumedActivity' | tr -d '\r')
+    if [ -n "$top" ] && ! printf '%s' "$top" | grep -q 'eg.rafeeq.app'; then
+      log "ensure_app: في المقدمة حاجة تانية — $top"
+      adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1 || true
+      sleep 2
+      adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1 || true
+      sleep 8; clear_overlays || true
+      dump
+      if grep -q 'eg.rafeeq.app' /tmp/ui.xml 2>/dev/null; then return 0; fi
+    fi
     log "ensure_app: التطبيق مش في المقدمة (محاولة $i) — الشاشة: $(grep -o 'text="[^"]*"' /tmp/ui.xml | head -4 | tr '\n' ' ')"
   done
   # مش بنحكم من غير سبب مكتوب: نتيجة am start والـlogcat بيتحفظوا قبل أي إعادة.
