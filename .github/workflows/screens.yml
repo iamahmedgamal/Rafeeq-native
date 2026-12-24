@@ -40,6 +40,10 @@ on:
         default: ""
       # لما يتحدد، الرن بيقفّل البناء والاختبارات وبينزّل الـAPK من اللينك ده بدل ما يبني debug —
       # ده مسار الـsmoke على النسخة الموقّعة نفسها: نفس الملف اللي المستخدم بينزّله، من غير دقايق بناء.
+      font_scale:
+        description: "مقياس خط النظام (1.0 افتراضي · 1.3 · 2.0) — القص بيبان عند 2.0"
+        required: false
+        default: "1.0"
       width_dp:
         description: "عرض الشاشة بالـdp (390 افتراضي · 360 · 320) — القص بيبان أكتر على الأصغر"
         required: false
@@ -184,6 +188,8 @@ jobs:
             APP_SHA="$(cat app-sha.txt 2>/dev/null || echo "${APP_SHA:-}")"; export APP_SHA
             adb shell wm size 1170x2532
             adb shell wm density 480
+            adb shell settings put system font_scale "${{ inputs.font_scale || '1.0' }}"
+            echo "font_scale=${{ inputs.font_scale || '1.0' }}" | tee -a shots/size.txt
             adb shell wm size | tee shots/size.txt
             adb shell wm density | tee -a shots/size.txt
             if [ -n "${APK_URL:-}" ]; then curl -sSL -o /tmp/prebuilt.apk "$APK_URL"; else cp app/build/outputs/apk/*/debug/*.apk /tmp/prebuilt.apk; fi
