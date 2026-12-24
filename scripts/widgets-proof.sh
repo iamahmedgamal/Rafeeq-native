@@ -1,3 +1,42 @@
+# الدليل بيعرض كيانات، وكل كيان جواه خدماته، و«جهّزت N من M» بيظهر على كارت الخدمة بس (المستوى التالت).
+# فبنلف على الكيانات: نفتح كيان، ندوّر على كارت خدمة فيه عدّاد بالمطابقة، ولو الكيان مفيهوش نرجع
+# ونروح للتالي. اللي نوصل له بيتكتب في ملف الإثبات، فالفريم يقول لوحده إحنا فين.
+opened=0; entity_name=""; service_name=""
+for _e in 0 1 2 3 4 5; do
+  xy=$(card_xy "$_e") || break
+  entity_name=$(python3 - "/tmp/ui.xml" "$_e" <<'PYNAME'
+import re, sys, xml.etree.ElementTree as ET
+root = ET.parse(sys.argv[1]).getroot(); idx = int(sys.argv[2])
+def b(n):
+    m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
+    return tuple(int(x) for x in m.groups()) if m else None
+cards = []
+for n in root.iter('node'):
+    if (n.get('clickable') or '') != 'true' or len((n.get('text') or '').strip()) < 6:
+        continue
+    bb = b(n)
+    if not bb or bb[3] - bb[1] < 120:
+        continue
+    cards.append((bb[1], (n.get('text') or '').strip()))
+cards.sort(key=lambda c: c[0])
+print(cards[idx][1] if idx < len(cards) else '')
+PYNAME
+)
+  adb shell input tap $xy >/dev/null 2>&1 || break
+  sleep 4; clear_overlays || true
+  dump
+  if found=$(counter_xy) && [ -n "$found" ]; then
+    service_name=$(printf '%s\n' "$found" | head -1)
+    coords=$(printf '%s\n' "$found" | tail -1)
+    adb shell input tap $coords >/dev/null 2>&1 || true
+    sleep 4; clear_overlays || true
+    opened=1
+    break
+  fi
+  adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2; clear_overlays || true
+done
+log "checklist: entity=«$entity_name» service=«$service_name» opened=$opened"
+printf 'entity=%s\nservice=%s\n' "$entity_name" "$service_name" > "$OUT/101-checklist-open-ar-context.txt"
 #!/usr/bin/env bash
 # إثبات الودجت على شاشة رئيسية حقيقية + تبديل الخلفية + فحص لمس الآية — كله على نفس الهاش.
 # (١) بنحط ودجت الصلاة من قايمة ودجات اللانشر بـdraganddrop (السحب العادي بـswipe ما اشتغلش)،
@@ -3029,15 +3068,16 @@ probe 100-checklist-empty-ar 'خلّص ورقك|قائمة الأوراق' 20 '�
 
 # أول كارت فيه عدّاد ورق، بالـbounds من الشجرة. مفيش اسم خدمة مكتوب هنا، فإعادة تسمية الكتالوج
 # مش هتسقّط المرحلة تاني.
-tap_first_card() { # tap_first_card — the topmost card in the list body, by bounds, never by name
-  local xy
-  xy=$(python3 - <<'PYCHK'
+# كارت من جسم القايمة بالترتيب من فوق، بالـbounds — من غير أي اسم. <n> صفر يعني الأعلى.
+card_xy() { # card_xy <n> — prints "x y" for the nth card, or nothing
+  python3 - "/tmp/ui.xml" "${1:-0}" <<'PYCARD'
 import re, sys, xml.etree.ElementTree as ET
-root = ET.parse('/tmp/ui.xml').getroot()
+root = ET.parse(sys.argv[1]).getroot()
+idx = int(sys.argv[2])
 def b(n):
     m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
     return tuple(int(x) for x in m.groups()) if m else None
-best = None
+cards = []
 for n in root.iter('node'):
     if (n.get('clickable') or '') != 'true':
         continue
@@ -3046,16 +3086,51 @@ for n in root.iter('node'):
     bb = b(n)
     if not bb or bb[3] - bb[1] < 120:
         continue
-    if best is None or bb[1] < best[1]:
-        best = bb
-if best is None:
+    cards.append((bb[1], bb, (n.get('text') or '').strip()))
+cards.sort(key=lambda c: c[0])
+if idx >= len(cards):
     sys.exit(1)
-print((best[0] + best[2]) // 2, (best[1] + best[3]) // 2)
-PYCHK
-) || return 1
-  [ -n "$xy" ] || return 1
-  adb shell input tap $xy >/dev/null 2>&1
-  return 0
+y, bb, text = cards[idx]
+print((bb[0] + bb[2]) // 2, (bb[1] + bb[3]) // 2)
+PYCARD
+}
+
+# كارت الخدمة اللي فيه عدّاد ورق، بمطابقة النص «جهّزت N من M» مش بالاسم.
+counter_xy() { # counter_xy — prints "x y" and the service name on stderr
+  python3 - "/tmp/ui.xml" <<'PYCNT'
+import re, sys, xml.etree.ElementTree as ET
+root = ET.parse(sys.argv[1]).getroot()
+parent = {}
+for p in root.iter():
+    for c in p:
+        parent[c] = p
+def b(n):
+    m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
+    return tuple(int(x) for x in m.groups()) if m else None
+hit = None
+for n in root.iter('node'):
+    if re.search(r'جهّزت\s*\d+\s*من\s*\d+', n.get('text') or ''):
+        hit = n
+        break
+if hit is None:
+    sys.exit(1)
+node = hit
+for _ in range(8):
+    if (node.get('clickable') or '') == 'true' and b(node):
+        break
+    node = parent.get(node)
+    if node is None:
+        sys.exit(1)
+name = ''
+for t in node.iter('node'):
+    txt = (t.get('text') or '').strip()
+    if len(txt) > 8 and not re.search(r'جهّزت', txt):
+        name = txt
+        break
+bb = b(node)
+print(name)
+print((bb[0] + bb[2]) // 2, (bb[1] + bb[3]) // 2)
+PYCNT
 }
 
 # المقاسات من الـbounds. الكثافة ٤٨٠ يعني ١dp = ٣px، فالرقم اللي في الملف جنب الفريم بيتقري لوحده.
