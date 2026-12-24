@@ -289,7 +289,7 @@ fun VaultScreen(
                         placeholder = { Text(VaultChrome.tr("إجابتك"), fontSize = RafeeqType.body) },
                         colors = eg.rafeeq.app.ui.kit.rfFieldColors(placeholder = LocalRafeeq.current.onCardText.copy(alpha = 0.75f)))
                     if (answer.isNotEmpty() && !eg.rafeeq.app.vault.VaultAnswer.usable(answer)) {
-                        Text(VaultChrome.tr("الإجابة قصيرة — ٤ حروف على الأقل"), color = LocalRafeeq.current.failure)
+                        Text(VaultChrome.tr("الإجابة قصيرة — 4 حروف على الأقل"), color = LocalRafeeq.current.failure)
                     }
                     if (error.isNotEmpty()) {
                         Spacer(Modifier.height(8.dp))
