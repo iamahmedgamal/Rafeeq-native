@@ -323,7 +323,10 @@ fun AppHost(
         // the pill, matching web. A dashboard-disabled «ask» section hides
         // its entry too, the same rule the web shell applies; the toggle
         // must not leave a working assistant behind.
-        if (cur.tab != "perms" && !mushafReaderOpen) AskFabHost(
+        // The assistant button goes with the tab bar (Gemini review, 24 Dec): the Pro checkout already drops the
+        // bar, and a floating button over a payment screen is one more way out of a flow that is meant to be one
+        // straight line.
+        if (cur.tab != "perms" && !mushafReaderOpen && !eg.rafeeq.app.pro.ui.ProCheckoutVisibility.open) AskFabHost(
             services,
             hidden = tutorialOpen || !remote.isEnabled("ask", health) || cur.tab == "home",
             scrollVisible = askScrollVisible,
