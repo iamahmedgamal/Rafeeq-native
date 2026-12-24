@@ -96,8 +96,11 @@ fun PfPermRow(icon: Int, label: String, reason: String, granted: Boolean, onOpen
             // clickable, not after it (main, 23 Dec): padding inside the clickable moved the switch away from the
             // pill but left the tap target running underneath it - the frame still reported two overlapping
             // clickables. Outside, the row ends where the pill starts.
+            // `end`, not `absolutePadding(right)`: the reserve belongs to the END side, which is the left one in
+            // Arabic, so the absolute form pushed every permission row 72dp to the start and left its icon on a
+            // different vertical line from the rows above it (b4-4/b4-6/b4-7).
             Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                .absolutePadding(right = eg.rafeeq.app.ui.EdgeClearance.FAB_END_RESERVE_DP.dp)
+                .padding(end = eg.rafeeq.app.ui.EdgeClearance.FAB_END_RESERVE_DP.dp)
                 .clickable(role = Role.Button, onClick = onOpen)
                 .padding(start = 16.dp, top = 12.dp, bottom = 12.dp),
             verticalAlignment = Alignment.CenterVertically,
