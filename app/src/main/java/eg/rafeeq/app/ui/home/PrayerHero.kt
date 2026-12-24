@@ -154,6 +154,12 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
           alignment = androidx.compose.ui.BiasAlignment(-0.83f, 1f),
           modifier = Modifier.matchParentSize(),
       )
+      // A lift on the picture itself (main, 25 Dec, after the «بعد» frames): al_azhar_night has a mean luma of
+      // 21/255, so inside a 144dp strip the minaret read as an empty dark rectangle in both themes. A flat white
+      // veil at 12% over the photograph's own area only - never over the text band, and it is a painter-level
+      // treatment, so it lifts whatever image the dashboard hands us, not this one file. 12% sits inside the
+      // 10-18% band main set, and the fade below still runs on top of it.
+      Box(Modifier.matchParentSize().background(Color.White.copy(alpha = 0.12f)))
       // Solid for the outer 96, then a 48 fade into the card's own colour. Geometric (left to right), so it does
       // not flip with the layout direction: left is the outer edge, right is the side the text lives on.
       Box(Modifier.matchParentSize().background(Brush.horizontalGradient(
