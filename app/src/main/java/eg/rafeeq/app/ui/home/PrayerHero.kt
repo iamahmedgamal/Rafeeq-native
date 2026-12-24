@@ -261,27 +261,44 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                       .background(p.night)
                       .padding(horizontal = 20.dp, vertical = 10.dp),
               ) {
-                  if (dateLine != null || ramadanPart != null) Row(
-                      Modifier.fillMaxWidth(),
-                      horizontalArrangement = Arrangement.SpaceBetween,
-                      verticalAlignment = Alignment.CenterVertically,
-                  ) {
+                  // The band stacks at a large text size (Ahmed, 24 Dec, measured at 200% on 390dp): the date and
+                  // the Ramadan pill shared one row, and the pill — squeezed into what the date left — drew
+                  // «فاضل 46 يوم على رمض..» with its own 8dp padding collapsed. A row of two things that both grew
+                  // was never going to hold; stacked, each keeps its own width and the pill keeps its padding.
+                  val stackBand = androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.5f
+                  val dateText: @Composable () -> Unit = {
                       if (dateLine != null) Text(
-                          dateLine, Modifier.weight(1f),
+                          dateLine, if (stackBand) Modifier else Modifier.weight(1f),
                           fontSize = 13.sp, lineHeight = RafeeqType.lineHeight(13.sp),
                           fontWeight = FontWeight.SemiBold, color = Color.White,
-                          maxLines = 1, overflow = TextOverflow.Ellipsis,
+                          maxLines = 2,
                       )
+                  }
+                  val ramadanPill: @Composable () -> Unit = {
                       if (ramadanPart != null) Text(
                           ramadanPart,
-                          Modifier.padding(start = 8.dp)
+                          Modifier.padding(start = if (stackBand) 0.dp else 8.dp)
                               .clip(RoundedCornerShape(50))
                               .background(p.mint.copy(alpha = 0.18f))
                               .padding(horizontal = 8.dp, vertical = 2.dp),
                           fontSize = 12.sp, lineHeight = RafeeqType.lineHeight(12.sp),
                           fontWeight = FontWeight.Bold, color = p.mint,
-                          maxLines = 1, overflow = TextOverflow.Ellipsis,
+                          // Two lines, no ellipsis: the pill grows with the text instead of eating «رمضان».
+                          maxLines = 2,
                       )
+                  }
+                  if (dateLine != null || ramadanPart != null) {
+                      if (stackBand) {
+                          Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                              dateText(); ramadanPill()
+                          }
+                      } else {
+                          Row(
+                              Modifier.fillMaxWidth(),
+                              horizontalArrangement = Arrangement.SpaceBetween,
+                              verticalAlignment = Alignment.CenterVertically,
+                          ) { dateText(); ramadanPill() }
+                      }
                   }
                   if (occasion != null) Text(
                       occasion,
