@@ -5090,6 +5090,61 @@ press_and_shot() { # press_and_shot <tag>
   cp /tmp/ui.xml "$OUT/$tag-press.xml" 2>/dev/null || true
   log "$tag: بعد الضغط — $(texts 2>/dev/null | head -12 | tr '\n' ' ')"
 }
+# (main، ٢٥ ديسمبر) ADBKeyboard: الطريق الوحيد لكتابة عربي من غير `input text` (ASCII بس).
+# الرن ده بيحاول **مرة واحدة**: ينزّل الـAPK الرسمي، يفعّله كـIME، يبعت «القاهرة» على خانة المكان،
+# ويوري إن النص دخل فعلًا من الشجرة. لو فشل، بيتكتب الفشل بسببه ومش بيكمّل.
+adbkb_phase() {
+  adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
+  adb shell wm density 480 >/dev/null 2>&1
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  set_lang light ar
+  restart_home; sleep 5; clear_overlays || true
+  navtab transit >/dev/null 2>&1 || true; sleep 4; clear_overlays || true; dump
+  log "adbkb: المواصلات — $(texts 2>/dev/null | head -8 | tr '\n' ' ')"
+  tap "من مكان لمكان" >/dev/null 2>&1 || tap "اقترح خط مواصلات" >/dev/null 2>&1 || true
+  sleep 4; clear_overlays || true; dump
+  log "adbkb: بعد فتح البحث — $(texts 2>/dev/null | head -10 | tr '\n' ' ')"
+  # (١) نازل الـAPK الرسمي على الـrunner
+  if curl -sSL -o /tmp/ADBKeyboard.apk https://raw.githubusercontent.com/senzhk/ADBKeyBoard/master/ADBKeyboard.apk; then
+    log "adbkb: الـAPK نزل — $(stat -c %s /tmp/ADBKeyboard.apk) بايت · sha256=$(sha256sum /tmp/ADBKeyboard.apk | cut -d' ' -f1)"
+  else
+    log "adbkb: تنزيل الـAPK فشل — مش هكمّل"; LAST_EXPECT_OK=0; return 1
+  fi
+  adb install -r -t /tmp/ADBKeyboard.apk > "$OUT/adbkb-install.txt" 2>&1 || true
+  log "adbkb: install — $(tail -1 "$OUT/adbkb-install.txt" 2>/dev/null)"
+  adb shell ime enable com.android.adbkeyboard/.AdbIME > "$OUT/adbkb-ime.txt" 2>&1 || true
+  adb shell ime set com.android.adbkeyboard/.AdbIME >> "$OUT/adbkb-ime.txt" 2>&1 || true
+  log "adbkb: ime — $(tr '\n' ' ' < "$OUT/adbkb-ime.txt" 2>/dev/null | head -c 200)"
+  # (٢) دوسة على خانة المكان، والتأكد إن المؤشر جواها
+  tapclass EditText >/dev/null 2>&1 || log "adbkb: مفيش EditText في الشجرة"
+  sleep 3; dump
+  log "adbkb: بعد دوسة الخانة — focus=$(grep -o 'focused="true"[^>]*class="[^"]*"' /tmp/ui.xml 2>/dev/null | head -1)"
+  # (٣) الكتابة بالبث
+  adb shell am broadcast -a ADB_INPUT_TEXT --es msg 'القاهرة' > "$OUT/adbkb-broadcast.txt" 2>&1 || true
+  log "adbkb: broadcast — $(tr '\n' ' ' < "$OUT/adbkb-broadcast.txt" 2>/dev/null | head -c 200)"
+  sleep 4; dump
+  cp /tmp/ui.xml "$OUT/adbkb-typed.xml" 2>/dev/null || true
+  if grep -qF 'القاهرة' /tmp/ui.xml 2>/dev/null; then
+    log "adbkb: النص دخل ✓ — الشجرة فيها «القاهرة»"
+  else
+    log "adbkb: النص ما دخلش — الشجرة: $(texts 2>/dev/null | head -14 | tr '\n' ' ')"
+  fi
+  raw_shot "adbkb-typed"
+  # (٤) اقتراحات؟ دوس أول واحد واقرأ النتايج
+  local sug
+  for sug in "القاهرة" "القاهره" "محافظة القاهرة"; do
+    if tap "$sug" >/dev/null 2>&1; then log "adbkb: اتختار «$sug»"; sleep 4; break; fi
+  done
+  local w=0
+  while [ "$w" -lt 6 ]; do
+    dump
+    grep -qE 'رحلة|رحلات|خطوط|نتائج|الأسرع|الأرخص' /tmp/ui.xml 2>/dev/null && break
+    sleep 5; w=$((w + 1))
+  done
+  log "adbkb: بعد الاختيار — $(texts 2>/dev/null | head -16 | tr '\n' ' ')"
+  raw_shot "adbkb-results"
+  log "adbkb: done"
+}
 mushaf_state_phase() { # mushaf_state_phase <a|b|c>
   local st=$1
   set_lang light ar
@@ -5222,6 +5277,14 @@ buscmp_phase() { # buscmp_phase <before|after>
   log "bus-$tag: بعد «كل المحافظات» — $(texts 2>/dev/null | head -16 | tr '\n' ' ')"
   tap "القاهرة" >/dev/null 2>&1 || true; sleep 5; clear_overlays || true; dump
   log "bus-$tag: بعد «القاهرة» — $(texts 2>/dev/null | head -16 | tr '\n' ' ')"
+  # (main، ٢٥ ديسمبر) رن 51823543948: الكتالوج طلع **مطوي** — «أسعار أتوبيسات جو باص وسوبر جيت ليوم
+  # 26/12/2026 (عينة)» وبس، فالـ٨-cap ما اتقاسش خالص. بنفتح الأكورديون بالاسم، وبعدها نعدّ الشركات
+  # من الشجرة نفسها ونسجّل نصها في ملف جانب اللقطة.
+  tap_scrolling "أسعار أتوبيسات" >/dev/null 2>&1 || tap "أسعار أتوبيسات" >/dev/null 2>&1 || true
+  sleep 4; clear_overlays || true; dump
+  log "bus-$tag: بعد فتح الكتالوج — $(texts 2>/dev/null | head -30 | tr '\n' ' ')"
+  { echo "--- كتالوج $tag — نص الشجرة ---"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g'; } > "$OUT/bus-$tag-catalog.txt" 2>&1 || true
+  raw_shot "bus-$tag-catalog"
   raw_shot "bus-$tag-top"
   # آخر القايمة: تمرير لحد ما الشجرة تثبت (٨ مرات)
   local i
@@ -6155,6 +6218,7 @@ case "${PHASE:-all}" in
   filtercmp) filtercmp_phase before ;;
   filtercmp2) filtercmp_phase after ;;
   ms-a) mushaf_state_phase a ;;
+  adbkb) adbkb_phase ;;
   ms-b) mushaf_state_phase b ;;
   ms-c) mushaf_state_phase c ;;
   azanproof) azanproof_phase ;;
