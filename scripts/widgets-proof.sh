@@ -5469,6 +5469,26 @@ mushaf_highlight_phase() { # ٣ لقطات للتظليل: ١×، بعد تكب�
   if ! grep -qE 'الرئيسية|حسابي' /tmp/ui.xml 2>/dev/null; then
     log "mushaf-highlight: القارئ مفتوح (ملء الشاشة)"
   fi
+  # قاعدة بيانات الآيات (main، ٢٥ ديسمبر): ayahAt بترجع null من غيرها، فالضغطة المطولة بتعمل
+  # توست بس («تحديد الآية محتاج بيانات الآيات») وده اللي حصل في رن 51762438267. بنستنى التنزيل
+  # ونشغّله من الشاشة نفسها، وبنسجّل حجم الملف على الجهاز قبل ما نلمس حاجة.
+  local i dbsz=""
+  for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
+    dbsz=$(db_size 2>/dev/null)
+    case "$dbsz" in ''|*[!0-9]*) dbsz=0 ;; esac
+    [ "$dbsz" -gt 100000 ] && break
+    dump
+    if grep -qF 'نزّلها' /tmp/ui.xml 2>/dev/null; then tap "نزّلها" >/dev/null 2>&1 || true; fi
+    if grep -qF 'بيانات الآيات' /tmp/ui.xml 2>/dev/null; then tap "ننزّلها" >/dev/null 2>&1 || true; fi
+    sleep 8
+  done
+  log "mushaf-highlight: ayahinfo bytes=${dbsz:-0}"
+  mushaf_highlight_facts "ayahinfo_bytes=${dbsz:-0}"
+
+  # لقطة مرجعية على /sdcard (مش في الأرتيفاكت): التظليل بيتقاس بفرق البكسلات قبل/بعد الضغطة
+  adb shell screencap -p /sdcard/pre.png >/dev/null 2>&1
+  adb pull /sdcard/pre.png /tmp/hl_pre.png >/dev/null 2>&1
+
   cx=$(( 1170 / 2 ))
   # الضغطة العادية بتقلّب الشريط بس — التحديد بالضغطة المطولة (swipe بنفس النقطة و٩٠٠ms).
   # (main، ٢٥ ديسمبر) نقطة واحدة ماضمناش: رن 51760120361 ضغط على ٤٦٪ من الشاشة ومفيش صف إجراءات.
@@ -5485,7 +5505,13 @@ mushaf_highlight_phase() { # ٣ لقطات للتظليل: ١×، بعد تكب�
   if [ "$sel" = "no" ]; then
     log "mushaf-highlight: التحديد ماحصلش — نص الشاشة: $(tr -d '\n' < /tmp/ui.xml 2>/dev/null | sed 's/<[^>]*>/ /g' | tr -s ' ' | cut -c1-160)"
   fi
-  log "mushaf-highlight: selected=$sel at ${cx},${cy}"
+  # الفرق بالبكسل هو الدليل الحقيقي: الشجرة فاضية في ملء الشاشة، فصف الإجراءات مش دايماً ظاهر فيها
+  adb shell screencap -p /sdcard/post.png >/dev/null 2>&1
+  adb pull /sdcard/post.png /tmp/hl_post.png >/dev/null 2>&1
+  local changed="no"
+  if [ -s /tmp/hl_pre.png ] && [ -s /tmp/hl_post.png ] && [ "$(sha256sum /tmp/hl_pre.png | cut -d' ' -f1)" != "$(sha256sum /tmp/hl_post.png | cut -d' ' -f1)" ]; then changed="yes"; fi
+  log "mushaf-highlight: selected=$sel screen_changed_after_press=$changed at ${cx},${cy}"
+  mushaf_highlight_facts "press_screen_changed=$changed"
   mushaf_highlight_facts "page=$pagenow selected=$sel point=${cx},${cy} zoom=1x frame=H1-mushaf-highlight-1x-$w"
   raw_shot "H1-mushaf-highlight-1x-$w"
   local before="$OUT/H1-mushaf-highlight-1x-$w.png"
