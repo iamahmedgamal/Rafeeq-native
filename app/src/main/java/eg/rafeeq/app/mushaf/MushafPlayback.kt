@@ -133,25 +133,6 @@ class MushafPlaybackController(
         return playQueue(queue, reciter)
     }
 
-    /** Plays a whole surah from its first ayah (listening screen path). */
-    fun playSurah(reciterId: String, surah: Int, ayahCount: Int, page: Int): Boolean {
-        val reciter = MushafReciters.byId(reciterId) ?: MushafReciters.default()
-        if (ayahCount < 1) return false
-        // Same no-folder rule as playFromAyah: no ayah URLs, nothing to play.
-        if (MushafReciters.ayahAudioUrls(reciter, surah, 1).isEmpty()) return false
-        val queue = (1..ayahCount).map { ayah ->
-            val urls = MushafReciters.ayahAudioUrls(reciter, surah, ayah)
-            Track(
-                url = urls.first(),
-                alternatives = urls.drop(1),
-                title = HomeProfileChrome.tr("سورة {surah} — آية {n}", mapOf("surah" to MushafConfig.surahForPage(page), "n" to ayah)),
-                sura = surah, ayah = ayah, page = page
-            )
-        }
-        playingMode = PlayingMode.SURAH
-        return playQueue(queue, reciter)
-    }
-
     private fun playQueue(queue: List<Track>, reciter: MushafReciters.Reciter): Boolean {
         if (queue.isEmpty()) return false
         // Adopting an already-playing identical track must not restart it
