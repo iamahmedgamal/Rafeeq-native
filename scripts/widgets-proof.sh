@@ -4822,23 +4822,32 @@ scanvault_phase() {
     dump
     tapscroll "دليل المنتجات" >/dev/null 2>&1 || tap "دليل المنتجات" >/dev/null 2>&1 || true
     sleep 10; clear_overlays || true; dump
-    probe "scanvault-products-$th" 'دليل المنتجات والبدائل|ابحث بالباركود|الباركود' 20 || true
+    probe "S1-scan-unknown-$w-$th" 'دليل المنتجات والبدائل|ابحث بالباركود|الباركود' 20 || true
     # الشريحة بتفتح حقل الكتابة اليدوية فوق القايمة (ProductsScreen: manualOpen)، والحقل بيتfocus لوحده.
     tap "أو اكتب أرقام الباركود" >/dev/null 2>&1 || true
     sleep 3; clear_overlays || true; dump
+    # (main، ٢٥ ديسمبر) خانة الباركود هي الـEditText اللي تحت، مش أول واحدة: أول واحدة هي خانة البحث،
+    # والنص راح فيها في رن 51779094849 والفريم طلع قايمة المنتجات بدل نتيجة المسح.
     xy=$(python3 - <<'PY'
 import re
 try:
     x=open('/tmp/ui.xml',encoding='utf-8',errors='ignore').read()
 except Exception:
     x=''
+best=None
 for m in re.finditer(r'<node[^>]*class="android\.widget\.EditText"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', x):
-    a,b,c,d=map(int,m.groups()); print((a+c)//2,(b+d)//2); break
+    a,b,c,d=map(int,m.groups())
+    if best is None or b > best[1]:
+        best=(a,b,c,d)
+if best:
+    print((best[0]+best[2])//2, (best[1]+best[3])//2)
 PY
 )
     if [ -n "$xy" ]; then adb shell input tap $xy >/dev/null 2>&1; sleep 1; else log "scanvault: حقل الباركود مش في الشجرة ($th)"; fi
     # كود GTIN-13 صحيح رياضيًا (check digit) ومش موجود في كتالوج التطبيق
-    adb shell input text "9999999999994" >/dev/null 2>&1; sleep 1
+    adb shell input keyevent KEYCODE_MOVE_END >/dev/null 2>&1
+    for _d in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do adb shell input keyevent KEYCODE_DEL >/dev/null 2>&1; done
+    adb shell input text "9999999999994" >/dev/null 2>&1; sleep 2
     adb shell input keyevent KEYCODE_ESCAPE >/dev/null 2>&1 || true
     dump
     tapx "ابحث بالباركود" >/dev/null 2>&1 || tap "ابحث بالباركود" >/dev/null 2>&1 || true
