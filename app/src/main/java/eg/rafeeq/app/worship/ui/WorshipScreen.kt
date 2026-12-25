@@ -162,7 +162,7 @@ private fun WorshipNavigation(selectedTab: String, onSelect: (String) -> Unit) {
                     tabs.forEach { (id, label) ->
                         val active = id == selectedTab
                         val ink = if (active) p.brandText else onInk()
-                        val tile = RoundedCornerShape(8.dp)
+                        val tile = RoundedCornerShape(RafeeqRadius.small)
                         Column(
                             Modifier.weight(1f).fillMaxHeight().heightIn(min = 48.dp)
                                 .clip(tile).background(if (active) p.brand.copy(alpha = if (dark) 0.25f else 0.10f) else Color.Transparent)
@@ -172,7 +172,7 @@ private fun WorshipNavigation(selectedTab: String, onSelect: (String) -> Unit) {
                             verticalArrangement = Arrangement.Center,
                         ) {
                             if (id == "tasbih") {
-                                Canvas(Modifier.size(18.dp)) {
+                                Canvas(Modifier.size(20.dp)) {
                                     val radius = size.minDimension * 0.34f
                                     for (i in 0 until 8) {
                                         val angle = i * kotlin.math.PI / 4.0
@@ -187,14 +187,14 @@ private fun WorshipNavigation(selectedTab: String, onSelect: (String) -> Unit) {
                                     "adhkar" -> R.drawable.rf_prayer_book_text
                                     else -> R.drawable.rf_prayer_radio
                                 }
-                                Icon(painterResource(icon), null, Modifier.size(18.dp), tint = ink)
+                                Icon(painterResource(icon), null, Modifier.size(20.dp), tint = ink)
                             }
                             Spacer(Modifier.height(3.dp))
                             Text(label, fontSize = 12.sp, lineHeight = RafeeqType.lineHeight(12.sp),
                                 color = ink, fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
                                 textAlign = TextAlign.Center)
                             Spacer(Modifier.height(4.dp))
-                            Box(Modifier.width(18.dp).height(2.dp).clip(RoundedCornerShape(2.dp))
+                            Box(Modifier.width(18.dp).height(2.dp).clip(RoundedCornerShape(50))
                                 .background(if (active) p.brandText else Color.Transparent))
                         }
                     }
