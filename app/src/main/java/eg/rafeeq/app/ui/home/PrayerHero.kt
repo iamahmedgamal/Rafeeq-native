@@ -70,6 +70,10 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
     // approved; dark takes the card role, which is the same surface every other card on this screen uses.
     val cardBase = if (LocalIsDark.current) p.card else p.night
     val shape = RoundedCornerShape(FusionTokens.panelRadius)
+    // The floating R is a fixed circle at the physical right (Ahmed: «الـR العائم ده عادي وثابت»), and at a
+    // large text size the card grows tall enough to reach it (main, 25 Dec, from the 2.0x frame). From 1.5x up the
+    // card's bottom strip reserves the circle's column instead of letting the date run under it.
+    val fabGuard = androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.5f
     val next = state?.next
     val ramadanLine = RamadanCountdown.labelFor(
         java.time.LocalDate.now(PrayerCalendar.EGYPT),
@@ -368,7 +372,12 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                   Modifier.fillMaxWidth()
                       .clip(RoundedCornerShape(bottomStart = FusionTokens.panelRadius, bottomEnd = FusionTokens.panelRadius))
                       .background(cardBase)
-                      .padding(horizontal = 16.dp, vertical = 10.dp),
+                      // The floating R is a fixed circle at the physical right (Ahmed: «الـR العائم ده عادي
+                      // وثابت»), and at a large text size the card grows tall enough to reach it: at 2.0x on 320dp
+                      // the circle sat over the right end of «الجمعة · 16 رجب 1448» (main, 25 Dec, from the frame).
+                      // The strip keeps its 16dp inset but reserves the circle's column from 1.5x up - the 44dp
+                      // circle plus 12dp of air - so the date, the Ramadan pill and the occasion never run under it.
+                      .padding(start = if (fabGuard) 56.dp else 16.dp, end = 16.dp, top = 10.dp, bottom = 10.dp),
               ) {
                   // The band stacks at a large text size (Ahmed, 24 Dec, measured at 200% on 390dp): the date and
                   // the Ramadan pill shared one row, and the pill — squeezed into what the date left — drew
