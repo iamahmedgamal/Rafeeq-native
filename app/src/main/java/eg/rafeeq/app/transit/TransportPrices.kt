@@ -403,7 +403,7 @@ object TransportPrices {
                 trainSets,
                 todayOverride,
                 readFinishedAt,
-                partialNewestBus,
+                partialNewestBus = partialNewestBus,
             )
         }
         // Legacy single-set shape: one scalar pair for both kinds and a flat origins list on each side.
