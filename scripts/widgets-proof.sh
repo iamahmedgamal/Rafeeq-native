@@ -2755,6 +2755,10 @@ products_sheet() { # products_sheet <name> <query> <badge-regex> [<title-to-tap>
       restart_home; sleep 8; clear_overlays || true; dump
     fi
   fi
+  # (main، ٢٥ ديسمبر) التطبيق بيرجع على **آخر تاب مفتوح**، مش على الرئيسية: رن 51793770521 كان
+  # على «Transit | Log the cost» بعد restart_home، فماكانش فيه «دليل المنتجات» أصلًا. بنروح
+  # للرئيسية بالاسم (navtab بيتحقق من selected="true") قبل أي تنقّل.
+  navtab home >/dev/null 2>&1 || log "products_sheet $1: تاب الرئيسية ما اتحددش — بنكمل زي ما إحنا"
   tapscroll "Products directory" "دليل المنتجات" >/dev/null 2>&1 || true
   sleep 14; clear_overlays || true
   # في رن 50302914067 (92) الشجرة كانت الرئيسية والخانة focused=false، فالكتابة راحت في الهوا

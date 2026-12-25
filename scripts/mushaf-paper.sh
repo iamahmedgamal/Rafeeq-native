@@ -87,6 +87,19 @@ open_reader() {
   echo "dp=$DP px=${PX}x${H} page=$pg mode_written=$mode theme_written=$theme mode_stored=${stored:-?} wm_size=$(adb shell wm size 2>/dev/null | tr -d '\r' | tr '\n' ' ')" >> "$OUT/paper-proof.txt"
   log "page=$pg mode=$mode theme=$theme stored=${stored:-?} wm=$(adb shell wm size 2>/dev/null | tr -d '\r' | tr '\n' ' ')"
 }
+set_paper() { # set_paper <day|sepia|night> — يقلّب زرار الورق جوّه القارئ لحد ما يوصله
+  local want=$1 lbl i
+  case "$want" in day) lbl="نهاري" ;; sepia) lbl="ورقي" ;; night) lbl="ليلي" ;; esac
+  for i in 1 2 3 4; do
+    dump
+    grep -qF "$lbl" /tmp/ui.xml && { log "paper: القارئ على «$lbl» (محاولة $i)"; return 0; }
+    tap "نهاري" >/dev/null 2>&1 || tap "ورقي" >/dev/null 2>&1 || tap "ليلي" >/dev/null 2>&1 || {
+      log "paper: زرار الورق مش في الشجرة — الفريم هيتصوّر على الورق الحالي"; return 1; }
+    sleep 3
+  done
+  log "paper: ما وصلتش لـ«$lbl» بعد ٤ ضغطات"
+  return 1
+}
 capture() {
   local tag=$1
   dump
@@ -107,7 +120,12 @@ capture 220-mushaf-paper-day-page3
 open_reader 4 day light
 capture 221-mushaf-paper-day-page4
 # للمقارنة: الورق الليلي (الافتراضي) على نفس الصفحة ٣، في الوضع الغامق — ده اللي بيشوفه أحمد النهاردة.
-open_reader 3 night dark
+# (main، ٢٥ ديسمبر) الفتح بمود=night من التفضيلات فتح **صفحة ١٥١** بدل ٣ مرتين ورا بعض
+# (رن 51790743529 و51793846997)، حتى بعد ما كتبنا سجل «كمّل وردك» — يعني مود الليل بيفتح من مكان
+# تاني مش من rafeeq_last_mushaf_page. الحل: نفتح صفحة ٣ نهاري (ده مثبت إنه بيفتح ٣) وبعدين **نقلّب
+# الورق من جوّه القارئ** — زرار أعلى القارئ بيكتب مودّه الحالي وبيقلّب بالضغط (MushafReaderScreen.kt:362).
+open_reader 3 day light
+set_paper night
 capture 222-mushaf-paper-night-page3
 
 log "done"
