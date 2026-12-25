@@ -225,7 +225,10 @@ class MushafReader(
             }
             if (generation != loadGeneration) return@Thread
             meta = fetchedMeta
-            meta?.let {
+            // Only a page that actually loaded may be recorded as read (build review, 25 Dec): this block runs
+            // after the failure branch too, so a page whose file never arrived still saved itself as the last
+            // read whenever its ayah meta came back - the opposite of what the comment above promises.
+            meta?.takeIf { pageState == PageState.READY }?.let {
                 // Restore the saved ayah on this page (offline reopen
                 // included: the position came from the local store, only
                 // the ayah list needed the network). Then re-save with
