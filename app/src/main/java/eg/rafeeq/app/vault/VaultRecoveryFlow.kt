@@ -96,6 +96,11 @@ object VaultRecoveryFlow {
         purgeUnconsentedWrap(store)
         if (uid.isNullOrBlank()) return
         if (!isOptIn(store)) return
+        // A wrap the person sealed under their security-question answer is the stronger model: it needs the answer,
+        // not the uid, and the uid is not a secret. Writing the account wrap over it on an ordinary unlock would be
+        // a silent downgrade from the stronger model to the weaker one (main, 25 Dec). Replacing it stays possible,
+        // but only as the person's own act - the button on the vault screen - never as a side effect of unlocking.
+        if (readWrap(store)?.source == VaultRecoveryKey.SOURCE_ANSWER) return
         if (isOn(store) && usableFor(store, uid)) return
         prepare(store, vaultKey, source, uid)
     }

@@ -141,7 +141,10 @@ object VaultRecoveryKey {
         saltB64: String = newSaltB64(),
         nowMs: Long = System.currentTimeMillis()
     ): RecoveryWrap {
-        require(source == SOURCE_ACCOUNT || source == SOURCE_PHRASE) { "unknown recovery source" }
+        // SOURCE_ANSWER was added on 24 Dec (Ahmed's security question) with its own KEK, but the two whitelists
+        // that guard a wrap were left at two kinds, so every answer-sealed wrap threw here and no answer wrap could
+        // be read back. The write path and the read path have to know the same set of sources.
+        require(source == SOURCE_ACCOUNT || source == SOURCE_PHRASE || source == SOURCE_ANSWER) { "unknown recovery source" }
         val iv = newIv()
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
         cipher.init(Cipher.ENCRYPT_MODE, kek, GCMParameterSpec(TAG_BITS, iv))
@@ -199,7 +202,9 @@ data class RecoveryWrap(
             val v = Json.number(map["v"])?.toInt() ?: return null
             if (v != VaultRecoveryKey.VERSION) return null
             val source = Json.string(map["source"]) ?: return null
-            if (source != VaultRecoveryKey.SOURCE_ACCOUNT && source != VaultRecoveryKey.SOURCE_PHRASE) return null
+            if (source != VaultRecoveryKey.SOURCE_ACCOUNT && source != VaultRecoveryKey.SOURCE_PHRASE &&
+                source != VaultRecoveryKey.SOURCE_ANSWER
+            ) return null
             val salt = Json.string(map["salt"]) ?: return null
             val iv = Json.string(map["iv"]) ?: return null
             val ct = Json.string(map["ct"]) ?: return null
