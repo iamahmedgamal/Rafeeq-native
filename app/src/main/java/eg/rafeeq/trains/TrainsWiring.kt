@@ -187,6 +187,11 @@ class JsonTrainsCacheSerialiser : TrainsCacheSerialiser {
         put("seatsRemaining", c.seatsRemaining)
         put("fareEgp", c.fareEgp ?: JSONObject.NULL)
         put("soldOutFlag", c.soldOutFlag)
+        // Both fields were dropped on the way to the cache (review item, 25 Dec): the Arabic label ENR published and
+        // the per-coach seat counts came back null after a cache read, so a board read from the cache carried less
+        // than the same board read live.
+        put("sourceClassAr", c.sourceClassAr ?: JSONObject.NULL)
+        put("coachAvailableSeats", c.coachAvailableSeats?.let { org.json.JSONArray(it) } ?: JSONObject.NULL)
     }
 
     private fun trainClass(o: JSONObject): TrainClassAvailability = TrainClassAvailability(
@@ -194,6 +199,10 @@ class JsonTrainsCacheSerialiser : TrainsCacheSerialiser {
         seatsRemaining = o.optInt("seatsRemaining"),
         fareEgp = o.optDouble("fareEgp", Double.NaN).takeIf { !it.isNaN() },
         soldOutFlag = o.optBoolean("soldOutFlag", false),
+        // An old cache has neither key, and both read back as absent rather than as an empty label or an empty list.
+        sourceClassAr = o.optString("sourceClassAr", "").takeIf { it.isNotEmpty() },
+        coachAvailableSeats = o.optJSONArray("coachAvailableSeats")
+            ?.let { a -> (0 until a.length()).map { a.optInt(it) } },
     )
 
     private fun stopJson(s: TrainStop): JSONObject = JSONObject().apply {

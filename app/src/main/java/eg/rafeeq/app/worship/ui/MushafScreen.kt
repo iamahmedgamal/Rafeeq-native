@@ -114,6 +114,11 @@ fun MushafScreen(
     // The URL the person already said "download anyway" to (21 Dec, Muse). Without it the second press re-ran the
     // same decision and asked again, so on mobile data over 20 MB the download was impossible.
     var audioConfirmedUrl by remember { mutableStateOf<String?>(null) }
+    // A counter, not the disk (review item, 25 Dec): `audio.store.state()` does three file stats, and it was being
+    // called straight in the composition, so every recomposition of this screen hit the disk for the same answer.
+    // The answer is remembered against this counter, and the two places that change the files - the download and the
+    // delete - bump it.
+    var audioEpoch by remember { mutableStateOf(0) }
     val surah = (resume?.surahNum ?: 1).coerceIn(1, 114)
     LaunchedEffect(settingsOpen, audio) {
         if (!settingsOpen || audio == null || apiReciters.isNotEmpty()) return@LaunchedEffect
@@ -397,13 +402,16 @@ fun MushafScreen(
             Spacer(Modifier.height(RafeeqSpacing.sm))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
                 val code = pickedRecitation
-                val st = if (code == null) eg.rafeeq.app.mushaf.SurahAudioStore.State.Missing else audio.store.state(code, surah)
+                val st = remember(code, surah, audioEpoch) {
+                    if (code == null) eg.rafeeq.app.mushaf.SurahAudioStore.State.Missing else audio.store.state(code, surah)
+                }
                 if (st is eg.rafeeq.app.mushaf.SurahAudioStore.State.Ready) {
                     RfButtonSecondary(WorshipChrome.tr("مسح صوت السورة"), enabled = !audioBusy, onClick = {
                         scope.launch {
                             audioBusy = true
                             val gone = withContext(Dispatchers.IO) { audio.store.delete(code!!, surah) }
                             audioNote = if (gone) WorshipChrome.tr("اتمسح من الجهاز") else WorshipChrome.tr("مقدرتش أمسح الملف — جرّب تاني")
+                            if (gone) audioEpoch++
                             audioBusy = false
                         }
                     })
@@ -443,6 +451,7 @@ fun MushafScreen(
                                             is eg.rafeeq.app.mushaf.SurahAudioStore.SaveResult.Failed -> result.reason
                                             eg.rafeeq.app.mushaf.SurahAudioStore.SaveResult.Cancelled -> WorshipChrome.tr("اتلغى")
                                         }
+                                        if (result is eg.rafeeq.app.mushaf.SurahAudioStore.SaveResult.Saved) audioEpoch++
                                         audioBusy = false
                                     }
                                     else -> {
