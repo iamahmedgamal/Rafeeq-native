@@ -5304,15 +5304,18 @@ cardonly_phase() { # cardonly_phase <light|dark> — كارت الصلاة في 
 # مفيش scripts/expected-album.txt عن قصد: قايمة فاضية = كل الأسماء مسموحة،
 # والبوابة ماتطالبش بلقطات مرحلة تانية.
 # ============================================================================
-album_set_theme() { # album_set_theme <light|dark|amoled>
+album_set_theme() { # album_set_theme <light|dark|amoled> [<day|sepia|night>] — الوسيط التاني بيضبط وضع القارئ صراحةً
   adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
-  printf '%s' "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><string name=\"rfq_perms_done\">1</string><string name=\"theme\">$1</string><string name=\"rfq_lang\">ar</string></map>" > /tmp/rafeeq_local.xml
+  local rm="" tail
+  if [ -n "${2:-}" ]; then rm="<string name=\"rafeeq_mushaf_mode\">$2</string>"; fi
+  tail="<string name=\"theme\">$1</string><string name=\"rfq_lang\">ar</string>${rm}"
+  printf '%s' "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><string name=\"rfq_perms_done\">1</string>${tail}</map>" > /tmp/rafeeq_local.xml
   adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null 2>&1
   adb shell run-as "$PKG" mkdir -p shared_prefs >/dev/null 2>&1 || true
   adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml >/dev/null 2>&1
   adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
   clear_overlays || true
-  echo "album theme=$1 stored=$(adb shell run-as "$PKG" cat shared_prefs/rafeeq_local.xml 2>/dev/null | tr -d '\r' | grep -o '<string name="theme">[a-z]*' | sed 's/.*>//' | head -1)" >> "$OUT/theme-proof.txt"
+  echo "album theme=$1 reader_mode=${2:-unset} stored_theme=$(adb shell run-as "$PKG" cat shared_prefs/rafeeq_local.xml 2>/dev/null | tr -d '\r' | grep -o '<string name="theme">[a-z]*' | sed 's/.*>//' | head -1) stored_mode=$(adb shell run-as "$PKG" cat shared_prefs/rafeeq_local.xml 2>/dev/null | tr -d '\r' | grep -o '<string name="rafeeq_mushaf_mode">[a-z]*' | sed 's/.*>//' | head -1)" >> "$OUT/theme-proof.txt"
 }
 
 album_fontscale_phase() { # ١٫٣ و١٫٥ و٢٫٠ على ٣٢٠dp، فاتح وغامق: الرئيسية + حسابي
@@ -5362,8 +5365,15 @@ album_mushaf_theme_phase() { # المصحف في فاتح/غامق/أسود — 
   adb shell wm size 1170x2532 >/dev/null 2>&1
   adb shell wm density 480 >/dev/null 2>&1
   adb shell settings put system font_scale 1.0 >/dev/null 2>&1
-  for mode in light dark amoled; do
-    album_set_theme "$mode"
+  # (main، ٢٥ ديسمبر) وضع القارئ مفتاح تاني خالص (rafeeq_mushaf_mode: day|sepia|night) ومش مربوط بثيم
+  # التطبيق — التلات لقطات اللي طلعت متطابقة في رن 51727093582 كانت كلها على الوضع الافتراضي (night).
+  # بنضبط المفتاح صراحةً ونقراه تاني من الجهاز قبل التصوير، والدليل بيتكتب في theme-proof.txt.
+  for mode in day sepia night; do
+    case "$mode" in
+      day) album_set_theme light "$mode" ;;
+      sepia) album_set_theme light "$mode" ;;
+      night) album_set_theme dark "$mode" ;;
+    esac
     ensure_app || log "album mushaf-$mode: التطبيق ما فتحش"
     dump; tap "صلاتك" >/dev/null 2>&1 || true; sleep 3; dump
     tapx "المصحف" >/dev/null 2>&1 || tap "المصحف" >/dev/null 2>&1 || true; sleep 6
