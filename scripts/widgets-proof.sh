@@ -1285,7 +1285,7 @@ navtab() { # navtab <home|paper|transit|prayer|account>
   local key=$1 ar en
   case "$key" in
     home)    ar="الرئيسية"; en="Home" ;;
-    paper)   ar="ورقك";    en="Paperwork" ;;
+    paper)   ar="خلّص ورقك"; en="Paperwork" ;;
     transit) ar="مواصلات"; en="Transit" ;;
     prayer)  ar="صلاتك";   en="Prayer" ;;
     account) ar="حسابي";   en="Account" ;;
@@ -5056,7 +5056,13 @@ mushafpress_phase() {
   restart_home; sleep 4; clear_overlays || true
   tap "صلاتك" >/dev/null 2>&1 || true; sleep 3; dump
   tapx "المصحف" >/dev/null 2>&1 || tap "المصحف" >/dev/null 2>&1 || true; sleep 6
-  enter_mushaf || log "mushafpress: القارئ مش اتفتح (بدون شبكة، بعد حذف القاعدة)"
+  enter_mushaf || {
+    # (main، ٢٥ ديسمبر) الهيد الجديد بيرسم «كمّل تحميل المصحف» لما القاعدة ناقصة، والقارئ ما بيفتحش.
+    # لازم اللوج يقول الشاشة اللي وقف عليها بدل «مش اتفتح» وخلاص.
+    log "mushafpress: القارئ مش اتفتح (بدون شبكة، بعد حذف القاعدة) — الشاشة: $(grep -o 'text=\"[^\"]*\"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/\"//g' | head -10 | tr '\n' ' ')"
+    tap "كمّل من هنا" >/dev/null 2>&1 || true; sleep 6; dump
+    grep -qE 'صفحة [0-9٠-٩]+ من المصحف' /tmp/ui.xml 2>/dev/null || log "mushafpress: «كمّل من هنا» ما فتحش القارئ كمان"
+  }
   sleep 5; clear_overlays || true
   dump
   if grep -qE 'صفحة [0-9٠-٩]+ من المصحف' /tmp/ui.xml 2>/dev/null; then LAST_EXPECT_OK=1; else LAST_EXPECT_OK=0; fi
