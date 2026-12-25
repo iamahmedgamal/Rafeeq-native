@@ -41,6 +41,11 @@ val webClientId: String = if (googleServicesFile.exists()) {
   @Suppress("UNCHECKED_CAST")
   val clients = json["client"] as? List<Map<String, Any?>>
   clients.orEmpty()
+    .filter { client ->
+      val info = client["client_info"] as? Map<*, *>
+      val androidInfo = info?.get("android_client_info") as? Map<*, *>
+      androidInfo?.get("package_name") == "eg.rafeeq.app"
+    }
     .flatMap { client -> (client["oauth_client"] as? List<Map<String, Any?>>).orEmpty() }
     .firstOrNull { client -> (client["client_type"] as? Number)?.toInt() == 3 }
     ?.get("client_id") as? String ?: ""
@@ -57,6 +62,11 @@ if (providers.gradleProperty("requireGoogleServices").orNull?.toBoolean() == tru
     "google-services.json is missing from app/ but -PrequireGoogleServices=true was passed. " +
     "CI must inject it from the GOOGLE_SERVICES_JSON secret before building; refusing to " +
     "produce a build whose Google sign-in can never work."
+  )
+}
+if (providers.gradleProperty("requireGoogleServices").orNull?.toBoolean() == true && webClientId.isBlank()) {
+  throw org.gradle.api.GradleException(
+    "google-services.json does not contain a web OAuth client for eg.rafeeq.app; refusing to produce a release with unusable Google sign-in."
   )
 }
 

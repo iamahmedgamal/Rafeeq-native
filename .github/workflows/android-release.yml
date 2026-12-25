@@ -31,8 +31,31 @@ jobs:
       # The bundled price index must be the same shape as the published one (main, 20 Dec): the live file carried
       # files[] for every train day while the bundled one did not. The sync copies the file lists in before the
       # build; a network failure is a warning, not a red build - the reader tolerates their absence either way.
-      - name: sync the price index's file lists from the published one
-        run: python3 scripts/sync-prices-files.py || echo "::warning::the published index could not be read; the bundled file lists are unchanged"
+      - name: Test transport sync transaction
+        run: python3 scripts/test-price-sync-transaction.py
+
+      - name: Validate and sync the published price snapshot
+        run: |
+          set -euo pipefail
+          # A real mismatch blocks delivery. An unavailable/in-flight publish (3) may
+          # use the unchanged committed snapshot; the sync transaction never promotes
+          # a partly downloaded snapshot.
+          python3 scripts/price-publish-sanity.py || {
+            status=$?
+            if [ "$status" -eq 3 ]; then
+              echo "::warning::published price index unavailable; retaining committed snapshot"
+              exit 0
+            fi
+            exit "$status"
+          }
+          python3 scripts/sync-prices-files.py || {
+            status=$?
+            if [ "$status" -eq 3 ]; then
+              echo "::warning::published price snapshot not verified; retaining committed snapshot"
+              exit 0
+            fi
+            exit "$status"
+          }
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -101,8 +124,10 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: unit-test-report
-          path: app/build/reports/tests/testDebugUnitTest
-          if-no-files-found: ignore
+          path: |
+            app/build/reports/tests/**
+            app/build/test-results/**
+          if-no-files-found: error
 
       - name: Verify release signing inputs are available
         env:
@@ -175,6 +200,13 @@ jobs:
           fi
           echo "APK signing certificate matches published app."
 
+      - name: Check 16 KB alignment of the signed website APK
+        run: |
+          set -euo pipefail
+          apk=$(ls app/build/outputs/apk/website/release/*.apk | head -1)
+          python3 scripts/check-16kb-alignment.py "$apk"
+          "$ANDROID_SDK_ROOT/build-tools/36.0.0/zipalign" -c -P 16 4 "$apk"
+
       - name: Assemble and sign the Play bundle
         env:
           KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
@@ -194,13 +226,31 @@ jobs:
           jarsigner -verify "$aab"
           keytool -printcert -jarfile "$aab" | sed -n '1,6p' | tee aab-cert.txt
 
+      - name: Verify exact signed Play bundle contents
+        run: |
+          set -euo pipefail
+          aab=$(ls app/build/outputs/bundle/playRelease/*.aab | head -1)
+          python3 scripts/check-16kb-alignment.py "$aab"
+          python3 - "$aab" <<'PY'
+          import sys, zipfile
+          with zipfile.ZipFile(sys.argv[1]) as z:
+              manifest = z.read("base/manifest/AndroidManifest.xml")
+              dex = [z.read(n) for n in z.namelist() if n.endswith(".dex")]
+          forbidden = (b"REQUEST_INSTALL_PACKAGES", b"application/vnd.android.package-archive",
+                       b"android.intent.action.INSTALL_PACKAGE")
+          if any(token in blob for token in forbidden for blob in [manifest] + dex):
+              raise SystemExit("Play bundle contains a website installer permission/path")
+          print("Play bundle installer exclusion passed")
+          PY
+
       - name: Name and collect the signed bundle
         id: aab
         run: |
           set -euo pipefail
           src=$(ls app/build/outputs/bundle/playRelease/*.aab | head -1)
           version=$(grep -o 'versionName = "[^"]*"' app/build.gradle.kts | head -1 | cut -d'"' -f2)
-          out="rafeeq-${version}-play-signed.aab"
+          data_id=$(sha256sum app/src/main/assets/data/transportPrices.index.json | cut -c1-12)
+          out="rafeeq-${version}-play-${GITHUB_SHA:0:12}-${data_id}-signed.aab"
           cp "$src" "$out"
           sha256sum "$out" | tee "$out.sha256"
           echo "path=$out" >> "$GITHUB_OUTPUT"
@@ -221,7 +271,10 @@ jobs:
           set -euo pipefail
           src=$(ls app/build/outputs/apk/website/release/*.apk | head -1)
           version=$(grep -o 'versionName = "[^"]*"' app/build.gradle.kts | head -1 | cut -d'"' -f2)
-          out="rafeeq-${version}-signed.apk"
+          version_code=$("$ANDROID_SDK_ROOT/build-tools/36.0.0/aapt" dump badging "$src" | sed -n "s/^package: .*versionCode='\([0-9]*\)'.*/\1/p")
+          test -n "$version_code"
+          data_id=$(sha256sum app/src/main/assets/data/transportPrices.index.json | cut -c1-12)
+          out="rafeeq-${version}-website-${version_code}-${GITHUB_SHA:0:12}-${data_id}-signed.apk"
           cp "$src" "$out"
           sha256sum "$out" | tee "$out.sha256"
           echo "path=$out" >> "$GITHUB_OUTPUT"

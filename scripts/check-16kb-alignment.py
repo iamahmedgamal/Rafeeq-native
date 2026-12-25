@@ -44,7 +44,7 @@ def load_alignments(blob):
     for i in range(e_phnum):
         off = e_phoff + i * e_phentsize
         if off + ph_size > len(blob):
-            break
+            return None
         fields = struct.unpack_from(ph_format, blob, off)
         if fields[0] == PT_LOAD:
             # p_align is the last field of both layouts.
@@ -57,7 +57,7 @@ def main(argv):
         print(__doc__.strip().splitlines()[0])
         return 2
     path = argv[1]
-    checked = offending = 0
+    checked = offending = malformed = 0
     with zipfile.ZipFile(path) as z:
         names = sorted(n for n in z.namelist() if n.endswith(".so") and ("lib/" in n or "jni/" in n))
         if not names:
@@ -66,11 +66,13 @@ def main(argv):
         for name in names:
             parsed = load_alignments(z.read(name))
             if parsed is None:
-                print("%-60s not an ELF" % name)
+                print("%-60s not a complete ELF" % name)
+                malformed += 1
                 continue
             machine, aligns = parsed
             if not aligns:
                 print("%-60s %-8s no PT_LOAD" % (name, machine))
+                malformed += 1
                 continue
             # Play's rule is about the 64-bit ABIs; 32-bit pages stay 4 KB by design.
             if machine not in ("aarch64", "x86_64"):
@@ -87,6 +89,9 @@ def main(argv):
                 "OK" if ok else "TOO SMALL",
             ))
     print("\n%d 64-bit libraries checked, %d below 16 KB" % (checked, offending))
+    if malformed:
+        print("%d native libraries could not be validated" % malformed)
+        return 1
     return 0 if offending == 0 else 1
 
 
