@@ -305,7 +305,7 @@ fun TrainsScreen(
     // open past midnight kept calling yesterday "today" until the screen was rebuilt. It recomputes at the next
     // Cairo midnight instead, which is the clock every train date in this app is written in.
     var today by remember { mutableStateOf(LocalDate.now(CAIRO_ZONE)) }
-    LaunchedEffect(Unit) {
+    androidx.compose.runtime.LaunchedEffect(Unit) {
         while (true) {
             val now = java.time.ZonedDateTime.now(CAIRO_ZONE)
             val nextMidnight = now.toLocalDate().plusDays(1).atStartOfDay(CAIRO_ZONE)

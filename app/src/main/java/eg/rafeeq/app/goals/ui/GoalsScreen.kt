@@ -209,7 +209,9 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
             )
             FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 for (cat in GoalsStore.CATEGORIES) {
-                    RfChip(cat, selected = category == cat, onClick = { category = cat })
+                    // Translated for display only (review item, 25 Dec): the stored value stays the Arabic key, so a
+                    // goal saved in English mode still matches its category, and a missing key falls back to itself.
+                    RfChip(ExpensesChrome.tr(cat), selected = category == cat, onClick = { category = cat })
                 }
             }
             Spacer(Modifier.height(8.dp))
@@ -437,7 +439,7 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
                             )
                             Spacer(Modifier.height(2.dp))
                             MutedText(
-                                goal.category + if (goal.due.isNotBlank()) ExpensesChrome.tr(" · الموعد {date}", mapOf("date" to WorshipDateFormat.isoToDmy(goal.due))) else ""
+                                ExpensesChrome.tr(goal.category) + if (goal.due.isNotBlank()) ExpensesChrome.tr(" · الموعد {date}", mapOf("date" to WorshipDateFormat.isoToDmy(goal.due))) else ""
                             )
                         }
                         // One tap deletes a goal with no way back, so it asks first.
