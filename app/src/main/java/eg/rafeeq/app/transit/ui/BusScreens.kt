@@ -190,11 +190,13 @@ internal fun openPlaceDirections(
 /** Drawn swap glyph (two vertical arrows) — same glyph as trains, no text-as-icon. */
 
 @Composable
-private fun BusMuted(text: String) {
+private fun BusMuted(text: String, modifier: Modifier = Modifier) {
     val p = LocalRafeeq.current
     Text(
         text,
+        modifier = modifier,
         fontSize = RafeeqType.caption,
+        fontWeight = FontWeight.Bold,
         color = p.mutedText,
         lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
     )
@@ -613,7 +615,23 @@ private fun BusPlacePickerRow(
     val matches = remember(query, options, governorateIndex, governorate) {
         searchBusPickerPlaces(options, governorateIndex, query, governorate)
     }
-    val shown = matches // constrained scroll below: every matching terminal remains reachable
+    val shown = matches
+    // «اعرض الكل أو قايمة كاملة بمجموعات محافظة» (Ahmed, 25 Dec, on build 488): the list was capped to a 224dp
+    // window with its own scroll inside the screen's scroll, so a Super Jet city showed the first few rows and the
+    // rest sat behind a scroll nobody could see. The whole list is drawn now, grouped by governorate, and the page
+    // itself scrolls.
+    val keyToGovernorate = remember(governorateIndex) {
+        buildMap<String, String> {
+            governorateIndex.governorates.forEach { group ->
+                group.cities.forEach { city -> city.placeKeys.forEach { key -> put(key, group.governorate) } }
+            }
+        }
+    }
+    val groupedShown = remember(shown, governorate, keyToGovernorate) {
+        if (governorate != null) listOf(governorate to shown)
+        else shown.groupBy { keyToGovernorate[it.key] }.toList()
+            .sortedWith(compareBy({ it.first == null }, { it.first ?: "" }))
+    }
     // The field is inside the screen's scrolling column, so an opened list is laid out BELOW the field and, for
     // «إلى» (which sits ~216px lower than «من»), entirely under the fold: the log showed options=66, shown=8 and
     // the screen showed nothing at all. Asking the scroll container to bring the picker into view when it opens
@@ -703,14 +721,15 @@ private fun BusPlacePickerRow(
                 // 390dp screen the «إلى» field — which sits ~216px lower than «من» — opened with its first row
                 // exactly at the fold: a search box, no stations, and nothing to tap (runner, 2026-12-16). The
                 // cap keeps the field, its rows and the date row on one screen at any font size.
-                Column(
-                    Modifier
-                        .fillMaxWidth()
-                        .heightIn(max = 224.dp)
-                        .verticalScroll(rememberScrollState()),
-                ) {
-                var unlinkedHeaderDrawn = false
-                shown.forEach { candidate ->
+                Column(Modifier.fillMaxWidth()) {
+                groupedShown.forEach { (governorateName, groupPlaces) ->
+                    // One header per governorate, so a long list reads as places grouped the way the picker asks
+                    // for them; places no source links to a governorate keep their own honest header.
+                    BusMuted(
+                        governorateName ?: TransitServicesChrome.tr("أماكن مش مربوطة بمحافظة — بتظهر هنا عشان تلاقيها، مش مخفية."),
+                        modifier = Modifier.padding(top = RafeeqSpacing.sm, bottom = RafeeqSpacing.xs),
+                    )
+                    groupPlaces.forEach { candidate ->
                     // A company's own station is a detail of its city, not a rival row: indented, with the
                     // city named on its caption line. Cities keep the full-width, unindented row.
                     val station = !candidate.isCity
@@ -738,6 +757,7 @@ private fun BusPlacePickerRow(
                                 candidate.operatorIds()
                                     .joinToString(" · ") { vm.operatorNameAr(it) },
                         )
+                    }
                     }
                 }
                 }

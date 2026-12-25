@@ -602,7 +602,11 @@ fun DesignTrainCard(
                 // when there is something true to say (review, 25 Dec): it was made unconditional, so a
                 // timetable-only card - no price, no booking reply - carried a line of «المقاعد غير مؤكدة»
                 // under every train and the board read as noise instead of information.
-                if (price != null || availabilityKnown) {
+                // A train on sale always says what it knows about seats (Ahmed, 25 Dec, on build 488): a card with
+                // no fare and no booking reply used to drop the row, so the board said nothing at all. Now it says
+                // «المقاعد غير مؤكدة — اتأكد وقت الحجز» instead of staying silent. A timetable-only row (not on
+                // sale) still carries no seat line, because it has no seats to speak about.
+                if (price != null || availabilityKnown || train.onSale) {
                     Row(
                         Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 9.dp),
                         verticalAlignment = Alignment.CenterVertically,
