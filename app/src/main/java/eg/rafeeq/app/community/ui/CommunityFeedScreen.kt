@@ -122,6 +122,12 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
     var msgError by rememberSaveable { mutableStateOf(true) }
     var reload by rememberSaveable { mutableStateOf(0) }; var afterId by rememberSaveable { mutableStateOf<String?>(null) }
     var feedLoaded by remember { mutableStateOf(false) }
+    // Keyed on the account (build review, 25 Dec): without the key the list was read once for whoever was signed
+    // in at first composition, so signing out and in as someone else in the same session kept showing the first
+    // account's blocks - and would have written them under the second account on the next block.
+    val accountUid = services.auth.user?.uid
+    /** The server cursor for the next page; null until a page has been loaded. */
+    var feedAnchor by remember(accountUid) { mutableStateOf<String?>(null) }
     LaunchedEffect(reload, canRead) {
         if (!canRead) return@LaunchedEffect
         loading = true; error = ""
@@ -135,12 +141,6 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
         }
         loading = false; feedLoaded = true
     }
-    // Keyed on the account (build review, 25 Dec): without the key the list was read once for whoever was signed
-    // in at first composition, so signing out and in as someone else in the same session kept showing the first
-    // account's blocks - and would have written them under the second account on the next block.
-    val accountUid = services.auth.user?.uid
-    /** The server cursor for the next page; null until a page has been loaded. */
-    var feedAnchor by remember(accountUid) { mutableStateOf<String?>(null) }
     var blockedUids by remember(accountUid) { mutableStateOf(readBlocked(services.store, accountUid)) }
     val visible = Rooms.filter(posts, room).filterNotNull().filter { CommunityDoc.isVisible(it) && CommunityDoc.authorUid(it) !in blockedUids }.let { l -> if (sort == "helpful") l.sortedByDescending { it.n("likesCount") } else l }
 
