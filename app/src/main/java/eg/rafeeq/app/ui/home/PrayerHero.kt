@@ -161,14 +161,11 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
               this[2, 4] = 30f
           }
       )
-      // Reframed, not just brightened (main, 25 Dec, from the 2x zoom): the strip was 75% sky, with the mosque and
-      // its lamp squeezed into the bottom quarter of the window. The source is 1200 x 498 and the mosque sits at
-      // x 0..0.12, y 0.85..1.0 of it, so the window is zoomed 2.2x about that corner - the same crop the eye wants,
-      // done on the drawing rather than on the file, so a dashboard image is framed the same way.
-      val photoZoom = Modifier.graphicsLayer {
-          scaleX = 2.2f; scaleY = 2.2f
-          transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.10f, 0.95f)
-      }
+      // No zoom (main, 25 Dec, after opening the 1200 x 498 original): the minarets ARE in the photograph - the
+      // twin minarets of the Muhammad Ali mosque rise from x ~0.08..0.28, y ~0.12..0.80 of it - and the 2.2x zoom
+      // that was here magnified the lower wall and pushed them out of the window. The strip shows the whole height
+      // and 265 of the 1200 pixels across, so the fix is which 265, not how much: the bias below puts the window on
+      // x 70..335, which holds the left minaret and the dome.
       if (bgBitmap != null) {
           Image(
               bitmap = bgBitmap,
@@ -177,18 +174,18 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
               // Anchored on the SUBJECT, not the edge (main, 25 Dec, after the measurement): the lit part of this
               // photograph sits at x = 0.25 from the left, and BottomStart showed the leftmost 40% - sky with the
               // minaret at its very edge. The bias picks the window whose centre lands on 0.25.
-              alignment = androidx.compose.ui.BiasAlignment(-0.90f, 0f),
+              alignment = androidx.compose.ui.BiasAlignment(-0.85f, 0f),
               colorFilter = photoLift,
-              modifier = Modifier.matchParentSize().then(photoZoom),
+              modifier = Modifier.matchParentSize(),
           )
       } else Image(
           painter = painterResource(bgPreset ?: R.drawable.al_azhar_night),
           contentDescription = null,
           // Same bias for the packaged preset: the subject sits at x = 0.25 of this crop too.
           contentScale = ContentScale.Crop,
-          alignment = androidx.compose.ui.BiasAlignment(-0.90f, 0f),
+          alignment = androidx.compose.ui.BiasAlignment(-0.85f, 0f),
           colorFilter = photoLift,
-          modifier = Modifier.matchParentSize().then(photoZoom),
+          modifier = Modifier.matchParentSize(),
       )
       // The 12% white veil that used to sit here is gone (main, 25 Dec): it lifted a flat area into a purple
       // sheen instead of revealing the photograph. The framing above is the fix; brightness was never the problem.
