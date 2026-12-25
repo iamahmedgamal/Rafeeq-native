@@ -17,7 +17,10 @@ jobs:
     # build-482/transit-icons is allowed (main, 25 Dec): the release Ahmed is promised at 14:45 is built from that
     # branch's head, and moving main to carry it is not on the table. The branch only ever uploads run artifacts -
     # nothing is published to Rafeeq-eg and nothing goes to Play, which still needs Ahmed's «انشر».
-    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/staging/held-native-release-2026-12-07' || github.ref == 'refs/heads/feat/night-merge-1219' || github.ref == 'refs/heads/fix/claude-pass' || github.ref == 'refs/heads/fix/gemini-audit-pass' || github.ref == 'refs/heads/build-482/transit-icons'
+    # release/485 is allowed (main, 25 Dec): the build Ahmed is promised is assembled from the same app code as
+    # build-482/transit-icons a320e8d9, on a branch of its own so the album's head is never moved. Only run
+    # artifacts are uploaded - nothing is published to Rafeeq-eg and nothing goes to Play without Ahmed's «انشر».
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/staging/held-native-release-2026-12-07' || github.ref == 'refs/heads/feat/night-merge-1219' || github.ref == 'refs/heads/fix/claude-pass' || github.ref == 'refs/heads/fix/gemini-audit-pass' || github.ref == 'refs/heads/build-482/transit-icons' || github.ref == 'refs/heads/release/485'
     runs-on: ubuntu-latest
     timeout-minutes: 60
 
@@ -54,6 +57,17 @@ jobs:
           test -d "$ANDROID_SDK_ROOT/platforms/android-36" || { echo "::error::platforms;android-36 is missing"; exit 1; }
           test -d "$ANDROID_SDK_ROOT/build-tools/36.0.0" || { echo "::error::build-tools;36.0.0 is missing"; exit 1; }
           echo "android-36 and build-tools 36.0.0 present under $ANDROID_SDK_ROOT"
+
+      # build-tools is installed but its directory is NOT on the PATH (main, 25 Dec): run 51772360619 assembled a
+      # signed release APK and then died at the certificate check with `apksigner: command not found` (exit 127).
+      # Adding the directory once puts apksigner, zipalign and aapt2 within reach of their bare names for every
+      # step after this one.
+      - name: Put build-tools on the PATH
+        run: |
+          set -euo pipefail
+          echo "$ANDROID_SDK_ROOT/build-tools/36.0.0" >> "$GITHUB_PATH"
+          test -x "$ANDROID_SDK_ROOT/build-tools/36.0.0/apksigner" || { echo "::error::apksigner is missing from build-tools 36.0.0"; exit 1; }
+          echo "build-tools 36.0.0 is on the PATH from the next step on"
 
       # The Firebase client config is NOT in the repo any more (main, 20 Dec): it was tracked in a public repo
       # while app/build.gradle.kts already assumed it was gitignored. The runner writes it from the repo secret,
@@ -151,7 +165,9 @@ jobs:
         run: |
           set -euo pipefail
           apk=$(ls app/build/outputs/apk/website/release/*.apk | head -1)
-          apksigner verify --print-certs "$apk" > "$RUNNER_TEMP/apk-certs.txt"
+          # The full path as well as the PATH entry: the check must not be able to fail for the reason it failed
+          # for on 51772360619.
+          "$ANDROID_SDK_ROOT/build-tools/36.0.0/apksigner" verify --print-certs "$apk" > "$RUNNER_TEMP/apk-certs.txt"
           actual=$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' "$RUNNER_TEMP/apk-certs.txt" | head -1 | tr '[:upper:]' '[:lower:]')
           if [ -z "$actual" ] || [ "$actual" != "$EXPECTED_SIGNER_SHA256" ]; then
             echo "::error::Release APK signer does not match the published app certificate. Refusing to upload."
