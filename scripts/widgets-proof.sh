@@ -5450,6 +5450,72 @@ assert_incomplete_card() {
 # (main، ٢٥ ديسمبر ٩:٥٩) الاختبار الأخير: الصفحة المطلوبة نفسها ناقصة — بنمسح ١..٣٤ (بدل ٥..٣٨)
 # (main، ٢٥ ديسمبر ١١:٠٢) أربع فريمات للمواصلات على نفس الهيد: النتايج · شيت الفلتر · قايمة المحطات/المدن · منتقي التاريخ.
 # (main، ٢٥ ديسمبر ١١:٠٢) فريم واحد بس: شيت الفلترة مفتوح على القطارات.
+# (main، ٢٥ ديسمبر ١١:١٢) منتقي التاريخ: عربي · سهم الشهر الجاي · إنجليزي.
+dates_phase() {
+  adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
+  adb shell wm density 480 >/dev/null 2>&1
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  local lang
+  for lang in ar en; do
+    set_lang light $lang
+    restart_home; sleep 5; clear_overlays || true
+    navtab transit >/dev/null 2>&1 || true; sleep 4; clear_overlays || true; dump
+    tap "القطارات" >/dev/null 2>&1 || tap "Trains" >/dev/null 2>&1 || log "dates($lang): تاب القطارات مش في الشجرة"
+    sleep 4; clear_overlays || true; dump
+    log "dates($lang): تاب القطارات — $(texts 2>/dev/null | head -14 | tr '\n' ' ')"
+    local d opened=0
+    for d in "يوم السفر" "يوم السفر: النهارده" "النهارده" "التاريخ" "Travel date" "Today"; do
+      if tap "$d" >/dev/null 2>&1; then opened=1; log "dates($lang): دوسنا «$d»"; break; fi
+    done
+    [ "$opened" = 0 ] && log "dates($lang): مفيش منتقي تاريخ في الشجرة"
+    sleep 4; clear_overlays || true; dump
+    raw_shot "dates-$lang"
+    cp /tmp/ui.xml "$OUT/dates-$lang.xml" 2>/dev/null || true
+    log "dates($lang): المنتقي — $(texts 2>/dev/null | head -40 | tr '\n' ' ')"
+    { echo "--- منتقي $lang ---"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g' | head -90; } > "$OUT/dates-$lang.txt" 2>&1 || true
+    local arrow
+    arrow=$(python3 - /tmp/ui.xml <<'PYA'
+import re, sys, xml.etree.ElementTree as ET
+root = ET.parse(sys.argv[1]).getroot()
+cands = []
+for n in root.iter('node'):
+    if (n.get('clickable') or '') != 'true':
+        continue
+    desc = (n.get('content-desc') or '') + ' ' + (n.get('text') or '')
+    b = n.get('bounds') or ''
+    m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', b)
+    if not m:
+        continue
+    x1, y1, x2, y2 = map(int, m.groups())
+    if y1 > 900 or (y2 - y1) > 260:
+        continue
+    cands.append((y1, x1, desc.strip(), (x1 + x2) // 2, (y1 + y2) // 2))
+cands.sort()
+for c in cands[:6]:
+    print('|'.join(str(v) for v in c))
+PYA
+)
+    echo "$arrow" > "$OUT/dates-$lang-arrows.txt" 2>&1 || true
+    log "dates($lang): أزرار سطر العنوان — $(echo "$arrow" | tr '\n' ' ; ')"
+    local first
+    first=$(echo "$arrow" | head -1)
+    if [ -n "$first" ]; then
+      local cx cy
+      cx=$(echo "$first" | cut -d'|' -f4); cy=$(echo "$first" | cut -d'|' -f5)
+      log "dates($lang): بندوس على أول زرار في سطر العنوان ($cx,$cy) — «$(echo "$first" | cut -d'|' -f3)»"
+      adb shell input tap "$cx" "$cy" >/dev/null 2>&1 || true
+      sleep 3; clear_overlays || true; dump
+      raw_shot "dates-$lang-next"
+      cp /tmp/ui.xml "$OUT/dates-$lang-next.xml" 2>/dev/null || true
+      log "dates($lang): بعد دوسة الشهر — $(texts 2>/dev/null | head -20 | tr '\n' ' ')"
+      { echo "--- بعد دوسة السهم $lang ---"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g' | head -20; } > "$OUT/dates-$lang-next.txt" 2>&1 || true
+    else
+      log "dates($lang): مفيش زرار في سطر العنوان — مش هدوس"
+    fi
+    adb shell input keyevent 4 >/dev/null 2>&1; sleep 2
+  done
+  log "dates: done"
+}
 filter1_phase() {
   adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
   adb shell wm density 480 >/dev/null 2>&1
@@ -6776,6 +6842,7 @@ case "${PHASE:-all}" in
   ms1miss) ms1miss_phase ;;
   trans4) trans4_phase ;;
   filter1) filter1_phase ;;
+  dates) dates_phase ;;
   adbkb) adbkb_phase ;;
   ms-b) mushaf_state_phase b ;;
   ms-c) mushaf_state_phase c ;;
