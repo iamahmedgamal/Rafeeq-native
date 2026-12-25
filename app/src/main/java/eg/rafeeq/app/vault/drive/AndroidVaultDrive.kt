@@ -102,8 +102,18 @@ class AndroidVaultDrive(private val ctx: Context) : VaultDrive {
 
     override suspend fun deleteBackup(): Boolean = withContext(Dispatchers.IO) {
         val tok = cachedToken ?: return@withContext false
-        val folder = ensureFolder() ?: return@withContext false
-        val file = findBackup()?.first
+        // No ensureFolder here (build review, 25 Dec): deleting a backup that does not exist used to create the
+        // app's folder first, so "remove my backup" left a new empty folder in the person's Drive. A missing folder
+        // is not an error for a delete - there is nothing there to remove, which is the outcome asked for.
+        val folder = findId(tok, "mimeType = 'application/vnd.google-apps.folder' and name = '${VaultDriveBackup.FOLDER_NAME}' and trashed = false")
+            ?: return@withContext true
+        // findBackup() also calls ensureFolder(), so the backup is looked up here without it.
+        val q = "'$folder' in parents and name = '${VaultDriveBackup.FILE_NAME}' and trashed = false"
+        val url = "https://www.googleapis.com/drive/v3/files?q=${URLEncoder.encode(q, "UTF-8")}" +
+            "&fields=files(id)&orderBy=modifiedTime%20desc&pageSize=1"
+        val body = get(tok, url)
+        val file = body?.let { b -> Json.asArray(Json.asObject(Json.parse(b))?.get("files"))?.firstOrNull() }
+            ?.let { first -> Json.string(Json.asObject(first)?.get("id")) }
         var ok = true
         if (file != null) ok = call(tok, "https://www.googleapis.com/drive/v3/files/$file", "DELETE", null, null) != null
         if (ok) ok = call(tok, "https://www.googleapis.com/drive/v3/files/$folder", "DELETE", null, null) != null
