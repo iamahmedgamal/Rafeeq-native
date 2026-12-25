@@ -77,7 +77,11 @@ class MushafReader(
     private var meta: MushafAyahinfo.PageMeta? = null
     private var activeAyahIndex: Int = 0
     private var playFailureToken: Int = 0
-    private val listeners = mutableSetOf<Listener>()
+    // Copy-on-write, not a plain set (Claude's review, item 12): a listener is added and removed on the main thread
+    // while the page-loading thread emits through the same set, and a mutableSetOf read during a write throws
+    // ConcurrentModificationException - a crash on the reader's busiest path. Copy-on-write makes the emit side read
+    // a stable snapshot, and adds/removes are rare enough that the copy costs nothing worth measuring.
+    private val listeners = java.util.concurrent.CopyOnWriteArraySet<Listener>()
 
     // Monotonic load generation: openPage runs on a worker thread, and a
     // slow load for page N must never land after the user already turned
