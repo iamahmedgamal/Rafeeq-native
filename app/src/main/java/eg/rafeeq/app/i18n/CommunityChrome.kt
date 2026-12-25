@@ -312,7 +312,9 @@ object CommunityChrome {
         "مساهم" to "Guide",
         "مستخدم رفيق" to "Rafeeq user",
         "مستكشف" to "Explorer",
-        "مشارك" to "Active",
+        // «Member», not «Active» (main, 25 Dec): «نشط» is the active one, and the two read as the same word in
+        // English - the web's own test pins the pair, and the native side has to say the same thing.
+        "مشارك" to "Member",
         "مشاركات" to "Posts",
         "مشاركات الصحة تجارب شخصية. حافظ على خصوصية البيانات الصحية وأي معلومات بتعرّف بالأشخاص." to "Health posts are personal experiences. Keep health data and anything that identifies people private.",
         "مشاركة" to "Post",
