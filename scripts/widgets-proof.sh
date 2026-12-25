@@ -2349,18 +2349,22 @@ log "remaining on this phase: none-by-name (الأحجام بتتسمّى من �
 # (main, 24 Dec) القارئ بيفتح في ملء الشاشة: الشجرة فيها «Viewing full screen | To exit, swipe down from the
 # top. | GOT IT» ونص الصفحة مرسوم على canvas، فمفيش «صفحة N من المصحف». قبل كده ده كان بيتقرا «القارئ مش
 # اتفتح» (رن 51630122865 و51628781710) والضغطة الطويلة بتقع على canvas فما بتفتحش صف الإجراءات.
-exit_full_screen() { # يخرج من ملء الشاشة ويستنى نص الصفحة يظهر في الشجرة
-  local i=0
-  while [ "$i" -lt 3 ]; do
+exit_full_screen() { # يخرج من ملء الشاشة ويستنى نص الصفحة (أو صف الإجراءات) يظهر في الشجرة
+  local i=0 sw sh
+  read -r sw sh < <(adb shell wm size 2>/dev/null | sed -E 's/.*: ([0-9]+)x([0-9]+).*/\1 \2/')
+  sw=${sw:-1170}; sh=${sh:-2532}
+  while [ "$i" -lt 4 ]; do
     dump
-    if grep -qE 'صفحة [0-9٠-٩]+ من المصحف' /tmp/ui.xml; then return 0; fi
+    if grep -qE 'صفحة [0-9٠-٩]+ من المصحف|نسخ|تفسير|استمع من هنا' /tmp/ui.xml; then return 0; fi
     tap "GOT IT" "فهمت" >/dev/null 2>&1 || true
-    sleep 1
-    adb shell input swipe 585 40 585 1300 400 >/dev/null 2>&1
+    # (main، ٢٥ ديسمبر) الخروج من ملء الشاشة مش سحب من فوق: القارئ بيقلّب الكروم بضغطة على نص الصفحة
+    # (onTap ← chromeVisible). السحب من فوق كان بيفتح شريط النظام ويسيب القارئ زي ما هو — الحالتين في
+    # رن 51775218258 فشلوا والجوب بقى أحمر على MISSING SHOT 171.
+    adb shell input tap $(( sw / 2 )) $(( sh * 46 / 100 )) >/dev/null 2>&1
     sleep 3; i=$((i+1))
   done
   dump
-  grep -qE 'صفحة [0-9٠-٩]+ من المصحف' /tmp/ui.xml
+  grep -qE 'صفحة [0-9٠-٩]+ من المصحف|نسخ|تفسير|استمع من هنا' /tmp/ui.xml
 }
 enter_mushaf() {
   local i=0
