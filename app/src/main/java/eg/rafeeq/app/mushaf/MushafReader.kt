@@ -158,15 +158,28 @@ class MushafReader(
         format = format,
         meta = meta,
         activeAyahIndex = activeAyahIndex,
-        highlightsAvailable = ayahinfo.isAvailable(),
-        cachedCount = cache.countCachedPages(),
+        // Defensive (main, 25 Dec): this reads the ayahinfo DB and the page folder, and an exception here used to
+        // reach emit() and leave every listener without a state at all - the reader host then sat on its loading box
+        // for good, which looks exactly like "the reader does not open". A reader that cannot describe itself still
+        // has a page, a page state and a listener.
+        highlightsAvailable = runCatching { ayahinfo.isAvailable() }.getOrDefault(false),
+        cachedCount = runCatching { cache.countCachedPages() }.getOrDefault(0),
         isPlaying = playback.isPlaying,
         playFailureToken = playFailureToken,
         metaFailed = metaFetchFailed
     )
 
     private fun emit() {
-        val s = snapshot()
+        // A state snapshot is never lost (main, 25 Dec): see the note in snapshot(). If building it still throws, the
+        // listeners get the page and its state with the optional detail switched off, instead of getting nothing.
+        val s = runCatching { snapshot() }.getOrElse {
+            android.util.Log.w("MushafReader", "snapshot failed on page $page: ${it.javaClass.simpleName}", it)
+            ReaderState(
+                page = page, pageState = pageState, pageFile = pageFile, format = format, meta = null,
+                activeAyahIndex = activeAyahIndex, highlightsAvailable = false, cachedCount = 0,
+                isPlaying = false, playFailureToken = playFailureToken, metaFailed = metaFetchFailed,
+            )
+        }
         listeners.forEach { try { it.onReaderChanged(s) } catch (_: Exception) { } }
     }
 
