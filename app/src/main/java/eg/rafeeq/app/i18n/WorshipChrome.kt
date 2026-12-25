@@ -599,7 +599,7 @@ object WorshipChrome {
         "{place} · " to "{place} · ",
         "{clock} {ampm}" to "{clock} {ampm}",
         "المواقيت دي على جدول {body} المنشور (قُرئ في {date})، وفيه {detail}. {note}" to "These times follow the published {body} timetable (read on {date}), and it includes {detail}. {note}",
-        "{done} من {total} {unit}" to "Page {done} of {total}",
+        "{done} من {total} {unit}" to "{done} of {total} {unit}",
         "القبلة على {degrees}° {north}، يعني ناحية {dir}.{tail}" to "The qibla is at {degrees}° {north}, towards the {dir}.{tail}",
         "بعد {hours}{minutes}د" to "in {hours}{minutes}m",
         "جارٍ تحميل المصحف…" to "Loading the Mushaf…",
