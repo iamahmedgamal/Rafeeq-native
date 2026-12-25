@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -18,11 +19,13 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
 import eg.rafeeq.app.core.AppServices
 import eg.rafeeq.app.i18n.WorshipChrome
 import eg.rafeeq.app.storage.KeyValueStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import java.io.File
@@ -406,6 +409,12 @@ object MushafReaderVisibility {
     internal fun setGround(value: androidx.compose.ui.graphics.Color?) { ground = value }
 }
 
+private fun mushafHasNetwork(context: Context): Boolean = runCatching {
+    val manager = context.getSystemService(Context.CONNECTIVITY_SERVICE) as android.net.ConnectivityManager
+    manager.getNetworkCapabilities(manager.activeNetwork)
+        ?.hasCapability(android.net.NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
+}.getOrDefault(false)
+
 /**
  * Mounts the new reader for [startPage] over the worship tab. The old
  * reader overlay in WorshipScreen is replaced by this host: same entry
@@ -424,20 +433,36 @@ fun MushafReaderHost(module: MushafModule, startPage: Int, onClose: () -> Unit) 
         onDispose { MushafReaderVisibility.set(false) }
     }
     val scope = rememberCoroutineScope()
-    var state by remember { mutableStateOf<MushafReader.ReaderState?>(null) }
-    // DIAG ONLY (main, 25 Dec): the host mounted.
-    androidx.compose.runtime.LaunchedEffect(Unit) { eg.rafeeq.app.mushaf.MushafTrace.hostEnter() }
     val reader = module.reader
-    DisposableEffect(reader) {
+    var state by remember(reader, startPage) { mutableStateOf<MushafReader.ReaderState?>(null) }
+    // DIAG ONLY (main, 25 Dec): the host mounted. Removed with MushafTrace.
+    androidx.compose.runtime.LaunchedEffect(startPage) { eg.rafeeq.app.mushaf.MushafTrace.hostEnter() }
+    val painted = remember(reader, startPage) { java.util.concurrent.atomic.AtomicBoolean(false) }
+    DisposableEffect(reader, startPage) {
+        // The memory-only listener registration cannot hold the first frame
+        // on a coordinate DB query or directory scan. Ignore stale states
+        // from an earlier opening until the requested page starts loading.
+        android.util.Log.i("MushafOpen", "host-mounted page=$startPage")
+        var active = true
+        var awaitingOpen = true
         val listener = object : MushafReader.Listener {
             override fun onReaderChanged(s: MushafReader.ReaderState) {
-                // Reader emits from worker threads; state is set on the main thread.
-                scope.launch { state = s; eg.rafeeq.app.mushaf.MushafTrace.commit(s.pageState.name, s.page) }
+                scope.launch {
+                    if (!active) return@launch
+                    if (awaitingOpen) {
+                        if (s.page != startPage.coerceIn(1, MushafConfig.TOTAL_PAGES) ||
+                            s.pageState != MushafReader.PageState.LOADING) return@launch
+                        awaitingOpen = false
+                    }
+                    state = s
+                    eg.rafeeq.app.mushaf.MushafTrace.commit(s.pageState.name, s.page)
+                }
             }
         }
-        reader.addListener(listener) // emits the current snapshot immediately
+        reader.addListener(listener)
         onDispose {
             eg.rafeeq.app.mushaf.MushafTrace.hostDispose()
+            active = false
             reader.removeListener(listener)
             reader.stopPlayback()
         }
@@ -447,33 +472,41 @@ fun MushafReaderHost(module: MushafModule, startPage: Int, onClose: () -> Unit) 
     // المصحف…» behind a download nobody asked for (main, 25 Dec). The page opens first now and the DB follows in
     // the background, with a real progress line and three attempts 5/30/120 seconds apart - one failed fetch used
     // to cost the person long-press selection until the app was restarted.
-    var ayahinfoProgress by remember { mutableStateOf<Float?>(null) }
+    // Archive progress arrives on IO; StateFlow is safe there, and Compose
+    // collects/updates its own state in the host context.
+    val ayahinfoProgress = remember(reader, startPage) { MutableStateFlow<Float?>(null) }
+    val progress by ayahinfoProgress.collectAsState()
     var manualAyahinfoRetry by remember { mutableStateOf(false) }
     LaunchedEffect(startPage) {
-        // On the composition thread, not inside withContext(IO) (main, 25 Dec, from a device frame): openPage
-        // does no IO of its own - it sets the page, emits LOADING and starts its own worker - and running it on
-        // IO let a frame draw the module's stale page (604) before the page the person asked for took over.
+        // On the composition thread, not inside withContext(IO) (main, 25 Dec): openPage does no IO of its own -
+        // it sets the page, emits LOADING and starts its own worker.
         reader.openPage(startPage)
         val waits = longArrayOf(5_000L, 30_000L, 120_000L)
         var attempt = 0
         while (true) {
+            // Optional coordinate downloading is not a reason to probe a
+            // disconnected phone repeatedly or to hold up cached reading.
+            if (!withContext(Dispatchers.IO) { mushafHasNetwork(hostContext) }) {
+                ayahinfoProgress.value = null
+                break
+            }
             val outcome = withContext(Dispatchers.IO) {
                 module.ensureAyahinfoDb(forceRetry = attempt > 0) { read, total ->
-                    if (total > 0) ayahinfoProgress = (read.toFloat() / total).coerceIn(0f, 1f)
+                    if (total > 0) ayahinfoProgress.value = (read.toFloat() / total).coerceIn(0f, 1f)
                 }
             }
             // null means "nothing to do": already on disk, or no archive in this build. Either way there is
             // nothing to wait for and no line to draw.
             android.util.Log.i("MushafWiring", "ayahinfo attempt ${attempt + 1}: ${outcome ?: "nothing to do"}")
             if (outcome == null || outcome is MushafArchive.DbFetch.Downloaded) {
-                ayahinfoProgress = null
+                ayahinfoProgress.value = null
                 // The pack may have stored the DB while we waited. Refresh optional data
                 // even for a null result without reopening or changing the page.
                 withContext(Dispatchers.IO) { reader.refreshOptionalState() }
                 break
             }
             if (attempt >= waits.size) {
-                ayahinfoProgress = null
+                ayahinfoProgress.value = null
                 break
             }
             delay(waits[attempt])
@@ -485,40 +518,54 @@ fun MushafReaderHost(module: MushafModule, startPage: Int, onClose: () -> Unit) 
         onClose()
     }
     val current = state
-    // DIAG ONLY (main, 25 Dec): the first frame the reader screen is actually composed.
+    val firstDrawProbe = Modifier.drawWithContent {
+        drawContent()
+        if (painted.compareAndSet(false, true)) {
+            android.util.Log.i("MushafOpen", "first-draw page=$startPage state=" + (current?.pageState ?: "HOST_LOADING"))
+        }
+    }
+    // DIAG ONLY (main, 25 Dec): the first frame the reader screen is composed.
     androidx.compose.runtime.LaunchedEffect(current) {
         current?.let { eg.rafeeq.app.mushaf.MushafTrace.drew(it.pageState.name, it.page) }
     }
     if (current != null) {
         MushafReaderScreen(
             reader = reader, settings = module.settings, state = current, tafsir = module.tafsir,
+            modifier = firstDrawProbe,
             onClose = { reader.stopPlayback(); onClose() },
             onRetryAyahinfo = {
                 if (!manualAyahinfoRetry) {
                     manualAyahinfoRetry = true
                     scope.launch {
                         try {
+                            if (!withContext(Dispatchers.IO) { mushafHasNetwork(hostContext) }) {
+                                android.widget.Toast.makeText(
+                                    hostContext, WorshipChrome.tr("تحميل بيانات تحديد الآيات محتاج إنترنت."),
+                                    android.widget.Toast.LENGTH_SHORT,
+                                ).show()
+                                return@launch
+                            }
                             withContext(Dispatchers.IO) {
                                 module.ensureAyahinfoDb(forceRetry = true) { read, total ->
-                                    if (total > 0) ayahinfoProgress = (read.toFloat() / total).coerceIn(0f, 1f)
+                                    if (total > 0) ayahinfoProgress.value = (read.toFloat() / total).coerceIn(0f, 1f)
                                 }
                                 reader.refreshOptionalState(retryMeta = true)
                             }
                         } finally {
-                            ayahinfoProgress = null
+                            ayahinfoProgress.value = null
                             manualAyahinfoRetry = false
                         }
                     }
                 }
             },
-            ayahinfoProgress = ayahinfoProgress,
+            ayahinfoProgress = progress,
         )
     } else {
         // Opaque like the reader itself: a transparent loading box let
         // the worship tab's text show through around the loading line.
         val colors = readerColors(module.settings.mode)
         Box(
-            Modifier.fillMaxSize().background(colors.bg),
+            Modifier.fillMaxSize().background(colors.bg).then(firstDrawProbe),
             contentAlignment = Alignment.Center
         ) {
             Text(WorshipChrome.tr("جارٍ تحميل المصحف…"), color = colors.ink)

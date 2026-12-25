@@ -44,12 +44,6 @@ class MushafReader(
         const val LONG_PRESS_MS: Long = 460L
     }
 
-    // Declared before every property whose initialiser can reach emit() (the playback listener does, during
-    // construction): a field declared later is still null at that point, and refreshDerivedAsync would throw.
-    @Volatile private var highlightsKnown = false
-    @Volatile private var cachedPagesKnown = 0
-    private val derivedRunning = java.util.concurrent.atomic.AtomicBoolean(false)
-
     enum class PageState { LOADING, READY, OFFLINE_EMPTY, ERROR }
 
     data class ReaderState(
@@ -91,6 +85,10 @@ class MushafReader(
     private var metaFetchFailed: Boolean = false
     private var activeAyahIndex: Int = 0
     private var playFailureToken: Int = 0
+    // An observer (including the very first Compose subscriber) must never open
+    // SQLite or walk 604 files. The actual reader/pack workers refresh these.
+    @Volatile private var diskHighlightsAvailable: Boolean = false
+    @Volatile private var diskCachedCount: Int = 0
     // Copy-on-write, not a plain set (Claude's review, item 12): a listener is added and removed on the main thread
     // while the page-loading thread emits through the same set, and a mutableSetOf read during a write throws
     // ConcurrentModificationException - a crash on the reader's busiest path. Copy-on-write makes the emit side read
@@ -150,25 +148,16 @@ class MushafReader(
 
     fun addListener(l: Listener) {
         listeners += l
-        // DIAG ONLY (main, 25 Dec): this call runs on the composition thread, so begin/end say whether the
-        // synchronous snapshot is what holds the main thread.
+        // DIAG ONLY (main, 25 Dec): the synchronous first snapshot is the suspect in the offline open.
         MushafTrace.listenerBegin()
-        l.onReaderChanged(safeSnapshot())
+        val first = safeSnapshot()
         MushafTrace.listenerEnd()
-        refreshDerivedAsync()
+        l.onReaderChanged(first)
     }
 
     fun removeListener(l: Listener) {
         listeners -= l
     }
-
-    /**
-     * The two facts in a [ReaderState] that cost IO: whether the ayahinfo DB opens, and how many of the 604 page
-     * files are on disk. They are computed on a worker and published here, because [snapshot] is called from the
-     * composition thread the moment a listener subscribes (main, 25 Dec, from a device trace): opening SQLite and
-     * re-validating 604 files inside the first frame held the main thread, and `runCatching` stops the exception,
-     * not the stall. The screen must draw and answer before anything is verified.
-     */
 
     private fun snapshot(): ReaderState = ReaderState(
         page = page,
@@ -177,34 +166,15 @@ class MushafReader(
         format = format,
         meta = meta,
         activeAyahIndex = activeAyahIndex,
-        // Published values, never a read: see the note above.
-        highlightsAvailable = highlightsKnown,
-        cachedCount = cachedPagesKnown,
+        // A snapshot is a memory-only read, including on registration,
+        // playback callbacks and touch handlers. Catching IOException alone
+        // cannot prevent synchronous disk I/O from blocking the first frame.
+        highlightsAvailable = diskHighlightsAvailable,
+        cachedCount = diskCachedCount,
         isPlaying = playback.isPlaying,
         playFailureToken = playFailureToken,
         metaFailed = metaFetchFailed
     )
-
-    /**
-     * Recomputes the two IO facts off the caller's thread and re-emits once if either changed. Single-flight, so a
-     * burst of emits costs one recount, not one per emit.
-     */
-    private fun refreshDerivedAsync() {
-        if (!derivedRunning.compareAndSet(false, true)) return
-        Thread {
-            try {
-                val highlights = runCatching { ayahinfo.isAvailable() }.getOrDefault(false)
-                val pages = runCatching { cache.countCachedPages() }.getOrDefault(0)
-                val changed = highlights != highlightsKnown || pages != cachedPagesKnown
-                highlightsKnown = highlights
-                cachedPagesKnown = pages
-                if (changed) emit()
-            } catch (_: Exception) {
-            } finally {
-                derivedRunning.set(false)
-            }
-        }.apply { isDaemon = true; name = "mushaf-derived" }.start()
-    }
 
     // The initial subscriber and subsequent emissions use the same fallback.
     private fun safeSnapshot(): ReaderState = runCatching { snapshot() }.getOrElse {
@@ -219,14 +189,33 @@ class MushafReader(
     private fun emit() {
         val s = safeSnapshot()
         listeners.forEach { try { it.onReaderChanged(s) } catch (_: Exception) { } }
-        // After the state has reached the screen, never before it: the count and the DB check are refresh work.
-        refreshDerivedAsync()
+    }
+
+    /** Called only by the page/host IO workers, after READY has been emitted. */
+    private fun refreshHighlightsAvailability(generation: Int) {
+        if (generation != loadGeneration) return
+        val available = runCatching { ayahinfo.isAvailable() }.getOrDefault(false)
+        if (generation == loadGeneration && diskHighlightsAvailable != available) {
+            diskHighlightsAvailable = available
+            emit()
+        }
+    }
+
+    /** Count once per completed load/explicit optional-data refresh, never per emission. */
+    private fun refreshCachedCount(generation: Int) {
+        if (generation != loadGeneration) return
+        val count = runCatching { cache.countCachedPages() }.getOrDefault(diskCachedCount)
+        if (generation == loadGeneration && diskCachedCount != count) {
+            diskCachedCount = count
+            emit()
+        }
     }
 
     /** IO-only: refresh optional data without changing the page or saved reading position. */
     fun refreshOptionalState(retryMeta: Boolean = false) {
         val generation = loadGeneration
         val currentPage = page
+        refreshHighlightsAvailability(generation)
         if (retryMeta && metaFetchFailed) {
             val fetched = runCatching { fetchPageMeta(currentPage) }.getOrNull()
             if (generation != loadGeneration) return
@@ -236,6 +225,7 @@ class MushafReader(
             }
         }
         if (generation == loadGeneration) emit()
+        refreshCachedCount(generation)
     }
 
     /**
@@ -298,16 +288,22 @@ class MushafReader(
                 format = result.format
                 pageState = PageState.READY
             } else {
-                // Guarded (main, 25 Dec): this reads the page folder, and an exception here used to kill this thread
-                // before the state reached the screen - the reader then sat on its loading line for good.
-                pageState = if (runCatching { cache.countCachedPages() }.getOrDefault(0) == 0) PageState.OFFLINE_EMPTY
-                else PageState.ERROR
+                // This branch runs on the page worker. A failed scan must still
+                // emit a recoverable state and never block the UI thread.
+                val count = runCatching { cache.countCachedPages() }.getOrDefault(diskCachedCount)
+                if (generation != loadGeneration) return@Thread
+                diskCachedCount = count
+                pageState = if (count == 0) PageState.OFFLINE_EMPTY else PageState.ERROR
             }
             // Paint the page NOW, before any optional store work (main, 25 Dec). The ayah meta below is a separate
             // network fetch; waiting for it kept the loading line on screen long after the page file itself was
             // ready (Ahmed's video). The same rule now covers the position write: a page that decoded is drawn
             // first, and a store that throws can no longer stop the state from arriving.
             emit()
+            // A real cached page is READY before optional DB verification.
+            // No network probe or directory scan is needed to paint it.
+            refreshHighlightsAvailability(generation)
+            if (generation != loadGeneration) return@Thread
             if (result.file != null) {
                 // Save the last-read page NOW, from local knowledge only
                 // (surah from the bundled start-page table). Before
@@ -383,19 +379,21 @@ class MushafReader(
             emit()
             // Warm the next page so swiping feels instant (Phase 1 L454).
             if (p < MushafConfig.TOTAL_PAGES) {
-                Thread {
+                Thread({
                     try {
-                        // The probe was skipped for a cached page; the
-                        // background warm-up is where it can afford to run.
-                        val warmProbe = if (probe is MushafPageSource.PngProbeResult.NotProbed) {
-                            source.probePng()
-                        } else {
-                            probe
+                        // An already cached next page needs NO network probe either.
+                        // It will be decoded from disk by the screen's own warm-up.
+                        if (cache.cachedPage(p + 1) == null) {
+                            val warmProbe = if (probe is MushafPageSource.PngProbeResult.NotProbed) {
+                                source.probePng()
+                            } else {
+                                probe
+                            }
+                            downloader.fetchPage(p + 1, warmProbe)
                         }
-                        downloader.fetchPage(p + 1, warmProbe)
                     } catch (_: Exception) {
                     }
-                }.start()
+                }, "MushafWarm-$p").start()
             }
             if (autoplay) {
                 // Only reachable from the playing-queue path: start the new
@@ -413,6 +411,7 @@ class MushafReader(
                     }
                 }
             }
+            refreshCachedCount(generation)
         }.start()
     }
 
@@ -503,9 +502,7 @@ class MushafReader(
     }
 
     /** "Play from the start of this page" — the explicit image-view button. */
-    fun playFromPageStart() {
-        playAyahAt(0)
-    }
+    fun playFromPageStart(): Boolean = playAyahAt(0)
 
     /**
      * The reader's single play/stop toggle (same button, same call).
@@ -517,14 +514,15 @@ class MushafReader(
      * message. The toggle now starts the page when there is nothing to toggle, which is what the button says it
      * does. Stopping, pausing and resuming are unchanged.
      */
-    fun togglePlayback() {
+    /** True when the action was handled; a successful stop is not a start failure. */
+    fun togglePlayback(): Boolean {
         if (playback.state == MushafPlaybackController.State.IDLE) {
-            // playAyahAt is the one entry point that starts sound; it reads the reciter fresh from the store.
-            playAyahAt(activeAyahIndex.coerceAtLeast(0))
-        } else {
-            playback.toggle()
+            // playAyahAt reports immediate failure (missing ayah data/audio, etc.).
+            return playAyahAt(activeAyahIndex.coerceAtLeast(0))
         }
+        playback.toggle()
         emit()
+        return true
     }
 
     fun stopPlayback() {

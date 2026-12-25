@@ -403,7 +403,7 @@ fun MushafReaderScreen(
     // The ayah list duplicates the printed page underneath it; shown by
     // default it stole ~176dp from the page and shrank it to a thumbnail
     // at the top of a dark void (Ahmed's video). It is opt-in now via the
-    // «آيات الصفحة» toggle in the control strip — the accessible path and
+    // «نص الآيات» under «المزيد» — the accessible path and
     // the no-DB selection path stay one tap away, the page gets the height.
     var ayahsVisible by rememberSaveable { mutableStateOf(false) }
     var chooseAyahFallback by remember(state.page) { mutableStateOf(false) }
@@ -831,7 +831,8 @@ fun MushafReaderScreen(
                                         context, WorshipChrome.tr("نص الآيات على الصفحة دي مش متاح دلوقتي. حاول تاني."),
                                         Toast.LENGTH_LONG,
                                     ).show()
-                                    if (state.metaFailed) onRetryAyahinfo?.invoke()
+                                    // The dedicated retry button is explicit; a long press
+                                    // while offline must not start another network attempt.
                                 }
                             }
                         },
@@ -882,30 +883,34 @@ fun MushafReaderScreen(
                     Button(onClick = { reader.openPage(state.page) }, shape = RoundedCornerShape(FusionTokens.actionRadius), colors = colors.primaryButtonColors(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp), modifier = Modifier.heightIn(min = FusionTokens.actionHeight)) { Text(WorshipChrome.tr("حاول تاني"), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.SemiBold) }
                 }
                 MushafReader.PageState.ERROR -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    // Two different failures, two different sentences (main, 25 Dec, from the offline frames): a
-                    // page that is simply not downloaded yet is not «تعذّر تحميل الصفحة» - the pack is incomplete
-                    // and this page is one of the missing ones. It says so, and offers the way back to the
-                    // download card, so an incomplete pack never leaves a person on a dead line.
-                    val packIncomplete = state.cachedCount > 0
+                    // An incomplete pack is not a connection failure (main, 25 Dec, from the offline frames): with
+                    // 529 of 604 pages stored, every missing page read «تعذّر تحميل الصفحة. تحقّق من الاتصال» - the
+                    // connection was fine, the download had not finished, and there was no way to finish it from
+                    // inside the reader. The count the state already carries decides which sentence is true.
+                    val packIncomplete = state.cachedCount in 1 until MushafConfig.TOTAL_PAGES
                     Text(
-                        if (packIncomplete) WorshipChrome.tr("الصفحة دي مش متحمّلة — نزّلها.")
+                        if (packIncomplete) WorshipChrome.tr("المصحف ناقص — نزّل باقي الصفحات.")
                         else WorshipChrome.tr("تعذّر تحميل الصفحة. تحقّق من الاتصال وحاول مرة أخرى."),
                         modifier = Modifier.padding(horizontal = 24.dp),
                         fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body)
                     )
                     Button(onClick = { reader.openPage(state.page) }, shape = RoundedCornerShape(FusionTokens.actionRadius), colors = colors.primaryButtonColors(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp), modifier = Modifier.heightIn(min = FusionTokens.actionHeight)) { Text(WorshipChrome.tr("حاول تاني"), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.SemiBold) }
-                    if (packIncomplete && onClose != null) {
+                    if (packIncomplete) {
+                        // The way to finish the download, from inside the reader: the same pack run the section
+                        // starts, so the missing pages arrive and this page opens on the next attempt.
                         Spacer(Modifier.height(8.dp))
                         eg.rafeeq.app.ui.kit.RfAction(
-                            text = WorshipChrome.tr("رجوع لتحميل المصحف"),
-                            onClick = onClose,
+                            text = WorshipChrome.tr("نزّل باقي المصحف"),
+                            onClick = {
+                                MushafPackDownloader.startAsync(context)
+                                reader.openPage(state.page)
+                            },
                             family = eg.rafeeq.app.ui.kit.RfActionFamily.Secondary,
                             modifier = Modifier.padding(horizontal = 24.dp),
                         )
                     }
                 }
-                // DIAG ONLY (main, 25 Dec): the frame itself carries the trace, because the emulator's logcat
-                // came back empty twice. Removed with MushafTrace.
+                // DIAG ONLY (main, 25 Dec): removed with MushafTrace.
                 MushafReader.PageState.READY -> {
                     val file = state.pageFile
                     if (file != null && state.format == MushafPageFormat.PNG) {
@@ -1275,7 +1280,7 @@ fun MushafReaderScreen(
                         if (state.isPlaying) WorshipChrome.tr("إيقاف") else WorshipChrome.tr("استماع"),
                         if (state.isPlaying) eg.rafeeq.app.R.drawable.rf_prayer_stop else eg.rafeeq.app.R.drawable.rf_prayer_play,
                         enabled = state.isPlaying || ayahs.isNotEmpty(), tint = colors.ink
-                    ) { reader.togglePlayback() }
+                    ) { sayIfNoSound(reader.togglePlayback()) }
                     StripButton(WorshipChrome.tr("تفسير"), eg.rafeeq.app.R.drawable.rf_prayer_book_open,
                         enabled = tafsir != null, tint = colors.ink) {
                         tafsirTargetIndex = state.activeAyahIndex
@@ -1284,23 +1289,43 @@ fun MushafReaderScreen(
                 }
                 // Secondary tools stay one tap away instead of making every
                 // reading session start under two full rows of eight buttons.
-                TextButton(
-                    onClick = { moreControlsOpen = !moreControlsOpen },
-                    modifier = Modifier.align(Alignment.CenterHorizontally).heightIn(min = 48.dp),
-                    shape = RoundedCornerShape(FusionTokens.actionRadius),
-                    colors = ButtonDefaults.textButtonColors(contentColor = colors.accentText),
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
                 ) {
-                    Text(
-                        if (moreControlsOpen) WorshipChrome.tr("أقل") else WorshipChrome.tr("المزيد"),
-                        fontSize = RafeeqType.body,
-                        lineHeight = RafeeqType.lineHeight(RafeeqType.body),
-                    )
+                    TextButton(
+                        onClick = { moreControlsOpen = !moreControlsOpen },
+                        modifier = Modifier.heightIn(min = 48.dp),
+                        shape = RoundedCornerShape(FusionTokens.actionRadius),
+                        colors = ButtonDefaults.textButtonColors(contentColor = colors.accentText),
+                    ) {
+                        Text(
+                            if (moreControlsOpen) WorshipChrome.tr("أقل") else WorshipChrome.tr("المزيد"),
+                            fontSize = RafeeqType.body,
+                            lineHeight = RafeeqType.lineHeight(RafeeqType.body),
+                        )
+                    }
+                    if ((moreControlsOpen || ayahsVisible) && ayahs.isNotEmpty()) {
+                        TextButton(
+                            onClick = {
+                                ayahsVisible = !ayahsVisible
+                                if (!ayahsVisible) chooseAyahFallback = false
+                            },
+                            modifier = Modifier.heightIn(min = 48.dp),
+                            colors = ButtonDefaults.textButtonColors(contentColor = colors.accentText),
+                        ) {
+                            Text(
+                                if (ayahsVisible) WorshipChrome.tr("إخفاء نص الآيات") else WorshipChrome.tr("نص الآيات"),
+                                fontSize = RafeeqType.body,
+                                lineHeight = RafeeqType.lineHeight(RafeeqType.body),
+                            )
+                        }
+                    }
                 }
                 if (moreControlsOpen) Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    StripButton(if (ayahsVisible) WorshipChrome.tr("إخفاء") else WorshipChrome.tr("آيات"), eg.rafeeq.app.R.drawable.rf_eye,
-                        enabled = ayahs.isNotEmpty(), tint = colors.ink) { ayahsVisible = !ayahsVisible }
                     StripButton(WorshipChrome.tr("من الأول"), eg.rafeeq.app.R.drawable.rf_refresh_cw,
-                        enabled = !state.isPlaying && ayahs.isNotEmpty(), tint = colors.ink) { reader.playFromPageStart() }
+                        enabled = !state.isPlaying && ayahs.isNotEmpty(), tint = colors.ink) { sayIfNoSound(reader.playFromPageStart()) }
                     // The bookmark star's colour moves instead of snapping (21 Dec).
                     val starTint by androidx.compose.animation.animateColorAsState(
                         targetValue = if (markedPages.contains(state.page)) colors.brass else colors.ink,

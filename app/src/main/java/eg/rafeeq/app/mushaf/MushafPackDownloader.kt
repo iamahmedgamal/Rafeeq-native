@@ -138,6 +138,7 @@ object MushafPackDownloader {
      * own path stays as the retry for a run that was offline. Both entry points share one download gate.
      */
     private fun ensureAyahinfoDb(context: Context, diskStore: MushafDiskStore) {
+        if (!hasNetwork(context)) return // the pack may have stopped mid-run
         val target = diskStore.ayahinfoFile(MushafConfig.ARCHIVE_IMAGE_WIDTH)
         when (val outcome = MushafAyahinfoDownloadGate.ensure(target) {
             val archive = buildArchive(context, diskStore) ?: run {

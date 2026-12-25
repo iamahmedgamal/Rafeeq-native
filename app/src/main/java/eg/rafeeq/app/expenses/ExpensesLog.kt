@@ -438,7 +438,12 @@ object ExpensesLog {
         val startDay = loadStartDay(store)
         val todayKey = cairoDateKey(now)
         val period = periodFor(todayKey, startDay) ?: return emptyMap()
-        val s = summarize(loadExpenses(store, now), period, todayKey)
+        // A corrupted store is not a genuinely empty period. The widget must not announce zero spending.
+        val stored = loadExpensesState(store, now)
+        if (stored is eg.rafeeq.app.storage.Stored.Broken) {
+            return mapOf("expMain" to ExpensesChrome.tr("تعذر قراءة المصروفات"))
+        }
+        val s = summarize(eg.rafeeq.app.storage.StoredRead.valueOrEmpty(stored), period, todayKey)
         return linkedMapOf(
             "expTitle" to ExpensesChrome.tr("💸 مصروفاتك"),
             "expMain" to ExpensesChrome.tr("{amount} ج.م", mapOf("amount" to fmtMoney(s.spent))),

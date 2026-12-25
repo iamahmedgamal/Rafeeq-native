@@ -98,6 +98,8 @@ class ExpensesWidgetProvider : AppWidgetProvider() {
             )
             views.setTextViewText(R.id.widget_exp_today, today)
             views.setViewVisibility(R.id.widget_exp_today, if (short || empty || today.isEmpty()) View.GONE else View.VISIBLE)
+            // Launcher resources follow the launcher language; the button follows the user's app language.
+            views.setContentDescription(R.id.widget_exp_add, eg.rafeeq.app.i18n.ExpensesChrome.tr("سجّل مصروف"))
 
             val addIntent = Intent(context, ExpenseQuickAddActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

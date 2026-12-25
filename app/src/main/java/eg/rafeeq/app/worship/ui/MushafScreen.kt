@@ -19,6 +19,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.core.AppServices
 import eg.rafeeq.app.mushaf.isUnmeteredConnection
 import kotlinx.coroutines.Dispatchers
@@ -100,12 +101,8 @@ fun MushafScreen(
     var failed by remember { mutableStateOf(startDownload?.third ?: 0) }
     var dlStart by rememberSaveable { mutableStateOf(1) }
     var dlTotal by remember { mutableStateOf(startDownload?.second ?: 0) }
-    // Counted off the main thread (main, 25 Dec): `cachedPages()` validates 604 files, and doing that inside the
-    // first composition is a main-thread stall on a screen the person is trying to press.
-    var cached by remember { mutableStateOf(0) }
-    LaunchedEffect(cache) {
-        cached = withContext(Dispatchers.IO) { cache.cachedPages() }
-    }
+    // Cache validity checks open page files. Never do a 604-file scan while composing.
+    var cached by remember(cache) { mutableStateOf(0) }
     // حالة التلاوة المسموعة (mp3quran v4): القائمة بتتحمّل مرة واحدة عند فتح الإعدادات.
     val scope = rememberCoroutineScope()
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -140,9 +137,10 @@ fun MushafScreen(
         if (!busy) return@LaunchedEffect
         for (pg in dlStart until dlStart + dlTotal) {
             if (!busy) break
-            if (cache.isCached(pg) || cache.download(pg)) done += 1 else failed += 1
+            val available = withContext(Dispatchers.IO) { cache.isCached(pg) || cache.download(pg) }
+            if (available) done += 1 else failed += 1
         }
-        cached = cache.cachedPages()
+        cached = withContext(Dispatchers.IO) { cache.cachedPages() }
         busy = false
     }
 
@@ -170,14 +168,11 @@ fun MushafScreen(
     val packDownloading = packState as? eg.rafeeq.app.mushaf.MushafPackDownloader.State.Downloading
     val packIncomplete = packState as? eg.rafeeq.app.mushaf.MushafPackDownloader.State.Incomplete
     val packComplete = packState as? eg.rafeeq.app.mushaf.MushafPackDownloader.State.Complete
-    // `cached` is a composition-time snapshot: refresh it when a pack run
-    // finishes, and let the live state outrank the snapshot while it runs
-    // — otherwise the card stayed up after completion offering a retry
-    // (2026-12-15). Not on every progress tick: counting validates files.
-    LaunchedEffect(packComplete, packIncomplete) {
-        if (packComplete != null || packIncomplete != null) {
-            cached = withContext(kotlinx.coroutines.Dispatchers.IO) { cache.cachedPages() }
-        }
+    // Terminal pack states already know their validated count. An offline
+    // Incomplete emission must not synchronously scan 604 pages again on Main.
+    LaunchedEffect(cache, packComplete, packIncomplete) {
+        cached = packComplete?.cachedPages ?: packIncomplete?.cachedPages
+            ?: withContext(Dispatchers.IO) { cache.cachedPages() }
     }
     val packStatePages = packDownloading?.done ?: packComplete?.cachedPages ?: packIncomplete?.cachedPages
     val effectiveCached = eg.rafeeq.app.mushaf.MushafPackLogic.effectiveCachedPages(cached, packStatePages)
@@ -189,15 +184,6 @@ fun MushafScreen(
         )
     ) {
         RfCard {
-            // DIAG ONLY (main, 25 Dec): the frame itself carries the trace, because the emulator's logcat came
-            // back empty twice. This card is what is on screen when the press does nothing, so the line is
-            // visible exactly in the failing state. Removed with MushafTrace.
-            Text(
-                eg.rafeeq.app.mushaf.MushafTrace.line(),
-                fontSize = 9.sp,
-                lineHeight = RafeeqType.lineHeight(9.sp),
-                color = p.mutedText,
-            )
             // The title states what is actually on disk (main, 25 Dec, from a real frame on 09c70b60): it said
             // «المصحف كامل» over a line that said «المحفوظ عندك 529», so the card promised a complete Mushaf with
             // 75 pages missing. The promise belongs to the complete state only; before that the title names the gap.
@@ -280,9 +266,11 @@ fun MushafScreen(
         Spacer(Modifier.height(RafeeqSpacing.xs))
         MutedText(if (effectiveCached > 0) WorshipChrome.tr("{n} صفحة محفوظة أوفلاين", mapOf("n" to ltr("$effectiveCached"))) else WorshipChrome.tr("حمّل جزءاً للقراءة بدون إنترنت"))
         Spacer(Modifier.height(RafeeqSpacing.sm))
-        // Worship.jsx:1134-1136 - the two secondary actions on one wrapping row; the primary action is below them, full width.
+        // Worship.jsx:1134-1136 - the secondary settings action is above the full-width primary action.
         FlowRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
-            RfChip(WorshipChrome.tr("التفسير الميسر"), selected = false, onClick = { openPage(goPage) })
+            // Tafsir lives inside the reader and its ayah actions. The old
+            // Tafsir chip just opened the same page as the primary button,
+            // misleadingly promising a different destination.
             // A toggle action, not a selection chip that never reads selected:
             // RfAction carries the open state in fill, border and semantics.
             eg.rafeeq.app.ui.kit.RfAction(
@@ -296,9 +284,16 @@ fun MushafScreen(
         // The primary action gets its own line, the card's full width (main, 25 Dec, from the ten-shot review:
         // «كمّل من هنا» → بعرض الكارت). Inside the FlowRow it was content-width on a wrapped line, so on a 390dp
         // phone it read as a stray chip under two secondary buttons instead of the one thing the card is for.
-        // The two secondary actions keep the wrapping row; this one is not a chip and never wraps.
+        // The secondary settings action stays above; this one is not a chip and never wraps.
         Spacer(Modifier.height(RafeeqSpacing.sm))
         RfButton(WorshipChrome.tr("كمّل من هنا"), onClick = { openPage(goPage) }, modifier = Modifier.fillMaxWidth())
+        // DIAG ONLY (main, 25 Dec): the same line the watchdog prints, on the card, so one screenshot carries it.
+        Text(
+            eg.rafeeq.app.mushaf.MushafTrace.line(),
+            modifier = Modifier.padding(top = 4.dp),
+            fontSize = 10.sp,
+            color = onInk(),
+        )
         // Item 13 (2026-12-09): the source line lived inside this card; sources live only in
         // «مصادر المعلومات» in «حسابي» now.
         // Worship.jsx:1140-1147 - reciter select, page field and «فتح», only with the settings open.

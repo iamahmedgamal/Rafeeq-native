@@ -7,6 +7,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 import java.nio.file.Files
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicReference
 
 /**
@@ -217,19 +220,26 @@ class MushafReciterResumePackCardTest {
     private fun readerWith(
         store: MapStore,
         root: File,
+        fileStore: MushafFileStore = TempStore(root),
+        availability: () -> Boolean = { false },
+        networkCalls: AtomicInteger? = null,
         meta: (Int) -> MushafAyahinfo.PageMeta?,
     ): MushafReader {
         val http = object : MushafHttp {
-            override fun head(url: String, timeoutMs: Int) = HttpHeadResult(-1, null, null)
-            override fun get(url: String, rangeStart: Long?, rangeEnd: Long?, timeoutMs: Int) =
-                HttpGetResult(-1, null, null)
+            override fun head(url: String, timeoutMs: Int): HttpHeadResult {
+                networkCalls?.incrementAndGet()
+                return HttpHeadResult(-1, null, null)
+            }
+            override fun get(url: String, rangeStart: Long?, rangeEnd: Long?, timeoutMs: Int): HttpGetResult {
+                networkCalls?.incrementAndGet()
+                return HttpGetResult(-1, null, null)
+            }
         }
-        val fileStore = TempStore(root)
         val cache = MushafCache(fileStore)
         val source = MushafPageSource(http, fileStore, 1080, null)
         val downloader = MushafDownloader(http, source, cache, fileStore)
         val ayahinfo = object : MushafAyahinfo.AyahinfoStore {
-            override fun isAvailable() = false
+            override fun isAvailable() = availability()
             override fun highlightsForPage(page: Int) = emptyList<MushafAyahinfo.AyahHighlight>()
             override fun glyphsForPage(page: Int) = emptyList<MushafAyahinfo.AyahGlyph>()
             override fun hitTest(page: Int, xPx: Float, yPx: Float): MushafAyahinfo.AyahHit? = null
@@ -284,6 +294,64 @@ class MushafReciterResumePackCardTest {
         }
     }
 
+    @Test fun cachedPageOneReadyBeforeSlowOptionalDbWith529PagesAndNoNetwork() {
+        val root = Files.createTempDirectory("mushaf-offline-529").toFile()
+        val dbEntered = CountDownLatch(1)
+        val dbMayFinish = CountDownLatch(1)
+        val warmCacheChecked = CountDownLatch(1)
+        val caller = Thread.currentThread()
+        val callerDiskAccess = AtomicInteger()
+        val callerDbAccess = AtomicInteger()
+        val networkCalls = AtomicInteger()
+        var openedReader: MushafReader? = null
+        try {
+            (1..529).forEach { seedCachedPage(root, it) }
+            val realStore = TempStore(root)
+            val threadCheckedStore = object : MushafFileStore by realStore {
+                override fun pageFile(page: Int, format: MushafPageFormat): File {
+                    if (Thread.currentThread() == caller) callerDiskAccess.incrementAndGet()
+                    if (page == 2 && Thread.currentThread().name == "MushafWarm-1") warmCacheChecked.countDown()
+                    return realStore.pageFile(page, format)
+                }
+            }
+            val reader = readerWith(MapStore(), root, threadCheckedStore, {
+                if (Thread.currentThread() == caller) {
+                    callerDbAccess.incrementAndGet()
+                } else {
+                    dbEntered.countDown()
+                    dbMayFinish.await(5, TimeUnit.SECONDS)
+                }
+                false // no ayahinfo DB available
+            }, networkCalls) { null } // no page-meta source in this fixture
+            openedReader = reader
+            val latest = AtomicReference<MushafReader.ReaderState?>(null)
+            reader.addListener(object : MushafReader.Listener {
+                override fun onReaderChanged(state: MushafReader.ReaderState) { latest.set(state) }
+            })
+            assertEquals("registration must not validate cached files", 0, callerDiskAccess.get())
+            assertEquals("registration must not query the optional DB", 0, callerDbAccess.get())
+            reader.openPage(1)
+            assertEquals("opening must not scan on the caller/main thread", 0, callerDiskAccess.get())
+            assertEquals("opening must not query DB on caller/main thread", 0, callerDbAccess.get())
+            assertTrue("optional availability worker was reached", dbEntered.await(5, TimeUnit.SECONDS))
+            // This is the key regression: READY has already been delivered
+            // while the optional DB worker is deliberately blocked.
+            assertEquals(MushafReader.PageState.READY, latest.get()?.pageState)
+            assertEquals(1, latest.get()?.page)
+            assertEquals(realStore.pageFile(1, MushafPageFormat.PNG), latest.get()?.pageFile)
+            assertFalse(latest.get()!!.highlightsAvailable)
+            assertEquals(0, networkCalls.get())
+            dbMayFinish.countDown()
+            await("exact valid cache count published asynchronously") { latest.get()?.cachedCount == 529 }
+            assertTrue("next cached page was checked without a probe", warmCacheChecked.await(5, TimeUnit.SECONDS))
+            assertEquals("cached page and next cached page make no HTTP request", 0, networkCalls.get())
+        } finally {
+            dbMayFinish.countDown()
+            openedReader?.stopPlayback()
+            root.deleteRecursively()
+        }
+    }
+
     @Test fun failedPageOpenDoesNotSavePosition() {
         val root = Files.createTempDirectory("mushaf-test").toFile()
         try {
@@ -320,6 +388,17 @@ class MushafReciterResumePackCardTest {
             await("active ayah restored") { latest.get()?.activeAyahIndex == 1 }
             // And the saved ayah survives the reopen's own markRead calls.
             await("ayah still saved") { settings(store).readResume()?.ayah == 255 }
+        } finally {
+            root.deleteRecursively()
+        }
+    }
+
+    @Test fun playbackButtonsReportImmediateStartFailureWithoutMeta() {
+        val root = Files.createTempDirectory("mushaf-no-meta").toFile()
+        try {
+            val reader = readerWith(MapStore(), root) { null }
+            assertFalse(reader.togglePlayback())
+            assertFalse(reader.playFromPageStart())
         } finally {
             root.deleteRecursively()
         }

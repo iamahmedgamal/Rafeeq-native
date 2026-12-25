@@ -36,6 +36,7 @@ import eg.rafeeq.app.ui.kit.RfButton
 import eg.rafeeq.app.ui.kit.RfCard
 import eg.rafeeq.app.ui.kit.SectionTitle
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.ensureActive
@@ -162,16 +163,11 @@ object UpdateRoute {
 const val INSTALL_PAGE = "https://rafeeq-eg.pages.dev/install"
 
 object UpdateInstall {
-    /** Which manifest build was already downloaded and handed over, so the card goes quiet afterwards. */
-    const val KEY_DOWNLOADED = "rfq_update_downloaded_build"
     /** «بعدين» — the build the person said not to offer again (the old app's rfq_upd_dismissed). */
     const val KEY_DISMISSED = "rfq_update_dismissed_build"
 
-    fun file(ctx: Context): File {
-        val dir = File(ctx.cacheDir, "shared")
-        if (!dir.exists()) dir.mkdirs()
-        return File(dir, "rafeeq-update.apk")
-    }
+    fun file(ctx: Context, manifest: UpdateManifest): File =
+        UpdateArtifactFiles.target(File(ctx.cacheDir, "shared"), manifest.build, manifest.apkSha256)
 
     fun sha256(bytes: ByteArray): String =
         MessageDigest.getInstance("SHA-256").digest(bytes).joinToString("") { "%02x".format(it) }
@@ -204,58 +200,56 @@ object UpdateInstall {
      */
     suspend fun downloadStreaming(m: UpdateManifest, target: File, onProgress: (Int) -> Unit = {}): Result<File> =
         withContext(Dispatchers.IO) {
-            // Written to a side file and renamed only after the fingerprint matches (review, 7.3): every caller
-            // shared one fixed path, and a download whose screen was left behind kept writing into the file the
-            // next tap had just truncated - two writers interleaving, then a sha mismatch reported as "the
-            // published data does not match".
-            val part = File(target.path + ".part")
+            // Every attempt owns its temporary file: a cancelled screen may still be unwinding while
+            // another screen starts downloading. It must never delete or truncate the next attempt's bytes.
             try {
-                val conn = (java.net.URL(m.apkUrl).openConnection() as java.net.HttpURLConnection).apply {
-                    connectTimeout = 15_000
-                    readTimeout = 60_000
-                    instanceFollowRedirects = true
-                }
-                try {
-                    if (conn.responseCode !in 200..299) {
-                        return@withContext Result.failure(IllegalStateException("الخادم رد ${conn.responseCode}"))
+                UpdateArtifactFiles.withPending(target) { part ->
+                    val conn = (java.net.URL(m.apkUrl).openConnection() as java.net.HttpURLConnection).apply {
+                        connectTimeout = 15_000
+                        readTimeout = 60_000
+                        instanceFollowRedirects = true
                     }
-                    val total = conn.contentLengthLong.takeIf { it > 0 } ?: m.size
-                    // The manifest names the size, so anything past it is not the published APK: stop
-                    // there instead of filling the cache until the fingerprint fails at the end. With no
-                    // published size, a generous ceiling still bounds a runaway response.
-                    val cap = if (m.size > 0) m.size else 256L * 1024 * 1024
-                    var read = 0L
-                    conn.inputStream.use { input ->
-                        part.outputStream().use { out ->
-                            val buf = ByteArray(64 * 1024)
-                            while (true) {
-                                // A cancelled download stops writing (review, 7.3): the loop had no cancellation
-                                // check, so leaving the screen left an IO thread writing an 18MB file.
-                                currentCoroutineContext().ensureActive()
-                                val n = input.read(buf)
-                                if (n <= 0) break
-                                read += n
-                                if (read > cap) throw IllegalStateException("ملف التحديث مش مطابق للنسخة المنشورة، فالتثبيت اتوقف. جرّب تاني بعد شوية.")
-                                out.write(buf, 0, n)
-                                if (total > 0) onProgress(((read * 100) / total).toInt().coerceIn(0, 100))
+                    try {
+                        if (conn.responseCode !in 200..299) {
+                            return@withPending Result.failure(IllegalStateException("الخادم رد ${conn.responseCode}"))
+                        }
+                        val total = conn.contentLengthLong.takeIf { it > 0 } ?: m.size
+                        // The manifest names the size, so anything past it is not the published APK: stop
+                        // there instead of filling the cache until the fingerprint fails at the end. With no
+                        // published size, a generous ceiling still bounds a runaway response.
+                        val cap = if (m.size > 0) m.size else 256L * 1024 * 1024
+                        var read = 0L
+                        conn.inputStream.use { input ->
+                            part.outputStream().use { out ->
+                                val buf = ByteArray(64 * 1024)
+                                while (true) {
+                                    // A cancelled download stops writing (review, 7.3): the loop had no cancellation
+                                    // check, so leaving the screen left an IO thread writing an 18MB file.
+                                    currentCoroutineContext().ensureActive()
+                                    val n = input.read(buf)
+                                    if (n <= 0) break
+                                    read += n
+                                    if (read > cap) throw IllegalStateException("ملف التحديث مش مطابق للنسخة المنشورة، فالتثبيت اتوقف. جرّب تاني بعد شوية.")
+                                    out.write(buf, 0, n)
+                                    if (total > 0) onProgress(((read * 100) / total).toInt().coerceIn(0, 100))
+                                }
                             }
                         }
+                    } finally {
+                        conn.disconnect()
                     }
-                } finally {
-                    conn.disconnect()
+                    currentCoroutineContext().ensureActive()
+                    if (!verify(part, m.apkSha256)) {
+                        return@withPending Result.failure(IllegalStateException("ملف التحديث مش مطابق للنسخة المنشورة، فالتثبيت اتوقف. جرّب تاني بعد شوية."))
+                    }
+                    currentCoroutineContext().ensureActive()
+                    // A publish failure is a failed attempt, not a copy into the installer-visible destination.
+                    UpdateArtifactFiles.publish(part, target)
+                    Result.success(target)
                 }
-                if (!verify(part, m.apkSha256)) {
-                    part.delete()
-                    return@withContext Result.failure(IllegalStateException("ملف التحديث مش مطابق للنسخة المنشورة، فالتثبيت اتوقف. جرّب تاني بعد شوية."))
-                }
-                // The rename is the commit: a reader of `target` never sees a half-written APK.
-                if (!part.renameTo(target)) {
-                    part.copyTo(target, overwrite = true)
-                    part.delete()
-                }
-                Result.success(target)
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
-                part.delete()
                 Result.failure(e)
             }
         }
@@ -405,8 +399,8 @@ object UpdateInstall {
 }
 
 /**
- * «تحديث جاهز» on «حسابي». Checks once per screen open, and only speaks when a newer build is published and
- * this one has not already been downloaded: after the hand-off it stays quiet until a newer manifest appears.
+ * «تحديث جاهز» on «حسابي». Checks once per screen open and shows a manifest with a newer build than
+ * the one actually installed. Opening Android's installer does not hide it.
  * The Play build renders nothing at all.
  */
 @Composable
@@ -428,10 +422,10 @@ fun UpdateCard(services: AppServices, currentBuild: Int = BuildConfig.VERSION_CO
 
     LaunchedEffect(Unit) {
         val m = runCatching { UpdateCheck.newer(services.http, currentBuild) }.getOrNull() ?: return@LaunchedEffect
-        if (services.store.get(UpdateInstall.KEY_DOWNLOADED) != m.build.toString()) {
-            found = m
-            notes = UpdateCheck.policy(services.http).notes
-        }
+        // An installer hand-off does not prove a successful installation. The manifest's comparison
+        // with the actually installed version is the only suppression after an update.
+        found = m
+        notes = UpdateCheck.policy(services.http).notes
     }
 
     val m = found
@@ -450,24 +444,18 @@ fun UpdateCard(services: AppServices, currentBuild: Int = BuildConfig.VERSION_CO
                 scope.launch {
                     // Streaming like the banner and the gate: download() holds the whole APK in memory,
                     // which is the allocation a low-heap Android 7 phone cannot spare.
-                    val r = UpdateInstall.downloadStreaming(m, UpdateInstall.file(ctx))
+                    val r = UpdateInstall.downloadStreaming(m, UpdateInstall.file(ctx, m))
                     r.onSuccess { f ->
                         val outcome = UpdateInstall.install(ctx, f, m.build)
                         msg = when (outcome) {
-                            UpdateInstall.Outcome.STARTED -> HomeProfileChrome.tr("المثبت فتح. كمّل التثبيت من شاشة أندرويد.")
+                            UpdateInstall.Outcome.STARTED -> HomeProfileChrome.tr("كمّل التثبيت من شاشة أندرويد. لو خرجت منها قبل التثبيت، تقدر تحاول تاني.")
                             UpdateInstall.Outcome.NEEDS_PERMISSION ->
                                 HomeProfileChrome.tr("اسمح لرفيق بالتثبيت من الإعدادات اللي فتحت، وبعدين اضغط «نزّل وثبّت» تاني.")
                             UpdateInstall.Outcome.FAILED -> HomeProfileChrome.tr("معرفتش أفتح مثبت النظام. جرّب تاني.")
                             UpdateInstall.Outcome.REJECTED ->
                                 HomeProfileChrome.tr("الملف اللي نزل مش نسخة رفيق الموقّعة، فمش هيتثبت. جرّب تنزّله من صفحة التثبيت.")
                         }
-                        // Only a real hand-off quiets the card. Clearing it on NEEDS_PERMISSION/FAILED removed
-                        // the very button the message tells the person to press again (the banner already
-                        // keeps its button for the same reason).
-                        if (outcome == UpdateInstall.Outcome.STARTED) {
-                            services.store.set(UpdateInstall.KEY_DOWNLOADED, m.build.toString())
-                            found = null
-                        }
+                        // Keep the retry button after every outcome. STARTED only opened Android's installer.
                     }
                     r.onFailure { e ->
                         msg = e.message ?: HomeProfileChrome.tr("التنزيل ما كمّلش. جرّب تاني.")
@@ -550,7 +538,7 @@ fun UpdateBanner(services: AppServices, currentBuild: Int = BuildConfig.VERSION_
                 pct = 0
                 notice = ""
                 scope.launch {
-                    val r = UpdateInstall.downloadStreaming(m, UpdateInstall.file(ctx)) { pct = it }
+                    val r = UpdateInstall.downloadStreaming(m, UpdateInstall.file(ctx, m)) { pct = it }
                     r.onSuccess { f ->
                         val outcome = UpdateInstall.install(ctx, f, m.build)
                         notice = when (outcome) {
@@ -564,10 +552,7 @@ fun UpdateBanner(services: AppServices, currentBuild: Int = BuildConfig.VERSION_
                                 HomeProfileChrome.tr("الملف اللي نزل مش نسخة رفيق الموقّعة، فمش هيتثبت. جرّب تنزّله من صفحة التثبيت.")
                         }
                         pct = null
-                        // Only a real hand-off to the installer hides the banner. When Android sent the person to
-                        // grant the permission, the notice tells them to press «حدّث» again - and a banner that
-                        // vanished would leave them with nothing to press.
-                        if (outcome == UpdateInstall.Outcome.STARTED) found = null
+                        // STARTED only opened the installer; cancelling it must leave this button retryable.
                     }
                     r.onFailure { e ->
                         pct = null
@@ -631,7 +616,7 @@ fun MandatoryUpdateGate(services: AppServices, currentBuild: Int = BuildConfig.V
                     pct = 0
                     notice = ""
                     scope.launch {
-                        val r = UpdateInstall.downloadStreaming(m, UpdateInstall.file(ctx)) { pct = it }
+                        val r = UpdateInstall.downloadStreaming(m, UpdateInstall.file(ctx, m)) { pct = it }
                         r.onSuccess { f ->
                             pct = null
                             notice = when (UpdateInstall.install(ctx, f, m.build)) {
