@@ -716,10 +716,9 @@ private fun BusPlacePickerRow(
                     placeholder = { Text(TransitServicesChrome.tr("اكتب اسم المحطة أو المدينة..."), fontSize = RafeeqType.body) },
                     singleLine = true,
                     modifier = Modifier.fillMaxWidth(),colors = eg.rafeeq.app.ui.kit.rfFieldColors())
-                // The rows live in a capped, self-scrolling list. They used to grow the page instead, so on a
-                // 390dp screen the «إلى» field — which sits ~216px lower than «من» — opened with its first row
-                // exactly at the fold: a search box, no stations, and nothing to tap (runner, 2026-12-16). The
-                // cap keeps the field, its rows and the date row on one screen at any font size.
+                // Every matching place is drawn, grouped by governorate, and the page scrolls (Ahmed, 25 Dec, on
+                // build 488): the list used to sit in a 224dp window with its own scroll, so a company with 66
+                // places showed the first few and the rest sat behind a scroll nobody could see.
                 Column(Modifier.fillMaxWidth()) {
                 groupedShown.forEach { (governorateName, groupPlaces) ->
                     // One header per governorate, so a long list reads as places grouped the way the picker asks

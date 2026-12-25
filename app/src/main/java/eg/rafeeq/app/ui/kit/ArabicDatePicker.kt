@@ -1,6 +1,7 @@
 package eg.rafeeq.app.ui.kit
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -32,6 +33,11 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import eg.rafeeq.app.i18n.Strings
 import eg.rafeeq.app.ui.theme.LocalRafeeq
+import eg.rafeeq.app.ui.theme.brandText
+import eg.rafeeq.app.ui.theme.mutedText
+import eg.rafeeq.app.ui.theme.onCardText
+import eg.rafeeq.app.ui.theme.selectedFill
+import eg.rafeeq.app.ui.theme.selectedText
 import eg.rafeeq.app.ui.theme.RafeeqRadius
 import eg.rafeeq.app.ui.theme.RafeeqSpacing
 import eg.rafeeq.app.ui.theme.RafeeqType
@@ -103,13 +109,16 @@ fun ArabicDatePicker(state: DatePickerState, modifier: Modifier = Modifier) {
                 modifier = Modifier.weight(1f),
             )
             MonthStep(
-                text = if (arabic) "‹" else "›",
+                // The app's own chevron convention (AppBar.kt, 25 Dec): in RTL the glyph that says "forward"
+                // points left, so «الشهر اللي فات» points right and «الجاي» points left; in English it is the
+                // mirror. Both steps come from this one rule, so they can never disagree.
+                text = if (arabic) "›" else "‹",
                 description = if (arabic) "الشهر اللي فات" else "Previous month",
                 enabled = true,
                 onClick = { month = month.minusMonths(1) },
             )
             MonthStep(
-                text = if (arabic) "›" else "‹",
+                text = if (arabic) "‹" else "›",
                 description = if (arabic) "الشهر اللي جاي" else "Next month",
                 enabled = true,
                 onClick = { month = month.plusMonths(1) },
@@ -120,6 +129,8 @@ fun ArabicDatePicker(state: DatePickerState, modifier: Modifier = Modifier) {
             fontSize = RafeeqType.caption,
             lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
             color = p.mutedText,
+            maxLines = 1,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
         )
         // The weekday row: the full names, not Android's abbreviations.
         Row(Modifier.fillMaxWidth()) {
@@ -149,6 +160,7 @@ fun ArabicDatePicker(state: DatePickerState, modifier: Modifier = Modifier) {
                     if (dayOfMonth in 1..month.lengthOfMonth()) {
                         val date = month.atDay(dayOfMonth)
                         val isSelected = selectedDate == date
+                        val isToday = date == today
                         val enabled = selectable(date)
                         Box(
                             Modifier
@@ -157,6 +169,14 @@ fun ArabicDatePicker(state: DatePickerState, modifier: Modifier = Modifier) {
                                 .padding(2.dp)
                                 .clip(RoundedCornerShape(RafeeqRadius.small))
                                 .background(if (isSelected) p.selectedFill else androidx.compose.ui.graphics.Color.Transparent)
+                                // Today keeps a ring of its own: the selection fill says what was picked, the
+                                // ring says where "now" is, and a person needs both to read a calendar.
+                                .then(
+                                    if (isToday) Modifier.border(
+                                        1.dp, p.brandText,
+                                        RoundedCornerShape(RafeeqRadius.small),
+                                    ) else Modifier
+                                )
                                 .clickable(enabled = enabled) {
                                     state.selectedDateMillis = date.atStartOfDay(zone).toInstant().toEpochMilli()
                                 }
@@ -164,7 +184,8 @@ fun ArabicDatePicker(state: DatePickerState, modifier: Modifier = Modifier) {
                                     role = Role.Button
                                     selected = isSelected
                                     contentDescription = "$dayOfMonth " +
-                                        date.month.getDisplayName(TextStyle.FULL, locale) + " " + n(date.year)
+                                        date.month.getDisplayName(TextStyle.FULL, locale) + " " + n(date.year) +
+                                        (if (isToday) (if (arabic) " — النهارده" else " — today") else "")
                                 },
                             contentAlignment = Alignment.Center,
                         ) {
@@ -172,7 +193,7 @@ fun ArabicDatePicker(state: DatePickerState, modifier: Modifier = Modifier) {
                                 text = n(dayOfMonth),
                                 fontSize = RafeeqType.body,
                                 lineHeight = RafeeqType.lineHeight(RafeeqType.body),
-                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
+                                fontWeight = if (isSelected || isToday) FontWeight.Bold else FontWeight.Normal,
                                 color = when {
                                     isSelected -> p.selectedText
                                     enabled -> p.onCardText
