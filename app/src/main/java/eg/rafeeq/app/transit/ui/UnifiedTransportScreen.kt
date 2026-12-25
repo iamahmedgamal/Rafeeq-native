@@ -460,6 +460,14 @@ private fun UnifiedTransportContent(
             }
         }
 
+        item(key = "door-to-door-journey") {
+            DoorToDoorJourney(selectedDate, orderedDepartures) { station ->
+                clearSearch()
+                fromText = station
+                fromIsStop = true
+            }
+        }
+
         item(key = "local-access-legs") {
             LocalAccessLegs()
         }
