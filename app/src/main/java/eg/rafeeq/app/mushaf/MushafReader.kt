@@ -44,6 +44,12 @@ class MushafReader(
         const val LONG_PRESS_MS: Long = 460L
     }
 
+    // Declared before every property whose initialiser can reach emit() (the playback listener does, during
+    // construction): a field declared later is still null at that point, and refreshDerivedAsync would throw.
+    @Volatile private var highlightsKnown = false
+    @Volatile private var cachedPagesKnown = 0
+    private val derivedRunning = java.util.concurrent.atomic.AtomicBoolean(false)
+
     enum class PageState { LOADING, READY, OFFLINE_EMPTY, ERROR }
 
     data class ReaderState(
@@ -163,9 +169,6 @@ class MushafReader(
      * re-validating 604 files inside the first frame held the main thread, and `runCatching` stops the exception,
      * not the stall. The screen must draw and answer before anything is verified.
      */
-    @Volatile private var highlightsKnown = false
-    @Volatile private var cachedPagesKnown = 0
-    private val derivedRunning = java.util.concurrent.atomic.AtomicBoolean(false)
 
     private fun snapshot(): ReaderState = ReaderState(
         page = page,
