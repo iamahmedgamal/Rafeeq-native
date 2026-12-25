@@ -129,7 +129,11 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
         if (page.errorCode != null) error = CommunityGate.errorText(page.errorCode) else { posts = if (afterId == null) page.posts else SavedPosts.merge(posts, page.posts); more = page.hasMore }
         loading = false; feedLoaded = true
     }
-    var blockedUids by remember { mutableStateOf(readBlocked(services.store, services.auth.user?.uid)) }
+    // Keyed on the account (build review, 25 Dec): without the key the list was read once for whoever was signed
+    // in at first composition, so signing out and in as someone else in the same session kept showing the first
+    // account's blocks - and would have written them under the second account on the next block.
+    val accountUid = services.auth.user?.uid
+    var blockedUids by remember(accountUid) { mutableStateOf(readBlocked(services.store, accountUid)) }
     val visible = Rooms.filter(posts, room).filterNotNull().filter { CommunityDoc.isVisible(it) && CommunityDoc.authorUid(it) !in blockedUids }.let { l -> if (sort == "helpful") l.sortedByDescending { it.n("likesCount") } else l }
 
     val scope = rememberCoroutineScope()
@@ -380,7 +384,7 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
     fun blockUser(uid: String?) {
         if (uid.isNullOrEmpty()) return
         val next = blockedUids + uid
-        blockedUids = next; writeBlocked(services.store, services.auth.user?.uid, next); reportTarget = null
+        blockedUids = next; writeBlocked(services.store, accountUid, next); reportTarget = null
     }
 
     // Notification deep link: open the target post's thread, fetch the post
