@@ -15,6 +15,7 @@ package eg.rafeeq.app.i18n
  */
 object TransitServicesChrome {
     val en: Map<String, String> = mapOf(
+        "اتسجلت ✓" to "Logged ✓",
         // Native mirror of the web dictionary (main, 23 Dec): 23 lookups the web build carries and this file did not.
         // «Retry», the word the web's dictionary carries (main, 25 Dec): the two sides are pinned to the same
         // English string.
