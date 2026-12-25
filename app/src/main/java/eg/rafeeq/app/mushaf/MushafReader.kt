@@ -333,6 +333,18 @@ class MushafReader(
      * ayah — the screen decides what a hit means (move the selection,
      * seek while playing, nothing).
      */
+    /**
+     * Make that ayah the active one, without starting sound (Claude's review, item 9). Long-pressing a row in the ayah
+     * list selected it but left the active ayah where it was, so the play and tafsir buttons - and the wash on the row -
+     * still pointed at the previous verse. The tap hit-test has always moved it; the list did not.
+     */
+    fun selectAyah(index: Int) {
+        val ayahs = meta?.ayahs ?: return
+        if (index !in ayahs.indices) return
+        activeAyahIndex = index
+        emit()
+    }
+
     fun tapImageAt(xPx: Float, yPx: Float): MushafAyahinfo.AyahHit? {
         if (!ayahinfo.isAvailable()) return null
         val hit = ayahinfo.hitTest(page, xPx, yPx) ?: return null

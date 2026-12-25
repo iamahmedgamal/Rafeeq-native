@@ -1060,7 +1060,11 @@ fun MushafReaderScreen(
                                     // range extension from the list;
                                     // extend ranges by long-pressing on
                                     // the page image instead).
+                                    // The active ayah moves with the selection (Claude's review, item 9): without
+                                    // this, the play and tafsir buttons kept acting on whichever verse was active
+                                    // before the long press, not the one the person had just picked.
                                     selection = index..index
+                                    reader.selectAyah(index)
                                 }
                             )
                             // Playing/selected is a wash on the row, not a ▶/◆ glyph
@@ -1127,7 +1131,7 @@ fun MushafReaderScreen(
                     ) { reader.nextPage() }
                     StripButton(
                         if (state.isPlaying) WorshipChrome.tr("إيقاف") else WorshipChrome.tr("استماع"),
-                        if (state.isPlaying) eg.rafeeq.app.R.drawable.rf_prayer_pause else eg.rafeeq.app.R.drawable.rf_prayer_play,
+                        if (state.isPlaying) eg.rafeeq.app.R.drawable.rf_prayer_stop else eg.rafeeq.app.R.drawable.rf_prayer_play,
                         enabled = state.isPlaying || ayahs.isNotEmpty(), tint = colors.ink
                     ) { reader.togglePlayback() }
                     StripButton(WorshipChrome.tr("تفسير"), eg.rafeeq.app.R.drawable.rf_prayer_book_open,
