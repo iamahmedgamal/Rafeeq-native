@@ -126,13 +126,21 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
         if (!canRead) return@LaunchedEffect
         loading = true; error = ""
         val page = repo.loadFeed(afterId)
-        if (page.errorCode != null) error = CommunityGate.errorText(page.errorCode) else { posts = if (afterId == null) page.posts else SavedPosts.merge(posts, page.posts); more = page.hasMore }
+        if (page.errorCode != null) error = CommunityGate.errorText(page.errorCode) else {
+            posts = if (afterId == null) page.posts else SavedPosts.merge(posts, page.posts)
+            more = page.hasMore
+            // The cursor is the page the server gave us, never the last visible row: a hidden tail made the old
+            // cursor point at a post already passed, so the next tap re-fetched the same page.
+            feedAnchor = page.nextAnchor
+        }
         loading = false; feedLoaded = true
     }
     // Keyed on the account (build review, 25 Dec): without the key the list was read once for whoever was signed
     // in at first composition, so signing out and in as someone else in the same session kept showing the first
     // account's blocks - and would have written them under the second account on the next block.
     val accountUid = services.auth.user?.uid
+    /** The server cursor for the next page; null until a page has been loaded. */
+    var feedAnchor by remember(accountUid) { mutableStateOf<String?>(null) }
     var blockedUids by remember(accountUid) { mutableStateOf(readBlocked(services.store, accountUid)) }
     val visible = Rooms.filter(posts, room).filterNotNull().filter { CommunityDoc.isVisible(it) && CommunityDoc.authorUid(it) !in blockedUids }.let { l -> if (sort == "helpful") l.sortedByDescending { it.n("likesCount") } else l }
 
@@ -518,7 +526,7 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
                 )
             }
             if (savedMode) { if (savedMore && !savedLoading) RfButton(CommunityChrome.tr("تحميل المزيد"), { savedAfterId = savedPosts.lastOrNull()?.s("id") }) }
-            else if (more && !loading) RfButton(CommunityChrome.tr("تحميل المزيد"), { afterId = posts.lastOrNull()?.s("id"); reload++ })
+            else if (more && !loading) RfButton(CommunityChrome.tr("تحميل المزيد"), { afterId = feedAnchor ?: posts.lastOrNull()?.s("id"); reload++ })
         }
     }
         if (deleteTarget != null) {

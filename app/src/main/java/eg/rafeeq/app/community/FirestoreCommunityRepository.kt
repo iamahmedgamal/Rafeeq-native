@@ -98,7 +98,11 @@ class FirestoreCommunityRepository(
             // review, 25 Dec): a page that held one hidden post answered "no more" and the feed stopped early with
             // newer posts still behind it. The limit asked for FEED_PAGE_SIZE documents, so that is what a full
             // page is - whatever survived the filter is simply a shorter page.
-            CommunityRepository.FeedPage(posts, snap.documents.size == FEED_PAGE_SIZE)
+            CommunityRepository.FeedPage(
+                posts,
+                snap.documents.size == FEED_PAGE_SIZE,
+                nextAnchor = snap.documents.lastOrNull()?.id,
+            )
         } catch (e: kotlin.coroutines.cancellation.CancellationException) {
             throw e
         } catch (e: Exception) {

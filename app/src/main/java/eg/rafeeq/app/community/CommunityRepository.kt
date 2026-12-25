@@ -11,7 +11,12 @@ interface CommunityRepository {
     /** False only for the no-Firebase placeholder: the UI shows an honest unavailable state
      *  instead of an empty feed that looks like nobody ever posted. */
     val available: Boolean get() = true
-    data class FeedPage(val posts: List<JMap>, val hasMore: Boolean, val errorCode: String? = null)
+    /**
+     * [nextAnchor] is the last DOCUMENT the query returned, not the last visible post (build review, 25 Dec):
+     * a page whose tail was hidden produced an anchor that had already been passed, so «تحميل المزيد» fetched
+     * the same page again - no progress, and every tap burned Firestore reads.
+     */
+    data class FeedPage(val posts: List<JMap>, val hasMore: Boolean, val errorCode: String? = null, val nextAnchor: String? = null)
     data class CommentPage(val comments: List<JMap>, val hasMore: Boolean, val errorCode: String? = null)
     data class ProfileResult(val profile: JMap?, val errorCode: String? = null)
     /** Legacy action report. accepted=false carries the message the sheet shows; autoHidden is the legacy "content held for review" case. */
