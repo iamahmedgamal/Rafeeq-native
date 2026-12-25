@@ -276,10 +276,10 @@ object ProductSheetLogic {
      * a six-digit fragment would take one of the person's five daily reports and write a `barcodeMisses` document
      * keyed by the SHA-256 of a string nobody can scan again (main, 25 Dec, from the independent review).
      */
-    fun codeReportTarget(code: String): ReportTarget? {
+    fun codeReportTarget(code: String, name: String = ""): ReportTarget? {
         val clean = code.filter(Char::isDigit)
         if (clean.length !in 8..14) return null
-        return ReportTarget(clean, reportName(""))
+        return ReportTarget(clean, reportName(name))
     }
 
     data class ReportTarget(val code: String, val name: String)

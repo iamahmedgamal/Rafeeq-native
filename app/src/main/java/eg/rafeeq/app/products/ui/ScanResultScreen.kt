@@ -58,6 +58,7 @@ import eg.rafeeq.app.products.BarcodeLogic
 import eg.rafeeq.app.products.ProductReporter
 import eg.rafeeq.app.products.ProductSheetLogic
 import kotlinx.coroutines.launch
+import androidx.compose.material3.OutlinedTextField
 
 /**
  * The screen a scanned barcode deserves: the verdict, and beside it what the
@@ -83,6 +84,8 @@ fun ScanResultScreen(
     reporter: ProductReporter? = null,
 ) {
     val view = remember(facts) { ScanResultLogic.view(facts) }
+    // The optional name the report carries, kept above the button that sends it.
+    var reportName by rememberSaveable(facts.code) { mutableStateOf("") }
     // No scaffold of its own (21 Dec review): this screen already renders inside ProductsScreen's scaffold,
     // so a second one drew two titles and two back arrows. The caller owns the frame; this owns the content.
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
@@ -116,23 +119,43 @@ fun ScanResultScreen(
         // document keyed by the SHA-256 of a string nobody can scan again (main, 25 Dec). The code goes through
         // the same 8-14 digit rule the change-report path uses.
         val reportTarget = if (reporter != null && view.tone == ScanTone.NOT_IN_CATALOGUE) {
-            ProductSheetLogic.codeReportTarget(facts.code)
+            ProductSheetLogic.codeReportTarget(facts.code, ProductSheetLogic.reportName(reportName))
         } else null
         if (reporter != null && reportTarget != null) {
-            var reportState by rememberSaveable(facts.code) { mutableStateOf("") }
+            // The name the card asks for, asked here too (main, 25 Dec): the report is create-only, so a report
+            // sent without a name closes that barcode with nothing in it for the person reviewing the list. It
+            // stays optional - the card's own contract - but it is offered where the report is offered.
+            OutlinedTextField(
+                value = reportName,
+                onValueChange = { reportName = it },
+                modifier = Modifier.fillMaxWidth(),
+                singleLine = true,
+                label = { Text(ProductsSearchAssistantChrome.tr(BarcodeLogic.UNKNOWN_NAME_LABEL)) },
+                shape = RoundedCornerShape(RafeeqRadius.control),
+                colors = eg.rafeeq.app.ui.kit.rfFieldColors(),
+            )
+            // "sending" is NOT in the saved state (main, 25 Dec, from the review): a rotation killed the coroutine
+            // that would have cleared it and left the button reading «جارٍ التبليغ…» for good, with one of the
+            // day's five reports possibly already spent. In flight lives in memory; only the outcome is saved.
+            var reportOutcome by rememberSaveable(facts.code) { mutableStateOf("") }
+            var sending by remember(facts.code) { mutableStateOf(false) }
             val scope = rememberCoroutineScope()
             RfButtonSecondary(
                 text = ProductsSearchAssistantChrome.tr(BarcodeLogic.UNKNOWN_REPORT_BUTTON),
                 onClick = {
                     // One report per tap, not one per double-tap - the card's own guard.
-                    if (reportState != "sending") {
-                        reportState = "sending"
-                        scope.launch { reportState = barcodeReportState(reporter.report(reportTarget)) }
+                    if (!sending) {
+                        sending = true
+                        reportOutcome = ""
+                        scope.launch {
+                            reportOutcome = barcodeReportState(reporter.report(reportTarget))
+                            sending = false
+                        }
                     }
                 },
                 modifier = Modifier.fillMaxWidth(),
             )
-            barcodeReportMessage(reportState)?.let { HonestyNote(it) }
+            barcodeReportMessage(if (sending) "sending" else reportOutcome)?.let { HonestyNote(it) }
         }
         HonestyNote(ProductsSearchAssistantChrome.tr("الحكم على المنتج من بيانات رفيق المؤرخة، مش رأي."))
     }
