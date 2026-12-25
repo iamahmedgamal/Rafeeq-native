@@ -73,6 +73,7 @@ class LiveSeats2Test {
                     "data" to listOf(
                         mapOf(
                             "id" to 639.0, "trip_name" to "C - H - 2 PM",
+                            "trip_date" to "2026-12-13T00:00:00.000000Z",
                             "departure_time" to "14:00:00", "arrival_time" to "20:00:00",
                             "base_price" to 425.0, "available_seats" to 45.0, "status" to "scheduled",
                         ),

@@ -859,10 +859,10 @@ private data class CommentRead(
     ) {
         val stacked = maxWidth < 78.dp || density.fontScale >= 1.3f
         val mark: @Composable () -> Unit = {
-            Box(Modifier.size(30.dp).clip(RoundedCornerShape(9.dp)).background(wash),
+            Box(Modifier.size(30.dp).clip(RoundedCornerShape(RafeeqRadius.small)).background(wash),
                 contentAlignment = Alignment.Center) {
                 Icon(androidx.compose.ui.res.painterResource(if (selected) iconActive else icon), null,
-                    Modifier.size(21.dp).graphicsLayer { scaleX = markScale; scaleY = markScale }, tint = color)
+                    Modifier.size(24.dp).graphicsLayer { scaleX = markScale; scaleY = markScale }, tint = color)
             }
         }
         val caption: @Composable () -> Unit = {
