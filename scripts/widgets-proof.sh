@@ -5447,6 +5447,64 @@ assert_incomplete_card() {
   fi
   return 0
 }
+# (main، ٢٥ ديسمبر ٩:٥٩) الاختبار الأخير: الصفحة المطلوبة نفسها ناقصة — بنمسح ١..٣٤ (بدل ٥..٣٨)
+ms1miss_phase() {
+  set_lang light ar
+  net_on
+  printf '%s' '<?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><string name="rfq_perms_done">1</string><string name="rafeeq_last_mushaf_page">1</string><string name="rfq_wird_last_read">1</string></map>' > /tmp/rafeeq_local.xml
+  adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null 2>&1
+  adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml >/dev/null 2>&1
+  restart_home; sleep 5; clear_overlays || true
+  navtab prayer >/dev/null 2>&1 || tap "صلاتك" >/dev/null 2>&1 || true; sleep 4
+  scroll_top >/dev/null 2>&1 || true; sleep 2; dump
+  if ! grep -qE 'المصحف كامل|كمّل من هنا|صفحة محفوظة أوفلاين|استكمال القراءة|المصحف ناقص' /tmp/ui.xml 2>/dev/null; then
+    tapx "المصحف" >/dev/null 2>&1 || true; sleep 6; dump
+  fi
+  tap "كمّل تحميل المصحف" >/dev/null 2>&1 || tap "كمّل من هنا" >/dev/null 2>&1 || true
+  local i=0 n=0
+  while [ "$i" -lt 36 ]; do
+    n=$(pages_count); [ "${n:-0}" -ge 604 ] && [ "$(ayahinfo_bytes)" -gt 100000 ] && break
+    sleep 5; i=$((i + 1))
+  done
+  log "ms1miss: التنزيل — $n صفحة · ayahinfo=$(ayahinfo_bytes)"
+  net_off
+  local d
+  for d in $(seq 1 34); do
+    adb shell run-as "$PKG" rm -f "files/mushaf/pages/$(printf '%03d' "$d").png" >/dev/null 2>&1 || true
+  done
+  log "ms1miss: بعد الحذف — $(pages_count) صفحة · $(netstate)"
+  adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+  restart_home; sleep 4; clear_overlays || true
+  navtab prayer >/dev/null 2>&1 || true; sleep 4; scroll_top >/dev/null 2>&1 || true; sleep 2; dump
+  if ! grep -qE 'المصحف كامل|كمّل من هنا|صفحة محفوظة أوفلاين|استكمال القراءة|المصحف ناقص' /tmp/ui.xml 2>/dev/null; then
+    tapx "المصحف" >/dev/null 2>&1 || true; sleep 6; dump
+  fi
+  raw_shot "ms1miss-card"
+  cp /tmp/ui.xml "$OUT/ms1miss-card.xml" 2>/dev/null || true
+  log "ms1miss: الكارت — $(texts 2>/dev/null | head -14 | tr '\n' ' ')"
+  apk_proof || { log "ms1miss: الرن مرفوض — APK proof failed"; LAST_EXPECT_OK=0; return 1; }
+  assert_incomplete_card "ms1miss-card" || { log "ms1miss: الرن مرفوض — card assertion failed"; return 1; }
+  local tapped=""
+  if tapres "mushaf_continue" >/dev/null 2>&1; then tapped="tag:mushaf_continue"; fi
+  if [ -z "$tapped" ]; then tap "كمّل من هنا" >/dev/null 2>&1 && tapped="نص"; fi
+  log "ms1miss: دوسة واحدة على «${tapped:-مفيش}»"
+  sleep 3; dump
+  if grep -qF 'GOT IT' /tmp/ui.xml 2>/dev/null; then tapx "GOT IT" >/dev/null 2>&1 || true; sleep 2; dump; fi
+  raw_shot "ms1miss-reader"
+  cp /tmp/ui.xml "$OUT/ms1miss-reader.xml" 2>/dev/null || true
+  log "ms1miss: بعد الضغطة — $(texts 2>/dev/null | head -20 | tr '\n' ' ')"
+  { echo "--- ms1miss بعد الضغطة (صفحة ١ ناقصة) ---"
+    for w in "المصحف ناقص" "نزّل باقي الصفحات" "باقي الصفحات" "تحقّق من الاتصال" "حاول تاني" "نزّل" "تحميل" "mushaf_reader" "صفحة [0-9]+ من المصحف"; do
+      echo "$w = $(grep -cE "$w" /tmp/ui.xml 2>/dev/null || echo 0)"; done; } | tee "$OUT/ms1miss-verdict.txt" || true
+  adb shell input swipe 585 1700 585 1100 300 >/dev/null 2>&1 || true; sleep 2; dump
+  raw_shot "ms1miss-reader-2"
+  cp /tmp/ui.xml "$OUT/ms1miss-reader-2.xml" 2>/dev/null || true
+  log "ms1miss: بعد تمرير خفيف — $(texts 2>/dev/null | head -20 | tr '\n' ' ')"
+  { echo "--- ms1miss بعد التمرير ---"
+    for w in "المصحف ناقص" "نزّل باقي الصفحات" "حاول تاني" "mushaf_reader"; do
+      echo "$w = $(grep -cE "$w" /tmp/ui.xml 2>/dev/null || echo 0)"; done; } | tee -a "$OUT/ms1miss-verdict.txt" || true
+  log "ms1miss: done"
+}
 ms3taps_phase() {
   set_lang light ar
   net_on
@@ -6603,6 +6661,7 @@ case "${PHASE:-all}" in
   ms570) ms570_phase ;;
   ms570b) ms570b_phase ;;
   ms3taps) ms3taps_phase ;;
+  ms1miss) ms1miss_phase ;;
   adbkb) adbkb_phase ;;
   ms-b) mushaf_state_phase b ;;
   ms-c) mushaf_state_phase c ;;
