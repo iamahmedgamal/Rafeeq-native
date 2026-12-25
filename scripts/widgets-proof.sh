@@ -2730,6 +2730,13 @@ products_sheet() { # products_sheet <name> <query> <badge-regex> [<title-to-tap>
   local nav=0
   while [ $nav -lt 2 ]; do
     dump
+    # (main، ٢٥ ديسمبر) شيت المصادر بيفضل مفتوح فوق الدليل، فخانة البحث مش في الشجرة والمرحلة تفشل:
+    # رن 51772176991 — HARD FAIL 92-sheet-en-notboycotted والشاشة «All sources | Close».
+    if grep -qE 'All sources|كل المصادر' /tmp/ui.xml 2>/dev/null; then
+      log "products_sheet $1: شيت المصادر مفتوح — بنقفله"
+      tap "Close" >/dev/null 2>&1 || tap "إغلاق" >/dev/null 2>&1 || adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
+      sleep 2; dump
+    fi
     grep -qE 'Boycott|المقاطعة|Products|المنتجات' /tmp/ui.xml && break
     log "products_sheet $1: مش على دليل المنتجات — بنعيد التنقّل ($((nav+1))/2)"
     tapscroll "Products directory" "دليل المنتجات" >/dev/null 2>&1 || true
@@ -4348,6 +4355,7 @@ done
 # اللي بعده (account) بيتحسب مش موجود و95 تفشل (رن 51618722299).
 # (main, 24 Dec) وملء الشاشة بيتقفل قبل الـprobe: من غيره نص الصفحة مش في الشجرة والبديل ما اشتغلش،
 # ف94 و95 وقعوا في رنَّي mat (51628781710 / 51628875018) والقارئ كان مفتوح فعلًا.
+clear_overlays || true; sleep 1
 exit_full_screen || log "mat-$sfx: ملء الشاشة ما خرجش — الفريم هيتصوّر بالبديل البصري"
 probe "94-mushaf-$sfx" 'صفحة [0-9٠-٩]+ من المصحف' 20 || mushaf_canvas_shot "94-mushaf-$sfx" || true
 # (main, 24 Dec) BACK مرتين مش كفاية: رن 51624455189 فضل جوّه القارئ و95 فشلت. بنسحب لحد ما شريط
@@ -5563,6 +5571,9 @@ album_mushaf_theme_phase() { # المصحف في فاتح/غامق/أسود — 
     dump; tap "صلاتك" >/dev/null 2>&1 || true; sleep 3; dump
     tapx "المصحف" >/dev/null 2>&1 || tap "المصحف" >/dev/null 2>&1 || true; sleep 6
     album_enter_reader || log "album mushaf-$mode: ماعرفتش أوصل للقارئ"
+    # (main، ٢٥ ديسمبر) شاشة النظام «Viewing full screen / GOT IT» كانت ماسحة نص الفريمات التلاتة في
+    # رن 51772176991 — دي أوفرلاي النظام مش التطبيق، وبتتستنضف قبل التصوير.
+    clear_overlays || true; sleep 1
     raw_shot "M-mushaf-$mode-390"
     adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
     adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
