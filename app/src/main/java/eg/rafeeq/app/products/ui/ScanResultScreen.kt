@@ -58,7 +58,6 @@ import eg.rafeeq.app.products.BarcodeLogic
 import eg.rafeeq.app.products.ProductReporter
 import eg.rafeeq.app.products.ProductSheetLogic
 import kotlinx.coroutines.launch
-import androidx.compose.material3.OutlinedTextField
 
 /**
  * The screen a scanned barcode deserves: the verdict, and beside it what the
@@ -84,8 +83,6 @@ fun ScanResultScreen(
     reporter: ProductReporter? = null,
 ) {
     val view = remember(facts) { ScanResultLogic.view(facts) }
-    // The optional name the report carries, kept above the button that sends it.
-    var reportName by rememberSaveable(facts.code) { mutableStateOf("") }
     // No scaffold of its own (21 Dec review): this screen already renders inside ProductsScreen's scaffold,
     // so a second one drew two titles and two back arrows. The caller owns the frame; this owns the content.
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
@@ -119,21 +116,12 @@ fun ScanResultScreen(
         // document keyed by the SHA-256 of a string nobody can scan again (main, 25 Dec). The code goes through
         // the same 8-14 digit rule the change-report path uses.
         val reportTarget = if (reporter != null && view.tone == ScanTone.NOT_IN_CATALOGUE) {
-            ProductSheetLogic.codeReportTarget(facts.code, ProductSheetLogic.reportName(reportName))
+            ProductSheetLogic.codeReportTarget(facts.code)
         } else null
         if (reporter != null && reportTarget != null) {
-            // The name the card asks for, asked here too (main, 25 Dec): the report is create-only, so a report
-            // sent without a name closes that barcode with nothing in it for the person reviewing the list. It
-            // stays optional - the card's own contract - but it is offered where the report is offered.
-            OutlinedTextField(
-                value = reportName,
-                onValueChange = { reportName = it },
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
-                label = { Text(ProductsSearchAssistantChrome.tr(BarcodeLogic.UNKNOWN_NAME_LABEL)) },
-                shape = RoundedCornerShape(RafeeqRadius.control),
-                colors = eg.rafeeq.app.ui.kit.rfFieldColors(),
-            )
+            // No name field here, by design (main, 25 Dec): the barcode report carries the code and nothing about
+            // the person or the product, which is what the Data safety declaration and the privacy pages say. The
+            // card's own name field is a different path and is untouched.
             // "sending" is NOT in the saved state (main, 25 Dec, from the review): a rotation killed the coroutine
             // that would have cleared it and left the button reading «جارٍ التبليغ…» for good, with one of the
             // day's five reports possibly already spent. In flight lives in memory; only the outcome is saved.

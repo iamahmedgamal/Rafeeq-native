@@ -276,10 +276,12 @@ object ProductSheetLogic {
      * a six-digit fragment would take one of the person's five daily reports and write a `barcodeMisses` document
      * keyed by the SHA-256 of a string nobody can scan again (main, 25 Dec, from the independent review).
      */
-    fun codeReportTarget(code: String, name: String = ""): ReportTarget? {
+    fun codeReportTarget(code: String): ReportTarget? {
         val clean = BarcodeLogic.clean(code)
         if (clean.length !in 8..14) return null
-        return ReportTarget(clean, reportName(name))
+        // No name, deliberately (main, 24-25 Dec): the barcode report carries the code only, which is what the
+        // Data safety declaration and the privacy pages promise. The change-report path keeps its own name.
+        return ReportTarget(clean, "")
     }
 
     data class ReportTarget(val code: String, val name: String)
