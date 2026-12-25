@@ -40,6 +40,23 @@ class PricesFileGate(unittest.TestCase):
         finally:
             shutil.rmtree(root, ignore_errors=True)
 
+    def test_an_unreadable_index_is_could_not_verify_not_a_failure(self):
+        """25 December 2026: a timeout, a DNS failure, a TLS error or a body that is not JSON raised out of urlopen and
+        exited 1, so the gate went red on a network wobble as if the tree disagreed with the published index. It now
+        answers 3 - "could not verify" - with a sentence, and the workflow step keeps that apart from a real
+        disagreement."""
+        root = self.fixture()
+        try:
+            result = subprocess.run(
+                [sys.executable, str(SCRIPT), '--check', '--url', 'http://127.0.0.1:9/index.json'],
+                cwd=root, check=False, capture_output=True, text=True, timeout=120)
+            output = result.stdout + result.stderr
+            self.assertEqual(result.returncode, 3, output)
+            self.assertIn('could not read the published index', output)
+            self.assertNotIn('Traceback', output)
+        finally:
+            shutil.rmtree(root, ignore_errors=True)
+
     def test_one_changed_bus_byte_fails_the_gate(self):
         root = self.fixture()
         try:
