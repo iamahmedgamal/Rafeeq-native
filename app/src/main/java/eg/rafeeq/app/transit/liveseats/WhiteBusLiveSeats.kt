@@ -65,11 +65,11 @@ object WhiteBusLiveNormalizers {
         // would have sent the Livewire payload - and its CSRF token - wherever that URL pointed.
         val raw = m.groupValues[1].replace("\\/", "/").trim()
         if (raw.isEmpty()) return null
-        val absolute = if (raw.startsWith("http://") || raw.startsWith("https://")) raw else BASE + "/" + raw.trimStart('/')
+        val absolute = if (raw.startsWith("http://") || raw.startsWith("https://")) raw else WhiteBusLiveEndpoints.BASE + "/" + raw.trimStart('/')
         val parsed = runCatching { java.net.URI(absolute) }.getOrNull() ?: return null
         val host = parsed.host?.lowercase() ?: return null
         if (parsed.scheme?.lowercase() != "https") return null
-        if (host != java.net.URI(BASE).host?.lowercase()) return null
+        if (host != java.net.URI(WhiteBusLiveEndpoints.BASE).host?.lowercase()) return null
         return absolute
     }
 
