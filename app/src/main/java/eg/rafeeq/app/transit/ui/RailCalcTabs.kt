@@ -76,7 +76,9 @@ internal fun logExpense(store: KeyValueStore, label: String, cost: Any?) {
 /** Legacy sub='lrt' and 'monorail'. */
 @Composable fun LrtTab(repo: TransitRepo, store: KeyValueStore, initialNet: String) {
     val nets = repo.lrtNetworks
-    var net by remember { mutableStateOf(initialNet) }
+    // Keyed on initialNet (build review, 25 Dec): the tab kept the network it was first opened with, so a tariff or
+    // net that changed underneath it never showed.
+    var net by remember(initialNet) { mutableStateOf(initialNet) }
     fun names(id: String): List<String> = T.jmaps(nets.firstOrNull { it["id"] == id }?.get("stations")).map { it.s("name") }.filter { it.isNotEmpty() }
     var from by remember { mutableStateOf(if (initialNet == "lrt") "عدلي منصور" else names(initialNet).firstOrNull() ?: "") }
     var to by remember { mutableStateOf(if (initialNet == "lrt") "مدينة الفنون والثقافة" else names(initialNet).let { it.getOrElse(minOf(5, it.size - 1)) { "" } }) }
