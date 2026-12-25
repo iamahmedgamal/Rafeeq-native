@@ -5075,7 +5075,11 @@ press_and_shot() { # press_and_shot <tag>
   # (٢٠٠٠ سطر) في الأرتيفاكت، ونفلتر بعد الرن مش قبله، ونسجّل الـpid وعدّاد كل ماركر.
   local apid; apid=$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\r')
   echo "pid=$apid" > "$OUT/$tag-markers.txt"
-  adb logcat -d -t 2000 2>/dev/null > "$OUT/$tag-rawlog.txt" || true
+  # (main، ٢٥ ديسمبر) `adb logcat -d -t 2000` رجّع ملف فاضي على الـemulator ده (رن 51821864570)،
+  # فالفلاتر كانت بتشتغل على لوج مش موجود أصلًا. بنستخدم `-d` لوحده وبعدين tail.
+  adb logcat -d > "$OUT/$tag-rawlog.txt" 2>"$OUT/$tag-rawlog.err" || true
+  if [ ! -s "$OUT/$tag-rawlog.txt" ]; then adb shell logcat -d > "$OUT/$tag-rawlog.txt" 2>>"$OUT/$tag-rawlog.err" || true; fi
+  tail -2000 "$OUT/$tag-rawlog.txt" > "$OUT/$tag-rawlog.tail" 2>/dev/null && mv "$OUT/$tag-rawlog.tail" "$OUT/$tag-rawlog.txt" || true
   { echo "-- MushafDiag --"; grep -i 'MushafDiag' "$OUT/$tag-rawlog.txt" 2>/dev/null | tail -100;
     echo "-- markers --"; grep -E 'openPage called|readerPage set to|host drawing|host mounted' "$OUT/$tag-rawlog.txt" 2>/dev/null | tail -100;
     echo "-- app pid lines --"; [ -n "$apid" ] && grep -E "^[0-9-]+ [0-9:.]+ +($apid) " "$OUT/$tag-rawlog.txt" 2>/dev/null | tail -200 || echo none; } >> "$OUT/$tag-markers.txt" 2>&1 || true
@@ -5125,6 +5129,83 @@ mushaf_state_phase() { # mushaf_state_phase <a|b|c>
       ;;
   esac
   log "ms-$st: done"
+}
+# (main، ٢٥ ديسمبر) مقارنة فلتر المواصلات قبل/بعد على الفلتر الموحّد: نفس الحالة بالظبط في
+# الرنّين (فاتح · ٣٩٠dp · بحث واحد · نفس التمرير · نفس الانتظار). مفيش كتابة عربي: `input text` ASCII بس،
+# فالدوس بالاسم: خانة المكان (لو فتحت قايمة) أو شرائح المحافظة، ولو الاتنين ما اشتغلوش الفاز بيسجّل
+# الشجرة وبس — ومش بيصوّر لقطة مضلّلة.
+filtercmp_phase() { # filtercmp_phase <before|after>
+  local tag=${1:-before}
+  adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
+  adb shell wm density 480 >/dev/null 2>&1
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  set_lang light ar
+  restart_home; sleep 5; clear_overlays || true
+  navtab transit >/dev/null 2>&1 || true; sleep 4; clear_overlays || true; dump
+  log "filter-$tag: شاشة المواصلات — $(texts 2>/dev/null | head -8 | tr '\n' ' ')"
+  if tap "من مكان لمكان" >/dev/null 2>&1 || tap "اقترح خط مواصلات" >/dev/null 2>&1; then
+    sleep 4; clear_overlays || true; dump
+    log "filter-$tag: بعد فتح البحث — $(texts 2>/dev/null | head -10 | tr '\n' ' ')"
+  else
+    log "filter-$tag: زرار البحث مش موجود — الشاشة: $(texts 2>/dev/null | head -10 | tr '\n' ' ')"
+  fi
+  # (١) دوس على خانة المكان من غير كتابة، وشوف لو فتحت قايمة أماكن
+  tapclass EditText >/dev/null 2>&1 || true; sleep 4; dump
+  log "filter-$tag: بعد دوسة الخانة — $(texts 2>/dev/null | head -14 | tr '\n' ' ')"
+  local picked=0 c
+  for c in "القاهرة" "الجيزة" "الإسكندرية" "القاهره"; do
+    if tap "$c" >/dev/null 2>&1; then log "filter-$tag: اتختار «$c»"; picked=1; sleep 4; break; fi
+  done
+  [ "$picked" = 0 ] && log "filter-$tag: مفيش قايمة أماكن ولا شرائح محافظة في الشجرة — مفيش دوس"
+  sleep 3; clear_overlays || true; dump
+  # (٢) نتايج؟ استنى لحد ٣٠ ثانية
+  local w=0
+  while [ "$w" -lt 6 ]; do
+    dump
+    grep -qE 'رحلة|رحلات|خطوط|نتائج|الأسرع|الأرخص|الترتيب' /tmp/ui.xml 2>/dev/null && break
+    sleep 5; w=$((w + 1))
+  done
+  log "filter-$tag: بعد البحث — $(texts 2>/dev/null | head -14 | tr '\n' ' ')"
+  raw_shot "filter-$tag"
+  # (٣) افتح قائمة الترتيب/الفلتر بالاسم
+  local f
+  for f in "الترتيب" "ترتيب" "فلتر" "الفلتر" "فرز" "الأسرع" "الأرخص"; do
+    if tap "$f" >/dev/null 2>&1; then log "filter-$tag: «$f» اتضغط — بنصوّر القائمة"; sleep 3; raw_shot "filter-$tag-open"; return 0; fi
+  done
+  log "filter-$tag: مفيش عنصر ترتيب/فلتر في الشجرة — الشاشة: $(texts 2>/dev/null | head -16 | tr '\n' ' ')"
+  return 0
+}
+# (main، ٢٥ ديسمبر) مقارنة كتالوج الأتوبيس قبل/بعد — كله دوس بالاسم، مفيش كتابة عربي.
+# المطلوب إثباته: سقف الـ٨ اتشال. بنصوّر أول الكتالوج وآخره (بعد تمرير) على نفس المحافظة،
+# ونسجّل نص الشجرة في كل خطوة عشان الفشل يقول سببه بدل لقطة مضلّلة.
+buscmp_phase() { # buscmp_phase <before|after>
+  local tag=${1:-before}
+  adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
+  adb shell wm density 480 >/dev/null 2>&1
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  set_lang light ar
+  restart_home; sleep 5; clear_overlays || true
+  navtab transit >/dev/null 2>&1 || true; sleep 4; clear_overlays || true; dump
+  log "bus-$tag: المواصلات — $(texts 2>/dev/null | head -10 | tr '\n' ' ')"
+  # الكتالوج جوّه تاب «سوبر جيت» (TransitCatalogScreens.kt) — أو «النقل العام» على لوحة المقاعد
+  tap "سوبر جيت" >/dev/null 2>&1 || tap "النقل العام" >/dev/null 2>&1 || tap "الأتوبيس" >/dev/null 2>&1 || true
+  sleep 6; clear_overlays || true; dump
+  log "bus-$tag: بعد تاب الأتوبيس — $(texts 2>/dev/null | head -14 | tr '\n' ' ')"
+  # شرائح المحافظات: «كل المحافظات» الأول، وبعدها القاهرة
+  tap "كل المحافظات" >/dev/null 2>&1 || true; sleep 4; clear_overlays || true; dump
+  log "bus-$tag: بعد «كل المحافظات» — $(texts 2>/dev/null | head -16 | tr '\n' ' ')"
+  tap "القاهرة" >/dev/null 2>&1 || true; sleep 5; clear_overlays || true; dump
+  log "bus-$tag: بعد «القاهرة» — $(texts 2>/dev/null | head -16 | tr '\n' ' ')"
+  raw_shot "bus-$tag-top"
+  # آخر القايمة: تمرير لحد ما الشجرة تثبت (٨ مرات)
+  local i
+  for i in 1 2 3 4 5 6 7 8; do
+    adb shell input swipe 585 1900 585 700 300 >/dev/null 2>&1 || true; sleep 2; dump
+  done
+  clear_overlays || true
+  log "bus-$tag: آخر القايمة — $(texts 2>/dev/null | tail -12 | tr '\n' ' ')"
+  raw_shot "bus-$tag-end"
+  log "bus-$tag: done"
 }
 mushafpress_phase() {
   set_lang light ar
@@ -6043,6 +6124,10 @@ case "${PHASE:-all}" in
   p1fix) p1fix_phase ;;
   reach48) reach48_phase ;;
   mushafpress) mushafpress_phase ;;
+  buscmp) buscmp_phase before ;;
+  buscmp2) buscmp_phase after ;;
+  filtercmp) filtercmp_phase before ;;
+  filtercmp2) filtercmp_phase after ;;
   ms-a) mushaf_state_phase a ;;
   ms-b) mushaf_state_phase b ;;
   ms-c) mushaf_state_phase c ;;
