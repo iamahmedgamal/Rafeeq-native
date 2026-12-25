@@ -32,6 +32,19 @@ object MushafTrace {
     private val draw = AtomicBoolean(false)
     private val dispose = AtomicBoolean(false)
     private val state = AtomicReference("none")
+    private val atAssigned = AtomicLong(-1)
+    private val atHost = AtomicLong(-1)
+    private val atListenerBegin = AtomicLong(-1)
+    private val atListenerEnd = AtomicLong(-1)
+    private val atCommit = AtomicLong(-1)
+    private val atDraw = AtomicLong(-1)
+    private val atDispose = AtomicLong(-1)
+
+    /** Milliseconds since the press, or -1 when the step never happened. */
+    private fun since(): Long {
+        val t0 = startedAt.get()
+        return if (t0 == 0L) -1 else android.os.SystemClock.elapsedRealtime() - t0
+    }
 
     /** The press, and the watchdog: one line two seconds later, printed from a thread of its own. */
     fun tap(page: Int) {
@@ -50,32 +63,39 @@ object MushafTrace {
     fun assigned(page: Int) {
         state.set("assigned:$page")
         assigned.set(true)
+        atAssigned.set(since())
     }
 
     fun hostEnter() {
         host.set(true)
+        atHost.set(since())
     }
 
     fun listenerBegin() {
         listenerBegin.set(true)
+        atListenerBegin.set(since())
     }
 
     fun listenerEnd() {
         listenerEnd.set(true)
+        atListenerEnd.set(since())
     }
 
     fun commit(pageState: String, page: Int) {
         state.set("$pageState/$page")
         commit.set(true)
+        atCommit.set(since())
     }
 
     fun drew(pageState: String, page: Int) {
         state.set("$pageState/$page")
         draw.set(true)
+        atDraw.set(since())
     }
 
     fun hostDispose() {
         dispose.set(true)
+        atDispose.set(since())
     }
 
     /** One line, on demand — callers may print it themselves at any point. */
@@ -84,7 +104,9 @@ object MushafTrace {
             TAG,
             "$reason tap=${tap.get()} assigned=${assigned.get()} host=${host.get()} " +
                 "listenerBegin=${listenerBegin.get()} listenerEnd=${listenerEnd.get()} " +
-                "commit=${commit.get()} draw=${draw.get()} dispose=${dispose.get()} state=${state.get()}",
+                "commit=${commit.get()} draw=${draw.get()} dispose=${dispose.get()} state=${state.get()} " +
+                "ms(assigned=${atAssigned.get()} host=${atHost.get()} lb=${atListenerBegin.get()} " +
+                "le=${atListenerEnd.get()} commit=${atCommit.get()} draw=${atDraw.get()} dispose=${atDispose.get()})",
         )
     }
 }
