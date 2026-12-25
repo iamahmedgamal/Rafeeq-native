@@ -245,6 +245,13 @@ fun BusBoardScreen(vm: BusViewModel) {
     var showDatePicker by rememberSaveable { mutableStateOf(false) }
     var showTimePicker by rememberSaveable { mutableStateOf(false) }
 
+    // The band names the company the board is showing, not a phrase. «سوبر جيت والشركات» meant nothing to
+    // Ahmed (his video, 25 Dec: «يعني ايه سوبر جيت والشركات؟»); with no filter the honest name is «كل الشركات»,
+    // which is exactly what the list below is.
+    val selectedCompanyAr = operatorFilter
+        ?.let { id -> vm.operators.firstOrNull { it.id == id }?.nameAr }
+        ?: TransitServicesChrome.tr("كل الشركات")
+
     Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
         RfCard {
             Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
@@ -262,7 +269,7 @@ fun BusBoardScreen(vm: BusViewModel) {
                     // repeated what the card below it already says.
                     Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
                         Text(
-                            TransitServicesChrome.tr("سوبر جيت والشركات"),
+                            selectedCompanyAr,
                             color = p.paper,
                             fontWeight = FontWeight.Bold,
                             fontSize = RafeeqType.title,
@@ -277,9 +284,6 @@ fun BusBoardScreen(vm: BusViewModel) {
                 // Opened, the companies are the work line's ONE-ROW strip (Mewiz, 2026-12-15): a horizontal
                 // LazyRow keeps every company one swipe away instead of wrapping the card to three rows.
                 var companiesOpen by rememberSaveable { mutableStateOf(false) }
-                val selectedCompanyAr = operatorFilter
-                    ?.let { id -> vm.operators.firstOrNull { it.id == id }?.nameAr }
-                    ?: TransitServicesChrome.tr("كل الشركات")
                 // ONE selector element (screenshot review 2026-12-17): a
                 // selected chip plus a «تغيير الشركة» text button were two
                 // controls for one filter, and neither said which opens the
@@ -990,10 +994,18 @@ private fun LiveBusTripCard(trip: BusTrip, bookUrl: String, companyNameAr: Strin
                             fontSize = RafeeqType.display, fontWeight = FontWeight.Bold,
                         )
                         Text(routeArrow(), fontSize = RafeeqType.heading, color = p.mutedText)
-                        Text(
-                            trip.arriveHhMm() ?: TransitServicesChrome.tr("؟"),
-                            fontSize = RafeeqType.display, fontWeight = FontWeight.Bold,
-                        )
+                        // A bare «؟» where a clock should be is not a missing value, it is a puzzle (Ahmed's
+                        // video, 25 Dec: «10:15 ؟»). An unpublished arrival says so in words.
+                        val arrival = trip.arriveHhMm()
+                        if (arrival != null) {
+                            Text(arrival, fontSize = RafeeqType.display, fontWeight = FontWeight.Bold)
+                        } else {
+                            Text(
+                                TransitServicesChrome.tr("وقت الوصول مش منشور"),
+                                fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body),
+                                fontWeight = FontWeight.Bold, color = p.mutedText,
+                            )
+                        }
                         if (trip.arrivesNextDay()) BusMuted(TransitServicesChrome.tr("(اليوم التالي)"))
                     }
                 } else {
