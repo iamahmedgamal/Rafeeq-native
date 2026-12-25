@@ -401,8 +401,11 @@ object TransportPrices {
                 (busesObj["total"] as? Double)?.toInt() ?: 0,
                 (trainsObj["total"] as? Double)?.toInt() ?: 0,
                 trainSets,
-                todayOverride,
-                readFinishedAt,
+                // Named from here on: `partialNewestBus` was declared between `trainSets` and `todayOverride`, so a
+                // positional 11th argument landed on it and the named one then collided («An argument is already
+                // passed for this parameter», 51692873854 on 878e4dbb).
+                todayOverride = todayOverride,
+                readFinishedAt = readFinishedAt,
                 partialNewestBus = partialNewestBus,
             )
         }
