@@ -10,6 +10,8 @@ package eg.rafeeq.app.i18n
  */
 object WorshipChrome {
     val en: Map<String, String> = mapOf(
+        "مفيش تطبيق على الجهاز ده يقدر يشارك" to "No app on this device can share",
+        "تم النسخ" to "Copied",
         "آخر محاولة لبناء منبهات الصلاة فشلت — التطبيق هيجرّب تاني لما تفتحه. لو المنبهات مش شغالة، اتأكد من إذن المنبهات الدقيقة." to "The last attempt to build the prayer alarms failed - the app will try again when you open it. If the alarms are not working, check the exact-alarm permission.",
         "إذاعة القرآن الكريم" to "Quran Radio",
         "التلاوة المسموعة — القارئ" to "Audio recitation — reciter",

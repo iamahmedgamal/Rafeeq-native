@@ -1736,8 +1736,14 @@ private fun shareAyahs(
         type = "text/plain"
         putExtra(Intent.EXTRA_TEXT, text)
     }
-    // No share target on the device is a dead button, not a crash.
-    runCatching { context.startActivity(Intent.createChooser(sendIntent, WorshipChrome.tr("مشاركة الآية"))) }
+    // No share target on the device is a dead button, not a crash - and now not a silent one either (Claude's
+    // review, item 7): the failure used to be swallowed, so the press looked like it had done nothing.
+    val opened = runCatching { context.startActivity(Intent.createChooser(sendIntent, WorshipChrome.tr("مشاركة الآية"))) }
+    if (opened.isFailure) Toast.makeText(
+        context,
+        WorshipChrome.tr("مفيش تطبيق على الجهاز ده يقدر يشارك"),
+        Toast.LENGTH_LONG,
+    ).show()
 }
 
 /** Copy the selected ayah(s) as plain text to the clipboard. */
@@ -1751,5 +1757,7 @@ private fun copyAyahs(
     val clipboard =
         context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return
     clipboard.setPrimaryClip(ClipData.newPlainText(WorshipChrome.tr("آية"), text))
+    // Copying is invisible by nature, so it says it happened (Claude's review, item 7).
+    Toast.makeText(context, WorshipChrome.tr("تم النسخ"), Toast.LENGTH_SHORT).show()
 }
 
