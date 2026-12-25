@@ -4871,8 +4871,16 @@ scanvault_phase() {
     sleep 10; clear_overlays || true; dump
     probe "S1-scan-unknown-$w-$th" 'دليل المنتجات والبدائل|ابحث بالباركود|الباركود' 20 || true
     # الشريحة بتفتح حقل الكتابة اليدوية فوق القايمة (ProductsScreen: manualOpen)، والحقل بيتfocus لوحده.
-    tap "أو اكتب أرقام الباركود" >/dev/null 2>&1 || true
-    sleep 3; clear_overlays || true; dump
+    # (main، ٢٥ ديسمبر) الشريحة مرتين فشلت (51779094849 و51780606526): مرة النص راح في خانة البحث
+    # ومرة الحقل مافتحش أصلًا. بنضغط بالاسم الحرفي، وبنستنى لحد ما يبقى في الشجرة أكتر من EditText واحد.
+    local _try _ne
+    for _try in 1 2 3; do
+      tapx "أو اكتب أرقام الباركود" >/dev/null 2>&1 || tap "أو اكتب أرقام الباركود" >/dev/null 2>&1 || true
+      sleep 3; clear_overlays || true; dump
+      _ne=$(grep -c 'class="android.widget.EditText"' /tmp/ui.xml 2>/dev/null || echo 0)
+      log "scanvault: عدد خانات الكتابة بعد المحاولة $_try = $_ne ($th)"
+      [ "${_ne:-0}" -ge 2 ] && break
+    done
     # (main، ٢٥ ديسمبر) خانة الباركود هي الـEditText اللي تحت، مش أول واحدة: أول واحدة هي خانة البحث،
     # والنص راح فيها في رن 51779094849 والفريم طلع قايمة المنتجات بدل نتيجة المسح.
     xy=$(python3 - <<'PY'
