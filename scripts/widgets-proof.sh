@@ -5622,7 +5622,11 @@ dates3_phase() {
   navtab transit >/dev/null 2>&1 || true; sleep 4; clear_overlays || true; dump
   tap "القطارات" >/dev/null 2>&1 || log "dates3(ar): تاب القطارات مش في الشجرة"
   sleep 4; clear_overlays || true; dump
-  tap "26 ديسمبر" >/dev/null 2>&1 || log "dates3(ar): مفيش خانة تاريخ"
+  local ok=0 d
+  for d in "26 ديسمبر" "النهارده" "بكرة" "اليوم"; do
+    if tap "$d" >/dev/null 2>&1; then ok=1; log "dates3(ar): دوسنا «$d»"; break; fi
+  done
+  [ "$ok" = 0 ] && log "dates3(ar): مفيش خانة تاريخ"
   sleep 4; clear_overlays || true; dump
   raw_shot "dates3-ar-top"
   adb shell input swipe 585 2300 585 1400 400 >/dev/null 2>&1; sleep 3; clear_overlays || true; dump
@@ -5644,7 +5648,7 @@ dates3_phase() {
   sleep 4; clear_overlays || true; dump
   log "dates3(en): الفورم — $(texts 2>/dev/null | head -14 | tr '\n' ' ')"
   local opened=0 t
-  for t in "26 December" "December" "26"; do
+  for t in "26 December" "Today" "Tomorrow" "December" "26"; do
     if tap "$t" >/dev/null 2>&1; then opened=1; log "dates3(en): دوسنا «$t»"; break; fi
   done
   [ "$opened" = 0 ] && log "dates3(en): مفيش خانة تاريخ"
