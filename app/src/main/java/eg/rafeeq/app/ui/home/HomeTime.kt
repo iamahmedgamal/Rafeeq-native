@@ -43,9 +43,11 @@ object HomeTime {
     // about one day. Card text is `card · cardDetail`, tomorrow text is
     // «غدًا tomorrow · tomorrowDetail», exactly as liveLineForDay composes them.
     private data class Occasion(val card: String, val tomorrow: String)
-    // lazy, not a stored val (main, 24 Dec): the map was built at class load, so every occasion name froze in
-    // whichever language the process started in. Built once, on first use, after the language is settled.
-    private val hijriOccasions by lazy { mapOf(
+    // A getter, not lazy (main, 25 Dec): `by lazy` only moved the freeze from class load to first use, so a person
+    // who switched to English after the home screen had drawn still read the occasion names in Arabic for the rest
+    // of the process. Sixteen tr() calls live in these two maps; both are rebuilt on every read now, the same shape
+    // TicketStore.LOAD_ERROR uses.
+    private val hijriOccasions: Map<Pair<Int, Int>, Occasion> get() = mapOf(
         (1 to 1) to Occasion(HomeProfileChrome.tr("رأس السنة الهجرية"), HomeProfileChrome.tr("غدًا رأس السنة الهجرية")),
         (1 to 9) to Occasion(HomeProfileChrome.tr("تاسوعاء · صيامه سُنة"), HomeProfileChrome.tr("غدًا تاسوعاء · صيامه سُنة")),
         (1 to 10) to Occasion(HomeProfileChrome.tr("عاشوراء · يكفّر سنة"), HomeProfileChrome.tr("غدًا عاشوراء · يكفّر سنة")),
@@ -59,12 +61,12 @@ object HomeTime {
         (12 to 11) to Occasion(HomeProfileChrome.tr("عيد الأضحى · تاني يوم"), HomeProfileChrome.tr("غدًا عيد الأضحى · كل عام بخير")),
         (12 to 12) to Occasion(HomeProfileChrome.tr("عيد الأضحى · تالت يوم"), HomeProfileChrome.tr("غدًا عيد الأضحى · كل عام بخير")),
         (12 to 13) to Occasion(HomeProfileChrome.tr("عيد الأضحى · رابع يوم"), HomeProfileChrome.tr("غدًا عيد الأضحى · كل عام بخير")),
-    ) }
+    )
 
     // Labour Ministry list, same rows as web src/data/egyptHolidays.js
     // (HOLIDAYS_2026_REST is empty; 2027 rows below). Closure is confirmed by
     // cabinet decree, so the line carries that caveat, never plain «إجازة».
-    private val nationalOccasions = mapOf(
+    private val nationalOccasions: Map<String, String> get() = mapOf(
         "2027-01-07" to HomeProfileChrome.tr("عيد الميلاد المجيد"),
         "2027-01-25" to HomeProfileChrome.tr("عيد الشرطة وثورة 25 يناير"),
         "2027-04-25" to HomeProfileChrome.tr("عيد تحرير سيناء"),
