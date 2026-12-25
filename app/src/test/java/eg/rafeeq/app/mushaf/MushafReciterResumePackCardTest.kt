@@ -341,13 +341,20 @@ class MushafReciterResumePackCardTest {
             assertEquals(realStore.pageFile(1, MushafPageFormat.PNG), latest.get()?.pageFile)
             assertFalse(latest.get()!!.highlightsAvailable)
             assertEquals(0, networkCalls.get())
-            dbMayFinish.countDown()
-            // CI runs this on a shared, slow disk: counting 529 seeded pages is real file work, so the wait is
-            // wider than the default and a failure names the count it last saw instead of only timing out.
-            await("exact valid cache count published asynchronously (last published cachedCount=${latest.get()?.cachedCount}, pageState=${latest.get()?.pageState})", 20_000) {
-                latest.get()?.cachedCount == 529
-            }
+            // The stored-page count is a fact about the store, not about the optional DB (main, 25 Dec): 529 must be
+            // published while the DB check is STILL blocked. Counting 529 seeded pages is real disk work on CI, so
+            // the wait is wide and the failure names what it saw plus the reader's own counters.
+            await(
+                "exact valid cache count published before the optional DB finishes " +
+                    "(last published cachedCount=${latest.get()?.cachedCount}, pageState=${latest.get()?.pageState}, " +
+                    reader.countDiagnostics() + ")",
+                20_000,
+            ) { latest.get()?.cachedCount == 529 }
             assertTrue("next cached page was checked without a probe", warmCacheChecked.await(5, TimeUnit.SECONDS))
+            dbMayFinish.countDown()
+            // Releasing the DB changes neither the page nor the count.
+            assertEquals(MushafReader.PageState.READY, latest.get()?.pageState)
+            assertEquals(529, latest.get()?.cachedCount)
             assertEquals("cached page and next cached page make no HTTP request", 0, networkCalls.get())
         } finally {
             dbMayFinish.countDown()

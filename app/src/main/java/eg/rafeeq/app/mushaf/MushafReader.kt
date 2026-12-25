@@ -102,6 +102,20 @@ class MushafReader(
     // to two different pages at once. Only the latest generation writes.
     @Volatile private var loadGeneration: Int = 0
 
+    // DIAG (temporary, with the offline-open fix): counts that make one line answer why the stored-page count
+    // did not publish. No behaviour depends on them.
+    private val snapshotCount = java.util.concurrent.atomic.AtomicInteger()
+    private val emitCount = java.util.concurrent.atomic.AtomicInteger()
+    private val countComputes = java.util.concurrent.atomic.AtomicInteger()
+    private val countErrors = java.util.concurrent.atomic.AtomicInteger()
+    @Volatile private var lastCountError: String = "none"
+
+    /** DIAG: printed by the test thread when the count does not arrive, so it is never the stuck worker printing. */
+    internal fun countDiagnostics(): String =
+        "generation=$loadGeneration field=$diskCachedCount snapshotCount=${snapshotCount.get()} " +
+            "emits=${emitCount.get()} listeners=${listeners.size} computes=${countComputes.get()} " +
+            "countErrors=${countErrors.get()} lastCountError=$lastCountError"
+
     private val playbackListener = object : MushafPlaybackController.Listener {
         override fun onPlaybackChanged(
             state: MushafPlaybackController.State,
@@ -173,8 +187,11 @@ class MushafReader(
     )
 
     // The initial subscriber and subsequent emissions use the same fallback.
-    private fun safeSnapshot(): ReaderState = runCatching { snapshot() }.getOrElse {
-        android.util.Log.w("MushafReader", "snapshot failed on page $page: ${it.javaClass.simpleName}", it)
+    private fun safeSnapshot(): ReaderState = runCatching {
+        snapshotCount.incrementAndGet()
+        snapshot()
+    }.getOrElse {
+        logW("snapshot failed on page $page: ${it.javaClass.simpleName}", it)
         ReaderState(
             page = page, pageState = pageState, pageFile = pageFile, format = format, meta = null,
             activeAyahIndex = activeAyahIndex, highlightsAvailable = false, cachedCount = 0,
@@ -183,6 +200,7 @@ class MushafReader(
     }
 
     private fun emit() {
+        emitCount.incrementAndGet()
         val s = safeSnapshot()
         listeners.forEach { try { it.onReaderChanged(s) } catch (_: Exception) { } }
     }
@@ -197,20 +215,52 @@ class MushafReader(
         }
     }
 
-    /** Count once per completed load/explicit optional-data refresh, never per emission. */
-    private fun refreshCachedCount(generation: Int) {
-        // TEMP DIAG (removed once the offline-open test is green): where the count refresh stops.
-        println("MUSHAF_COUNT enter gen=$generation loadGen=$loadGeneration disk=$diskCachedCount")
-        if (generation != loadGeneration) return
+    /**
+     * How many page files are on disk. This is a fact about the store, not about the page being opened (main,
+     * 25 Dec, from the review): it is not gated on [loadGeneration] - turning a page does not make a stored count
+     * wrong - and the worker calls it before the optional DB check and before the page's metadata fetch, so a slow
+     * or failing DB, or a metadata fetch that throws, can never leave the count at zero. Published only when it
+     * changes, never per emission.
+     */
+    private fun refreshCachedCount() {
+        countComputes.incrementAndGet()
         val count = runCatching { cache.countCachedPages() }.getOrElse {
-            println("MUSHAF_COUNT count threw ${it.javaClass.simpleName}: ${it.message}")
+            countErrors.incrementAndGet()
+            lastCountError = "${it.javaClass.simpleName}: ${it.message}"
+            logW("cached page count failed: ${it.javaClass.simpleName}", it)
             return
         }
-        println("MUSHAF_COUNT counted=$count disk=$diskCachedCount")
-        if (generation == loadGeneration && diskCachedCount != count) {
+        if (diskCachedCount != count) {
             diskCachedCount = count
             emit()
         }
+    }
+
+    /**
+     * A log line must never end a page load. android.util.Log is a stub in unit tests and throws there
+     * ("not mocked"), which killed this worker before the stored-page count could publish.
+     */
+    private fun logW(message: String, throwable: Throwable? = null) {
+        runCatching { android.util.Log.w("MushafReader", message, throwable) }
+    }
+
+    /** Warm the next page so a swipe paints from disk instead of waiting for a decode (Phase 1 L454). */
+    private fun warmNextPage(p: Int, probe: MushafPageSource.PngProbeResult) {
+        if (p >= MushafConfig.TOTAL_PAGES) return
+        Thread({
+            try {
+                // An already cached next page needs NO network probe either.
+                if (cache.cachedPage(p + 1) == null) {
+                    val warmProbe = if (probe is MushafPageSource.PngProbeResult.NotProbed) {
+                        source.probePng()
+                    } else {
+                        probe
+                    }
+                    downloader.fetchPage(p + 1, warmProbe)
+                }
+            } catch (_: Exception) {
+            }
+        }, "MushafWarm-$p").start()
     }
 
     /** IO-only: refresh optional data without changing the page or saved reading position. */
@@ -227,7 +277,7 @@ class MushafReader(
             }
         }
         if (generation == loadGeneration) emit()
-        refreshCachedCount(generation)
+        refreshCachedCount()
     }
 
     /**
@@ -278,7 +328,7 @@ class MushafReader(
                 }
                 pageProbe to downloader.fetchPage(p, pageProbe)
             } catch (e: Exception) {
-                android.util.Log.w("MushafReader", "page $p load failed", e)
+                logW("page $p load failed", e)
                 if (generation == loadGeneration) {
                     pageFile = null
                     format = null
@@ -305,10 +355,15 @@ class MushafReader(
             // ready (Ahmed's video). The same rule now covers the position write: a page that decoded is drawn
             // first, and a store that throws can no longer stop the state from arriving.
             emit()
+            // Count and warm BEFORE anything optional (main, 25 Dec, from the review): the stored-page count is a
+            // fact about the store and the next page is a disk read, so neither may sit behind a DB check that can
+            // block or a metadata fetch that can throw. With them last, a partial pack showed 0 pages and the
+            // reader said «تعذّر تحميل الصفحة» instead of «المصحف ناقص».
+            refreshCachedCount()
+            warmNextPage(p, probe)
             // A real cached page is READY before optional DB verification.
             // No network probe or directory scan is needed to paint it.
             refreshHighlightsAvailability(generation)
-            println("MUSHAF_COUNT db check returned gen=$generation loadGen=$loadGeneration")
             if (generation != loadGeneration) return@Thread
             if (result.file != null) {
                 // A page that loaded is not by itself where the user stopped (main, 25 Dec): writing the resume on
@@ -320,8 +375,7 @@ class MushafReader(
                         settings.markRead(p, MushafConfig.surahForPage(p), "")
                     }
                 }.onFailure {
-                    android.util.Log.w(
-                        "MushafReader",
+                    logW(
                         "page $p: could not record the read position (${it.javaClass.simpleName}) - the page is still readable",
                         it,
                     )
@@ -335,7 +389,7 @@ class MushafReader(
                 fetchedMeta = try {
                     fetchPageMeta(p)
                 } catch (e: Exception) {
-                    android.util.Log.w("MushafReader", "page $p meta attempt $attempt threw ${e.javaClass.simpleName}", e)
+                    logW("page $p meta attempt $attempt threw ${e.javaClass.simpleName}", e)
                     null
                 }
                 if (fetchedMeta != null) break
@@ -344,10 +398,7 @@ class MushafReader(
             meta = fetchedMeta
             metaFetchFailed = fetchedMeta == null
             if (fetchedMeta == null) {
-                android.util.Log.w(
-                    "MushafReader",
-                    "page $p: no ayah text after 2 attempts - a press can find the verse but cannot name it",
-                )
+                logW("page $p: no ayah text after 2 attempts - a press can find the verse but cannot name it")
             }
             // Only a page that actually loaded may be recorded as read (build review, 25 Dec): this block runs
             // after the failure branch too, so a page whose file never arrived still saved itself as the last
@@ -378,27 +429,9 @@ class MushafReader(
                     )
                 }
             } }.onFailure {
-                android.util.Log.w("MushafReader", "page $p: could not update read metadata", it)
+                logW("page $p: could not update read metadata", it)
             }
             emit()
-            // Warm the next page so swiping feels instant (Phase 1 L454).
-            if (p < MushafConfig.TOTAL_PAGES) {
-                Thread({
-                    try {
-                        // An already cached next page needs NO network probe either.
-                        // It will be decoded from disk by the screen's own warm-up.
-                        if (cache.cachedPage(p + 1) == null) {
-                            val warmProbe = if (probe is MushafPageSource.PngProbeResult.NotProbed) {
-                                source.probePng()
-                            } else {
-                                probe
-                            }
-                            downloader.fetchPage(p + 1, warmProbe)
-                        }
-                    } catch (_: Exception) {
-                    }
-                }, "MushafWarm-$p").start()
-            }
             if (autoplay) {
                 // Only reachable from the playing-queue path: start the new
                 // page's first ayah because the queue ran out, not because the
@@ -415,8 +448,6 @@ class MushafReader(
                     }
                 }
             }
-            println("MUSHAF_COUNT worker at the end gen=$generation loadGen=$loadGeneration")
-            refreshCachedCount(generation)
         }.start()
     }
 
@@ -499,7 +530,7 @@ class MushafReader(
             if (ayah != null) {
                 // A storage failure must not swallow a successful verse selection.
                 runCatching { settings.markRead(expectedPage, ayah.sura, ayah.surahNameAr, ayah.numberInSurah) }
-                    .onFailure { android.util.Log.w("MushafReader", "could not save selected ayah", it) }
+                    .onFailure { logW("could not save selected ayah", it) }
             }
         }
         emit()
@@ -557,8 +588,7 @@ class MushafReader(
             }
             settings.markRead(p, surah, "")
         }.onFailure {
-            android.util.Log.w(
-                "MushafReader",
+            logW(
                 "page $p: could not record the read position (${it.javaClass.simpleName}) - the page is still readable",
                 it,
             )
