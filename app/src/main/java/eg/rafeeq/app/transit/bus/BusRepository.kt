@@ -48,6 +48,7 @@ sealed interface BusBoardState {
         val operator: String,
         val readAt: Instant,
         val bookUrl: String,
+        val partial: Boolean = false,
     ) : BusBoardState
     /** Live failed, but the bundled snapshot has rows for this route. Availability is uncertain by construction. */
     data class Snapshot(

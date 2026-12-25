@@ -232,6 +232,7 @@ fun LiveSeatsBoardCard(
     titleAr: String,
     result: LiveSeatsResult,
     now: Instant = Instant.now(),
+    availableOnly: Boolean = false,
 ) {
     val openBooking = rememberBookingAction(LocalUriHandler.current)
     val p = LocalRafeeq.current
@@ -243,6 +244,7 @@ fun LiveSeatsBoardCard(
         }
     }
     val effective = result.effectiveFreshness(shownNow)
+    val shown = if (!availableOnly) result.trips else if (effective == LiveFreshness.LIVE && !result.fetchedAt.isAfter(shownNow)) result.trips.filter { (it.seatsLeft ?: 0) > 0 } else emptyList()
     Column(
         Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(FusionTokens.gap),
@@ -268,10 +270,10 @@ fun LiveSeatsBoardCard(
             effective == LiveFreshness.UNAVAILABLE -> eg.rafeeq.app.ui.kit.RfCard {
                 MutedText(TransitServicesChrome.tr("المقاعد الحية مش متاحة دلوقتي — الحجز من موقع المشغل."))
             }
-            result.trips.isEmpty() -> eg.rafeeq.app.ui.kit.RfCard {
-                MutedText(TransitServicesChrome.tr("مفيش رحلات راجعة للخط والتاريخ ده. جرّب محطة تانية أو تاريخ تاني."))
+            shown.isEmpty() -> eg.rafeeq.app.ui.kit.RfCard {
+                MutedText(TransitServicesChrome.tr(if (availableOnly) "مفيش نتائج متحققة لليوم ده؛ بعض المصادر مش متاحة." else "مفيش رحلات راجعة للخط والتاريخ ده. جرّب محطة تانية أو تاريخ تاني."))
             }
-            else -> result.trips.forEach { trip ->
+            else -> shown.forEach { trip ->
                 val booking = trip.bookingUrl?.takeIf { it.isNotBlank() }
                     ?: result.bookingUrl?.takeIf { it.isNotBlank() }
                 FusionTripCard(

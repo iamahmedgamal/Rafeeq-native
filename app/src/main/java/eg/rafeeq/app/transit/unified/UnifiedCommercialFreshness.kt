@@ -15,6 +15,14 @@ object UnifiedCommercialFreshness {
         return Duration.between(readAt, now) < Duration.ofSeconds(MAX_AGE_SECONDS)
     }
 
+    /** Only current operator evidence counts; timetable, expired and unknown seats are excluded. */
+    fun isConfirmedAvailable(row: UnifiedDeparture, now: Instant): Boolean =
+        isCurrent(row, now) && when (val seats = row.seats) {
+            is UnifiedSeats.Count -> seats.remaining > 0
+            UnifiedSeats.AvailableWithoutCount -> true
+            else -> false
+        }
+
     fun forDisplay(row: UnifiedDeparture, now: Instant): UnifiedDeparture =
         if (row.origin == DepartureOrigin.TIMETABLE || isCurrent(row, now)) row
         else row.copy(

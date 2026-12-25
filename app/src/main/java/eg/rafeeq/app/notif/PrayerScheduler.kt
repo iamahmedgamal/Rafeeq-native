@@ -154,6 +154,7 @@ object PrayerScheduler {
         var exact = 0
         var inexact = 0
         var adhanAlarms = 0
+        var failed = 0
         for (p in planned) {
             // Skip, never throw (Gemini review, 24 Dec): `first {}` on an unknown key killed the whole schedule()
             // call after cancelAll() had already run - every alarm gone and nothing put back. A plan carrying a
@@ -176,22 +177,26 @@ object PrayerScheduler {
             //   (src/utils/notificationPrefs.js:199-211), which is the only advice list that repo has.
             val title = adhanTitle(label)
             val body = adviceLine(p.prayer, p.atMillis)
-            if (p.adhanRawName != null) {
-                // One alarm per prayer, not two: the recorded adhan replaces the plain notification alarm for
-                // this prayer. The receiver posts that same notification itself when the recording cannot play
-                // (late, missing, or the service refused), so the user never loses the alert.
-                adhanAlarms++
-                if (AdhanScheduler.scheduleOne(ctx, p, channel, title, body)) exact++ else inexact++
+            // One alarm per prayer: the recorded adhan replaces the plain one where available.
+            val outcome = if (p.adhanRawName != null) {
+                AdhanScheduler.scheduleOneResult(ctx, p, channel, title, body)
             } else {
                 val pi = pending(ctx, p.id, title, channel, body = body)
-                // One shared decision, so a phone without the exact-alarm grant still gets the alarm, just not exact.
-                if (eg.rafeeq.app.core.AlarmPlan.set(ctx, p.atMillis, pi)) exact++ else inexact++
+                eg.rafeeq.app.core.AlarmPlan.setResult(ctx, p.atMillis, pi)
             }
+            when (outcome) {
+                eg.rafeeq.app.core.AlarmPlan.Outcome.EXACT -> exact++
+                eg.rafeeq.app.core.AlarmPlan.Outcome.INEXACT -> inexact++
+                eg.rafeeq.app.core.AlarmPlan.Outcome.FAILED -> failed++
+            }
+            if (p.adhanRawName != null && outcome != eg.rafeeq.app.core.AlarmPlan.Outcome.FAILED) adhanAlarms++
         }
         // One line the person can read in «تنبيهات الصلاة»: when the plan was last written, how many days it
         // covers and how many alarms it holds. Without it, a phone that scheduled nothing looks exactly like a
         // phone that is working, and the only way to find out was a prayer arriving in silence.
-        AdhanScheduleStatus.record(ctx, planned.size, adhanAlarms, exact, inexact)
+        AdhanScheduleStatus.record(ctx, exact + inexact, adhanAlarms, exact, inexact)
+        // NotifReplan records this failure and leaves its guard open for a retry.
+        check(failed == 0) { "$failed prayer alarms failed to schedule" }
     }
 }
 

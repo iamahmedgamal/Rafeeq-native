@@ -155,6 +155,8 @@ class JsonTrainsCacheSerialiser : TrainsCacheSerialiser {
         put("durationMin", t.durationMin)
         put("classes", JSONArray(t.classes.map { classJson(it) }))
         put("totalSeats", t.totalSeats)
+        put("aggregateSeats", t.aggregateSeats ?: JSONObject.NULL)
+        put("aggregateSoldOut", t.aggregateSoldOut)
         put("onSale", t.onSale)
         put("stops", JSONArray(t.stops.map { stopJson(it) }))
         put("source", sourceJson(t.source))
@@ -173,6 +175,8 @@ class JsonTrainsCacheSerialiser : TrainsCacheSerialiser {
             (0 until a.length()).map { trainClass(a.getJSONObject(it)) }
         },
         totalSeats = o.optInt("totalSeats"),
+        aggregateSeats = if (o.isNull("aggregateSeats")) null else o.optInt("aggregateSeats", -1).takeIf { it >= 0 },
+        aggregateSoldOut = o.optBoolean("aggregateSoldOut"),
         onSale = o.optBoolean("onSale"),
         stops = o.optJSONArray("stops")?.let { a ->
             (0 until a.length()).map { trainStop(a.getJSONObject(it)) }

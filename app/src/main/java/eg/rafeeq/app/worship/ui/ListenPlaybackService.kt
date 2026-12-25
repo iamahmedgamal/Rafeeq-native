@@ -16,6 +16,7 @@ import android.media.session.MediaSession
 import android.media.session.PlaybackState
 import android.os.Build
 import android.os.IBinder
+import android.os.SystemClock
 import eg.rafeeq.app.R
 import eg.rafeeq.app.i18n.WorshipChrome
 import eg.rafeeq.app.widget.RadioWidgetProvider
@@ -109,6 +110,27 @@ class ListenPlaybackService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     private var session: MediaSession? = null
+    private var observedPlayer: MediaListenPlayer? = null
+    private val timelineChanged: () -> Unit = {
+        if (ListenPlayback.title.isNotBlank()) {
+            publish(if (ListenPlayback.playing) PlaybackState.STATE_PLAYING else PlaybackState.STATE_PAUSED)
+        }
+    }
+
+    private fun bindTimeline() {
+        val player = ListenPlayback.player
+        if (observedPlayer !== player) {
+            unbindTimeline()
+            observedPlayer = player
+        }
+        player?.onTimelineChanged = timelineChanged
+    }
+
+    private fun unbindTimeline() {
+        val player = observedPlayer
+        if (player != null && player.onTimelineChanged === timelineChanged) player.onTimelineChanged = null
+        observedPlayer = null
+    }
 
     /**
      * The session is what makes the row a media row: without it the system draws a notification that
@@ -122,6 +144,12 @@ class ListenPlaybackService : Service() {
             override fun onPlay() { resumeFromSystem() }
             override fun onPause() { pauseFromSystem() }
             override fun onStop() { stopEverything() }
+            override fun onSeekTo(pos: Long) {
+                if (ListenPlayback.isRadio) return
+                val player = ListenPlayback.player ?: return
+                // onSeekComplete publishes the confirmed position, not the requested one.
+                player.seekTo(pos)
+            }
         })
         s.isActive = true
         session = s
@@ -129,6 +157,7 @@ class ListenPlaybackService : Service() {
 
     override fun onDestroy() {
         // The row must not outlive the audio (Muse, 22 Dec: «إزالة عند الوقوف»): every exit path removes it.
+        unbindTimeline()
         runCatching { session?.isActive = false; session?.release() }
         session = null
         runCatching { stopForeground(STOP_FOREGROUND_REMOVE) }
@@ -148,15 +177,17 @@ class ListenPlaybackService : Service() {
             ACTION_RESUME -> resumeFromSystem()
             else -> {
                 ensureChannel()
-                val title = intent?.getStringExtra(EXTRA_TITLE)?.takeIf { it.isNotEmpty() }
-                    ?: ListenPlayback.title.ifEmpty { WorshipChrome.tr("رفيق") }
-                val notification = notification(title, playing = true)
+                val title = ListenPlayback.title.ifEmpty {
+                    intent?.getStringExtra(EXTRA_TITLE)?.takeIf { it.isNotEmpty() } ?: WorshipChrome.tr("رفيق")
+                }
+                bindTimeline()
+                val notification = notification(title, playing = ListenPlayback.playing)
                 if (Build.VERSION.SDK_INT >= 29) {
                     startForeground(FGS_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
                 } else {
                     startForeground(FGS_ID, notification)
                 }
-                publish(PlaybackState.STATE_PLAYING)
+                publish(if (ListenPlayback.playing) PlaybackState.STATE_PLAYING else PlaybackState.STATE_PAUSED, title)
                 RadioWidgetProvider.refreshAll(this)
             }
         }
@@ -173,17 +204,34 @@ class ListenPlaybackService : Service() {
         }
     }
 
-    /** The transport state the system reads: position and speed included, so the shade's progress is real. */
-    private fun publish(state: Int) {
-        val position = ListenPlayback.player?.positionMs ?: 0L
+    /**
+     * The system owns the progress UI and interpolates elapsed time from this position and update timestamp.
+     * Duration is known only for recorded surahs; live radio carries no fake position, duration, or seek.
+     */
+    private fun publish(state: Int, title: String = ListenPlayback.title.ifEmpty { WorshipChrome.tr("رفيق") }) {
+        val player = ListenPlayback.player
+        val radio = ListenPlayback.isRadio
+        val timeline = ListenTimeline.of(radio, player?.durationMs ?: 0L, player?.positionMs ?: 0L,
+            player?.canSeek == true)
         val s = session ?: return
+        val metadata = MediaMetadata.Builder()
+            .putString(MediaMetadata.METADATA_KEY_TITLE, title)
+            .putString(MediaMetadata.METADATA_KEY_ARTIST,
+                if (radio) WorshipChrome.tr("إذاعة القرآن الكريم") else WorshipChrome.tr("تلاوة"))
+        timeline.durationMs?.let { metadata.putLong(MediaMetadata.METADATA_KEY_DURATION, it) }
+        s.setMetadata(metadata.build())
+
+        var actions = PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PAUSE or
+            PlaybackState.ACTION_PLAY_PAUSE or PlaybackState.ACTION_STOP
+        if (timeline.canSeek && state != PlaybackState.STATE_STOPPED) actions = actions or PlaybackState.ACTION_SEEK_TO
+        val effectiveState = if (state == PlaybackState.STATE_PLAYING && player?.buffering == true)
+            PlaybackState.STATE_BUFFERING else state
         s.setPlaybackState(
             PlaybackState.Builder()
-                .setActions(
-                    PlaybackState.ACTION_PLAY or PlaybackState.ACTION_PAUSE or
-                        PlaybackState.ACTION_PLAY_PAUSE or PlaybackState.ACTION_STOP
-                )
-                .setState(state, position, if (state == PlaybackState.STATE_PLAYING) 1f else 0f)
+                .setActions(actions)
+                .setState(effectiveState, timeline.positionMs ?: PlaybackState.PLAYBACK_POSITION_UNKNOWN,
+                    if (effectiveState == PlaybackState.STATE_PLAYING) 1f else 0f,
+                    SystemClock.elapsedRealtime())
                 .build()
         )
     }
@@ -278,20 +326,7 @@ class ListenPlaybackService : Service() {
             .addAction(stop)
         artwork()?.let { builder.setLargeIcon(it) }
         session?.let { s ->
-            // The session carries what is playing, not only the state: without metadata the
-            // system's media controls (lock screen, Bluetooth) show a blank title.
-            runCatching {
-                s.setMetadata(
-                    MediaMetadata.Builder()
-                        .putString(MediaMetadata.METADATA_KEY_TITLE, title)
-                        .putString(
-                            MediaMetadata.METADATA_KEY_ARTIST,
-                            if (ListenPlayback.isRadio) WorshipChrome.tr("إذاعة القرآن الكريم")
-                            else WorshipChrome.tr("تلاوة")
-                        )
-                        .build()
-                )
-            }
+            // Metadata and the playback timeline are updated together by publish(), not by the notification art.
             builder.setStyle(
                 Notification.MediaStyle()
                     .setMediaSession(s.sessionToken)

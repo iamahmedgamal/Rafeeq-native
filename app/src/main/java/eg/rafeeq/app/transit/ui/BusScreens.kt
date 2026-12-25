@@ -86,6 +86,8 @@ import eg.rafeeq.app.transit.bus.availability
 import eg.rafeeq.app.transit.bus.busPlaceLabel
 import eg.rafeeq.app.transit.bus.buildGovernorateIndex
 import eg.rafeeq.app.transit.bus.filterBusTripsByDepartAfter
+import eg.rafeeq.app.transit.bus.busTripConfirmedAvailable
+import eg.rafeeq.app.transit.bus.searchBusPickerPlaces
 import eg.rafeeq.app.transit.bus.normaliseBusPlaceName
 import eg.rafeeq.app.ui.fusion.FusionTokens
 import eg.rafeeq.app.ui.kit.RfButton
@@ -237,6 +239,7 @@ fun BusBoardScreen(vm: BusViewModel) {
     // Departure-time filter (minutes-of-day, wall clock); -1 = any time.
     var departAfter by rememberSaveable { mutableStateOf(-1) }
     val afterMinutes = departAfter.takeIf { it >= 0 }
+    var availableOnly by rememberSaveable { mutableStateOf(false) }
     var showDatePicker by rememberSaveable { mutableStateOf(false) }
     var showTimePicker by rememberSaveable { mutableStateOf(false) }
 
@@ -366,7 +369,7 @@ fun BusBoardScreen(vm: BusViewModel) {
                             BusPlacePickerRow(
                                 label = TransitServicesChrome.tr("من"),
                                 place = from,
-                                options = vm.placeOptions(ps.places, departure = true),
+                                options = vm.pickerOptions(ps.places),
                                 vm = vm,
                                 onPick = { vm.selectFrom(it) },
                                 onDirections = from?.let { f -> { val coords = f.coordinates(); openPlaceDirections(context, f.displayName, coords?.first, coords?.second) } },
@@ -380,7 +383,7 @@ fun BusBoardScreen(vm: BusViewModel) {
                             BusPlacePickerRow(
                                 label = TransitServicesChrome.tr("إلى"),
                                 place = to,
-                                options = vm.placeOptions(ps.places, departure = false),
+                                options = vm.pickerOptions(ps.places),
                                 vm = vm,
                                 onPick = { vm.selectTo(it) },
                                 onDirections = to?.let { t -> { val coords = t.coordinates(); openPlaceDirections(context, t.displayName, coords?.first, coords?.second) } },
@@ -486,8 +489,9 @@ fun BusBoardScreen(vm: BusViewModel) {
                         )
                     }
                 }
+                RfChip(TransitServicesChrome.tr("المتاح بس"), selected = availableOnly) { availableOnly = !availableOnly }
                 b.groups.forEach { group ->
-                    BusOperatorGroupSection(group, afterMinutes, vm)
+                    BusOperatorGroupSection(group, afterMinutes, vm, availableOnly)
                 }
                 // Live-seats boards per operator, under the trip results.
                 // Each engine fails alone; section hides itself without
@@ -498,21 +502,16 @@ fun BusBoardScreen(vm: BusViewModel) {
                     val goBus = remember(fromPlace.displayName, toPlace.displayName) {
                         BusLiveWiring.goBusEngine({ fromPlace.displayName }, { toPlace.displayName })
                     }
-                    if (operatorFilter == null || operatorFilter == BusOperatorIds.GOBUS) LiveSeatsBoardSection(TransitServicesChrome.tr("المقاعد الحية — جو باص"), goBus, BusOperatorIds.GOBUS, fromPlace.displayName, toPlace.displayName, date, bookingUrl = "https://go-bus.com", loadingAr = TransitServicesChrome.tr("بندوّر على رحلات في محطات الشركة جوه المدينة…"))
+                    if ((operatorFilter == null || operatorFilter == BusOperatorIds.GOBUS) && b.groups.none { it.operatorId == BusOperatorIds.GOBUS && it.state is BusBoardState.Live }) LiveSeatsBoardSection(TransitServicesChrome.tr("المقاعد الحية — جو باص"), goBus, BusOperatorIds.GOBUS, fromPlace.displayName, toPlace.displayName, date, bookingUrl = "https://go-bus.com", loadingAr = TransitServicesChrome.tr("بندوّر على رحلات في محطات الشركة جوه المدينة…"), availableOnly = availableOnly)
                     val highJet = remember(fromPlace.displayName, toPlace.displayName) {
                         BusLiveWiring.highJetEngine({ fromPlace.displayName }, { toPlace.displayName })
                     }
-                    if (operatorFilter == null || operatorFilter == BusOperatorIds.HIGHJET) LiveSeatsBoardSection(TransitServicesChrome.tr("المقاعد الحية — هاي جيت"), highJet, BusOperatorIds.HIGHJET, fromPlace.displayName, toPlace.displayName, date, bookingUrl = "https://new.highjet-eg.com")
-                    // سوبر جيت: المشغّل الحيّ التالت. نداءاته لكل زوج محطات، فالبطاقة بتجمّع الرحلة الواحدة
-                    // اللي بتظهر من أكتر من محطة صعود تحت معاد واحد ومحطات الصعود كقائمة.
-                    val superJet = remember(fromPlace.displayName, toPlace.displayName) {
-                        BusLiveWiring.superJetEngine({ fromPlace.displayName }, { toPlace.displayName })
-                    }
-                    if (operatorFilter == null || operatorFilter == BusOperatorIds.SUPERJET) LiveSeatsBoardSection(TransitServicesChrome.tr("المقاعد الحية — سوبر جيت"), superJet, BusOperatorIds.SUPERJET, fromPlace.displayName, toPlace.displayName, date, bookingUrl = "https://superjet.com.eg")
+                    if ((operatorFilter == null || operatorFilter == BusOperatorIds.HIGHJET) && b.groups.none { it.operatorId == BusOperatorIds.HIGHJET && it.state is BusBoardState.Live }) LiveSeatsBoardSection(TransitServicesChrome.tr("المقاعد الحية — هاي جيت"), highJet, BusOperatorIds.HIGHJET, fromPlace.displayName, toPlace.displayName, date, bookingUrl = "https://new.highjet-eg.com", availableOnly = availableOnly)
+                    // SuperJet's primary board now uses the verified station API, so do not query it twice.
                     val whiteBus = remember(fromPlace.displayName, toPlace.displayName) {
                         BusLiveWiring.whiteBusEngine({ fromPlace.displayName }, { toPlace.displayName })
                     }
-                    if (operatorFilter == null || operatorFilter == BusOperatorIds.WHITEBUS) LiveSeatsBoardSection(TransitServicesChrome.tr("المقاعد الحية — وايت باص"), whiteBus, BusOperatorIds.WHITEBUS, fromPlace.displayName, toPlace.displayName, date, bookingUrl = "https://whitebusegypt.com")
+                    if (operatorFilter == null || operatorFilter == BusOperatorIds.WHITEBUS) LiveSeatsBoardSection(TransitServicesChrome.tr("المقاعد الحية — وايت باص"), whiteBus, BusOperatorIds.WHITEBUS, fromPlace.displayName, toPlace.displayName, date, bookingUrl = "https://whitebusegypt.com", availableOnly = availableOnly)
                 }
                 // Handoff companies are part of «الكل»: their honest
                 // cards sit under the live results, never hidden.
@@ -610,26 +609,11 @@ private fun BusPlacePickerRow(
         buildGovernorateIndex(options, governorateTables.cityTable, governorateTables.highJetStops)
     }
     var governorate by rememberSaveable { mutableStateOf<String?>(null) }
-    val inGovernorate = remember(governorateIndex, governorate) {
-        governorate?.let { chosen ->
-            governorateIndex.citiesOf(chosen).flatMap { it.placeKeys }.toSet()
-        }
-    }
     val unlinkedKeys = remember(governorateIndex) { governorateIndex.unlinked.flatMap { it.placeKeys }.toSet() }
-    val matches = remember(query, options, inGovernorate) {
-        val searched = if (query.isBlank()) options
-        else {
-            val normalized = normaliseBusPlaceName(query)
-            val exact = options.filter { it.key == normalized }
-            val contains = options.filter { option ->
-                option.key.contains(normalized) ||
-                    (option.nameEn?.lowercase()?.contains(query.trim().lowercase()) == true)
-            }
-            (exact + contains).distinctBy { it.key }
-        }
-        if (inGovernorate == null) searched else searched.filter { it.key in inGovernorate }
+    val matches = remember(query, options, governorateIndex, governorate) {
+        searchBusPickerPlaces(options, governorateIndex, query, governorate)
     }
-    val shown = matches.take(8)
+    val shown = matches // constrained scroll below: every matching terminal remains reachable
     // The field is inside the screen's scrolling column, so an opened list is laid out BELOW the field and, for
     // «إلى» (which sits ~216px lower than «من»), entirely under the fold: the log showed options=66, shown=8 and
     // the screen showed nothing at all. Asking the scroll container to bring the picker into view when it opens
@@ -762,8 +746,8 @@ private fun BusPlacePickerRow(
                         TransitServicesChrome.tr("مفيش محطة بالاسم ده في قوائم الشركات."),
                         TransitServicesChrome.tr("جرّب اسم مدينة أو جزء من الاسم."),
                     )
-                } else if (matches.size > shown.size) {
-                    BusMuted(TransitServicesChrome.tr("{n} {stations} كمان — كمّل الكتابة عشان تضيّق النتيجة.", mapOf("n" to (matches.size - shown.size), "stations" to TransitServicesChrome.tr(eg.rafeeq.app.i18n.ArabicCount.stations(matches.size - shown.size)))))
+                } else {
+                    Unit
                 }
             }
         }
@@ -777,6 +761,7 @@ private fun BusOperatorGroupSection(
     group: BusViewModel.OperatorGroup,
     afterMinutes: Int?,
     vm: BusViewModel,
+    availableOnly: Boolean,
 ) {
     val uri = LocalUriHandler.current
     // Fusion gap between the company title and its trip tickets.
@@ -801,7 +786,15 @@ private fun BusOperatorGroupSection(
                     // two-trip route: the board says how many there are, the departure order is the list's order
                     // (sortBusTrips upstream), and one row of hour chips reaches any of them without scrolling
                     // past every card. A short route draws no chips at all.
-                    val byTime = filterBusTripsByDepartAfter(state.trips, afterMinutes)
+                    var filterNow by remember(state.readAt) { mutableStateOf(Instant.now()) }
+                    LaunchedEffect(state.readAt) {
+                        val wait = java.time.Duration.between(Instant.now(), state.readAt.plusSeconds(120)).toMillis()
+                        if (wait > 0) kotlinx.coroutines.delay(wait)
+                        filterNow = Instant.now()
+                    }
+                    val available = if (availableOnly) state.trips.filter { busTripConfirmedAvailable(it, state.readAt, filterNow) } else state.trips
+                    val byTime = filterBusTripsByDepartAfter(available, afterMinutes)
+                    if (state.partial) BusAmber(TransitServicesChrome.tr("مش كل المحطات اتسألت — يمكن فيه رحلات ناقصة."))
                     val hours = busDepartureHours(byTime)
                     var hour by rememberSaveable { mutableStateOf<Int?>(null) }
                     val shown = hour?.let { h -> byTime.filter { busDepartMinutesOfDay(it.departAt)?.div(60) == h } } ?: byTime
@@ -825,7 +818,9 @@ private fun BusOperatorGroupSection(
                             // departure after 00:00 — try an earlier time or clear the filter", which named
                             // a filter that was not set.
                             BusMuted(
-                                if (afterMinutes != null) {
+                                if (availableOnly) {
+                                    TransitServicesChrome.tr("مفيش نتائج متحققة لليوم ده؛ بعض المصادر مش متاحة.")
+                                } else if (afterMinutes != null) {
                                     TransitServicesChrome.tr("مفيش قيام بعد {time} عند {company} في اليوم ده — ", mapOf("time" to (formatMinutesOfDay(afterMinutes)), "company" to (group.nameAr))) +
                                         TransitServicesChrome.tr("جرّب وقت بدري أو شيل الفلتر.")
                                 } else {
@@ -871,7 +866,7 @@ private fun BusOperatorGroupSection(
                                 TransitServicesChrome.tr(". التوافر يتأكد وقت الحجز، والمواعيد مش مذكورة في العينة."),
                         )
                     }
-                    filterBusTripsByDepartAfter(state.trips, afterMinutes).forEach { trip ->
+                    if (!availableOnly) filterBusTripsByDepartAfter(state.trips, afterMinutes).forEach { trip ->
                         LiveBusTripCard(trip, state.bookUrl, group.nameAr, vm)
                     }
                 }
@@ -1045,9 +1040,13 @@ private fun LiveBusTripCard(trip: BusTrip, bookUrl: String, companyNameAr: Strin
                     BusAvailability.SoldOut -> 0
                     is BusAvailability.Uncertain -> null
                 }
-                SeatsChip(if (!fresh || gridMap != null &&
+                val count = if (!fresh || gridMap != null &&
                     (!gridMap.isForTrip(trip) || !gridMap.isCurrent(System.currentTimeMillis()) ||
-                        honestSeatCount(trip.seatsLeft, gridMap) == null)) null else operatorCount)
+                        honestSeatCount(trip.seatsLeft, gridMap) == null)) null else operatorCount
+                if (count != null) SeatsChip(count)
+                else if (fresh && gridMap == null && trip.availability() is BusAvailability.Available && trip.bookable) {
+                    BusPill(TransitServicesChrome.tr("متاح"))
+                } else BusMuted(TransitServicesChrome.tr("المقاعد غير مؤكدة — اتأكد وقت الحجز"))
             }
             if (!fresh && !isSnapshot) BusMuted(TransitServicesChrome.tr("آخر قراءة قديمة أو وقتها غير معروف. السعر والمقاعد لازم يتأكدوا من الحجز الرسمي."))
             FlowRow(

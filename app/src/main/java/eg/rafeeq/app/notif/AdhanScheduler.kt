@@ -44,8 +44,12 @@ object AdhanScheduler {
     /** Schedules one recorded-adhan alarm. Returns true when the alarm was set exactly. */
     fun scheduleOne(
         ctx: Context, p: PrayerScheduler.Planned, channel: String, title: String, body: String = "",
-    ): Boolean {
-        val rawName = p.adhanRawName ?: return false
+    ): Boolean = scheduleOneResult(ctx, p, channel, title, body) == AlarmPlan.Outcome.EXACT
+
+    fun scheduleOneResult(
+        ctx: Context, p: PrayerScheduler.Planned, channel: String, title: String, body: String = "",
+    ): AlarmPlan.Outcome {
+        val rawName = p.adhanRawName ?: return AlarmPlan.Outcome.FAILED
         val soundLabel = adhanSoundLabel(ctx, rawName)
         val i = Intent(ctx, AdhanAlarmReceiver::class.java)
             .putExtra(AdhanAlarmReceiver.EXTRA_ID, p.id)
@@ -61,7 +65,7 @@ object AdhanScheduler {
             ctx, adhanAlarmId(p.id), i,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-        return AlarmPlan.set(ctx, p.atMillis, pi)
+        return AlarmPlan.setResult(ctx, p.atMillis, pi)
     }
 
     /** The alarm's request code: the adhan range, so it can never collide with the 9200 notification alarms. */

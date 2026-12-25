@@ -125,7 +125,7 @@ class BusStationExpansionTest {
     }
 
     @Test
-    fun aCityWithNoStationsUnderItStillFallsBackToItsOwnPlace() {
+    fun aCityWithNoStationsNeverQueriesAnUnsearchableId() {
         val lonely = UnifiedBusPlace(
             key = normaliseBusPlaceName("الطور"),
             displayName = "الطور",
@@ -133,7 +133,7 @@ class BusStationExpansionTest {
             byOperator = mapOf(BusOperatorIds.SUPERJET to listOf(sjPlace("sj-city:31", "الطور", null))),
         )
         val froms = BusStationExpansion.stationsFor(lonely, BusOperatorIds.SUPERJET, sohagStations, departure = true)
-        assertEquals(listOf("sj-city:31"), froms.map { it.id })
+        assertTrue(froms.isEmpty())
     }
 
     @Test

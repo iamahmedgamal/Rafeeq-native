@@ -63,6 +63,18 @@ private class LiveGoBusProvider : BusOperatorProvider {
         if (from != null && to != null) BusEndpoints.gobusBookUrl(from.id, to.id) else BusEndpoints.GOBUS_SITE
 }
 
+private class LiveSuperJetProvider : BusOperatorProvider {
+    override val descriptor = BusOperatorDescriptor(
+        id = BusOperatorIds.SUPERJET, nameAr = "سوبر جيت", kind = BusOperatorKind.LIVE,
+        siteUrl = DistribusionEndpoints.SUPERJET_BOOKING_SITE,
+    )
+    override suspend fun places(api: BusApi): BusPlacesResult = api.readSuperJetPlaces()
+    override suspend fun trips(api: BusApi, from: BusPlace, to: BusPlace, date: LocalDate): BusTripsResult = api.readSuperJetTrips(from, to, date)
+    override suspend fun seats(api: BusApi, trip: BusTrip): BusSeatMapResult =
+        BusSeatMapResult.Failed(BusOperatorIds.SUPERJET, BusError.BadRequest, Instant.now(), "")
+    override fun bookUrl(from: BusPlace?, to: BusPlace?, date: LocalDate?): String = DistribusionEndpoints.SUPERJET_BOOKING_SITE
+}
+
 private class LiveHighJetProvider : BusOperatorProvider {
     override val descriptor = BusOperatorDescriptor(
         id = BusOperatorIds.HIGHJET, nameAr = "هاي جيت", kind = BusOperatorKind.LIVE,
@@ -180,7 +192,7 @@ object BusOperators {
     private fun build(): List<BusOperatorProvider> = listOf(
         LiveGoBusProvider(),
         LiveHighJetProvider(),
-        LiveDistribusionProvider(BusOperatorIds.SUPERJET, "سوبر جيت"),
+        LiveSuperJetProvider(),
         LiveDistribusionProvider(BusOperatorIds.BLUEBUS, "بلو باص"),
         HandoffBusOperator(
             BusOperatorDescriptor(

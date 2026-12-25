@@ -125,4 +125,15 @@ class GovernoratePickTest {
         )
         assertTrue(quickCities(table).isEmpty())
     }
+
+    @Test fun governorateQueryFindsChildCitiesAndEnglishStopAliases() {
+        fun p(name: String, region: String? = null) = UnifiedBusPlace(normaliseBusPlaceName(name), name, null, emptyMap(), region?.let(::normaliseBusPlaceName), region)
+        val places = listOf(p("سوهاج"), p("جرجا"), p("مكتب طهطا", "طهطا"), p("Girga Office"))
+        val table = listOf("سوهاج", "جرجا", "طهطا").associate { normaliseBusPlaceName(it) to CityGovernorate(it, "سوهاج", "test", null) }
+        val aliases = mapOf(normaliseBusPlaceName("Girga Office") to HighJetStop("Girga Office", "جرجا", "سوهاج", "test"))
+        val index = buildGovernorateIndex(places, table, aliases)
+        assertEquals(places.map { it.key }.toSet(), searchBusPickerPlaces(places, index, "سوهاج").map { it.key }.toSet())
+        assertEquals(normaliseBusPlaceName("جرجا"), searchBusPickerPlaces(places, index, "جرجا").first().key)
+        assertTrue(searchBusPickerPlaces(places, index, "جرجا").any { it.displayName == "Girga Office" })
+    }
 }

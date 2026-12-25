@@ -522,12 +522,20 @@ private data class CommentRead(
                 onDone = { showNew = false; afterId = null; reload++ },
                 onMessage = { msgError = true; msg = it },
                 onHeld = { showNew = false; msgError = false; msg = it })
-            val shown = if (savedMode) savedPosts.filter { CommunityDoc.isVisible(it) && CommunityDoc.authorUid(it) !in blockedUids } else visible
+            val shown = if (savedMode) Rooms.filter(savedPosts, room).filterNotNull()
+                 .filter { CommunityDoc.isVisible(it) && CommunityDoc.authorUid(it) !in blockedUids }
+                 .let { rows -> if (sort == "helpful") rows.sortedByDescending { it.n("likesCount") } else rows }
+                 else visible
             val shownLoading = if (savedMode) savedLoading else loading
             val shownError = if (savedMode) savedError else error
             if (shownLoading && shown.isEmpty()) LoadingState(if (savedMode) CommunityGate.LOADING_SAVED else CommunityGate.LOADING_POSTS)
             if (shownError.isNotEmpty()) ErrorState(shownError, onRetry = { if (savedMode) { savedAfterId = null; savedReload++ } else reload++ })
-            if (!shownLoading && shownError.isEmpty() && shown.isEmpty()) EmptyState(CommunityChrome.tr(if (savedMode) "مفيش مشاركات محفوظة" else "لسه مفيش مشاركات"), null)
+            val shownMore = if (savedMode) savedMore else more
+             if (!shownLoading && shownError.isEmpty() && shown.isEmpty() && !shownMore) {
+                 val emptyLabel = if (room != "all") "لسه مفيش مشاركات هنا"
+                     else if (savedMode) "مفيش مشاركات محفوظة" else "لسه مفيش مشاركات"
+                 EmptyState(CommunityChrome.tr(emptyLabel), null)
+             }
             shown.forEach { p ->
                 val id = p.s("id")
                 val read = commentReads[id] ?: CommentRead()

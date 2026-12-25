@@ -282,7 +282,9 @@ object MushafAyahinfo {
             // neighbouring word boxes overlap slightly, so when the
             // point sits in more than one glyph the nearest glyph
             // centre wins — that is the word the finger is actually on,
-            // including at an ayah boundary mid-line.
+            // including at an ayah boundary mid-line. Android rawQuery binds selectionArgs as TEXT.
+            // MIN/MAX expressions have no column affinity: cast coordinate arguments to REAL
+            // or SQLite compares value types and the numeric >= TEXT predicates never match.
             val db = open() ?: return null
             try {
                 db.rawQuery(
@@ -290,8 +292,8 @@ object MushafAyahinfo {
                         "MIN(min_x, max_x), MAX(min_x, max_x), " +
                         "MIN(min_y, max_y), MAX(min_y, max_y) " +
                         "FROM glyphs WHERE page_number = ? " +
-                        "AND MIN(min_x, max_x) <= ? AND MAX(min_x, max_x) >= ? " +
-                        "AND MIN(min_y, max_y) <= ? AND MAX(min_y, max_y) >= ?",
+                        "AND MIN(min_x, max_x) <= CAST(? AS REAL) AND MAX(min_x, max_x) >= CAST(? AS REAL) " +
+                        "AND MIN(min_y, max_y) <= CAST(? AS REAL) AND MAX(min_y, max_y) >= CAST(? AS REAL)",
                     arrayOf(
                         page.toString(), xPx.toString(), xPx.toString(),
                         yPx.toString(), yPx.toString()
@@ -323,10 +325,10 @@ object MushafAyahinfo {
                         "MIN(MIN(min_y, max_y)), MAX(MAX(min_y, max_y)) " +
                         "FROM glyphs WHERE page_number = ? " +
                         "GROUP BY sura_number, ayah_number, line_number " +
-                        "HAVING MIN(MIN(min_x, max_x)) <= ? " +
-                        "AND MAX(MAX(min_x, max_x)) >= ? " +
-                        "AND MIN(MIN(min_y, max_y)) <= ? " +
-                        "AND MAX(MAX(min_y, max_y)) >= ?",
+                        "HAVING MIN(MIN(min_x, max_x)) <= CAST(? AS REAL) " +
+                        "AND MAX(MAX(min_x, max_x)) >= CAST(? AS REAL) " +
+                        "AND MIN(MIN(min_y, max_y)) <= CAST(? AS REAL) " +
+                        "AND MAX(MAX(min_y, max_y)) >= CAST(? AS REAL)",
                     arrayOf(
                         page.toString(), xPx.toString(), xPx.toString(),
                         yPx.toString(), yPx.toString()

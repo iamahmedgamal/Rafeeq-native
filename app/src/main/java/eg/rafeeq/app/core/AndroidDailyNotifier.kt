@@ -42,7 +42,7 @@ class AndroidDailyNotifier(private val ctx: Context) : DailyNotifier {
         val channel = NotifChannels.toneChannelId("default", vibration)
         val pi = pending(id, title, body, channel, hour, minute)
         if (ctx.getSystemService(Context.ALARM_SERVICE) == null) return false
-        AlarmPlan.set(ctx, at, pi)
+        if (AlarmPlan.setResult(ctx, at, pi) == AlarmPlan.Outcome.FAILED) return false
         persist(id, hour, minute, title, body)
         return true
     }
@@ -62,7 +62,7 @@ class AndroidDailyNotifier(private val ctx: Context) : DailyNotifier {
             .putExtra("repeatDaily", false)
         val pi = PendingIntent.getBroadcast(ctx, id, i, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         if (ctx.getSystemService(Context.ALARM_SERVICE) == null) return false
-        AlarmPlan.set(ctx, atMillis, pi)
+        if (AlarmPlan.setResult(ctx, atMillis, pi) == AlarmPlan.Outcome.FAILED) return false
         return true
     }
 

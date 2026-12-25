@@ -72,4 +72,14 @@ class MushafHighlightGeometryTest {
         assertFalse("page 1 is trimmed to its ink and must not carry boxes", highlightSpaceMatches(1280, 1200))
         assertFalse(highlightSpaceMatches(0, 0))
     }
+    @Test
+    fun croppedSheetOffsetsAndClipsHighlightToInk() {
+        val box = MushafAyahinfo.AyahHighlight.LineBox(3, 100f, 200f, 50f, 100f)
+        val cropped = cropAyahinfoLineBox(box, 120, 30, 60, 40)!!
+        near(0f, cropped.left)
+        near(60f, cropped.right)
+        near(20f, cropped.top)
+        near(40f, cropped.bottom)
+        assertNull(cropAyahinfoLineBox(box, 300, 0, 40, 100))
+    }
 }

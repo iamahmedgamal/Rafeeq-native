@@ -39,6 +39,16 @@ class RadioWidgetTest {
         assertEquals(RadioWidgetIndicator.NONE, frame.indicator)
     }
 
+    @Test fun onlyFreshPendingStartsCanBeCancelled() {
+        val start = 100_000L
+        val window = 25_000L
+        assertEquals(false, RadioWidgetLogic.pendingAt(start, 0L, window))
+        assertEquals(false, RadioWidgetLogic.pendingAt(start - 1, start, window))
+        assertEquals(true, RadioWidgetLogic.pendingAt(start, start, window))
+        assertEquals(true, RadioWidgetLogic.pendingAt(start + window - 1, start, window))
+        assertEquals(false, RadioWidgetLogic.pendingAt(start + window, start, window))
+    }
+
     @Test fun aStartInFlightCanBeCancelled() {
         val frame = RadioWidgetLogic.frame(RadioWidgetState(loading = true))
         assertEquals(RadioWidgetAction.CANCEL, frame.action)

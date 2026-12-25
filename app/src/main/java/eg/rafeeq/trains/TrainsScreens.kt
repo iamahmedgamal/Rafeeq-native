@@ -304,7 +304,7 @@ fun TrainsScreen(
     // Price/class/seat data in a cached booking reply is stale. Keep the user's chosen filters for a future
     // successful search, but do not use them to hide the only schedule we can show offline.
     val selectedClass = if (cachedSchedule) "" else selectedClassChoice
-    val availableOnly = !cachedSchedule && availableOnlyChoice
+    val availableOnly = availableOnlyChoice
     val stopsMap by viewModel.stops.collectAsState()
     val context = LocalContext.current
     // Refresh only while the screen is resumed, once at the minute boundary; no background polling or network.
@@ -353,6 +353,8 @@ fun TrainsScreen(
     var pickSide by rememberSaveable { mutableStateOf("") }
     // The train whose stops screen is open (its "$number|$departIso" key), "" for the list.
     var stationsKey by rememberSaveable { mutableStateOf("") }
+    var mapTrain by remember { mutableStateOf<Train?>(null) }
+    mapTrain?.let { selected -> EnrTrainSeatMapSheet(selected) { mapTrain = null } }
     // The search card is the entry point until a board exists; after that the route card is the route.
     var showSearch by rememberSaveable { mutableStateOf(true) }
     // Any day at all: the three chips are the quick path, this sheet is the rest of the calendar.
@@ -366,7 +368,7 @@ fun TrainsScreen(
     // supported falls back to the one that always is (Muse, 21 Dec).
     val liveBoardHasFares = liveBoard?.let { b -> (b.onSale + b.timetableOnly).any { tr -> tr.classes.any { it.fareEgp != null } } } == true
     val liveBoardHasDurations = liveBoard?.let { b -> (b.onSale + b.timetableOnly).any { it.durationMin > 0 } } == true
-    val liveBoardHasSeats = liveBoard?.let { b -> b.onSale.any { tr -> tr.classes.any { it.seatsRemaining > 0 } } } == true
+    val availabilityKnown = !cachedSchedule && liveBoard?.let { bookingSeatsFresh(it.readAt, maxOf(clockNow.toInstant(), Instant.now())) } == true
     // A train that has already left cannot be boarded: for today's board it is marked, and the counter counts
     // only the ones a person can still take (Muse, 21 Dec).
     fun hasDeparted(train: Train): Boolean = trainHasDeparted(train, clockNow.toInstant())
@@ -374,7 +376,7 @@ fun TrainsScreen(
     // the same number the counter prints, from the same rule.
     val boardShownCount = liveBoard?.let { b ->
         filterByDayPart(filterByDepartAfter(b.onSale, afterMinutes), dayPart)
-            .filter { matchesClassAndAvailability(it.classes, selectedClass, availableOnly) } +
+            .filter { matchesBoardAvailability(it, selectedClass, availableOnly, availabilityKnown) } +
             filterByDayPart(filterByDepartAfter(b.timetableOnly, afterMinutes), dayPart)
                 .filter { showTimetableRows(selectedClass, availableOnly) }
     }.orEmpty().count { !hasDeparted(it) }
@@ -404,7 +406,7 @@ fun TrainsScreen(
             sort = sortMode,
             canSortByPrice = liveBoardHasFares,
             canSortBySpeed = liveBoardHasDurations,
-            canFilterAvailability = liveBoardHasSeats,
+            canFilterAvailability = true,
             resultCount = boardShownCount,
             onDayPart = { dayPartKey = it?.key ?: "" },
             onAfter = { after = it ?: -1 },
@@ -502,6 +504,7 @@ fun TrainsScreen(
                         onPickTo = null,
                     )
                 }
+                item { TrainPersonalTrackingPanel(openTrain, stops) }
                 item { TrainCrowdPanel(openTrain) }
                 item { StationsTimeline(stops = stops, loading = stops == null) }
                 item {
@@ -567,7 +570,7 @@ fun TrainsScreen(
     val shown = board?.let {
         sortTrains(
             filterByDayPart(filterByDepartAfter(it.onSale, afterMinutes), dayPart).filter { train ->
-                matchesClassAndAvailability(train.classes, selectedClass, availableOnly, availabilityKnown = (state as? TrainsUiState.Live)?.cachedNote == null)
+                matchesBoardAvailability(train, selectedClass, availableOnly, availabilityKnown)
             },
             sortMode, selectedClass,
         )
@@ -655,11 +658,30 @@ fun TrainsScreen(
                             retryLabel = TransitServicesChrome.tr("جرّب تاني"),
                         )
                     }
+                    // A single route-level refresh, never one request per displayed train.
+                    item {
+                        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            if (availabilityKnown) {
+                                val readTime = eg.rafeeq.trains.TrainClock.of(s.board.readAt.atZone(CAIRO_ZONE), english = Strings.lang == "en")
+                                TrainListNote(TransitServicesChrome.tr("قراءة الساعة {time} · المقاعد ممكن تتغيّر بعدها، فاتأكد وقت الحجز.", mapOf("time" to ltr(readTime))))
+                            } else {
+                                TrainListNote(TransitServicesChrome.tr("المقاعد غير مؤكدة — اتأكد وقت الحجز"))
+                            }
+                            RfAction(
+                                family = RfActionFamily.Secondary,
+                                text = TransitServicesChrome.tr("اتأكد من المقاعد دلوقتي"),
+                                onClick = { viewModel.loadBoard() },
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
+                    }
                     if (shown.isEmpty() && timetableShown.isEmpty() && (s.board.onSale.isNotEmpty() || s.board.timetableOnly.isNotEmpty())) {
                         item {
                             EmptyState(
                                 title = TransitServicesChrome.tr("مفيش قطار بالاختيارات دي"),
-                                hint = if (afterMinutes != null) {
+                                hint = if (availableOnly && !availabilityKnown) {
+                                    TransitServicesChrome.tr("المقاعد غير مؤكدة — اتأكد وقت الحجز")
+                                } else if (afterMinutes != null) {
                                     TransitServicesChrome.tr("مفيش قيام بعد {time} بالاختيارات دي — جرّب وقت بدري أو شيل الفلتر.", mapOf("time" to ltr(formatMinutesOfDay(afterMinutes))))
                                 } else {
                                     TransitServicesChrome.tr("جرّب تشيل الفلتر أو تغيّر اليوم.")
@@ -712,6 +734,8 @@ fun TrainsScreen(
                             departed = hasDeparted(train),
                             onStations = { viewModel.loadStops(train); stationsKey = key },
                             onBook = { bookTrain(context, train) },
+                            availabilityKnown = availabilityKnown,
+                            onSeatMap = if (train.onSale) ({ mapTrain = train }) else null,
                         )
                     }
                     // The timetable-only explanation sits under the trains, not above the first one: the

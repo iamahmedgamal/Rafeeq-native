@@ -21,10 +21,10 @@ object MushafPressFeedback {
     /** The line to show for a press that resolved nothing, or null when the press simply landed on blank paper. */
     fun forMiss(highlightsAvailable: Boolean, metaFailed: Boolean): String? {
         if (!highlightsAvailable) {
-            return WorshipChrome.tr("تحديد الآية محتاج بيانات الآيات — بننزّلها دلوقتي، وبعدها الضغطة هتشتغل.")
+            return WorshipChrome.tr("التحديد على الصورة محتاج بيانات الآيات. اختار الآية من القائمة دلوقتي.")
         }
         if (metaFailed) {
-            return WorshipChrome.tr("الآية اتحددت مكانها، بس نص الآيات على الصفحة دي مش موجود — الضغطة هتشتغل بعد ما النص ينزل.")
+            return WorshipChrome.tr("نص الآيات على الصفحة دي مش متاح دلوقتي. حاول تاني.")
         }
         // The DB is on the device and the page has its text: a press that resolved nothing landed on blank paper,
         // and there is nothing to explain.

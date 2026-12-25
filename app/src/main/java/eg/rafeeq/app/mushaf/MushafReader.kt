@@ -443,9 +443,10 @@ class MushafReader(
         emit()
     }
 
-    fun tapImageAt(xPx: Float, yPx: Float): MushafAyahinfo.AyahHit? {
-        if (!ayahinfo.isAvailable()) return null
-        val hit = ayahinfo.hitTest(page, xPx, yPx) ?: return null
+    fun tapImageAt(xPx: Float, yPx: Float, expectedPage: Int = page): MushafAyahinfo.AyahHit? {
+        if (page != expectedPage || !ayahinfo.isAvailable()) return null
+        val hit = ayahinfo.hitTest(expectedPage, xPx, yPx) ?: return null
+        if (page != expectedPage) return null
         val idx = meta?.ayahs?.indexOfFirst {
             it.sura == hit.sura && it.numberInSurah == hit.ayah
         } ?: -1
@@ -453,7 +454,9 @@ class MushafReader(
             activeAyahIndex = idx
             val ayah = meta?.ayahs?.getOrNull(idx)
             if (ayah != null) {
-                settings.markRead(page, ayah.sura, ayah.surahNameAr, ayah.numberInSurah)
+                // A storage failure must not swallow a successful verse selection.
+                runCatching { settings.markRead(expectedPage, ayah.sura, ayah.surahNameAr, ayah.numberInSurah) }
+                    .onFailure { android.util.Log.w("MushafReader", "could not save selected ayah", it) }
             }
         }
         emit()
@@ -501,7 +504,7 @@ class MushafReader(
             settings.reciterId = value
         }
 
-    /** Highlights for the current page, for the highlight overlay. */
-    fun highlightsForPage(): List<MushafAyahinfo.AyahHighlight> =
-        if (ayahinfo.isAvailable()) ayahinfo.highlightsForPage(page) else emptyList()
+    /** Highlights of the requested page; callers bind the result to that same page. */
+    fun highlightsForPage(expectedPage: Int = page): List<MushafAyahinfo.AyahHighlight> =
+        if (ayahinfo.isAvailable()) ayahinfo.highlightsForPage(expectedPage) else emptyList()
 }

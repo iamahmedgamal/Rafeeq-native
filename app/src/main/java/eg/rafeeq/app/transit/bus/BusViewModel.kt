@@ -174,6 +174,12 @@ class BusViewModel(
         }
     }
 
+    /** Both pickers show the same catalog; direction flags are enforced when expanding station pairs. */
+    fun pickerOptions(places: List<UnifiedBusPlace>): List<UnifiedBusPlace> {
+        val keys = (placeOptions(places, true) + placeOptions(places, false)).map { it.key }.toSet()
+        return places.filter { it.key in keys }
+    }
+
     fun selectFrom(place: UnifiedBusPlace?) {
         _from.value = place
         boardJob?.cancel()
@@ -227,16 +233,8 @@ class BusViewModel(
             val groups = coroutineScope {
                 operatorIds.map { operatorId ->
                     async {
-                        val pairs = busPlacePairs(from, to, operatorId).ifEmpty {
-                            // A city pick carries no company station, so the company's own stations inside
-                            // that city are tried before this company is reported as no-match (Muse, 2026-12-15).
-                            BusStationExpansion.pairs(
-                                from = from,
-                                to = to,
-                                operatorId = operatorId,
-                                operatorPlaces = placesByOperator[operatorId].orEmpty(),
-                            )
-                        }
+                        // Always expand before querying: SuperJet city ids are not searchable station ids.
+                        val pairs = BusStationExpansion.pairs(from, to, operatorId, placesByOperator[operatorId].orEmpty())
                         if (pairs.isEmpty()) {
                             OperatorGroup(operatorId, operatorNameAr(operatorId), state = null, noMatch = true)
                         } else {

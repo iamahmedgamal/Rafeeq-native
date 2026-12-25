@@ -15,6 +15,9 @@ package eg.rafeeq.app.i18n
  */
 object TransitServicesChrome {
     val en: Map<String, String> = mapOf(
+        "تتبع القطار" to "Train tracking",
+        "تقارير الركاب لسه مش مفعّلة في النسخة دي. المواعيد المعروضة من الجدول." to "Rider reports are not enabled in this version. Times shown are scheduled.",
+        "تقارير الركاب مش متاحة للرحلة دي. المواعيد المعروضة من الجدول." to "Rider reports are unavailable for this ride. Times shown are scheduled.",
         "آخر محطة من تقارير الركاب" to "Last stop from rider reports",
         "حوالي {time} — أكتر من راكب، مش بيانات الهيئة" to "Around {time} — multiple riders, not official rail data",
         "متأخر حوالي {minutes} دقيقة حسب تقارير الركاب" to "About {minutes} min late according to rider reports",
@@ -38,6 +41,16 @@ object TransitServicesChrome {
         "قطارات بدأت رحلتها — لتقارير الركاب فقط" to "Trains already departed — rider reports only",
         "تقارير ركاب قطار {number}" to "Rider reports for train {number}",
         "اتسجلت ✓" to "Logged ✓",
+        "الموقع الدقيق مطلوب للمتابعة على جهازك." to "Precise location is needed to follow your own trip.",
+        "الموقع مش متاح دلوقتي." to "Location is unavailable right now.",
+        "المتابعة وقفت لعدم توفر موقع حديث أو انتهاء الرحلة." to "Tracking stopped because there is no recent location or the ride ended.",
+        "متابعة رحلتي على الموبايل" to "Follow my trip on this phone",
+        "المتابعة بتستخدم موقع موبايلك هنا بس، مش موقع القطار الرسمي. موقعك مش بيتشارك وبتقف المتابعة لما تخرج من الشاشة." to "This uses your phone’s location only here, not official train location. Nothing is shared; tracking stops when you leave the screen.",
+        "موقعك قريب من {station}" to "Your phone is near {station}",
+        "لسه مفيش موقع حديث قريب من محطة مؤكدة." to "No recent location near a confirmed station yet.",
+        "إيقاف المتابعة" to "Stop tracking",
+        "ابدأ المتابعة" to "Start tracking",
+        "المتابعة متاحة وقت الرحلة لما يكون فيه محطات كفاية بإحداثيات مؤكدة." to "Tracking is available during a ride with enough confirmed station coordinates.",
         // Native mirror of the web dictionary (main, 23 Dec): 23 lookups the web build carries and this file did not.
         // «Retry», the word the web's dictionary carries (main, 25 Dec): the two sides are pinned to the same
         // English string.

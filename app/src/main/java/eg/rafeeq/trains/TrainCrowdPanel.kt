@@ -30,14 +30,24 @@ import java.time.ZoneId
 /** No location permission or network requests on composition. Every read and per-trip share is explicit. */
 @Composable
 internal fun TrainCrowdPanel(train: Train) {
-    if (!BuildConfig.TRAIN_CROWD_PILOT || BuildConfig.PLAY_BUILD) return
-    val ride=remember(train){CrowdRide.from(train)}?:return
+    if (!BuildConfig.TRAIN_CROWD_PILOT || BuildConfig.PLAY_BUILD) {
+        UnavailableTrainCrowdCard("تقارير الركاب لسه مش مفعّلة في النسخة دي. المواعيد المعروضة من الجدول.")
+        return
+    }
+    val ride=remember(train){CrowdRide.from(train)}
+    if (ride == null) {
+        UnavailableTrainCrowdCard("تقارير الركاب مش متاحة للرحلة دي. المواعيد المعروضة من الجدول.")
+        return
+    }
     val context=LocalContext.current
     val scope=rememberCoroutineScope()
     val status by TrainCrowdService.status.collectAsState()
     var now by remember { mutableStateOf(Instant.now()) }
     val at = now.toEpochMilli()
-    if (!status.running && (ride.departMs > at + 24*60*60_000L || ride.departMs + 24*60*60_000L < at)) return
+    if (!status.running && (ride.departMs > at + 24*60*60_000L || ride.departMs + 24*60*60_000L < at)) {
+        UnavailableTrainCrowdCard("تقارير الركاب مش متاحة للرحلة دي. المواعيد المعروضة من الجدول.")
+        return
+    }
     var consentOpen by remember(ride){mutableStateOf(false)}
     var pendingGrant by remember(ride){mutableStateOf<CrowdConsentGrant?>(null)}
     var dialogUid by remember(ride){mutableStateOf<String?>(null)}
@@ -126,6 +136,16 @@ internal fun TrainCrowdPanel(train: Train) {
                 }.toTypedArray()) }
             }){Text(TransitServicesChrome.tr("موافق على المشاركة"))}},
             dismissButton={TextButton(onClick={consentOpen=false}){Text(TransitServicesChrome.tr("إلغاء"))}})
+    }
+}
+/** Pure display state: no GPS, auth, service, network or permissions. */
+@Composable
+private fun UnavailableTrainCrowdCard(message: String) {
+    RfCard(modifier=Modifier.fillMaxWidth().padding(horizontal=16.dp)) {
+        Column(Modifier.fillMaxWidth(), verticalArrangement=Arrangement.spacedBy(4.dp)) {
+            Text(TransitServicesChrome.tr("تتبع القطار"))
+            MutedText(TransitServicesChrome.tr(message))
+        }
     }
 }
 private fun SystemClockNow()=System.currentTimeMillis()

@@ -85,3 +85,20 @@ internal fun highlightRectOnScreen(
  */
 internal fun highlightSpaceMatches(bitmapWidth: Int, bitmapHeight: Int): Boolean =
     bitmapWidth == AYAHINFO_IMAGE_WIDTH && bitmapHeight == AYAHINFO_IMAGE_HEIGHT
+
+/** Map a line in the original archive sheet to the visible, cropped bitmap. No guessed coordinates. */
+internal fun cropAyahinfoLineBox(
+    box: MushafAyahinfo.AyahHighlight.LineBox,
+    cropLeft: Int,
+    cropTop: Int,
+    width: Int,
+    height: Int,
+): MushafAyahinfo.AyahHighlight.LineBox? {
+    if (width <= 0 || height <= 0) return null
+    val l = (box.left - cropLeft).coerceIn(0f, width.toFloat())
+    val r = (box.right - cropLeft).coerceIn(0f, width.toFloat())
+    val t = (box.top - cropTop).coerceIn(0f, height.toFloat())
+    val b = (box.bottom - cropTop).coerceIn(0f, height.toFloat())
+    if (r <= l || b <= t) return null
+    return box.copy(left = l, right = r, top = t, bottom = b)
+}

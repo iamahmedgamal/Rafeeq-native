@@ -74,7 +74,7 @@ class RadioWidgetProvider : AppWidgetProvider() {
 
     companion object {
         const val PREFS = "rafeeq_widget_radio"
-        private const val KEY_PENDING_AT = "pendingAt"
+        private const val KEY_PENDING_AT = "pendingWallAt"
         private const val KEY_FAILED = "failed"
         /** The stream that last worked, so the next tap starts there instead of at server one. */
         private const val KEY_SERVER = "server"
@@ -115,11 +115,9 @@ class RadioWidgetProvider : AppWidgetProvider() {
             val live = ListenPlayback.playing
             val radio = live && ListenPlayback.isRadio
             val pendingAt = prefs.getLong(KEY_PENDING_AT, 0L)
-            // A non-negative window (build review, 25 Dec): elapsedRealtime() restarts at boot while the stored
-            // timestamp does not, so after a reboot the difference was negative, always "less than the window",
-            // and the widget sat on «بيحمّل» forever. A stamp from the previous boot is stale, not pending.
-            val sincePending = SystemClock.elapsedRealtime() - pendingAt
-            val loading = !live && pendingAt > 0L && sincePending >= 0L && sincePending < PENDING_WINDOW_MS
+            // A persisted timestamp must use wall time rather than an uptime that resets on reboot.
+            // The renderer and the tap both use the same bounded predicate.
+            val loading = !live && RadioWidgetLogic.pendingAt(System.currentTimeMillis(), pendingAt, PENDING_WINDOW_MS)
             val state = RadioWidgetState(
                 live = live,
                 radio = radio,
@@ -137,7 +135,8 @@ class RadioWidgetProvider : AppWidgetProvider() {
                 ))
             } else buildViews(context, frame, compactWidgetForLegacy(context, manager, widgetId))
             manager.updateAppWidget(widgetId, views)
-            scheduleTick(context, live && !radio)
+            // There is no periodic launcher refresh; repaint a pending start until it resolves or expires.
+            scheduleTick(context, loading || (live && !radio))
         }
 
         private fun buildViews(context: Context, frame: RadioWidgetFrame, compact: Boolean): RemoteViews {
@@ -205,7 +204,7 @@ class RadioWidgetProvider : AppWidgetProvider() {
                 return
             }
             val pendingAt = prefs.getLong(KEY_PENDING_AT, 0L)
-            val connecting = pendingAt > 0L && SystemClock.elapsedRealtime() - pendingAt < PENDING_WINDOW_MS
+            val connecting = RadioWidgetLogic.pendingAt(System.currentTimeMillis(), pendingAt, PENDING_WINDOW_MS)
             if (connecting) {
                 // The tap that cancels a start still in flight, exactly as the screen's own button does.
                 prefs.putLong(KEY_PENDING_AT, 0L)
@@ -232,7 +231,7 @@ class RadioWidgetProvider : AppWidgetProvider() {
         private fun playRadio(context: Context, server: Int, attemptsLeft: Int) {
             val prefs = prefs(context)
             val name = WorshipChrome.tr(RadioWidgetLogic.RADIO_NAME)
-            prefs.putLong(KEY_PENDING_AT, SystemClock.elapsedRealtime())
+            prefs.putLong(KEY_PENDING_AT, System.currentTimeMillis())
             prefs.putString(KEY_FAILED, "")
             prefs.putInt(KEY_SERVER, server)
             val player = ListenPlayback.obtain(context)

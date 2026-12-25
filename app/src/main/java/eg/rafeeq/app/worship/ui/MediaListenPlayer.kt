@@ -5,6 +5,7 @@ import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.media.MediaPlayer
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import java.net.HttpURLConnection
@@ -41,6 +42,13 @@ class MediaListenPlayer(context: Context? = null) : ListenPlayer {
     override var playing: Boolean = false
         private set
 
+    private var prepared = false
+    private var unseekable = false
+    var buffering: Boolean = false
+        private set
+    // Owned by the active foreground service; cleared when that service is destroyed.
+    internal var onTimelineChanged: (() -> Unit)? = null
+
     /**
      * The playing position and the track's length, for the home-screen widget's indicator.
      * Both answer 0 when nothing is prepared (a live stream has no length), so a reader never
@@ -48,6 +56,21 @@ class MediaListenPlayer(context: Context? = null) : ListenPlayer {
      */
     val positionMs: Long get() = runCatching { player?.currentPosition?.toLong() ?: 0L }.getOrDefault(0L)
     val durationMs: Long get() = runCatching { player?.duration?.toLong() ?: 0L }.getOrDefault(0L)
+    val canSeek: Boolean get() = prepared && !unseekable && durationMs > 0L
+
+    /** Real seek on a prepared finite track. The session publishes the actual position on seek completion. */
+    @Suppress("DEPRECATION")
+    fun seekTo(positionMs: Long): Boolean {
+        if (ListenPlayback.isRadio) return false
+        val mp = player ?: return false
+        val timeline = ListenTimeline.of(false, durationMs, this.positionMs, canSeek)
+        val target = timeline.seekTarget(positionMs) ?: return false
+        return runCatching {
+            if (Build.VERSION.SDK_INT >= 26) mp.seekTo(target, MediaPlayer.SEEK_CLOSEST)
+            else mp.seekTo(target.toInt())
+            true
+        }.getOrDefault(false)
+    }
 
     override fun play(url: String, title: String, onError: (String) -> Unit, onPrepared: () -> Unit) {
         stop()
@@ -106,8 +129,26 @@ class MediaListenPlayer(context: Context? = null) : ListenPlayer {
                     onError(if (radio) ListenCopy.RADIO_UNAVAILABLE else ListenCopy.SURAH_PLAY_FAILED)
                     return@setOnPreparedListener
                 }
+                prepared = true
                 playing = true
                 onPrepared()
+            }
+            // Android reports non-seekable media and stalls; the session must not claim a running
+            // timeline while buffered, or offer a seek that this stream cannot honour.
+            mp.setOnInfoListener { _, what, _ ->
+                if (gen == generation) {
+                    val changed = when (what) {
+                        MediaPlayer.MEDIA_INFO_NOT_SEEKABLE -> (!unseekable).also { unseekable = true }
+                        MediaPlayer.MEDIA_INFO_BUFFERING_START -> (!buffering).also { buffering = true }
+                        MediaPlayer.MEDIA_INFO_BUFFERING_END -> buffering.also { buffering = false }
+                        else -> false
+                    }
+                    if (prepared && changed) onTimelineChanged?.invoke()
+                }
+                false
+            }
+            mp.setOnSeekCompleteListener {
+                if (gen == generation && prepared) onTimelineChanged?.invoke()
             }
             mp.setOnCompletionListener {
                 if (gen != generation) return@setOnCompletionListener
@@ -172,6 +213,9 @@ class MediaListenPlayer(context: Context? = null) : ListenPlayer {
     override fun stop() {
         generation++
         playing = false
+        prepared = false
+        unseekable = false
+        buffering = false
         cancelTimeout()
         abandonFocus()
         player?.let { mp ->

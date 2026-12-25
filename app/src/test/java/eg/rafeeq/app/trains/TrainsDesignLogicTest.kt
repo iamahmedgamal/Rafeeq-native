@@ -79,8 +79,11 @@ class TrainsDesignLogicTest {
 
     @Test fun theSeatCountIsShownOnlyWhenTheReplyCountedSeats() {
         assertEquals(ltr("148") + " مقعد متاح", TrainsDesignLogic.seatsText(train(listOf(row("AC 3", 100, 150.0), row("AC 2", 48, 300.0))), ""))
-        // A zero total is not printed as «0 مقعد متاح»: a zero on a train that is on sale is not this answer.
-        assertNull(TrainsDesignLogic.seatsText(train(listOf(row("AC 3", 0, 150.0))), ""))
+        // A zero counter is explicitly distinguished from sold out and from failed/unknown reads.
+        assertEquals("العداد رجع صفر — اتأكد في الحجز", TrainsDesignLogic.seatsText(train(listOf(row("AC 3", 0, 150.0))), ""))
+        assertEquals("نفدت المقاعد", TrainsDesignLogic.seatsText(train(listOf(row("AC 3", 0, 150.0).copy(soldOutFlag = true))), ""))
+        assertEquals("المقاعد غير مؤكدة — اتأكد وقت الحجز", TrainsDesignLogic.seatsText(train(emptyList()), ""))
+        assertEquals("المقاعد غير مؤكدة — اتأكد وقت الحجز", TrainsDesignLogic.seatsText(train(listOf(row("AC 3", 10, 150.0))), "", availabilityKnown = false))
     }
 
     @Test fun aSleeperGoesToTheOperatorsAppAndEverythingElseToTheRailway() {

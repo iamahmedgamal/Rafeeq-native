@@ -135,7 +135,7 @@ internal fun enrDigits(value: Any?): Any? {
         val c = m.value[0]
         (c.code - if (c < '۰') 0x660 else 0x6f0).toString()
     }
-    return if (t.matches(Regex("\\d+"))) t.toLong() else value
+    return if (t.matches(Regex("\\d+"))) t.toLongOrNull() ?: value else value
 }
 
 internal fun nonNegativeInt(value: Any?): Int? {
@@ -143,7 +143,7 @@ internal fun nonNegativeInt(value: Any?): Int? {
     return when (v) {
         is Int -> v.takeIf { it >= 0 }
         is Long -> if (v in 0..Int.MAX_VALUE) v.toInt() else null
-        is Number -> v.toLong().takeIf { it in 0..Int.MAX_VALUE }?.toInt()
+        is Number -> v.toDouble().takeIf { it.isFinite() && it >= 0 && it <= Int.MAX_VALUE && it % 1.0 == 0.0 }?.toInt()
         else -> null
     }
 }
@@ -283,7 +283,7 @@ class EnrApi(private val http: EnrHttp = UrlConnectionEnrHttp()) {
         val trains = mutableListOf<Train>()
         var skipped = 0
         for (i in 0 until routes.length()) {
-            val train = readTrain(routes.optJSONObject(i), from, to, date, readAt)
+            val train = runCatching { readTrain(routes.optJSONObject(i), from, to, date, readAt) }.getOrNull()
             if (train != null) trains += train else skipped++
         }
         trains.sortWith(compareBy({ it.departIso }, { it.number }))
@@ -310,18 +310,22 @@ class EnrApi(private val http: EnrHttp = UrlConnectionEnrHttp()) {
         if (day != date.format(ISO_DATE)) return null
         val no = (step.optJSONObject("train")?.optString("name") ?: "").trim()
         if (!no.matches(Regex("\\d{1,5}"))) return null
-        val coaches = step.optJSONObject("train")?.optJSONArray("servicePoints") ?: return null
-        if (coaches.length() == 0) return null
+        val coaches = step.optJSONObject("train")?.optJSONArray("servicePoints")
 
         val byClass = linkedMapOf<String, TrainClassAvailability>()
         // ENR's own sold-out flag for this journey. Observed false on every step we have ever read; carried so a
         // true can be honoured, never inferred.
         val soldOut = step.optBoolean("noSeats", false)
         var sum = 0
-        for (i in 0 until coaches.length()) {
-            val coach = coaches.optJSONObject(i) ?: return null
-            val name = coach.optJSONObject("coachClass")?.optString("shortName") ?: return null
-            val seats = nonNegativeInt(coach.optJSONObject("params")?.optLenient("seatCount")) ?: return null
+        var completeClasses = coaches != null && coaches.length() > 0
+        for (i in 0 until (coaches?.length() ?: 0)) {
+            val coach = coaches?.optJSONObject(i)
+            val name = coach?.optJSONObject("coachClass")?.optString("shortName")?.takeIf { it.isNotBlank() }
+            val seats = nonNegativeInt(coach?.optJSONObject("params")?.optLenient("seatCount"))
+            if (coach == null || name == null || seats == null || sum > Int.MAX_VALUE - seats) {
+                completeClasses = false
+                break
+            }
             sum += seats
             val sourceClass = coach.optJSONObject("coachClass")?.optJSONObject("localizationMap")
                 ?.optString("ar")?.trim()?.takeIf { it.isNotBlank() && it != "null" }
@@ -339,9 +343,15 @@ class EnrApi(private val http: EnrHttp = UrlConnectionEnrHttp()) {
                 sourceClassAr = row.sourceClassAr ?: sourceClass,
                 coachAvailableSeats = row.coachAvailableSeats.orEmpty() + seats)
         }
-        // ENR prints its own total: if our classes do not add up to it, neither can be printed.
+        // Keep the verified timetable/booking row even if seats cannot be reconciled.
+        // A missing class breakdown may still have an independent, official route/date total.
+        // Conflicting complete class/aggregate readings or contradictory sold-out flags show no number.
         val printed = nonNegativeInt(step.optLenient("availableSeats"))
-        if (printed != null && printed != sum) return null
+        val conflict = (completeClasses && printed != null && printed != sum) ||
+            (soldOut && ((printed ?: 0) > 0 || sum > 0))
+        val verifiedClasses = completeClasses && !conflict
+        val aggregateSeats = if (!verifiedClasses && !conflict) printed else null
+        val aggregateSoldOut = !verifiedClasses && !conflict && soldOut
 
         val departIso = step.optString("fromDate") ?: return null
         val arriveIso = step.optString("finishDate") ?: return null
@@ -350,7 +360,7 @@ class EnrApi(private val http: EnrHttp = UrlConnectionEnrHttp()) {
         if (arriveMs <= departMs) return null
         val durationMin = nonNegativeInt(step.optLenient("duration"))
             ?: ((arriveMs - departMs) / 60_000).toInt()
-        val classes = byClass.values.sortedWith(
+        val classes = (if (verifiedClasses) byClass.values else emptyList()).sortedWith(
             compareBy(
                 { EnrStations.CLASS_ORDER.indexOf(it.code).takeIf { i -> i >= 0 } ?: EnrStations.CLASS_ORDER.size },
                 { it.code },
@@ -359,7 +369,8 @@ class EnrApi(private val http: EnrHttp = UrlConnectionEnrHttp()) {
         return Train(
             number = no, typeAr = null, from = from, to = to, date = date,
             departIso = departIso, arriveIso = arriveIso, durationMin = durationMin,
-            classes = classes, totalSeats = sum, onSale = true,
+            classes = classes, totalSeats = if (verifiedClasses) sum else aggregateSeats ?: 0, onSale = true,
+            aggregateSeats = aggregateSeats, aggregateSoldOut = aggregateSoldOut,
             source = SourceAttribution(
                 labelAr = "الحجز الرسمي — السكة الحديد",
                 url = EnrEndpoints.bookingLink(from, to, date),

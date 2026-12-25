@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Wide/rectangular by default (4x1), resizable horizontally. No periodic update:
-     the widget refreshes on quick-add save and on app open. -->
+<!-- Wide/rectangular by default (4x1), resizable horizontally. Refresh locally at a low frequency as well as after writes/open:
+     the day and budget period can change even when nobody opens the app. -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:description="@string/widget_expenses_description"
     android:initialLayout="@layout/rafeeq_widget_expenses"
@@ -14,5 +14,5 @@
     android:resizeMode="horizontal|vertical"
     android:targetCellWidth="4"
     android:targetCellHeight="1"
-    android:updatePeriodMillis="0"
+    android:updatePeriodMillis="1800000"
     android:widgetCategory="home_screen" />

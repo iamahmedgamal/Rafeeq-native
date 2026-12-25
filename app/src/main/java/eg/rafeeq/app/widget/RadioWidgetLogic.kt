@@ -52,6 +52,10 @@ object RadioWidgetLogic {
     const val GLYPH_CANCEL = "✕"
     const val RADIO_NAME = "إذاعة القرآن الكريم من القاهرة"
 
+    /** Pending start ages are checked alike by the display and by its button. */
+    fun pendingAt(nowMillis: Long, startedAtMillis: Long, windowMillis: Long): Boolean =
+        startedAtMillis > 0L && nowMillis >= startedAtMillis && nowMillis - startedAtMillis < windowMillis
+
     fun frame(state: RadioWidgetState): RadioWidgetFrame {
         val title = WorshipChrome.tr("إذاعة القرآن")
         val radioName = WorshipChrome.tr(RADIO_NAME)

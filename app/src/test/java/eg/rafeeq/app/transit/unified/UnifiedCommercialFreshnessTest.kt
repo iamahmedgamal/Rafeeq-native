@@ -24,5 +24,13 @@ class UnifiedCommercialFreshnessTest {
         assertEquals(UnifiedBooking.Kind.CHECK_OFFICIAL, old.booking.kind)
         assertNull(UnifiedCommercialFreshness.forDisplay(row.copy(readAt = null), time).fareEgp)
         assertFalse(UnifiedCommercialFreshness.isCurrent(row, time.minusSeconds(1)))
+        assertTrue(UnifiedCommercialFreshness.isConfirmedAvailable(row, time.plusSeconds(119)))
+        assertFalse(UnifiedCommercialFreshness.isConfirmedAvailable(row, time.plusSeconds(120)))
+        assertFalse(UnifiedCommercialFreshness.isConfirmedAvailable(row.copy(readAt = null), time))
+        assertFalse(UnifiedCommercialFreshness.isConfirmedAvailable(row.copy(origin = DepartureOrigin.TIMETABLE), time))
+        assertTrue(UnifiedCommercialFreshness.isConfirmedAvailable(row.copy(seats = UnifiedSeats.AvailableWithoutCount), time))
+        for (seats in listOf(UnifiedSeats.Count(0), UnifiedSeats.Count(-1), UnifiedSeats.SoldOut, UnifiedSeats.CounterZero, UnifiedSeats.Unknown)) {
+            assertFalse(UnifiedCommercialFreshness.isConfirmedAvailable(row.copy(seats = seats), time))
+        }
     }
 }

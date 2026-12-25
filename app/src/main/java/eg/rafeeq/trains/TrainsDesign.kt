@@ -160,14 +160,15 @@ object TrainsDesignLogic {
         return if (rows.size > 1) TransitServicesChrome.tr("من {fare}", mapOf("fare" to text)) else text
     }
 
-    /**
-     * Seats the reply counted for this train, or null. A zero total is not printed as «0 مقعد متاح» on a train
-     * that is on sale: the count is ENR's, and a zero on sale means the reading is not this train's answer.
-     */
-    fun seatsText(train: Train, selectedClass: String): String? {
-        val rows = classesForFilter(train.classes, selectedClass)
-        val seats = rows.sumOf { it.seatsRemaining }
-        return if (seats > 0) TransitServicesChrome.tr("{count} مقعد متاح", mapOf("count" to ltr(seats.toString()))) else null
+    /** The explicit availability state; zero/missing is never silently hidden or presented as sold out. */
+    fun seatsText(train: Train, selectedClass: String, availabilityKnown: Boolean = true): String {
+        val seats = boardSeats(train, selectedClass, availabilityKnown)
+        return when (seats.kind) {
+            TrainBoardSeatKind.AVAILABLE -> TransitServicesChrome.tr("{count} مقعد متاح", mapOf("count" to ltr(seats.count.toString())))
+            TrainBoardSeatKind.SOLD_OUT -> TransitServicesChrome.tr("نفدت المقاعد")
+            TrainBoardSeatKind.COUNTER_ZERO -> TransitServicesChrome.tr("العداد رجع صفر — اتأكد في الحجز")
+            TrainBoardSeatKind.UNKNOWN -> TransitServicesChrome.tr("المقاعد غير مؤكدة — اتأكد وقت الحجز")
+        }
     }
 
     /** "61 محطة" — only when the stop list is actually in hand. */
@@ -438,17 +439,10 @@ fun TrainDayChips(
                 selected = selected == index,
             )
         }
-        eg.rafeeq.app.ui.kit.RfAction(
-            if (filterCount > 0) {
-                TransitServicesChrome.tr("فلترة") + " (" + ltr(filterCount.toString()) + ")"
-            } else {
-                TransitServicesChrome.tr("فلترة")
-            },
+        eg.rafeeq.app.ui.kit.RfFilterTrigger(
+            label = TransitServicesChrome.tr("فلترة"),
+            activeCount = filterCount,
             onClick = onFilter,
-            family = eg.rafeeq.app.ui.kit.RfActionFamily.Secondary,
-            small = true,
-            chip = true,
-            selected = filterCount > 0,
         )
     }
 }
@@ -508,6 +502,8 @@ fun DesignTrainCard(
     departed: Boolean = false,
     onStations: () -> Unit,
     onBook: () -> Unit,
+    availabilityKnown: Boolean = true,
+    onSeatMap: (() -> Unit)? = null,
 ) {
     val p = LocalRafeeq.current
     val shown = TrainsDesignLogic.shownClass(train, selectedClass)
@@ -517,7 +513,7 @@ fun DesignTrainCard(
         train.typeAr?.takeIf { it.isNotBlank() },
     ).distinct().joinToString(" · ").takeIf { it.isNotBlank() }
     val price = if (train.onSale) TrainsDesignLogic.priceText(train, selectedClass) else null
-    val seats = if (train.onSale) TrainsDesignLogic.seatsText(train, selectedClass) else null
+    val seats = TrainsDesignLogic.seatsText(train, selectedClass, availabilityKnown)
     val stationCount = TrainsDesignLogic.stationsCountText(stops)
     val nextDay = designNextDay(train)
 
@@ -603,7 +599,7 @@ fun DesignTrainCard(
                     }
                 }
                 // The fare: a chip when the reply carried one, and the seats beside it.
-                if (price != null || seats != null) {
+                run {
                     Row(
                         Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 9.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -624,14 +620,21 @@ fun DesignTrainCard(
                                 )
                             }
                         }
-                        if (seats != null) {
-                            Text(
-                                seats,
-                                fontSize = 12.sp, lineHeight = RafeeqType.lineHeight(12.sp), fontWeight = FontWeight.Medium,
-                                color = p.mutedText, maxLines = 1,
-                            )
-                        }
+                        Text(
+                            seats,
+                            modifier = Modifier.weight(1f),
+                            fontSize = 12.sp, lineHeight = RafeeqType.lineHeight(12.sp), fontWeight = FontWeight.Medium,
+                            color = p.mutedText, maxLines = 3,
+                        )
                     }
+                }
+                if (onSeatMap != null) {
+                    eg.rafeeq.app.ui.kit.RfAction(
+                        family = eg.rafeeq.app.ui.kit.RfActionFamily.Secondary,
+                        text = TransitServicesChrome.tr("خريطة المقاعد"),
+                        onClick = onSeatMap,
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
+                    )
                 }
                 Box(Modifier.fillMaxWidth().padding(top = 11.dp).height(1.dp).background(p.dividerLine))
                 // Footer: the stops at the start, the booking at the end.
@@ -1050,8 +1053,7 @@ fun DesignFilterSheet(
     // duration anywhere are promises the data cannot keep (Muse, 21 Dec).
     canSortByPrice: Boolean,
     canSortBySpeed: Boolean,
-    // «المتاح بس» is a switch only when the board carries seat counts at all; otherwise it is a control with no
-    // effect (Muse, 21 Dec).
+    // Available-only remains operable even when the source returns zero or unknown availability.
     canFilterAvailability: Boolean,
     resultCount: Int,
     onDayPart: (DayPart?) -> Unit,

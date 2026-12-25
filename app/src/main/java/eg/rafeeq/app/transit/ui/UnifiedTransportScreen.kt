@@ -256,6 +256,7 @@ private fun UnifiedTransportContent(
     // survives a save and a restore without a nullable Int in rememberSaveable.
     var sortMode by rememberSaveable { mutableStateOf(UnifiedResultOrder.Mode.Nearest) }
     var departAfter by rememberSaveable { mutableStateOf(-1) }
+    var availableOnly by rememberSaveable { mutableStateOf(false) }
     var showTimePicker by rememberSaveable { mutableStateOf(false) }
     val afterMinutes = departAfter.takeIf { it >= 0 }
 
@@ -334,8 +335,7 @@ private fun UnifiedTransportContent(
      * LaunchedEffect cancels the previous Flow collection on a
      * changed request, without waiting for every operator to answer.
      *
-     * Each emission replaces the previous presentation snapshot.
-     * There is no UI-side merging, ordering or filtering.
+     * Each emission replaces the previous presentation snapshot; availability filtering below is presentation-only.
      */
     LaunchedEffect(engine, request) {
         val active = request ?: return@LaunchedEffect
@@ -379,9 +379,11 @@ private fun UnifiedTransportContent(
 
     // The one order and the departure-time floor (main, 24 Dec). Computed here, above the LazyColumn: its item scope
     // is not a composable context, so a remember inside items() does not compile.
-    val orderedDepartures = remember(currentDepartures, afterMinutes, sortMode) {
+    val orderedDepartures = remember(currentDepartures, showAt, availableOnly, afterMinutes, sortMode) {
             UnifiedResultOrder.apply(
-                rows = currentDepartures,
+                rows = if (availableOnly) currentDepartures.filter {
+                     UnifiedCommercialFreshness.isConfirmedAvailable(it, showAt)
+                 } else currentDepartures,
                 after = afterMinutes,
                 mode = sortMode,
                 keys = UnifiedResultOrder.Keys(
@@ -509,14 +511,9 @@ private fun UnifiedTransportContent(
                     afterMinutes = afterMinutes,
                     onAfterClick = { showTimePicker = true },
                     mode = sortMode,
-                    onModeClick = {
-                        sortMode = when (sortMode) {
-                            UnifiedResultOrder.Mode.Nearest -> UnifiedResultOrder.Mode.Fastest
-                            UnifiedResultOrder.Mode.Fastest -> UnifiedResultOrder.Mode.Cheapest
-                            UnifiedResultOrder.Mode.Cheapest -> UnifiedResultOrder.Mode.Balanced
-                            UnifiedResultOrder.Mode.Balanced -> UnifiedResultOrder.Mode.Nearest
-                        }
-                    },
+                    availableOnly = availableOnly,
+                    onAvailableClick = { availableOnly = !availableOnly },
+                    onModeSelected = { sortMode = it },
                 )
                 if (sortMode == UnifiedResultOrder.Mode.Balanced) {
                     UnifiedMutedText(unifiedTr("التوازن بين السعر والمدة المعلنين بالتساوي؛ الرحلات ببيانات ناقصة في الآخر."))
@@ -597,8 +594,14 @@ private fun UnifiedTransportContent(
             if (snapshot.hasDepartures && orderedDepartures.isEmpty()) {
                 item(key = "unified-filter-empty") {
                     RfCard {
-                        UnifiedMutedText(unifiedTr("مفيش رحلات بعد الوقت اللي اخترته."))
-                        RfButtonSecondary(unifiedTr("أي وقت"), onClick = { departAfter = -1 })
+                        if (availableOnly) {
+                            UnifiedMutedText(unifiedTr("مفيش رحلات معروضة للبيع بالاختيارات دي"))
+                            UnifiedMutedText(unifiedTr("التوافر غير مؤكد — مش معناه إن التذاكر نفدت"))
+                            RfButtonSecondary(unifiedTr("الكل"), onClick = { availableOnly = false })
+                        } else {
+                            UnifiedMutedText(unifiedTr("مفيش رحلات بعد الوقت اللي اخترته."))
+                        }
+                        if (departAfter >= 0) RfButtonSecondary(unifiedTr("أي وقت"), onClick = { departAfter = -1 })
                     }
                 }
             }
@@ -1514,7 +1517,8 @@ private fun UnifiedDepartureCard(
              */
             if (
                 departure.fareEgp != null ||
-                departure.seats != UnifiedSeats.Unknown
+                departure.seats != UnifiedSeats.Unknown ||
+                (departure.origin == DepartureOrigin.LIVE && !commercialExpired)
             ) {
                 HorizontalDivider(
                     color = p.dividerLine,
@@ -1797,8 +1801,8 @@ private fun UnifiedSeatLabel(
         }
 
         UnifiedSeats.Unknown -> {
-            // Unknown is neither zero nor sold out.
-            // No seat badge or invented availability.
+            // Unknown is neither zero nor sold out. Do not imply inventory was omitted by the UI.
+            UnifiedNoticePill(text = unifiedTr("التوافر غير مؤكد"))
         }
     }
 }
@@ -1933,29 +1937,38 @@ private fun UnifiedFilterRow(
     afterMinutes: Int?,
     onAfterClick: () -> Unit,
     mode: UnifiedResultOrder.Mode,
-    onModeClick: () -> Unit,
+    availableOnly: Boolean,
+    onAvailableClick: () -> Unit,
+    onModeSelected: (UnifiedResultOrder.Mode) -> Unit,
 ) {
-    // None of the three is a toggle, so none of them is drawn as one (main, 24 Dec): the chip's own text carries its
-    // value - the day, «القيام بعد ٦:٠٠ م», the order - and a chip that is permanently filled says "chosen" about a
-    // control that was never not chosen. The fill is reserved for a real either/or, which these are not.
-    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        RfChip(text = dateLabel, selected = false, onClick = onDateClick)
-        RfChip(
-            text = eg.rafeeq.app.transit.DepartAfterText.label(afterMinutes) {
-                UnifiedResultOrder.clockLabel(it)
-            },
-            selected = false,
-            onClick = onAfterClick,
-        )
-        RfChip(
-            text = when (mode) {
-                UnifiedResultOrder.Mode.Fastest -> unifiedTr("الترتيب: الأسرع")
-                UnifiedResultOrder.Mode.Cheapest -> unifiedTr("الترتيب: الأرخص")
-                UnifiedResultOrder.Mode.Nearest -> unifiedTr("الترتيب: الأقرب في المغادرة")
-                UnifiedResultOrder.Mode.Balanced -> unifiedTr("الترتيب: توازن السعر والمدة")
-            },
-            selected = false,
-            onClick = onModeClick,
-        )
+    var sortOpen by rememberSaveable { mutableStateOf(false) }
+    fun label(value: UnifiedResultOrder.Mode) = when (value) {
+        UnifiedResultOrder.Mode.Fastest -> unifiedTr("الترتيب: الأسرع")
+        UnifiedResultOrder.Mode.Cheapest -> unifiedTr("الترتيب: الأرخص")
+        UnifiedResultOrder.Mode.Nearest -> unifiedTr("الترتيب: الأقرب في المغادرة")
+        UnifiedResultOrder.Mode.Balanced -> unifiedTr("الترتيب: توازن السعر والمدة")
+    }
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            eg.rafeeq.app.ui.kit.RfFilterValue(text = dateLabel, onClick = onDateClick)
+            eg.rafeeq.app.ui.kit.RfFilterValue(
+                text = eg.rafeeq.app.transit.DepartAfterText.label(afterMinutes) {
+                    UnifiedResultOrder.clockLabel(it)
+                },
+                onClick = onAfterClick,
+            )
+            eg.rafeeq.app.ui.kit.RfFilterValue(text = label(mode), onClick = { sortOpen = !sortOpen })
+            RfChip(text = unifiedTr("المتاح بس"), selected = availableOnly, onClick = onAvailableClick)
+        }
+        if (sortOpen) {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                UnifiedResultOrder.Mode.values().forEach { option ->
+                    RfChip(label(option), selected = option == mode, onClick = {
+                        onModeSelected(option)
+                        sortOpen = false
+                    })
+                }
+            }
+        }
     }
 }

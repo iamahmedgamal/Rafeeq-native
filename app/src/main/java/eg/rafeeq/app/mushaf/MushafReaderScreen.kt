@@ -94,7 +94,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.IntSize
@@ -339,12 +338,7 @@ fun MushafReaderScreen(
     var markedPages by remember {
         mutableStateOf(eg.rafeeq.app.worship.WirdResumeReader.readBookmarks(bookmarkStore))
     }
-    // Layout size of the page image, in px (onSizeChanged on the Image
-    // below). The tap gesture maps through it — the page is letterboxed
-    // inside it (ContentScale.Fit), so the raw tap offset is never an
-    // image pixel. Plain remember, not keyed on the page: the size is
-    // layout, not content, and onSizeChanged re-fires on any layout change.
-    var pageImageSize by remember { mutableStateOf(IntSize.Zero) }
+    // The image's actual layout coordinates are captured below for hit-testing.
     var tafsirOpen by rememberSaveable { mutableStateOf(false) }
     var tafsirTargetIndex by rememberSaveable { mutableStateOf(0) }
     // Pinch-zoom and drag (Ahmed, 22 Dec, through main): the printed sheet is 1:1.618 and the phone is 1:2.16, so
@@ -393,7 +387,8 @@ fun MushafReaderScreen(
     var pageAreaSize by remember { mutableStateOf(IntSize.Zero) }
     // Where the page image actually sits inside the page area. The tap handler is on the whole area
     // now, and page 1 is top-aligned instead of filling it, so the ayah hit-test needs this offset.
-    var pageImageOffset by remember { mutableStateOf(Offset.Zero) }
+    var pageAreaCoordinates by remember { mutableStateOf<androidx.compose.ui.layout.LayoutCoordinates?>(null) }
+    var pageImageCoordinates by remember { mutableStateOf<androidx.compose.ui.layout.LayoutCoordinates?>(null) }
     // A turned page slides in from the edge the drag was heading for, then settles. entryShift is
     // 0 on the first paint, so opening the reader animates nothing.
     LaunchedEffect(state.page) {
@@ -411,6 +406,7 @@ fun MushafReaderScreen(
     // «آيات الصفحة» toggle in the control strip — the accessible path and
     // the no-DB selection path stay one tap away, the page gets the height.
     var ayahsVisible by rememberSaveable { mutableStateOf(false) }
+    var chooseAyahFallback by remember(state.page) { mutableStateOf(false) }
     // Reading mode is live state, not a dead setting: the top-bar button
     // cycles نهاري/ورقي/ليلي and persists through settings (the old reader
     // had this button; the new screen dropped it, so the night default
@@ -651,14 +647,19 @@ fun MushafReaderScreen(
         val painted = pageBitmap ?: lastPage
         // The page's ayah boxes, read off the UI thread once per page (Claude's review, item 6). The query is a
         // SQLite GROUP BY over the glyphs; running it inside composition would hitch the page turn it belongs to.
-        val pageHighlights by androidx.compose.runtime.produceState(
-            initialValue = emptyList<MushafAyahinfo.AyahHighlight>(),
+        val highlightsWithPage by androidx.compose.runtime.produceState(
+            initialValue = 0 to emptyList<MushafAyahinfo.AyahHighlight>(),
             state.page, state.highlightsAvailable,
         ) {
-            value = if (state.highlightsAvailable) {
-                withContext(Dispatchers.IO) { reader.highlightsForPage() }
+            val requestedPage = state.page
+            val boxes = if (state.highlightsAvailable) {
+                withContext(Dispatchers.IO) { reader.highlightsForPage(requestedPage) }
             } else emptyList()
+            value = requestedPage to boxes
         }
+        val pageHighlights = if (state.highlightsAvailable && highlightsWithPage.first == state.page) {
+            highlightsWithPage.second
+        } else emptyList()
         // Warm the two pages the finger can reach. The reader already warms the next page's FILE;
         // the decode is what costs a frame, so it happens here, off the main thread, before the
         // drag lands.
@@ -680,10 +681,20 @@ fun MushafReaderScreen(
         // and a hit from it would point at the wrong page's ayahs. fitTapToBitmapPx returns null
         // for a tap outside the drawn page, so the empty ground under page 1 is never a hit.
         fun ayahAt(offset: Offset, bmp: PageBitmap?): Int? {
-            if (bmp == null || pageImageSize == IntSize.Zero) return null
+            if (bmp == null || bmp.page != state.page || state.pageState != MushafReader.PageState.READY ||
+                state.format != MushafPageFormat.PNG ||
+                !highlightSpaceMatches(bmp.fullWidth, bmp.fullHeight)
+            ) return null
+            val area = pageAreaCoordinates ?: return null
+            val image = pageImageCoordinates ?: return null
+            if (!area.isAttached || !image.isAttached) return null
+            // Compose knows the actual fit box, padding, translation and zoom transform.
+            // Invert its transform instead of guessing from the screen dimensions.
+            val local = runCatching { image.localPositionOf(area, offset) }.getOrNull() ?: return null
+            if (!local.x.isFinite() || !local.y.isFinite()) return null
             return hitTestPageImage(
-                offset = offset - pageImageOffset,
-                layoutSize = pageImageSize,
+                offset = local,
+                layoutSize = image.size,
                 bitmapWidth = bmp.shown.width,
                 bitmapHeight = bmp.shown.height,
                 fullBitmapHeight = bmp.fullHeight,
@@ -691,6 +702,7 @@ fun MushafReaderScreen(
                 cropLeft = bmp.cropLeft,
                 cropTop = bmp.cropTop,
                 reader = reader,
+                expectedPage = state.page,
                 ayahs = state.meta?.ayahs.orEmpty()
             )
         }
@@ -706,6 +718,7 @@ fun MushafReaderScreen(
                 // The page slides during a turn, so it must not paint over the chrome.
                 .clipToBounds()
                 .onSizeChanged { pageAreaSize = it }
+                .onGloballyPositioned { pageAreaCoordinates = it }
                 // Turning the page by hand (Ahmed, 19 Dec: «السحب مش شغال خالص»; 21 Dec: «السحب لو
                 // هقلب الصفحة حاسس ان فيه تعليق»). The page follows the finger now; the old
                 // detector only summed the distance and acted on release, so the page sat still.
@@ -765,12 +778,10 @@ fun MushafReaderScreen(
                 // the whole lower half of the screen with no tap handler at all (his screenshot).
                 // The ayah hit-test still maps through the image's own box, so a tap on an ayah keeps
                 // selecting it while a tap on the empty ground below it toggles the chrome.
-                .pointerInput(state.page, pageBitmap, state.meta, state.isPlaying) {
+                .pointerInput(state.page, pageBitmap, state.meta, state.isPlaying, state.highlightsAvailable, state.metaFailed, state.pageState, state.format) {
                     detectTapGestures(
                         onTap = { offset ->
-                            // While magnified the drawn rect no longer matches fitTapToBitmapPx's mapping, so a tap
-                            // is not turned into a verse hit; it toggles the chrome like any other tap.
-                            val hitIndex = if (zoom <= 1.01f) ayahAt(offset, pageBitmap) else null
+                            val hitIndex = ayahAt(offset, pageBitmap)
                             when {
                                 // A tap on an ayah moves the selection there. A tap on the empty ground is not
                                 // "move the selection nowhere": it clears the selection AND toggles the chrome, so
@@ -798,32 +809,31 @@ fun MushafReaderScreen(
                             }
                         },
                         onLongPress = { offset ->
-                            // Select the ayah under the finger, or extend the existing selection to a
-                            // range (anchor = current selection start). Magnified, the drawn rect no longer
-                            // matches fitTapToBitmapPx's mapping, so the press does not resolve a verse at all -
-                            // the same guard the single tap has had since the zoom batch (Claude's review, 23 Dec:
-                            // the long press could select the wrong ayah while zoomed).
-                            val hitIndex = if (zoom <= 1.01f) ayahAt(offset, pageBitmap) else null
+                            val hitIndex = ayahAt(offset, pageBitmap)
                             if (hitIndex != null) {
+                                chooseAyahFallback = false
                                 selection = selection?.let { current ->
                                     val anchor = current.first
                                     minOf(anchor, hitIndex)..maxOf(anchor, hitIndex)
                                 } ?: (hitIndex..hitIndex)
-                            } else if (!state.highlightsAvailable || state.metaFailed) {
-                                // Ahmed, 23 Dec on build 479: «الضغطة المطولة على الآية مابتعملش حاجة خالص».
-                                // The hit test needs the ayahinfo coordinate DB, and without it ayahAt is
-                                // null for every press - so the finger got nothing: no selection, no actions
-                                // row, no word. This is the same silent-path family as «استماع». The press now
-                                // says what is missing and starts the one-time fetch itself, instead of
-                                // waiting for the person to find the banner under the chrome.
-                                val msg = MushafPressFeedback.forMiss(
-                                    state.highlightsAvailable, state.metaFailed,
-                                ) ?: WorshipChrome.tr("تحديد الآية محتاج بيانات الآيات، ومش قادرين ننزّلها دلوقتي.")
-                                Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
-                                onRetryAyahinfo?.invoke()
+                            } else if (state.pageState == MushafReader.PageState.READY) {
+                                // Never guess which verse the finger hit. If the image cannot map
+                                // the touch (SVG, missing coordinate DB, or an unresolved point),
+                                // open the actual page's verse list immediately.
+                                if (ayahs.isNotEmpty()) {
+                                    selection = null
+                                    chooseAyahFallback = true
+                                    ayahsVisible = true
+                                    chromeVisible = true
+                                } else {
+                                    chromeVisible = true
+                                    Toast.makeText(
+                                        context, WorshipChrome.tr("نص الآيات على الصفحة دي مش متاح دلوقتي. حاول تاني."),
+                                        Toast.LENGTH_LONG,
+                                    ).show()
+                                    if (state.metaFailed) onRetryAyahinfo?.invoke()
+                                }
                             }
-                            // A press that lands on the page's blank paper with the DB present stays a
-                            // miss: there is no ayah there to answer for.
                         },
                         onDoubleTap = { selection = null },
                     )
@@ -920,8 +930,7 @@ fun MushafReaderScreen(
                                         scaleX = zoom
                                         scaleY = zoom
                                     }
-                                    .onSizeChanged { pageImageSize = it }
-                                    .onGloballyPositioned { pageImageOffset = it.positionInParent() },
+                                    .onGloballyPositioned { pageImageCoordinates = it },
                                 colorFilter = ColorFilter.colorMatrix(
                                     settings.pageColorMatrix(brightnessOverride = brightness.toInt())
                                         .toComposeColorMatrix()
@@ -934,43 +943,48 @@ fun MushafReaderScreen(
                             // graphicsLayer so a pinch moves the boxes with the paper instead of leaving them
                             // behind.
                             val sel = selection
-                            val bitmapForBoxes = shown.shown
-                            if (sel != null && state.highlightsAvailable &&
-                                highlightSpaceMatches(bitmapForBoxes.width, bitmapForBoxes.height)
+                            if (sel != null && shown.page == state.page && state.highlightsAvailable &&
+                                highlightSpaceMatches(shown.fullWidth, shown.fullHeight)
                             ) {
                                 val wanted = remember(sel, state.meta) {
                                     val ayahs = state.meta?.ayahs ?: emptyList()
                                     sel.mapNotNull { i -> ayahs.getOrNull(i)?.let { it.sura to it.numberInSurah } }.toSet()
                                 }
-                                val placement = pagePlacement(
-                                    pageImageSize.width, pageImageSize.height,
-                                    bitmapForBoxes.width, bitmapForBoxes.height,
-                                )
-                                if (placement != null && wanted.isNotEmpty()) {
+                                if (wanted.isNotEmpty()) {
                                     Canvas(
-                                        Modifier.matchParentSize().graphicsLayer {
-                                            translationX = pageDrag.value + zoomPan.x
-                                            translationY = zoomPan.y
-                                            scaleX = zoom
-                                            scaleY = zoom
-                                        }
+                                        Modifier.fillMaxSize().fillMaxWidth(0.9f)
+                                            .padding(if (effectiveChromeVisible) 8.dp else 0.dp)
+                                            .graphicsLayer {
+                                                translationX = pageDrag.value + zoomPan.x
+                                                translationY = zoomPan.y
+                                                scaleX = zoom
+                                                scaleY = zoom
+                                            }
                                     ) {
+                                        val w = size.width.toInt()
+                                        val hgt = size.height.toInt()
+                                        val placement = pagePlacement(w, hgt, shown.shown.width, shown.shown.height)
+                                            ?: return@Canvas
                                         for (h in pageHighlights) {
                                             if ((h.sura to h.ayah) !in wanted) continue
                                             for (box in h.lines) {
-                                                val r = highlightRectOnScreen(
-                                                    box, placement, pageImageSize.width, pageImageSize.height,
-                                                    zoom, zoomPan.x, zoomPan.y,
+                                                val cropped = cropAyahinfoLineBox(
+                                                    box, shown.cropLeft, shown.cropTop,
+                                                    shown.shown.width, shown.shown.height,
                                                 ) ?: continue
+                                                // The graphics layer above applies the image transform ONCE.
+                                                val r = highlightRectOnScreen(cropped, placement, w, hgt, 1f, 0f, 0f)
+                                                    ?: continue
                                                 drawRect(
                                                     color = colors.accentText.copy(alpha = 0.18f),
-                                                    topLeft = androidx.compose.ui.geometry.Offset(r.left, r.top),
+                                                    topLeft = Offset(r.left, r.top),
                                                     size = Size(r.width, r.height),
                                                 )
+                                                val underline = minOf(2f, r.height)
                                                 drawRect(
                                                     color = colors.accentText.copy(alpha = 0.55f),
-                                                    topLeft = androidx.compose.ui.geometry.Offset(r.left, r.bottom - 2f),
-                                                    size = Size(r.width, 2f),
+                                                    topLeft = Offset(r.left, r.bottom - underline),
+                                                    size = Size(r.width, underline),
                                                 )
                                             }
                                         }
@@ -1076,12 +1090,10 @@ fun MushafReaderScreen(
         val selectionRange = selection
         if (selectionRange != null && ayahs.isNotEmpty()) {
             val first = selectionRange.first.coerceIn(ayahs.indices)
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .horizontalScroll(rememberScrollState()) // edge-gate: allow the ayah selection actions scroll sideways by design, the half-visible action at the edge is the cue
-                    .padding(horizontal = 12.dp, vertical = 6.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            FlowRow(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 Button(onClick = { sayIfNoSound(reader.playAyahAt(first)) }, shape = RoundedCornerShape(FusionTokens.actionRadius), colors = colors.primaryButtonColors(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp), modifier = Modifier.heightIn(min = FusionTokens.actionHeight)) {
                     Text(WorshipChrome.tr("استمع من هنا"), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.SemiBold)
@@ -1127,6 +1139,14 @@ fun MushafReaderScreen(
         // Ayah list (the no-DB path, and the accessible path with a DB).
         // Hidden with the chrome; tap the page to bring it back.
         if (effectiveChromeVisible && ayahsVisible && ayahs.isNotEmpty()) {
+            if (chooseAyahFallback) {
+                Text(
+                    WorshipChrome.tr("اختار الآية علشان تظهر لك الخيارات"),
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                    fontSize = RafeeqType.body,
+                    fontWeight = FontWeight.SemiBold,
+                )
+            }
             // Bounded, not weight(1f): an equal split with the page Box
             // shrank the printed page to half the screen and duplicated
             // its text underneath at the same visual weight. The page is
@@ -1135,12 +1155,7 @@ fun MushafReaderScreen(
                 // 160dp cap (video2): the list is opt-in now and the page
                 // keeps the height; the strip scrolls inside itself.
                 modifier = Modifier.fillMaxWidth().heightIn(max = 160.dp),
-                // Bottom clearance inside the list (report39): the last
-                // ayah row can scroll clear of the bottom chrome instead
-                // of sitting flush against it. The Ask circle itself
-                // does not move — Ahmed, 2026-12-14; it hides only while
-                // this reader is open (AppHost).
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = 78.dp),
+                contentPadding = PaddingValues(bottom = 8.dp),
             ) {
                 itemsIndexed(ayahs) { index, ayah ->
                     val isSelected = selectionRange != null && index in selectionRange
@@ -1149,11 +1164,12 @@ fun MushafReaderScreen(
                             .fillMaxWidth()
                             .combinedClickable(
                                 onClick = {
-                                    // Tap opens the tafsir sheet at this
-                                    // ayah — the native equivalent of
-                                    // the menu's Translation/Tafseer
-                                    // action.
-                                    if (tafsir != null) {
+                                    if (chooseAyahFallback || tafsir == null) {
+                                        selection = index..index
+                                        reader.selectAyah(index)
+                                        chooseAyahFallback = false
+                                        ayahsVisible = false
+                                    } else {
                                         tafsirTargetIndex = index
                                         tafsirOpen = true
                                     }
@@ -1167,11 +1183,13 @@ fun MushafReaderScreen(
                                     // range extension from the list;
                                     // extend ranges by long-pressing on
                                     // the page image instead).
-                                    // The active ayah moves with the selection (Claude's review, item 9): without
-                                    // this, the play and tafsir buttons kept acting on whichever verse was active
-                                    // before the long press, not the one the person had just picked.
+                                    // The active ayah moves with the selection.
                                     selection = index..index
                                     reader.selectAyah(index)
+                                    if (chooseAyahFallback) {
+                                        chooseAyahFallback = false
+                                        ayahsVisible = false
+                                    }
                                 }
                             )
                             // Playing/selected is a wash on the row, not a ▶/◆ glyph
@@ -1808,6 +1826,7 @@ private fun hitTestPageImage(
     cropLeft: Int = 0,
     cropTop: Int = 0,
     reader: MushafReader,
+    expectedPage: Int,
     ayahs: List<MushafAyahinfo.PageAyah>
 ): Int? {
     val bitmapPx = fitTapToBitmapPx(
@@ -1819,7 +1838,7 @@ private fun hitTestPageImage(
     ) ?: return null
     val xDb = (cropLeft + bitmapPx.x) * (MushafConfig.ARCHIVE_IMAGE_WIDTH.toFloat() / fullBitmapWidth)
     val yDb = (cropTop + bitmapPx.y) * (MushafConfig.ARCHIVE_IMAGE_HEIGHT.toFloat() / fullBitmapHeight)
-    val hit = reader.tapImageAt(xDb, yDb) ?: return null
+    val hit = reader.tapImageAt(xDb, yDb, expectedPage) ?: return null
     return ayahs.indexOfFirst { it.sura == hit.sura && it.numberInSurah == hit.ayah }
         .takeIf { it >= 0 }
 }

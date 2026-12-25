@@ -242,6 +242,9 @@ object WorshipChrome {
         // dictionary (main, 23 Dec); the English text is unchanged.
         "صلاتك" to "Your prayer",
         "تحديد الآية محتاج بيانات الآيات — بننزّلها دلوقتي، وبعدها الضغطة هتشتغل." to "Selecting a verse needs the verse data - downloading it now, and the press will work after that.",
+        "التحديد على الصورة محتاج بيانات الآيات. اختار الآية من القائمة دلوقتي." to "Selecting on the image needs verse coordinates. Choose a verse from the list for now.",
+        "نص الآيات على الصفحة دي مش متاح دلوقتي. حاول تاني." to "The verse text for this page is not available right now. Try again.",
+        "اختار الآية علشان تظهر لك الخيارات" to "Choose a verse to see its actions",
         "الآية اتحددت مكانها، بس نص الآيات على الصفحة دي مش موجود — الضغطة هتشتغل بعد ما النص ينزل." to "The verse's place was found, but this page's verse text is missing - the press will work once the text arrives.",
         "تحديد الآية محتاج بيانات الآيات، ومش قادرين ننزّلها دلوقتي." to "Selecting a verse needs the verse data, and it cannot be downloaded right now.",
         "الفجر عند منتصف الليل اللي انتهى بشروق النهارده، والعشاء عند منتصف الليل اللي بيبدأ بعد مغرب النهارده." to "Fajr falls at the midnight that ended with today's sunrise, and Isha at the midnight that begins after today's sunset.",

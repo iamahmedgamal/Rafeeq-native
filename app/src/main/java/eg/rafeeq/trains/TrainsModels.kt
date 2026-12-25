@@ -112,6 +112,10 @@ data class Train(
     val onSale: Boolean,
     val stops: List<TrainStop> = emptyList(),
     val source: SourceAttribution,
+    // Exact route/date total directly printed by ENR, when class breakdown is unavailable.
+    // Null is absence, not zero. A contradictory count/flag is never stored here.
+    val aggregateSeats: Int? = null,
+    val aggregateSoldOut: Boolean = false,
 )
 
 /** One stop of one train, with scheduled times. Times come from the ENR day timetable. */
@@ -147,7 +151,7 @@ internal fun TrainsUiState.withCachedSchedule(): TrainsUiState {
     val cached = cachedBoard ?: return this
     val rows = (cached.onSale + cached.timetableOnly)
         .distinctBy { it.number to it.departIso }
-        .map { it.copy(classes = emptyList(), totalSeats = 0, onSale = false) }
+        .map { it.copy(classes = emptyList(), totalSeats = 0, onSale = false, aggregateSeats = null, aggregateSoldOut = false) }
     if (rows.isEmpty()) return this
     return TrainsUiState.Live(
         board = cached.copy(onSale = emptyList(), timetableOnly = rows, skippedUnreconciled = 0),
