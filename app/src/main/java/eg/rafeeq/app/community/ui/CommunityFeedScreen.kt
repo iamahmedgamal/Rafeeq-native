@@ -120,14 +120,18 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
     var showNew by rememberSaveable { mutableStateOf(false) }; var msg by rememberSaveable { mutableStateOf("") }
     // msg carries both failures and confirmations; the colour must know which.
     var msgError by rememberSaveable { mutableStateOf(true) }
-    var reload by rememberSaveable { mutableStateOf(0) }; var afterId by rememberSaveable { mutableStateOf<String?>(null) }
+    // The account is read before the cursor state (review, 25 Dec): afterId and feedAnchor are both keyed on it, so
+    // a different account starts at the top of its own feed instead of resuming the previous account's page.
+    val accountUid = services.auth.user?.uid
+    var reload by rememberSaveable { mutableStateOf(0) }; var afterId by rememberSaveable(accountUid) { mutableStateOf<String?>(null) }
     var feedLoaded by remember { mutableStateOf(false) }
     // Keyed on the account (build review, 25 Dec): without the key the list was read once for whoever was signed
     // in at first composition, so signing out and in as someone else in the same session kept showing the first
     // account's blocks - and would have written them under the second account on the next block.
-    val accountUid = services.auth.user?.uid
-    /** The server cursor for the next page; null until a page has been loaded. */
-    var feedAnchor by remember(accountUid) { mutableStateOf<String?>(null) }
+    /** The server cursor for the next page; null until a page has been loaded. Saved like afterId (review, 25 Dec):
+     *  a process death used to restore the offset and lose the cursor, so the first «تحميل المزيد» fell back to the
+     *  last visible post - the very anchor this change replaced. */
+    var feedAnchor by rememberSaveable(accountUid) { mutableStateOf<String?>(null) }
     LaunchedEffect(reload, canRead) {
         if (!canRead) return@LaunchedEffect
         loading = true; error = ""

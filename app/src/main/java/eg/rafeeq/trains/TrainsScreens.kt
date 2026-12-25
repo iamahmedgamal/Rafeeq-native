@@ -313,6 +313,16 @@ fun TrainsScreen(
             today = LocalDate.now(CAIRO_ZONE)
         }
     }
+    // The delay alone is not enough (main, 25 Dec): Doze defers it, so a phone that was asleep at midnight would
+    // still show yesterday. Coming back to the screen re-reads the date, which is the case that matters most.
+    val lifecycleOwner = androidx.compose.ui.platform.LocalLifecycleOwner.current
+    androidx.compose.runtime.DisposableEffect(lifecycleOwner) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) today = LocalDate.now(CAIRO_ZONE)
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
     // The trains screen owns its scroll, and the R button reads that offset. Entering the screen with whatever
     // offset the previous one left behind made the rule believe this screen was already scrolled down, so the
     // button stayed hidden on arrival (main, 21 Dec 2026 — six shots with no R).

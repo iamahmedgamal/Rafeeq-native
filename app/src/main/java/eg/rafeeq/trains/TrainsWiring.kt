@@ -200,7 +200,9 @@ class JsonTrainsCacheSerialiser : TrainsCacheSerialiser {
         fareEgp = o.optDouble("fareEgp", Double.NaN).takeIf { !it.isNaN() },
         soldOutFlag = o.optBoolean("soldOutFlag", false),
         // An old cache has neither key, and both read back as absent rather than as an empty label or an empty list.
-        sourceClassAr = o.optString("sourceClassAr", "").takeIf { it.isNotEmpty() },
+        // isNull, not optString's fallback (review, 25 Dec): org.json's optString answers the STRING "null" for a
+        // JSONObject.NULL, so takeIf { isNotEmpty() } let it through and the class name printed as «null» on screen.
+        sourceClassAr = if (o.isNull("sourceClassAr")) null else o.optString("sourceClassAr").takeIf { it.isNotEmpty() },
         coachAvailableSeats = o.optJSONArray("coachAvailableSeats")
             ?.let { a -> (0 until a.length()).map { a.optInt(it) } },
     )
