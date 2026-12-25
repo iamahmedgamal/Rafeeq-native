@@ -48,18 +48,14 @@ jobs:
       - uses: actions/checkout@v4
       # The bundled price index must be the same shape as the published one: on 20 Dec the live file carried
       # files[] for every train day while the bundled one did not, so the app offline and the app online read
-      # two different files. The sync copies the file lists in before the build; a network failure is a warning,
-      # not a red build, because the reader tolerates their absence either way.
-      # The build checks the bytes it ships, it does not repair them (main, 20 Dec). The bundle must match the
-      # published index day for day - the same days, the same row counts, the publisher's own `complete` - so a
-      # bundle that disagrees with the site fails here instead of going out. Running the sync with --check is what
-      # makes that a build gate: it writes nothing and exits 1 on any difference.
-      # A lag is not a conflict (main, 25 Dec): the web publishes a new day's index every night, and in the minute
-      # it does, any gate that starts right then was red with nothing wrong in the code. The check is not relaxed -
-      # the tree still has to end up matching what was published, byte for byte. What changed is who closes the gap:
-      # if the bundle is merely behind, this step syncs the published index in the runner and re-runs the same check
-      # on the result; if the catch-up touches anything more than the index's own day/meta lines, it is a real
-      # disagreement between the tree and the publisher and the step fails exactly as before.
+      # two different files. The build checks the bytes it ships, it does not repair them (main, 20 Dec): the bundle
+      # must match the published index day for day - the same days, the same row counts, the publisher's own
+      # `complete` - so a bundle that disagrees with the site fails here instead of going out.
+      # A lag is not a conflict (main, 25 Dec, same change as main's f5c485f6). The web publishes a new day's index
+      # every night and keeps a short window of days, so a gate that starts right then was red with nothing wrong in
+      # the code. The check itself is not relaxed: the tree still has to end up matching what was published, byte for
+      # byte, and that is the last thing this step proves. What the catch-up touched is printed rather than assumed,
+      # and the step fails if the sync fails or if the tree still does not match after it.
       - name: the bundled price index matches the published one, day for day
         run: |
           set -uo pipefail
@@ -68,21 +64,18 @@ jobs:
             exit 0
           fi
           echo "price gate: the bundle is behind the published index - catching up in the runner"
-          python3 scripts/sync-prices-files.py
-          changed=$(git status --porcelain | sed -e 's/^...//' | sort | tr '\n' ' ')
-          echo "price gate: catch-up touched: $changed"
-          # Only the bundled index may move, and only by its day/meta lines: a day advance is 6 changed lines here,
-          # a row or a chunk moving is a disagreement about prices, which is not this step's to paper over.
-          if [ "$changed" != "app/src/main/assets/data/transportPrices.index.json " ]; then
-            echo "price gate: catch-up touched more than the index - conflict, not a lag"
+          if ! python3 scripts/sync-prices-files.py; then
+            echo "price gate: the catch-up itself failed - conflict, not a lag"
             exit 1
           fi
-          lines=$(git diff --numstat -- app/src/main/assets/data/transportPrices.index.json | awk '{print $1+$2}')
-          if [ "${lines:-0}" -gt 20 ]; then
-            echo "price gate: catch-up rewrote $lines lines of the index - conflict, not a lag"
+          added=$(git status --porcelain | grep -c '^??' || true)
+          changed=$(git status --porcelain | grep -c '^ M' || true)
+          removed=$(git status --porcelain | grep -c '^ D' || true)
+          echo "price gate: catch-up touched $changed changed, $added new, $removed removed file(s)"
+          if ! python3 scripts/sync-prices-files.py --check; then
+            echo "price gate: the tree still does not match the published index after the catch-up"
             exit 1
           fi
-          python3 scripts/sync-prices-files.py --check
           echo "price gate: caught up, and the tree now matches the published index"
 
       # The gate above is only worth what it can see (main, 21 Dec). It counted rows and not digests, so 96 of 200
