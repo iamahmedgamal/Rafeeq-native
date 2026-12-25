@@ -225,11 +225,13 @@ class MushafDownloader(
     }
 
     private fun downloadToFile(url: String, target: File): Boolean {
+        // The temp file is named outside the try so the failure path can remove it (build review, 25 Dec): a
+        // copyTo that broke - connection dropped mid-page - left "${target.name}.tmp" on disk for good.
+        val tmp = File(target.parentFile, "${target.name}.tmp")
         return try {
             val res = http.get(url, timeoutMs = 30_000)
             val stream = res.stream ?: return false
             target.parentFile?.mkdirs()
-            val tmp = File(target.parentFile, "${target.name}.tmp")
             stream.use { input ->
                 FileOutputStream(tmp).use { out -> input.copyTo(out) }
             }
@@ -239,6 +241,7 @@ class MushafDownloader(
             }
             true
         } catch (_: Exception) {
+            tmp.delete()
             false
         }
     }
