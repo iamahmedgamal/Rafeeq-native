@@ -425,16 +425,19 @@ fun MushafReaderHost(module: MushafModule, startPage: Int, onClose: () -> Unit) 
     }
     val scope = rememberCoroutineScope()
     var state by remember { mutableStateOf<MushafReader.ReaderState?>(null) }
+    // DIAG ONLY (main, 25 Dec): the host mounted.
+    androidx.compose.runtime.LaunchedEffect(Unit) { eg.rafeeq.app.mushaf.MushafTrace.hostEnter() }
     val reader = module.reader
     DisposableEffect(reader) {
         val listener = object : MushafReader.Listener {
             override fun onReaderChanged(s: MushafReader.ReaderState) {
                 // Reader emits from worker threads; state is set on the main thread.
-                scope.launch { state = s }
+                scope.launch { state = s; eg.rafeeq.app.mushaf.MushafTrace.commit(s.pageState.name, s.page) }
             }
         }
         reader.addListener(listener) // emits the current snapshot immediately
         onDispose {
+            eg.rafeeq.app.mushaf.MushafTrace.hostDispose()
             reader.removeListener(listener)
             reader.stopPlayback()
         }
@@ -479,6 +482,10 @@ fun MushafReaderHost(module: MushafModule, startPage: Int, onClose: () -> Unit) 
         onClose()
     }
     val current = state
+    // DIAG ONLY (main, 25 Dec): the first frame the reader screen is actually composed.
+    androidx.compose.runtime.LaunchedEffect(current) {
+        current?.let { eg.rafeeq.app.mushaf.MushafTrace.drew(it.pageState.name, it.page) }
+    }
     if (current != null) {
         MushafReaderScreen(
             reader = reader, settings = module.settings, state = current, tafsir = module.tafsir,

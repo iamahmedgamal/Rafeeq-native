@@ -201,14 +201,14 @@ class EnrSample(private val fares: List<List<Any?>>, private val conflicts: Map<
     fun formatClasses(classes: List<List<Any?>>) = classes.filter { it.size >= 2 }.joinToString(" · ") { "${it[0]}: ${fmt(it[1])} ج" }
     private fun fmt(v: Any?): String { val n = T.number(v); return java.text.DecimalFormat("#,##0.###", java.text.DecimalFormatSymbols(Locale.ENGLISH)).format(n) }
     private val NOT_LISTED = "محطة الوصول مش موجودة في قائمة محطات موقع الحجز وقت المراجعة (21/11/2026)، فمفيش سعر مؤكد من الموقع."
-    private val NO_NUMBER = "مفيش قطار بالرقم ده في عينة الموقع الرسمي لرحلة 23/11/2026، وده مش دليل إنه مش شغال؛ السعر محتاج تأكيد."
+    private val NO_NUMBER = "مفيش قطار بالرقم ده في قراءة الموقع الرسمي لرحلة 23/11/2026، وده مش دليل إنه مش شغال؛ السعر محتاج تأكيد."
     private val SLEEPER = "قطارات النوم مش بتتباع على موقع حجز السكة الحديد اللي اتراجع، فمفيش سعر مؤكد من هناك."
     private val NOTES = mapOf("970" to NO_NUMBER, "1110" to NO_NUMBER, "4603" to NOT_LISTED, "941" to NOT_LISTED, "939" to NOT_LISTED, "86" to SLEEPER, "87" to SLEEPER)
     @Suppress("UNCHECKED_CAST")
     fun note(train: JMap?): String {
         val no = trainNumber(train?.get("no"))
-        if (no == "2032") return "محتاج تأكيد: مفيش قطار 2032 في عينة الموقع الرسمي؛ قطار القاهرة أسوان الساعة 19:00 فيها رقمه 2030."
-        if (no == "2026" && Regex("^القاهرة").containsMatchIn(T.strOr(train?.get("line")))) return "محتاج تأكيد: في عينة الموقع الرسمي مفيش قطار 2026 من القاهرة للإسكندرية؛ بيظهر في الاتجاه العكسي 18:50 من الإسكندرية."
+        if (no == "2032") return "محتاج تأكيد: مفيش قطار 2032 في قراءة الموقع الرسمي؛ قطار القاهرة أسوان الساعة 19:00 فيها رقمه 2030."
+        if (no == "2026" && Regex("^القاهرة").containsMatchIn(T.strOr(train?.get("line")))) return "محتاج تأكيد: في قراءة الموقع الرسمي مفيش قطار 2026 من القاهرة للإسكندرية؛ بيظهر في الاتجاه العكسي 18:50 من الإسكندرية."
         val conflict = conflicts["$no|${T.trim(T.strOr(train?.get("dep")))}"] as? List<Any?>
         if (conflict != null) {
             val dep = conflict.getOrNull(0); val arr = conflict.getOrNull(1); val classes = (conflict.getOrNull(3) as? List<*>)?.filterIsInstance<List<Any?>>() ?: emptyList()

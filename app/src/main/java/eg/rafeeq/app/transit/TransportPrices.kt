@@ -456,12 +456,16 @@ object TransportPrices {
     }
 
     /**
-     * The legacy summary line. Legacy hard-codes the sample day in this string ("... ليوم 02/12/2026 (عينة)"); the
-     * port reads the same day from the index instead, so a new snapshot can never sit under an old date line.
+     * The summary line, in the words of what it holds (main, 25 Dec): the row used to end in «(عينة)», which told a
+     * person the prices were a sample without saying what they were a sample OF. The numbers are the lowest price
+     * the operators published for a route and class on that travel day, so the title says exactly that - «أقل سعر
+     * ظاهر» - and the amber note under it keeps the rest of the truth (one day only, not a fixed fare, partial
+     * coverage). No word claims a complete list and no word calls the source a sample.
      */
     fun title(kind: String, travelDate: String): String =
-        (if (kind == "train") TransitServicesChrome.tr("أسعار قطارات ليوم ") else TransitServicesChrome.tr("أسعار أتوبيسات جو باص وسوبر جيت ليوم ")) +
-            DateFormat.dmy(travelDate) + TransitServicesChrome.tr(" (عينة)")
+        (if (kind == "train") TransitServicesChrome.tr("أسعار قطارات — أقل سعر ظاهر ليوم ")
+        else TransitServicesChrome.tr("أسعار أتوبيسات جو باص وسوبر جيت — أقل سعر ظاهر ليوم ")) +
+            DateFormat.dmy(travelDate)
 
     /**
      * The amber line: the day the sample covers and what it does not cover.
@@ -491,7 +495,7 @@ object TransportPrices {
 
     val INDEX_FAILED = TransitServicesChrome.tr("القائمة ما اتحمّلتش. جرّب تاني.")
     val ROWS_FAILED = TransitServicesChrome.tr("أسعار الخط ده ما اتحمّلتش. جرّب تاني.")
-    val EMPTY = TransitServicesChrome.tr("مفيش رحلات مقروءة للخط ده يوم العينة. ده مش معناه إن مفيش رحلات.")
+    val EMPTY = TransitServicesChrome.tr("مفيش رحلات مقروءة للخط ده في يوم السفر ده. ده مش معناه إن مفيش رحلات.")
     val FROM = TransitServicesChrome.tr("من")
     val TO = TransitServicesChrome.tr("إلى")
     fun more(n: Int) = TransitServicesChrome.tr("اعرض أكتر ({n})", mapOf("n" to n))

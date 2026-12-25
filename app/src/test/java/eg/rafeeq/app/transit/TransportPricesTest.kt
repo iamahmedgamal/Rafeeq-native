@@ -296,9 +296,9 @@ class TransportPricesTest {
     @Test fun theTitleStatesTheSnapshotDay() {
         // The day comes from the index, not from a literal: the train header moved to 22 December on 21 Dec 2026 and
         // the written date went red while the title still printed its own day correctly.
-        assertEquals("أسعار قطارات ليوم ${ddmmyyyy(index.datesFor("train").travelDate)} (عينة)", TransportPrices.title("train", index.datesFor("train").travelDate))
+        assertEquals("أسعار قطارات — أقل سعر ظاهر ليوم ${ddmmyyyy(index.datesFor("train").travelDate)}", TransportPrices.title("train", index.datesFor("train").travelDate))
         // The bus title prints whichever day the default rule lands on, so the format is pinned and the day is not.
-        assertEquals("أسعار أتوبيسات جو باص وسوبر جيت ليوم ${ddmmyyyy(index.datesFor("bus").travelDate)} (عينة)", TransportPrices.title("bus", index.datesFor("bus").travelDate))
+        assertEquals("أسعار أتوبيسات جو باص وسوبر جيت — أقل سعر ظاهر ليوم ${ddmmyyyy(index.datesFor("bus").travelDate)}", TransportPrices.title("bus", index.datesFor("bus").travelDate))
     }
 
     @Test fun theSampleNoteStatesTheDayAndWhatTheSampleMisses() {
@@ -319,7 +319,7 @@ class TransportPricesTest {
     }
 
     @Test fun aNewSnapshotDateReachesTheTitleWithoutTouchingTheString() {
-        assertEquals("أسعار قطارات ليوم 05/01/2027 (عينة)", TransportPrices.title("train", "2027-01-05"))
+        assertEquals("أسعار قطارات — أقل سعر ظاهر ليوم 05/01/2027", TransportPrices.title("train", "2027-01-05"))
     }
 
     @Test fun trainRowsAreFilteredToThePickedDestinationAndOrderedByDeparture() {

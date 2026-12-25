@@ -861,7 +861,7 @@ private fun BusOperatorGroupSection(
                 is BusBoardState.Snapshot -> {
                     RfCard {
                         BusAmber(
-                            TransitServicesChrome.tr("الموقع ما ردّش، فدي عينة محفوظة مش رحلات حية: أسعار يوم ") +
+                            TransitServicesChrome.tr("الموقع ما ردّش، فدي أسعار محفوظة مش رحلات حية: أسعار يوم ") +
                                 DateFormat.dmy(state.travelDate) +
                                 TransitServicesChrome.tr(". التوافر يتأكد وقت الحجز، والمواعيد مش مذكورة في العينة."),
                         )

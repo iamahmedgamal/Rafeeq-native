@@ -100,7 +100,12 @@ fun MushafScreen(
     var failed by remember { mutableStateOf(startDownload?.third ?: 0) }
     var dlStart by rememberSaveable { mutableStateOf(1) }
     var dlTotal by remember { mutableStateOf(startDownload?.second ?: 0) }
-    var cached by remember { mutableStateOf(cache.cachedPages()) }
+    // Counted off the main thread (main, 25 Dec): `cachedPages()` validates 604 files, and doing that inside the
+    // first composition is a main-thread stall on a screen the person is trying to press.
+    var cached by remember { mutableStateOf(0) }
+    LaunchedEffect(cache) {
+        cached = withContext(Dispatchers.IO) { cache.cachedPages() }
+    }
     // حالة التلاوة المسموعة (mp3quran v4): القائمة بتتحمّل مرة واحدة عند فتح الإعدادات.
     val scope = rememberCoroutineScope()
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -142,6 +147,8 @@ fun MushafScreen(
     }
 
     fun openPage(page: Int) {
+        // DIAG ONLY (main, 25 Dec): starts the one-line trace of the whole open chain.
+        eg.rafeeq.app.mushaf.MushafTrace.tap(page)
         // Navigation is not a read receipt. The reader records only a loaded page.
         onOpenPage?.invoke(page)
     }
@@ -168,7 +175,9 @@ fun MushafScreen(
     // — otherwise the card stayed up after completion offering a retry
     // (2026-12-15). Not on every progress tick: counting validates files.
     LaunchedEffect(packComplete, packIncomplete) {
-        if (packComplete != null || packIncomplete != null) cached = cache.cachedPages()
+        if (packComplete != null || packIncomplete != null) {
+            cached = withContext(kotlinx.coroutines.Dispatchers.IO) { cache.cachedPages() }
+        }
     }
     val packStatePages = packDownloading?.done ?: packComplete?.cachedPages ?: packIncomplete?.cachedPages
     val effectiveCached = eg.rafeeq.app.mushaf.MushafPackLogic.effectiveCachedPages(cached, packStatePages)

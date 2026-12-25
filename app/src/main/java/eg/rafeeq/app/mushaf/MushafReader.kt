@@ -144,12 +144,28 @@ class MushafReader(
 
     fun addListener(l: Listener) {
         listeners += l
+        // DIAG ONLY (main, 25 Dec): this call runs on the composition thread, so begin/end say whether the
+        // synchronous snapshot is what holds the main thread.
+        MushafTrace.listenerBegin()
         l.onReaderChanged(safeSnapshot())
+        MushafTrace.listenerEnd()
+        refreshDerivedAsync()
     }
 
     fun removeListener(l: Listener) {
         listeners -= l
     }
+
+    /**
+     * The two facts in a [ReaderState] that cost IO: whether the ayahinfo DB opens, and how many of the 604 page
+     * files are on disk. They are computed on a worker and published here, because [snapshot] is called from the
+     * composition thread the moment a listener subscribes (main, 25 Dec, from a device trace): opening SQLite and
+     * re-validating 604 files inside the first frame held the main thread, and `runCatching` stops the exception,
+     * not the stall. The screen must draw and answer before anything is verified.
+     */
+    @Volatile private var highlightsKnown = false
+    @Volatile private var cachedPagesKnown = 0
+    private val derivedRunning = java.util.concurrent.atomic.AtomicBoolean(false)
 
     private fun snapshot(): ReaderState = ReaderState(
         page = page,
@@ -158,16 +174,34 @@ class MushafReader(
         format = format,
         meta = meta,
         activeAyahIndex = activeAyahIndex,
-        // Defensive (main, 25 Dec): this reads the ayahinfo DB and the page folder, and an exception here used to
-        // reach emit() and leave every listener without a state at all - the reader host then sat on its loading box
-        // for good, which looks exactly like "the reader does not open". A reader that cannot describe itself still
-        // has a page, a page state and a listener.
-        highlightsAvailable = runCatching { ayahinfo.isAvailable() }.getOrDefault(false),
-        cachedCount = runCatching { cache.countCachedPages() }.getOrDefault(0),
+        // Published values, never a read: see the note above.
+        highlightsAvailable = highlightsKnown,
+        cachedCount = cachedPagesKnown,
         isPlaying = playback.isPlaying,
         playFailureToken = playFailureToken,
         metaFailed = metaFetchFailed
     )
+
+    /**
+     * Recomputes the two IO facts off the caller's thread and re-emits once if either changed. Single-flight, so a
+     * burst of emits costs one recount, not one per emit.
+     */
+    private fun refreshDerivedAsync() {
+        if (!derivedRunning.compareAndSet(false, true)) return
+        Thread {
+            try {
+                val highlights = runCatching { ayahinfo.isAvailable() }.getOrDefault(false)
+                val pages = runCatching { cache.countCachedPages() }.getOrDefault(0)
+                val changed = highlights != highlightsKnown || pages != cachedPagesKnown
+                highlightsKnown = highlights
+                cachedPagesKnown = pages
+                if (changed) emit()
+            } catch (_: Exception) {
+            } finally {
+                derivedRunning.set(false)
+            }
+        }.apply { isDaemon = true; name = "mushaf-derived" }.start()
+    }
 
     // The initial subscriber and subsequent emissions use the same fallback.
     private fun safeSnapshot(): ReaderState = runCatching { snapshot() }.getOrElse {
@@ -182,6 +216,8 @@ class MushafReader(
     private fun emit() {
         val s = safeSnapshot()
         listeners.forEach { try { it.onReaderChanged(s) } catch (_: Exception) { } }
+        // After the state has reached the screen, never before it: the count and the DB check are refresh work.
+        refreshDerivedAsync()
     }
 
     /** IO-only: refresh optional data without changing the page or saved reading position. */
