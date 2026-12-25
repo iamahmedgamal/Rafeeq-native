@@ -4,6 +4,8 @@ import eg.rafeeq.app.ui.fusion.FusionTokens
 import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.i18n.TransitServicesChrome
 
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -296,6 +298,11 @@ internal fun isUnifiedTransportRoute(route: String?): Boolean = route == UNIFIED
             // button the way a card can (main, 23 Dec): it keeps the button's own width plus its end inset and a
             // gap clear, so it wraps before the button instead of disappearing behind it. Cards are untouched -
             // a card can always be scrolled clear, and the fold is accepted as the cost of a floating button.
+            // The content ends above the floating button (main, 25 Dec, from the 48-shot review): the FAB band was
+            // reserved under the footer line only, so at rest the route card above it sat in the button's own band
+            // and the R covered «محطة الركوب» at 320. The band is reserved here, between the content and the footer,
+            // so the card finishes clear of the button and the footer stands in the band it already paid for.
+            Spacer(Modifier.height(eg.rafeeq.app.ui.EdgeClearance.FAB_BAND_DP.dp))
             MutedText(
                 TransitServicesChrome.tr("الأسعار والمواعيد قد تتغير — اتأكد قبل السفر."),
                 // absolutePadding(right), not padding(end): «end» is the physical LEFT in Arabic, and the pill
