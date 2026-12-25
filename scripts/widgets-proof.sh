@@ -90,9 +90,28 @@ restart_home() {
   log "resumed after restart: $resumed"
   # التطبيق مش في المقدمة يعني كل لقطة بعد كده بتصوّر اللانشر (main، 20 Dec — رن 50593338120 صوّر
   # اللانشر وسمّاه فشل بروب). الفشل هنا بصوت عالي، والمرحلة ما بتكملش.
+  # (main، ٢٥ ديسمبر) intent شارد بيفتح نشاط مش التطبيق (WebView shell على لينك خرائط) ويفضل في
+  # المقدمة، فإعادة تشغيل التطبيق مابترجّعهوش والفاز كله يقع (رن 51783345897: ٦ فريمات إنجليزي صفر).
+  # بنقفل النشاط الغريب الأول وبعدين نعلن الفشل لو التطبيق لسه مش راجع.
   case "$resumed" in
     *"$PKG"*) : ;;
-    *) hard_fail "restart_home" "التطبيق مش في المقدمة بعد إعادة التشغيل — الشاشة: $resumed" ;;
+    *)
+      foreign=$(printf '%s' "$resumed" | sed -n 's/.*u0 \([A-Za-z0-9_.]*\)\/.*/\1/p' | head -1)
+      if [ -n "${foreign:-}" ] && [ "$foreign" != "$PKG" ]; then
+        log "restart_home: نشاط غريب في المقدمة ($foreign) — بنقفله ونعيد التطبيق"
+        adb shell am force-stop "$foreign" >/dev/null 2>&1 || true
+        adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1 || true
+        sleep 2
+        adb shell am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n "$PKG/.MainActivity" >/dev/null 2>&1 || true
+        for i in 1 2 3 4 5; do sleep 2; adb shell dumpsys activity activities 2>/dev/null | grep -q "topResumedActivity.*$PKG" && break; done
+        resumed=$(adb shell dumpsys activity activities 2>/dev/null | grep -iE 'mResumedActivity|topResumedActivity' | head -1 | tr -d '\r')
+        log "resumed after foreign stop: $resumed"
+      fi
+      case "$resumed" in
+        *"$PKG"*) : ;;
+        *) hard_fail "restart_home" "التطبيق مش في المقدمة بعد إعادة التشغيل — الشاشة: $resumed" ;;
+      esac
+      ;;
   esac
   clear_overlays || true
 }
@@ -2736,8 +2755,17 @@ products_sheet() { # products_sheet <name> <query> <badge-regex> [<title-to-tap>
       log "products_sheet $1: شيت المصادر مفتوح — بنقفله"
       tap "Close" >/dev/null 2>&1 || tap "إغلاق" >/dev/null 2>&1 || adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1
       sleep 2; dump
+      # لسه فوق؟ BACK تاني — الشيت في رن 51772176991 فضل مفتوح بعد محاولة واحدة.
+      if grep -qE 'All sources|كل المصادر' /tmp/ui.xml 2>/dev/null; then
+        adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1 || true
+        sleep 2; dump
+      fi
     fi
-    grep -qE 'Boycott|المقاطعة|Products|المنتجات' /tmp/ui.xml && break
+    # (main، ٢٥ ديسمبر) شيت «All sources» فيه كلمة Products/المنتجات بنفسه، فشرط الخروج القديم كان
+    # بيتحقق والشيت لسه مغطّي خانة البحث: رن 51772176991 كتب «coca» في بحث المصادر وصوّر
+    # «Nothing matches this search» وحسبها فشل دليل المنتجات. الدليل ما يثبتش غير بخانة بحثه
+    # وفوقها مفيش شيت مصادر.
+    if ! grep -qE 'All sources|كل المصادر' /tmp/ui.xml 2>/dev/null && grep -q 'EditText' /tmp/ui.xml; then break; fi
     log "products_sheet $1: مش على دليل المنتجات — بنعيد التنقّل ($((nav+1))/2)"
     tapscroll "Products directory" "دليل المنتجات" >/dev/null 2>&1 || true
     sleep 10; clear_overlays || true
@@ -2861,10 +2889,15 @@ elif [ -n "${xy:-}" ]; then
   # لو الشيت ما فتحش لسه، نجرب أعمق تحت (كارت تاني) قبل ما نحكم على اللقطة.
   dump
   if ! grep -qE 'حقوقك كمستهلك|Your consumer rights' /tmp/ui.xml; then
-    log "products_sheet $1: الشيت ما فتحش — ضغطة أعمق"
-    # كارت المنتجات مالهوش نص في العقدة، فالتختة نسبية لموضع الكارت اللي اتقرا من الشجرة مش رقم ثابت.
-    adb shell input tap $(( 360 )) $(( ${cy:-1070} + 240 )) >/dev/null 2>&1 || true
-    sleep 6
+    # (main، ٢٥ ديسمبر) الضغطة الأعمى على إحداثيات محسوبة وقعت على لينك خرائط جوّه المحتوى، فطلعت
+    # intent خارجي وفتح WebView shell في المقدمة ووقّع الفاز كله صفر فريمات (رن 51783345897).
+    # مفيش دوس في العميان: بنعيد على اسم الكارت اللي اتقرا من الشجرة، وإلا بنسجّل الفشل بالاسم.
+    log "products_sheet $1: الشيت ما فتحش — مفيش دوس في العميان"
+    if [ -n "${card:-}" ]; then
+      tapx "^${card}$" >/dev/null 2>&1 || true
+      sleep 4
+    fi
+    grep -qE 'حقوقك كمستهلك|Your consumer rights' /tmp/ui.xml || log "products_sheet $1: الشيت لسه مقفول بعد إعادة المحاولة على «${card:-—}»"
   fi
   probe "$1" 'حقوقك كمستهلك|Your consumer rights' 20 || true
   badge "$1-badge.txt" "$3"
