@@ -5070,9 +5070,16 @@ press_and_shot() { # press_and_shot <tag>
   adb logcat -c >/dev/null 2>&1 || true
   adb shell input swipe 585 1250 585 1250 900 >/dev/null 2>&1
   sleep 6
-  { adb logcat -d -s MushafDiag 2>/dev/null | tail -200; adb logcat -d 2>/dev/null | grep -E 'openPage called|readerPage set to|host drawing|host mounted|MushafReader|MushafWiring|MushafScreen' | tail -300; } > "$OUT/$tag-markers.txt" 2>&1 || true
+  # (main، ٢٥ ديسمبر) الفلترة على التاج لوحدها رجّعت ملف فاضي في رن 51820225873 (الماركرز ولا سطر،
+  # ولوج الـpid كمان فاضي) فماكانش فيه طريقة نعرف إذا التاج اتكتب ولا لأ. بنحفظ **اللوج الخام** كله
+  # (٢٠٠٠ سطر) في الأرتيفاكت، ونفلتر بعد الرن مش قبله، ونسجّل الـpid وعدّاد كل ماركر.
   local apid; apid=$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\r')
-  [ -n "$apid" ] && adb logcat -d --pid="$apid" 2>/dev/null | tail -400 > "$OUT/$tag-applog.txt" || true
+  echo "pid=$apid" > "$OUT/$tag-markers.txt"
+  adb logcat -d -t 2000 2>/dev/null > "$OUT/$tag-rawlog.txt" || true
+  { echo "-- MushafDiag --"; grep -i 'MushafDiag' "$OUT/$tag-rawlog.txt" 2>/dev/null | tail -100;
+    echo "-- markers --"; grep -E 'openPage called|readerPage set to|host drawing|host mounted' "$OUT/$tag-rawlog.txt" 2>/dev/null | tail -100;
+    echo "-- app pid lines --"; [ -n "$apid" ] && grep -E "^[0-9-]+ [0-9:.]+ +($apid) " "$OUT/$tag-rawlog.txt" 2>/dev/null | tail -200 || echo none; } >> "$OUT/$tag-markers.txt" 2>&1 || true
+  cp "$OUT/$tag-rawlog.txt" "$OUT/$tag-applog.txt" 2>/dev/null || true
   log "$tag: ماركرز — $(grep -cE 'openPage called|readerPage set to|host drawing' "$OUT/$tag-markers.txt" 2>/dev/null || echo 0) سطر (openPage=$(grep -c 'openPage called' "$OUT/$tag-markers.txt" 2>/dev/null || echo 0) readerPage=$(grep -c 'readerPage set to' "$OUT/$tag-markers.txt" 2>/dev/null || echo 0) host=$(grep -c 'host drawing' "$OUT/$tag-markers.txt" 2>/dev/null || echo 0))"
   sleep 2; clear_overlays || true; dump
   raw_shot "$tag-press"
