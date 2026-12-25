@@ -56,6 +56,14 @@ jobs:
       # the code. The check itself is not relaxed: the tree still has to end up matching what was published, byte for
       # byte, and that is the last thing this step proves. What the catch-up touched is printed rather than assumed,
       # and the step fails if the sync fails or if the tree still does not match after it.
+      # The guard on the publish itself (main, 25 Dec). The catch-up below trusts the published index, so a
+      # publish that is itself wrong would now be followed instead of noticed. This reads the published index
+      # on its own terms before any of it is copied: no rows at all fails, a day the publisher marks
+      # incomplete is reported loudly and passes, and a day that claims complete while carrying less than
+      # half of the day before it fails. It never invents a number about the data - it refuses a shape.
+      - name: the published price index has the shape of a real publish
+        run: python3 scripts/price-publish-sanity.py
+
       - name: the bundled price index matches the published one, day for day
         run: |
           set -uo pipefail
