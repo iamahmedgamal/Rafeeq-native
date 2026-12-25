@@ -5029,17 +5029,30 @@ netstate() { echo "airplane=$(adb shell settings get global airplane_mode_on 2>/
 net_off() { adb shell cmd connectivity airplane-mode enable >/dev/null 2>&1; adb shell svc wifi disable >/dev/null 2>&1; adb shell svc data disable >/dev/null 2>&1; sleep 3; }
 net_on() { adb shell cmd connectivity airplane-mode disable >/dev/null 2>&1; adb shell svc wifi enable >/dev/null 2>&1; adb shell svc data enable >/dev/null 2>&1; sleep 3; }
 open_mushaf_reader() {
+  # (main، ٢٥ ديسمبر) الطريق اللي فشل في رنّات ms-a/b/c: دوسة «المصحف» من تاب صلاتك وقعت على
+  # **شاشة اتجاه القبلة** (اللوج: «اتجاه القبلة | القاهرة | 136°»)، فالقارئ ما فتحش والصفحات ما اتنزّلتش.
+  # الترتيب الصح: تاب صلاتك → أول الشاشة → شيب «المصحف» → نتأكد إننا على شيب المصحف («المصحف كامل»)
+  # → «كمّل من هنا» → نتأكد من «صفحة N من المصحف».
   local i=0
-  tap "صلاتك" >/dev/null 2>&1 || true; sleep 3; dump
-  tapx "المصحف" >/dev/null 2>&1 || tap "المصحف" >/dev/null 2>&1 || true; sleep 6
+  navtab prayer >/dev/null 2>&1 || tap "صلاتك" >/dev/null 2>&1 || true; sleep 4
+  scroll_top >/dev/null 2>&1 || true; sleep 2; dump
+  if ! grep -qF 'المصحف كامل' /tmp/ui.xml 2>/dev/null; then
+    tapx "المصحف" >/dev/null 2>&1 || tap "المصحف" >/dev/null 2>&1 || true
+    sleep 6; dump
+  fi
+  grep -qF 'المصحف كامل' /tmp/ui.xml 2>/dev/null && log "reader: على شيب المصحف" || log "reader: شيب المصحف مش ظاهر — الشاشة: $(texts 2>/dev/null | head -6 | tr '\n' ' ')"
   while [ "$i" -lt 6 ]; do
     dump
     grep -qE 'صفحة [0-9٠-٩]+ من المصحف' /tmp/ui.xml 2>/dev/null && { log "reader: $(grep -o 'صفحة [0-9]* من المصحف' /tmp/ui.xml | head -1)"; return 0; }
     grep -qF 'Viewing full screen' /tmp/ui.xml 2>/dev/null && { log "reader: full screen"; return 0; }
-    tap "كمّل من هنا" >/dev/null 2>&1 || tapx "المصحف" >/dev/null 2>&1 || true
-    sleep 4; i=$((i + 1))
+    tap "كمّل من هنا" >/dev/null 2>&1 || true
+    sleep 4; dump
+    if ! grep -qE 'صفحة [0-9٠-٩]+ من المصحف|Viewing full screen' /tmp/ui.xml 2>/dev/null; then
+      tapx "المصحف" >/dev/null 2>&1 || true; sleep 3
+    fi
+    i=$((i + 1))
   done
-  log "reader: مش اتفتح — الشاشة: $(texts 2>/dev/null | head -8 | tr '\n' ' ')"
+  log "reader: مش اتفتح — الشاشة: $(texts 2>/dev/null | head -10 | tr '\n' ' ')"
   return 1
 }
 press_and_shot() { # press_and_shot <tag>
