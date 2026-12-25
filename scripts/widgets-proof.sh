@@ -5230,7 +5230,12 @@ ms570_phase() {
   done
   log "ms570: التنزيل وقف على $n صفحة · ayahinfo=$(ayahinfo_bytes)"
   # (١) نشيل ٣٤ صفحة بالظبط ⇒ ٥٧٠
-  adb shell run-as "$PKG" sh -c 'cd files/mushaf/pages && for f in 005 006 007 008 009 010 011 012 013 014 015 016 017 018 019 020 021 022 023 024 025 026 027 028 029 030 031 032 033 034 035 036 037 038; do rm -f $f.png; done' >/dev/null 2>&1 || true
+  # (main، ٢٥ ديسمبر ٨:٤٢) الحذف بـ`run-as sh -c` فشل في رن 51829348932 (العدّ فضل ٦٠٤)، فبقى لوب
+  # من الهوست، ملف ملف، وبعدها تأكيد العدّ.
+  local d
+  for d in $(seq 5 38); do
+    adb shell run-as "$PKG" rm -f "files/mushaf/pages/$(printf '%03d' "$d").png" >/dev/null 2>&1 || true
+  done
   local after; after=$(pages_count)
   log "ms570: بعد الحذف — $after صفحة (المطلوب 570)"
   # (٢) الكارت بيقول ٥٧٠؟ إعادة تشغيل وقراءة الشجرة
@@ -5306,7 +5311,12 @@ ms570b_phase() {
     sleep 5; i=$((i + 1))
   done
   log "ms570b: التنزيل — $n صفحة · ayahinfo=$(ayahinfo_bytes)"
-  adb shell run-as "$PKG" sh -c 'cd files/mushaf/pages && for f in 005 006 007 008 009 010 011 012 013 014 015 016 017 018 019 020 021 022 023 024 025 026 027 028 029 030 031 032 033 034 035 036 037 038; do rm -f $f.png; done' >/dev/null 2>&1 || true
+  # (main، ٢٥ ديسمبر ٨:٤٢) الحذف بـ`run-as sh -c` فشل في رن 51829348932 (العدّ فضل ٦٠٤)، فبقى لوب
+  # من الهوست، ملف ملف، وبعدها تأكيد العدّ.
+  local d
+  for d in $(seq 5 38); do
+    adb shell run-as "$PKG" rm -f "files/mushaf/pages/$(printf '%03d' "$d").png" >/dev/null 2>&1 || true
+  done
   log "ms570b: بعد الحذف — $(pages_count) صفحة"
   adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
   restart_home; sleep 4; clear_overlays || true
@@ -5337,8 +5347,11 @@ ms570b_phase() {
   log "ms570b: دوسة واحدة على «${tapped:-مفيش}»"
   sleep 3
   # **فريم ٢**: القارئ بعد الضغطة
+  # رن 51829348932: الشجرة بعد الضغطة كانت «Viewing full screen | GOT IT» بس — طبقة النظام فوق القارئ.
+  if grep -qF 'GOT IT' /tmp/ui.xml 2>/dev/null; then tap "GOT IT" >/dev/null 2>&1 || true; sleep 2; fi
+  dump
   raw_shot "ms570b-reader"
-  dump; cp /tmp/ui.xml "$OUT/ms570b-reader.xml" 2>/dev/null || true
+  cp /tmp/ui.xml "$OUT/ms570b-reader.xml" 2>/dev/null || true
   log "ms570b: بعد الضغطة — $(texts 2>/dev/null | head -16 | tr '\n' ' ')"
   grep -oE 'صفحة [0-9]+ من المصحف' /tmp/ui.xml 2>/dev/null | head -1 | tee "$OUT/ms570b-opened-page.txt" || true
   # **فريم ٣**: الزرار جوّه القارئ — بنمرّر لحد ما يبان زرار التحميل، وبعدها لقطة
