@@ -5373,6 +5373,29 @@ ms570b_phase() {
 # (main، ٢٥ ديسمبر ٩:١٠) تلات دوسات في نفس الحالة (٥٧٠/٦٠٤ أوفلاين) عشان نعرف فين بالظبط بيتقطع:
 # (١) «كمّل تحميل المصحف» (الكارت الكبير) · (٢) «انتقال سريع للسورة» + اختيار سورة بالدوس · (٣) «التفسير الميسر».
 # (main، ٢٥ ديسمبر ٩:٢٠) البروتوكول الإلزامي: إثبات الـAPK المثبّت مش الختم.
+# (main، ٢٥ ديسمبر ٩:٢٦) الدوس بالتاج (testTag) بدل النص — أدق ومش بيتأثر بالتمرير.
+tapres() { # tapres <tag-substring>
+  local xy
+  xy=$(python3 - /tmp/ui.xml "$1" <<'PYT'
+import re, sys, xml.etree.ElementTree as ET
+root = ET.parse(sys.argv[1]).getroot()
+for n in root.iter('node'):
+    rid = (n.get('resource-id') or '')
+    if sys.argv[2] and sys.argv[2] in rid:
+        m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
+        if m:
+            x1, y1, x2, y2 = map(int, m.groups())
+            print(x1, y1, x2, y2, (x1 + x2) // 2, (y1 + y2) // 2); break
+PYT
+)
+  [ -n "${xy:-}" ] || return 1
+  set -- $xy
+  local x1=$1 y1=$2 x2=$3 y2=$4 cx=$5 cy=$6 inside=false
+  [ "$cx" -ge "$x1" ] && [ "$cx" -le "$x2" ] && [ "$cy" -ge "$y1" ] && [ "$cy" -le "$y2" ] && inside=true
+  log "tapres: bounds=[$x1,$y1][$x2,$y2] tap=($cx,$cy) inside=$inside"
+  [ "$inside" = "true" ] || return 1
+  adb shell input tap "$cx" "$cy"
+}
 apk_proof() {
   APK_PROOF_OK=0
   local built bsha dev dsha naqis
@@ -5458,6 +5481,23 @@ ms3taps_phase() {
   local b=0
   for b in 1 2; do dump; grep -qF 'كمّل من هنا' /tmp/ui.xml 2>/dev/null && break; adb shell input keyevent 4 >/dev/null 2>&1; sleep 2; done
   dump; log "ms3taps: رجعنا للكارت؟ — $(texts 2>/dev/null | head -6 | tr '\n' ' ')"
+  # (١ب) «كمّل من هنا» — بالتاج الأول (mushaf_continue) وبعدين بالنص
+  dump
+  if tapres "mushaf_continue" >/dev/null 2>&1; then
+    log "ms3taps: (١ب) دوسنا بالتاج mushaf_continue"
+  elif tap "كمّل من هنا" >/dev/null 2>&1; then
+    log "ms3taps: (١ب) دوسنا «كمّل من هنا» بالنص (التاج مش في الشجرة)"
+  else
+    log "ms3taps: (١ب) «كمّل من هنا» مش في الشجرة"
+  fi
+  sleep 3; dump
+  if grep -qF 'GOT IT' /tmp/ui.xml 2>/dev/null; then tapx "GOT IT" >/dev/null 2>&1 || true; sleep 2; dump; fi
+  raw_shot "ms3taps-1b-reader"
+  cp /tmp/ui.xml "$OUT/ms3taps-1b-reader.xml" 2>/dev/null || true
+  log "ms3taps: (١ب) بعد الضغطة — $(texts 2>/dev/null | head -18 | tr '\n' ' ')"
+  { echo "--- (١ب) كمّل من هنا ---"
+    for w in "mushaf_reader" "المصحف ناقص" "ناقص 34" "نزّل باقي الصفحات" "تحقّق من الاتصال" "Viewing full screen" "صفحة [0-9]+ من المصحف"; do
+      echo "$w = $(grep -cE "$w" /tmp/ui.xml 2>/dev/null || echo 0)"; done; } | tee "$OUT/ms3taps-1b-verdict.txt" || true
   # (٢) انتقال سريع للسورة + اختيار سورة بالدوس
   if tap "انتقال سريع للسورة أو الجزء أو الصفحة" >/dev/null 2>&1; then log "ms3taps: (٢) دوسنا «انتقال سريع»"; else log "ms3taps: (٢) «انتقال سريع» مش في الشجرة"; fi
   sleep 3; dump
