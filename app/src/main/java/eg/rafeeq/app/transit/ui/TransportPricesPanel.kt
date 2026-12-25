@@ -233,6 +233,16 @@ fun TransportPricesView(
                 )
             )
         }
+        // The newest published day is partial and the section opened on an earlier whole one (main, 25 Dec): say
+        // both days in one line, so nobody reads a 670-row day as if it were the 1424-row one it is not.
+        index.partialNewestBus?.let { (newest, shown) ->
+            Muted(
+                TransitServicesChrome.tr(
+                    "بيانات {new} لسه بتكمل — بتشوف {shown}",
+                    mapOf("new" to DateFormat.dmy(newest), "shown" to DateFormat.dmy(shown)),
+                )
+            )
+        }
         if (mode == "bus" && index.busDayRunning(shownDay)) {
             Muted(TransitServicesChrome.tr("رحلات النهاردة اللي قامت خلاص مش معروضة للبيع، فالأرقام بتقل مع ساعات اليوم."))
         }

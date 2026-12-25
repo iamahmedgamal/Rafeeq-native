@@ -1198,6 +1198,8 @@ object TransitServicesChrome {
         // «الأقرب في المغادرة» wrapped to two lines and made its chip read as a different size from the two beside
         // it. The sheet rows keep the long form.
         "الأقرب مغادرة" to "Nearest departure",
+        // A published day that is still filling in, said in one line (main, 25 Dec).
+        "بيانات {new} لسه بتكمل — بتشوف {shown}" to "{new} is still filling in — you are seeing {shown}",
         "الأسرع" to "Fastest",
         "الأرخص" to "Cheapest",
         "وقت اليوم" to "Time of day",
