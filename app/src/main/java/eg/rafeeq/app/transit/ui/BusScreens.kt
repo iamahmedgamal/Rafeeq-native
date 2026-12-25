@@ -723,7 +723,11 @@ private fun BusPlacePickerRow(
                 // Every matching place is drawn, grouped by governorate, and the page scrolls (Ahmed, 25 Dec, on
                 // build 488): the list used to sit in a 224dp window with its own scroll, so a company with 66
                 // places showed the first few and the rest sat behind a scroll nobody could see.
-                Column(Modifier.fillMaxWidth()) {
+                // The card ends under the field when the list has nothing to draw yet, leaving the scaffold's
+                // background as a bare strip between the field and the keyboard (Ahmed's frame at 3.8s, 25 Dec:
+                // ~110px of nothing). The results area keeps a floor of its own height, so the card reaches
+                // toward the keyboard whether or not there are rows in it.
+                Column(Modifier.fillMaxWidth().heightIn(min = 220.dp)) {
                 groupedShown.forEach { (governorateName, groupPlaces) ->
                     // One header per governorate, so a long list reads as places grouped the way the picker asks
                     // for them; places no source links to a governorate keep their own honest header.
