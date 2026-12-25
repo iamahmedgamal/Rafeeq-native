@@ -53,7 +53,10 @@ class VaultFailureWritesNothingTest {
         val opened = VaultRows.forList(key, listOf(sealed)).single()
         assertNull("a row that opens is not marked", opened[VaultRows.UNREADABLE])
         assertEquals("عقد", opened["title"])
-        assertEquals("and it is still the same ciphertext", enc, opened["enc"])
+        // Unsealing hands back the plain fields and drops the box, so the row that proves the ciphertext is
+        // untouched is the STORED one the list was given - not the unsealed copy of it.
+        assertNull("the unsealed copy carries no box", opened["enc"])
+        assertEquals("the stored row still carries its own ciphertext", enc, sealed["enc"])
     }
 
     @Test
