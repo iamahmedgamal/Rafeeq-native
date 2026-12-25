@@ -72,6 +72,8 @@ object ProfileLane : LaneEntry {
             when {
                 !eg.rafeeq.app.core.ExactAlarms.granted(ctxForAlarms) ->
                     LanesChrome.tr("التنبيهات بتوصل قريبة من الوقت مش في وقته بالظبط. اضغط هنا واسمح بالتنبيهات الدقيقة.")
+                eg.rafeeq.app.notif.ScheduleState.read(services.store) == eg.rafeeq.app.notif.ScheduleState.S.DISABLED_BY_USER ->
+                    LanesChrome.tr("التنبيهات متوقفة لأنك قافل الصلوات الخمس بنفسك. شغّل أي صلاة من فوق وهيترجعوا.")
                 eg.rafeeq.app.notif.ScheduleState.read(services.store) == eg.rafeeq.app.notif.ScheduleState.S.NO_FUTURE ->
                     LanesChrome.tr("مفيش مواقيت جاية محفوظة على الجهاز، فالتنبيهات مش متظبطة. افتح الرئيسية وحدّث المواقيت.")
                 eg.rafeeq.app.notif.ScheduleState.read(services.store) == eg.rafeeq.app.notif.ScheduleState.S.NO_DAYS ->
