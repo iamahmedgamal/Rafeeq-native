@@ -342,7 +342,9 @@ jobs:
               missing=$((missing + 1))
             fi
           done < "$LIST"
-          total=$(grep -c . "$LIST")
+          # (main، ٢٥ ديسمبر) ملف فاضي بيرجّع exit 1 من grep -c، فالخطوة كانت بتفشل بـ«exit code 1»
+          # من غير أي سطر MISSING SHOT — رن الألبوم 51727093582. || true بيسيب العدّ صفر والخطوة تعدي.
+          total=$(grep -c . "$LIST" || true)
           echo "shots expected=$total missing=$missing"
           if [ "$missing" -ne 0 ]; then
             echo "::error::$missing of $total screenshots are missing — see the MISSING SHOT lines above"
