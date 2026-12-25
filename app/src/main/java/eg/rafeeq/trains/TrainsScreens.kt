@@ -301,7 +301,18 @@ fun TrainsScreen(
     val availableOnly by viewModel.availableOnly.collectAsState()
     val stopsMap by viewModel.stops.collectAsState()
     val context = LocalContext.current
-    val today = remember { LocalDate.now(CAIRO_ZONE) }
+    // Not a bare remember (review item, 25 Dec): the date was read once at first draw and frozen, so an app left
+    // open past midnight kept calling yesterday "today" until the screen was rebuilt. It recomputes at the next
+    // Cairo midnight instead, which is the clock every train date in this app is written in.
+    var today by remember { mutableStateOf(LocalDate.now(CAIRO_ZONE)) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            val now = java.time.ZonedDateTime.now(CAIRO_ZONE)
+            val nextMidnight = now.toLocalDate().plusDays(1).atStartOfDay(CAIRO_ZONE)
+            kotlinx.coroutines.delay(java.time.Duration.between(now, nextMidnight).toMillis() + 1_000L)
+            today = LocalDate.now(CAIRO_ZONE)
+        }
+    }
     // The trains screen owns its scroll, and the R button reads that offset. Entering the screen with whatever
     // offset the previous one left behind made the rule believe this screen was already scrolled down, so the
     // button stayed hidden on arrival (main, 21 Dec 2026 — six shots with no R).
