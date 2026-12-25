@@ -142,13 +142,8 @@ fun MushafScreen(
     }
 
     fun openPage(page: Int) {
-        // Navigation first (main, 25 Dec): opening the reader is not a permission granted by a store write. This used
-        // to record the position first and navigate second, so anything that failed on the way to the write left the
-        // press with nothing - the section screen stayed up and the reader never opened.
+        // Navigation is not a read receipt. The reader records only a loaded page.
         onOpenPage?.invoke(page)
-        val surahNum = MushafIndex.surahForPage(page)
-        val name = WorshipData.SURAHS.getOrNull(surahNum - 1)?.name
-        WirdResumeReader.markWirdRead(kv, page, surahNum, name, now)
     }
 
     // 2.1 Mushaf pack state: pages auto-download on first opening the

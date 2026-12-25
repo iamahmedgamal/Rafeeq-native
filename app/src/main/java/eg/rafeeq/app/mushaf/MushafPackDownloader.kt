@@ -47,8 +47,7 @@ object MushafPackDownloader {
 
     private val running = AtomicBoolean(false)
 
-    /** One coordinate-DB fetch at a time: the reader's own retry path can be asking for the same file. */
-    private val dbRunning = AtomicBoolean(false)
+
     private const val PREFS = "mushaf_pack"
     private const val KEY_VERSION = "installed_version"
 
@@ -136,28 +135,22 @@ object MushafPackDownloader {
      * until those bytes land. It comes from the SAME archive as the pages (`databases/ayahinfo_1280.db`, 2,228,770
      * stored bytes, 5,926,912 on disk) through the same verified pipeline (Range GET + inflate + CRC + SQLite magic +
      * atomic write), so the first-open run that is already pulling 79 MB of pages is where it belongs. The reader's
-     * own path stays as the retry for a run that was offline. A second writer cannot corrupt the file: both write a
-     * temp file and rename it, so it is either the old one or the new one, never half of each.
+     * own path stays as the retry for a run that was offline. Both entry points share one download gate.
      */
     private fun ensureAyahinfoDb(context: Context, diskStore: MushafDiskStore) {
         val target = diskStore.ayahinfoFile(MushafConfig.ARCHIVE_IMAGE_WIDTH)
-        if (target.isFile && target.length() > 0) return
-        if (!dbRunning.compareAndSet(false, true)) return
-        try {
+        when (val outcome = MushafAyahinfoDownloadGate.ensure(target) {
             val archive = buildArchive(context, diskStore) ?: run {
                 android.util.Log.w("MushafPack", "ayahinfo: no pages archive in this build (offsets asset missing)")
-                return
+                return@ensure null
             }
-            when (val outcome = archive.fetchAyahinfoDb(width = MushafConfig.ARCHIVE_IMAGE_WIDTH)) {
-                is MushafArchive.DbFetch.Downloaded ->
-                    android.util.Log.i("MushafPack", "ayahinfo: stored ${outcome.file.length()} bytes")
-                is MushafArchive.DbFetch.Failed ->
-                    android.util.Log.w("MushafPack", "ayahinfo: failed (${outcome.error}); the reader retries on open")
-            }
-        } catch (e: Exception) {
-            android.util.Log.w("MushafPack", "ayahinfo: threw ${e.javaClass.simpleName}", e)
-        } finally {
-            dbRunning.set(false)
+            archive.fetchAyahinfoDb(width = MushafConfig.ARCHIVE_IMAGE_WIDTH)
+        }) {
+            is MushafArchive.DbFetch.Downloaded ->
+                android.util.Log.i("MushafPack", "ayahinfo: stored ${outcome.file.length()} bytes")
+            is MushafArchive.DbFetch.Failed ->
+                android.util.Log.w("MushafPack", "ayahinfo: failed (${outcome.error}); the reader retries on open")
+            null -> Unit
         }
     }
 

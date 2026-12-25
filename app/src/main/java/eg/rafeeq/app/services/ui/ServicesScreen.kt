@@ -159,20 +159,26 @@ private fun ServiceDirectory(catalog: List<GovernmentService>, services: AppServ
             debouncedQuery = query
         }
     }
-    val filtered = remember(catalog, debouncedQuery, selectedSource) {
+    val matchedEntities = remember(entities, debouncedQuery) {
+        if (debouncedQuery.isBlank()) emptyList() else entities.filter { it.matches(debouncedQuery) }
+    }
+    val entityIds = remember(matchedEntities) {
+        matchedEntities.flatMap { entity ->
+            entity.cardOptions.map { it.serviceId } + entity.procedures.flatMap { it.serviceIds } +
+                entity.secondaryButtons.map { it.serviceId }
+        }.toSet()
+    }
+    // An entity may span agencies. Show its linked service rows under an agency filter, not the whole entity card.
+    val visibleEntities = if (selectedSource == null) matchedEntities else emptyList()
+    val filtered = remember(catalog, debouncedQuery, selectedSource, entityIds) {
         val q = SearchIndex.norm(debouncedQuery)
         val aliasIds = SearchAliases.MAP.entries.filter { q.isNotBlank() && q.contains(SearchIndex.norm(it.key)) }
             .flatMap { it.value }.map { it.removePrefix("service:") }.toSet()
         catalog.filter { service ->
             (selectedSource == null || service.source == selectedSource) &&
                 (q.isBlank() || SearchIndex.norm(service.name).contains(q) ||
-                    SearchIndex.norm(service.source).contains(q) || service.id in aliasIds)
+                    SearchIndex.norm(service.source).contains(q) || service.id in aliasIds || service.id in entityIds)
         }
-    }
-    // A search matches an entity by its name and by every way people type it (the map's own alias list), and it
-    // matches a service by its row: the entity first, then the row it opens.
-    val matchedEntities = remember(entities, debouncedQuery) {
-        if (debouncedQuery.isBlank()) emptyList() else entities.filter { it.matches(debouncedQuery) }
     }
     LaunchedEffect(Unit) { entered = true }
     // The directory's own title row is the shared ScreenScaffold header now
@@ -217,7 +223,7 @@ private fun ServiceDirectory(catalog: List<GovernmentService>, services: AppServ
         ) {
         // One directory header label (not per-card), EN only, and only
         // when Arabic directory content will actually show under it.
-        if (Strings.lang == "en" && (filtered.isNotEmpty() || (recent.isNotEmpty() && query.isBlank()) || showCategories)) item {
+        if (Strings.lang == "en" && (filtered.isNotEmpty() || visibleEntities.isNotEmpty() || (recent.isNotEmpty() && query.isBlank() && selectedSource == null) || showCategories)) item {
             ArabicSourceLabel("أسماء الخدمات والمكاتب والتصنيفات")
         }
         item {
@@ -227,7 +233,7 @@ private fun ServiceDirectory(catalog: List<GovernmentService>, services: AppServ
             placeholder = { Text(TransitServicesChrome.tr("دوّر على خدمة أو إجراء"), fontSize = RafeeqType.caption) },
             leadingIcon = { Icon(painterResource(R.drawable.rf_search), contentDescription = TransitServicesChrome.tr("بحث"), modifier = Modifier.size(20.dp)) }, colors = eg.rafeeq.app.ui.kit.rfFieldColors())
         }
-        if (recent.isNotEmpty() && query.isBlank()) item {
+        if (recent.isNotEmpty() && query.isBlank() && selectedSource == null) item {
           Column(verticalArrangement = Arrangement.spacedBy(FusionTokens.gap)) {
             SectionTitle(TransitServicesChrome.tr("خدماتي"))
             recent.forEach { service ->
@@ -289,7 +295,7 @@ private fun ServiceDirectory(catalog: List<GovernmentService>, services: AppServ
             }
         }
         }
-        if (filtered.isEmpty()) item {
+        if (filtered.isEmpty() && visibleEntities.isEmpty()) item {
             eg.rafeeq.app.ui.kit.EmptyState(
                 title = TransitServicesChrome.tr("ملقيناش خدمة بالاسم ده"),
                 hint = TransitServicesChrome.tr("جرّب كلمة تانية أو اسم الجهة."),
@@ -305,7 +311,7 @@ private fun ServiceDirectory(catalog: List<GovernmentService>, services: AppServ
             // finds «الجوازات» by eye instead of filtering chip by chip.
             entitySections(entities, nav)
         } else {
-            entityResults(matchedEntities, nav)
+            entityResults(visibleEntities, nav)
             items(filtered, key = { it.id }) { service ->
                 // A lazy item is not a ColumnScope, and AnimatedVisibility here is the ColumnScope overload.
                 Column {

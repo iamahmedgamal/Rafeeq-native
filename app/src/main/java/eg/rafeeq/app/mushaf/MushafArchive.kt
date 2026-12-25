@@ -376,18 +376,17 @@ class MushafArchive(
 
     /** Temp file + rename, so a failed/interrupted write never leaves a partial page/DB. */
     private fun writeAtomically(target: File, bytes: ByteArray): Boolean {
+        var tmp: File? = null
         return try {
             target.parentFile?.mkdirs()
-            val tmp = File(target.parentFile, "${target.name}.tmp")
-            FileOutputStream(tmp).use { it.write(bytes) }
-            if (!tmp.renameTo(target)) {
-                tmp.delete()
-                false
-            } else {
-                true
-            }
+            val pending = File.createTempFile("mushaf-", ".tmp", target.parentFile)
+            tmp = pending
+            FileOutputStream(pending).use { it.write(bytes) }
+            pending.renameTo(target)
         } catch (_: Exception) {
             false
+        } finally {
+            tmp?.delete()
         }
     }
 }

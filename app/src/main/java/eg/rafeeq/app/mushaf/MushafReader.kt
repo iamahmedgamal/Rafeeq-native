@@ -144,7 +144,7 @@ class MushafReader(
 
     fun addListener(l: Listener) {
         listeners += l
-        l.onReaderChanged(snapshot())
+        l.onReaderChanged(safeSnapshot())
     }
 
     fun removeListener(l: Listener) {
@@ -169,18 +169,34 @@ class MushafReader(
         metaFailed = metaFetchFailed
     )
 
+    // The initial subscriber and subsequent emissions use the same fallback.
+    private fun safeSnapshot(): ReaderState = runCatching { snapshot() }.getOrElse {
+        android.util.Log.w("MushafReader", "snapshot failed on page $page: ${it.javaClass.simpleName}", it)
+        ReaderState(
+            page = page, pageState = pageState, pageFile = pageFile, format = format, meta = null,
+            activeAyahIndex = activeAyahIndex, highlightsAvailable = false, cachedCount = 0,
+            isPlaying = false, playFailureToken = playFailureToken, metaFailed = metaFetchFailed,
+        )
+    }
+
     private fun emit() {
-        // A state snapshot is never lost (main, 25 Dec): see the note in snapshot(). If building it still throws, the
-        // listeners get the page and its state with the optional detail switched off, instead of getting nothing.
-        val s = runCatching { snapshot() }.getOrElse {
-            android.util.Log.w("MushafReader", "snapshot failed on page $page: ${it.javaClass.simpleName}", it)
-            ReaderState(
-                page = page, pageState = pageState, pageFile = pageFile, format = format, meta = null,
-                activeAyahIndex = activeAyahIndex, highlightsAvailable = false, cachedCount = 0,
-                isPlaying = false, playFailureToken = playFailureToken, metaFailed = metaFetchFailed,
-            )
-        }
+        val s = safeSnapshot()
         listeners.forEach { try { it.onReaderChanged(s) } catch (_: Exception) { } }
+    }
+
+    /** IO-only: refresh optional data without changing the page or saved reading position. */
+    fun refreshOptionalState(retryMeta: Boolean = false) {
+        val generation = loadGeneration
+        val currentPage = page
+        if (retryMeta && metaFetchFailed) {
+            val fetched = runCatching { fetchPageMeta(currentPage) }.getOrNull()
+            if (generation != loadGeneration) return
+            if (fetched != null) {
+                meta = fetched
+                metaFetchFailed = false
+            }
+        }
+        if (generation == loadGeneration) emit()
     }
 
     /**
@@ -220,12 +236,23 @@ class MushafReader(
             // A cached page needs no network probe: probing first put up to
             // seconds of «جارٍ تحميل الصفحة…» in front of a page already on
             // disk. The probe only matters for a page that must be fetched.
-            val probe = if (cache.cachedPage(p) != null) {
-                MushafPageSource.PngProbeResult.NotProbed
-            } else {
-                source.probePng()
+            val (probe, result) = try {
+                val pageProbe = if (cache.cachedPage(p) != null) {
+                    MushafPageSource.PngProbeResult.NotProbed
+                } else {
+                    source.probePng()
+                }
+                pageProbe to downloader.fetchPage(p, pageProbe)
+            } catch (e: Exception) {
+                android.util.Log.w("MushafReader", "page $p load failed", e)
+                if (generation == loadGeneration) {
+                    pageFile = null
+                    format = null
+                    pageState = PageState.ERROR
+                    emit()
+                }
+                return@Thread
             }
-            val result = downloader.fetchPage(p, probe)
             if (generation != loadGeneration) return@Thread
             if (result.file != null) {
                 pageFile = result.file
@@ -290,7 +317,7 @@ class MushafReader(
             // Only a page that actually loaded may be recorded as read (build review, 25 Dec): this block runs
             // after the failure branch too, so a page whose file never arrived still saved itself as the last
             // read whenever its ayah meta came back - the opposite of what the comment above promises.
-            meta?.takeIf { pageState == PageState.READY }?.let {
+            runCatching { meta?.takeIf { pageState == PageState.READY }?.let {
                 // Restore the saved ayah on this page (offline reopen
                 // included: the position came from the local store, only
                 // the ayah list needed the network). Then re-save with
@@ -311,6 +338,8 @@ class MushafReader(
                     savedAyahEntry?.surahNameAr ?: it.firstSurahNameAr,
                     savedAyah
                 )
+            } }.onFailure {
+                android.util.Log.w("MushafReader", "page $p: could not update read metadata", it)
             }
             emit()
             // Warm the next page so swiping feels instant (Phase 1 L454).
