@@ -5448,6 +5448,118 @@ assert_incomplete_card() {
   return 0
 }
 # (main، ٢٥ ديسمبر ٩:٥٩) الاختبار الأخير: الصفحة المطلوبة نفسها ناقصة — بنمسح ١..٣٤ (بدل ٥..٣٨)
+# (main، ٢٥ ديسمبر ١١:٠٢) أربع فريمات للمواصلات على نفس الهيد: النتايج · شيت الفلتر · قايمة المحطات/المدن · منتقي التاريخ.
+# (main، ٢٥ ديسمبر ١١:٠٢) فريم واحد بس: شيت الفلترة مفتوح على القطارات.
+filter1_phase() {
+  adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
+  adb shell wm density 480 >/dev/null 2>&1
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  set_lang light ar
+  restart_home; sleep 5; clear_overlays || true
+  navtab transit >/dev/null 2>&1 || true; sleep 4; clear_overlays || true; dump
+  tap "القطارات" >/dev/null 2>&1 || log "filter1: تاب القطارات مش في الشجرة"
+  sleep 4; clear_overlays || true; dump
+  log "filter1: تاب القطارات — $(texts 2>/dev/null | head -12 | tr '\n' ' ')"
+  tap "اختار محطة" >/dev/null 2>&1 || true; sleep 3; clear_overlays || true; dump
+  local c
+  for c in "القاهرة" "الجيزة" "الإسكندرية" "طنطا"; do tap "$c" >/dev/null 2>&1 && break; done
+  sleep 2; dump
+  tap "اختار محطة" >/dev/null 2>&1 || true; sleep 3; clear_overlays || true; dump
+  for c in "الإسكندرية" "الجيزة" "طنطا" "القاهرة"; do tap "$c" >/dev/null 2>&1 && break; done
+  sleep 2; dump
+  log "filter1: الفورم — $(texts 2>/dev/null | head -12 | tr '\n' ' ')"
+  tap "اعرض الرحلات" >/dev/null 2>&1 || log "filter1: زرار اعرض الرحلات مش في الشجرة"
+  local w=0
+  while [ "$w" -lt 8 ]; do
+    dump; grep -qE 'رحلة|رحلات|الأسعار|الترتيب|فلتر' /tmp/ui.xml 2>/dev/null && break; sleep 4; w=$((w + 1))
+  done
+  clear_overlays || true; dump
+  log "filter1: النتايج — $(texts 2>/dev/null | head -18 | tr '\n' ' ')"
+  local f
+  for f in "فلتر" "الفلتر" "ترتيب" "الترتيب" "فرز"; do
+    if tap "$f" >/dev/null 2>&1; then log "filter1: دوسنا «$f»"; break; fi
+  done
+  sleep 4; clear_overlays || true; dump
+  raw_shot "filter1-sheet"
+  cp /tmp/ui.xml "$OUT/filter1-sheet.xml" 2>/dev/null || true
+  log "filter1: الشيت — $(texts 2>/dev/null | head -34 | tr '\n' ' ')"
+  { echo "--- شيت الفلترة ---"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g' | head -80; } > "$OUT/filter1-sheet.txt" 2>&1 || true
+  log "filter1: done"
+}
+trans4_phase() {
+  adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
+  adb shell wm density 480 >/dev/null 2>&1
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  set_lang light ar
+  restart_home; sleep 5; clear_overlays || true
+  navtab transit >/dev/null 2>&1 || true; sleep 4; clear_overlays || true; dump
+  log "trans4: المواصلات — $(texts 2>/dev/null | head -10 | tr '\n' ' ')"
+  tap "القطارات" >/dev/null 2>&1 || log "trans4: تاب القطارات مش في الشجرة"
+  sleep 4; clear_overlays || true; dump
+  log "trans4: تاب القطارات — $(texts 2>/dev/null | head -14 | tr '\n' ' ')"
+  # (٣) قايمة المحطات/المدن من خانة «من»
+  if tap "اختار محطة" >/dev/null 2>&1; then
+    sleep 4; clear_overlays || true; dump
+    raw_shot "trans4-cities"
+    cp /tmp/ui.xml "$OUT/trans4-cities.xml" 2>/dev/null || true
+    log "trans4: قايمة المحطات — $(texts 2>/dev/null | head -40 | tr '\n' ' ')"
+    { echo "--- قايمة المحطات ---"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g' | head -60; } > "$OUT/trans4-cities.txt" 2>&1 || true
+  else
+    log "trans4: خانة «اختار محطة» مش في الشجرة"
+  fi
+  # اختيار مدينة القيام
+  local c picked=""
+  for c in "القاهرة" "الجيزة" "الإسكندرية" "طنطا" "أسيوط" "المنصورة"; do
+    if tap "$c" >/dev/null 2>&1; then picked="$c"; break; fi
+  done
+  log "trans4: القيام = «${picked:-مفيش}»"
+  sleep 3; clear_overlays || true; dump
+  # خانة «إلى»
+  tap "اختار محطة" >/dev/null 2>&1 || true; sleep 3; clear_overlays || true; dump
+  local c2 picked2=""
+  for c2 in "الإسكندرية" "الجيزة" "طنطا" "أسيوط" "المنصورة" "القاهرة"; do
+    if tap "$c2" >/dev/null 2>&1; then picked2="$c2"; break; fi
+  done
+  log "trans4: الوصول = «${picked2:-مفيش}»"
+  sleep 3; clear_overlays || true; dump
+  # (١) النتايج
+  tap "اعرض الرحلات" >/dev/null 2>&1 || log "trans4: زرار اعرض الرحلات مش في الشجرة"
+  local w=0
+  while [ "$w" -lt 8 ]; do
+    dump
+    grep -qE 'رحلة|رحلات|الأسعار|الأسرع|الترتيب|فلتر' /tmp/ui.xml 2>/dev/null && break
+    sleep 4; w=$((w + 1))
+  done
+  clear_overlays || true
+  raw_shot "trans4-results"
+  cp /tmp/ui.xml "$OUT/trans4-results.xml" 2>/dev/null || true
+  log "trans4: النتايج — $(texts 2>/dev/null | head -22 | tr '\n' ' ')"
+  # (٢) شيت الفلترة
+  local f opened=0
+  for f in "فلتر" "الفلتر" "ترتيب" "الترتيب" "فرز"; do
+    if tap "$f" >/dev/null 2>&1; then opened=1; log "trans4: دوسنا «$f»"; break; fi
+  done
+  [ "$opened" = 0 ] && log "trans4: مفيش عنصر فلتر/ترتيب في الشجرة"
+  sleep 4; clear_overlays || true; dump
+  raw_shot "trans4-filter"
+  cp /tmp/ui.xml "$OUT/trans4-filter.xml" 2>/dev/null || true
+  log "trans4: شيت الفلتر — $(texts 2>/dev/null | head -30 | tr '\n' ' ')"
+  { echo "--- شيت الفلتر ---"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g' | head -60; } > "$OUT/trans4-filter.txt" 2>&1 || true
+  # اقفل الشيت بالرجوع
+  adb shell input keyevent 4 >/dev/null 2>&1; sleep 2; clear_overlays || true; dump
+  # (٤) منتقي التاريخ
+  local d opened_d=0
+  for d in "يوم السفر" "يوم السفر: النهارده" "النهارده" "التاريخ"; do
+    if tap "$d" >/dev/null 2>&1; then opened_d=1; log "trans4: دوسنا «$d»"; break; fi
+  done
+  [ "$opened_d" = 0 ] && log "trans4: مفيش منتقي تاريخ في الشجرة"
+  sleep 4; clear_overlays || true; dump
+  raw_shot "trans4-date"
+  cp /tmp/ui.xml "$OUT/trans4-date.xml" 2>/dev/null || true
+  log "trans4: منتقي التاريخ — $(texts 2>/dev/null | head -40 | tr '\n' ' ')"
+  { echo "--- منتقي التاريخ ---"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g' | head -80; } > "$OUT/trans4-date.txt" 2>&1 || true
+  log "trans4: done"
+}
 ms1miss_phase() {
   set_lang light ar
   net_on
@@ -6662,6 +6774,8 @@ case "${PHASE:-all}" in
   ms570b) ms570b_phase ;;
   ms3taps) ms3taps_phase ;;
   ms1miss) ms1miss_phase ;;
+  trans4) trans4_phase ;;
+  filter1) filter1_phase ;;
   adbkb) adbkb_phase ;;
   ms-b) mushaf_state_phase b ;;
   ms-c) mushaf_state_phase c ;;
