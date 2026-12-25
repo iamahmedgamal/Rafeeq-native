@@ -5370,6 +5370,88 @@ ms570b_phase() {
   log "ms570b: اللوج — $(wc -l < "$OUT/ms570b-log.txt" 2>/dev/null || echo 0) سطر"
   log "ms570b: done"
 }
+# (main، ٢٥ ديسمبر ٩:١٠) تلات دوسات في نفس الحالة (٥٧٠/٦٠٤ أوفلاين) عشان نعرف فين بالظبط بيتقطع:
+# (١) «كمّل تحميل المصحف» (الكارت الكبير) · (٢) «انتقال سريع للسورة» + اختيار سورة بالدوس · (٣) «التفسير الميسر».
+ms3taps_phase() {
+  set_lang light ar
+  net_on
+  printf '%s' '<?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><string name="rfq_perms_done">1</string><string name="rafeeq_last_mushaf_page">1</string><string name="rfq_wird_last_read">1</string></map>' > /tmp/rafeeq_local.xml
+  adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null 2>&1
+  adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml >/dev/null 2>&1
+  restart_home; sleep 5; clear_overlays || true
+  navtab prayer >/dev/null 2>&1 || tap "صلاتك" >/dev/null 2>&1 || true; sleep 4
+  scroll_top >/dev/null 2>&1 || true; sleep 2; dump
+  if ! grep -qE 'المصحف كامل|كمّل من هنا|صفحة محفوظة أوفلاين|استكمال القراءة' /tmp/ui.xml 2>/dev/null; then
+    tapx "المصحف" >/dev/null 2>&1 || true; sleep 6; dump
+  fi
+  tap "كمّل تحميل المصحف" >/dev/null 2>&1 || tap "كمّل من هنا" >/dev/null 2>&1 || true
+  local i=0 n=0
+  while [ "$i" -lt 36 ]; do
+    n=$(pages_count); [ "${n:-0}" -ge 604 ] && [ "$(ayahinfo_bytes)" -gt 100000 ] && break
+    sleep 5; i=$((i + 1))
+  done
+  log "ms3taps: التنزيل — $n صفحة · ayahinfo=$(ayahinfo_bytes)"
+  net_off
+  local d
+  for d in $(seq 5 38); do
+    adb shell run-as "$PKG" rm -f "files/mushaf/pages/$(printf '%03d' "$d").png" >/dev/null 2>&1 || true
+  done
+  log "ms3taps: بعد الحذف — $(pages_count) صفحة (المطلوب 570) · $(netstate)"
+  adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+  restart_home; sleep 4; clear_overlays || true
+  navtab prayer >/dev/null 2>&1 || true; sleep 4; scroll_top >/dev/null 2>&1 || true; sleep 2; dump
+  if ! grep -qE 'المصحف كامل|كمّل من هنا|صفحة محفوظة أوفلاين|استكمال القراءة' /tmp/ui.xml 2>/dev/null; then
+    tapx "المصحف" >/dev/null 2>&1 || true; sleep 6; dump
+  fi
+  raw_shot "ms3taps-0-card"
+  cp /tmp/ui.xml "$OUT/ms3taps-0-card.xml" 2>/dev/null || true
+  log "ms3taps: (٠) الكارت — $(texts 2>/dev/null | head -14 | tr '\n' ' ')"
+  # (١) «كمّل تحميل المصحف»
+  tap "كمّل تحميل المصحف" >/dev/null 2>&1 && log "ms3taps: (١) دوسنا «كمّل تحميل المصحف»" || log "ms3taps: (١) الزرار مش في الشجرة"
+  sleep 3; dump
+  raw_shot "ms3taps-1-download"
+  cp /tmp/ui.xml "$OUT/ms3taps-1-download.xml" 2>/dev/null || true
+  log "ms3taps: (١) بعد الدوسة — $(texts 2>/dev/null | head -16 | tr '\n' ' ')"
+  { echo "--- (١) كمّل تحميل المصحف ---"
+    for w in "المصحف ناقص" "نزّل باقي الصفحات" "تحقّق من الاتصال" "تحقق من الاتصال" "Viewing full screen" "صفحة [0-9]+ من المصحف" "بيتحمّل" "جارٍ التحميل" "تحميل"; do
+      echo "$w = $(grep -cE "$w" /tmp/ui.xml 2>/dev/null || echo 0)"; done; } | tee "$OUT/ms3taps-1-verdict.txt" || true
+  # رجوع للكارت
+  local b=0
+  for b in 1 2; do dump; grep -qF 'كمّل من هنا' /tmp/ui.xml 2>/dev/null && break; adb shell input keyevent 4 >/dev/null 2>&1; sleep 2; done
+  dump; log "ms3taps: رجعنا للكارت؟ — $(texts 2>/dev/null | head -6 | tr '\n' ' ')"
+  # (٢) انتقال سريع للسورة + اختيار سورة بالدوس
+  if tap "انتقال سريع للسورة أو الجزء أو الصفحة" >/dev/null 2>&1; then log "ms3taps: (٢) دوسنا «انتقال سريع»"; else log "ms3taps: (٢) «انتقال سريع» مش في الشجرة"; fi
+  sleep 3; dump
+  log "ms3taps: (٢) بعد فتح الانتقال السريع — $(texts 2>/dev/null | head -18 | tr '\n' ' ')"
+  tap "اختر السورة للفتح مباشرة..." >/dev/null 2>&1 || true; sleep 3; dump
+  log "ms3taps: (٢) بعد فتح قايمة السور — $(texts 2>/dev/null | head -20 | tr '\n' ' ')"
+  local s picked=""
+  for s in "الكهف" "يس" "الفاتحة" "البقرة" "الرحمن"; do
+    if tap "$s" >/dev/null 2>&1; then picked="$s"; break; fi
+  done
+  log "ms3taps: (٢) اتختارت سورة «${picked:-مفيش}»"
+  sleep 4; dump
+  raw_shot "ms3taps-2-quick"
+  cp /tmp/ui.xml "$OUT/ms3taps-2-quick.xml" 2>/dev/null || true
+  log "ms3taps: (٢) بعد اختيار السورة — $(texts 2>/dev/null | head -18 | tr '\n' ' ')"
+  { echo "--- (٢) انتقال سريع ---"
+    for w in "المصحف ناقص" "نزّل باقي الصفحات" "تحقّق من الاتصال" "تحقق من الاتصال" "Viewing full screen" "صفحة [0-9]+ من المصحف"; do
+      echo "$w = $(grep -cE "$w" /tmp/ui.xml 2>/dev/null || echo 0)"; done; } | tee "$OUT/ms3taps-2-verdict.txt" || true
+  # رجوع للكارت
+  local c=0
+  for c in 1 2 3; do dump; grep -qF 'التفسير الميسر' /tmp/ui.xml 2>/dev/null && break; adb shell input keyevent 4 >/dev/null 2>&1; sleep 2; done
+  dump; log "ms3taps: رجعنا للكارت تاني؟ — $(texts 2>/dev/null | head -6 | tr '\n' ' ')"
+  # (٣) «التفسير الميسر»
+  if tap "التفسير الميسر" >/dev/null 2>&1; then log "ms3taps: (٣) دوسنا «التفسير الميسر»"; else log "ms3taps: (٣) «التفسير الميسر» مش في الشجرة"; fi
+  sleep 4; dump
+  raw_shot "ms3taps-3-tafsir"
+  cp /tmp/ui.xml "$OUT/ms3taps-3-tafsir.xml" 2>/dev/null || true
+  log "ms3taps: (٣) بعد الدوسة — $(texts 2>/dev/null | head -18 | tr '\n' ' ')"
+  { echo "--- (٣) التفسير الميسر ---"
+    for w in "المصحف ناقص" "نزّل باقي الصفحات" "تحقّق من الاتصال" "تحقق من الاتصال" "Viewing full screen" "صفحة [0-9]+ من المصحف" "تفسير"; do
+      echo "$w = $(grep -cE "$w" /tmp/ui.xml 2>/dev/null || echo 0)"; done; } | tee "$OUT/ms3taps-3-verdict.txt" || true
+  log "ms3taps: done"
+}
 mushaf_state_phase() { # mushaf_state_phase <a|b|c>
   local st=$1
   set_lang light ar
@@ -6446,6 +6528,7 @@ case "${PHASE:-all}" in
   mstrace) mstrace_phase ;;
   ms570) ms570_phase ;;
   ms570b) ms570b_phase ;;
+  ms3taps) ms3taps_phase ;;
   adbkb) adbkb_phase ;;
   ms-b) mushaf_state_phase b ;;
   ms-c) mushaf_state_phase c ;;
