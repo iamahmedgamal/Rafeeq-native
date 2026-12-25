@@ -114,7 +114,11 @@ class RadioWidgetProvider : AppWidgetProvider() {
             val live = ListenPlayback.playing
             val radio = live && ListenPlayback.isRadio
             val pendingAt = prefs.getLong(KEY_PENDING_AT, 0L)
-            val loading = !live && pendingAt > 0L && SystemClock.elapsedRealtime() - pendingAt < PENDING_WINDOW_MS
+            // A non-negative window (build review, 25 Dec): elapsedRealtime() restarts at boot while the stored
+            // timestamp does not, so after a reboot the difference was negative, always "less than the window",
+            // and the widget sat on «بيحمّل» forever. A stamp from the previous boot is stale, not pending.
+            val sincePending = SystemClock.elapsedRealtime() - pendingAt
+            val loading = !live && pendingAt > 0L && sincePending >= 0L && sincePending < PENDING_WINDOW_MS
             val state = RadioWidgetState(
                 live = live,
                 radio = radio,
