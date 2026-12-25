@@ -5711,7 +5711,11 @@ cities5_phase() {
   log "cities5: شاشة السوبر جيت — $(texts 2>/dev/null | head -24 | tr '\n' ' ')"
   raw_shot "cities5-hub"
   { echo "--- سوبر جيت: الحالة الأولى ---"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g'; } > "$OUT/cities5-cities.txt" 2>&1 || true
-  tap_into "محطة القيام" || tap_into "مدينة القيام" || tap_into "من" || log "cities5: مفيش صف مدينة قيام"
+  local o2=0 q
+  for q in "اختار محطة" "المدينة كلها" "محطة محددة" "من"; do
+    if tap_into "$q"; then o2=1; log "cities5: دوسنا «$q»"; break; fi
+  done
+  [ "$o2" = 0 ] && log "cities5: مفيش صف مدينة قيام"
   sleep 4; clear_overlays || true; dump
   raw_shot "cities5-cities-top"
   local i
