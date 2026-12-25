@@ -77,6 +77,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.asImageBitmap
@@ -614,6 +616,16 @@ fun MushafReaderScreen(
         // way to make a reader spin on its own frames.
         SideEffect { if (pageBitmap != null) lastPage = pageBitmap }
         val painted = pageBitmap ?: lastPage
+        // The page's ayah boxes, read off the UI thread once per page (Claude's review, item 6). The query is a
+        // SQLite GROUP BY over the glyphs; running it inside composition would hitch the page turn it belongs to.
+        val pageHighlights by androidx.compose.runtime.produceState(
+            initialValue = emptyList<MushafAyahinfo.AyahHighlight>(),
+            state.page, state.highlightsAvailable,
+        ) {
+            value = if (state.highlightsAvailable) {
+                withContext(Dispatchers.IO) { reader.highlightsForPage() }
+            } else emptyList()
+        }
         // Warm the two pages the finger can reach. The reader already warms the next page's FILE;
         // the decode is what costs a frame, so it happens here, off the main thread, before the
         // drag lands.
@@ -883,6 +895,56 @@ fun MushafReaderScreen(
                                         .toComposeColorMatrix()
                                 )
                             )
+                            // The verses the person has selected, drawn on the page (Claude's review, item 6): the
+                            // selection was a wash on the list and nothing at all on the page itself, so a long
+                            // press moved nothing the eye could see. Boxes come from the ayahinfo glyphs, the same
+                            // source the tap hit-test reads, and they are drawn INSIDE the image's own
+                            // graphicsLayer so a pinch moves the boxes with the paper instead of leaving them
+                            // behind.
+                            val sel = selection
+                            val bitmapForBoxes = shown.shown
+                            if (sel != null && state.highlightsAvailable &&
+                                highlightSpaceMatches(bitmapForBoxes.width, bitmapForBoxes.height)
+                            ) {
+                                val wanted = remember(sel, state.meta) {
+                                    val ayahs = state.meta?.ayahs ?: emptyList()
+                                    sel.mapNotNull { i -> ayahs.getOrNull(i)?.let { it.sura to it.numberInSurah } }.toSet()
+                                }
+                                val placement = pagePlacement(
+                                    pageImageSize.width, pageImageSize.height,
+                                    bitmapForBoxes.width, bitmapForBoxes.height,
+                                )
+                                if (placement != null && wanted.isNotEmpty()) {
+                                    Canvas(
+                                        Modifier.matchParentSize().graphicsLayer {
+                                            translationX = pageDrag.value + zoomPan.x
+                                            translationY = zoomPan.y
+                                            scaleX = zoom
+                                            scaleY = zoom
+                                        }
+                                    ) {
+                                        for (h in pageHighlights) {
+                                            if ((h.sura to h.ayah) !in wanted) continue
+                                            for (box in h.lines) {
+                                                val r = highlightRectOnScreen(
+                                                    box, placement, pageImageSize.width, pageImageSize.height,
+                                                    zoom, zoomPan.x, zoomPan.y,
+                                                ) ?: continue
+                                                drawRect(
+                                                    color = colors.accentText.copy(alpha = 0.18f),
+                                                    topLeft = androidx.compose.ui.geometry.Offset(r.left, r.top),
+                                                    size = Size(r.width, r.height),
+                                                )
+                                                drawRect(
+                                                    color = colors.accentText.copy(alpha = 0.55f),
+                                                    topLeft = androidx.compose.ui.geometry.Offset(r.left, r.bottom - 2f),
+                                                    size = Size(r.width, 2f),
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            }
                         } else {
                             // The page state is READY; a null bitmap here means the decode for THIS page has
                             // not landed yet (21 Dec): the reader used to print "could not show the page"

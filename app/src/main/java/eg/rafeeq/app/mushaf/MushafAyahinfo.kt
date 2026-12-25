@@ -106,7 +106,14 @@ object MushafAyahinfo {
         /** Boxes per line the ayah spans: (left, right) in image px, line number. */
         val lines: List<LineBox>
     ) {
-        data class LineBox(val line: Int, val left: Float, val right: Float)
+        /**
+         * One line's span on the page, in the ayahinfo image's own pixels (1280 x 2071).
+         *
+         * [top] and [bottom] are the line's vertical extent, from the same glyphs' min_y/max_y (Claude's review, item
+         * 6). They default to 0 so a box built without them cannot be mistaken for a drawable one: the highlight
+         * layer treats bottom <= top as "no extent" and draws nothing rather than a rectangle in the wrong place.
+         */
+        data class LineBox(val line: Int, val left: Float, val right: Float, val top: Float = 0f, val bottom: Float = 0f)
     }
 
     /** One glyph (word) box, for word-by-word highlighting during playback. */
@@ -212,7 +219,8 @@ object MushafAyahinfo {
                 // why min_x/max_x are not read raw (2,678 inverted rows).
                 db.rawQuery(
                     "SELECT sura_number, ayah_number, line_number, " +
-                        "MIN(MIN(min_x, max_x)), MAX(MAX(min_x, max_x)) " +
+                        "MIN(MIN(min_x, max_x)), MAX(MAX(min_x, max_x)), " +
+                        "MIN(MIN(min_y, max_y)), MAX(MAX(min_y, max_y)) " +
                         "FROM glyphs WHERE page_number = ? " +
                         "GROUP BY sura_number, ayah_number, line_number " +
                         "ORDER BY sura_number, ayah_number, line_number",
@@ -225,7 +233,9 @@ object MushafAyahinfo {
                             AyahHighlight.LineBox(
                                 line = c.getInt(2),
                                 left = c.getFloat(3),
-                                right = c.getFloat(4)
+                                right = c.getFloat(4),
+                                top = c.getFloat(5),
+                                bottom = c.getFloat(6)
                             )
                     }
                     return grouped.map { (key, lines) ->
