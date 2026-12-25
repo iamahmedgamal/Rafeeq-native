@@ -59,7 +59,18 @@ object WhiteBusLiveNormalizers {
      */
     fun updateUri(html: String): String? {
         val m = Regex(""""uri":"([^"]+)"""").find(html) ?: return null
-        return m.groupValues[1].replace("\\/", "/")
+        // What the page says is data from someone else's server, so it is resolved and checked before it is used
+        // as a destination (build review, 25 Dec): a relative path is joined onto this site, and anything that is
+        // not https on the same host is refused rather than posted to. Before this, an absolute URL in the page
+        // would have sent the Livewire payload - and its CSRF token - wherever that URL pointed.
+        val raw = m.groupValues[1].replace("\\/", "/").trim()
+        if (raw.isEmpty()) return null
+        val absolute = if (raw.startsWith("http://") || raw.startsWith("https://")) raw else BASE + "/" + raw.trimStart('/')
+        val parsed = runCatching { java.net.URI(absolute) }.getOrNull() ?: return null
+        val host = parsed.host?.lowercase() ?: return null
+        if (parsed.scheme?.lowercase() != "https") return null
+        if (host != java.net.URI(BASE).host?.lowercase()) return null
+        return absolute
     }
 
     /**
