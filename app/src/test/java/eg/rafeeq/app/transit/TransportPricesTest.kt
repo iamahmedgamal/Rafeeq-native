@@ -167,15 +167,18 @@ class TransportPricesTest {
             assertTrue("the bundle carries no bus day at all", index.busSets.isNotEmpty())
             val newest = index.busSets.maxByOrNull { it.date }
             assertNotNull("the bundle carries no bus day to open", newest)
+            // assertNotNull does not narrow the type, so the day is named once here instead of being re-nulled
+            // on every line below (and `newest?.origins.size` does not compile: `?.origins` is a nullable list).
+            val opened = newest!!
             assertEquals(
                 "no bus day is complete, so the newest one has to say it is incomplete",
                 false,
-                newest?.complete,
+                opened.complete,
             )
-            assertEquals("the newest bus day is the one the screen opens", newest?.travelDate, index.travelDate)
-            assertEquals(newest?.fetchedAt, index.fetchedAt)
+            assertEquals("the newest bus day is the one the screen opens", opened.travelDate, index.travelDate)
+            assertEquals(opened.fetchedAt, index.fetchedAt)
             assertEquals(39, index.trains.size)
-            assertEquals(newest?.origins.size, index.buses.size)
+            assertEquals(opened.origins.size, index.buses.size)
         }
         // The trains' own dates are whatever the file's trains set names: the app never borrows the bus pair, and a
         // date written here would pin the calendar instead of the rule.
