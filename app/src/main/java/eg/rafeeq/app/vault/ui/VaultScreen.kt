@@ -427,6 +427,13 @@ fun VaultScreen(
                 MutedText(
                     VaultChrome.tr("لو فعّلت الاسترجاع ونسيت الرقم السري، تسجيل الدخول بنفس حساب جوجل هيفتح الخزنة. ده معناه إن الخزنة ما بقتش محمية بالرقم السري لوحده: أي حد يقدر يدخل حساب جوجل بتاعك ويوصل لملف الخزنة يقدر يفتح مستنداتك. لو ما فعّلتوش، نسيان الرقم السري معناه إن المستندات مش هتتفتح تاني، ومفيش إعادة تعيين.")
                 )
+                Spacer(Modifier.height(6.dp))
+                // Where the key goes, beside the button that sends it (main, 25 Dec). The card above states the
+                // risk; this states the fact the person is agreeing to: an encrypted copy of the vault key is
+                // written to their account settings, and nothing leaves the device until they turn it on.
+                MutedText(
+                    VaultChrome.tr("لما تفعّل الاسترجاع، نسخة مشفّرة من مفتاح الخزنة بتتحفظ في إعدادات حسابك على السيرفر عشان تقدر تفتحها من تليفون تاني. من غير ما تفعّله، المفتاح مابيسيبش الجهاز.")
+                )
                 Spacer(Modifier.height(8.dp))
                 if (recoveryOptIn) {
                     MutedText(VaultChrome.tr("الاسترجاع مفعّل بحساب جوجل."))

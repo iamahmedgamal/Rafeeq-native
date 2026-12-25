@@ -80,8 +80,12 @@ internal fun logExpense(store: KeyValueStore, label: String, cost: Any?) {
     // net that changed underneath it never showed.
     var net by remember(initialNet) { mutableStateOf(initialNet) }
     fun names(id: String): List<String> = T.jmaps(nets.firstOrNull { it["id"] == id }?.get("stations")).map { it.s("name") }.filter { it.isNotEmpty() }
-    var from by remember { mutableStateOf(if (initialNet == "lrt") "عدلي منصور" else names(initialNet).firstOrNull() ?: "") }
-    var to by remember { mutableStateOf(if (initialNet == "lrt") "مدينة الفنون والثقافة" else names(initialNet).let { it.getOrElse(minOf(5, it.size - 1)) { "" } }) }
+    // Keyed on net, not remembered bare (review item 4, 25 Dec): the two stations were read once for the network
+    // the tab opened with, so a network that changed underneath left stations from the old line and the calculator
+    // priced a trip between two stations that are not on the line it was solving. A change of net now starts the
+    // new line's own default pair.
+    var from by remember(net) { mutableStateOf(if (net == "lrt") "عدلي منصور" else names(net).firstOrNull() ?: "") }
+    var to by remember(net) { mutableStateOf(if (net == "lrt") "مدينة الفنون والثقافة" else names(net).let { it.getOrElse(minOf(5, it.size - 1)) { "" } }) }
     val solved = if (from == to) null else repo.data.solveLrtOrMonorailRoute(net, from, to)
     val uri = LocalUriHandler.current
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {

@@ -25,6 +25,7 @@ object VaultChrome {
         "فعّل الاسترجاع" to "Turn on recovery",
         "خليها بالرقم السري بس" to "Keep PIN-only protection",
         "الاسترجاع مفعّل بحساب جوجل." to "Recovery is on, through your Google account.",
+        "لما تفعّل الاسترجاع، نسخة مشفّرة من مفتاح الخزنة بتتحفظ في إعدادات حسابك على السيرفر عشان تقدر تفتحها من تليفون تاني. من غير ما تفعّله، المفتاح مابيسيبش الجهاز." to "When you turn on recovery, an encrypted copy of your vault key is saved in your account settings on the server so you can open it from another phone. Until you turn it on, the key never leaves this device.",
         "أوقف الاسترجاع" to "Turn off recovery",
         "لو نسيت الرقم السري، الاسترجاع بحساب جوجل اختيار بتفعّله بنفسك بعد ما تفتح الخزنة. من غير تفعيله، نسيان الرقم السري معناه إن المستندات مش هتتفتح تاني، ومفيش إعادة تعيين." to "If you forget your PIN, recovery through your Google account is a choice you turn on yourself after opening the vault. Without it, forgetting your PIN means the documents can never be opened again, and there is no reset.",
         "تحقق بحسابك" to "Verify with your account",
