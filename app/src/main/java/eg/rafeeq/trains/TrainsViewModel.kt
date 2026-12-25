@@ -106,6 +106,12 @@ class TrainsViewModel(
         val f = _from.value
         _from.value = _to.value
         _to.value = f
+        // Swapping is a new search, so the per-search state goes with it (build review, 25 Dec): setRoute has always
+        // cleared these three and this path did not, so a class filter, the seat ticks and the stop lists of the
+        // previous direction survived into the new one.
+        _selectedClass.value = ""
+        _seatChecks.value = emptyMap()
+        _stops.value = emptyMap()
         loadBoard()
     }
 

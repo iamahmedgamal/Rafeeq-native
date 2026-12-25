@@ -206,8 +206,13 @@ internal fun designTime(iso: String): String =
 
 /** True when the arrival lands on the day after the departure. */
 private fun designNextDay(train: Train): Boolean {
-    val dep = runCatching { java.time.OffsetDateTime.parse(train.departIso).toLocalDate() }.getOrNull()
-    val arr = runCatching { java.time.OffsetDateTime.parse(train.arriveIso).toLocalDate() }.getOrNull()
+    // Egypt-scoped on purpose (build review, 25 Dec): these are ENR trains, every timestamp in the feed is written in
+    // Egypt's offset, and the question is "does this train arrive on the next Egyptian day". Reading the date off each
+    // timestamp's own offset compared two instants that could carry different offsets; Cairo is the one clock the
+    // railway itself runs on, so both dates are taken there.
+    val zone = java.time.ZoneId.of("Africa/Cairo")
+    val dep = runCatching { java.time.OffsetDateTime.parse(train.departIso).atZoneSameInstant(zone).toLocalDate() }.getOrNull()
+    val arr = runCatching { java.time.OffsetDateTime.parse(train.arriveIso).atZoneSameInstant(zone).toLocalDate() }.getOrNull()
     return dep != null && arr != null && arr > dep
 }
 
