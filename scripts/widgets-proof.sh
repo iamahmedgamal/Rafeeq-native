@@ -5872,6 +5872,39 @@ bus2_phase() {
   raw_shot "bus2-scroll"
   log "bus2: done"
 }
+# (main، ٢٦ ديسمبر ١:٥٣) باص ٣: كارت الكتالوج بعد سكرول الهَب، وسحب صف الشرائح أفقي.
+bus3_phase() {
+  adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
+  adb shell wm density 480 >/dev/null 2>&1
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  set_lang light ar
+  restart_home; sleep 5; clear_overlays || true
+  navtab transit >/dev/null 2>&1 || true; sleep 4; clear_overlays || true; dump
+  tap "سوبر جيت" >/dev/null 2>&1 || log "bus3: كارت سوبر جيت مش في الشجرة"
+  sleep 5; clear_overlays || true; dump
+  local i
+  for i in 1 2 3; do
+    adb shell input swipe 585 2250 585 900 500 >/dev/null 2>&1
+    sleep 2; clear_overlays || true; dump
+    raw_shot "bus3-scroll$i"
+    { echo "--- بعد سكرول $i ---"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g'; } > "$OUT/bus3-scroll$i.txt" 2>&1 || true
+    log "bus3: سكرول $i — $(texts 2>/dev/null | head -30 | tr '\n' ' ')"
+    grep -q 'دليل الشركات' /tmp/ui.xml 2>/dev/null && { log "bus3: كارت الكتالوج ظهر عند سكرول $i"; break; }
+  done
+  grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | grep -n 'دليل الشركات\|مسجّلة\|مسجلة\|رحلات النهارده' > "$OUT/bus3-catalog.txt" 2>&1 || true
+  tap_into "الشركة: كل الشركات" || tap "كل الشركات" || log "bus3: صف الشركة مش في الشجرة"
+  sleep 3; clear_overlays || true; dump
+  raw_shot "bus3-chips-0"
+  adb shell input swipe 950 1300 150 1300 500 >/dev/null 2>&1; sleep 2; clear_overlays || true; dump
+  raw_shot "bus3-chips-1"
+  { echo "--- شرائح بعد سحب يمين-لشمال ---"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g' | head -30; } > "$OUT/bus3-chips.txt" 2>&1 || true
+  log "bus3: شرائح ١ — $(texts 2>/dev/null | head -18 | tr '\n' ' ')"
+  adb shell input swipe 150 1300 950 1300 500 >/dev/null 2>&1; sleep 2; clear_overlays || true; dump
+  raw_shot "bus3-chips-2"
+  { echo "--- شرائح بعد سحب شمال-لليمين ---"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g' | head -30; } >> "$OUT/bus3-chips.txt" 2>&1 || true
+  log "bus3: شرائح ٢ — $(texts 2>/dev/null | head -18 | tr '\n' ' ')"
+  log "bus3: done"
+}
 cities2_phase() {
   adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
   adb shell wm density 480 >/dev/null 2>&1
@@ -7293,6 +7326,7 @@ case "${PHASE:-all}" in
   filter2) filter2_phase ;;
   bus1) bus1_phase ;;
   bus2) bus2_phase ;;
+  bus3) bus3_phase ;;
   dates3) dates3_phase ;;
   adbkb) adbkb_phase ;;
   ms-b) mushaf_state_phase b ;;
