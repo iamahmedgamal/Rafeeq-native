@@ -5324,7 +5324,12 @@ album_fontscale_phase() { # ١٫٣ و١٫٥ و٢٫٠ على ٣٢٠dp، فاتح 
       adb shell settings put system font_scale "$fs" >/dev/null 2>&1
       set_lang "$th" ar
       restart_home; sleep 5; clear_overlays || true
-      navtab home >/dev/null 2>&1 || true; sleep 3; scroll_top || true; sleep 2; clear_overlays || true
+      # (main، ٢٥ ديسمبر) على ١٫٥ و٢٫٠ تاب «الرئيسية» بيتكبّر فـselected ما بيتقراش، وnavtab كان بيحرق
+      # ٣ محاولات ويكتب «التاب مش بيفتح» والرئيسية فاتحة أصلاً بعد restart_home. بنسأل عن نص الشاشة
+      # الأول، والتاب بيتدوس بس لو إحنا مش عليها.
+      dump
+      if ! grep -qE "$(tab_marker home)" /tmp/ui.xml 2>/dev/null; then navtab home >/dev/null 2>&1 || true; fi
+      sleep 1; scroll_top || true; sleep 2; clear_overlays || true
       raw_shot "FS-$fs-home-top-320-$th"
       navtab account >/dev/null 2>&1 || true; sleep 3; clear_overlays || true
       raw_shot "FS-$fs-account-320-$th"
