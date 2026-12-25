@@ -5662,6 +5662,33 @@ dates3_phase() {
   adb shell input keyevent 4 >/dev/null 2>&1
   log "dates3: done"
 }
+# (main، ٢٦ ديسمبر ١٢:٠١) قايمة المحطات في الواجهة الإنجليزية، وبنمرّر لآخرها ونلمّ كل الأسماء.
+cities4_phase() {
+  adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
+  adb shell wm density 480 >/dev/null 2>&1
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  set_lang light en
+  restart_home; sleep 5; clear_overlays || true
+  navtab transit >/dev/null 2>&1 || true; sleep 4; clear_overlays || true; dump
+  tap "Railways" >/dev/null 2>&1 || log "cities4: كارت Railways مش في الشجرة"
+  sleep 4; clear_overlays || true; dump
+  log "cities4: الفورم — $(texts 2>/dev/null | head -14 | tr '\n' ' ')"
+  tap_into "From station" || tap_into "Cairo" || tap_into "محطة القيام" || log "cities4: مفيش صف محطة"
+  sleep 4; clear_overlays || true; dump
+  raw_shot "cities4-en-list"
+  { echo "--- قايمة المحطات en (تمرير) ---"; } > "$OUT/cities4-en-list.txt" 2>&1 || true
+  local i
+  for i in 1 2 3 4 5 6 7 8; do
+    grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' >> "$OUT/cities4-en-list.txt" 2>&1 || true
+    echo "--- scroll $i ---" >> "$OUT/cities4-en-list.txt" 2>&1 || true
+    adb shell input swipe 585 2200 585 900 400 >/dev/null 2>&1
+    sleep 2; clear_overlays || true; dump
+  done
+  raw_shot "cities4-en-end"
+  log "cities4: آخر الشاشة — $(texts 2>/dev/null | head -30 | tr '\n' ' ')"
+  adb shell input keyevent 4 >/dev/null 2>&1
+  log "cities4: done"
+}
 cities2_phase() {
   adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
   adb shell wm density 480 >/dev/null 2>&1
@@ -7078,6 +7105,7 @@ case "${PHASE:-all}" in
   dates2) dates2_phase ;;
   cities2) cities2_phase ;;
   cities3) cities3_phase ;;
+  cities4) cities4_phase ;;
   dates3) dates3_phase ;;
   adbkb) adbkb_phase ;;
   ms-b) mushaf_state_phase b ;;
