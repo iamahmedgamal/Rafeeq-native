@@ -325,6 +325,8 @@ jobs:
             album) LIST=scripts/expected-album.txt ;;
             # fontscale (main، ٢٥ ديسمبر): ١٢ لقطة مقاسات الخط لوحدها — قايمتها الخاصة.
             fontscale) LIST=scripts/expected-fontscale.txt ;;
+            # mushaf-highlight (main، ٢٥ ديسمبر): تظليل الآية على ١× وبعد تكبير وبعد تمرير.
+            mushaf-highlight) LIST=scripts/expected-mushaf-highlight.txt ;;
             adhkar1) LIST=scripts/expected-adhkar1.txt ;;
             v478) LIST=scripts/expected-v478.txt ;;
           esac

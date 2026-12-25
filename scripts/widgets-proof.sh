@@ -5393,6 +5393,112 @@ album_mushaf_theme_phase() { # المصحف في فاتح/غامق/أسود — 
   log "album: mushaf themes done"
 }
 
+# ============================================================================
+# mushaf-highlight (main، ٢٥ ديسمبر): هل طبقة تظليل الآية بترسم على الآية نفسها؟
+# الزوم هو اللي بيكشف لو الطبقة منفصلة عن الصورة — لأن الصورة بتتكبّر والطبقة لو مش
+# متحوّلة معاها بتزيح. عشان كده ٣ لقطات: ١×، بعد تكبير، وبعد تمرير بسيط.
+# ملاحظات من كود القارئ على 3eb2c194 لازم تتطبّق هنا:
+#  • الضغطة العادية بتقلّب الشريط بس؛ التحديد بيحصل بالضغطة المطولة (onLongPress).
+#  • التحديد بيظهر كصف إجراءات فيه «نسخ» و«تفسير» — ده اللي بنتحقق بيه.
+#  • doubleTap بيمسح التحديد، فممنوع أي دبل تاتش بعد التحديد.
+#  • تحت الزوم (zoom > 1.01) الضغط مابيحدّدش آية، فالتحديد لازم يحصل قبل التكبير.
+# ============================================================================
+mushaf_highlight_facts() { # بيكتب حقائق اللقطة في الأرتيفاكت
+  printf '%s\n' "$1" >> "$OUT/mushaf-highlight.txt"
+}
+
+mushaf_pinch_out() { # mushaf_pinch_out <cx> <cy> <span0> <span1> — تكبير بإصبعين عبر sendevent
+  local cx=$1 cy=$2 s0=$3 s1=$4 d dev="" xmax ymax sw sh i x y half
+  for d in $(adb shell ls /dev/input 2>/dev/null | tr -d '\r'); do
+    case "$d" in event*) ;; *) continue ;; esac
+    if adb shell getevent -pl "/dev/input/$d" 2>/dev/null | grep -q ABS_MT_POSITION_X; then dev=$d; break; fi
+  done
+  [ -z "$dev" ] && { log "pinch: مفيش جهاز لمس متعدد على الجهاز"; return 1; }
+  xmax=$(adb shell getevent -pl "/dev/input/$dev" 2>/dev/null | grep -A2 'ABS_MT_POSITION_X' | grep -o 'max [0-9]*' | head -1 | awk '{print $2}')
+  ymax=$(adb shell getevent -pl "/dev/input/$dev" 2>/dev/null | grep -A2 'ABS_MT_POSITION_Y' | grep -o 'max [0-9]*' | head -1 | awk '{print $2}')
+  xmax=${xmax:-32767}; ymax=${ymax:-32767}
+  sh=$(adb shell wm size 2>/dev/null | tr -d '\r' | grep -o '[0-9]*x[0-9]*' | tail -1)
+  sw=${sh%x*}; sh=${sh#*x}
+  sw=${sw:-1170}; sh=${sh:-2532}
+  log "pinch: dev=$dev xmax=$xmax ymax=$ymax screen=${sw}x${sh}"
+  local X Y
+  X=$(( cx * xmax / sw )); Y=$(( cy * ymax / sh ))
+  local cmd=""
+  local lx rx
+  lx=$(( X - (s0 * xmax / sw) / 2 )); rx=$(( X + (s0 * xmax / sw) / 2 ))
+  [ "$lx" -lt 0 ] && lx=0
+  [ "$rx" -gt "$xmax" ] && rx=$xmax
+  cmd="$cmd sendevent /dev/input/$dev 3 47 0; sendevent /dev/input/$dev 3 57 1; sendevent /dev/input/$dev 3 53 $lx; sendevent /dev/input/$dev 3 54 $Y;"
+  cmd="$cmd sendevent /dev/input/$dev 3 47 1; sendevent /dev/input/$dev 3 57 2; sendevent /dev/input/$dev 3 53 $rx; sendevent /dev/input/$dev 3 54 $Y;"
+  cmd="$cmd sendevent /dev/input/$dev 0 0 0;"
+  for i in 1 2 3 4 5 6 7 8; do
+    half=$(( (s0 + (s1 - s0) * i / 8) * xmax / sw / 2 ))
+    lx=$(( X - half )); rx=$(( X + half ))
+    [ "$lx" -lt 0 ] && lx=0
+    [ "$rx" -gt "$xmax" ] && rx=$xmax
+    cmd="$cmd sendevent /dev/input/$dev 3 47 0; sendevent /dev/input/$dev 3 53 $lx; sendevent /dev/input/$dev 3 47 1; sendevent /dev/input/$dev 3 53 $rx; sendevent /dev/input/$dev 0 0 0;"
+    sleep 0.15
+  done
+  cmd="$cmd sendevent /dev/input/$dev 3 47 0; sendevent /dev/input/$dev 3 57 -1; sendevent /dev/input/$dev 3 47 1; sendevent /dev/input/$dev 3 57 -1; sendevent /dev/input/$dev 0 0 0;"
+  adb shell "$cmd" >/dev/null 2>&1
+  return 0
+}
+
+mushaf_highlight_phase() { # ٣ لقطات للتظليل: ١×، بعد تكبير، بعد تمرير
+  local w=390 page=2 cx cy
+  adb shell wm size 1170x2532 >/dev/null 2>&1
+  adb shell wm density 480 >/dev/null 2>&1
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  # صفحة معروفة + وضع نهاري: التظليل على خلفية فاتحة بيبان أكتر، والصفحة ثابتة كل رن
+  album_set_theme light day
+  adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+  printf '%s' "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><string name=\"rfq_perms_done\">1</string><string name=\"theme\">light</string><string name=\"rfq_lang\">ar</string><string name=\"rafeeq_mushaf_mode\">day</string><string name=\"rafeeq_last_mushaf_page\">$page</string></map>" > /tmp/rafeeq_local.xml
+  adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null 2>&1
+  adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml >/dev/null 2>&1
+  adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
+  clear_overlays || true
+  ensure_app || log "mushaf-highlight: التطبيق ما فتحش"
+  dump; tap "صلاتك" >/dev/null 2>&1 || true; sleep 3; dump
+  tapx "المصحف" >/dev/null 2>&1 || tap "المصحف" >/dev/null 2>&1 || true; sleep 6
+  album_enter_reader || log "mushaf-highlight: ماعرفتش أوصل للقارئ"
+  dump
+  local pagenow="?"
+  pagenow=$(grep -o "صفحة [0-9]* من المصحف" /tmp/ui.xml 2>/dev/null | head -1)
+  log "mushaf-highlight: $pagenow"
+  if ! grep -qE 'الرئيسية|حسابي' /tmp/ui.xml 2>/dev/null; then
+    log "mushaf-highlight: القارئ مفتوح (ملء الشاشة)"
+  fi
+  cx=$(( 1170 / 2 )); cy=$(( 2532 * 46 / 100 ))
+  # الضغطة العادية بتقلّب الشريط بس — التحديد بالضغطة المطولة (swipe بنفس النقطة و٩٠٠ms)
+  adb shell input swipe "$cx" "$cy" "$cx" "$cy" 900 >/dev/null 2>&1; sleep 3; clear_overlays || true
+  dump
+  local sel="no"
+  if grep -qE 'نسخ|تفسير|استمع من هنا' /tmp/ui.xml 2>/dev/null; then sel="yes"; fi
+  log "mushaf-highlight: selected=$sel at ${cx},${cy}"
+  mushaf_highlight_facts "page=$pagenow selected=$sel point=${cx},${cy} zoom=1x frame=H1-mushaf-highlight-1x-$w"
+  raw_shot "H1-mushaf-highlight-1x-$w"
+  local before="$OUT/H1-mushaf-highlight-1x-$w.png"
+  if mushaf_pinch_out "$cx" "$cy" 300 900; then
+    sleep 3; clear_overlays || true
+    raw_shot "H2-mushaf-highlight-zoom-$w"
+    if [ "$(sha256sum "$before" 2>/dev/null | cut -d' ' -f1)" = "$(sha256sum "$OUT/H2-mushaf-highlight-zoom-$w.png" 2>/dev/null | cut -d' ' -f1)" ]; then
+      log "mushaf-highlight: pinch ماغيّرش حاجة — الفريمين متطابقين، التكبير مش مثبت"
+      mushaf_highlight_facts "zoom=pinch-APPLIED-BUT-FRAME-IDENTICAL frame=H2-mushaf-highlight-zoom-$w"
+    else
+      mushaf_highlight_facts "zoom=pinched(2x-target) frame=H2-mushaf-highlight-zoom-$w"
+    fi
+    # تمرير بسيط جوه الصورة المكبّرة (سحب بإصبع واحد — مسموح لأن الزوم شغال)
+    adb shell input swipe "$cx" "$(( cy + 200 ))" "$cx" "$(( cy - 120 ))" 500 >/dev/null 2>&1
+    sleep 2; clear_overlays || true
+    raw_shot "H3-mushaf-highlight-pan-$w"
+    mushaf_highlight_facts "zoom=pinched+pan frame=H3-mushaf-highlight-pan-$w"
+  else
+    log "mushaf-highlight: التكبير مش متاح على الجهاز ده — مفيش لقطات زوم، ومش هبعت لقطة مكانها"
+  fi
+  adb shell wm size reset >/dev/null 2>&1
+  log "mushaf-highlight: done"
+}
+
 fontscale_phase() { # مقاسات الخط لوحدها (main، ٢٥ ديسمبر): ١٢ لقطة على ٣٢٠ — الرئيسية + شريط الجو
 # نفس اللقطات اللي جوه الألبوم بالحرف، بس من غير الـ٨٧ التانية: عيب القص في كارت الصلاة بيتقاس
 # على ١٢ فريم في ١٢ دقيقة، مش على ألبوم ٨٤ دقيقة على هيد هيتغيّر.
@@ -5441,6 +5547,7 @@ case "${PHASE:-all}" in
   cardonly-light) cardonly_phase light ;;
   album) album_phase ;;
   fontscale) fontscale_phase ;;
+  mushaf-highlight) mushaf_highlight_phase ;;
   cardonly-dark) cardonly_phase dark ;;
   bottoms-light) bottoms_phase light ;;
   bottoms-dark) bottoms_phase dark ;;

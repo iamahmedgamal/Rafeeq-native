@@ -1,0 +1,3 @@
+H1-mushaf-highlight-1x-390.png
+H2-mushaf-highlight-zoom-390.png
+H3-mushaf-highlight-pan-390.png
