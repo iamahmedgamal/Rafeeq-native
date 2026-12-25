@@ -463,6 +463,9 @@ fun MushafReaderHost(module: MushafModule, startPage: Int, onClose: () -> Unit) 
         onDispose {
             eg.rafeeq.app.mushaf.MushafTrace.hostDispose()
             active = false
+            // Closing the reader is the moment the resume is real (main, 25 Dec): the page on screen is the one
+            // the user stopped on. Recorded before the listener goes, from the reader's own state.
+            reader.recordResumeOnClose()
             reader.removeListener(listener)
             reader.stopPlayback()
         }

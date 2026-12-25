@@ -65,6 +65,7 @@ import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -297,6 +298,8 @@ fun MushafReaderScreen(
     // Read once for the page-turn direction: an Arabic book turns the other way from an English one.
     val rtlLayout = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
     val context = LocalContext.current
+    // The reader shows an incomplete pack's own progress; the flow is the section's, so both read one truth.
+    val packState by eg.rafeeq.app.mushaf.MushafPackDownloader.state.collectAsState()
     // A press that cannot start sound says why (Claude's review, item 3): playAyahAt now returns whether it
     // started, and a silent no-op on a live button is the same defect as the silent «استماع» it came from.
     // The recitation that could not continue into the next page says so once (Claude's review, item 11): the
@@ -897,17 +900,27 @@ fun MushafReaderScreen(
                     Button(onClick = { reader.openPage(state.page) }, shape = RoundedCornerShape(FusionTokens.actionRadius), colors = colors.primaryButtonColors(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp), modifier = Modifier.heightIn(min = FusionTokens.actionHeight)) { Text(WorshipChrome.tr("حاول تاني"), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.SemiBold) }
                     if (packIncomplete) {
                         // The way to finish the download, from inside the reader: the same pack run the section
-                        // starts, so the missing pages arrive and this page opens on the next attempt.
+                        // starts (startAsync resumes where it stopped), so the missing pages arrive and «حاول
+                        // تاني» opens this page. The run's own progress is shown here, not a silent button.
+                        val packRun = packState as? MushafPackDownloader.State.Downloading
                         Spacer(Modifier.height(8.dp))
-                        eg.rafeeq.app.ui.kit.RfAction(
-                            text = WorshipChrome.tr("نزّل باقي المصحف"),
-                            onClick = {
-                                MushafPackDownloader.startAsync(context)
-                                reader.openPage(state.page)
-                            },
-                            family = eg.rafeeq.app.ui.kit.RfActionFamily.Secondary,
-                            modifier = Modifier.padding(horizontal = 24.dp),
-                        )
+                        if (packRun != null) {
+                            Text(
+                                WorshipChrome.tr(
+                                    "جارٍ تنزيل باقي المصحف… {n} من {total}",
+                                    mapOf("n" to ltr("${packRun.done}"), "total" to ltr("${packRun.total}")),
+                                ),
+                                modifier = Modifier.padding(horizontal = 24.dp),
+                                fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body)
+                            )
+                        } else {
+                            eg.rafeeq.app.ui.kit.RfAction(
+                                text = WorshipChrome.tr("نزّل باقي المصحف"),
+                                onClick = { MushafPackDownloader.startAsync(context) },
+                                family = eg.rafeeq.app.ui.kit.RfActionFamily.Secondary,
+                                modifier = Modifier.padding(horizontal = 24.dp),
+                            )
+                        }
                     }
                 }
                 // DIAG ONLY (main, 25 Dec): removed with MushafTrace.

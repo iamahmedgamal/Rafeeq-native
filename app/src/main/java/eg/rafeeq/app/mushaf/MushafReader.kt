@@ -240,6 +240,9 @@ class MushafReader(
      */
     fun openPage(newPage: Int, autoplay: Boolean = false, autoplaySession: Long = -1) {
         val p = newPage.coerceIn(1, MushafConfig.TOTAL_PAGES)
+        // Leaving a page the user was reading records it (main, 25 Dec). Not the page being opened: that one is
+        // only where they stopped once it is shown and they leave it or close the reader.
+        if (p != page) recordResume(page)
         // Leaving a page stops nothing by itself; the service keeps playing
         // only when the queue says so. But a plain page turn while the
         // reader is NOT playing must never start sound — autoplay is false
@@ -305,20 +308,14 @@ class MushafReader(
             refreshHighlightsAvailability(generation)
             if (generation != loadGeneration) return@Thread
             if (result.file != null) {
-                // Save the last-read page NOW, from local knowledge only
-                // (surah from the bundled start-page table). Before
-                // 2026-12-15 this waited for the network page-meta below,
-                // so turning pages offline never saved the position and
-                // reopening went back to the last online page. A page
-                // that failed to load is not saved — it was never read.
+                // A page that loaded is not by itself where the user stopped (main, 25 Dec): writing the resume on
+                // every load made any open - a browse from page 1, a jump through the index - the new resume point.
+                // The resume belongs to the page the reader LEAVES, so a load only seeds it when there is none yet
+                // (first ever open, fresh install). Turning and closing write it; see recordResume().
                 runCatching {
-                    val previous = settings.readResume()
-                    val surah = if (previous != null && previous.page == p && previous.surahNum > 0) {
-                        previous.surahNum
-                    } else {
-                        MushafConfig.surahForPage(p)
+                    if (settings.readResume() == null) {
+                        settings.markRead(p, MushafConfig.surahForPage(p), "")
                     }
-                    settings.markRead(p, surah, "")
                 }.onFailure {
                     android.util.Log.w(
                         "MushafReader",
@@ -367,12 +364,16 @@ class MushafReader(
                 }
                 val savedAyahEntry = it.ayahs.getOrNull(activeAyahIndex)
                     ?.takeIf { a -> savedAyah > 0 && a.numberInSurah == savedAyah }
-                settings.markRead(
-                    p,
-                    savedAyahEntry?.sura ?: it.firstSurah,
-                    savedAyahEntry?.surahNameAr ?: it.firstSurahNameAr,
-                    savedAyah
-                )
+                // Same rule as above: the ayah list arriving is not the user stopping here. It seeds a resume only
+                // when the store has none; otherwise the position is written when the page is left.
+                if (settings.readResume() == null) {
+                    settings.markRead(
+                        p,
+                        savedAyahEntry?.sura ?: it.firstSurah,
+                        savedAyahEntry?.surahNameAr ?: it.firstSurahNameAr,
+                        savedAyah
+                    )
+                }
             } }.onFailure {
                 android.util.Log.w("MushafReader", "page $p: could not update read metadata", it)
             }
@@ -528,6 +529,36 @@ class MushafReader(
     fun stopPlayback() {
         playback.stop()
         emit()
+    }
+
+    /**
+     * The reader is closing: the page on screen is where the user stopped (main, 25 Dec). Called from the host's
+     * dispose; a page that never loaded is not recorded.
+     */
+    fun recordResumeOnClose() = recordResume(page)
+
+    /**
+     * Writes the resume for a page the user actually leaves, keeping the surah it already carried. The ayah the
+     * user was on is written by playback and by playAyahAt, so a page turn keeps a page-level position and does
+     * not carry another page's ayah.
+     */
+    private fun recordResume(p: Int) {
+        if (p <= 0 || p != page || pageState != PageState.READY) return
+        runCatching {
+            val previous = settings.readResume()
+            val surah = if (previous != null && previous.page == p && previous.surahNum > 0) {
+                previous.surahNum
+            } else {
+                MushafConfig.surahForPage(p)
+            }
+            settings.markRead(p, surah, "")
+        }.onFailure {
+            android.util.Log.w(
+                "MushafReader",
+                "page $p: could not record the read position (${it.javaClass.simpleName}) - the page is still readable",
+                it,
+            )
+        }
     }
 
     /**
