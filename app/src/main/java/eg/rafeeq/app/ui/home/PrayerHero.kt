@@ -19,6 +19,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
@@ -143,7 +144,9 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
       // 1200 x 498 - 2.4:1 - and cropping it into a 144-wide strip the card's full height took a tall sliver of a
       // wide picture, so the window held sky and the minaret fell outside it. 144 x 110 is 1.3:1, a window the
       // source can actually fill with its subject.
-      Box(Modifier.align(Alignment.TopEnd).width(144.dp).height(110.dp)) {
+      // clipToBounds because the photograph is zoomed below (main, 25 Dec): the scale grows the picture past this
+      // window, and an unclipped one would paint over the card.
+      Box(Modifier.align(Alignment.TopEnd).width(144.dp).height(110.dp).clipToBounds()) {
       // A lift applied to the painter, not to the file (main, 25 Dec): the photograph's own luma sat at 18.9-20.2
       // with p95 at 25-32 - the mosque wall, the lamp and the sky were all there, four times too dark to see. A
       // scale of 2.0 with a +30/255 offset raises the dark threefold and clamps the bright end instead of burning
@@ -157,6 +160,14 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
               this[2, 4] = 30f
           }
       )
+      // Reframed, not just brightened (main, 25 Dec, from the 2x zoom): the strip was 75% sky, with the mosque and
+      // its lamp squeezed into the bottom quarter of the window. The source is 1200 x 498 and the mosque sits at
+      // x 0..0.12, y 0.85..1.0 of it, so the window is zoomed 2.2x about that corner - the same crop the eye wants,
+      // done on the drawing rather than on the file, so a dashboard image is framed the same way.
+      val photoZoom = Modifier.graphicsLayer {
+          scaleX = 2.2f; scaleY = 2.2f
+          transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0.10f, 0.95f)
+      }
       if (bgBitmap != null) {
           Image(
               bitmap = bgBitmap,
@@ -167,7 +178,7 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
               // minaret at its very edge. The bias picks the window whose centre lands on 0.25.
               alignment = androidx.compose.ui.BiasAlignment(-0.90f, 0f),
               colorFilter = photoLift,
-              modifier = Modifier.matchParentSize(),
+              modifier = Modifier.matchParentSize().then(photoZoom),
           )
       } else Image(
           painter = painterResource(bgPreset ?: R.drawable.al_azhar_night),
@@ -176,7 +187,7 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
           contentScale = ContentScale.Crop,
           alignment = androidx.compose.ui.BiasAlignment(-0.90f, 0f),
           colorFilter = photoLift,
-          modifier = Modifier.matchParentSize(),
+          modifier = Modifier.matchParentSize().then(photoZoom),
       )
       // The 12% white veil that used to sit here is gone (main, 25 Dec): it lifted a flat area into a purple
       // sheen instead of revealing the photograph. The framing above is the fix; brightness was never the problem.
