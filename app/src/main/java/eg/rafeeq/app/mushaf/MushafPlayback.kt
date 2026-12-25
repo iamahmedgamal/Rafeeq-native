@@ -38,7 +38,9 @@ class MushafPlaybackController(
      * a surah queue already spans its pages, and a stopped queue advances
      * nowhere. See [onQueueExhausted].
      */
-    enum class PlayingMode { PAGE, SURAH }
+    // PAGE only: the surah queue that would have used SURAH went with playSurah (Claude's review, item 13),
+    // and a mode nothing can be in is a branch that can never run.
+    enum class PlayingMode { PAGE }
 
     var playingMode: PlayingMode? = null
         private set

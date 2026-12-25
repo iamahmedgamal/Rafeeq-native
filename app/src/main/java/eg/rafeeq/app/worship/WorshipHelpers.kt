@@ -114,46 +114,6 @@ object WorshipHelpers {
         return FastingReminder("sunnah", if (wd == 1) WorshipChrome.tr("صيام الاثنين") else WorshipChrome.tr("صيام الخميس"), WorshipChrome.tr("سُنة مستحبة — انوِ الصيام قبل الفجر."))
     }
 
-    data class NextPrayer(val key: String, val label: String, val time: String, val minsLeft: Int)
-
-    private fun parseMins(hhmm: String?): Int? {
-        val match = Regex("(\\d{1,2}):(\\d{2})").find(hhmm ?: "") ?: return null
-        val hours = match.groupValues[1].toInt()
-        val minutes = match.groupValues[2].toInt()
-        return if (hours < 24 && minutes < 60) hours * 60 + minutes else null
-    }
-
-    fun getNextPrayer(
-        timings: Map<String, String>?,
-        now: Instant,
-        tomorrowTimings: Map<String, String>? = timings,
-        /**
-         * The clock the day's timings are written in - the site's zone, not the phone's (main, 25 Dec). A traveller
-         * whose phone is on Cairo and whose timings are Riyadh's was being told the next prayer an hour late. Null
-         * means the caller has no site, and the device zone is the only honest answer left.
-         */
-        zone: ZoneId? = null,
-    ): NextPrayer? {
-        if (timings == null) return null
-        val local = ZonedDateTime.ofInstant(now, zone ?: ZoneId.systemDefault())
-        val cur = local.hour * 60 + local.minute
-        for ((key, label) in PrayerCalendar.PRAYER_LIST) {
-            val at = parseMins(timings[key])
-            val raw = timings[key]
-            if (at != null && raw != null && at > cur) return NextPrayer(key, label, raw, at - cur)
-        }
-        val fajr = parseMins(tomorrowTimings?.get("Fajr"))
-        val rawFajr = tomorrowTimings?.get("Fajr")
-        if (fajr != null && rawFajr != null) {
-            return NextPrayer("Fajr", WorshipChrome.tr("الفجر"), rawFajr, (24 * 60 - cur) + fajr)
-        }
-        return null
-    }
-
-    /** The site's date for [now]; null [zone] falls back to the device zone, as [getNextPrayer] does. */
-    fun formatDateKey(now: Instant, zone: ZoneId? = null): String =
-        LocalDate.ofInstant(now, zone ?: ZoneId.systemDefault()).toString()
-
     data class MonthCell(val day: Int, val key: String, val done: Int, val total: Int = 5)
     data class MonthCalendar(val startWeekday: Int, val cells: List<MonthCell>)
 
@@ -170,64 +130,12 @@ object WorshipHelpers {
         return MonthCalendar(first.dayOfWeek.value % 7, cells)
     }
 
-    data class IntervalProgress(
-        val prevLabel: String,
-        val nextLabel: String,
-        val nextKey: String,
-        val nextTime: String?,
-        val minsLeft: Int,
-        val pct: Int,
-        val urgencyColor: String
-    )
-
     fun urgencyColor(pct: Int?): String = when {
         pct == null -> "#10B981"
         pct >= 85 -> "#DC2626"
         pct >= 65 -> "#EA580C"
         pct >= 40 -> "#F59E0B"
         else -> "#10B981"
-    }
-
-    fun getPrayerIntervalProgress(
-        timings: Map<String, String>?,
-        now: Instant,
-        tomorrowTimings: Map<String, String>? = timings,
-        /** The site's clock; null falls back to the device zone, as [getNextPrayer] does. */
-        zone: ZoneId? = null,
-    ): IntervalProgress? {
-        if (timings == null) return null
-        val local = ZonedDateTime.ofInstant(now, zone ?: ZoneId.systemDefault())
-        val cur = local.hour * 60 + local.minute
-        val mins = PrayerCalendar.PRAYER_LIST.mapNotNull { (k, label) ->
-            parseMins(timings[k])?.let { Triple(k, label, it) }
-        }
-        if (mins.isEmpty()) return null
-        val nextIdx = mins.indexOfFirst { it.third > cur }
-        val prev: Triple<String, String, Int>
-        val next: Triple<String, String, Int>
-        val elapsed: Int
-        val total: Int
-        if (nextIdx == -1) {
-            prev = mins.last()
-            val fajr = parseMins(tomorrowTimings?.get("Fajr")) ?: return null
-            next = Triple("Fajr", WorshipChrome.tr("الفجر"), fajr)
-            elapsed = cur - prev.third
-            total = (1440 - prev.third) + next.third
-        } else if (nextIdx == 0) {
-            prev = mins.last()
-            next = mins.first()
-            elapsed = (1440 - prev.third) + cur
-            total = (1440 - prev.third) + next.third
-        } else {
-            prev = mins[nextIdx - 1]
-            next = mins[nextIdx]
-            elapsed = cur - prev.third
-            total = next.third - prev.third
-        }
-        val pct = if (total > 0) maxOf(0, minOf(100, (elapsed.toDouble() / total * 100).roundToInt())) else 0
-        val minsLeft = maxOf(0, total - elapsed)
-        val nextTime = if (nextIdx == -1) tomorrowTimings?.get("Fajr") else timings[next.first]
-        return IntervalProgress(prev.second, next.second, next.first, nextTime, minsLeft, pct, urgencyColor(pct))
     }
 
     data class DatedPrayer(

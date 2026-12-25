@@ -48,7 +48,6 @@ import eg.rafeeq.app.ui.theme.RafeeqRadius
 // HomeProfileChrome.tr() calls, and a top-level val is built once when the file is first touched - so every
 // label here stayed in the language the process started in, whatever the person chose afterwards.
 val ADHAN_STYLE_OPTIONS: List<Pair<String, String>> get() = listOf("voice" to HomeProfileChrome.tr("تنبيه صوتي باسم الصلاة"), "silent" to HomeProfileChrome.tr("تنبيه صامت"))
-val APP_TONE_OPTIONS: List<Pair<String, String>> get() = listOf("default" to HomeProfileChrome.tr("النغمة الافتراضية للموبايل"))
 val PRAYER_ROWS: List<Pair<String, String>> get() = eg.rafeeq.app.worship.Prayers.KEYS.map { it to HomeProfileChrome.tr(eg.rafeeq.app.worship.Prayers.ARABIC.getValue(it)) }
 val PRAYER_MODE_OPTIONS: List<Pair<String, String>> get() = listOf("adhan" to HomeProfileChrome.tr("صوت"), "silent" to HomeProfileChrome.tr("صامت"), "off" to HomeProfileChrome.tr("إيقاف"))
 /** HEALTH_FEATURES is false on this build, so the family advice row is not offered. */

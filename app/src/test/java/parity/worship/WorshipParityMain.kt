@@ -118,18 +118,9 @@ fun buildResults(): Map<String, String> {
         val f = WorshipHelpers.getFastingReminder(c[0], Instant.ofEpochMilli(c[1].toLong()), ZoneId.of(c[2]))
         emit("fasting", f?.let { "${it.kind}|${it.title}|${it.detail}" })
     }
-    WorshipCases.nextPrayer.forEach { c ->
-        val now = OffsetDateTime.parse(c[0]).toInstant()
-        val np = if (c[1] == "no-timings") null else WorshipHelpers.getNextPrayer(TIMINGS, now, TIMINGS)
-        emit("nextPrayer", np?.let { "${it.key}|${it.label}|${it.time}|${it.minsLeft}" })
-    }
     WorshipCases.monthCalendar.forEach { c ->
         val cal = WorshipHelpers.getMonthPrayerCalendar(monthLog(c[0]), c[1].toInt(), c[2].toInt())
         emit("monthCalendar", "${cal.startWeekday};" + cal.cells.joinToString(",") { "${it.day}:${it.done}/${it.total}" })
-    }
-    WorshipCases.intervalProgress.forEach { c ->
-        val p = WorshipHelpers.getPrayerIntervalProgress(TIMINGS, OffsetDateTime.parse(c[0]).toInstant(), TIMINGS)
-        emit("intervalProgress", p?.let { "${it.prevLabel}|${it.nextLabel}|${it.nextKey}|${it.nextTime}|${it.minsLeft}|${it.pct}|${it.urgencyColor}" })
     }
     WorshipCases.datedState.forEach { c ->
         val snapshot = if (c[1].isBlank()) null else dayFromFullSpec(c[1])

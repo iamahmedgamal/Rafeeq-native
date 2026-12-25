@@ -186,6 +186,15 @@ jobs:
           if [ -z "$apk" ]; then echo "no play debug APK found"; find app/build/outputs/apk -name '*.apk' || true; exit 1; fi
           echo "checking $apk"
           python3 scripts/check-16kb-alignment.py "$apk"
+          # Play measures the bundle, not the APK. When this run built one, it is checked too; when it did
+          # not, the step says so instead of reporting a pass it did not make.
+          aab=$(find app/build/outputs/bundle -name '*.aab' 2>/dev/null | head -1)
+          if [ -z "$aab" ]; then
+            echo "SKIPPED: this run built no Play bundle (bundle=false), so the AAB itself was not read"
+          else
+            echo "checking $aab"
+            python3 scripts/check-16kb-alignment.py "$aab"
+          fi
 
       - name: unit tests
         id: tests
