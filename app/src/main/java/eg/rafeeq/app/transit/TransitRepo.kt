@@ -33,22 +33,40 @@ class TransitRepo(val root: JMap, val extra: JMap) {
     val enr: EnrSample by lazy { EnrSample(T.jrows(extra["ENR_SAMPLE_FARES"]), T.jmap(extra["ENR_TIME_CONFLICTS_1124"]), T.jmap(extra["ENR_CONFLICT_DATES"])) }
 
     companion object {
+        // Keyed by the installed pack's version and hash, the way ServiceCatalog does it (build review, 25 Dec):
+        // the cache was a bare field, so a dashboard publish that landed while the app was running was never read -
+        // the process kept answering from the data it parsed at first open. [invalidate] is the explicit door for a
+        // caller that installs a pack and wants it live immediately.
+        @Volatile private var cachedKey: String? = null
         @Volatile private var cached: TransitRepo? = null
-        fun load(context: Context): TransitRepo = cached ?: synchronized(this) {
-            cached ?: run {
-                fun read(id: Int) = context.resources.openRawResource(id).bufferedReader(Charsets.UTF_8).use { it.readText() }
-                // A dashboard publish first (hash-versioned document), res/raw as the floor — the same order
-                // ServiceCatalog reads in. Until the pack was named in DOCUMENT_PACK_IDS the publish was installed
-                // and never read (main, 19 Dec).
-                val installed = eg.rafeeq.app.datapacks.DataPacks.readInstalledText(context, "transitData")
-                // Merge, never replace (main, 19 Dec): a pack published before a key existed used to wipe
-                // that key out of the running app. Shot 45-lrt-tab on 56476504 lost LRT_AND_MONORAIL this
-                // way and the LRT calculator came up with no line chips and no route.
-                val transitText = eg.rafeeq.app.datapacks.DataPacks.mergeInstalledText(
-                    read(R.raw.transit_data), installed, "transitData",
-                )
-                TransitRepo(T.jmap(MiniJson.parse(transitText)), T.jmap(MiniJson.parse(read(R.raw.transit_extra)))).also { cached = it }
+
+        /** Drops the process cache; the next [load] reads whatever pack is installed now. */
+        fun invalidate() {
+            synchronized(this) { cached = null; cachedKey = null }
+        }
+
+        fun load(context: Context): TransitRepo {
+            val key = eg.rafeeq.app.datapacks.DataPacks.installedVersion(context, "transitData").toString() +
+                ":" + eg.rafeeq.app.datapacks.DataPacks.installedHash(context, "transitData")
+            cached?.takeIf { cachedKey == key }?.let { return it }
+            return synchronized(this) {
+                cached?.takeIf { cachedKey == key } ?: run {
+                    fun read(id: Int) = context.resources.openRawResource(id).bufferedReader(Charsets.UTF_8).use { it.readText() }
+                    // A dashboard publish first (hash-versioned document), res/raw as the floor — the same order
+                    // ServiceCatalog reads in. Until the pack was named in DOCUMENT_PACK_IDS the publish was installed
+                    // and never read (main, 19 Dec).
+                    val installed = eg.rafeeq.app.datapacks.DataPacks.readInstalledText(context, "transitData")
+                    // Merge, never replace (main, 19 Dec): a pack published before a key existed used to wipe
+                    // that key out of the running app. Shot 45-lrt-tab on 56476504 lost LRT_AND_MONORAIL this
+                    // way and the LRT calculator came up with no line chips and no route.
+                    val transitText = eg.rafeeq.app.datapacks.DataPacks.mergeInstalledText(
+                        read(R.raw.transit_data), installed, "transitData",
+                    )
+                    TransitRepo(T.jmap(MiniJson.parse(transitText)), T.jmap(MiniJson.parse(read(R.raw.transit_extra))))
+                        .also { cached = it; cachedKey = key }
+                }
             }
         }
     }
 }
+
