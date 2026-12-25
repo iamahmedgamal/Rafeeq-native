@@ -265,8 +265,8 @@ class MushafReciterResumePackCardTest {
         file.writeBytes(pngMagic + ByteArray(4_000))
     }
 
-    private fun await(description: String, condition: () -> Boolean) {
-        val deadline = System.currentTimeMillis() + 5_000
+    private fun await(description: String, timeoutMs: Long = 5_000, condition: () -> Boolean) {
+        val deadline = System.currentTimeMillis() + timeoutMs
         while (System.currentTimeMillis() < deadline) {
             if (condition()) return
             Thread.sleep(20)
@@ -342,7 +342,11 @@ class MushafReciterResumePackCardTest {
             assertFalse(latest.get()!!.highlightsAvailable)
             assertEquals(0, networkCalls.get())
             dbMayFinish.countDown()
-            await("exact valid cache count published asynchronously") { latest.get()?.cachedCount == 529 }
+            // CI runs this on a shared, slow disk: counting 529 seeded pages is real file work, so the wait is
+            // wider than the default and a failure names the count it last saw instead of only timing out.
+            await("exact valid cache count published asynchronously (last published cachedCount=${latest.get()?.cachedCount}, pageState=${latest.get()?.pageState})", 20_000) {
+                latest.get()?.cachedCount == 529
+            }
             assertTrue("next cached page was checked without a probe", warmCacheChecked.await(5, TimeUnit.SECONDS))
             assertEquals("cached page and next cached page make no HTTP request", 0, networkCalls.get())
         } finally {

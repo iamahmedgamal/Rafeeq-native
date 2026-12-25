@@ -2215,6 +2215,10 @@ object TransitServicesChrome {
         "الموقف المختار نفسه قريب من المحطة." to "The selected stop itself is near the terminal.",
         "ركوب تقديري: {minutes} دقيقة" to "Estimated ride: {minutes} minutes",
         "الأجرة المنشورة: {amount} ج.م" to "Published fare: {amount} EGP",
+        "الموقع ما ردّش، فدي أسعار محفوظة مش رحلات حية: أسعار يوم " to "The site did not answer, so these are saved prices, not live trips: prices for ",
+        ". التوافر يتأكد وقت الحجز، والمواعيد مش مذكورة في العينة." to ". Availability is confirmed at booking, and times are not listed in the sample.",
+        "أتوبيسات بين المدن — أسعار محفوظة" to "Intercity buses — saved prices",
+        "أسعار ليوم {date}، اتقرت {read} — أسعار بداية مش ثابتة، ومش مقاعد حية" to "Prices for {date}, read {read} — starting prices, not fixed, and not live seats",
         "مجموع الأجرة المحلية المنشورة: {amount} ج.م" to "Published local fare subtotal: {amount} EGP",
     )
 
