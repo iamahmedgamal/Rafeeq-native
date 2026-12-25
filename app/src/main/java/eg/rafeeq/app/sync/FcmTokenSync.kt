@@ -44,7 +44,10 @@ object FcmTokenSync {
             // Mirror to fcmTokens/{uid} (Muse #8, 22 Dec): firestore.rules allows a write there only for that
             // signed-in uid and api/notify.js reads exactly that document. Without this the sender never saw a
             // token - the client was writing users/{uid}/sync/meta only, which nothing sends from.
-            runCatching {
+            // Awaited and counted (build review, 25 Dec): the task was fired inside runCatching and never waited
+            // on, so a write that failed - rules, offline, no document - left this function returning true while
+            // the sender had no token for this account. The answer now includes the mirror, not just the meta upload.
+            val mirrored = runCatching {
                 com.google.firebase.firestore.FirebaseFirestore.getInstance()
                     .collection("fcmTokens")
                     .document(uid)
@@ -57,8 +60,9 @@ object FcmTokenSync {
                         ),
                         com.google.firebase.firestore.SetOptions.merge(),
                     )
-            }
-            backend.upload(SyncDocs.META, SyncEnvelope(updatedAt = now, payload = payload), uid)
+                    .await()
+            }.isSuccess
+            backend.upload(SyncDocs.META, SyncEnvelope(updatedAt = now, payload = payload), uid) && mirrored
         } catch (e: Exception) {
             false
         }
