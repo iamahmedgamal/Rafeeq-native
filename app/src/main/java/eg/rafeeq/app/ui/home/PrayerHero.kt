@@ -120,6 +120,12 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
           }
       }
       val bgBitmap = bgBitmapState.value
+      // A large text size does not fit beside the photograph (main, 25 Dec, measured on 320dp at 2.0x): the text
+      // column is 108dp wide there, and «الظهر» broke into «الظه» / «ر», the counter split its unit onto its own
+      // line and the date row ran past the card's edge. Past 1.3x the card becomes a vertical stack - the
+      // photograph across the top, the text under it at the card's full width - so nothing is squeezed into a
+      // column the size of a thumbnail. Below it the strip stays exactly where it is.
+      val stacked = androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.3f
       Box(
           Modifier.matchParentSize().background(
               Brush.verticalGradient(
@@ -141,12 +147,6 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
       // matchParentSize, not fillMaxHeight: this Box's height comes from the text column beside it, so the strip
       // has to be measured against the parent that the column has already sized.
       Box(Modifier.matchParentSize()) {
-      // A large text size does not fit beside the photograph (main, 25 Dec, measured on 320dp at 2.0x): the text
-      // column is 108dp wide there, and «الظهر» broke into «الظه» / «ر», the counter split its unit onto its own
-      // line and the date row ran past the card's edge. Past 1.3x the card becomes a vertical stack - the
-      // photograph across the top, the text under it at the card's full width - so nothing is squeezed into a
-      // column the size of a thumbnail. Below it the strip stays exactly where it is.
-      val stacked = androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.3f
       // 144 x 110, anchored to the card's top (main, 25 Dec, after measuring the source): the photograph is
       // 1200 x 498 - 2.4:1 - and cropping it into a 144-wide strip the card's full height took a tall sliver of a
       // wide picture, so the window held sky and the minaret fell outside it. 144 x 110 is 1.3:1, a window the
