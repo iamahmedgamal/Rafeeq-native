@@ -144,6 +144,19 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
       // wide picture, so the window held sky and the minaret fell outside it. 144 x 110 is 1.3:1, a window the
       // source can actually fill with its subject.
       Box(Modifier.align(Alignment.TopEnd).width(144.dp).height(110.dp)) {
+      // A lift applied to the painter, not to the file (main, 25 Dec): the photograph's own luma sat at 18.9-20.2
+      // with p95 at 25-32 - the mosque wall, the lamp and the sky were all there, four times too dark to see. A
+      // scale of 2.0 with a +30/255 offset raises the dark threefold and clamps the bright end instead of burning
+      // it, and because it is a filter on whatever the dashboard hands us it works for any image, not just this
+      // one. Target on the strip: luma 55-75, never above 85.
+      val photoLift = androidx.compose.ui.graphics.ColorFilter.colorMatrix(
+          androidx.compose.ui.graphics.ColorMatrix().apply {
+              setToScale(2f, 2f, 2f, 1f)
+              this[0, 4] = 30f
+              this[1, 4] = 30f
+              this[2, 4] = 30f
+          }
+      )
       if (bgBitmap != null) {
           Image(
               bitmap = bgBitmap,
@@ -153,6 +166,7 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
               // photograph sits at x = 0.25 from the left, and BottomStart showed the leftmost 40% - sky with the
               // minaret at its very edge. The bias picks the window whose centre lands on 0.25.
               alignment = androidx.compose.ui.BiasAlignment(-0.90f, 0f),
+              colorFilter = photoLift,
               modifier = Modifier.matchParentSize(),
           )
       } else Image(
@@ -161,6 +175,7 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
           // Same bias for the packaged preset: the subject sits at x = 0.25 of this crop too.
           contentScale = ContentScale.Crop,
           alignment = androidx.compose.ui.BiasAlignment(-0.90f, 0f),
+          colorFilter = photoLift,
           modifier = Modifier.matchParentSize(),
       )
       // The 12% white veil that used to sit here is gone (main, 25 Dec): it lifted a flat area into a purple
