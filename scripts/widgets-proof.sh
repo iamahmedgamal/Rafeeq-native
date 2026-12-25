@@ -5445,7 +5445,8 @@ mushaf_pinch_out() { # mushaf_pinch_out <cx> <cy> <span0> <span1> — تكبير
 }
 
 mushaf_highlight_phase() { # ٣ لقطات للتظليل: ١×، بعد تكبير، بعد تمرير
-  local w=390 page=2 cx cy
+  # صفحة ٣ مش ٢ (main، ٢٥ ديسمبر): صفحة ٢ هي أول البقرة و٥ آيات بس، والتظليل محتاج صفحة مليانة آيات.
+  local w=390 page=3 cx cy
   adb shell wm size 1170x2532 >/dev/null 2>&1
   adb shell wm density 480 >/dev/null 2>&1
   adb shell settings put system font_scale 1.0 >/dev/null 2>&1
