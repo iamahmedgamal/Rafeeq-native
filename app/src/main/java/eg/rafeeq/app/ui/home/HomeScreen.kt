@@ -166,7 +166,12 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
                 if (stack || pair.size == 1) {
                     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
                         val full = Modifier.fillMaxWidth().heightIn(min = 72.dp)
-                        if ("expenses" in pair) expense(full)
+                        // The empty expenses card is one compact row now that its caption is gone (main, 25 Dec:
+                        // 64dp exactly - 8dp, the 48dp target, 8dp), so it gets its own floor instead of the
+                        // shared 72 that held the caption's line. With a figure the card is content-sized (86dp)
+                        // and this floor never shows. The vault card keeps 72.
+                        val expenseFull = Modifier.fillMaxWidth().heightIn(min = 64.dp)
+                        if ("expenses" in pair) expense(expenseFull)
                         if ("vault" in pair) vault(full)
                     }
                 } else {
