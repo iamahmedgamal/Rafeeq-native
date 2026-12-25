@@ -161,19 +161,24 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
               this[2, 4] = 30f
           }
       )
-      // No zoom (main, 25 Dec, after opening the 1200 x 498 original): the minarets ARE in the photograph - the
-      // twin minarets of the Muhammad Ali mosque rise from x ~0.08..0.28, y ~0.12..0.80 of it - and the 2.2x zoom
-      // that was here magnified the lower wall and pushed them out of the window. The strip shows the whole height
-      // and 265 of the 1200 pixels across, so the fix is which 265, not how much: the bias below puts the window on
-      // x 70..335, which holds the left minaret and the dome.
+      // The minarets ARE in the photograph (main, 25 Dec, after opening the 1200 x 498 original): the twin minarets
+      // of the Muhammad Ali mosque rise from x ~0.08..0.28, y ~0.12..0.80 of it. The strip shows the whole height,
+      // so the window is 144 / (110/498) = 652 of the 1200 pixels across - 0.543 of the width, not the 265 this
+      // comment claimed - and the only question is which 652.
+      // BiasAlignment reads START/END, and this layout is RTL: -0.85f went to the END of the photograph (x 0.45..
+      // 0.99), which is sky, and the minarets sat outside the frame. The window is pinned to absolute LEFT instead
+      // by composing the images under an LTR direction (the same trick AskFab uses), so the framing does not flip
+      // with the language: offset = (1 - 0.543) x 0.075 = 0.034, i.e. x 0.03..0.58 of the source.
+      androidx.compose.runtime.CompositionLocalProvider(
+          androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr
+      ) {
       if (bgBitmap != null) {
           Image(
               bitmap = bgBitmap,
               contentDescription = null,
               contentScale = ContentScale.Crop,
-              // Anchored on the SUBJECT, not the edge (main, 25 Dec, after the measurement): the lit part of this
-              // photograph sits at x = 0.25 from the left, and BottomStart showed the leftmost 40% - sky with the
-              // minaret at its very edge. The bias picks the window whose centre lands on 0.25.
+              // Left, in absolute terms (the direction is pinned above): -0.85 of a 0.543-wide window leaves the
+              // window starting at x 0.03, which holds the minarets at 0.08..0.28.
               alignment = androidx.compose.ui.BiasAlignment(-0.85f, 0f),
               colorFilter = photoLift,
               modifier = Modifier.matchParentSize(),
@@ -181,12 +186,13 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
       } else Image(
           painter = painterResource(bgPreset ?: R.drawable.al_azhar_night),
           contentDescription = null,
-          // Same bias for the packaged preset: the subject sits at x = 0.25 of this crop too.
+          // Same bias for the packaged preset, which is the same 1200 x 498 shape with the subject on the left.
           contentScale = ContentScale.Crop,
           alignment = androidx.compose.ui.BiasAlignment(-0.85f, 0f),
           colorFilter = photoLift,
           modifier = Modifier.matchParentSize(),
       )
+      }
       // The 12% white veil that used to sit here is gone (main, 25 Dec): it lifted a flat area into a purple
       // sheen instead of revealing the photograph. The framing above is the fix; brightness was never the problem.
       // Solid for the outer 96, then a 48 fade into the card's own colour. Geometric (left to right), so it does
