@@ -34,6 +34,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.res.painterResource
@@ -734,6 +735,7 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
                                 // same two-answer row the web checklist draws.
                                 Box(
                                     Modifier.size(FusionTokens.minTarget)
+                                        .semantics { contentDescription = doc }
                                         .toggleable(value = checked, role = Role.Checkbox) {
                                             have = have + (key to !checked)
                                             saveDocHave(services, have)
@@ -1215,6 +1217,7 @@ private fun ChecklistCard(
                                         // Same row as the service page: the tick on its own, the paper opens its page.
                                         Box(
                                             Modifier.size(FusionTokens.minTarget)
+                                                .semantics { contentDescription = doc }
                                                 .toggleable(value = checked, role = Role.Checkbox) { onToggleDoc(key, !checked) },
                                             contentAlignment = Alignment.Center,
                                         ) {

@@ -62,7 +62,7 @@ import eg.rafeeq.app.ui.theme.RafeeqRadius
  */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: String? = null, rows: TodayRows = TodayRows(), showPrayer: Boolean = true, noTimesFailed: Boolean = false, onClick: () -> Unit = {}, onRow: (String) -> Unit = {}, dateLine: String? = null, footer: (@Composable () -> Unit)? = null) {
+fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: String? = null, rows: TodayRows = TodayRows(), showPrayer: Boolean = true, noTimesFailed: Boolean = false, onClick: () -> Unit = {}, onRow: (String) -> Unit = {}, dateLine: String? = null, footer: (@Composable () -> Unit)? = null, onRetry: () -> Unit = onClick) {
     val p = LocalRafeeq.current
     // One material for the whole card, and in the night theme it is the card surface, not p.night (main, 25 Dec,
     // from the «بعد» frames): the page behind is the night family, so a p.night card had no edge and the band under
@@ -303,7 +303,7 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
             if (noTimesFailed) Box(
                 Modifier.padding(top = 10.dp).heightIn(min = FusionTokens.minTarget).clip(RoundedCornerShape(RafeeqRadius.control))
                     .background(Color.White.copy(alpha = .16f))
-                    .clickable(onClick = onClick)
+                    .clickable(onClick = onRetry)
                     .semantics(mergeDescendants = true) { role = androidx.compose.ui.semantics.Role.Button }
                     .padding(horizontal = 16.dp),
                 contentAlignment = Alignment.Center,

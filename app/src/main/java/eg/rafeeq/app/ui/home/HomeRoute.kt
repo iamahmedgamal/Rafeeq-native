@@ -46,6 +46,7 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
     var fetchedDays by remember { mutableStateOf<List<eg.rafeeq.app.worship.PrayerDay>>(emptyList()) }
     var fetchedSnapshot by remember { mutableStateOf<eg.rafeeq.app.worship.PrayerDay?>(null) }
     var prayerFetchFailed by remember { mutableStateOf(false) }
+    var prayerRetry by remember { mutableIntStateOf(0) }
     // The fresh snapshot wins over the cached one: getDatedPrayerState lets the
     // snapshot overwrite today's calendar day, so a stale cached snapshot (another
     // city, another fetch) used to pin the home card a minute away from worship.
@@ -121,7 +122,8 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
     // cache stays on screen while the fetch runs; a failed fetch keeps it
     // (on a first run with no cache the card stays on its preparing line
     // and the next launch retries — report39).
-    LaunchedEffect(Unit) {
+    LaunchedEffect(prayerRetry) {
+        prayerFetchFailed = false
         run {
             // Muse, 16 Dec: the widget must never say «افتح رفيق عشان نعرف مكانك» while the app
             // itself is already showing a place from cache. Seed it from the cached calendar first;
@@ -140,8 +142,12 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
             val source = if (place.byCoords) eg.rafeeq.app.worship.ui.HttpPrayerTimesSource(services.http, true, place.latitude, place.longitude, place.method, eg.rafeeq.app.worship.AsrSchool.read(services.store), eg.rafeeq.app.worship.HighLatitudeRule.read(services.store))
                 else eg.rafeeq.app.worship.ui.HttpPrayerTimesSource(services.http, asrSchool = eg.rafeeq.app.worship.AsrSchool.read(services.store), hlRule = eg.rafeeq.app.worship.HighLatitudeRule.read(services.store))
             val window = eg.rafeeq.app.worship.PrayerMonthWindow.start(cairoDate)
-            val days = try { source.month(place.city, window.year, window.monthValue) } catch (e: Exception) { null }
-            if (days.isNullOrEmpty() && cachedDays.isEmpty() && prayerSnapshot == null) prayerFetchFailed = true
+            val days = try {
+                source.month(place.city, window.year, window.monthValue)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Exception) { null }
+            if (days.isNullOrEmpty() && prayerState.next == null) prayerFetchFailed = true
             if (!days.isNullOrEmpty()) {
                 fetchedDays = days
                 // Name the place these days are actually for. label(place.city) is "" for a GPS
@@ -287,6 +293,7 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
         abroadActive = remote.isEnabled("abroad", health),
         worshipActive = remote.isEnabled("worship", health),
         expensesToday = expenses, weather = weather, usdRate = usdRate, usdStale = usdStale, usdUpdatedAt = usdUpdatedAt, usdLoading = usdLoading, prayerNoTimesFailed = prayerFetchFailed,
+        onPrayerRetry = { prayerFetchFailed = false; prayerRetry++ },
         now = java.util.Date.from(now),
         isNewUser = firstSession && !eg.rafeeq.app.tutorial.TourData.done(services.store),
         isPro = showPro && entitlement.pro,

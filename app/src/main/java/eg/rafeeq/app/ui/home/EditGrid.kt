@@ -27,6 +27,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import eg.rafeeq.app.i18n.HomeProfileChrome
@@ -161,6 +163,16 @@ fun EditGrid(cards: List<HomeCard>, onReorder: (List<String>) -> Unit, previewDr
                             .alpha(if (dragId == c.id) .4f else 1f)
                             .clip(shape).background(eg.rafeeq.app.ui.theme.rafeeqCard())
                             .border(BorderStroke(if (isTarget) 2.dp else 1.dp, p.brand), shape)
+                            .semantics(mergeDescendants = true) {
+                                customActions = buildList {
+                                    if (idx > 0) add(CustomAccessibilityAction(HomeProfileChrome.tr("قدّم القسم في الترتيب")) {
+                                        OrderEditor.move(ids, c.id, -1)?.let(onReorder) != null
+                                    })
+                                    if (idx < ids.lastIndex) add(CustomAccessibilityAction(HomeProfileChrome.tr("أخّر القسم في الترتيب")) {
+                                        OrderEditor.move(ids, c.id, 1)?.let(onReorder) != null
+                                    })
+                                }
+                            }
                             .pointerInput(ids) {
                                 detectDragGesturesAfterLongPress(
                                     onDragStart = { off ->
