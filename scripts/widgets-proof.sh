@@ -5469,12 +5469,22 @@ mushaf_highlight_phase() { # ٣ لقطات للتظليل: ١×، بعد تكب�
   if ! grep -qE 'الرئيسية|حسابي' /tmp/ui.xml 2>/dev/null; then
     log "mushaf-highlight: القارئ مفتوح (ملء الشاشة)"
   fi
-  cx=$(( 1170 / 2 )); cy=$(( 2532 * 46 / 100 ))
-  # الضغطة العادية بتقلّب الشريط بس — التحديد بالضغطة المطولة (swipe بنفس النقطة و٩٠٠ms)
-  adb shell input swipe "$cx" "$cy" "$cx" "$cy" 900 >/dev/null 2>&1; sleep 3; clear_overlays || true
-  dump
-  local sel="no"
-  if grep -qE 'نسخ|تفسير|استمع من هنا' /tmp/ui.xml 2>/dev/null; then sel="yes"; fi
+  cx=$(( 1170 / 2 ))
+  # الضغطة العادية بتقلّب الشريط بس — التحديد بالضغطة المطولة (swipe بنفس النقطة و٩٠٠ms).
+  # (main، ٢٥ ديسمبر) نقطة واحدة ماضمناش: رن 51760120361 ضغط على ٤٦٪ من الشاشة ومفيش صف إجراءات.
+  # بندوّر على ٣ نقاط على طول الصفحة، وبنوقف عند أول واحدة يظهر عندها الصف.
+  local sel="no" ypct cy_used=0
+  for ypct in 38 48 58; do
+    cy=$(( 2532 * ypct / 100 ))
+    adb shell input swipe "$cx" "$cy" "$cx" "$cy" 900 >/dev/null 2>&1; sleep 4; clear_overlays || true
+    dump
+    if grep -qE 'نسخ|تفسير|استمع من هنا|مشاركة' /tmp/ui.xml 2>/dev/null; then sel="yes"; cy_used=$cy; break; fi
+    log "mushaf-highlight: مفيش صف إجراءات عند ${cx},${cy} (${ypct}%)"
+  done
+  cy=${cy_used:-$(( 2532 * 46 / 100 ))}
+  if [ "$sel" = "no" ]; then
+    log "mushaf-highlight: التحديد ماحصلش — نص الشاشة: $(tr -d '\n' < /tmp/ui.xml 2>/dev/null | sed 's/<[^>]*>/ /g' | tr -s ' ' | cut -c1-160)"
+  fi
   log "mushaf-highlight: selected=$sel at ${cx},${cy}"
   mushaf_highlight_facts "page=$pagenow selected=$sel point=${cx},${cy} zoom=1x frame=H1-mushaf-highlight-1x-$w"
   raw_shot "H1-mushaf-highlight-1x-$w"
@@ -5482,7 +5492,7 @@ mushaf_highlight_phase() { # ٣ لقطات للتظليل: ١×، بعد تكب�
   if mushaf_pinch_out "$cx" "$cy" 300 900; then
     sleep 3; clear_overlays || true
     raw_shot "H2-mushaf-highlight-zoom-$w"
-    if [ "$(sha256sum "$before" 2>/dev/null | cut -d' ' -f1)" = "$(sha256sum "$OUT/H2-mushaf-highlight-zoom-$w.png" 2>/dev/null | cut -d' ' -f1)" ]; then
+    if [ -s "$before" ] && [ -s "$OUT/H2-mushaf-highlight-zoom-$w.png" ] && [ "$(sha256sum "$before" | cut -d' ' -f1)" = "$(sha256sum "$OUT/H2-mushaf-highlight-zoom-$w.png" | cut -d' ' -f1)" ]; then
       log "mushaf-highlight: pinch ماغيّرش حاجة — الفريمين متطابقين، التكبير مش مثبت"
       mushaf_highlight_facts "zoom=pinch-APPLIED-BUT-FRAME-IDENTICAL frame=H2-mushaf-highlight-zoom-$w"
     else
