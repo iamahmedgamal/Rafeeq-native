@@ -93,6 +93,15 @@ set_paper() { # set_paper <day|sepia|night> — يقلّب زرار الورق �
   for i in 1 2 3 4; do
     dump
     grep -qF "$lbl" /tmp/ui.xml && { log "paper: القارئ على «$lbl» (محاولة $i)"; return 0; }
+    # (main، ٢٥ ديسمبر) زرار الورق في الشريط العلوي، والشريط بيختفي لوحده بعد ثواني — لازم نتأكد
+    # إن الشريط ظاهر قبل ما نضغط، وإلا الضغطة بتروح على نص الصفحة والورق ما بيتغيّرش (رن 51796218298:
+    # الفريم طلع سطوع 238 = ورق نهار، والصفحة صح ٣).
+    if ! grep -qF 'نهاري' /tmp/ui.xml && ! grep -qF 'ورقي' /tmp/ui.xml && ! grep -qF 'ليلي' /tmp/ui.xml; then
+      log "paper: الشريط مش ظاهر — ضغطة على نص الصفحة تظهره ($i)"
+      adb shell input tap $((PX / 2)) $((H * 46 / 100)) >/dev/null 2>&1
+      sleep 3; dump
+    fi
+    grep -qF "$lbl" /tmp/ui.xml && { log "paper: القارئ على «$lbl» (محاولة $i)"; return 0; }
     tap "نهاري" >/dev/null 2>&1 || tap "ورقي" >/dev/null 2>&1 || tap "ليلي" >/dev/null 2>&1 || {
       log "paper: زرار الورق مش في الشجرة — الفريم هيتصوّر على الورق الحالي"; return 1; }
     sleep 3
