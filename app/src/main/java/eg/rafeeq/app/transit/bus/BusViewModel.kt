@@ -43,7 +43,10 @@ class BusViewModel(
     private val repository: BusRepository,
 ) : ViewModel() {
 
-    val operators: List<BusOperatorDescriptor> = BusOperators.ALL.map { it.descriptor }
+    // A getter (main, 25 Dec): a ViewModel outlives a config change, and a language change is one - so a list
+    // built in the constructor kept the hand-off reasons in the old language for the life of the process.
+    // Five or six rows, rebuilt on read; nothing else here holds translated text.
+    val operators: List<BusOperatorDescriptor> get() = BusOperators.ALL.map { it.descriptor }
     private val liveOperatorIds: List<String> = BusOperators.live().map { it.descriptor.id }
 
     /**

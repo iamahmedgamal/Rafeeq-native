@@ -33,6 +33,9 @@ import eg.rafeeq.app.i18n.HomeProfileChrome
 import androidx.compose.foundation.lazy.rememberLazyListState
 import eg.rafeeq.app.i18n.Strings
 import eg.rafeeq.app.core.AppServices
+import eg.rafeeq.app.core.AuthUser
+import eg.rafeeq.app.core.FirebaseAuthState
+import com.google.firebase.auth.FirebaseAuth
 import eg.rafeeq.app.nav.Nav
 import eg.rafeeq.app.storage.KeyValueStore
 import eg.rafeeq.app.transit.JMap
@@ -54,10 +57,16 @@ import eg.rafeeq.app.ui.theme.mutedText
 import eg.rafeeq.app.ui.theme.subtleText
 import eg.rafeeq.app.ui.theme.RafeeqRadius
 
-private const val BLOCKED_KEY = "rfq_blocked_uids"
-private fun readBlocked(store: KeyValueStore): Set<String> =
-    ((MiniJson.parse(store.get(BLOCKED_KEY) ?: "[]") as? List<*>) ?: emptyList<Any?>()).mapNotNull { it as? String }.toSet()
-private fun writeBlocked(store: KeyValueStore, ids: Set<String>) { store.set(BLOCKED_KEY, MiniJson.write(ids.toList())) }
+/**
+ * Blocked authors belong to the account that blocked them (build review, 25 Dec): one device-wide key meant a
+ * second account on the same phone inherited the first one's blocks - and, worse, saw nothing of people it never
+ * chose to hide. Signed out keeps its own list, because there is no account to own it.
+ */
+private fun blockedKey(uid: String?): String =
+    if (uid.isNullOrBlank()) "rfq_blocked_uids" else "rfq_blocked_uids_$uid"
+private fun readBlocked(store: KeyValueStore, uid: String?): Set<String> =
+    ((MiniJson.parse(store.get(blockedKey(uid)) ?: "[]") as? List<*>) ?: emptyList<Any?>()).mapNotNull { it as? String }.toSet()
+private fun writeBlocked(store: KeyValueStore, uid: String?, ids: Set<String>) { store.set(blockedKey(uid), MiniJson.write(ids.toList())) }
 
 private fun JMap.s(k: String) = Js.str(this[k]).let { if (this[k] == null) "" else it }
 private fun JMap.n(k: String) = Js.number(this[k]).let { if (it.isNaN()) 0.0 else it }
@@ -96,6 +105,31 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
  */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class, androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable fun CommunityFeedScreen(nav: Nav, services: AppServices, repo: CommunityRepository, nowMs: () -> Double = { System.currentTimeMillis().toDouble() }, initialOpenPostId: String? = null, initialHighlightCommentId: String? = null) {
+    var account by remember(services.auth) { mutableStateOf(services.auth.user) }
+    DisposableEffect(services.auth) {
+        val firebase = if (services.auth is FirebaseAuthState) runCatching { FirebaseAuth.getInstance() }.getOrNull() else null
+        val listener = FirebaseAuth.AuthStateListener { account = services.auth.user }
+        firebase?.addAuthStateListener(listener)
+        onDispose { firebase?.removeAuthStateListener(listener) }
+    }
+    // Every account owns a composition, including pending requests, drafts, votes, cursors and saved items.
+    key(account?.uid, account?.email) {
+        CommunityFeedForAccount(nav, services, repo, nowMs, initialOpenPostId, initialHighlightCommentId, account) {
+            account = services.auth.user
+        }
+    }
+}
+
+private data class CommentRead(
+    val loaded: Boolean = false, val anchor: String? = null, val loading: Boolean = false,
+    val error: String = "", val retryMore: Boolean = false,
+)
+
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class, androidx.compose.foundation.ExperimentalFoundationApi::class)
+@Composable private fun CommunityFeedForAccount(
+    nav: Nav, services: AppServices, repo: CommunityRepository, nowMs: () -> Double,
+    initialOpenPostId: String?, initialHighlightCommentId: String?, account: AuthUser?, refreshAccount: () -> Unit,
+) {
     val health = services.flags.healthFeatures
     // A Pro member may edit a post at any time; a free one has the first 15 minutes. The composer needs the real
     // answer, and it was being handed a literal false.
@@ -103,10 +137,10 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
     // Community is account-only: the rules let only a signed-in account with
     // an email read posts/comments. A guest gets the sign-in state below and
     // no load is ever attempted for them (no loading, no permission error).
-    var canRead by remember { mutableStateOf(CommunityGate.canRead(services.auth.user?.email)) }
+    val canRead = CommunityGate.canRead(account?.email)
     // Read once per composition: the official identity and the moderation tools belong to the verified admin account
     // (main, 23 Dec). The interface follows this flag; firestore.rules is what enforces it.
-    val adminNow = eg.rafeeq.app.community.CommunityAdmin.isAdmin(services.auth.user)
+    val adminNow = eg.rafeeq.app.community.CommunityAdmin.isAdmin(account)
     var signInBusy by rememberSaveable { mutableStateOf(false) }
     var posts by remember { mutableStateOf<List<JMap>>(emptyList()) }
     var loading by rememberSaveable { mutableStateOf(false) }; var more by rememberSaveable { mutableStateOf(false) }; var error by rememberSaveable { mutableStateOf("") }
@@ -114,25 +148,37 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
     var showNew by rememberSaveable { mutableStateOf(false) }; var msg by rememberSaveable { mutableStateOf("") }
     // msg carries both failures and confirmations; the colour must know which.
     var msgError by rememberSaveable { mutableStateOf(true) }
-    var reload by rememberSaveable { mutableStateOf(0) }; var afterId by rememberSaveable { mutableStateOf<String?>(null) }
+    // The account is read before the cursor state (review, 25 Dec): afterId and feedAnchor are both keyed on it, so
+    // a different account starts at the top of its own feed instead of resuming the previous account's page.
+    val accountUid = account?.uid
+    var reload by remember { mutableStateOf(0) }; var afterId by remember { mutableStateOf<String?>(null) }
     var feedLoaded by remember { mutableStateOf(false) }
+    // Keyed on the account (build review, 25 Dec): without the key the list was read once for whoever was signed
+    // in at first composition, so signing out and in as someone else in the same session kept showing the first
+    // account's blocks - and would have written them under the second account on the next block.
+    /** The server cursor for the next page; null until a page has been loaded. Saved like afterId (review, 25 Dec):
+     *  a process death used to restore the offset and lose the cursor, so the first «تحميل المزيد» fell back to the
+     *  last visible post - the very anchor this change replaced. */
+    var feedAnchor by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(reload, canRead) {
         if (!canRead) return@LaunchedEffect
         loading = true; error = ""
         val page = repo.loadFeed(afterId)
-        if (page.errorCode != null) error = CommunityGate.errorText(page.errorCode) else { posts = if (afterId == null) page.posts else SavedPosts.merge(posts, page.posts); more = page.hasMore }
+        if (page.errorCode != null) error = CommunityGate.errorText(page.errorCode) else {
+            posts = if (afterId == null) page.posts else SavedPosts.merge(posts, page.posts)
+            feedAnchor = Comments.nextAnchor(page.hasMore, afterId, page.nextAnchor)
+            more = feedAnchor != null
+        }
         loading = false; feedLoaded = true
     }
-    var blockedUids by remember { mutableStateOf(readBlocked(services.store)) }
+    var blockedUids by remember(accountUid) { mutableStateOf(readBlocked(services.store, accountUid)) }
     val visible = Rooms.filter(posts, room).filterNotNull().filter { CommunityDoc.isVisible(it) && CommunityDoc.authorUid(it) !in blockedUids }.let { l -> if (sort == "helpful") l.sortedByDescending { it.n("likesCount") } else l }
 
     val scope = rememberCoroutineScope()
     var openPostId by remember(initialOpenPostId) { mutableStateOf(initialOpenPostId) }
     var commentsByPost by remember { mutableStateOf<Map<String, List<JMap>>>(emptyMap()) }
-    var commentsMoreByPost by remember { mutableStateOf<Map<String, Boolean>>(emptyMap()) }
-    var commentsLoading by rememberSaveable { mutableStateOf(false) }
-    var commentsError by rememberSaveable { mutableStateOf("") }
-    var commentVotes by remember { mutableStateOf<Map<String, Int>>(emptyMap()) }
+    var commentReads by remember { mutableStateOf<Map<String, CommentRead>>(emptyMap()) }
+    var pendingCommentVotes by remember { mutableStateOf<Set<Pair<String, String>>>(emptySet()) }
     var reportNote by rememberSaveable { mutableStateOf("") }
     var profileUid by rememberSaveable { mutableStateOf<String?>(null) }
     // remember, not rememberSaveable (21 Dec, Muse): JMap is not Parcelable, so saving it threw on rotation.
@@ -145,6 +191,8 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
     var editingId by rememberSaveable { mutableStateOf<String?>(null) }
     var editTitle by rememberSaveable { mutableStateOf("") }
     var editBody by rememberSaveable { mutableStateOf("") }
+    var expectedTitle by rememberSaveable { mutableStateOf("") }
+    var expectedBody by rememberSaveable { mutableStateOf("") }
     var editBusy by rememberSaveable { mutableStateOf(false) }
     var editError by rememberSaveable { mutableStateOf("") }
     // remember, not rememberSaveable (21 Dec, Muse): DeleteTarget is not Parcelable, so saving it threw on rotation.
@@ -156,117 +204,121 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
     var savedLoading by rememberSaveable { mutableStateOf(false) }
     var savedError by rememberSaveable { mutableStateOf("") }
     var savedMore by rememberSaveable { mutableStateOf(false) }
-    var savedAfterId by rememberSaveable { mutableStateOf<String?>(null) }
+    var savedAfterId by remember { mutableStateOf<String?>(null) }
+    var savedAnchor by remember { mutableStateOf<String?>(null) }
+    var bookmarkPending by remember { mutableStateOf<Set<String>>(emptySet()) }
+    /** Bumped by «إعادة المحاولة» in the saved view: setting savedAfterId to null again changed nothing. */
+    var savedReload by remember { mutableStateOf(0) }
     var bookmarks by remember { mutableStateOf<Set<String>>(emptySet()) }
 
-    fun loadComments(postId: String) {
-        commentsLoading = true; commentsError = ""
+    fun loadComments(postId: String, append: Boolean = false) {
+        val previous = commentReads[postId] ?: CommentRead()
+        if (previous.loading) return
+        val anchor = if (append) previous.anchor ?: return else null
+        commentReads = commentReads + (postId to previous.copy(loading = true, error = "", retryMore = append))
         scope.launch {
-            val page = repo.loadComments(postId)
-            if (page.errorCode != null) commentsError = CommunityGate.errorText(page.errorCode) else {
-                commentsByPost = commentsByPost + (postId to page.comments)
-                // The votes come back with the comments now (CommunityDoc.normalizeComment reads the voter lists),
-                // so a vote survives a reload instead of living in this session's map only (main, 23 Dec, Gemini
-                // item 3). Merged, not replaced: other posts' votes in the map stay.
-                commentVotes = commentVotes + page.comments.associate {
-                    "comment_${it.s("id")}" to it.n("myVote").toInt()
+            try {
+                val page = repo.loadComments(postId, anchor)
+                if (page.errorCode != null) {
+                    commentReads = commentReads + (postId to previous.copy(error = CommunityGate.errorText(page.errorCode), retryMore = append))
+                } else {
+                    val rows = if (append) SavedPosts.merge(commentsByPost[postId].orEmpty(), page.comments) else page.comments
+                    commentsByPost = commentsByPost + (postId to rows)
+                    commentReads = commentReads + (postId to CommentRead(loaded = true,
+                        anchor = Comments.nextAnchor(page.hasMore, anchor, page.nextAnchor)))
                 }
-                commentsMoreByPost = commentsMoreByPost + (postId to page.hasMore)
+            } finally {
+                val state = commentReads[postId] ?: previous
+                commentReads = commentReads + (postId to state.copy(loading = false))
             }
-            commentsLoading = false
         }
     }
     fun toggleComments(postId: String) {
         if (openPostId == postId) { openPostId = null; return }
-        openPostId = postId; commentsError = ""
-        if (commentsByPost[postId] == null) loadComments(postId)
-    }
-    // The draft belongs to the thread until this reports success: onResult
-    // (false) leaves the typed reply in place instead of eating it.
-    fun loadMoreComments(postId: String) {
-        val cur = commentsByPost[postId].orEmpty()
-        val lastId = cur.lastOrNull()?.s("id")?.takeIf { it.isNotEmpty() } ?: return
-        scope.launch {
-            val page = repo.loadComments(postId, afterCommentId = lastId)
-            if (page.errorCode == null && page.comments.isNotEmpty()) {
-                val merged = (cur + page.comments).distinctBy { it.s("id") }
-                commentsByPost = commentsByPost + (postId to merged)
-                commentsMoreByPost = commentsMoreByPost + (postId to page.hasMore)
-            } else if (page.errorCode == null) {
-                commentsMoreByPost = commentsMoreByPost + (postId to false)
-            }
-        }
+        openPostId = postId
+        if (commentReads[postId]?.loaded != true) loadComments(postId)
     }
     fun submitComment(postId: String, parentId: String?, replyToUsername: String?, body: String, onResult: (Boolean) -> Unit) {
         val text = body.trim()
-        if (text.isEmpty()) { onResult(false); return }
+        ReplyDraft.validationError(text)?.let { msgError = true; msg = it; onResult(false); return }
         scope.launch {
-            val err = repo.addComment(postId, parentId, text, replyToUsername)
-            if (err != null) { msgError = true; msg = err; onResult(false) }
-            else {
+            val result = repo.publishComment(postId, parentId, text, replyToUsername)
+            if (result.error != null) { msgError = true; msg = result.error; onResult(false) }
+            else if (result.reviewRequired) {
+                msgError = false; msg = result.message.orEmpty(); onResult(true)
+            } else {
                 val patch: (List<JMap>) -> List<JMap> = { list ->
                     list.map { if (it.s("id") == postId) CommunityDoc.withCommentDelta(it, 1) else it }
                 }
                 posts = patch(posts); savedPosts = patch(savedPosts)
-                loadComments(postId); onResult(true)
+                val published = result.row
+                if (published != null && published.s("id").isNotEmpty()) {
+                    commentsByPost = commentsByPost + (postId to SavedPosts.merge(commentsByPost[postId].orEmpty(), listOf(published)))
+                } else loadComments(postId)
+                onResult(true)
             }
         }
     }
     var likingIds by remember { mutableStateOf<Set<String>>(emptySet()) }
     fun toggleLike(p: JMap) {
-        val uid = services.auth.user?.uid
-        if (uid.isNullOrBlank()) { msgError = true; msg = CommunityChrome.tr("سجّل دخولك الأول عشان تستخدم المجتمع."); return }
         val id = p.s("id")
-        if (id.isEmpty() || id in likingIds) return
+        if (id.isEmpty() || id in likingIds || CommunityDoc.isMine(p, accountUid)) return
         likingIds = likingIds + id
-        // Optimistic patch through the same arithmetic the transaction
-        // uses; a failure toggles it back, so the count never lies.
-        val patch: (List<JMap>) -> List<JMap> = { list ->
-            list.map { if (it.s("id") == id) CommunityDoc.applyLikeToggle(it, uid) else it }
-        }
-        posts = patch(posts); savedPosts = patch(savedPosts)
         scope.launch {
-            val err = repo.toggleLike(id)
-            likingIds = likingIds - id
-            if (err != null) { posts = patch(posts); savedPosts = patch(savedPosts); msgError = true; msg = err }
+            try {
+                val result = repo.votePost(id)
+                if (result.error != null) { msgError = true; msg = result.error }
+                else {
+                    val patch: (List<JMap>) -> List<JMap> = { list ->
+                        list.map { if (it.s("id") == id) CommunityVotes.applyResult(it, 1, result) else it }
+                    }
+                    posts = patch(posts); savedPosts = patch(savedPosts)
+                }
+            } finally { likingIds = likingIds - id }
         }
     }
-    fun voteComment(postId: String, commentId: String, vote: Int) {
-        val key = "comment_$commentId"
-        val prev = commentVotes[key] ?: 0
-        val next = if (prev == vote) 0 else vote
-        commentVotes = commentVotes + (key to next)
-        fun applyDelta(dLike: Int, dDis: Int) {
-            commentsByPost = commentsByPost + (postId to commentsByPost[postId].orEmpty().map { c ->
-                if (c.s("id") != commentId) c else c + mapOf(
-                    "likesCount" to maxOf(0, c.n("likesCount").toInt() + dLike).toDouble(),
-                    "dislikesCount" to maxOf(0, c.n("dislikesCount").toInt() + dDis).toDouble()
-                )
-            })
-        }
-        val dLike = (if (next == 1) 1 else 0) - (if (prev == 1) 1 else 0)
-        val dDis = (if (next == -1) 1 else 0) - (if (prev == -1) 1 else 0)
-        applyDelta(dLike, dDis)
+    fun voteComment(postId: String, commentId: String, pressed: Int) {
+        val key = postId to commentId
+        val comment = commentsByPost[postId].orEmpty().find { it.s("id") == commentId } ?: return
+        if (key in pendingCommentVotes || CommunityDoc.isMine(comment, accountUid)) return
+        pendingCommentVotes = pendingCommentVotes + key
         scope.launch {
-            val err = repo.toggleCommentVote(postId, commentId, next)
-            if (err != null) {
-                commentVotes = commentVotes + (key to prev)
-                applyDelta(-dLike, -dDis)
-                msgError = true; msg = err
-            }
+            try {
+                val result = repo.voteComment(postId, commentId, pressed)
+                if (result.error != null) { msgError = true; msg = result.error }
+                else commentsByPost = commentsByPost + (postId to commentsByPost[postId].orEmpty().map {
+                    if (it.s("id") == commentId) CommunityVotes.applyResult(it, pressed, result) else it
+                })
+            } finally { pendingCommentVotes = pendingCommentVotes - key }
         }
     }
     fun startEdit(p: JMap) {
         editingId = p.s("id"); editTitle = p.s("title"); editBody = p.s("body"); editError = ""
+        expectedTitle = editTitle; expectedBody = editBody
     }
     fun saveEdit() {
         val id = editingId ?: return
-        if (editBody.trim().isEmpty()) { editError = CommunityChrome.tr("نص المشاركة فاضي. اكتب حاجة قبل الحفظ."); return }
+        PostDraft.error(editTitle, editBody)?.let { editError = it; return }
         editBusy = true; editError = ""
         scope.launch {
-            val err = repo.editPost(id, editTitle.trim(), editBody.trim())
+            val result = repo.publishEdit(id, editTitle.trim(), editBody.trim(), expectedTitle, expectedBody)
             editBusy = false
-            if (err != null) editError = err else { editingId = null; afterId = null; reload++ }
+            if (result.error != null) editError = result.error
+            else if (result.reviewRequired) {
+                editingId = null; msgError = false; msg = result.message.orEmpty()
+            } else {
+                // The saved list is a copy of the posts the person kept (build review, 25 Dec): without this the
+                // edited post kept its old text there until the screen was rebuilt.
+                savedPosts = savedPosts.map { p ->
+                    if (p.s("id") == id) {
+                        val patched = LinkedHashMap<String, Any?>(p)
+                        patched["title"] = editTitle.trim()
+                        patched["body"] = editBody.trim()
+                        patched
+                    } else p
+                }
+                editingId = null; afterId = null; reload++
+            }
         }
     }
     fun openDelete(target: DeleteTarget) { deleteTarget = target; deleteError = ""; deleting = false }
@@ -285,7 +337,11 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
                     }
                     posts = patch(posts); savedPosts = patch(savedPosts)
                     loadComments(target.postId)
-                } else { afterId = null; reload++ }
+                } else {
+                    // A deleted post leaves the saved list too (build review, 25 Dec).
+                    savedPosts = savedPosts.filterNot { it.s("id") == target.postId }
+                    afterId = null; reload++
+                }
             }
         }
     }
@@ -295,18 +351,30 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
             bookmarks = repo.loadBookmarkIds()
         }
     }
-    LaunchedEffect(savedMode, savedAfterId, canRead) {
+    LaunchedEffect(savedMode, savedAfterId, savedReload, canRead) {
         if (!savedMode || !canRead) return@LaunchedEffect
         savedLoading = true; savedError = ""
         val page = repo.loadSaved(savedAfterId)
         if (page.errorCode != null) savedError = CommunityGate.errorText(page.errorCode)
-        else { savedPosts = if (savedAfterId == null) page.posts else SavedPosts.merge(savedPosts, page.posts); savedMore = page.hasMore }
+        else {
+            savedPosts = if (savedAfterId == null) page.posts else SavedPosts.merge(savedPosts, page.posts)
+            savedAnchor = Comments.nextAnchor(page.hasMore, savedAfterId, page.nextAnchor)
+            savedMore = savedAnchor != null
+        }
         savedLoading = false
     }
     fun toggleBookmark(postId: String) {
+        if (postId in bookmarkPending) return
+        bookmarkPending = bookmarkPending + postId
         scope.launch {
-            val err = repo.toggleBookmark(postId)
-            if (err != null) { msgError = true; msg = err } else bookmarks = if (postId in bookmarks) bookmarks - postId else bookmarks + postId
+            try {
+                val err = repo.toggleBookmark(postId)
+                if (err != null) { msgError = true; msg = err } else {
+                    val removing = postId in bookmarks
+                    bookmarks = if (removing) bookmarks - postId else bookmarks + postId
+                    if (removing) savedPosts = savedPosts.filterNot { it.s("id") == postId }
+                }
+            } finally { bookmarkPending = bookmarkPending - postId }
         }
     }
 
@@ -328,10 +396,11 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
     }
 
     fun openProfile(uid: String) {
-        if (uid.isEmpty()) return
+        if (uid.isEmpty() || uid in blockedUids) return
         profileUid = uid; profile = null
         scope.launch {
             val r = repo.loadProfile(uid)
+            if (profileUid != uid) return@launch
             if (r.errorCode != null) { msgError = true; msg = CommunityGate.errorText(r.errorCode); profileUid = null } else profile = r.profile
         }
     }
@@ -347,7 +416,12 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
             reportSending = false
             if (!out.accepted) reportError = out.message ?: CommunityGate.errorText(null)
             else {
-                if (out.autoHidden && target.commentId == null) posts = posts.filterNot { it.s("id") == target.postId }
+                if (out.autoHidden) {
+                    if (target.commentId == null) {
+                        posts = posts.filterNot { it.s("id") == target.postId }
+                        savedPosts = savedPosts.filterNot { it.s("id") == target.postId }
+                    } else commentsByPost = commentsByPost + (target.postId to commentsByPost[target.postId].orEmpty().filterNot { it.s("id") == target.commentId })
+                }
                 reportTarget = null; reportNote = ""
                 msgError = false; msg = CommunityChrome.tr(if (out.autoHidden) "وصل البلاغ، والمحتوى متوقف لحد ما نراجعه." else "وصل البلاغ للإدارة.")
             }
@@ -356,7 +430,7 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
     fun blockUser(uid: String?) {
         if (uid.isNullOrEmpty()) return
         val next = blockedUids + uid
-        blockedUids = next; writeBlocked(services.store, next); reportTarget = null
+        blockedUids = next; writeBlocked(services.store, accountUid, next); reportTarget = null
     }
 
     // Notification deep link: open the target post's thread, fetch the post
@@ -408,9 +482,10 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
                         val token = runCatching { services.googlePicker.idToken() }.getOrNull()
                         val signedIn = token != null && runCatching { services.auth.signInWithGoogle(token) }.getOrDefault(false)
                         signInBusy = false
-                        canRead = CommunityGate.canRead(services.auth.user?.email)
+                        val allowed = CommunityGate.canRead(services.auth.user?.email)
+                        refreshAccount()
                         // No picker / refused: the account screen owns the full sign-in.
-                        if (!signedIn || !canRead) nav.open("profile")
+                        if (!signedIn || !allowed) nav.open("profile")
                     }
                 }
             }
@@ -432,40 +507,50 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
                 items(CommunityData.ROOMS.filter { it.id != "family" }) { r -> CChip(CommunityChrome.tr(r.label), room == r.id) { room = r.id } }
                 item { CChip(CommunityChrome.tr("الأحدث"), sort == "latest") { sort = "latest" } }
                 item { CChip(CommunityChrome.tr("الأكثر فائدة"), sort == "helpful") { sort = "helpful" } }
-                item { CChip(CommunityChrome.tr("المحفوظات"), savedMode) { savedMode = !savedMode; savedAfterId = null } }
+                item { CChip(CommunityChrome.tr("المحفوظات"), savedMode) { savedMode = !savedMode; savedAfterId = null; savedAnchor = null } }
                 // Refresh is an action among selection chips; as a chip it read as a fourth filter that is never
                 // chosen. Same small secondary shape, refresh mark, no selected state to lie about.
-                item { RfAction(CommunityChrome.tr("تحديث"), { afterId = null; reload++ }, family = RfActionFamily.Secondary, small = true, iconRes = eg.rafeeq.app.R.drawable.rf_refresh_cw) }
+                item { RfAction(CommunityChrome.tr("تحديث"), {
+                    if (savedMode) { savedAfterId = null; savedAnchor = null; savedReload++ }
+                    else { afterId = null; feedAnchor = null; reload++ }
+                }, family = RfActionFamily.Secondary, small = true, iconRes = eg.rafeeq.app.R.drawable.rf_refresh_cw) }
             }
             // The ask button is the screen's one action, so it takes the full width instead of half of it.
             RfButton(CommunityChrome.tr(if (showNew) "إلغاء" else "اسأل أو شارك تجربتك..."), { showNew = !showNew }, modifier = Modifier.fillMaxWidth())
             if (msg.isNotEmpty()) Text(msg, fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = if (msgError) LocalRafeeq.current.failure else LocalRafeeq.current.goldText)
-            if (showNew) PostComposer(repo, health, proNow, adminNow, onDone = { showNew = false; afterId = null; reload++ }, onMessage = { msgError = true; msg = it })
+            if (showNew) PostComposer(repo, health, proNow, adminNow,
+                onDone = { showNew = false; afterId = null; reload++ },
+                onMessage = { msgError = true; msg = it },
+                onHeld = { showNew = false; msgError = false; msg = it })
             val shown = if (savedMode) savedPosts.filter { CommunityDoc.isVisible(it) && CommunityDoc.authorUid(it) !in blockedUids } else visible
             val shownLoading = if (savedMode) savedLoading else loading
             val shownError = if (savedMode) savedError else error
             if (shownLoading && shown.isEmpty()) LoadingState(if (savedMode) CommunityGate.LOADING_SAVED else CommunityGate.LOADING_POSTS)
-            if (shownError.isNotEmpty()) ErrorState(shownError, onRetry = { if (savedMode) savedAfterId = null else reload++ })
+            if (shownError.isNotEmpty()) ErrorState(shownError, onRetry = { if (savedMode) { savedAfterId = null; savedReload++ } else reload++ })
             if (!shownLoading && shownError.isEmpty() && shown.isEmpty()) EmptyState(CommunityChrome.tr(if (savedMode) "مفيش مشاركات محفوظة" else "لسه مفيش مشاركات"), null)
             shown.forEach { p ->
                 val id = p.s("id")
-                PostCard(
+                val read = commentReads[id] ?: CommentRead()
+                key(id) { PostCard(
                     p, health, nowMs(),
                     highlighted = id == initialOpenPostId,
                     highlightCommentId = if (id == initialOpenPostId) initialHighlightCommentId else null,
                     focusModifier = if (id == initialOpenPostId) Modifier.bringIntoViewRequester(focusRequester) else Modifier,
                     onToggleLike = { toggleLike(p) },
                     expanded = openPostId == id,
-                    comments = commentsByPost[id].orEmpty(),
-                    commentsLoading = commentsLoading && openPostId == id,
-                    commentsError = if (openPostId == id) commentsError else "",
-                    commentVotes = commentVotes,
-                    myUid = services.auth.user?.uid,
+                    comments = commentsByPost[id].orEmpty().filter { CommunityDoc.publicProfileUid(it)?.let { uid -> uid !in blockedUids } ?: true },
+                    commentsLoaded = read.loaded,
+                    commentsLoading = read.loading,
+                    commentsError = read.error,
+                    pendingCommentVotes = pendingCommentVotes.filter { it.first == id }.map { it.second }.toSet(),
+                    likePending = id in likingIds,
+                    bookmarkPending = id in bookmarkPending,
+                    myUid = accountUid,
                     isAdmin = adminNow,
                     onToggleComments = { toggleComments(id) },
-                    onRetryComments = { loadComments(id) },
-                    hasMoreComments = commentsMoreByPost[id] == true,
-                    onLoadMoreComments = { loadMoreComments(id) },
+                    onRetryComments = { loadComments(id, read.retryMore) },
+                    hasMoreComments = read.anchor != null,
+                    onLoadMoreComments = { loadComments(id, append = true) },
                     onOpenUserProfile = { uid -> openProfile(uid) },
                     onSubmitComment = { parentId, replyToUser, body, onResult -> submitComment(id, parentId, replyToUser, body, onResult) },
                     onVoteComment = { commentId, v -> voteComment(id, commentId, v) },
@@ -473,24 +558,24 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
                         val c = commentsByPost[id].orEmpty().firstOrNull { it.s("id") == commentId }
                         openDelete(DeleteTarget(postId = id, commentId = commentId, targetType = "comment", preview = c?.s("body").orEmpty()))
                     },
-                    onOpenProfile = { openProfile(CommunityDoc.authorUid(p)) },
+                    onOpenProfile = { CommunityDoc.publicProfileUid(p)?.let(::openProfile) },
                     bookmarked = id in bookmarks, onToggleBookmark = { toggleBookmark(id) },
-                    canEdit = CommunityDoc.isMine(p, services.auth.user?.uid) && PostEdit.allowed(p["createdAtMs"], proNow, nowMs()),
-                    canDelete = CommunityDoc.isMine(p, services.auth.user?.uid),
+                    canEdit = CommunityDoc.isMine(p, accountUid) && PostEdit.allowed(p["createdAtMs"], proNow, nowMs()),
+                    canDelete = CommunityDoc.isMine(p, accountUid),
                     editing = editingId == id, editTitle = editTitle, editBody = editBody, editBusy = editBusy, editError = editError,
                     onStartEdit = { startEdit(p) }, onEditTitle = { editTitle = it }, onEditBody = { editBody = it },
                     onSaveEdit = { saveEdit() }, onCancelEdit = { editingId = null; editError = "" },
                     onDeletePost = { openDelete(DeleteTarget(postId = id, targetType = "post", preview = p.s("title").ifEmpty { p.s("body") })) },
-                    onReportPost = { openReport(ReportTarget(postId = id, targetUid = CommunityDoc.authorUid(p).takeIf { it.isNotEmpty() })) },
+                    onReportPost = { openReport(ReportTarget(postId = id, targetUid = CommunityDoc.publicProfileUid(p))) },
                     onBestComment = { commentId -> toggleBest(p, commentId) },
                     onReportComment = { commentId ->
-                        val uid = commentsByPost[id].orEmpty().firstOrNull { it.s("id") == commentId }?.let { CommunityDoc.authorUid(it) }?.takeIf { it.isNotEmpty() }
+                        val uid = commentsByPost[id].orEmpty().firstOrNull { it.s("id") == commentId }?.let { CommunityDoc.publicProfileUid(it) }
                         openReport(ReportTarget(postId = id, commentId = commentId, targetUid = uid))
                     }
-                )
+                ) }
             }
-            if (savedMode) { if (savedMore && !savedLoading) RfButton(CommunityChrome.tr("تحميل المزيد"), { savedAfterId = savedPosts.lastOrNull()?.s("id") }) }
-            else if (more && !loading) RfButton(CommunityChrome.tr("تحميل المزيد"), { afterId = posts.lastOrNull()?.s("id"); reload++ })
+            if (savedMode) { if (savedMore && !savedLoading) RfButton(CommunityChrome.tr("تحميل المزيد"), { savedAnchor?.let { savedAfterId = it } }) }
+            else if (more && !loading) RfButton(CommunityChrome.tr("تحميل المزيد"), { feedAnchor?.let { afterId = it; reload++ } })
         }
     }
         if (deleteTarget != null) {
@@ -527,8 +612,8 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
     p: JMap, health: Boolean, now: Double,
     highlighted: Boolean = false, highlightCommentId: String? = null,
     focusModifier: Modifier = Modifier, onToggleLike: () -> Unit = {},
-    expanded: Boolean, comments: List<JMap>, commentsLoading: Boolean, commentsError: String,
-    commentVotes: Map<String, Int>, myUid: String?, isAdmin: Boolean,
+    expanded: Boolean, comments: List<JMap>, commentsLoaded: Boolean, commentsLoading: Boolean, commentsError: String,
+    pendingCommentVotes: Set<String>, likePending: Boolean, bookmarkPending: Boolean, myUid: String?, isAdmin: Boolean,
     hasMoreComments: Boolean = false, onLoadMoreComments: () -> Unit = {},
     onOpenUserProfile: (String) -> Unit = {},
     onToggleComments: () -> Unit, onRetryComments: () -> Unit,
@@ -550,7 +635,7 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
     // the scroll; pinned keeps its ring, everything else the hairline.
     val border = if (highlighted || p["pinned"] == true) pal.brass else if (dark) pal.nightLine else pal.line
     RfCard(focusModifier.border(if (highlighted) 2.dp else 1.dp, border, RoundedCornerShape(RafeeqRadius.sheet))) {
-        Row(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpenProfile), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().clickable(enabled = CommunityDoc.publicProfileUid(p) != null, role = Role.Button, onClick = onOpenProfile), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
             AvatarView(p.s("authorAvatar"), p.s("authorFrame"), official, p["authorIsPro"] == true, "sm")
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
@@ -622,15 +707,15 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
         androidx.compose.material3.HorizontalDivider(color = pal.line, thickness = 1.dp)
         // Each action carries its mark (main, 23 Dec): the row was six bare words with nothing to aim at. Same
         // colours, same 48dp targets, same order - only the icon is new.
-        @Composable fun actionLabel(icon: Int, text: String, color: androidx.compose.ui.graphics.Color, onClick: () -> Unit) {
+        @Composable fun actionLabel(icon: Int, text: String, color: androidx.compose.ui.graphics.Color, enabled: Boolean = true, onClick: () -> Unit) {
             // A button, not a word (main, 23 Dec, from Ahmed's words: «الزراير اللي عليه تحس إنها كلام مكتوب ومش
             // شكل زراير»). A pill of the card's own surface with one hairline round it, an icon and the label
             // inside: the shape every action in the app already has, and it still wraps at large font scales.
             val pill = androidx.compose.foundation.shape.RoundedCornerShape(50)
             Row(
-                Modifier.heightIn(min = 40.dp).clip(pill).background(pal.card)
+                Modifier.heightIn(min = 48.dp).clip(pill).background(pal.card)
                     .border(1.dp, pal.line, pill)
-                    .clickable(role = Role.Button, onClick = onClick)
+                    .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
                     .padding(horizontal = 10.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -644,10 +729,10 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
         }
         val shareCtx = androidx.compose.ui.platform.LocalContext.current
         FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
-            val likedByMe = p["likedByMe"] == true || (myUid != null && myUid in CommunityDoc.stringList(p["likedBy"]))
-            actionLabel(eg.rafeeq.app.R.drawable.rf_community_thumbs_up, CommunityChrome.tr("{n} إعجاب", mapOf("n" to p.n("likesCount").toInt())) + if (likedByMe) " ✓" else "", if (likedByMe) pal.brandText else pal.mutedText, onToggleLike)
-            actionLabel(eg.rafeeq.app.R.drawable.rf_community_message_square, if (expanded) CommunityChrome.tr("إخفاء التعليقات") else CommunityChrome.tr("{n} تعليق", mapOf("n" to p.n("commentsCount").toInt())), pal.brandText, onToggleComments)
-            actionLabel(eg.rafeeq.app.R.drawable.rf_community_bookmark, CommunityChrome.tr(if (bookmarked) "محفوظة" else "احفظ"), if (bookmarked) pal.brandText else pal.mutedText, onToggleBookmark)
+            val likedByMe = p["likedByMe"] == true
+            actionLabel(eg.rafeeq.app.R.drawable.rf_community_thumbs_up, CommunityChrome.tr("{n} إعجاب", mapOf("n" to p.n("likesCount").toInt())) + if (likedByMe) " ✓" else "", if (likedByMe) pal.brandText else pal.mutedText, enabled = !likePending && !CommunityDoc.isMine(p, myUid), onClick = onToggleLike)
+            actionLabel(eg.rafeeq.app.R.drawable.rf_community_message_square, if (expanded) CommunityChrome.tr("إخفاء التعليقات") else CommunityChrome.tr("{n} تعليق", mapOf("n" to p.n("commentsCount").toInt())), pal.brandText, onClick = onToggleComments)
+            actionLabel(eg.rafeeq.app.R.drawable.rf_community_bookmark, CommunityChrome.tr(if (bookmarked) "محفوظة" else "احفظ"), if (bookmarked) pal.brandText else pal.mutedText, enabled = !bookmarkPending, onClick = onToggleBookmark)
             actionLabel(eg.rafeeq.app.R.drawable.rf_share_2, CommunityChrome.tr("مشاركة"), pal.mutedText) {
                 val shareText = listOf(p.s("title"), p.s("body")).filter { it.isNotBlank() }.joinToString("\n\n") + "\n\n— اسأل مجرب · رفيق"
                 val intent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
@@ -656,20 +741,20 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
                 }
                 runCatching { shareCtx.startActivity(android.content.Intent.createChooser(intent, CommunityChrome.tr("مشاركة"))) }
             }
-            if (canEdit) actionLabel(eg.rafeeq.app.R.drawable.rf_pencil, CommunityChrome.tr("تعديل"), pal.brandText, onStartEdit)
-            if (canDelete) actionLabel(eg.rafeeq.app.R.drawable.rf_trash_2, CommunityChrome.tr("حذف"), pal.failure, onDeletePost)
-            actionLabel(eg.rafeeq.app.R.drawable.rf_community_flag, CommunityChrome.tr("إبلاغ"), pal.mutedText, onReportPost)
+            if (canEdit) actionLabel(eg.rafeeq.app.R.drawable.rf_pencil, CommunityChrome.tr("تعديل"), pal.brandText, onClick = onStartEdit)
+            if (canDelete) actionLabel(eg.rafeeq.app.R.drawable.rf_trash_2, CommunityChrome.tr("حذف"), pal.failure, onClick = onDeletePost)
+            actionLabel(eg.rafeeq.app.R.drawable.rf_community_flag, CommunityChrome.tr("إبلاغ"), pal.mutedText, onClick = onReportPost)
         }
         if (expanded) {
             Spacer(Modifier.height(RafeeqSpacing.sm))
+            if (commentsError.isNotEmpty()) ErrorState(commentsError, onRetry = onRetryComments)
             if (commentsLoading) LoadingState(CommunityGate.LOADING_COMMENTS)
-            else if (commentsError.isNotEmpty()) ErrorState(commentsError, onRetry = onRetryComments)
-            else CommentThread(
+            if (commentsLoaded || (!commentsLoading && commentsError.isEmpty())) CommentThread(
                 // The thread renders even with no comments (21 Dec): it owns the compose field and the send
                 // button, so an empty post had no way to receive its first comment. The empty line lives in
                 // the thread's own list area.
                 // (the "no comments yet" sentence moved inside CommentThread)
-                post = p, comments = comments, myVotes = commentVotes, isAdmin = isAdmin, myUid = myUid,
+                post = p, comments = comments, myVotes = emptyMap(), pendingVotes = pendingCommentVotes, isAdmin = isAdmin, myUid = myUid,
                 highlightCommentId = highlightCommentId,
                 nowMs = now,
                 onOpenProfile = onOpenUserProfile,
@@ -681,7 +766,7 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
             )
             if (hasMoreComments) {
                 Spacer(Modifier.height(6.dp))
-                RfAction(CommunityChrome.tr("تحميل المزيد من التعليقات"), onLoadMoreComments, family = RfActionFamily.Secondary, small = true, modifier = Modifier.fillMaxWidth())
+                RfAction(CommunityChrome.tr("تحميل المزيد من التعليقات"), onLoadMoreComments, family = RfActionFamily.Secondary, small = true, modifier = Modifier.fillMaxWidth(), enabled = !commentsLoading)
             }
         }
     }

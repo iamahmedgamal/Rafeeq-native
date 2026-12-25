@@ -14,11 +14,17 @@ object AppContentReaders {
         val detail = content.row("variants", serviceId, base.id)
         val logistics = content.row("variantLogistics", serviceId, base.id)
         if (detail == null && logistics == null) return base
-        val fees = (logistics?.patch?.get("fees") as? List<*>)?.map { raw ->
-            val row = raw as Map<*, *>
-            val state = row["state"] as String
+        // Safe reads, never casts (main, 25 Dec): a published row with no `price`, or with a number where a string
+        // was expected, used to throw ClassCastException while the service screen was opening - a bad row in a
+        // datapack took the whole page down. A row that is not a map is skipped, and a row without a label has
+        // nothing to show, so it is skipped too; everything else falls back to an empty string and the row still
+        // renders with its state, which is the part that tells the person the price is not confirmed.
+        val fees = (logistics?.patch?.get("fees") as? List<*>)?.mapNotNull { raw ->
+            val row = raw as? Map<*, *> ?: return@mapNotNull null
+            val label = (row["label"] as? String)?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+            val state = row["state"] as? String ?: ""
             // Never expose an unconfirmed/conflicting price as a verified amount.
-            ServiceFee(row["label"] as String, (row["price"] as String).takeIf { state == "current" },
+            ServiceFee(label, (row["price"] as? String)?.takeIf { state == "current" },
                 state, sourceDate = logistics!!.source.date, sourceUrl = logistics!!.source.url)
         }
         return base.copy(

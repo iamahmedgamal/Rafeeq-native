@@ -68,7 +68,7 @@ private val CAT_ICONS = mapOf(
 @Composable
 private fun CatChip(label: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) =
     // Radius 13 and the 48 floor come from the kit; the 20dp pill was this screen's own (Muse, 22 Dec).
-    eg.rafeeq.app.ui.kit.RfAction(label, onClick, modifier, family = eg.rafeeq.app.ui.kit.RfActionFamily.Secondary, small = true, chip = true, selected = selected)
+    eg.rafeeq.app.ui.kit.RfAction(label, onClick, modifier, family = eg.rafeeq.app.ui.kit.RfActionFamily.Secondary, small = true, chip = true, selected = selected, labelMaxLines = Int.MAX_VALUE)
 
 /** Built-in label, or the stored label when the id is a custom category. */
 private fun catLabel(id: String, custom: List<CustomCategories.Item>): String =
@@ -124,9 +124,14 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
             .toInt().coerceAtLeast(1)
     } ?: 1
     val dailyAverage = sum.spent / elapsedDays
-    // Same stored monthly limit the budget panel below edits: one budget, shown in the header too.
-    val budgetLimit = BudgetTotals.parseAmount(kv.get("rfq_monthly_budget_limit")?.trim('"'))
-        .let { if (it.isNaN() || it <= 0) null else it }
+    // Same stored monthly limit the budget panel below edits: one budget, shown in the header too. Collected, not
+    // read in the composition (review item, 25 Dec): the panel writes through a text field, and a plain `kv.get`
+    // left the header on the old number until something else happened to recompose it.
+    // Read once, synchronously, then follow the panel's writes (main, 25 Dec): publishing from a LaunchedEffect
+    // meant the header said «مفيش حد شهري» for the frame before it ran, and a kv read is a preference lookup, not
+    // work worth deferring. The effect only keeps the shared value in step with what is on disk.
+    remember(kv) { MonthlyBudgetLimit.read(kv) }
+    val budgetLimit by MonthlyBudgetLimit.value.collectAsState()
 
     fun persist(next: List<ExpensesLog.Expense>): Boolean {
         // The stored log would not parse: writing the in-memory list over it would
@@ -253,13 +258,15 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
                 }
             }
             }
-            if (budgetLimit != null) {
-                val remaining = budgetLimit - sum.spent
-                val pct = ((sum.spent / budgetLimit) * 100).toInt().coerceIn(0, 100)
+            // One local read: budgetLimit is a delegated property, so it cannot be smart-cast.
+            val limit = budgetLimit
+            if (limit != null) {
+                val remaining = limit - sum.spent
+                val pct = ((sum.spent / limit) * 100).toInt().coerceIn(0, 100)
                 Spacer(Modifier.height(8.dp))
                 MutedText(
-                    if (remaining >= 0) ExpensesChrome.tr("الميزانية {limit} · فاضل {remaining} ج.م", mapOf("limit" to "\u2066${ExpensesLog.fmtMoney(budgetLimit)}\u2069", "remaining" to "\u2066${ExpensesLog.fmtMoney(remaining)}\u2069"))
-                    else ExpensesChrome.tr("الميزانية {limit} · عدّيتها بـ{over} ج.م", mapOf("limit" to "\u2066${ExpensesLog.fmtMoney(budgetLimit)}\u2069", "over" to "\u2066${ExpensesLog.fmtMoney(-remaining)}\u2069"))
+                    if (remaining >= 0) ExpensesChrome.tr("الميزانية {limit} · فاضل {remaining} ج.م", mapOf("limit" to "\u2066${ExpensesLog.fmtMoney(limit)}\u2069", "remaining" to "\u2066${ExpensesLog.fmtMoney(remaining)}\u2069"))
+                    else ExpensesChrome.tr("الميزانية {limit} · عدّيتها بـ{over} ج.م", mapOf("limit" to "\u2066${ExpensesLog.fmtMoney(limit)}\u2069", "over" to "\u2066${ExpensesLog.fmtMoney(-remaining)}\u2069"))
                 )
                 Spacer(Modifier.height(4.dp))
                 Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(RafeeqRadius.bar)).background(if (dark) p.night else p.mintWash)) {
@@ -290,14 +297,17 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
                         Box(
                             Modifier.weight(1f).height(h.dp)
                                 .clip(RoundedCornerShape(RafeeqRadius.small))
-                                // A light column at 1.5:1 on white is not a column (review, 19 Dec): the light theme
-                                // draws them at 45% brand with a brand hairline, so every bar has an edge.
-                                .background(if (day.date == todayKey) p.brand else if (dark) p.nightLine else p.brand.copy(alpha = 0.45f))
+                                .semantics {
+                                    contentDescription = "${ExpensesLog.fmtDay(day.date)} · ${ExpensesChrome.tr("{amount} ج.م", mapOf("amount" to ltr(ExpensesLog.fmtMoney(day.total))))}"
+                                }
+                                .background(
+                                    if (dark) {
+                                        if (day.date == todayKey) p.brandLight else p.brandLight.copy(alpha = 0.65f)
+                                    } else if (day.date == todayKey) p.brand else p.brand.copy(alpha = 0.45f)
+                                )
                                 .then(
                                     if (dark) Modifier else Modifier.border(
-                                        1.dp,
-                                        if (day.date == todayKey) p.brand else p.brand.copy(alpha = 0.6f),
-                                        RoundedCornerShape(RafeeqRadius.small),
+                                        1.dp, p.brand, RoundedCornerShape(RafeeqRadius.small),
                                     )
                                 )
                         )
@@ -336,51 +346,60 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
 
         RfCard {
             if (editingId.isNotEmpty()) MutedText(ExpensesChrome.tr("بتعدّل مصروف مسجّل"))
-            MutedText(ExpensesChrome.tr("صرفت كام؟"))
-            OutlinedTextField(
+            RfField(
                 value = amount,
                 onValueChange = { amount = it; error = ""; saved = "" },
-            modifier = Modifier.fillMaxWidth().focusRequester(amountFocus),
+                modifier = Modifier.fillMaxWidth().focusRequester(amountFocus),
+                label = ExpensesChrome.tr("صرفت كام؟"),
                 singleLine = true,
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                placeholder = { Text(ExpensesChrome.tr("مثال: 150"), fontSize = RafeeqType.body) }, colors = eg.rafeeq.app.ui.kit.rfFieldColors())
+                placeholder = ExpensesChrome.tr("مثال: 150"))
             Spacer(Modifier.height(8.dp))
-            MutedText(ExpensesChrome.tr("التاريخ"))
-            OutlinedTextField(
+            RfField(
                 value = dateText,
                 onValueChange = { raw ->
                     val masked = WorshipDateFormat.maskDmy(raw)
                     dateText = masked
                     // Written unconditionally, blank included: a cleared or impossible date must clear the value
                     // the form would submit, not leave the last valid date standing under a new amount.
-                dateIso = WorshipDateFormat.dmyToIso(masked)
-                error = ""; saved = ""
-            },
-            modifier = Modifier.fillMaxWidth(),
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                placeholder = { Text(ltr("05/03/2026"), fontSize = RafeeqType.body) }, colors = eg.rafeeq.app.ui.kit.rfFieldColors())
+                    dateIso = WorshipDateFormat.dmyToIso(masked)
+                    error = ""; saved = ""
+                },
+                modifier = Modifier.fillMaxWidth(),
+                label = ExpensesChrome.tr("التاريخ"),
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                placeholder = ltr("05/03/2026"))
             Spacer(Modifier.height(8.dp))
-            for (catRow in ExpensesLog.EXPENSE_CATS.chunked(3)) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    for (c in catRow) {
-                        CatChip(ExpensesChrome.tr(c.label), category == c.id, { category = c.id }, Modifier.weight(1f))
-                    }
-                    repeat(3 - catRow.size) { Spacer(Modifier.weight(1f)) }
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val scale = androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceAtLeast(1f)
+                val columns = when {
+                    maxWidth.value < 180f * scale -> 1
+                    maxWidth.value < 270f * scale -> 2
+                    else -> 3
                 }
-                Spacer(Modifier.height(8.dp))
-            }
-            if (customCats.isNotEmpty()) {
-                for (catRow in customCats.chunked(3)) {
-                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        for (c in catRow) {
-                            CatChip(ExpensesChrome.tr(c.label), category == c.id, { category = c.id }, Modifier.weight(1f))
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    for (catRow in ExpensesLog.EXPENSE_CATS.chunked(columns)) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            for (c in catRow) {
+                                CatChip(ExpensesChrome.tr(c.label), category == c.id, { category = c.id }, Modifier.weight(1f))
+                            }
+                            repeat(columns - catRow.size) { Spacer(Modifier.weight(1f)) }
                         }
-                        repeat(3 - catRow.size) { Spacer(Modifier.weight(1f)) }
                     }
-                    Spacer(Modifier.height(8.dp))
+                    // Custom names can be long; allot at least half a row even on a wide display.
+                    val customColumns = columns.coerceAtMost(2)
+                    for (catRow in customCats.chunked(customColumns)) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            for (c in catRow) {
+                                CatChip(ExpensesChrome.tr(c.label), category == c.id, { category = c.id }, Modifier.weight(1f))
+                            }
+                            repeat(customColumns - catRow.size) { Spacer(Modifier.weight(1f)) }
+                        }
+                    }
                 }
             }
+            Spacer(Modifier.height(8.dp))
             MutedText(ExpensesChrome.tr("إضافة تصنيف مخصص"))
             Spacer(Modifier.height(4.dp))
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

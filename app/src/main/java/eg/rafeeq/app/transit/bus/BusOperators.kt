@@ -156,7 +156,28 @@ class HandoffBusOperator(override val descriptor: BusOperatorDescriptor) : BusOp
 }
 
 object BusOperators {
-    val ALL: List<BusOperatorProvider> = listOf(
+    // A getter, not lazy and not a stored val (main, 24 Dec, completed 25 Dec): two of these rows carry
+    // LanesChrome.tr(...), and `by lazy` only moved the freeze from class load to first use - the hand-off reasons
+    // stayed in whichever language the process happened to be in when the bus screen was first opened. Same shape
+    // as NotifSheet and HomeTime.
+    // Memoised per language (review item 7, 25 Dec): the getter rebuilt five objects on every call, and each call
+    // also ran LanesChrome.tr twice, so the list was rebuilt for every row a list drew. The language is the key
+    // because two rows carry translated text - the same reason this is a getter and not `by lazy`.
+    // One field, not two (main, 25 Dec): the list and the language it was built in were separate volatiles, so a
+    // reader on another thread could pair the new list with the old language - the same fault this build fixed in
+    // TransitRepo. A single immutable pair is written and read as one.
+    @Volatile private var entry: Pair<String, List<BusOperatorProvider>>? = null
+
+    val ALL: List<BusOperatorProvider> get() {
+        val lang = eg.rafeeq.app.i18n.Strings.lang
+        entry?.let { (l, list) -> if (l == lang) return list }
+        return synchronized(this) {
+            val hit = entry
+            if (hit != null && hit.first == lang) hit.second else build().also { entry = lang to it }
+        }
+    }
+
+    private fun build(): List<BusOperatorProvider> = listOf(
         LiveGoBusProvider(),
         LiveHighJetProvider(),
         LiveDistribusionProvider(BusOperatorIds.SUPERJET, "سوبر جيت"),

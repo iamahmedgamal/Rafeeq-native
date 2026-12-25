@@ -87,11 +87,23 @@ class FirestoreSuggestionSender(
             firestore.collection(COLLECTION).document(id).set(row).await()
             SuggestionSender.Outcome.Sent
         } catch (e: Exception) {
-            // Create-only rules: the row is already there from an earlier attempt today. That is a success, and
-            // the person is told the same thing the web says.
+            // Create-only rules answer PERMISSION_DENIED for a row that is already there - but they answer the same
+            // way for an unverified email, an extra field, or a text that is too long, and calling every refusal
+            // «already sent» lost the suggestion and the points with it (main, 24 Dec). The document decides: it
+            // exists, it is Already; it does not, it is a refusal the person has to see. A read that is itself
+            // refused cannot prove the row exists, so it stays Failed rather than claiming a success.
             val denied = (e as? com.google.firebase.firestore.FirebaseFirestoreException)?.code ==
                 com.google.firebase.firestore.FirebaseFirestoreException.Code.PERMISSION_DENIED
-            if (denied) SuggestionSender.Outcome.Already else SuggestionSender.Outcome.Failed
+            if (!denied) {
+                SuggestionSender.Outcome.Failed
+            } else {
+                val exists = try {
+                    firestore.collection(COLLECTION).document(id).get().await().exists()
+                } catch (_: Exception) {
+                    false
+                }
+                if (exists) SuggestionSender.Outcome.Already else SuggestionSender.Outcome.Failed
+            }
         }
     }
 

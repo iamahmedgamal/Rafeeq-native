@@ -130,7 +130,7 @@ import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 @Composable fun SectionTitle(text: String, modifier: Modifier = Modifier) {
     val dark = LocalIsDark.current; val p = LocalRafeeq.current
-    Text(text, modifier = modifier.fillMaxWidth(), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = if (dark) p.paper else p.nile, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    Text(text, modifier = modifier.fillMaxWidth(), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold, color = if (dark) p.paper else p.nile)
 }
 @Composable fun MutedText(text: String, modifier: Modifier = Modifier, size: Int = 12) {
     // size is a scale step, and the map is monotonic: asking for a bigger
@@ -226,7 +226,8 @@ enum class RfActionFamily { Primary, Secondary, Quiet, Danger }
     val dark = LocalIsDark.current
     val interaction = remember { MutableInteractionSource() }
     val scale = pressScale(interaction)
-    val wraps = labelMaxLines > 1
+    val wraps = labelMaxLines > 1 || (!stacked && androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.3f)
+    val effectiveMaxLines = if (wraps && labelMaxLines == 1) Int.MAX_VALUE else labelMaxLines
     val height = if (small || chip || iconOnly) FusionTokens.minTarget else FusionTokens.actionHeight
     // Shape by function (2026-12-22): action r13, selection chip pill. The 52dp action and the r13 chip are cancelled.
     val radius = if (chip) RoundedCornerShape(percent = 50) else RoundedCornerShape(FusionTokens.actionRadius)
@@ -246,10 +247,10 @@ enum class RfActionFamily { Primary, Secondary, Quiet, Danger }
     val edge: Color?
     val weight: FontWeight
     when {
-        !enabled -> { fill = p.surfaceMuted; ink = p.mutedText; edge = null; weight = FontWeight.SemiBold }
+        !enabled -> { fill = p.surfaceMuted; ink = p.mutedText; edge = p.mutedText.copy(alpha = 0.75f); weight = FontWeight.SemiBold }
         selected -> { fill = p.selectedFill; ink = p.selectedText; edge = p.selectedBorder; weight = FontWeight.ExtraBold }
         family == RfActionFamily.Primary -> { fill = p.brand; ink = p.paper; edge = null; weight = FontWeight.SemiBold }
-        family == RfActionFamily.Secondary -> { fill = p.cardSurface; ink = if (dark) p.paper else p.nile; edge = if (dark) p.nightLine else p.line; weight = FontWeight.SemiBold }
+        family == RfActionFamily.Secondary -> { fill = p.cardSurface; ink = if (dark) p.paper else p.nile; edge = p.mutedText.copy(alpha = 0.75f); weight = FontWeight.SemiBold }
         // Danger (2026-12-22): a light red wash, deep red text and a 1dp border — the rose roles, so the
         // wash/text/border flip together in dark instead of a bare red word on the page.
         family == RfActionFamily.Danger -> { fill = p.dangerActionFill; ink = p.dangerActionText; edge = p.dangerActionBorder; weight = FontWeight.SemiBold }
@@ -282,6 +283,7 @@ enum class RfActionFamily { Primary, Secondary, Quiet, Danger }
                 if (iconOnly && text != null) contentDescription = text
                 if (chip || selected) this.selected = selected
                 if (!enabled || loading) disabled()
+                if (loading) stateDescription = HomeProfileChrome.tr("جارٍ التحميل...")
             }
             .padding(horizontal = if (iconOnly) 0.dp else hPad, vertical = 0.dp),
         horizontalArrangement = Arrangement.Center,
@@ -296,9 +298,7 @@ enum class RfActionFamily { Primary, Secondary, Quiet, Danger }
                 verticalArrangement = Arrangement.Center,
             ) {
                 if (loading) {
-                    androidx.compose.material3.CircularProgressIndicator(
-                        modifier = Modifier.size(18.dp), strokeWidth = 2.dp, color = liveInk,
-                    )
+                    RfSpinner(size = 18, color = liveInk)
                 } else if (iconRes != null) {
                     Icon(painterResource(iconRes), null, tint = liveInk, modifier = Modifier.size(iconSize))
                 }
@@ -306,17 +306,13 @@ enum class RfActionFamily { Primary, Secondary, Quiet, Danger }
                     Spacer(Modifier.height(2.dp))
                     Text(
                         text, fontSize = labelSize, lineHeight = lineH, fontWeight = weight, color = liveInk,
-                        maxLines = labelMaxLines, softWrap = wraps,
+                        maxLines = effectiveMaxLines, softWrap = wraps,
                         overflow = if (wraps) TextOverflow.Clip else TextOverflow.Ellipsis, textAlign = TextAlign.Center,
                     )
                 }
             }
         } else if (loading) {
-            androidx.compose.material3.CircularProgressIndicator(
-                modifier = Modifier.size(18.dp),
-                strokeWidth = 2.dp,
-                color = liveInk,
-            )
+            RfSpinner(size = 18, color = liveInk)
             if (!iconOnly && text != null) Spacer(Modifier.width(8.dp))
         } else if (iconRes != null) {
             Icon(painterResource(iconRes), null, tint = liveInk, modifier = Modifier.size(iconSize))
@@ -329,7 +325,7 @@ enum class RfActionFamily { Primary, Secondary, Quiet, Danger }
                 lineHeight = lineH,
                 fontWeight = weight,
                 color = liveInk,
-                maxLines = labelMaxLines,
+                maxLines = effectiveMaxLines,
                 softWrap = wraps,
                 overflow = if (wraps) TextOverflow.Clip else TextOverflow.Ellipsis,
                 textAlign = TextAlign.Center,
@@ -353,7 +349,7 @@ enum class RfActionFamily { Primary, Secondary, Quiet, Danger }
     Button(onClick = {
         if (enabled) haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
         onClick()
-    }, enabled = enabled, contentPadding = contentPadding, interactionSource = interaction, modifier = modifier.heightIn(min = FusionTokens.actionHeight).graphicsLayer { scaleX = scale.value; scaleY = scale.value }, shape = RoundedCornerShape(FusionTokens.actionRadius), border = if (enabled) null else androidx.compose.foundation.BorderStroke(1.dp, LocalRafeeq.current.mutedText.copy(alpha = 0.75f)), colors = ButtonDefaults.buttonColors(containerColor = LocalRafeeq.current.brand, contentColor = LocalRafeeq.current.paper, disabledContainerColor = LocalRafeeq.current.surfaceMuted, disabledContentColor = LocalRafeeq.current.mutedText)) { Text(text, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+    }, enabled = enabled, contentPadding = contentPadding, interactionSource = interaction, modifier = modifier.heightIn(min = FusionTokens.actionHeight).graphicsLayer { scaleX = scale.value; scaleY = scale.value }, shape = RoundedCornerShape(FusionTokens.actionRadius), border = if (enabled) null else androidx.compose.foundation.BorderStroke(1.dp, LocalRafeeq.current.mutedText.copy(alpha = 0.75f)), colors = ButtonDefaults.buttonColors(containerColor = LocalRafeeq.current.brand, contentColor = LocalRafeeq.current.paper, disabledContainerColor = LocalRafeeq.current.surfaceMuted, disabledContentColor = LocalRafeeq.current.mutedText.copy(alpha = 0.65f))) { Text(text, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, maxLines = if (androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.3f) Int.MAX_VALUE else 1, overflow = TextOverflow.Ellipsis) }
 }
 /**
  * Secondary action: same height as [RfButton] but quiet - a line and the ink, no fill. Legacy uses this for the
@@ -413,7 +409,7 @@ fun Modifier.fadeHorizontalEdges(state: androidx.compose.foundation.lazy.LazyLis
     TextButton(onClick = onClick, enabled = enabled, interactionSource = interaction, contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = 0.dp), modifier = modifier.heightIn(min = FusionTokens.actionHeight).graphicsLayer { scaleX = scale.value; scaleY = scale.value }, shape = RoundedCornerShape(FusionTokens.actionRadius), colors = ButtonDefaults.textButtonColors(contentColor = p.brandText, disabledContentColor = p.mutedText)) {
         Text(
             text, fontSize = RafeeqType.label, lineHeight = RafeeqType.lineHeight(RafeeqType.label),
-            fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, maxLines = if (androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.3f) Int.MAX_VALUE else 1, overflow = TextOverflow.Ellipsis,
             color = if (enabled) p.brandText else p.mutedText,
         )
     }
@@ -433,12 +429,12 @@ fun Modifier.fadeHorizontalEdges(state: androidx.compose.foundation.lazy.LazyLis
         shape = RoundedCornerShape(FusionTokens.actionRadius),
         // Same hairline token the cards use, so a secondary button does not read as a different material
         // in dark mode; and a disabled one fades instead of keeping full-strength ink (21 Dec, Claude pass).
-        border = BorderStroke(1.dp, if (LocalIsDark.current) p.nightLine else p.line),
+        border = BorderStroke(1.dp, p.mutedText.copy(alpha = 0.75f)),
         colors = ButtonDefaults.outlinedButtonColors(
             contentColor = ink,
             disabledContentColor = p.mutedText,
         )
-    ) { Text(text, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+    ) { Text(text, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, maxLines = if (androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.3f) Int.MAX_VALUE else 1, overflow = TextOverflow.Ellipsis) }
 }
 
 @Composable fun RfChip(text: String, selected: Boolean, onClick: () -> Unit) {
@@ -579,7 +575,7 @@ fun ValueChip(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
 }
 
 /**
- * Legacy LoadingState (components/ui/StateViews.jsx:54): a card with the spinner and «جاري التحميل...», then
+ * Legacy LoadingState (components/ui/StateViews.jsx:54): a card with the spinner and «جارٍ التحميل...», then
  * skeletons where the content will be, so the screen does not jump when it arrives.
  */
 @Composable fun LoadingState(label: String? = null, skeletons: Boolean = true) {
@@ -613,7 +609,7 @@ fun ValueChip(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
                 modifier = Modifier.size(16.dp).graphicsLayer { rotationZ = spin },
             )
             Spacer(Modifier.width(RafeeqSpacing.sm))
-            Text(label ?: eg.rafeeq.app.i18n.HomeProfileChrome.tr("جاري التحميل..."), fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = p.subtleText)
+            Text(label ?: eg.rafeeq.app.i18n.HomeProfileChrome.tr("جارٍ التحميل..."), fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = p.subtleText)
         }
         if (skeletons) {
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
@@ -723,6 +719,37 @@ fun ValueChip(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
     }
 }
 
+/**
+ * The content's bottom reserve (main, 24 Dec). With the keyboard up, `.imePadding()` above has already
+ * lifted the content by the keyboard's own height, so what is left is one step of breathing room: the
+ * FAB band stacked on top of the IME was a strip of empty screen between the composer and the keys
+ * (Ahmed's composer frame 233900339). Pulled out of the layout so a test pins the rule, not a phone.
+ *
+ * FabBandReservationTest calls this instead of grepping for the expression (main, 24 Dec): a test that
+ * asserts the shape of a line breaks when the line is rewritten for a good reason, and the claim it
+ * carries - a screen with the pill pads its scroll by the pill's band - is about the value, not the syntax.
+ */
+internal fun contentBottomReserve(
+    imeOpen: Boolean,
+    bottomClearance: Boolean,
+    pillVisible: Boolean = true,
+    scrollOwner: Boolean = true,
+): androidx.compose.ui.unit.Dp = when {
+    // A child scroll owns its footer; zero here is essential to keep its viewport above the real nav bar.
+    !scrollOwner -> 0.dp
+    imeOpen -> RafeeqSpacing.sm
+    bottomClearance -> eg.rafeeq.app.ui.EdgeClearance.fabBandFor(pillVisible).dp
+    else -> 16.dp
+}
+
+/** Padding for LazyColumn/independent scroll content, never an extra fixed viewport band. */
+@Composable
+fun floatingContentBottomPadding(): androidx.compose.ui.unit.Dp {
+    val imeOpen = androidx.compose.foundation.layout.WindowInsets.ime
+        .getBottom(androidx.compose.ui.platform.LocalDensity.current) > 0
+    return contentBottomReserve(imeOpen, bottomClearance = true, pillVisible = eg.rafeeq.app.ui.LocalFabContentClearance.current)
+}
+
 /** Screen frame for lane sub-screens: top bar with back (legacy chevron), title, scrollable content. */
 /**
  * The screen frame: a back arrow and the title, then the lane's content. The content column scrolls here, once, so
@@ -773,7 +800,10 @@ fun ValueChip(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
         // hosted standalone still clears the status bar. Counted once either way.
         // 56dp after the system inset (review, 19 Dec): 4dp above and below the 48dp touch target, instead of the
         // 8dp that made a 64dp header and left a 17.5dp gap over the first card.
-        Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.xs), verticalAlignment = Alignment.CenterVertically) {
+        // The header's leading control sits on the page edge, the same 16 as every card below it (Muse, 24 Dec:
+        // one axis, one gap, no element resting on another). It was 8, so the back arrow and the logo floated 8dp
+        // outside the axis the rest of the screen is drawn on.
+        Row(Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.xs), verticalAlignment = Alignment.CenterVertically) {
             // No back control on a tab root (P3 item 19): the stack there is [home, tab], so
             // canGoBack alone put a chevron on services/transit/worship/profile whose only job
             // was returning home — the tab bar already does that, in the open. A pushed screen
@@ -823,7 +853,10 @@ fun ValueChip(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
                 title,
                 // The screen's own title is a heading, so TalkBack can jump to it instead of reading the
                 // header as three unlabelled lines (21 Dec, Claude pass).
-                Modifier.weight(1f).padding(start = RafeeqSpacing.sm).semantics {
+                // No gap of its own: the title's leading edge follows the 48dp target in front of it (Muse, 24 Dec),
+                // so it lands at 16 + 48 with no back button and 16 + 48 + 48 with one - the same two places it
+                // already occupied, which is why this moves the header's edge and not the title.
+                Modifier.weight(1f).semantics {
                     heading()
                 },
                 fontSize = RafeeqType.title,
@@ -854,14 +887,13 @@ fun ValueChip(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
                     // A top inset, because there was none: the first card started flush under the header row and
                     // the 28sp total in «مصروفاتي» read as clipped from above (Ahmed's video, frame 70, 19 Dec).
                     top = RafeeqSpacing.xs,
-                    // The clearance lives in the scroll now (main, 23 Dec): the shell no longer reserves a band
-                    // above the tab bar, so the last row needs its own padding to reach clear of the floating pill.
-                    // FAB_BAND_DP is the pill's touch target plus its gap - one number, shared with the pill.
-                    // Not while the keyboard is up (main, 23 Dec, Ahmed's composer frame 233900339): `.imePadding()`
-                    // above already lifts the content by the keyboard's height, and the pill's band stayed on top of
-                    // it - the pill is behind the keyboard, so that band was a strip of empty screen between the
-                    // composer and the keys. With the IME open the reserve is one step of breathing room, nothing more.
-                    bottom = if (imeOpen) RafeeqSpacing.sm else if (bottomClearance) (eg.rafeeq.app.ui.EdgeClearance.FAB_BAND_DP + 8f).dp else 16.dp,
+                    // AppHost's Scaffold padding already excludes the measured real tab bar.
+                    // Never add another fixed bar height here. A nested list has its own scroll padding.
+                    bottom = contentBottomReserve(
+                        imeOpen, bottomClearance,
+                        pillVisible = eg.rafeeq.app.ui.LocalFabContentClearance.current,
+                        scrollOwner = scroll,
+                    ),
                 ),
             verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md), content = content
         )
@@ -884,7 +916,7 @@ fun ValueChip(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
     // what is left is already said by the track and the numeric countdown. 4dp at radius 2, elapsed in the
     // brand role, the rest as the line at 30%.
     val elapsedColor = p.brand
-    val trackColor = p.line.copy(alpha = 0.30f)
+    val trackColor = if (dark) p.nightLine.copy(alpha = 0.65f) else p.line.copy(alpha = 0.30f)
     val elapsed = elapsedFraction.coerceIn(0f, 1f)
     // One bar, two tones (Muse, 2026-12-19: «التقدّم يبدو شريطين»). It used to be a Row of two rounded pills
     // with a 3dp gap, so the elapsed and remaining halves read as two separate bars with a hole between them,
@@ -1036,11 +1068,17 @@ fun RfCheckbox(checked: Boolean, onCheckedChange: ((Boolean) -> Unit)?, modifier
 @Composable
 fun RfSpinner(size: Int = 20, color: Color? = null, stroke: Int = 2) {
     val p = LocalRafeeq.current
-    androidx.compose.material3.CircularProgressIndicator(
-        modifier = Modifier.size(size.dp),
-        color = color ?: p.brand,
-        strokeWidth = stroke.dp,
-    )
+    val tint = color ?: p.brandText
+    if (RafeeqMotion.reduced()) {
+        Icon(
+            painterResource(R.drawable.rf_loader_2), contentDescription = null, tint = tint,
+            modifier = Modifier.size(size.dp).semantics { progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate },
+        )
+    } else {
+        androidx.compose.material3.CircularProgressIndicator(
+            modifier = Modifier.size(size.dp), color = tint, strokeWidth = stroke.dp,
+        )
+    }
 }
 
 /**
@@ -1059,6 +1097,10 @@ fun RfField(
     enabled: Boolean = true,
     leading: (@Composable () -> Unit)? = null,
     trailing: (@Composable () -> Unit)? = null,
+    // The action key is the field's own business (Gemini's 48-shot review, item 5): a two-field search whose
+    // first field says «تم» closes the keyboard instead of moving to the second one. Default stays null, so every
+    // existing caller keeps the platform's own choice.
+    keyboardOptions: androidx.compose.foundation.text.KeyboardOptions? = null,
 ) {
     val p = LocalRafeeq.current
     androidx.compose.material3.OutlinedTextField(
@@ -1077,12 +1119,13 @@ fun RfField(
         placeholder = placeholder?.let { { Text(it, fontSize = RafeeqType.body, color = p.mutedText) } },
         leadingIcon = leading,
         trailingIcon = trailing,
+        keyboardOptions = keyboardOptions ?: androidx.compose.foundation.text.KeyboardOptions.Default,
     )
 }
 
 /** Brand-themed OutlinedTextField colors matching Light, Dark, and AMOLED Rafeeq palettes. */
 @Composable
-fun rfFieldColors(): androidx.compose.material3.TextFieldColors {
+fun rfFieldColors(placeholder: androidx.compose.ui.graphics.Color? = null): androidx.compose.material3.TextFieldColors {
     val p = LocalRafeeq.current
     return androidx.compose.material3.OutlinedTextFieldDefaults.colors(
         focusedBorderColor = p.brandText,
@@ -1094,8 +1137,11 @@ fun rfFieldColors(): androidx.compose.material3.TextFieldColors {
         focusedTextColor = p.onCardText,
         unfocusedTextColor = p.onCardText,
         disabledTextColor = p.onCardText.copy(alpha = 0.85f),
-        focusedPlaceholderColor = p.mutedText,
-        unfocusedPlaceholderColor = p.mutedText,
+        // A placeholder is the only thing naming some fields, so it cannot be the faintest text on the card:
+        // the audit measured the vault's dark placeholder at 3.26:1 against a twin field at 6.08:1. Callers
+        // that rely on the placeholder pass a colour; the rest keep mutedText, which is a label's colour.
+        focusedPlaceholderColor = placeholder ?: p.mutedText,
+        unfocusedPlaceholderColor = placeholder ?: p.mutedText,
         // A field that is not editable yet still has to be readable (main, 23 Dec, the vault's «تأكيد الرقم»): the
         // confirmation field is disabled until six digits are typed, and with no disabled slot set it fell to M3's
         // default 38% grey - the 3.26:1 the review measured, on the one field that matters most.

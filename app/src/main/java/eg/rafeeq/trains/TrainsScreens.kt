@@ -15,6 +15,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -84,6 +86,7 @@ import eg.rafeeq.app.ui.kit.RfActionFamily
 import eg.rafeeq.app.ui.kit.RfCard
 import eg.rafeeq.app.ui.kit.RfChip
 import eg.rafeeq.app.ui.kit.ValueChip
+import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.RafeeqSpacing
 import eg.rafeeq.app.ui.theme.RafeeqType
@@ -230,17 +233,23 @@ private fun SwapGlyph(color: Color) {
 private fun TrainsTopBar(title: String, onBack: (() -> Unit)?) {
     val p = LocalRafeeq.current
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    // The bar sits on the page axis and its back control is a real target (Muse, 24 Dec: 16 to the card edge, and
+    // the leading edge follows a 48 target when one exists). It was a 12dp row with a 24dp chevron as the tap
+    // target — under her 48 floor — so the title started at 44 with a back button and 12 without, two different
+    // edges on the same screen. Now the target is 48 and the title follows it with no gap: 16, or 16 + 48.
     Row(
-        Modifier.fillMaxWidth().height(52.dp).padding(horizontal = 12.dp),
+        Modifier.fillMaxWidth().height(52.dp).padding(horizontal = RafeeqSpacing.lg),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        if (onBack != null) {
+        if (onBack != null) Box(
+            Modifier.size(48.dp).clip(CircleShape).clickable { onBack() },
+            contentAlignment = Alignment.Center,
+        ) {
             Icon(
                 painterResource(if (rtl) R.drawable.rf_chevron_right else R.drawable.rf_chevron_left),
                 contentDescription = TransitServicesChrome.tr("رجوع"),
                 tint = p.subtleText,
-                modifier = Modifier.size(24.dp).clip(CircleShape).clickable { onBack() },
+                modifier = Modifier.size(24.dp),
             )
         }
         Text(
@@ -284,15 +293,52 @@ fun TrainsScreen(
     viewModel: TrainsViewModel,
     onBack: (() -> Unit)? = null,
 ) {
-    val state by viewModel.uiState.collectAsState()
+    val sourceState by viewModel.uiState.collectAsState()
+    val state = remember(sourceState) { sourceState.withCachedSchedule() }
     val from by viewModel.from.collectAsState()
     val to by viewModel.to.collectAsState()
     val date by viewModel.date.collectAsState()
-    val selectedClass by viewModel.selectedClass.collectAsState()
-    val availableOnly by viewModel.availableOnly.collectAsState()
+    val selectedClassChoice by viewModel.selectedClass.collectAsState()
+    val availableOnlyChoice by viewModel.availableOnly.collectAsState()
+    val cachedSchedule = (state as? TrainsUiState.Live)?.cachedNote != null
+    // Price/class/seat data in a cached booking reply is stale. Keep the user's chosen filters for a future
+    // successful search, but do not use them to hide the only schedule we can show offline.
+    val selectedClass = if (cachedSchedule) "" else selectedClassChoice
+    val availableOnly = !cachedSchedule && availableOnlyChoice
     val stopsMap by viewModel.stops.collectAsState()
     val context = LocalContext.current
-    val today = remember { LocalDate.now(CAIRO_ZONE) }
+    // Refresh only while the screen is resumed, once at the minute boundary; no background polling or network.
+    // Both the day label and departures use this clock so a train that has left cannot reappear after midnight.
+    val lifecycleOwner = androidx.compose.ui.platform.LocalLifecycleOwner.current
+    var resumed by remember(lifecycleOwner) {
+        mutableStateOf(lifecycleOwner.lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED))
+    }
+    var clockNow by remember { mutableStateOf(java.time.ZonedDateTime.now(CAIRO_ZONE)) }
+    androidx.compose.runtime.DisposableEffect(lifecycleOwner) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            when (event) {
+                androidx.lifecycle.Lifecycle.Event.ON_RESUME -> {
+                    clockNow = java.time.ZonedDateTime.now(CAIRO_ZONE)
+                    resumed = true
+                }
+                androidx.lifecycle.Lifecycle.Event.ON_PAUSE -> resumed = false
+                else -> Unit
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+    androidx.compose.runtime.LaunchedEffect(resumed) {
+        if (resumed) {
+            while (true) {
+                val now = java.time.ZonedDateTime.now(CAIRO_ZONE)
+                clockNow = now
+                val nextMinute = now.withSecond(0).withNano(0).plusMinutes(1)
+                kotlinx.coroutines.delay(java.time.Duration.between(now, nextMinute).toMillis().coerceAtLeast(1L) + 10L)
+            }
+        }
+    }
+    val today = clockNow.toLocalDate()
     // The trains screen owns its scroll, and the R button reads that offset. Entering the screen with whatever
     // offset the previous one left behind made the rule believe this screen was already scrolled down, so the
     // button stayed hidden on arrival (main, 21 Dec 2026 — six shots with no R).
@@ -323,9 +369,7 @@ fun TrainsScreen(
     val liveBoardHasSeats = liveBoard?.let { b -> b.onSale.any { tr -> tr.classes.any { it.seatsRemaining > 0 } } } == true
     // A train that has already left cannot be boarded: for today's board it is marked, and the counter counts
     // only the ones a person can still take (Muse, 21 Dec).
-    val nowMinutes = java.time.ZonedDateTime.now(CAIRO_ZONE).let { it.hour * 60 + it.minute }
-    fun hasDeparted(train: Train): Boolean =
-        date == today && (departMinutesOfDay(train.departIso) ?: Int.MAX_VALUE) < nowMinutes
+    fun hasDeparted(train: Train): Boolean = trainHasDeparted(train, clockNow.toInstant())
     // What a filter would leave on screen, so the sheet's own button can say how many trips it is offering —
     // the same number the counter prints, from the same rule.
     val boardShownCount = liveBoard?.let { b ->
@@ -377,7 +421,11 @@ fun TrainsScreen(
     }
     if (datePickerOpen) {
         val pickerState = rememberDatePickerState(
-            initialSelectedDateMillis = date.atStartOfDay(CAIRO_ZONE).toInstant().toEpochMilli(),
+            // The DatePicker calendar is UTC midnight (build review, 25 Dec): seeding it from Cairo start of day
+            // - 22:00 UTC the evening before - opened the picker on the previous day, so a person who pressed
+            // «اختار» without moving anything searched a day that had already gone. Same line as
+            // transit/ui/BusScreens.kt and UnifiedTransportScreen.kt.
+            initialSelectedDateMillis = date.atStartOfDay(java.time.ZoneOffset.UTC).toInstant().toEpochMilli(),
             selectableDates = object : SelectableDates {
                 override fun isSelectableDate(utcTimeMillis: Long): Boolean {
                     val d = Instant.ofEpochMilli(utcTimeMillis).atZone(CAIRO_ZONE).toLocalDate()
@@ -440,7 +488,7 @@ fun TrainsScreen(
             )
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = (eg.rafeeq.app.ui.EdgeClearance.FAB_BAND_DP + 8f).dp),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = eg.rafeeq.app.ui.EdgeClearance.FAB_BAND_DP.dp),
             ) {
                 item {
                     TrainRouteCard(
@@ -454,6 +502,7 @@ fun TrainsScreen(
                         onPickTo = null,
                     )
                 }
+                item { TrainCrowdPanel(openTrain) }
                 item { StationsTimeline(stops = stops, loading = stops == null) }
                 item {
                     TrainListNote(
@@ -471,7 +520,7 @@ fun TrainsScreen(
             TrainsTopBar(TransitServicesChrome.tr("القطارات"), onBack)
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = (eg.rafeeq.app.ui.EdgeClearance.FAB_BAND_DP + 8f).dp),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = eg.rafeeq.app.ui.EdgeClearance.FAB_BAND_DP.dp),
                 verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md),
             ) {
                 item {
@@ -549,14 +598,14 @@ fun TrainsScreen(
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             state = listState,
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = (eg.rafeeq.app.ui.EdgeClearance.FAB_BAND_DP + 8f).dp),
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(bottom = eg.rafeeq.app.ui.EdgeClearance.FAB_BAND_DP.dp),
         ) {
             item {
                 TrainRouteCard(
                     fromName = (from ?: board?.from)?.displayName() ?: "",
                     toName = (to ?: board?.to)?.displayName() ?: "",
                     nextLine = when (val routeState = state) {
-                        TrainsUiState.Idle, TrainsUiState.Loading -> TransitServicesChrome.tr("جاري التحميل…")
+                        TrainsUiState.Idle, TrainsUiState.Loading -> TransitServicesChrome.tr("جارٍ التحميل…")
                         is TrainsUiState.Failed -> TransitServicesChrome.tr("مش عارف دلوقتي")
                         is TrainsUiState.Empty -> TransitServicesChrome.tr("مفيش قطارات معروضة للبيع")
                         is TrainsUiState.Live -> nextDeparture?.let {
@@ -593,12 +642,19 @@ fun TrainsScreen(
             }
             when (val s = state) {
                 TrainsUiState.Idle, TrainsUiState.Loading -> item {
-                    LoadingState(label = TransitServicesChrome.tr("جاري التحميل…"))
+                    LoadingState(label = TransitServicesChrome.tr("جارٍ التحميل…"))
                 }
                 is TrainsUiState.Live -> {
                     // A stale-data note stays before the trains it describes, as a plain line — a card
                     // box around one sentence was one more block to scroll past (lane B, 22 Dec).
-                    if (s.cachedNote != null) item { TrainListNote(TransitServicesChrome.tr(s.cachedNote)) }
+                    if (s.cachedNote != null) item {
+                        ErrorState(
+                            message = TransitServicesChrome.tr("مش عارف دلوقتي"),
+                            description = TransitServicesChrome.tr(s.cachedNote.orEmpty()),
+                            onRetry = { viewModel.loadBoard() },
+                            retryLabel = TransitServicesChrome.tr("جرّب تاني"),
+                        )
+                    }
                     if (shown.isEmpty() && timetableShown.isEmpty() && (s.board.onSale.isNotEmpty() || s.board.timetableOnly.isNotEmpty())) {
                         item {
                             EmptyState(
@@ -624,6 +680,25 @@ fun TrainsScreen(
                     // timetable-only train that leaves first sat below every on-sale card, so the line named a train
                     // the person could not find. Both kinds now render in the order the header reads, so the first
                     // card is the train that line names.
+                    if (eg.rafeeq.app.BuildConfig.TRAIN_CROWD_PILOT && !eg.rafeeq.app.BuildConfig.PLAY_BUILD) {
+                        item { ActiveTrainCrowdStrip() }
+                        val ongoingRides = (s.board.onSale + s.board.timetableOnly).filter {
+                            hasDeparted(it) && CrowdRide.from(it)?.activeAt(clockNow.toInstant()) == true
+                        }.distinctBy { "${it.number}|${it.departIso}" }
+                        if (ongoingRides.isNotEmpty()) {
+                            item { TrainListNote(TransitServicesChrome.tr("قطارات بدأت رحلتها — لتقارير الركاب فقط")) }
+                            items(ongoingRides,key = { "crowd|${it.number}|${it.departIso}" }) { rideTrain ->
+                                eg.rafeeq.app.ui.kit.RfButtonSecondary(
+                                    TransitServicesChrome.tr("تقارير ركاب قطار {number}", mapOf("number" to rideTrain.number)),
+                                    onClick = {
+                                        viewModel.loadStops(rideTrain)
+                                        stationsKey = "${rideTrain.number}|${rideTrain.departIso}"
+                                    },
+                                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                                )
+                            }
+                        }
+                    }
                     val orderedUpcoming = sortTrains(shownUpcoming + timetableUpcoming, sortMode, selectedClass)
                     items(orderedUpcoming, key = { "${it.number}|${it.departIso}" }) { train ->
                         val key = "${train.number}|${train.departIso}"
@@ -642,7 +717,7 @@ fun TrainsScreen(
                     // The timetable-only explanation sits under the trains, not above the first one: the
                     // cards themselves already carry no price or seats, and the note is still on the
                     // screen the moment a person wonders why (lane B, 22 Dec).
-                    if (timetableUpcoming.isNotEmpty()) {
+                    if (!cachedSchedule && timetableUpcoming.isNotEmpty()) {
                         item {
                             TrainListNote(
                                 TransitServicesChrome.tr(
@@ -663,7 +738,7 @@ fun TrainsScreen(
                             onGo = { viewModel.setRoute(s.board.to, s.board.from, s.board.date) },
                         )
                     }
-                    item { TrainListNote(TransitServicesChrome.tr("دي كل الرحلات المتاحة على المسار ده في الجدول")) }
+                    if (!cachedSchedule) item { TrainListNote(TransitServicesChrome.tr("دي كل الرحلات المتاحة على المسار ده في الجدول")) }
                 }
                 is TrainsUiState.Empty -> item {
                     EmptyState(
@@ -730,8 +805,12 @@ fun TrainsSearchCard(
                     .padding(horizontal = RafeeqSpacing.sm, vertical = RafeeqSpacing.md),
             ) {
                 Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
+                    // The band used to repeat the screen's own name, which the top bar had already said two lines
+                    // above it (Ahmed, 24 Dec, D5-06). The band is the search, so it now carries the search's name -
+                    // the same headline the transport hub's own band uses, already in the dictionary - and the
+                    // subtitle underneath still says what it searches.
                     Text(
-                        TransitServicesChrome.tr("القطارات"),
+                        TransitServicesChrome.tr("من مكان لمكان"),
                         color = Color.White,
                         fontWeight = FontWeight.Bold,
                         fontSize = RafeeqType.title,
@@ -760,7 +839,10 @@ fun TrainsSearchCard(
                 horizontalArrangement = Arrangement.Start,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                eg.rafeeq.app.ui.kit.RfAction(TransitServicesChrome.tr("بدّل المحطتين"), onSwap, family = eg.rafeeq.app.ui.kit.RfActionFamily.Quiet)
+                // The same swap control every other transport screen has (main, 25 Dec): this one was a quiet text
+                // button in the middle of the card, which does not read as a control at all. One component, one
+                // glyph, one 48dp target - not a second implementation of the same idea.
+                eg.rafeeq.app.transit.ui.TransitSwapButton(TransitServicesChrome.tr("بدّل المحطتين")) { onSwap() }
             }
             StationPickerRow(label = TransitServicesChrome.tr("محطة النزول"), station = to, onPick = { onRouteChange(from, it, date) })
             // Item 17 (Muse, 20 Dec): a thin search line right under the two fields. 48dp tall, actionSoft
@@ -786,6 +868,7 @@ fun TrainsSearchCard(
                     value = numberQuery,
                     onValueChange = onNumberQueryChange,
                     singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, autoCorrect = false),
                     textStyle = androidx.compose.ui.text.TextStyle(
                         color = p.actionSoftText,
                         fontSize = RafeeqType.body,
@@ -824,10 +907,23 @@ fun TrainsSearchCard(
             run {
                 val cairoNow = java.time.ZonedDateTime.now(CAIRO_ZONE)
                 if (cairoNow.hour >= 19 && date == cairoNow.toLocalDate().plusDays(1)) {
-                    Text(
-                        TransitServicesChrome.tr("بيع نفس اليوم قفل — دي رحلات بكرة"),
-                        fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = p.mutedText,
-                    )
+                    // A notice, not a caption (main, 25 Dec, from the ten-shot review): it sat in the same grey as
+                    // the labels around it, and the one thing it has to say is «the day you are looking at is
+                    // closed». The palette already owns the pair for this — warningSurface under warningInk —
+                    // so the row is a wash with ink at full strength, no icon, no box taller than its sentence.
+                    Row(
+                        Modifier.fillMaxWidth()
+                            .clip(RoundedCornerShape(RafeeqRadius.control))
+                            .background(p.warningSurface)
+                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            TransitServicesChrome.tr("بيع نفس اليوم قفل — دي رحلات بكرة"),
+                            fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                            color = p.warningInk,
+                        )
+                    }
                 }
             }
             // Item 4 (Muse, 20 Dec): three equal value chips - the travel day, the departure, the order - and
@@ -857,7 +953,7 @@ fun TrainsSearchCard(
                 )
                 ValueChip(
                     text = when (sort) {
-                        TrainSort.NEAREST -> TransitServicesChrome.tr("الأقرب في المغادرة")
+                        TrainSort.NEAREST -> TransitServicesChrome.tr("الأقرب مغادرة")
                         TrainSort.FASTEST -> TransitServicesChrome.tr("الأسرع")
                         TrainSort.CHEAPEST -> TransitServicesChrome.tr("الأرخص")
                     },
@@ -878,7 +974,11 @@ fun TrainsSearchCard(
     if (showDatePicker) {
         val today = LocalDate.now(CAIRO_ZONE)
         val pickerState = rememberDatePickerState(
-            initialSelectedDateMillis = date.atStartOfDay(CAIRO_ZONE).toInstant().toEpochMilli(),
+            // The DatePicker calendar is UTC midnight (build review, 25 Dec): seeding it from Cairo start of day
+            // - 22:00 UTC the evening before - opened the picker on the previous day, so a person who pressed
+            // «اختار» without moving anything searched a day that had already gone. Same line as
+            // transit/ui/BusScreens.kt and UnifiedTransportScreen.kt.
+            initialSelectedDateMillis = date.atStartOfDay(java.time.ZoneOffset.UTC).toInstant().toEpochMilli(),
             selectableDates = object : SelectableDates {
                 override fun isSelectableDate(utcTimeMillis: Long): Boolean {
                     val d = Instant.ofEpochMilli(utcTimeMillis).atZone(CAIRO_ZONE).toLocalDate()
@@ -1121,28 +1221,50 @@ fun StationPickerRow(label: String, station: EnrStation?, onPick: (EnrStation) -
         // The «حدد من الخريطة» action that lived inside each field is gone (Ahmed, 21 Dec: «ايه لازمة أعرض من الخريطة
         // دي؟ ما نبحث عادي ليه زراير ملهاش لازمة وخلاص»). The field opens the station list and that is the whole
         // interaction — the station sheet still carries its own directions row for a station already chosen.
+        // The label sits on the same leading edge as the value inside the field under it (main, 24 Dec): it had no
+        // horizontal inset while the value had 8 start and 4 end, so the label's ink ended at the card's edge and the
+        // value's ended 8dp short of it - two edges for one component. Measured on 69-trains-search at 390: label
+        // 914-1122, value 60-1098 inside a card that ends at 1122 and 48.
         Text(
             label,
             fontSize = RafeeqType.caption,
             lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
             color = p.mutedText,
-            modifier = Modifier.padding(bottom = 4.dp),
+            modifier = Modifier.padding(start = RafeeqSpacing.sm, bottom = 4.dp),
         )
+        // The same field the transport hub draws (main, 25 Dec, from the independent review, item 3): a 1dp edge
+        // and a chevron at the end. The trains field was a bare mint wash with no edge and no cue, so it read as a
+        // filled label rather than something that opens a picker, and the two screens spoke two shapes for one
+        // control. The wash and the ink stay exactly as they were; the edge and the chevron are the hub's.
         Row(
             Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(RafeeqRadius.control))
-                .background(p.actionSoft),
+                .background(p.actionSoft)
+                .border(
+                    BorderStroke(1.dp, if (LocalIsDark.current) p.nightLine else p.line),
+                    RoundedCornerShape(RafeeqRadius.control),
+                ),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(
                 Modifier.weight(1f).fillMaxHeight()
                     .clickable { expanded = !expanded }
-                    .padding(start = RafeeqSpacing.sm, end = RafeeqSpacing.xs),
+                    // Symmetric (main, 24 Dec): 8 start and 4 end put the value 8dp from the card's edge on one side
+                    // and 4dp on the other, which is the 1038-wide field the audit measured inside 48..1122.
+                    .padding(horizontal = RafeeqSpacing.sm),
                 contentAlignment = Alignment.CenterStart,
             ) {
                 // The field sits on [actionSoft], which follows the theme now (light mint / #1E4149), so the value
                 // takes [actionSoftText] — dark nile on light, paper on dark — instead of a fixed ink that only read
                 // on one of them.
-                Text(station?.displayName() ?: TransitServicesChrome.tr("اختار محطة"), color = p.actionSoftText, fontWeight = FontWeight.Bold, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth())
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(station?.displayName() ?: TransitServicesChrome.tr("اختار محطة"), color = p.actionSoftText, fontWeight = FontWeight.Bold, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                    Icon(
+                        painterResource(if (expanded) R.drawable.rf_chevron_up else R.drawable.rf_chevron_down),
+                        contentDescription = null,
+                        tint = p.actionSoftText.copy(alpha = 0.75f),
+                        modifier = Modifier.size(16.dp),
+                    )
+                }
             }
         }
         // Review, 20 Dec (items 15 and 40): the picker was a two-row strip inside the card — «٣٩ محطة» and two
@@ -1177,6 +1299,11 @@ fun StationPickerRow(label: String, station: EnrStation?, onPick: (EnrStation) -
                         onValueChange = { query = it },
                         placeholder = { Text(TransitServicesChrome.tr("اكتب اسم المحطة..."), fontSize = RafeeqType.body) },
                         singleLine = true,
+                        // No autocorrect and no suggestion strip (main, 25 Dec, from the independent review, item 6):
+                        // the station names are Arabic proper nouns, and an English keyboard offered to replace them
+                        // with English words - the field is a lookup, not prose. The train-number field below takes
+                        // no suggestions either.
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text, autoCorrect = false),
                         trailingIcon = if (query.isNotEmpty()) {
                             {
                                 eg.rafeeq.app.ui.kit.RfAction(TransitServicesChrome.tr("امسح البحث"), { query = "" }, family = eg.rafeeq.app.ui.kit.RfActionFamily.Quiet, small = true)

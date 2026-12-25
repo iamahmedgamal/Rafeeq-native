@@ -102,6 +102,10 @@ class TransportPriceDisk(private val root: File) {
      */
     fun rollback(key: String, reject: Boolean = true): String? {
         if (reject) reject(key)
+        // Only the batch that is live may be rolled back (build review, 25 Dec): two overlapping refreshes used to
+        // let the older one move the pointer out from under the newer one, so the device landed on a snapshot
+        // neither of them had decided on. A key that is no longer current is simply remembered as refused.
+        if (currentKey() != key) return currentKey()
         val previous = previousKey()?.takeIf { it != key && File(dir(it), "index.json").isFile }
         val pointerTemp = File(root, "current.tmp")
         runCatching {

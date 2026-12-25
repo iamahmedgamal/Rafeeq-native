@@ -14,7 +14,10 @@ jobs:
     # fix/claude-pass is allowed (22 Dec) so tonight's work can be built and downloaded as a run artifact
     # without moving main. The workflow only uploads the APK as an artifact - nothing is published to
     # Rafeeq-eg and nothing goes to Play, which still needs Ahmed's «انشر».
-    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/staging/held-native-release-2026-12-07' || github.ref == 'refs/heads/feat/night-merge-1219' || github.ref == 'refs/heads/fix/claude-pass' || github.ref == 'refs/heads/fix/gemini-audit-pass'
+    # build-482/transit-icons is allowed (main, 25 Dec): the release Ahmed is promised at 14:45 is built from that
+    # branch's head, and moving main to carry it is not on the table. The branch only ever uploads run artifacts -
+    # nothing is published to Rafeeq-eg and nothing goes to Play, which still needs Ahmed's «انشر».
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/staging/held-native-release-2026-12-07' || github.ref == 'refs/heads/feat/night-merge-1219' || github.ref == 'refs/heads/fix/claude-pass' || github.ref == 'refs/heads/fix/gemini-audit-pass' || github.ref == 'refs/heads/build-482/transit-icons'
     runs-on: ubuntu-latest
     timeout-minutes: 60
 
@@ -25,8 +28,33 @@ jobs:
       # The bundled price index must be the same shape as the published one (main, 20 Dec): the live file carried
       # files[] for every train day while the bundled one did not. The sync copies the file lists in before the
       # build; a network failure is a warning, not a red build - the reader tolerates their absence either way.
-      - name: sync the price index's file lists from the published one
-        run: python3 scripts/sync-prices-files.py || echo "::warning::the published index could not be read; the bundled file lists are unchanged"
+      - name: Test transport sync transaction and AAB metadata gate
+        run: |
+          python3 scripts/test-price-sync-transaction.py
+          python3 scripts/test-play-aab-metadata.py
+
+      - name: Validate and sync the published price snapshot
+        run: |
+          set -euo pipefail
+          # A real mismatch blocks delivery. An unavailable/in-flight publish (3) may
+          # use the unchanged committed snapshot; the sync transaction never promotes
+          # a partly downloaded snapshot.
+          python3 scripts/price-publish-sanity.py || {
+            status=$?
+            if [ "$status" -eq 3 ]; then
+              echo "::warning::published price index unavailable; retaining committed snapshot"
+              exit 0
+            fi
+            exit "$status"
+          }
+          python3 scripts/sync-prices-files.py || {
+            status=$?
+            if [ "$status" -eq 3 ]; then
+              echo "::warning::published price snapshot not verified; retaining committed snapshot"
+              exit 0
+            fi
+            exit "$status"
+          }
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -49,7 +77,9 @@ jobs:
       - name: Verify the SDK levels the app asks for
         run: |
           test -d "$ANDROID_SDK_ROOT/platforms/android-36" || { echo "::error::platforms;android-36 is missing"; exit 1; }
-          test -d "$ANDROID_SDK_ROOT/build-tools/36.0.0" || { echo "::error::build-tools;36.0.0 is missing"; exit 1; }
+          test -x "$ANDROID_SDK_ROOT/build-tools/36.0.0/apksigner" || { echo "::error::build-tools 36.0.0 apksigner is missing"; exit 1; }
+          test -x "$ANDROID_SDK_ROOT/build-tools/36.0.0/zipalign" || { echo "::error::build-tools 36.0.0 zipalign is missing"; exit 1; }
+          test -x "$ANDROID_SDK_ROOT/build-tools/36.0.0/aapt" || { echo "::error::build-tools 36.0.0 aapt is missing"; exit 1; }
           echo "android-36 and build-tools 36.0.0 present under $ANDROID_SDK_ROOT"
 
       # The Firebase client config is NOT in the repo any more (main, 20 Dec): it was tracked in a public repo
@@ -84,8 +114,10 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: unit-test-report
-          path: app/build/reports/tests/testDebugUnitTest
-          if-no-files-found: ignore
+          path: |
+            app/build/reports/tests/**
+            app/build/test-results/**
+          if-no-files-found: error
 
       - name: Verify release signing inputs are available
         env:
@@ -148,13 +180,20 @@ jobs:
         run: |
           set -euo pipefail
           apk=$(ls app/build/outputs/apk/website/release/*.apk | head -1)
-          apksigner verify --print-certs "$apk" > "$RUNNER_TEMP/apk-certs.txt"
+          "$ANDROID_SDK_ROOT/build-tools/36.0.0/apksigner" verify --print-certs "$apk" > "$RUNNER_TEMP/apk-certs.txt"
           actual=$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' "$RUNNER_TEMP/apk-certs.txt" | head -1 | tr '[:upper:]' '[:lower:]')
           if [ -z "$actual" ] || [ "$actual" != "$EXPECTED_SIGNER_SHA256" ]; then
             echo "::error::Release APK signer does not match the published app certificate. Refusing to upload."
             exit 1
           fi
           echo "APK signing certificate matches published app."
+
+      - name: Check 16 KB alignment of the signed website APK
+        run: |
+          set -euo pipefail
+          apk=$(ls app/build/outputs/apk/website/release/*.apk | head -1)
+          python3 scripts/check-16kb-alignment.py "$apk"
+          "$ANDROID_SDK_ROOT/build-tools/36.0.0/zipalign" -c -P 16 4 "$apk"
 
       - name: Assemble and sign the Play bundle
         env:
@@ -173,15 +212,54 @@ jobs:
           jarsigner -keystore "$RUNNER_TEMP/release.keystore" -storepass "$KEYSTORE_PASSWORD" \
             -keypass "$KEY_PASSWORD" -sigalg SHA256withRSA -digestalg SHA-256 "$aab" "$KEY_ALIAS"
           jarsigner -verify "$aab"
-          keytool -printcert -jarfile "$aab" | sed -n '1,6p' | tee aab-cert.txt
+
+      - name: Install checksum-pinned bundletool 1.18.1
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 2 --connect-timeout 30 --max-time 180 \
+            https://github.com/google/bundletool/releases/download/1.18.1/bundletool-all-1.18.1.jar \
+            -o "$RUNNER_TEMP/bundletool.jar"
+          echo "675786493983787ffa11550bdb7c0715679a44e1643f3ff980a529e9c822595c  $RUNNER_TEMP/bundletool.jar" | sha256sum -c -
+          java -jar "$RUNNER_TEMP/bundletool.jar" version
+
+      - name: Verify exact signed Play bundle contents
+        env:
+          # Set from Play Console > App integrity > Upload key certificate.
+          # It is independent of the website APK certificate.
+          PLAY_UPLOAD_CERT_SHA256: ${{ vars.PLAY_UPLOAD_CERT_SHA256 }}
+        run: |
+          set -euo pipefail
+          aab=$(ls app/build/outputs/bundle/playRelease/*.aab | head -1)
+          python3 scripts/check-16kb-alignment.py "$aab"
+          java -jar "$RUNNER_TEMP/bundletool.jar" validate --bundle="$aab"
+          java -jar "$RUNNER_TEMP/bundletool.jar" dump manifest --bundle="$aab" > "$RUNNER_TEMP/aab-manifest.xml"
+          LC_ALL=C keytool -J-Duser.language=en -J-Duser.country=US -printcert -jarfile "$aab" > "$RUNNER_TEMP/aab-cert.txt"
+          python3 scripts/play-aab-metadata.py --bundle "$aab" \
+            --manifest "$RUNNER_TEMP/aab-manifest.xml" --certificate "$RUNNER_TEMP/aab-cert.txt" \
+            --index app/src/main/assets/data/transportPrices.index.json --commit "$GITHUB_SHA" \
+            --output aab-metadata.json
+          python3 - "$aab" <<'PY'
+          import sys, zipfile
+          with zipfile.ZipFile(sys.argv[1]) as z:
+              manifest = z.read("base/manifest/AndroidManifest.xml")
+              dex = [z.read(n) for n in z.namelist() if n.endswith(".dex")]
+          forbidden = (b"REQUEST_INSTALL_PACKAGES", b"application/vnd.android.package-archive",
+                       b"android.intent.action.INSTALL_PACKAGE")
+          if any(token in blob for token in forbidden for blob in [manifest] + dex):
+              raise SystemExit("Play bundle contains a website installer permission/path")
+          print("Play bundle installer exclusion passed")
+          PY
 
       - name: Name and collect the signed bundle
         id: aab
         run: |
           set -euo pipefail
           src=$(ls app/build/outputs/bundle/playRelease/*.aab | head -1)
-          version=$(grep -o 'versionName = "[^"]*"' app/build.gradle.kts | head -1 | cut -d'"' -f2)
-          out="rafeeq-${version}-play-signed.aab"
+          version=$(python3 -c 'import json; print(json.load(open("aab-metadata.json"))["versionName"])')
+          version_code=$(python3 -c 'import json; print(json.load(open("aab-metadata.json"))["versionCode"])')
+          cert_status=$(python3 -c 'import json; print(json.load(open("aab-metadata.json"))["uploadCertificateStatus"])')
+          data_id=$(sha256sum app/src/main/assets/data/transportPrices.index.json | cut -c1-12)
+          out="rafeeq-${version}-play-${version_code}-${GITHUB_SHA:0:12}-${data_id}-upload-cert-${cert_status}-signed.aab"
           cp "$src" "$out"
           sha256sum "$out" | tee "$out.sha256"
           echo "path=$out" >> "$GITHUB_OUTPUT"
@@ -193,7 +271,7 @@ jobs:
           path: |
             ${{ steps.aab.outputs.path }}
             ${{ steps.aab.outputs.path }}.sha256
-            aab-cert.txt
+            aab-metadata.json
           if-no-files-found: error
 
       - name: Name and collect the APK
@@ -202,7 +280,10 @@ jobs:
           set -euo pipefail
           src=$(ls app/build/outputs/apk/website/release/*.apk | head -1)
           version=$(grep -o 'versionName = "[^"]*"' app/build.gradle.kts | head -1 | cut -d'"' -f2)
-          out="rafeeq-${version}-signed.apk"
+          version_code=$("$ANDROID_SDK_ROOT/build-tools/36.0.0/aapt" dump badging "$src" | sed -n "s/^package: .*versionCode='\([0-9]*\)'.*/\1/p")
+          test -n "$version_code"
+          data_id=$(sha256sum app/src/main/assets/data/transportPrices.index.json | cut -c1-12)
+          out="rafeeq-${version}-website-${version_code}-${GITHUB_SHA:0:12}-${data_id}-signed.apk"
           cp "$src" "$out"
           sha256sum "$out" | tee "$out.sha256"
           echo "path=$out" >> "$GITHUB_OUTPUT"

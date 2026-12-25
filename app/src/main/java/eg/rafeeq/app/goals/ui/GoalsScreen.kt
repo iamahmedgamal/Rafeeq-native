@@ -3,6 +3,7 @@
 package eg.rafeeq.app.goals.ui
 
 import eg.rafeeq.app.i18n.ExpensesChrome
+import eg.rafeeq.app.i18n.HomeProfileChrome
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.selection.toggleable
@@ -76,6 +77,13 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
     val titleFocus = remember { FocusRequester() }
 
     fun save(next: List<GoalsStore.Goal>) {
+        // The same guard ExpensesScreen carries (main, 24 Dec): a payload that would not parse cannot be written
+        // over, or the only copy of the person's goals is replaced by whatever this screen holds. Refuse, and say
+        // why on the line that already carries the form's errors.
+        if (goalsUnreadable) {
+            dueError = ExpensesChrome.tr("أهدافك المحفوظة على الجهاز مش قابلة للقراءة. ده مش معناه إن مفيش أهداف.")
+            return
+        }
         val kept = GoalsStore.withoutDeleted(next, store.get(GoalsStore.DELETED_KEY))
         items = kept
         store.set(GoalsStore.KEY, GoalsStore.write(kept, store.get(GoalsStore.DELETED_KEY)))
@@ -85,10 +93,13 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
     }
 
     fun deleteGoal(doomed: GoalsStore.Goal) {
-        // Tombstone first, so a stale copy from another device cannot resurrect it.
+        // List first, tombstone after (main, 24 Dec): the tombstone used to be written before the save, so a save
+        // the device refused still left a tombstone behind that deleted the goal on the next load anyway. The
+        // tombstone's job is to stop another device resurrecting it, which only matters once this write landed.
         val (next, sidecar) = GoalsStore.delete(items, doomed.id, store.get(GoalsStore.DELETED_KEY), services.clock().toEpochMilli())
-        store.set(GoalsStore.DELETED_KEY, sidecar)
+        val before = store.get(GoalsStore.KEY)
         save(next)
+        if (store.get(GoalsStore.KEY) != before) store.set(GoalsStore.DELETED_KEY, sidecar)
     }
 
     // Milestones count everything ever finished; the header counts the list you are looking at. «أنجزت 10» earned
@@ -126,7 +137,9 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
         Column(
             Modifier.fillMaxWidth().clip(RoundedCornerShape(RafeeqRadius.sheet)).background(p.nile).padding(20.dp)
         ) {
-            Text(ExpensesChrome.tr("أهدافك وإنجازاتك"), fontSize = RafeeqType.heading, fontWeight = FontWeight.Bold, color = p.paper)
+            // The scaffold above already says «أهدافك» (Gemini's 48-shot review, item 7): the card repeated the
+            // screen's own name in its biggest type, and that line plus its 16dp was the height that pushed the
+            // save button under the fold on every width. The card keeps the numbers it exists for.
             if (items.isNotEmpty()) {
                 Spacer(Modifier.height(16.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
@@ -186,17 +199,38 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
                 singleLine = true,
                 placeholder = { Text(ExpensesChrome.tr("مثلاً: أخلص ورق تجديد الرخصة"), fontSize = RafeeqType.body) }, colors = eg.rafeeq.app.ui.kit.rfFieldColors())
             Spacer(Modifier.height(8.dp))
+            // The six categories had no heading (Gemini's 48-shot review, item 7): three rows of chips between
+            // two fields read as part of the title field above them. The caption names the row, like «الفترة»
+            // names the one under it.
+            Text(
+                ExpensesChrome.tr("التصنيف"),
+                fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                color = LocalRafeeq.current.mutedText,
+            )
             FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 for (cat in GoalsStore.CATEGORIES) {
-                    RfChip(cat, selected = category == cat, onClick = { category = cat })
+                    // Translated for display only (review item, 25 Dec): the stored value stays the Arabic key, so a
+                    // goal saved in English mode still matches its category, and a missing key falls back to itself.
+                    RfChip(ExpensesChrome.tr(cat), selected = category == cat, onClick = { category = cat })
                 }
             }
             Spacer(Modifier.height(8.dp))
             // The period decides which list the goal lands in. «الشهر» is the default: most goals are monthly.
+            // «الفترة: » moved out of the three chips and became the row's own caption (Gemini's 48-shot review,
+            // item 1): repeating it inside each chip made every chip carry 8 characters it did not need, so at 320
+            // the third one was squeezed to an empty 18dp strip with no text at all, and at 390 it wrapped to two
+            // lines. The caption says it once, and the three chips are now one word each.
+            Text(
+                ExpensesChrome.tr("الفترة"),
+                fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                color = LocalRafeeq.current.mutedText,
+            )
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                RfChip(ExpensesChrome.tr("الفترة: الشهر"), period == "month") { period = "month" }
-                RfChip(ExpensesChrome.tr("الفترة: السنة"), period == "year") { period = "year" }
-                RfChip(ExpensesChrome.tr("الفترة: مفتوح"), period == "open") { period = "open" }
+                RfChip(ExpensesChrome.tr("الشهر"), period == "month") { period = "month" }
+                RfChip(ExpensesChrome.tr("السنة"), period == "year") { period = "year" }
+                // «مفتوح» lives in HomeProfileChrome already; a second copy in ExpensesChrome would make two
+                // dictionaries define one key, which TranslationKeyCoverageTest refuses.
+                RfChip(HomeProfileChrome.tr("مفتوح"), period == "open") { period = "open" }
             }
             Spacer(Modifier.height(8.dp))
             // Item 13: this was a placeholder and a cursor in an empty box, so it read as decoration rather than a
@@ -405,7 +439,7 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
                             )
                             Spacer(Modifier.height(2.dp))
                             MutedText(
-                                goal.category + if (goal.due.isNotBlank()) ExpensesChrome.tr(" · الموعد {date}", mapOf("date" to WorshipDateFormat.isoToDmy(goal.due))) else ""
+                                ExpensesChrome.tr(goal.category) + if (goal.due.isNotBlank()) ExpensesChrome.tr(" · الموعد {date}", mapOf("date" to WorshipDateFormat.isoToDmy(goal.due))) else ""
                             )
                         }
                         // One tap deletes a goal with no way back, so it asks first.

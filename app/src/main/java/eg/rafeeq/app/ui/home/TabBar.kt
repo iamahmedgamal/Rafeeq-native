@@ -54,27 +54,35 @@ import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 data class Tab(val id: String, val label: String, @DrawableRes val icon: Int, val short: String = "")
 
+
 /**
  * Legacy tabs, App.jsx line 1302: home, services, transit, worship, family, profile. Labels from i18nData.js
  * (ar). Icons are the legacy Lucide 0.383.0 set (ISC).
  *
  * «بيتك» is removed from both builds (Ahmed, 13 Dec 2026): no tab, no tile, no page inside «حسابي».
  */
-fun legacyTabs(disabledIds: Set<String> = emptySet()) = buildList {
+fun legacyTabs(
+    disabledIds: Set<String> = emptySet(),
+    // The bar measures its cap over BOTH languages, and it gets the other one by running this same construction
+    // (muse, 24 Dec; main's reviewer, 24 Dec). A parallel list of English strings was a third copy of labels that
+    // already live here and in the translation table, and a stale copy does not show a cut label - with Visible
+    // overflow it shows two labels on top of each other, which is worse than the thing we were fixing.
+    english: Boolean = Strings.lang == "en",
+) = buildList {
     // Tab labels are one short word in English: the full dictionary forms
     // («Get your paperwork done», «Your prayer», «My account») collided and
     // clipped in the five equal tab slots (Instinct screenshot, 17 Dec 2026).
     // Full forms stay everywhere else; only the tab bar shortens.
-    val en = Strings.lang == "en"
+    val en = english
     add(Tab("home", if (en) "Home" else HomeProfileChrome.tr("الرئيسية"), R.drawable.rf_home,
         short = if (en) "Home" else "رئيسية"))
     add(Tab("services", if (en) "Paperwork" else HomeProfileChrome.tr("خلّص ورقك"), R.drawable.rf_services_landmark,
         // Muse's ruling (22 Dec): at 1.3x and above the tab bar carries the short forms - رئيسية · ورقك · مواصلات ·
         // صلاتك · حسابي - one line each, no auto-shrink and no second line. Below 1.3x the full forms stay.
         short = if (en) "Papers" else "ورقك"))
-    add(Tab("transit", if (en) "Transit" else HomeProfileChrome.tr("مواصلات"), R.drawable.rf_transport_train,
+    add(Tab("transit", if (en) "Transit" else HomeProfileChrome.tr("مواصلات"), R.drawable.rf_transport_bus,
         short = if (en) "Transit" else "مواصلات"))
-    add(Tab("worship", if (en) "Prayer" else HomeProfileChrome.tr("صلاتك"), R.drawable.rf_prayer_book_open,
+    add(Tab("worship", if (en) "Prayer" else HomeProfileChrome.tr("صلاتك"), R.drawable.rf_prayer_moon,
         short = if (en) "Prayer" else "صلاتك"))
     add(Tab("profile", if (en) "Account" else HomeProfileChrome.tr("حسابي"), R.drawable.rf_account_user,
         short = if (en) "Account" else "حسابي"))
@@ -137,8 +145,7 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
             val rowTextStyle = androidx.compose.material3.LocalTextStyle.current
             // The room a cell gives its label: the row split evenly, less the cell's own 2dp side padding.
             val cellRoom = constraints.maxWidth.toFloat() / tabs.size.coerceAtLeast(1) -
-                with(rowDensity) { 4.dp.toPx() }
-            val shortMode = rowScale >= 1.3f
+                with(rowDensity) { 6.dp.toPx() }
             // ONE cap for the whole bar (muse, 22 Dec): the labels do not shrink one by one, so the size that
             // fits the widest of them is found once here and every tab draws at it.
             // Measured in the bar's OWN text style. The earlier measurement built a bare TextStyle, which falls
@@ -150,14 +157,50 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
             // 180px its cell gives it), and a flat 8.5 was still wrong at 2.0x: there the declared size starts at
             // 7.8, already under the floor, so the loop never ran and the label kept a 1px overflow (390@2.0,
             // shot 114). The floor now means the same thing at every scale - the label never renders below 9dp.
-            val capSize = eg.rafeeq.app.ui.kit.rememberFittedLabelSize(
-                texts = tabs.map { t -> if (shortMode && t.short.isNotEmpty()) t.short else t.label },
-                roomPx = cellRoom,
-                // Bold is the worst case: the selected tab draws bold and any of the five can be the selected one.
-                style = rowTextStyle.copy(fontWeight = FontWeight.Bold),
-                startSp = 12f * rowScale.coerceIn(1f, 1.3f) / rowScale,
-                maxLines = 1,
+            // One line, always (muse, 24 Dec - the 23 Dec decision was one line, and ellipsis was rejected; the
+            // comment that used to sit here saying a label may take a second line was simply wrong and sent two of us
+            // down the wrong path tonight). The set is chosen by measurement, not by a scale number: the FULL names
+            // are drawn only when the longest of them fits one line in the room a cell gives, and otherwise the whole
+            // SHORT set is used together - never one short label among four full ones, which is what put «ورقك» on
+            // its own line under «خلّص» while the other four sat on one.
+            val barStyle = rowTextStyle.copy(fontWeight = FontWeight.Bold)
+            val barStartSp = 12f * rowScale.coerceIn(1f, 1.3f) / rowScale
+            val fullLabels = tabs.map { it.label }
+            val shortLabels = tabs.map { if (it.short.isNotEmpty()) it.short else it.label }
+            // The helper steps the size DOWN until the text fits, so the question "does it fit at the declared size"
+            // is answered by whether it had to step at all.
+            val fullAtDeclared = eg.rafeeq.app.ui.kit.rememberFittedLabelSize(
+                texts = fullLabels, roomPx = cellRoom, style = barStyle,
+                startSp = barStartSp, maxLines = 1,
             )
+            val fullFits = fullAtDeclared >= barStartSp - 0.01f
+            val barLabels = if (fullFits) fullLabels else shortLabels
+            // One ceiling for the whole bar, in both languages (muse, 24 Dec): the Arabic set that is about to be
+            // drawn, plus every English form, so the cap holds for a person who switches language and does not have
+            // to be recomputed per label at runtime. Nothing adapts label by label - this is a declared size the
+            // five obey.
+            // Measured on the SHORT forms only, in both languages (muse, 24 Dec): those are the words the bar draws
+            // at any scale above 1.3, and the rulers she named are «مواصلات» and `Account`. The full names and the
+            // TalkBack label are announced and never drawn, so they are not part of a visual measurement - measuring
+            // «Paperwork» while the bar shows «Papers» is what produced a 5.0sp bar and she called that an app error.
+            val bothLanguagesShort = remember {
+                listOf(legacyTabs(english = true), legacyTabs(english = false))
+                    .flatten()
+                    .map { if (it.short.isNotEmpty()) it.short else it.label }
+                    .filter { it.isNotEmpty() }
+            }
+            val capTexts = barLabels + bothLanguagesShort
+            // A visible floor of 12dp, which is the default size at 1.0 (muse, 24 Dec): the cap is never allowed to
+            // take a label under it. If the measured cap lands below the floor the floor wins and what does not fit
+            // is hers to re-rule - we do not shrink past it, and the bar never falls back to icons alone: a person
+            // who enlarged their text needs the word, and an icon by itself is a memory test.
+            val labelSize = eg.rafeeq.app.ui.kit.rememberFittedLabelSize(
+                texts = capTexts, roomPx = cellRoom, style = barStyle,
+                startSp = barStartSp, maxLines = 1, floorDp = 12f,
+            )
+            // The bar's label size is decided above and drawn from labelSize.sp; the bold worst-case measure that
+            // used to sit here (capSize) was no longer read by anything and ran a real text measurement on every
+            // composition (main, 24 Dec).
             Row(Modifier.fillMaxWidth().selectableGroup()) {
                 tabs.forEach { t ->
                     val active = t.id == selected
@@ -209,7 +252,7 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
                         // square cell instead of the rounded tint it belongs to.
                         // padding BEFORE clip (21 Dec, Claude pass): with clip first the tint was a rounded
                         // rectangle with its corners cut, not the pill it is meant to be.
-                        .padding(horizontal = 2.dp, vertical = 4.dp)
+                        .padding(horizontal = 1.dp, vertical = 4.dp)
                         // No clip on the cell (main, 22 Dec): the rounded clip was cutting the label's descenders
                         // at 1.3x - the accessibility tree showed the label inside its box while the pixels were
                         // shaved, which is a draw-time clip, not a layout one. The tint keeps its rounded shape
@@ -233,7 +276,9 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
                             R.drawable.rf_home -> LucidePaths.home
                             R.drawable.rf_services_landmark -> LucidePaths.landmark
                             R.drawable.rf_transport_train -> LucidePaths.train
+                            R.drawable.rf_transport_bus -> LucidePaths.bus
                             R.drawable.rf_prayer_book_open -> LucidePaths.book_open
+                            R.drawable.rf_prayer_moon -> LucidePaths.moon
                             R.drawable.rf_expenses_baby -> LucidePaths.baby
                             // The account tab's own icon (21 Dec): without this line the fifth tab had no
                             // icon at all and its label sat higher than the other four.
@@ -263,17 +308,15 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
                         // The label is measured now: it follows the person's scale up to 2x, shrinks only as far as
                         // it must to stay inside its own cell. The bar's height is measured from what is composed
                         // (TabBarMetrics), so a taller bar moves the floating pill with it instead of under it.
-                        val fontScale = LocalDensity.current.fontScale
-                        // Muse's ruling (22 Dec): at 1.3x and above the bar uses the short forms, one line, the
-                        // size the person chose and no automatic shrink or wrap. Below 1.3x the full forms stay and
-                        // the measuring path below keeps them on one line where it can.
-                        val shortLabel = fontScale >= 1.3f && t.short.isNotEmpty()
+                        // The whole bar draws the same set, decided once above by measurement (muse, 24 Dec):
+                        // full names when the longest fits one line, the short set together when it does not.
+                        val shortLabel = !fullFits && t.short.isNotEmpty()
                         // TalkBack always hears the full name (muse, 22 Dec): the cap is visual only, so the short
                         // form never reaches a screen reader. The semantics sit on the tab's own node, above the
                         // visual text, so the announcement is the label the rest of the app uses.
                         val labelText = if (shortLabel) t.short else t.label
                         val labelWeight = if (active) FontWeight.Bold else FontWeight.Medium
-                        BoxWithConstraints(Modifier.fillMaxWidth().wrapContentHeight(unbounded = true), contentAlignment = Alignment.Center) {
+                        BoxWithConstraints(Modifier.fillMaxWidth().padding(horizontal = 2.dp).wrapContentHeight(unbounded = true), contentAlignment = Alignment.Center) {
                             // Capped at 1.3, not 2.0 (main, 22 Dec, from 102-tabbar-20): at 2.0 the five cells
                             // cannot hold 24sp labels - the 2.0x shot shows them overlapping each other and running
                             // off the bar's bottom edge, while the bar's own numbers said it fitted. The bar is
@@ -294,13 +337,19 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
                             Text(
                                 labelText,
                                 color = tint,
-                                fontSize = eg.rafeeq.app.ui.theme.RafeeqType.caption,
+                                // The bar's own size, not the person's scale taken raw (Ahmed, 24 Dec): at 200%
+                                // all five labels split mid-word and the second half was clipped. One number decides
+                                // it, bar-wide, so the five draw at one size (muse, 22 Dec): labelSize is the size at
+                                // which every label of the chosen SET fits one line in its cell.
+                                fontSize = labelSize.sp,
                                 // No lineHeight here (22 Dec). A flat 1.2x multiplier is shorter than the font's own
                                 // ascent+descent, so at a large scale the line box clipped the Arabic descenders:
                                 // «الرئيسي» lost its ي, «مواصلا» its ت, and the whole row looked shaved at the
                                 // bottom edge. The font's natural line height always contains its own glyphs.
                                 fontWeight = labelWeight,
-                                maxLines = 2,
+                                // One line (muse, 24 Dec): the set is chosen so that it fits, so a second line is
+                                // never the answer - and if it ever does not fit, Visible shows it instead of hiding it.
+                                maxLines = 1,
                                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                                 // Visible, not Clip: the label must never be cut to prove it fits. If it ever needs
                                 // more room than the cell, that is a layout bug to see in a screenshot, not to hide.

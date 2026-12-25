@@ -65,7 +65,7 @@ fun TourPanel(step: Int, onClose: () -> Unit, onStep: (Int) -> Unit, modifier: M
                 Box(Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(RafeeqRadius.control)).clickable(onClick = onClose)
                     .semantics { role = androidx.compose.ui.semantics.Role.Button }
                     .padding(horizontal = 12.dp), contentAlignment = Alignment.Center) {
-                    Text(HomeProfileChrome.tr("تخطي"), fontSize = RafeeqType.label, fontWeight = FontWeight.SemiBold, color = p.mutedText)
+                    Text(HomeProfileChrome.tr("تخطّي"), fontSize = RafeeqType.label, fontWeight = FontWeight.SemiBold, color = p.mutedText)
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                     if (step > 0) Box(Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(RafeeqRadius.control)).background(if (dark) p.night else p.paper).clickable { onStep(step - 1) }

@@ -152,10 +152,15 @@ fun AskFab(
     // Range 1.04, 1800ms a direction, EaseInOutSine (0.37, 0, 0.63, 1): the curve is what makes it breathe
     // instead of stopping at both ends. Reduced motion is zero movement.
     val reduceMotion = eg.rafeeq.app.ui.kit.RafeeqMotion.reduced()
+    val context = LocalContext.current
+    val quietAttention = reduceMotion ||
+        (context.getSystemService(android.content.Context.ACCESSIBILITY_SERVICE) as? android.view.accessibility.AccessibilityManager)?.isTouchExplorationEnabled == true ||
+        (context.getSystemService(android.content.Context.POWER_SERVICE) as? android.os.PowerManager)?.isPowerSaveMode == true
     var busy by remember { mutableStateOf(false) }
     var scrollBusy by remember { mutableStateOf(false) }
     var scrollTick by remember { mutableStateOf(0) }
-    val breath = remember { androidx.compose.animation.core.Animatable(1f) }
+    val halo = remember { androidx.compose.animation.core.Animatable(0f) }
+    var attentionPlayed by remember { mutableStateOf(false) }
     val press = remember { androidx.compose.animation.core.Animatable(1f) }
     val breathEase = androidx.compose.animation.core.CubicBezierEasing(0.37f, 0f, 0.63f, 1f)
     val pressEase = androidx.compose.animation.core.CubicBezierEasing(0.2f, 0f, 0f, 1f)
@@ -174,16 +179,18 @@ fun AskFab(
         // No timed auto-return: it re-covered text/buttons in the 73651db3 sweep.
     }
     val shown = forceVisible ?: visible
-    // Three cycles, then 12s of rest, and nothing at all while a finger or a scroll is on it (spec rules 1-3).
-    val breathing = shown && !reduceMotion && !busy && !scrollBusy
+    // Attention is a short halo, not an endlessly breathing icon. It never moves the hit box.
+    // Play once on a genuine visible entry, stop immediately during interaction or motion suppression.
+    LaunchedEffect(shown) { if (!shown) attentionPlayed = false }
+    val breathing = shown && !quietAttention && !busy && !scrollBusy
     LaunchedEffect(breathing) {
-        if (!breathing) { breath.snapTo(1f); return@LaunchedEffect }
-        while (true) {
-            repeat(3) {
-                breath.animateTo(1.04f, tween(1800, easing = breathEase))
-                breath.animateTo(1f, tween(1800, easing = breathEase))
-            }
-            kotlinx.coroutines.delay(12_000)
+        if (!breathing) { halo.snapTo(0f); return@LaunchedEffect }
+        if (attentionPlayed) return@LaunchedEffect
+        kotlinx.coroutines.delay(1_200)
+        attentionPlayed = true
+        repeat(2) {
+            halo.animateTo(0.82f, tween(550, easing = breathEase))
+            halo.animateTo(0f, tween(750, easing = breathEase))
         }
     }
     LaunchedEffect(scrollTick) {
@@ -192,7 +199,7 @@ fun AskFab(
     // Press and release: 100ms down to 0.94, 160ms back, on the same curve the spec names.
     val interaction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
-    LaunchedEffect(pressed) {
+    LaunchedEffect(pressed, reduceMotion) {
         if (reduceMotion) { press.snapTo(1f); return@LaunchedEffect }
         press.animateTo(if (pressed) 0.94f else 1f, tween(if (pressed) 100 else 160, easing = pressEase))
     }
@@ -237,10 +244,11 @@ fun AskFab(
                     ),
                 contentAlignment = Alignment.Center,
             ) {
+                Box(Modifier.matchParentSize().border(2.dp, p.mint.copy(alpha = halo.value), CircleShape))
                 Box(
                     Modifier.size(eg.rafeeq.app.ui.EdgeClearance.FAB_SIZE_DP.dp)
-                        // Only the 44dp circle breathes and presses; the 48dp touch box never changes (spec).
-                        .graphicsLayer { scaleX = breath.value * press.value; scaleY = breath.value * press.value }
+                        // Only the visual circle settles on touch; the 48dp touch target does not move.
+                        .graphicsLayer { scaleX = press.value; scaleY = press.value }
                         .shadow(8.dp, CircleShape).clip(CircleShape)
                         .background(p.ink)
                         .border(1.dp, if (dark) p.mint else p.brandDeep, CircleShape),

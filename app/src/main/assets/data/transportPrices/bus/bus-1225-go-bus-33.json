@@ -1,0 +1,44 @@
+[
+ {
+  "id": "gobus-367-9-2026-12-25-GoMini-Tawfeer",
+  "operator": "Go Bus",
+  "origin": "لاهاسيندا_ راس سدر",
+  "destination": "مكتب نادي السكة",
+  "originAr": "لاهاسيندا_ راس سدر",
+  "destinationAr": "مكتب نادي السكة",
+  "stopsAr": [
+   "لاهاسيندا_ راس سدر",
+   "مكتب نادي السكة"
+  ],
+  "serviceClass": "gomini-tawfeer",
+  "earliestDeparture": "13:15",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T02:30:41.055Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=367&to=9&tripDate=25/12/2026",
+  "startFrom": 470,
+  "departureCount": 1,
+  "seatsAvailable": 14
+ },
+ {
+  "id": "gobus-367-43-2026-12-25-GoMini-Tawfeer",
+  "operator": "Go Bus",
+  "origin": "لاهاسيندا_ راس سدر",
+  "destination": "مدينتي",
+  "originAr": "لاهاسيندا_ راس سدر",
+  "destinationAr": "مدينتي",
+  "stopsAr": [
+   "لاهاسيندا_ راس سدر",
+   "مدينتي"
+  ],
+  "serviceClass": "gomini-tawfeer",
+  "earliestDeparture": "13:15",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T02:30:41.055Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=367&to=43&tripDate=25/12/2026",
+  "startFrom": 470,
+  "departureCount": 1,
+  "seatsAvailable": 14
+ }
+]

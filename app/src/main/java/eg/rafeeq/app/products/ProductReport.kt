@@ -12,8 +12,10 @@ import java.time.LocalDate
  * verbatim (`src/utils/barcodeMiss.js` + `productRights.js`):
  *
  *  - Firestore `barcodeMisses`, document id = SHA-256 hex of the barcode,
- *    payload `{gtin, name?, ts: serverTimestamp}` and nothing about the
- *    person — no uid, no device id. Create-only in firestore.rules, so
+ *    payload `{gtin, ts: serverTimestamp}` and nothing about the person — no
+ *    uid, no device id, and since 24 Dec no product name either (the legacy
+ *    contract carried `name?`; the barcode alone identifies the product).
+ *    Create-only in firestore.rules, so
  *    every device reporting the same code writes the same one document;
  *    a permission-denied answer means it already exists = success.
  *  - The queue only takes a real account: an anonymous/no-email session
@@ -55,6 +57,10 @@ class FirestoreProductReporter(
         )
         if (!allowed) return ProductReporter.Outcome.Limit
         saveCapState(next)
+        // The barcode, the time of the report, and the product name as it was shown on screen (main, 24 Dec). The
+        // name is not decoration: it is what lets us add the missing product without asking the person to retype it.
+        // Nothing about the person rides along - no uid, no device id. The in-app privacy sentence and the published
+        // policy both have to describe this payload exactly, so a field added here is a field added in three places.
         val payload = buildMap<String, Any> {
             put("gtin", target.code)
             if (target.name.isNotEmpty()) put("name", target.name)

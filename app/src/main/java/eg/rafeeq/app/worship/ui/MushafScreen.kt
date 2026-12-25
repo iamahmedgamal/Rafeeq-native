@@ -114,6 +114,11 @@ fun MushafScreen(
     // The URL the person already said "download anyway" to (21 Dec, Muse). Without it the second press re-ran the
     // same decision and asked again, so on mobile data over 20 MB the download was impossible.
     var audioConfirmedUrl by remember { mutableStateOf<String?>(null) }
+    // A counter, not the disk (review item, 25 Dec): `audio.store.state()` does three file stats, and it was being
+    // called straight in the composition, so every recomposition of this screen hit the disk for the same answer.
+    // The answer is remembered against this counter, and the two places that change the files - the download and the
+    // delete - bump it.
+    var audioEpoch by remember { mutableStateOf(0) }
     val surah = (resume?.surahNum ?: 1).coerceIn(1, 114)
     LaunchedEffect(settingsOpen, audio) {
         if (!settingsOpen || audio == null || apiReciters.isNotEmpty()) return@LaunchedEffect
@@ -181,10 +186,13 @@ fun MushafScreen(
             Spacer(Modifier.height(RafeeqSpacing.xs))
             val downloading = packDownloading
             if (downloading != null) {
+                // One line, not a paragraph (independent review, 25 Dec, item 14: the screen opened with a
+                // three-line system message). Same facts, same honesty - the pages that arrived are readable and an
+                // interrupted download resumes, which is what the bar and the count already say - and no new promise.
                 MutedText(
                     WorshipChrome.tr(
-                        "بيتحمّل دلوقتي تلقائياً (حوالي {size} ميجا مرة واحدة) — {done} من {total} صفحة. الصفحات اللي وصلت تقدر تقراها، ولو التحميل اتقطع هيكمّل من حيث وقف.",
-                        mapOf("size" to ltr("80"), "done" to ltr("${downloading.done}"), "total" to ltr("${downloading.total}"))
+                        "بيتحمّل {done} من {total} صفحة",
+                        mapOf("done" to ltr("${downloading.done}"), "total" to ltr("${downloading.total}"))
                     )
                 )
                 Spacer(Modifier.height(RafeeqSpacing.sm))
@@ -194,11 +202,20 @@ fun MushafScreen(
                     color = p.brandText, trackColor = p.dividerLine, strokeCap = androidx.compose.ui.graphics.StrokeCap.Round
                 )
             } else {
+                // Same compaction on the idle card. The size belongs to the before-first-download state only
+                // (main, 25 Dec): once pages are on disk, what matters is how many are saved, not how big the pack is.
                 MutedText(
-                    WorshipChrome.tr(
-                        "{total} صفحة بيتحمّلوا تلقائياً أول ما تفتح المصحف (حوالي {size} ميجا، يُفضل على واي فاي) وبعدها القراءة من غير نت. المحفوظ عندك {saved} صفحة ومش بيضيع مع تحديث التطبيق.",
-                        mapOf("total" to ltr("604"), "size" to ltr("80"), "saved" to ltr("$effectiveCached"))
-                    )
+                    if (effectiveCached > 0) {
+                        WorshipChrome.tr(
+                            "{total} صفحة أوفلاين · المحفوظ عندك {saved}",
+                            mapOf("total" to ltr("604"), "saved" to ltr("$effectiveCached"))
+                        )
+                    } else {
+                        WorshipChrome.tr(
+                            "{total} صفحة أوفلاين · حوالي {size} ميجا مرة واحدة",
+                            mapOf("total" to ltr("604"), "size" to ltr("80"))
+                        )
+                    }
                 )
                 Spacer(Modifier.height(RafeeqSpacing.sm))
                 RfButton(
@@ -221,14 +238,22 @@ fun MushafScreen(
         val resumePage = WirdResumeReader.wirdResumePage(kv, now)
         val lastPage = WirdResumeReader.clampPage(kv.get(WirdResumeReader.PAGE_KEY)).takeIf { it != 0 } ?: 1
         val goPage = resumePage.takeIf { it != 0 } ?: lastPage
-        val page = r?.page ?: 1
+        val page = goPage
+        val fallbackSurah = WorshipData.SURAHS.getOrNull(MushafIndex.surahForPage(page) - 1)?.name
+            ?: WorshipChrome.tr("الفاتحة")
         // Worship.jsx:1130 - with nothing read yet the card still names الفاتحة · صفحة 1; it never shows an
         // empty state, so neither do we.
-        Text(WorshipChrome.tr("{surah} · صفحة {page}", mapOf("surah" to (r?.surahName?.takeIf { it.isNotBlank() } ?: r?.surahNum?.takeIf { it in 1..114 }?.let { WorshipData.SURAHS.getOrNull(it - 1)?.name } ?: WorshipChrome.tr("الفاتحة")), "page" to ltr("$page"))), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = p.onCardText)
+        // The surah name goes through the dictionary (Gemini review, 24 Dec): the stored and derived names are
+        // Arabic, so the English build printed an Arabic word inside an English line. A name the dictionary does
+        // not carry stays Arabic, which is the honest fallback for a proper noun.
+        val surahLabel = r?.surahName?.takeIf { it.isNotBlank() }
+            ?: r?.surahNum?.takeIf { it in 1..114 }?.let { WorshipData.SURAHS.getOrNull(it - 1)?.name }
+            ?: fallbackSurah
+        Text(WorshipChrome.tr("{surah} · صفحة {page}", mapOf("surah" to WorshipChrome.tr(surahLabel), "page" to ltr("$page"))), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = p.onCardText)
         Spacer(Modifier.height(RafeeqSpacing.xs))
         MutedText(if (effectiveCached > 0) WorshipChrome.tr("{n} صفحة محفوظة أوفلاين", mapOf("n" to ltr("$effectiveCached"))) else WorshipChrome.tr("حمّل جزءاً للقراءة بدون إنترنت"))
         Spacer(Modifier.height(RafeeqSpacing.sm))
-        // Worship.jsx:1134-1136 - three actions on one wrapping row, the resume one primary and last.
+        // Worship.jsx:1134-1136 - the two secondary actions on one wrapping row; the primary action is below them, full width.
         FlowRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
             RfChip(WorshipChrome.tr("التفسير الميسر"), selected = false, onClick = { openPage(goPage) })
             // A toggle action, not a selection chip that never reads selected:
@@ -240,8 +265,13 @@ fun MushafScreen(
                 small = true,
                 selected = settingsOpen,
             )
-            RfButton(WorshipChrome.tr("كمّل من هنا"), onClick = { openPage(goPage) })
         }
+        // The primary action gets its own line, the card's full width (main, 25 Dec, from the ten-shot review:
+        // «كمّل من هنا» → بعرض الكارت). Inside the FlowRow it was content-width on a wrapped line, so on a 390dp
+        // phone it read as a stray chip under two secondary buttons instead of the one thing the card is for.
+        // The two secondary actions keep the wrapping row; this one is not a chip and never wraps.
+        Spacer(Modifier.height(RafeeqSpacing.sm))
+        RfButton(WorshipChrome.tr("كمّل من هنا"), onClick = { openPage(goPage) }, modifier = Modifier.fillMaxWidth())
         // Item 13 (2026-12-09): the source line lived inside this card; sources live only in
         // «مصادر المعلومات» in «حسابي» now.
         // Worship.jsx:1140-1147 - reciter select, page field and «فتح», only with the settings open.
@@ -372,13 +402,16 @@ fun MushafScreen(
             Spacer(Modifier.height(RafeeqSpacing.sm))
             FlowRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
                 val code = pickedRecitation
-                val st = if (code == null) eg.rafeeq.app.mushaf.SurahAudioStore.State.Missing else audio.store.state(code, surah)
+                val st = remember(code, surah, audioEpoch) {
+                    if (code == null) eg.rafeeq.app.mushaf.SurahAudioStore.State.Missing else audio.store.state(code, surah)
+                }
                 if (st is eg.rafeeq.app.mushaf.SurahAudioStore.State.Ready) {
                     RfButtonSecondary(WorshipChrome.tr("مسح صوت السورة"), enabled = !audioBusy, onClick = {
                         scope.launch {
                             audioBusy = true
                             val gone = withContext(Dispatchers.IO) { audio.store.delete(code!!, surah) }
                             audioNote = if (gone) WorshipChrome.tr("اتمسح من الجهاز") else WorshipChrome.tr("مقدرتش أمسح الملف — جرّب تاني")
+                            if (gone) audioEpoch++
                             audioBusy = false
                         }
                     })
@@ -418,6 +451,7 @@ fun MushafScreen(
                                             is eg.rafeeq.app.mushaf.SurahAudioStore.SaveResult.Failed -> result.reason
                                             eg.rafeeq.app.mushaf.SurahAudioStore.SaveResult.Cancelled -> WorshipChrome.tr("اتلغى")
                                         }
+                                        if (result is eg.rafeeq.app.mushaf.SurahAudioStore.SaveResult.Saved) audioEpoch++
                                         audioBusy = false
                                     }
                                     else -> {

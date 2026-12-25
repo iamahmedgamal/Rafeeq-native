@@ -25,7 +25,7 @@
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layoutDirection="locale"
+        android:layoutDirection="inherit"
         android:orientation="horizontal">
 
         <!-- One quiet header line: place at the start, Hijri at the end.
@@ -57,7 +57,9 @@
         <TextView
             style="@style/RafeeqWidgetText"
             android:id="@+id/widget_hijri"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:gravity="end"
             android:layout_height="wrap_content"
             android:layout_marginStart="12dp"
             android:ellipsize="end"
@@ -76,14 +78,18 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="4dp"
-        android:layoutDirection="locale"
+        android:layoutDirection="inherit"
         android:baselineAligned="true"
+        android:gravity="start|center_vertical"
         android:orientation="horizontal">
 
         <TextView
             style="@style/RafeeqWidgetTextBold"
             android:id="@+id/widget_next_label"
             android:layout_width="wrap_content"
+            android:maxWidth="112dp"
+            android:maxLines="2"
+            android:ellipsize="end"
             android:layout_height="wrap_content"
             android:textColor="#FFFFFF"
             android:textSize="20sp" />
@@ -101,14 +107,20 @@
             android:paddingTop="1dp"
             android:paddingBottom="1dp"
             android:textColor="#123F46"
-            android:textSize="28sp" />
+            android:maxLines="1"
+            android:autoSizeTextType="uniform"
+            android:autoSizeMinTextSize="16sp"
+            android:autoSizeMaxTextSize="22sp"
+            android:autoSizeStepGranularity="1sp"
+            android:maxWidth="110dp"
+            android:textSize="22sp" />
     </LinearLayout>
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="1dp"
-        android:layoutDirection="locale"
+        android:layoutDirection="inherit"
         android:orientation="horizontal">
 
         <TextView
@@ -138,7 +150,7 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
-        android:layoutDirection="locale"
+        android:layoutDirection="inherit"
         android:orientation="horizontal">
 
         <LinearLayout
@@ -152,7 +164,8 @@
             <TextView
                 style="@style/RafeeqWidgetTextBold"
                 android:id="@+id/widget_strip_label_0"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
+                android:gravity="center"
                 android:layout_height="wrap_content"
                 android:maxLines="1"
                 android:textColor="#E5EFE9"
@@ -162,7 +175,8 @@
                 style="@style/RafeeqWidgetText"
                 android:id="@+id/widget_strip_time_0"
                 android:textDirection="ltr"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
+                android:gravity="center"
                 android:layout_height="wrap_content"
                 android:maxLines="1"
                 android:textColor="#E5EFE9"
@@ -180,7 +194,8 @@
             <TextView
                 style="@style/RafeeqWidgetTextBold"
                 android:id="@+id/widget_strip_label_1"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
+                android:gravity="center"
                 android:layout_height="wrap_content"
                 android:maxLines="1"
                 android:textColor="#E5EFE9"
@@ -190,7 +205,8 @@
                 style="@style/RafeeqWidgetText"
                 android:id="@+id/widget_strip_time_1"
                 android:textDirection="ltr"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
+                android:gravity="center"
                 android:layout_height="wrap_content"
                 android:maxLines="1"
                 android:textColor="#E5EFE9"
@@ -208,7 +224,8 @@
             <TextView
                 style="@style/RafeeqWidgetTextBold"
                 android:id="@+id/widget_strip_label_2"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
+                android:gravity="center"
                 android:layout_height="wrap_content"
                 android:maxLines="1"
                 android:textColor="#E5EFE9"
@@ -218,7 +235,8 @@
                 style="@style/RafeeqWidgetText"
                 android:id="@+id/widget_strip_time_2"
                 android:textDirection="ltr"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
+                android:gravity="center"
                 android:layout_height="wrap_content"
                 android:maxLines="1"
                 android:textColor="#E5EFE9"
@@ -236,7 +254,8 @@
             <TextView
                 style="@style/RafeeqWidgetTextBold"
                 android:id="@+id/widget_strip_label_3"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
+                android:gravity="center"
                 android:layout_height="wrap_content"
                 android:maxLines="1"
                 android:textColor="#E5EFE9"
@@ -246,7 +265,8 @@
                 style="@style/RafeeqWidgetText"
                 android:id="@+id/widget_strip_time_3"
                 android:textDirection="ltr"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
+                android:gravity="center"
                 android:layout_height="wrap_content"
                 android:maxLines="1"
                 android:textColor="#E5EFE9"
@@ -264,7 +284,8 @@
             <TextView
                 style="@style/RafeeqWidgetTextBold"
                 android:id="@+id/widget_strip_label_4"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
+                android:gravity="center"
                 android:layout_height="wrap_content"
                 android:maxLines="1"
                 android:textColor="#E5EFE9"
@@ -274,7 +295,8 @@
                 style="@style/RafeeqWidgetText"
                 android:id="@+id/widget_strip_time_4"
                 android:textDirection="ltr"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
+                android:gravity="center"
                 android:layout_height="wrap_content"
                 android:maxLines="1"
                 android:textColor="#E5EFE9"
@@ -292,7 +314,8 @@
             <TextView
                 style="@style/RafeeqWidgetTextBold"
                 android:id="@+id/widget_strip_label_5"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
+                android:gravity="center"
                 android:layout_height="wrap_content"
                 android:maxLines="1"
                 android:textColor="#E5EFE9"
@@ -302,7 +325,8 @@
                 style="@style/RafeeqWidgetText"
                 android:id="@+id/widget_strip_time_5"
                 android:textDirection="ltr"
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
+                android:gravity="center"
                 android:layout_height="wrap_content"
                 android:maxLines="1"
                 android:textColor="#E5EFE9"

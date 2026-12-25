@@ -105,7 +105,9 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
     // read/parse/merge runs on IO, never on Main. Null = still loading,
     // distinct from a genuinely empty catalogue, so counts never flash 0.
     // Re-entry hits the process cache inside load() and returns at once.
-    val productsState by produceState<List<Product>?>(initialValue = null, context) {
+    var catalogRetry by remember { mutableStateOf(0) }
+    val productsState by produceState<List<Product>?>(initialValue = null, context, catalogRetry) {
+        value = null
         value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
             ProductCatalog.load(context.applicationContext)
         }
@@ -216,14 +218,25 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
             // Inside the scaffold, not before it (21 Dec review): returning above it dropped the bottom nav
             // and left the floating R on its old state, so the button sat over the result.
             androidx.activity.compose.BackHandler(onBack = { scanFacts = null })
+            // Reopen through the same canonical lookup that produced the result.
+            // A scanned EAN-13 may be stored as GTIN-14, and a rotation must not
+            // strand the button on a different raw length.
+            if (productsState == null) {
+                LoadingState(ProductsSearchAssistantChrome.tr("بنجهّز المنتجات…"))
+                return@ScreenScaffold
+            }
+            val currentLookup = BarcodeLogic.lookup(products, openFacts.code)
+            val matchedProduct = (currentLookup as? BarcodeLogic.Lookup.Found)?.product
             eg.rafeeq.app.products.ui.ScanResultScreen(
-                facts = openFacts,
+                facts = currentLookup.toScanFacts(openFacts.code),
+                product = matchedProduct,
                 onBack = { scanFacts = null },
                 onScanAgain = { scanFacts = null; scanning = true },
-                onOpenProduct = {
-                    val product = products.firstOrNull { it.gtin != null && it.gtin == openFacts.code }
-                    scanFacts = null
-                    if (product != null) selectedKey = productKey(product)
+                onOpenProduct = matchedProduct?.let { product ->
+                    { scanFacts = null; selectedKey = productKey(product) }
+                },
+                onReportMissing = (currentLookup as? BarcodeLogic.Lookup.Unknown)?.let { missing ->
+                    { unknownCode = missing.code; scanFacts = null }
                 },
             )
             return@ScreenScaffold
@@ -249,7 +262,7 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
                 // 96dp was 68dp short of the FAB: EdgeClearance needs offset 84 +
                 // touch 48 + gap 32 = 164 (Muse, 2026-12-19, item 9: «زرار عايم
                 // فوق نص»). Same formula the rest of the app uses, not a new number.
-                bottom = 0f.dp,
+                bottom = eg.rafeeq.app.ui.kit.floatingContentBottomPadding(),
             ),
             // Directory entries include their own inset and divider.
             verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
@@ -487,6 +500,8 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
                     EmptyProducts(
                         title = ProductsSearchAssistantChrome.tr("الدليل مش قابل للقراءة دلوقتي"),
                         body = ProductsSearchAssistantChrome.tr("ده مش معناه إن مفيش منتجات. جرّب تفتح القسم تاني، ولو استمرت المشكلة حدّث التطبيق."),
+                        actionLabel = ProductsSearchAssistantChrome.tr("حاول تاني"),
+                        onAction = { catalogRetry++ },
                     )
                 }
             } else if (results.isEmpty()) {
@@ -496,6 +511,8 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
                         // No hedge, and what is missing is named instead (main, 20 Dec): the empty result is «we have no
                         // information yet», not a verdict either way.
                         body = ProductsSearchAssistantChrome.tr("معندناش معلومات كفاية عن المنتج ده لسه. جرّب اسم تاني أو امسح الفلاتر."),
+                        actionLabel = ProductsSearchAssistantChrome.tr("امسح البحث والفلاتر"),
+                        onAction = { query = ""; classification = ProductLogic.CLASS_ALL; category = ProductLogic.CATEGORY_ALL },
                     )
                 }
             } else if (query.isBlank() && category == ProductLogic.CATEGORY_ALL) {
@@ -707,7 +724,7 @@ private fun ProductCardAlternatives(
 }
 
 @Composable
-private fun EmptyProducts(title: String, body: String) {
+private fun EmptyProducts(title: String, body: String, actionLabel: String, onAction: () -> Unit) {
     Column(
         Modifier.fillMaxWidth().padding(vertical = RafeeqSpacing.md),
         verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
@@ -722,6 +739,7 @@ private fun EmptyProducts(title: String, body: String) {
         )
         Text(title, fontWeight = FontWeight.Bold, fontSize = RafeeqType.body)
         MutedText(body)
+        RfButton(actionLabel, onClick = onAction)
     }
 }
 
@@ -776,7 +794,7 @@ private fun UnknownBarcodeCard(
         }
         val message = when (state) {
             "sending" -> ProductsSearchAssistantChrome.tr(eg.rafeeq.app.products.ProductSheetLogic.REPORT_SENDING)
-            "sent" -> ProductsSearchAssistantChrome.tr("وصل البلاغ ومعاه الباركود، من غير أي بيانات عنك. شكرًا إنك نبهتنا.")
+            "sent" -> ProductsSearchAssistantChrome.tr(ProductSheetLogic.REPORT_SENT)
             "already" -> ProductsSearchAssistantChrome.tr("الباركود ده مبلغ عنه قبل كده وهو في قائمة المراجعة.")
             "signin" -> ProductsSearchAssistantChrome.tr(eg.rafeeq.app.products.ProductSheetLogic.REPORT_SIGNIN)
             "limit" -> ProductsSearchAssistantChrome.tr(eg.rafeeq.app.products.ProductSheetLogic.REPORT_LIMIT)

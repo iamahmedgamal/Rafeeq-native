@@ -40,7 +40,8 @@ import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 /** Legacy storage keys, all from BudgetPanel.jsx. */
-private const val LIMIT_KEY = "rfq_monthly_budget_limit"
+// One definition of the key, shared with the header that shows the same number (MonthlyBudgetLimit.KEY).
+private const val LIMIT_KEY = MonthlyBudgetLimit.KEY
 private const val NET_KEY = "rfq_net_bill"
 private const val MOB_KEY = "rfq_mob_bill"
 private const val HISTORY_KEY = "rfq_household_budget_history"
@@ -77,7 +78,7 @@ fun BudgetPanel(
     var visibleEntries by rememberSaveable { mutableStateOf(8) }
     var smartText by rememberSaveable { mutableStateOf("") }
     // Not saveable: a restored "true" after process death left the button stuck
-    // on «جاري الاستماع...» with the guard refusing every retry.
+    // on «جارٍ الاستماع...» with the guard refusing every retry.
     var voiceBusy by remember { mutableStateOf(false) }
     var voiceMsg by rememberSaveable { mutableStateOf("") }
     // The success flag is state, not a startsWith on a translated string: in English the comparison silently failed
@@ -157,7 +158,7 @@ fun BudgetPanel(
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             if (voiceAvailable) {
                 RfButton(
-                    text = if (voiceBusy) ExpensesChrome.tr("جاري الاستماع...") else ExpensesChrome.tr("بالصوت"),
+                    text = if (voiceBusy) ExpensesChrome.tr("جارٍ الاستماع...") else ExpensesChrome.tr("بالصوت"),
                     onClick = {
                         if (!voiceBusy) {
                             scope.launch {
@@ -226,8 +227,21 @@ fun BudgetPanel(
         OutlinedTextField(
             value = limitText,
             onValueChange = { raw ->
-                limitText = raw.filter { ch -> ch.isDigit() || ch == '.' }.take(12)
-                kv.set(LIMIT_KEY, limitText)
+                // One decimal point at most (main, 24 Dec). "12.3.4" used to be accepted and stored, and the reader
+                // turns it into NaN, so the budget the person typed vanished without a word.
+                var seenDot = false
+                val cleaned = buildString {
+                    for (ch in raw) {
+                        when {
+                            ch.isDigit() -> append(ch)
+                            ch == '.' && !seenDot -> { seenDot = true; append(ch) }
+                        }
+                    }
+                }.take(12)
+                limitText = cleaned
+                kv.set(LIMIT_KEY, cleaned)
+                // The header above this panel shows the same number; publishing is what makes it move.
+                MonthlyBudgetLimit.publish(cleaned)
             },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,
@@ -428,15 +442,14 @@ fun BudgetPanel(
                         color = p.onCardText
                     )
                     Spacer(Modifier.width(RafeeqSpacing.sm))
-                    val rowId = row["id"] as? String
-                    val askingDelete = rowId != null && confirmDeleteId == rowId
+                    val rowId = (row["id"] as? String)?.takeIf { it.isNotBlank() }
                     Box(
-                        Modifier.size(48.dp).clickable {
-                            if (rowId != null) {
-                                if (askingDelete) { confirmDeleteId = ""; onDelete(rowId) }
-                                else confirmDeleteId = rowId
-                            }
-                        }.semantics(mergeDescendants = true) { contentDescription = ExpensesChrome.tr(if (askingDelete) "اضغط تاني للحذف" else "حذف الحركة") },
+                        Modifier.size(48.dp).clickable(
+                            enabled = rowId != null, role = androidx.compose.ui.semantics.Role.Button
+                        ) { if (rowId != null) confirmDeleteId = rowId }
+                            .semantics(mergeDescendants = true) {
+                                contentDescription = ExpensesChrome.tr("حذف الحركة: {note}", mapOf("note" to label))
+                            },
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
@@ -444,6 +457,22 @@ fun BudgetPanel(
                             contentDescription = null,
                             modifier = Modifier.size(16.dp),
                             tint = p.dangerSoft
+                        )
+                    }
+                    if (rowId != null && confirmDeleteId == rowId) {
+                        androidx.compose.material3.AlertDialog(
+                            onDismissRequest = { confirmDeleteId = "" },
+                            title = { Text(ExpensesChrome.tr("احذف؟")) },
+                            text = { Text("$label · " + ExpensesChrome.tr("{amount} ج.م", mapOf("amount" to ltr(ExpensesLog.fmtMoney(amount))))) },
+                            confirmButton = {
+                                RfAction(ExpensesChrome.tr("احذف"), {
+                                    confirmDeleteId = ""
+                                    onDelete(rowId)
+                                }, family = RfActionFamily.Danger, small = true)
+                            },
+                            dismissButton = {
+                                RfAction(ExpensesChrome.tr("إلغاء"), { confirmDeleteId = "" }, family = RfActionFamily.Quiet, small = true)
+                            },
                         )
                     }
                 }

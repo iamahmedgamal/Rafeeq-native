@@ -300,7 +300,7 @@ fun ShareResultButton(
         contentAlignment = Alignment.Center,
     ) {
         Text(
-            if (busy) ExpensesChrome.tr("جاري تجهيز الكارت…") else label,
+            if (busy) ExpensesChrome.tr("جارٍ تجهيز الكارت…") else label,
             fontSize = RafeeqType.label, lineHeight = RafeeqType.lineHeight(RafeeqType.label), fontWeight = FontWeight.Bold, color = p.actionSoftText,
         )
     }

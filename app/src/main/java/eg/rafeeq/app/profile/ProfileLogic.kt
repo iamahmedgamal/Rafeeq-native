@@ -15,6 +15,7 @@ data class ProfileUser(
     // gender likewise: it was hard-coded "unspecified" at the call site, so every save erased the choice.
     val gender: String = "unspecified", val ownedAvatars: Set<String> = emptySet(),
     val ownedFrames: Set<String> = emptySet(), val grantedThemes: Set<String> = emptySet(),
+    val referredBy: String = "",
 )
 
 /** Share text and link pieces from Profile (App.jsx 475-478). */
@@ -63,7 +64,8 @@ object ProfileLogic {
             nameColor = text("nameColor"),
             points = count("points"),
             referralsCount = count("referralsCount"),
-            referralCode = referralCodeForUid(uid),
+            referralCode = registeredReferralCode(text("referralCode")),
+            referredBy = text("referredBy"),
             gender = text("gender").ifEmpty { "unspecified" },
             ownedAvatars = strSet("ownedAvatars"),
             ownedFrames = strSet("ownedFrames"),
@@ -72,6 +74,14 @@ object ProfileLogic {
     }
     fun headerName(u: ProfileUser) = u.communityName.ifEmpty { u.displayName ?: "" }.ifEmpty { HomeProfileChrome.tr("ملفك الشخصي") }
 
+    /** Only the registered value read from the account; never derive an invitation from a UID. */
+    fun registeredReferralCode(stored: String?): String =
+        stored.orEmpty().trim().takeIf { Regex("^[A-Z0-9]{6,32}$").matches(it) }.orEmpty()
+
+    fun claimReferralCode(input: String): String =
+        input.trim().uppercase(java.util.Locale.ROOT).takeIf { Regex("^[A-Z0-9]{6,32}$").matches(it) }.orEmpty()
+
+    /** Legacy derivation retained for old parity fixtures only; never used for a live invitation. */
     /** utils/communityProfile.js referralCodeForUid (FNV-1a over UTF-16 units). */
     fun referralCodeForUid(uid: String = ""): String {
         var h = 2166136261L

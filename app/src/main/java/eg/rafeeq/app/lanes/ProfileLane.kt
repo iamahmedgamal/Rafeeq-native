@@ -10,7 +10,12 @@ import eg.rafeeq.app.pro.billing.EntitlementStore
 import eg.rafeeq.app.pro.billing.PlayBillingGateway
 import eg.rafeeq.app.pro.billing.ServerSubscription
 import eg.rafeeq.app.pro.ui.ProPaywallScreen
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.tasks.await
 import eg.rafeeq.app.i18n.LanesChrome
 import eg.rafeeq.app.profile.ProfileSaveErrors
 
@@ -47,12 +52,24 @@ object ProfileLane : LaneEntry {
                 } else eg.rafeeq.app.community.NoBackendCommunityRepository
             } catch (e: Exception) { eg.rafeeq.app.community.NoBackendCommunityRepository }
         }
-        var profileDoc by remember { mutableStateOf<Map<String, Any?>?>(null) }
+        var profileDoc by remember(au?.uid) { mutableStateOf<Map<String, Any?>?>(null) }
         var profileRefresh by remember { mutableStateOf(0) }
         // Re-read on sign-in change and after a successful save, so the header shows what was just saved.
         androidx.compose.runtime.LaunchedEffect(au?.uid, profileRefresh) {
             val uid = au?.uid
-            profileDoc = if (uid == null) null else runCatching { communityRepo.loadProfile(uid).profile }.getOrNull()
+            val loaded = if (uid == null) null else try {
+                communityRepo.loadProfile(uid).profile
+            } catch (e: CancellationException) { throw e } catch (_: Exception) { null }
+            // A stored profile code is not enough when a short code collided: validate its registration belongs to this UID.
+            val code = ProfileLogic.registeredReferralCode(loaded?.get("referralCode") as? String)
+            val registered = if (code.isBlank() || uid == null) false else try {
+                val registration = com.google.firebase.firestore.FirebaseFirestore.getInstance()
+                    .collection("referralCodes").document(code)
+                    .get(com.google.firebase.firestore.Source.SERVER).await()
+                registration.exists() && registration.getString("uid") == uid
+            } catch (e: CancellationException) { throw e } catch (_: Exception) { false }
+            if (services.auth.user?.uid == uid) profileDoc =
+                if (registered) loaded else loaded?.minus("referralCode")
         }
         val user = au?.let { ProfileLogic.userFromProfile(it.email ?: "", it.uid, it.name, profileDoc) }
         var notifMsg by rememberSaveable { mutableStateOf("") }
@@ -72,6 +89,8 @@ object ProfileLane : LaneEntry {
             when {
                 !eg.rafeeq.app.core.ExactAlarms.granted(ctxForAlarms) ->
                     LanesChrome.tr("التنبيهات بتوصل قريبة من الوقت مش في وقته بالظبط. اضغط هنا واسمح بالتنبيهات الدقيقة.")
+                eg.rafeeq.app.notif.ScheduleState.read(services.store) == eg.rafeeq.app.notif.ScheduleState.S.DISABLED_BY_USER ->
+                    LanesChrome.tr("التنبيهات متوقفة لأنك قافل الصلوات الخمس بنفسك. شغّل أي صلاة من فوق وهيترجعوا.")
                 eg.rafeeq.app.notif.ScheduleState.read(services.store) == eg.rafeeq.app.notif.ScheduleState.S.NO_FUTURE ->
                     LanesChrome.tr("مفيش مواقيت جاية محفوظة على الجهاز، فالتنبيهات مش متظبطة. افتح الرئيسية وحدّث المواقيت.")
                 eg.rafeeq.app.notif.ScheduleState.read(services.store) == eg.rafeeq.app.notif.ScheduleState.S.NO_DAYS ->
@@ -163,18 +182,49 @@ object ProfileLane : LaneEntry {
         val finishSignOut: suspend () -> Unit = {
             // The result is read, not dropped (21 Dec, Muse): a failed sign-out used to be reported as done.
             val closed = services.auth.signOut()
-            // The session's data goes with the session: assistant conversations, tickets, family records, expenses,
-            // goals, budget. The vault stays, because its documents are sealed with a PIN only their owner knows and
-            // cannot be recovered if the meta is deleted.
-            eg.rafeeq.app.core.SessionWipe.signOut(services.store)
             au = services.auth.user
             signOutWarn = false
-            // The device is wiped either way - that is what the person asked for - but the sentence says which
-            // of the two actually happened instead of claiming a closed session.
-            gErr = if (closed) "" else LanesChrome.tr("اتمسحت بيانات رفيق من الجهاز، بس الجلسة ما اتقفلتش. اقفل التطبيق وافتحه وجرّب تاني.")
+            if (closed && au == null) {
+                // Wipe only after the account actually closed; a failed logout must preserve the local copy.
+                eg.rafeeq.app.core.SessionWipe.signOut(services.store)
+                gErr = ""
+            } else {
+                gErr = LanesChrome.tr("الجلسة ما اتقفلتش. اقفل التطبيق وافتحه وجرّب تاني.")
+            }
         }
         val profileActions = object : ProfileActions {
             override fun openUrl(url: String) { urlOpener.open(url) }
+            override fun refreshReferral() { profileRefresh += 1 }
+            override fun copy(text: String) {
+                if (services.auth.user?.uid != user?.uid || text != user?.referralCode || text.isBlank()) return
+                val clipboard = ctx.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as? android.content.ClipboardManager
+                clipboard?.setPrimaryClip(android.content.ClipData.newPlainText("Rafeeq", text))
+            }
+            override fun share(text: String, url: String) {
+                if (services.auth.user?.uid != user?.uid || user?.referralCode.isNullOrBlank()) return
+                val intent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+                    type = "text/plain"
+                    putExtra(android.content.Intent.EXTRA_TEXT, "$text\n$url")
+                }
+                try {
+                    ctx.startActivity(android.content.Intent.createChooser(intent, null).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+                } catch (_: Exception) { /* a device without a share target has no external fallback */ }
+            }
+            override suspend fun claimReferral(code: String): String? {
+                val uid = user?.uid ?: return eg.rafeeq.app.i18n.HomeProfileChrome.tr("تعذر تأكيد كود الدعوة. جرّب تاني.")
+                val fallback = eg.rafeeq.app.i18n.HomeProfileChrome.tr("تعذر تأكيد كود الدعوة. جرّب تاني.")
+                if (services.auth.user?.uid != uid || ProfileLogic.claimReferralCode(code) != code) return fallback
+                return try {
+                    val token = services.auth.idToken()?.takeIf { it.isNotBlank() } ?: return fallback
+                    if (services.auth.user?.uid != uid) return fallback
+                    val result = services.http.postJson("/api/community", org.json.JSONObject().put("action", "claim_referral").put("code", code), mapOf("Authorization" to "Bearer $token"))
+                    if (services.auth.user?.uid != uid) return fallback
+                    if (result?.optBoolean("ok") == true) null else {
+                        profileRefresh += 1
+                        eg.rafeeq.app.i18n.HomeProfileChrome.tr(result?.optString("error")?.takeIf { it.isNotBlank() } ?: fallback)
+                    }
+                } catch (e: CancellationException) { throw e } catch (_: Exception) { fallback }
+            }
             // Google sign-in: the picker hands back an ID token, the auth state trades it for a session. Backing out
             // of the picker says nothing; a refusal says so in one line under the button.
             override fun signInWithGoogle() {
@@ -217,9 +267,19 @@ object ProfileLane : LaneEntry {
                     // person's decision, never ours to refuse.
                     val engine = eg.rafeeq.app.sync.SyncBootstrap.current()
                     val answer = if (engine == null) {
-                        eg.rafeeq.app.sync.SignOutGate.Answer.PROCEED
+                        eg.rafeeq.app.sync.SignOutGate.Answer.WARN
                     } else {
-                        val report = try { engine.syncNow() } catch (e: Exception) { null }
+                        // Offline Firestore writes may wait for reconnect. After a bounded attempt, warn without
+                        // wiping anything; the existing explicit leave-anyway action remains available.
+                        val report = try {
+                            withTimeoutOrNull(8_000L) {
+                                withContext(Dispatchers.IO) { engine.syncNow() }
+                            }
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (e: Exception) {
+                            null
+                        }
                         eg.rafeeq.app.sync.SignOutGate.answer(report)
                     }
                     if (answer == eg.rafeeq.app.sync.SignOutGate.Answer.WARN) {
@@ -258,8 +318,21 @@ object ProfileLane : LaneEntry {
             if (eg.rafeeq.app.BuildConfig.PLAY_BUILD) {
                 val proContext = androidx.compose.ui.platform.LocalContext.current
                 val billingGateway = remember { PlayBillingGateway(proContext) }
+                // The connection is closed with the screen (main, 24 Dec): a gateway left connected past its route
+                // keeps a Play billing client bound to a screen that is gone.
+                androidx.compose.runtime.DisposableEffect(billingGateway) {
+                    onDispose { billingGateway.endConnection() }
+                }
+                // Verified, not acknowledged blind (main, 24 Dec, P0): this route used to hand the raw gateway to
+                // the paywall, so a purchase was acknowledged on the device and the server never heard about it -
+                // the buyer was charged, could not restore, and stayed Free everywhere. Every purchase and restore
+                // now goes through POST /api/promo {action:"play_verify"} before it counts, exactly like the wall.
+                val playVerifier = remember { eg.rafeeq.app.pro.billing.HttpPlayVerifier(services.http, services.auth) }
+                val verifiedGateway = remember {
+                    VerifiedBillingGateway(billingGateway, playVerifier) { services.auth.user?.uid }
+                }
                 val entitlementStore = remember {
-                    EntitlementStore(billingGateway, serverSubscription = {
+                    EntitlementStore(verifiedGateway, serverSubscription = {
                         // Merge, not replace: server subscription (Firestore
                         // subscriptions/{uid} via services.entitlements) OR
                         // Play purchase grants Pro. Refresh each open.
@@ -268,7 +341,7 @@ object ProfileLane : LaneEntry {
                     })
                 }
                 ProPaywallScreen(
-                    billingGateway, entitlementStore,
+                    verifiedGateway, entitlementStore,
                     onBack = { nav.back() },
                     signedIn = {
                         eg.rafeeq.app.pro.billing.ProBuyGate.signedIn(services.auth.user?.uid, services.auth.user?.email)
@@ -403,6 +476,24 @@ object ProfileLane : LaneEntry {
                 eg.rafeeq.app.profile.UpdateCard(services)
                 eg.rafeeq.app.sync.ui.SyncStatusCard()
                 eg.rafeeq.app.pro.ui.ProBanner(isPro = proNow, loading = false, upsellEnabled = true, onClick = { nav.push("pro") })
+                // The card sells through the same verified Play path as the wall (main, 24 Dec, P0). It was mounted
+                // with NoPlayBilling, which is why a Play user read «الاشتراك مش مفتوح» on a build that sells it.
+                val cardHost = eg.rafeeq.app.ui.theme.LocalHostActivity.current
+                val cardContext = androidx.compose.ui.platform.LocalContext.current
+                val cardGateway = remember { PlayBillingGateway(cardContext) }
+                androidx.compose.runtime.DisposableEffect(cardGateway) { onDispose { cardGateway.endConnection() } }
+                val cardBilling: eg.rafeeq.app.pro.PlayBilling = remember {
+                    if (!eg.rafeeq.app.BuildConfig.PLAY_BUILD) eg.rafeeq.app.pro.NoPlayBilling
+                    else eg.rafeeq.app.pro.ui.WallPlayBilling(
+                        gateway = cardGateway,
+                        verifier = eg.rafeeq.app.pro.billing.HttpPlayVerifier(services.http, services.auth),
+                        accountId = { services.auth.user?.uid },
+                        signedIn = {
+                            eg.rafeeq.app.pro.billing.ProBuyGate.signedIn(services.auth.user?.uid, services.auth.user?.email)
+                        },
+                        activity = { eg.rafeeq.app.pro.ui.resolveHostActivity(cardHost, cardContext) },
+                    )
+                }
                 eg.rafeeq.app.pro.ui.SubscriptionCard(
                     // The account's own answer, not a build flag: a Pro user was once handed null here and saw the
                     // «اشترك عبر جوجل بلاي» prompt. The expiry date is not known on this screen, and the card says
@@ -420,6 +511,7 @@ object ProfileLane : LaneEntry {
                     // and offering the manual route inside the store build is the reason a review gets rejected,
                     // so the Play channel sells through Play and nothing else. The website APK keeps it.
                     manualAvailable = !eg.rafeeq.app.BuildConfig.PLAY_BUILD,
+                    billing = cardBilling,
                     // Code redemption is not a sale: it runs in both builds, through the same
                     // server gates as the web. Without this the seam stayed NoPromoRedeemer and
                     // the code field never rendered in the native app at all.
@@ -446,5 +538,33 @@ object ProfileLane : LaneEntry {
             },
             notifActions = gatedActions, notifMessage = notifMsg, notifPreviewPlaying = previewPlaying,
         )
+    }
+}
+
+/**
+ * The paywall's gateway, with the server's answer in the path (main, 24 Dec, P0): a purchase is verified against
+ * POST /api/promo {action:"play_verify"} before it is acknowledged, so the server knows the token, the buyer's Pro
+ * survives a reinstall, and a refund has something to revoke. Acknowledging on the device alone charges the person
+ * and tells nobody. Everything else is the same gateway, delegated.
+ */
+private class VerifiedBillingGateway(
+    private val gateway: eg.rafeeq.app.pro.billing.PlayBillingGateway,
+    private val verifier: eg.rafeeq.app.pro.billing.HttpPlayVerifier,
+    private val accountId: () -> String?,
+) : eg.rafeeq.app.pro.billing.BillingGateway by gateway {
+    override suspend fun launchPurchase(
+        activity: android.app.Activity,
+        productId: String,
+        obfuscatedAccountId: String?,
+    ): eg.rafeeq.app.pro.billing.PurchaseOutcome {
+        val outcome = gateway.launchPurchase(activity, productId, obfuscatedAccountId ?: accountId())
+        if (outcome is eg.rafeeq.app.pro.billing.PurchaseOutcome.Success) {
+            val verified = verifier.verify(outcome.purchase.purchaseToken, productId)
+            // Server acknowledges through the Play Developer API; the client ack is only the fallback.
+            if (verified.ackPending && !outcome.purchase.acknowledged) {
+                runCatching { gateway.acknowledge(outcome.purchase.purchaseToken) }
+            }
+        }
+        return outcome
     }
 }

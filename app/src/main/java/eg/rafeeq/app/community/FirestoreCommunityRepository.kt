@@ -2,6 +2,8 @@ package eg.rafeeq.app.community
 
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.DocumentSnapshot
+import com.google.firebase.firestore.FieldPath
+import com.google.firebase.firestore.FirebaseFirestoreException
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.Query
 import eg.rafeeq.app.core.AndroidHttp
@@ -53,9 +55,10 @@ class FirestoreCommunityRepository(
         val token = try { user.getIdToken(false).await().token } catch (e: kotlin.coroutines.cancellation.CancellationException) {
             throw e
         } catch (e: Exception) { null }
-        if (token.isNullOrBlank()) return null to SIGNED_OUT_AR
+        if (token.isNullOrBlank() || auth.currentUser?.uid != user.uid) return null to SIGNED_OUT_AR
         return try {
             val res = http.postJson("/api/community", body, mapOf("Authorization" to "Bearer $token"))
+            if (auth.currentUser?.uid != user.uid) return null to SIGNED_OUT_AR
             when {
                 res == null -> null to fallback
                 res.optBoolean("ok") -> res to null
@@ -77,7 +80,58 @@ class FirestoreCommunityRepository(
             for ((k, v) in fields) if (v != null) put(k, v)
         }
 
+    private fun publishResult(res: JSONObject?, err: String?, key: String, uid: String?): CommunityRepository.PublishResult {
+        if (err != null) return CommunityRepository.PublishResult(error = err)
+        if (res?.optBoolean("reviewRequired") == true) return CommunityRepository.PublishResult(
+            reviewRequired = true,
+            message = CommunityChrome.tr(res.optString("message").ifBlank { "النص اتحفظ للمراجعة ومش منشور دلوقتي." }),
+        )
+        val raw = res?.optJSONObject(key)?.let { eg.rafeeq.app.expenses.Json.asObject(eg.rafeeq.app.expenses.Json.parse(it.toString())) }
+        val row = raw?.let {
+            if (key == "comment") CommunityDoc.normalizeComment(it, myUid = uid)
+            else CommunityDoc.normalizePost(it, myUid = uid)
+        }
+        return CommunityRepository.PublishResult(row = row)
+    }
+
+    private suspend fun readVotes(rows: List<JMap>, targetType: String, uid: String): List<JMap> {
+        val refIds = rows.mapNotNull { row -> (row["id"] as? String)?.let { CommunityVotes.documentId(targetType, it, uid) } }
+        if (refIds.isEmpty()) return rows
+        return try {
+            // Only the current viewer's deterministic vote IDs, one bounded query per page, not all votes in the community.
+            val votes = firestore.collection(VOTES)
+                .whereIn(FieldPath.documentId(), refIds.distinct())
+                .get().await().documents.associate { doc -> doc.id to (doc.getLong("vote")?.toInt() ?: 0) }
+            if (auth.currentUser?.uid != uid) return emptyList()
+            rows.map { row ->
+                val refId = (row["id"] as? String)?.let { CommunityVotes.documentId(targetType, it, uid) }
+                CommunityVotes.withViewerVote(row, refId?.let { votes[it] } ?: 0)
+            }
+        } catch (e: kotlin.coroutines.cancellation.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // Counts and content remain readable; selection is unknown rather than invented from obsolete voter arrays.
+            if (auth.currentUser?.uid != uid) emptyList() else rows.map { CommunityVotes.withViewerVote(it, null) }
+        }
+    }
+
+    private suspend fun submitVote(postId: String, commentId: String?, pressed: Int): CommunityRepository.VoteResult {
+        if (pressed != 1 && pressed != -1) return CommunityRepository.VoteResult(error = CommunityChrome.tr("تصويت غير صالح."))
+        val (res, err) = apiWriteJson(
+            writeBody("vote", "targetType" to if (commentId == null) "post" else "comment",
+                "postId" to postId, "commentId" to commentId, "vote" to pressed),
+            CommunityChrome.tr("تعذّر تسجيل التصويت، حاول مرة أخرى."),
+        )
+        return CommunityRepository.VoteResult(
+            error = err,
+            myVote = res?.takeIf { it.has("myVote") }?.optInt("myVote"),
+            likesCount = res?.takeIf { it.has("likesCount") }?.optInt("likesCount"),
+            dislikesCount = res?.takeIf { it.has("dislikesCount") }?.optInt("dislikesCount"),
+        )
+    }
+
     override suspend fun loadFeed(afterPostId: String?): CommunityRepository.FeedPage {
+        val uid = auth.currentUser?.uid ?: return CommunityRepository.FeedPage(emptyList(), false, SIGNED_OUT_AR)
         return try {
             val base = firestore.collection(POSTS)
                 .whereEqualTo("status", ACTIVE)
@@ -93,8 +147,17 @@ class FirestoreCommunityRepository(
                 base.startAfter(anchor)
             }
             val snap = query.get().await()
-            val posts = snap.documents.map { toPostJMap(it) }.filter { CommunityDoc.isVisible(it) }
-            CommunityRepository.FeedPage(posts, posts.size == FEED_PAGE_SIZE)
+            val posts = readVotes(snap.documents.map { toPostJMap(it, uid) }.filter { CommunityDoc.isVisible(it) }, "post", uid)
+            if (auth.currentUser?.uid != uid) return CommunityRepository.FeedPage(emptyList(), false, SIGNED_OUT_AR)
+            // hasMore counts the page the query returned, not the rows left after the visibility filter (build
+            // review, 25 Dec): a page that held one hidden post answered "no more" and the feed stopped early with
+            // newer posts still behind it. The limit asked for FEED_PAGE_SIZE documents, so that is what a full
+            // page is - whatever survived the filter is simply a shorter page.
+            CommunityRepository.FeedPage(
+                posts,
+                snap.documents.size == FEED_PAGE_SIZE,
+                nextAnchor = snap.documents.lastOrNull()?.id,
+            )
         } catch (e: kotlin.coroutines.cancellation.CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -103,10 +166,11 @@ class FirestoreCommunityRepository(
     }
 
     override suspend fun loadPost(postId: String): JMap? {
+        val uid = auth.currentUser?.uid ?: return null
         return try {
             val snap = firestore.collection(POSTS).document(postId).get().await()
-            if (!snap.exists()) null
-            else toPostJMap(snap).takeIf { CommunityDoc.isVisible(it) }
+            if (!snap.exists() || auth.currentUser?.uid != uid) null
+            else readVotes(listOf(toPostJMap(snap, uid)).filter { CommunityDoc.isVisible(it) }, "post", uid).firstOrNull()
         } catch (e: kotlin.coroutines.cancellation.CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -114,16 +178,15 @@ class FirestoreCommunityRepository(
         }
     }
 
-    override suspend fun createPost(
-        room: String,
-        tag: String,
-        title: String,
-        body: String,
-        asOfficial: Boolean
-    ): String? {
-        if (auth.currentUser == null) return SIGNED_OUT_AR
-        if (title.isBlank() || body.isBlank()) return CommunityChrome.tr("اكتب عنوان ونص المشاركة الأول.")
-        return apiWrite(
+    override suspend fun createPost(room: String, tag: String, title: String, body: String, asOfficial: Boolean): String? =
+        publishPost(room, tag, title, body, asOfficial).error
+
+    override suspend fun publishPost(
+        room: String, tag: String, title: String, body: String, asOfficial: Boolean
+    ): CommunityRepository.PublishResult {
+        val uid = auth.currentUser?.uid ?: return CommunityRepository.PublishResult(error = SIGNED_OUT_AR)
+        PostDraft.error(title, body)?.let { return CommunityRepository.PublishResult(error = it) }
+        val (res, err) = apiWriteJson(
             writeBody(
                 "create_post",
                 "room" to room, "tag" to tag,
@@ -132,75 +195,61 @@ class FirestoreCommunityRepository(
             ),
             CommunityChrome.tr("تعذّر نشر المنشور، حاول مرة أخرى.")
         )
+        return publishResult(res, err, "post", uid)
     }
 
-    override suspend fun toggleLike(postId: String): String? {
-        if (auth.currentUser == null) return SIGNED_OUT_AR
-        // The server vote toggles: voting 1 again withdraws the like.
-        return apiWrite(
-            writeBody("vote", "targetType" to "post", "postId" to postId, "vote" to 1),
-            CommunityChrome.tr("تعذّر تسجيل الإعجاب، حاول مرة أخرى.")
-        )
-    }
+    override suspend fun toggleLike(postId: String): String? = votePost(postId).error
+    override suspend fun votePost(postId: String): CommunityRepository.VoteResult = submitVote(postId, null, 1)
 
     override suspend fun toggleBookmark(postId: String): String? {
         if (auth.currentUser == null) return SIGNED_OUT_AR
         // The cached set is now wrong by exactly this post; dropping it is cheaper than guessing.
-        bookmarkIdsCache = null
+        bookmarkIds = null
         return apiWrite(
             writeBody("bookmark", "postId" to postId),
             CommunityChrome.tr("تعذّر حفظ المنشور، حاول مرة أخرى.")
         )
     }
 
-    override suspend fun addComment(
-        postId: String,
-        parentCommentId: String?,
-        body: String,
-        replyToUsername: String?
-    ): String? {
-        if (auth.currentUser == null) return SIGNED_OUT_AR
-        if (body.isBlank()) return CommunityChrome.tr("اكتب تعليقاً أولاً.")
-        return apiWrite(
+    override suspend fun addComment(postId: String, parentCommentId: String?, body: String, replyToUsername: String?): String? =
+        publishComment(postId, parentCommentId, body, replyToUsername).error
+
+    override suspend fun publishComment(
+        postId: String, parentCommentId: String?, body: String, replyToUsername: String?
+    ): CommunityRepository.PublishResult {
+        val uid = auth.currentUser?.uid ?: return CommunityRepository.PublishResult(error = SIGNED_OUT_AR)
+        ReplyDraft.validationError(body)?.let { return CommunityRepository.PublishResult(error = it) }
+        val (res, err) = apiWriteJson(
             writeBody(
                 "create_comment",
                 "postId" to postId,
                 "parentCommentId" to (parentCommentId ?: ""),
-                "replyToUsername" to (replyToUsername ?: ""),
+                "replyToUsername" to (replyToUsername?.takeIf { Usernames.isStored(it) } ?: ""),
                 "body" to body.trim()
             ),
             CommunityChrome.tr("تعذّر إضافة التعليق، حاول مرة أخرى.")
         )
+        return publishResult(res, err, "comment", uid)
     }
 
     override suspend fun loadComments(
         postId: String,
         afterCommentId: String?
     ): CommunityRepository.CommentPage {
+        val uid = auth.currentUser?.uid ?: return CommunityRepository.CommentPage(emptyList(), false, SIGNED_OUT_AR)
         return try {
+            // Firestore rules require active status in the query. Document-ID order matches the deployed web query
+            // and needs no new composite index; c_<epoch> IDs sort chronologically. Render also sorts legacy rows by time.
             val base = firestore.collection(POSTS).document(postId)
                 .collection(COMMENTS)
-                .orderBy("createdAt", Query.Direction.ASCENDING)
+                .whereEqualTo("status", ACTIVE)
+                .orderBy(FieldPath.documentId(), Query.Direction.ASCENDING)
                 .limit(COMMENT_PAGE_SIZE.toLong())
-            val query = if (afterCommentId == null) {
-                base
-            } else {
-                val anchor = firestore.collection(POSTS).document(postId)
-                    .collection(COMMENTS).document(afterCommentId).get().await()
-                if (!anchor.exists()) {
-                    return CommunityRepository.CommentPage(emptyList(), false, COMMENTS_ERROR)
-                }
-                base.startAfter(anchor)
-            }
+            val query = if (afterCommentId == null) base else base.startAfter(afterCommentId)
             val snap = query.get().await()
-            // Deleted/hidden comments never reach the thread. The query has
-            // no status condition (that would need its own composite index),
-            // so the filter is here; hasMore still counts the raw page, or
-            // a page of hidden comments would end paging early.
-            val comments = CommunityDoc.visibleComments(
-                snap.documents.map { toCommentJMap(it) }
-            )
-            CommunityRepository.CommentPage(comments, snap.documents.size == COMMENT_PAGE_SIZE)
+            val comments = readVotes(CommunityDoc.visibleComments(snap.documents.map { toCommentJMap(it, uid) }), "comment", uid)
+            if (auth.currentUser?.uid != uid) return CommunityRepository.CommentPage(emptyList(), false, SIGNED_OUT_AR)
+            CommunityRepository.CommentPage(comments, snap.documents.size == COMMENT_PAGE_SIZE, nextAnchor = snap.documents.lastOrNull()?.id)
         } catch (e: kotlin.coroutines.cancellation.CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -208,21 +257,10 @@ class FirestoreCommunityRepository(
         }
     }
 
-    override suspend fun toggleCommentVote(
-        postId: String,
-        commentId: String,
-        vote: Int
-    ): String? {
-        if (auth.currentUser == null) return SIGNED_OUT_AR
-        if (vote !in -1..1) return CommunityChrome.tr("تصويت غير صالح.")
-        return apiWrite(
-            writeBody(
-                "vote", "targetType" to "comment",
-                "postId" to postId, "commentId" to commentId, "vote" to vote
-            ),
-            CommunityChrome.tr("تعذّر تسجيل التصويت، حاول مرة أخرى.")
-        )
-    }
+    override suspend fun toggleCommentVote(postId: String, commentId: String, vote: Int): String? =
+        voteComment(postId, commentId, vote).error
+    override suspend fun voteComment(postId: String, commentId: String, pressed: Int): CommunityRepository.VoteResult =
+        submitVote(postId, commentId, pressed)
 
     override suspend fun deleteComment(postId: String, commentId: String): String? {
         if (auth.currentUser == null) return SIGNED_OUT_AR
@@ -235,18 +273,23 @@ class FirestoreCommunityRepository(
         )
     }
 
-    override suspend fun editPost(postId: String, title: String, body: String): String? {
-        if (auth.currentUser == null) return SIGNED_OUT_AR
-        if (title.isBlank() || body.isBlank()) return CommunityChrome.tr("اكتب عنوان ونص المشاركة الأول.")
+    override suspend fun editPost(postId: String, title: String, body: String): String? =
+        publishEdit(postId, title, body, null, null).error
+
+    override suspend fun publishEdit(postId: String, title: String, body: String, expectedTitle: String?, expectedBody: String?): CommunityRepository.PublishResult {
+        val uid = auth.currentUser?.uid ?: return CommunityRepository.PublishResult(error = SIGNED_OUT_AR)
+        PostDraft.error(title, body)?.let { return CommunityRepository.PublishResult(error = it) }
         // The server enforces the free 15-minute window / Pro any time and
         // stamps editedAt; the UI gate alone was never the rule.
-        return apiWrite(
+        val (res, err) = apiWriteJson(
             writeBody(
                 "edit_own_post", "postId" to postId,
-                "title" to title.trim(), "body" to body.trim()
+                "title" to title.trim(), "body" to body.trim(),
+                "expectedTitle" to expectedTitle, "expectedBody" to expectedBody,
             ),
             CommunityChrome.tr("تعذّر تعديل المنشور، حاول مرة أخرى.")
         )
+        return publishResult(res, err, "post", uid)
     }
 
     override suspend fun deletePost(postId: String): String? {
@@ -263,18 +306,27 @@ class FirestoreCommunityRepository(
      * source). The set is kept for the session and dropped whenever a bookmark is toggled, so a normal browse
      * costs nothing after the first load.
      */
-    @Volatile private var bookmarkIdsCache: Set<String>? = null
-    @Volatile private var bookmarkIdsAtMs: Long = 0L
+    // The cache belongs to one account (build review, 25 Dec): one shared field was served to whoever was signed in,
+    // so a second account on the same device saw the first account's bookmarks until the ten-minute TTL ran out.
+    // The uid is stored with the set and checked on every read, so signing out and signing in as someone else can
+    // never hand back the previous account's bookmarks - and nothing has to remember to clear it on the way out.
+    // One field, not three (main, 25 Dec): the set, its account and its timestamp were three volatiles written one
+    // after the other, so a reader on another thread could pair the new set with the previous account's uid - the
+    // very leak the per-account key was added to close.
+    private data class BookmarkIds(val uid: String, val ids: Set<String>, val atMs: Long)
 
-    private fun rememberBookmarkIds(ids: Set<String>) {
-        bookmarkIdsCache = ids
-        bookmarkIdsAtMs = System.currentTimeMillis()
+    @Volatile private var bookmarkIds: BookmarkIds? = null
+
+    private fun rememberBookmarkIds(uid: String, ids: Set<String>) {
+        bookmarkIds = BookmarkIds(uid, ids, System.currentTimeMillis())
     }
 
     override suspend fun loadBookmarkIds(): Set<String> {
         val uid = auth.currentUser?.uid ?: return emptySet()
-        bookmarkIdsCache?.let { cached ->
-            if (System.currentTimeMillis() - bookmarkIdsAtMs < BOOKMARK_IDS_TTL_MS) return cached
+        bookmarkIds?.let { cached ->
+            if (cached.uid == uid && System.currentTimeMillis() - cached.atMs < BOOKMARK_IDS_TTL_MS) {
+                return cached.ids
+            }
         }
         return try {
             // Server bookmarks live in communityBookmarks as {uid}_{postId}
@@ -283,7 +335,8 @@ class FirestoreCommunityRepository(
             val ids = firestore.collection(BOOKMARKS)
                 .whereEqualTo("uid", uid).get().await()
                 .documents.mapNotNull { it.getString("postId") }.toSet()
-            rememberBookmarkIds(ids)
+            if (auth.currentUser?.uid != uid) return emptySet()
+            rememberBookmarkIds(uid, ids)
             ids
         } catch (e: kotlin.coroutines.cancellation.CancellationException) {
             throw e
@@ -301,23 +354,24 @@ class FirestoreCommunityRepository(
             // page, then keep ten (main, 20 Dec). The anchor is one read, and only after the first page.
             val base = firestore.collection(BOOKMARKS)
                 .whereEqualTo("uid", uid)
-                .orderBy("createdAt", Query.Direction.DESCENDING)
+                .orderBy(FieldPath.documentId(), Query.Direction.ASCENDING)
                 .limit((SAVED_PAGE_SIZE + 1).toLong())
-            val query = if (afterPostId == null) {
-                base
-            } else {
-                val anchor = firestore.collection(BOOKMARKS).document("${uid}_$afterPostId").get().await()
-                if (!anchor.exists()) return CommunityRepository.FeedPage(emptyList(), false, FEED_ERROR)
-                base.startAfter(anchor)
-            }
+            val query = if (afterPostId == null) base else base.startAfter(afterPostId)
             val marks = query.get().await().documents
             val page = marks.take(SAVED_PAGE_SIZE)
             val posts = page.mapNotNull { mark ->
                 val postId = mark.getString("postId") ?: return@mapNotNull null
-                val post = firestore.collection(POSTS).document(postId).get().await()
-                if (post.exists()) toPostJMap(post).takeIf { CommunityDoc.isVisible(it) } else null
+                try {
+                    val post = firestore.collection(POSTS).document(postId).get().await()
+                    if (post.exists()) toPostJMap(post, uid).takeIf { CommunityDoc.isVisible(it) } else null
+                } catch (e: FirebaseFirestoreException) {
+                    // A previously bookmarked post can now be deleted/held. Do not let its denied read hide the rest.
+                    if (e.code == FirebaseFirestoreException.Code.PERMISSION_DENIED || e.code == FirebaseFirestoreException.Code.NOT_FOUND) null else throw e
+                }
             }
-            CommunityRepository.FeedPage(posts, marks.size > SAVED_PAGE_SIZE)
+            val hydrated = readVotes(posts, "post", uid)
+            if (auth.currentUser?.uid != uid) return CommunityRepository.FeedPage(emptyList(), false, SIGNED_OUT_AR)
+            CommunityRepository.FeedPage(hydrated, marks.size > SAVED_PAGE_SIZE, nextAnchor = page.lastOrNull()?.id)
         } catch (e: kotlin.coroutines.cancellation.CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -376,6 +430,7 @@ class FirestoreCommunityRepository(
     }
 
     override suspend fun loadProfile(uid: String): CommunityRepository.ProfileResult {
+        val viewer = auth.currentUser?.uid ?: return CommunityRepository.ProfileResult(null, SIGNED_OUT_AR)
         return try {
             val snap = firestore.collection(PROFILES).document(uid).get().await()
             if (!snap.exists()) {
@@ -388,12 +443,16 @@ class FirestoreCommunityRepository(
                 val recent = firestore.collection(POSTS)
                     .whereEqualTo("uid", uid)
                     .whereEqualTo("status", ACTIVE)
-                    .orderBy("createdAt", Query.Direction.DESCENDING)
                     .limit(5).get().await()
-                profile["recentPosts"] = recent.documents.map { toPostJMap(it) }
+                profile["recentPosts"] = recent.documents.map { toPostJMap(it, viewer) }
+            } catch (e: kotlin.coroutines.cancellation.CancellationException) {
+                throw e
             } catch (ignored: Exception) {
             }
-            CommunityRepository.ProfileResult(CommunityDoc.normalizeProfile(profile, uid))
+            if (auth.currentUser?.uid != viewer) return CommunityRepository.ProfileResult(null, SIGNED_OUT_AR)
+            CommunityRepository.ProfileResult(
+                CommunityDoc.normalizeProfile(profile, uid, viewerUid = viewer)
+            )
         } catch (e: kotlin.coroutines.cancellation.CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -406,12 +465,12 @@ class FirestoreCommunityRepository(
      * canonical and legacy keys side by side, createdAtMs derived from the
      * server timestamp, isMine/likedByMe resolved for the signed-in user.
      */
-    private fun toPostJMap(doc: DocumentSnapshot): JMap =
-        CommunityDoc.normalizePost(doc.data.orEmpty(), doc.id, auth.currentUser?.uid)
+    private fun toPostJMap(doc: DocumentSnapshot, viewerUid: String?): JMap =
+        CommunityDoc.normalizePost(doc.data.orEmpty(), doc.id, viewerUid)
 
     /** A comment document in the shape the thread reads (see [CommunityDoc]). */
-    private fun toCommentJMap(doc: DocumentSnapshot): JMap =
-        CommunityDoc.normalizeComment(doc.data.orEmpty(), doc.id, auth.currentUser?.uid)
+    private fun toCommentJMap(doc: DocumentSnapshot, viewerUid: String?): JMap =
+        CommunityDoc.normalizeComment(doc.data.orEmpty(), doc.id, viewerUid)
 
 
     companion object {
@@ -419,6 +478,7 @@ class FirestoreCommunityRepository(
         const val COMMENTS = "comments"
         const val PROFILES = "communityProfiles"
         const val BOOKMARKS = "communityBookmarks"
+        const val VOTES = "communityVotes"
         /** How long the session keeps the bookmark id set before asking again. */
         private const val BOOKMARK_IDS_TTL_MS = 10 * 60 * 1000L
         const val ACTIVE = "active"

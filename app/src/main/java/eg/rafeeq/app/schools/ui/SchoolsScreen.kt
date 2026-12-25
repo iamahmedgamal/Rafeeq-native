@@ -353,7 +353,8 @@ private fun AreaChipRow(selected: String, options: List<String>, onPick: (String
             val label = if (option == SchoolsLogic.ALL) SchoolsCopy.RESET else TransitServicesChrome.tr(option)
             Box(
                 Modifier
-                    .height(48.dp)
+                    .heightIn(min = 48.dp)
+                    .widthIn(max = 240.dp)
                     .semantics { this.selected = isSelected }
                     .clickable(role = Role.RadioButton) { onPick(option) },
                 contentAlignment = Alignment.Center
@@ -377,9 +378,8 @@ private fun AreaChipRow(selected: String, options: List<String>, onPick: (String
                         fontSize = RafeeqType.caption,
                         lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
                         fontWeight = if (isSelected) FontWeight.ExtraBold else FontWeight.SemiBold,
-                        maxLines = 1,
-                        softWrap = false,
-                        overflow = TextOverflow.Ellipsis,
+                        softWrap = true,
+                        overflow = TextOverflow.Clip,
                         color = if (isSelected) p.selectedText else if (dark) p.paper else p.nile
                     )
                 }

@@ -1,6 +1,10 @@
 package eg.rafeeq.app.trains
 
 import eg.rafeeq.trains.BookTarget
+import eg.rafeeq.trains.DayBoard
+import eg.rafeeq.trains.TrainsUiState
+import eg.rafeeq.trains.withCachedSchedule
+import eg.rafeeq.trains.trainHasDeparted
 import eg.rafeeq.trains.EnrStation
 import eg.rafeeq.trains.SourceAttribution
 import eg.rafeeq.trains.Train
@@ -92,6 +96,35 @@ class TrainsDesignLogicTest {
         assertEquals("https://obs.enr.gov.eg/o-city/obs/enr/railway/ar/booktickets", TrainsDesignLogic.RAILWAY_BOOKING)
         assertEquals("com.ernst.app", TrainsDesignLogic.SLEEPER_PACKAGE)
         assertTrue(TrainsDesignLogic.SLEEPER_STORE.contains("com.ernst.app"))
+    }
+
+    @Test fun cachedScheduleRetainsTimesButNeverLivePricesOrSeats() {
+        val sold = train(listOf(row("AC 3", 10, 150.0)))
+        val board = DayBoard(
+            sold.from, sold.to, sold.date, listOf(sold), emptyList(), 1,
+            Instant.parse("2026-12-21T10:00:00Z"), null,
+        )
+        val state = TrainsUiState.Failed("cached", null, "official", board).withCachedSchedule()
+        assertTrue(state is TrainsUiState.Live)
+        val cached = state as TrainsUiState.Live
+        assertEquals("cached", cached.cachedNote)
+        assertTrue(cached.board.onSale.isEmpty())
+        val shown = cached.board.timetableOnly.single()
+        assertEquals(sold.departIso, shown.departIso)
+        assertEquals(0, shown.totalSeats)
+        assertTrue(!shown.onSale && shown.classes.isEmpty())
+    }
+
+    @Test fun noCachedRowsStillMeansFailure() {
+        val failed = TrainsUiState.Failed("offline", null, "official")
+        assertEquals(failed, failed.withCachedSchedule())
+    }
+
+    @Test fun departuresExpireAtTheirInstantEvenAfterMidnight() {
+        val row = train(emptyList())
+        assertTrue(!trainHasDeparted(row, Instant.parse("2026-12-22T06:59:59Z")))
+        assertTrue(trainHasDeparted(row, Instant.parse("2026-12-22T07:00:00Z")))
+        assertTrue(trainHasDeparted(row, Instant.parse("2026-12-23T00:00:00Z")))
     }
 
     @Test fun theStationCountIsPrintedOnlyWhenTheStopsAreInHand() {

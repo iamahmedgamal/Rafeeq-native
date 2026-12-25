@@ -15,12 +15,19 @@ plugins { id("com.android.application"); id("org.jetbrains.kotlin.android"); id(
 // per release; a Play upload still needs the next number, which is what bumping this line gives it.
 // 478 (23 Dec, main): 477 went to the phone twice - the release before it stopped at the unit tests, so nothing
 // was published and the counter never moved, and a build number that repeats is a build nobody is offered as an
-// update. This line stays a plain literal on purpose: the release workflow's guard reads it with a sed on
-// `versionCode = <digits>` and resolves the `versionCode = playVersionCode` reference from it, so a multi-line
-// expression here reads as an empty versionCode and the release refuses (run 51355390447).
+// update. This line stays a plain literal on purpose: it is the one number a person greps for, and the release
+// workflow does not parse this file at all - it reads the versionCode out of the built APK with aapt and reports
+// that, which is why a wrong literal here shows up as a wrong build number, not as a failed release.
 // 480 (23 Dec, main): 479 is the build Ahmed has on his phone, so the next release has to be 480 - a build number
 // that repeats is a build nobody is offered as an update, and two APKs with one number is worse than a slow counter.
-val playVersionCode = 481
+// 482 (main, 24 Dec): 481 is on Play, so the build Ahmed installs takes 482 - an APK with the number already
+// published is never offered as an update. The number lives here, where it is greppable, not in a workflow env.
+// 483 (main, 24 Dec): 482 was handed over at 13:36 with a different signature, and two files with one number
+// is a build nobody can tell apart - Play refuses a repeated versionCode and a phone offers neither. This build
+// takes 483.
+// 484 (main, 24 Dec): 483 exists as an artifact from run #136 with a different signature, so the big build takes
+// the next number - two files with one number is a build nobody can tell apart.
+val playVersionCode = 486
 
 // A rebuild can take a higher number without editing the file: -PrafeeqVersionCode=479 or RAFEEQ_VERSION_CODE=479.
 // The literal above stays the floor and stays greppable for the workflow's guard.
@@ -34,6 +41,11 @@ val webClientId: String = if (googleServicesFile.exists()) {
   @Suppress("UNCHECKED_CAST")
   val clients = json["client"] as? List<Map<String, Any?>>
   clients.orEmpty()
+    .filter { client ->
+      val info = client["client_info"] as? Map<*, *>
+      val androidInfo = info?.get("android_client_info") as? Map<*, *>
+      androidInfo?.get("package_name") == "eg.rafeeq.app"
+    }
     .flatMap { client -> (client["oauth_client"] as? List<Map<String, Any?>>).orEmpty() }
     .firstOrNull { client -> (client["client_type"] as? Number)?.toInt() == 3 }
     ?.get("client_id") as? String ?: ""
@@ -50,6 +62,11 @@ if (providers.gradleProperty("requireGoogleServices").orNull?.toBoolean() == tru
     "google-services.json is missing from app/ but -PrequireGoogleServices=true was passed. " +
     "CI must inject it from the GOOGLE_SERVICES_JSON secret before building; refusing to " +
     "produce a build whose Google sign-in can never work."
+  )
+}
+if (providers.gradleProperty("requireGoogleServices").orNull?.toBoolean() == true && webClientId.isBlank()) {
+  throw org.gradle.api.GradleException(
+    "google-services.json does not contain a web OAuth client for eg.rafeeq.app; refusing to produce a release with unusable Google sign-in."
   )
 }
 
@@ -80,10 +97,11 @@ android {
   // build sells only through Play (Google refuses a digital sale outside its billing), the website build keeps
   // the manual route the owner designed.
   //
-  // versionCode: one counter, and the Play build is always one ahead of the site build. The site APK carries
-  // the number already on Play, the Play build the next one, so a Play update always outranks a site build
-  // installed on the same phone while a newer site APK still installs over an older one. After uploading N to
-  // Play, set playVersionCode to N and the next cycle's Play build becomes N + 1.
+  // versionCode: the Play build is always ahead of the site build, and the site build has its own literal below.
+  // Ahmed's rule: someone holding the site APK must still be able to install the Play build afterwards, and
+  // Android refuses a lower number - so the site number stays below playVersionCode, and the two never share a
+  // number with a file already handed over. After a Play upload takes N, the next site build takes the next free
+  // number and playVersionCode moves above it.
   flavorDimensions += "channel"
   productFlavors {
     create("website") {
@@ -128,13 +146,22 @@ android {
       // notifications and permissions, line-height tokens, six touch targets, and the digits test. Site 475, Play
       // flavour one ahead (476).
       // 477 (23 Dec): 476 is the build on the phone, so this build takes 477 - both flavours read the one counter.
-      versionCode = rafeeqVersionCodeOverride ?: playVersionCode
+      // 485 (main, 24 Dec): two APKs carrying 484 came out of two different heads (fab1f25a and a60672dc), and
+      // that is a build nobody can tell apart. 483 and 484 are already taken by two shipped APKs with a different
+      // signature, so the site build takes 485 and the Play counter moves to 486: the site build stays BELOW the
+      // Play one (Ahmed's rule - someone holding the site APK must still be able to install the Play build later,
+      // and Android refuses a lower number), and neither number repeats a file already handed over.
+      versionCode = rafeeqVersionCodeOverride ?: 485
       buildConfigField("boolean", "PLAY_BUILD", "false")
+      val crowdPilot = providers.gradleProperty("trainCrowdPilot").orNull == "true"
+      buildConfigField("boolean", "TRAIN_CROWD_PILOT", crowdPilot.toString())
+      manifestPlaceholders["trainCrowdPilotEnabled"] = crowdPilot.toString()
     }
     create("play") {
       dimension = "channel"
       versionCode = rafeeqVersionCodeOverride ?: playVersionCode
       buildConfigField("boolean", "PLAY_BUILD", "true")
+      buildConfigField("boolean", "TRAIN_CROWD_PILOT", "false")
     }
   }
   buildTypes {
@@ -264,10 +291,16 @@ dependencies {
   // "Unresolved reference: compose" on that import because this artifact was missing).
   implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.2")
   // Barcode scanning (products): CameraX + ZXing, offline decode.
-  implementation("androidx.camera:camera-core:1.3.4")
-  implementation("androidx.camera:camera-camera2:1.3.4")
-  implementation("androidx.camera:camera-lifecycle:1.3.4")
-  implementation("androidx.camera:camera-view:1.3.4")
+  // 1.4.2, not 1.3.4 (main, 25 Dec, from Play's policy status): every 1.3.x ships
+  // libimage_processing_util_jni.so with p_align = 0x1000 (4 KB) in its LOAD segments, and Play's
+  // «App must support 16 KB memory page sizes» rule rejects updates that carry one. 1.4.0 is the first
+  // version built with 16 KB alignment; 1.4.2 is the newest of that line, and the four artifacts move
+  // together so no module keeps the old prebuilt. Verified after the build by reading the ELF program
+  // headers out of the produced APK, not by the version number.
+  implementation("androidx.camera:camera-core:1.4.2")
+  implementation("androidx.camera:camera-camera2:1.4.2")
+  implementation("androidx.camera:camera-lifecycle:1.4.2")
+  implementation("androidx.camera:camera-view:1.4.2")
   implementation("com.google.zxing:core:3.5.3")
   implementation("com.google.guava:guava:32.1.3-android")
   // Play Billing Library 8.3.0, the Java artifact: Google requires 8.0.0 or newer for updates, and this

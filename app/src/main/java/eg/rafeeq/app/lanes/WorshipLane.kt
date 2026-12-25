@@ -56,7 +56,12 @@ object WorshipLane : LaneEntry {
                             services.appSettings.openLocationSettings()
                         } else if (services.location.requestPermission()) {
                             store.set(WorshipCache.CITY_MODE_KEY, "auto")
-                            store.set(WorshipCache.CITY_KEY, "Cairo")
+                            // Only a person who never picked a city gets the default (build review, 25 Dec): the
+                            // line wrote "Cairo" unconditionally, so granting the permission silently replaced
+                            // Alexandria - or any other choice - before the first fix could arrive.
+                            if (store.get(WorshipCache.CITY_KEY).isNullOrBlank()) {
+                                store.set(WorshipCache.CITY_KEY, "Cairo")
+                            }
                             autoMode = true
                             fix = services.location.current()
                         }

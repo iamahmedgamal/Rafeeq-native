@@ -26,20 +26,20 @@ object ProductMerge {
         val out = ArrayList<Product>(seedRows.size + catalogRows.size)
         val indexByGtin = HashMap<String, Int>()
         for (row in seedRows) {
-            val gtin = BarcodeLogic.clean(row.gtin)
-            if (gtin.isNotEmpty()) indexByGtin[BarcodeLogic.canonical(gtin)] = out.size
+            val gtin = BarcodeLogic.gtinOrNull(row.gtin)
+            if (gtin != null) indexByGtin[BarcodeLogic.canonical(gtin)] = out.size
             out.add(row)
         }
         for (row in catalogRows) {
-            val gtin = BarcodeLogic.clean(row.gtin)
-            val existingIndex = if (gtin.isEmpty()) null
+            val gtin = BarcodeLogic.gtinOrNull(row.gtin)
+            val existingIndex = if (gtin == null) null
             else indexByGtin[BarcodeLogic.canonical(gtin)]
             if (existingIndex != null) {
                 out[existingIndex] = fillEmpty(out[existingIndex], row)
                 continue
             }
-            val copy = row.copy(id = "off:" + (row.id ?: gtin))
-            if (gtin.isNotEmpty()) indexByGtin[BarcodeLogic.canonical(gtin)] = out.size
+            val copy = row.copy(id = "off:" + (row.id ?: gtin ?: row.name))
+            if (gtin != null) indexByGtin[BarcodeLogic.canonical(gtin)] = out.size
             out.add(copy)
         }
         return out
@@ -53,11 +53,14 @@ object ProductMerge {
         origin = seed.origin ?: catalog.origin,
         manufacture = seed.manufacture ?: catalog.manufacture,
         ownership = seed.ownership ?: catalog.ownership,
-        campaign = seed.campaign ?: catalog.campaign,
-        reason = seed.reason ?: catalog.reason,
-        campaignSource = seed.campaignSource ?: catalog.campaignSource,
-        source = seed.source ?: catalog.source,
-        verifiedAt = seed.verifiedAt ?: catalog.verifiedAt,
+        // OFF identifies products, not boycott policy. A reviewed/negative row's
+        // missing verdict source must never turn into a catalogue URL presented
+        // as evidence for that verdict.
+        campaign = seed.campaign,
+        reason = seed.reason,
+        campaignSource = seed.campaignSource,
+        source = seed.source ?: catalog.source.takeUnless { seed.verdict in setOf("yes", "no") },
+        verifiedAt = seed.verifiedAt ?: catalog.verifiedAt.takeUnless { seed.verdict in setOf("yes", "no") },
         aliases = if (seed.aliases.isEmpty()) catalog.aliases else seed.aliases,
         alternatives = if (seed.alternatives.isEmpty()) {
             catalog.alternatives

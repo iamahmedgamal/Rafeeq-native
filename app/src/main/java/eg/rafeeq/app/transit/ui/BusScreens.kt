@@ -281,7 +281,7 @@ fun BusBoardScreen(vm: BusViewModel) {
                 // list. Now one 48dp field naming the filter and its value,
                 // with a chevron; the company row opens under it.
                 Row(
-                    Modifier.fillMaxWidth().height(48.dp).clip(RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.card))
+                    Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.card))
                         .background(p.actionSoft)
                         .border(1.dp, p.dividerLine, RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.card))
                         .clickable { companiesOpen = !companiesOpen }
@@ -401,7 +401,7 @@ fun BusBoardScreen(vm: BusViewModel) {
                                 // fields and the trains row follow.
                                 Row(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalAlignment = Alignment.CenterVertically) {
                                     Row(
-                                        Modifier.weight(1f).height(48.dp).clip(RoundedCornerShape(RafeeqRadius.control))
+                                        Modifier.weight(1f).heightIn(min = 48.dp).clip(RoundedCornerShape(RafeeqRadius.control))
                                             .background(p.actionSoft)
                                             .border(1.dp, p.dividerLine, RoundedCornerShape(RafeeqRadius.control))
                                             .clickable { showDatePicker = true }
@@ -419,7 +419,7 @@ fun BusBoardScreen(vm: BusViewModel) {
                                         Icon(painterResource(R.drawable.rf_chevron_down), contentDescription = null, tint = p.brandText, modifier = Modifier.size(16.dp))
                                     }
                                     Row(
-                                        Modifier.weight(1f).height(48.dp).clip(RoundedCornerShape(RafeeqRadius.control))
+                                        Modifier.weight(1f).heightIn(min = 48.dp).clip(RoundedCornerShape(RafeeqRadius.control))
                                             .background(p.actionSoft)
                                             .border(1.dp, p.dividerLine, RoundedCornerShape(RafeeqRadius.control))
                                             .clickable { showTimePicker = true }
@@ -450,13 +450,17 @@ fun BusBoardScreen(vm: BusViewModel) {
                             Box(
                                 Modifier.fillMaxWidth().height(FusionTokens.actionHeight).clip(RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.card))
                                     .background(if (canSearch) p.brand else if (LocalIsDark.current) p.night2 else p.paper)
-                                    .then(if (canSearch) Modifier else Modifier.border(1.dp, p.dividerLine, RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.card)))
+                                    // Dimmer while disabled (Gemini's 48-shot review, item 12): the paper fill and a
+                                    // full-strength hairline read as a live button in the light theme, so the edge and
+                                    // the label both step back. Nothing moves and nothing changes size - the button is
+                                    // still where it will be when it turns on.
+                                    .then(if (canSearch) Modifier else Modifier.border(1.dp, p.dividerLine.copy(alpha = .55f), RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.card)))
                                     .clickable(enabled = canSearch) { vm.loadBoard() },
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Text(
                                     TransitServicesChrome.tr("اعرض الرحلات"),
-                                    color = if (canSearch) Color.White else p.mutedText,
+                                    color = if (canSearch) Color.White else p.mutedText.copy(alpha = .65f),
                                     fontWeight = FontWeight.Bold, fontSize = RafeeqType.body,
                                     lineHeight = RafeeqType.lineHeight(RafeeqType.body),
                                     maxLines = 1, overflow = TextOverflow.Ellipsis,
@@ -640,7 +644,7 @@ private fun BusPlacePickerRow(
         // It is a sibling 48dp target beside the field now: same line, no extra row, no nesting.
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Box(
-            Modifier.weight(1f).height(48.dp).clip(RoundedCornerShape(RafeeqRadius.control))
+            Modifier.weight(1f).heightIn(min = 48.dp).clip(RoundedCornerShape(RafeeqRadius.control))
                 .background(p.actionSoft)
                 .clickable { expanded = !expanded }.padding(horizontal = RafeeqSpacing.sm),
             contentAlignment = Alignment.CenterStart,
@@ -675,7 +679,7 @@ private fun BusPlacePickerRow(
             // Same line as the field (the 16 Dec review kept it off its own row), but its own 48dp target with
             // its own edge, so it reads and behaves as a button beside the field, never as part of it.
             Box(
-                Modifier.padding(start = RafeeqSpacing.xs).height(48.dp).widthIn(min = 48.dp)
+                Modifier.padding(start = RafeeqSpacing.xs).heightIn(min = 48.dp).widthIn(min = 48.dp)
                     .clip(RoundedCornerShape(RafeeqRadius.control)).background(p.actionSoft)
                     .clickable(role = androidx.compose.ui.semantics.Role.Button) { onDirections() }
                     .padding(horizontal = RafeeqSpacing.sm),
@@ -807,11 +811,11 @@ private fun BusOperatorGroupSection(
                                 // The kit's empty state carries the sentence; the company link stays the action
                                 // under it, because that is the only way forward from an empty board.
                                 eg.rafeeq.app.ui.kit.EmptyState(
-                                    TransitServicesChrome.tr("مفيش رحلات للخط ده في اليوم ده حسب الشركة — ده مش معناه إن الخط موقوف."),
+                                    TransitServicesChrome.tr("الشركة مش ناشرة رحلة على الخط ده."),
                                 )
                                 RfButtonSecondary(
                                     text = TransitServicesChrome.tr("احجز أونلاين ↗"),
-                                    onClick = { uri.openUri(state.bookUrl) },
+                                    onClick = { runCatching { uri.openUri(state.bookUrl) } },
                                     modifier = Modifier.fillMaxWidth(),
                                 )
                             }
@@ -855,7 +859,7 @@ private fun BusOperatorGroupSection(
                             // The trips are part of the screen's own scroll (design decision, Muse 2026-12-16):
                             // the screen scrolls as one page, so no inner scroller here. With 11 GoBus trips the
                             // 23:00 card is simply further down the same scroll.
-                            shown.forEach { trip -> LiveBusTripCard(trip, state.bookUrl, group.nameAr, vm) }
+                            shown.forEach { trip -> LiveBusTripCard(trip, state.bookUrl, group.nameAr, vm, state.readAt) }
                         }
                     }
                 }
@@ -880,7 +884,7 @@ private fun BusOperatorGroupSection(
                             if (state.bookUrl.isNotEmpty()) {
                                 RfButtonSecondary(
                                     text = TransitServicesChrome.tr("احجز أونلاين ↗"),
-                                    onClick = { uri.openUri(state.bookUrl) },
+                                    onClick = { runCatching { uri.openUri(state.bookUrl) } },
                                 )
                             }
                         }
@@ -908,7 +912,7 @@ private fun HandoffBusCard(descriptor: BusOperatorDescriptor, reasonAr: String) 
             FlowRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
                 val booking = descriptor.bookingUrl ?: descriptor.siteUrl
                 if (!booking.isNullOrEmpty()) {
-                    RfButton(text = TransitServicesChrome.tr("افتح موقع الحجز ↗"), onClick = { uri.openUri(booking) })
+                    RfButton(text = TransitServicesChrome.tr("افتح موقع الحجز ↗"), onClick = { runCatching { uri.openUri(booking) } })
                 }
                 descriptor.dialNumber?.let { number ->
                     RfButtonSecondary(
@@ -939,7 +943,7 @@ private fun HandoffBusCard(descriptor: BusOperatorDescriptor, reasonAr: String) 
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun LiveBusTripCard(trip: BusTrip, bookUrl: String, companyNameAr: String, vm: BusViewModel) {
+private fun LiveBusTripCard(trip: BusTrip, bookUrl: String, companyNameAr: String, vm: BusViewModel, readAt: Instant? = null) {
     val p = LocalRafeeq.current
     val context = LocalContext.current
     val uri = LocalUriHandler.current
@@ -949,6 +953,14 @@ private fun LiveBusTripCard(trip: BusTrip, bookUrl: String, companyNameAr: Strin
     /** A seat that changed between opening the map and confirming it; null when nothing is wrong. */
     var seatNotice by remember(trip.id) { mutableStateOf<String?>(null) }
     val isSnapshot = trip.originKind == BusTripOrigin.SNAPSHOT
+    var now by remember(readAt) { mutableStateOf(Instant.now()) }
+    LaunchedEffect(readAt) {
+        val expiry = readAt?.plusSeconds(120) ?: return@LaunchedEffect
+        val wait = java.time.Duration.between(Instant.now(), expiry).toMillis()
+        if (wait > 0) kotlinx.coroutines.delay(wait)
+        now = Instant.now()
+    }
+    val fresh = readAt != null && !readAt.isAfter(now) && now.isBefore(readAt.plusSeconds(120))
     eg.rafeeq.app.ui.kit.RfCard {
         Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
             // FlowRow: two 28sp times + «اليوم التالي» + the company pill
@@ -1019,7 +1031,7 @@ private fun LiveBusTripCard(trip: BusTrip, bookUrl: String, companyNameAr: Strin
             ) {
                 when {
                     isSnapshot && trip.priceNoteAr != null -> BusAmber(trip.priceNoteAr)
-                    trip.fareEgp != null -> Text(
+                    trip.fareEgp != null && (fresh || isSnapshot) -> Text(
                         TransitServicesChrome.tr("السعر: {price} ج.م", mapOf("price" to (fmtEgp(trip.fareEgp)))),
                         fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold,
                     )
@@ -1033,16 +1045,19 @@ private fun LiveBusTripCard(trip: BusTrip, bookUrl: String, companyNameAr: Strin
                     BusAvailability.SoldOut -> 0
                     is BusAvailability.Uncertain -> null
                 }
-                SeatsChip(if (gridMap != null && honestSeatCount(trip.seatsLeft, gridMap) == null) null else operatorCount)
+                SeatsChip(if (!fresh || gridMap != null &&
+                    (!gridMap.isForTrip(trip) || !gridMap.isCurrent(System.currentTimeMillis()) ||
+                        honestSeatCount(trip.seatsLeft, gridMap) == null)) null else operatorCount)
             }
+            if (!fresh && !isSnapshot) BusMuted(TransitServicesChrome.tr("آخر قراءة قديمة أو وقتها غير معروف. السعر والمقاعد لازم يتأكدوا من الحجز الرسمي."))
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
                 verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
             ) {
-                if (trip.bookable && !isSnapshot) {
-                    RfButton(text = TransitServicesChrome.tr("احجز أونلاين ↗"), onClick = { uri.openUri(bookUrl) })
-                } else if (isSnapshot) {
-                    RfButtonSecondary(text = TransitServicesChrome.tr("احجز أونلاين ↗"), onClick = { uri.openUri(bookUrl) })
+                if (trip.bookable && !isSnapshot && fresh) {
+                    RfButton(text = TransitServicesChrome.tr("احجز أونلاين ↗"), onClick = { runCatching { uri.openUri(bookUrl) } })
+                } else if (isSnapshot || trip.bookable) {
+                    RfButtonSecondary(text = TransitServicesChrome.tr("راجع الحجز الرسمي ↗"), onClick = { runCatching { uri.openUri(bookUrl) } })
                 }
                 if (trip.operator == BusOperatorIds.GOBUS && trip.tripDataId != null) {
                     RfButtonSecondary(
@@ -1078,7 +1093,8 @@ private fun LiveBusTripCard(trip: BusTrip, bookUrl: String, companyNameAr: Strin
                 GoBusSeatSheet(
                     trip = trip,
                     companyNameAr = companyNameAr,
-                    map = (seatMaps[trip.id] as? BusSeatMapResult.Ok)?.map,
+                    receivedMap = (seatMaps[trip.id] as? BusSeatMapResult.Ok)?.map,
+                    fareFresh = fresh,
                     busy = seatBusy.contains(trip.id),
                     failed = seatMaps[trip.id] is BusSeatMapResult.Failed,
                     notice = seatNotice,
@@ -1089,9 +1105,14 @@ private fun LiveBusTripCard(trip: BusTrip, bookUrl: String, companyNameAr: Strin
                     onConfirm = { seats ->
                         seatNotice = null
                         vm.reloadSeatMapThen(trip) { answer ->
-                            val fresh = (answer as? BusSeatMapResult.Ok)?.map
+                            val fresh = (answer as? BusSeatMapResult.Ok)?.map?.takeIf {
+                                it.drawable && it.isForTrip(trip) && it.isCurrent(System.currentTimeMillis())
+                            }
                             val gone = seats.firstOrNull { picked ->
-                                fresh?.seats?.firstOrNull { it.no == picked.no }?.selectable != true
+                                fresh?.seats?.firstOrNull { it.no == picked.no }?.let { updated ->
+                                    updated.selectable && updated.posX == picked.posX && updated.posY == picked.posY &&
+                                        updated.priceEgp == picked.priceEgp
+                                } != true
                             }
                             when {
                                 fresh == null -> seatNotice = TransitServicesChrome.tr("مش قادر أتأكد من الكراسي دلوقتي — جرّب تاني.")
@@ -1100,7 +1121,7 @@ private fun LiveBusTripCard(trip: BusTrip, bookUrl: String, companyNameAr: Strin
                                     runCatching { uri.openUri(bookUrl) }
                                 }
                                 else -> seatNotice = TransitServicesChrome.tr(
-                                    "الكرسي {n} اتاخد وإحنا فاتحين — الشبكة اتحدّثت، اختار غيره.",
+                                    "حالة أو مكان أو سعر الكرسي {n} اتغير — راجع الخريطة واختار من جديد.",
                                     mapOf("n" to gone.no),
                                 )
                             }

@@ -92,15 +92,17 @@ object LocalSealProvider {
      */
     const val STATUS_LOCKED_OUT = "locked-out"
 
-    @Volatile private var seal: LocalSeal? = null
-    @Volatile private var resolved = false
+    // One field, not two (main, 25 Dec): `resolved` and `seal` were separate volatiles, so a reader on another
+    // thread could see the "done" flag set while the seal was still null and be told this device has no keystore.
+    // `status` and `detail` stay on their own - several paths below rewrite them independently of the seal.
+    @Volatile private var resolvedSeal: Pair<Boolean, LocalSeal?>? = null
     @Volatile private var status: String = "unknown"
     @Volatile private var detail: String = ""
 
     fun of(context: Context): LocalSeal? {
-        if (resolved) return seal
+        resolvedSeal?.let { (_, sealed) -> return sealed }
         synchronized(this) {
-            if (resolved) return seal
+            resolvedSeal?.let { (_, sealed) -> return sealed }
             val built = try {
                 resolve(context.applicationContext)
             } catch (e: Exception) {
@@ -108,8 +110,7 @@ object LocalSealProvider {
                 status = STATUS_UNAVAILABLE
                 null
             }
-            seal = built
-            resolved = true
+            resolvedSeal = true to built
             return built
         }
     }

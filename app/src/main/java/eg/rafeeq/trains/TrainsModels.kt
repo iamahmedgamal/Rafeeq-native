@@ -141,6 +141,24 @@ data class DayBoard(
 
 // ── Seats ─────────────────────────────────────────────────────────────────────
 
+/** Cached booking rows may still tell us a timetable, never current prices or seats. */
+internal fun TrainsUiState.withCachedSchedule(): TrainsUiState {
+    if (this !is TrainsUiState.Failed) return this
+    val cached = cachedBoard ?: return this
+    val rows = (cached.onSale + cached.timetableOnly)
+        .distinctBy { it.number to it.departIso }
+        .map { it.copy(classes = emptyList(), totalSeats = 0, onSale = false) }
+    if (rows.isEmpty()) return this
+    return TrainsUiState.Live(
+        board = cached.copy(onSale = emptyList(), timetableOnly = rows, skippedUnreconciled = 0),
+        cachedNote = messageAr,
+    )
+}
+
+/** Compares the full departure instant, including day rollover; source times that cannot parse remain unknown. */
+internal fun trainHasDeparted(train: Train, now: Instant): Boolean =
+    runCatching { !java.time.OffsetDateTime.parse(train.departIso).toInstant().isAfter(now) }.getOrDefault(false)
+
 /** Result of one live seat check for one train / segment / date. */
 sealed interface SeatAvailability {
     data class Known(

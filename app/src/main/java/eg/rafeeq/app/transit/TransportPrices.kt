@@ -134,6 +134,12 @@ object TransportPrices {
         /** One set per train travel date, in the index's own order; empty on an index that predates the sets. */
         val trainSets: List<TrainSet> = emptyList(),
         /**
+         * The newest bus day the file carries when it is published and NOT complete, and the day the section
+         * actually opens on. Null when the newest day is whole or unknown. The screens use it to say which day
+         * they are showing instead of letting a partial day pass for a whole one (main, 25 Dec).
+         */
+        val partialNewestBus: Pair<String, String>? = null,
+        /**
          * The day the index was built for, when a caller stated one. Null in the app, where the answer is always
          * Cairo today; a test passes a date so the day it asserts does not depend on when the suite runs.
          */
@@ -255,10 +261,15 @@ object TransportPrices {
         if (days.isEmpty()) return null
         val dates = days.map { it.first }.filter { it.isNotEmpty() }.sorted()
         if (dates.isEmpty()) return null
-        dates.firstOrNull { it == today }?.let { return it }
-        val completeAfter = dates.filter { it > today && days.first { d -> d.first == it }.second == true }
+        // Today wins unless the publisher has SAID it is incomplete (main, 25 Dec): a day still being read
+        // (`complete` absent) is today and stays today; a day published with complete = false is a partial day -
+        // 670 bus rows against 1424 - and opening on it shows a hole as if it were the whole day. Those fall
+        // through to the last complete day below.
+        val completeOf = { d: String -> days.firstOrNull { it.first == d }?.second }
+        dates.firstOrNull { it == today && completeOf(it) != false }?.let { return it }
+        val completeAfter = dates.filter { it > today && completeOf(it) == true }
         completeAfter.firstOrNull()?.let { return it }
-        val completeBefore = dates.filter { it < today && days.first { d -> d.first == it }.second == true }
+        val completeBefore = dates.filter { it < today && completeOf(it) == true }
         completeBefore.lastOrNull()?.let { return it }
         return dates.last()
     }
@@ -379,13 +390,23 @@ object TransportPrices {
             // and absent or unparseable is null rather than a guess.
             val readFinishedAt = parseInstant(T.strOr(meta["readFinishedAt"]))
             if (travelDate.isEmpty() || fetchedAt.isEmpty()) return null
+            // The newest bus day the file carries, when the publisher says it is not complete and the section
+            // opens on an earlier one (main, 25 Dec). The screens say so in words; nothing is silently dropped.
+            val newestBus = busSets.maxByOrNull { it.date }
+            val partialNewestBus = newestBus
+                ?.takeIf { it.complete == false && firstBus != null && it.date > firstBus.date }
+                ?.let { it.date to firstBus!!.date }
             return Index(
                 travelDate, fetchedAt, trainOrigins, firstBus?.origins ?: emptyList(), busSets, trainsDates, busesDates,
                 (busesObj["total"] as? Double)?.toInt() ?: 0,
                 (trainsObj["total"] as? Double)?.toInt() ?: 0,
                 trainSets,
-                todayOverride,
-                readFinishedAt,
+                // Named from here on: `partialNewestBus` was declared between `trainSets` and `todayOverride`, so a
+                // positional 11th argument landed on it and the named one then collided («An argument is already
+                // passed for this parameter», 51692873854 on 878e4dbb).
+                todayOverride = todayOverride,
+                readFinishedAtMs = readFinishedAt,
+                partialNewestBus = partialNewestBus,
             )
         }
         // Legacy single-set shape: one scalar pair for both kinds and a flat origins list on each side.

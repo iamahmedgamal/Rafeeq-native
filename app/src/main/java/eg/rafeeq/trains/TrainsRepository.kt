@@ -114,19 +114,23 @@ class EnrTrainsRepository(
     private val serialiser: TrainsCacheSerialiser,
     private val fareBands: FareBandProvider,
     private val tripLog: TripLogStore,
+    private val routeStore: SavedTrainRoutesStore,
 ) : TrainsRepository {
 
-    private val savedRoutesFlow = MutableStateFlow<List<SavedRoute>>(emptyList())
-    @Volatile private var followedTrip: SavedRoute? = null
+    private val savedRoutesFlow = MutableStateFlow(routeStore.readSaved())
     @Volatile private var lastRead: LastRead? = null
 
-    override fun followedTrip(): SavedRoute? = followedTrip
+    override fun followedTrip(): SavedRoute? = routeStore.readFollowed()
 
     override suspend fun setFollowedTrip(route: SavedRoute?) {
-        followedTrip = route
+        routeStore.setFollowed(route)
     }
 
-    override fun savedRoutes(): Flow<List<SavedRoute>> = savedRoutesFlow
+    override fun savedRoutes(): Flow<List<SavedRoute>> = synchronized(routeStore) {
+        // SessionWipe clears the shared store on sign-out; do not return old routes retained in the graph singleton.
+        savedRoutesFlow.value = routeStore.readSaved()
+        savedRoutesFlow
+    }
     @Volatile private var lastStationRead: Instant? = null
     // In-memory timetable, one per date (React keeps it per session the same way).
     private val timetableJobs = mutableMapOf<LocalDate, TimetableResult>()
@@ -134,11 +138,11 @@ class EnrTrainsRepository(
     private val preRefreshSnapshot = mutableMapOf<String, DayBoard>()
 
     override suspend fun saveRoute(route: SavedRoute) {
-        savedRoutesFlow.value = (savedRoutesFlow.value + route).distinct()
+        synchronized(routeStore) { savedRoutesFlow.value = routeStore.add(route) }
     }
 
     override suspend fun removeRoute(route: SavedRoute) {
-        savedRoutesFlow.value = savedRoutesFlow.value - route
+        synchronized(routeStore) { savedRoutesFlow.value = routeStore.remove(route) }
     }
 
     override suspend fun dayBoard(from: EnrStation, to: EnrStation, date: LocalDate): TrainsUiState {
@@ -231,6 +235,9 @@ class EnrTrainsRepository(
                         skippedUnreconciled = 0,
                         readAt = boardResult.readAt, timetableReadAt = timetableReadAt,
                     )
+                    // Timetable-only is still a useful last-known schedule when booking data is unavailable.
+                    cacheBoard(board)
+                    lastRead = LastRead(from, to, date, boardResult.readAt, timetableReadAt)
                     return TrainsUiState.Live(board)
                 }
                 return TrainsUiState.Empty(
@@ -249,19 +256,22 @@ class EnrTrainsRepository(
             is DayResult.Error -> {
                 if (!allowCacheFallback) {
                     return TrainsUiState.Failed(
-                        messageAr = "مش عارف دلوقتي — معرفناش نقرا قطارات اليوم ده من الحجز الرسمي. جرّب تاني بعد شوية.",
+                        messageAr = "معرفناش نقرا قطارات اليوم ده من الحجز الرسمي. جرّب تاني بعد شوية.",
                         readAt = boardResult.readAt, bookingUrl = bookingUrl,
                     )
                 }
-                val cached = cachedBoard(from, to, date)
+                val cached = cachedBoard(from, to, date)?.takeIf { it.onSale.isNotEmpty() || it.timetableOnly.isNotEmpty() }
+                    ?: timetableRows.takeIf { it.isNotEmpty() }?.let { rows ->
+                        DayBoard(from, to, date, emptyList(), rows, 0, timetableReadAt ?: boardResult.readAt, timetableReadAt)
+                    }
                 return if (cached != null) {
                     TrainsUiState.Failed(
-                        messageAr = "مش عارف دلوقتي — معرفناش نقرا قطارات اليوم ده من الحجز الرسمي، فدي النسخة المحفوظة.",
+                        messageAr = "معرفناش نقرا قطارات اليوم ده من الحجز الرسمي، فدي النسخة المحفوظة.",
                         readAt = boardResult.readAt, bookingUrl = bookingUrl, cachedBoard = cached,
                     )
                 } else {
                     TrainsUiState.Failed(
-                        messageAr = "مش عارف دلوقتي — معرفناش نقرا قطارات اليوم ده من الحجز الرسمي، أو الرد جه بشكل مش متوقع. مفيش رقم بنعرضه.",
+                        messageAr = "معرفناش نقرا قطارات اليوم ده من الحجز الرسمي، أو الرد جه بشكل مش متوقع. مفيش رقم بنعرضه.",
                         readAt = boardResult.readAt, bookingUrl = bookingUrl,
                     )
                 }

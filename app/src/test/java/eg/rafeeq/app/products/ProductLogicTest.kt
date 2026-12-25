@@ -29,13 +29,13 @@ class ProductLogicTest {
     )
 
     @Test fun aPatchThatMatchesNoRowIsReportedNotSwallowed() {
-        val rows = listOf(product(gtin = "111"))
+        val rows = listOf(product(gtin = "6221000000003"))
         val patches = mapOf(
-            "111" to ProductLogic.VerdictPatch(verdict = "no"),
-            "999" to ProductLogic.VerdictPatch(verdict = "yes"),
+            "6221000000003" to ProductLogic.VerdictPatch(verdict = "no"),
+            "6221000000010" to ProductLogic.VerdictPatch(verdict = "yes"),
         )
-        assertEquals(listOf("999"), ProductLogic.unmatchedGtins(rows, patches))
-        assertEquals(emptyList<String>(), ProductLogic.unmatchedGtins(rows, mapOf("111" to ProductLogic.VerdictPatch())))
+        assertEquals(listOf("6221000000010"), ProductLogic.unmatchedGtins(rows, patches))
+        assertEquals(emptyList<String>(), ProductLogic.unmatchedGtins(rows, mapOf("6221000000003" to ProductLogic.VerdictPatch())))
     }
 
     @Test fun theVerdictPackRefusesWhatItCannotApply() {
@@ -44,10 +44,10 @@ class ProductLogicTest {
         val pack = ProductCatalog.parseVerdicts(
             """
             {"items":[
-              {"gtin":"6221000000001","verdict":"yes","source":"https://example.org/a","basis":"source"},
-              {"gtin":"6221000000002","verdict":"no","verdictBasis":"decision","sourceStatus":"absent"},
-              {"gtin":"6221000000004","verdict":"yes","source":"http://insecure.example/x"},
-              {"gtin":"6221000000003","verdict":"maybe"},
+              {"gtin":"6221000000003","verdict":"yes","source":"https://example.org/a","basis":"source"},
+              {"gtin":"6221000000010","verdict":"no","verdictBasis":"decision","sourceStatus":"absent"},
+              {"gtin":"6221000000034","verdict":"yes","source":"http://insecure.example/x"},
+              {"gtin":"6221000000027","verdict":"maybe"},
               {"gtin":"12345","verdict":"yes"},
               {"verdict":"yes"}
             ]}
@@ -55,9 +55,9 @@ class ProductLogicTest {
         )
         // A row with no source, and a row whose source is not https, are refused: a verdict may never land on a
         // row while its old citation stays, and the publisher applies the same condition.
-        assertEquals(setOf("6221000000001"), pack.patches.keys)
-        assertEquals("yes", pack.patches["6221000000001"]?.verdict)
-        assertEquals("source", pack.patches["6221000000001"]?.basis)
+        assertEquals(setOf("6221000000003"), pack.patches.keys)
+        assertEquals("yes", pack.patches["6221000000003"]?.verdict)
+        assertEquals("source", pack.patches["6221000000003"]?.basis)
         assertEquals(5, pack.skipped.size)
         assertTrue(pack.skipped.any { it.contains("no https source") })
         assertTrue(pack.skipped.any { it.contains("maybe") })
@@ -66,7 +66,7 @@ class ProductLogicTest {
         // A bare array is accepted too, and junk is not a crash.
         assertEquals(
             1,
-            ProductCatalog.parseVerdicts("""[{"gtin":"6221000000009","verdict":"no","source":"https://example.org/b"}]""")
+            ProductCatalog.parseVerdicts("""[{"gtin":"6221000000041","verdict":"no","source":"https://example.org/b"}]""")
                 .patches.size,
         )
         assertTrue(ProductCatalog.parseVerdicts("not json").patches.isEmpty())
@@ -77,18 +77,18 @@ class ProductLogicTest {
         // applied by gtin over the merged rows: the row keeps its name, brand and category, and only the fields the
         // pack actually carries move. A pack row that names nothing changes nothing.
         val rows = listOf(
-            product(gtin = "111", classification = "listed"),
-            product(gtin = "222", classification = "reviewed"),
+            product(gtin = "6221000000003", classification = "listed"),
+            product(gtin = "6221000000027", classification = "reviewed"),
             product(gtin = null, classification = "listed"),
         )
         val out = ProductLogic.applyVerdicts(
             rows,
             mapOf(
-                "111" to ProductLogic.VerdictPatch(
+                "6221000000003" to ProductLogic.VerdictPatch(
                     verdict = "no", classification = "reviewed",
                     basis = "decision", source = "https://example.org/row", verifiedAt = "2026-12-21",
                 ),
-                "222" to ProductLogic.VerdictPatch(),
+                "6221000000027" to ProductLogic.VerdictPatch(),
             ),
         )
         assertEquals(3, out.size)
@@ -103,8 +103,8 @@ class ProductLogicTest {
         assertEquals("reviewed", out[1].classification)
         // A `yes` verdict moves a row into the list, and the display-only sourceStatus rides along untouched.
         val listed = ProductLogic.applyVerdicts(
-            listOf(product(gtin = "333", classification = "reviewed")),
-            mapOf("333" to ProductLogic.VerdictPatch(verdict = "yes", sourceStatus = "explicit")),
+            listOf(product(gtin = "6221000000034", classification = "reviewed")),
+            mapOf("6221000000034" to ProductLogic.VerdictPatch(verdict = "yes", sourceStatus = "explicit", source = "https://example.org/yes")),
         )
         assertEquals("listed", listed[0].classification)
         assertEquals("explicit", listed[0].sourceStatus)

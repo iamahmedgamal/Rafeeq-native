@@ -16,12 +16,11 @@ data class MushafPage(
 )
 
 /**
- * Port of ensurePageMeta (Worship.jsx:236-259): one request per page, cached under the legacy key
- * so an imported store serves its pages offline exactly as before.
+ * Port of ensurePageMeta (Worship.jsx:236-259): one request per page, cached under a new identity-validated key.
  */
 object MushafPageFetch {
     const val EDITION = "quran-uthmani"
-    fun cacheKey(page: Int) = "rafeeq_mushaf_p_v2_$page"
+    fun cacheKey(page: Int) = "rafeeq_mushaf_p_v3_$page"
     fun url(page: Int) = "https://api.alquran.cloud/v1/page/$page/$EDITION"
 
     fun readCache(store: WorshipStore?, page: Int): MushafPage? {
@@ -49,14 +48,14 @@ object MushafPageFetch {
     /** The cached shape, with the same guards legacy applies before trusting it. */
     private fun parseStored(obj: Map<String, Any?>, page: Int): MushafPage? {
         val arr = Json.asArray(obj["ayahs"]) ?: return null
-        if (arr.isEmpty()) return null
-        val ayahs = arr.mapNotNull { item ->
-            val a = Json.asObject(item) ?: return@mapNotNull null
+        if (arr.isEmpty() || num(obj["page"]) != page) return null
+        val ayahs = arr.map { item ->
+            val a = Json.asObject(item) ?: return null
             val n = num(a["n"])
-            if (n < 1) return@mapNotNull null
+            if (n < 1) return null
             PageAyah(n, num(a["sura"]), Json.string(a["surah"]) ?: "", num(a["globalNum"]), Json.string(a["t"]) ?: "")
         }
-        if (ayahs.isEmpty() || ayahs.first().sura == 0) return null
+        if (!validAyahs(ayahs)) return null
         val juz = num(obj["juz"]).takeIf { it in 1..30 } ?: MushafIndex.juzForPage(page)
         return MushafPage(
             page = page,
@@ -67,29 +66,28 @@ object MushafPageFetch {
         )
     }
 
-    /** The API body: code 200 and a non-empty ayah list, otherwise nothing. */
+    private fun validAyahs(ayahs: List<PageAyah>): Boolean =
+        ayahs.isNotEmpty() && ayahs.all { it.n > 0 && it.sura in 1..114 && it.globalNum > 0 && it.text.isNotBlank() } &&
+            ayahs.distinctBy { it.sura to it.n }.size == ayahs.size &&
+            ayahs.zipWithNext().all { (a, b) -> b.globalNum == a.globalNum + 1 }
+
+    /** All rows must carry explicit verse identity: pages may cross surah boundaries. */
     fun parse(body: JSONObject?, page: Int): MushafPage? {
         if (body == null || body.optInt("code", 0) != 200) return null
         val data = body.optJSONObject("data") ?: return null
+        if (data.has("number") && data.optInt("number") != page) return null
         val arr = data.optJSONArray("ayahs") ?: return null
         if (arr.length() == 0) return null
         val first = arr.optJSONObject(0) ?: return null
-        val firstSurah = first.optJSONObject("surah")
-        val surahNum = firstSurah?.optInt("number", 0)?.takeIf { it in 1..114 } ?: MushafIndex.surahForPage(page)
-        val surahName = firstSurah?.optString("name").orEmpty()
-        val ayahs = (0 until arr.length()).mapNotNull { i ->
-            val a = arr.optJSONObject(i) ?: return@mapNotNull null
-            PageAyah(
-                n = a.optInt("numberInSurah", 0),
-                sura = a.optJSONObject("surah")?.optInt("number", 0)?.takeIf { it in 1..114 } ?: surahNum,
-                surah = a.optJSONObject("surah")?.optString("name").orEmpty().ifBlank { surahName },
-                globalNum = a.optInt("number", 0),
-                text = a.optString("text")
-            )
-        }.filter { it.n >= 1 && it.text.isNotBlank() }
-        if (ayahs.isEmpty()) return null
+        val ayahs = (0 until arr.length()).map { i ->
+            val a = arr.optJSONObject(i) ?: return null
+            val surah = a.optJSONObject("surah") ?: return null
+            PageAyah(a.optInt("numberInSurah"), surah.optInt("number"), surah.optString("name"),
+                a.optInt("number"), a.optString("text"))
+        }
+        if (!validAyahs(ayahs)) return null
         val juz = first.optInt("juz", 0).takeIf { it in 1..30 } ?: MushafIndex.juzForPage(page)
-        return MushafPage(page, juz, surahNum, surahName, ayahs)
+        return MushafPage(page, juz, ayahs.first().sura, ayahs.first().surah, ayahs)
     }
 
     /** Cached first, network second; a failed fetch leaves the cache untouched. */

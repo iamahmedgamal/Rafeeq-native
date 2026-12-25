@@ -77,6 +77,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.foundation.Canvas
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.asImageBitmap
@@ -88,6 +90,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -117,7 +120,11 @@ import eg.rafeeq.app.ui.theme.RafeeqRadius
  */
 internal data class ReaderColors(
     val bg: Color, val ink: Color, val accentText: Color,
-    /** The star when the page is marked: the app's brass, legible on paper and at night. */
+    /**
+     * The star when the page is marked. Per mode, measured (Claude's review, item 14): the app's brass #C9A227 on the
+     * day paper #FFFDF7 is 2.38:1 - a gold that is beautiful at night and nearly invisible on paper. The paper modes
+     * take a deeper gold that clears AA on their own ground, and night keeps the brass as it was, where it is 7.18:1.
+     */
     val brass: Color = Color(0xFFC9A227)
 )
 
@@ -132,14 +139,18 @@ private fun ReaderColors.primaryButtonColors() = ButtonDefaults.buttonColors(
 )
 
 internal fun readerColors(mode: MushafSettings.ReaderMode): ReaderColors = when (mode) {
+    // Star #7A5C0C: 6.14:1 on the day paper (brass #C9A227 was 2.38:1). Accent #0E7C66 is 5.04:1 here, unchanged.
     MushafSettings.ReaderMode.DAY ->
-        ReaderColors(Color(0xFFFFFDF7), Color(0xFF1A1A1A), Color(0xFF0E7C66))
+        ReaderColors(Color(0xFFFFFDF7), Color(0xFF1A1A1A), Color(0xFF0E7C66), Color(0xFF7A5C0C))
+    // Sepia needed both: the same deeper star (5.20:1 on #F5E9D3) and a darker accent - #0E7C66 was 4.27:1 on this
+    // ground, under AA, and #0B6B58 is 5.36:1 (Claude's review, item 14).
     MushafSettings.ReaderMode.SEPIA ->
-        ReaderColors(Color(0xFFF5E9D3), Color(0xFF2B1E12), Color(0xFF0E7C66))
+        ReaderColors(Color(0xFFF5E9D3), Color(0xFF2B1E12), Color(0xFF0B6B58), Color(0xFF7A5C0C))
     MushafSettings.ReaderMode.NIGHT ->
         // #091D20 = the app dark surface and the night page ground after
         // MushafSettings' floor lift (Ahmed, 2026-12-17) — never pure black.
-        ReaderColors(Color(0xFF091D20), Color(0xFFE8F0EE), Color(0xFF9BE8C9))
+        // Night keeps the app's brass: #C9A227 is 7.18:1 on this ground, and the gold is the point of it there.
+        ReaderColors(Color(0xFF091D20), Color(0xFFE8F0EE), Color(0xFF9BE8C9), Color(0xFFC9A227))
 }
 
 /**
@@ -251,6 +262,18 @@ internal fun readerColors(mode: MushafSettings.ReaderMode): ReaderColors = when 
  *    tafsir sheet («استمع للآية»), the control strip buttons, or a
  *    tap-to-seek while already playing.
  */
+/**
+ * Keeps a magnified page over its own paper: at [zoom] the bitmap is wider and taller than the visible area by
+ * `(zoom - 1) * size`, so half of that is how far the page may move on each axis before an edge shows through.
+ * A zero-sized area (before the first layout) clamps to nothing rather than to a guess.
+ */
+private fun clampZoomPan(offset: Offset, zoom: Float, area: IntSize): Offset {
+    if (area.width <= 0 || area.height <= 0) return Offset.Zero
+    val maxX = (zoom - 1f) * area.width / 2f
+    val maxY = (zoom - 1f) * area.height / 2f
+    return Offset(offset.x.coerceIn(-maxX, maxX), offset.y.coerceIn(-maxY, maxY))
+}
+
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
 fun MushafReaderScreen(
@@ -263,12 +286,40 @@ fun MushafReaderScreen(
     /** Visible way out («رجوع» in the top bar); Back alone left users stranded in the overlay. */
     onClose: (() -> Unit)? = null,
     /** Explicit retry for the ayah-coordinate DB when it is not on disk yet (offline first open). */
-    onRetryAyahinfo: (() -> Unit)? = null
+    onRetryAyahinfo: (() -> Unit)? = null,
+    /**
+     * How much of the ayah-coordinate DB has arrived, 0..1, or null when nothing is downloading (main, 25 Dec).
+     * The DB is ~2.2 MB fetched in the background after the page opens; this is the line that says so, instead of
+     * a sentence with no number and a toast at the end.
+     */
+    ayahinfoProgress: Float? = null
 ) {
 
     // Read once for the page-turn direction: an Arabic book turns the other way from an English one.
     val rtlLayout = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
     val context = LocalContext.current
+    // A press that cannot start sound says why (Claude's review, item 3): playAyahAt now returns whether it
+    // started, and a silent no-op on a live button is the same defect as the silent «استماع» it came from.
+    // The recitation that could not continue into the next page says so once (Claude's review, item 11): the
+    // autoplay path ends in silence, and the press-to-play paths already report at the press.
+    var seenPlayFailure by remember { mutableStateOf(0) }
+    LaunchedEffect(state.playFailureToken) {
+        if (state.playFailureToken != seenPlayFailure) {
+            seenPlayFailure = state.playFailureToken
+            Toast.makeText(
+                context,
+                WorshipChrome.tr("التلاوة وقفت — مفيش صوت للصفحة اللي بعدها عند القارئ اللي مختاره."),
+                Toast.LENGTH_LONG,
+            ).show()
+        }
+    }
+    val sayIfNoSound: (Boolean) -> Unit = { started ->
+        if (!started) Toast.makeText(
+            context,
+            WorshipChrome.tr("مش قادرين نشغّل التلاوة — القارئ اللي مختاره مالوش ملفات صوت للآية دي، أو مفيش نت."),
+            Toast.LENGTH_LONG,
+        ).show()
+    }
     var brightness by remember(state.page) {
         mutableStateOf(settings.brightness.toFloat())
     }
@@ -447,7 +498,7 @@ fun MushafReaderScreen(
                             tint = colors.accentText,
                             modifier = Modifier.size(16.dp),
                         )
-                        Text(WorshipChrome.tr("رجوع"), color = colors.accentText, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), maxLines = 1, softWrap = false)
+                        Text(WorshipChrome.tr("رجوع"), color = colors.accentText, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body))
                     }
                 }
                 // The printed cartouche can sit under this opaque bar, so the
@@ -460,8 +511,6 @@ fun MushafReaderScreen(
                     fontWeight = FontWeight.Bold,
                     color = colors.ink,
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                    maxLines = 1,
-                    softWrap = false,
                 )
                 Row(
                     modifier = Modifier.heightIn(min = 48.dp)
@@ -499,7 +548,6 @@ fun MushafReaderScreen(
                         },
                         color = colors.accentText,
                         fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body),
-                        maxLines = 1, softWrap = false
                     )
                 }
             }
@@ -515,6 +563,32 @@ fun MushafReaderScreen(
         // Muse, 16 Dec: without the coordinate DB, long-press selection cannot work — and it
         // must say so instead of staying silent. One line under the chrome, with the retry that
         // fetches the ~2.2 MB DB once; the ayah list below stays the selection path meanwhile.
+        // The download's own line, above the banner and inside the chrome: a thin bar with the percentage, not a
+        // modal and not a spinner that says nothing. It disappears the moment the bytes land or the attempts run out,
+        // and the banner below stays the manual path (main, 25 Dec).
+        if (effectiveChromeVisible && ayahinfoProgress != null) {
+            Column(Modifier.fillMaxWidth().background(colors.bg).padding(horizontal = 12.dp, vertical = 6.dp)) {
+                Text(
+                    WorshipChrome.tr("بنزّل بيانات الآيات عشان التحديد يشتغل — {pct}%"),
+                    fontSize = RafeeqType.caption,
+                    lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                    color = colors.ink.copy(alpha = 0.8f),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Spacer(Modifier.height(4.dp))
+                Box(
+                    Modifier.fillMaxWidth().height(3.dp).clip(RoundedCornerShape(RafeeqRadius.bar))
+                        .background(colors.ink.copy(alpha = 0.15f))
+                ) {
+                    Box(
+                        Modifier.fillMaxHeight()
+                            .fillMaxWidth(ayahinfoProgress.coerceIn(0f, 1f))
+                            .background(colors.accentText)
+                    )
+                }
+            }
+        }
+
         if (effectiveChromeVisible && !state.highlightsAvailable && state.pageState == MushafReader.PageState.READY) {
             Row(
                 modifier = Modifier
@@ -549,7 +623,7 @@ fun MushafReaderScreen(
                             modifier = Modifier.size(16.dp),
                         )
                         Spacer(Modifier.width(6.dp))
-                        Text(WorshipChrome.tr("نزّلها"), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), maxLines = 1, softWrap = false)
+                        Text(WorshipChrome.tr("نزّلها"), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body))
                     }
                 }
             }
@@ -563,7 +637,9 @@ fun MushafReaderScreen(
             file = state.pageFile.takeIf {
                 state.pageState == MushafReader.PageState.READY && state.format == MushafPageFormat.PNG
             },
-            trim = state.page == 1,
+            // Every page, not only the opener (main, 24 Dec): the sheet's blank margins differ from page to
+            // page, so the trim is measured per page and cached with it, never copied from another page.
+            trim = true,
             page = state.page,
         )
         // The last page actually painted. A turn keeps it on screen while the next page decodes,
@@ -573,6 +649,16 @@ fun MushafReaderScreen(
         // way to make a reader spin on its own frames.
         SideEffect { if (pageBitmap != null) lastPage = pageBitmap }
         val painted = pageBitmap ?: lastPage
+        // The page's ayah boxes, read off the UI thread once per page (Claude's review, item 6). The query is a
+        // SQLite GROUP BY over the glyphs; running it inside composition would hitch the page turn it belongs to.
+        val pageHighlights by androidx.compose.runtime.produceState(
+            initialValue = emptyList<MushafAyahinfo.AyahHighlight>(),
+            state.page, state.highlightsAvailable,
+        ) {
+            value = if (state.highlightsAvailable) {
+                withContext(Dispatchers.IO) { reader.highlightsForPage() }
+            } else emptyList()
+        }
         // Warm the two pages the finger can reach. The reader already warms the next page's FILE;
         // the decode is what costs a frame, so it happens here, off the main thread, before the
         // drag lands.
@@ -627,8 +713,13 @@ fun MushafReaderScreen(
                 // handler below, and only a pinch (or a drag while already magnified) is consumed here.
                 .transformable(
                     state = rememberTransformableState { zoomChange, panChange, _ ->
-                        zoom = (zoom * zoomChange).coerceIn(1f, MAX_ZOOM)
-                        zoomPan = if (zoom <= 1.01f) Offset.Zero else zoomPan + panChange
+                        val nextZoom = (zoom * zoomChange).coerceIn(1f, MAX_ZOOM)
+                        zoom = nextZoom
+                        // Clamped, not free (review item, 25 Dec): the pan was only reset at 1x, so a magnified
+                        // page could be dragged past its own edge and left with empty paper around it. The limit is
+                        // what the zoomed bitmap extends beyond the visible area on each axis.
+                        zoomPan = if (nextZoom <= 1.01f) Offset.Zero
+                        else clampZoomPan(zoomPan + panChange, nextZoom, pageAreaSize)
                     },
                     canPan = { zoom > 1.01f },
                 )
@@ -645,6 +736,13 @@ fun MushafReaderScreen(
                                 // No page that way (first or last): the page springs back rather
                                 // than sliding into a wall.
                                 dragScope.launch { pageDrag.animateTo(0f, pageMotion) }
+                                if (turn > 0 && state.page >= MushafConfig.TOTAL_PAGES) {
+                                    Toast.makeText(
+                                        context,
+                                        WorshipChrome.tr("وصلت لآخر صفحة في المصحف — تقبّل الله ختمتك"),
+                                        Toast.LENGTH_SHORT,
+                                    ).show()
+                                }
                             } else {
                                 // The incoming page starts off the edge the drag was heading for
                                 // and slides in, so the turn reads as a page moving.
@@ -693,7 +791,7 @@ fun MushafReaderScreen(
                                 // only way to stop the audio was the system Back. The audio is not cut by a stray
                                 // tap - the strip with «إيقاف» comes in and the person decides.
                                 state.isPlaying -> {
-                                    if (hitIndex != null) reader.playAyahAt(hitIndex) else chromeVisible = !chromeVisible
+                                    if (hitIndex != null) sayIfNoSound(reader.playAyahAt(hitIndex)) else chromeVisible = !chromeVisible
                                 }
                                 // Otherwise the tap toggles the chrome, on the page or off it.
                                 else -> chromeVisible = !chromeVisible
@@ -748,7 +846,9 @@ fun MushafReaderScreen(
                                 // trimmed page was drawn at the sheet's own ratio and top-aligned, so the
                                 // text sat in the top half over a large void). ContentScale.Fit on the
                                 // trimmed bitmap fills the area and centres it.
-                                .fillMaxSize().padding(8.dp),
+                                // 90% is the ceiling (main, 24 Dec): after the margins are trimmed the page can
+                                // fit by width, and an uncapped Fit would then run it edge to edge.
+                                .fillMaxSize().fillMaxWidth(0.9f).padding(if (effectiveChromeVisible) 8.dp else 0.dp),
                             // No drag offset here: the held page is what the reader is looking
                             // at while the next one loads, so it stays put. The slide belongs to
                             // the incoming page, which draws through the READY branch.
@@ -770,7 +870,7 @@ fun MushafReaderScreen(
                         modifier = Modifier.padding(horizontal = 24.dp),
                         fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body)
                     )
-                    Button(onClick = { reader.openPage(state.page) }, shape = RoundedCornerShape(FusionTokens.actionRadius), colors = colors.primaryButtonColors(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp), modifier = Modifier.heightIn(min = FusionTokens.actionHeight)) { Text(WorshipChrome.tr("حاول تاني"), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false) }
+                    Button(onClick = { reader.openPage(state.page) }, shape = RoundedCornerShape(FusionTokens.actionRadius), colors = colors.primaryButtonColors(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp), modifier = Modifier.heightIn(min = FusionTokens.actionHeight)) { Text(WorshipChrome.tr("حاول تاني"), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.SemiBold) }
                 }
                 MushafReader.PageState.ERROR -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
@@ -778,7 +878,7 @@ fun MushafReaderScreen(
                         modifier = Modifier.padding(horizontal = 24.dp),
                         fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body)
                     )
-                    Button(onClick = { reader.openPage(state.page) }, shape = RoundedCornerShape(FusionTokens.actionRadius), colors = colors.primaryButtonColors(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp), modifier = Modifier.heightIn(min = FusionTokens.actionHeight)) { Text(WorshipChrome.tr("حاول تاني"), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false) }
+                    Button(onClick = { reader.openPage(state.page) }, shape = RoundedCornerShape(FusionTokens.actionRadius), colors = colors.primaryButtonColors(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp), modifier = Modifier.heightIn(min = FusionTokens.actionHeight)) { Text(WorshipChrome.tr("حاول تاني"), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.SemiBold) }
                 }
                 MushafReader.PageState.READY -> {
                     val file = state.pageFile
@@ -812,7 +912,7 @@ fun MushafReaderScreen(
                                     // Same rule as the held page above: the page fills the viewport and is
                                     // centred, trimmed or not. The tap mapping below reads the drawn size,
                                     // so it stays in step with what is on screen.
-                                    .fillMaxSize().padding(8.dp)
+                                    .fillMaxSize().fillMaxWidth(0.9f).padding(if (effectiveChromeVisible) 8.dp else 0.dp)
                                     // The page follows the finger; graphicsLayer keeps this a draw
                                     // offset, so layout (and the tap mapping below) never moves.
                                     .graphicsLayer {
@@ -828,6 +928,56 @@ fun MushafReaderScreen(
                                         .toComposeColorMatrix()
                                 )
                             )
+                            // The verses the person has selected, drawn on the page (Claude's review, item 6): the
+                            // selection was a wash on the list and nothing at all on the page itself, so a long
+                            // press moved nothing the eye could see. Boxes come from the ayahinfo glyphs, the same
+                            // source the tap hit-test reads, and they are drawn INSIDE the image's own
+                            // graphicsLayer so a pinch moves the boxes with the paper instead of leaving them
+                            // behind.
+                            val sel = selection
+                            val bitmapForBoxes = shown.shown
+                            if (sel != null && state.highlightsAvailable &&
+                                highlightSpaceMatches(bitmapForBoxes.width, bitmapForBoxes.height)
+                            ) {
+                                val wanted = remember(sel, state.meta) {
+                                    val ayahs = state.meta?.ayahs ?: emptyList()
+                                    sel.mapNotNull { i -> ayahs.getOrNull(i)?.let { it.sura to it.numberInSurah } }.toSet()
+                                }
+                                val placement = pagePlacement(
+                                    pageImageSize.width, pageImageSize.height,
+                                    bitmapForBoxes.width, bitmapForBoxes.height,
+                                )
+                                if (placement != null && wanted.isNotEmpty()) {
+                                    Canvas(
+                                        Modifier.matchParentSize().graphicsLayer {
+                                            translationX = pageDrag.value + zoomPan.x
+                                            translationY = zoomPan.y
+                                            scaleX = zoom
+                                            scaleY = zoom
+                                        }
+                                    ) {
+                                        for (h in pageHighlights) {
+                                            if ((h.sura to h.ayah) !in wanted) continue
+                                            for (box in h.lines) {
+                                                val r = highlightRectOnScreen(
+                                                    box, placement, pageImageSize.width, pageImageSize.height,
+                                                    zoom, zoomPan.x, zoomPan.y,
+                                                ) ?: continue
+                                                drawRect(
+                                                    color = colors.accentText.copy(alpha = 0.18f),
+                                                    topLeft = androidx.compose.ui.geometry.Offset(r.left, r.top),
+                                                    size = Size(r.width, r.height),
+                                                )
+                                                drawRect(
+                                                    color = colors.accentText.copy(alpha = 0.55f),
+                                                    topLeft = androidx.compose.ui.geometry.Offset(r.left, r.bottom - 2f),
+                                                    size = Size(r.width, 2f),
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            }
                         } else {
                             // The page state is READY; a null bitmap here means the decode for THIS page has
                             // not landed yet (21 Dec): the reader used to print "could not show the page"
@@ -852,16 +1002,23 @@ fun MushafReaderScreen(
                         // unverified (different source from the PNG).
                         // SVG users keep the ayah list (long-press a row
                         // to select, then the actions row).
-                        val svgText = remember(file) {
-                            try {
-                                file.readText(Charsets.UTF_8)
-                            } catch (_: Exception) {
-                                null
+                        // Off the composition (review item, 25 Dec): the SVG was read with file.readText inside
+                        // remember{}, so the first frame of every page read a file on the main thread. produceState
+                        // reads it on the IO dispatcher and the page appears when the text is there.
+                        val svgText by androidx.compose.runtime.produceState<String?>(null, file) {
+                            value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                                try {
+                                    file.readText(Charsets.UTF_8)
+                                } catch (_: Exception) {
+                                    null
+                                }
                             }
                         }
-                        if (svgText != null) {
+                        // One local read: svgText is a delegated property (produceState), so it cannot be smart-cast.
+                        val svg = svgText
+                        if (svg != null) {
                             SvgPageImage(
-                                svgText = svgText,
+                                svgText = svg,
                                 settings = settings,
                                 brightness = brightness.toInt(),
                                 // The tap that toggles the chrome belongs to the page AREA now, so
@@ -909,7 +1066,6 @@ fun MushafReaderScreen(
                     // 0.72 ink: measured ~6.5:1 on the night ground (#091D20) - a caption, not a whisper.
                     color = colors.ink.copy(alpha = 0.72f),
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                    maxLines = 1,
                 )
             }
         }
@@ -928,8 +1084,8 @@ fun MushafReaderScreen(
                     .padding(horizontal = 12.dp, vertical = 6.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Button(onClick = { reader.playAyahAt(first) }, shape = RoundedCornerShape(FusionTokens.actionRadius), colors = colors.primaryButtonColors(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp), modifier = Modifier.heightIn(min = FusionTokens.actionHeight)) {
-                    Text(WorshipChrome.tr("استمع من هنا"), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
+                Button(onClick = { sayIfNoSound(reader.playAyahAt(first)) }, shape = RoundedCornerShape(FusionTokens.actionRadius), colors = colors.primaryButtonColors(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp), modifier = Modifier.heightIn(min = FusionTokens.actionHeight)) {
+                    Text(WorshipChrome.tr("استمع من هنا"), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.SemiBold)
                 }
                 if (tafsir != null) {
                     OutlinedButton(
@@ -942,7 +1098,7 @@ fun MushafReaderScreen(
                         border = androidx.compose.foundation.BorderStroke(1.dp, colors.accentText.copy(alpha = 0.55f)),
                         modifier = Modifier.heightIn(min = FusionTokens.minTarget),
                     ) {
-                        Text(WorshipChrome.tr("تفسير"))
+                        Text(WorshipChrome.tr("تفسير"), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.SemiBold)
                     }
                 }
                 OutlinedButton(
@@ -952,7 +1108,7 @@ fun MushafReaderScreen(
                     border = androidx.compose.foundation.BorderStroke(1.dp, colors.accentText.copy(alpha = 0.55f)),
                     modifier = Modifier.heightIn(min = FusionTokens.minTarget),
                 ) {
-                    Text(WorshipChrome.tr("مشاركة"))
+                    Text(WorshipChrome.tr("مشاركة"), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.SemiBold)
                 }
                 OutlinedButton(
                     onClick = { copyAyahs(context, ayahs, selectionRange) },
@@ -961,10 +1117,10 @@ fun MushafReaderScreen(
                     border = androidx.compose.foundation.BorderStroke(1.dp, colors.accentText.copy(alpha = 0.55f)),
                     modifier = Modifier.heightIn(min = FusionTokens.minTarget),
                 ) {
-                    Text(WorshipChrome.tr("نسخ"))
+                    Text(WorshipChrome.tr("نسخ"), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.SemiBold)
                 }
                 TextButton(onClick = { selection = null }, colors = ButtonDefaults.textButtonColors(contentColor = colors.accentText), shape = RoundedCornerShape(FusionTokens.actionRadius), modifier = Modifier.heightIn(min = FusionTokens.minTarget)) {
-                    Text(WorshipChrome.tr("إلغاء التحديد"))
+                    Text(WorshipChrome.tr("إلغاء التحديد"), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.SemiBold)
                 }
             }
         }
@@ -1012,7 +1168,11 @@ fun MushafReaderScreen(
                                     // range extension from the list;
                                     // extend ranges by long-pressing on
                                     // the page image instead).
+                                    // The active ayah moves with the selection (Claude's review, item 9): without
+                                    // this, the play and tafsir buttons kept acting on whichever verse was active
+                                    // before the long press, not the one the person had just picked.
                                     selection = index..index
+                                    reader.selectAyah(index)
                                 }
                             )
                             // Playing/selected is a wash on the row, not a ▶/◆ glyph
@@ -1033,7 +1193,7 @@ fun MushafReaderScreen(
                             modifier = Modifier.weight(1f).padding(end = 8.dp),
                             fontSize = RafeeqType.title, lineHeight = RafeeqType.lineHeight(RafeeqType.title)
                         )
-                        Text(text = WorshipChrome.tr("آية {n}", mapOf("n" to (ayah.numberInSurah))), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), maxLines = 1, softWrap = false)
+                        Text(text = WorshipChrome.tr("آية {n}", mapOf("n" to (ayah.numberInSurah))), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption))
                     }
                 }
             }
@@ -1079,7 +1239,7 @@ fun MushafReaderScreen(
                     ) { reader.nextPage() }
                     StripButton(
                         if (state.isPlaying) WorshipChrome.tr("إيقاف") else WorshipChrome.tr("استماع"),
-                        if (state.isPlaying) eg.rafeeq.app.R.drawable.rf_prayer_pause else eg.rafeeq.app.R.drawable.rf_prayer_play,
+                        if (state.isPlaying) eg.rafeeq.app.R.drawable.rf_prayer_stop else eg.rafeeq.app.R.drawable.rf_prayer_play,
                         enabled = state.isPlaying || ayahs.isNotEmpty(), tint = colors.ink
                     ) { reader.togglePlayback() }
                     StripButton(WorshipChrome.tr("تفسير"), eg.rafeeq.app.R.drawable.rf_prayer_book_open,
@@ -1100,8 +1260,6 @@ fun MushafReaderScreen(
                         if (moreControlsOpen) WorshipChrome.tr("أقل") else WorshipChrome.tr("المزيد"),
                         fontSize = RafeeqType.body,
                         lineHeight = RafeeqType.lineHeight(RafeeqType.body),
-                        maxLines = 1,
-                        softWrap = false,
                     )
                 }
                 if (moreControlsOpen) Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1198,6 +1356,16 @@ private fun TafsirSheet(
     colors: ReaderColors,
     onDismiss: () -> Unit
 ) {
+    // This sheet is its own composable, so the reader screen's toast helper is not in scope here (the build caught
+    // it: unresolved reference at the «استمع للآية» row). It says the same sentence from its own context.
+    val sheetContext = androidx.compose.ui.platform.LocalContext.current
+    val sayIfNoSound: (Boolean) -> Unit = { started ->
+        if (!started) Toast.makeText(
+            sheetContext,
+            WorshipChrome.tr("مش قادرين نشغّل التلاوة — القارئ اللي مختاره مالوش ملفات صوت للآية دي، أو مفيش نت."),
+            Toast.LENGTH_LONG,
+        ).show()
+    }
     val listState = rememberLazyListState()
     var tafsirState by remember { mutableStateOf(tafsir.snapshot()) }
     // The repository emits from a worker thread; hand the state over to
@@ -1216,10 +1384,18 @@ private fun TafsirSheet(
         tafsir.load(state.page)
     }
     val entries = (tafsirState as? MushafTafsirRepository.State.Ready)?.entries.orEmpty()
+    // The target is a page-ayah index; the sheet's list is the edition's entries (Claude's review, item 8). The two
+    // only line up while every ayah on the page has a tafsir entry, and an edition that skips one shifts every row
+    // after it - so the sheet scrolls to the entry that IS that verse, and falls back to the index only when the
+    // verse is not in the list at all.
+    val targetAyah = state.meta?.ayahs?.getOrNull(targetIndex)
     LaunchedEffect(entries, targetIndex) {
-        if (entries.isNotEmpty() && targetIndex in entries.indices) {
-            listState.scrollToItem(targetIndex)
-        }
+        if (entries.isEmpty()) return@LaunchedEffect
+        val matched = targetAyah?.let { a ->
+            entries.indexOfFirst { it.sura == a.sura && it.numberInSurah == a.numberInSurah }
+        } ?: -1
+        val row = if (matched >= 0) matched else targetIndex.takeIf { it in entries.indices } ?: return@LaunchedEffect
+        listState.scrollToItem(row)
     }
     ModalBottomSheet(
         onDismissRequest = onDismiss,
@@ -1268,8 +1444,8 @@ private fun TafsirSheet(
                         if (tafsir.edition.id == ed.id) {
                             // Selected edition: pressing re-reads it (a
                             // refresh), never a dead button.
-                            Button(onClick = { tafsir.load(state.page) }, shape = RoundedCornerShape(percent = 50), colors = colors.primaryButtonColors(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp), modifier = Modifier.heightIn(min = FusionTokens.minTarget)) {
-                                Text(ed.nameAr, fontSize = RafeeqType.label, lineHeight = RafeeqType.lineHeight(RafeeqType.label), fontWeight = FontWeight.ExtraBold, maxLines = 1, softWrap = false)
+                            Button(onClick = { tafsir.load(state.page) }, shape = RoundedCornerShape(FusionTokens.actionRadius), colors = colors.primaryButtonColors(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp), modifier = Modifier.heightIn(min = FusionTokens.minTarget)) {
+                                Text(ed.nameAr, fontSize = RafeeqType.label, lineHeight = RafeeqType.lineHeight(RafeeqType.label), fontWeight = FontWeight.ExtraBold)
                             }
                         } else {
                             OutlinedButton(
@@ -1283,7 +1459,7 @@ private fun TafsirSheet(
                                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp),
                                 modifier = Modifier.heightIn(min = FusionTokens.minTarget),
                             ) {
-                                Text(ed.nameAr, fontSize = RafeeqType.label, lineHeight = RafeeqType.lineHeight(RafeeqType.label), fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
+                                Text(ed.nameAr, fontSize = RafeeqType.label, lineHeight = RafeeqType.lineHeight(RafeeqType.label), fontWeight = FontWeight.SemiBold)
                             }
                         }
                     }
@@ -1314,14 +1490,14 @@ private fun TafsirSheet(
             when (val s = tafsirState) {
                 MushafTafsirRepository.State.Loading -> {
                     Text(
-                        text = WorshipChrome.tr("جاري تحميل تفسير الصفحة {page}...", mapOf("page" to (state.page))),
+                        text = WorshipChrome.tr("جارٍ تحميل تفسير الصفحة {page}...", mapOf("page" to (state.page))),
                         modifier = Modifier.padding(vertical = 32.dp),
                         fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body)
                     )
                 }
                 MushafTafsirRepository.State.Error -> {
                     Text(
-                        text = WorshipChrome.tr("تعذّر جلب التفسير حالياً — تأكد من الاتصال بالإنترنت وحاول تاني."),
+                        text = WorshipChrome.tr("مقدرناش نجيب التفسير دلوقتي. اتصل بالنت مرة واحدة وهنحفظه تلقائي."),
                         modifier = Modifier.padding(top = 24.dp),
                         fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body)
                     )
@@ -1332,7 +1508,7 @@ private fun TafsirSheet(
                         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp),
                         modifier = Modifier.padding(bottom = 24.dp).heightIn(min = FusionTokens.actionHeight),
                         colors = colors.primaryButtonColors(),
-                    ) { Text(WorshipChrome.tr("حاول تاني"), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false) }
+                    ) { Text(WorshipChrome.tr("حاول تاني"), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.SemiBold) }
                 }
                 is MushafTafsirRepository.State.Ready -> {
                     LazyColumn(
@@ -1359,13 +1535,13 @@ private fun TafsirSheet(
                                     } ?: -1
                                     if (ayahIndex >= 0) {
                                         OutlinedButton(
-                                            onClick = { reader.playAyahAt(ayahIndex) },
+                                            onClick = { sayIfNoSound(reader.playAyahAt(ayahIndex)) },
                                             colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.accentText, disabledContentColor = colors.ink.copy(alpha = 0.38f)),
                                             shape = RoundedCornerShape(FusionTokens.actionRadius),
                                             border = androidx.compose.foundation.BorderStroke(1.dp, colors.accentText.copy(alpha = 0.55f)),
                                             modifier = Modifier.heightIn(min = FusionTokens.minTarget),
                                         ) {
-                                            Text(WorshipChrome.tr("استمع للآية"))
+                                            Text(WorshipChrome.tr("استمع للآية"), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.SemiBold)
                                         }
                                     }
                                 }
@@ -1414,7 +1590,11 @@ private fun androidx.compose.foundation.layout.RowScope.StripButton(
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(16.dp))
-            Text(label, fontSize = RafeeqType.label, lineHeight = RafeeqType.lineHeight(RafeeqType.label), fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
+            // No line cap and no no-wrap (Claude's review, item 15): every label in this reader carried
+            // maxLines = 1 + softWrap = false, so at a large text size or on a narrow screen a word was cut
+            // mid-way («الساب» / «ق») with nothing to tell the reader it had been. The strip is scrollable and
+            // its buttons grow, so a label that needs two lines takes them.
+            Text(label, fontSize = RafeeqType.label, lineHeight = RafeeqType.lineHeight(RafeeqType.label), fontWeight = FontWeight.SemiBold)
         }
     }
 }
@@ -1530,41 +1710,38 @@ internal const val PAGE_TURN_FRACTION = 0.18f
  * thick enough that nothing printed is missed.
  */
 private fun trimToInk(source: android.graphics.Bitmap): TrimmedPage {
-    val step = 4
-    var minX = source.width; var minY = source.height; var maxX = -1; var maxY = -1
-    var y = 0
-    while (y < source.height) {
+    // Blank rows at the top and the bottom only (main, 24 Dec). The sides are never touched: the sheet's frame
+    // is part of the page, and the width the person sees comes from Fit, not from a crop.
+    // A row is blank only when every sampled pixel on it is paper - one pixel of ink keeps the row.
+    val step = 2
+    fun rowHasInk(y: Int): Boolean {
         var x = 0
         while (x < source.width) {
             val px = source.getPixel(x, y)
             val lum = (android.graphics.Color.red(px) * 299 +
                 android.graphics.Color.green(px) * 587 +
                 android.graphics.Color.blue(px) * 114) / 1000
-            if (lum < 190) {
-                if (x < minX) minX = x
-                if (x > maxX) maxX = x
-                if (y < minY) minY = y
-                if (y > maxY) maxY = y
-            }
+            if (lum < 190) return true
             x += step
         }
-        y += step
+        return false
     }
-    if (maxX < 0 || maxY - minY > source.height * 0.92f) {
-        val cropH = (source.height * 0.54f).toInt().coerceIn(1, source.height)
-        return TrimmedPage(
-            android.graphics.Bitmap.createBitmap(source, 0, 0, source.width, cropH), 0, 0
-        )
-    }
-    val marginX = (source.width * 0.015f).toInt()
-    val marginY = (source.height * 0.015f).toInt()
-    val left = (minX - marginX).coerceAtLeast(0)
-    val top = (minY - marginY).coerceAtLeast(0)
-    val right = (maxX + step + marginX).coerceAtMost(source.width)
-    val bottom = (maxY + step + marginY).coerceAtMost(source.height)
+    var top = 0
+    while (top < source.height && !rowHasInk(top)) top++
+    // A page with no ink at all is not a page to trim: leave it exactly as it arrived.
+    if (top >= source.height) return TrimmedPage(source, 0, 0)
+    var bottom = source.height - 1
+    while (bottom > top && !rowHasInk(bottom)) bottom--
+    // 1% of the sheet kept above and below the ink, so the trim never touches a stroke's own breathing room.
+    val margin = (source.height * 0.01f).toInt()
+    val y0 = (top - margin).coerceAtLeast(0)
+    val y1 = (bottom + 1 + margin).coerceAtMost(source.height)
+    // Anything past 45% of the sheet is not a margin, it is the page: leave it whole rather than scale a page
+    // that would then jump against its neighbours. No aggressive trimming on the Quran.
+    if ((y1 - y0) < source.height * 0.55f) return TrimmedPage(source, 0, 0)
+    if (y0 == 0 && y1 == source.height) return TrimmedPage(source, 0, 0)
     return TrimmedPage(
-        android.graphics.Bitmap.createBitmap(source, left, top, right - left, bottom - top),
-        left, top
+        android.graphics.Bitmap.createBitmap(source, 0, y0, source.width, y1 - y0), 0, y0
     )
 }
 
@@ -1685,8 +1862,14 @@ private fun shareAyahs(
         type = "text/plain"
         putExtra(Intent.EXTRA_TEXT, text)
     }
-    // No share target on the device is a dead button, not a crash.
-    runCatching { context.startActivity(Intent.createChooser(sendIntent, WorshipChrome.tr("مشاركة الآية"))) }
+    // No share target on the device is a dead button, not a crash - and now not a silent one either (Claude's
+    // review, item 7): the failure used to be swallowed, so the press looked like it had done nothing.
+    val opened = runCatching { context.startActivity(Intent.createChooser(sendIntent, WorshipChrome.tr("مشاركة الآية"))) }
+    if (opened.isFailure) Toast.makeText(
+        context,
+        WorshipChrome.tr("مفيش تطبيق على الجهاز ده يقدر يشارك"),
+        Toast.LENGTH_LONG,
+    ).show()
 }
 
 /** Copy the selected ayah(s) as plain text to the clipboard. */
@@ -1700,5 +1883,7 @@ private fun copyAyahs(
     val clipboard =
         context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return
     clipboard.setPrimaryClip(ClipData.newPlainText(WorshipChrome.tr("آية"), text))
+    // Copying is invisible by nature, so it says it happened (Claude's review, item 7).
+    Toast.makeText(context, WorshipChrome.tr("تم النسخ"), Toast.LENGTH_SHORT).show()
 }
 

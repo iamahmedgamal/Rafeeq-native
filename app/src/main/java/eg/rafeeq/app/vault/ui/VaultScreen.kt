@@ -32,6 +32,7 @@ import eg.rafeeq.app.ui.theme.LocalIsDark
 import eg.rafeeq.app.ui.theme.LocalRafeeq
 import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.ui.theme.failure
+import eg.rafeeq.app.ui.theme.onCardText
 import eg.rafeeq.app.i18n.VaultChrome
 import eg.rafeeq.app.vault.MemoryVaultDocuments
 import eg.rafeeq.app.vault.VaultCrypto
@@ -122,7 +123,13 @@ fun VaultScreen(
     val p = LocalRafeeq.current
     var meta by remember { mutableStateOf(lock.meta()) }
     var pin by remember { mutableStateOf("") }
+    // The security question and its answer (Ahmed, 24 Dec): the vault's second key is what the person answers,
+    // not their account id. Both live only in this composition until the lock is created.
+    var question by remember { mutableStateOf(eg.rafeeq.app.vault.VaultAnswer.QUESTIONS.first()) }
+    var answer by remember { mutableStateOf("") }
     var error by remember { mutableStateOf("") }
+    // A key derivation is running: the open button stops taking presses until it answers.
+    var opening by remember { mutableStateOf(false) }
     var unlocked by remember { mutableStateOf(startUnlocked || startKey != null) }
     var key by remember { mutableStateOf<SecretKey?>(startKey) }
     // A corrupt documents file is an explicit failure state, never an empty
@@ -200,6 +207,41 @@ fun VaultScreen(
                 MutedText(
                     VaultChrome.tr(VaultChrome.tr("الملف المحفوظ على الجهاز تالف أو مش بالشكل المتوقع، فمش هنعتبر الخزنة فاضية. مفيش حاجة اتمسحت ومفيش حاجة اتكتبت فوق الملف. احتفظ بنسختك الاحتياطية أو نسخة درايف، ومتحاولش تضيف أو تستورد مستندات لحد ما الملف يتراجع."))
                 )
+                // Not a dead end (Claude's review, item 24): the branch was a wall of text with nothing to press,
+                // while every way out of it - restore, wipe, retry - sat in the other branch that this state never
+                // reaches. Two doors here, both the person's own act: the Drive copy replaces the file, or a re-read
+                // takes the vault back once the file is sound again.
+                Spacer(Modifier.height(8.dp))
+                if (drive != null) RfButton(VaultChrome.tr("استرجاع من درايف"), {
+                    if (driveBusy) return@RfButton
+                    scope.launch {
+                        driveBusy = true
+                        driveMsg = when (val r = eg.rafeeq.app.vault.drive.VaultDriveBackup.restore(drive, services.store, docs)) {
+                            is eg.rafeeq.app.vault.drive.VaultDriveBackup.Restore.Done -> {
+                                meta = lock.meta()
+                                docsUnreadable = false
+                                refreshRows()
+                                VaultChrome.tr(VaultChrome.tr("اترجع {count} مستند من درايفك. افتح الخزنة برقمك السري."), mapOf("count" to r.docs))
+                            }
+                            eg.rafeeq.app.vault.drive.VaultDriveBackup.Restore.NoBackup -> VaultChrome.tr("مفيش نسخة في حسابك على درايف.")
+                            else -> VaultChrome.tr("ما قدرناش نقرا النسخة. جرّب تاني.")
+                        }
+                        driveBusy = false
+                    }
+                }, enabled = !driveBusy)
+                RfButton(VaultChrome.tr("حاول تاني"), {
+                    if (driveBusy) return@RfButton
+                    if (refreshRows()) {
+                        docsUnreadable = false
+                        driveMsg = ""
+                    } else {
+                        driveMsg = VaultChrome.tr("الملف لسه مش قابل للقراءة.")
+                    }
+                }, enabled = !driveBusy)
+                if (driveMsg.isNotEmpty()) {
+                    Spacer(Modifier.height(8.dp))
+                    MutedText(driveMsg)
+                }
             }
         } else if (!unlocked) {
             val current = meta
@@ -208,33 +250,34 @@ fun VaultScreen(
                 var confirmation by remember { mutableStateOf("") }
                 val mismatch = confirmation.isNotEmpty() && confirmation.length >= pin.length && confirmation != pin
                 RfCard {
-                    SectionTitle(VaultChrome.tr("الخزنة"))
-                    // Explain the whole path before asking for a PIN: the old
-                    // screen opened on the PIN field, so a first-time person
-                    // could not tell what the vault was for or that adding a
-                    // document comes after the lock. Copy matches the code:
-                    // saving needs the key, so nothing is stored unencrypted
-                    // here, and no document is added before the PIN exists.
-                    MutedText(
-                        VaultChrome.tr(VaultChrome.tr("احفظ صور مستنداتك المهمة هنا: بطاقة، جواز سفر، رخصة، أو أي ورقة. عيّن الرقم السري الأول، وبعدها اضغط «إضافة مستند» واختار نوعه وصوره."))
+                    // Title once: the screen bar already says «الخزنة», so the card says what to do, not the name again.
+                    SectionTitle(VaultChrome.tr("عيّن رقم سري للخزنة"))
+                    // Two lines, not twelve: what is kept and the way back. The faint wall of text read as a warning
+                    // and washed out on the dark card (b6-4/b6-8). The old middle line claimed nothing reaches a
+                    // server unless the user turns on their own Drive copy - the app writes to Firestore and the
+                    // vault key sits in the account settings, so the promise was false (main, 25 Dec: a privacy
+                    // screen may not promise what the app does not do).
+                    Text(
+                        VaultChrome.tr("• احفظ صور بطاقتك وجوازك وأوراقك المهمة مشفّرة على جهازك."),
+                        fontSize = RafeeqType.caption,
+                        lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                        color = onInk().copy(alpha = 0.88f),
                     )
-                    MutedText(
-                        VaultChrome.tr(VaultChrome.tr("المستند بيتحفظ على جهازك مشفّر بالرقم السري ده، ومش بيترفع على سيرفرات رفيق إلا لو فعّلت النسخة السحابية المشفّرة بنفسك. من غير الرقم السري مفيش مستند بيتحفظ في الخزنة."))
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        VaultChrome.tr("• الاسترجاع بحساب جوجل اختياري بعد الفتح؛ من غيره نسيان الرقم يعني عدم فتح المستندات."),
+                        fontSize = RafeeqType.caption,
+                        lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                        color = onInk().copy(alpha = 0.88f),
                     )
-                    // The two questions the review said the paragraph has to answer (19 Dec): where it is kept (above)
-                    // and what happens if the PIN is forgotten. The answer changed on 21 Dec: creating the lock
-                    // enrolls recovery, so the way back is the account, not only the encrypted backup.
-                    MutedText(
-                        VaultChrome.tr("لو نسيت الرقم السري، الاسترجاع بحساب جوجل اختيار بتفعّله بنفسك بعد ما تفتح الخزنة. من غير تفعيله، نسيان الرقم السري معناه إن المستندات مش هتتفتح تاني، ومفيش إعادة تعيين.")
-                    )
-                    MutedText(VaultChrome.tr("عيّن رقم سري للخزنة"))
+                    Spacer(Modifier.height(10.dp))
                     OutlinedTextField(
                         value = pin,
                         onValueChange = { pin = it.filter { ch -> ch.isDigit() }.take(12); confirmation = ""; error = "" },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
                         placeholder = { Text(VaultChrome.tr("6 أرقام على الأقل"), fontSize = RafeeqType.body) },
-                        visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword), colors = eg.rafeeq.app.ui.kit.rfFieldColors())
+                        visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword), colors = eg.rafeeq.app.ui.kit.rfFieldColors(placeholder = LocalRafeeq.current.onCardText.copy(alpha = 0.75f)))
                     Spacer(Modifier.height(8.dp))
                     OutlinedTextField(
                         value = confirmation,
@@ -250,14 +293,43 @@ fun VaultScreen(
                         // uses a placeholder, so this is also the consistent shape.
                         placeholder = { Text(VaultChrome.tr("تأكيد الرقم"), fontSize = RafeeqType.body) },
                         visualTransformation = PasswordVisualTransformation(),
-                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword), colors = eg.rafeeq.app.ui.kit.rfFieldColors())
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword), colors = eg.rafeeq.app.ui.kit.rfFieldColors(placeholder = LocalRafeeq.current.onCardText.copy(alpha = 0.75f)))
                     if (mismatch) Text(VaultChrome.tr("الرقمين مش زي بعض"), color = LocalRafeeq.current.failure)
+                    Spacer(Modifier.height(12.dp))
+                    SectionTitle(VaultChrome.tr("سؤال الأمان"))
+                    Text(
+                        VaultChrome.tr("اختار سؤال واكتب إجابته. الإجابة دي هي الباب الوحيد للخزنة لو نسيت الرقم — مفيش استرجاع من غيرها، ومفيش حد يقدر يرجعها لك."),
+                        fontSize = RafeeqType.caption,
+                        lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                        color = onInk().copy(alpha = 0.88f),
+                    )
+                    Spacer(Modifier.height(8.dp))
+                    androidx.compose.foundation.layout.FlowRow(
+                        Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        eg.rafeeq.app.vault.VaultAnswer.QUESTIONS.forEach { q ->
+                            RfChip(q, selected = question == q, onClick = { question = q; error = "" })
+                        }
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    OutlinedTextField(
+                        value = answer,
+                        onValueChange = { answer = it.take(80); error = "" },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        placeholder = { Text(VaultChrome.tr("إجابتك"), fontSize = RafeeqType.body) },
+                        colors = eg.rafeeq.app.ui.kit.rfFieldColors(placeholder = LocalRafeeq.current.onCardText.copy(alpha = 0.75f)))
+                    if (answer.isNotEmpty() && !eg.rafeeq.app.vault.VaultAnswer.usable(answer)) {
+                        Text(VaultChrome.tr("الإجابة قصيرة — 4 حروف على الأقل"), color = LocalRafeeq.current.failure)
+                    }
                     if (error.isNotEmpty()) {
                         Spacer(Modifier.height(8.dp))
                         Text(error, fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = LocalRafeeq.current.failure)
                     }
                     Spacer(Modifier.height(8.dp))
-                    RfButton(VaultChrome.tr("فعّل القفل"), enabled = pin.length >= 6 && pin == confirmation, modifier = Modifier.fillMaxWidth(), onClick = {
+                    RfButton(VaultChrome.tr("فعّل القفل"), enabled = pin.length >= 6 && pin == confirmation && eg.rafeeq.app.vault.VaultAnswer.usable(answer), modifier = Modifier.fillMaxWidth(), onClick = {
                         if (!Regex("^\\d{6,}$").matches(pin)) {
                             error = VaultChrome.tr("اختر رقم سري من 6 أرقام على الأقل")
                         } else {
@@ -268,6 +340,15 @@ fun VaultScreen(
                                 meta = created.meta
                                 key = created.key
                                 unlocked = true
+                                // The wrap is sealed under the ANSWER, on Dispatchers.Default (310k rounds):
+                                // the screen stays alive while the key is derived, and the recovery copy is the
+                                // person's, not their account's.
+                                scope.launch {
+                                    eg.rafeeq.app.vault.VaultRecoveryFlow.prepareWithAnswer(
+                                        services.store, created.key, question, answer,
+                                    )
+                                    answer = ""
+                                }
                                 confirmation = ""
                                 pin = ""
                                 error = ""
@@ -287,7 +368,7 @@ fun VaultScreen(
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
                         placeholder = { Text(VaultChrome.tr("الرقم السري"), fontSize = RafeeqType.body) },
-                        visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword), colors = eg.rafeeq.app.ui.kit.rfFieldColors())
+                        visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword), colors = eg.rafeeq.app.ui.kit.rfFieldColors(placeholder = LocalRafeeq.current.onCardText.copy(alpha = 0.75f)))
                     if (error.isNotEmpty()) {
                         Spacer(Modifier.height(8.dp))
                         Text(error, fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = LocalRafeeq.current.failure)
@@ -297,33 +378,47 @@ fun VaultScreen(
                         val wait = lock.lockoutRemainingMs(nowMs())
                         if (wait > 0) {
                             error = VaultChrome.tr(VaultChrome.tr("محاولات غلط كتير. استنى {seconds} ثانية وجرّب تاني."), mapOf("seconds" to Math.ceil(wait / 1000.0).toInt()))
+                        } else if (opening) {
+                            // A second press while the key is being derived would start a second derivation of the
+                            // same PIN and race the first one's answer onto the screen.
                         } else {
-                            when (val opened = VaultCrypto.open(pin, current)) {
-                                is VaultCrypto.VaultOpen.Open -> {
-                                    lock.saveAttempts(0, 0)
-                                    // A vault built before recovery was enrolled gets it here, on the first
-                                    // unlock after the update, while the key is in hand.
-                                    VaultRecoveryFlow.ensureEnrolled(services.store, opened.key, services.auth.user?.uid)
-                                    key = opened.key
-                                    unlocked = true
-                                    pin = ""
-                                    error = ""
-                                    refreshRows()
+                            // PBKDF2 at 310k rounds is about a second of arithmetic, and it ran on the main thread:
+                            // the press froze the screen with nothing on it to say anything was happening (Claude's
+                            // review, item 25). It runs on Dispatchers.Default now; the answer comes back here.
+                            val typedPin = pin
+                            scope.launch {
+                                opening = true
+                                val opened = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                                    VaultCrypto.open(typedPin, current)
                                 }
-                                is VaultCrypto.VaultOpen.WrongPin -> {
-                                    lock.saveAttempts(lock.attempts().fails + 1, nowMs())
-                                    error = VaultChrome.tr("الرقم السري غير صحيح")
+                                when (opened) {
+                                    is VaultCrypto.VaultOpen.Open -> {
+                                        lock.saveAttempts(0, 0)
+                                        // A vault built before recovery was enrolled gets it here, on the first
+                                        // unlock after the update, while the key is in hand.
+                                        VaultRecoveryFlow.ensureEnrolled(services.store, opened.key, services.auth.user?.uid)
+                                        key = opened.key
+                                        unlocked = true
+                                        pin = ""
+                                        error = ""
+                                        refreshRows()
+                                    }
+                                    is VaultCrypto.VaultOpen.WrongPin -> {
+                                        lock.saveAttempts(lock.attempts().fails + 1, nowMs())
+                                        error = VaultChrome.tr("الرقم السري غير صحيح")
+                                    }
+                                    is VaultCrypto.VaultOpen.Unreadable -> {
+                                        // Not a wrong PIN, so it is not counted as an attempt and the copy never blames the
+                                        // person's memory. Nothing here deletes anything, so the line says only that.
+                                        lock.saveAttempts(0, 0)
+                                        // The sentence used to end «وجرّب الاسترجاع» for everyone while the button was
+                                        // gated on a recovery copy already existing. Creating the lock enrolls recovery now
+                                        // and the button is always on the screen, so a recovery copy is the normal case,
+                                        // not the exception. This line still stops at what happened; the button names itself.
+                                        error = VaultChrome.tr("الخزنة مش قابلة للفتح دلوقتي. مفيش حاجة اتمسحت.")
+                                    }
                                 }
-                                is VaultCrypto.VaultOpen.Unreadable -> {
-                                    // Not a wrong PIN, so it is not counted as an attempt and the copy never blames the
-                                    // person's memory. Nothing here deletes anything, so the line says only that.
-                                    lock.saveAttempts(0, 0)
-                                    // The sentence used to end «وجرّب الاسترجاع» for everyone while the button was
-                                    // gated on a recovery copy already existing. Creating the lock enrolls recovery now
-                                    // and the button is always on the screen, so a recovery copy is the normal case,
-                                    // not the exception. This line still stops at what happened; the button names itself.
-                                    error = VaultChrome.tr("الخزنة مش قابلة للفتح دلوقتي. مفيش حاجة اتمسحت.")
-                                }
+                                opening = false
                             }
                         }
                     })
@@ -382,6 +477,13 @@ fun VaultScreen(
                 SectionTitle(VaultChrome.tr("استرجاع الخزنة بحساب جوجل"))
                 MutedText(
                     VaultChrome.tr("لو فعّلت الاسترجاع ونسيت الرقم السري، تسجيل الدخول بنفس حساب جوجل هيفتح الخزنة. ده معناه إن الخزنة ما بقتش محمية بالرقم السري لوحده: أي حد يقدر يدخل حساب جوجل بتاعك ويوصل لملف الخزنة يقدر يفتح مستنداتك. لو ما فعّلتوش، نسيان الرقم السري معناه إن المستندات مش هتتفتح تاني، ومفيش إعادة تعيين.")
+                )
+                Spacer(Modifier.height(6.dp))
+                // Where the key goes, beside the button that sends it (main, 25 Dec). The card above states the
+                // risk; this states the fact the person is agreeing to: an encrypted copy of the vault key is
+                // written to their account settings, and nothing leaves the device until they turn it on.
+                MutedText(
+                    VaultChrome.tr("لما تفعّل الاسترجاع، نسخة مشفّرة من مفتاح الخزنة بتتحفظ في إعدادات حسابك على السيرفر عشان تقدر تفتحها من تليفون تاني. من غير ما تفعّله، المفتاح مابيسيبش الجهاز.")
                 )
                 Spacer(Modifier.height(8.dp))
                 if (recoveryOptIn) {
@@ -448,7 +550,7 @@ fun VaultScreen(
                         onValueChange = { title = it; error = "" },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
-                        placeholder = { Text(if (cat == "أوراق أخرى") VaultChrome.tr("اسم المستند (إجباري)") else VaultChrome.tr("اسم المستند"), fontSize = RafeeqType.body) }, colors = eg.rafeeq.app.ui.kit.rfFieldColors())
+                        placeholder = { Text(if (cat == "أوراق أخرى") VaultChrome.tr("اسم المستند (إجباري)") else VaultChrome.tr("اسم المستند"), fontSize = RafeeqType.body) }, colors = eg.rafeeq.app.ui.kit.rfFieldColors(placeholder = LocalRafeeq.current.onCardText.copy(alpha = 0.75f)))
                     Spacer(Modifier.height(8.dp))
                     MutedText(VaultChrome.tr("تاريخ الانتهاء للتذكير (اختياري):"))
                     OutlinedTextField(
@@ -456,7 +558,7 @@ fun VaultScreen(
                         onValueChange = { expiry = WorshipDateFormat.maskDmy(it) },
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
-                        placeholder = { Text(VaultChrome.tr("يوم/شهر/سنة"), fontSize = RafeeqType.body) }, colors = eg.rafeeq.app.ui.kit.rfFieldColors())
+                        placeholder = { Text(VaultChrome.tr("يوم/شهر/سنة"), fontSize = RafeeqType.body) }, colors = eg.rafeeq.app.ui.kit.rfFieldColors(placeholder = LocalRafeeq.current.onCardText.copy(alpha = 0.75f)))
                     Spacer(Modifier.height(8.dp))
                     RfButton(
                         if (images.isEmpty()) VaultChrome.tr(VaultChrome.tr("رفع صور المستند (صورة أو أكثر)")) else VaultChrome.tr(VaultChrome.tr("إضافة صورة أخرى (تم اختيار {count})"), mapOf("count" to images.size)),
@@ -674,10 +776,10 @@ fun VaultScreen(
                         modifier = Modifier.fillMaxWidth(),
                         singleLine = true,
                         placeholder = { Text(VaultChrome.tr("الرقم السري"), fontSize = RafeeqType.body) },
-                        visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword), colors = eg.rafeeq.app.ui.kit.rfFieldColors())
+                        visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword), colors = eg.rafeeq.app.ui.kit.rfFieldColors(placeholder = LocalRafeeq.current.onCardText.copy(alpha = 0.75f)))
                     Spacer(Modifier.height(8.dp))
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        RfButton(if (importing) VaultChrome.tr("جاري التحقق والاستيراد…") else VaultChrome.tr("تحقق واستورد النسخة"), enabled = !importing, onClick = {
+                        RfButton(if (importing) VaultChrome.tr("جارٍ التحقق والاستيراد…") else VaultChrome.tr("تحقق واستورد النسخة"), enabled = !importing, onClick = {
                             importing = true
                             val result = VaultRestore.validateVaultBackup(
                                 Json.parse(backupJson),

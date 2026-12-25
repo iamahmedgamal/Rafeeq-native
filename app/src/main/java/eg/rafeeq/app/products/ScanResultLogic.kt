@@ -16,6 +16,8 @@ enum class ScanTone {
     REVIEWED,
     /** A valid barcode the catalogue does not carry: no verdict at all. */
     NOT_IN_CATALOGUE,
+    /** Known product identity, no recorded verdict. Do not confuse it with a missing code. */
+    KNOWN_NO_VERDICT,
     /** Not a usable GTIN: a typing or scanning error, not a statement about a product. */
     INVALID,
 }
@@ -103,13 +105,14 @@ object ScanResultLogic {
     fun view(facts: ScanFacts): ScanView {
         val tone = when {
             facts.invalidReason != null -> ScanTone.INVALID
+            facts.listed == null && (facts.productName != null || facts.productNameEn != null) -> ScanTone.KNOWN_NO_VERDICT
             facts.listed == null -> ScanTone.NOT_IN_CATALOGUE
             facts.listed -> ScanTone.LISTED
             else -> ScanTone.REVIEWED
         }
         val evidence = when {
-            facts.source != null -> EvidenceKind.PUBLISHED_PAGE
             facts.verdictBasis == "decision" -> EvidenceKind.RECORDED_DECISION
+            facts.source != null -> EvidenceKind.PUBLISHED_PAGE
             else -> EvidenceKind.NONE
         }
         val listingBasis = when (facts.sourceStatus) {
@@ -118,10 +121,10 @@ object ScanResultLogic {
             else -> ListingBasis.UNKNOWN
         }
         val note = when {
-            tone == ScanTone.INVALID || tone == ScanTone.NOT_IN_CATALOGUE -> EvidenceNote.NONE
+            tone == ScanTone.INVALID || tone == ScanTone.NOT_IN_CATALOGUE || tone == ScanTone.KNOWN_NO_VERDICT -> EvidenceNote.NONE
             listingBasis == ListingBasis.ABSENT -> EvidenceNote.ABSENT_FROM_LIST
             evidence == EvidenceKind.NONE -> EvidenceNote.NO_BASIS
-            evidence == EvidenceKind.RECORDED_DECISION -> EvidenceNote.DECISION_ONLY
+            evidence == EvidenceKind.RECORDED_DECISION && facts.source == null -> EvidenceNote.DECISION_ONLY
             facts.verifiedAt == null -> EvidenceNote.NO_DATE
             else -> EvidenceNote.NONE
         }

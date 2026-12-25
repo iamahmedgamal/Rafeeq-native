@@ -1,0 +1,65 @@
+[
+ {
+  "id": "gobus-85-146-2026-12-25-GoMini",
+  "operator": "Go Bus",
+  "origin": "رمسيس",
+  "destination": "اسيوط الهلالي",
+  "originAr": "رمسيس",
+  "destinationAr": "اسيوط الهلالي",
+  "stopsAr": [
+   "رمسيس",
+   "اسيوط الهلالي"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "00:15",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T02:30:41.055Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=85&to=146&tripDate=25/12/2026",
+  "startFrom": 390,
+  "departureCount": 2,
+  "seatsAvailable": 12
+ },
+ {
+  "id": "gobus-85-146-2026-12-25-GoMini",
+  "operator": "Go Bus",
+  "origin": "رمسيس",
+  "destination": "اسيوط الهلالي",
+  "originAr": "رمسيس",
+  "destinationAr": "اسيوط الهلالي",
+  "stopsAr": [
+   "رمسيس",
+   "اسيوط الهلالي"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "01:15",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T02:30:41.055Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=85&to=146&tripDate=25/12/2026",
+  "startFrom": 440,
+  "departureCount": 5,
+  "seatsAvailable": 10
+ },
+ {
+  "id": "gobus-85-146-2026-12-25-GoMini-Tawfeer",
+  "operator": "Go Bus",
+  "origin": "رمسيس",
+  "destination": "اسيوط الهلالي",
+  "originAr": "رمسيس",
+  "destinationAr": "اسيوط الهلالي",
+  "stopsAr": [
+   "رمسيس",
+   "اسيوط الهلالي"
+  ],
+  "serviceClass": "gomini-tawfeer",
+  "earliestDeparture": "09:00",
+  "priceTravelDate": "2026-12-25",
+  "priceFetchedAt": "2026-12-24",
+  "priceFetchedAtIso": "2026-12-24T02:30:41.055Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=85&to=146&tripDate=25/12/2026",
+  "startFrom": 440,
+  "departureCount": 1,
+  "seatsAvailable": 14
+ }
+]

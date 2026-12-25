@@ -11,6 +11,10 @@ package eg.rafeeq.app.i18n
  */
 object CommunityChrome {
     val en: Map<String, String> = mapOf(
+        "النص اتحفظ للمراجعة ومش منشور دلوقتي." to "Your text was saved for review and is not published yet.",
+        "النص اتحفظ للمراجعة بسبب تشابه لفظي محتمل، ومش منشور دلوقتي. مفيش مخالفة مؤكدة أو حظر تلقائي. تجنّب توجيه الإهانة." to "Your text was saved for review because of a possible wording match and is not published yet. No violation or automatic ban has been established. Avoid personal insults.",
+        "التعليق من حرفين لـ1000 حرف." to "Comments must be 2–1,000 characters.",
+        "العنوان بحد أقصى 120 حرف، والنص من 4 إلى 1500 حرف." to "Up to 120 characters for the title; 4–1,500 for the text.",
         // The report sheet's note field (main, 23 Dec): the key was in the code and missing here, so English showed Arabic.
         "تفاصيل إضافية (اختياري)..." to "More details (optional)...",
         " اتأكد من الاتصال بالنت." to " Check your connection.",
@@ -171,11 +175,11 @@ object CommunityChrome {
         "تم حذف المنشور من العرض." to "The post was removed from view.",
         "تنين الزمرد (VIP)" to "Emerald Dragon (VIP)",
         "ثعلب ذكي" to "Clever Fox",
-        "جاري الإرسال…" to "Sending…",
-        "جاري الحذف…" to "Deleting…",
-        "جاري النشر..." to "Posting...",
-        "جاري تحميل التعليقات…" to "Loading comments…",
-        "جاري تحميل المحفوظات…" to "Loading saved posts…",
+        "جارٍ الإرسال…" to "Sending…",
+        "جارٍ الحذف…" to "Deleting…",
+        "جارٍ النشر..." to "Posting...",
+        "جارٍ تحميل التعليقات…" to "Loading comments…",
+        "جارٍ تحميل المحفوظات…" to "Loading saved posts…",
         "جارٍ تحميل التعليقات..." to "Loading comments...",
         "جارٍ تحميل المشاركات المحفوظة..." to "Loading saved posts...",
         "جارٍ تحميل المشاركات..." to "Loading posts...",
@@ -312,6 +316,8 @@ object CommunityChrome {
         "مساهم" to "Guide",
         "مستخدم رفيق" to "Rafeeq user",
         "مستكشف" to "Explorer",
+        // «Member», not «Active» (main, 25 Dec): «نشط» is the active one, and the two read as the same word in
+        // English - the web's own test pins the pair, and the native side has to say the same thing.
         "مشارك" to "Member",
         "مشاركات" to "Posts",
         "مشاركات الصحة تجارب شخصية. حافظ على خصوصية البيانات الصحية وأي معلومات بتعرّف بالأشخاص." to "Health posts are personal experiences. Keep health data and anything that identifies people private.",

@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Same meaning and colours as the home prayer card bar: Afternoon Sun
-     #F4B942 is the time already gone, Mint #BDE5D9 is the time still left.
+     #F4B942 is the time already gone; deep mint #456A64 is what remains (3.39:1 against gold).
      Fills from the right because the widget lays out RTL. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:id="@android:id/background">
         <shape android:shape="rectangle">
             <corners android:radius="2dp" />
-            <solid android:color="#BDE5D9" />
+            <solid android:color="#456A64" />
         </shape>
     </item>
     <item android:id="@android:id/progress">

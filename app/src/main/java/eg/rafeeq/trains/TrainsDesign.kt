@@ -206,8 +206,13 @@ internal fun designTime(iso: String): String =
 
 /** True when the arrival lands on the day after the departure. */
 private fun designNextDay(train: Train): Boolean {
-    val dep = runCatching { java.time.OffsetDateTime.parse(train.departIso).toLocalDate() }.getOrNull()
-    val arr = runCatching { java.time.OffsetDateTime.parse(train.arriveIso).toLocalDate() }.getOrNull()
+    // Egypt-scoped on purpose (build review, 25 Dec): these are ENR trains, every timestamp in the feed is written in
+    // Egypt's offset, and the question is "does this train arrive on the next Egyptian day". Reading the date off each
+    // timestamp's own offset compared two instants that could carry different offsets; Cairo is the one clock the
+    // railway itself runs on, so both dates are taken there.
+    val zone = java.time.ZoneId.of("Africa/Cairo")
+    val dep = runCatching { java.time.OffsetDateTime.parse(train.departIso).atZoneSameInstant(zone).toLocalDate() }.getOrNull()
+    val arr = runCatching { java.time.OffsetDateTime.parse(train.arriveIso).atZoneSameInstant(zone).toLocalDate() }.getOrNull()
     return dep != null && arr != null && arr > dep
 }
 
@@ -260,8 +265,21 @@ fun TrainRouteCard(
     // The day itself is a control, not a label: the three chips are the quick path and this opens the calendar
     // (Ahmed, 21 Dec 2026).
     onPickDate: (() -> Unit)? = null,
+    /**
+     * The glyph in front of [nextLine]. A clock belongs beside a duration («مدة تقديرية: 12 دقيقة»); beside an
+     * instruction («اختار محطة الركوب والنزول…») it promised a schedule that line does not carry (main, 25 Dec,
+     * from the ten-shot review). Callers that pass an instruction line set this false; every other call keeps the
+     * clock it has always drawn.
+     */
+    leadingGlyph: Boolean = true,
     /** Horizontal inset this card adds itself; the trains lists want 15dp, a padded section passes 0.dp. */
-    horizontalInset: androidx.compose.ui.unit.Dp = 15.dp,
+    horizontalInset: androidx.compose.ui.unit.Dp = 16.dp,
+    /**
+     * The control that swaps the two stations, drawn between them (muse, 24 Dec). It replaces the arrow rather than
+     * sitting beside the card: outside the card it took 48dp plus its gap off the row and pushed both fields 28dp
+     * off the page's centre, which is the whole defect it looked like an inset. Null keeps the plain arrow.
+     */
+    swapSlot: (@Composable () -> Unit)? = null,
 ) {
     val p = LocalRafeeq.current
     // The horizontal inset is the caller's (main, 22 Dec, list item 6): the card carried 15dp of its own on top of
@@ -272,7 +290,7 @@ fun TrainRouteCard(
         DesignCard {
             Column {
                 Row(
-                    Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = 13.dp).padding(vertical = 8.dp),
+                    Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = 16.dp).padding(vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
@@ -291,8 +309,14 @@ fun TrainRouteCard(
                             .then(if (onPickFrom != null) Modifier.clickable { onPickFrom() } else Modifier)
                             .padding(vertical = 2.dp),
                     )
-                    // From -> to follows reading direction: left in Arabic, right in English.
-                    Text(if (LocalLayoutDirection.current == LayoutDirection.Rtl) "←" else "→", fontSize = 13.sp, lineHeight = RafeeqType.lineHeight(13.sp), color = p.brandText)
+                    // From -> to follows reading direction: left in Arabic, right in English. When the swap control
+                    // is here it takes the arrow's place, so the two fields stay symmetric around one centred
+                    // target instead of around a glyph.
+                    if (swapSlot != null) {
+                        Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) { swapSlot() }
+                    } else {
+                        Text(if (LocalLayoutDirection.current == LayoutDirection.Rtl) "←" else "→", fontSize = 13.sp, lineHeight = RafeeqType.lineHeight(13.sp), color = p.brandText)
+                    }
                     Text(
                         toName,
                         fontSize = 14.sp, lineHeight = RafeeqType.lineHeight(14.sp), fontWeight = FontWeight.ExtraBold,
@@ -305,8 +329,16 @@ fun TrainRouteCard(
                     )
                     if (onPickTo != null) StationCaret(p.subtleText)
                 }
-                // Divider inset to the card's 13dp content edge, not edge-to-edge.
-                Box(Modifier.fillMaxWidth().padding(horizontal = 13.dp).height(1.dp).background(p.dividerLine))
+                // Divider inset to the card's content edge (16, one value with the row above it), not edge-to-edge.
+                // The line breaks around the swap target instead of running under it (main, 24 Dec): two segments
+                // of equal weight with the target's own 48 between them, so the break is centred by construction and
+                // does not depend on how wide the two station names happen to be.
+                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.weight(1f).height(1.dp).background(p.dividerLine))
+                    // Width only: a sized Spacer would make this row 48 tall and add 47dp of height to the card.
+                    if (swapSlot != null) Spacer(Modifier.width(48.dp))
+                    Box(Modifier.weight(1f).height(1.dp).background(p.dividerLine))
+                }
                 // The whole line is the date control at a 48dp target; the calendar glyph alone was a 20dp
                 // tap target (lane B, 22 Dec). The glyph stays as the cue, the row carries the action.
                 Row(
@@ -317,13 +349,13 @@ fun TrainRouteCard(
                                 .semantics { contentDescription = TransitServicesChrome.tr("اختار اليوم") }
                             else Modifier,
                         )
-                        .padding(horizontal = 13.dp).padding(vertical = 4.dp),
+                        .padding(horizontal = 16.dp).padding(vertical = 4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(7.dp),
                 ) {
                     // No duplicate calendar: when the date button at the end
                     // already carries it, the leading slot stays empty.
-                    if (!(calendarIcon && onPickDate != null)) Icon(
+                    if (leadingGlyph && !(calendarIcon && onPickDate != null)) Icon(
                         painterResource(if (calendarIcon) R.drawable.rf_calendar else R.drawable.rf_clock),
                         contentDescription = null,
                         tint = p.mutedText,
@@ -391,7 +423,7 @@ fun TrainDayChips(
     // «بعد بكرة» ellipsised inside its own chip. The days keep an equal 88dp floor and the filter wraps
     // under them only when the row truly runs out (320dp / EN / large font).
     androidx.compose.foundation.layout.FlowRow(
-        Modifier.fillMaxWidth().padding(horizontal = 15.dp).padding(top = 8.dp),
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -454,7 +486,7 @@ fun TrainCountRow(count: Int, date: LocalDate, onClick: (() -> Unit)? = null) {
         modifier = Modifier
             .fillMaxWidth()
             .then(if (onClick != null) Modifier.clickable { onClick() } else Modifier)
-            .padding(horizontal = 15.dp)
+            .padding(horizontal = 16.dp)
             .padding(top = 11.dp, bottom = 2.dp),
     )
 }
@@ -489,12 +521,12 @@ fun DesignTrainCard(
     val stationCount = TrainsDesignLogic.stationsCountText(stops)
     val nextDay = designNextDay(train)
 
-    Column(Modifier.padding(horizontal = 15.dp).padding(vertical = 6.dp)) {
+    Column(Modifier.padding(horizontal = 16.dp).padding(vertical = 6.dp)) {
         DesignCard {
             Column {
                 // Header: «قطار 80» then the class the booking reply named.
                 Row(
-                    Modifier.fillMaxWidth().padding(horizontal = 13.dp).padding(top = 11.dp),
+                    Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 11.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(7.dp),
                 ) {
@@ -525,7 +557,7 @@ fun DesignTrainCard(
                 // so the cap is 88dp and the middle keeps at least 70dp; at 393dp the row is 337dp
                 // and the cap is the old 120dp, so the approved card is unchanged there.
                 androidx.compose.foundation.layout.BoxWithConstraints(
-                    Modifier.fillMaxWidth().padding(horizontal = 13.dp).padding(top = 9.dp),
+                    Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 9.dp),
                 ) {
                     val endMax = ((maxWidth - 18.dp - 72.dp) / 2).coerceIn(88.dp, 120.dp)
                     Row(
@@ -573,7 +605,7 @@ fun DesignTrainCard(
                 // The fare: a chip when the reply carried one, and the seats beside it.
                 if (price != null || seats != null) {
                     Row(
-                        Modifier.fillMaxWidth().padding(horizontal = 13.dp).padding(top = 9.dp),
+                        Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 9.dp),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
@@ -732,7 +764,7 @@ fun TrainReturnCard(fromName: String, toName: String, onGo: () -> Unit) {
     Row(
         Modifier
             .fillMaxWidth()
-            .padding(horizontal = 15.dp)
+            .padding(horizontal = 16.dp)
             .padding(top = 11.dp)
             .clip(CardShape)
             .background(p.card)
@@ -775,7 +807,7 @@ fun TrainListNote(text: String) {
     Text(
         text,
         fontSize = 12.sp, lineHeight = RafeeqType.lineHeight(12.sp), color = p.mutedText, textAlign = TextAlign.Center,
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 15.dp).padding(top = 10.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 10.dp),
     )
 }
 
@@ -793,7 +825,7 @@ fun StationsTimeline(stops: List<TrainStop>?, loading: Boolean) {
         stops == null || stops.isEmpty() -> TrainListNote(
             TransitServicesChrome.tr("مش لاقيين مواعيد محطات القطار ده في جدول اليوم الرسمي، فمش بنعرضها."),
         )
-        else -> Column(Modifier.fillMaxWidth().padding(horizontal = 15.dp).padding(top = 4.dp)) {
+        else -> Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 4.dp)) {
             stops.forEachIndexed { index, stop ->
                 val first = index == 0
                 val last = index == stops.lastIndex
@@ -897,7 +929,7 @@ fun StationSheet(
     }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 15.dp).padding(bottom = 18.dp)) {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(bottom = 18.dp)) {
             Text(label, fontSize = 15.sp, lineHeight = RafeeqType.lineHeight(15.sp), fontWeight = FontWeight.ExtraBold, color = p.onCard)
             Spacer(Modifier.height(11.dp))
             Row(
@@ -1038,7 +1070,7 @@ fun DesignFilterSheet(
             Modifier
                 .fillMaxWidth()
                 .verticalScroll(rememberScrollState())
-                .padding(horizontal = 15.dp)
+                .padding(horizontal = 16.dp)
                 .padding(bottom = 18.dp)
                 // The sheet draws to the bottom edge, and the system navigation bar sat on top of «اعرض
                 // الرحلات» (main, 21 Dec 2026 — shot 73). The inset is the bar's own height.

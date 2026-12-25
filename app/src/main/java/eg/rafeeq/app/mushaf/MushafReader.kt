@@ -55,7 +55,12 @@ class MushafReader(
         val activeAyahIndex: Int,
         val highlightsAvailable: Boolean,
         val cachedCount: Int,
-        val isPlaying: Boolean
+        val isPlaying: Boolean,
+        /**
+         * Bumped when the recitation could not continue into the next page by itself (Claude's review, item 11). The
+         * screen watches it and says so once; the manual presses report their own failure at the press instead.
+         */
+        val playFailureToken: Int = 0
     )
 
     interface Listener {
@@ -71,7 +76,12 @@ class MushafReader(
     private var format: MushafPageFormat? = null
     private var meta: MushafAyahinfo.PageMeta? = null
     private var activeAyahIndex: Int = 0
-    private val listeners = mutableSetOf<Listener>()
+    private var playFailureToken: Int = 0
+    // Copy-on-write, not a plain set (Claude's review, item 12): a listener is added and removed on the main thread
+    // while the page-loading thread emits through the same set, and a mutableSetOf read during a write throws
+    // ConcurrentModificationException - a crash on the reader's busiest path. Copy-on-write makes the emit side read
+    // a stable snapshot, and adds/removes are rare enough that the copy costs nothing worth measuring.
+    private val listeners = java.util.concurrent.CopyOnWriteArraySet<Listener>()
 
     // Monotonic load generation: openPage runs on a worker thread, and a
     // slow load for page N must never land after the user already turned
@@ -142,7 +152,8 @@ class MushafReader(
         activeAyahIndex = activeAyahIndex,
         highlightsAvailable = ayahinfo.isAvailable(),
         cachedCount = cache.countCachedPages(),
-        isPlaying = playback.isPlaying
+        isPlaying = playback.isPlaying,
+        playFailureToken = playFailureToken
     )
 
     private fun emit() {
@@ -225,7 +236,10 @@ class MushafReader(
             }
             if (generation != loadGeneration) return@Thread
             meta = fetchedMeta
-            meta?.let {
+            // Only a page that actually loaded may be recorded as read (build review, 25 Dec): this block runs
+            // after the failure branch too, so a page whose file never arrived still saved itself as the last
+            // read whenever its ayah meta came back - the opposite of what the comment above promises.
+            meta?.takeIf { pageState == PageState.READY }?.let {
                 // Restore the saved ayah on this page (offline reopen
                 // included: the position came from the local store, only
                 // the ayah list needed the network). Then re-save with
@@ -271,7 +285,14 @@ class MushafReader(
                 // turn "open page" into "start audio" by accident — and only
                 // while the session that asked for the advance is still
                 // current: a stop pressed while this page was loading wins.
-                if (autoplaySession < 0 || playback.session == autoplaySession) playAyahAt(0)
+                if (autoplaySession < 0 || playback.session == autoplaySession) {
+                    // A page with no audio for the chosen reciter used to end the recitation in silence with the
+                    // button still reading «إيقاف» (Claude's review, item 11). The screen says it once.
+                    if (!playAyahAt(0)) {
+                        playFailureToken++
+                        emit()
+                    }
+                }
             }
         }.start()
     }
@@ -297,14 +318,18 @@ class MushafReader(
      * row («استمع من هنا»), the tafsir sheet («استمع للآية»), the control
      * strip, and the tap-to-seek path while playing. This is the ONLY entry
      * point that starts sound from the reader.
+     *
+     * Returns whether sound actually started (Claude's review, item 3): it used to return nothing, so a page
+     * whose meta never loaded, an index outside the page, or a reciter with no ayah files were all a silent
+     * press on a live button. The caller turns a false into a sentence; nothing else about the path changes.
      */
-    fun playAyahAt(index: Int) {
-        val ayahs = meta?.ayahs ?: return
-        if (index !in ayahs.indices) return
+    fun playAyahAt(index: Int): Boolean {
+        val ayahs = meta?.ayahs ?: return false
+        if (index !in ayahs.indices) return false
         activeAyahIndex = index
         val ayah = ayahs[index]
         settings.markRead(page, ayah.sura, ayah.surahNameAr, ayah.numberInSurah)
-        playback.playFromAyah(
+        val started = playback.playFromAyah(
             // Read fresh from the store on every play: the reciter select
             // lives in the Mushaf section and may have changed after this
             // reader was built (2026-12-15 — it previously never reached
@@ -315,6 +340,7 @@ class MushafReader(
             startIndex = index
         )
         emit()
+        return started
     }
 
     /**
@@ -325,6 +351,18 @@ class MushafReader(
      * ayah — the screen decides what a hit means (move the selection,
      * seek while playing, nothing).
      */
+    /**
+     * Make that ayah the active one, without starting sound (Claude's review, item 9). Long-pressing a row in the ayah
+     * list selected it but left the active ayah where it was, so the play and tafsir buttons - and the wash on the row -
+     * still pointed at the previous verse. The tap hit-test has always moved it; the list did not.
+     */
+    fun selectAyah(index: Int) {
+        val ayahs = meta?.ayahs ?: return
+        if (index !in ayahs.indices) return
+        activeAyahIndex = index
+        emit()
+    }
+
     fun tapImageAt(xPx: Float, yPx: Float): MushafAyahinfo.AyahHit? {
         if (!ayahinfo.isAvailable()) return null
         val hit = ayahinfo.hitTest(page, xPx, yPx) ?: return null

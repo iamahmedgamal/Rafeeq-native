@@ -63,9 +63,18 @@ object NotifReplan {
             val adhanChoice = AdhanSounds.loadChoice(store)
             val rawExists: (String) -> Boolean = { name -> AdhanAudioStore.isAvailable(ctx, name) }
             val prayers = PrayerScheduler.plan(days, prefs, nowMillis, adhanChoice = adhanChoice, rawExists = rawExists)
+            // Never cancel what cannot be replaced. An empty plan means nothing is ahead (a cache that went stale, a
+            // clock that jumped, a month that has not been fetched yet) — and cancelling the alarms already armed is
+            // exactly the silence this pass exists to prevent, with no way back until some later pass succeeds. Only
+            // an empty plan the person asked for — every prayer switched off — is allowed to cancel.
+            // Read before the state, which now needs it (the order guard caught this): one answer, used by both.
+            val allOff = prefs.prayers.isNotEmpty() && prefs.prayers.values.all { it == "off" }
             // A plan with nothing in the future is a failure to schedule, not a success with an empty list: it cancels
             // the old alarms and sets none, so the state is recorded and the notification settings say it out loud.
-            val state = ScheduleState.of(days.size, prayers.size)
+            // All five off is the person's own choice, not a scheduling failure (main, 25 Dec): it gets its own state
+            // so the settings screen can say «متوقف لأنك قافله» instead of «مش متظبطة». It is the same `allOff` the
+            // plan below already uses - one answer, not two.
+            val state = ScheduleState.of(days.size, prayers.size, allOff)
             ScheduleState.save(store, state)
             val advicePlan = runCatching {
                 AdviceScheduler.plan(SmartTemplates.DEFAULT, prefs, NotifPrefsStore.advicePolicy(store), ZonedDateTime.now())
@@ -77,11 +86,6 @@ object NotifReplan {
                     advice.joinToString(",") { "${it.silent}" } + "|" + prefs.vibration + "|" + prefs.appTone,
             )
             if (!ReplanGuard.shouldRun(nowMillis, lastRunMillis, key, lastKey, force)) return false
-            // Never cancel what cannot be replaced. An empty plan means nothing is ahead (a cache that went stale, a
-            // clock that jumped, a month that has not been fetched yet) — and cancelling the alarms already armed is
-            // exactly the silence this pass exists to prevent, with no way back until some later pass succeeds. Only
-            // an empty plan the person asked for — every prayer switched off — is allowed to cancel.
-            val allOff = prefs.prayers.isNotEmpty() && prefs.prayers.values.all { it == "off" }
             val canSchedule = ReplanSteps.canSchedule(prayers.size, allOff)
             // The prayer alarms first, and on their own: this is the promise the app makes five times a day, and
             // nothing below it is allowed to take it down. Before this, the advice plan was built here, and one
@@ -95,7 +99,7 @@ object NotifReplan {
             // working. A failure in the ADVICE half is logged and never written here: a reminder that could not be
             // planned must not make a prayer schedule that is working look broken.
             if (prayerFailure.isNotEmpty()) AdhanScheduleStatus.recordFailure(ctx, prayerFailure)
-            else if (!canSchedule) AdhanScheduleStatus.recordFailure(ctx, "NO_FUTURE")
+            else if (!canSchedule && !allOff) AdhanScheduleStatus.recordFailure(ctx, "NO_FUTURE")
             if (adviceFailure.isNotEmpty()) android.util.Log.w("RafeeqNotif", "advice plan failed: $adviceFailure")
             val scheduled = canSchedule && prayerFailure.isEmpty()
             // A pass that failed, or that had nothing to set, leaves the guard alone: the next caller (a resume, the

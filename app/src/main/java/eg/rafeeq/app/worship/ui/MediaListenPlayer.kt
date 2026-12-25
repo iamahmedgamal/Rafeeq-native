@@ -24,7 +24,7 @@ import eg.rafeeq.app.i18n.WorshipChrome
  * an http:// edge host carrying a short-lived token. Android refuses the
  * cleartext downgrade (targetSdk 36, no cleartext opt-in in the manifest)
  * and MediaPlayer does not follow it either, so the radio could never play:
- * «جاري التشغيل» then the unavailable line, on every server. The redirect
+ * «جارٍ التشغيل» then the unavailable line, on every server. The redirect
  * target serves the same stream over https (verified live 2026-12-14:
  * 200 audio/mpeg), so the redirect is resolved here, upgraded back to
  * https, and only then handed to MediaPlayer. The token is short-lived,
@@ -55,7 +55,7 @@ class MediaListenPlayer(context: Context? = null) : ListenPlayer {
         val radio = url.contains("radiojar")
         currentOnError = onError
         // A stream that neither prepares nor errors used to leave the button
-        // on «جاري التشغيل…» forever; the timeout copy existed but was never
+        // on «جارٍ التشغيل…» forever; the timeout copy existed but was never
         // wired. 20s covers a slow mobile handshake without hanging the UI.
         val giveUp = Runnable {
             if (gen != generation) return@Runnable

@@ -114,39 +114,6 @@ object WorshipHelpers {
         return FastingReminder("sunnah", if (wd == 1) WorshipChrome.tr("صيام الاثنين") else WorshipChrome.tr("صيام الخميس"), WorshipChrome.tr("سُنة مستحبة — انوِ الصيام قبل الفجر."))
     }
 
-    data class NextPrayer(val key: String, val label: String, val time: String, val minsLeft: Int)
-
-    private fun parseMins(hhmm: String?): Int? {
-        val match = Regex("(\\d{1,2}):(\\d{2})").find(hhmm ?: "") ?: return null
-        val hours = match.groupValues[1].toInt()
-        val minutes = match.groupValues[2].toInt()
-        return if (hours < 24 && minutes < 60) hours * 60 + minutes else null
-    }
-
-    fun getNextPrayer(
-        timings: Map<String, String>?,
-        now: Instant,
-        tomorrowTimings: Map<String, String>? = timings
-    ): NextPrayer? {
-        if (timings == null) return null
-        val local = ZonedDateTime.ofInstant(now, ZoneId.systemDefault())
-        val cur = local.hour * 60 + local.minute
-        for ((key, label) in PrayerCalendar.PRAYER_LIST) {
-            val at = parseMins(timings[key])
-            val raw = timings[key]
-            if (at != null && raw != null && at > cur) return NextPrayer(key, label, raw, at - cur)
-        }
-        val fajr = parseMins(tomorrowTimings?.get("Fajr"))
-        val rawFajr = tomorrowTimings?.get("Fajr")
-        if (fajr != null && rawFajr != null) {
-            return NextPrayer("Fajr", WorshipChrome.tr("الفجر"), rawFajr, (24 * 60 - cur) + fajr)
-        }
-        return null
-    }
-
-    fun formatDateKey(now: Instant): String =
-        LocalDate.ofInstant(now, ZoneId.systemDefault()).toString()
-
     data class MonthCell(val day: Int, val key: String, val done: Int, val total: Int = 5)
     data class MonthCalendar(val startWeekday: Int, val cells: List<MonthCell>)
 
@@ -163,62 +130,12 @@ object WorshipHelpers {
         return MonthCalendar(first.dayOfWeek.value % 7, cells)
     }
 
-    data class IntervalProgress(
-        val prevLabel: String,
-        val nextLabel: String,
-        val nextKey: String,
-        val nextTime: String?,
-        val minsLeft: Int,
-        val pct: Int,
-        val urgencyColor: String
-    )
-
     fun urgencyColor(pct: Int?): String = when {
         pct == null -> "#10B981"
         pct >= 85 -> "#DC2626"
         pct >= 65 -> "#EA580C"
         pct >= 40 -> "#F59E0B"
         else -> "#10B981"
-    }
-
-    fun getPrayerIntervalProgress(
-        timings: Map<String, String>?,
-        now: Instant,
-        tomorrowTimings: Map<String, String>? = timings
-    ): IntervalProgress? {
-        if (timings == null) return null
-        val local = ZonedDateTime.ofInstant(now, ZoneId.systemDefault())
-        val cur = local.hour * 60 + local.minute
-        val mins = PrayerCalendar.PRAYER_LIST.mapNotNull { (k, label) ->
-            parseMins(timings[k])?.let { Triple(k, label, it) }
-        }
-        if (mins.isEmpty()) return null
-        val nextIdx = mins.indexOfFirst { it.third > cur }
-        val prev: Triple<String, String, Int>
-        val next: Triple<String, String, Int>
-        val elapsed: Int
-        val total: Int
-        if (nextIdx == -1) {
-            prev = mins.last()
-            val fajr = parseMins(tomorrowTimings?.get("Fajr")) ?: return null
-            next = Triple("Fajr", WorshipChrome.tr("الفجر"), fajr)
-            elapsed = cur - prev.third
-            total = (1440 - prev.third) + next.third
-        } else if (nextIdx == 0) {
-            prev = mins.last()
-            next = mins.first()
-            elapsed = (1440 - prev.third) + cur
-            total = (1440 - prev.third) + next.third
-        } else {
-            prev = mins[nextIdx - 1]
-            next = mins[nextIdx]
-            elapsed = cur - prev.third
-            total = next.third - prev.third
-        }
-        val pct = if (total > 0) maxOf(0, minOf(100, (elapsed.toDouble() / total * 100).roundToInt())) else 0
-        val minsLeft = maxOf(0, total - elapsed)
-        val nextTime = if (nextIdx == -1) tomorrowTimings?.get("Fajr") else timings[next.first]
-        return IntervalProgress(prev.second, next.second, next.first, nextTime, minsLeft, pct, urgencyColor(pct))
     }
 
     data class DatedPrayer(
@@ -239,6 +156,24 @@ object WorshipHelpers {
         val progress: Progress?,
         val previousAt: Instant? = null
     )
+
+    /**
+     * The zone a place's day is reckoned in. An Egypt place always reckons in Africa/Cairo: a stale/foreign zone
+     * stamped on its days shifted the home countdown by the zone difference (Asr 2:39 read as 12 minutes away at
+     * 12:26 in Instinct's screenshot), while the widget clock showed the foreign zone's hour. Known foreign cities
+     * keep their own zone untouched.
+     *
+     * A member, not a local inside getDatedPrayerState (main, 24 Dec): PrayerRefresh needs the same answer to decide
+     * whether «today» is still today, and a local function cannot be reached from there.
+     * Nullable on purpose: PrayerCalendar.zoneOf returns null for a blank or unparseable zone, and prayerInstant
+     * already falls back to EGYPT for null.
+     */
+    fun zoneFor(day: PrayerDay, fallbackTimezone: String = "Africa/Cairo"): ZoneId? {
+        val gov = day.gov.trim()
+        val egypt = gov.split("·", "-", ",", "/").map { it.trim() }
+            .any { it == "مصر" || it == "القاهرة" || it.equals("Egypt", true) || it.equals("Cairo", true) }
+        return if (egypt) PrayerCalendar.EGYPT else PrayerCalendar.zoneOf(day.timezone ?: fallbackTimezone)
+    }
 
     fun getDatedPrayerState(snapshot: PrayerDay?, calendar: List<PrayerDay>?, now: Instant): DatedState {
         val days = LinkedHashMap<String, PrayerDay>()
@@ -261,24 +196,10 @@ object WorshipHelpers {
                 if (day.timings.isNotEmpty() && day.dateKey in nearbyKeys) days[day.dateKey] = day
             }
         }
-        // An Egypt place always reckons in Africa/Cairo: a stale/foreign zone stamped
-        // on its days shifted the home countdown by the zone difference (Asr 2:39
-        // read as 12 minutes away at 12:26 in Instinct's screenshot), while the
-        // widget clock showed the foreign zone's hour. Known foreign cities keep
-        // their own zone untouched.
-        // Nullable on purpose: PrayerCalendar.zoneOf returns null for a blank or unparseable
-        // zone, and prayerInstant already falls back to EGYPT for null. Muse's bundle declared
-        // this non-null and did not compile (run 50151896577: WorshipHelpers.kt:242:57).
-        fun zoneFor(day: PrayerDay): ZoneId? {
-            val gov = day.gov.trim()
-            val egypt = gov.split("·", "-", ",", "/").map { it.trim() }
-                .any { it == "مصر" || it == "القاهرة" || it.equals("Egypt", true) || it.equals("Cairo", true) }
-            return if (egypt) PrayerCalendar.EGYPT else PrayerCalendar.zoneOf(day.timezone ?: timezone)
-        }
         val prayers = days.values.filter { HighLatitude.dayUsable(it) }.flatMap { day ->
             PrayerCalendar.PRAYER_LIST.mapNotNull { (key, label) ->
                 val time = day.timings[key]
-                val at = PrayerCalendar.prayerInstant(day.dateKey, time, zoneFor(day))
+                val at = PrayerCalendar.prayerInstant(day.dateKey, time, zoneFor(day, timezone))
                 if (time == null || at == null) null else DatedPrayer(key, label, day.dateKey, time, at)
             }
         }.sortedBy { it.at }

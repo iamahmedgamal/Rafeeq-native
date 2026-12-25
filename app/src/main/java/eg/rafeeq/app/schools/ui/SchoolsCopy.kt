@@ -24,7 +24,7 @@ object SchoolsCopy {
     val CARD_FAILED: String get() = TransitServicesChrome.tr("بطاقة المدرسة ما اتجهزتش. جرّب تاني.")
     val PAGING_MORE: String get() = TransitServicesChrome.tr("فيه سجلات تانية، حمّل الدفعة التالية عشان تدخل في البحث.")
     val PAGING_END: String get() = TransitServicesChrome.tr("وصلنا لنهاية القراءة دي، والتحديث يبدأ من الأول.")
-    val APPENDING: String get() = TransitServicesChrome.tr("جاري تحميل الإضافات…")
+    val APPENDING: String get() = TransitServicesChrome.tr("جارٍ تحميل الإضافات…")
 
     val WIZARD_SECTIONS: String get() = TransitServicesChrome.tr("أقسام المدارس")
     val WIZARD_STEPS: String get() = TransitServicesChrome.tr("خطوات التقديم")
@@ -46,7 +46,7 @@ object SchoolsCopy {
     // ---- lines the spec does not list, legacy verbatim --------------------
     // Item 13 (2026-12-09): the directory's source name does not belong on these state lines — it lives
     // in «مصادر المعلومات».
-    val LOADING: String get() = TransitServicesChrome.tr("جاري تحميل دليل المدارس من التطبيق.")
+    val LOADING: String get() = TransitServicesChrome.tr("جارٍ تحميل دليل المدارس من التطبيق.")
     val SOURCE_FAILED: String get() = TransitServicesChrome.tr("دليل المدارس ما اتحمّلتش.")
     val SOURCE_FAILED_HINT: String get() = TransitServicesChrome.tr("تحديث دليل المدارس ما اكتملش. المعروض من الدليل الأساسي وآخر بيانات اتحملت، وممكن ما يشملش أحدث التعديلات. ده مش تأكيد إن مفيش مدارس أو تعديلات.")
     val SOURCE_READY: String get() = TransitServicesChrome.tr("اتحمّلت بيانات الدليل المتاحة. ده مش تحقق رسمي جديد من كل مدرسة أو مصروفاتها.")
@@ -66,7 +66,7 @@ object SchoolsCopy {
     // not a close label. A card closes with «إغلاق».
     val CLOSE: String get() = TransitServicesChrome.tr("إغلاق")
     val NEAREST: String get() = TransitServicesChrome.tr("أقرب مدرسة لي الآن")
-    val NEAREST_BUSY: String get() = TransitServicesChrome.tr("جاري التحديد...")
+    val NEAREST_BUSY: String get() = TransitServicesChrome.tr("جارٍ التحديد...")
     val NEAREST_DENIED: String get() = TransitServicesChrome.tr("مش قادرين نحدد موقعك دلوقتي.")
     val NEAREST_EMPTY: String get() = TransitServicesChrome.tr("الدليل مفيهوش مدارس بإحداثيات متاحة.")
     val NEAREST_HINT: String get() = TransitServicesChrome.tr("الترتيب بالمسافة التقريبية. إحداثيات كتير من المدارس تقريبية، فاتأكد من العنوان قبل ما تروح.")

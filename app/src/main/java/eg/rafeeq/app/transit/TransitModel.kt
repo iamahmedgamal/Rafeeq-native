@@ -51,6 +51,9 @@ internal object T {
 }
 
 object TransitModel {
+    // The fourth tier repeats «تذكرة صفراء» because the legacy JS does (ModelParityTest, lock-actual.json): the
+    // reviewer's point stands - two different tickets read the same - but changing it here breaks parity, so it
+    // needs the spec to move first. Reported to main rather than decided here.
     fun ticketTierName(count: Int) = if (count <= 9) "تذكرة صفراء" else if (count <= 16) "تذكرة خضراء" else if (count <= 23) "تذكرة حمراء" else "تذكرة صفراء"
     fun seniorFare(fare: Int) = max(4, T.round(fare * 0.5).toInt())
     const val DISABLED_FARE = 5

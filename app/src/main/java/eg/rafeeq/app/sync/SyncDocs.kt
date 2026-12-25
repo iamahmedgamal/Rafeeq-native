@@ -45,8 +45,12 @@ object SyncDocs {
     val ALL = listOf(EXPENSES, GOALS, SETTINGS, HOME_ORDER, WORSHIP, TRIPS, CHATS)
 
     /** Firestore allows 1 MiB per document. Stay safely under it; anything bigger is
-     * skipped with a recorded reason instead of failing the write (see [SyncEngine]). */
-    const val MAX_PAYLOAD_CHARS = 900_000
+     * skipped with a recorded reason instead of failing the write (see [SyncEngine]).
+     * Firestore counts UTF-8 bytes, not Kotlin UTF-16 code units. Leave room for the envelope. */
+    const val MAX_PAYLOAD_BYTES = 900_000
+    @Deprecated("Use payloadTooLarge; Firestore limits UTF-8 bytes")
+    const val MAX_PAYLOAD_CHARS = MAX_PAYLOAD_BYTES
+    fun payloadTooLarge(payload: String): Boolean = payload.toByteArray(Charsets.UTF_8).size > MAX_PAYLOAD_BYTES
 
     const val COLLECTION = "sync"
 }

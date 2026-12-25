@@ -100,8 +100,7 @@ fun AppHost(
     // read only). A disabled section is unreachable — tile/tab hidden by the
     // home and tab bar, and any deep link or restored stack landing on it
     // gets the honest disabled screen below instead of the lane.
-    val ctx = androidx.compose.ui.platform.LocalContext.current
-    val remote = remember { RemoteConfigStore.load(ctx) }
+    val remote by RemoteConfigStore.state.collectAsState()
     val health = services.flags.healthFeatures
     val disabledIds = remember(remote, health) { remote.disabledIds(health) }
     // While the first-visit guide is open the Ask pill hides: it floats over the
@@ -186,7 +185,7 @@ fun AppHost(
         // (both covered the page and its slider in Ahmed's video). The
         // reader host owns the flag; every other screen is untouched.
         Scaffold(containerColor = MaterialTheme.colorScheme.background, bottomBar = {
-            if (!mushafReaderOpen) RafeeqTabBar(legacyTabs(disabledIds), selected = if (cur.tab in NavState.TABS) cur.tab else nav.stack.firstOrNull { it.tab in NavState.TABS && it.tab != "home" }?.tab ?: "home", onSelect = { nav.open(it) })
+            if (!mushafReaderOpen && !eg.rafeeq.app.pro.ui.ProCheckoutVisibility.open) RafeeqTabBar(legacyTabs(disabledIds), selected = if (cur.tab in NavState.TABS) cur.tab else nav.stack.firstOrNull { it.tab in NavState.TABS && it.tab != "home" }?.tab ?: "home", onSelect = { nav.open(it) })
         }) { pad ->
             // The floating «اسأل رفيق» button reserves its band once, here, and only where it is composed
             // (Ahmed, 22 Dec: «الحجز يبقى على مستوى الـAppHost مش على كل شاشة لوحدها»). Its top edge sits
@@ -215,6 +214,10 @@ fun AppHost(
             // harness can find a named element (the version line first). It adds nothing for a person using the
             // screen - TalkBack reads the text, not the tag.
             Box(Modifier.padding(pad).fillMaxSize().semantics { testTagsAsResourceId = true }) {
+            androidx.compose.runtime.CompositionLocalProvider(
+                eg.rafeeq.app.ui.LocalFabContentClearance provides
+                    (askPillHere && askScrollVisible && !eg.rafeeq.app.pro.ui.ProCheckoutVisibility.open)
+            ) {
             Column(Modifier.fillMaxSize()) {
                 Box(Modifier.weight(1f).fillMaxWidth().nestedScroll(askScrollConnection).background(MaterialTheme.colorScheme.background)) {
                     // Calm tab transition: a short fade, no slide, no bounce.
@@ -302,6 +305,7 @@ fun AppHost(
                 )
             }
             }
+            }
             // Bounded to the Scaffold content padding: the guide overlay stops
             // above the tab bar, so the tabs stay visible and tappable while it
             // is open (a Dialog used to cover them and eat the tap).
@@ -323,7 +327,10 @@ fun AppHost(
         // the pill, matching web. A dashboard-disabled «ask» section hides
         // its entry too, the same rule the web shell applies; the toggle
         // must not leave a working assistant behind.
-        if (cur.tab != "perms" && !mushafReaderOpen) AskFabHost(
+        // The assistant button goes with the tab bar (Gemini review, 24 Dec): the Pro checkout already drops the
+        // bar, and a floating button over a payment screen is one more way out of a flow that is meant to be one
+        // straight line.
+        if (cur.tab != "perms" && !mushafReaderOpen && !eg.rafeeq.app.pro.ui.ProCheckoutVisibility.open) AskFabHost(
             services,
             hidden = tutorialOpen || !remote.isEnabled("ask", health) || cur.tab == "home",
             scrollVisible = askScrollVisible,
@@ -336,17 +343,18 @@ fun AppHost(
 @Composable
 private fun DisabledSectionScreen(remote: RemoteConfig, tab: String, onHome: () -> Unit) {
     val section = remote.section(tab)
+    val english = eg.rafeeq.app.i18n.Strings.lang == "en"
     Column(
         Modifier.fillMaxSize().padding(androidx.compose.foundation.layout.PaddingValues(24.dp)),
         verticalArrangement = Arrangement.Center,
     ) {
         androidx.compose.material3.Text(
-            section.title.ifBlank { HomeProfileChrome.tr("القسم ده متاحش دلوقتي") },
+            (if (english) section.titleEn else section.title).ifBlank { HomeProfileChrome.tr("القسم ده متاحش دلوقتي") },
             style = MaterialTheme.typography.titleLarge,
         )
         androidx.compose.foundation.layout.Spacer(Modifier.height(8.dp))
         androidx.compose.material3.Text(
-            section.maintenance.ifBlank { HomeProfileChrome.tr("القسم ده متوقف مؤقتاً من الإدارة، وباقي التطبيق شغال عادي.") },
+            (if (english) section.maintenanceEn else section.maintenance).ifBlank { HomeProfileChrome.tr("القسم ده متوقف مؤقتاً من الإدارة، وباقي التطبيق شغال عادي.") },
             style = MaterialTheme.typography.bodyMedium,
         )
         androidx.compose.foundation.layout.Spacer(Modifier.height(16.dp))

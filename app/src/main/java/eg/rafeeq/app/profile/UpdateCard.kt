@@ -626,7 +626,7 @@ fun MandatoryUpdateGate(services: AppServices, currentBuild: Int = BuildConfig.V
             val m = manifest
             if (m != null) {
                 MutedText(HomeProfileChrome.tr("النسخة الجديدة: v{m_version}", mapOf("m_version" to (m.version))))
-                RfButton(if (pct != null) HomeProfileChrome.tr("جاري التحميل {pct}%", mapOf("pct" to (pct))) else HomeProfileChrome.tr("حدّث دلوقتي"), enabled = pct == null, onClick = {
+                RfButton(if (pct != null) HomeProfileChrome.tr("جارٍ التحميل {pct}%", mapOf("pct" to (pct))) else HomeProfileChrome.tr("حدّث دلوقتي"), enabled = pct == null, onClick = {
                     if (UpdateInstall.fromPlay(ctx)) { UpdateInstall.openStore(ctx); return@RfButton }
                     pct = 0
                     notice = ""

@@ -106,7 +106,14 @@ object MushafAyahinfo {
         /** Boxes per line the ayah spans: (left, right) in image px, line number. */
         val lines: List<LineBox>
     ) {
-        data class LineBox(val line: Int, val left: Float, val right: Float)
+        /**
+         * One line's span on the page, in the ayahinfo image's own pixels (1280 x 2071).
+         *
+         * [top] and [bottom] are the line's vertical extent, from the same glyphs' min_y/max_y (Claude's review, item
+         * 6). They default to 0 so a box built without them cannot be mistaken for a drawable one: the highlight
+         * layer treats bottom <= top as "no extent" and draws nothing rather than a rectangle in the wrong place.
+         */
+        data class LineBox(val line: Int, val left: Float, val right: Float, val top: Float = 0f, val bottom: Float = 0f)
     }
 
     /** One glyph (word) box, for word-by-word highlighting during playback. */
@@ -212,7 +219,8 @@ object MushafAyahinfo {
                 // why min_x/max_x are not read raw (2,678 inverted rows).
                 db.rawQuery(
                     "SELECT sura_number, ayah_number, line_number, " +
-                        "MIN(MIN(min_x, max_x)), MAX(MAX(min_x, max_x)) " +
+                        "MIN(MIN(min_x, max_x)), MAX(MAX(min_x, max_x)), " +
+                        "MIN(MIN(min_y, max_y)), MAX(MAX(min_y, max_y)) " +
                         "FROM glyphs WHERE page_number = ? " +
                         "GROUP BY sura_number, ayah_number, line_number " +
                         "ORDER BY sura_number, ayah_number, line_number",
@@ -225,7 +233,9 @@ object MushafAyahinfo {
                             AyahHighlight.LineBox(
                                 line = c.getInt(2),
                                 left = c.getFloat(3),
-                                right = c.getFloat(4)
+                                right = c.getFloat(4),
+                                top = c.getFloat(5),
+                                bottom = c.getFloat(6)
                             )
                     }
                     return grouped.map { (key, lines) ->
@@ -472,35 +482,20 @@ object MushafAyahinfo {
         }
     }
 
-    /** Minimal parser for the AlQuran Cloud page response (see class doc). */
-    fun parsePageAyahs(page: Int, json: String): PageMeta? {
-        // The response nests ayahs under data.ayahs; each ayah carries
-        // numberInSurah, number, text, and surah{number,name}. Pull the
-        // fields with small targeted scans instead of a full JSON parser.
-        if (!json.contains("\"code\":200") && !json.contains("\"code\": 200")) return null
-        val ayahObjs = splitTopLevelObjects(json, "\"ayahs\"")
-        val ayahs = ayahObjs.mapNotNull { obj ->
-            val n = intField(obj, "numberInSurah") ?: return@mapNotNull null
-            val global = intField(obj, "\"number\"") ?: 0
-            val sura = intField(obj, "\"number\"", after = obj.indexOf("\"surah\""))
-                ?: MushafConfig.surahForPage(page)
-            val name = stringField(obj, "\"name\"", after = obj.indexOf("\"surah\"")) ?: ""
-            val text = stringField(obj, "\"text\"") ?: ""
-            PageAyah(
-                numberInSurah = n, sura = sura,
-                surahNameAr = name, globalNumber = global, text = text
-            )
-        }
-        if (ayahs.isEmpty()) return null
-        val first = ayahs.first()
-        return PageMeta(
-            page = page,
-            juz = first.let { MushafConfig.juzForPage(page) },
-            firstSurah = first.sura,
-            firstSurahNameAr = first.surahNameAr,
-            ayahs = ayahs
-        )
-    }
+    /** Same strict parser as the text-only reader; JSON escaping must be preserved. */
+    fun parsePageAyahs(page: Int, json: String): PageMeta? =
+        try { eg.rafeeq.app.worship.MushafPageFetch.parse(org.json.JSONObject(json), page)?.let(::fromTextPage) }
+        catch (_: Exception) { null }
+
+    fun fromTextPage(page: eg.rafeeq.app.worship.MushafPage): PageMeta = PageMeta(
+        page.page, page.juz, page.surahNum, page.surahName,
+        page.ayahs.map { PageAyah(it.n, it.sura, it.surah, it.globalNum, it.text) }
+    )
+
+    fun toTextPage(page: PageMeta): eg.rafeeq.app.worship.MushafPage = eg.rafeeq.app.worship.MushafPage(
+        page.page, page.juz, page.firstSurah, page.firstSurahNameAr,
+        page.ayahs.map { eg.rafeeq.app.worship.PageAyah(it.numberInSurah, it.sura, it.surahNameAr, it.globalNumber, it.text) }
+    )
 
     private fun splitTopLevelObjects(json: String, arrayKey: String): List<String> {
         val start = json.indexOf(arrayKey)
