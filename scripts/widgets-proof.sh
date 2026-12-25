@@ -5258,7 +5258,13 @@ ms570_phase() {
   cp /tmp/ui.xml "$OUT/ms570-before-press.xml" 2>/dev/null || true
   # (٤) دوسة واحدة + ٣ ثواني + لقطة
   adb logcat -c >/dev/null 2>&1 || log "ms570: logcat -c فشل"
-  tap "كمّل من هنا" >/dev/null 2>&1 && log "ms570: دوسة واحدة على «كمّل من هنا»" || log "ms570: «كمّل من هنا» مش في الشجرة"
+  # (main، ٢٥ ديسمبر ٨:١٦) على b80a5617 الكارت بيقول «المصحف ناقص — نزّل باقي الصفحات»، فالدوسة
+  # بتجرّب النصوص المحتملة بالترتيب، وبتقول أي واحد اشتغل — **دوسة واحدة بس**.
+  local tapped=""
+  for t in "كمّل من هنا" "نزّل باقي الصفحات" "كمّل تحميل المصحف" "المصحف ناقص" "استكمال القراءة والتدبر"; do
+    if tap "$t" >/dev/null 2>&1; then tapped="$t"; break; fi
+  done
+  log "ms570: دوسة واحدة على «${tapped:-مفيش}»"
   sleep 3
   raw_shot "ms570-press"
   # (٥) اللوج: تلات طرق
@@ -5270,6 +5276,12 @@ ms570_phase() {
   dump; cp /tmp/ui.xml "$OUT/ms570-after-press.xml" 2>/dev/null || true
   log "ms570: بعد الضغطة — $(texts 2>/dev/null | head -12 | tr '\n' ' ')"
   grep -oE 'صفحة [0-9]+ من المصحف' /tmp/ui.xml 2>/dev/null | head -1 | tee "$OUT/ms570-opened-page.txt" || true
+  # الحكم اللي main طلبه: ناقص + زرار تحميل جوّه القارئ، ومش «تحقّق من الاتصال»
+  { echo "--- ms570 verdict ---"
+    for w in "المصحف ناقص" "نزّل باقي الصفحات" "باقي الصفحات" "تحقّق من الاتصال" "تحقق من الاتصال" "لا يوجد اتصال" "التفسير الميسر" "صفحة [0-9]+ من المصحف"; do
+      n=$(grep -cE "$w" /tmp/ui.xml 2>/dev/null || echo 0); echo "$w = $n";
+    done
+  } | tee "$OUT/ms570-verdict.txt" || true
   { echo "--- ayahinfo: $(ayahinfo_bytes) · pages: $(pages_count) ---"; adb shell run-as "$PKG" ls -laR files/mushaf 2>&1; } > "$OUT/ms570-datatree.txt" 2>&1 || true
   log "ms570: done"
 }
