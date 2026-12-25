@@ -34,8 +34,18 @@ import eg.rafeeq.app.ui.theme.RafeeqRadius
     val hasUrl = rateUrl.startsWith("https://")
     RfCard {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Btn(CommunityChrome.tr(if (hasUrl) "قيّم رفيق" else "ادّينا رأيك"), p.brass.copy(alpha = 0.15f), if (dark) p.brass else p.warningInk, Modifier.weight(1f)) { if (hasUrl) uri.openUri(rateUrl) else onRateFallback?.invoke() }
-            Btn(CommunityChrome.tr("بلّغ عن مشكلة"), if (dark) p.night else p.surfaceMuted, if (dark) p.mint else p.nile, Modifier.weight(1f)) { open = !open; state = "idle" }
+            Btn(CommunityChrome.tr(if (hasUrl) "قيّم رفيق" else "ادّينا رأيك"), p.brass.copy(alpha = 0.15f), if (dark) p.brass else p.warningInk, Modifier.weight(1f)) {
+                // A device with no browser threw out of openUri and took the screen down (build review, 25 Dec);
+                // the fallback the caller already provides is the answer when the link cannot be opened.
+                if (hasUrl) runCatching { uri.openUri(rateUrl) }.onFailure { onRateFallback?.invoke() }
+                else onRateFallback?.invoke()
+            }
+            Btn(CommunityChrome.tr("بلّغ عن مشكلة"), if (dark) p.night else p.surfaceMuted, if (dark) p.mint else p.nile, Modifier.weight(1f)) {
+                // Reopening the form must not erase «وصلنا بلاغك» (build review, 25 Dec): the confirmation is the
+                // only sign the report landed, and one more tap on the same button used to wipe it.
+                open = !open
+                if (state != "sent") state = "idle"
+            }
         }
         if (open && state != "sent") {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
