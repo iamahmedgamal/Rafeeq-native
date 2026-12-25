@@ -182,13 +182,16 @@ jobs:
         id: pages16k
         run: |
           set -uo pipefail
-          apk=$(find app/build/outputs/apk -name '*.apk' | grep -i play | head -1)
+          apk=$(find app/build/outputs/apk -name '*.apk' | grep -i play | head -1 || true)
           if [ -z "$apk" ]; then echo "no play debug APK found"; find app/build/outputs/apk -name '*.apk' || true; exit 1; fi
           echo "checking $apk"
           python3 scripts/check-16kb-alignment.py "$apk"
           # Play measures the bundle, not the APK. When this run built one, it is checked too; when it did
           # not, the step says so instead of reporting a pass it did not make.
-          aab=$(find app/build/outputs/bundle -name '*.aab' 2>/dev/null | head -1)
+          # `|| true` is load-bearing (main, 25 Dec): GitHub runs this with `bash -eo pipefail`, so a `find` on a
+          # directory that does not exist exits 1, pipefail carries that through the pipe, and -e kills the step
+          # before the SKIPPED branch can speak - a gate that fails for a missing folder and never says why.
+          aab=$(find app/build/outputs/bundle -name '*.aab' 2>/dev/null | head -1 || true)
           if [ -z "$aab" ]; then
             echo "SKIPPED: this run built no Play bundle (bundle=false), so the AAB itself was not read"
           else
