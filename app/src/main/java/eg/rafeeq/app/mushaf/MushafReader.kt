@@ -231,27 +231,40 @@ class MushafReader(
                 pageFile = result.file
                 format = result.format
                 pageState = PageState.READY
+            } else {
+                // Guarded (main, 25 Dec): this reads the page folder, and an exception here used to kill this thread
+                // before the state reached the screen - the reader then sat on its loading line for good.
+                pageState = if (runCatching { cache.countCachedPages() }.getOrDefault(0) == 0) PageState.OFFLINE_EMPTY
+                else PageState.ERROR
+            }
+            // Paint the page NOW, before any optional store work (main, 25 Dec). The ayah meta below is a separate
+            // network fetch; waiting for it kept the loading line on screen long after the page file itself was
+            // ready (Ahmed's video). The same rule now covers the position write: a page that decoded is drawn
+            // first, and a store that throws can no longer stop the state from arriving.
+            emit()
+            if (result.file != null) {
                 // Save the last-read page NOW, from local knowledge only
                 // (surah from the bundled start-page table). Before
                 // 2026-12-15 this waited for the network page-meta below,
                 // so turning pages offline never saved the position and
                 // reopening went back to the last online page. A page
                 // that failed to load is not saved — it was never read.
-                val previous = settings.readResume()
-                val surah = if (previous != null && previous.page == p && previous.surahNum > 0) {
-                    previous.surahNum
-                } else {
-                    MushafConfig.surahForPage(p)
+                runCatching {
+                    val previous = settings.readResume()
+                    val surah = if (previous != null && previous.page == p && previous.surahNum > 0) {
+                        previous.surahNum
+                    } else {
+                        MushafConfig.surahForPage(p)
+                    }
+                    settings.markRead(p, surah, "")
+                }.onFailure {
+                    android.util.Log.w(
+                        "MushafReader",
+                        "page $p: could not record the read position (${it.javaClass.simpleName}) - the page is still readable",
+                        it,
+                    )
                 }
-                settings.markRead(p, surah, "")
-            } else {
-                pageState = if (cache.countCachedPages() == 0) PageState.OFFLINE_EMPTY
-                else PageState.ERROR
             }
-            // Paint the page NOW. The ayah meta below is a separate network
-            // fetch; waiting for it kept the loading line on screen long
-            // after the page file itself was ready (Ahmed's video).
-            emit()
             // Two attempts, each failure logged with its reason (main, 25 Dec): one failed read used to leave the
             // page with no ayah text for as long as it stayed open, and every long press on it answered with
             // nothing and no line anywhere saying why.
