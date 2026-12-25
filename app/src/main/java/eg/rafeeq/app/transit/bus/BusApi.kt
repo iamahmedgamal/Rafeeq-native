@@ -244,6 +244,11 @@ class BusApi(
     private val http: BusHttp = UrlConnectionBusHttp(),
     /** Station lists retry once the network drops: the whole picker depends on them. */
     private val placesHttp: BusHttp = RetryingBusHttp(http),
+    /**
+     * The clock the SuperJet rate limit reads. A seam only: the default is the Android uptime clock, and a JVM
+     * unit test passes a fixed one, because `android.os.SystemClock` is a throwing stub outside a device.
+     */
+    private val clock: () -> Long = { android.os.SystemClock.elapsedRealtime() },
 ) {
 
     private val superJetLock = Mutex()
@@ -274,8 +279,8 @@ class BusApi(
         val url = SuperJetOwnEndpoints.searchUrl(f, t, date)
         return superJetLock.withLock {
             if (superJetBlocked) return@withLock BusTripsResult.Failed(op, BusError.Gated, Instant.now(), url, book)
-            lastSuperJetRequest?.let { val wait = 5_000L - (android.os.SystemClock.elapsedRealtime() - it); if (wait > 0) delay(wait) }
-            lastSuperJetRequest = android.os.SystemClock.elapsedRealtime()
+            lastSuperJetRequest?.let { val wait = 5_000L - (clock() - it); if (wait > 0) delay(wait) }
+            lastSuperJetRequest = clock()
             val at = Instant.now()
             val response = http.get(url) ?: return@withLock BusTripsResult.Failed(op, BusError.UpstreamUnreachable, at, url, book)
             if (response.status in listOf(401, 403, 429)) {
