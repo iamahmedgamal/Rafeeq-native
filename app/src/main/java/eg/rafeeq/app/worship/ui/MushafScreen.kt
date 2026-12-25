@@ -181,10 +181,13 @@ fun MushafScreen(
             Spacer(Modifier.height(RafeeqSpacing.xs))
             val downloading = packDownloading
             if (downloading != null) {
+                // One line, not a paragraph (independent review, 25 Dec, item 14: the screen opened with a
+                // three-line system message). Same facts, same honesty - the pages that arrived are readable and an
+                // interrupted download resumes, which is what the bar and the count already say - and no new promise.
                 MutedText(
                     WorshipChrome.tr(
-                        "بيتحمّل دلوقتي تلقائياً (حوالي {size} ميجا مرة واحدة) — {done} من {total} صفحة. الصفحات اللي وصلت تقدر تقراها، ولو التحميل اتقطع هيكمّل من حيث وقف.",
-                        mapOf("size" to ltr("80"), "done" to ltr("${downloading.done}"), "total" to ltr("${downloading.total}"))
+                        "بيتحمّل {done} من {total} صفحة",
+                        mapOf("done" to ltr("${downloading.done}"), "total" to ltr("${downloading.total}"))
                     )
                 )
                 Spacer(Modifier.height(RafeeqSpacing.sm))
@@ -194,11 +197,20 @@ fun MushafScreen(
                     color = p.brandText, trackColor = p.dividerLine, strokeCap = androidx.compose.ui.graphics.StrokeCap.Round
                 )
             } else {
+                // Same compaction on the idle card. The size belongs to the before-first-download state only
+                // (main, 25 Dec): once pages are on disk, what matters is how many are saved, not how big the pack is.
                 MutedText(
-                    WorshipChrome.tr(
-                        "{total} صفحة بيتحمّلوا تلقائياً أول ما تفتح المصحف (حوالي {size} ميجا، يُفضل على واي فاي) وبعدها القراءة من غير نت. المحفوظ عندك {saved} صفحة ومش بيضيع مع تحديث التطبيق.",
-                        mapOf("total" to ltr("604"), "size" to ltr("80"), "saved" to ltr("$effectiveCached"))
-                    )
+                    if (effectiveCached > 0) {
+                        WorshipChrome.tr(
+                            "{total} صفحة أوفلاين · المحفوظ عندك {saved}",
+                            mapOf("total" to ltr("604"), "saved" to ltr("$effectiveCached"))
+                        )
+                    } else {
+                        WorshipChrome.tr(
+                            "{total} صفحة أوفلاين · حوالي {size} ميجا مرة واحدة",
+                            mapOf("total" to ltr("604"), "size" to ltr("80"))
+                        )
+                    }
                 )
                 Spacer(Modifier.height(RafeeqSpacing.sm))
                 RfButton(
