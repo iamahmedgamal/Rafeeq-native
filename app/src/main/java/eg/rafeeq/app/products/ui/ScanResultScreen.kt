@@ -2,6 +2,8 @@ package eg.rafeeq.app.products.ui
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -26,6 +28,8 @@ import eg.rafeeq.app.i18n.ProductsSearchAssistantChrome
 import eg.rafeeq.app.products.EvidenceKind
 import eg.rafeeq.app.products.EvidenceNote
 import eg.rafeeq.app.products.ListingBasis
+import eg.rafeeq.app.products.Product
+import eg.rafeeq.app.products.ProductLogic
 import eg.rafeeq.app.products.ScanFacts
 import eg.rafeeq.app.products.ScanResultLogic
 import eg.rafeeq.app.products.ScanTone
@@ -67,12 +71,14 @@ fun ScanResultScreen(
     onBack: () -> Unit,
     onScanAgain: () -> Unit,
     onOpenProduct: (() -> Unit)? = null,
+    product: Product? = null,
+    onReportMissing: (() -> Unit)? = null,
 ) {
     val view = remember(facts) { ScanResultLogic.view(facts) }
     // No scaffold of its own (21 Dec review): this screen already renders inside ProductsScreen's scaffold,
     // so a second one drew two titles and two back arrows. The caller owns the frame; this owns the content.
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
-        VerdictCard(view)
+    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
+        VerdictCard(view, product)
         EvidenceCard(view)
         if (view.reason != null || view.campaign != null || view.alternatives.isNotEmpty()) {
             WhyCard(view)
@@ -86,7 +92,7 @@ fun ScanResultScreen(
                 onClick = onScanAgain,
                 modifier = Modifier.weight(1f),
             )
-            if (view.productName != null && onOpenProduct != null && ScanResultLogic.showsVerdict(view)) {
+            if (onOpenProduct != null && view.tone != ScanTone.INVALID && view.tone != ScanTone.NOT_IN_CATALOGUE) {
                 RfButtonSecondary(
                     text = ProductsSearchAssistantChrome.tr("افتح المنتج"),
                     onClick = onOpenProduct,
@@ -94,12 +100,18 @@ fun ScanResultScreen(
                 )
             }
         }
-        HonestyNote(ProductsSearchAssistantChrome.tr("الحكم على المنتج من بيانات رفيق المؤرخة، مش رأي."))
+        if (view.tone == ScanTone.NOT_IN_CATALOGUE && onReportMissing != null) {
+            RfButtonSecondary(
+                text = ProductsSearchAssistantChrome.tr("بلّغ عن الباركود ده للمراجعة"),
+                onClick = onReportMissing, modifier = Modifier.fillMaxWidth(),
+            )
+        }
+        if (ScanResultLogic.showsVerdict(view)) HonestyNote(ProductsSearchAssistantChrome.tr("الحكم على المنتج من بيانات رفيق المؤرخة، مش رأي."))
     }
 }
 
 @Composable
-private fun VerdictCard(view: ScanView) {
+private fun VerdictCard(view: ScanView, product: Product?) {
     val p = LocalRafeeq.current
     RfCard {
         // Announced politely when the card appears: a person who scanned a code hears the verdict without
@@ -108,7 +120,7 @@ private fun VerdictCard(view: ScanView) {
         // ruling gets the title and the honesty note below, never a pill
         // that reads as a third verdict. The live region only wraps a real
         // badge or the invalid-code status.
-        if (view.tone != ScanTone.NOT_IN_CATALOGUE) {
+        if (view.tone == ScanTone.INVALID || ScanResultLogic.showsVerdict(view)) {
             Box(
                 Modifier.semantics(mergeDescendants = true) {
                     liveRegion = androidx.compose.ui.semantics.LiveRegionMode.Polite
@@ -117,7 +129,11 @@ private fun VerdictCard(view: ScanView) {
                 VerdictPill(view.tone)
             }
         }
-        val name = view.productName ?: view.productNameEn
+        val name = product?.let(ProductLogic::productTitle) ?: view.productName ?: view.productNameEn
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
+        if (product != null) ProductImage(product, size = 56.dp)
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
         Text(
             text = when {
                 name != null -> name
@@ -142,6 +158,8 @@ private fun VerdictCard(view: ScanView) {
                 overflow = TextOverflow.Ellipsis,
             )
         }
+        }
+        }
         // The digits the person is holding, Western, never a padded GTIN.
         Text(
             text = ProductsSearchAssistantChrome.tr("الباركود {code}", mapOf("code" to ScanResultLogic.displayCode(view.code))),
@@ -153,6 +171,9 @@ private fun VerdictCard(view: ScanView) {
         when (view.tone) {
             ScanTone.NOT_IN_CATALOGUE -> HonestyNote(
                 ProductsSearchAssistantChrome.tr("مفيش حكم: الكود صح، بس مش عندنا عنه بيانات. مش معناها إنه سليم."),
+            )
+            ScanTone.KNOWN_NO_VERDICT -> HonestyNote(
+                ProductsSearchAssistantChrome.tr("المنتج موجود في الدليل، بس مفيش تصنيف مقاطعة مسجّل له."),
             )
             ScanTone.INVALID -> view.invalidReason?.let { HonestyNote(ProductsSearchAssistantChrome.tr(it)) }
             else -> Unit
@@ -170,7 +191,7 @@ private fun VerdictPill(tone: ScanTone) {
     when (tone) {
         ScanTone.LISTED -> VerdictBadge(ProductsSearchAssistantChrome.tr("مقاطَع"), boycott = true)
         ScanTone.REVIEWED -> VerdictBadge(ProductsSearchAssistantChrome.tr("مش مقاطَع"), boycott = false)
-        ScanTone.NOT_IN_CATALOGUE -> Unit
+        ScanTone.NOT_IN_CATALOGUE, ScanTone.KNOWN_NO_VERDICT -> Unit
         ScanTone.INVALID -> NeutralPill(
             ProductsSearchAssistantChrome.tr("كود غلط"),
             LocalRafeeq.current.warningTime,
@@ -229,7 +250,9 @@ private fun EvidenceCard(view: ScanView) {
             label = ProductsSearchAssistantChrome.tr("أساس الحكم"),
             value = when (view.evidence) {
                 EvidenceKind.PUBLISHED_PAGE -> ProductsSearchAssistantChrome.tr("صفحة منشورة")
-                EvidenceKind.RECORDED_DECISION -> ProductsSearchAssistantChrome.tr("قرار مسجّل، من غير صفحة منشورة")
+                EvidenceKind.RECORDED_DECISION -> if (view.source == null)
+                    ProductsSearchAssistantChrome.tr("قرار مسجّل، من غير صفحة منشورة")
+                else ProductsSearchAssistantChrome.tr("قرار مسجّل — المصدر مرجع للقرار")
                 EvidenceKind.NONE -> ProductsSearchAssistantChrome.tr("مفيش أساس مسجّل")
             },
             muted = view.evidence == EvidenceKind.NONE,

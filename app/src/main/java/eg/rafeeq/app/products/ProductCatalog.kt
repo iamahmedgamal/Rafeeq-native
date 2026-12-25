@@ -193,16 +193,19 @@ object ProductCatalog {
             }
             val patches = LinkedHashMap<String, ProductLogic.VerdictPatch>()
             val skipped = ArrayList<String>()
+            val seenCanonical = HashMap<String, String>()
+            val ambiguous = HashSet<String>()
             for (i in 0 until items.length()) {
                 val row = items.optJSONObject(i) ?: continue
                 // BarcodeLogic.clean, not latinDigits (build review, 25 Dec): clean also drops the spaces and
                 // dashes a published row can carry, so the key this map is built with is the same key the catalogue
                 // row produces below. latinDigits alone left "6221 0301 23456" as its own key, matched nothing, and
                 // the verdict vanished in silence.
-                val rawGtin = row.str("gtin")?.let(eg.rafeeq.app.products.BarcodeLogic::clean)?.takeIf { it.isNotEmpty() }
-                if (rawGtin == null) { skipped += "row $i: no gtin"; continue }
-                if (rawGtin.length < MIN_GTIN_DIGITS || rawGtin.any { !it.isDigit() }) {
-                    skipped += "$rawGtin: not a barcode (${rawGtin.length} chars)"; continue
+                val suppliedGtin = row.str("gtin")
+                if (suppliedGtin == null) { skipped += "row $i: no gtin"; continue }
+                val rawGtin = BarcodeLogic.gtinOrNull(suppliedGtin)
+                if (rawGtin == null) {
+                    skipped += "$suppliedGtin: not a valid GS1 barcode"; continue
                 }
                 val verdict = row.str("verdict")?.lowercase()
                 if (verdict != "yes" && verdict != "no") {
@@ -212,8 +215,17 @@ object ProductCatalog {
                 // without one would rewrite the verdict while leaving the row's old citation in place — a boycott
                 // claim standing next to a page that says the opposite. Same condition as the publisher, literally.
                 val source = row.str("source")?.trim().orEmpty()
-                if (!source.startsWith("https://")) {
+                if (ProductSheetLogic.httpsUrl(source) == null) {
                     skipped += "$rawGtin: no https source"; continue
+                }
+                val canonical = BarcodeLogic.canonical(rawGtin)
+                if (canonical in ambiguous) { skipped += "$rawGtin: duplicate barcode identity"; continue }
+                val previous = seenCanonical.put(canonical, rawGtin)
+                if (previous != null) {
+                    patches.remove(previous)
+                    ambiguous += canonical
+                    skipped += "$previous / $rawGtin: duplicate barcode identity"
+                    continue
                 }
                 patches[rawGtin] = ProductLogic.VerdictPatch(
                     verdict = verdict,
@@ -260,7 +272,7 @@ object ProductCatalog {
                         nameEn = row.str("nameEn")?.let(::latinDigits),
                         // Stored cleaned, for the same reason the pack's key is: applyVerdicts and unmatchedGtins
                         // compare this against the pack's keys, and a raw row never met a cleaned key.
-                        gtin = row.str("gtin")?.let(eg.rafeeq.app.products.BarcodeLogic::clean)?.takeIf { it.isNotEmpty() },
+                        gtin = BarcodeLogic.formattedDigitsOrNull(row.str("gtin")),
                         brand = row.str("brand")?.let(::latinDigits),
                         parent = row.str("parent")?.let(::latinDigits),
                         origin = row.str("origin")?.let(::latinDigits),
@@ -268,6 +280,7 @@ object ProductCatalog {
                         ownership = row.str("ownership")?.let(::latinDigits),
                         identity = row.str("identity") ?: "product",
                         verdictBasis = row.str("verdictBasis"),
+                        sourceStatus = row.str("sourceStatus")?.lowercase()?.takeIf { it == "explicit" || it == "absent" },
                         classification = row.str("classification") ?: "unknown",
                         verdict = row.str("verdict") ?: "unknown",
                         campaign = row.str("campaign")?.let(::latinDigits),
@@ -337,31 +350,38 @@ object ProductLogic {
     /** The gtins a pack names that no catalogue row carries — published, applied to nothing, so reported. */
     fun unmatchedGtins(rows: List<Product>, patches: Map<String, VerdictPatch>): List<String> {
         if (patches.isEmpty()) return emptyList()
-        val present = rows.mapNotNull { row -> eg.rafeeq.app.products.BarcodeLogic.clean(row.gtin).takeIf { g -> g.isNotEmpty() } }.toSet()
-        return patches.keys.filter { it !in present }
+        val present = rows.mapNotNull { row -> BarcodeLogic.gtinOrNull(row.gtin)?.let(BarcodeLogic::canonical) }
+            .groupingBy { it }.eachCount()
+        return patches.keys.filter { supplied ->
+            val key = BarcodeLogic.gtinOrNull(supplied)?.let(BarcodeLogic::canonical)
+            key == null || present[key] != 1
+        }
     }
 
     fun applyVerdicts(rows: List<Product>, patches: Map<String, VerdictPatch>): List<Product> {
         if (patches.isEmpty()) return rows
+        val canonicalPatches = patches.entries.mapNotNull { (key, patch) ->
+            BarcodeLogic.gtinOrNull(key)?.let(BarcodeLogic::canonical)?.let { it to patch }
+        }.groupBy({ it.first }, { it.second })
+        val counts = rows.mapNotNull { BarcodeLogic.gtinOrNull(it.gtin)?.let(BarcodeLogic::canonical) }
+            .groupingBy { it }.eachCount()
         return rows.map { row ->
-            val key = eg.rafeeq.app.products.BarcodeLogic.clean(row.gtin).takeIf { it.isNotEmpty() } ?: return@map row
-            val patch = patches[key] ?: return@map row
-            // A verdict moves its own class with it: the pack carries the verdict, and a row left `listed` while its
-            // verdict says `no` would sit in the boycott list it was just cleared from. An explicit classification
-            // in the pack still wins.
-            val derivedClass = when (patch.verdict) {
+            val key = BarcodeLogic.gtinOrNull(row.gtin)?.let(BarcodeLogic::canonical) ?: return@map row
+            if (counts[key] != 1) return@map row
+            val patch = canonicalPatches[key]?.singleOrNull() ?: return@map row
+            val source = ProductSheetLogic.httpsUrl(patch.source) ?: return@map row
+            val verdict = patch.verdict ?: return@map row
+            val derivedClass = when (verdict) {
                 "yes" -> CLASS_LISTED
                 "no" -> CLASS_REVIEWED
-                else -> null
+                else -> return@map row
             }
+            // A changed decision cannot inherit an old citation, reason, campaign or date.
+            // A contrary classification must never override the validated verdict.
             row.copy(
-                verdict = patch.verdict ?: row.verdict,
-                classification = patch.classification ?: derivedClass ?: row.classification,
-                verdictBasis = patch.basis ?: row.verdictBasis,
-                source = patch.source ?: row.source,
-                reason = patch.reason ?: row.reason,
-                verifiedAt = patch.verifiedAt ?: row.verifiedAt,
-                sourceStatus = patch.sourceStatus ?: row.sourceStatus,
+                verdict = verdict, classification = derivedClass, verdictBasis = patch.basis,
+                source = source, reason = patch.reason, verifiedAt = patch.verifiedAt,
+                campaign = null, campaignSource = null, sourceStatus = patch.sourceStatus,
             )
         }
     }

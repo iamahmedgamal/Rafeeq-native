@@ -25,7 +25,6 @@ object PublicTransitLogic {
     const val KIND_MINIBUS = "minibus"
     const val KIND_REGULAR = "regular"
 
-    private val ROUTE_SPLIT = Regex("\\s+[–−—]\\s+")
 
     private fun str(row: JMap, key: String): String = T.trim(T.strOr(row[key]))
 
@@ -41,8 +40,28 @@ object PublicTransitLogic {
     }
 
     /** Stops of a route string, in order, blanks dropped. */
-    fun routeStops(route: String?): List<String> =
-        T.trim(route ?: "").split(ROUTE_SPLIT).map { T.trim(it) }.filter { it.isNotEmpty() }
+    fun routeStops(route: String?): List<String> {
+        // The bundled catalog uses arrows, spaced hyphens and en/em dashes, sometimes mixed in one line.
+        // Keep qualifiers in parentheses intact (a gate list is not a series of independently verified stops).
+        val raw = T.trim(route ?: "")
+        val out = mutableListOf<String>()
+        val part = StringBuilder()
+        var brackets = 0
+        fun flush() {
+            T.trim(part.toString()).takeIf { it.isNotEmpty() }?.let(out::add)
+            part.setLength(0)
+        }
+        raw.forEachIndexed { i, c ->
+            val dash = c in "–−—" || c == '-' &&
+                (raw.getOrNull(i - 1)?.isWhitespace() == true || raw.getOrNull(i + 1)?.isWhitespace() == true)
+            if (brackets == 0 && (dash || c in "←→")) flush() else {
+                part.append(c)
+                if (c == '(') brackets++ else if (c == ')' && brackets > 0) brackets--
+            }
+        }
+        flush()
+        return out
+    }
 
     /**
      * Every place a rider can pick in the from/to finder: row endpoints

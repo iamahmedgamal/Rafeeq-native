@@ -66,6 +66,10 @@ fun OfficesScreen(
     var group by remember { mutableStateOf(OfficesLogic.ALL) }
     var visible by remember { mutableStateOf(OfficesLogic.PAGE_SIZE) }
     var card by remember { mutableStateOf<Office?>(null) }
+    var nearestResult by remember { mutableStateOf<Pair<Office, Double>?>(null) }
+    var nearestBusy by remember { mutableStateOf(false) }
+    var nearestMessage by remember { mutableStateOf<String?>(null) }
+    var filtersRevision by remember { mutableStateOf(0) }
     /** Which filter sheet is open: "cat", "gov", or null. */
     var sheet by remember { mutableStateOf<String?>(null) }
     val scope = rememberCoroutineScope()
@@ -89,6 +93,10 @@ fun OfficesScreen(
     fun resetFilters(newCat: String = cat, newGroup: String = group, newQuery: String = query) {
         cat = newCat; group = newGroup; query = newQuery
         visible = OfficesLogic.PAGE_SIZE
+        filtersRevision++
+        nearestResult = null
+        nearestMessage = null
+        card = null
     }
 
     val filtered = remember(rows, cat, group, query) { OfficesLogic.filter(rows, cat, group, query) }
@@ -97,6 +105,7 @@ fun OfficesScreen(
     val groupOptions = remember(rows, cat, query) { OfficesLogic.groupOptions(rows, cat, query) }
 
     fun openMaps(row: Office) {
+        if (!row.hasVerifiedCoordinates) return
         val url = row.mapsUrl() ?: return
         services.urlOpener.open(url)
     }
@@ -155,6 +164,53 @@ fun OfficesScreen(
                     )
                 }
                 Spacer(Modifier.height(RafeeqSpacing.lg))
+
+                // The bundled directory has verified coordinates. Offer a scoped, opt-in nearest search only
+                // for the current filtered set; no location request is made on screen entry.
+                if (filtered.any { it.hasVerifiedCoordinates }) {
+                    RfButtonSecondary(
+                        text = if (nearestBusy) OfficesCopy.NEAREST_BUSY else OfficesCopy.NEAREST,
+                        enabled = !nearestBusy,
+                        modifier = Modifier.fillMaxWidth(),
+                        onClick = {
+                            nearestBusy = true
+                            nearestResult = null
+                            nearestMessage = null
+                            val revision = filtersRevision
+                            val candidates = filtered
+                            scope.launch {
+                                try {
+                                    val fix = location.coords()
+                                    if (revision == filtersRevision) {
+                                        nearestResult = fix?.let { OfficesLogic.nearest(candidates, it) }
+                                        nearestMessage = when {
+                                            fix == null -> TransitServicesChrome.tr("محتاج موقع حديث ودقيق عشان نحدد الأقرب. القايمة لسه متاحة.")
+                                            nearestResult == null -> OfficesCopy.NEAREST_EMPTY
+                                            else -> null
+                                        }
+                                    }
+                                } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                                    throw cancelled
+                                } catch (_: Exception) {
+                                    if (revision == filtersRevision) nearestMessage = OfficesCopy.NEAREST_DENIED
+                                } finally {
+                                    nearestBusy = false
+                                }
+                            }
+                        },
+                    )
+                    nearestMessage?.let { MutedText(it) }
+                    nearestResult?.let { (office, km) ->
+                        RfCard {
+                            Text(OfficesCopy.nearestResult(office.name, OfficesLogic.formatKm(km)), fontWeight = FontWeight.Bold)
+                            MutedText(TransitServicesChrome.tr("أقرب مكتب بإحداثيات موثّقة في نتايج البحث. المسافة خط مستقيم تقريبية، مش وقت وصول."))
+                            if (office.address.isNotBlank()) MutedText(office.address)
+                            RfButton(OfficesCopy.OPEN_MAPS, onClick = { openMaps(office) })
+                        }
+                    }
+                } else if (filtered.isNotEmpty()) {
+                    MutedText(TransitServicesChrome.tr("مفيش إحداثيات موثّقة في نتايج البحث، فمش هنحدد الأقرب."))
+                }
 
                 MutedText(OfficesCopy.countOf(shown.size, filtered.size))
                 if (filtered.isEmpty()) EmptyState(OfficesCopy.NO_RESULTS)
@@ -311,11 +367,10 @@ private fun CardBlock(row: Office, onClose: () -> Unit, onOpenMaps: (Office) -> 
         // Rows without coordinates get the no-map line and no button at all.
         if (row.hasCoordinates) {
             MutedText(
-                if (row.coordinatesVerified) OfficesCopy.verifiedCoordsLine(row.coordinateVerifiedAt)
+                if (row.hasVerifiedCoordinates) OfficesCopy.verifiedCoordsLine(row.coordinateVerifiedAt)
                 else OfficesCopy.UNVERIFIED_COORDS_LINE
             )
-            if (row.coordinatesVerified) RfButton(OfficesCopy.OPEN_MAPS, { onOpenMaps(row) })
-            else UnverifiedOfficeRoute(row, onOpenMaps)
+            if (row.hasVerifiedCoordinates) RfButton(OfficesCopy.OPEN_MAPS, { onOpenMaps(row) })
         } else {
             MutedText(OfficesCopy.NO_COORDS_LINE)
         }

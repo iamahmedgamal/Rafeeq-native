@@ -247,6 +247,7 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
     var tick by remember { mutableStateOf(0) }
     var refreshing by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
+    var refreshRequest by remember { mutableStateOf(0) }
     var snapshot by remember { mutableStateOf(WorshipCache.snapshot(store)) }
     var calendar by remember { mutableStateOf(WorshipCache.calendar(store)) }
     var log by remember { mutableStateOf(WorshipCache.prayerLog(store)) }
@@ -287,10 +288,21 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
         )
     }
 
+    // Take the request label synchronously from the actual request, never from the previous city's async effect.
+    val selectedPlace = when {
+        countryKey.isNotBlank() && countryKey != "EG" -> PrayerPicker.placeLabel(countryKey, countryCity, cityKey, false)
+        place.byCoords -> WorshipChrome.tr("حسب موقع الجهاز")
+        else -> PrayerCities.label(place.city ?: "Cairo")
+    }
+    val locationKey = listOf(place.city, place.latitude, place.longitude, place.method, asrSchool, hlRule).joinToString("|")
+    val cacheLocationKey = "rafeeq_prayer_cached_request"
+    var cachedLocation by remember { mutableStateOf(kv.get(cacheLocationKey)) }
+    val cachedMatches = cachedLocation == locationKey
+
     suspend fun refresh() {
         refreshing = true
         failed = false
-        val today = PrayerToday.today(now, place, snapshot?.timezone)
+        val today = PrayerToday.today(now, place, snapshot?.timezone?.takeIf { cachedMatches })
         val window = PrayerMonthWindow.start(today)
         val days = try {
             times.month(place.city, window.year, window.monthValue)
@@ -299,13 +311,15 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
         } catch (e: Exception) { null }
         refreshing = false
         if (days.isNullOrEmpty()) {
-            if (snapshot == null && calendar.isEmpty()) failed = true
+            failed = true
         } else {
             calendar = days
             snapshot = (days.firstOrNull { it.dateKey == today.toString() } ?: days.firstOrNull())?.let { day ->
-                day.copy(gov = gov.ifBlank { PrayerCities.label(cityKey.ifBlank { "Cairo" }) })
+                day.copy(gov = selectedPlace)
             }
             WorshipCache.saveDays(kv, days, snapshot) { fresh, snap -> pushWidget(fresh, snap) }
+            kv.set(cacheLocationKey, locationKey)
+            cachedLocation = locationKey
             // Fresh days are the only moment the alarm window can be rebuilt from real times rather than the cache
             // it already held. Off the main thread: the planner reads the store and sets the alarms.
             kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
@@ -317,12 +331,12 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
     // Keyed on the place, not Unit: picking another city/country (or a GPS fix
     // arriving) used to leave the old place's times on screen until the tab was
     // re-entered. The effect cancels the previous fetch when the place changes.
-    LaunchedEffect(place, asrSchool, hlRule) { if (PrayerLaunch.fetches(calendar.size)) refresh() }
+    LaunchedEffect(place, asrSchool, hlRule, refreshRequest) { if (PrayerLaunch.fetches(calendar.size)) refresh() }
 
     val state = WorshipHelpers.getDatedPrayerState(snapshot, calendar, now)
     // Hoisted out of the card below: the travel note after the prayer rows reads it too.
-    val displayGov = if (!autoMode && (countryKey.isEmpty() || countryKey == "EG")) gov.ifBlank { WorshipChrome.tr("القاهرة") }
-        else snapshot?.gov.orEmpty().ifBlank { gov }
+    val displayGov = snapshot?.gov.orEmpty().ifBlank { selectedPlace }
+    val showCachedLocationWarning = (snapshot != null || calendar.isNotEmpty()) && !cachedMatches
     val todayLog = log[state.todayKey] ?: emptyMap()
     val doneCount = PrayerCalendar.PRAYER_KEYS.count { todayLog[it] == true }
 
@@ -376,6 +390,9 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
                 small = true,
                 iconRes = R.drawable.rf_transport_map_pin,
             )
+        }
+        if (showCachedLocationWarning) {
+            MutedText(WorshipChrome.tr("المواقيت دي محفوظة من آخر تحديث ومش مؤكدة للمكان والإعدادات المختارة: {place}", mapOf("place" to selectedPlace)))
         }
         // Hijri + date inside the header card (brief 464 item 16): it floated as a bare
         // muted line between the Qibla card and the rows card. One line, in the
@@ -605,11 +622,11 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
     if (refreshing) {
         LoadingState(WorshipChrome.tr("جارٍ تحديث المواقيت..."))
     } else if (failed && hasTimes) {
-        ErrorStateCompact(WorshipChrome.tr("المواقيت ما اتحدثتش."), onRetry = { scope.launch { refresh() } }, retryLabel = WorshipChrome.tr("جرّب تاني"))
+        ErrorStateCompact(WorshipChrome.tr("المواقيت ما اتحدثتش."), onRetry = { refreshRequest++ }, retryLabel = WorshipChrome.tr("جرّب تاني"))
     } else if (PrayerRefreshLine.showsNoTimesLine(failed, hasTimes)) {
         // Nothing on screen to replace, so the person is told why the card is empty instead of being shown an
         // empty card with no explanation.
-        ErrorStateCompact(PrayerRefreshLine.NO_TIMES, onRetry = { scope.launch { refresh() } }, retryLabel = PrayerRefreshLine.RETRY)
+        ErrorStateCompact(PrayerRefreshLine.NO_TIMES, onRetry = { refreshRequest++ }, retryLabel = PrayerRefreshLine.RETRY)
     }
 
     // A day the high-latitude rule could not put in order prints no clock at all, like the web:

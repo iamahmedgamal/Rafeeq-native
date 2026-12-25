@@ -22,6 +22,13 @@ class UnifiedResultOrderTest {
     private val fastDear = Row("B", 9 * 60, 120, 120.0)
     private val mid = Row("C", 8 * 60, 200, 80.0)
 
+    @Test fun balancedTradeoffUsesKnownFareAndDurationOnly() {
+        val balanced = Row("D", 8 * 60, 150, 55.0)
+        val unknown = Row("unknown", 6 * 60, 30, null)
+        val result = UnifiedResultOrder.apply(listOf(slowCheap, fastDear, balanced, unknown), null, UnifiedResultOrder.Mode.Balanced, keys)
+        assertEquals(listOf("D", "A", "B", "unknown"), result.map { it.name })
+    }
+
     @Test fun fastestSortsByDuration() {
         val out = UnifiedResultOrder.apply(listOf(slowCheap, fastDear, mid), null, UnifiedResultOrder.Mode.Fastest, keys)
         assertEquals(listOf("B", "C", "A"), out.map { it.name })

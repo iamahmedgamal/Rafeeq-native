@@ -859,7 +859,7 @@ private fun BusOperatorGroupSection(
                             // The trips are part of the screen's own scroll (design decision, Muse 2026-12-16):
                             // the screen scrolls as one page, so no inner scroller here. With 11 GoBus trips the
                             // 23:00 card is simply further down the same scroll.
-                            shown.forEach { trip -> LiveBusTripCard(trip, state.bookUrl, group.nameAr, vm) }
+                            shown.forEach { trip -> LiveBusTripCard(trip, state.bookUrl, group.nameAr, vm, state.readAt) }
                         }
                     }
                 }
@@ -943,7 +943,7 @@ private fun HandoffBusCard(descriptor: BusOperatorDescriptor, reasonAr: String) 
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun LiveBusTripCard(trip: BusTrip, bookUrl: String, companyNameAr: String, vm: BusViewModel) {
+private fun LiveBusTripCard(trip: BusTrip, bookUrl: String, companyNameAr: String, vm: BusViewModel, readAt: Instant? = null) {
     val p = LocalRafeeq.current
     val context = LocalContext.current
     val uri = LocalUriHandler.current
@@ -953,6 +953,14 @@ private fun LiveBusTripCard(trip: BusTrip, bookUrl: String, companyNameAr: Strin
     /** A seat that changed between opening the map and confirming it; null when nothing is wrong. */
     var seatNotice by remember(trip.id) { mutableStateOf<String?>(null) }
     val isSnapshot = trip.originKind == BusTripOrigin.SNAPSHOT
+    var now by remember(readAt) { mutableStateOf(Instant.now()) }
+    LaunchedEffect(readAt) {
+        val expiry = readAt?.plusSeconds(120) ?: return@LaunchedEffect
+        val wait = java.time.Duration.between(Instant.now(), expiry).toMillis()
+        if (wait > 0) kotlinx.coroutines.delay(wait)
+        now = Instant.now()
+    }
+    val fresh = readAt != null && !readAt.isAfter(now) && now.isBefore(readAt.plusSeconds(120))
     eg.rafeeq.app.ui.kit.RfCard {
         Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
             // FlowRow: two 28sp times + «اليوم التالي» + the company pill
@@ -1023,7 +1031,7 @@ private fun LiveBusTripCard(trip: BusTrip, bookUrl: String, companyNameAr: Strin
             ) {
                 when {
                     isSnapshot && trip.priceNoteAr != null -> BusAmber(trip.priceNoteAr)
-                    trip.fareEgp != null -> Text(
+                    trip.fareEgp != null && (fresh || isSnapshot) -> Text(
                         TransitServicesChrome.tr("السعر: {price} ج.م", mapOf("price" to (fmtEgp(trip.fareEgp)))),
                         fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold,
                     )
@@ -1037,16 +1045,19 @@ private fun LiveBusTripCard(trip: BusTrip, bookUrl: String, companyNameAr: Strin
                     BusAvailability.SoldOut -> 0
                     is BusAvailability.Uncertain -> null
                 }
-                SeatsChip(if (gridMap != null && honestSeatCount(trip.seatsLeft, gridMap) == null) null else operatorCount)
+                SeatsChip(if (!fresh || gridMap != null &&
+                    (!gridMap.isForTrip(trip) || !gridMap.isCurrent(System.currentTimeMillis()) ||
+                        honestSeatCount(trip.seatsLeft, gridMap) == null)) null else operatorCount)
             }
+            if (!fresh && !isSnapshot) BusMuted(TransitServicesChrome.tr("آخر قراءة قديمة أو وقتها غير معروف. السعر والمقاعد لازم يتأكدوا من الحجز الرسمي."))
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
                 verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
             ) {
-                if (trip.bookable && !isSnapshot) {
+                if (trip.bookable && !isSnapshot && fresh) {
                     RfButton(text = TransitServicesChrome.tr("احجز أونلاين ↗"), onClick = { runCatching { uri.openUri(bookUrl) } })
-                } else if (isSnapshot) {
-                    RfButtonSecondary(text = TransitServicesChrome.tr("احجز أونلاين ↗"), onClick = { runCatching { uri.openUri(bookUrl) } })
+                } else if (isSnapshot || trip.bookable) {
+                    RfButtonSecondary(text = TransitServicesChrome.tr("راجع الحجز الرسمي ↗"), onClick = { runCatching { uri.openUri(bookUrl) } })
                 }
                 if (trip.operator == BusOperatorIds.GOBUS && trip.tripDataId != null) {
                     RfButtonSecondary(
@@ -1082,7 +1093,8 @@ private fun LiveBusTripCard(trip: BusTrip, bookUrl: String, companyNameAr: Strin
                 GoBusSeatSheet(
                     trip = trip,
                     companyNameAr = companyNameAr,
-                    map = (seatMaps[trip.id] as? BusSeatMapResult.Ok)?.map,
+                    receivedMap = (seatMaps[trip.id] as? BusSeatMapResult.Ok)?.map,
+                    fareFresh = fresh,
                     busy = seatBusy.contains(trip.id),
                     failed = seatMaps[trip.id] is BusSeatMapResult.Failed,
                     notice = seatNotice,
@@ -1093,9 +1105,14 @@ private fun LiveBusTripCard(trip: BusTrip, bookUrl: String, companyNameAr: Strin
                     onConfirm = { seats ->
                         seatNotice = null
                         vm.reloadSeatMapThen(trip) { answer ->
-                            val fresh = (answer as? BusSeatMapResult.Ok)?.map
+                            val fresh = (answer as? BusSeatMapResult.Ok)?.map?.takeIf {
+                                it.drawable && it.isForTrip(trip) && it.isCurrent(System.currentTimeMillis())
+                            }
                             val gone = seats.firstOrNull { picked ->
-                                fresh?.seats?.firstOrNull { it.no == picked.no }?.selectable != true
+                                fresh?.seats?.firstOrNull { it.no == picked.no }?.let { updated ->
+                                    updated.selectable && updated.posX == picked.posX && updated.posY == picked.posY &&
+                                        updated.priceEgp == picked.priceEgp
+                                } != true
                             }
                             when {
                                 fresh == null -> seatNotice = TransitServicesChrome.tr("مش قادر أتأكد من الكراسي دلوقتي — جرّب تاني.")
@@ -1104,7 +1121,7 @@ private fun LiveBusTripCard(trip: BusTrip, bookUrl: String, companyNameAr: Strin
                                     runCatching { uri.openUri(bookUrl) }
                                 }
                                 else -> seatNotice = TransitServicesChrome.tr(
-                                    "الكرسي {n} اتاخد وإحنا فاتحين — الشبكة اتحدّثت، اختار غيره.",
+                                    "حالة أو مكان أو سعر الكرسي {n} اتغير — راجع الخريطة واختار من جديد.",
                                     mapOf("n" to gone.no),
                                 )
                             }

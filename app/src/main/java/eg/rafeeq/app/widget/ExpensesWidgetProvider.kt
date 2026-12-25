@@ -9,6 +9,8 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.view.View
+import android.os.Build
+import android.util.SizeF
 import android.widget.RemoteViews
 import eg.rafeeq.app.R
 import eg.rafeeq.app.expenses.ExpensesLog
@@ -29,6 +31,16 @@ class ExpensesWidgetProvider : AppWidgetProvider() {
         for (id in ids) render(context, manager, id)
     }
 
+    override fun onAppWidgetOptionsChanged(
+        context: Context,
+        manager: AppWidgetManager,
+        appWidgetId: Int,
+        newOptions: android.os.Bundle,
+    ) {
+        super.onAppWidgetOptionsChanged(context, manager, appWidgetId, newOptions)
+        render(context, manager, appWidgetId)
+    }
+
     companion object {
         private const val REQUEST_ADD = 9912
         private const val REQUEST_OPEN = 9913
@@ -41,25 +53,38 @@ class ExpensesWidgetProvider : AppWidgetProvider() {
         }
 
         private fun render(context: Context, manager: AppWidgetManager, widgetId: Int) {
-            val views = RemoteViews(context.packageName, R.layout.rafeeq_widget_expenses)
+            applySavedLang(context)
             val data = try {
                 val kv = KvExpenses(SyncingKeyValueStore(PrefsStore(context.applicationContext)))
                 ExpensesLog.expensesWidgetData(kv, Instant.now())
             } catch (error: Exception) {
                 mapOf("expMain" to NotificationsChrome.trIn(context, "تعذر قراءة المصروفات"))
             }
+            val views = if (Build.VERSION.SDK_INT >= 31) {
+                RemoteViews(mapOf(
+                    SizeF(180f, 80f) to buildViews(context, data, compact = true),
+                    SizeF(250f, 110f) to buildViews(context, data, compact = false),
+                ))
+            } else buildViews(context, data, compactWidgetForLegacy(context, manager, widgetId))
+            manager.updateAppWidget(widgetId, views)
+        }
+
+        private fun buildViews(context: Context, data: Map<String, String>, compact: Boolean): RemoteViews {
+            val views = RemoteViews(context.packageName, R.layout.rafeeq_widget_expenses)
+            views.setInt(R.id.widget_exp_root, "setLayoutDirection", widgetLayoutDirection())
+            val short = compact || context.resources.configuration.fontScale >= 1.5f
             views.setTextViewText(R.id.widget_exp_title, NotificationsChrome.trIn(context, "مصروفاتك"))
             views.setTextViewText(R.id.widget_exp_main, data["expMain"] ?: NotificationsChrome.trIn(context, "افتح رفيق عشان تبدأ"))
             val sub = data["expSub"].orEmpty()
             val today = data["expToday"].orEmpty()
             views.setTextViewText(R.id.widget_exp_sub, sub)
-            views.setViewVisibility(R.id.widget_exp_sub, if (sub.isEmpty()) View.GONE else View.VISIBLE)
+            views.setViewVisibility(R.id.widget_exp_sub, if (short || sub.isEmpty()) View.GONE else View.VISIBLE)
             views.setContentDescription(
                 R.id.widget_exp_root,
                 listOfNotNull(NotificationsChrome.trIn(context, "مصروفاتك"), data["expMain"], sub, today).filter { it.isNotBlank() }.joinToString("، ")
             )
             views.setTextViewText(R.id.widget_exp_today, today)
-            views.setViewVisibility(R.id.widget_exp_today, if (today.isEmpty()) View.GONE else View.VISIBLE)
+            views.setViewVisibility(R.id.widget_exp_today, if (short || today.isEmpty()) View.GONE else View.VISIBLE)
 
             val addIntent = Intent(context, ExpenseQuickAddActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -82,7 +107,7 @@ class ExpensesWidgetProvider : AppWidgetProvider() {
                     )
                 )
             }
-            manager.updateAppWidget(widgetId, views)
+            return views
         }
     }
 }

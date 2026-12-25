@@ -17,7 +17,9 @@ interface CommunityRepository {
      * the same page again - no progress, and every tap burned Firestore reads.
      */
     data class FeedPage(val posts: List<JMap>, val hasMore: Boolean, val errorCode: String? = null, val nextAnchor: String? = null)
-    data class CommentPage(val comments: List<JMap>, val hasMore: Boolean, val errorCode: String? = null)
+    data class CommentPage(val comments: List<JMap>, val hasMore: Boolean, val errorCode: String? = null, val nextAnchor: String? = null)
+    data class PublishResult(val error: String? = null, val reviewRequired: Boolean = false, val message: String? = null, val row: JMap? = null)
+    data class VoteResult(val error: String? = null, val myVote: Int? = null, val likesCount: Int? = null, val dislikesCount: Int? = null)
     data class ProfileResult(val profile: JMap?, val errorCode: String? = null)
     /** Legacy action report. accepted=false carries the message the sheet shows; autoHidden is the legacy "content held for review" case. */
     data class ReportOutcome(val accepted: Boolean, val autoHidden: Boolean = false, val message: String? = null)
@@ -27,16 +29,25 @@ interface CommunityRepository {
     suspend fun loadPost(postId: String): JMap? = null
     /** Legacy action create_post. Returns null on success or an Arabic error message. */
     suspend fun createPost(room: String, tag: String, title: String, body: String, asOfficial: Boolean): String? = OFFLINE
+    suspend fun publishPost(room: String, tag: String, title: String, body: String, asOfficial: Boolean): PublishResult =
+        PublishResult(error = createPost(room, tag, title, body, asOfficial))
     suspend fun toggleLike(postId: String): String? = OFFLINE
+    suspend fun votePost(postId: String): VoteResult = VoteResult(error = toggleLike(postId))
     suspend fun toggleBookmark(postId: String): String? = OFFLINE
     suspend fun addComment(postId: String, parentCommentId: String?, body: String, replyToUsername: String? = null): String? = OFFLINE
+    suspend fun publishComment(postId: String, parentCommentId: String?, body: String, replyToUsername: String? = null): PublishResult =
+        PublishResult(error = addComment(postId, parentCommentId, body, replyToUsername))
     /** Comments of one post, oldest first (legacy commentThreads + COMMENT_PAGE_SIZE paging). */
     suspend fun loadComments(postId: String, afterCommentId: String? = null): CommentPage = CommentPage(emptyList(), false, OFFLINE)
-    /** vote is -1, 0 (clear) or 1, matching the legacy comment vote action. */
+    /** Send the pressed direction (-1 or 1); the server toggles a matching existing vote off. */
     suspend fun toggleCommentVote(postId: String, commentId: String, vote: Int): String? = OFFLINE
+    suspend fun voteComment(postId: String, commentId: String, pressed: Int): VoteResult =
+        VoteResult(error = toggleCommentVote(postId, commentId, pressed))
     suspend fun deleteComment(postId: String, commentId: String): String? = OFFLINE
     /** Legacy saveOwnEdit. Returns null on success or an Arabic error message. */
     suspend fun editPost(postId: String, title: String, body: String): String? = OFFLINE
+    suspend fun publishEdit(postId: String, title: String, body: String, expectedTitle: String?, expectedBody: String?): PublishResult =
+        PublishResult(error = editPost(postId, title, body))
     suspend fun deletePost(postId: String): String? = OFFLINE
     /** Bookmarked post ids of the signed-in user (legacy bookmarkedIds). */
     suspend fun loadBookmarkIds(): Set<String> = emptySet()

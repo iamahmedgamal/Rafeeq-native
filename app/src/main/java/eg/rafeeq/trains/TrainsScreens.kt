@@ -293,36 +293,52 @@ fun TrainsScreen(
     viewModel: TrainsViewModel,
     onBack: (() -> Unit)? = null,
 ) {
-    val state by viewModel.uiState.collectAsState()
+    val sourceState by viewModel.uiState.collectAsState()
+    val state = remember(sourceState) { sourceState.withCachedSchedule() }
     val from by viewModel.from.collectAsState()
     val to by viewModel.to.collectAsState()
     val date by viewModel.date.collectAsState()
-    val selectedClass by viewModel.selectedClass.collectAsState()
-    val availableOnly by viewModel.availableOnly.collectAsState()
+    val selectedClassChoice by viewModel.selectedClass.collectAsState()
+    val availableOnlyChoice by viewModel.availableOnly.collectAsState()
+    val cachedSchedule = (state as? TrainsUiState.Live)?.cachedNote != null
+    // Price/class/seat data in a cached booking reply is stale. Keep the user's chosen filters for a future
+    // successful search, but do not use them to hide the only schedule we can show offline.
+    val selectedClass = if (cachedSchedule) "" else selectedClassChoice
+    val availableOnly = !cachedSchedule && availableOnlyChoice
     val stopsMap by viewModel.stops.collectAsState()
     val context = LocalContext.current
-    // Not a bare remember (review item, 25 Dec): the date was read once at first draw and frozen, so an app left
-    // open past midnight kept calling yesterday "today" until the screen was rebuilt. It recomputes at the next
-    // Cairo midnight instead, which is the clock every train date in this app is written in.
-    var today by remember { mutableStateOf(LocalDate.now(CAIRO_ZONE)) }
-    androidx.compose.runtime.LaunchedEffect(Unit) {
-        while (true) {
-            val now = java.time.ZonedDateTime.now(CAIRO_ZONE)
-            val nextMidnight = now.toLocalDate().plusDays(1).atStartOfDay(CAIRO_ZONE)
-            kotlinx.coroutines.delay(java.time.Duration.between(now, nextMidnight).toMillis() + 1_000L)
-            today = LocalDate.now(CAIRO_ZONE)
-        }
-    }
-    // The delay alone is not enough (main, 25 Dec): Doze defers it, so a phone that was asleep at midnight would
-    // still show yesterday. Coming back to the screen re-reads the date, which is the case that matters most.
+    // Refresh only while the screen is resumed, once at the minute boundary; no background polling or network.
+    // Both the day label and departures use this clock so a train that has left cannot reappear after midnight.
     val lifecycleOwner = androidx.compose.ui.platform.LocalLifecycleOwner.current
+    var resumed by remember(lifecycleOwner) {
+        mutableStateOf(lifecycleOwner.lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED))
+    }
+    var clockNow by remember { mutableStateOf(java.time.ZonedDateTime.now(CAIRO_ZONE)) }
     androidx.compose.runtime.DisposableEffect(lifecycleOwner) {
         val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
-            if (event == androidx.lifecycle.Lifecycle.Event.ON_RESUME) today = LocalDate.now(CAIRO_ZONE)
+            when (event) {
+                androidx.lifecycle.Lifecycle.Event.ON_RESUME -> {
+                    clockNow = java.time.ZonedDateTime.now(CAIRO_ZONE)
+                    resumed = true
+                }
+                androidx.lifecycle.Lifecycle.Event.ON_PAUSE -> resumed = false
+                else -> Unit
+            }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
+    androidx.compose.runtime.LaunchedEffect(resumed) {
+        if (resumed) {
+            while (true) {
+                val now = java.time.ZonedDateTime.now(CAIRO_ZONE)
+                clockNow = now
+                val nextMinute = now.withSecond(0).withNano(0).plusMinutes(1)
+                kotlinx.coroutines.delay(java.time.Duration.between(now, nextMinute).toMillis().coerceAtLeast(1L) + 10L)
+            }
+        }
+    }
+    val today = clockNow.toLocalDate()
     // The trains screen owns its scroll, and the R button reads that offset. Entering the screen with whatever
     // offset the previous one left behind made the rule believe this screen was already scrolled down, so the
     // button stayed hidden on arrival (main, 21 Dec 2026 — six shots with no R).
@@ -353,9 +369,7 @@ fun TrainsScreen(
     val liveBoardHasSeats = liveBoard?.let { b -> b.onSale.any { tr -> tr.classes.any { it.seatsRemaining > 0 } } } == true
     // A train that has already left cannot be boarded: for today's board it is marked, and the counter counts
     // only the ones a person can still take (Muse, 21 Dec).
-    val nowMinutes = java.time.ZonedDateTime.now(CAIRO_ZONE).let { it.hour * 60 + it.minute }
-    fun hasDeparted(train: Train): Boolean =
-        date == today && (departMinutesOfDay(train.departIso) ?: Int.MAX_VALUE) < nowMinutes
+    fun hasDeparted(train: Train): Boolean = trainHasDeparted(train, clockNow.toInstant())
     // What a filter would leave on screen, so the sheet's own button can say how many trips it is offering —
     // the same number the counter prints, from the same rule.
     val boardShownCount = liveBoard?.let { b ->
@@ -632,7 +646,14 @@ fun TrainsScreen(
                 is TrainsUiState.Live -> {
                     // A stale-data note stays before the trains it describes, as a plain line — a card
                     // box around one sentence was one more block to scroll past (lane B, 22 Dec).
-                    if (s.cachedNote != null) item { TrainListNote(TransitServicesChrome.tr(s.cachedNote)) }
+                    if (s.cachedNote != null) item {
+                        ErrorState(
+                            message = TransitServicesChrome.tr("مش عارف دلوقتي"),
+                            description = TransitServicesChrome.tr(s.cachedNote),
+                            onRetry = { viewModel.loadBoard() },
+                            retryLabel = TransitServicesChrome.tr("جرّب تاني"),
+                        )
+                    }
                     if (shown.isEmpty() && timetableShown.isEmpty() && (s.board.onSale.isNotEmpty() || s.board.timetableOnly.isNotEmpty())) {
                         item {
                             EmptyState(
@@ -676,7 +697,7 @@ fun TrainsScreen(
                     // The timetable-only explanation sits under the trains, not above the first one: the
                     // cards themselves already carry no price or seats, and the note is still on the
                     // screen the moment a person wonders why (lane B, 22 Dec).
-                    if (timetableUpcoming.isNotEmpty()) {
+                    if (!cachedSchedule && timetableUpcoming.isNotEmpty()) {
                         item {
                             TrainListNote(
                                 TransitServicesChrome.tr(
@@ -697,7 +718,7 @@ fun TrainsScreen(
                             onGo = { viewModel.setRoute(s.board.to, s.board.from, s.board.date) },
                         )
                     }
-                    item { TrainListNote(TransitServicesChrome.tr("دي كل الرحلات المتاحة على المسار ده في الجدول")) }
+                    if (!cachedSchedule) item { TrainListNote(TransitServicesChrome.tr("دي كل الرحلات المتاحة على المسار ده في الجدول")) }
                 }
                 is TrainsUiState.Empty -> item {
                     EmptyState(

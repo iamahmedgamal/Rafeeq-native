@@ -76,7 +76,10 @@ data class Office(
     /** True only when the row carries usable coordinates. Directory rows never do;
      *  a NaN or out-of-range pair is not a place and must not draw a maps button. */
     val hasCoordinates: Boolean get() = lat != null && lng != null &&
-        lat.isFinite() && lng.isFinite() && lat in -90.0..90.0 && lng in -180.0..180.0
+        lat.isFinite() && lng.isFinite() && lat in -90.0..90.0 && lng in -180.0..180.0 &&
+        !(lat == 0.0 && lng == 0.0)
+
+    val hasVerifiedCoordinates: Boolean get() = hasCoordinates && official && coordinatesVerified && sourceCount() > 0
 
     /**
      * Item 21 (2026-12-09): a direct maps link at the row's real coordinates — never a name
@@ -91,6 +94,16 @@ data class Office(
 
 /** A position, or null when permission was refused or no fix is available. */
 data class Coords(val lat: Double, val lng: Double)
+
+/** Quality required before reporting which office is closest (foreground location only). */
+object OfficeFixQuality {
+    const val MAX_AGE_MS = 10 * 60_000L
+    const val MAX_ACCURACY_M = 250f
+    fun acceptable(lat: Double, lng: Double, accuracyM: Float?, timeMs: Long, nowMs: Long): Boolean =
+        lat.isFinite() && lng.isFinite() && lat in -90.0..90.0 && lng in -180.0..180.0 &&
+            accuracyM != null && accuracyM.isFinite() && accuracyM in 0f..MAX_ACCURACY_M &&
+            timeMs > 0 && nowMs >= timeMs && nowMs - timeMs <= MAX_AGE_MS
+}
 
 /** The nearest-office block's only outside dependency. The shipped default has no fix. */
 interface OfficesLocation {
@@ -461,7 +474,7 @@ object OfficesLogic {
     }
 
     /**
-     * The closest office that has coordinates, rounded to one decimal like the legacy screen.
+     * The closest visible office with verified coordinates, rounded to one decimal.
      * Rows without coordinates (the whole 4,444-row directory) can never be nearest — the legacy
      * directory is a plain list with no map pins, and this keeps it that way.
      */
@@ -470,7 +483,7 @@ object OfficesLogic {
         var best: Office? = null
         var min = Double.MAX_VALUE
         rows.forEach { office ->
-            if (office.hidden) return@forEach
+            if (office.hidden || !office.hasVerifiedCoordinates) return@forEach
             val lat = office.lat
             val lng = office.lng
             if (office.hasCoordinates && lat != null && lng != null) {

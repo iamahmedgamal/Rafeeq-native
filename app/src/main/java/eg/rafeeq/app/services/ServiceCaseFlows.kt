@@ -320,6 +320,16 @@ object ServiceCaseFlows {
         ),
     )
 
+    /**
+     * An explicit case fee row or an explicitly unpublished tariff overrides the generic service list even
+     * when no amount is known. A newborn registration cannot inherit the price of a computerized copy.
+     */
+    fun feesFor(serviceFees: List<ServiceFee>, variant: ServiceVariant?): List<ServiceFee> = when {
+        variant?.feeUnpublished == true -> emptyList()
+        variant?.publishedFees == true || !variant?.fees.isNullOrEmpty() -> variant!!.fees
+        else -> serviceFees
+    }
+
     fun flowFor(serviceId: String): ServiceCaseFlow? = FLOWS[serviceId]
     fun variantFor(serviceId: String, variantId: String, content: eg.rafeeq.app.datapacks.AppContent = eg.rafeeq.app.datapacks.AppContent.EMPTY): ServiceVariant? =
         eg.rafeeq.app.datapacks.AppContentReaders.variant(VARIANTS[serviceId]?.firstOrNull { it.id == variantId }, serviceId, content)

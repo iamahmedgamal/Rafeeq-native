@@ -130,7 +130,7 @@ import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 @Composable fun SectionTitle(text: String, modifier: Modifier = Modifier) {
     val dark = LocalIsDark.current; val p = LocalRafeeq.current
-    Text(text, modifier = modifier.fillMaxWidth(), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = if (dark) p.paper else p.nile, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    Text(text, modifier = modifier.fillMaxWidth(), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold, color = if (dark) p.paper else p.nile)
 }
 @Composable fun MutedText(text: String, modifier: Modifier = Modifier, size: Int = 12) {
     // size is a scale step, and the map is monotonic: asking for a bigger
@@ -226,7 +226,8 @@ enum class RfActionFamily { Primary, Secondary, Quiet, Danger }
     val dark = LocalIsDark.current
     val interaction = remember { MutableInteractionSource() }
     val scale = pressScale(interaction)
-    val wraps = labelMaxLines > 1
+    val wraps = labelMaxLines > 1 || (!stacked && androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.3f)
+    val effectiveMaxLines = if (wraps && labelMaxLines == 1) Int.MAX_VALUE else labelMaxLines
     val height = if (small || chip || iconOnly) FusionTokens.minTarget else FusionTokens.actionHeight
     // Shape by function (2026-12-22): action r13, selection chip pill. The 52dp action and the r13 chip are cancelled.
     val radius = if (chip) RoundedCornerShape(percent = 50) else RoundedCornerShape(FusionTokens.actionRadius)
@@ -246,10 +247,10 @@ enum class RfActionFamily { Primary, Secondary, Quiet, Danger }
     val edge: Color?
     val weight: FontWeight
     when {
-        !enabled -> { fill = p.surfaceMuted; ink = p.mutedText; edge = null; weight = FontWeight.SemiBold }
+        !enabled -> { fill = p.surfaceMuted; ink = p.mutedText; edge = p.mutedText.copy(alpha = 0.75f); weight = FontWeight.SemiBold }
         selected -> { fill = p.selectedFill; ink = p.selectedText; edge = p.selectedBorder; weight = FontWeight.ExtraBold }
         family == RfActionFamily.Primary -> { fill = p.brand; ink = p.paper; edge = null; weight = FontWeight.SemiBold }
-        family == RfActionFamily.Secondary -> { fill = p.cardSurface; ink = if (dark) p.paper else p.nile; edge = if (dark) p.nightLine else p.line; weight = FontWeight.SemiBold }
+        family == RfActionFamily.Secondary -> { fill = p.cardSurface; ink = if (dark) p.paper else p.nile; edge = p.mutedText.copy(alpha = 0.75f); weight = FontWeight.SemiBold }
         // Danger (2026-12-22): a light red wash, deep red text and a 1dp border — the rose roles, so the
         // wash/text/border flip together in dark instead of a bare red word on the page.
         family == RfActionFamily.Danger -> { fill = p.dangerActionFill; ink = p.dangerActionText; edge = p.dangerActionBorder; weight = FontWeight.SemiBold }
@@ -282,6 +283,7 @@ enum class RfActionFamily { Primary, Secondary, Quiet, Danger }
                 if (iconOnly && text != null) contentDescription = text
                 if (chip || selected) this.selected = selected
                 if (!enabled || loading) disabled()
+                if (loading) stateDescription = HomeProfileChrome.tr("جارٍ التحميل...")
             }
             .padding(horizontal = if (iconOnly) 0.dp else hPad, vertical = 0.dp),
         horizontalArrangement = Arrangement.Center,
@@ -296,9 +298,7 @@ enum class RfActionFamily { Primary, Secondary, Quiet, Danger }
                 verticalArrangement = Arrangement.Center,
             ) {
                 if (loading) {
-                    androidx.compose.material3.CircularProgressIndicator(
-                        modifier = Modifier.size(18.dp), strokeWidth = 2.dp, color = liveInk,
-                    )
+                    RfSpinner(size = 18, color = liveInk)
                 } else if (iconRes != null) {
                     Icon(painterResource(iconRes), null, tint = liveInk, modifier = Modifier.size(iconSize))
                 }
@@ -306,17 +306,13 @@ enum class RfActionFamily { Primary, Secondary, Quiet, Danger }
                     Spacer(Modifier.height(2.dp))
                     Text(
                         text, fontSize = labelSize, lineHeight = lineH, fontWeight = weight, color = liveInk,
-                        maxLines = labelMaxLines, softWrap = wraps,
+                        maxLines = effectiveMaxLines, softWrap = wraps,
                         overflow = if (wraps) TextOverflow.Clip else TextOverflow.Ellipsis, textAlign = TextAlign.Center,
                     )
                 }
             }
         } else if (loading) {
-            androidx.compose.material3.CircularProgressIndicator(
-                modifier = Modifier.size(18.dp),
-                strokeWidth = 2.dp,
-                color = liveInk,
-            )
+            RfSpinner(size = 18, color = liveInk)
             if (!iconOnly && text != null) Spacer(Modifier.width(8.dp))
         } else if (iconRes != null) {
             Icon(painterResource(iconRes), null, tint = liveInk, modifier = Modifier.size(iconSize))
@@ -329,7 +325,7 @@ enum class RfActionFamily { Primary, Secondary, Quiet, Danger }
                 lineHeight = lineH,
                 fontWeight = weight,
                 color = liveInk,
-                maxLines = labelMaxLines,
+                maxLines = effectiveMaxLines,
                 softWrap = wraps,
                 overflow = if (wraps) TextOverflow.Clip else TextOverflow.Ellipsis,
                 textAlign = TextAlign.Center,
@@ -353,7 +349,7 @@ enum class RfActionFamily { Primary, Secondary, Quiet, Danger }
     Button(onClick = {
         if (enabled) haptic.performHapticFeedback(androidx.compose.ui.hapticfeedback.HapticFeedbackType.LongPress)
         onClick()
-    }, enabled = enabled, contentPadding = contentPadding, interactionSource = interaction, modifier = modifier.heightIn(min = FusionTokens.actionHeight).graphicsLayer { scaleX = scale.value; scaleY = scale.value }, shape = RoundedCornerShape(FusionTokens.actionRadius), border = if (enabled) null else androidx.compose.foundation.BorderStroke(1.dp, LocalRafeeq.current.mutedText.copy(alpha = 0.35f)), colors = ButtonDefaults.buttonColors(containerColor = LocalRafeeq.current.brand, contentColor = LocalRafeeq.current.paper, disabledContainerColor = LocalRafeeq.current.surfaceMuted, disabledContentColor = LocalRafeeq.current.mutedText.copy(alpha = 0.65f))) { Text(text, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+    }, enabled = enabled, contentPadding = contentPadding, interactionSource = interaction, modifier = modifier.heightIn(min = FusionTokens.actionHeight).graphicsLayer { scaleX = scale.value; scaleY = scale.value }, shape = RoundedCornerShape(FusionTokens.actionRadius), border = if (enabled) null else androidx.compose.foundation.BorderStroke(1.dp, LocalRafeeq.current.mutedText.copy(alpha = 0.75f)), colors = ButtonDefaults.buttonColors(containerColor = LocalRafeeq.current.brand, contentColor = LocalRafeeq.current.paper, disabledContainerColor = LocalRafeeq.current.surfaceMuted, disabledContentColor = LocalRafeeq.current.mutedText.copy(alpha = 0.65f))) { Text(text, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, maxLines = if (androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.3f) Int.MAX_VALUE else 1, overflow = TextOverflow.Ellipsis) }
 }
 /**
  * Secondary action: same height as [RfButton] but quiet - a line and the ink, no fill. Legacy uses this for the
@@ -413,7 +409,7 @@ fun Modifier.fadeHorizontalEdges(state: androidx.compose.foundation.lazy.LazyLis
     TextButton(onClick = onClick, enabled = enabled, interactionSource = interaction, contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp, vertical = 0.dp), modifier = modifier.heightIn(min = FusionTokens.actionHeight).graphicsLayer { scaleX = scale.value; scaleY = scale.value }, shape = RoundedCornerShape(FusionTokens.actionRadius), colors = ButtonDefaults.textButtonColors(contentColor = p.brandText, disabledContentColor = p.mutedText)) {
         Text(
             text, fontSize = RafeeqType.label, lineHeight = RafeeqType.lineHeight(RafeeqType.label),
-            fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, maxLines = if (androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.3f) Int.MAX_VALUE else 1, overflow = TextOverflow.Ellipsis,
             color = if (enabled) p.brandText else p.mutedText,
         )
     }
@@ -433,12 +429,12 @@ fun Modifier.fadeHorizontalEdges(state: androidx.compose.foundation.lazy.LazyLis
         shape = RoundedCornerShape(FusionTokens.actionRadius),
         // Same hairline token the cards use, so a secondary button does not read as a different material
         // in dark mode; and a disabled one fades instead of keeping full-strength ink (21 Dec, Claude pass).
-        border = BorderStroke(1.dp, if (LocalIsDark.current) p.nightLine else p.line),
+        border = BorderStroke(1.dp, p.mutedText.copy(alpha = 0.75f)),
         colors = ButtonDefaults.outlinedButtonColors(
             contentColor = ink,
             disabledContentColor = p.mutedText,
         )
-    ) { Text(text, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+    ) { Text(text, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center, maxLines = if (androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.3f) Int.MAX_VALUE else 1, overflow = TextOverflow.Ellipsis) }
 }
 
 @Composable fun RfChip(text: String, selected: Boolean, onClick: () -> Unit) {
@@ -1068,11 +1064,17 @@ fun RfCheckbox(checked: Boolean, onCheckedChange: ((Boolean) -> Unit)?, modifier
 @Composable
 fun RfSpinner(size: Int = 20, color: Color? = null, stroke: Int = 2) {
     val p = LocalRafeeq.current
-    androidx.compose.material3.CircularProgressIndicator(
-        modifier = Modifier.size(size.dp),
-        color = color ?: p.brand,
-        strokeWidth = stroke.dp,
-    )
+    val tint = color ?: p.brandText
+    if (RafeeqMotion.reduced()) {
+        Icon(
+            painterResource(R.drawable.rf_loader_2), contentDescription = null, tint = tint,
+            modifier = Modifier.size(size.dp).semantics { progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate },
+        )
+    } else {
+        androidx.compose.material3.CircularProgressIndicator(
+            modifier = Modifier.size(size.dp), color = tint, strokeWidth = stroke.dp,
+        )
+    }
 }
 
 /**

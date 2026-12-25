@@ -482,35 +482,20 @@ object MushafAyahinfo {
         }
     }
 
-    /** Minimal parser for the AlQuran Cloud page response (see class doc). */
-    fun parsePageAyahs(page: Int, json: String): PageMeta? {
-        // The response nests ayahs under data.ayahs; each ayah carries
-        // numberInSurah, number, text, and surah{number,name}. Pull the
-        // fields with small targeted scans instead of a full JSON parser.
-        if (!json.contains("\"code\":200") && !json.contains("\"code\": 200")) return null
-        val ayahObjs = splitTopLevelObjects(json, "\"ayahs\"")
-        val ayahs = ayahObjs.mapNotNull { obj ->
-            val n = intField(obj, "numberInSurah") ?: return@mapNotNull null
-            val global = intField(obj, "\"number\"") ?: 0
-            val sura = intField(obj, "\"number\"", after = obj.indexOf("\"surah\""))
-                ?: MushafConfig.surahForPage(page)
-            val name = stringField(obj, "\"name\"", after = obj.indexOf("\"surah\"")) ?: ""
-            val text = stringField(obj, "\"text\"") ?: ""
-            PageAyah(
-                numberInSurah = n, sura = sura,
-                surahNameAr = name, globalNumber = global, text = text
-            )
-        }
-        if (ayahs.isEmpty()) return null
-        val first = ayahs.first()
-        return PageMeta(
-            page = page,
-            juz = first.let { MushafConfig.juzForPage(page) },
-            firstSurah = first.sura,
-            firstSurahNameAr = first.surahNameAr,
-            ayahs = ayahs
-        )
-    }
+    /** Same strict parser as the text-only reader; JSON escaping must be preserved. */
+    fun parsePageAyahs(page: Int, json: String): PageMeta? =
+        try { eg.rafeeq.app.worship.MushafPageFetch.parse(org.json.JSONObject(json), page)?.let(::fromTextPage) }
+        catch (_: Exception) { null }
+
+    fun fromTextPage(page: eg.rafeeq.app.worship.MushafPage): PageMeta = PageMeta(
+        page.page, page.juz, page.surahNum, page.surahName,
+        page.ayahs.map { PageAyah(it.n, it.sura, it.surah, it.globalNum, it.text) }
+    )
+
+    fun toTextPage(page: PageMeta): eg.rafeeq.app.worship.MushafPage = eg.rafeeq.app.worship.MushafPage(
+        page.page, page.juz, page.firstSurah, page.firstSurahNameAr,
+        page.ayahs.map { eg.rafeeq.app.worship.PageAyah(it.numberInSurah, it.sura, it.surahNameAr, it.globalNumber, it.text) }
+    )
 
     private fun splitTopLevelObjects(json: String, arrayKey: String): List<String> {
         val start = json.indexOf(arrayKey)

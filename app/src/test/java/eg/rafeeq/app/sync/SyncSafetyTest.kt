@@ -75,8 +75,23 @@ class SyncSafetyTest {
     @Test
     fun signingOutProceedsWhenThereIsNoSyncLaneAtAll() {
         // A build with no Firebase config: nothing can be uploaded, so there is nothing to warn about either.
-        val report = SyncReport(SyncDocs.ALL.associateWith { SyncAction.UNAVAILABLE })
+        val report = SyncReport(SyncDocs.ALL.associateWith { SyncAction.UNAVAILABLE }, syncConfigured = false)
         assertEquals(SignOutGate.Answer.PROCEED, SignOutGate.answer(report))
+    }
+
+    @Test
+    fun signOutWarnsForOversizeDocumentAndLostConfiguredIdentity() {
+        val skipped = SyncReport(SyncDocs.ALL.associateWith { SyncAction.UP_TO_DATE } + (SyncDocs.EXPENSES to SyncAction.SKIPPED_TOO_LARGE))
+        assertEquals(SignOutGate.Answer.WARN, SignOutGate.answer(skipped))
+        assertEquals(SignOutGate.Answer.WARN, SignOutGate.answer(SyncReport(SyncDocs.ALL.associateWith { SyncAction.UNAVAILABLE })))
+    }
+
+    @Test
+    fun utf8SizeLimitsAccountForArabicAndAscii() {
+        assertFalse(SyncDocs.payloadTooLarge("x".repeat(SyncDocs.MAX_PAYLOAD_BYTES)))
+        assertTrue(SyncDocs.payloadTooLarge("x".repeat(SyncDocs.MAX_PAYLOAD_BYTES + 1)))
+        assertFalse(SyncDocs.payloadTooLarge("ش".repeat(SyncDocs.MAX_PAYLOAD_BYTES / 2)))
+        assertTrue(SyncDocs.payloadTooLarge("ش".repeat(SyncDocs.MAX_PAYLOAD_BYTES / 2 + 1)))
     }
 
     @Test

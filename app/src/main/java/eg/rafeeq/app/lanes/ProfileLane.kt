@@ -10,7 +10,11 @@ import eg.rafeeq.app.pro.billing.EntitlementStore
 import eg.rafeeq.app.pro.billing.PlayBillingGateway
 import eg.rafeeq.app.pro.billing.ServerSubscription
 import eg.rafeeq.app.pro.ui.ProPaywallScreen
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import eg.rafeeq.app.i18n.LanesChrome
 import eg.rafeeq.app.profile.ProfileSaveErrors
 
@@ -165,15 +169,15 @@ object ProfileLane : LaneEntry {
         val finishSignOut: suspend () -> Unit = {
             // The result is read, not dropped (21 Dec, Muse): a failed sign-out used to be reported as done.
             val closed = services.auth.signOut()
-            // The session's data goes with the session: assistant conversations, tickets, family records, expenses,
-            // goals, budget. The vault stays, because its documents are sealed with a PIN only their owner knows and
-            // cannot be recovered if the meta is deleted.
-            eg.rafeeq.app.core.SessionWipe.signOut(services.store)
             au = services.auth.user
             signOutWarn = false
-            // The device is wiped either way - that is what the person asked for - but the sentence says which
-            // of the two actually happened instead of claiming a closed session.
-            gErr = if (closed) "" else LanesChrome.tr("اتمسحت بيانات رفيق من الجهاز، بس الجلسة ما اتقفلتش. اقفل التطبيق وافتحه وجرّب تاني.")
+            if (closed && au == null) {
+                // Wipe only after the account actually closed; a failed logout must preserve the local copy.
+                eg.rafeeq.app.core.SessionWipe.signOut(services.store)
+                gErr = ""
+            } else {
+                gErr = LanesChrome.tr("الجلسة ما اتقفلتش. اقفل التطبيق وافتحه وجرّب تاني.")
+            }
         }
         val profileActions = object : ProfileActions {
             override fun openUrl(url: String) { urlOpener.open(url) }
@@ -219,9 +223,19 @@ object ProfileLane : LaneEntry {
                     // person's decision, never ours to refuse.
                     val engine = eg.rafeeq.app.sync.SyncBootstrap.current()
                     val answer = if (engine == null) {
-                        eg.rafeeq.app.sync.SignOutGate.Answer.PROCEED
+                        eg.rafeeq.app.sync.SignOutGate.Answer.WARN
                     } else {
-                        val report = try { engine.syncNow() } catch (e: Exception) { null }
+                        // Offline Firestore writes may wait for reconnect. After a bounded attempt, warn without
+                        // wiping anything; the existing explicit leave-anyway action remains available.
+                        val report = try {
+                            withTimeoutOrNull(8_000L) {
+                                withContext(Dispatchers.IO) { engine.syncNow() }
+                            }
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (e: Exception) {
+                            null
+                        }
                         eg.rafeeq.app.sync.SignOutGate.answer(report)
                     }
                     if (answer == eg.rafeeq.app.sync.SignOutGate.Answer.WARN) {

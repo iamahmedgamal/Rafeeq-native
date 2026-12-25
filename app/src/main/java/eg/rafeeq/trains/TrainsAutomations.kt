@@ -214,12 +214,16 @@ class TrainsRefreshWorker @JvmOverloads constructor(
         val today = LocalDate.now(CAIRO_ZONE)
         var anyFailure = false
         for (route in savedRoutes) {
+            // A sign-out or removal may happen while the worker runs. Recheck the actual persisted route list.
+            if (route !in repository.savedRoutes().firstOrNull().orEmpty()) continue
             val fresh = repository.refreshDayBoard(route.from, route.to, today)
             when (fresh) {
                 is TrainsUiState.Live -> {
                     // Diff against the board we had before the refresh (repository returns it).
                     val changes = repository.diffAgainstPrevious(route, fresh.board)
-                    if (changes.isNotEmpty()) notifier.notifyRouteChanged(route, changes)
+                    if (changes.isNotEmpty() && route in repository.savedRoutes().firstOrNull().orEmpty()) {
+                        notifier.notifyRouteChanged(route, changes)
+                    }
                 }
                 is TrainsUiState.Failed -> anyFailure = true // keep the cache; retry tomorrow, do not spam
                 else -> Unit

@@ -17,7 +17,7 @@ package eg.rafeeq.app.transit.unified
  */
 object UnifiedResultOrder {
 
-    enum class Mode { Fastest, Cheapest, Nearest }
+    enum class Mode { Fastest, Cheapest, Nearest, Balanced }
 
     /** What the order needs from a row. Null means unknown, never zero: a missing fare is not a free trip. */
     data class Keys<T>(
@@ -32,8 +32,24 @@ object UnifiedResultOrder {
             val minute = keys.minutesOfDay(it)
             minute == null || minute >= after
         }
+        // Equal weight on the normalized fare and journey duration. Only compare rows with both known
+        // amounts. Zero range contributes zero; unknown values sort after every fully described trip.
+        val complete = kept.filter { keys.durationMinutes(it)?.let { d -> d >= 0 } == true &&
+            keys.fare(it)?.let { f -> f.isFinite() && f >= 0 } == true }
+        val minFare = complete.minOfOrNull { keys.fare(it)!! } ?: 0.0
+        val maxFare = complete.maxOfOrNull { keys.fare(it)!! } ?: minFare
+        val minDuration = complete.minOfOrNull { keys.durationMinutes(it)!! } ?: 0
+        val maxDuration = complete.maxOfOrNull { keys.durationMinutes(it)!! } ?: minDuration
+        fun score(row: T): Double {
+            if (mode != Mode.Balanced) return primary(row, mode, keys)
+            val d = keys.durationMinutes(row)?.takeIf { it >= 0 } ?: return Double.MAX_VALUE
+            val f = keys.fare(row)?.takeIf { it.isFinite() && it >= 0 } ?: return Double.MAX_VALUE
+            val fareScore = if (maxFare == minFare) 0.0 else (f - minFare) / (maxFare - minFare)
+            val durationScore = if (maxDuration == minDuration) 0.0 else (d - minDuration).toDouble() / (maxDuration - minDuration)
+            return fareScore + durationScore
+        }
         return kept.sortedWith(
-            compareBy<T> { primary(it, mode, keys) }
+            compareBy<T> { score(it) }
                 .thenBy { keys.minutesOfDay(it) ?: Int.MAX_VALUE }
                 .thenBy { keys.operator(it) },
         )
@@ -43,6 +59,7 @@ object UnifiedResultOrder {
         Mode.Fastest -> keys.durationMinutes(row)?.toDouble() ?: Double.MAX_VALUE
         Mode.Cheapest -> keys.fare(row) ?: Double.MAX_VALUE
         Mode.Nearest -> keys.minutesOfDay(row)?.toDouble() ?: Double.MAX_VALUE
+        Mode.Balanced -> error("Balanced order requires the comparison set")
     }
 
     /** «٦:٠٠ م» for a minute of the day, the same shape the intercity board prints. */

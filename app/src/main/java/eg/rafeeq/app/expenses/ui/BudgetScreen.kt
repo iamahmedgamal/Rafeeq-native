@@ -442,15 +442,14 @@ fun BudgetPanel(
                         color = p.onCardText
                     )
                     Spacer(Modifier.width(RafeeqSpacing.sm))
-                    val rowId = row["id"] as? String
-                    val askingDelete = rowId != null && confirmDeleteId == rowId
+                    val rowId = (row["id"] as? String)?.takeIf { it.isNotBlank() }
                     Box(
-                        Modifier.size(48.dp).clickable {
-                            if (rowId != null) {
-                                if (askingDelete) { confirmDeleteId = ""; onDelete(rowId) }
-                                else confirmDeleteId = rowId
-                            }
-                        }.semantics(mergeDescendants = true) { contentDescription = ExpensesChrome.tr(if (askingDelete) "اضغط تاني للحذف" else "حذف الحركة") },
+                        Modifier.size(48.dp).clickable(
+                            enabled = rowId != null, role = androidx.compose.ui.semantics.Role.Button
+                        ) { if (rowId != null) confirmDeleteId = rowId }
+                            .semantics(mergeDescendants = true) {
+                                contentDescription = ExpensesChrome.tr("حذف الحركة: {note}", mapOf("note" to label))
+                            },
                         contentAlignment = Alignment.Center
                     ) {
                         Icon(
@@ -458,6 +457,22 @@ fun BudgetPanel(
                             contentDescription = null,
                             modifier = Modifier.size(16.dp),
                             tint = p.dangerSoft
+                        )
+                    }
+                    if (rowId != null && confirmDeleteId == rowId) {
+                        androidx.compose.material3.AlertDialog(
+                            onDismissRequest = { confirmDeleteId = "" },
+                            title = { Text(ExpensesChrome.tr("احذف؟")) },
+                            text = { Text("$label · " + ExpensesChrome.tr("{amount} ج.م", mapOf("amount" to ltr(ExpensesLog.fmtMoney(amount))))) },
+                            confirmButton = {
+                                RfAction(ExpensesChrome.tr("احذف"), {
+                                    confirmDeleteId = ""
+                                    onDelete(rowId)
+                                }, family = RfActionFamily.Danger, small = true)
+                            },
+                            dismissButton = {
+                                RfAction(ExpensesChrome.tr("إلغاء"), { confirmDeleteId = "" }, family = RfActionFamily.Quiet, small = true)
+                            },
                         )
                     }
                 }

@@ -44,8 +44,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-
-      - uses: actions/checkout@v4
       # The bundled price index must be the same shape as the published one: on 20 Dec the live file carried
       # files[] for every train day while the bundled one did not, so the app offline and the app online read
       # two different files. The build checks the bytes it ships, it does not repair them (main, 20 Dec): the bundle
@@ -132,6 +130,9 @@ jobs:
       - name: the price gate fails when a chunk's bytes change
         run: python3 scripts/test-sync-prices-files.py
 
+      - name: failed transport sync leaves the previous snapshot unchanged
+        run: python3 scripts/test-price-sync-transaction.py
+
       # The publish guard's own tests: a day with no `complete` flag is unknown, not complete; a day the publisher
       # marked incomplete passes and is printed; a complete day that halved fails; an unreadable index is "could not
       # verify" (3) and not a refusal.
@@ -186,18 +187,7 @@ jobs:
           if [ -z "$apk" ]; then echo "no play debug APK found"; find app/build/outputs/apk -name '*.apk' || true; exit 1; fi
           echo "checking $apk"
           python3 scripts/check-16kb-alignment.py "$apk"
-          # Play measures the bundle, not the APK. When this run built one, it is checked too; when it did
-          # not, the step says so instead of reporting a pass it did not make.
-          # `|| true` is load-bearing (main, 25 Dec): GitHub runs this with `bash -eo pipefail`, so a `find` on a
-          # directory that does not exist exits 1, pipefail carries that through the pipe, and -e kills the step
-          # before the SKIPPED branch can speak - a gate that fails for a missing folder and never says why.
-          aab=$(find app/build/outputs/bundle -name '*.aab' 2>/dev/null | head -1 || true)
-          if [ -z "$aab" ]; then
-            echo "SKIPPED: this run built no Play bundle (bundle=false), so the AAB itself was not read"
-          else
-            echo "checking $aab"
-            python3 scripts/check-16kb-alignment.py "$aab"
-          fi
+          echo "Play AAB validation is performed after bundle assembly when bundle=true."
 
       - name: unit tests
         id: tests
@@ -227,6 +217,7 @@ jobs:
           aab=$(ls app/build/outputs/bundle/playRelease/*.aab | head -1)
           apk=$(ls app/build/outputs/apk/play/debug/*.apk | head -1)
           echo "bundle: $aab"; echo "play apk: $apk"
+          python3 scripts/check-16kb-alignment.py "$aab"
           sha256sum "$aab" | tee aab-proof.txt
           python3 - "$aab" "$apk" <<'PY' | tee -a aab-proof.txt
           import sys, zipfile

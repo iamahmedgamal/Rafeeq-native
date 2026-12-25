@@ -32,6 +32,7 @@ object VaultChrome {
         "لو نسيت الرقم السري، الاسترجاع بحساب جوجل اختيار بتفعّله بنفسك بعد ما تفتح الخزنة. من غير تفعيله، نسيان الرقم السري معناه إن المستندات مش هتتفتح تاني، ومفيش إعادة تعيين." to "If you forget your PIN, recovery through your Google account is a choice you turn on yourself after opening the vault. Without it, forgetting your PIN means the documents can never be opened again, and there is no reset.",
         "تحقق بحسابك" to "Verify with your account",
         "استنى {seconds} ثانية قبل ما تحاول تاني." to "Wait {seconds} seconds before trying again.",
+        "حاول تاني" to "Try again",
         "مفيش حساب مسجّل دخول، فالاسترجاع مش متاح. سجّل دخول بجوجل." to "No account is signed in, so recovery is not available. Sign in with Google.",
         "مقدرتش أتأكد إنك صاحب الحساب. الخزنة زي ما هي — جرّب تاني." to "Could not confirm you own the account. The vault is untouched - try again.",
         "نسخة الاسترجاع دي مش مربوطة بحساب. الخزنة زي ما هي." to "That recovery copy is not tied to an account. The vault is untouched.",

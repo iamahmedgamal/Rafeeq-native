@@ -98,9 +98,9 @@ class MushafTafsirRepository(
             )
         )
 
-        /** Same key shape as React: `rafeeq_tafsir_{edition}_p_{page}`. */
+        /** Versioned key; old by-position merges are not trusted. */
         fun cacheKey(editionId: String, page: Int): String =
-            "rafeeq_tafsir_${editionId}_p_$page"
+            eg.rafeeq.app.worship.TafsirFetch.cacheKey(editionId, page)
     }
 
     /** The selected edition (persisted; default ar.muyassar, as in React). */
@@ -110,8 +110,8 @@ class MushafTafsirRepository(
             store.set(KEY_EDITION, value.id)
         }
 
-    private var state: State = State.Loading
-    private val listeners = mutableSetOf<Listener>()
+    @Volatile private var state: State = State.Loading
+    private val listeners = java.util.concurrent.CopyOnWriteArraySet<Listener>()
 
     // Same stale-load guard as MushafReader: switching page or edition
     // while a fetch is in flight must not let the older fetch overwrite
@@ -181,40 +181,13 @@ class MushafTafsirRepository(
         }
     }
 
-    /**
-     * Parses the AlQuran Cloud tafsir page response and merges each
-     * entry with the page meta's Uthmani text by index (React's merge).
-     * The meta may be null (offline) — then the Uthmani text is empty
-     * and the tafsir still shows.
-     */
+    /** Identity-based merge shared with the text-only reader. */
     fun parseTafsirResponse(page: Int, json: String): List<TafsirAyah>? {
-        if (!json.contains("\"code\":200") && !json.contains("\"code\": 200")) return null
-        val meta = try {
-            fetchPageMeta(page)
-        } catch (_: Exception) {
-            null
-        }
-        val ayahObjs = splitArrayObjects(json, "\"ayahs\"")
-        val entries = ayahObjs.mapNotNull { obj ->
-            val n = intField(obj, "numberInSurah") ?: return@mapNotNull null
-            val sura = intField(obj, "\"number\"", after = obj.indexOf("\"surah\""))
-                ?: MushafConfig.surahForPage(page)
-            val name = stringField(obj, "\"name\"", after = obj.indexOf("\"surah\"")) ?: ""
-            val tafsir = stringField(obj, "\"text\"") ?: ""
-            if (tafsir.isEmpty()) return@mapNotNull null
-            TafsirAyah(
-                sura = sura,
-                numberInSurah = n,
-                surahNameAr = name,
-                uthmaniText = "",
-                tafsirText = tafsir
-            )
-        }
-        if (entries.isEmpty()) return null
-        // Merge Uthmani text by index, exactly as React does.
-        return entries.mapIndexed { idx, entry ->
-            entry.copy(uthmaniText = meta?.ayahs?.getOrNull(idx)?.text ?: "")
-        }
+        val body = try { org.json.JSONObject(json) } catch (_: Exception) { return null }
+        val meta = try { fetchPageMeta(page)?.let(MushafAyahinfo::toTextPage) } catch (_: Exception) { null }
+        return eg.rafeeq.app.worship.TafsirFetch.merge(body, meta, page).map {
+            TafsirAyah(it.sura, it.n, it.surahName, it.uthmani, it.tafsir)
+        }.ifEmpty { null }
     }
 
     // ---- Cache (merged JSON, same key + shape as React) ----------------------
@@ -233,25 +206,18 @@ class MushafTafsirRepository(
     }
 
     /** Parses the cached merged array: [{n, sura, surahName, uthmani, tafsir}]. */
-    fun parseCached(json: String): List<TafsirAyah>? {
-        val objs = splitArrayObjects(json, null)
-        val entries = objs.mapNotNull { obj ->
-            val n = intField(obj, "\"n\"") ?: return@mapNotNull null
-            val sura = intField(obj, "\"sura\"") ?: return@mapNotNull null
-            val name = stringField(obj, "\"surahName\"") ?: ""
-            val uthmani = stringField(obj, "\"uthmani\"") ?: ""
-            val tafsir = stringField(obj, "\"tafsir\"") ?: ""
-            if (tafsir.isEmpty()) return@mapNotNull null
-            TafsirAyah(
-                sura = sura,
-                numberInSurah = n,
-                surahNameAr = name,
-                uthmaniText = uthmani,
-                tafsirText = tafsir
-            )
+    fun parseCached(json: String): List<TafsirAyah>? = try {
+        val rows = org.json.JSONArray(json)
+        val entries = (0 until rows.length()).map { i ->
+            val row = rows.getJSONObject(i)
+            val n = row.optInt("n", 0)
+            val sura = row.optInt("sura", 0)
+            val tafsir = row.optString("tafsir")
+            require(n > 0 && sura in 1..114 && tafsir.isNotBlank())
+            TafsirAyah(sura, n, row.optString("surahName"), row.optString("uthmani"), tafsir)
         }
-        return entries.ifEmpty { null }
-    }
+        entries.takeIf { it.isNotEmpty() && it.distinctBy { row -> row.sura to row.numberInSurah }.size == it.size }
+    } catch (_: Exception) { null }
 
     private fun serialize(entries: List<TafsirAyah>): String {
         val sb = StringBuilder()

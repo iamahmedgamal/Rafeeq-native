@@ -88,7 +88,7 @@ object HomeModel {
      * @param disabledTabs ids hidden by the app config
      * @param userOrder rfq_home_order from storage, or null
      */
-    fun groups(health: Boolean, live: LiveConfig? = null, remoteLabels: Map<String, String> = emptyMap(), disabledTabs: Set<String> = emptySet(), userOrder: List<String>? = null): List<Group> {
+    fun groups(health: Boolean, live: LiveConfig? = null, remoteLabels: Map<String, String> = emptyMap(), disabledTabs: Set<String> = emptySet(), userOrder: List<String>? = null, en: Boolean = false): List<Group> {
         val base = homeCardsBase(health)
         val tx = i18n(health)
         fun title(b: Base, liveTitle: String?): String {
@@ -116,7 +116,7 @@ object HomeModel {
         // unnamed remainder jump to source order, a second silent reorder.
         // A user's own saved order still wins over the dashboard's (below).
         val defaultOrdered = DEFAULT_ORDER.mapNotNull { byId[it] } + base.filter { it.id !in DEFAULT_ORDER }
-        val liveItems: List<HomeCard> by lazy { applyLiveCards(defaultOrdered, { it.id }, live, false).map { card(it.card, it.liveTitle, it.liveDescription) } }
+        val liveItems: List<HomeCard> by lazy { applyLiveCards(defaultOrdered, { it.id }, live, en).map { card(it.card, it.liveTitle, it.liveDescription) } }
         val baseItems = (if (hasLive) liveItems else DEFAULT_ORDER.mapNotNull { id -> byId[id]?.let { card(it, null, null) } })
             .filter { it.id == "emergency" || it.id !in disabledTabs }
         val grp: Pair<String, List<HomeCard>> = when {

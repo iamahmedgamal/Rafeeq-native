@@ -25,8 +25,13 @@ object Offices {
         val lat: Double?,
         val lon: Double?,
         val sourceUrl: String,
+        val coordinateStatus: String = "",
     ) {
-        val hasCoordinate: Boolean get() = lat != null && lon != null
+        /** A pair alone is not a verified office pin. Use the dataset's explicit official coordinate marker. */
+        val hasCoordinate: Boolean get() = coordinateStatus == "official" && sourceUrl.startsWith("https://") &&
+            lat != null && lon != null && lat.isFinite() && lon.isFinite() &&
+            lat in -90.0..90.0 && lon in -180.0..180.0 && !(lat == 0.0 && lon == 0.0)
+        fun directionsUrl(): String? = if (hasCoordinate) "https://www.google.com/maps/dir/?api=1&destination=$lat,$lon" else null
     }
 
     /** The service types that have offices at all, and whether their offices carry a coordinate. */
@@ -77,6 +82,7 @@ object Offices {
                                 lat = o.optDouble("lat").takeIf { !it.isNaN() },
                                 lon = o.optDouble("lon").takeIf { !it.isNaN() },
                                 sourceUrl = o.optString("source_url").trim(),
+                                coordinateStatus = o.optString("coord_status").trim(),
                             )
                         )
                     }
@@ -125,11 +131,13 @@ object Offices {
     }
 
     /** The nearest office that actually has a coordinate, with its distance in kilometres. */
-    fun nearest(offices: List<Office>, lat: Double, lon: Double): Pair<Office, Double>? =
-        offices.asSequence()
+    fun nearest(offices: List<Office>, lat: Double, lon: Double): Pair<Office, Double>? {
+        if (!lat.isFinite() || !lon.isFinite() || lat !in -90.0..90.0 || lon !in -180.0..180.0) return null
+        return offices.asSequence()
             .filter { it.hasCoordinate }
             .map { it to distanceKm(lat, lon, it.lat!!, it.lon!!) }
             .minByOrNull { it.second }
+    }
 
     /** Great-circle distance in kilometres; only used to order real coordinates, never to invent one. */
     fun distanceKm(lat1: Double, lon1: Double, lat2: Double, lon2: Double): Double {
@@ -138,6 +146,6 @@ object Offices {
         val dLon = Math.toRadians(lon2 - lon1)
         val a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
             Math.cos(Math.toRadians(lat1)) * Math.cos(Math.toRadians(lat2)) * Math.sin(dLon / 2) * Math.sin(dLon / 2)
-        return 2 * r * Math.asin(Math.sqrt(a))
+        return 2 * r * Math.asin(Math.sqrt(a.coerceIn(0.0, 1.0)))
     }
 }

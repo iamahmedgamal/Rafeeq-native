@@ -299,7 +299,7 @@ fun ListenScreen(services: AppServices, player: ListenPlayer = SilentPlayer, sta
             Spacer(Modifier.height(16.dp))
             RfButton(
                 if (radioLoading) WorshipChrome.tr("جارٍ التشغيل… اضغط للإلغاء")
-                else if (radioPlaying) WorshipChrome.tr("إيقاف مؤقت") else WorshipChrome.tr("تشغيل البث المباشر"),
+                else if (radioPlaying) WorshipChrome.tr("إيقاف") else WorshipChrome.tr("تشغيل البث المباشر"),
                 onClick = {
                     if (radioPlaying || radioLoading) {
                         radioPlaying = false

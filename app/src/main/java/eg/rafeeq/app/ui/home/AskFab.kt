@@ -178,12 +178,10 @@ fun AskFab(
     val breathing = shown && !reduceMotion && !busy && !scrollBusy
     LaunchedEffect(breathing) {
         if (!breathing) { breath.snapTo(1f); return@LaunchedEffect }
-        while (true) {
-            repeat(3) {
-                breath.animateTo(1.04f, tween(1800, easing = breathEase))
-                breath.animateTo(1f, tween(1800, easing = breathEase))
-            }
-            kotlinx.coroutines.delay(12_000)
+        // Three cycles, then stay at rest until a genuine visibility/interaction change.
+        repeat(3) {
+            breath.animateTo(1.04f, tween(1800, easing = breathEase))
+            breath.animateTo(1f, tween(1800, easing = breathEase))
         }
     }
     LaunchedEffect(scrollTick) {
@@ -192,7 +190,7 @@ fun AskFab(
     // Press and release: 100ms down to 0.94, 160ms back, on the same curve the spec names.
     val interaction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     val pressed by interaction.collectIsPressedAsState()
-    LaunchedEffect(pressed) {
+    LaunchedEffect(pressed, reduceMotion) {
         if (reduceMotion) { press.snapTo(1f); return@LaunchedEffect }
         press.animateTo(if (pressed) 0.94f else 1f, tween(if (pressed) 100 else 160, easing = pressEase))
     }

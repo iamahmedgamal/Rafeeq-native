@@ -14,7 +14,7 @@ Usage: python3 scripts/sync-prices-files.py [--url URL] [--from FILE] [--check]
 Exit codes: 0 matched, 1 really differs, 3 could not verify (the index or a chunk could not be read - nothing was
 compared, and that is not a disagreement).
 """
-import datetime, hashlib, json, re, sys, urllib.request, pathlib
+import datetime, hashlib, json, os, re, shutil, sys, tempfile, urllib.request, pathlib
 
 URL = "https://rafeeq-eg.pages.dev/data/transport-prices.index.json"
 LOCAL = pathlib.Path("app/src/main/assets/data/transportPrices.index.json")
@@ -110,6 +110,8 @@ def fetch_train_chunk(name: str, rows: int, sha: str, check: bool) -> str:
     can hold the right number of rows and still not be the file the index names. When the digest is missing the row
     count decides.
     """
+    if not re.fullmatch(r"train-[A-Za-z0-9._-]+\.json", name):
+        return "invalid train chunk filename (expected a local train JSON basename)"
     target = TRAIN_DIR / name
     if target.exists():
         data = target.read_bytes()
@@ -192,7 +194,7 @@ def fetch_chunk(name: str, rows: int, sha: str, check: bool) -> str:
     return ""
 
 
-def main() -> int:
+def _sync() -> int:
     args = sys.argv[1:]
     url = URL
     check = "--check" in args
@@ -544,14 +546,9 @@ def main() -> int:
         # Nothing that could be compared disagreed, and something could not be read or is still being published.
         # 3 says so out loud, so the gate above it can stay red only for a real difference. The catch-up still runs
         # above this (see build-check.yml), so a day that finished publishing while the run was queued is pulled.
-        if not changed:
-            return 3
-        print("sync: updated", ", ".join(changed))
-        if check:
-            return 3
-        LOCAL.write_text(json.dumps(local, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-        print("sync: wrote", LOCAL)
-        return 0
+        # A complete snapshot is the unit of publication. Do not treat a partly
+        # successful catch-up as a verified update: discard the staged candidate.
+        return 3
     if not changed:
         print("sync: bundled index already carries the live files[] for", len(live_sets), "train days")
         return 0
@@ -561,6 +558,54 @@ def main() -> int:
     LOCAL.write_text(json.dumps(local, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print("sync: wrote", LOCAL)
     return 0
+
+def main() -> int:
+    # Check mode is already read-only. For a real sync, all chunk writes and
+    # orphan removals happen in a temporary candidate, outside the assets tree.
+    # Only a verified complete transaction (return 0) is promoted. The Gradle
+    # runner is single-writer: no concurrent asset readers are supported here.
+    global LOCAL, BUS_DIR, TRAIN_DIR
+    if "--check" in sys.argv[1:]:
+        return _sync()
+    old_local, old_bus, old_train = LOCAL, BUS_DIR, TRAIN_DIR
+    old_chunks = old_bus.parent
+    with tempfile.TemporaryDirectory(prefix=".prices-stage-", dir=old_local.parent.parent) as temp:
+        stage = pathlib.Path(temp)
+        candidate_index = stage / old_local.name
+        candidate_chunks = stage / old_chunks.name
+        shutil.copy2(old_local, candidate_index)
+        shutil.copytree(old_chunks, candidate_chunks)
+        LOCAL, BUS_DIR, TRAIN_DIR = candidate_index, candidate_chunks / old_bus.name, candidate_chunks / old_train.name
+        try:
+            status = _sync()
+        finally:
+            LOCAL, BUS_DIR, TRAIN_DIR = old_local, old_bus, old_train
+        if status != 0:
+            print("sync: candidate discarded; committed price files unchanged")
+            return status
+        # Same filesystem, two rename operations; restore old versions if a
+        # promotion fails. The temporary directory is removed on normal exit.
+        backup = stage / "previous"
+        backup.mkdir()
+        moved = []
+        installed = []
+        try:
+            for original, candidate in ((old_local, candidate_index), (old_chunks, candidate_chunks)):
+                prior = backup / original.name
+                os.replace(original, prior)
+                moved.append((original, prior))
+                os.replace(candidate, original)
+                installed.append(original)
+        except BaseException:
+            for original in reversed(installed):
+                # Put the candidate aside before restoring the old directory.
+                os.replace(original, stage / ("failed-" + original.name))
+            for original, prior in reversed(moved):
+                os.replace(prior, original)
+            raise
+    print("sync: verified price snapshot promoted")
+    return 0
+
 
 if __name__ == "__main__":
     raise SystemExit(main())

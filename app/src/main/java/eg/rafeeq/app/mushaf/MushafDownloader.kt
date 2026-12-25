@@ -131,6 +131,7 @@ class MushafDownloader(
         val lo = from.coerceIn(1, MushafConfig.TOTAL_PAGES)
         val hi = to.coerceIn(lo, MushafConfig.TOTAL_PAGES)
         val total = hi - lo + 1
+        if (shouldContinue?.invoke(lo) == false) return RunResult(0, total, 0, 0, emptyList())
         val probe = source.probePng()
         var done = 0
         var failed = 0
@@ -146,6 +147,7 @@ class MushafDownloader(
             }
             var stored = false
             for (attempt in 1..attempts.coerceIn(1, 3)) {
+                if (shouldContinue?.invoke(page) == false) break
                 if (fetchPage(page, probe).file != null) {
                     stored = true
                     break

@@ -10,9 +10,12 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
+import android.content.pm.PackageManager
+import android.Manifest
 import android.location.Location
 import android.os.Build
 import android.os.IBinder
+import android.os.SystemClock
 import androidx.core.app.NotificationCompat
 import eg.rafeeq.app.R
 import com.google.android.gms.location.FusedLocationProviderClient
@@ -29,6 +32,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import java.time.Instant
 
 /**
@@ -39,7 +44,7 @@ import java.time.Instant
  * Behaviour:
  * - Started by the user from a train card ("تتبّع رحلتي") and stopped by the
  *   user, or automatically when the trip ends (alighting station reached, or
- *   scheduled arrival + 30 min with no GPS movement). It NEVER runs in the
+ *   five minutes without a usable fix, or the 24-hour hard session cap). It NEVER runs in the
  *   background uninvited and never tracks when no trip is being followed.
  * - Location updates: balanced power, 30 s interval, 10 s fastest — a train
  *   moves ~1–2 km in 30 s, which is fine for a 2 km approaching radius and
@@ -55,9 +60,12 @@ import java.time.Instant
  *   <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
  *   <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
  *   <uses-permission android:name="android.permission.POST_NOTIFICATIONS" /> (Android 13+)
- *   <service android:name=".trains.TrainTrackingService"
+ *   <service android:name="eg.rafeeq.trains.TrainTrackingService"
  *       android:foregroundServiceType="location" android:exported="false" />
- * The service must NOT be started without the user granting fine location first;
+ * These declarations are intentionally absent in the current Play/website candidate. No tracking
+ * UI starts this service today. The service must NOT be re-enabled without separate explicit opt-in,
+ * a Play foreground-service declaration review and accurate-copy/stop UX. It must not be started
+ * without the user granting fine location first;
  * the UI asks (with the "why" in words) and offers the trip's schedule view
  * instead when denied — tracking is an enhancement, never a gate.
  * Android 14+: foregroundServiceType="location" is mandatory for this use.
@@ -69,17 +77,38 @@ class TrainTrackingService : Service() {
         const val NOTIFICATION_ID = 4201
         const val EXTRA_TRAIN_NUMBER = "train_number"
         const val EXTRA_DATE = "date" // yyyy-MM-dd
+        private const val EXTRA_FROM = "from"
+        private const val EXTRA_TO = "to"
+        private const val EXTRA_DEPART = "depart"
         const val ACTION_STOP = "eg.rafeeq.trains.ACTION_STOP_TRACKING"
 
-        fun start(context: Context, train: Train) {
+        /** Old follow/reminder call sites intentionally cannot start GPS. A future tracking
+         * screen may pass true only after an explicit per-trip user decision. */
+        fun start(context: Context, train: Train, explicitPersonalTrackingConsent: Boolean = false) {
+            if (!explicitPersonalTrackingConsent) return
+            if (context.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) return
             val intent = Intent(context, TrainTrackingService::class.java).apply {
                 putExtra(EXTRA_TRAIN_NUMBER, train.number)
                 putExtra(EXTRA_DATE, train.date.toString())
+                putExtra(EXTRA_FROM, train.from.id)
+                putExtra(EXTRA_TO, train.to.id)
+                putExtra(EXTRA_DEPART, train.departIso)
             }
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                context.startForegroundService(intent)
-            } else {
-                context.startService(intent)
+            // This candidate parks the service (no declaration). Never crash or silently
+            // start tracking because another screen accidentally invokes the dormant method.
+            try {
+                context.packageManager.getServiceInfo(intent.component!!, 0)
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    context.startForegroundService(intent)
+                } else {
+                    context.startService(intent)
+                }
+            } catch (_: PackageManager.NameNotFoundException) {
+                return
+            } catch (_: SecurityException) {
+                return
+            } catch (_: IllegalStateException) {
+                return // Android prohibits an FGS start from many background states.
             }
         }
 
@@ -99,7 +128,10 @@ class TrainTrackingService : Service() {
     private var train: Train? = null
     private var stops: List<TrainStop> = emptyList()
     private val trackerState = TrackerState()
-    private var lastFixAt: Instant? = null
+    private var startedElapsedMs: Long? = null
+    private var lastUsableFixElapsedMs: Long? = null
+    private var routeIds: Pair<String, String>? = null
+    private var ending = false
 
     private val locationCallback = object : LocationCallback() {
         override fun onLocationResult(result: LocationResult) {
@@ -119,88 +151,144 @@ class TrainTrackingService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP) {
+            ending = true
             stopSelf()
             return START_NOT_STICKY
         }
         // A restart with a null intent (the system re-delivering START_STICKY) has nothing to track: stop the
         // service instead of leaving it running without a foreground notification (Gemini review, 23 Dec).
         val number = intent?.getStringExtra(EXTRA_TRAIN_NUMBER) ?: run { stopSelf(); return START_NOT_STICKY }
+        if (startedElapsedMs != null) return START_NOT_STICKY // explicit stop before another session
+        val fromId = intent.getStringExtra(EXTRA_FROM) ?: run { stopSelf(); return START_NOT_STICKY }
+        val toId = intent.getStringExtra(EXTRA_TO) ?: run { stopSelf(); return START_NOT_STICKY }
+        val departure = TripTracker.parseInstantOrNull(intent.getStringExtra(EXTRA_DEPART))
+            ?: run { stopSelf(); return START_NOT_STICKY }
+        val date = intent.getStringExtra(EXTRA_DATE)?.let { runCatching { java.time.LocalDate.parse(it) }.getOrNull() }
+            ?: run { stopSelf(); return START_NOT_STICKY }
+        if (!finePermission() || fromId == toId || departure.isAfter(Instant.now().plusSeconds(15 * 60))) {
+            stopSelf()
+            return START_NOT_STICKY
+        }
+        routeIds = fromId to toId
+        if (!isCurrentRoute()) { stopSelf(); return START_NOT_STICKY }
+        startedElapsedMs = SystemClock.elapsedRealtime()
         val ongoing = ongoingNotification(NotificationsChrome.trIn(this, "جارٍ تتبّع القطار {number}…", mapOf("number" to number)))
         // The three-argument startForeground arrived in API 29; minSdk is 24, so Android 7-9 would throw
         // NoSuchMethodError here. ListenPlaybackService already guards the same call the same way.
-        if (android.os.Build.VERSION.SDK_INT >= 29) {
-            startForeground(NOTIFICATION_ID, ongoing, android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION)
-        } else {
-            startForeground(NOTIFICATION_ID, ongoing)
+        try {
+            if (Build.VERSION.SDK_INT >= 29) {
+                startForeground(NOTIFICATION_ID, ongoing, ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION)
+            } else {
+                startForeground(NOTIFICATION_ID, ongoing)
+            }
+        } catch (_: SecurityException) {
+            stopSelf()
+            return START_NOT_STICKY
+        } catch (_: IllegalStateException) {
+            stopSelf()
+            return START_NOT_STICKY
+        } catch (_: IllegalArgumentException) {
+            stopSelf() // A mismatched or missing location service type is not consent.
+            return START_NOT_STICKY
+        }
+        // Watchdog never depends on another location callback. A permission revoke, unfollow,
+        // sign-out route clear or lost GPS stops resources even if the provider goes silent.
+        scope.launch {
+            while (isActive) {
+                delay(15_000L)
+                val started = startedElapsedMs ?: break
+                if (!finePermission() || !isCurrentRoute() ||
+                    TripTracker.sessionExpired(started, lastUsableFixElapsedMs, SystemClock.elapsedRealtime())) {
+                    ending = true
+                    stopSelf()
+                    break
+                }
+            }
         }
         scope.launch {
-            // Resolve the train from the repository (today's board) — the service
-            // never trusts extras beyond number + date.
-            val today = java.time.LocalDate.now(CAIRO_ZONE)
-            // A malformed extra must not take the app down on the main dispatcher.
-            val date = intent.getStringExtra(EXTRA_DATE)
-                ?.let { runCatching { java.time.LocalDate.parse(it) }.getOrNull() }
-                ?: today
-            val board = repository.dayBoardByIds(
-                // from/to are resolved from the saved trip, not from the intent:
-                // the coordinator passes them via the repository's "followed trip" store.
-                repository.followedTrip()?.from?.id ?: return@launch stopSelf(),
-                repository.followedTrip()?.to?.id ?: return@launch stopSelf(),
-                date,
-            )
-            val found = (board as? TrainsUiState.Live)?.board?.onSale?.firstOrNull { it.number == number }
-                ?: (board as? TrainsUiState.Live)?.board?.timetableOnly?.firstOrNull { it.number == number }
-            if (found == null) {
-                stopSelf() // train not running today: stay silent, do not track a ghost
+            // Reconcile number, route, date AND departure: a train number alone is not
+            // a journey identity, and silently substituting another departure is incorrect.
+            val state = runCatching { repository.dayBoardByIds(fromId, toId, date) }.getOrNull()
+            val board = (state as? TrainsUiState.Live)?.board
+            val found = board?.let { (it.onSale + it.timetableOnly) }?.singleOrNull {
+                it.number == number && it.date == date &&
+                    it.from.id == fromId && it.to.id == toId &&
+                    TripTracker.parseInstantOrNull(it.departIso) == departure
+            }
+            if (!isActive || ending || found == null || !isCurrentRoute() || !finePermission()) {
+                stopSelf()
                 return@launch
             }
             train = found
-            stops = repository.trainStops(found) ?: found.stops
+            stops = runCatching { repository.trainStops(found) }.getOrNull() ?: found.stops
+            val now = Instant.now()
+            val scheduledArrival = TripTracker.parseInstantOrNull(found.arriveIso)
+            if (!isActive || ending || stops.isEmpty() || scheduledArrival == null ||
+                scheduledArrival.plusSeconds(6 * 60 * 60).isBefore(now) || !isCurrentRoute()) {
+                stopSelf()
+                return@launch
+            }
             startLocationUpdates()
         }
-        return START_STICKY
+        return START_NOT_STICKY
     }
+
+    private fun finePermission(): Boolean =
+        checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+
+    private fun isCurrentRoute(): Boolean = repository.followedTrip()?.let { route ->
+        routeIds == (route.from.id to route.to.id)
+    } == true
 
     private fun onFix(location: Location) {
         val current = train ?: return
-        // lastFixAt was written and never read (main, 24 Dec): a session that lost the train an hour ago kept
-        // running - a foreground notification, GPS and a wake lock for a trip nobody is on. A gap of an hour
-        // between fixes ends the session instead.
-        val previous = lastFixAt
-        val now = Instant.now()
-        if (previous != null && java.time.Duration.between(previous, now).toMinutes() >= 60) {
+        if (ending || !finePermission() || !isCurrentRoute()) {
             stopSelf()
             return
         }
-        lastFixAt = now
-        val fix = GpsFix(location.latitude, location.longitude, Instant.now(), location.accuracy)
-        val eval = TripTracker.evaluate(current, stops, fix, trackerState)
+        val elapsedMs = SystemClock.elapsedRealtime()
+        val started = startedElapsedMs ?: return
+        if (TripTracker.sessionExpired(started, lastUsableFixElapsedMs, elapsedMs)) {
+            stopSelf()
+            return
+        }
+        val now = Instant.now()
+        // Android's monotonic timestamp describes WHEN the provider measured this fix.
+        // Receiving an old cached location now does not make that measurement current.
+        val measuredElapsedMs = location.elapsedRealtimeNanos / 1_000_000L
+        val ageNanos = SystemClock.elapsedRealtimeNanos() - location.elapsedRealtimeNanos
+        // No cached measurement from before consent; repeating one provider fix must
+        // not extend a session or bring back a stale alert.
+        if (measuredElapsedMs < started ||
+            measuredElapsedMs <= (lastUsableFixElapsedMs ?: Long.MIN_VALUE) ||
+            ageNanos < 0L || ageNanos / 1_000_000L > TripTracker.MAX_FIX_AGE_MS) return
+        val fix = GpsFix(location.latitude, location.longitude, now.minusNanos(ageNanos),
+            location.accuracy.takeIf { location.hasAccuracy() })
+        if (!TripTracker.usableFix(fix, now)) return
+        lastUsableFixElapsedMs = measuredElapsedMs
+        val eval = TripTracker.evaluate(current, stops, fix, trackerState, now)
         _position.value = eval.position
         for (event in eval.events) {
             when (event) {
                 is TripUpdate.Approaching -> notifier.notifyApproaching(
                     event.station.station?.displayAr() ?: "",
-                    event.distanceMetres, event.etaMin,
+                    event.distanceMetres, null, // schedule time is not a GPS ETA
                 )
                 is TripUpdate.Arrived -> {
                     notifier.notifyArrived(event.station.station?.displayAr() ?: NotificationsChrome.trIn(this, "المحطة"))
                     if (event.station.stationId == current.to.id) {
                         notifier.notifyTripEnded(current.to.displayAr())
-                        // Trip over, for real this time: the GPS says the rider is
-                        // at the alighting station. Upsert the trip-log entry the
-                        // follow already wrote (same label: route + number + date),
-                        // moving its timestamp to the completion time — never a
-                        // second entry for the same trip. NonCancellable: stopSelf()
-                        // below destroys this service and cancels its scope, and
-                        // the log write must still land. A failure to log must
-                        // never stop the service from stopping.
-                        scope.launch(kotlinx.coroutines.NonCancellable) { runCatching { repository.logTrip(current) } }
-                        stopSelf() // alighting station reached: trip over, stop tracking
+                        // The followed-trip entry already exists. Stop immediately rather
+                        // than letting an uncancellable completion write run after account
+                        // sign-out or a newly selected route. No raw location is persisted.
+                        ending = true
+                        stopSelf()
+                        return
                     }
                 }
                 is TripUpdate.Delayed -> Unit // shown on the tracking card only; no push spam for delays
                 is TripUpdate.Departed -> Unit
-                is TripUpdate.TripEnded -> stopSelf()
+                is TripUpdate.TripEnded -> { ending = true; stopSelf(); return }
             }
         }
         updateOngoingNotification(eval.position)
@@ -212,6 +300,7 @@ class TrainTrackingService : Service() {
             .build()
         try {
             fused.requestLocationUpdates(request, locationCallback, mainLooper)
+                .addOnFailureListener { stopSelf() }
         } catch (e: SecurityException) {
             stopSelf() // permission revoked mid-trip: stop cleanly, never crash
         }
@@ -245,14 +334,10 @@ class TrainTrackingService : Service() {
     private fun updateOngoingNotification(position: LivePosition) {
         val next = position.nextStop?.station?.displayAr()
         val text = when {
-            next == null -> NotificationsChrome.trIn(this, "الرحلة شغالة — بانتظار المحطة التالية")
+            next == null || position.kind == LivePosition.Kind.SCHEDULE_ESTIMATE -> NotificationsChrome.trIn(this, "الرحلة شغالة — بانتظار المحطة التالية")
             position.distanceToNextStopMetres != null -> NotificationsChrome.trIn(
                 this, "المحطة التالية: {station} — {distance} م",
                 mapOf("station" to next, "distance" to position.distanceToNextStopMetres),
-            )
-            position.etaToNextStopMin != null -> NotificationsChrome.trIn(
-                this, "المحطة التالية: {station} — بعد {eta} دقيقة",
-                mapOf("station" to next, "eta" to position.etaToNextStopMin),
             )
             else -> NotificationsChrome.trIn(this, "المحطة التالية: {station}", mapOf("station" to next))
         }
@@ -263,6 +348,8 @@ class TrainTrackingService : Service() {
     override fun onDestroy() {
         try { fused.removeLocationUpdates(locationCallback) } catch (_: Exception) { }
         scope.cancel()
+        _position.value = null
+        stopForeground(STOP_FOREGROUND_REMOVE)
         super.onDestroy()
     }
 

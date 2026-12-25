@@ -63,7 +63,7 @@ fun homeCards(healthFeatures: Boolean): List<HomeCard> = HomeModel.groups(health
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpers.DatedState? = null, prayerPlace: String? = null, fastingTitle: String? = null, dailyCard: eg.rafeeq.app.cards.DailyCard? = null, weather: WeatherNow? = null, usdRate: Double? = null, usdStale: Boolean = false, usdUpdatedAt: Long? = null, usdLoading: Boolean = false, prayerNoTimesFailed: Boolean = false, abroadActive: Boolean = false, askFabForceVisible: Boolean? = null, userOrder: List<String>? = null, onSaveOrder: (List<String>?) -> Unit = {}, startInEdit: Boolean = false, liveBanner: eg.rafeeq.app.config.LiveBanner? = null, updateBanner: (@Composable () -> Unit)? = null, disabledTabs: Set<String> = emptySet(), groupTitle: String = "", todayRows: TodayRows = TodayRows(), worshipActive: Boolean = true, now: java.util.Date = java.util.Date(), hijriText: String? = null, healthFeatures: Boolean = false, unreadInbox: Int = 0, unreadSupport: Int = 0, onSupport: () -> Unit = {}, onBell: () -> Unit = {}, expensesToday: String? = null, onOpen: (String) -> Unit = {}, onTab: (String) -> Unit = onOpen, onTour: () -> Unit = {}, onAsk: () -> Unit = {}, onSearch: () -> Unit = {}, startScrollPx: Int = 0, isNewUser: Boolean = false, isPro: Boolean = false, orderHintSeen: Boolean = false, onOrderHintSeen: () -> Unit = {}, onShareCard: ((eg.rafeeq.app.cards.DailyCard) -> Unit)? = null) {
+fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpers.DatedState? = null, prayerPlace: String? = null, fastingTitle: String? = null, dailyCard: eg.rafeeq.app.cards.DailyCard? = null, weather: WeatherNow? = null, usdRate: Double? = null, usdStale: Boolean = false, usdUpdatedAt: Long? = null, usdLoading: Boolean = false, prayerNoTimesFailed: Boolean = false, abroadActive: Boolean = false, askFabForceVisible: Boolean? = null, userOrder: List<String>? = null, onSaveOrder: (List<String>?) -> Unit = {}, startInEdit: Boolean = false, liveBanner: eg.rafeeq.app.config.LiveBanner? = null, updateBanner: (@Composable () -> Unit)? = null, disabledTabs: Set<String> = emptySet(), groupTitle: String = "", todayRows: TodayRows = TodayRows(), worshipActive: Boolean = true, now: java.util.Date = java.util.Date(), hijriText: String? = null, healthFeatures: Boolean = false, unreadInbox: Int = 0, unreadSupport: Int = 0, onSupport: () -> Unit = {}, onBell: () -> Unit = {}, expensesToday: String? = null, onOpen: (String) -> Unit = {}, onTab: (String) -> Unit = onOpen, onTour: () -> Unit = {}, onAsk: () -> Unit = {}, onSearch: () -> Unit = {}, startScrollPx: Int = 0, isNewUser: Boolean = false, isPro: Boolean = false, orderHintSeen: Boolean = false, onOrderHintSeen: () -> Unit = {}, onShareCard: ((eg.rafeeq.app.cards.DailyCard) -> Unit)? = null, onPrayerRetry: (() -> Unit)? = null) {
     val p = LocalRafeeq.current
     val dark = LocalIsDark.current
     val nileText = if (dark) Color.White else p.nile
@@ -72,6 +72,7 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
     val today = if (healthFeatures) todayRows else TodayRows(trip = todayRows.trip)
     val scroll = rememberScrollState(startScrollPx)
     var edit by rememberSaveable { mutableStateOf(startInEdit) }
+    val askPillHere = "ask" !in disabledTabs && !edit
     Box(Modifier.fillMaxSize()) {
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -120,7 +121,7 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
             // reorder hint can always scroll clear of FAB + tab bar.
             // The shell's band is gone (main, 23 Dec), so home carries the clearance in its own scroll: the last
             // grid row and the reorder hint can still scroll clear of the floating pill and the tab bar.
-            bottom = eg.rafeeq.app.ui.EdgeClearance.FAB_BAND_DP.dp),
+            bottom = eg.rafeeq.app.ui.EdgeClearance.fabBandFor(pillVisible = askPillHere).dp),
             verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
             // Above everything, like the build people are running today: an available update is the first
             // thing on the screen, and it disappears for good once it is dismissed or installed.
@@ -139,7 +140,8 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
                 // The strip rides inside the card (Muse, 19 Dec): the prayer is the one hero, and the weather and
                 // the dollar are attached to it rather than floating as a line between two cards.
                 PrayerHero(prayer, prayerPlace, fastingTitle = fastingTitle, showPrayer = true, noTimesFailed = prayerNoTimesFailed, onClick = { onOpen("worship") },
-                    dateLine = HomePrayerText.fallbackLine(DateText.weekdayAr(now), hijriLine), footer = fxStrip)
+                    dateLine = HomePrayerText.fallbackLine(DateText.weekdayAr(now), hijriLine), footer = fxStrip,
+                    onRetry = onPrayerRetry ?: { onOpen("worship") })
             } else {
                 Text(dateLine, fontSize = RafeeqType.caption, fontWeight = FontWeight.Medium, color = sub)
                 fxStrip()
@@ -254,7 +256,6 @@ fun HomeScreen(cards: List<HomeCard>, prayer: eg.rafeeq.app.worship.WorshipHelpe
     // paints, so its pixels were the band's colour while its accessibility bounds were exactly right (473).
     // Home still owns the decision — ask enabled, not reordering, how far it has scrolled, whether it scrolls at
     // all — so it publishes that, and the shell draws from it.
-    val askPillHere = "ask" !in disabledTabs && !edit
     SideEffect {
         AskPill.scrollPx = scroll.value.toFloat()
         AskPill.scrollable = scroll.maxValue > 0

@@ -106,7 +106,6 @@ class FabBandReservationTest {
      */
     @Test fun theShellDrawsNoBandAndTheScrollersCarryTheClearance() {
         val appHost = source("eg/rafeeq/app/nav/AppHost.kt")
-        val kit = source("eg/rafeeq/app/ui/kit/Kit.kt")
         val home = source("eg/rafeeq/app/ui/home/HomeScreen.kt")
         val tabBar = source("eg/rafeeq/app/ui/home/TabBar.kt")
         assertFalse(
@@ -129,9 +128,16 @@ class FabBandReservationTest {
             eg.rafeeq.app.ui.EdgeClearance.FAB_BAND_DP.dp,
             eg.rafeeq.app.ui.kit.contentBottomReserve(imeOpen = false, bottomClearance = true),
         )
+        // Home now reserves the tested 80dp only when eligible to draw the pill (24dp when the
+        // assistant is disabled or the grid is in edit mode). Assert both the reserve and the
+        // shared eligibility used by the shell: reverting to any unconditional band breaks this.
         assertTrue(
-            "home pads its own scroll by the same band",
-            home.contains("bottom = eg.rafeeq.app.ui.EdgeClearance.FAB_BAND_DP.dp"),
+            "home uses a single eligibility decision for the pill and its scroll clearance",
+            home.contains("""val askPillHere = "ask" !in disabledTabs && !edit""") &&
+                home.contains("AskPill.shown = askPillHere") &&
+                home.contains("bottom = eg.rafeeq.app.ui.EdgeClearance.fabBandFor(pillVisible = askPillHere).dp"),
         )
+        assertEquals(80f, EdgeClearance.fabBandFor(pillVisible = true), 0f)
+        assertEquals(24f, EdgeClearance.fabBandFor(pillVisible = false), 0f)
     }
 }

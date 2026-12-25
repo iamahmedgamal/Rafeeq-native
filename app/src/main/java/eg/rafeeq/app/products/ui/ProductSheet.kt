@@ -183,7 +183,11 @@ private fun SheetHeader(product: Product) {
         ProductVerdictBadge(product)
         // The category is already a fact row below («التصنيف»), so the muted line here printed it twice — and for a
         // record with no known category that read as «أخرى» twice on one screen (removal list v3, item 7).
-        ProductSheetLogic.verdictNote(product, Strings.lang == "en")?.let { MutedText(it) }
+        if (ProductSheetLogic.missingVerdictEvidence(product)) {
+            MutedText(ProductsSearchAssistantChrome.tr("ده تصنيف مسجّل في الدليل، لكن مصدر التصنيف مش مسجّل."))
+        } else {
+            ProductSheetLogic.verdictNote(product, Strings.lang == "en")?.let { MutedText(it) }
+        }
         if (ProductSheetLogic.isBrandLevelRecord(product)) {
             MutedText(ProductsSearchAssistantChrome.tr(ProductSheetLogic.BRAND_LEVEL_NOTE))
         }

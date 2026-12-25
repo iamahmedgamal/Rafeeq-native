@@ -22,6 +22,7 @@ import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -70,14 +71,18 @@ fun SearchField(value: String = "", onChange: (String) -> Unit = {}, onOpen: (()
         Modifier.fillMaxWidth().shadow(1.dp, shape).clip(shape).background(eg.rafeeq.app.ui.theme.rafeeqCard()).border(BorderStroke(1.dp, if (dark) p.nightLine else p.line), shape)
             // 16 inside the field, not 12 (Muse, 24 Dec): the field is a card, so its content sits where a card's
             // content sits - 16 page edge + 16 = 32 - instead of on a 28 axis of its own.
-            .padding(horizontal = RafeeqSpacing.lg).defaultMinSize(minHeight = 48.dp)
-            // With a search screen behind it the box is a tap target, not a field that swallows typing and does nothing.
-            .then(if (onOpen != null) Modifier.clickable(role = androidx.compose.ui.semantics.Role.Button) { onOpen() } else Modifier),
+            // The home door has one full-size button target, not a nested editable field.
+            .then(if (onOpen != null) Modifier
+                .clickable(role = androidx.compose.ui.semantics.Role.Button) { onOpen() }
+                .semantics(mergeDescendants = true) { contentDescription = HomeProfileChrome.tr("البحث في رفيق") }
+                else Modifier)
+            .padding(horizontal = RafeeqSpacing.lg).defaultMinSize(minHeight = 48.dp),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Icon(painterResource(R.drawable.rf_search), null, tint = if (dark) p.mint else p.brand, modifier = Modifier.size(16.dp))
         Box(Modifier.weight(1f).padding(vertical = 8.dp), contentAlignment = Alignment.CenterStart) {
-            BasicTextField(value, onChange, singleLine = true, readOnly = onOpen != null, textStyle = TextStyle(fontSize = RafeeqType.body, fontWeight = FontWeight.Medium, color = if (dark) Color.White else p.ink), modifier = Modifier.fillMaxWidth().semantics { contentDescription = HomeProfileChrome.tr("البحث في رفيق") })
+            if (onOpen == null) BasicTextField(value, onChange, singleLine = true, textStyle = TextStyle(fontSize = RafeeqType.body, fontWeight = FontWeight.Medium, color = if (dark) Color.White else p.ink), modifier = Modifier.fillMaxWidth().semantics { contentDescription = HomeProfileChrome.tr("البحث في رفيق") })
+            else if (value.isNotEmpty()) Text(value, fontSize = RafeeqType.body, fontWeight = FontWeight.Medium, color = if (dark) Color.White else p.ink, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.clearAndSetSemantics {})
             // «مدرسة» was dropped from the placeholder the app inherited (legacy GlobalSearch: «خدمة، مدرسة،
             // منتج، محطة، سورة…») while the home kept a schools section behind this very field, so the field
             // promised less than it searches (Muse, 2026-12-19: «بحث نصفه فارغ» — the pill's far half is empty
@@ -88,7 +93,7 @@ fun SearchField(value: String = "", onChange: (String) -> Unit = {}, onOpen: (()
             // Readable in the dark theme too (main, 25 Dec, from the ten-shot review): `p.muted` on the dark card
             // sat under AA, and the placeholder is the only thing naming what the field searches. `subtleText` is
             // the palette's next step up and is defined for both themes.
-            if (value.isEmpty()) Text(HomeProfileChrome.tr("خدمة، مدرسة، منتج، محطة، سورة…"), fontSize = RafeeqType.label, fontWeight = FontWeight.Normal, color = if (dark) p.subtleText else p.muted, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+            if (value.isEmpty()) Text(HomeProfileChrome.tr("خدمة، مدرسة، منتج، محطة، سورة…"), fontSize = RafeeqType.label, fontWeight = FontWeight.Normal, color = if (dark) p.subtleText else p.muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.clearAndSetSemantics {})
         }
         // The far end of the pill was empty because it is a door, not a field (Muse, 2026-12-19: «(ب) شيفرون
         // صغير»). A small chevron there says «this opens something», and nothing else: it is not a clear button
@@ -98,7 +103,7 @@ fun SearchField(value: String = "", onChange: (String) -> Unit = {}, onOpen: (()
                 if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl)
                     R.drawable.rf_chevron_left else R.drawable.rf_chevron_right
             ),
-            contentDescription = HomeProfileChrome.tr("افتح البحث"),
+            contentDescription = null,
             tint = p.muted,
             // The two glyphs in the pill now mirror each other (main, 25 Dec, from the ten-shot review: the «‹» at
             // the end read as a back button sitting loose in the field). The magnifier sits 20dp from its edge with

@@ -36,7 +36,7 @@ object ProductSheetLogic {
      * «الباركود» (shot pv-brand, 20 Dec) — an id is not a code the person can scan.
      */
     fun barcodeText(gtin: String?): String =
-        present(gtin)?.takeIf { value -> value.all { it in '0'..'9' } }
+        BarcodeLogic.gtinOrNull(gtin)
             ?.replace(Regex("^0(?=\\d{13}$)"), "") ?: ""
 
     /**
@@ -147,6 +147,11 @@ object ProductSheetLogic {
             else "المنتج ده مش في قوايم المقاطعة اللي بنتبعها."
         }
 
+    /** A catalogue classification is not a source. Keep owner's recorded label but state missing evidence. */
+    fun missingVerdictEvidence(product: Product): Boolean =
+        product.verdict in setOf(VERDICT_YES, VERDICT_NO) &&
+            httpsUrl(product.source) == null && product.verdictBasis != BASIS_DECISION
+
     /** Label for the record's own link inside the sources sheet: it is the verdict's basis, so name it that. */
     fun verdictSourceLabel(product: Product, english: Boolean = false): String =
         when (product.verdictBasis?.trim()?.lowercase()) {
@@ -212,7 +217,10 @@ object ProductSheetLogic {
 
     /** Only https links open (legacy `isValidHttpsUrl`). */
     fun httpsUrl(raw: String?): String? =
-        present(raw)?.takeIf { it.startsWith("https://") && it.length > 8 }
+        present(raw)?.takeIf { url ->
+            runCatching { java.net.URI(url).let { it.scheme == "https" && !it.host.isNullOrBlank() && it.userInfo == null } }
+                .getOrDefault(false)
+        }
 
     fun sourceUrl(product: Product): String? = httpsUrl(product.source)
 
@@ -265,8 +273,7 @@ object ProductSheetLogic {
 
     /** Only the barcode goes to the existing review queue. */
     fun changeReportCode(product: Product): String {
-        val code = (product.gtin ?: "").filter(Char::isDigit)
-        return if (code.length in 8..14) code else ""
+        return BarcodeLogic.gtinOrNull(product.gtin).orEmpty()
     }
 
     data class ReportTarget(val code: String, val name: String)

@@ -17,6 +17,9 @@ object ProductsSearchAssistantChrome {
     val en: Map<String, String> = mapOf(
         "المحادثات على الجهاز اتمسحت. اللي محفوظ على السيرفر لسه — جرّب تاني لما النت يرجع." to "Conversations on this device were cleared. Server copies are still saved — try again when you're back online.",
         "مفيش حكم: الكود صح، بس مش عندنا عنه بيانات. مش معناها إنه سليم." to "No verdict: the code is valid, but we hold no data on it. That does not mean it is safe.",
+        "المنتج موجود في الدليل، بس مفيش تصنيف مقاطعة مسجّل له." to "The product is in the catalogue, but it has no recorded boycott classification.",
+        "قرار مسجّل — المصدر مرجع للقرار" to "Recorded decision — the source is a reference for the decision",
+        "ده تصنيف مسجّل في الدليل، لكن مصدر التصنيف مش مسجّل." to "This is a recorded catalogue classification, but its source is not recorded.",
         "افتح المصدر" to "Open the source",
         "بدايل من سجل المراجعة — مش تقييم حالي" to "Alternatives from the review record — not a current rating",
         // 21 Dec 2026 — شاشة نتيجة المسح (٢٨ مفتاح، من شات جي بي تي).
@@ -217,6 +220,7 @@ object ProductsSearchAssistantChrome {
         "جارٍ تجهيز البطاقة…" to "Generating card…",
         "جارٍ قراءة القرارات…" to "Loading decisions…",
         "جرّب اسم تاني أو امسح الفلاتر." to "Try another name or clear the filters.",
+        "امسح البحث والفلاتر" to "Clear search and filters",
         "حاول تاني" to "Retry",
         "حذف الصورة" to "Remove photo",
         "حصن المسلم" to "Hisn al-Muslim",

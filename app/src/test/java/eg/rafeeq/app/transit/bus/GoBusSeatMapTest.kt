@@ -31,6 +31,30 @@ class GoBusSeatMapTest {
         )
     }
 
+    @Test fun missingReservationNeverMakesASeatFreeAndDuplicatesInvalidateCount() {
+        // The real entry point parses provider JSON; MiniJson represents all numeric fields as Double.
+        // Kotlin literal Int fixtures fail the normalizer's strict number contract before reaching the tested guard.
+        val raw = """{"SeatNo":1,"Status":0,"PosX":0,"PosY":0}"""
+        val parsed = BusNormalizers.normalizeGoBusSeats(MiniJson.parse("[$raw]"))!!
+        assertEquals(BusSeatState.UNKNOWN, parsed.seats.single().state)
+        assertFalse(parsed.seats.single().selectable)
+        assertNull(BusNormalizers.normalizeGoBusSeats(MiniJson.parse("[$raw,$raw]")))
+    }
+
+    @Test fun incompleteCoordinatesAndDuplicatePositionsNeverDrawASeatAtOrigin() {
+        val ordinary = map("seats-3436757-21804201.json")
+        val seats = ordinary.seats
+        assertFalse(ordinary.copy(seats = seats.mapIndexed { i, seat -> if (i == 0) seat.copy(posX = null) else seat }).drawable)
+        assertFalse(ordinary.copy(seats = seats.mapIndexed { i, seat -> if (i == 0) seat.copy(posX = seats[1].posX, posY = seats[1].posY) else seat }).drawable)
+        val mini = map("seats-minibus-14.json")
+        assertEquals(13, mini.total)
+        assertEquals(56, ordinary.total)
+        assertFalse(mini.seats.map { it.posX to it.posY } == ordinary.seats.map { it.posX to it.posY })
+        assertTrue(ordinary.copy(readAtMillis = 1000).isCurrent(120999))
+        assertFalse(ordinary.copy(readAtMillis = 1000).isCurrent(121000))
+        assertFalse(ordinary.copy(readAtMillis = 1000).isCurrent(999))
+    }
+
     @Test fun anOrdinaryCoachSplitsIntoTheFourStates() {
         val map = map("seats-3436757-21804201.json")
         // 57 rows in the answer, 56 seats: SeatNo 0 is the front of the bus, not a seat for sale.

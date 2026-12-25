@@ -2,7 +2,10 @@ package eg.rafeeq.app.sync
 
 import eg.rafeeq.app.storage.KeyValueStore
 import eg.rafeeq.app.vault.VaultDocuments
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
@@ -92,20 +95,33 @@ class SyncEngine(
                     pendingUploads.toList().also { pendingUploads.clear() }
                 }
                 val uid = backend.currentUid ?: return@withLock
+                if (!bindOwner(uid)) return@withLock
+                prepareConflicts(uid)
                 // The index has to move with these uploads. An edit that went out through the five-second timer left
                 // the index at its old stamp, and the other device then skipped the document and never saw the edit
                 // (item 5). One read, one write for the whole batch, exactly like a full pass.
-                val stamps = LinkedHashMap<String, Long>(runCatching { backend.meta(uid) }.getOrNull() ?: emptyMap())
+                var metaReadable = true
+                val readStamps = try {
+                    backend.meta(uid)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    metaReadable = false
+                    null
+                }
+                currentCoroutineContext().ensureActive()
+                if (!ownerMatches(uid)) return@withLock
+                val stamps = LinkedHashMap<String, Long>(readStamps ?: emptyMap())
                 // A flush that changed nothing must not write the index (review, 22 Dec): the unconditional write
                 // doubled Firestore writes for anyone who types, and it wrote back a snapshot taken seconds earlier,
                 // so a newer stamp the other phone had just written for ANOTHER document was replaced with an older
                 // one and that phone then skipped the document. One comparison removes both.
                 val before = HashMap(stamps)
                 for (docId in docs) {
-                    if (backend.currentUid != uid) break
+                    if (!ownerMatches(uid)) break
                     syncDoc(docId, uid, null, stamps)
                 }
-                if (backend.currentUid == uid && stamps != before) runCatching { backend.writeMeta(stamps, uid) }
+                if (metaReadable && ownerMatches(uid) && stamps != before) writeMetaSafely(stamps, uid)
             }
         }
     }
@@ -116,12 +132,15 @@ class SyncEngine(
         // an account switch mid-pass aborts instead of writing across accounts.
         val uid = backend.currentUid
         if (uid == null) {
-            val report = SyncReport(SyncDocs.ALL.associateWith { SyncAction.UNAVAILABLE })
+            val report = SyncReport(SyncDocs.ALL.associateWith { SyncAction.UNAVAILABLE }, syncConfigured = backend !== NoSyncBackend)
             onEvent?.invoke(SyncEvent(report))
             publishStatus(report, signedIn = false)
             return@withLock report
         }
-        SyncOwner.bind(store, uid)
+        if (!bindOwner(uid)) {
+            return@withLock SyncReport(SyncDocs.ALL.associateWith { SyncAction.UNAVAILABLE })
+        }
+        prepareConflicts(uid)
         // One read says which documents changed on the server since this phone last saw them (main, 20 Dec).
         // Null index = an account that has never written one: read every document once, as before, then write it.
         // A read that FAILED is not that account having no index: building the index from local stamps and writing it
@@ -130,9 +149,15 @@ class SyncEngine(
         var metaFailed = false
         val remoteStamps = try {
             backend.meta(uid)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             metaFailed = true
             null
+        }
+        currentCoroutineContext().ensureActive()
+        if (!ownerMatches(uid)) {
+            return@withLock SyncReport(SyncDocs.ALL.associateWith { SyncAction.UNAVAILABLE })
         }
         val outcomes = LinkedHashMap<String, SyncAction>()
         // What the index should say after this pass: the stamps it already had, every document this pass uploaded or
@@ -149,17 +174,22 @@ class SyncEngine(
             }
         }
         for (docId in SyncDocs.ALL) {
-            if (backend.currentUid != uid) {
+            if (!ownerMatches(uid)) {
                 outcomes[docId] = SyncAction.UNAVAILABLE
                 continue
             }
-            outcomes[docId] = syncDoc(docId, uid, remoteStamps?.get(docId), stamps)
+            val result = syncDoc(docId, uid, remoteStamps?.get(docId), stamps)
+            outcomes[docId] = if (ownerMatches(uid)) result else SyncAction.UNAVAILABLE
         }
         // Written when the account has no index at all, even if this pass had nothing to add: an index is what makes
         // the next pass one read instead of one read per document in SyncDocs.ALL, and a new account that only ever
         // reads would otherwise never get one. Never written on top of an index that could not be read.
-        if (!metaFailed && (remoteStamps == null || stamps != remoteStamps)) {
-            runCatching { backend.writeMeta(stamps, uid) }
+        if (!metaFailed && ownerMatches(uid) && (remoteStamps == null || stamps != remoteStamps)) {
+            writeMetaSafely(stamps, uid)
+        }
+        if (!ownerMatches(uid)) {
+            passConflicts.clear()
+            return@withLock SyncReport(SyncDocs.ALL.associateWith { SyncAction.UNAVAILABLE })
         }
         val report = SyncReport(outcomes, conflicts = passConflicts.toList())
         passConflicts.clear()
@@ -168,7 +198,42 @@ class SyncEngine(
         report
     }
 
+    /** The owner marker is serialized with SyncOwner.bind and checked outside every awaited remote operation. */
+    private fun ownerMatches(uid: String): Boolean =
+        backend.currentUid == uid && store.get(SyncOwner.OWNER_KEY) == uid
+
+    private fun bindOwner(uid: String): Boolean = synchronized(SyncOwner) {
+        if (backend.currentUid != uid) false
+        else {
+            SyncOwner.bind(store, uid)
+            ownerMatches(uid)
+        }
+    }
+
+    private fun updateOwnedMeta(uid: String, docId: String, change: (DocSyncState) -> DocSyncState) {
+        synchronized(SyncOwner) {
+            if (ownerMatches(uid)) SyncMeta.update(store, docId, change)
+        }
+    }
+
+    private suspend fun writeMetaSafely(stamps: Map<String, Long>, uid: String) {
+        currentCoroutineContext().ensureActive()
+        if (!ownerMatches(uid)) return
+        try {
+            backend.writeMeta(stamps, uid)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // A later pass retries the index without risking a guessed overwrite.
+        }
+    }
+
     private val passConflicts = ArrayList<SyncMerge.Conflict>()
+    private var conflictsOwner: String? = null
+    private fun prepareConflicts(uid: String) {
+        if (conflictsOwner != uid) passConflicts.clear()
+        conflictsOwner = uid
+    }
 
     private fun publishStatus(report: SyncReport, signedIn: Boolean) {
         val states = SyncMeta.load(store)
@@ -196,6 +261,8 @@ class SyncEngine(
         remoteStamp: Long? = null,
         stamps: MutableMap<String, Long> = LinkedHashMap()
     ): SyncAction {
+        currentCoroutineContext().ensureActive()
+        if (!ownerMatches(uid)) return SyncAction.UNAVAILABLE
         // Only the skip decision reads the state from before the download. Everything that is merged, applied or
         // uploaded is built AFTER it: the read takes seconds on mobile data, and a write made in that window used to
         // be overwritten with the snapshot taken before it (item 3).
@@ -211,6 +278,8 @@ class SyncEngine(
         } else {
             val raw = try {
                 backend.download(docId, uid)
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 readFailed = true
                 null
@@ -221,38 +290,44 @@ class SyncEngine(
             }
             raw?.takeIf { it.schemaVersion == SyncDocs.SCHEMA_VERSION && it.payload.isNotBlank() }
         }
+        // The network read suspended: its response may now belong to a former account.
+        currentCoroutineContext().ensureActive()
+        if (!ownerMatches(uid)) return SyncAction.UNAVAILABLE
         // The index this pass writes records what the account actually holds, so a document that was read is stamped
         // with the version that was read, not with a local guess - and one that could not be read is not stamped at
         // all, because a stamp for it would hide its next change from every other device (item 4).
         if (remote != null) stamps[docId] = maxOf(stamps[docId] ?: 0L, remote.updatedAt)
-        if (readFailed) stamps.remove(docId)
+        if (readFailed) {
+            stamps.remove(docId)
+            return SyncAction.FAILED
+        }
 
         val state = SyncMeta.load(store)[docId] ?: DocSyncState()
         val localPayload = try {
             SyncPayloads.build(docId, store, vaultDocs)
         } catch (e: Exception) {
-            null
+            return SyncAction.FAILED
         }
 
         if (localPayload == null) {
             if (remote != null && remote.updatedAt > state.lastDownloadedAt) {
-                return if (applyRemote(docId, remote)) {
-                    markApplied(docId, remote.updatedAt)
+                return if (applyRemote(docId, remote, uid)) {
+                    markApplied(docId, remote.updatedAt, uid)
                     SyncAction.DOWNLOADED
                 } else {
                     SyncAction.FAILED
                 }
             }
-            markFirstSyncDone(docId)
+            markFirstSyncDone(docId, uid)
             return SyncAction.UP_TO_DATE
         }
         // A document too large to upload can still be RECEIVED. Returning here for good left a person at the size
         // limit never receiving another change for the rest of the install (item 9); only "nothing newer to take"
         // stops here now.
-        if (localPayload.length > SyncDocs.MAX_PAYLOAD_CHARS) {
-            SyncMeta.update(store, docId) { it.copy(tooLarge = true) }
+        if (SyncDocs.payloadTooLarge(localPayload)) {
+            updateOwnedMeta(uid, docId) { it.copy(tooLarge = true) }
             if (remote == null || remote.updatedAt <= state.lastDownloadedAt) {
-                SyncMeta.update(store, docId) { it.copy(firstSyncDone = true) }
+                updateOwnedMeta(uid, docId) { it.copy(firstSyncDone = true) }
                 return SyncAction.SKIPPED_TOO_LARGE
             }
             // Too large to upload is not permission to overwrite (review, 22 Dec): applyRemote replaces every local
@@ -272,19 +347,25 @@ class SyncEngine(
                 // that are already on this phone, it carries the edit made here, and it is the only way the account's
                 // newer keys reach a document this build can never upload. Refusing to write kept the local edit but
                 // silently dropped the account's, which is the same loss in the other direction.
-                return if (applyRemote(docId, SyncEnvelope(updatedAt = remote.updatedAt, payload = mergedTooLarge.payload))) {
-                    markApplied(docId, remote.updatedAt)
-                    SyncAction.DOWNLOADED
+                return if (applyRemote(docId, SyncEnvelope(updatedAt = remote.updatedAt, payload = mergedTooLarge.payload), uid)) {
+                    if (!mergedTooLarge.changedRemote && !SyncDocs.payloadTooLarge(mergedTooLarge.payload)) {
+                        // Remote data fully covers the merged local keys, and the new payload actually fits.
+                        markApplied(docId, remote.updatedAt, uid)
+                        SyncAction.DOWNLOADED
+                    } else {
+                        // A local merge with unsent data is not a cloud backup.
+                        updateOwnedMeta(uid, docId) {
+                            it.copy(lastDownloadedAt = remote.updatedAt, firstSyncDone = true, tooLarge = true)
+                        }
+                        SyncAction.SKIPPED_TOO_LARGE
+                    }
                 } else {
                     SyncAction.FAILED
                 }
             }
-            return if (applyRemote(docId, remote)) {
-                markApplied(docId, remote.updatedAt)
-                SyncAction.DOWNLOADED
-            } else {
-                SyncAction.FAILED
-            }
+            // Whole-list / incompatible documents cannot be merged safely. Keep the local bytes intact and let
+            // the user resolve the size problem; never silently replace an unbacked-up local copy.
+            return SyncAction.SKIPPED_TOO_LARGE
         }
         // Key/value groups merge per key/row (SyncMerge) instead of whole-doc LWW,
         // once the first-sync rule has run. Local sidecars come from meta stamps.
@@ -299,13 +380,13 @@ class SyncEngine(
             )
             if (merged != null) {
                 passConflicts.addAll(merged.conflicts)
-                if (merged.payload.length > SyncDocs.MAX_PAYLOAD_CHARS) {
-                    SyncMeta.update(store, docId) { it.copy(tooLarge = true) }
+                if (SyncDocs.payloadTooLarge(merged.payload)) {
+                    updateOwnedMeta(uid, docId) { it.copy(tooLarge = true) }
                     return SyncAction.SKIPPED_TOO_LARGE
                 }
                 var ok = true
                 if (merged.changedLocal) {
-                    ok = applyRemote(docId, SyncEnvelope(updatedAt = remote.updatedAt, payload = merged.payload))
+                    ok = applyRemote(docId, SyncEnvelope(updatedAt = remote.updatedAt, payload = merged.payload), uid)
                 }
                 if (ok && merged.changedRemote) {
                     ok = upload(docId, merged.payload, uid, stamps)
@@ -316,7 +397,7 @@ class SyncEngine(
                 // dedupe miss forever, so every pass re-read and re-wrote every mergeable document (item 6).
                 val hash = runCatching { SyncPayloads.build(docId, store, vaultDocs) }.getOrNull()
                     ?.let { sha256Hex(it) } ?: sha256Hex(localPayload)
-                SyncMeta.update(store, docId) {
+                updateOwnedMeta(uid, docId) {
                     it.copy(
                         lastUploadedHash = hash,
                         lastDownloadedAt = maxOf(it.lastDownloadedAt, remote.updatedAt),
@@ -342,13 +423,13 @@ class SyncEngine(
                     localPayload
                 }
                 return if (upload(docId, toSend, uid, stamps)) {
-                    markUploaded(docId, localHash)
+                    markUploaded(docId, localHash, uid)
                     SyncAction.UPLOADED
                 } else {
                     SyncAction.FAILED
                 }
             }
-            markFirstSyncDone(docId)
+            markFirstSyncDone(docId, uid)
             return SyncAction.UP_TO_DATE
         }
         if (!state.firstSyncDone) {
@@ -363,13 +444,13 @@ class SyncEngine(
             // applying it left the phone showing its own value while the account held the merged one, and the next
             // pass uploaded the phone's copy again.
             if (toSend != localPayload &&
-                !applyRemote(docId, SyncEnvelope(updatedAt = remote.updatedAt, payload = toSend))
+                !applyRemote(docId, SyncEnvelope(updatedAt = remote.updatedAt, payload = toSend), uid)
             ) {
                 return SyncAction.FAILED
             }
             return if (upload(docId, toSend, uid, stamps)) {
-                markUploaded(docId, sha256Hex(toSend))
-                SyncMeta.update(store, docId) { it.copy(firstSyncDone = true) }
+                markUploaded(docId, sha256Hex(toSend), uid)
+                updateOwnedMeta(uid, docId) { it.copy(firstSyncDone = true) }
                 SyncAction.FIRST_SYNC_LOCAL_WIN
             } else {
                 SyncAction.FAILED
@@ -382,8 +463,8 @@ class SyncEngine(
             remote.updatedAt > state.lastDownloadedAt &&
             sha256Hex(remote.payload) != localHash
         ) {
-            return if (applyRemote(docId, remote)) {
-                markApplied(docId, remote.updatedAt)
+            return if (applyRemote(docId, remote, uid)) {
+                markApplied(docId, remote.updatedAt, uid)
                 SyncAction.DOWNLOADED
             } else {
                 SyncAction.FAILED
@@ -394,7 +475,7 @@ class SyncEngine(
         // 10:00 edit from the other phone and delete it (item 8).
         if (state.lastUploadedHash != localHash && state.localUpdatedAt > remote.updatedAt) {
             return if (upload(docId, localPayload, uid, stamps, at = state.localUpdatedAt)) {
-                markUploaded(docId, localHash, at = state.localUpdatedAt)
+                markUploaded(docId, localHash, uid, at = state.localUpdatedAt)
                 SyncAction.UPLOADED
             } else {
                 SyncAction.FAILED
@@ -436,14 +517,18 @@ class SyncEngine(
     ): String? {
         val remote = known ?: try {
             backend.download(docId, uid)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             // Could not read it, so it must not be written: that write is exactly the silent delete this guards against.
             return null
-        } ?: return localPayload
+        } ?: return localPayload.takeIf { ownerMatches(uid) }
+        currentCoroutineContext().ensureActive()
+        if (!ownerMatches(uid)) return null
         // A document this build cannot read is not a document it may write over. The download path already refuses a
         // foreign schema; without the same check here, the upload path merged into one and wrote it back in this
         // build's shape, dropping every field the newer schema carries.
-        if (remote.schemaVersion != SyncDocs.SCHEMA_VERSION) return null
+        if (remote.schemaVersion != SyncDocs.SCHEMA_VERSION || remote.payload.isBlank()) return null
         if (!SyncMerge.isMergeable(localPayload) || !SyncMerge.isMergeable(remote.payload)) return localPayload
         val merged = SyncMerge.merge(
             docId,
@@ -453,7 +538,7 @@ class SyncEngine(
             remote.updatedAt,
             state.lastDownloadedAt
         ) ?: return localPayload
-        return if (merged.payload.length > SyncDocs.MAX_PAYLOAD_CHARS) null else merged.payload
+        return if (SyncDocs.payloadTooLarge(merged.payload)) null else merged.payload
     }
 
     private suspend fun upload(
@@ -464,13 +549,18 @@ class SyncEngine(
         /** The edit time the envelope carries; -1 means now (an upload that follows its own change immediately). */
         at: Long = -1L
     ): Boolean {
-        if (backend.currentUid != uid) return false
+        currentCoroutineContext().ensureActive()
+        if (!ownerMatches(uid)) return false
         val envelope = SyncEnvelope(updatedAt = if (at >= 0L) at else clock(), payload = payload)
         val ok = try {
             backend.upload(docId, envelope, uid)
+        } catch (e: CancellationException) {
+            throw e
         } catch (e: Exception) {
             false
         }
+        currentCoroutineContext().ensureActive()
+        if (!ownerMatches(uid)) return false
         // The stamp is recorded here and written to the index once, after the pass: a stamp for a write that failed
         // would hide a real change from every other device, so only a landed write adds one.
         if (ok) stamps[docId] = envelope.updatedAt
@@ -478,34 +568,45 @@ class SyncEngine(
     }
 
     /** Applies a downloaded envelope without marking anything dirty. */
-    private suspend fun applyRemote(docId: String, remote: SyncEnvelope): Boolean {
-        val ok = try {
-            var applied = false
-            silenced { applied = SyncPayloads.apply(docId, remote.payload, store, vaultDocs) }
-            applied
-        } catch (e: Exception) {
-            false
+    private suspend fun applyRemote(docId: String, remote: SyncEnvelope, uid: String): Boolean {
+        currentCoroutineContext().ensureActive()
+        // Binding another owner and applying this payload cannot overlap. Check both UID and local owner immediately
+        // before mutating any local bytes, not just before the earlier network read.
+        val ok = synchronized(SyncOwner) {
+            if (!ownerMatches(uid)) false
+            else try {
+                var applied = false
+                silenced { applied = SyncPayloads.apply(docId, remote.payload, store, vaultDocs) }
+                applied
+            } catch (e: Exception) {
+                false
+            }
         }
-        if (!ok) return false
+        if (!ok || !ownerMatches(uid)) return false
         if (docId == SyncDocs.SETTINGS) {
             // The in-memory AppSettings was built from the store at launch; the store
             // alone changing would not show until restart. Reuse its own setters so
             // validation stays in one place. Runs on Main: it touches Compose state.
             withContext(Dispatchers.Main) {
-                try {
-                    silenced {
-                        applySettings?.invoke(
-                            store.get("theme"),
-                            store.get("rfq_app_theme"),
-                            store.get("rfq_haptic_level"),
-                            store.get("rfq_lang")
-                        )
+                synchronized(SyncOwner) {
+                    if (ownerMatches(uid)) {
+                        try {
+                            silenced {
+                                applySettings?.invoke(
+                                    store.get("theme"),
+                                    store.get("rfq_app_theme"),
+                                    store.get("rfq_haptic_level"),
+                                    store.get("rfq_lang")
+                                )
+                            }
+                        } catch (e: Exception) {
+                        }
                     }
-                } catch (e: Exception) {
+                    Unit
                 }
             }
         }
-        return true
+        return ownerMatches(uid)
     }
 
     /** Adds meta keyTimes/deletedKeys sidecars to a keys payload for upload/merge. */
@@ -520,8 +621,8 @@ class SyncEngine(
         return eg.rafeeq.app.expenses.Json.write(out)
     }
 
-    private fun markApplied(docId: String, remoteUpdatedAt: Long) {
-        SyncMeta.update(store, docId) {
+    private fun markApplied(docId: String, remoteUpdatedAt: Long, uid: String) {
+        updateOwnedMeta(uid, docId) {
             it.copy(
                 lastDownloadedAt = remoteUpdatedAt,
                 localUpdatedAt = remoteUpdatedAt,
@@ -531,17 +632,17 @@ class SyncEngine(
         }
     }
 
-    private fun markUploaded(docId: String, hash: String, at: Long = -1L) {
+    private fun markUploaded(docId: String, hash: String, uid: String, at: Long = -1L) {
         val now = clock()
-        SyncMeta.update(store, docId) {
+        updateOwnedMeta(uid, docId) {
             // `at` is the edit time the envelope just carried. Setting it to "now" instead made a document edited at
             // 09:00 look edited at its upload time 10:30, so a later edit from the other phone lost to it (item 8).
             it.copy(lastUploadedHash = hash, localUpdatedAt = if (at >= 0L) at else now, firstSyncDone = true, tooLarge = false)
         }
     }
 
-    private fun markFirstSyncDone(docId: String) {
-        SyncMeta.update(store, docId) { it.copy(firstSyncDone = true) }
+    private fun markFirstSyncDone(docId: String, uid: String) {
+        updateOwnedMeta(uid, docId) { it.copy(firstSyncDone = true) }
     }
 
     private fun sha256Hex(text: String): String {
@@ -568,7 +669,8 @@ enum class SyncAction {
 
 data class SyncReport(
     val outcomes: Map<String, SyncAction>,
-    val conflicts: List<SyncMerge.Conflict> = emptyList()
+    val conflicts: List<SyncMerge.Conflict> = emptyList(),
+    val syncConfigured: Boolean = true
 ) {
     val uploaded get() = outcomes.count { it.value == SyncAction.UPLOADED }
     val downloaded get() = outcomes.count { it.value == SyncAction.DOWNLOADED }

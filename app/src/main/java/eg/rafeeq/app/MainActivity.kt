@@ -189,6 +189,7 @@ class MainActivity : ComponentActivity() {
     // refresh of the same published file the web reads — no release needed
     // when a new month is announced.
     eg.rafeeq.app.worship.HijriMonthsSync.startAsync(applicationContext)
+    eg.rafeeq.app.config.RemoteConfigStore.refresh(applicationContext)
     eg.rafeeq.app.datapacks.DataPackUpdater.checkAsync(
       applicationContext,
       runCatching {
@@ -298,6 +299,7 @@ class MainActivity : ComponentActivity() {
     // Resume-time sync, at most every 15 minutes (see SyncBootstrap): this is what
     // picks up a restore after a sign-in that happened after launch.
     SyncBootstrap.maybeSyncOnResume()
+    eg.rafeeq.app.config.RemoteConfigStore.checkLiveAsync(applicationContext)
     // The alarm window is seven days long and was rebuilt only when the activity was CREATED. An app that stays in
     // memory and is opened from recents for ten days never rebuilds it: the window runs out, the phone goes silent,
     // and the only other refill is a six-hourly WorkManager job an OEM battery manager is free to skip. Resume is the

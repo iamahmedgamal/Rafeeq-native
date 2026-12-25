@@ -691,6 +691,8 @@ object HomeProfileChrome {
         // home-order labels and the first-run prayer-times note. Keys merged, none replaced.
         "ظاهر في الرئيسية" to "Shown on home",
         "اسحب للترتيب" to "Drag to reorder",
+        "قدّم القسم في الترتيب" to "Move section earlier",
+        "أخّر القسم في الترتيب" to "Move section later",
         "متبقي على {next_label}" to "{next_label} in",
         "المواقيت محتاجة نت أول مرة، وبعدها بتشتغل من المحفوظ." to "Prayer times need internet the first time; after that they work from saved data.",
         "تعذر تأكيد البروفايل الحالي. مفيش تغيير اتحفظ." to "Couldn't confirm your current profile. Nothing was saved.",

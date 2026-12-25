@@ -100,8 +100,7 @@ fun AppHost(
     // read only). A disabled section is unreachable — tile/tab hidden by the
     // home and tab bar, and any deep link or restored stack landing on it
     // gets the honest disabled screen below instead of the lane.
-    val ctx = androidx.compose.ui.platform.LocalContext.current
-    val remote = remember { RemoteConfigStore.load(ctx) }
+    val remote by RemoteConfigStore.state.collectAsState()
     val health = services.flags.healthFeatures
     val disabledIds = remember(remote, health) { remote.disabledIds(health) }
     // While the first-visit guide is open the Ask pill hides: it floats over the
@@ -339,17 +338,18 @@ fun AppHost(
 @Composable
 private fun DisabledSectionScreen(remote: RemoteConfig, tab: String, onHome: () -> Unit) {
     val section = remote.section(tab)
+    val english = eg.rafeeq.app.i18n.Strings.lang == "en"
     Column(
         Modifier.fillMaxSize().padding(androidx.compose.foundation.layout.PaddingValues(24.dp)),
         verticalArrangement = Arrangement.Center,
     ) {
         androidx.compose.material3.Text(
-            section.title.ifBlank { HomeProfileChrome.tr("القسم ده متاحش دلوقتي") },
+            (if (english) section.titleEn else section.title).ifBlank { HomeProfileChrome.tr("القسم ده متاحش دلوقتي") },
             style = MaterialTheme.typography.titleLarge,
         )
         androidx.compose.foundation.layout.Spacer(Modifier.height(8.dp))
         androidx.compose.material3.Text(
-            section.maintenance.ifBlank { HomeProfileChrome.tr("القسم ده متوقف مؤقتاً من الإدارة، وباقي التطبيق شغال عادي.") },
+            (if (english) section.maintenanceEn else section.maintenance).ifBlank { HomeProfileChrome.tr("القسم ده متوقف مؤقتاً من الإدارة، وباقي التطبيق شغال عادي.") },
             style = MaterialTheme.typography.bodyMedium,
         )
         androidx.compose.foundation.layout.Spacer(Modifier.height(16.dp))

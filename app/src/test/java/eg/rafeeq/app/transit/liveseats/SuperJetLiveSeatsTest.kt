@@ -127,6 +127,16 @@ class SuperJetLiveSeatsTest {
     }
 
     @Test
+    fun missingBoardingCountNeverInheritsAnotherStationsInventory() {
+        val first = row("201662", "2026-12-14 00:55:00", 41.0)
+        val second = row("201662", "2026-12-14 00:40:00", 41.0, fromStation = "الجيزة", fromStationId = 6.0) - "available_seats"
+        val merged = SuperJetLiveNormalizers.mergeBoarding(
+            listOf(first, second).map { SuperJetLiveNormalizers.parseRows(payload(it), "2026-12-14", "القاهرة", "الإسكندرية").single() },
+        ).single()
+        assertNull(merged.seatsLeft)
+    }
+
+    @Test
     fun disagreeingSeatCountsAreUncertainInsteadOfANumber() {
         val rows = listOf(
             row("201662", "2026-12-14 00:55:00", 41.0, 420.0, "عبدالمنعم رياض", 5.0, "الغردقة", 18.0),

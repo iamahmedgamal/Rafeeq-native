@@ -188,8 +188,9 @@ object SuperJetLiveNormalizers {
                 .flatMap { it.boarding }
                 .sortedBy { it.departAt }
                 .distinctBy { it.stationId.ifEmpty { it.departAt } }
-            val counts = options.mapNotNull { it.seatsLeft }.distinct()
-            val seats = if (counts.size == 1) counts.first() else null
+            // A missing count, or disagreement even across duplicate station responses, is uncertain.
+            val counts = group.flatMap { it.boarding }.map { it.seatsLeft }.distinct()
+            val seats = counts.singleOrNull()
             merged += first.copy(
                 seatsLeft = seats,
                 boarding = options,
@@ -223,7 +224,7 @@ object SuperJetLiveNormalizers {
         "bus_type" to trip.busType.ifEmpty { null },
         "price_egp" to option.fareEgp,
         "round_price_egp" to trip.roundTripEgp,
-        "available_seats" to (option.seatsLeft ?: trip.seatsLeft),
+        "available_seats" to option.seatsLeft,
     )
 
     fun indexRows(trips: List<SuperJetTrip>): List<Map<String, Any?>> =

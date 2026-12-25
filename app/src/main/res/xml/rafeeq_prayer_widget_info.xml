@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- One prayer widget, four shapes (Muse, 2026-12-16): 4x2 is the default, and it resizes down to
-     4x1 and 2x2 and up to 4x3. The provider picks the layout from the size the launcher reports, so
+<!-- One prayer widget, five shapes (Muse, 2026-12-16): 4x2 is the default, and it resizes down to
+     2x1, 4x1 and 2x2 and up to 4x3. The provider picks the layout from the size the launcher reports, so
      a person drags the same widget rather than adding four different ones. -->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:description="@string/widget_prayer_description"

@@ -16,6 +16,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.room.Room
 import eg.rafeeq.app.R
+import eg.rafeeq.app.storage.PrefsStore
 import eg.rafeeq.app.transit.TransportPriceStore
 import eg.rafeeq.app.transit.bus.BusWiring
 import org.json.JSONArray
@@ -432,6 +433,7 @@ object TrainsGraph {
         repository ?: synchronized(this) {
             repository ?: EnrTrainsRepository(
                 EnrApi(), database(context), serialiser, fareBands(context), tripLogStore(context),
+                SavedTrainRoutesStore(PrefsStore(context.applicationContext)),
             ).also { repository = it }
         }
 

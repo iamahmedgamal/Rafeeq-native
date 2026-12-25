@@ -1,6 +1,8 @@
 package eg.rafeeq.app.mushaf
 
 import android.content.Context
+import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import eg.rafeeq.app.core.AndroidHttp
 import eg.rafeeq.app.datapacks.DataPackUpdater
 import kotlinx.coroutines.CoroutineScope
@@ -53,7 +55,12 @@ object MushafPackDownloader {
         if (!running.compareAndSet(false, true)) return
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                runCatching { run(appContext) }
+                run(appContext)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                val cached = runCatching { MushafCache(MushafDiskStore(File(appContext.filesDir, "mushaf"))).countCachedPages() }.getOrDefault(0)
+                _state.value = State.Incomplete(cached, 1)
             } finally {
                 running.set(false)
             }
@@ -69,6 +76,11 @@ object MushafPackDownloader {
         val cachedBefore = cache.countCachedPages()
         val prefs = eg.rafeeq.app.storage.SealedPrefs.of(context, PREFS)
         val installedVersion = prefs.getInt(KEY_VERSION, 0)
+        if (!hasNetwork(context)) {
+            _state.value = if (cachedBefore >= MushafConfig.TOTAL_PAGES) State.Complete(cachedBefore)
+                else State.Incomplete(cachedBefore, 0)
+            return
+        }
         val manifestVersion = manifestVersion()
 
         when (MushafPackLogic.decide(cachedBefore, MushafConfig.TOTAL_PAGES, installedVersion, manifestVersion)) {
@@ -79,10 +91,10 @@ object MushafPackDownloader {
             MushafPackLogic.Action.DOWNLOAD, MushafPackLogic.Action.RESUME -> {
                 val downloader = buildDownloader(context, diskStore, cache)
                 _state.value = State.Downloading(cachedBefore, MushafConfig.TOTAL_PAGES, 0)
-                val result = downloader.downloadRange(1, MushafConfig.TOTAL_PAGES, attempts = 2) { progress ->
+                val result = downloader.downloadRange(1, MushafConfig.TOTAL_PAGES, attempts = 2, shouldContinue = { hasNetwork(context) }) { progress ->
                     _state.value = State.Downloading(progress.done, progress.total, progress.failed)
                 }
-                finish(context, cache, installedVersion, manifestVersion, result.failed)
+                finish(context, cache, installedVersion, manifestVersion, result.failed + (result.total - result.done))
             }
             MushafPackLogic.Action.REFRESH -> {
                 val source = buildSource(context, diskStore)
@@ -90,6 +102,7 @@ object MushafPackDownloader {
                 var failed = 0
                 _state.value = State.Downloading(0, MushafConfig.TOTAL_PAGES, 0)
                 for (page in 1..MushafConfig.TOTAL_PAGES) {
+                    if (!hasNetwork(context)) break
                     // Archive fetch verifies CRC + PNG magic and writes
                     // atomically; on failure the working page stays.
                     when (source.fetchArchivePage(page)) {
@@ -98,10 +111,15 @@ object MushafPackDownloader {
                     }
                     _state.value = State.Downloading(replaced + failed, MushafConfig.TOTAL_PAGES, failed)
                 }
-                finish(context, cache, installedVersion, manifestVersion, failed)
+                finish(context, cache, installedVersion, manifestVersion, failed + (MushafConfig.TOTAL_PAGES - replaced - failed))
             }
         }
     }
+
+    private fun hasNetwork(context: Context): Boolean = runCatching {
+        val cm = context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
+        cm.getNetworkCapabilities(cm.activeNetwork)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
+    }.getOrDefault(false)
 
     private fun finish(
         context: Context,

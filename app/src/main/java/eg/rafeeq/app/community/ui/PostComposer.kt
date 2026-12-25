@@ -17,8 +17,8 @@ import kotlinx.coroutines.launch
 
 /** Compose form from Community.jsx (showNew form). Sending goes through [CommunityRepository.createPost]. */
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
-@Composable fun PostComposer(repo: CommunityRepository, health: Boolean, isPro: Boolean, isAdmin: Boolean, onDone: () -> Unit, onMessage: (String) -> Unit) {
-    val rooms = CommunityData.ROOMS
+@Composable fun PostComposer(repo: CommunityRepository, health: Boolean, isPro: Boolean, isAdmin: Boolean, onDone: () -> Unit, onMessage: (String) -> Unit, onHeld: (String) -> Unit = onMessage) {
+    val rooms = CommunityData.ROOMS.filter { health || it.id != "family" }
     var room by remember { mutableStateOf(rooms.first().id) }
     var tag by remember { mutableStateOf(CommunityData.POST_TAGS.first().id) }
     var title by remember { mutableStateOf("") }; var body by remember { mutableStateOf("") }
@@ -49,9 +49,13 @@ import kotlinx.coroutines.launch
             if (err != null) { onMessage(err); return@RfButton }
             busy = true; onMessage("")
             scope.launch {
-                val r = repo.createPost(room, tag, title.trim(), body.trim(), isAdmin && official)
+                val result = repo.publishPost(room, tag, title.trim(), body.trim(), isAdmin && official)
                 busy = false
-                if (r == null) onDone() else onMessage(r)
+                when {
+                    result.error != null -> onMessage(result.error)
+                    result.reviewRequired -> onHeld(result.message.orEmpty())
+                    else -> onDone()
+                }
             }
         }, enabled = !busy && PostDraft.bodyReady(body), modifier = Modifier.fillMaxWidth())
     }

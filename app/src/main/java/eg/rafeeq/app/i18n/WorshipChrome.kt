@@ -10,6 +10,7 @@ package eg.rafeeq.app.i18n
  */
 object WorshipChrome {
     val en: Map<String, String> = mapOf(
+        "المواقيت دي محفوظة من آخر تحديث ومش مؤكدة للمكان والإعدادات المختارة: {place}" to "These prayer times are saved from the last update and are not confirmed for the selected location and settings: {place}",
         "بنزّل بيانات الآيات عشان التحديد يشتغل — {pct}%" to "Downloading the verse data so selection works — {pct}%",
         "التلاوة وقفت — مفيش صوت للصفحة اللي بعدها عند القارئ اللي مختاره." to "The recitation stopped — the chosen reciter has no audio for the next page.",
         "مفيش تطبيق على الجهاز ده يقدر يشارك" to "No app on this device can share",

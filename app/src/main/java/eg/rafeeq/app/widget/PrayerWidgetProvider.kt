@@ -94,7 +94,7 @@ class PrayerWidgetProvider : AppWidgetProvider() {
         /** The default picture: the same Azhar night image the prayer card uses. */
         private val DEFAULT_BG = R.drawable.al_azhar_night
         private val NEXT_ROW_COLOR = 0xFFE8C36A.toInt()
-        private val PAST_ROW_COLOR = 0x99E5EFE9.toInt()
+        private val PAST_ROW_COLOR = 0xFF9FBDB4.toInt()
         private val ROW_COLOR = 0xFFE5EFE9.toInt()
         /** Shuruq is a time of day, not a prayer: always neutral, never the next-prayer gold. */
         private val EVENT_ROW_COLOR = 0xFFA9C6BD.toInt()
@@ -174,7 +174,7 @@ class PrayerWidgetProvider : AppWidgetProvider() {
         }
 
         /** The four shapes the widget answers to. One widget, resized, not four providers. */
-        enum class WidgetSize { ROW, DEFAULT, SMALL, TALL }
+        enum class WidgetSize { TINY, ROW, DEFAULT, SMALL, TALL }
 
         /**
          * Thresholds on the placed size in the current orientation (see render),
@@ -194,6 +194,7 @@ class PrayerWidgetProvider : AppWidgetProvider() {
          */
         private fun sizeOf(widthDp: Int, heightDp: Int): WidgetSize = when {
             widthDp <= 0 || heightDp <= 0 -> WidgetSize.DEFAULT
+            heightDp < 110 && widthDp < 250 -> WidgetSize.TINY
             heightDp < 110 -> WidgetSize.ROW
             widthDp < 250 -> WidgetSize.SMALL
             heightDp >= 230 -> WidgetSize.TALL
@@ -201,6 +202,7 @@ class PrayerWidgetProvider : AppWidgetProvider() {
         }
 
         private fun layoutOf(size: WidgetSize): Int = when (size) {
+            WidgetSize.TINY -> R.layout.rafeeq_widget_prayer_2x1
             WidgetSize.ROW -> R.layout.rafeeq_widget_prayer_4x1
             WidgetSize.DEFAULT -> R.layout.rafeeq_widget_prayer_4x2
             WidgetSize.SMALL -> R.layout.rafeeq_widget_prayer_2x2
@@ -378,9 +380,9 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                     y += 7
                 }
                 if (count > 0) {
-                    // Blend 65% toward the deep ground so white/gold rows stay legible on any picture.
+                    // Blend 80% toward the deep ground; even a white photo stays behind the caption contrast floor.
                     fun mix(channel: Long, deep: Int): Int =
-                        (((channel / count) * 0.35) + deep * 0.65).toInt().coerceIn(0, 255)
+                        (((channel / count) * 0.20) + deep * 0.80).toInt().coerceIn(0, 255)
                     start = Color.rgb(mix(r, 0x10), mix(g, 0x18), mix(b, 0x20))
                 }
             }
@@ -423,7 +425,9 @@ class PrayerWidgetProvider : AppWidgetProvider() {
             )
             // One decode shared by every size variant below: the picture is the
             // same, only the layout around it changes.
-            val bgBitmap = backgroundBitmap(context)
+            // Keep the standard brand gradient when no background was explicitly configured.
+            val configured = prefs.getStringOrNull(KEY_BG).orEmpty().isNotBlank()
+            val bgBitmap = if (configured) backgroundBitmap(context) else null
             if (Build.VERSION.SDK_INT >= 31) {
                 // Android 12+: hand the system one RemoteViews per shape and let
                 // it pick by the widget's real placed size, on placement and on
@@ -436,7 +440,8 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                 // shape answers to; the system takes the largest that fits.
                 val sized = RemoteViews(
                     mapOf(
-                        SizeF(110f, 60f) to buildViews(context, WidgetSize.ROW, snapshot, state, now, bgBitmap),
+                        SizeF(110f, 60f) to buildViews(context, WidgetSize.TINY, snapshot, state, now, bgBitmap),
+                        SizeF(250f, 60f) to buildViews(context, WidgetSize.ROW, snapshot, state, now, bgBitmap),
                         SizeF(110f, 110f) to buildViews(context, WidgetSize.SMALL, snapshot, state, now, bgBitmap),
                         SizeF(250f, 110f) to buildViews(context, WidgetSize.DEFAULT, snapshot, state, now, bgBitmap),
                         SizeF(250f, 230f) to buildViews(context, WidgetSize.TALL, snapshot, state, now, bgBitmap)
@@ -463,6 +468,8 @@ class PrayerWidgetProvider : AppWidgetProvider() {
             bgBitmap: Bitmap?
         ): RemoteViews {
             val views = RemoteViews(context.packageName, layoutOf(size))
+            views.setInt(R.id.widget_root, "setLayoutDirection", widgetLayoutDirection())
+            val largeText = context.resources.configuration.fontScale >= 1.5f
 
             val zone = zoneOf(snapshot)
             // The clock is the user's own wall clock (device zone), matching the
@@ -482,13 +489,18 @@ class PrayerWidgetProvider : AppWidgetProvider() {
             // 4x2, hero + six rows on 4x3) and nothing twice.
             views.setViewVisibility(R.id.widget_clock, View.GONE)
             views.setViewVisibility(R.id.widget_gregorian, View.GONE)
-            // The widget carries Rafeeq's own identity, not a photograph (Muse, 19 Dec): a widget sits on someone's
-            // home screen next to their own wallpaper, and a picture inside it competed with it. The home card keeps
-            // the dashboard-chosen background; only the widget draws the brand gradient.
+            // Default stays the approved brand gradient. An explicit dashboard picture is shared
+            // with the home card; text remains behind the dark widget scrim/gradient.
             if (size == WidgetSize.TALL) {
-                views.setImageViewResource(R.id.widget_hero, DEFAULT_BG)
-                applyIdentityGradient(context, views, R.id.widget_gradient_bg)
+                applyBackground(context, views, R.id.widget_hero, bgBitmap)
+                if (bgBitmap != null) applyTallGradient(context, views, bgBitmap)
+                else applyIdentityGradient(context, views, R.id.widget_gradient_bg)
+                views.setViewVisibility(R.id.widget_hero, if (largeText) View.GONE else View.VISIBLE)
+            } else if (bgBitmap != null) {
+                views.setInt(R.id.widget_content, "setBackgroundResource", R.drawable.rafeeq_widget_photo_scrim)
+                applyBackground(context, views, R.id.widget_bg, bgBitmap)
             } else {
+                views.setInt(R.id.widget_content, "setBackgroundResource", R.drawable.rafeeq_widget_scrim)
                 applyIdentityGradient(context, views, R.id.widget_bg)
             }
 
@@ -525,9 +537,11 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                     // countdown + that line only.
                     if (size == WidgetSize.TALL) {
                         renderRows(views, state, TALL_ROW_IDS, TALL_ROW_LABEL_IDS, TALL_ROW_TIME_IDS)
+                        if (largeText) TALL_ROW_IDS.forEach { views.setViewVisibility(it, View.GONE) }
                     } else {
                         if (size == WidgetSize.DEFAULT) {
                             renderRows(views, state, STRIP_IDS, STRIP_LABEL_IDS, STRIP_TIME_IDS)
+                            if (largeText) STRIP_IDS.forEach { views.setViewVisibility(it, View.GONE) }
                         }
                         // The small card is ~150dp wide: «فاضل 52 يوم على رمضان ·
                         // 9 رجب 1448» ellipsised there. It carries the Ramadan
@@ -577,6 +591,29 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                     }
                 }
             }
+
+            // The smallest widget cannot hold a complete ticker and date without cutting the prayer time.
+            // A full spoken description remains available, and tapping opens the complete prayer screen.
+            if (size == WidgetSize.TINY) {
+                views.setViewVisibility(R.id.widget_place, View.GONE)
+                views.setViewVisibility(R.id.widget_hijri, View.GONE)
+                views.setViewVisibility(R.id.widget_countdown, View.GONE)
+                views.setViewVisibility(R.id.widget_progress, View.GONE)
+                views.setViewVisibility(R.id.widget_note, View.GONE)
+            }
+            if (size == WidgetSize.SMALL && largeText) views.setViewVisibility(R.id.widget_hijri, View.GONE)
+            val summary = when (state) {
+                WidgetState.NoPlace -> WorshipChrome.tr("افتح رفيق لتحديث المواقيت")
+                is WidgetState.NoTimes -> state.place + " · " + WorshipChrome.tr("افتح رفيق لتحديث المواقيت")
+                is WidgetState.Ready -> listOf(
+                    state.place,
+                    if (state.nextIsTomorrow) WorshipChrome.tr("{label} بكرة", mapOf("label" to state.nextLabel)) else state.nextLabel,
+                    state.nextTime, PrayerCountdown.label(state.nextAtMillis - now),
+                    if (state.polar) WorshipChrome.tr("الشمس مش بتشرق ولا بتغيب النهارده") else "",
+                    if (size == WidgetSize.DEFAULT || size == WidgetSize.TALL) state.allRows.joinToString(" · ") { "${it.label} ${it.time}" } else ""
+                ).filter { it.isNotBlank() }.joinToString(" · ")
+            }
+            views.setContentDescription(R.id.widget_root, summary)
 
             val launch = context.packageManager.getLaunchIntentForPackage(context.packageName)
                 ?.putExtra("rafeeq_route", "worship")

@@ -68,6 +68,7 @@ import eg.rafeeq.app.R
 import eg.rafeeq.app.i18n.TransitServicesChrome
 import eg.rafeeq.app.transit.DateFormat
 import eg.rafeeq.app.transit.unified.DepartureOrigin
+import eg.rafeeq.app.transit.unified.UnifiedCommercialFreshness
 import eg.rafeeq.app.transit.unified.UnifiedBooking
 import eg.rafeeq.app.transit.unified.UnifiedDeparture
 import eg.rafeeq.app.transit.unified.UnifiedResultOrder
@@ -359,13 +360,28 @@ private fun UnifiedTransportContent(
     }
 
     val snapshot = result
+    // Expire using a local clock only; no network refresh and no background collector.
+    var showAt by remember(snapshot) { mutableStateOf(Instant.now()) }
+    LaunchedEffect(snapshot) {
+        while (snapshot != null) {
+            val now = Instant.now()
+            showAt = now
+            val next = snapshot.departures.asSequence()
+                .filter { UnifiedCommercialFreshness.isCurrent(it, now) }
+                .mapNotNull { it.readAt?.plusSeconds(UnifiedCommercialFreshness.MAX_AGE_SECONDS) }
+                .minOrNull() ?: break
+            kotlinx.coroutines.delay(java.time.Duration.between(now, next).toMillis().coerceAtLeast(1))
+        }
+    }
+    val currentDepartures = remember(snapshot, showAt) {
+        snapshot?.departures.orEmpty().map { UnifiedCommercialFreshness.forDisplay(it, showAt) }
+    }
 
     // The one order and the departure-time floor (main, 24 Dec). Computed here, above the LazyColumn: its item scope
     // is not a composable context, so a remember inside items() does not compile.
-    val orderedDepartures = remember(snapshot, afterMinutes, sortMode) {
-        snapshot?.let { current ->
+    val orderedDepartures = remember(currentDepartures, afterMinutes, sortMode) {
             UnifiedResultOrder.apply(
-                rows = current.departures,
+                rows = currentDepartures,
                 after = afterMinutes,
                 mode = sortMode,
                 keys = UnifiedResultOrder.Keys(
@@ -375,7 +391,6 @@ private fun UnifiedTransportContent(
                     operator = { d -> d.operatorNameAr },
                 ),
             )
-        } ?: emptyList()
     }
     val submitted = request != null
 
@@ -445,6 +460,10 @@ private fun UnifiedTransportContent(
             }
         }
 
+        item(key = "local-access-legs") {
+            LocalAccessLegs()
+        }
+
         if (!submitted) {
             item(key = "unified-idle") {
                 UnifiedIdleCard()
@@ -486,10 +505,14 @@ private fun UnifiedTransportContent(
                         sortMode = when (sortMode) {
                             UnifiedResultOrder.Mode.Nearest -> UnifiedResultOrder.Mode.Fastest
                             UnifiedResultOrder.Mode.Fastest -> UnifiedResultOrder.Mode.Cheapest
-                            UnifiedResultOrder.Mode.Cheapest -> UnifiedResultOrder.Mode.Nearest
+                            UnifiedResultOrder.Mode.Cheapest -> UnifiedResultOrder.Mode.Balanced
+                            UnifiedResultOrder.Mode.Balanced -> UnifiedResultOrder.Mode.Nearest
                         }
                     },
                 )
+                if (sortMode == UnifiedResultOrder.Mode.Balanced) {
+                    UnifiedMutedText(unifiedTr("التوازن بين السعر والمدة المعلنين بالتساوي؛ الرحلات ببيانات ناقصة في الآخر."))
+                }
             }
 
             /*
@@ -557,7 +580,18 @@ private fun UnifiedTransportContent(
                 ) {
                     UnifiedDepartureCard(
                         departure = departure,
+                        commercialExpired = departure.origin == DepartureOrigin.LIVE &&
+                            !UnifiedCommercialFreshness.isCurrent(departure, showAt),
                     )
+                }
+            }
+
+            if (snapshot.hasDepartures && orderedDepartures.isEmpty()) {
+                item(key = "unified-filter-empty") {
+                    RfCard {
+                        UnifiedMutedText(unifiedTr("مفيش رحلات بعد الوقت اللي اخترته."))
+                        RfButtonSecondary(unifiedTr("أي وقت"), onClick = { departAfter = -1 })
+                    }
                 }
             }
 
@@ -1318,6 +1352,7 @@ private fun UnifiedOperatorStateRow(
 @Composable
 private fun UnifiedDepartureCard(
     departure: UnifiedDeparture,
+    commercialExpired: Boolean,
 ) {
     val p = LocalRafeeq.current
     val uri = LocalUriHandler.current
@@ -1500,7 +1535,9 @@ private fun UnifiedDepartureCard(
                 }
             }
 
-            if (
+            if (commercialExpired) {
+                UnifiedMutedText(unifiedTr("آخر قراءة قديمة أو وقتها غير معروف. السعر والمقاعد لازم يتأكدوا من الحجز الرسمي."))
+            } else if (
                 departure.origin ==
                 DepartureOrigin.TIMETABLE
             ) {
@@ -1878,7 +1915,7 @@ private fun UnifiedMutedText(
  * list is sorted by. They control the trips list and nothing else - the eight section tiles are not filters.
  *
  * The date is display, not a second picker: the value comes from the screen's own date and the chip opens the picker
- * the screen already has. The order has exactly three choices, and «أفضل» is not one of them.
+ * the screen already has. The fourth option is explicitly a price/duration tradeoff, not a claim of universally best.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -1907,6 +1944,7 @@ private fun UnifiedFilterRow(
                 UnifiedResultOrder.Mode.Fastest -> unifiedTr("الترتيب: الأسرع")
                 UnifiedResultOrder.Mode.Cheapest -> unifiedTr("الترتيب: الأرخص")
                 UnifiedResultOrder.Mode.Nearest -> unifiedTr("الترتيب: الأقرب في المغادرة")
+                UnifiedResultOrder.Mode.Balanced -> unifiedTr("الترتيب: توازن السعر والمدة")
             },
             selected = false,
             onClick = onModeClick,

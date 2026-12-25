@@ -355,12 +355,16 @@ class MushafModule private constructor(
             val engine = MediaPlayerMushafAudioEngine()
             val playback = MushafPlaybackController(engine)
             engine.onTrackEnded = { playback.onTrackEnded() }
-            val reader = MushafReader(downloader, source, cache, settings, ayahinfo, playback) { page ->
-                MushafAyahinfo.fetchPageMeta(http, page)
+            val pageStore = eg.rafeeq.app.lanes.KvWorship(services.store)
+            fun pageMeta(page: Int): MushafAyahinfo.PageMeta? {
+                val fetch = eg.rafeeq.app.worship.MushafPageFetch
+                fetch.readCache(pageStore, page)?.let { return MushafAyahinfo.fromTextPage(it) }
+                val fresh = MushafAyahinfo.fetchPageMeta(http, page) ?: return null
+                fetch.writeCache(pageStore, page, MushafAyahinfo.toTextPage(fresh))
+                return fresh
             }
-            val tafsir = MushafTafsirRepository(http, keyValue) { page ->
-                MushafAyahinfo.fetchPageMeta(http, page)
-            }
+            val reader = MushafReader(downloader, source, cache, settings, ayahinfo, playback) { page -> pageMeta(page) }
+            val tafsir = MushafTafsirRepository(http, keyValue) { page -> pageMeta(page) }
             // التلاوة المسموعة (mp3quran v4): عميل + كتالوج بيتكاش + مخزن الصوت + المشغل المتوقّت.
             // مفيش أي شبكة هنا — كلهم كائنات بتتفتح على الطلب، زي باقي الموديول.
             val recitationApi = Mp3QuranV4(http)

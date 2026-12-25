@@ -9,6 +9,8 @@ import android.content.Context
 import android.content.Intent
 import android.os.SystemClock
 import android.view.View
+import android.os.Build
+import android.util.SizeF
 import android.widget.RemoteViews
 import eg.rafeeq.app.R
 import eg.rafeeq.app.i18n.WorshipChrome
@@ -108,7 +110,6 @@ class RadioWidgetProvider : AppWidgetProvider() {
 
         private fun render(context: Context, manager: AppWidgetManager, widgetId: Int) {
             applySavedLang(context)
-            val views = RemoteViews(context.packageName, R.layout.rafeeq_widget_radio)
             val prefs = prefs(context)
             val player = ListenPlayback.player
             val live = ListenPlayback.playing
@@ -129,7 +130,22 @@ class RadioWidgetProvider : AppWidgetProvider() {
                 durationMs = if (live && !radio) player?.durationMs ?: 0L else 0L
             )
             val frame = RadioWidgetLogic.frame(state)
+            val views = if (Build.VERSION.SDK_INT >= 31) {
+                RemoteViews(mapOf(
+                    SizeF(180f, 80f) to buildViews(context, frame, compact = true),
+                    SizeF(250f, 110f) to buildViews(context, frame, compact = false),
+                ))
+            } else buildViews(context, frame, compactWidgetForLegacy(context, manager, widgetId))
+            manager.updateAppWidget(widgetId, views)
+            scheduleTick(context, live && !radio)
+        }
 
+        private fun buildViews(context: Context, frame: RadioWidgetFrame, compact: Boolean): RemoteViews {
+            val views = RemoteViews(context.packageName, R.layout.rafeeq_widget_radio)
+            views.setInt(R.id.widget_radio_root, "setLayoutDirection", widgetLayoutDirection())
+            val short = compact || context.resources.configuration.fontScale >= 1.5f
+            // Keep playback/error text at every size; the heading duplicates the name.
+            views.setViewVisibility(R.id.widget_radio_title, if (short) View.GONE else View.VISIBLE)
             views.setTextViewText(R.id.widget_radio_title, frame.title)
             views.setTextViewText(R.id.widget_radio_main, frame.name)
             views.setTextViewText(R.id.widget_radio_sub, frame.sub)
@@ -169,8 +185,7 @@ class RadioWidgetProvider : AppWidgetProvider() {
                 )
             }
 
-            manager.updateAppWidget(widgetId, views)
-            scheduleTick(context, live && !radio)
+            return views
         }
 
         private fun actionLabel(action: RadioWidgetAction): String = when (action) {

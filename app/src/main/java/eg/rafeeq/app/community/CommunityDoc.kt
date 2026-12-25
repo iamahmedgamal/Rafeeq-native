@@ -47,6 +47,11 @@ object CommunityDoc {
     /** Author uid under either spelling (`authorUid` canonical, `uid` legacy). */
     fun authorUid(m: JMap): String = firstStr(m, "authorUid", "uid", "userId")
 
+    /** The official persona is not a link to the private staff account behind the post. */
+    fun publicProfileUid(m: JMap): String? =
+        if (m["official"] == true || m["isOfficialRafeeq"] == true || m["isOfficial"] == true) null
+        else authorUid(m).takeIf { it.isNotEmpty() }
+
     /** True when [m] (post or comment) belongs to [myUid], either spelling. */
     fun isMine(m: JMap, myUid: String?): Boolean =
         !myUid.isNullOrBlank() && authorUid(m) == myUid
@@ -61,7 +66,7 @@ object CommunityDoc {
     fun isVisible(m: JMap): Boolean {
         if (Js.truthy(m["deletedByUser"])) return false
         return when (str(m["status"]).lowercase()) {
-            "deleted", "hidden", "removed" -> false
+            "deleted", "hidden", "removed", "hold" -> false
             else -> true
         }
     }
@@ -173,18 +178,19 @@ object CommunityDoc {
         // Canonical count wins when present; a legacy count is kept when it
         // is larger than the voter list (likes recorded before likedBy
         // existed must not vanish), and the list is the floor.
-        val storedLikes = firstNum(raw, "likeCount", "likesCount") ?: 0.0
-        val likeCount = maxOf(storedLikes, likedBy.size.toDouble()).toInt().coerceAtLeast(0)
+        // Server currently writes likesCount; old singular count/voter arrays are fallback only.
+        val storedLikes = firstNum(raw, "likeCount") ?: 0.0
+        val likeCount = (firstNum(raw, "likesCount") ?: maxOf(storedLikes, likedBy.size.toDouble())).toInt().coerceAtLeast(0)
         out["likeCount"] = likeCount
         out["likesCount"] = likeCount
         out["likedByMe"] = !myUid.isNullOrBlank() && myUid in likedBy
 
-        val commentCount = (firstNum(raw, "commentCount", "commentsCount") ?: 0.0)
+        val commentCount = (firstNum(raw, "commentsCount", "commentCount") ?: 0.0)
             .toInt().coerceAtLeast(0)
         out["commentCount"] = commentCount
         out["commentsCount"] = commentCount
 
-        val best = firstStr(raw, "bestAnswerId", "acceptedCommentId")
+        val best = if (raw.containsKey("acceptedCommentId")) str(raw["acceptedCommentId"]) else firstStr(raw, "bestAnswerId")
         out["bestAnswerId"] = best.ifEmpty { null }
         out["acceptedCommentId"] = best.ifEmpty { null }
 
@@ -211,10 +217,8 @@ object CommunityDoc {
         // When a voter list is stored it is authoritative (a vote updates
         // the list, not the legacy counters); otherwise the legacy
         // likesCount/dislikesCount counters are all there is.
-        val likes = if (raw.containsKey("upvoters")) upvoters.size
-            else (firstNum(raw, "likesCount", "likeCount") ?: 0.0).toInt().coerceAtLeast(0)
-        val dislikes = if (raw.containsKey("downvoters")) downvoters.size
-            else (firstNum(raw, "dislikesCount", "dislikeCount") ?: 0.0).toInt().coerceAtLeast(0)
+        val likes = (firstNum(raw, "likesCount", "likeCount") ?: upvoters.size.toDouble()).toInt().coerceAtLeast(0)
+        val dislikes = (firstNum(raw, "dislikesCount", "dislikeCount") ?: downvoters.size.toDouble()).toInt().coerceAtLeast(0)
         out["likesCount"] = likes
         out["likeCount"] = likes
         out["dislikesCount"] = dislikes
@@ -372,5 +376,13 @@ object ReplyDraft {
     fun afterSubmit(draft: String, success: Boolean): String = if (success) "" else draft
 
     /** The send button is live only with text and no send already in flight. */
-    fun canSend(draft: String, sending: Boolean): Boolean = draft.isNotBlank() && !sending
+    fun validationError(draft: String): String? {
+        val text = draft.trim()
+        if (text.length !in 2..1000) return eg.rafeeq.app.i18n.CommunityChrome.tr("التعليق من حرفين لـ1000 حرف.")
+        return PostDraft.privacyError(text)
+    }
+
+    fun canSend(draft: String, sending: Boolean, mentionPrefix: String? = null): Boolean =
+        !sending && validationError(draft) == null &&
+            (mentionPrefix.isNullOrBlank() || draft.trim() != mentionPrefix.trim())
 }
