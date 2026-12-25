@@ -5833,6 +5833,45 @@ bus1_phase() {
   raw_shot "bus1-scroll"
   log "bus1: done"
 }
+# (main، ٢٦ ديسمبر ١:٥١) باص ٢: اختيار شركة بالنص، الكيبورد، والسحب جوه القايمة.
+bus2_phase() {
+  adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
+  adb shell wm density 480 >/dev/null 2>&1
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  set_lang light ar
+  restart_home; sleep 5; clear_overlays || true
+  navtab transit >/dev/null 2>&1 || true; sleep 4; clear_overlays || true; dump
+  tap "سوبر جيت" >/dev/null 2>&1 || log "bus2: كارت سوبر جيت مش في الشجرة"
+  sleep 5; clear_overlays || true; dump
+  tap_into "الشركة: كل الشركات" || tap "كل الشركات" || log "bus2: صف الشركة مش في الشجرة"
+  sleep 4; clear_overlays || true; dump
+  log "bus2: شيت الشركات — $(texts 2>/dev/null | head -18 | tr '\n' ' ')"
+  tap "جو باص" >/dev/null 2>&1 || tap "هاي جيت" >/dev/null 2>&1 || log "bus2: أسماء الشركات مش في الشجرة"
+  sleep 4; clear_overlays || true; dump
+  raw_shot "bus2-company"
+  { echo "--- بعد اختيار شركة ---"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g'; } > "$OUT/bus2-company.txt" 2>&1 || true
+  log "bus2: بعد الشركة — $(texts 2>/dev/null | head -24 | tr '\n' ' ')"
+  tap_into "اختار محطة" || log "bus2: صف اختار محطة مش في الشجرة"
+  sleep 4; clear_overlays || true; dump
+  raw_shot "bus2-picker"
+  tap "اكتب اسم المحطة أو المدينة..." >/dev/null 2>&1 || tap_into "اكتب اسم المحطة أو المدينة..." || log "bus2: خانة البحث مش في الشجرة"
+  sleep 4; clear_overlays || true; dump
+  raw_shot "bus2-keyboard"
+  log "bus2: الكيبورد — $(adb shell dumpsys input_method 2>/dev/null | grep -o 'mInputShown=[a-z]*' | head -1)"
+  { echo "--- مع الكيبورد ---"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g' | head -50; } > "$OUT/bus2-keyboard.txt" 2>&1 || true
+  local i before after
+  before=$(texts 2>/dev/null | head -40 | tr '\n' ' ')
+  for i in 1 2 3; do
+    adb shell input swipe 585 2250 585 1150 500 >/dev/null 2>&1
+    sleep 2; clear_overlays || true; dump
+    { echo "--- بعد سحب $i ---"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g' | head -50; } >> "$OUT/bus2-scroll.txt" 2>&1 || true
+    log "bus2: سحب $i — $(texts 2>/dev/null | head -22 | tr '\n' ' ')"
+  done
+  after=$(texts 2>/dev/null | head -40 | tr '\n' ' ')
+  if [ "$before" = "$after" ]; then log "bus2: القايمة مااتحركتش — نفس النص قبل وبعد"; else log "bus2: القايمة اتحركت — النص اتغيّر"; fi
+  raw_shot "bus2-scroll"
+  log "bus2: done"
+}
 cities2_phase() {
   adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
   adb shell wm density 480 >/dev/null 2>&1
@@ -7253,6 +7292,7 @@ case "${PHASE:-all}" in
   cities5) cities5_phase ;;
   filter2) filter2_phase ;;
   bus1) bus1_phase ;;
+  bus2) bus2_phase ;;
   dates3) dates3_phase ;;
   adbkb) adbkb_phase ;;
   ms-b) mushaf_state_phase b ;;
