@@ -33,6 +33,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import eg.rafeeq.app.i18n.Strings
 import eg.rafeeq.app.ui.theme.LocalRafeeq
+import eg.rafeeq.app.ui.theme.actionSoft
 import eg.rafeeq.app.ui.theme.brandText
 import eg.rafeeq.app.ui.theme.mutedText
 import eg.rafeeq.app.ui.theme.onCardText
@@ -91,47 +92,53 @@ fun ArabicDatePicker(state: DatePickerState, modifier: Modifier = Modifier) {
     }
 
     Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
-        // Header: the full day name and the date, in the order a person says it.
+        // Header: the two month steps flank the date, one at each end of its line, so they read as the buttons
+        // they are (main, 25 Dec, from the 813b91a5 frame: two small glyphs stranded at the far edge). The date
+        // keeps its own column between them, so a long month never pushes a step off the line.
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                text = if (selectedDate != null) {
-                    val dayName = if (arabic) DAY_NAMES_AR[selectedDate.dayOfWeek.value % 7]
-                    else selectedDate.dayOfWeek.getDisplayName(TextStyle.SHORT, locale)
-                    val monthName = selectedDate.month.getDisplayName(TextStyle.FULL, locale)
-                    "$dayName ${n(selectedDate.dayOfMonth)} $monthName ${n(selectedDate.year)}"
-                } else {
-                    if (arabic) "اختار يوم" else "Pick a day"
-                },
-                fontSize = RafeeqType.title,
-                lineHeight = RafeeqType.lineHeight(RafeeqType.title),
-                fontWeight = FontWeight.Bold,
-                color = p.onCardText,
-                modifier = Modifier.weight(1f),
-            )
             MonthStep(
-                // The app's own chevron convention (AppBar.kt, 25 Dec): in RTL the glyph that says "forward"
-                // points left, so «الشهر اللي فات» points right and «الجاي» points left; in English it is the
-                // mirror. Both steps come from this one rule, so they can never disagree.
-                text = if (arabic) "›" else "‹",
+                // The app's own chevron rule (AppBar.kt, 25 Dec): in RTL "back" points right and "forward"
+                // points left; English mirrors it. Both steps come from this one rule.
+                forward = false,
+                arabic = arabic,
                 description = if (arabic) "الشهر اللي فات" else "Previous month",
-                enabled = true,
                 onClick = { month = month.minusMonths(1) },
             )
+            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(
+                    text = if (selectedDate != null) {
+                        val dayName = if (arabic) DAY_NAMES_AR[selectedDate.dayOfWeek.value % 7]
+                        else selectedDate.dayOfWeek.getDisplayName(TextStyle.SHORT, locale)
+                        val monthName = selectedDate.month.getDisplayName(TextStyle.FULL, locale)
+                        "$dayName ${n(selectedDate.dayOfMonth)} $monthName ${n(selectedDate.year)}"
+                    } else {
+                        if (arabic) "اختار يوم" else "Pick a day"
+                    },
+                    fontSize = RafeeqType.title,
+                    lineHeight = RafeeqType.lineHeight(RafeeqType.title),
+                    fontWeight = FontWeight.Bold,
+                    color = p.onCardText,
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    textAlign = TextAlign.Center,
+                )
+                Text(
+                    text = month.month.getDisplayName(TextStyle.FULL, locale) + " " + n(month.year),
+                    fontSize = RafeeqType.caption,
+                    lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                    color = p.mutedText,
+                    maxLines = 1,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    textAlign = TextAlign.Center,
+                )
+            }
             MonthStep(
-                text = if (arabic) "‹" else "›",
+                forward = true,
+                arabic = arabic,
                 description = if (arabic) "الشهر اللي جاي" else "Next month",
-                enabled = true,
                 onClick = { month = month.plusMonths(1) },
             )
         }
-        Text(
-            text = month.month.getDisplayName(TextStyle.FULL, locale) + " " + n(month.year),
-            fontSize = RafeeqType.caption,
-            lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
-            color = p.mutedText,
-            maxLines = 1,
-            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-        )
         // The weekday row: the full names, not Android's abbreviations.
         Row(Modifier.fillMaxWidth()) {
             dayNames.forEach { name ->
@@ -210,21 +217,34 @@ fun ArabicDatePicker(state: DatePickerState, modifier: Modifier = Modifier) {
     }
 }
 
-/** One month step: a 44dp target with a chevron and a spoken description. */
+/**
+ * One month step: a 48dp round button with the app's own chevron, drawn the way AppBar draws its own (main, 25 Dec:
+ * two text glyphs at the edge read as broken, not as buttons).
+ */
 @Composable
-private fun MonthStep(text: String, description: String, enabled: Boolean, onClick: () -> Unit) {
+private fun MonthStep(forward: Boolean, arabic: Boolean, description: String, onClick: () -> Unit) {
     val p = LocalRafeeq.current
+    // RTL: "back" points right, "forward" points left. English mirrors it.
+    val pointsLeft = if (arabic) forward else !forward
     Box(
         Modifier
-            .size(44.dp)
-            .clip(RoundedCornerShape(RafeeqRadius.small))
-            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .size(48.dp)
+            .clip(RoundedCornerShape(percent = 50))
+            .background(p.actionSoft)
+            .clickable(role = Role.Button, onClick = onClick)
             .semantics {
                 role = Role.Button
                 contentDescription = description
             },
         contentAlignment = Alignment.Center,
     ) {
-        Text(text, fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = p.brandText)
+        androidx.compose.foundation.Image(
+            painter = androidx.compose.ui.res.painterResource(
+                if (pointsLeft) eg.rafeeq.app.R.drawable.rf_chevron_left else eg.rafeeq.app.R.drawable.rf_chevron_right
+            ),
+            contentDescription = null,
+            colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(p.brandText),
+            modifier = Modifier.size(18.dp),
+        )
     }
 }
