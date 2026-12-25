@@ -5103,13 +5103,27 @@ mushaf_state_phase() { # mushaf_state_phase <a|b|c>
   adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml >/dev/null 2>&1
   restart_home; sleep 5; clear_overlays || true
   log "ms-$st: بداية — $(netstate) ayahinfo=$(ayahinfo_bytes)"
-  open_mushaf_reader || log "ms-$st: القارئ مش اتفتح في التجهيز"
-  dump
-  if grep -qF 'كمّل تحميل المصحف' /tmp/ui.xml 2>/dev/null; then
-    tap "كمّل تحميل المصحف" >/dev/null 2>&1 || true; log "ms-$st: دوسنا «كمّل تحميل المصحف»"; sleep 10; dump
-    open_mushaf_reader || log "ms-$st: القارئ مش اتفتح بعد بدء التحميل"
+  # (main، ٢٥ ديسمبر) «متدوسش كمّل من هنا غير وإنت متأكد إنك على شاشة المصحف». بنتأكد الأول إن
+  # كارت «المصحف كامل» في الشجرة؛ لو إحنا على الرئيسية بنكتب wrong screen ونقف، والرن مايتحسبش.
+  navtab prayer >/dev/null 2>&1 || tap "صلاتك" >/dev/null 2>&1 || true; sleep 4
+  scroll_top >/dev/null 2>&1 || true; sleep 2; dump
+  if ! grep -qF 'المصحف كامل' /tmp/ui.xml 2>/dev/null; then
+    tapx "المصحف" >/dev/null 2>&1 || tap "المصحف" >/dev/null 2>&1 || true; sleep 6; dump
   fi
-  ayahinfo_wait 36 5 || log "ms-$st: قاعدة الآيات ماوصلتش في التجهيز ($(ayahinfo_bytes))"
+  if ! grep -qF 'المصحف كامل' /tmp/ui.xml 2>/dev/null; then
+    log "ms-$st: wrong screen — كارت المصحف مش في الشجرة: $(texts 2>/dev/null | head -12 | tr '\n' ' ')"
+    raw_shot "ms-$st-wrongscreen" || true
+    LAST_EXPECT_OK=0
+    return 1
+  fi
+  log "ms-$st: على شيب المصحف ✓"
+  # (main، ٢٥ ديسمبر) التنزيل: ١٠ دقايق، مش ٣ — والقارئ يتفتح الأول وبعدين نستنى الصفحات والقاعدة.
+  tap "كمّل تحميل المصحف" >/dev/null 2>&1 && log "ms-$st: دوسنا «كمّل تحميل المصحف»" || log "ms-$st: زرار التحميل مش في الشجرة"
+  sleep 8; dump
+  open_mushaf_reader || log "ms-$st: القارئ مش اتفتح بعد بدء التحميل (مش هنعدّه كاختبار)"
+  ayahinfo_wait 120 5 || log "ms-$st: قاعدة الآيات ماوصلتش في ١٠ دقايق ($(ayahinfo_bytes))"
+  { echo "--- ayahinfo bytes: $(ayahinfo_bytes) ---"; adb shell run-as "$PKG" ls -laR files cache databases shared_prefs 2>&1; } > "$OUT/ms-$st-datatree.txt" 2>&1 || true
+  log "ms-$st: شجرة الداتا — $(wc -l < "$OUT/ms-$st-datatree.txt" 2>/dev/null || echo 0) سطر · ayahinfo=$(ayahinfo_bytes)"
   exit_full_screen || true
   case "$st" in
     a)
