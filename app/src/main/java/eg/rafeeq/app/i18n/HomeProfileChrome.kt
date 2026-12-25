@@ -636,6 +636,7 @@ object HomeProfileChrome {
         "خزنتك كبيرة على المزامنة السحابية، فهي محفوظة على تليفونك بس دلوقتي. لو غيّرت التليفون مش هتلاقيها هناك. قلّل الصور اللي فيها أو خد نسخة احتياطية." to "Your vault is too large for cloud sync, so right now it is saved on your phone only. If you change phones you will not find it there. Remove some images or keep a backup.",
         "فيه بيانات كبيرة على المزامنة السحابية ومحفوظة على تليفونك بس دلوقتي." to "Some data is too large for cloud sync and is saved on your phone only right now.",
         "عدّلت نفس البيانات من تليفونين، فخدنا الأحدث. راجع آخر تعديلاتك للتأكد." to "The same data was edited on two phones, so we kept the newer one. Check your latest edits to be sure.",
+        "الرقم السري ده هو اللي بيفتح خزنتك، ومحدش عندنا شايفه ولا محفوظ عنده. لو نسيته، الطريق الوحيد هو الاسترجاع بالحساب: كود بيوصلك على إيميلك وتعمل رقم سري جديد — وده بيشتغل بس لو انت فعّلته. من غيره الخزنة بتفضل مقفولة. احفظه في مكان آمن بره التليفون." to "This PIN is what opens your vault, and nobody here sees it or keeps a copy. If you forget it, the only way back is account recovery: a code reaches your email and you set a new PIN - and that works only if you turned it on. Without it the vault stays locked. Keep it somewhere safe outside the phone.",
         "قبل ما تعمل الرقم السري" to "Before you set the PIN",
         "فهمت، هحفظ الرقم في مكان آمن" to "Got it, I will keep the number somewhere safe",
         // 18 Dec 2026: the quick tour and the inbox card (Tour, Inbox).

@@ -55,9 +55,16 @@ object VaultPinWarning {
     const val ACK_KEY = "rfq_vault_pin_warning_ack_v1"
 
     const val TITLE = "قبل ما تعمل الرقم السري"
+    /**
+     * The sentence says what is true (build review, 25 Dec): the PIN is what opens the vault and nobody here holds a
+     * copy of it - but "nobody can ever open it" was a lie once [eg.rafeeq.app.vault.VaultRecoveryFlow] existed. When
+     * the person opted into recovery, the account is a second key: a code reaches their email and they set a new PIN.
+     * When they did not, the old sentence was true. Both cases are in the text, and neither overstates the safety.
+     */
     const val BODY =
-        "الرقم السري ده هو المفتاح الوحيد لخزنتك. لو نسيته، محدش يقدر يفتح الخزنة — " +
-            "لا إحنا ولا أي حد. احفظه في مكان آمن بره التليفون."
+        "الرقم السري ده هو اللي بيفتح خزنتك، ومحدش عندنا شايفه ولا محفوظ عنده. لو نسيته، الطريق الوحيد " +
+            "هو الاسترجاع بالحساب: كود بيوصلك على إيميلك وتعمل رقم سري جديد — وده بيشتغل بس لو انت فعّلته. " +
+            "من غيره الخزنة بتفضل مقفولة. احفظه في مكان آمن بره التليفون."
 
     fun shouldShow(store: KeyValueStore, vaultAlreadyHasPin: Boolean): Boolean =
         !vaultAlreadyHasPin && store.get(ACK_KEY) != "1"
