@@ -233,6 +233,23 @@ fun TransportPricesView(
                 )
             )
         }
+        // The day on screen is one the publisher has not finished reading (main, 25 Dec): the web says so in red,
+        // and Ahmed's rule is that incomplete data never reads as the whole day. It sits beside the past-day line
+        // and the partial-newest line rather than replacing either - they explain different things, and a day can
+        // be both behind and unfinished. A day the file marks complete says nothing here.
+        val shownComplete = if (mode == "train") {
+            index.trainSets.firstOrNull { it.date == shownDay }?.complete
+        } else {
+            index.busSets.firstOrNull { it.date == shownDay }?.complete
+        }
+        if (shownDay.isNotEmpty() && shownComplete != true) {
+            Muted(
+                TransitServicesChrome.tr(
+                    "داتا يوم {date} لسه ناقصة — مش كل الرحلات اتقرت",
+                    mapOf("date" to DateFormat.dmy(shownDay)),
+                )
+            )
+        }
         // The newest published day is partial and the section opened on an earlier whole one (main, 25 Dec): say
         // both days in one line, so nobody reads a 670-row day as if it were the 1424-row one it is not.
         index.partialNewestBus?.let { (newest, shown) ->

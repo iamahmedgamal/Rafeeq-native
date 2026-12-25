@@ -149,13 +149,34 @@ class TransportPricesTest {
         // with complete = false is a partial day, and the index opens on the last complete one instead. This mirrors
         // openDayFor rather than restating it with the old rule, which is what went red on 51689913049.
         val defaultDay = index.busSets.firstOrNull { it.date == today && it.complete != false }
-            ?: index.busSets.filter { it.complete == true }.maxByOrNull { it.travelDate }!!
-        assertEquals(defaultDay.travelDate, index.travelDate)
-        assertEquals(defaultDay.fetchedAt, index.fetchedAt)
-        assertEquals(39, index.trains.size)
-        // The default day's own origins, one file per operator per origin: an origin served by two operators needs a
-        // file each, so the chunk count is never the origin count.
-        assertEquals(defaultDay.origins.size, index.buses.size)
+            ?: index.busSets.filter { it.complete == true }.maxByOrNull { it.travelDate }
+        // No complete bus day and no today of our own is a REAL state, not a broken test (main, 25 Dec): the
+        // publisher reads the newest day before it marks it complete, and in between every set in the file is
+        // either partial or unknown. The `!!` that used to sit on the line above crashed on that state and said
+        // nothing about the data. Neither branch is a skip: both assert the same invariant - the day the screen
+        // opens is a day the file really carries, with that day's own stamp, its 39 train chunks and its own
+        // origins - and the partial branch additionally requires the file to SAY the newest day is incomplete.
+        if (defaultDay != null) {
+            assertEquals(defaultDay.travelDate, index.travelDate)
+            assertEquals(defaultDay.fetchedAt, index.fetchedAt)
+            assertEquals(39, index.trains.size)
+            // The default day's own origins, one file per operator per origin: an origin served by two operators
+            // needs a file each, so the chunk count is never the origin count.
+            assertEquals(defaultDay.origins.size, index.buses.size)
+        } else {
+            assertTrue("the bundle carries no bus day at all", index.busSets.isNotEmpty())
+            val newest = index.busSets.maxByOrNull { it.date }
+            assertNotNull("the bundle carries no bus day to open", newest)
+            assertEquals(
+                "no bus day is complete, so the newest one has to say it is incomplete",
+                false,
+                newest?.complete,
+            )
+            assertEquals("the newest bus day is the one the screen opens", newest?.travelDate, index.travelDate)
+            assertEquals(newest?.fetchedAt, index.fetchedAt)
+            assertEquals(39, index.trains.size)
+            assertEquals(newest?.origins.size, index.buses.size)
+        }
         // The trains' own dates are whatever the file's trains set names: the app never borrows the bus pair, and a
         // date written here would pin the calendar instead of the rule.
         // The app's train day against the published set FOR THAT DAY, not against the published scalar (23 Dec 2026).
