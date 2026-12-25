@@ -5311,34 +5311,26 @@ ms570b_phase() {
     sleep 5; i=$((i + 1))
   done
   log "ms570b: التنزيل — $n صفحة · ayahinfo=$(ayahinfo_bytes)"
-  # (main، ٢٥ ديسمبر ٨:٤٢) الحذف بـ`run-as sh -c` فشل في رن 51829348932 (العدّ فضل ٦٠٤)، فبقى لوب
-  # من الهوست، ملف ملف، وبعدها تأكيد العدّ.
+  # (main، ٢٥ ديسمبر ٨:٥٥) رن 51831141371: الحذف نجح (٥٧٠) بس الكارت فضل يقول «604 صفحة محفوظة أوفلاين» —
+  # التطبيق رجّع الـ٣٤ صفحة لأنه كان **أونلاين** وقت إعادة التشغيل. فالحذف بقى **بعد قطع الشبكة**.
+  net_off
+  log "ms570b: قطعنا الشبكة قبل الحذف — $(netstate)"
   local d
   for d in $(seq 5 38); do
     adb shell run-as "$PKG" rm -f "files/mushaf/pages/$(printf '%03d' "$d").png" >/dev/null 2>&1 || true
   done
-  log "ms570b: بعد الحذف — $(pages_count) صفحة"
+  log "ms570b: بعد الحذف — $(pages_count) صفحة (المطلوب 570)"
   adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
   restart_home; sleep 4; clear_overlays || true
   navtab prayer >/dev/null 2>&1 || true; sleep 4; scroll_top >/dev/null 2>&1 || true; sleep 2; dump
   if ! grep -qE 'المصحف كامل|كمّل من هنا|صفحة محفوظة أوفلاين|استكمال القراءة|المصحف ناقص' /tmp/ui.xml 2>/dev/null; then
     tapx "المصحف" >/dev/null 2>&1 || true; sleep 6; dump
   fi
-  # **فريم ١**: كارت ٥٧٠ قبل الضغطة
   raw_shot "ms570b-card"
   cp /tmp/ui.xml "$OUT/ms570b-card.xml" 2>/dev/null || true
   log "ms570b: فريم الكارت — $(texts 2>/dev/null | head -12 | tr '\n' ' ')"
-  grep -oE '[0-9]+ ?/ ?604|604 صفحة|المصحف ناقص|نزّل باقي الصفحات' /tmp/ui.xml 2>/dev/null | head -4 | tee "$OUT/ms570b-card-text.txt" || true
-  # قطع الشبكة وإعادة تشغيل وبوابة
-  net_off
-  adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
-  restart_home; sleep 4; clear_overlays || true
-  navtab prayer >/dev/null 2>&1 || true; sleep 4; scroll_top >/dev/null 2>&1 || true; sleep 2; dump
-  if ! grep -qE 'المصحف كامل|كمّل من هنا|صفحة محفوظة أوفلاين|استكمال القراءة|المصحف ناقص' /tmp/ui.xml 2>/dev/null; then
-    tapx "المصحف" >/dev/null 2>&1 || true; sleep 6; dump
-  fi
+  grep -oE '[0-9]+ ?/ ?604|[0-9]+ صفحة محفوظة|المصحف ناقص|نزّل باقي الصفحات' /tmp/ui.xml 2>/dev/null | head -5 | tee "$OUT/ms570b-card-text.txt" || true
   cp /tmp/ui.xml "$OUT/ms570b-before-press.xml" 2>/dev/null || true
-  log "ms570b: قبل الضغطة ✓ · $(netstate) · $(texts 2>/dev/null | head -10 | tr '\n' ' ')"
   adb logcat -c >/dev/null 2>&1 || true
   local tapped=""
   for t in "كمّل من هنا" "نزّل باقي الصفحات" "كمّل تحميل المصحف" "المصحف ناقص" "استكمال القراءة والتدبر"; do
@@ -5346,33 +5338,36 @@ ms570b_phase() {
   done
   log "ms570b: دوسة واحدة على «${tapped:-مفيش}»"
   sleep 3
-  # **فريم ٢**: القارئ بعد الضغطة
-  # رن 51829348932: الشجرة بعد الضغطة كانت «Viewing full screen | GOT IT» بس — طبقة النظام فوق القارئ.
-  if grep -qF 'GOT IT' /tmp/ui.xml 2>/dev/null; then tap "GOT IT" >/dev/null 2>&1 || true; sleep 2; fi
   dump
+  if grep -qF 'GOT IT' /tmp/ui.xml 2>/dev/null; then
+    tapx "GOT IT" >/dev/null 2>&1 || tap "GOT IT" >/dev/null 2>&1 || true
+    log "ms570b: دوسنا GOT IT (طبقة ملء الشاشة)"; sleep 2; dump
+  fi
   raw_shot "ms570b-reader"
   cp /tmp/ui.xml "$OUT/ms570b-reader.xml" 2>/dev/null || true
   log "ms570b: بعد الضغطة — $(texts 2>/dev/null | head -16 | tr '\n' ' ')"
   grep -oE 'صفحة [0-9]+ من المصحف' /tmp/ui.xml 2>/dev/null | head -1 | tee "$OUT/ms570b-opened-page.txt" || true
-  # **فريم ٣**: الزرار جوّه القارئ — بنمرّر لحد ما يبان زرار التحميل، وبعدها لقطة
-  local b=0
-  for b in 1 2 3; do
-    dump
-    grep -qE 'نزّل باقي الصفحات|تحميل|نزّل|استكمال التحميل' /tmp/ui.xml 2>/dev/null && break
-    adb shell input swipe 585 1700 585 900 300 >/dev/null 2>&1 || true; sleep 2
-  done
-  raw_shot "ms570b-button"
-  cp /tmp/ui.xml "$OUT/ms570b-button.xml" 2>/dev/null || true
-  log "ms570b: فريم الزرار — $(texts 2>/dev/null | head -18 | tr '\n' ' ')"
   { echo "--- ms570b verdict ---"
     for w in "المصحف ناقص" "نزّل باقي الصفحات" "باقي الصفحات" "تحقّق من الاتصال" "تحقق من الاتصال" "لا يوجد اتصال" "التفسير الميسر" "صفحة [0-9]+ من المصحف"; do
       n=$(grep -cE "$w" /tmp/ui.xml 2>/dev/null || echo 0); echo "$w = $n";
     done
   } | tee "$OUT/ms570b-verdict.txt" || true
+  local b=0
+  for b in 1 2 3; do
+    dump
+    grep -qE 'نزّل باقي الصفحات|استكمال التحميل' /tmp/ui.xml 2>/dev/null && break
+    adb shell input swipe 585 1700 585 900 300 >/dev/null 2>&1 || true; sleep 2
+  done
+  raw_shot "ms570b-button"
+  cp /tmp/ui.xml "$OUT/ms570b-button.xml" 2>/dev/null || true
+  log "ms570b: فريم الزرار — $(texts 2>/dev/null | head -18 | tr '\n' ' ')"
+  { echo "--- ms570b verdict بعد التمرير ---"
+    for w in "المصحف ناقص" "نزّل باقي الصفحات" "باقي الصفحات" "تحقّق من الاتصال" "تحقق من الاتصال" "التفسير الميسر" "صفحة [0-9]+ من المصحف"; do
+      n=$(grep -cE "$w" /tmp/ui.xml 2>/dev/null || echo 0); echo "$w = $n";
+    done
+  } | tee -a "$OUT/ms570b-verdict.txt" || true
   adb logcat -d -v threadtime > "$OUT/ms570b-log.txt" 2>&1 || true
-  [ -s "$OUT/ms570b-log.txt" ] || adb shell "logcat -d -v threadtime" > "$OUT/ms570b-log.txt" 2>&1 || true
   log "ms570b: اللوج — $(wc -l < "$OUT/ms570b-log.txt" 2>/dev/null || echo 0) سطر"
-  grep -m3 'MUSHAF_TRACE' "$OUT/ms570b-log.txt" 2>/dev/null | tee "$OUT/ms570b-line.txt" || true
   log "ms570b: done"
 }
 mushaf_state_phase() { # mushaf_state_phase <a|b|c>
