@@ -598,8 +598,11 @@ fun DesignTrainCard(
                     )
                     }
                 }
-                // The fare: a chip when the reply carried one, and the seats beside it.
-                run {
+                // The fare: a chip when the reply carried one, and the seats beside it. The row exists only
+                // when there is something true to say (review, 25 Dec): it was made unconditional, so a
+                // timetable-only card - no price, no booking reply - carried a line of «المقاعد غير مؤكدة»
+                // under every train and the board read as noise instead of information.
+                if (price != null || availabilityKnown) {
                     Row(
                         Modifier.fillMaxWidth().padding(horizontal = 16.dp).padding(top = 9.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -620,12 +623,14 @@ fun DesignTrainCard(
                                 )
                             }
                         }
-                        Text(
-                            seats,
-                            modifier = Modifier.weight(1f),
-                            fontSize = 12.sp, lineHeight = RafeeqType.lineHeight(12.sp), fontWeight = FontWeight.Medium,
-                            color = p.mutedText, maxLines = 3,
-                        )
+                        if (seats.isNotBlank()) {
+                            Text(
+                                seats,
+                                modifier = Modifier.weight(1f),
+                                fontSize = 12.sp, lineHeight = RafeeqType.lineHeight(12.sp), fontWeight = FontWeight.Medium,
+                                color = p.mutedText, maxLines = 3,
+                            )
+                        }
                     }
                 }
                 if (onSeatMap != null) {

@@ -180,7 +180,18 @@ fun MushafScreen(
         )
     ) {
         RfCard {
-            Text(WorshipChrome.tr("المصحف كامل، أوفلاين بعد أول تحميل"), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = p.onCardText)
+            // The title states what is actually on disk (main, 25 Dec, from a real frame on 09c70b60): it said
+            // «المصحف كامل» over a line that said «المحفوظ عندك 529», so the card promised a complete Mushaf with
+            // 75 pages missing. The promise belongs to the complete state only; before that the title names the gap.
+            val missing = (Khatma.TOTAL_PAGES - effectiveCached).coerceAtLeast(0)
+            Text(
+                if (packComplete != null || missing == 0) WorshipChrome.tr("المصحف كامل، أوفلاين بعد أول تحميل")
+                else WorshipChrome.tr(
+                    "المصحف ناقص {n} صفحة من {total}",
+                    mapOf("n" to ltr("$missing"), "total" to ltr("${Khatma.TOTAL_PAGES}")),
+                ),
+                fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = p.onCardText
+            )
             Spacer(Modifier.height(RafeeqSpacing.xs))
             val downloading = packDownloading
             if (downloading != null) {

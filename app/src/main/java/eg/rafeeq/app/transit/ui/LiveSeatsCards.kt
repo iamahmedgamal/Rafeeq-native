@@ -244,7 +244,11 @@ fun LiveSeatsBoardCard(
         }
     }
     val effective = result.effectiveFreshness(shownNow)
-    val shown = if (!availableOnly) result.trips else if (effective == LiveFreshness.LIVE && !result.fetchedAt.isAfter(shownNow)) result.trips.filter { (it.seatsLeft ?: 0) > 0 } else emptyList()
+    val shown = if (!availableOnly) result.trips else if (effective == LiveFreshness.LIVE && !result.fetchedAt.isAfter(shownNow)) result.trips.filter {
+            // One rule with the unified screen (review, 25 Dec): the filter below is the same question the
+            // unified search asks, so the same trip cannot be «متاح» on one screen and missing on the other.
+            eg.rafeeq.app.transit.SeatAvailabilityRule.confirmed(it.seatsLeft, it.standingLeft)
+        } else emptyList()
     Column(
         Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(FusionTokens.gap),

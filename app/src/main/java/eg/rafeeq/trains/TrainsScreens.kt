@@ -739,8 +739,9 @@ fun TrainsScreen(
                         )
                     }
                     // The timetable-only explanation sits under the trains, not above the first one: the
-                    // cards themselves already carry no price or seats, and the note is still on the
-                    // screen the moment a person wonders why (lane B, 22 Dec).
+                    // cards themselves carry no price and no seat line - the fare row in DesignTrainCard is
+                    // drawn only when there is a price or the availability is known (review, 25 Dec) - and
+                    // the note is still on the screen the moment a person wonders why (lane B, 22 Dec).
                     if (!cachedSchedule && timetableUpcoming.isNotEmpty()) {
                         item {
                             TrainListNote(

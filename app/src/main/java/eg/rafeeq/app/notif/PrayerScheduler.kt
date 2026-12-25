@@ -196,7 +196,14 @@ object PrayerScheduler {
         // phone that is working, and the only way to find out was a prayer arriving in silence.
         AdhanScheduleStatus.record(ctx, exact + inexact, adhanAlarms, exact, inexact)
         // NotifReplan records this failure and leaves its guard open for a retry.
-        check(failed == 0) { "$failed prayer alarms failed to schedule" }
+        if (failed > 0) throw PrayerAlarmsNotScheduled(failed)
     }
 }
 
+/**
+ * A pass that could not set every prayer alarm, in words a person can read (review, 25 Dec). The old failure was
+ * `check(failed == 0) { "$failed prayer alarms failed to schedule" }`, whose message went to «تنبيهات الصلاة»
+ * as-is: an English sentence inside an Arabic line. The message here is the sentence the screen shows.
+ */
+class PrayerAlarmsNotScheduled(val failed: Int) :
+    IllegalStateException("مقدرناش نضبط $failed منبه من منبهات الصلاة.")

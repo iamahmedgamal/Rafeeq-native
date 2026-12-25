@@ -43,7 +43,7 @@ object NotifReplan {
         } catch (e: Exception) {
             // A pass that cannot even be built (an unreadable store, a preference shape this build does not know)
             // used to disappear into the caller's empty catch. It says so now, where a person can read it.
-            AdhanScheduleStatus.recordFailure(ctx, ReplanSteps.reason(e))
+            AdhanScheduleStatus.recordFailure(ctx, ReplanSteps.displayReason(e))
             false
         }
 
@@ -90,7 +90,9 @@ object NotifReplan {
             // The prayer alarms first, and on their own: this is the promise the app makes five times a day, and
             // nothing below it is allowed to take it down. Before this, the advice plan was built here, and one
             // exception in it aborted the pass before a single alarm was set — for a week, silently.
-            val prayerFailure = if (canSchedule) ReplanSteps.run { PrayerScheduler.schedule(ctx, prayers, prefs) } else ""
+            val prayerAttempt = if (canSchedule) ReplanSteps.attempt { PrayerScheduler.schedule(ctx, prayers, prefs) }
+                else ReplanSteps.Attempt(Unit, "")
+            val prayerFailure = prayerAttempt.failure
             val adviceFailure = advicePlan.fold(
                 onSuccess = { list -> ReplanSteps.run { AdviceScheduler.schedule(ctx, list, prefs) } },
                 onFailure = { ReplanSteps.reason(it) },
@@ -98,7 +100,7 @@ object NotifReplan {
             // «تنبيهات الصلاة» reads this: a prayer pass that failed says why, instead of looking like a phone that is
             // working. A failure in the ADVICE half is logged and never written here: a reminder that could not be
             // planned must not make a prayer schedule that is working look broken.
-            if (prayerFailure.isNotEmpty()) AdhanScheduleStatus.recordFailure(ctx, prayerFailure)
+            if (prayerFailure.isNotEmpty()) AdhanScheduleStatus.recordFailure(ctx, prayerAttempt.display)
             else if (!canSchedule && !allOff) AdhanScheduleStatus.recordFailure(ctx, "NO_FUTURE")
             if (adviceFailure.isNotEmpty()) android.util.Log.w("RafeeqNotif", "advice plan failed: $adviceFailure")
             val scheduled = canSchedule && prayerFailure.isEmpty()

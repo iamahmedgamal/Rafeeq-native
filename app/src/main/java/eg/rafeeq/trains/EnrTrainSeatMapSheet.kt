@@ -99,7 +99,7 @@ private fun EnrCoachLayout(coach: EnrCoachMap) {
             fontSize = 13.sp, fontWeight = FontWeight.SemiBold)
         // ENR coordinates are not mirrored with device RTL.
         if (drawMap) CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
-            Box(Modifier.horizontalScroll(rememberScrollState()).width(width.toFloat().dp).height(height.toFloat().dp)) {
+            Box(Modifier.horizontalScroll(rememberScrollState()).width(width.toFloat().dp).height(height.toFloat().dp)) { // edge-gate: allow a coach plan is the source's own fixed geometry (x/y per seat); wrapping it would destroy the plan, and the scroll is the only way every seat stays reachable
                 seats.forEach { seat ->
                     EnrSeatCell(seat, Modifier.offset(x = ((seat.x - x0) * scale).toFloat().dp,
                         y = ((seat.y - y0) * scale).toFloat().dp))
@@ -128,7 +128,7 @@ private fun EnrSeatCell(seat: EnrPlace, modifier: Modifier) {
         EnrPlaceState.SOLD -> p.mutedText
         EnrPlaceState.UNAVAILABLE -> p.mutedText.copy(alpha = 0.45f)
     }
-    val shape = RoundedCornerShape(4.dp)
+    val shape = RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.small)
     Box(modifier.size(27.dp)
         .background(if (seat.state == EnrPlaceState.AVAILABLE) p.brandText.copy(alpha = 0.15f) else Color.Transparent, shape)
         .border(if (seat.state == EnrPlaceState.SOLD) 2.dp else 1.dp, border, shape)

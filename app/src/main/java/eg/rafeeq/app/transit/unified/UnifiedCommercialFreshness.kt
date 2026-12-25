@@ -15,13 +15,21 @@ object UnifiedCommercialFreshness {
         return Duration.between(readAt, now) < Duration.ofSeconds(MAX_AGE_SECONDS)
     }
 
-    /** Only current operator evidence counts; timetable, expired and unknown seats are excluded. */
-    fun isConfirmedAvailable(row: UnifiedDeparture, now: Instant): Boolean =
-        isCurrent(row, now) && when (val seats = row.seats) {
-            is UnifiedSeats.Count -> seats.remaining > 0
-            UnifiedSeats.AvailableWithoutCount -> true
+    /**
+     * Only current operator evidence counts; timetable, expired and unknown seats are excluded.
+     *
+     * The seat question itself is answered by [eg.rafeeq.app.transit.SeatAvailabilityRule] and nowhere else
+     * (review, 25 Dec): this function only adds the freshness half. A count that the source did not publish is
+     * unknown here too, exactly as it is on the live bus board - the same trip cannot be «متاح» on one screen
+     * and not on the other.
+     */
+    fun isConfirmedAvailable(row: UnifiedDeparture, now: Instant): Boolean {
+        if (!isCurrent(row, now)) return false
+        return when (val seats = row.seats) {
+            is UnifiedSeats.Count -> eg.rafeeq.app.transit.SeatAvailabilityRule.confirmed(seats.remaining)
             else -> false
         }
+    }
 
     fun forDisplay(row: UnifiedDeparture, now: Instant): UnifiedDeparture =
         if (row.origin == DepartureOrigin.TIMETABLE || isCurrent(row, now)) row
