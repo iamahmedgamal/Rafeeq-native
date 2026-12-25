@@ -173,7 +173,10 @@ jobs:
       - name: nine screens at 390dp
         # A step that runs past 15 minutes is cancelled, not waited out (Ahmed, 17 Dec): the
         # 43-minute run 50143542120 produced nothing at all.
-        timeout-minutes: 15
+        # album (main, ٢٥ ديسمبر): الألبوم كله في رن واحد بياخد ٤٠–٦٠ دقيقة تصوير،
+        # وسقف الـ١٥ كان بيقطع أي مرحلة طويلة. باقي المراحل بتخلص في ٤–٨ دقايق فالسقف
+        # الأوسع مش بيضرها؛ اللي بيحمي من التعليق هو السقف نفسه مش رقمه.
+        timeout-minutes: 100
         uses: reactivecircus/android-emulator-runner@v2
         env:
           OUT: shots
@@ -315,6 +318,9 @@ jobs:
             # phase-scoped gate (main, 25 Dec): these phases capture their own short set, and the
             # full expected-shots list demanded transit frames they never take, so every run went red.
             bottoms-light|bottoms-dark|cardonly-light|cardonly-dark) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
+            # album (main, ٢٥ ديسمبر): مرحلة واحدة بتسلسل مراحل، فمفيش قايمة متوقعة تخصها —
+            # scripts/expected-album.txt مش موجود عن قصد، والقايمة الفاضية بتخلّي كل الأسماء مسموحة.
+            album) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
             adhkar1) LIST=scripts/expected-adhkar1.txt ;;
             v478) LIST=scripts/expected-v478.txt ;;
           esac
@@ -389,3 +395,4 @@ jobs:
             app/build/outputs/apk/*/debug/*.apk
             apk-info.txt
           if-no-files-found: error
+

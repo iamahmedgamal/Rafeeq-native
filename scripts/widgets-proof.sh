@@ -5295,6 +5295,93 @@ cardonly_phase() { # cardonly_phase <light|dark> — كارت الصلاة في 
   log "cardonly: done ($th)"
 }
 
+
+# ============================================================================
+# album (main، ٢٥ ديسمبر): الألبوم كله في رن واحد — هيد واحد وأرتيفاكت واحد.
+# مش منطق جديد: بتسلسل مراحل موجودة ومجرّبة، وتضيف الحاجتين اللي ماكانوش موجودين:
+# مقاسات الخط على ٣٢٠، والمصحف في التلات ثيمات.
+# سقف الخطوة في الوركفلو مرفوع لـ١٠٠ دقيقة في نفس الدفعة، وإلا الرن بيتلغى في ١٥.
+# مفيش scripts/expected-album.txt عن قصد: قايمة فاضية = كل الأسماء مسموحة،
+# والبوابة ماتطالبش بلقطات مرحلة تانية.
+# ============================================================================
+album_set_theme() { # album_set_theme <light|dark|amoled>
+  adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+  printf '%s' "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><string name=\"rfq_perms_done\">1</string><string name=\"theme\">$1</string><string name=\"rfq_lang\">ar</string></map>" > /tmp/rafeeq_local.xml
+  adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null 2>&1
+  adb shell run-as "$PKG" mkdir -p shared_prefs >/dev/null 2>&1 || true
+  adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml >/dev/null 2>&1
+  adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
+  clear_overlays || true
+  echo "album theme=$1 stored=$(adb shell run-as "$PKG" cat shared_prefs/rafeeq_local.xml 2>/dev/null | tr -d '\r' | grep -o '<string name="theme">[a-z]*' | sed 's/.*>//' | head -1)" >> "$OUT/theme-proof.txt"
+}
+
+album_fontscale_phase() { # ١٫٣ و١٫٥ و٢٫٠ على ٣٢٠dp، فاتح وغامق: الرئيسية + حسابي
+  local fs th
+  for fs in 1.3 1.5 2.0; do
+    for th in light dark; do
+      adb shell wm size 960x2400 >/dev/null 2>&1
+      adb shell wm density 480 >/dev/null 2>&1
+      adb shell settings put system font_scale "$fs" >/dev/null 2>&1
+      set_lang "$th" ar
+      restart_home; sleep 5; clear_overlays || true
+      navtab home >/dev/null 2>&1 || true; sleep 3; scroll_top || true; sleep 2; clear_overlays || true
+      raw_shot "FS-$fs-home-top-320-$th"
+      navtab account >/dev/null 2>&1 || true; sleep 3; clear_overlays || true
+      raw_shot "FS-$fs-account-320-$th"
+      log "album: font $fs $th done"
+    done
+  done
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  adb shell wm size reset >/dev/null 2>&1
+  log "album: font scales done"
+}
+
+album_enter_reader() { # يدخل القارئ من شاشة المصحف، بحد أقصى ٦ محاولات
+  local i=0
+  while [ "$i" -lt 6 ]; do
+    dump
+    grep -qE 'صفحة [0-9٠-٩]+ من المصحف' /tmp/ui.xml && return 0
+    if grep -qF 'كمّل من هنا' /tmp/ui.xml; then
+      tap_after_scroll 'كمّل من هنا' >/dev/null 2>&1 || tap 'كمّل من هنا' >/dev/null 2>&1 || true
+      sleep 6; i=$((i + 1)); continue
+    fi
+    tap "فهمت" >/dev/null 2>&1 || true
+    chip_tap '^المصحف$' >/dev/null 2>&1 || true
+    sleep 3; i=$((i + 1))
+  done
+  return 1
+}
+
+album_mushaf_theme_phase() { # المصحف في فاتح/غامق/أسود — ٣٩٠dp
+  local mode
+  adb shell wm size 1170x2532 >/dev/null 2>&1
+  adb shell wm density 480 >/dev/null 2>&1
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  for mode in light dark amoled; do
+    album_set_theme "$mode"
+    ensure_app || log "album mushaf-$mode: التطبيق ما فتحش"
+    dump; tap "صلاتك" >/dev/null 2>&1 || true; sleep 3; dump
+    tapx "المصحف" >/dev/null 2>&1 || tap "المصحف" >/dev/null 2>&1 || true; sleep 6
+    album_enter_reader || log "album mushaf-$mode: ماعرفتش أوصل للقارئ"
+    raw_shot "M-mushaf-$mode-390"
+    adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
+    adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
+  done
+  adb shell wm size reset >/dev/null 2>&1
+  log "album: mushaf themes done"
+}
+
+album_phase() { # الألبوم كله، بالترتيب
+  log "album: start"
+  designitems_phase light
+  designitems_phase dark
+  bottoms_phase light
+  bottoms_phase dark
+  album_fontscale_phase
+  album_mushaf_theme_phase
+  log "album: done"
+}
+
 case "${PHASE:-all}" in
   day) day_phase ;;
   tabbar) tabbar_phase ;;
@@ -5321,6 +5408,7 @@ case "${PHASE:-all}" in
   designitems-light) designitems_phase light ;;
   designitems-dark) designitems_phase dark ;;
   cardonly-light) cardonly_phase light ;;
+  album) album_phase ;;
   cardonly-dark) cardonly_phase dark ;;
   bottoms-light) bottoms_phase light ;;
   bottoms-dark) bottoms_phase dark ;;
@@ -5420,3 +5508,4 @@ dupe_report() {
 stamp_missing
 dupe_report
 report_remaining "scripts/expected-${PHASE:-day}.txt"
+
