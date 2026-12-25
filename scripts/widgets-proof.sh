@@ -5064,8 +5064,17 @@ press_and_shot() { # press_and_shot <tag>
   else
     log "$tag: مش على القارئ قبل الضغط — الضغطة مش اختبار"
   fi
+  # (main، ٢٥ ديسمبر) التلات ماركرز بتاعة فرع التشخيص: من غير لوج محفوظ في الأرتيفاكت مفيش طريقة
+  # نعرف بعد الرن إذا كان openPage اتنادى ولا لأ — الجهاز بيروح مع الرن. بنمسح اللوج قبل الضغط
+  # وبنحفظ المفلتر بعده، وبنحفظ كمان لوج التطبيق بالـpid.
+  adb logcat -c >/dev/null 2>&1 || true
   adb shell input swipe 585 1250 585 1250 900 >/dev/null 2>&1
-  sleep 5; clear_overlays || true; dump
+  sleep 6
+  { adb logcat -d 2>/dev/null | grep -E 'openPage called|readerPage set to|host drawing|MushafReader|MushafWiring|MushafScreen' | tail -300; } > "$OUT/$tag-markers.txt" 2>&1 || true
+  local apid; apid=$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\r')
+  [ -n "$apid" ] && adb logcat -d --pid="$apid" 2>/dev/null | tail -400 > "$OUT/$tag-applog.txt" || true
+  log "$tag: ماركرز — $(grep -cE 'openPage called|readerPage set to|host drawing' "$OUT/$tag-markers.txt" 2>/dev/null || echo 0) سطر (openPage=$(grep -c 'openPage called' "$OUT/$tag-markers.txt" 2>/dev/null || echo 0) readerPage=$(grep -c 'readerPage set to' "$OUT/$tag-markers.txt" 2>/dev/null || echo 0) host=$(grep -c 'host drawing' "$OUT/$tag-markers.txt" 2>/dev/null || echo 0))"
+  sleep 2; clear_overlays || true; dump
   raw_shot "$tag-press"
   cp /tmp/ui.xml "$OUT/$tag-press.xml" 2>/dev/null || true
   log "$tag: بعد الضغط — $(texts 2>/dev/null | head -12 | tr '\n' ' ')"
