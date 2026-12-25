@@ -41,17 +41,19 @@ object Offices {
         NOTARY("notary", "الشهر العقاري", false),
     }
 
-    @Volatile private var cached: List<Office>? = null
-    @Volatile private var cachedKey: String? = null
+        // One field, not two (main, 25 Dec): the key and the value it belongs to were separate volatiles written
+        // one after the other, so a reader on another thread could pair the new value with the old key.
+    @Volatile private var cache: Pair<String, List<Office>>? = null
 
     fun all(context: Context): List<Office> {
         // Keyed by the installed pack identity (main, 24 Dec): a published offices guide never reached a running
         // process, because the cache had no version in its key.
         val key = eg.rafeeq.app.datapacks.DataPacks.installedVersion(context, "officesData").toString() +
             ":" + eg.rafeeq.app.datapacks.DataPacks.installedHash(context, "officesData")
-        cached?.takeIf { cachedKey == key }?.let { return it }
+        cache?.let { (k, list) -> if (k == key) return list }
         return synchronized(this) {
-            cached?.takeIf { cachedKey == key } ?: runCatching {
+            val hit = cache
+            if (hit != null && hit.first == key) hit.second else runCatching {
                 // A dashboard publish first, the asset in the APK as the floor — the same order the services and
                 // transit loaders read in.
                 val text = eg.rafeeq.app.datapacks.DataPacks.readInstalledText(context, "officesData")
@@ -79,7 +81,7 @@ object Offices {
                         )
                     }
                 }
-            }.getOrDefault(emptyList()).also { cached = it; cachedKey = key }
+            }.getOrDefault(emptyList()).also { cache = key to it }
         }
     }
 

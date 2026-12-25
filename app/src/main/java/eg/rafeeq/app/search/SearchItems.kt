@@ -22,19 +22,21 @@ object SearchItems {
     // second open of the search box must not re-read ~2.3MB of JSON and
     // re-parse services/schools/products/transit again. [invalidate] exists
     // for a future pack-driven source; nothing calls it yet.
-    @Volatile private var cached: List<SearchItem>? = null
+    @Volatile private var cache: Pair<String, List<SearchItem>>? = null
     // Titles are built through tr() («محطة», «سورة», «أتوبيس»), so a cache built in one language would
     // keep serving that language's titles after a switch until the process died. Key the cache by it.
-    @Volatile private var cachedLang: String? = null
+    // The language and the list it was built in travel as one value (main, 25 Dec): two volatiles written one after
+    // the other let a reader pair the new list with the old language.
 
-    fun invalidate() { cached = null; cachedLang = null }
+    fun invalidate() { cache = null }
 
     fun build(ctx: Context): List<SearchItem> {
         val lang = eg.rafeeq.app.i18n.Strings.lang
-        cached?.takeIf { cachedLang == lang }?.let { return it }
+        cache?.let { (cachedFor, list) -> if (cachedFor == lang) return list }
         return synchronized(this) {
-            cached?.takeIf { cachedLang == lang }
-                ?: buildFresh(ctx).also { if (it.isNotEmpty()) { cached = it; cachedLang = lang } }
+            val hit = cache
+            if (hit != null && hit.first == lang) hit.second
+            else buildFresh(ctx).also { if (it.isNotEmpty()) cache = lang to it }
         }
     }
 

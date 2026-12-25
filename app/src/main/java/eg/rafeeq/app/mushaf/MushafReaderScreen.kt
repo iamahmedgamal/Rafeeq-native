@@ -251,8 +251,6 @@ internal fun readerColors(mode: MushafSettings.ReaderMode): ReaderColors = when 
  *    tafsir sheet («استمع للآية»), the control strip buttons, or a
  *    tap-to-seek while already playing.
  */
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
-@Composable
 /**
  * Keeps a magnified page over its own paper: at [zoom] the bitmap is wider and taller than the visible area by
  * `(zoom - 1) * size`, so half of that is how far the page may move on each axis before an edge shows through.
@@ -265,6 +263,8 @@ private fun clampZoomPan(offset: Offset, zoom: Float, area: IntSize): Offset {
     return Offset(offset.x.coerceIn(-maxX, maxX), offset.y.coerceIn(-maxY, maxY))
 }
 
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
+@Composable
 fun MushafReaderScreen(
     reader: MushafReader,
     settings: MushafSettings,

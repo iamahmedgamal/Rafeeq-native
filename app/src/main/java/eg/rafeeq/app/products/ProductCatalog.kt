@@ -113,8 +113,9 @@ object ProductCatalog {
     // re-entering the screen must not re-read/re-parse/re-merge them.
     // Keyed by the installed pack identity so a dashboard diff landing
     // mid-process is picked up on the next entry, never served stale.
-    @Volatile private var cachedKey: String? = null
-    @Volatile private var cached: List<Product>? = null
+        // One field, not two (main, 25 Dec): the key and the value it belongs to were separate volatiles written
+        // one after the other, so a reader on another thread could pair the new value with the old key.
+    @Volatile private var cache: Pair<String, List<Product>>? = null
 
     /** Installed dashboard diff when present, otherwise the bundled asset, plus the OFF rows. */
     fun load(context: Context): List<Product> {
@@ -124,11 +125,11 @@ object ProductCatalog {
             ":" + eg.rafeeq.app.datapacks.DataPacks.installedHash(context, PACK_ID) +
             ":" + eg.rafeeq.app.datapacks.DataPacks.installedVersion(context, VERDICT_PACK_ID).toString() +
             ":" + eg.rafeeq.app.datapacks.DataPacks.installedHash(context, VERDICT_PACK_ID)
-        cached?.takeIf { cachedKey == key }?.let { return it }
+        cache?.let { (k, list) -> if (k == key) return list }
         return synchronized(this) {
-            cached?.takeIf { cachedKey == key } ?: loadFresh(context).also {
-                if (it.isNotEmpty()) { cached = it; cachedKey = key }
-            }
+            val hit = cache
+            if (hit != null && hit.first == key) hit.second
+            else loadFresh(context).also { if (it.isNotEmpty()) cache = key to it }
         }
     }
 

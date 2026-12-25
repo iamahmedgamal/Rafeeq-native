@@ -74,17 +74,18 @@ data class GovernmentService(
 object ServiceCatalog {
     // Process cache keyed by installed pack identity (558KB asset):
     // re-entry must not re-parse; a mid-process dashboard diff still lands.
-    @Volatile private var cachedKey: String? = null
-    @Volatile private var cached: List<GovernmentService>? = null
+    // One field, not two (main, 25 Dec): the key and the value it belongs to were separate volatiles written one
+    // after the other, so a reader on another thread could pair the new value with the old key.
+    @Volatile private var cache: Pair<String, List<GovernmentService>>? = null
 
     fun load(context: Context): List<GovernmentService> {
         val key = eg.rafeeq.app.datapacks.DataPacks.installedVersion(context, "services").toString() +
             ":" + eg.rafeeq.app.datapacks.DataPacks.installedHash(context, "services")
-        cached?.takeIf { cachedKey == key }?.let { return it }
+        cache?.let { (k, list) -> if (k == key) return list }
         return synchronized(this) {
-            cached?.takeIf { cachedKey == key } ?: loadFresh(context).also {
-                if (it.isNotEmpty()) { cached = it; cachedKey = key }
-            }
+            val hit = cache
+            if (hit != null && hit.first == key) hit.second
+            else loadFresh(context).also { if (it.isNotEmpty()) cache = key to it }
         }
     }
 
