@@ -44,6 +44,9 @@ object MushafPackDownloader {
     val state: StateFlow<State> = _state
 
     private val running = AtomicBoolean(false)
+
+    /** One ayahinfo fetch at a time: the reader's own retry path can be asking for the same file. */
+    private val dbRunning = AtomicBoolean(false)
     private const val PREFS = "mushaf_pack"
     private const val KEY_VERSION = "installed_version"
 
@@ -73,6 +76,9 @@ object MushafPackDownloader {
 
         when (MushafPackLogic.decide(cachedBefore, MushafConfig.TOTAL_PAGES, installedVersion, manifestVersion)) {
             MushafPackLogic.Action.NONE -> {
+                // The pages are already here, but the coordinate DB may not be: it is fetched by this same run, so a
+                // person who installed before this existed still gets long-press selection without opening the reader.
+                ensureAyahinfoDb(context, diskStore)
                 _state.value = State.Complete(cachedBefore)
                 return
             }
@@ -82,6 +88,7 @@ object MushafPackDownloader {
                 val result = downloader.downloadRange(1, MushafConfig.TOTAL_PAGES, attempts = 2) { progress ->
                     _state.value = State.Downloading(progress.done, progress.total, progress.failed)
                 }
+                ensureAyahinfoDb(context, diskStore)
                 finish(context, cache, installedVersion, manifestVersion, result.failed)
             }
             MushafPackLogic.Action.REFRESH -> {
@@ -98,8 +105,42 @@ object MushafPackDownloader {
                     }
                     _state.value = State.Downloading(replaced + failed, MushafConfig.TOTAL_PAGES, failed)
                 }
+                ensureAyahinfoDb(context, diskStore)
                 finish(context, cache, installedVersion, manifestVersion, failed)
             }
+        }
+    }
+
+    /**
+     * The ayah-coordinate DB, fetched with the pages (main, 25 Dec).
+     *
+     * The reader already fetches it on open with three retries 5/30/120 seconds apart, which means the first long
+     * press after an install answers «nothing» until those bytes land. It comes from the SAME archive as the pages
+     * (`databases/ayahinfo_1280.db`, 2,228,770 stored bytes, 5,926,912 on disk) through the same verified pipeline
+     * (Range GET + inflate + CRC + SQLite magic + atomic write), so the first-open run that is already downloading
+     * 79 MB of pages is the natural place for it. The reader's own path stays as the retry for a run that was
+     * offline; a second writer cannot corrupt the file, because both write a temp file and rename it, so the file is
+     * either the old one or the new one and never half of each.
+     */
+    private fun ensureAyahinfoDb(context: Context, diskStore: MushafDiskStore) {
+        val target = diskStore.ayahinfoFile(MushafConfig.ARCHIVE_IMAGE_WIDTH)
+        if (target.isFile && target.length() > 0) return
+        if (!dbRunning.compareAndSet(false, true)) return
+        try {
+            val archive = buildArchive(context, diskStore) ?: run {
+                android.util.Log.w("MushafPack", "ayahinfo: no pages archive in this build (offsets asset missing)")
+                return
+            }
+            when (val outcome = archive.fetchAyahinfoDb(width = MushafConfig.ARCHIVE_IMAGE_WIDTH)) {
+                is MushafArchive.DbFetch.Downloaded ->
+                    android.util.Log.i("MushafPack", "ayahinfo: stored ${outcome.file.length()} bytes")
+                is MushafArchive.DbFetch.Failed ->
+                    android.util.Log.w("MushafPack", "ayahinfo: failed (${outcome.error}); the reader retries on open")
+            }
+        } catch (e: Exception) {
+            android.util.Log.w("MushafPack", "ayahinfo: threw ${e.javaClass.simpleName}", e)
+        } finally {
+            dbRunning.set(false)
         }
     }
 

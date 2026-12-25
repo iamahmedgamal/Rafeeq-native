@@ -355,12 +355,15 @@ class MushafModule private constructor(
             val engine = MediaPlayerMushafAudioEngine()
             val playback = MushafPlaybackController(engine)
             engine.onTrackEnded = { playback.onTrackEnded() }
-            val reader = MushafReader(downloader, source, cache, settings, ayahinfo, playback) { page ->
-                MushafAyahinfo.fetchPageMeta(http, page)
+            // The ayah metadata comes from the bundled pack first (main, 25 Dec): all 604 pages ship in the APK, so
+            // the long press and the resume line work with no network at all. The API is the fallback for a page the
+            // pack does not carry, which keeps the "no metadata" state reachable instead of pretending every page has
+            // one. Both the reader and the tafsir ask the same way, so the two can never disagree about a page.
+            val pageMeta: (Int) -> MushafAyahinfo.PageMeta? = { page ->
+                MushafMetaPack.page(appContext, page) ?: MushafAyahinfo.fetchPageMeta(http, page)
             }
-            val tafsir = MushafTafsirRepository(http, keyValue) { page ->
-                MushafAyahinfo.fetchPageMeta(http, page)
-            }
+            val reader = MushafReader(downloader, source, cache, settings, ayahinfo, playback, pageMeta)
+            val tafsir = MushafTafsirRepository(http, keyValue, pageMeta)
             // التلاوة المسموعة (mp3quran v4): عميل + كتالوج بيتكاش + مخزن الصوت + المشغل المتوقّت.
             // مفيش أي شبكة هنا — كلهم كائنات بتتفتح على الطلب، زي باقي الموديول.
             val recitationApi = Mp3QuranV4(http)
