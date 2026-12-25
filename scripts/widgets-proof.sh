@@ -5406,8 +5406,23 @@ apk_proof() {
   if [ -z "${dev:-}" ]; then log "apk-proof: pm path فاضي"; return 1; fi
   adb pull "$dev" /tmp/device-base.apk >/dev/null 2>&1 || { log "apk-proof: سحب base.apk فشل"; return 1; }
   dsha=$(sha256sum /tmp/device-base.apk | cut -d' ' -f1)
-  rm -rf /tmp/dexchk && mkdir -p /tmp/dexchk
-  ( cd /tmp/dexchk && unzip -oq "$built" 'classes*.dex' 2>/dev/null; grep -ral 'المصحف ناقص' . 2>/dev/null | head -2 ) > /tmp/dexchk.txt || true
+  # (main، ٢٥ ديسمبر ٩:٤٤) الفحص القديم كان بيفكّ الـdex بـ`unzip` وطلع صفر ملفات على رنر
+  # 51836366973 مع إن النص موجود (أكدته من نفس الأرتيفاكت). بقى بيثق في python3 zipfile.
+  python3 - "$built" > /tmp/dexchk.txt <<'PYDEX'
+import sys, zipfile
+want = 'المصحف ناقص'.encode('utf-8')
+hits = []
+with zipfile.ZipFile(sys.argv[1]) as z:
+    for n in z.namelist():
+        if n.startswith('classes') and n.endswith('.dex'):
+            try:
+                if want in z.read(n):
+                    hits.append(n)
+            except Exception:
+                pass
+print('\n'.join(hits))
+PYDEX
+  [ -s /tmp/dexchk.txt ] || : > /tmp/dexchk.txt
   naqis=$(wc -l < /tmp/dexchk.txt 2>/dev/null || echo 0)
   { echo "built_sha=$bsha"; echo "device_sha=$dsha"; echo "device_path=$dev";
     echo "dex_naqis_files=$naqis"; cat /tmp/dexchk.txt 2>/dev/null; } | tee "$OUT/apk-proof.txt"
@@ -5498,28 +5513,8 @@ ms3taps_phase() {
   { echo "--- (١ب) كمّل من هنا ---"
     for w in "mushaf_reader" "المصحف ناقص" "ناقص 34" "نزّل باقي الصفحات" "تحقّق من الاتصال" "Viewing full screen" "صفحة [0-9]+ من المصحف"; do
       echo "$w = $(grep -cE "$w" /tmp/ui.xml 2>/dev/null || echo 0)"; done; } | tee "$OUT/ms3taps-1b-verdict.txt" || true
-  # (٢) انتقال سريع للسورة + اختيار سورة بالدوس
-  if tap "انتقال سريع للسورة أو الجزء أو الصفحة" >/dev/null 2>&1; then log "ms3taps: (٢) دوسنا «انتقال سريع»"; else log "ms3taps: (٢) «انتقال سريع» مش في الشجرة"; fi
-  sleep 3; dump
-  log "ms3taps: (٢) بعد فتح الانتقال السريع — $(texts 2>/dev/null | head -18 | tr '\n' ' ')"
-  tap "اختر السورة للفتح مباشرة..." >/dev/null 2>&1 || true; sleep 3; dump
-  log "ms3taps: (٢) بعد فتح قايمة السور — $(texts 2>/dev/null | head -20 | tr '\n' ' ')"
-  local s picked=""
-  for s in "الكهف" "يس" "الفاتحة" "البقرة" "الرحمن"; do
-    if tap "$s" >/dev/null 2>&1; then picked="$s"; break; fi
-  done
-  log "ms3taps: (٢) اتختارت سورة «${picked:-مفيش}»"
-  sleep 4; dump
-  raw_shot "ms3taps-2-quick"
-  cp /tmp/ui.xml "$OUT/ms3taps-2-quick.xml" 2>/dev/null || true
-  log "ms3taps: (٢) بعد اختيار السورة — $(texts 2>/dev/null | head -18 | tr '\n' ' ')"
-  { echo "--- (٢) انتقال سريع ---"
-    for w in "المصحف ناقص" "نزّل باقي الصفحات" "تحقّق من الاتصال" "تحقق من الاتصال" "Viewing full screen" "صفحة [0-9]+ من المصحف"; do
-      echo "$w = $(grep -cE "$w" /tmp/ui.xml 2>/dev/null || echo 0)"; done; } | tee "$OUT/ms3taps-2-verdict.txt" || true
-  # رجوع للكارت
-  local c=0
-  for c in 1 2 3; do dump; grep -qF 'التفسير الميسر' /tmp/ui.xml 2>/dev/null && break; adb shell input keyevent 4 >/dev/null 2>&1; sleep 2; done
-  dump; log "ms3taps: رجعنا للكارت تاني؟ — $(texts 2>/dev/null | head -6 | tr '\n' ' ')"
+  # (main، ٢٥ ديسمبر ٩:٣٢) خطوة «انتقال سريع» اتشالت: الدوسة على العنوان مش بتفتح القايمة،
+  # والشجرة بقت الرئيسية والرجوع طلّعنا للانشر (رن 51835207308). مش عايزين ضجة من دوسة فاشلة.
   # (٣) «التفسير الميسر»
   if tap "التفسير الميسر" >/dev/null 2>&1; then log "ms3taps: (٣) دوسنا «التفسير الميسر»"; else log "ms3taps: (٣) «التفسير الميسر» مش في الشجرة"; fi
   sleep 4; dump
