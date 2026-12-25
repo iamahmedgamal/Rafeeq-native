@@ -174,6 +174,19 @@ jobs:
         # each one offers (the Play channel sells through Play only).
         run: gradle :app:assembleWebsiteDebug :app:assemblePlayDebug --stacktrace -PrequireGoogleServices=true ${{ inputs.paparazzi && '-Ppaparazzi=true' || '' }}
 
+      # Play rejects an update that carries a 64-bit .so whose LOAD segments are not aligned to 16 KB
+      # («App must support 16 KB memory page sizes», enforced from 1 Nov 2025). The dependency's version
+      # number is not the evidence - the bytes in the built APK are - so this reads the ELF program headers
+      # of every native library in the Play APK and fails the run when one of them is 4 KB-aligned.
+      - name: 16 KB page alignment of every native library
+        id: pages16k
+        run: |
+          set -uo pipefail
+          apk=$(find app/build/outputs/apk -name '*.apk' | grep -i play | head -1)
+          if [ -z "$apk" ]; then echo "no play debug APK found"; find app/build/outputs/apk -name '*.apk' || true; exit 1; fi
+          echo "checking $apk"
+          python3 scripts/check-16kb-alignment.py "$apk"
+
       - name: unit tests
         id: tests
         # The sources are the same in both channels, so the suite runs on one of them rather than twice.
@@ -293,6 +306,8 @@ jobs:
         if: always()
         run: |
           echo "assembleDebug: ${{ steps.assemble.outcome }}"
+          echo "pages16k: ${{ steps.pages16k.outcome }}"
           echo "unitTests: ${{ steps.tests.outcome }}"
           test "${{ steps.assemble.outcome }}" = "success"
+          test "${{ steps.pages16k.outcome }}" = "success"
           test "${{ steps.tests.outcome }}" = "success"

@@ -277,10 +277,16 @@ dependencies {
   // "Unresolved reference: compose" on that import because this artifact was missing).
   implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.2")
   // Barcode scanning (products): CameraX + ZXing, offline decode.
-  implementation("androidx.camera:camera-core:1.3.4")
-  implementation("androidx.camera:camera-camera2:1.3.4")
-  implementation("androidx.camera:camera-lifecycle:1.3.4")
-  implementation("androidx.camera:camera-view:1.3.4")
+  // 1.4.2, not 1.3.4 (main, 25 Dec, from Play's policy status): every 1.3.x ships
+  // libimage_processing_util_jni.so with p_align = 0x1000 (4 KB) in its LOAD segments, and Play's
+  // «App must support 16 KB memory page sizes» rule rejects updates that carry one. 1.4.0 is the first
+  // version built with 16 KB alignment; 1.4.2 is the newest of that line, and the four artifacts move
+  // together so no module keeps the old prebuilt. Verified after the build by reading the ELF program
+  // headers out of the produced APK, not by the version number.
+  implementation("androidx.camera:camera-core:1.4.2")
+  implementation("androidx.camera:camera-camera2:1.4.2")
+  implementation("androidx.camera:camera-lifecycle:1.4.2")
+  implementation("androidx.camera:camera-view:1.4.2")
   implementation("com.google.zxing:core:3.5.3")
   implementation("com.google.guava:guava:32.1.3-android")
   // Play Billing Library 8.3.0, the Java artifact: Google requires 8.0.0 or newer for updates, and this
