@@ -160,7 +160,22 @@ object BusOperators {
     // LanesChrome.tr(...), and `by lazy` only moved the freeze from class load to first use - the hand-off reasons
     // stayed in whichever language the process happened to be in when the bus screen was first opened. Same shape
     // as NotifSheet and HomeTime.
-    val ALL: List<BusOperatorProvider> get() = listOf(
+    // Memoised per language (review item 7, 25 Dec): the getter rebuilt five objects on every call, and each call
+    // also ran LanesChrome.tr twice, so the list was rebuilt for every row a list drew. The language is the key
+    // because two rows carry translated text - the same reason this is a getter and not `by lazy`.
+    @Volatile private var cachedLang: String? = null
+    @Volatile private var cachedAll: List<BusOperatorProvider>? = null
+
+    val ALL: List<BusOperatorProvider> get() {
+        val lang = eg.rafeeq.app.i18n.Strings.lang
+        cachedAll?.let { if (cachedLang == lang) return it }
+        return synchronized(this) {
+            cachedAll?.let { if (cachedLang == lang) return@synchronized it }
+            build().also { cachedAll = it; cachedLang = lang }
+        }
+    }
+
+    private fun build(): List<BusOperatorProvider> = listOf(
         LiveGoBusProvider(),
         LiveHighJetProvider(),
         LiveDistribusionProvider(BusOperatorIds.SUPERJET, "سوبر جيت"),

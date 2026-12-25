@@ -37,20 +37,23 @@ class TransitRepo(val root: JMap, val extra: JMap) {
         // the cache was a bare field, so a dashboard publish that landed while the app was running was never read -
         // the process kept answering from the data it parsed at first open. [invalidate] is the explicit door for a
         // caller that installs a pack and wants it live immediately.
-        @Volatile private var cachedKey: String? = null
-        @Volatile private var cached: TransitRepo? = null
+        // One field, not two (review item 8, 25 Dec): the key and the repo it belongs to were separate volatiles, so
+        // a reader on another thread could pair the new repo with the old key between the two writes and be told the
+        // cache was stale - or worse, be handed a repo built for a pack that is no longer installed. A single
+        // immutable pair is written and read as one.
+        @Volatile private var entry: Pair<String, TransitRepo>? = null
 
         /** Drops the process cache; the next [load] reads whatever pack is installed now. */
         fun invalidate() {
-            synchronized(this) { cached = null; cachedKey = null }
+            synchronized(this) { entry = null }
         }
 
         fun load(context: Context): TransitRepo {
             val key = eg.rafeeq.app.datapacks.DataPacks.installedVersion(context, "transitData").toString() +
                 ":" + eg.rafeeq.app.datapacks.DataPacks.installedHash(context, "transitData")
-            cached?.takeIf { cachedKey == key }?.let { return it }
+            entry?.let { (k, repo) -> if (k == key) return repo }
             return synchronized(this) {
-                cached?.takeIf { cachedKey == key } ?: run {
+                entry?.let { (k, repo) -> if (k == key) return@synchronized repo } ?: run {
                     fun read(id: Int) = context.resources.openRawResource(id).bufferedReader(Charsets.UTF_8).use { it.readText() }
                     // A dashboard publish first (hash-versioned document), res/raw as the floor — the same order
                     // ServiceCatalog reads in. Until the pack was named in DOCUMENT_PACK_IDS the publish was installed
@@ -63,7 +66,7 @@ class TransitRepo(val root: JMap, val extra: JMap) {
                         read(R.raw.transit_data), installed, "transitData",
                     )
                     TransitRepo(T.jmap(MiniJson.parse(transitText)), T.jmap(MiniJson.parse(read(R.raw.transit_extra))))
-                        .also { cached = it; cachedKey = key }
+                        .also { entry = key to it }
                 }
             }
         }
