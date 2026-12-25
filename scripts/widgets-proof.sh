@@ -5451,6 +5451,93 @@ assert_incomplete_card() {
 # (main، ٢٥ ديسمبر ١١:٠٢) أربع فريمات للمواصلات على نفس الهيد: النتايج · شيت الفلتر · قايمة المحطات/المدن · منتقي التاريخ.
 # (main، ٢٥ ديسمبر ١١:٠٢) فريم واحد بس: شيت الفلترة مفتوح على القطارات.
 # (main، ٢٥ ديسمبر ١١:١٢) منتقي التاريخ: عربي · سهم الشهر الجاي · إنجليزي.
+# (main، ٢٥ ديسمبر ١١:٣٥) منتقي التاريخ — بنفتحه من خانة التاريخ نفسها.
+dates2_phase() {
+  adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
+  adb shell wm density 480 >/dev/null 2>&1
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  local lang
+  for lang in ar en; do
+    set_lang light $lang
+    restart_home; sleep 5; clear_overlays || true
+    navtab transit >/dev/null 2>&1 || true; sleep 4; clear_overlays || true; dump
+    tap "القطارات" >/dev/null 2>&1 || tap "Trains" >/dev/null 2>&1 || log "dates2($lang): تاب القطارات مش في الشجرة"
+    sleep 4; clear_overlays || true; dump
+    log "dates2($lang): الفورم — $(texts 2>/dev/null | head -14 | tr '\n' ' ')"
+    local opened=0 t
+    for t in "26 ديسمبر" "26 December" "يوم السفر" "Travel date" "النهارده" "Today"; do
+      if tap "$t" >/dev/null 2>&1; then opened=1; log "dates2($lang): دوسنا «$t»"; break; fi
+    done
+    [ "$opened" = 0 ] && log "dates2($lang): مفيش خانة تاريخ في الشجرة"
+    sleep 4; clear_overlays || true; dump
+    raw_shot "dates2-$lang"
+    cp /tmp/ui.xml "$OUT/dates2-$lang.xml" 2>/dev/null || true
+    log "dates2($lang): بعد الفتح — $(texts 2>/dev/null | head -40 | tr '\n' ' ')"
+    { echo "--- منتقي $lang ---"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g' | head -100; } > "$OUT/dates2-$lang.txt" 2>&1 || true
+    python3 - /tmp/ui.xml > "$OUT/dates2-$lang-nodes.txt" 2>&1 <<'PYN'
+import re, sys, xml.etree.ElementTree as ET
+root = ET.parse(sys.argv[1]).getroot()
+for n in root.iter('node'):
+    if (n.get('clickable') or '') != 'true':
+        continue
+    b = n.get('bounds') or ''
+    m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', b)
+    if not m:
+        continue
+    x1, y1, x2, y2 = map(int, m.groups())
+    print("y=%d x=%d bounds=%s desc=%r text=%r cls=%s" % (y1, x1, b, n.get('content-desc') or '', n.get('text') or '', (n.get('class') or '').split('.')[-1]))
+PYN
+    log "dates2($lang): عقد قابلة للدوس — $(head -8 "$OUT/dates2-$lang-nodes.txt" | tr '\n' ' ; ')"
+    local cx
+    cx=$(python3 - "$OUT/dates2-$lang-nodes.txt" <<'PYC'
+import re, sys
+for ln in open(sys.argv[1], encoding='utf-8'):
+    m = re.search(r'bounds=\[(\d+),(\d+)\]\[(\d+),(\d+)\]', ln)
+    if not m:
+        continue
+    x1, y1, x2, y2 = map(int, m.groups())
+    if y1 < 600:
+        print((x1 + x2) // 2, (y1 + y2) // 2); break
+PYC
+)
+    if [ -n "${cx:-}" ]; then
+      set -- $cx
+      log "dates2($lang): بندوس على ($1,$2) — أول عقدة قابلة للدوس فوق ٦٠٠"
+      adb shell input tap "$1" "$2" >/dev/null 2>&1 || true
+      sleep 3; clear_overlays || true; dump
+      raw_shot "dates2-$lang-next"
+      cp /tmp/ui.xml "$OUT/dates2-$lang-next.xml" 2>/dev/null || true
+      log "dates2($lang): بعد الدوسة — $(texts 2>/dev/null | head -22 | tr '\n' ' ')"
+      { echo "--- بعد دوسة السهم $lang ---"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g' | head -24; } > "$OUT/dates2-$lang-next.txt" 2>&1 || true
+    else
+      log "dates2($lang): مفيش عقدة قابلة للدوس فوق ٦٠٠"
+    fi
+    adb shell input keyevent 4 >/dev/null 2>&1; sleep 2
+  done
+  log "dates2: done"
+}
+# (main، ٢٥ ديسمبر ١١:٣٥) قايمة المحطات/المدن: من صف «محطة القيام» نفسه.
+cities2_phase() {
+  adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
+  adb shell wm density 480 >/dev/null 2>&1
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  set_lang light ar
+  restart_home; sleep 5; clear_overlays || true
+  navtab transit >/dev/null 2>&1 || true; sleep 4; clear_overlays || true; dump
+  tap "القطارات" >/dev/null 2>&1 || log "cities2: تاب القطارات مش في الشجرة"
+  sleep 4; clear_overlays || true; dump
+  local t opened=0
+  for t in "محطة القيام" "القاهرة" "اختار محطة" "محطة النزول"; do
+    if tap "$t" >/dev/null 2>&1; then opened=1; log "cities2: دوسنا «$t»"; break; fi
+  done
+  [ "$opened" = 0 ] && log "cities2: مفيش صف محطة في الشجرة"
+  sleep 4; clear_overlays || true; dump
+  raw_shot "cities2-list"
+  cp /tmp/ui.xml "$OUT/cities2-list.xml" 2>/dev/null || true
+  log "cities2: القايمة — $(texts 2>/dev/null | head -50 | tr '\n' ' ')"
+  { echo "--- قايمة المحطات ---"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g' | head -120; } > "$OUT/cities2-list.txt" 2>&1 || true
+  log "cities2: done"
+}
 dates_phase() {
   adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
   adb shell wm density 480 >/dev/null 2>&1
@@ -6843,6 +6930,8 @@ case "${PHASE:-all}" in
   trans4) trans4_phase ;;
   filter1) filter1_phase ;;
   dates) dates_phase ;;
+  dates2) dates2_phase ;;
+  cities2) cities2_phase ;;
   adbkb) adbkb_phase ;;
   ms-b) mushaf_state_phase b ;;
   ms-c) mushaf_state_phase c ;;
