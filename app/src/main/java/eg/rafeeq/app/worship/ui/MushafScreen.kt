@@ -165,19 +165,30 @@ fun MushafScreen(
     val packDownloading = packState as? eg.rafeeq.app.mushaf.MushafPackDownloader.State.Downloading
     val packIncomplete = packState as? eg.rafeeq.app.mushaf.MushafPackDownloader.State.Incomplete
     val packComplete = packState as? eg.rafeeq.app.mushaf.MushafPackDownloader.State.Complete
-    // Terminal pack states already know their validated count. An offline
-    // Incomplete emission must not synchronously scan 604 pages again on Main.
-    LaunchedEffect(cache, packComplete, packIncomplete) {
-        cached = packComplete?.cachedPages ?: packIncomplete?.cachedPages
-            ?: withContext(Dispatchers.IO) { cache.cachedPages() }
+    // The disk is the truth (main, 25 Dec, from the review): a terminal pack state can carry the count of an
+    // earlier run, and taking its number as the answer let a stale Complete claim a complete Mushaf over 570
+    // stored pages and hide the card that would have finished the download. The count is taken on IO, never in
+    // composition, and retaken whenever a pack run starts or ends - not on every progress tick, which would
+    // validate 604 files per tick.
+    val packRunActive = packDownloading != null
+    LaunchedEffect(cache, packComplete, packIncomplete, packRunActive) {
+        cached = withContext(Dispatchers.IO) { cache.cachedPages() }
     }
     val packStatePages = packDownloading?.done ?: packComplete?.cachedPages ?: packIncomplete?.cachedPages
-    val effectiveCached = eg.rafeeq.app.mushaf.MushafPackLogic.effectiveCachedPages(cached, packStatePages)
+    // Once a count has been taken it is the reference; MushafPackLogic's max() only stands in before the first
+    // count (it exists so a running download's own progress is not hidden by a stale snapshot).
+    val effectiveCached = if (cached > 0) cached
+        else eg.rafeeq.app.mushaf.MushafPackLogic.effectiveCachedPages(cached, packStatePages)
+    // A Complete state is only believed when the stored pages agree with it: a state left from an earlier full
+    // run must not hide the card that offers to finish the pack.
+    val packCompleteAgreesWithDisk = packComplete != null &&
+        packComplete.cachedPages >= Khatma.TOTAL_PAGES &&
+        (cached == 0 || cached >= Khatma.TOTAL_PAGES)
     if (eg.rafeeq.app.mushaf.MushafPackLogic.showDownloadCard(
             snapshotCached = cached,
             statePages = packStatePages,
             downloading = packDownloading != null,
-            complete = packComplete != null
+            complete = packCompleteAgreesWithDisk
         )
     ) {
         RfCard {
@@ -186,7 +197,7 @@ fun MushafScreen(
             // 75 pages missing. The promise belongs to the complete state only; before that the title names the gap.
             val missing = (Khatma.TOTAL_PAGES - effectiveCached).coerceAtLeast(0)
             Text(
-                if (packComplete != null || missing == 0) WorshipChrome.tr("المصحف كامل، أوفلاين بعد أول تحميل")
+                if (missing == 0) WorshipChrome.tr("المصحف كامل، أوفلاين بعد أول تحميل")
                 else WorshipChrome.tr(
                     "المصحف ناقص {n} صفحة من {total}",
                     mapOf("n" to ltr("$missing"), "total" to ltr("${Khatma.TOTAL_PAGES}")),
