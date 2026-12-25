@@ -269,6 +269,7 @@ object TransitServicesChrome {
         "احجز في موقع الشركة" to "Book on the company's site",
         "احجز من موقع الشركة ↗" to "Book on the company's website ↗",
         "احسب تكلفة مشوارك" to "Calculate your trip cost",
+        "تكلفة المشوار" to "Trip cost",
         "اختار الشركة والمحطتين واليوم، واقرأ الرحلات والأسعار والمقاعد من موقع الشركة نفسه وقت ما تطلبها." to "Choose the company, the two stations and the day, and read trips, prices and seats from the company's own website when you ask for them.",
         "اختار المحافظة" to "Choose the governorate",
         "اختار المركز" to "Choose the district",

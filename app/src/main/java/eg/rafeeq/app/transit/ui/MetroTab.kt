@@ -206,7 +206,10 @@ private const val RECENT_KEY = "rfq_metro_recent"
         // the box and line 4 stays out of the route solver until it runs.
 
         val defs = listOf(
-            "calc" to TransitServicesChrome.tr("احسب تكلفة مشوارك"),
+            // Short enough to fit its half of a 320dp row without an ellipsis (main, 25 Dec, from the 320 frames:
+            // «احسب تكلفة مشوارك» was cut to «احسب تكلفة م…», and Ahmed does not accept a clipped label). The
+            // card that opens still says what it does, so the shorter chip loses no meaning.
+            "calc" to TransitServicesChrome.tr("تكلفة المشوار"),
             "subs" to TransitServicesChrome.tr("باقات المترو"),
             "timeline" to TransitServicesChrome.tr("مسار الخطوط"),
             "map" to TransitServicesChrome.tr("خريطة المترو"),
