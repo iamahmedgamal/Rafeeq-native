@@ -5579,6 +5579,18 @@ mushaf_highlight_phase() { # ٣ لقطات للتظليل: ١×، بعد تكب�
   if ! grep -qE 'الرئيسية|حسابي' /tmp/ui.xml 2>/dev/null; then
     log "mushaf-highlight: القارئ مفتوح (ملء الشاشة)"
   fi
+  # (main، ٢٥ ديسمبر) دليل وصول اللمس، بالاسم: ضغطة واحدة على نص الصفحة بتقلّب الكروم (onTap في القارئ).
+  # لو الكروم ماظهرش بعدها يبقى اللمس مش واصل للتطبيق (حقن الهارنس)، ولو ظهر والضغطة المطوّلة ماعملتش
+  # حاجة يبقى العيب في التطبيق. من غير السطر ده الفريم المتطابق مالوش تفسير واحد.
+  local _SW0 _SH0 tapreached="no"
+  read -r _SW0 _SH0 < <(adb shell wm size 2>/dev/null | sed -E 's/.*: ([0-9]+)x([0-9]+).*/\1 \2/')
+  _SW0=${_SW0:-1170}; _SH0=${_SH0:-2532}
+  adb shell input tap $(( _SW0 / 2 )) $(( _SH0 / 3 )) >/dev/null 2>&1; sleep 3
+  dump
+  if grep -qE 'صفحة [0-9٠-٩]+ من المصحف|بيانات الآيات' /tmp/ui.xml 2>/dev/null; then tapreached="yes"; fi
+  log "mushaf-highlight: tap_chrome=$tapreached (الشجرة بعد ضغطة واحدة على نص الصفحة)"
+  mushaf_highlight_facts "tap_chrome=$tapreached"
+  if [ "$tapreached" = "yes" ]; then adb shell input tap $(( _SW0 / 2 )) $(( _SH0 / 3 )) >/dev/null 2>&1; sleep 2; fi
   # قاعدة بيانات الآيات (main، ٢٥ ديسمبر): ayahAt بترجع null من غيرها، فالضغطة المطولة بتعمل
   # توست بس («تحديد الآية محتاج بيانات الآيات») وده اللي حصل في رن 51762438267. بنستنى التنزيل
   # ونشغّله من الشاشة نفسها، وبنسجّل حجم الملف على الجهاز قبل ما نلمس حاجة.
