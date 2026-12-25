@@ -214,6 +214,10 @@ fun AppHost(
             // harness can find a named element (the version line first). It adds nothing for a person using the
             // screen - TalkBack reads the text, not the tag.
             Box(Modifier.padding(pad).fillMaxSize().semantics { testTagsAsResourceId = true }) {
+            androidx.compose.runtime.CompositionLocalProvider(
+                eg.rafeeq.app.ui.LocalFabContentClearance provides
+                    (askPillHere && askScrollVisible && !eg.rafeeq.app.pro.ui.ProCheckoutVisibility.open)
+            ) {
             Column(Modifier.fillMaxSize()) {
                 Box(Modifier.weight(1f).fillMaxWidth().nestedScroll(askScrollConnection).background(MaterialTheme.colorScheme.background)) {
                     // Calm tab transition: a short fade, no slide, no bounce.
@@ -299,6 +303,7 @@ fun AppHost(
                     scrollable = eg.rafeeq.app.ui.home.AskPill.scrollable,
                     modifier = Modifier.padding(end = 16.dp, bottom = eg.rafeeq.app.ui.EdgeClearance.FAB_GAP_DP.dp),
                 )
+            }
             }
             }
             // Bounded to the Scaffold content padding: the guide overlay stops

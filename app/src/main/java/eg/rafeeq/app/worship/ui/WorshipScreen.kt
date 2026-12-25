@@ -16,6 +16,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -88,7 +90,7 @@ private val TABS get() = listOf(
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 fun WorshipScreen(services: AppServices, nav: Nav, onOpenQibla: (() -> Unit)? = null) {
-    var tab by remember { mutableStateOf("prayers") }
+    var tab by rememberSaveable { mutableStateOf("prayers") }
     // The reader is a full-screen page over the tab, the way legacy opens it (Worship.jsx:396).
     var readerPage by remember { mutableStateOf<Int?>(null) }
     // Bookmarks are written by the reader (a full-screen overlay over this tab) and read by the
@@ -101,28 +103,7 @@ fun WorshipScreen(services: AppServices, nav: Nav, onOpenQibla: (() -> Unit)? = 
     val mushafModule = remember(services, context) { eg.rafeeq.app.mushaf.MushafModule.create(context, services) }
     Box(Modifier.fillMaxSize()) {
     ScreenScaffold(WorshipChrome.tr("صلاتك"), nav) {
-        // One scrolling row: wrapping left «المسبحة» alone on a second line (video,
-        // 2026-12-14). The row scrolls instead, so every tab keeps its full label.
-        // Muse (brief 464, item 5, final call 22 Dec): ONE WRAPPED ROW - a FlowRow, not a LazyRow and no
-        // horizontal scroll. Every tab is visible, on a second line if the width needs it, and nothing is
-        // cut at the frame edge or faded. This supersedes the LazyRow + fadeHorizontalEdges attempt.
-        // Five tabs wrap 3 + 2, and a start-aligned second row left one side of the strip empty (main, 25 Dec,
-        // from the ten-shot review, item 21: «السطر التاني محاذي يمين بسايب فراغ شمال»). Centred, not scrollable:
-        // Muse's call of 22 Dec stands - one wrapped FlowRow, every tab visible, no LazyRow and no horizontal
-        // scroll - and the only thing that moves is where the two short rows sit inside the width.
-        FlowRow(
-            Modifier.fillMaxWidth().semantics { contentDescription = WorshipChrome.tr("صلاتك") },
-            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-            // 4dp between the two rows, not 8 (main, 25 Dec, from the independent review, item 9): the strip was
-            // eating ~120dp of the screen before any content. The chips keep their 48dp target - that is the floor,
-            // and two rows of it plus a gap is 100dp, so this is the tightest the wrapped shape goes without
-            // shrinking the tap target. Muse's one-wrapped-row decision stands; nothing scrolls.
-            verticalArrangement = Arrangement.spacedBy(4.dp),
-        ) {
-            TABS.forEach { (id, label) ->
-                RfChip(label, selected = tab == id, onClick = { tab = id })
-            }
-        }
+        WorshipNavigation(tab, onSelect = { tab = it })
         when (tab) {
             // Fusion (Ahmed, 2026-12-18 design reset): prayer times run the
             // full width, 16dp from both edges — ScreenScaffold already
@@ -158,6 +139,68 @@ fun WorshipScreen(services: AppServices, nav: Nav, onOpenQibla: (() -> Unit)? = 
         startPage = rp,
         onClose = { readerPage = null; bookmarksVersion += 1 }
     )
+    }
+}
+
+/** Worship's five destinations: one compact, branded navigation surface, not Material filter pills. */
+@Composable
+private fun WorshipNavigation(selectedTab: String, onSelect: (String) -> Unit) {
+    val p = LocalRafeeq.current
+    val shape = RoundedCornerShape(RafeeqRadius.control)
+    val dark = LocalIsDark.current
+    BoxWithConstraints(
+        Modifier.fillMaxWidth().clip(shape).background(rafeeqCard())
+            .border(1.dp, if (dark) p.nightLine else p.line, shape)
+            .selectableGroup()
+            .padding(4.dp)
+    ) {
+        val scale = LocalDensity.current.fontScale
+        val columns = if (maxWidth >= 270.dp && scale < 1.3f) 5 else 3
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            TABS.chunked(columns).forEach { tabs ->
+                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                    tabs.forEach { (id, label) ->
+                        val active = id == selectedTab
+                        val ink = if (active) p.brandText else onInk()
+                        val tile = RoundedCornerShape(8.dp)
+                        Column(
+                            Modifier.weight(1f).fillMaxHeight().heightIn(min = 48.dp)
+                                .clip(tile).background(if (active) p.brand.copy(alpha = if (dark) 0.25f else 0.10f) else Color.Transparent)
+                                .selectable(selected = active, role = Role.Tab, onClick = { onSelect(id) })
+                                .padding(horizontal = 3.dp, vertical = 6.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                            verticalArrangement = Arrangement.Center,
+                        ) {
+                            if (id == "tasbih") {
+                                Canvas(Modifier.size(18.dp)) {
+                                    val radius = size.minDimension * 0.34f
+                                    for (i in 0 until 8) {
+                                        val angle = i * kotlin.math.PI / 4.0
+                                        drawCircle(ink, size.minDimension * 0.075f,
+                                            center + Offset((kotlin.math.cos(angle) * radius).toFloat(), (kotlin.math.sin(angle) * radius).toFloat()))
+                                    }
+                                }
+                            } else {
+                                val icon = when (id) {
+                                    "prayers" -> R.drawable.rf_clock
+                                    "quran" -> R.drawable.rf_prayer_book_open
+                                    "adhkar" -> R.drawable.rf_prayer_book_text
+                                    else -> R.drawable.rf_prayer_radio
+                                }
+                                Icon(painterResource(icon), null, Modifier.size(18.dp), tint = ink)
+                            }
+                            Spacer(Modifier.height(3.dp))
+                            Text(label, fontSize = 12.sp, lineHeight = RafeeqType.lineHeight(12.sp),
+                                color = ink, fontWeight = if (active) FontWeight.Bold else FontWeight.Medium,
+                                textAlign = TextAlign.Center)
+                            Spacer(Modifier.height(4.dp))
+                            Box(Modifier.width(18.dp).height(2.dp).clip(RoundedCornerShape(2.dp))
+                                .background(if (active) p.brandText else Color.Transparent))
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 

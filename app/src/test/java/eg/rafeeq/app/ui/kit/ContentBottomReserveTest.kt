@@ -22,6 +22,16 @@ class ContentBottomReserveTest {
         assertEquals(EdgeClearance.FAB_BAND_DP.dp, contentBottomReserve(imeOpen = false, bottomClearance = true))
     }
 
+    @Test fun hiddenFabLeavesOnlyTheGapAndAChildScrollNeverReservesAFixedBand() {
+        assertEquals(24.dp, contentBottomReserve(imeOpen = false, bottomClearance = true, pillVisible = false))
+        for (keyboard in listOf(false, true)) {
+            for (clearance in listOf(false, true)) {
+                assertEquals(0.dp, contentBottomReserve(imeOpen = keyboard,
+                    bottomClearance = clearance, scrollOwner = false))
+            }
+        }
+    }
+
     @Test fun withoutTheKeyboardAndWithoutClearanceItIsSixteen() {
         assertEquals(16.dp, contentBottomReserve(imeOpen = false, bottomClearance = false))
     }

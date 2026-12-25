@@ -13,6 +13,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -59,6 +60,8 @@ interface ProfileActions {
     fun copy(text: String) {}
     fun share(text: String, url: String) {}
     fun openUrl(url: String) {}
+    fun refreshReferral() {}
+    suspend fun claimReferral(code: String): String? = HomeProfileChrome.tr("تعذر تأكيد كود الدعوة. جرّب تاني.")
 }
 object NoProfileActions : ProfileActions
 
@@ -74,7 +77,7 @@ fun ProfileScreen(
     user: ProfileUser?, themeMode: String, onThemeMode: (String) -> Unit, hapticLevel: String, onHaptic: (String) -> Unit,
     themeName: String, prayersOn: Int, silentAdhan: Boolean, versionName: String, buildNo: String,
     unreadSupport: Int = 0, onOpenSupport: (() -> Unit)? = null, onOpenPermissions: () -> Unit = {}, onOpenSheet: (String) -> Unit = {}, onOpenFamily: () -> Unit = {},
-    actions: ProfileActions = NoProfileActions, shareMessage: String? = null, shareUrl: String = "https://rafeeq.app/", socials: List<Pair<String, String>> = emptyList(),
+    actions: ProfileActions = NoProfileActions, shareMessage: String? = null, shareUrl: String = if (eg.rafeeq.app.BuildConfig.PLAY_BUILD) eg.rafeeq.app.pro.SubscriptionLogic.PLAY_STORE_URL else SITE_ORIGIN, socials: List<Pair<String, String>> = emptyList(),
     referralInvitee: Int = 5, referralInviter: Int = 15, tierPoints: Int = user?.points ?: 0,
     gBusy: Boolean = false, signInError: String = "", message: String = "", accountTools: (@Composable () -> Unit)? = null, onDeleteAccount: () -> Unit = {}, onOpenPackages: () -> Unit = {},
     modifier: Modifier = Modifier, scrollable: Boolean = true, rewardsLive: Boolean = false,
@@ -358,7 +361,7 @@ private fun GoogleG() {
 private fun SignedInCard(u: ProfileUser, points: Int, invitee: Int, inviter: Int, shareMessage: String?, shareUrl: String, actions: ProfileActions, message: String, rewardsLive: Boolean, isPro: Boolean, onEdit: () -> Unit) {
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
     val tier = ProfileLogic.tier(points)
-    val code = u.referralCode.ifEmpty { ProfileLogic.referralCodeForUid(u.uid) }
+    val code = ProfileLogic.registeredReferralCode(u.referralCode)
     val line = pfLine()
     Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(FusionTokens.panelRadius), color = pfCard(), border = BorderStroke(1.dp, line)) {
         Column {
@@ -401,7 +404,7 @@ private fun SignedInCard(u: ProfileUser, points: Int, invitee: Int, inviter: Int
                             Text(HomeProfileChrome.tr("كود الدعوة بتاعك"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pfInk())
                             // The hint states what each side gets in points; without rewards there is nothing to state.
                             Text(
-                                if (rewardsLive) ProfileLogic.inviteHint(invitee, inviter) else HomeProfileChrome.tr("الكود شغال من غير نت"),
+                                HomeProfileChrome.tr("شارك الكود مع صاحبك عشان يدخّله بعد التسجيل."),
                                 fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = pfMuted()
                             )
                         }
@@ -411,13 +414,53 @@ private fun SignedInCard(u: ProfileUser, points: Int, invitee: Int, inviter: Int
                         }
                     }
                 }
-                Row(Modifier.padding(top = 12.dp).fillMaxWidth().heightIn(min = FusionTokens.actionHeight).clip(RoundedCornerShape(FusionTokens.actionRadius)).background(p.brand).clickable(role = Role.Button) { actions.share(ProfileLogic.shareBase(shareMessage, code, rewardsLive), ProfileLogic.withReferral(shareUrl, code)) }.padding(vertical = 12.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.padding(top = 12.dp).fillMaxWidth().heightIn(min = FusionTokens.actionHeight).clip(RoundedCornerShape(FusionTokens.actionRadius)).background(p.brand).clickable(role = Role.Button) { actions.share(ProfileLogic.shareBase(null, code, false), ProfileLogic.withReferral(shareUrl, code)) }.padding(vertical = 12.dp), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
                     Icon(painterResource(R.drawable.rf_share_2), null, Modifier.size(16.dp), tint = p.paper); Spacer(Modifier.width(RafeeqSpacing.sm))
                     Text(HomeProfileChrome.tr("شارك رفيق مع صحابك"), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = p.paper)
                 }
+            } else Column(Modifier.padding(RafeeqSpacing.lg), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(HomeProfileChrome.tr("كود الدعوة لسه مش متأكد. كمّل بروفايلك أو حدّثه لما النت يرجع."), fontSize = RafeeqType.caption, color = pfMuted())
+                TextButton(onClick = actions::refreshReferral) { Text(HomeProfileChrome.tr("تحديث كود الدعوة")) }
+            }
+            key(u.uid) {
+                ReferralClaimCard(u.referredBy.isNotBlank(), actions)
             }
             if (message.isNotEmpty()) { HorizontalDivider(color = line); Text(message, Modifier.padding(horizontal = RafeeqSpacing.lg, vertical = 10.dp), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = if (dark) p.mint else p.brand) }
         }
+    }
+}
+
+/** Explicit native referral claim; the server is the only authority and the account key discards another user's draft. */
+@Composable private fun ReferralClaimCard(alreadyClaimed: Boolean, actions: ProfileActions) {
+    var draft by remember { mutableStateOf("") }
+    var busy by remember { mutableStateOf(false) }
+    var done by remember { mutableStateOf(alreadyClaimed) }
+    var message by remember { mutableStateOf("") }
+    val scope = rememberCoroutineScope()
+    if (done || alreadyClaimed) {
+        Text(HomeProfileChrome.tr("كود دعوة اتفعّل على حسابك."), Modifier.padding(horizontal = RafeeqSpacing.lg, vertical = 8.dp), fontSize = RafeeqType.caption, color = pfMuted())
+        return
+    }
+    Column(Modifier.padding(horizontal = RafeeqSpacing.lg, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        OutlinedTextField(
+            value = draft, onValueChange = { draft = it.take(32) },
+            label = { Text(HomeProfileChrome.tr("معاك كود دعوة؟")) }, singleLine = true,
+            modifier = Modifier.fillMaxWidth(), enabled = !busy,
+        )
+        val code = ProfileLogic.claimReferralCode(draft)
+        Button(enabled = code.isNotEmpty() && !busy, onClick = {
+            if (!busy) {
+                busy = true
+                scope.launch {
+                    try {
+                        val error = actions.claimReferral(code)
+                        if (error == null) { done = true; actions.refreshReferral() }
+                        else message = error
+                    } finally { busy = false }
+                }
+            }
+        }) { Text(HomeProfileChrome.tr("تفعيل كود الدعوة")) }
+        if (message.isNotEmpty()) Text(message, fontSize = RafeeqType.caption, color = pfMuted())
     }
 }
 

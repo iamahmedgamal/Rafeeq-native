@@ -729,12 +729,26 @@ fun ValueChip(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
  * asserts the shape of a line breaks when the line is rewritten for a good reason, and the claim it
  * carries - a screen with the pill pads its scroll by the pill's band - is about the value, not the syntax.
  */
-internal fun contentBottomReserve(imeOpen: Boolean, bottomClearance: Boolean): androidx.compose.ui.unit.Dp =
-    when {
-        imeOpen -> RafeeqSpacing.sm
-        bottomClearance -> eg.rafeeq.app.ui.EdgeClearance.FAB_BAND_DP.dp
-        else -> 16.dp
-    }
+internal fun contentBottomReserve(
+    imeOpen: Boolean,
+    bottomClearance: Boolean,
+    pillVisible: Boolean = true,
+    scrollOwner: Boolean = true,
+): androidx.compose.ui.unit.Dp = when {
+    // A child scroll owns its footer; zero here is essential to keep its viewport above the real nav bar.
+    !scrollOwner -> 0.dp
+    imeOpen -> RafeeqSpacing.sm
+    bottomClearance -> eg.rafeeq.app.ui.EdgeClearance.fabBandFor(pillVisible).dp
+    else -> 16.dp
+}
+
+/** Padding for LazyColumn/independent scroll content, never an extra fixed viewport band. */
+@Composable
+fun floatingContentBottomPadding(): androidx.compose.ui.unit.Dp {
+    val imeOpen = androidx.compose.foundation.layout.WindowInsets.ime
+        .getBottom(androidx.compose.ui.platform.LocalDensity.current) > 0
+    return contentBottomReserve(imeOpen, bottomClearance = true, pillVisible = eg.rafeeq.app.ui.LocalFabContentClearance.current)
+}
 
 /** Screen frame for lane sub-screens: top bar with back (legacy chevron), title, scrollable content. */
 /**
@@ -873,23 +887,13 @@ internal fun contentBottomReserve(imeOpen: Boolean, bottomClearance: Boolean): a
                     // A top inset, because there was none: the first card started flush under the header row and
                     // the 28sp total in «مصروفاتي» read as clipped from above (Ahmed's video, frame 70, 19 Dec).
                     top = RafeeqSpacing.xs,
-                    // The clearance lives in the scroll now (main, 23 Dec): the shell no longer reserves a band
-                    // above the tab bar, so the last row needs its own padding to reach clear of the floating pill.
-                    // FAB_BAND_DP is the whole reserve now (muse, 24 Dec): 8 of clearance + the pill's 48 target +
-                    // the 24 gap = 80. It used to be that sum plus another 8 written here, which is how a number
-                    // Muse never saw ended up 8dp larger than the one she ruled.
-                    // Not while the keyboard is up (main, 23 Dec, Ahmed's composer frame 233900339): `.imePadding()`
-                    // above already lifts the content by the keyboard's height, and the pill's band stayed on top of
-                    // it - the pill is behind the keyboard, so that band was a strip of empty screen between the
-                    // composer and the keys. With the IME open the reserve is one step of breathing room, nothing more.
-                    // A screen that opts out of the FAB band still has to clear the TAB BAR (main, 25 Dec, from
-                    // the ten-shot review): `bottomClearance = false` answered 16dp, which cleared nothing, and
-                    // the last card of every such screen (services, profile, products, worship, the mushaf) was
-                    // cut under the bar with the floating R over it. The rule lives here, once, not in five
-                    // screens. The pinned value in ContentBottomReserveTest is untouched: this is the scaffold's
-                    // own padding, added on top of whatever the screen already reserved for itself.
-                    bottom = contentBottomReserve(imeOpen, bottomClearance) +
-                        if (!imeOpen && !bottomClearance) eg.rafeeq.app.ui.EdgeClearance.TAB_BAR_HEIGHT_DP.dp else 0.dp,
+                    // AppHost's Scaffold padding already excludes the measured real tab bar.
+                    // Never add another fixed bar height here. A nested list has its own scroll padding.
+                    bottom = contentBottomReserve(
+                        imeOpen, bottomClearance,
+                        pillVisible = eg.rafeeq.app.ui.LocalFabContentClearance.current,
+                        scrollOwner = scroll,
+                    ),
                 ),
             verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md), content = content
         )

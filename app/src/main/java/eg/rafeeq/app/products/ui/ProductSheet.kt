@@ -92,7 +92,7 @@ fun ProductSheetContent(
             // (Ahmed, 2026-12-18: full width, 16dp both sides, no shift).
             .padding(
                 top = RafeeqSpacing.md,
-                bottom = 0f.dp,
+                bottom = eg.rafeeq.app.ui.kit.floatingContentBottomPadding(),
             ),
         verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md),
     ) {

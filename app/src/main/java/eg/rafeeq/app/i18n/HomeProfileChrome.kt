@@ -6,6 +6,19 @@ package eg.rafeeq.app.i18n
  * Entries: 728. */
 object HomeProfileChrome {
     val en: Map<String, String> = mapOf(
+        "تعذر تأكيد كود الدعوة. جرّب تاني." to "Could not confirm the referral code. Please try again.",
+        "شارك الكود مع صاحبك عشان يدخّله بعد التسجيل." to "Share the code with a friend so they can enter it after signing in.",
+        "كود الدعوة لسه مش متأكد. كمّل بروفايلك أو حدّثه لما النت يرجع." to "Your referral code is not confirmed yet. Complete your profile or refresh when connected.",
+        "تحديث كود الدعوة" to "Refresh referral code",
+        "معاك كود دعوة؟" to "Have a referral code?",
+        "تفعيل كود الدعوة" to "Apply referral code",
+        "كود دعوة اتفعّل على حسابك." to "A referral code has been applied to your account.",
+        "تم استخدام كود دعوة لهذا الحساب من قبل" to "A referral code was already used for this account.",
+        "كود الدعوة غير صالح" to "Invalid referral code.",
+        "كود الدعوة غير موجود" to "Referral code not found.",
+        "لا يمكنك استخدام كود الدعوة الخاص بك" to "You cannot use your own referral code.",
+        "حساب الداعي غير موجود" to "Inviter account not found.",
+        "تعذر تفعيل كود الدعوة" to "Could not apply the referral code.",
         "اخرج على أي حال" to "Sign out anyway",
         // The sign-out warning from ProfileScreen (guard, 20 Dec): the Arabic shipped without its entry.
         "التعديلات اللي ما اترفعتش هتتمسح" to "Changes that were not uploaded will be deleted",

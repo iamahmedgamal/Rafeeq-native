@@ -4,6 +4,9 @@ import eg.rafeeq.app.pro.ProLogic
 import eg.rafeeq.app.pro.SubscriptionDoc
 import eg.rafeeq.app.pro.SubscriptionStatus
 import kotlinx.coroutines.tasks.await
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.update
 
 /**
  * The real source behind [Entitlements]: the `subscriptions/{uid}` document the dashboard writes when the owner
@@ -22,7 +25,43 @@ class FirestoreEntitlements(
     // after sign-out or after a late network response for a different account.
     private data class Answer(val uid: String, val document: SubscriptionDoc?)
     @Volatile private var answer: Answer? = null
-    private val current: Answer? get() = answer?.takeIf { it.uid == auth.currentUser?.uid }
+    private val current: Answer? get() = answer?.takeIf { EntitlementOwner.matches(it.uid, auth.currentUser?.uid) }
+    private val revision = MutableStateFlow(0L)
+    val changes: StateFlow<Long> = revision
+    private fun publish(next: Answer?) {
+        answer = next
+        revision.update { it + 1 }
+    }
+
+    /** One foreground account document observer for the activity, not one per feature screen. */
+    fun observe(): AutoCloseable {
+        var watchedUid: String? = null
+        var registration: com.google.firebase.firestore.ListenerRegistration? = null
+        var closed = false
+        val listener = com.google.firebase.auth.FirebaseAuth.AuthStateListener { firebase ->
+            val uid = firebase.currentUser?.uid
+            if (closed || uid == watchedUid && registration != null) return@AuthStateListener
+            registration?.remove()
+            registration = null
+            watchedUid = uid
+            if (!EntitlementOwner.matches(answer?.uid, uid)) publish(null)
+            else revision.update { it + 1 }
+            if (!uid.isNullOrBlank()) {
+                registration = firestore.collection(COLLECTION).document(uid).addSnapshotListener(com.google.firebase.firestore.MetadataChanges.INCLUDE) { snapshot, error ->
+                    if (closed || !EntitlementOwner.matches(uid, watchedUid) || !EntitlementOwner.matches(uid, auth.currentUser?.uid)) return@addSnapshotListener
+                    // A listener failure is unknown, not a new Free grant. Keep the last answer.
+                    if (error == null && snapshot != null &&
+                        (snapshot.exists() || !snapshot.metadata.isFromCache)) accept(uid, snapshot.data)
+                }
+            }
+        }
+        auth.addAuthStateListener(listener)
+        return AutoCloseable {
+            closed = true
+            registration?.remove()
+            auth.removeAuthStateListener(listener)
+        }
+    }
     override val resolved: Boolean get() = auth.currentUser == null || current != null
     val status: SubscriptionStatus? get() = current?.let { ProLogic.computeSubscriptionStatus(it.document, clock()) }
     override val pro: Boolean get() = status?.isPro == true
@@ -30,28 +69,13 @@ class FirestoreEntitlements(
     override suspend fun refresh(): Boolean {
         val uid = auth.currentUser?.uid
         if (uid.isNullOrBlank()) {
-            answer = null
+            publish(null)
             return false
         }
         return try {
             val snap = firestore.collection(COLLECTION).document(uid).get().await()
             if (auth.currentUser?.uid != uid) return false
-            val parsed = snap.data?.let { SubscriptionDocs.from(it) }
-            val effective = if (parsed == null) null else {
-                val merged = LastKnownEntitlement.effective(parsed, LastKnownEntitlement.load(uid))
-                // Only a clean read is worth remembering: the fallback must never overwrite the good values it used.
-                if (!merged.expiresUnreadable && merged.expiresAtMs != null && parsed.expiresAtMs != null) {
-                    LastKnownEntitlement.save(uid, parsed)
-                }
-                merged
-            }
-            answer = Answer(uid, effective)
-            // Unreadable and nothing remembered: the honest answer is "not known yet", not "free" - resolved stays
-            // false so every screen keeps waiting instead of downgrading the account.
-            if (parsed?.expiresUnreadable == true && effective?.expiresAtMs == null) {
-                answer = null
-                return false
-            }
+            accept(uid, snap.data)
             pro
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
@@ -64,7 +88,28 @@ class FirestoreEntitlements(
         }
     }
 
+    private fun accept(uid: String, data: Map<String, Any?>?) {
+        if (!EntitlementOwner.matches(uid, auth.currentUser?.uid)) return
+        val parsed = data?.let { SubscriptionDocs.from(it) }
+        val effective = if (parsed == null) null else {
+            val merged = LastKnownEntitlement.effective(parsed, LastKnownEntitlement.load(uid))
+            // Only a clean read is worth remembering: the fallback must never overwrite the good values it used.
+            if (!merged.expiresUnreadable && merged.expiresAtMs != null && parsed.expiresAtMs != null) {
+                LastKnownEntitlement.save(uid, parsed)
+            }
+            merged
+        }
+        // Unreadable and nothing remembered is unknown; publish exactly one coherent answer.
+        publish(if (parsed?.expiresUnreadable == true && effective?.expiresAtMs == null) null else Answer(uid, effective))
+    }
+
     companion object { const val COLLECTION = "subscriptions" }
+}
+
+/** A grant belongs only to the live signed-in owner, including when a late callback arrives after logout. */
+object EntitlementOwner {
+    fun matches(answerUid: String?, currentUid: String?): Boolean =
+        !answerUid.isNullOrBlank() && answerUid == currentUid
 }
 
 /**

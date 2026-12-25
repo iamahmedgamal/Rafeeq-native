@@ -48,4 +48,10 @@ class LastKnownEntitlementTest {
         val garbled = SubscriptionDocs.from(mapOf("tier" to "pro", "status" to "active", "expiresAt" to 12345))
         assertEquals(garbled, LastKnownEntitlement.effective(garbled, null))
     }
+    @Test fun anotherAccountsLateAnswerNeverBelongsToTheCurrentUser() {
+        assertTrue(EntitlementOwner.matches("owner-a", "owner-a"))
+        assertFalse(EntitlementOwner.matches("owner-a", "owner-b"))
+        assertFalse(EntitlementOwner.matches("owner-a", null))
+        assertFalse(EntitlementOwner.matches(null, null))
+    }
 }

@@ -207,16 +207,11 @@ private fun ServiceDirectory(catalog: List<GovernmentService>, services: AppServ
             Modifier.fillMaxSize(),
             state = androidx.compose.foundation.lazy.rememberLazyListState(),
             userScrollEnabled = true,
-            // The tab bar plus the band, not the band alone (main, 25 Dec, from the «بعد» frames: «تصريح السفر»,
-            // the last card, had its description cut by the tab bar). This screen owns its scroll - it passes
-            // scroll = false and bottomClearance = false to the scaffold and hands the list its own contentPadding -
-            // so the scaffold's reserve never reached it, and FAB_BAND_DP alone measured only the floating button,
-            // not the 58dp bar under it. The scaffold's own reserve stays exactly as it is; the arithmetic lives
-            // here, where the scroll lives.
+            // The outer frame already excludes the tab bar. The LazyColumn scrolls its own
+            // floating-pill reserve, so the lower viewport has no second empty bar.
             contentPadding = PaddingValues(
                 top = RafeeqSpacing.xs,
-                bottom = eg.rafeeq.app.ui.EdgeClearance.TAB_BAR_HEIGHT_DP.dp +
-                    eg.rafeeq.app.ui.EdgeClearance.FAB_BAND_DP.dp + RafeeqSpacing.xs,
+                bottom = eg.rafeeq.app.ui.kit.floatingContentBottomPadding(),
             ),
             verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md),
         ) {
@@ -488,7 +483,7 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
     // The detail's own back row is the shared ScreenScaffold header now
     // («تفاصيل الخدمة», back, home logo); the list owns the scrolling.
     ScreenScaffold(TransitServicesChrome.tr("تفاصيل الخدمة"), nav, scroll = false, bottomClearance = false) {
-        LazyColumn(Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(top = RafeeqSpacing.xs, bottom = eg.rafeeq.app.ui.EdgeClearance.FAB_BAND_DP.dp), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
+        LazyColumn(Modifier.weight(1f).fillMaxWidth(), contentPadding = PaddingValues(top = RafeeqSpacing.xs, bottom = eg.rafeeq.app.ui.kit.floatingContentBottomPadding()), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
             item {
                 RfCard {
                     ArabicSourceLabel("اسم الخدمة وبيانات التقديم")
@@ -990,7 +985,7 @@ private fun ServiceChecklistScreen(catalog: List<GovernmentService>, services: A
             Modifier.fillMaxSize(),
             state = androidx.compose.foundation.lazy.rememberLazyListState(),
             userScrollEnabled = true,
-            contentPadding = PaddingValues(bottom = eg.rafeeq.app.ui.EdgeClearance.FAB_BAND_DP.dp),
+            contentPadding = PaddingValues(bottom = eg.rafeeq.app.ui.kit.floatingContentBottomPadding()),
             verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md),
         ) {
         if (Strings.lang == "en" && filtered.isNotEmpty()) item {

@@ -16,6 +16,9 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import eg.rafeeq.app.ui.theme.LocalHostActivity
 
+/** AppHost owns this visibility state; scrolling layouts reserve only the actual floating pill. */
+val LocalFabContentClearance = androidx.compose.runtime.compositionLocalOf { true }
+
 /**
  * Edge-to-edge batch 1 (home / Mushaf / header / Ask FAB), prepared ahead
  * of the targetSdk 35/36 bump: insets padding is safe to land first —

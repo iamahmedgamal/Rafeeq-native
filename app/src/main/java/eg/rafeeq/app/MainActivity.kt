@@ -219,6 +219,23 @@ class MainActivity : ComponentActivity() {
     )
     setContent {
       val st = services.settings
+      // A single foreground subscription feeds all Pro surfaces. Stop it in the background and on disposal.
+      androidx.compose.runtime.DisposableEffect(services.entitlements) {
+        val source = services.entitlements as? eg.rafeeq.app.core.FirestoreEntitlements
+        var active: AutoCloseable? = null
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+          when (event) {
+            androidx.lifecycle.Lifecycle.Event.ON_START -> { if (active == null) active = source?.observe() }
+            androidx.lifecycle.Lifecycle.Event.ON_STOP -> { active?.close(); active = null }
+            else -> Unit
+          }
+        }
+        lifecycle.addObserver(observer)
+        onDispose {
+          lifecycle.removeObserver(observer)
+          active?.close()
+        }
+      }
       // A locked colour theme has to render for a Pro account, so this reads the live answer from the account rather
       // than the build flag: the owner activates Pro from the dashboard and the theme follows.
       val proNow = eg.rafeeq.app.ui.kit.rememberPro(services)

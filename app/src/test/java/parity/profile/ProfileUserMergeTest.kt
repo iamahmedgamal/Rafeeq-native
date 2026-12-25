@@ -2,7 +2,6 @@ package parity.profile
 
 import eg.rafeeq.app.profile.ProfileLogic
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
@@ -53,7 +52,7 @@ class ProfileUserMergeTest {
         assertEquals("", u.communityName)
         assertEquals(0, u.points)
         assertEquals("a@b.c", u.email)
-        assertTrue(u.referralCode.startsWith("RFQ"))
+        assertEquals("", u.referralCode)
     }
 
     @Test
@@ -69,5 +68,14 @@ class ProfileUserMergeTest {
         val u = ProfileLogic.userFromProfile("a@b.c", "u", "A", mapOf("points" to 12.0, "referralsCount" to 2L))
         assertEquals(12, u.points)
         assertEquals(2, u.referralsCount)
+    }
+    @Test fun onlyRegisteredReferralCodesAreShared() {
+        val raw = mapOf("referralCode" to "RFQ12ABCD", "referredBy" to "inviter")
+        val u = ProfileLogic.userFromProfile("a@b.c", "uid-1", "A", raw)
+        assertEquals("RFQ12ABCD", u.referralCode)
+        assertEquals("inviter", u.referredBy)
+        assertEquals("", ProfileLogic.registeredReferralCode("RFQ/invalid"))
+        assertEquals("RFQ12ABCD", ProfileLogic.claimReferralCode(" rfq12abcd "))
+        assertEquals("", ProfileLogic.claimReferralCode("x"))
     }
 }

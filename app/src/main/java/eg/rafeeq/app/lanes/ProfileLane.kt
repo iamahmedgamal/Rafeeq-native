@@ -15,6 +15,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.tasks.await
 import eg.rafeeq.app.i18n.LanesChrome
 import eg.rafeeq.app.profile.ProfileSaveErrors
 
@@ -51,12 +52,24 @@ object ProfileLane : LaneEntry {
                 } else eg.rafeeq.app.community.NoBackendCommunityRepository
             } catch (e: Exception) { eg.rafeeq.app.community.NoBackendCommunityRepository }
         }
-        var profileDoc by remember { mutableStateOf<Map<String, Any?>?>(null) }
+        var profileDoc by remember(au?.uid) { mutableStateOf<Map<String, Any?>?>(null) }
         var profileRefresh by remember { mutableStateOf(0) }
         // Re-read on sign-in change and after a successful save, so the header shows what was just saved.
         androidx.compose.runtime.LaunchedEffect(au?.uid, profileRefresh) {
             val uid = au?.uid
-            profileDoc = if (uid == null) null else runCatching { communityRepo.loadProfile(uid).profile }.getOrNull()
+            val loaded = if (uid == null) null else try {
+                communityRepo.loadProfile(uid).profile
+            } catch (e: CancellationException) { throw e } catch (_: Exception) { null }
+            // A stored profile code is not enough when a short code collided: validate its registration belongs to this UID.
+            val code = ProfileLogic.registeredReferralCode(loaded?.get("referralCode") as? String)
+            val registered = if (code.isBlank() || uid == null) false else try {
+                val registration = com.google.firebase.firestore.FirebaseFirestore.getInstance()
+                    .collection("referralCodes").document(code)
+                    .get(com.google.firebase.firestore.Source.SERVER).await()
+                registration.exists() && registration.getString("uid") == uid
+            } catch (e: CancellationException) { throw e } catch (_: Exception) { false }
+            if (services.auth.user?.uid == uid) profileDoc =
+                if (registered) loaded else loaded?.minus("referralCode")
         }
         val user = au?.let { ProfileLogic.userFromProfile(it.email ?: "", it.uid, it.name, profileDoc) }
         var notifMsg by rememberSaveable { mutableStateOf("") }
@@ -181,6 +194,37 @@ object ProfileLane : LaneEntry {
         }
         val profileActions = object : ProfileActions {
             override fun openUrl(url: String) { urlOpener.open(url) }
+            override fun refreshReferral() { profileRefresh += 1 }
+            override fun copy(text: String) {
+                if (services.auth.user?.uid != user?.uid || text != user?.referralCode || text.isBlank()) return
+                val clipboard = ctx.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as? android.content.ClipboardManager
+                clipboard?.setPrimaryClip(android.content.ClipData.newPlainText("Rafeeq", text))
+            }
+            override fun share(text: String, url: String) {
+                if (services.auth.user?.uid != user?.uid || user?.referralCode.isNullOrBlank()) return
+                val intent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+                    type = "text/plain"
+                    putExtra(android.content.Intent.EXTRA_TEXT, "$text\n$url")
+                }
+                try {
+                    ctx.startActivity(android.content.Intent.createChooser(intent, null).addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK))
+                } catch (_: Exception) { /* a device without a share target has no external fallback */ }
+            }
+            override suspend fun claimReferral(code: String): String? {
+                val uid = user?.uid ?: return eg.rafeeq.app.i18n.HomeProfileChrome.tr("تعذر تأكيد كود الدعوة. جرّب تاني.")
+                val fallback = eg.rafeeq.app.i18n.HomeProfileChrome.tr("تعذر تأكيد كود الدعوة. جرّب تاني.")
+                if (services.auth.user?.uid != uid || ProfileLogic.claimReferralCode(code) != code) return fallback
+                return try {
+                    val token = services.auth.idToken()?.takeIf { it.isNotBlank() } ?: return fallback
+                    if (services.auth.user?.uid != uid) return fallback
+                    val result = services.http.postJson("/api/community", org.json.JSONObject().put("action", "claim_referral").put("code", code), mapOf("Authorization" to "Bearer $token"))
+                    if (services.auth.user?.uid != uid) return fallback
+                    if (result?.optBoolean("ok") == true) null else {
+                        profileRefresh += 1
+                        eg.rafeeq.app.i18n.HomeProfileChrome.tr(result?.optString("error")?.takeIf { it.isNotBlank() } ?: fallback)
+                    }
+                } catch (e: CancellationException) { throw e } catch (_: Exception) { fallback }
+            }
             // Google sign-in: the picker hands back an ID token, the auth state trades it for a session. Backing out
             // of the picker says nothing; a refusal says so in one line under the button.
             override fun signInWithGoogle() {

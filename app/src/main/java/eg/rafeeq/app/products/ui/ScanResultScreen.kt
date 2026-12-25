@@ -77,7 +77,8 @@ fun ScanResultScreen(
     val view = remember(facts) { ScanResultLogic.view(facts) }
     // No scaffold of its own (21 Dec review): this screen already renders inside ProductsScreen's scaffold,
     // so a second one drew two titles and two back arrows. The caller owns the frame; this owns the content.
-    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
+    Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
+        .padding(bottom = eg.rafeeq.app.ui.kit.floatingContentBottomPadding()), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
         VerdictCard(view, product)
         EvidenceCard(view)
         if (view.reason != null || view.campaign != null || view.alternatives.isNotEmpty()) {
