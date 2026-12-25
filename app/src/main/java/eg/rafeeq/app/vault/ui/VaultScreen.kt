@@ -240,7 +240,7 @@ fun VaultScreen(
                 }, enabled = !driveBusy)
                 if (driveMsg.isNotEmpty()) {
                     Spacer(Modifier.height(8.dp))
-                    Text(driveMsg, fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = LocalRafeeq.current.mutedText)
+                    MutedText(driveMsg)
                 }
             }
         } else if (!unlocked) {
