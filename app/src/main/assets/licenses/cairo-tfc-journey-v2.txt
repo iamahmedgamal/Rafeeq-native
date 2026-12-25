@@ -1,0 +1,6 @@
+Transport for Cairo (TfC), Cairo GTFS for Public Road-Transport, December 2026.
+Source: https://data.transportforcairo.com/data/cairo/gtfs-for-public-road-transport/
+License: Creative Commons Attribution 4.0 International, https://creativecommons.org/licenses/by/4.0/
+Downloaded 2026-12-25, GTFS feed version 2.1, declared validity 2026-12-13 to 2028-12-31.
+Original zip SHA-256: 1eef1896b5ace62d7cb81a02f4aa3cedcc31404ae025c9e87151de2d53437589
+Changes by Rafeeq: grouped actual trips with identical route, direction, service and ordered stop identifiers; used source Arabic translations and, where a route title has no translation, a label assembled only from actual endpoint stop names. Removed exact departure windows and geometry, retained one deterministic cumulative travel-time sample per pattern where valid, and retained only published CTA/CTA_GRN fare values from the feed. No imported microbus fares; no inference of routes, service or real-time status. Coordinates and route timings are field-survey/modelled estimates, not official live positions or exact departure times. No endorsement implied.
