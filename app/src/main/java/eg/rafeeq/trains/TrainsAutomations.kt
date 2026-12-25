@@ -268,13 +268,17 @@ internal suspend fun fireTripReminder(
     trainNumber: String,
     minutesBefore: Long,
 ): Boolean {
-    if (!TripReminderGuard.claim(context, trainNumber, date)) return false
+    // The claim moved below the board read (build review, 25 Dec): it used to be the first thing this function did,
+    // so a network failure consumed the claim and the reminder for that trip could never fire again - the guard
+    // remembered a notification that was never sent. It still runs before the notify and still commits
+    // synchronously, so two triggers racing in the same second resolve to exactly one notification.
     val (fromId, toId) = routeKey.split("|").takeIf { it.size == 2 } ?: return false
     val board = runCatching { repository.dayBoardByIds(fromId, toId, date) }.getOrNull()
         ?: return false
     val train = (board as? TrainsUiState.Live)?.board?.onSale?.firstOrNull { it.number == trainNumber }
         ?: (board as? TrainsUiState.Live)?.board?.timetableOnly?.firstOrNull { it.number == trainNumber }
         ?: return false // train no longer listed today: stay silent, do not guess
+    if (!TripReminderGuard.claim(context, trainNumber, date)) return false
     notifier.notifyTripReminder(train, minutesBefore)
     return true
 }
