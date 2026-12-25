@@ -479,18 +479,50 @@ def main() -> int:
 
     unverified = [p for p in problems if UNVERIFIED in p]
     differing = [p for p in problems if UNVERIFIED not in p]
+
+    # A day the publisher is still writing is not a disagreement (main, 25 Dec). The newest published day per kind,
+    # when it is not marked `complete: true`, is a publish in flight: files it names that the bundle does not carry
+    # yet, and rows that moved while it was being written, say "the publisher is mid-publish", not "the tree is
+    # wrong". Every push made during the nightly publish window used to go red on exactly this. A day marked
+    # complete keeps its 1, so a real difference is never softened.
+    in_flight = set()
+    for kind, key in (("train", "trains"), ("bus", "buses")):
+        by_date = ((live.get("meta") or {}).get("sets") or {}).get(key + "ByDate") or {}
+        if not by_date:
+            continue
+        newest = max(by_date)
+        entry = by_date[newest]
+        if isinstance(entry, dict) and entry.get("complete") is not True:
+            in_flight.add(f"{kind} {newest}")
+
+    def _in_flight(problem: str) -> bool:
+        m = re.match(r"^(train|bus) (\d{4}-\d{2}-\d{2}):", problem)
+        return bool(m and f"{m.group(1)} {m.group(2)}" in in_flight)
+
+    flying = [p for p in differing if _in_flight(p)]
+    differing = [p for p in differing if not _in_flight(p)]
     for p in differing:
         print("sync: MISMATCH", p)
+    for p in flying:
+        print("sync: IN FLIGHT", p, "- the newest published day is not marked complete yet")
     for p in unverified:
         print("sync: COULD NOT VERIFY", p)
     for n in notes:
         print("sync: NOTE", n)
     if differing:
         return 1
-    if unverified:
-        # Nothing that could be compared disagreed, and something could not be read. 3 says so out loud, so the gate
-        # above it can stay red only for a real difference.
-        return 3
+    if unverified or flying:
+        # Nothing that could be compared disagreed, and something could not be read or is still being published.
+        # 3 says so out loud, so the gate above it can stay red only for a real difference. The catch-up still runs
+        # above this (see build-check.yml), so a day that finished publishing while the run was queued is pulled.
+        if not changed:
+            return 3
+        print("sync: updated", ", ".join(changed))
+        if check:
+            return 3
+        LOCAL.write_text(json.dumps(local, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+        print("sync: wrote", LOCAL)
+        return 0
     if not changed:
         print("sync: bundled index already carries the live files[] for", len(live_sets), "train days")
         return 0

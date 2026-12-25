@@ -1,6 +1,7 @@
 import contextlib
 import importlib.util
 import io
+import json
 import os
 import pathlib
 import shutil
@@ -73,6 +74,46 @@ class PricesFileGate(unittest.TestCase):
             self.assertNotIn('MISMATCH', printed)
         finally:
             os.chdir(cwd)
+            shutil.rmtree(root, ignore_errors=True)
+
+    def _publish_new_bus_day(self, root, day, complete):
+        """Writes `day` into the live index the way the nightly publisher does: both copies, a chunk the bundle has
+        not got, and the flag the publisher would set."""
+        path = root / 'index.json'
+        index = json.loads(path.read_text(encoding='utf-8'))
+        last = '2026-12-25'
+        top = dict(index['buses']['sets'][last])
+        top.update({'travelDate': day, 'complete': complete, 'rows': 3, 'total': 3,
+                    'origins': ['bus-1227-go-bus-01.json']})
+        meta = dict(index['meta']['sets']['busesByDate'][last])
+        meta.update({'travelDate': day, 'complete': complete, 'rows': 3, 'total': 3,
+                     'files': ['bus-1227-go-bus-01.json']})
+        index['buses']['sets'][day] = top
+        index['meta']['sets']['busesByDate'][day] = meta
+        path.write_text(json.dumps(index, ensure_ascii=False), encoding='utf-8')
+
+    def test_a_day_still_being_published_is_could_not_verify_not_a_mismatch(self):
+        """25 December 2026: the nightly publish writes a day before it marks it complete, so every push made inside
+        that window saw files the bundle did not carry yet and the gate went red with nothing wrong in the tree. The
+        newest published day that is not marked complete is a publish in flight: 3, not 1."""
+        root = self.fixture()
+        try:
+            self._publish_new_bus_day(root, '2026-12-27', False)
+            result = self.check(root)
+            self.assertEqual(result.returncode, 3, result.stdout + result.stderr)
+            self.assertIn('IN FLIGHT', result.stdout)
+        finally:
+            shutil.rmtree(root, ignore_errors=True)
+
+    def test_a_complete_new_day_that_differs_is_still_a_mismatch(self):
+        """The in-flight allowance must not soften a real difference: a day the publisher marks complete, carrying
+        files the bundle has not got, is 1 exactly as before."""
+        root = self.fixture()
+        try:
+            self._publish_new_bus_day(root, '2026-12-27', True)
+            result = self.check(root)
+            self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        finally:
             shutil.rmtree(root, ignore_errors=True)
 
     def test_an_unreadable_index_is_could_not_verify_not_a_failure(self):

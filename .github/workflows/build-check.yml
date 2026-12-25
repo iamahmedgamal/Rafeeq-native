@@ -66,7 +66,9 @@ jobs:
       # urlopen and exit 1, which read as "the publish is wrong" on a network wobble.
       - name: the published price index has the shape of a real publish
         run: |
-          set -uo pipefail
+          # GitHub's default bash runs with -e: a script that answers 1 or 3 aborted the step before the status could
+          # be read, so every branch below was dead code (main, 25 Dec). set +e makes the statuses real.
+          set +e -uo pipefail
           python3 scripts/price-publish-sanity.py
           status=$?
           if [ "$status" -eq 3 ]; then
@@ -77,25 +79,31 @@ jobs:
 
       - name: the bundled price index matches the published one, day for day
         run: |
-          set -uo pipefail
+          # set +e: see the note on the step above. Without it, `--check` answering 1 killed the step before the
+          # catch-up below could ever run - the catch-up was dead code, and every push made while the nightly
+          # publish was in flight went red with nothing wrong in the tree (main, 25 Dec).
+          set +e -uo pipefail
           # 25 Dec 2026: the script answers 3 when it could not read the published index at all (timeout, DNS, TLS, a
           # body that is not JSON). That is not a disagreement between the tree and the index, and it used to raise
           # out of urlopen and exit 1, so a network wobble turned the gate red with nothing wrong in the code.
           python3 scripts/sync-prices-files.py --check
           status=$?
-          if [ "$status" -eq 3 ]; then
-            echo "::warning::price gate: the published index or a chunk could not be read - nothing compared, not a failure"
-            exit 0
-          fi
           if [ "$status" -eq 0 ]; then
             echo "price gate: the bundle matches the published index"
             exit 0
           fi
-          echo "price gate: the bundle is behind the published index - catching up in the runner"
+          if [ "$status" -eq 3 ]; then
+            # 3 = nothing could be compared: the index or a chunk could not be read, or the newest published day is
+            # still being published. The catch-up still runs, so a day that finished publishing while the run was
+            # queued is pulled, and only a real difference below can turn this red.
+            echo "::warning::price gate: nothing could be compared yet - the catch-up still runs"
+          else
+            echo "price gate: the bundle is behind the published index - catching up in the runner"
+          fi
           python3 scripts/sync-prices-files.py
           status=$?
           if [ "$status" -eq 3 ]; then
-            echo "::warning::price gate: the published index or a chunk could not be read during the catch-up - nothing compared, not a failure"
+            echo "::warning::price gate: nothing was compared or written during the catch-up - the newest published day is still being published, not a failure"
             exit 0
           fi
           if [ "$status" -ne 0 ]; then
@@ -109,7 +117,7 @@ jobs:
           python3 scripts/sync-prices-files.py --check
           status=$?
           if [ "$status" -eq 3 ]; then
-            echo "price gate: the published index or a chunk could not be read after the catch-up - nothing compared, not a failure"
+            echo "::warning::price gate: after the catch-up the newest published day still could not be verified - not a failure"
             exit 0
           fi
           if [ "$status" -ne 0 ]; then
