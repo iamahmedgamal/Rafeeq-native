@@ -5145,6 +5145,60 @@ adbkb_phase() {
   raw_shot "adbkb-results"
   log "adbkb: done"
 }
+# (main، ٢٥ ديسمبر ٧:٥٨) MUSHAF_TRACE على الهيد d2ecca26: الحالة زي ما الـnative طلب بالحرف —
+# تجهيز أونلاين لحد ما القاعدة والصفحات تخلص، قطع الشبكة، `logcat -c`، **دوسة واحدة** على «كمّل من هنا»،
+# ٣ ثواني، لقطة، وبعدها اللوج: `adb logcat -v threadtime -s MUSHAF_TRACE:I AndroidRuntime:E` من غير `-t`.
+mstrace_phase() {
+  set_lang light ar
+  net_on
+  printf '%s' '<?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><string name="rfq_perms_done">1</string><string name="rafeeq_last_mushaf_page">604</string></map>' > /tmp/rafeeq_local.xml
+  adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null 2>&1
+  adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml >/dev/null 2>&1
+  restart_home; sleep 5; clear_overlays || true
+  navtab prayer >/dev/null 2>&1 || tap "صلاتك" >/dev/null 2>&1 || true; sleep 4
+  scroll_top >/dev/null 2>&1 || true; sleep 2; dump
+  if ! grep -qF 'المصحف كامل' /tmp/ui.xml 2>/dev/null; then
+    tapx "المصحف" >/dev/null 2>&1 || tap "المصحف" >/dev/null 2>&1 || true; sleep 6; dump
+  fi
+  if ! grep -qF 'المصحف كامل' /tmp/ui.xml 2>/dev/null; then
+    log "mstrace: wrong screen — كارت المصحف مش في الشجرة: $(texts 2>/dev/null | head -12 | tr '\n' ' ')"
+    raw_shot "mstrace-wrongscreen" || true; LAST_EXPECT_OK=0; return 1
+  fi
+  log "mstrace: على شيب المصحف ✓ — $(netstate)"
+  tap "كمّل تحميل المصحف" >/dev/null 2>&1 && log "mstrace: دوسنا «كمّل تحميل المصحف»" || log "mstrace: زرار التحميل مش في الشجرة"
+  sleep 8; dump
+  open_mushaf_reader || log "mstrace: القارئ مش اتفتح بعد بدء التحميل"
+  ayahinfo_wait 120 5 || log "mstrace: قاعدة الآيات ماوصلتش في ١٠ دقايق ($(ayahinfo_bytes))"
+  { echo "--- ayahinfo bytes: $(ayahinfo_bytes) ---"; echo "--- عدد ملفات mushaf: $(adb shell run-as "$PKG" ls -R files/mushaf 2>/dev/null | wc -l) ---"; adb shell run-as "$PKG" ls -laR files cache databases shared_prefs 2>&1; } > "$OUT/mstrace-datatree.txt" 2>&1 || true
+  log "mstrace: الداتا — ayahinfo=$(ayahinfo_bytes) · $(grep -c . "$OUT/mstrace-datatree.txt" 2>/dev/null || echo 0) سطر في ms-a-datatree"
+  # (٢) قطع الشبكة وإعادة التشغيل — البوابة تاني قبل أي دوسة
+  net_off
+  adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+  restart_home; sleep 4; clear_overlays || true
+  navtab prayer >/dev/null 2>&1 || tap "صلاتك" >/dev/null 2>&1 || true; sleep 4
+  scroll_top >/dev/null 2>&1 || true; sleep 2; dump
+  if ! grep -qF 'المصحف كامل' /tmp/ui.xml 2>/dev/null; then
+    tapx "المصحف" >/dev/null 2>&1 || true; sleep 6; dump
+  fi
+  if ! grep -qF 'المصحف كامل' /tmp/ui.xml 2>/dev/null; then
+    log "mstrace: wrong screen بعد قطع الشبكة — مش هندوس: $(texts 2>/dev/null | head -12 | tr '\n' ' ')"
+    raw_shot "mstrace-wrongscreen" || true; LAST_EXPECT_OK=0; return 1
+  fi
+  log "mstrace: على شيب المصحف قبل الضغطة ✓ — $(netstate)"
+  cp /tmp/ui.xml "$OUT/mstrace-before-press.xml" 2>/dev/null || true
+  # (٣) دوسة واحدة، لوج نضيف قبلها، ولقطة بعد ٣ ثواني
+  adb logcat -c >/dev/null 2>&1 || log "mstrace: logcat -c فشل"
+  tap "كمّل من هنا" >/dev/null 2>&1 && log "mstrace: دوسة واحدة على «كمّل من هنا»" || log "mstrace: «كمّل من هنا» مش في الشجرة"
+  sleep 3
+  raw_shot "mstrace-press"
+  adb logcat -d -v threadtime -s MUSHAF_TRACE:I AndroidRuntime:E > "$OUT/mstrace-trace.txt" 2>&1 || true
+  log "mstrace: اللوج — $(wc -l < "$OUT/mstrace-trace.txt" 2>/dev/null || echo 0) سطر"
+  grep -m1 'MUSHAF_TRACE' "$OUT/mstrace-trace.txt" 2>/dev/null | tee "$OUT/mstrace-line.txt" || log "mstrace: مفيش سطر MUSHAF_TRACE"
+  grep -m3 'AndroidRuntime' "$OUT/mstrace-trace.txt" 2>/dev/null | tee "$OUT/mstrace-crash.txt" || true
+  dump; cp /tmp/ui.xml "$OUT/mstrace-after-press.xml" 2>/dev/null || true
+  log "mstrace: بعد الضغطة — $(texts 2>/dev/null | head -12 | tr '\n' ' ')"
+  log "mstrace: done"
+}
 mushaf_state_phase() { # mushaf_state_phase <a|b|c>
   local st=$1
   set_lang light ar
@@ -6218,6 +6272,7 @@ case "${PHASE:-all}" in
   filtercmp) filtercmp_phase before ;;
   filtercmp2) filtercmp_phase after ;;
   ms-a) mushaf_state_phase a ;;
+  mstrace) mstrace_phase ;;
   adbkb) adbkb_phase ;;
   ms-b) mushaf_state_phase b ;;
   ms-c) mushaf_state_phase c ;;
