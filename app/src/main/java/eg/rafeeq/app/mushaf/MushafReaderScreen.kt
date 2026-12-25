@@ -1261,6 +1261,16 @@ private fun TafsirSheet(
     colors: ReaderColors,
     onDismiss: () -> Unit
 ) {
+    // This sheet is its own composable, so the reader screen's toast helper is not in scope here (the build caught
+    // it: unresolved reference at the «استمع للآية» row). It says the same sentence from its own context.
+    val sheetContext = androidx.compose.ui.platform.LocalContext.current
+    val sayIfNoSound: (Boolean) -> Unit = { started ->
+        if (!started) Toast.makeText(
+            sheetContext,
+            WorshipChrome.tr("مش قادرين نشغّل التلاوة — القارئ اللي مختاره مالوش ملفات صوت للآية دي، أو مفيش نت."),
+            Toast.LENGTH_LONG,
+        ).show()
+    }
     val listState = rememberLazyListState()
     var tafsirState by remember { mutableStateOf(tafsir.snapshot()) }
     // The repository emits from a worker thread; hand the state over to
