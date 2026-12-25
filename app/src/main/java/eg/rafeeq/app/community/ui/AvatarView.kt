@@ -153,11 +153,16 @@ internal fun DrawScope.drawGlyph(shape: String, fg: Color, accent: Color) {
     val (w, c, offset) = ringFor(frameId, av?.vipOnly == true, isPro)
     val gap = if (offset) 2.dp else 0.dp
     val animated = isPro && av?.anim != null
-    val transition = rememberInfiniteTransition(label = "avatar-motion")
-    val phase by transition.animateFloat(
-        initialValue = 0f, targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(2200), RepeatMode.Reverse), label = "avatar-phase",
-    )
+    // Only an avatar that actually animates starts a transition (build review, 25 Dec): every avatar on the
+    // screen used to run one forever, VIP or not, which is a running animation per row for nothing.
+    val phase = if (animated) {
+        val transition = rememberInfiniteTransition(label = "avatar-motion")
+        val animatedPhase by transition.animateFloat(
+            initialValue = 0f, targetValue = 1f,
+            animationSpec = infiniteRepeatable(tween(2200), RepeatMode.Reverse), label = "avatar-phase",
+        )
+        animatedPhase
+    } else 0f
     val bob = if (animated && av?.anim == "float") (phase - 0.5f) * 3f else 0f
     val ringAlpha = if (animated && av?.anim == "pulse") 0.45f + 0.55f * phase else 1f
     // A member with no picture gets the card's own quiet surface, not a coloured animal background.
