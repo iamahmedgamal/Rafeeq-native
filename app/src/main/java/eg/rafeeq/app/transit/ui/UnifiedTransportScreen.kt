@@ -270,6 +270,12 @@ private fun UnifiedTransportContent(
         mutableStateOf(false)
     }
 
+    // Said in words when the keyboard's ✓ was pressed on half a query (main, 25 Dec, item 4): the field that is
+    // still empty, named, instead of an empty result that looks like «no trips».
+    var emptyFieldNotice by remember(engine) {
+        mutableStateOf<String?>(null)
+    }
+
     val listState = rememberLazyListState()
 
     /*
@@ -283,6 +289,18 @@ private fun UnifiedTransportContent(
     }
 
     fun submitSearch() {
+        // The keyboard's ✓ is the system's, not ours - it cannot be greyed out (main, 25 Dec, from the 48-shot
+        // review, item 4). What we can do is refuse to search on half a query: with either field blank nothing is
+        // submitted, and the screen says which one is missing instead of opening an empty result.
+        if (fromText.isBlank() || toText.isBlank()) {
+            emptyFieldNotice = if (fromText.isBlank()) {
+                unifiedTr("اكتب محطة القيام الأول")
+            } else {
+                unifiedTr("اكتب محطة الوصول الأول")
+            }
+            return
+        }
+        emptyFieldNotice = null
         result = null
         collectionFailed = false
 
@@ -417,6 +435,14 @@ private fun UnifiedTransportContent(
                     submitSearch()
                 },
             )
+            emptyFieldNotice?.let { notice ->
+                Text(
+                    notice,
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = RafeeqSpacing.md, vertical = RafeeqSpacing.xs),
+                    fontSize = RafeeqType.caption,
+                    color = LocalRafeeq.current.danger,
+                )
+            }
         }
 
         if (!submitted) {

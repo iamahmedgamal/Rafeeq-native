@@ -1200,6 +1200,9 @@ object TransitServicesChrome {
         "الأقرب مغادرة" to "Nearest departure",
         // A published day that is still filling in, said in one line (main, 25 Dec).
         "بيانات {new} لسه بتكمل — بتشوف {shown}" to "{new} is still filling in — you are seeing {shown}",
+        // The half-query notice on the transport form (main, 25 Dec, item 4).
+        "اكتب محطة القيام الأول" to "Enter the departure station first",
+        "اكتب محطة الوصول الأول" to "Enter the arrival station first",
         "الأسرع" to "Fastest",
         "الأرخص" to "Cheapest",
         "وقت اليوم" to "Time of day",
