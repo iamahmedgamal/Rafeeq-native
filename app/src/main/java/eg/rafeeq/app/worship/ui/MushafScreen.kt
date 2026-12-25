@@ -189,6 +189,15 @@ fun MushafScreen(
         )
     ) {
         RfCard {
+            // DIAG ONLY (main, 25 Dec): the frame itself carries the trace, because the emulator's logcat came
+            // back empty twice. This card is what is on screen when the press does nothing, so the line is
+            // visible exactly in the failing state. Removed with MushafTrace.
+            Text(
+                eg.rafeeq.app.mushaf.MushafTrace.line(),
+                fontSize = 9.sp,
+                lineHeight = RafeeqType.lineHeight(9.sp),
+                color = p.mutedText,
+            )
             // The title states what is actually on disk (main, 25 Dec, from a real frame on 09c70b60): it said
             // «المصحف كامل» over a line that said «المحفوظ عندك 529», so the card promised a complete Mushaf with
             // 75 pages missing. The promise belongs to the complete state only; before that the title names the gap.

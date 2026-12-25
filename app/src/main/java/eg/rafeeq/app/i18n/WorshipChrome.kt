@@ -294,6 +294,8 @@ object WorshipChrome {
         "المصحف ناقص {n} صفحة من {total}" to "The Mushaf is missing {n} of {total} pages",
         "مقدرناش نضبط {n} منبه من منبهات الصلاة." to "Could not set {n} of the prayer alarms.",
         "مقدرناش نضبط منبهات الصلاة." to "Could not set the prayer alarms.",
+        "الصفحة دي مش متحمّلة — نزّلها." to "This page is not downloaded yet - download it.",
+        "رجوع لتحميل المصحف" to "Back to the Mushaf download",
         "التطبيق مش مسموح له يضبط المنبهات." to "The app is not allowed to set alarms.",
         "تاريخ الصلاة محسوب غلط." to "A prayer time was calculated incorrectly.",
         "بيانات الجدولة مش مكتملة." to "The scheduling data is incomplete.",

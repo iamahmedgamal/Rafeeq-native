@@ -98,6 +98,12 @@ object MushafTrace {
         atDispose.set(since())
     }
 
+    /** The same line the log gets, for the diagnostic build's on-screen strip. */
+    fun line(): String =
+        "tap=${tap.get()} asg=${assigned.get()} host=${host.get()} " +
+            "lb=${atListenerBegin.get()} le=${atListenerEnd.get()} cm=${atCommit.get()} " +
+            "dr=${atDraw.get()} dis=${dispose.get()} ${state.get()}"
+
     /** One line, on demand — callers may print it themselves at any point. */
     fun print(reason: String) {
         android.util.Log.i(

@@ -882,13 +882,30 @@ fun MushafReaderScreen(
                     Button(onClick = { reader.openPage(state.page) }, shape = RoundedCornerShape(FusionTokens.actionRadius), colors = colors.primaryButtonColors(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp), modifier = Modifier.heightIn(min = FusionTokens.actionHeight)) { Text(WorshipChrome.tr("حاول تاني"), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.SemiBold) }
                 }
                 MushafReader.PageState.ERROR -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    // Two different failures, two different sentences (main, 25 Dec, from the offline frames): a
+                    // page that is simply not downloaded yet is not «تعذّر تحميل الصفحة» - the pack is incomplete
+                    // and this page is one of the missing ones. It says so, and offers the way back to the
+                    // download card, so an incomplete pack never leaves a person on a dead line.
+                    val packIncomplete = state.cachedCount > 0
                     Text(
-                        WorshipChrome.tr("تعذّر تحميل الصفحة. تحقّق من الاتصال وحاول مرة أخرى."),
+                        if (packIncomplete) WorshipChrome.tr("الصفحة دي مش متحمّلة — نزّلها.")
+                        else WorshipChrome.tr("تعذّر تحميل الصفحة. تحقّق من الاتصال وحاول مرة أخرى."),
                         modifier = Modifier.padding(horizontal = 24.dp),
                         fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body)
                     )
                     Button(onClick = { reader.openPage(state.page) }, shape = RoundedCornerShape(FusionTokens.actionRadius), colors = colors.primaryButtonColors(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp), modifier = Modifier.heightIn(min = FusionTokens.actionHeight)) { Text(WorshipChrome.tr("حاول تاني"), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.SemiBold) }
+                    if (packIncomplete && onClose != null) {
+                        Spacer(Modifier.height(8.dp))
+                        eg.rafeeq.app.ui.kit.RfAction(
+                            text = WorshipChrome.tr("رجوع لتحميل المصحف"),
+                            onClick = onClose,
+                            family = eg.rafeeq.app.ui.kit.RfActionFamily.Secondary,
+                            modifier = Modifier.padding(horizontal = 24.dp),
+                        )
+                    }
                 }
+                // DIAG ONLY (main, 25 Dec): the frame itself carries the trace, because the emulator's logcat
+                // came back empty twice. Removed with MushafTrace.
                 MushafReader.PageState.READY -> {
                     val file = state.pageFile
                     if (file != null && state.format == MushafPageFormat.PNG) {

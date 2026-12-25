@@ -450,7 +450,10 @@ fun MushafReaderHost(module: MushafModule, startPage: Int, onClose: () -> Unit) 
     var ayahinfoProgress by remember { mutableStateOf<Float?>(null) }
     var manualAyahinfoRetry by remember { mutableStateOf(false) }
     LaunchedEffect(startPage) {
-        withContext(Dispatchers.IO) { reader.openPage(startPage) }
+        // On the composition thread, not inside withContext(IO) (main, 25 Dec, from a device frame): openPage
+        // does no IO of its own - it sets the page, emits LOADING and starts its own worker - and running it on
+        // IO let a frame draw the module's stale page (604) before the page the person asked for took over.
+        reader.openPage(startPage)
         val waits = longArrayOf(5_000L, 30_000L, 120_000L)
         var attempt = 0
         while (true) {
