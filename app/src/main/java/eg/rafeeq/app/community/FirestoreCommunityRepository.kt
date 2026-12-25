@@ -94,7 +94,11 @@ class FirestoreCommunityRepository(
             }
             val snap = query.get().await()
             val posts = snap.documents.map { toPostJMap(it) }.filter { CommunityDoc.isVisible(it) }
-            CommunityRepository.FeedPage(posts, posts.size == FEED_PAGE_SIZE)
+            // hasMore counts the page the query returned, not the rows left after the visibility filter (build
+            // review, 25 Dec): a page that held one hidden post answered "no more" and the feed stopped early with
+            // newer posts still behind it. The limit asked for FEED_PAGE_SIZE documents, so that is what a full
+            // page is - whatever survived the filter is simply a shorter page.
+            CommunityRepository.FeedPage(posts, snap.documents.size == FEED_PAGE_SIZE)
         } catch (e: kotlin.coroutines.cancellation.CancellationException) {
             throw e
         } catch (e: Exception) {
