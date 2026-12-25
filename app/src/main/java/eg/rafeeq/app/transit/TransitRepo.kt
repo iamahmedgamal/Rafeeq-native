@@ -53,7 +53,8 @@ class TransitRepo(val root: JMap, val extra: JMap) {
                 ":" + eg.rafeeq.app.datapacks.DataPacks.installedHash(context, "transitData")
             entry?.let { (k, repo) -> if (k == key) return repo }
             return synchronized(this) {
-                entry?.let { (k, repo) -> if (k == key) return@synchronized repo } ?: run {
+                val hit = entry
+                if (hit != null && hit.first == key) hit.second else {
                     fun read(id: Int) = context.resources.openRawResource(id).bufferedReader(Charsets.UTF_8).use { it.readText() }
                     // A dashboard publish first (hash-versioned document), res/raw as the floor — the same order
                     // ServiceCatalog reads in. Until the pack was named in DOCUMENT_PACK_IDS the publish was installed

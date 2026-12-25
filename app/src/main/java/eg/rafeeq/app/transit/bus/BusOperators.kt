@@ -163,15 +163,17 @@ object BusOperators {
     // Memoised per language (review item 7, 25 Dec): the getter rebuilt five objects on every call, and each call
     // also ran LanesChrome.tr twice, so the list was rebuilt for every row a list drew. The language is the key
     // because two rows carry translated text - the same reason this is a getter and not `by lazy`.
-    @Volatile private var cachedLang: String? = null
-    @Volatile private var cachedAll: List<BusOperatorProvider>? = null
+    // One field, not two (main, 25 Dec): the list and the language it was built in were separate volatiles, so a
+    // reader on another thread could pair the new list with the old language - the same fault this build fixed in
+    // TransitRepo. A single immutable pair is written and read as one.
+    @Volatile private var entry: Pair<String, List<BusOperatorProvider>>? = null
 
     val ALL: List<BusOperatorProvider> get() {
         val lang = eg.rafeeq.app.i18n.Strings.lang
-        cachedAll?.let { if (cachedLang == lang) return it }
+        entry?.let { (l, list) -> if (l == lang) return list }
         return synchronized(this) {
-            cachedAll?.let { if (cachedLang == lang) return@synchronized it }
-            build().also { cachedAll = it; cachedLang = lang }
+            val hit = entry
+            if (hit != null && hit.first == lang) hit.second else build().also { entry = lang to it }
         }
     }
 
