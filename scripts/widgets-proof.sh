@@ -2877,12 +2877,11 @@ if [ -n "${4:-}" ] && tapfirst "$(printf '%s' "$4" | sed 's/[][\\.*^$/&]/\\&/g')
     log "products_sheet $1: دوسنا على «$4» بالاسم"
 elif [ -n "${card:-}" ] && tapx "^${card}$" >/dev/null 2>&1; then
     log "products_sheet $1: دوسنا على كارت «$card» بالاسم"
-elif [ -n "${xy:-}" ]; then
-    # `set --` كان بيقلب معاملات الدالة (الاسم والبادج) بإحداثيات الكارت، فـ«badge $3» يبقى
-    # متغيّر غير معرّف و`set -u` يقتل السكربت بعد أول شيت (رن 50228363107: اللقطة اتسمّت 360.png).
-    cx=${xy%% *}; cy=${xy## * }
-    log "products_sheet $1: مفيش اسم منتج في الشجرة — ضغط بالإحداثيات $cx,$cy"; adb shell input tap "$cx" "$cy"
-  else
+else
+    # (main، ٢٥ ديسمبر) الضغط بالإحداثيات على (360, y2+320) اتشال: وقع على لينك خرائط جوّه المحتوى
+    # وفتح WebView shell في المقدمة ووقّع الفاز كله (رن 51783345897 و51786052257). الكارت بيتدوس
+    # باسمه أو مش بنضغطش خالص — الفشل بيتسجّل بالاسم.
+    log "products_sheet $1: مفيش اسم منتج في الشجرة — مفيش ضغط بالإحداثيات"
     log "products_sheet $1: هيدر النتايج مش موجود — مفيش ضغط"
   fi
   sleep 6
@@ -2946,13 +2945,19 @@ products_sheet 93-sheet-en-unconfirmed "nutella" 'Not on the boycott list — no
 # — so a flipped layout or a translated proper noun shows up in the frame instead of in an argument.
 set_lang light en
 restart_home
-probe 94-home-en 'Rafeeq|Home|Prayer|Ask' 20 || true
+# (main، ٢٥ ديسمبر) التطبيق بيرجع على آخر تاب كان مفتوح، فـrestart_home وحدها ممكن تسيبنا على «حسابي»
+# — رن 51786052257: اللقطة اسمها 94-home-en واللي فيها شاشة My account. البروب القديم
+# 'Rafeeq|Home|Prayer|Ask' كان بيتطابق مع كلمة Home في شريط التابات، فالشاشة الغلط عدّت.
+# القاعدة: شرط الشاشة يتطابق مع عنوان الشاشة نفسها، ونتحقق إن التاب النشط هو المطلوب (المعامل الرابع).
+navtab home >/dev/null 2>&1 || log "94-home-en: home tab did not open"
+clear_overlays || true
+probe 94-home-en 'Search Rafeeq' 20 'Home' || true
 navtab transit >/dev/null 2>&1 || log "94-transit-en: transit tab did not open"
 sleep 8; clear_overlays || true
-probe 95-transit-en 'Transit|Train|Metro|From|To' 20 || true
+probe 95-transit-en 'Trip direction|Trip steps|From|To' 20 'Transit' || true
 tapscroll "Products directory" "دليل المنتجات" >/dev/null 2>&1 || true
 sleep 14; clear_overlays || true
-probe 96-products-en 'Products|Boycott|Search' 20 || true
+probe 96-products-en 'Products directory' 20 || true
 # (f) شيت الشير — ميوز طلبت سكرين ريكورد قصير مش لقطة (١٧ ديسمبر). بنسجّل على الجهاز نفسه؛
 # لو إنكودر الإيميوليتر ما كتبش ملف، بنسيب فريمات بنفس الاسم بدل ما المكان يفضل فاضي — واللي
 # اتشاف يبقى مقروء من الأرتيفاكت مش متوهّم.

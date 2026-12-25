@@ -27,8 +27,17 @@ leave_full_screen() {
     dump
     [ -n "$(page)" ] && return 0
     tap "GOT IT" || tap "Got it" || true; sleep 1
-    adb shell input swipe $((PX / 2)) 40 $((PX / 2)) 1300 400 >/dev/null 2>&1
-    sleep 3; i=$((i + 1))
+    # (main، ٢٥ ديسمبر) السحب من فوق لتحت بيفتح شريط الإشعارات ويصوّره بدل القارئ — رن 51785183374
+    # فريم 222 طلع شيد النظام. القارئ بيقلّب الكروم بضغطة على نص الصفحة (onTap ← chromeVisible)،
+    # وده نفس اللي بيعمله exit_full_screen في الهارنس.
+    adb shell input tap $((PX / 2)) $((H * 46 / 100)) >/dev/null 2>&1
+    sleep 3
+    dump
+    if [ -z "$(page)" ]; then
+      # (main، ٢٥ ديسمبر) لو الضغطة ما قلبتش الكروم، BACK وبعدها نرجع للقارئ لو خرج منه.
+      adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 3
+    fi
+    i=$((i + 1))
   done
   dump
   [ -n "$(page)" ]
