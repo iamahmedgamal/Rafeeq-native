@@ -5452,6 +5452,49 @@ assert_incomplete_card() {
 # (main، ٢٥ ديسمبر ١١:٠٢) فريم واحد بس: شيت الفلترة مفتوح على القطارات.
 # (main، ٢٥ ديسمبر ١١:١٢) منتقي التاريخ: عربي · سهم الشهر الجاي · إنجليزي.
 # (main، ٢٥ ديسمبر ١١:٣٥) منتقي التاريخ — بنفتحه من خانة التاريخ نفسها.
+# (main، ٢٥ ديسمبر ١١:٤٥) الدوس على الصف القابل للدوس اللي جواه النص.
+tap_into() { # tap_into <text>
+  local out
+  out=$(python3 - /tmp/ui.xml "$1" <<'PYT'
+import re, sys, xml.etree.ElementTree as ET
+root = ET.parse(sys.argv[1]).getroot()
+want = sys.argv[2]
+def bd(n):
+    m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
+    return tuple(map(int, m.groups())) if m else None
+target = None
+for n in root.iter('node'):
+    if want in (n.get('text') or ''):
+        b = bd(n)
+        if b:
+            target = b; break
+if not target:
+    print('NOTEXT'); raise SystemExit
+cx, cy = (target[0] + target[2]) // 2, (target[1] + target[3]) // 2
+best = None
+for n in root.iter('node'):
+    if (n.get('clickable') or '') != 'true':
+        continue
+    b = bd(n)
+    if not b:
+        continue
+    x1, y1, x2, y2 = b
+    if x1 <= cx <= x2 and y1 <= cy <= y2:
+        area = (x2 - x1) * (y2 - y1)
+        if best is None or area < best[0]:
+            best = (area, b)
+if not best:
+    print('NOCLICK %d %d' % (cx, cy)); raise SystemExit
+x1, y1, x2, y2 = best[1]
+print('OK %d %d %d %d %d %d' % (x1, y1, x2, y2, (x1 + x2) // 2, (y1 + y2) // 2))
+PYT
+)
+  case "$out" in
+    OK*) set -- $out; log "tap_into: clickable=[$2,$3][$4,$5] tap=($6,$7)"; adb shell input tap "$6" "$7" ;;
+    NOCLICK*) set -- $out; log "tap_into: مفيش عقدة قابلة للدوس جوه ($2,$3)"; return 1 ;;
+    *) log "tap_into: النص «$1» مش في الشجرة"; return 1 ;;
+  esac
+}
 dates2_phase() {
   adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
   adb shell wm density 480 >/dev/null 2>&1
@@ -5517,6 +5560,24 @@ PYC
   log "dates2: done"
 }
 # (main، ٢٥ ديسمبر ١١:٣٥) قايمة المحطات/المدن: من صف «محطة القيام» نفسه.
+# (main، ٢٥ ديسمبر ١١:٤٦) قايمة المحطات: الدوس على الصف القابل للدوس اللي جواه «محطة القيام».
+cities3_phase() {
+  adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
+  adb shell wm density 480 >/dev/null 2>&1
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  set_lang light ar
+  restart_home; sleep 5; clear_overlays || true
+  navtab transit >/dev/null 2>&1 || true; sleep 4; clear_overlays || true; dump
+  tap "القطارات" >/dev/null 2>&1 || log "cities3: تاب القطارات مش في الشجرة"
+  sleep 4; clear_overlays || true; dump
+  tap_into "محطة القيام" || tap_into "القاهرة" || log "cities3: مفيش صف محطة"
+  sleep 4; clear_overlays || true; dump
+  raw_shot "cities3-list"
+  cp /tmp/ui.xml "$OUT/cities3-list.xml" 2>/dev/null || true
+  log "cities3: القايمة — $(texts 2>/dev/null | head -60 | tr '\n' ' ')"
+  { echo "--- قايمة المحطات ---"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g' | head -140; } > "$OUT/cities3-list.txt" 2>&1 || true
+  log "cities3: done"
+}
 cities2_phase() {
   adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
   adb shell wm density 480 >/dev/null 2>&1
@@ -6932,6 +6993,7 @@ case "${PHASE:-all}" in
   dates) dates_phase ;;
   dates2) dates2_phase ;;
   cities2) cities2_phase ;;
+  cities3) cities3_phase ;;
   adbkb) adbkb_phase ;;
   ms-b) mushaf_state_phase b ;;
   ms-c) mushaf_state_phase c ;;
