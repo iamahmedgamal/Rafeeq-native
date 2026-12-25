@@ -13,6 +13,7 @@ package eg.rafeeq.app.i18n
  */
 object VaultChrome {
     val en: Map<String, String> = mapOf(
+        "مقدرناش نسجّل الدخول — جرّب تاني." to "Could not sign in — try again.",
         // Native mirror of the web dictionary (main, 23 Dec).
         // Vault recovery (20 Dec 2026): the mail code, the new PIN, and the sentences that say what each one means.
         "استرجاع الخزنة" to "Recover the vault",
