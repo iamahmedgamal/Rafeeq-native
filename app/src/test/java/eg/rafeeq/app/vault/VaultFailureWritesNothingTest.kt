@@ -1,0 +1,86 @@
+package eg.rafeeq.app.vault
+
+import eg.rafeeq.app.storage.MemoryStore
+import org.junit.Assert.assertArrayEquals
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNull
+import org.junit.Test
+import java.io.File
+
+/**
+ * A failure in the vault writes nothing.
+ *
+ * Both of these were fixed on 23 December (`40c68b4e`) and shipped with no test: an unreadable row was handed to
+ * the editor as a nameless document and saved over its own ciphertext, and a Drive copy that could not be read
+ * was swallowed into null and then ran recovery on an empty vault. A fix nobody measured is a claim, not a
+ * guarantee (main, 25 Dec), so these two tests measure the thing that matters:
+ *
+ * - the row the editor would have opened is marked unreadable and still carries its own ciphertext, field for
+ *   field and byte for byte;
+ * - a vault file that cannot be read comes back as its own outcome, and the file on disk is byte for byte what
+ *   it was, with no lock written and no document replaced.
+ */
+class VaultFailureWritesNothingTest {
+
+    private val uid = "uid-test-account"
+
+    @Test
+    fun `an unreadable row is marked and keeps its ciphertext`() {
+        val (key, _) = VaultCrypto.createVaultMeta("1234")
+        val (otherKey, _) = VaultCrypto.createVaultMeta("9999")
+        val sealed = VaultCrypto.sealDoc(
+            key,
+            linkedMapOf("id" to "d1", "createdAt" to 1L, "cat" to "أوراق", "title" to "عقد", "body" to "سري"),
+        )
+        val enc = sealed["enc"]
+        assertNotNull("the fixture really is a sealed row", enc)
+
+        val row = VaultRows.forList(otherKey, listOf(sealed)).single()
+
+        assertEquals("the row is marked, and that marker is what keeps the editor off it", true, row[VaultRows.UNREADABLE])
+        assertEquals("the ciphertext is the one that was stored", enc, row["enc"])
+        assertEquals("the id survives", sealed["id"], row["id"])
+        assertEquals("the date survives", sealed["createdAt"], row["createdAt"])
+        assertNotEquals(
+            "the editor would have filled its form from this title, so it must not be the real one",
+            "عقد",
+            row["title"],
+        )
+
+        // The marker is not a blanket refusal: the same row opens with the key that sealed it, and carries no mark.
+        val opened = VaultRows.forList(key, listOf(sealed)).single()
+        assertNull("a row that opens is not marked", opened[VaultRows.UNREADABLE])
+        assertEquals("عقد", opened["title"])
+        assertEquals("and it is still the same ciphertext", enc, opened["enc"])
+    }
+
+    @Test
+    fun `recovery on a vault it cannot read refuses and leaves the file byte for byte`() {
+        val file = File.createTempFile("vault-unreadable", ".json")
+        file.writeText("not json")
+        val before = file.readBytes()
+        val docs = FileVaultDocuments(file)
+        val store = MemoryStore()
+        val (key, _) = VaultCrypto.createVaultMeta("1234")
+        val salt = VaultRecoveryKey.newSaltB64()
+        val wrap = VaultRecoveryKey.wrap(
+            key,
+            VaultRecoveryKey.kekForAccount(uid, salt),
+            VaultRecoveryKey.SOURCE_ACCOUNT,
+            salt,
+        )
+
+        val outcome = VaultRecoveryFlow.recover(store, docs, wrap, uid, "987654")
+
+        assertEquals(
+            "an unreadable vault is its own outcome, not a rewrite",
+            VaultRecoveryFlow.Outcome.UnreadableDocuments,
+            outcome,
+        )
+        assertArrayEquals("the file on disk is byte for byte what it was", before, file.readBytes())
+        assertNull("no new lock was written", VaultLock(store).meta())
+        assertNull("and no recovery wrap was replaced", VaultRecoveryFlow.readWrap(store))
+    }
+}

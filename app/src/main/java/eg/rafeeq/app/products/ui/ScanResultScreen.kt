@@ -49,6 +49,15 @@ import eg.rafeeq.app.ui.theme.statusBadgeText
 import eg.rafeeq.app.ui.theme.subtleText
 import eg.rafeeq.app.ui.theme.warningTime
 import eg.rafeeq.app.ui.theme.RafeeqRadius
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import eg.rafeeq.app.products.BarcodeLogic
+import eg.rafeeq.app.products.ProductReporter
+import eg.rafeeq.app.products.ProductSheetLogic
+import kotlinx.coroutines.launch
 
 /**
  * The screen a scanned barcode deserves: the verdict, and beside it what the
@@ -67,6 +76,11 @@ fun ScanResultScreen(
     onBack: () -> Unit,
     onScanAgain: () -> Unit,
     onOpenProduct: (() -> Unit)? = null,
+    /**
+     * The barcode report. Null on a build with no reporter, which keeps the button out instead of drawing a
+     * control that cannot do anything.
+     */
+    reporter: ProductReporter? = null,
 ) {
     val view = remember(facts) { ScanResultLogic.view(facts) }
     // No scaffold of its own (21 Dec review): this screen already renders inside ProductsScreen's scaffold,
@@ -93,6 +107,29 @@ fun ScanResultScreen(
                     modifier = Modifier.weight(1f),
                 )
             }
+        }
+        // The report, on the screen the person is actually standing on (main, 25 Dec): it used to exist only on
+        // the card they reached by going back to the list, so a scan that ended in «مش في الكتالوج» offered no way
+        // to say so. Same reporter, same target and same states as the card - the mapping lives in one file.
+        if (reporter != null && !ScanResultLogic.showsVerdict(view)) {
+            var reportState by rememberSaveable(facts.code) { mutableStateOf("") }
+            val scope = rememberCoroutineScope()
+            RfButtonSecondary(
+                text = ProductsSearchAssistantChrome.tr(BarcodeLogic.UNKNOWN_REPORT_BUTTON),
+                onClick = {
+                    // One report per tap, not one per double-tap - the card's own guard.
+                    if (reportState != "sending") {
+                        reportState = "sending"
+                        scope.launch {
+                            reportState = barcodeReportState(
+                                reporter.report(ProductSheetLogic.ReportTarget(facts.code, ProductSheetLogic.reportName("")))
+                            )
+                        }
+                    }
+                },
+                modifier = Modifier.fillMaxWidth(),
+            )
+            barcodeReportMessage(reportState)?.let { HonestyNote(it) }
         }
         HonestyNote(ProductsSearchAssistantChrome.tr("الحكم على المنتج من بيانات رفيق المؤرخة، مش رأي."))
     }

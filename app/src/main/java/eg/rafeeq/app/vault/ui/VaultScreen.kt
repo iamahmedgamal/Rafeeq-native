@@ -190,15 +190,9 @@ fun VaultScreen(
     }
 
     // The store holds sealed rows; the list and the viewer need the plain fields, so unseal with the key in hand.
-    val shownDocs = remember(rows, key) {
-        val active = key
-        if (active == null) rows else rows.map { row ->
-            // A row that will not unseal must not draw as a nameless document with 0 photos.
-            if (row["enc"] != null) runCatching { VaultCrypto.unsealDoc(active, row) }
-                .getOrElse { row + ("title" to VaultChrome.tr("مستند مش قابل للقراءة")) + ("cat" to VaultChrome.tr("البيانات المحفوظة تالفة أو برقم سري مختلف")) + ("unreadable" to true) }
-            else row
-        }
-    }
+    // The mapping lives in VaultRows so the promise it makes - an unreadable row is marked, never edited, and
+    // never written over - is covered by a test instead of only by reading this composable (main, 25 Dec).
+    val shownDocs = remember(rows, key) { eg.rafeeq.app.vault.VaultRows.forList(key, rows) }
 
     ScreenScaffold(VaultChrome.tr("الخزنة"), nav) {
         if (docsUnreadable) {

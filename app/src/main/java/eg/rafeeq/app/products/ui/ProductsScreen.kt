@@ -225,6 +225,9 @@ fun ProductsScreen(services: AppServices, nav: Nav) {
                     scanFacts = null
                     if (product != null) selectedKey = productKey(product)
                 },
+                // The report the person could not find while standing on the result (main, 25 Dec): same reporter
+                // the unknown-barcode card uses, so it is the same account, the same cap and the same record.
+                reporter = reporter,
             )
             return@ScreenScaffold
         }
@@ -774,15 +777,8 @@ private fun UnknownBarcodeCard(
                 }
             }
         }
-        val message = when (state) {
-            "sending" -> ProductsSearchAssistantChrome.tr(eg.rafeeq.app.products.ProductSheetLogic.REPORT_SENDING)
-            "sent" -> ProductsSearchAssistantChrome.tr(ProductSheetLogic.REPORT_SENT)
-            "already" -> ProductsSearchAssistantChrome.tr("الباركود ده مبلغ عنه قبل كده وهو في قائمة المراجعة.")
-            "signin" -> ProductsSearchAssistantChrome.tr(eg.rafeeq.app.products.ProductSheetLogic.REPORT_SIGNIN)
-            "limit" -> ProductsSearchAssistantChrome.tr(eg.rafeeq.app.products.ProductSheetLogic.REPORT_LIMIT)
-            "failed" -> ProductsSearchAssistantChrome.tr(eg.rafeeq.app.products.ProductSheetLogic.REPORT_FAILED)
-            else -> null
-        }
+        // One vocabulary for both screens that offer the report (main, 25 Dec): the card and the scan result.
+        val message = barcodeReportMessage(state)
         message?.let { MutedText(it) }
         // The report the person did not ask for: one quiet line, and only when it landed.
         suggestions?.let {
