@@ -1289,10 +1289,18 @@ private fun TafsirSheet(
         tafsir.load(state.page)
     }
     val entries = (tafsirState as? MushafTafsirRepository.State.Ready)?.entries.orEmpty()
+    // The target is a page-ayah index; the sheet's list is the edition's entries (Claude's review, item 8). The two
+    // only line up while every ayah on the page has a tafsir entry, and an edition that skips one shifts every row
+    // after it - so the sheet scrolls to the entry that IS that verse, and falls back to the index only when the
+    // verse is not in the list at all.
+    val targetAyah = state.meta?.ayahs?.getOrNull(targetIndex)
     LaunchedEffect(entries, targetIndex) {
-        if (entries.isNotEmpty() && targetIndex in entries.indices) {
-            listState.scrollToItem(targetIndex)
-        }
+        if (entries.isEmpty()) return@LaunchedEffect
+        val matched = targetAyah?.let { a ->
+            entries.indexOfFirst { it.sura == a.sura && it.numberInSurah == a.numberInSurah }
+        } ?: -1
+        val row = if (matched >= 0) matched else targetIndex.takeIf { it in entries.indices } ?: return@LaunchedEffect
+        listState.scrollToItem(row)
     }
     ModalBottomSheet(
         onDismissRequest = onDismiss,
