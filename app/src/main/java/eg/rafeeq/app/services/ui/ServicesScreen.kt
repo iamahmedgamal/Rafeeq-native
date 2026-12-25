@@ -769,7 +769,15 @@ private fun ServiceDetail(service: GovernmentService, services: AppServices, nav
                     // ticks stay on the device and never travel with it.
                     Spacer(Modifier.height(RafeeqSpacing.sm))
                     ShareResultButton(TransitServicesChrome.tr("شارك الأوراق"), kind = "service") {
-                        ShareCards.servicePapers(service.name, docs, service.office, english = Strings.lang == "en")
+                        // The same office the screen shows (build review, 25 Dec): the card above prefers the
+                        // picked case variant's office and falls back to the service's, while the share always sent
+                        // the service's - so a shared card could name an office the person was not looking at.
+                        ShareCards.servicePapers(
+                            service.name,
+                            docs,
+                            variant?.office?.takeIf { it.isNotBlank() } ?: service.office,
+                            english = Strings.lang == "en"
+                        )
                     }
                 } else item {
                     // No papers is two different facts (web docsNotice): reference = nothing to file;
