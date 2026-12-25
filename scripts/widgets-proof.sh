@@ -5070,9 +5070,16 @@ press_and_shot() { # press_and_shot <tag>
   adb logcat -c >/dev/null 2>&1 || true
   adb shell input swipe 585 1250 585 1250 900 >/dev/null 2>&1
   sleep 6
-  { adb logcat -d 2>/dev/null | grep -E 'openPage called|readerPage set to|host drawing|MushafReader|MushafWiring|MushafScreen' | tail -300; } > "$OUT/$tag-markers.txt" 2>&1 || true
+  # (main، ٢٥ ديسمبر) الفلترة على التاج لوحدها رجّعت ملف فاضي في رن 51820225873 (الماركرز ولا سطر،
+  # ولوج الـpid كمان فاضي) فماكانش فيه طريقة نعرف إذا التاج اتكتب ولا لأ. بنحفظ **اللوج الخام** كله
+  # (٢٠٠٠ سطر) في الأرتيفاكت، ونفلتر بعد الرن مش قبله، ونسجّل الـpid وعدّاد كل ماركر.
   local apid; apid=$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\r')
-  [ -n "$apid" ] && adb logcat -d --pid="$apid" 2>/dev/null | tail -400 > "$OUT/$tag-applog.txt" || true
+  echo "pid=$apid" > "$OUT/$tag-markers.txt"
+  adb logcat -d -t 2000 2>/dev/null > "$OUT/$tag-rawlog.txt" || true
+  { echo "-- MushafDiag --"; grep -i 'MushafDiag' "$OUT/$tag-rawlog.txt" 2>/dev/null | tail -100;
+    echo "-- markers --"; grep -E 'openPage called|readerPage set to|host drawing|host mounted' "$OUT/$tag-rawlog.txt" 2>/dev/null | tail -100;
+    echo "-- app pid lines --"; [ -n "$apid" ] && grep -E "^[0-9-]+ [0-9:.]+ +($apid) " "$OUT/$tag-rawlog.txt" 2>/dev/null | tail -200 || echo none; } >> "$OUT/$tag-markers.txt" 2>&1 || true
+  cp "$OUT/$tag-rawlog.txt" "$OUT/$tag-applog.txt" 2>/dev/null || true
   log "$tag: ماركرز — $(grep -cE 'openPage called|readerPage set to|host drawing' "$OUT/$tag-markers.txt" 2>/dev/null || echo 0) سطر (openPage=$(grep -c 'openPage called' "$OUT/$tag-markers.txt" 2>/dev/null || echo 0) readerPage=$(grep -c 'readerPage set to' "$OUT/$tag-markers.txt" 2>/dev/null || echo 0) host=$(grep -c 'host drawing' "$OUT/$tag-markers.txt" 2>/dev/null || echo 0))"
   sleep 2; clear_overlays || true; dump
   raw_shot "$tag-press"
@@ -5118,6 +5125,51 @@ mushaf_state_phase() { # mushaf_state_phase <a|b|c>
       ;;
   esac
   log "ms-$st: done"
+}
+# (main، ٢٥ ديسمبر) مقارنة فلتر المواصلات قبل/بعد على الفلتر الموحّد: نفس الحالة بالظبط في
+# الرنّين (فاتح · ٣٩٠dp · بحث واحد · نفس التمرير · نفس الانتظار). مفيش كتابة عربي: `input text` ASCII بس،
+# فالدوس بالاسم: خانة المكان (لو فتحت قايمة) أو شرائح المحافظة، ولو الاتنين ما اشتغلوش الفاز بيسجّل
+# الشجرة وبس — ومش بيصوّر لقطة مضلّلة.
+filtercmp_phase() { # filtercmp_phase <before|after>
+  local tag=${1:-before}
+  adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
+  adb shell wm density 480 >/dev/null 2>&1
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  set_lang light ar
+  restart_home; sleep 5; clear_overlays || true
+  navtab transit >/dev/null 2>&1 || true; sleep 4; clear_overlays || true; dump
+  log "filter-$tag: شاشة المواصلات — $(texts 2>/dev/null | head -8 | tr '\n' ' ')"
+  if tap "من مكان لمكان" >/dev/null 2>&1 || tap "اقترح خط مواصلات" >/dev/null 2>&1; then
+    sleep 4; clear_overlays || true; dump
+    log "filter-$tag: بعد فتح البحث — $(texts 2>/dev/null | head -10 | tr '\n' ' ')"
+  else
+    log "filter-$tag: زرار البحث مش موجود — الشاشة: $(texts 2>/dev/null | head -10 | tr '\n' ' ')"
+  fi
+  # (١) دوس على خانة المكان من غير كتابة، وشوف لو فتحت قايمة أماكن
+  tapclass EditText >/dev/null 2>&1 || true; sleep 4; dump
+  log "filter-$tag: بعد دوسة الخانة — $(texts 2>/dev/null | head -14 | tr '\n' ' ')"
+  local picked=0 c
+  for c in "القاهرة" "الجيزة" "الإسكندرية" "القاهره"; do
+    if tap "$c" >/dev/null 2>&1; then log "filter-$tag: اتختار «$c»"; picked=1; sleep 4; break; fi
+  done
+  [ "$picked" = 0 ] && log "filter-$tag: مفيش قايمة أماكن ولا شرائح محافظة في الشجرة — مفيش دوس"
+  sleep 3; clear_overlays || true; dump
+  # (٢) نتايج؟ استنى لحد ٣٠ ثانية
+  local w=0
+  while [ "$w" -lt 6 ]; do
+    dump
+    grep -qE 'رحلة|رحلات|خطوط|نتائج|الأسرع|الأرخص|الترتيب' /tmp/ui.xml 2>/dev/null && break
+    sleep 5; w=$((w + 1))
+  done
+  log "filter-$tag: بعد البحث — $(texts 2>/dev/null | head -14 | tr '\n' ' ')"
+  raw_shot "filter-$tag"
+  # (٣) افتح قائمة الترتيب/الفلتر بالاسم
+  local f
+  for f in "الترتيب" "ترتيب" "فلتر" "الفلتر" "فرز" "الأسرع" "الأرخص"; do
+    if tap "$f" >/dev/null 2>&1; then log "filter-$tag: «$f» اتضغط — بنصوّر القائمة"; sleep 3; raw_shot "filter-$tag-open"; return 0; fi
+  done
+  log "filter-$tag: مفيش عنصر ترتيب/فلتر في الشجرة — الشاشة: $(texts 2>/dev/null | head -16 | tr '\n' ' ')"
+  return 0
 }
 mushafpress_phase() {
   set_lang light ar
@@ -6036,6 +6088,8 @@ case "${PHASE:-all}" in
   p1fix) p1fix_phase ;;
   reach48) reach48_phase ;;
   mushafpress) mushafpress_phase ;;
+  filtercmp) filtercmp_phase before ;;
+  filtercmp2) filtercmp_phase after ;;
   ms-a) mushaf_state_phase a ;;
   ms-b) mushaf_state_phase b ;;
   ms-c) mushaf_state_phase c ;;
