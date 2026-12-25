@@ -89,6 +89,8 @@ class MushafReader(
     // SQLite or walk 604 files. The actual reader/pack workers refresh these.
     @Volatile private var diskHighlightsAvailable: Boolean = false
     @Volatile private var diskCachedCount: Int = 0
+    // Serialize disk-count scans on IO workers, never on the UI thread.
+    private val diskCountLock = Any()
     // Copy-on-write, not a plain set (Claude's review, item 12): a listener is added and removed on the main thread
     // while the page-loading thread emits through the same set, and a mutableSetOf read during a write throws
     // ConcurrentModificationException - a crash on the reader's busiest path. Copy-on-write makes the emit side read
@@ -102,6 +104,19 @@ class MushafReader(
     // to two different pages at once. Only the latest generation writes.
     @Volatile private var loadGeneration: Int = 0
 
+    // DIAG (temporary, with the offline-open fix): counts that make one line answer why the stored-page count
+    // did not publish. No behaviour depends on them.
+    private val snapshotCount = java.util.concurrent.atomic.AtomicInteger()
+    private val emitCount = java.util.concurrent.atomic.AtomicInteger()
+    private val countComputes = java.util.concurrent.atomic.AtomicInteger()
+    private val countErrors = java.util.concurrent.atomic.AtomicInteger()
+    @Volatile private var lastCountError: String = "none"
+
+    /** DIAG: printed by the test thread when the count does not arrive, so it is never the stuck worker printing. */
+    internal fun countDiagnostics(): String =
+        "generation=$loadGeneration field=$diskCachedCount snapshotCount=${snapshotCount.get()} " +
+            "emits=${emitCount.get()} listeners=${listeners.size} computes=${countComputes.get()} " +
+            "countErrors=${countErrors.get()} lastCountError=$lastCountError"
 
     private val playbackListener = object : MushafPlaybackController.Listener {
         override fun onPlaybackChanged(
@@ -174,16 +189,20 @@ class MushafReader(
     )
 
     // The initial subscriber and subsequent emissions use the same fallback.
-    private fun safeSnapshot(): ReaderState = runCatching { snapshot() }.getOrElse {
+    private fun safeSnapshot(): ReaderState = runCatching {
+        snapshotCount.incrementAndGet()
+        snapshot()
+    }.getOrElse {
         logW("snapshot failed on page $page: ${it.javaClass.simpleName}", it)
         ReaderState(
             page = page, pageState = pageState, pageFile = pageFile, format = format, meta = null,
-            activeAyahIndex = activeAyahIndex, highlightsAvailable = false, cachedCount = 0,
+            activeAyahIndex = activeAyahIndex, highlightsAvailable = diskHighlightsAvailable, cachedCount = diskCachedCount,
             isPlaying = false, playFailureToken = playFailureToken, metaFailed = metaFetchFailed,
         )
     }
 
     private fun emit() {
+        emitCount.incrementAndGet()
         val s = safeSnapshot()
         listeners.forEach { try { it.onReaderChanged(s) } catch (_: Exception) { } }
     }
@@ -205,15 +224,29 @@ class MushafReader(
      * or failing DB, or a metadata fetch that throws, can never leave the count at zero. Published only when it
      * changes, never per emission.
      */
-    private fun refreshCachedCount() {
-        val count = runCatching { cache.countCachedPages() }.getOrElse {
-            logW("cached page count failed: ${it.javaClass.simpleName}", it)
-            return
+    private fun refreshCachedCount(): Int? {
+        var changed = false
+        val count = synchronized(diskCountLock) {
+            countComputes.incrementAndGet()
+            val value = try {
+                cache.countCachedPages()
+            } catch (e: Exception) {
+                countErrors.incrementAndGet()
+                lastCountError = e.javaClass.simpleName + ": " + e.message
+                logW("cached page count failed: " + e.javaClass.simpleName, e)
+                // Unknown is not zero. Keep the last known count intact.
+                return null
+            }
+            if (diskCachedCount != value) {
+                diskCachedCount = value
+                changed = true
+            }
+            value
         }
-        if (diskCachedCount != count) {
-            diskCachedCount = count
-            emit()
-        }
+        // Publish after releasing the scan lock. No page generation check:
+        // this is the total cache property, not the loaded page's metadata.
+        if (changed) emit()
+        return count
     }
 
     /**
@@ -247,6 +280,7 @@ class MushafReader(
     fun refreshOptionalState(retryMeta: Boolean = false) {
         val generation = loadGeneration
         val currentPage = page
+        refreshCachedCount() // independent of optional DB/meta; IO worker only
         refreshHighlightsAvailability(generation)
         if (retryMeta && metaFetchFailed) {
             val fetched = runCatching { fetchPageMeta(currentPage) }.getOrNull()
@@ -257,7 +291,6 @@ class MushafReader(
             }
         }
         if (generation == loadGeneration) emit()
-        refreshCachedCount()
     }
 
     /**
@@ -325,9 +358,9 @@ class MushafReader(
             } else {
                 // This branch runs on the page worker. A failed scan must still
                 // emit a recoverable state and never block the UI thread.
-                val count = runCatching { cache.countCachedPages() }.getOrDefault(diskCachedCount)
+                val count = refreshCachedCount()
                 if (generation != loadGeneration) return@Thread
-                diskCachedCount = count
+                // Only a successful scan proving zero means there are no pages.
                 pageState = if (count == 0) PageState.OFFLINE_EMPTY else PageState.ERROR
             }
             // Paint the page NOW, before any optional store work (main, 25 Dec). The ayah meta below is a separate
@@ -339,7 +372,8 @@ class MushafReader(
             // fact about the store and the next page is a disk read, so neither may sit behind a DB check that can
             // block or a metadata fetch that can throw. With them last, a partial pack showed 0 pages and the
             // reader said «تعذّر تحميل الصفحة» instead of «المصحف ناقص».
-            refreshCachedCount()
+            if (result.file != null) refreshCachedCount() // failure branch already scanned once
+            if (generation != loadGeneration) return@Thread
             warmNextPage(p, probe)
             // A real cached page is READY before optional DB verification.
             // No network probe or directory scan is needed to paint it.

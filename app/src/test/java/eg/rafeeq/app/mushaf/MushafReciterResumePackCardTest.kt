@@ -9,6 +9,7 @@ import java.io.File
 import java.nio.file.Files
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicReference
 
@@ -319,7 +320,7 @@ class MushafReciterResumePackCardTest {
                     callerDbAccess.incrementAndGet()
                 } else {
                     dbEntered.countDown()
-                    dbMayFinish.await(5, TimeUnit.SECONDS)
+                    dbMayFinish.await() // test finally always releases this latch
                 }
                 false // no ayahinfo DB available
             }, networkCalls) { null } // no page-meta source in this fixture
@@ -333,7 +334,7 @@ class MushafReciterResumePackCardTest {
             reader.openPage(1)
             assertEquals("opening must not scan on the caller/main thread", 0, callerDiskAccess.get())
             assertEquals("opening must not query DB on caller/main thread", 0, callerDbAccess.get())
-            assertTrue("optional availability worker was reached", dbEntered.await(5, TimeUnit.SECONDS))
+            assertTrue("optional availability worker was reached", dbEntered.await(20, TimeUnit.SECONDS))
             // This is the key regression: READY has already been delivered
             // while the optional DB worker is deliberately blocked.
             assertEquals(MushafReader.PageState.READY, latest.get()?.pageState)
@@ -341,23 +342,77 @@ class MushafReciterResumePackCardTest {
             assertEquals(realStore.pageFile(1, MushafPageFormat.PNG), latest.get()?.pageFile)
             assertFalse(latest.get()!!.highlightsAvailable)
             assertEquals(0, networkCalls.get())
-            // The stored-page count is a fact about the store, not about the optional DB (main, 25 Dec): 529 must be
-            // published while the DB check is STILL blocked. Counting 529 seeded pages is real disk work on CI, so
-            // the wait is wide and the failure names what it saw plus the reader's own counters.
-            await(
-                "exact valid cache count published before the optional DB finishes " +
-                    "(last published cachedCount=${latest.get()?.cachedCount}, pageState=${latest.get()?.pageState})",
-                20_000,
-            ) { latest.get()?.cachedCount == 529 }
+            // The worker cannot enter the deliberately blocked optional DB
+            // before publishing the exact count; no timeouts release the latch.
+            assertEquals("count before optional DB, " + reader.countDiagnostics(), 529, latest.get()?.cachedCount)
             assertTrue("next cached page was checked without a probe", warmCacheChecked.await(5, TimeUnit.SECONDS))
             dbMayFinish.countDown()
-            // Releasing the DB changes neither the page nor the count.
-            assertEquals(MushafReader.PageState.READY, latest.get()?.pageState)
-            assertEquals(529, latest.get()?.cachedCount)
+            // Missing metadata triggers the real diagnostic Log.w path. The
+            // worker must finish and publish metaFailed after logging too.
+            await("metadata failure published with READY and count", 20_000) {
+                latest.get()?.let { it.metaFailed && it.pageState == MushafReader.PageState.READY && it.cachedCount == 529 } == true
+            }
             assertEquals("cached page and next cached page make no HTTP request", 0, networkCalls.get())
         } finally {
             dbMayFinish.countDown()
             openedReader?.stopPlayback()
+            root.deleteRecursively()
+        }
+    }
+
+    @Test fun failedCountScanIsErrorNotFalseOfflineEmpty() {
+        val root = Files.createTempDirectory("mushaf-count-failed").toFile()
+        try {
+            val actual = TempStore(root)
+            val broken = object : MushafFileStore by actual {
+                override fun pageFile(page: Int, format: MushafPageFormat): File {
+                    if (page == 2) throw java.io.IOException("fixture: directory read failed")
+                    return actual.pageFile(page, format)
+                }
+            }
+            val reader = readerWith(MapStore(), root, broken) { null }
+            val latest = AtomicReference<MushafReader.ReaderState?>(null)
+            reader.addListener(object : MushafReader.Listener {
+                override fun onReaderChanged(state: MushafReader.ReaderState) { latest.set(state) }
+            })
+            reader.openPage(1)
+            await("missing page and unknown count publish an error") {
+                latest.get()?.pageState == MushafReader.PageState.ERROR
+            }
+            assertEquals(0, latest.get()?.cachedCount)
+        } finally {
+            root.deleteRecursively()
+        }
+    }
+
+    @Test fun failedCountScanPreservesPriorKnownCount() {
+        val root = Files.createTempDirectory("mushaf-count-known").toFile()
+        try {
+            seedCachedPage(root, 1)
+            val actual = TempStore(root)
+            val fail = AtomicBoolean(false)
+            val store = object : MushafFileStore by actual {
+                override fun pageFile(page: Int, format: MushafPageFormat): File {
+                    if (page == 2 && fail.get()) throw java.io.IOException("fixture: directory read failed")
+                    return actual.pageFile(page, format)
+                }
+            }
+            val reader = readerWith(MapStore(), root, store) { null }
+            val latest = AtomicReference<MushafReader.ReaderState?>(null)
+            reader.addListener(object : MushafReader.Listener {
+                override fun onReaderChanged(state: MushafReader.ReaderState) { latest.set(state) }
+            })
+            reader.openPage(1)
+            await("one cached page counted and optional metadata failed") {
+                latest.get()?.let { it.pageState == MushafReader.PageState.READY && it.cachedCount == 1 && it.metaFailed } == true
+            }
+            fail.set(true)
+            reader.openPage(3)
+            await("unknown new scan remains recoverable") {
+                latest.get()?.let { it.page == 3 && it.pageState == MushafReader.PageState.ERROR } == true
+            }
+            assertEquals(1, latest.get()?.cachedCount)
+        } finally {
             root.deleteRecursively()
         }
     }
