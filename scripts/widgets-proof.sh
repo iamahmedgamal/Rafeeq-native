@@ -5285,6 +5285,83 @@ ms570_phase() {
   { echo "--- ayahinfo: $(ayahinfo_bytes) · pages: $(pages_count) ---"; adb shell run-as "$PKG" ls -laR files/mushaf 2>&1; } > "$OUT/ms570-datatree.txt" 2>&1 || true
   log "ms570: done"
 }
+# (main، ٢٥ ديسمبر ٨:١٨) تلات فريمات للأحمد: كارت ٥٧٠ قبل الضغطة · القارئ بعد الضغطة · الزرار اللي جوّاه.
+ms570b_phase() {
+  set_lang light ar
+  net_on
+  printf '%s' '<?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><string name="rfq_perms_done">1</string><string name="rafeeq_last_mushaf_page">1</string><string name="rfq_wird_last_read">1</string></map>' > /tmp/rafeeq_local.xml
+  adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null 2>&1
+  adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml >/dev/null 2>&1
+  restart_home; sleep 5; clear_overlays || true
+  navtab prayer >/dev/null 2>&1 || tap "صلاتك" >/dev/null 2>&1 || true; sleep 4
+  scroll_top >/dev/null 2>&1 || true; sleep 2; dump
+  if ! grep -qE 'المصحف كامل|كمّل من هنا|صفحة محفوظة أوفلاين|استكمال القراءة' /tmp/ui.xml 2>/dev/null; then
+    tapx "المصحف" >/dev/null 2>&1 || true; sleep 6; dump
+  fi
+  log "ms570b: التجهيز — $(texts 2>/dev/null | head -10 | tr '\n' ' ')"
+  tap "كمّل تحميل المصحف" >/dev/null 2>&1 || tap "كمّل من هنا" >/dev/null 2>&1 || true
+  local i=0 n=0
+  while [ "$i" -lt 36 ]; do
+    n=$(pages_count); [ "${n:-0}" -ge 604 ] && [ "$(ayahinfo_bytes)" -gt 100000 ] && break
+    sleep 5; i=$((i + 1))
+  done
+  log "ms570b: التنزيل — $n صفحة · ayahinfo=$(ayahinfo_bytes)"
+  adb shell run-as "$PKG" sh -c 'cd files/mushaf/pages && for f in 005 006 007 008 009 010 011 012 013 014 015 016 017 018 019 020 021 022 023 024 025 026 027 028 029 030 031 032 033 034 035 036 037 038; do rm -f $f.png; done' >/dev/null 2>&1 || true
+  log "ms570b: بعد الحذف — $(pages_count) صفحة"
+  adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+  restart_home; sleep 4; clear_overlays || true
+  navtab prayer >/dev/null 2>&1 || true; sleep 4; scroll_top >/dev/null 2>&1 || true; sleep 2; dump
+  if ! grep -qE 'المصحف كامل|كمّل من هنا|صفحة محفوظة أوفلاين|استكمال القراءة|المصحف ناقص' /tmp/ui.xml 2>/dev/null; then
+    tapx "المصحف" >/dev/null 2>&1 || true; sleep 6; dump
+  fi
+  # **فريم ١**: كارت ٥٧٠ قبل الضغطة
+  raw_shot "ms570b-card"
+  cp /tmp/ui.xml "$OUT/ms570b-card.xml" 2>/dev/null || true
+  log "ms570b: فريم الكارت — $(texts 2>/dev/null | head -12 | tr '\n' ' ')"
+  grep -oE '[0-9]+ ?/ ?604|604 صفحة|المصحف ناقص|نزّل باقي الصفحات' /tmp/ui.xml 2>/dev/null | head -4 | tee "$OUT/ms570b-card-text.txt" || true
+  # قطع الشبكة وإعادة تشغيل وبوابة
+  net_off
+  adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+  restart_home; sleep 4; clear_overlays || true
+  navtab prayer >/dev/null 2>&1 || true; sleep 4; scroll_top >/dev/null 2>&1 || true; sleep 2; dump
+  if ! grep -qE 'المصحف كامل|كمّل من هنا|صفحة محفوظة أوفلاين|استكمال القراءة|المصحف ناقص' /tmp/ui.xml 2>/dev/null; then
+    tapx "المصحف" >/dev/null 2>&1 || true; sleep 6; dump
+  fi
+  cp /tmp/ui.xml "$OUT/ms570b-before-press.xml" 2>/dev/null || true
+  log "ms570b: قبل الضغطة ✓ · $(netstate) · $(texts 2>/dev/null | head -10 | tr '\n' ' ')"
+  adb logcat -c >/dev/null 2>&1 || true
+  local tapped=""
+  for t in "كمّل من هنا" "نزّل باقي الصفحات" "كمّل تحميل المصحف" "المصحف ناقص" "استكمال القراءة والتدبر"; do
+    if tap "$t" >/dev/null 2>&1; then tapped="$t"; break; fi
+  done
+  log "ms570b: دوسة واحدة على «${tapped:-مفيش}»"
+  sleep 3
+  # **فريم ٢**: القارئ بعد الضغطة
+  raw_shot "ms570b-reader"
+  dump; cp /tmp/ui.xml "$OUT/ms570b-reader.xml" 2>/dev/null || true
+  log "ms570b: بعد الضغطة — $(texts 2>/dev/null | head -16 | tr '\n' ' ')"
+  grep -oE 'صفحة [0-9]+ من المصحف' /tmp/ui.xml 2>/dev/null | head -1 | tee "$OUT/ms570b-opened-page.txt" || true
+  # **فريم ٣**: الزرار جوّه القارئ — بنمرّر لحد ما يبان زرار التحميل، وبعدها لقطة
+  local b=0
+  for b in 1 2 3; do
+    dump
+    grep -qE 'نزّل باقي الصفحات|تحميل|نزّل|استكمال التحميل' /tmp/ui.xml 2>/dev/null && break
+    adb shell input swipe 585 1700 585 900 300 >/dev/null 2>&1 || true; sleep 2
+  done
+  raw_shot "ms570b-button"
+  cp /tmp/ui.xml "$OUT/ms570b-button.xml" 2>/dev/null || true
+  log "ms570b: فريم الزرار — $(texts 2>/dev/null | head -18 | tr '\n' ' ')"
+  { echo "--- ms570b verdict ---"
+    for w in "المصحف ناقص" "نزّل باقي الصفحات" "باقي الصفحات" "تحقّق من الاتصال" "تحقق من الاتصال" "لا يوجد اتصال" "التفسير الميسر" "صفحة [0-9]+ من المصحف"; do
+      n=$(grep -cE "$w" /tmp/ui.xml 2>/dev/null || echo 0); echo "$w = $n";
+    done
+  } | tee "$OUT/ms570b-verdict.txt" || true
+  adb logcat -d -v threadtime > "$OUT/ms570b-log.txt" 2>&1 || true
+  [ -s "$OUT/ms570b-log.txt" ] || adb shell "logcat -d -v threadtime" > "$OUT/ms570b-log.txt" 2>&1 || true
+  log "ms570b: اللوج — $(wc -l < "$OUT/ms570b-log.txt" 2>/dev/null || echo 0) سطر"
+  grep -m3 'MUSHAF_TRACE' "$OUT/ms570b-log.txt" 2>/dev/null | tee "$OUT/ms570b-line.txt" || true
+  log "ms570b: done"
+}
 mushaf_state_phase() { # mushaf_state_phase <a|b|c>
   local st=$1
   set_lang light ar
@@ -6360,6 +6437,7 @@ case "${PHASE:-all}" in
   ms-a) mushaf_state_phase a ;;
   mstrace) mstrace_phase ;;
   ms570) ms570_phase ;;
+  ms570b) ms570b_phase ;;
   adbkb) adbkb_phase ;;
   ms-b) mushaf_state_phase b ;;
   ms-c) mushaf_state_phase c ;;
