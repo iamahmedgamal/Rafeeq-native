@@ -405,7 +405,9 @@ class FirestoreCommunityRepository(
                 profile["recentPosts"] = recent.documents.map { toPostJMap(it) }
             } catch (ignored: Exception) {
             }
-            CommunityRepository.ProfileResult(CommunityDoc.normalizeProfile(profile, uid))
+            CommunityRepository.ProfileResult(
+                CommunityDoc.normalizeProfile(profile, uid, viewerUid = auth.currentUser?.uid)
+            )
         } catch (e: kotlin.coroutines.cancellation.CancellationException) {
             throw e
         } catch (e: Exception) {

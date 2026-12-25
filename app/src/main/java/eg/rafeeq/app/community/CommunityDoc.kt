@@ -238,7 +238,12 @@ object CommunityDoc {
      * «آخر المشاركات» section never appeared; both keys now carry the
      * normalised posts.
      */
-    fun normalizeProfile(raw: JMap, uid: String): JMap {
+    /**
+     * [uid] is whose profile this is; [viewerUid] is who is looking. They are different people (build review,
+     * 25 Dec): the profile's posts were normalized with `myUid = uid`, so every visitor saw the owner's posts as
+     * their own and the UI offered delete and edit that the server then refused.
+     */
+    fun normalizeProfile(raw: JMap, uid: String, viewerUid: String? = null): JMap {
         val out = LinkedHashMap<String, Any?>(raw)
         if (uid.isNotEmpty()) {
             out["uid"] = uid
@@ -260,7 +265,7 @@ object CommunityDoc {
         @Suppress("UNCHECKED_CAST")
         val rawPosts = (raw["posts"] as? List<JMap>) ?: (raw["recentPosts"] as? List<JMap>)
             ?: emptyList()
-        val posts = rawPosts.filter { isVisible(it) }.map { normalizePost(it, myUid = uid) }
+        val posts = rawPosts.filter { isVisible(it) }.map { normalizePost(it, myUid = viewerUid) }
         out["posts"] = posts
         out["recentPosts"] = posts
 
