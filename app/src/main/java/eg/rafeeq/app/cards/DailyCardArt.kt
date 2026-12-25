@@ -65,6 +65,13 @@ object DailyCardArt {
     private data class Palette(val start: Color, val end: Color, val ink: Color, val accent: Color)
 
     private val DEVOTIONAL = Palette(Color(0xFF092E2D), Color(0xFF176457), Color(0xFFFFF9E9), Color(0xFFD9BC7F))
+    // The light palettes, for the dark theme (main, 25 Dec, from the 48-shot review): an art drawn in #F9FCF9 inside
+    // a night card was a white block punched into a dark screen - it read as a piece of the light theme left behind.
+    // Same identity, same accent family, stepped for a dark surface, and the ink moves with them. DEVOTIONAL is
+    // already dark and is not listed.
+    private val DARK_INFORMATION = Palette(Color(0xFF0B2A26), Color(0xFF145246), Color(0xFFEAF6F1), Color(0xFF5EEAD4))
+    private val DARK_PRODUCT = Palette(Color(0xFF10251F), Color(0xFF1B4034), Color(0xFFE8F3EC), Color(0xFF86C7A8))
+    private val DARK_FAMILY = Palette(Color(0xFF2A2113), Color(0xFF4A3820), Color(0xFFF6ECDA), Color(0xFFD8B27A))
     private val INFORMATION = Palette(Color(0xFFF9FCF9), Color(0xFFD4ECE1), Color(0xFF123F46), Color(0xFF168B78))
     private val FAMILY = Palette(Color(0xFFFFF9EB), Color(0xFFEDDCC2), Color(0xFF263D37), Color(0xFF85613D))
     private val COMMUNITY = Palette(Color(0xFF183A45), Color(0xFF27576A), Color(0xFFF5FBFA), Color(0xFFA9E1D0))
@@ -284,22 +291,30 @@ object DailyCardArt {
             // والـstyleFor بيقسّم على ١، فالنص كان بيتقاس/يترسم ٢.٥× والمسافة بين السطور
             // محسوبة بالحجم التصميمي — سطور راكبة فوق بعض وطالعة بره الكارت (عيب b6-5).
             val measurer = rememberTextMeasurer(cacheSize = 64)
+            val dark = eg.rafeeq.app.ui.theme.LocalIsDark.current
             Canvas(modifier) {
                 val s = size.minDimension / DESIGN
                 scale(s, s, pivot = Offset.Zero) {
-                    drawArt(card, measurer, logo, density = 1f)
+                    drawArt(card, measurer, logo, density = 1f, dark = dark)
                 }
             }
         }
     }
 
-    private fun DrawScope.drawArt(card: DailyCard, measurer: TextMeasurer, logo: Painter, density: Float) {
+    private fun DrawScope.drawArt(card: DailyCard, measurer: TextMeasurer, logo: Painter, density: Float, dark: Boolean = false) {
         val kind = studioKind(card)
         val devotional = kind == "devotional"
         // A dua takes the devotional card's calm dark palette and its centering, but keeps its title and its own
         // font: an ayah is the text and has no title, a dua is named and quoted.
         val isDua = card.kind == "dua"
-        val palette = if (isDua) DEVOTIONAL else paletteOf(kind)
+        val palette = if (isDua) DEVOTIONAL else paletteOf(kind).let { base ->
+            if (!dark) base else when (base) {
+                INFORMATION -> DARK_INFORMATION
+                PRODUCT -> DARK_PRODUCT
+                FAMILY -> DARK_FAMILY
+                else -> base
+            }
+        }
         val w = DESIGN
         val h = DESIGN
         val margin = w * MARGIN_RATIO
