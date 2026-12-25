@@ -14,7 +14,10 @@ jobs:
     # fix/claude-pass is allowed (22 Dec) so tonight's work can be built and downloaded as a run artifact
     # without moving main. The workflow only uploads the APK as an artifact - nothing is published to
     # Rafeeq-eg and nothing goes to Play, which still needs Ahmed's «انشر».
-    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/staging/held-native-release-2026-12-07' || github.ref == 'refs/heads/feat/night-merge-1219' || github.ref == 'refs/heads/fix/claude-pass' || github.ref == 'refs/heads/fix/gemini-audit-pass'
+    # build-482/transit-icons is allowed (main, 25 Dec): the release Ahmed is promised at 14:45 is built from that
+    # branch's head, and moving main to carry it is not on the table. The branch only ever uploads run artifacts -
+    # nothing is published to Rafeeq-eg and nothing goes to Play, which still needs Ahmed's «انشر».
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/staging/held-native-release-2026-12-07' || github.ref == 'refs/heads/feat/night-merge-1219' || github.ref == 'refs/heads/fix/claude-pass' || github.ref == 'refs/heads/fix/gemini-audit-pass' || github.ref == 'refs/heads/build-482/transit-icons'
     runs-on: ubuntu-latest
     timeout-minutes: 60
 
