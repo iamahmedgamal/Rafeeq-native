@@ -263,18 +263,26 @@ class FirestoreCommunityRepository(
      * source). The set is kept for the session and dropped whenever a bookmark is toggled, so a normal browse
      * costs nothing after the first load.
      */
+    // The cache belongs to one account (build review, 25 Dec): one shared field was served to whoever was signed in,
+    // so a second account on the same device saw the first account's bookmarks until the ten-minute TTL ran out.
+    // The uid is stored with the set and checked on every read, so signing out and signing in as someone else can
+    // never hand back the previous account's bookmarks - and nothing has to remember to clear it on the way out.
     @Volatile private var bookmarkIdsCache: Set<String>? = null
+    @Volatile private var bookmarkIdsUid: String? = null
     @Volatile private var bookmarkIdsAtMs: Long = 0L
 
-    private fun rememberBookmarkIds(ids: Set<String>) {
+    private fun rememberBookmarkIds(uid: String, ids: Set<String>) {
         bookmarkIdsCache = ids
+        bookmarkIdsUid = uid
         bookmarkIdsAtMs = System.currentTimeMillis()
     }
 
     override suspend fun loadBookmarkIds(): Set<String> {
         val uid = auth.currentUser?.uid ?: return emptySet()
         bookmarkIdsCache?.let { cached ->
-            if (System.currentTimeMillis() - bookmarkIdsAtMs < BOOKMARK_IDS_TTL_MS) return cached
+            if (bookmarkIdsUid == uid && System.currentTimeMillis() - bookmarkIdsAtMs < BOOKMARK_IDS_TTL_MS) {
+                return cached
+            }
         }
         return try {
             // Server bookmarks live in communityBookmarks as {uid}_{postId}
@@ -283,7 +291,7 @@ class FirestoreCommunityRepository(
             val ids = firestore.collection(BOOKMARKS)
                 .whereEqualTo("uid", uid).get().await()
                 .documents.mapNotNull { it.getString("postId") }.toSet()
-            rememberBookmarkIds(ids)
+            rememberBookmarkIds(uid, ids)
             ids
         } catch (e: kotlin.coroutines.cancellation.CancellationException) {
             throw e
