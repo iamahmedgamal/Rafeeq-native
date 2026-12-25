@@ -291,6 +291,19 @@ fun MushafReaderScreen(
     val context = LocalContext.current
     // A press that cannot start sound says why (Claude's review, item 3): playAyahAt now returns whether it
     // started, and a silent no-op on a live button is the same defect as the silent «استماع» it came from.
+    // The recitation that could not continue into the next page says so once (Claude's review, item 11): the
+    // autoplay path ends in silence, and the press-to-play paths already report at the press.
+    var seenPlayFailure by remember { mutableStateOf(0) }
+    LaunchedEffect(state.playFailureToken) {
+        if (state.playFailureToken != seenPlayFailure) {
+            seenPlayFailure = state.playFailureToken
+            Toast.makeText(
+                context,
+                WorshipChrome.tr("التلاوة وقفت — مفيش صوت للصفحة اللي بعدها عند القارئ اللي مختاره."),
+                Toast.LENGTH_LONG,
+            ).show()
+        }
+    }
     val sayIfNoSound: (Boolean) -> Unit = { started ->
         if (!started) Toast.makeText(
             context,

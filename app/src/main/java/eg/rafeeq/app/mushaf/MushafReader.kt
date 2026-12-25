@@ -55,7 +55,12 @@ class MushafReader(
         val activeAyahIndex: Int,
         val highlightsAvailable: Boolean,
         val cachedCount: Int,
-        val isPlaying: Boolean
+        val isPlaying: Boolean,
+        /**
+         * Bumped when the recitation could not continue into the next page by itself (Claude's review, item 11). The
+         * screen watches it and says so once; the manual presses report their own failure at the press instead.
+         */
+        val playFailureToken: Int = 0
     )
 
     interface Listener {
@@ -71,6 +76,7 @@ class MushafReader(
     private var format: MushafPageFormat? = null
     private var meta: MushafAyahinfo.PageMeta? = null
     private var activeAyahIndex: Int = 0
+    private var playFailureToken: Int = 0
     private val listeners = mutableSetOf<Listener>()
 
     // Monotonic load generation: openPage runs on a worker thread, and a
@@ -142,7 +148,8 @@ class MushafReader(
         activeAyahIndex = activeAyahIndex,
         highlightsAvailable = ayahinfo.isAvailable(),
         cachedCount = cache.countCachedPages(),
-        isPlaying = playback.isPlaying
+        isPlaying = playback.isPlaying,
+        playFailureToken = playFailureToken
     )
 
     private fun emit() {
@@ -274,7 +281,14 @@ class MushafReader(
                 // turn "open page" into "start audio" by accident — and only
                 // while the session that asked for the advance is still
                 // current: a stop pressed while this page was loading wins.
-                if (autoplaySession < 0 || playback.session == autoplaySession) playAyahAt(0)
+                if (autoplaySession < 0 || playback.session == autoplaySession) {
+                    // A page with no audio for the chosen reciter used to end the recitation in silence with the
+                    // button still reading «إيقاف» (Claude's review, item 11). The screen says it once.
+                    if (!playAyahAt(0)) {
+                        playFailureToken++
+                        emit()
+                    }
+                }
             }
         }.start()
     }
