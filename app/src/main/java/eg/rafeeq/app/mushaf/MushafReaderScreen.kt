@@ -285,7 +285,13 @@ fun MushafReaderScreen(
     /** Visible way out («رجوع» in the top bar); Back alone left users stranded in the overlay. */
     onClose: (() -> Unit)? = null,
     /** Explicit retry for the ayah-coordinate DB when it is not on disk yet (offline first open). */
-    onRetryAyahinfo: (() -> Unit)? = null
+    onRetryAyahinfo: (() -> Unit)? = null,
+    /**
+     * How much of the ayah-coordinate DB has arrived, 0..1, or null when nothing is downloading (main, 25 Dec).
+     * The DB is ~2.2 MB fetched in the background after the page opens; this is the line that says so, instead of
+     * a sentence with no number and a toast at the end.
+     */
+    ayahinfoProgress: Float? = null
 ) {
 
     // Read once for the page-turn direction: an Arabic book turns the other way from an English one.
@@ -556,6 +562,33 @@ fun MushafReaderScreen(
         // Muse, 16 Dec: without the coordinate DB, long-press selection cannot work — and it
         // must say so instead of staying silent. One line under the chrome, with the retry that
         // fetches the ~2.2 MB DB once; the ayah list below stays the selection path meanwhile.
+        // The download's own line, above the banner and inside the chrome: a thin bar with the percentage, not a
+        // modal and not a spinner that says nothing. It disappears the moment the bytes land or the attempts run out,
+        // and the banner below stays the manual path (main, 25 Dec).
+        if (effectiveChromeVisible && ayahinfoProgress != null) {
+            Column(Modifier.fillMaxWidth().background(colors.bg).padding(horizontal = 12.dp, vertical = 6.dp)) {
+                Text(
+                    WorshipChrome.tr("بنزّل بيانات الآيات عشان التحديد يشتغل — {pct}%"),
+                    fontSize = RafeeqType.caption,
+                    lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                    color = colors.ink.copy(alpha = 0.8f),
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Spacer(Modifier.height(4.dp))
+                Box(
+                    Modifier.fillMaxWidth().height(3.dp)
+                        .clip(androidx.compose.foundation.shape.RoundedCornerShape(2.dp))
+                        .background(colors.ink.copy(alpha = 0.15f))
+                ) {
+                    Box(
+                        Modifier.fillMaxHeight()
+                            .fillMaxWidth(ayahinfoProgress.coerceIn(0f, 1f))
+                            .background(colors.accentText)
+                    )
+                }
+            }
+        }
+
         if (effectiveChromeVisible && !state.highlightsAvailable && state.pageState == MushafReader.PageState.READY) {
             Row(
                 modifier = Modifier

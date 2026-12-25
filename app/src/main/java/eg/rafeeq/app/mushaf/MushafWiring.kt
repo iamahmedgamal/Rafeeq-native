@@ -23,6 +23,7 @@ import eg.rafeeq.app.i18n.WorshipChrome
 import eg.rafeeq.app.storage.KeyValueStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import java.io.File
 
@@ -283,16 +284,30 @@ class MushafModule private constructor(
      * reader on the ayah-list fallback — the DB upgrades precision,
      * it never gates the feature.
      */
-    fun ensureAyahinfoDb(forceRetry: Boolean = false): MushafArchive.DbFetch? {
+    fun ensureAyahinfoDb(
+        forceRetry: Boolean = false,
+        onProgress: ((read: Long, total: Long) -> Unit)? = null
+    ): MushafArchive.DbFetch? {
         // Muse, 16 Dec: the DB stays out of the APK (the pages themselves are a first-open
         // download, so a bundled coordinate DB alone buys no offline Mushaf) — but a failed
         // fetch must never leave long-press selection silently dead. The reader says so and
         // offers this retry; forceRetry is that explicit user tap, not a per-page retry loop.
-        if (ayahinfoFetchAttempted && !forceRetry) return null
-        if (ayahinfoFile.isFile && ayahinfoFile.length() > 0) return null
-        val archive = archive ?: return null
+        if (ayahinfoFetchAttempted && !forceRetry) {
+            android.util.Log.i("MushafWiring", "ayahinfo: an attempt already ran this session, not retrying")
+            return null
+        }
+        if (ayahinfoFile.isFile && ayahinfoFile.length() > 0) {
+            android.util.Log.i("MushafWiring", "ayahinfo: already on disk (${ayahinfoFile.length()} bytes)")
+            return null
+        }
+        val archive = archive ?: run {
+            // The offsets table is a bundled asset and a bad table is a fail-closed null, so this line is the only
+            // way to tell "no archive in this build" from "the download failed" (main, 25 Dec).
+            android.util.Log.w("MushafWiring", "ayahinfo: no pages archive in this build (offsets asset missing or rejected)")
+            return null
+        }
         ayahinfoFetchAttempted = true
-        return archive.fetchAyahinfoDb()
+        return archive.fetchAyahinfoDb(onProgress = onProgress)
     }
 
     /** المدخل اللي بيتبعت لشاشة المصحف. */
@@ -427,15 +442,40 @@ fun MushafReaderHost(module: MushafModule, startPage: Int, onClose: () -> Unit) 
             reader.stopPlayback()
         }
     }
+    // The ayahinfo coordinate DB is not in the APK (Muse, 16 Dec): ~2.2 MB fetched from the pages archive. It used
+    // to be fetched BEFORE the first page opened, so a slow connection held the whole reader on «جارٍ تحميل
+    // المصحف…» behind a download nobody asked for (main, 25 Dec). The page opens first now and the DB follows in
+    // the background, with a real progress line and three attempts 5/30/120 seconds apart - one failed fetch used
+    // to cost the person long-press selection until the app was restarted.
+    var ayahinfoProgress by remember { mutableStateOf<Float?>(null) }
     LaunchedEffect(startPage) {
-        withContext(Dispatchers.IO) {
-            // Fetch the ayahinfo DB first (no-op when it is already on
-            // disk): the fetch is blocking network, so it runs here on
-            // IO, never in MushafModule.create() (main thread). Fetching
-            // before openPage means the opened page's snapshot already
-            // reports highlights as available when the DB landed.
-            module.ensureAyahinfoDb()
-            reader.openPage(startPage)
+        withContext(Dispatchers.IO) { reader.openPage(startPage) }
+        val waits = longArrayOf(5_000L, 30_000L, 120_000L)
+        var attempt = 0
+        while (true) {
+            val outcome = withContext(Dispatchers.IO) {
+                module.ensureAyahinfoDb(forceRetry = attempt > 0) { read, total ->
+                    if (total > 0) ayahinfoProgress = (read.toFloat() / total).coerceIn(0f, 1f)
+                }
+            }
+            // null means "nothing to do": already on disk, or no archive in this build. Either way there is
+            // nothing to wait for and no line to draw.
+            android.util.Log.i("MushafWiring", "ayahinfo attempt ${attempt + 1}: ${outcome ?: "nothing to do"}")
+            if (outcome == null || outcome is MushafArchive.DbFetch.Downloaded) {
+                ayahinfoProgress = null
+                if (outcome is MushafArchive.DbFetch.Downloaded) {
+                    // Re-open so the snapshot picks the store up: the page on screen gains long-press selection
+                    // the moment the bytes land, without the person touching anything.
+                    withContext(Dispatchers.IO) { reader.openPage(reader.page) }
+                }
+                break
+            }
+            if (attempt >= waits.size) {
+                ayahinfoProgress = null
+                break
+            }
+            delay(waits[attempt])
+            attempt++
         }
     }
     BackHandler {
@@ -450,11 +490,15 @@ fun MushafReaderHost(module: MushafModule, startPage: Int, onClose: () -> Unit) 
             onRetryAyahinfo = {
                 scope.launch {
                     withContext(Dispatchers.IO) {
-                        module.ensureAyahinfoDb(forceRetry = true)
+                        module.ensureAyahinfoDb(forceRetry = true) { read, total ->
+                            if (total > 0) ayahinfoProgress = (read.toFloat() / total).coerceIn(0f, 1f)
+                        }
+                        ayahinfoProgress = null
                         reader.openPage(current.page)
                     }
                 }
-            }
+            },
+            ayahinfoProgress = ayahinfoProgress,
         )
     } else {
         // Opaque like the reader itself: a transparent loading box let
