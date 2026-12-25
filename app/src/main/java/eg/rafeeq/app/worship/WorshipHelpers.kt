@@ -9,12 +9,6 @@ import kotlin.math.ceil
 import kotlin.math.roundToInt
 import eg.rafeeq.app.i18n.WorshipChrome
 
-/** The zone every prayer and fasting decision in this file is made in (build review, 25 Dec): five places
- *  fell back to the device zone while the rest of the screen is Cairo, so a traveller on another clock saw a
- *  different weekday - and so a different fasting line, and a different next-prayer line - for the same
- *  instant. One constant, so the file cannot drift again. */
-private val CAIRO: ZoneId = ZoneId.of("Africa/Cairo")
-
 /**
  * Port of src/utils/worshipHelpers.js: qibla bearing, the fasting reminder,
  * next-prayer and interval progress, the month log grid and the dated state the
@@ -66,7 +60,7 @@ object WorshipHelpers {
         val wd = if (zone != null) {
             LocalDate.parse(PrayerCalendar.localDateKey(now, zone)).dayOfWeek.value % 7
         } else {
-            ZonedDateTime.ofInstant(now, CAIRO).dayOfWeek.value % 7
+            ZonedDateTime.ofInstant(now, ZoneId.systemDefault()).dayOfWeek.value % 7
         }
 
         // Unsettled month edge: say only that, never a Ramadan/Eid/fast claim (web parity).
@@ -112,7 +106,7 @@ object WorshipHelpers {
         val wd = if (zone != null) {
             LocalDate.parse(PrayerCalendar.localDateKey(now, zone)).dayOfWeek.value % 7
         } else {
-            ZonedDateTime.ofInstant(now, CAIRO).dayOfWeek.value % 7
+            ZonedDateTime.ofInstant(now, ZoneId.systemDefault()).dayOfWeek.value % 7
         }
         if (wd != 1 && wd != 4) return null
         // The card names the day (Ahmed, 14 Dec: «صيام الاثنين» is clearer to a person standing in a day he knows
@@ -135,7 +129,7 @@ object WorshipHelpers {
         tomorrowTimings: Map<String, String>? = timings
     ): NextPrayer? {
         if (timings == null) return null
-        val local = ZonedDateTime.ofInstant(now, CAIRO)
+        val local = ZonedDateTime.ofInstant(now, ZoneId.systemDefault())
         val cur = local.hour * 60 + local.minute
         for ((key, label) in PrayerCalendar.PRAYER_LIST) {
             val at = parseMins(timings[key])
@@ -151,7 +145,7 @@ object WorshipHelpers {
     }
 
     fun formatDateKey(now: Instant): String =
-        LocalDate.ofInstant(now, CAIRO).toString()
+        LocalDate.ofInstant(now, ZoneId.systemDefault()).toString()
 
     data class MonthCell(val day: Int, val key: String, val done: Int, val total: Int = 5)
     data class MonthCalendar(val startWeekday: Int, val cells: List<MonthCell>)
@@ -193,7 +187,7 @@ object WorshipHelpers {
         tomorrowTimings: Map<String, String>? = timings
     ): IntervalProgress? {
         if (timings == null) return null
-        val local = ZonedDateTime.ofInstant(now, CAIRO)
+        val local = ZonedDateTime.ofInstant(now, ZoneId.systemDefault())
         val cur = local.hour * 60 + local.minute
         val mins = PrayerCalendar.PRAYER_LIST.mapNotNull { (k, label) ->
             parseMins(timings[k])?.let { Triple(k, label, it) }
