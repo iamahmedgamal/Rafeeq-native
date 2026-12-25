@@ -105,14 +105,21 @@ fun ArabicDatePicker(state: DatePickerState, modifier: Modifier = Modifier) {
                 onClick = { month = month.minusMonths(1) },
             )
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                // The title follows the month being browsed, not the day that was picked before (main, 25 Dec:
+                // stepping to January left the line still saying December). A picked day names itself only while
+                // its own month is the one on screen; otherwise the title is that month, and the caption below it
+                // would only repeat the title, so it is dropped in that case.
+                val picked = selectedDate?.takeIf { YearMonth.from(it) == month }
                 Text(
-                    text = if (selectedDate != null) {
-                        val dayName = if (arabic) DAY_NAMES_AR[selectedDate.dayOfWeek.value % 7]
-                        else selectedDate.dayOfWeek.getDisplayName(TextStyle.SHORT, locale)
-                        val monthName = selectedDate.month.getDisplayName(TextStyle.FULL, locale)
-                        "$dayName ${n(selectedDate.dayOfMonth)} $monthName ${n(selectedDate.year)}"
-                    } else {
+                    text = if (picked != null) {
+                        val dayName = if (arabic) DAY_NAMES_AR[picked.dayOfWeek.value % 7]
+                        else picked.dayOfWeek.getDisplayName(TextStyle.SHORT, locale)
+                        val monthName = picked.month.getDisplayName(TextStyle.FULL, locale)
+                        "$dayName ${n(picked.dayOfMonth)} $monthName ${n(picked.year)}"
+                    } else if (selectedDate == null) {
                         if (arabic) "اختار يوم" else "Pick a day"
+                    } else {
+                        month.month.getDisplayName(TextStyle.FULL, locale) + " " + n(month.year)
                     },
                     fontSize = RafeeqType.title,
                     lineHeight = RafeeqType.lineHeight(RafeeqType.title),
@@ -122,7 +129,7 @@ fun ArabicDatePicker(state: DatePickerState, modifier: Modifier = Modifier) {
                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                     textAlign = TextAlign.Center,
                 )
-                Text(
+                if (picked != null || selectedDate == null) Text(
                     text = month.month.getDisplayName(TextStyle.FULL, locale) + " " + n(month.year),
                     fontSize = RafeeqType.caption,
                     lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
