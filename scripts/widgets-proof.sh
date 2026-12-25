@@ -1821,6 +1821,19 @@ open_reader() {
   log "$1: $(grep -o 'صفحة [0-9]* من المصحف' /tmp/ui.xml | head -1)"
 }
 db_size() { adb exec-out run-as "$PKG" stat -c %s files/mushaf/ayahinfo/ayahinfo_1280.db < /dev/null 2>/dev/null | tr -d '\r'; }
+# (main، ٢٥ ديسمبر) قاعدة بيانات الآيات: قراءة الحجم وانتظارها في مكان واحد، لأن أكتر من مرحلة بتستناها.
+ayahinfo_bytes() { local s; s=$(db_size 2>/dev/null); case "$s" in ''|*[!0-9]*) s=0 ;; esac; echo "$s"; }
+ayahinfo_wait() { # ayahinfo_wait <tries> <sleep> — النتيجة في AYAHINFO_BYTES
+  local n=$1 sl=$2 k
+  AYAHINFO_BYTES=$(ayahinfo_bytes)
+  for ((k=1;k<=n;k++)); do
+    log "ayahinfo wait $k/$n: bytes=$AYAHINFO_BYTES"
+    [ "$AYAHINFO_BYTES" -gt 100000 ] && return 0
+    sleep "$sl"
+    AYAHINFO_BYTES=$(ayahinfo_bytes)
+  done
+  return 1
+}
 
 printf '%s' '<?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><string name="rfq_perms_done">1</string><string name="rafeeq_last_mushaf_page">604</string></map>' > /tmp/rafeeq_local.xml
 adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null 2>&1
@@ -4788,9 +4801,17 @@ mushafpress_phase() {
   enter_mushaf || log "mushafpress: القارئ مش اتفتح (مع الشبكة، التجهيز)"
   sleep 8
   if ! grep -qE 'صفحة [0-9٠-٩]+ من المصحف' /tmp/ui.xml 2>/dev/null; then dump; fi
-  adb shell run-as "$PKG" ls databases 2>/dev/null | tee "$OUT/mushafpress-databases-before.txt" || true
-  adb shell run-as "$PKG" rm -f databases/ayahinfo_1280.db databases/ayahinfo_1280.db-journal >/dev/null 2>&1
-  adb shell run-as "$PKG" ls databases 2>/dev/null | tee "$OUT/mushafpress-databases-after.txt" || true
+  # (main، ٢٥ ديسمبر) «databases/ayahinfo_1280.db» اسم الدخلة جوه الأرشيف (MushafConfig.AYAHINFO_ARCHIVE_ENTRY)،
+  # مش مسار على الجهاز: الملف الحقيقي files/mushaf/ayahinfo/ayahinfo_1280.db — نفس اللي db_size بيقراه.
+  # الحذف القديم كان بيمسح مسار مش موجود، فحالة «بدون قاعدة» (١٧٠) مكانت بتتحقق أصلًا.
+  log "mushafpress: ayahinfo bytes before=$(ayahinfo_bytes)"
+  ayahinfo_wait 12 5 || log "mushafpress: القاعدة ماوصلتش قبل (أ) — الحجم $(ayahinfo_bytes)"
+  adb shell run-as "$PKG" ls files/mushaf/ayahinfo 2>/dev/null | tee "$OUT/mushafpress-ayahinfo-before.txt" || true
+  adb shell run-as "$PKG" rm -f files/mushaf/ayahinfo/ayahinfo_1280.db files/mushaf/ayahinfo/ayahinfo_1280.db.tmp >/dev/null 2>&1
+  # قفل المجلد للكتابة: التنزيل التلقائي بيفشل والملف يفضل غايب حتى لو الشبكة رجعت بالغلط
+  adb shell run-as "$PKG" chmod 500 files/mushaf/ayahinfo >/dev/null 2>&1 || true
+  adb shell run-as "$PKG" ls files/mushaf/ayahinfo 2>/dev/null | tee "$OUT/mushafpress-ayahinfo-after.txt" || true
+  log "mushafpress: ayahinfo bytes after delete=$(ayahinfo_bytes)"
   # (أ) page cached, coordinate DB gone, no network at all.
   adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
   adb shell svc wifi disable >/dev/null 2>&1; adb shell svc data disable >/dev/null 2>&1
@@ -4815,8 +4836,10 @@ mushafpress_phase() {
   adb shell svc wifi enable >/dev/null 2>&1; adb shell svc data enable >/dev/null 2>&1
   sleep 3
   exit_full_screen || log "mushafpress: ملء الشاشة ما خرجش (ب) — الضغطة الطويلة على canvas"
+  adb shell run-as "$PKG" chmod 700 files/mushaf/ayahinfo >/dev/null 2>&1 || true
   adb shell input swipe 585 1250 585 1250 900 >/dev/null 2>&1
-  sleep 12
+  ayahinfo_wait 12 5 || log "mushafpress: (ب) التنزيل ماوصلش — الحجم $(ayahinfo_bytes)"
+  log "mushafpress: (ب) ayahinfo bytes after press=$(ayahinfo_bytes)"
   dump
   if grep -q 'استمع من هنا' /tmp/ui.xml 2>/dev/null; then LAST_EXPECT_OK=1; else LAST_EXPECT_OK=0; fi
   a1_shot "171-mushaf-longpress-menu"
@@ -5472,18 +5495,47 @@ mushaf_highlight_phase() { # ٣ لقطات للتظليل: ١×، بعد تكب�
   # قاعدة بيانات الآيات (main، ٢٥ ديسمبر): ayahAt بترجع null من غيرها، فالضغطة المطولة بتعمل
   # توست بس («تحديد الآية محتاج بيانات الآيات») وده اللي حصل في رن 51762438267. بنستنى التنزيل
   # ونشغّله من الشاشة نفسها، وبنسجّل حجم الملف على الجهاز قبل ما نلمس حاجة.
-  local i dbsz=""
-  for i in 1 2 3 4 5 6 7 8 9 10 11 12; do
-    dbsz=$(db_size 2>/dev/null)
-    case "$dbsz" in ''|*[!0-9]*) dbsz=0 ;; esac
-    [ "$dbsz" -gt 100000 ] && break
+  adb logcat -c >/dev/null 2>&1 || true
+  local dbsz _SW _SH
+  dbsz=$(ayahinfo_bytes)
+  log "mushaf-highlight: ayahinfo bytes before=${dbsz}"
+  if [ "$dbsz" -le 100000 ]; then
+    # الشريط اللي فيه «نزّلها» بيترسم تحت الكروم بس (MushafReaderScreen: effectiveChromeVisible)،
+    # والكروم بيبدأ مقفول في ملء الشاشة فالشجرة فيها canvas لوحده — عشان كده الطريقة القديمة (تدوّر
+    # على «نزّلها» والقارئ في ملء الشاشة) عمرها ما لقت الزرار، والقاعدة فضلت صفر في رن 51762438267.
+    # (main، ٢٥ ديسمبر) الترتيب: ضغطة تفتح الكروم ← «نزّلها» ← استنى الملف ← اقفل الكروم ← ضغطة مطوّلة.
+    read -r _SW _SH < <(adb shell wm size 2>/dev/null | sed -E 's/.*: ([0-9]+)x([0-9]+).*/\1 \2/')
+    _SW=${_SW:-1170}; _SH=${_SH:-2532}
+    adb shell input tap $(( _SW / 2 )) $(( _SH / 3 )) >/dev/null 2>&1; sleep 3
     dump
-    if grep -qF 'نزّلها' /tmp/ui.xml 2>/dev/null; then tap "نزّلها" >/dev/null 2>&1 || true; fi
-    if grep -qF 'بيانات الآيات' /tmp/ui.xml 2>/dev/null; then tap "ننزّلها" >/dev/null 2>&1 || true; fi
-    sleep 8
-  done
+    if grep -qF 'بيانات الآيات' /tmp/ui.xml 2>/dev/null; then
+      log "mushaf-highlight: شريط بيانات الآيات ظاهر (الكروم مفتوح)"
+      if tapx "نزّلها" >/dev/null 2>&1 || tap "نزّلها" >/dev/null 2>&1; then
+        log "mushaf-highlight: «نزّلها» اتضغطت"
+      else
+        log "mushaf-highlight: «نزّلها» مش في الشجرة"
+      fi
+    else
+      log "mushaf-highlight: مفيش شريط بعد فتح الكروم — نص الشجرة: $(tr -d '\n' < /tmp/ui.xml 2>/dev/null | sed 's/<[^>]*>/ /g' | tr -s ' ' | cut -c1-140)"
+    fi
+    ayahinfo_wait 18 5 || true
+    dbsz=$AYAHINFO_BYTES
+    if [ "$dbsz" -le 100000 ]; then
+      # الضغطة المطوّلة نفسها بتبدأ التنزيل لما القاعدة غايبة (onLongPress ← onRetryAyahinfo)،
+      # فبنعملها مرة هنا كمان قبل ما نحكم إن التنزيل مش شغال.
+      log "mushaf-highlight: القاعدة لسه غايبة — ضغطة مطوّلة عشان التنزيل يبدأ"
+      adb shell input swipe $(( _SW / 2 )) 1000 $(( _SW / 2 )) 1000 900 >/dev/null 2>&1
+      ayahinfo_wait 12 5 || true
+      dbsz=$AYAHINFO_BYTES
+    fi
+    # الكروم بيتقفل تاني قبل الفريمات: ملء الشاشة هو الوضع اللي بنقيس عليه.
+    dump
+    if grep -qE 'صفحة [0-9٠-٩]+ من المصحف' /tmp/ui.xml 2>/dev/null; then
+      adb shell input tap $(( _SW / 2 )) $(( _SH / 3 )) >/dev/null 2>&1; sleep 2
+    fi
+  fi
   log "mushaf-highlight: ayahinfo bytes=${dbsz:-0}"
-  mushaf_highlight_facts "ayahinfo_bytes=${dbsz:-0}"
+mushaf_highlight_facts "ayahinfo_bytes=${dbsz:-0}"
 
   # لقطة مرجعية على /sdcard (مش في الأرتيفاكت): التظليل بيتقاس بفرق البكسلات قبل/بعد الضغطة
   adb shell screencap -p /sdcard/pre.png >/dev/null 2>&1
@@ -5512,6 +5564,15 @@ mushaf_highlight_phase() { # ٣ لقطات للتظليل: ١×، بعد تكب�
   if [ -s /tmp/hl_pre.png ] && [ -s /tmp/hl_post.png ] && [ "$(sha256sum /tmp/hl_pre.png | cut -d' ' -f1)" != "$(sha256sum /tmp/hl_post.png | cut -d' ' -f1)" ]; then changed="yes"; fi
   log "mushaf-highlight: selected=$sel screen_changed_after_press=$changed at ${cx},${cy}"
   mushaf_highlight_facts "press_screen_changed=$changed"
+  # (main، ٢٥ ديسمبر) التوست بيختفي بعد ~٣.٥ ثانية والتظليل بيفضل، فصورة تانية بعد ٥ ثواني بتفرّق
+  # الاتنين: pre ≠ late يبقى فيه تغيير دايم على الصفحة، ولو الاتنين اتساووا يبقى اللي شفناه كان توست.
+  sleep 5
+  adb shell screencap -p /sdcard/late.png >/dev/null 2>&1
+  adb pull /sdcard/late.png /tmp/hl_late.png >/dev/null 2>&1
+  local persist="no"
+  if [ -s /tmp/hl_pre.png ] && [ -s /tmp/hl_late.png ] && [ "$(sha256sum /tmp/hl_pre.png | cut -d' ' -f1)" != "$(sha256sum /tmp/hl_late.png | cut -d' ' -f1)" ]; then persist="yes"; fi
+  log "mushaf-highlight: highlight_persistent=$persist (بعد ٥ ثواني من الضغطة)"
+  mushaf_highlight_facts "highlight_persistent=$persist"
   mushaf_highlight_facts "page=$pagenow selected=$sel point=${cx},${cy} zoom=1x frame=H1-mushaf-highlight-1x-$w"
   raw_shot "H1-mushaf-highlight-1x-$w"
   local before="$OUT/H1-mushaf-highlight-1x-$w.png"
@@ -5533,6 +5594,18 @@ mushaf_highlight_phase() { # ٣ لقطات للتظليل: ١×، بعد تكب�
     log "mushaf-highlight: التكبير مش متاح على الجهاز ده — مفيش لقطات زوم، ومش هبعت لقطة مكانها"
   fi
   adb shell wm size reset >/dev/null 2>&1
+  # (main، ٢٥ ديسمبر) سبب فشل تنزيل قاعدة الآيات بالاسم: الكود بيبلع الاستثناء، فالسطر ده هو الدليل.
+  local la
+  la=$(adb logcat -d -s MushafArchive MushafWiring 2>/dev/null | grep -i ayahinfo | tail -6 | cut -c1-200 | tr '\n' '~')
+  la=$(printf '%s' "$la" | sed 's/~$//;s/~/ | /g')
+  [ -z "$la" ] && la="(empty)"
+  mushaf_highlight_facts "logcat_ayahinfo=$la"
+  if [ "$la" = "(empty)" ]; then
+    la=$(adb logcat -d 2>/dev/null | grep -i 'ayahinfo' | tail -4 | cut -c1-200 | tr '\n' '~')
+    la=$(printf '%s' "$la" | sed 's/~$//;s/~/ | /g')
+    [ -z "$la" ] && la="(no ayahinfo line in any tag)"
+    mushaf_highlight_facts "logcat_ayahinfo_any=$la"
+  fi
   log "mushaf-highlight: done"
 }
 
@@ -5691,4 +5764,5 @@ dupe_report() {
 stamp_missing
 dupe_report
 report_remaining "scripts/expected-${PHASE:-day}.txt"
+
 
