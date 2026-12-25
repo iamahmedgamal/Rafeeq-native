@@ -142,6 +142,8 @@ fun MushafScreen(
     }
 
     fun openPage(page: Int) {
+        // DIAG ONLY (throwaway branch): proves whether the press reaches this composable.
+        android.util.Log.i("MushafDiag", "openPage called page=$page")
         // Navigation is not a read receipt. The reader records only a loaded page.
         onOpenPage?.invoke(page)
     }

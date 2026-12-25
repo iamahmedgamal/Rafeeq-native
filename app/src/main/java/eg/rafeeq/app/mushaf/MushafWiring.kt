@@ -479,6 +479,12 @@ fun MushafReaderHost(module: MushafModule, startPage: Int, onClose: () -> Unit) 
         onClose()
     }
     val current = state
+    // DIAG ONLY (throwaway branch): does the host ever get a state, and does it draw?
+    android.util.Log.i(
+        "MushafDiag",
+        if (current == null) "host mounted, state=null"
+        else "host drawing, state=${current.pageState}/page=${current.page}",
+    )
     if (current != null) {
         MushafReaderScreen(
             reader = reader, settings = module.settings, state = current, tafsir = module.tafsir,
