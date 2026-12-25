@@ -329,6 +329,7 @@ jobs:
             fontscale) LIST=scripts/expected-fontscale.txt ;;
             # mushaf-highlight (main، ٢٥ ديسمبر): تظليل الآية على ١× وبعد تكبير وبعد تمرير.
             mushaf-highlight) LIST=scripts/expected-mushaf-highlight.txt ;;
+            scanvault) LIST=scripts/expected-scanvault.txt ;;
             adhkar1) LIST=scripts/expected-adhkar1.txt ;;
             v478) LIST=scripts/expected-v478.txt ;;
           esac
@@ -405,4 +406,5 @@ jobs:
             app/build/outputs/apk/*/debug/*.apk
             apk-info.txt
           if-no-files-found: error
+
 

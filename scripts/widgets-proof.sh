@@ -4782,6 +4782,75 @@ PYASK
 #   (a) no ayahinfo coordinate DB on the device: the press must SAY so and start the one-time fetch, not sit silent.
 #   (b) DB present: the press must open the selection actions row (استمع من هنا · تفسير · مشاركة · نسخ).
 # Airplane mode gives (a) honestly - the reader fetches the DB on open, so with network it always lands in (b).
+# scanvault (main، ٢٥ ديسمبر): الشاشتين اللي اتغيّروا في d4b77d86 وبيتصوّروا من برّه الألبوم.
+#  • نتيجة المسح لما المنتج مش في الكتالوج: زرار «بلّغ عن الباركود ده للمراجعة» تحت «امسح تاني».
+#  • الخزنة لما ملف المستندات نفسه مش قابل للقراءة.
+# (٢) الخزنة اللي فيها صف مش مقروء مابتصوّرش هنا: الصفوف متقفلة بمفتاح مشتق من الرقم السري، والملف نفسه
+# متقفل بمفتاح الجهاز (FileVaultDocuments + LocalSealProvider)، فمفيش طريقة من برّه التطبيق تعمل صف بيفشل
+# في الفتح. الحالة اللي التطبيق نفسه بيوصلها هي الملف التالف — ودي اللي بتتصوّر.
+scanvault_phase() {
+  local th w=320 xy
+  adb shell wm size $(( w * 3 ))x2532 >/dev/null 2>&1
+  adb shell wm density 480 >/dev/null 2>&1
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  for th in light dark; do
+    album_set_theme "$th"
+    ensure_app || log "scanvault: التطبيق ما فتحش ($th)"
+    # ---------- (١) نتيجة المسح: كود مش في الكتالوج ----------
+    dump
+    tapscroll "دليل المنتجات" >/dev/null 2>&1 || tap "دليل المنتجات" >/dev/null 2>&1 || true
+    sleep 10; clear_overlays || true; dump
+    probe "scanvault-products-$th" 'دليل المنتجات والبدائل|ابحث بالباركود|الباركود' 20 || true
+    # الشريحة بتفتح حقل الكتابة اليدوية فوق القايمة (ProductsScreen: manualOpen)، والحقل بيتfocus لوحده.
+    tap "أو اكتب أرقام الباركود" >/dev/null 2>&1 || true
+    sleep 3; clear_overlays || true; dump
+    xy=$(python3 - <<'PY'
+import re
+try:
+    x=open('/tmp/ui.xml',encoding='utf-8',errors='ignore').read()
+except Exception:
+    x=''
+for m in re.finditer(r'<node[^>]*class="android\.widget\.EditText"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', x):
+    a,b,c,d=map(int,m.groups()); print((a+c)//2,(b+d)//2); break
+PY
+)
+    if [ -n "$xy" ]; then adb shell input tap $xy >/dev/null 2>&1; sleep 1; else log "scanvault: حقل الباركود مش في الشجرة ($th)"; fi
+    # كود GTIN-13 صحيح رياضيًا (check digit) ومش موجود في كتالوج التطبيق
+    adb shell input text "9999999999994" >/dev/null 2>&1; sleep 1
+    adb shell input keyevent KEYCODE_ESCAPE >/dev/null 2>&1 || true
+    dump
+    tapx "ابحث بالباركود" >/dev/null 2>&1 || tap "ابحث بالباركود" >/dev/null 2>&1 || true
+    sleep 7; clear_overlays || true; dump
+    if grep -qF 'بلّغ عن الباركود ده للمراجعة' /tmp/ui.xml 2>/dev/null; then
+      log "scanvault: زرار الإبلاغ ظاهر ($th)"
+    else
+      log "scanvault: زرار الإبلاغ مش في الشجرة ($th) — نص الشاشة: $(tr -d '\n' < /tmp/ui.xml 2>/dev/null | sed 's/<[^>]*>/ /g' | tr -s ' ' | cut -c1-200)"
+    fi
+    shot "S1-scan-unknown-$w-$th" || log "scanvault: لقطة نتيجة المسح ما اتخدتش ($th)"
+    adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
+    # ---------- (٣) الخزنة: ملف المستندات مش قابل للقراءة ----------
+    printf 'this is not the vault documents file\n' > /tmp/vault_garbage.json
+    adb push /tmp/vault_garbage.json /data/local/tmp/vault_garbage.json >/dev/null 2>&1
+    adb shell run-as "$PKG" mkdir -p files >/dev/null 2>&1 || true
+    adb shell run-as "$PKG" cp /data/local/tmp/vault_garbage.json files/vault_docs.json >/dev/null 2>&1
+    log "scanvault: vault_docs.json bytes=$(adb shell run-as "$PKG" stat -c %s files/vault_docs.json 2>/dev/null | tr -d '\r') ($th)"
+    restart_home; sleep 5; clear_overlays || true
+    if scroll_until "الخزنة" 12; then tap_scrolled "الخزنة" 3 || true; else log "scanvault: «الخزنة» مش ظهرت على الرئيسية ($th)"; fi
+    sleep 5; clear_overlays || true; dump
+    if grep -qF 'ملف مستندات الخزنة مش قابل للقراءة' /tmp/ui.xml 2>/dev/null; then
+      log "scanvault: كارت الملف التالف ظاهر ($th)"
+    else
+      log "scanvault: كارت الملف التالف مش في الشجرة ($th) — نص الشاشة: $(tr -d '\n' < /tmp/ui.xml 2>/dev/null | sed 's/<[^>]*>/ /g' | tr -s ' ' | cut -c1-200)"
+    fi
+    shot "V1-vault-unreadable-$w-$th" || log "scanvault: لقطة الخزنة ما اتخدتش ($th)"
+    adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
+  done
+  # نضّف الملف عشان أي مرحلة بعدها تلاقي خزنة سليمة
+  adb shell run-as "$PKG" rm -f files/vault_docs.json >/dev/null 2>&1 || true
+  adb shell wm size reset >/dev/null 2>&1
+  log "scanvault: done"
+}
+
 mushafpress_phase() {
   set_lang light ar
   # Run 51390510477 proved the first draft wrong: in airplane mode the reader cannot open at all (the page image is
@@ -5665,6 +5734,7 @@ case "${PHASE:-all}" in
   album) album_phase ;;
   fontscale) fontscale_phase ;;
   mushaf-highlight) mushaf_highlight_phase ;;
+  scanvault) scanvault_phase ;;
   cardonly-dark) cardonly_phase dark ;;
   bottoms-light) bottoms_phase light ;;
   bottoms-dark) bottoms_phase dark ;;
