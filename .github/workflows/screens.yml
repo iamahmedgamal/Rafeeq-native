@@ -312,6 +312,9 @@ jobs:
             mushafmargins) LIST=scripts/expected-mushafmargins.txt ;;
             designitems-light) LIST=scripts/expected-designitems-light.txt ;;
             designitems-dark) LIST=scripts/expected-designitems-dark.txt ;;
+            # phase-scoped gate (main, 25 Dec): these phases capture their own short set, and the
+            # full expected-shots list demanded transit frames they never take, so every run went red.
+            bottoms-light|bottoms-dark|cardonly-light|cardonly-dark) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
             adhkar1) LIST=scripts/expected-adhkar1.txt ;;
             v478) LIST=scripts/expected-v478.txt ;;
           esac
