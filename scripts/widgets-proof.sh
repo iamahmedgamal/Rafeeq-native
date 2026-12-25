@@ -5372,6 +5372,43 @@ ms570b_phase() {
 }
 # (main، ٢٥ ديسمبر ٩:١٠) تلات دوسات في نفس الحالة (٥٧٠/٦٠٤ أوفلاين) عشان نعرف فين بالظبط بيتقطع:
 # (١) «كمّل تحميل المصحف» (الكارت الكبير) · (٢) «انتقال سريع للسورة» + اختيار سورة بالدوس · (٣) «التفسير الميسر».
+# (main، ٢٥ ديسمبر ٩:٢٠) البروتوكول الإلزامي: إثبات الـAPK المثبّت مش الختم.
+apk_proof() {
+  APK_PROOF_OK=0
+  local built bsha dev dsha naqis
+  built=$(ls app/build/outputs/apk/*/debug/*.apk 2>/dev/null | head -1)
+  if [ -z "${built:-}" ]; then log "apk-proof: مفيش APK مبني في الشجرة"; return 1; fi
+  bsha=$(sha256sum "$built" | cut -d' ' -f1)
+  dev=$(adb shell pm path "$PKG" 2>/dev/null | tr -d '\r' | sed -n 's/^package://p' | head -1)
+  if [ -z "${dev:-}" ]; then log "apk-proof: pm path فاضي"; return 1; fi
+  adb pull "$dev" /tmp/device-base.apk >/dev/null 2>&1 || { log "apk-proof: سحب base.apk فشل"; return 1; }
+  dsha=$(sha256sum /tmp/device-base.apk | cut -d' ' -f1)
+  rm -rf /tmp/dexchk && mkdir -p /tmp/dexchk
+  ( cd /tmp/dexchk && unzip -oq "$built" 'classes*.dex' 2>/dev/null; grep -ral 'المصحف ناقص' . 2>/dev/null | head -2 ) > /tmp/dexchk.txt || true
+  naqis=$(wc -l < /tmp/dexchk.txt 2>/dev/null || echo 0)
+  { echo "built_sha=$bsha"; echo "device_sha=$dsha"; echo "device_path=$dev";
+    echo "dex_naqis_files=$naqis"; cat /tmp/dexchk.txt 2>/dev/null; } | tee "$OUT/apk-proof.txt"
+  log "apk-proof: built=$bsha · device=$dsha · naqis_dex=$naqis"
+  if [ "$bsha" != "$dsha" ]; then log "apk-proof: FAILED — المثبّت مش المبني"; return 1; fi
+  if [ "${naqis:-0}" = "0" ]; then log "apk-proof: FAILED — «المصحف ناقص» مش في ديكس الـAPK"; return 1; fi
+  APK_PROOF_OK=1
+  log "apk-proof: OK — المثبّت هو المبني، وفيه نص الإصلاح"
+  return 0
+}
+assert_incomplete_card() {
+  local tag=$1 missing=1 taf=0
+  grep -qE 'ناقص' /tmp/ui.xml 2>/dev/null && missing=0
+  grep -qF 'التفسير الميسر' /tmp/ui.xml 2>/dev/null && taf=1
+  { echo "--- assert $tag ---"; echo "card_says_naqis=$([ $missing = 0 ] && echo yes || echo no)";
+    echo "tafsir_present=$taf"; } | tee "$OUT/$tag-assert.txt"
+  log "$tag: الحاجز — ناقص=$([ $missing = 0 ] && echo yes || echo no) · التفسير_الميسر=$taf"
+  if [ "$missing" != "0" ] || [ "$taf" != "0" ]; then
+    log "$tag: ASSERTION FAILED — الشجرة مش شجرة الهيد المطلوب (ناقص=$missing tafsir=$taf) · الرن مرفوض"
+    LAST_EXPECT_OK=0
+    return 1
+  fi
+  return 0
+}
 ms3taps_phase() {
   set_lang light ar
   net_on
@@ -5405,6 +5442,8 @@ ms3taps_phase() {
   fi
   raw_shot "ms3taps-0-card"
   cp /tmp/ui.xml "$OUT/ms3taps-0-card.xml" 2>/dev/null || true
+  apk_proof || { log "ms3taps: الرن مرفوض — APK proof failed"; LAST_EXPECT_OK=0; return 1; }
+  assert_incomplete_card "ms3taps-card" || { log "ms3taps: الرن مرفوض — card assertion failed"; return 1; }
   log "ms3taps: (٠) الكارت — $(texts 2>/dev/null | head -14 | tr '\n' ' ')"
   # (١) «كمّل تحميل المصحف»
   tap "كمّل تحميل المصحف" >/dev/null 2>&1 && log "ms3taps: (١) دوسنا «كمّل تحميل المصحف»" || log "ms3taps: (١) الزرار مش في الشجرة"
