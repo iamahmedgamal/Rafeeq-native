@@ -321,6 +321,9 @@ jobs:
             # phase-scoped gate (main, 25 Dec): these phases capture their own short set, and the
             # full expected-shots list demanded transit frames they never take, so every run went red.
             bottoms-light|bottoms-dark|cardonly-light|cardonly-dark) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
+            # (main، ٢٥ ديسمبر ١٢:٠٠) مراحل المنتقي والمحطات بتصوّر مجموعة قصيرة بأسمائها، فقايمة الـ90
+            # الكاملة كانت بتخلّي كل رن منها أحمر بأسماء لقطات مش بتخصه (dates2: ٤٠٣ في خطوة ١٣).
+            dates2|dates3|cities2|cities3|filter1|trans4) : > /tmp/expected-none.txt; LIST=/tmp/expected-none.txt ;;
             # album (main, ٢٥ ديسمبر): مرحلة واحدة بتسلسل مراحل، فمفيش قايمة متوقعة تخصها —
             # scripts/expected-album.txt مش موجود عن قصد، والقايمة الفاضية بتخلّي كل الأسماء مسموحة.
             # album (main، ٢٥ ديسمبر): بقى ليه قايمة متوقعة حقيقية — ٨٧ اسم من رن 51743890372.
@@ -350,6 +353,8 @@ jobs:
             [ -n "$name" ] || continue
             if [ ! -s "shots/$name.png" ]; then
               echo "::error::MISSING SHOT $name"
+              # (main، ٢٥ ديسمبر ١٢:٠٠) الاسم كمان في ملخّص الرن، عشان يتقرأ من غير اللوج.
+              echo "- missing shot: \`$name\`" >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
               missing=$((missing + 1))
             fi
           done < "$LIST"
