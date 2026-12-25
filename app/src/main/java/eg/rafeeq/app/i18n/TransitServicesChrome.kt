@@ -16,7 +16,7 @@ package eg.rafeeq.app.i18n
 object TransitServicesChrome {
     val en: Map<String, String> = mapOf(
         // Native mirror of the web dictionary (main, 23 Dec): 23 lookups the web build carries and this file did not.
-        "إعادة المحاولة" to "Try again",
+        "إعادة المحاولة" to "Retry",
         "{lo} إلى {hi} ج.م" to "EGP {lo} to {hi}",
         "{lo} ج.م" to "EGP {lo}",
         "حدّث الرحلات" to "Refresh trips",

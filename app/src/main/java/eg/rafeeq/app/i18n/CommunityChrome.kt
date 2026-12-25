@@ -312,7 +312,7 @@ object CommunityChrome {
         "مساهم" to "Guide",
         "مستخدم رفيق" to "Rafeeq user",
         "مستكشف" to "Explorer",
-        "مشارك" to "Active",
+        "مشارك" to "Member",
         "مشاركات" to "Posts",
         "مشاركات الصحة تجارب شخصية. حافظ على خصوصية البيانات الصحية وأي معلومات بتعرّف بالأشخاص." to "Health posts are personal experiences. Keep health data and anything that identifies people private.",
         "مشاركة" to "Post",
