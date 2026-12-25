@@ -128,6 +128,8 @@ fun VaultScreen(
     var question by remember { mutableStateOf(eg.rafeeq.app.vault.VaultAnswer.QUESTIONS.first()) }
     var answer by remember { mutableStateOf("") }
     var error by remember { mutableStateOf("") }
+    // A key derivation is running: the open button stops taking presses until it answers.
+    var opening by remember { mutableStateOf(false) }
     var unlocked by remember { mutableStateOf(startUnlocked || startKey != null) }
     var key by remember { mutableStateOf<SecretKey?>(startKey) }
     // A corrupt documents file is an explicit failure state, never an empty
@@ -376,33 +378,47 @@ fun VaultScreen(
                         val wait = lock.lockoutRemainingMs(nowMs())
                         if (wait > 0) {
                             error = VaultChrome.tr(VaultChrome.tr("محاولات غلط كتير. استنى {seconds} ثانية وجرّب تاني."), mapOf("seconds" to Math.ceil(wait / 1000.0).toInt()))
+                        } else if (opening) {
+                            // A second press while the key is being derived would start a second derivation of the
+                            // same PIN and race the first one's answer onto the screen.
                         } else {
-                            when (val opened = VaultCrypto.open(pin, current)) {
-                                is VaultCrypto.VaultOpen.Open -> {
-                                    lock.saveAttempts(0, 0)
-                                    // A vault built before recovery was enrolled gets it here, on the first
-                                    // unlock after the update, while the key is in hand.
-                                    VaultRecoveryFlow.ensureEnrolled(services.store, opened.key, services.auth.user?.uid)
-                                    key = opened.key
-                                    unlocked = true
-                                    pin = ""
-                                    error = ""
-                                    refreshRows()
+                            // PBKDF2 at 310k rounds is about a second of arithmetic, and it ran on the main thread:
+                            // the press froze the screen with nothing on it to say anything was happening (Claude's
+                            // review, item 25). It runs on Dispatchers.Default now; the answer comes back here.
+                            val typedPin = pin
+                            scope.launch {
+                                opening = true
+                                val opened = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+                                    VaultCrypto.open(typedPin, current)
                                 }
-                                is VaultCrypto.VaultOpen.WrongPin -> {
-                                    lock.saveAttempts(lock.attempts().fails + 1, nowMs())
-                                    error = VaultChrome.tr("الرقم السري غير صحيح")
+                                when (opened) {
+                                    is VaultCrypto.VaultOpen.Open -> {
+                                        lock.saveAttempts(0, 0)
+                                        // A vault built before recovery was enrolled gets it here, on the first
+                                        // unlock after the update, while the key is in hand.
+                                        VaultRecoveryFlow.ensureEnrolled(services.store, opened.key, services.auth.user?.uid)
+                                        key = opened.key
+                                        unlocked = true
+                                        pin = ""
+                                        error = ""
+                                        refreshRows()
+                                    }
+                                    is VaultCrypto.VaultOpen.WrongPin -> {
+                                        lock.saveAttempts(lock.attempts().fails + 1, nowMs())
+                                        error = VaultChrome.tr("الرقم السري غير صحيح")
+                                    }
+                                    is VaultCrypto.VaultOpen.Unreadable -> {
+                                        // Not a wrong PIN, so it is not counted as an attempt and the copy never blames the
+                                        // person's memory. Nothing here deletes anything, so the line says only that.
+                                        lock.saveAttempts(0, 0)
+                                        // The sentence used to end «وجرّب الاسترجاع» for everyone while the button was
+                                        // gated on a recovery copy already existing. Creating the lock enrolls recovery now
+                                        // and the button is always on the screen, so a recovery copy is the normal case,
+                                        // not the exception. This line still stops at what happened; the button names itself.
+                                        error = VaultChrome.tr("الخزنة مش قابلة للفتح دلوقتي. مفيش حاجة اتمسحت.")
+                                    }
                                 }
-                                is VaultCrypto.VaultOpen.Unreadable -> {
-                                    // Not a wrong PIN, so it is not counted as an attempt and the copy never blames the
-                                    // person's memory. Nothing here deletes anything, so the line says only that.
-                                    lock.saveAttempts(0, 0)
-                                    // The sentence used to end «وجرّب الاسترجاع» for everyone while the button was
-                                    // gated on a recovery copy already existing. Creating the lock enrolls recovery now
-                                    // and the button is always on the screen, so a recovery copy is the normal case,
-                                    // not the exception. This line still stops at what happened; the button names itself.
-                                    error = VaultChrome.tr("الخزنة مش قابلة للفتح دلوقتي. مفيش حاجة اتمسحت.")
-                                }
+                                opening = false
                             }
                         }
                     })
