@@ -5094,10 +5094,22 @@ mushaf_state_phase() { # mushaf_state_phase <a|b|c>
   local st=$1
   set_lang light ar
   net_on
+  # (main، ٢٥ ديسمبر) رن 51821864570: القارئ ما فتحش في التجهيز أصلًا (ayahinfo=0 بعد ٦٠ ثانية، وصفر
+  # صفحات)، فالدوسة اللي بعده وقعت على الرئيسية وما كانتش اختبار خالص. التجهيز بقى بيكتب صفحة الاستئناف
+  # زي الفلو القديم اللي اشتغل (wproof-mushaf-first)، وبيدوس «كمّل تحميل المصحف» لو ظهر، وبعدين يستنى
+  # القاعدة تنزل فعلًا قبل ما يقطع الشبكة.
+  printf '%s' '<?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><string name="rfq_perms_done">1</string><string name="rafeeq_last_mushaf_page">604</string></map>' > /tmp/rafeeq_local.xml
+  adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null 2>&1
+  adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml >/dev/null 2>&1
   restart_home; sleep 5; clear_overlays || true
   log "ms-$st: بداية — $(netstate) ayahinfo=$(ayahinfo_bytes)"
   open_mushaf_reader || log "ms-$st: القارئ مش اتفتح في التجهيز"
-  ayahinfo_wait 12 5 || log "ms-$st: قاعدة الآيات ماوصلتش في التجهيز ($(ayahinfo_bytes))"
+  dump
+  if grep -qF 'كمّل تحميل المصحف' /tmp/ui.xml 2>/dev/null; then
+    tap "كمّل تحميل المصحف" >/dev/null 2>&1 || true; log "ms-$st: دوسنا «كمّل تحميل المصحف»"; sleep 10; dump
+    open_mushaf_reader || log "ms-$st: القارئ مش اتفتح بعد بدء التحميل"
+  fi
+  ayahinfo_wait 36 5 || log "ms-$st: قاعدة الآيات ماوصلتش في التجهيز ($(ayahinfo_bytes))"
   exit_full_screen || true
   case "$st" in
     a)
