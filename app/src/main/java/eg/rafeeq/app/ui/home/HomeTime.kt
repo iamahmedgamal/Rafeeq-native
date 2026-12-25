@@ -47,7 +47,32 @@ object HomeTime {
     // who switched to English after the home screen had drawn still read the occasion names in Arabic for the rest
     // of the process. Sixteen tr() calls live in these two maps; both are rebuilt on every read now, the same shape
     // TicketStore.LOAD_ERROR uses.
-    private val hijriOccasions: Map<Pair<Int, Int>, Occasion> get() = mapOf(
+    private data class Maps(
+        val hijri: Map<Pair<Int, Int>, Occasion>,
+        val national: Map<String, String>,
+    )
+
+    // Built once per language, not on every read (main, 25 Dec): sixteen tr() calls lived in two getters, so every
+    // occasion lookup on the home screen rebuilt both maps. `by lazy` is wrong here - it freezes whichever language
+    // was current at first use - so the key is the language itself.
+    // The write is deliberately a plain reference store, not a lock: if two threads build at the same moment, one
+    // wins and the other stores the same value over it. That is intended - do not "fix" it with a lock on this hot
+    // path, where the value is immutable and identical for the same language.
+    @Volatile private var entry: Pair<String, Maps>? = null
+
+    private val maps: Maps get() {
+        val lang = eg.rafeeq.app.i18n.Strings.lang
+        entry?.let { (builtIn, cached) -> if (builtIn == lang) return cached }
+        val built = Maps(buildHijri(), buildNational())
+        entry = lang to built
+        return built
+    }
+
+    private val hijriOccasions: Map<Pair<Int, Int>, Occasion> get() = maps.hijri
+
+    private val nationalOccasions: Map<String, String> get() = maps.national
+
+    private fun buildHijri(): Map<Pair<Int, Int>, Occasion> = mapOf(
         (1 to 1) to Occasion(HomeProfileChrome.tr("رأس السنة الهجرية"), HomeProfileChrome.tr("غدًا رأس السنة الهجرية")),
         (1 to 9) to Occasion(HomeProfileChrome.tr("تاسوعاء · صيامه سُنة"), HomeProfileChrome.tr("غدًا تاسوعاء · صيامه سُنة")),
         (1 to 10) to Occasion(HomeProfileChrome.tr("عاشوراء · يكفّر سنة"), HomeProfileChrome.tr("غدًا عاشوراء · يكفّر سنة")),
@@ -66,7 +91,7 @@ object HomeTime {
     // Labour Ministry list, same rows as web src/data/egyptHolidays.js
     // (HOLIDAYS_2026_REST is empty; 2027 rows below). Closure is confirmed by
     // cabinet decree, so the line carries that caveat, never plain «إجازة».
-    private val nationalOccasions: Map<String, String> get() = mapOf(
+    private fun buildNational(): Map<String, String> = mapOf(
         "2027-01-07" to HomeProfileChrome.tr("عيد الميلاد المجيد"),
         "2027-01-25" to HomeProfileChrome.tr("عيد الشرطة وثورة 25 يناير"),
         "2027-04-25" to HomeProfileChrome.tr("عيد تحرير سيناء"),

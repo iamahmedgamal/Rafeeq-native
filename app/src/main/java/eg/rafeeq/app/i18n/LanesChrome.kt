@@ -119,6 +119,7 @@ object LanesChrome {
         "القسم مش جاهز" to "Under construction",
         "القسم ده مش جاهز في النسخة دي. جرّب تحديث التطبيق." to "This screen has not been built yet",
         "التنبيهات بتوصل قريبة من الوقت مش في وقته بالظبط. اضغط هنا واسمح بالتنبيهات الدقيقة." to "Notifications arrive close to the time, not exactly on it. Tap here and allow exact alarms.",
+        "التنبيهات متوقفة لأنك قافل الصلوات الخمس بنفسك. شغّل أي صلاة من فوق وهيترجعوا." to "Notifications are off because you turned all five prayers off yourself. Turn any prayer back on and they return.",
         "مفيش مواقيت جاية محفوظة على الجهاز، فالتنبيهات مش متظبطة. افتح الرئيسية وحدّث المواقيت." to "No upcoming prayer times are saved on this device, so reminders aren't set. Open Home and refresh the times.",
         "المواقيت مش محفوظة على الجهاز، فالتنبيهات مش متظبطة. افتح الرئيسية وحدّث المواقيت." to "The prayer times aren't saved on this device, so reminders aren't set. Open Home and refresh the times.",
         "تعذر تنزيل صوت الأذان. تأكد من الإنترنت وجرّب تاني." to "Couldn't download the adhan audio. Check your connection and try again.",

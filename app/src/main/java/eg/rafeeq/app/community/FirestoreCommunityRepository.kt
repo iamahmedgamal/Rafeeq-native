@@ -154,7 +154,7 @@ class FirestoreCommunityRepository(
     override suspend fun toggleBookmark(postId: String): String? {
         if (auth.currentUser == null) return SIGNED_OUT_AR
         // The cached set is now wrong by exactly this post; dropping it is cheaper than guessing.
-        bookmarkIdsCache = null
+        bookmarkIds = null
         return apiWrite(
             writeBody("bookmark", "postId" to postId),
             CommunityChrome.tr("تعذّر حفظ المنشور، حاول مرة أخرى.")
@@ -275,21 +275,22 @@ class FirestoreCommunityRepository(
     // so a second account on the same device saw the first account's bookmarks until the ten-minute TTL ran out.
     // The uid is stored with the set and checked on every read, so signing out and signing in as someone else can
     // never hand back the previous account's bookmarks - and nothing has to remember to clear it on the way out.
-    @Volatile private var bookmarkIdsCache: Set<String>? = null
-    @Volatile private var bookmarkIdsUid: String? = null
-    @Volatile private var bookmarkIdsAtMs: Long = 0L
+    // One field, not three (main, 25 Dec): the set, its account and its timestamp were three volatiles written one
+    // after the other, so a reader on another thread could pair the new set with the previous account's uid - the
+    // very leak the per-account key was added to close.
+    private data class BookmarkIds(val uid: String, val ids: Set<String>, val atMs: Long)
+
+    @Volatile private var bookmarkIds: BookmarkIds? = null
 
     private fun rememberBookmarkIds(uid: String, ids: Set<String>) {
-        bookmarkIdsCache = ids
-        bookmarkIdsUid = uid
-        bookmarkIdsAtMs = System.currentTimeMillis()
+        bookmarkIds = BookmarkIds(uid, ids, System.currentTimeMillis())
     }
 
     override suspend fun loadBookmarkIds(): Set<String> {
         val uid = auth.currentUser?.uid ?: return emptySet()
-        bookmarkIdsCache?.let { cached ->
-            if (bookmarkIdsUid == uid && System.currentTimeMillis() - bookmarkIdsAtMs < BOOKMARK_IDS_TTL_MS) {
-                return cached
+        bookmarkIds?.let { cached ->
+            if (cached.uid == uid && System.currentTimeMillis() - cached.atMs < BOOKMARK_IDS_TTL_MS) {
+                return cached.ids
             }
         }
         return try {
