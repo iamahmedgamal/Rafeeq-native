@@ -468,7 +468,7 @@ fun MushafReaderScreen(
                             tint = colors.accentText,
                             modifier = Modifier.size(16.dp),
                         )
-                        Text(WorshipChrome.tr("رجوع"), color = colors.accentText, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), maxLines = 1, softWrap = false)
+                        Text(WorshipChrome.tr("رجوع"), color = colors.accentText, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body))
                     }
                 }
                 // The printed cartouche can sit under this opaque bar, so the
@@ -481,8 +481,6 @@ fun MushafReaderScreen(
                     fontWeight = FontWeight.Bold,
                     color = colors.ink,
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                    maxLines = 1,
-                    softWrap = false,
                 )
                 Row(
                     modifier = Modifier.heightIn(min = 48.dp)
@@ -520,7 +518,6 @@ fun MushafReaderScreen(
                         },
                         color = colors.accentText,
                         fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body),
-                        maxLines = 1, softWrap = false
                     )
                 }
             }
@@ -570,7 +567,7 @@ fun MushafReaderScreen(
                             modifier = Modifier.size(16.dp),
                         )
                         Spacer(Modifier.width(6.dp))
-                        Text(WorshipChrome.tr("نزّلها"), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), maxLines = 1, softWrap = false)
+                        Text(WorshipChrome.tr("نزّلها"), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body))
                     }
                 }
             }
@@ -807,7 +804,7 @@ fun MushafReaderScreen(
                         modifier = Modifier.padding(horizontal = 24.dp),
                         fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body)
                     )
-                    Button(onClick = { reader.openPage(state.page) }, shape = RoundedCornerShape(FusionTokens.actionRadius), colors = colors.primaryButtonColors(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp), modifier = Modifier.heightIn(min = FusionTokens.actionHeight)) { Text(WorshipChrome.tr("حاول تاني"), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false) }
+                    Button(onClick = { reader.openPage(state.page) }, shape = RoundedCornerShape(FusionTokens.actionRadius), colors = colors.primaryButtonColors(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp), modifier = Modifier.heightIn(min = FusionTokens.actionHeight)) { Text(WorshipChrome.tr("حاول تاني"), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.SemiBold) }
                 }
                 MushafReader.PageState.ERROR -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Text(
@@ -815,7 +812,7 @@ fun MushafReaderScreen(
                         modifier = Modifier.padding(horizontal = 24.dp),
                         fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body)
                     )
-                    Button(onClick = { reader.openPage(state.page) }, shape = RoundedCornerShape(FusionTokens.actionRadius), colors = colors.primaryButtonColors(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp), modifier = Modifier.heightIn(min = FusionTokens.actionHeight)) { Text(WorshipChrome.tr("حاول تاني"), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false) }
+                    Button(onClick = { reader.openPage(state.page) }, shape = RoundedCornerShape(FusionTokens.actionRadius), colors = colors.primaryButtonColors(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp), modifier = Modifier.heightIn(min = FusionTokens.actionHeight)) { Text(WorshipChrome.tr("حاول تاني"), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.SemiBold) }
                 }
                 MushafReader.PageState.READY -> {
                     val file = state.pageFile
@@ -953,7 +950,6 @@ fun MushafReaderScreen(
                     // 0.72 ink: measured ~6.5:1 on the night ground (#091D20) - a caption, not a whisper.
                     color = colors.ink.copy(alpha = 0.72f),
                     textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                    maxLines = 1,
                 )
             }
         }
@@ -973,7 +969,7 @@ fun MushafReaderScreen(
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Button(onClick = { sayIfNoSound(reader.playAyahAt(first)) }, shape = RoundedCornerShape(FusionTokens.actionRadius), colors = colors.primaryButtonColors(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp), modifier = Modifier.heightIn(min = FusionTokens.actionHeight)) {
-                    Text(WorshipChrome.tr("استمع من هنا"), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
+                    Text(WorshipChrome.tr("استمع من هنا"), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.SemiBold)
                 }
                 if (tafsir != null) {
                     OutlinedButton(
@@ -1077,7 +1073,7 @@ fun MushafReaderScreen(
                             modifier = Modifier.weight(1f).padding(end = 8.dp),
                             fontSize = RafeeqType.title, lineHeight = RafeeqType.lineHeight(RafeeqType.title)
                         )
-                        Text(text = WorshipChrome.tr("آية {n}", mapOf("n" to (ayah.numberInSurah))), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), maxLines = 1, softWrap = false)
+                        Text(text = WorshipChrome.tr("آية {n}", mapOf("n" to (ayah.numberInSurah))), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption))
                     }
                 }
             }
@@ -1144,8 +1140,6 @@ fun MushafReaderScreen(
                         if (moreControlsOpen) WorshipChrome.tr("أقل") else WorshipChrome.tr("المزيد"),
                         fontSize = RafeeqType.body,
                         lineHeight = RafeeqType.lineHeight(RafeeqType.body),
-                        maxLines = 1,
-                        softWrap = false,
                     )
                 }
                 if (moreControlsOpen) Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -1313,7 +1307,7 @@ private fun TafsirSheet(
                             // Selected edition: pressing re-reads it (a
                             // refresh), never a dead button.
                             Button(onClick = { tafsir.load(state.page) }, shape = RoundedCornerShape(percent = 50), colors = colors.primaryButtonColors(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp), modifier = Modifier.heightIn(min = FusionTokens.minTarget)) {
-                                Text(ed.nameAr, fontSize = RafeeqType.label, lineHeight = RafeeqType.lineHeight(RafeeqType.label), fontWeight = FontWeight.ExtraBold, maxLines = 1, softWrap = false)
+                                Text(ed.nameAr, fontSize = RafeeqType.label, lineHeight = RafeeqType.lineHeight(RafeeqType.label), fontWeight = FontWeight.ExtraBold)
                             }
                         } else {
                             OutlinedButton(
@@ -1327,7 +1321,7 @@ private fun TafsirSheet(
                                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp),
                                 modifier = Modifier.heightIn(min = FusionTokens.minTarget),
                             ) {
-                                Text(ed.nameAr, fontSize = RafeeqType.label, lineHeight = RafeeqType.lineHeight(RafeeqType.label), fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
+                                Text(ed.nameAr, fontSize = RafeeqType.label, lineHeight = RafeeqType.lineHeight(RafeeqType.label), fontWeight = FontWeight.SemiBold)
                             }
                         }
                     }
@@ -1376,7 +1370,7 @@ private fun TafsirSheet(
                         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp),
                         modifier = Modifier.padding(bottom = 24.dp).heightIn(min = FusionTokens.actionHeight),
                         colors = colors.primaryButtonColors(),
-                    ) { Text(WorshipChrome.tr("حاول تاني"), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false) }
+                    ) { Text(WorshipChrome.tr("حاول تاني"), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.SemiBold) }
                 }
                 is MushafTafsirRepository.State.Ready -> {
                     LazyColumn(
@@ -1458,7 +1452,11 @@ private fun androidx.compose.foundation.layout.RowScope.StripButton(
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Icon(painterResource(icon), contentDescription = null, modifier = Modifier.size(16.dp))
-            Text(label, fontSize = RafeeqType.label, lineHeight = RafeeqType.lineHeight(RafeeqType.label), fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
+            // No line cap and no no-wrap (Claude's review, item 15): every label in this reader carried
+            // maxLines = 1 + softWrap = false, so at a large text size or on a narrow screen a word was cut
+            // mid-way («الساب» / «ق») with nothing to tell the reader it had been. The strip is scrollable and
+            // its buttons grow, so a label that needs two lines takes them.
+            Text(label, fontSize = RafeeqType.label, lineHeight = RafeeqType.lineHeight(RafeeqType.label), fontWeight = FontWeight.SemiBold)
         }
     }
 }
