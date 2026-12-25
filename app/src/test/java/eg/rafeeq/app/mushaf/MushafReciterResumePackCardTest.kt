@@ -344,7 +344,7 @@ class MushafReciterResumePackCardTest {
             assertEquals(0, networkCalls.get())
             // The worker cannot enter the deliberately blocked optional DB
             // before publishing the exact count; no timeouts release the latch.
-            assertEquals("count before optional DB, " + reader.countDiagnostics(), 529, latest.get()?.cachedCount)
+            assertEquals("count before optional DB", 529, latest.get()?.cachedCount)
             assertTrue("next cached page was checked without a probe", warmCacheChecked.await(5, TimeUnit.SECONDS))
             dbMayFinish.countDown()
             // Missing metadata triggers the real diagnostic Log.w path. The

@@ -441,7 +441,6 @@ fun MushafReaderHost(module: MushafModule, startPage: Int, onClose: () -> Unit) 
         // The memory-only listener registration cannot hold the first frame
         // on a coordinate DB query or directory scan. Ignore stale states
         // from an earlier opening until the requested page starts loading.
-        android.util.Log.i("MushafOpen", "host-mounted page=$startPage")
         var active = true
         var awaitingOpen = true
         val listener = object : MushafReader.Listener {
@@ -521,7 +520,6 @@ fun MushafReaderHost(module: MushafModule, startPage: Int, onClose: () -> Unit) 
     val firstDrawProbe = Modifier.testTag("mushaf_reader").drawWithContent {
         drawContent()
         if (painted.compareAndSet(false, true)) {
-            android.util.Log.i("MushafOpen", "first-draw page=$startPage state=" + (current?.pageState ?: "HOST_LOADING"))
         }
     }
     if (current != null) {

@@ -128,7 +128,6 @@ fun WorshipScreen(services: AppServices, nav: Nav, onOpenQibla: (() -> Unit)? = 
             "adhkar" -> AdhkarScreen(services)
             "tasbih" -> TasbihScreen(services)
             "quran" -> MushafScreen(services, onOpenPage = {
-                android.util.Log.i("MushafOpen", "request page=$it")
                 readerPage = it
             }, cache = mushafModule.downloadCache, bookmarksVersion = bookmarksVersion, audio = mushafModule.audio())
             "listen" -> ListenScreen(services, player = remember { ListenPlayback.obtain(context) })
