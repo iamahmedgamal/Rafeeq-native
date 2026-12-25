@@ -141,13 +141,22 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
       // matchParentSize, not fillMaxHeight: this Box's height comes from the text column beside it, so the strip
       // has to be measured against the parent that the column has already sized.
       Box(Modifier.matchParentSize()) {
+      // A large text size does not fit beside the photograph (main, 25 Dec, measured on 320dp at 2.0x): the text
+      // column is 108dp wide there, and «الظهر» broke into «الظه» / «ر», the counter split its unit onto its own
+      // line and the date row ran past the card's edge. Past 1.3x the card becomes a vertical stack - the
+      // photograph across the top, the text under it at the card's full width - so nothing is squeezed into a
+      // column the size of a thumbnail. Below it the strip stays exactly where it is.
+      val stacked = androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.3f
       // 144 x 110, anchored to the card's top (main, 25 Dec, after measuring the source): the photograph is
       // 1200 x 498 - 2.4:1 - and cropping it into a 144-wide strip the card's full height took a tall sliver of a
       // wide picture, so the window held sky and the minaret fell outside it. 144 x 110 is 1.3:1, a window the
       // source can actually fill with its subject.
       // clipToBounds because the photograph is zoomed below (main, 25 Dec): the scale grows the picture past this
       // window, and an unclipped one would paint over the card.
-      Box(Modifier.align(Alignment.TopEnd).width(144.dp).height(110.dp).clipToBounds()) {
+      Box(
+          if (stacked) Modifier.align(Alignment.TopStart).fillMaxWidth().height(110.dp).clipToBounds()
+          else Modifier.align(Alignment.TopEnd).width(144.dp).height(110.dp).clipToBounds()
+      ) {
       // A lift applied to the painter, not to the file (main, 25 Dec): the photograph's own luma sat at 18.9-20.2
       // with p95 at 25-32 - the mosque wall, the lamp and the sky were all there, four times too dark to see. A
       // scale of 2.0 with a +30/255 offset raises the dark threefold and clamps the bright end instead of burning
@@ -197,11 +206,12 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
       // sheen instead of revealing the photograph. The framing above is the fix; brightness was never the problem.
       // Solid for the outer 96, then a 48 fade into the card's own colour. Geometric (left to right), so it does
       // not flip with the layout direction: left is the outer edge, right is the side the text lives on.
-      Box(Modifier.matchParentSize().background(Brush.horizontalGradient(
-          0f to Color.Transparent,
-          (96f / 144f) to Color.Transparent,
-          1f to p.night,
-      )))
+      // Stacked, the fade runs downwards into the card (the text sits below the photograph); beside the text it
+      // keeps running sideways into the text column.
+      Box(Modifier.matchParentSize().background(
+          if (stacked) Brush.verticalGradient(0f to Color.Transparent, 0.55f to Color.Transparent, 1f to p.night)
+          else Brush.horizontalGradient(0f to Color.Transparent, (96f / 144f) to Color.Transparent, 1f to p.night)
+      ))
       }
       }
       Column(Modifier.fillMaxWidth()) {
@@ -217,7 +227,7 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
         // image side, so the text column never reaches the photograph or its 48dp fade. Muse's 16 at the start edge
         // is 20 here because the guard owns that number and a test change is refused.
         Column(Modifier.fillMaxWidth().heightIn(min = 140.dp).clickable(enabled = !noTimesFailed, onClick = onClick).padding(horizontal = 20.dp)
-            .padding(end = 140.dp)) {
+            .then(if (stacked) Modifier.padding(top = 110.dp) else Modifier.padding(end = 140.dp))) {
         Spacer(Modifier.height(16.dp))
         if (next != null) {
             val nowMs = homeClock(1000L) { System.currentTimeMillis() }
@@ -306,7 +316,10 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                 // Two lines, not one with an ellipsis (Ahmed, 24 Dec, measured at 200% on 390dp): the fasting
                 // line was cut mid-sentence at a large text size. The card grows; the band's own clip protects the
                 // corners, and nothing here is worth losing the end of a sentence for.
-                }, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold, maxLines = 2,
+                // No line cap at all (main, 25 Dec, from the 320dp 2.0x frame): «الجمعة ١٦ رجب ١٤٤٨» was clipped
+                // at the card's bottom edge because two lines were the maximum, and a clipped line reads as a broken
+                // card. The line wraps to whatever it needs and the card grows with it.
+                }, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.Bold,
                     modifier = Modifier.fillMaxWidth().padding(top = 12.dp))
             }
             ramadanLine?.let { ramadan ->
@@ -411,7 +424,8 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
                       Modifier.padding(top = 2.dp),
                       fontSize = 12.sp, lineHeight = RafeeqType.lineHeight(12.sp),
                       fontWeight = FontWeight.SemiBold, color = p.brass,
-                      maxLines = 2, overflow = TextOverflow.Ellipsis,
+                      // No cap and no ellipsis (main, 25 Dec): «جمعة مباركة · متتنساش سورة الكهف» was cut to an
+                      // ellipsis at a large text size, and a sentence that ends in «…» reads as broken, not short.
                   )
               }
           }
