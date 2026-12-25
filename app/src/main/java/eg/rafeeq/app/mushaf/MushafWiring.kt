@@ -435,8 +435,6 @@ fun MushafReaderHost(module: MushafModule, startPage: Int, onClose: () -> Unit) 
     val scope = rememberCoroutineScope()
     val reader = module.reader
     var state by remember(reader, startPage) { mutableStateOf<MushafReader.ReaderState?>(null) }
-    // DIAG ONLY (main, 25 Dec): the host mounted. Removed with MushafTrace.
-    androidx.compose.runtime.LaunchedEffect(startPage) { eg.rafeeq.app.mushaf.MushafTrace.hostEnter() }
     val painted = remember(reader, startPage) { java.util.concurrent.atomic.AtomicBoolean(false) }
     DisposableEffect(reader, startPage) {
         // The memory-only listener registration cannot hold the first frame
@@ -455,13 +453,11 @@ fun MushafReaderHost(module: MushafModule, startPage: Int, onClose: () -> Unit) 
                         awaitingOpen = false
                     }
                     state = s
-                    eg.rafeeq.app.mushaf.MushafTrace.commit(s.pageState.name, s.page)
                 }
             }
         }
         reader.addListener(listener)
         onDispose {
-            eg.rafeeq.app.mushaf.MushafTrace.hostDispose()
             active = false
             // Closing the reader is the moment the resume is real (main, 25 Dec): the page on screen is the one
             // the user stopped on. Recorded before the listener goes, from the reader's own state.
@@ -526,10 +522,6 @@ fun MushafReaderHost(module: MushafModule, startPage: Int, onClose: () -> Unit) 
         if (painted.compareAndSet(false, true)) {
             android.util.Log.i("MushafOpen", "first-draw page=$startPage state=" + (current?.pageState ?: "HOST_LOADING"))
         }
-    }
-    // DIAG ONLY (main, 25 Dec): the first frame the reader screen is composed.
-    androidx.compose.runtime.LaunchedEffect(current) {
-        current?.let { eg.rafeeq.app.mushaf.MushafTrace.drew(it.pageState.name, it.page) }
     }
     if (current != null) {
         MushafReaderScreen(

@@ -923,7 +923,6 @@ fun MushafReaderScreen(
                         }
                     }
                 }
-                // DIAG ONLY (main, 25 Dec): removed with MushafTrace.
                 MushafReader.PageState.READY -> {
                     val file = state.pageFile
                     if (file != null && state.format == MushafPageFormat.PNG) {

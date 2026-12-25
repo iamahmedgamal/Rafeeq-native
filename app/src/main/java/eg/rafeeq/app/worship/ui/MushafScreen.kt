@@ -19,7 +19,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.core.AppServices
 import eg.rafeeq.app.mushaf.isUnmeteredConnection
 import kotlinx.coroutines.Dispatchers
@@ -145,8 +144,6 @@ fun MushafScreen(
     }
 
     fun openPage(page: Int) {
-        // DIAG ONLY (main, 25 Dec): starts the one-line trace of the whole open chain.
-        eg.rafeeq.app.mushaf.MushafTrace.tap(page)
         // Navigation is not a read receipt. The reader records only a loaded page.
         onOpenPage?.invoke(page)
     }
@@ -287,13 +284,6 @@ fun MushafScreen(
         // The secondary settings action stays above; this one is not a chip and never wraps.
         Spacer(Modifier.height(RafeeqSpacing.sm))
         RfButton(WorshipChrome.tr("كمّل من هنا"), onClick = { openPage(goPage) }, modifier = Modifier.fillMaxWidth())
-        // DIAG ONLY (main, 25 Dec): the same line the watchdog prints, on the card, so one screenshot carries it.
-        Text(
-            eg.rafeeq.app.mushaf.MushafTrace.line(),
-            modifier = Modifier.padding(top = 4.dp),
-            fontSize = 10.sp,
-            color = p.onCardText,
-        )
         // Item 13 (2026-12-09): the source line lived inside this card; sources live only in
         // «مصادر المعلومات» in «حسابي» now.
         // Worship.jsx:1140-1147 - reciter select, page field and «فتح», only with the settings open.

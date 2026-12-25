@@ -148,11 +148,7 @@ class MushafReader(
 
     fun addListener(l: Listener) {
         listeners += l
-        // DIAG ONLY (main, 25 Dec): the synchronous first snapshot is the suspect in the offline open.
-        MushafTrace.listenerBegin()
-        val first = safeSnapshot()
-        MushafTrace.listenerEnd()
-        l.onReaderChanged(first)
+        l.onReaderChanged(safeSnapshot())
     }
 
     fun removeListener(l: Listener) {
