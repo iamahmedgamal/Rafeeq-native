@@ -174,8 +174,14 @@ def main() -> int:
     else:
         # The host answers 403 to a request with no user agent.
         req = urllib.request.Request(url, headers={"User-Agent": "rafeeq-price-sync/1"})
-        with urllib.request.urlopen(req, timeout=60) as r:
-            live = json.load(r)
+        try:
+            with urllib.request.urlopen(req, timeout=60) as r:
+                live = json.load(r)
+        except Exception as e:  # noqa: BLE001 - a timeout, a DNS failure, a TLS error or a body that is not JSON
+            # A network wobble is not a disagreement between the bundle and the published index. Saying so with its
+            # own exit code keeps a red gate meaning "the tree really differs", instead of "one request failed".
+            print(f"sync: could not read the published index ({e}) - nothing was compared")
+            return 3
     local = json.loads(LOCAL.read_text(encoding="utf-8"))
 
     live_sets = (((live.get("meta") or {}).get("sets") or {}).get("trainsByDate") or {})
