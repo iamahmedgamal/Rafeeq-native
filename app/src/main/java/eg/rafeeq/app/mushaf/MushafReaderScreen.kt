@@ -117,7 +117,11 @@ import eg.rafeeq.app.ui.theme.RafeeqRadius
  */
 internal data class ReaderColors(
     val bg: Color, val ink: Color, val accentText: Color,
-    /** The star when the page is marked: the app's brass, legible on paper and at night. */
+    /**
+     * The star when the page is marked. Per mode, measured (Claude's review, item 14): the app's brass #C9A227 on the
+     * day paper #FFFDF7 is 2.38:1 - a gold that is beautiful at night and nearly invisible on paper. The paper modes
+     * take a deeper gold that clears AA on their own ground, and night keeps the brass as it was, where it is 7.18:1.
+     */
     val brass: Color = Color(0xFFC9A227)
 )
 
@@ -132,14 +136,18 @@ private fun ReaderColors.primaryButtonColors() = ButtonDefaults.buttonColors(
 )
 
 internal fun readerColors(mode: MushafSettings.ReaderMode): ReaderColors = when (mode) {
+    // Star #7A5C0C: 6.14:1 on the day paper (brass #C9A227 was 2.38:1). Accent #0E7C66 is 5.04:1 here, unchanged.
     MushafSettings.ReaderMode.DAY ->
-        ReaderColors(Color(0xFFFFFDF7), Color(0xFF1A1A1A), Color(0xFF0E7C66))
+        ReaderColors(Color(0xFFFFFDF7), Color(0xFF1A1A1A), Color(0xFF0E7C66), Color(0xFF7A5C0C))
+    // Sepia needed both: the same deeper star (5.20:1 on #F5E9D3) and a darker accent - #0E7C66 was 4.27:1 on this
+    // ground, under AA, and #0B6B58 is 5.36:1 (Claude's review, item 14).
     MushafSettings.ReaderMode.SEPIA ->
-        ReaderColors(Color(0xFFF5E9D3), Color(0xFF2B1E12), Color(0xFF0E7C66))
+        ReaderColors(Color(0xFFF5E9D3), Color(0xFF2B1E12), Color(0xFF0B6B58), Color(0xFF7A5C0C))
     MushafSettings.ReaderMode.NIGHT ->
         // #091D20 = the app dark surface and the night page ground after
         // MushafSettings' floor lift (Ahmed, 2026-12-17) — never pure black.
-        ReaderColors(Color(0xFF091D20), Color(0xFFE8F0EE), Color(0xFF9BE8C9))
+        // Night keeps the app's brass: #C9A227 is 7.18:1 on this ground, and the gold is the point of it there.
+        ReaderColors(Color(0xFF091D20), Color(0xFFE8F0EE), Color(0xFF9BE8C9), Color(0xFFC9A227))
 }
 
 /**
