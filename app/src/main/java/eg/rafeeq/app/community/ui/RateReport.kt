@@ -42,9 +42,12 @@ import eg.rafeeq.app.ui.theme.RafeeqRadius
             }
             Btn(CommunityChrome.tr("بلّغ عن مشكلة"), if (dark) p.night else p.surfaceMuted, if (dark) p.mint else p.nile, Modifier.weight(1f)) {
                 // Reopening the form must not erase «وصلنا بلاغك» (build review, 25 Dec): the confirmation is the
-                // only sign the report landed, and one more tap on the same button used to wipe it.
+                // only sign the report landed, and one more tap on the same button used to wipe it. But the form
+                // has to open again afterwards too (review item 3, 25 Dec): «sent» used to keep it shut for the
+                // rest of the session, so a second report was impossible. Reopening after a send starts a clean
+                // form; the confirmation stays until the user asks to report again.
                 open = !open
-                if (state != "sent") state = "idle"
+                if (open && state != "sending") { if (state == "sent") { text = ""; kind = "info" }; state = "idle" }
             }
         }
         if (open && state != "sent") {

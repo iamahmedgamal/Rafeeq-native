@@ -215,17 +215,13 @@ fun VaultScreen(
                 RfCard {
                     // Title once: the screen bar already says «الخزنة», so the card says what to do, not the name again.
                     SectionTitle(VaultChrome.tr("عيّن رقم سري للخزنة"))
-                    // Three lines, not twelve: what is kept, where it is kept, and the way back. The faint wall of
-                    // text read as a warning and washed out on the dark card (b6-4/b6-8).
+                    // Two lines, not twelve: what is kept and the way back. The faint wall of text read as a warning
+                    // and washed out on the dark card (b6-4/b6-8). The old middle line claimed nothing reaches a
+                    // server unless the user turns on their own Drive copy - the app writes to Firestore and the
+                    // vault key sits in the account settings, so the promise was false (main, 25 Dec: a privacy
+                    // screen may not promise what the app does not do).
                     Text(
                         VaultChrome.tr("• احفظ صور بطاقتك وجوازك وأوراقك المهمة مشفّرة على جهازك."),
-                        fontSize = RafeeqType.caption,
-                        lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
-                        color = onInk().copy(alpha = 0.88f),
-                    )
-                    Spacer(Modifier.height(4.dp))
-                    Text(
-                        VaultChrome.tr("• مفيش حاجة بتترفع على السيرفر إلا لو فعّلت نسخة درايف بنفسك."),
                         fontSize = RafeeqType.caption,
                         lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
                         color = onInk().copy(alpha = 0.88f),
