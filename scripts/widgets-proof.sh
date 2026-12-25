@@ -5334,8 +5334,10 @@ album_fontscale_phase() { # ١٫٣ و١٫٥ و٢٫٠ على ٣٢٠dp، فاتح 
       if ! grep -qE "$(tab_marker home)" /tmp/ui.xml 2>/dev/null; then navtab home >/dev/null 2>&1 || true; fi
       sleep 1; scroll_top || true; sleep 2; clear_overlays || true
       raw_shot "FS-$fs-home-top-320-$th"
-      navtab account >/dev/null 2>&1 || true; sleep 3; clear_overlays || true
-      raw_shot "FS-$fs-account-320-$th"
+      # (main، ٢٥ ديسمبر) شريط الجو لازم يبان كامل على ٢× — عند ١٫٠ بيتقطع سعر الدولار، واللقطة اللي
+      # بتثبت الإصلاح لازم تكون على نفس المقاس. بننزل لحد ما «الدولار» يبان وبعدين نصوّر.
+      scroll_until "الدولار" 4 >/dev/null 2>&1 || true; sleep 2; clear_overlays || true
+      raw_shot "FS-$fs-weather-320-$th"
       log "album: font $fs $th done"
     done
   done
