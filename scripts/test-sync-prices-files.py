@@ -1,4 +1,5 @@
 import contextlib
+import datetime
 import importlib.util
 import io
 import json
@@ -76,18 +77,20 @@ class PricesFileGate(unittest.TestCase):
             os.chdir(cwd)
             shutil.rmtree(root, ignore_errors=True)
 
-    def _publish_new_bus_day(self, root, day, complete):
+    def _publish_new_bus_day(self, root, day, complete, hours_ago=1):
         """Writes `day` into the live index the way the nightly publisher does: both copies, a chunk the bundle has
-        not got, and the flag the publisher would set."""
+        not got, the flag the publisher would set, and a publish time `hours_ago` hours back."""
         path = root / 'index.json'
         index = json.loads(path.read_text(encoding='utf-8'))
         last = '2026-12-25'
+        when = (datetime.datetime.now(datetime.timezone.utc)
+                - datetime.timedelta(hours=hours_ago)).strftime('%Y-%m-%dT%H:%M:%S.000Z')
         top = dict(index['buses']['sets'][last])
         top.update({'travelDate': day, 'complete': complete, 'rows': 3, 'total': 3,
-                    'origins': ['bus-1227-go-bus-01.json']})
+                    'origins': ['bus-1227-go-bus-01.json'], 'readFinishedAt': when, 'fetchedAtIso': when})
         meta = dict(index['meta']['sets']['busesByDate'][last])
         meta.update({'travelDate': day, 'complete': complete, 'rows': 3, 'total': 3,
-                     'files': ['bus-1227-go-bus-01.json']})
+                     'files': ['bus-1227-go-bus-01.json'], 'readFinishedAt': when, 'fetchedAtIso': when})
         index['buses']['sets'][day] = top
         index['meta']['sets']['busesByDate'][day] = meta
         path.write_text(json.dumps(index, ensure_ascii=False), encoding='utf-8')
@@ -102,6 +105,17 @@ class PricesFileGate(unittest.TestCase):
             result = self.check(root)
             self.assertEqual(result.returncode, 3, result.stdout + result.stderr)
             self.assertIn('IN FLIGHT', result.stdout)
+        finally:
+            shutil.rmtree(root, ignore_errors=True)
+
+    def test_a_day_unmarked_for_half_a_day_is_a_stuck_publisher_not_a_publish_in_flight(self):
+        """The in-flight allowance is bounded (main, 25 Dec): if the newest day is still unmarked 13 hours after it was
+        written, nobody is coming - the gate must go red instead of staying green over a tree that falls behind."""
+        root = self.fixture()
+        try:
+            self._publish_new_bus_day(root, '2026-12-27', False, hours_ago=13)
+            result = self.check(root)
+            self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
         finally:
             shutil.rmtree(root, ignore_errors=True)
 

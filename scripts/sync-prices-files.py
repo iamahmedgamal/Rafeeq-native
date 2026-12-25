@@ -14,7 +14,7 @@ Usage: python3 scripts/sync-prices-files.py [--url URL] [--from FILE] [--check]
 Exit codes: 0 matched, 1 really differs, 3 could not verify (the index or a chunk could not be read - nothing was
 compared, and that is not a disagreement).
 """
-import hashlib, json, re, sys, urllib.request, pathlib
+import datetime, hashlib, json, re, sys, urllib.request, pathlib
 
 URL = "https://rafeeq-eg.pages.dev/data/transport-prices.index.json"
 LOCAL = pathlib.Path("app/src/main/assets/data/transportPrices.index.json")
@@ -27,6 +27,28 @@ TRAIN_DIR = pathlib.Path("app/src/main/assets/data/transportPrices/train")
 # same exit code, so a network wobble printed "MISMATCH <file>: download failed" and failed the gate as if the bytes
 # on disk were wrong. A problem line carrying this marker means "could not verify": nothing was compared for it.
 UNVERIFIED = "could not be verified"
+
+# How long the newest published day may sit unmarked before it counts as a stuck publisher rather than a publish in
+# progress. The nightly read writes a day before it marks it complete, so a run that lands inside that window must
+# not go red; a day that is still unmarked a half-day later means nobody is coming.
+IN_FLIGHT_HOURS = 12
+
+
+def _now() -> float:
+    return datetime.datetime.now(datetime.timezone.utc).timestamp()
+
+
+def _published_at(entry: dict) -> float | None:
+    """When this day was written, as a unix timestamp, from whichever field the publisher filled in."""
+    for key in ("readFinishedAt", "fetchedAtIso", "publishedAt", "generatedAt", "updatedAt"):
+        value = entry.get(key)
+        if not isinstance(value, str) or not value:
+            continue
+        try:
+            return datetime.datetime.fromisoformat(value.replace("Z", "+00:00")).timestamp()
+        except ValueError:
+            continue
+    return None
 
 
 def refresh_notes(local: dict) -> list[str]:
@@ -492,7 +514,14 @@ def main() -> int:
             continue
         newest = max(by_date)
         entry = by_date[newest]
-        if isinstance(entry, dict) and entry.get("complete") is not True:
+        if not isinstance(entry, dict) or entry.get("complete") is True:
+            continue
+        # A deadline on the allowance (main, 25 Dec): "still being published" forever is permanent blindness - a
+        # publisher that stopped, or a flag that never gets set, would keep the gate green while the tree fell
+        # further behind. Under IN_FLIGHT_HOURS it is a publish in progress (3); past it, the publisher is stuck and
+        # that is a real failure (1). No readable publish time is treated as stuck, so the doubt never hides.
+        published = _published_at(entry) or _published_at(live.get("meta") or {})
+        if published is not None and (_now() - published) < IN_FLIGHT_HOURS * 3600:
             in_flight.add(f"{kind} {newest}")
 
     def _in_flight(problem: str) -> bool:
