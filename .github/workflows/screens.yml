@@ -330,6 +330,7 @@ jobs:
             # mushaf-highlight (main، ٢٥ ديسمبر): تظليل الآية على ١× وبعد تكبير وبعد تمرير.
             mushaf-highlight) LIST=scripts/expected-mushaf-highlight.txt ;;
             scanvault) LIST=scripts/expected-scanvault.txt ;;
+            svcdetail) LIST=scripts/expected-svcdetail.txt ;;
             adhkar1) LIST=scripts/expected-adhkar1.txt ;;
             v478) LIST=scripts/expected-v478.txt ;;
           esac

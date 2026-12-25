@@ -4810,6 +4810,53 @@ PYASK
 # (٢) الخزنة اللي فيها صف مش مقروء مابتصوّرش هنا: الصفوف متقفلة بمفتاح مشتق من الرقم السري، والملف نفسه
 # متقفل بمفتاح الجهاز (FileVaultDocuments + LocalSealProvider)، فمفيش طريقة من برّه التطبيق تعمل صف بيفشل
 # في الفتح. الحالة اللي التطبيق نفسه بيوصلها هي الملف التالف — ودي اللي بتتصوّر.
+# svcdetail (main، ٢٥ ديسمبر): شاشة تفاصيل الخدمة — المساحة تحت المحتوى وقبل شريط التنقل (U07 عند أحمد).
+# القياس من الشجرة: آخر عنصر محتوى فوق شريط التنقل، والفرق بالـdp (الكثافة ٤٨٠ = ×٣).
+svcdetail_phase() {
+  local w th f
+  adb shell wm density 480 >/dev/null 2>&1
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  for w in 320 390; do
+    adb shell wm size $(( w * 3 ))x2532 >/dev/null 2>&1
+    for th in light dark; do
+      album_set_theme "$th"
+      ensure_app || log "svcdetail: التطبيق ما فتحش ($w/$th)"
+      restart_home; sleep 5; clear_overlays || true
+      navtab paper >/dev/null 2>&1 || log "svcdetail: تاب ورقك مش اتفتح ($w/$th)"
+      sleep 3; clear_overlays || true
+      tapscroll "مخالفات المرور" >/dev/null 2>&1 || tapfirst 'مخالفات المرور' 300 >/dev/null 2>&1 || true
+      sleep 4; clear_overlays || true
+      tapfirst 'استعلام|سداد|تجديد|إصدار|بدل' 200 >/dev/null 2>&1 || true
+      sleep 5; clear_overlays || true
+      dump
+      f="SD-service-$w-$th"
+      if grep -qE 'الرئيسية|ورقك' /tmp/ui.xml 2>/dev/null; then
+        python3 - /tmp/ui.xml "$f" >> "$OUT/svcdetail.txt" <<'PYSD'
+import re,sys
+x=open(sys.argv[1],encoding='utf-8',errors='ignore').read()
+tabs={'رئيسية','ورقك','مواصلات','صلاتك','حسابي'}
+nodes=[]
+for m in re.finditer(r'<node[^>]*text="([^"]*)"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"', x):
+    t=m.group(1); a,b,c,d=map(int,m.groups()[1:])
+    nodes.append((t,a,b,c,d))
+tabtop=min([b for (t,a,b,c,d) in nodes if t.strip() in tabs] or [0])
+content=[d for (t,a,b,c,d) in nodes if t.strip() not in tabs and t.strip() and (tabtop==0 or d < tabtop)]
+last=max(content) if content else 0
+gap=(tabtop-last) if (tabtop and last) else 0
+print("%s tabbar_top=%d last_content_bottom=%d gap_px=%d gap_dp=%.1f" % (sys.argv[2], tabtop, last, gap, gap/3.0))
+PYSD
+      else
+        log "svcdetail: $f — مفيش شريط تنقل في الشجرة"
+      fi
+      shot "$f" || log "svcdetail: لقطة $f ما اتخدتش"
+      adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
+      adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
+    done
+  done
+  adb shell wm size reset >/dev/null 2>&1
+  log "svcdetail: done"
+}
+
 scanvault_phase() {
   local th w=320 xy
   adb shell wm size $(( w * 3 ))x2532 >/dev/null 2>&1
@@ -5786,6 +5833,7 @@ case "${PHASE:-all}" in
   fontscale) fontscale_phase ;;
   mushaf-highlight) mushaf_highlight_phase ;;
   scanvault) scanvault_phase ;;
+  svcdetail) svcdetail_phase ;;
   cardonly-dark) cardonly_phase dark ;;
   bottoms-light) bottoms_phase light ;;
   bottoms-dark) bottoms_phase dark ;;
