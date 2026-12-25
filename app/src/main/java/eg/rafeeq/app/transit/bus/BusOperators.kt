@@ -156,9 +156,11 @@ class HandoffBusOperator(override val descriptor: BusOperatorDescriptor) : BusOp
 }
 
 object BusOperators {
-    // lazy, not a stored val (main, 24 Dec): the list was built at class load and two of its rows carry
-    // LanesChrome.tr(...), so those hand-off reasons froze in the process's first language.
-    val ALL: List<BusOperatorProvider> by lazy { listOf(
+    // A getter, not lazy and not a stored val (main, 24 Dec, completed 25 Dec): two of these rows carry
+    // LanesChrome.tr(...), and `by lazy` only moved the freeze from class load to first use - the hand-off reasons
+    // stayed in whichever language the process happened to be in when the bus screen was first opened. Same shape
+    // as NotifSheet and HomeTime.
+    val ALL: List<BusOperatorProvider> get() = listOf(
         LiveGoBusProvider(),
         LiveHighJetProvider(),
         LiveDistribusionProvider(BusOperatorIds.SUPERJET, "سوبر جيت"),
@@ -181,7 +183,7 @@ object BusOperators {
                 dialNumber = "5900",
             ),
         ),
-    ) }
+    )
 
     fun byId(id: String): BusOperatorProvider? = ALL.firstOrNull { it.descriptor.id == id }
     fun live(): List<BusOperatorProvider> = ALL.filter { it.descriptor.kind == BusOperatorKind.LIVE }
