@@ -15,7 +15,9 @@ object TutorialData {
         "schools" to Tutorial("schools", "مدارس ولادك", "ابحث بالمحافظة والمنطقة", listOf("فلتر بالمحافظة والنوع، واضغط أي مدرسة لتفاصيلها."), "بوابات ومواقع"),
         "vault" to Tutorial("vault", "الخزنة", "مستنداتك مشفّرة على جهازك", listOf("احفظ صور مستنداتك برقم سري أو بصمة."), "مستنداتك بقفل"),
         "bills" to Tutorial("bills", "فواتيرك بكام؟", "كهرباء ومياه", listOf("ادخل الاستهلاك وهتعرف التكلفة التقديرية."), "حاسبة شرائح الكهرباء والمياه"),
-        "emergency" to Tutorial("emergency", "أرقام الطوارئ", "اضغط الرقم للاتصال", listOf("اضغط الرقم للاتصال"), "أرقام ساخنة"),
+        // One sentence for the emergency screen and its guide (main, 25 Dec): the screen already says this one
+        // (TransitServicesChrome), and the guide used to carry a second wording of the same instruction.
+        "emergency" to Tutorial("emergency", "أرقام الطوارئ", "اضغط على الرقم للاتصال على طول.", listOf("اضغط على الرقم للاتصال على طول."), "أرقام ساخنة"),
     )
 
     fun all(healthFeatures: Boolean): Map<String, Tutorial> = ALL
