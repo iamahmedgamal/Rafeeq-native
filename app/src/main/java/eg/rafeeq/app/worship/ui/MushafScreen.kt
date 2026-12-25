@@ -292,7 +292,7 @@ fun MushafScreen(
             eg.rafeeq.app.mushaf.MushafTrace.line(),
             modifier = Modifier.padding(top = 4.dp),
             fontSize = 10.sp,
-            color = onInk(),
+            color = p.onCardText,
         )
         // Item 13 (2026-12-09): the source line lived inside this card; sources live only in
         // «مصادر المعلومات» in «حسابي» now.
