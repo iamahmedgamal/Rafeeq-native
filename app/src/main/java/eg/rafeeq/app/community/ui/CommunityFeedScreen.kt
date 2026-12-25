@@ -54,10 +54,16 @@ import eg.rafeeq.app.ui.theme.mutedText
 import eg.rafeeq.app.ui.theme.subtleText
 import eg.rafeeq.app.ui.theme.RafeeqRadius
 
-private const val BLOCKED_KEY = "rfq_blocked_uids"
-private fun readBlocked(store: KeyValueStore): Set<String> =
-    ((MiniJson.parse(store.get(BLOCKED_KEY) ?: "[]") as? List<*>) ?: emptyList<Any?>()).mapNotNull { it as? String }.toSet()
-private fun writeBlocked(store: KeyValueStore, ids: Set<String>) { store.set(BLOCKED_KEY, MiniJson.write(ids.toList())) }
+/**
+ * Blocked authors belong to the account that blocked them (build review, 25 Dec): one device-wide key meant a
+ * second account on the same phone inherited the first one's blocks - and, worse, saw nothing of people it never
+ * chose to hide. Signed out keeps its own list, because there is no account to own it.
+ */
+private fun blockedKey(uid: String?): String =
+    if (uid.isNullOrBlank()) "rfq_blocked_uids" else "rfq_blocked_uids_$uid"
+private fun readBlocked(store: KeyValueStore, uid: String?): Set<String> =
+    ((MiniJson.parse(store.get(blockedKey(uid)) ?: "[]") as? List<*>) ?: emptyList<Any?>()).mapNotNull { it as? String }.toSet()
+private fun writeBlocked(store: KeyValueStore, uid: String?, ids: Set<String>) { store.set(blockedKey(uid), MiniJson.write(ids.toList())) }
 
 private fun JMap.s(k: String) = Js.str(this[k]).let { if (this[k] == null) "" else it }
 private fun JMap.n(k: String) = Js.number(this[k]).let { if (it.isNaN()) 0.0 else it }
@@ -123,7 +129,7 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
         if (page.errorCode != null) error = CommunityGate.errorText(page.errorCode) else { posts = if (afterId == null) page.posts else SavedPosts.merge(posts, page.posts); more = page.hasMore }
         loading = false; feedLoaded = true
     }
-    var blockedUids by remember { mutableStateOf(readBlocked(services.store)) }
+    var blockedUids by remember { mutableStateOf(readBlocked(services.store, services.auth.user?.uid)) }
     val visible = Rooms.filter(posts, room).filterNotNull().filter { CommunityDoc.isVisible(it) && CommunityDoc.authorUid(it) !in blockedUids }.let { l -> if (sort == "helpful") l.sortedByDescending { it.n("likesCount") } else l }
 
     val scope = rememberCoroutineScope()
@@ -157,6 +163,8 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
     var savedError by rememberSaveable { mutableStateOf("") }
     var savedMore by rememberSaveable { mutableStateOf(false) }
     var savedAfterId by rememberSaveable { mutableStateOf<String?>(null) }
+    /** Bumped by «إعادة المحاولة» in the saved view: setting savedAfterId to null again changed nothing. */
+    var savedReload by remember { mutableStateOf(0) }
     var bookmarks by remember { mutableStateOf<Set<String>>(emptySet()) }
 
     fun loadComments(postId: String) {
@@ -266,7 +274,19 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
         scope.launch {
             val err = repo.editPost(id, editTitle.trim(), editBody.trim())
             editBusy = false
-            if (err != null) editError = err else { editingId = null; afterId = null; reload++ }
+            if (err != null) editError = err else {
+                // The saved list is a copy of the posts the person kept (build review, 25 Dec): without this the
+                // edited post kept its old text there until the screen was rebuilt.
+                savedPosts = savedPosts.map { p ->
+                    if (p.s("id") == id) {
+                        val patched = LinkedHashMap<String, Any?>(p)
+                        patched["title"] = editTitle.trim()
+                        patched["body"] = editBody.trim()
+                        patched
+                    } else p
+                }
+                editingId = null; afterId = null; reload++
+            }
         }
     }
     fun openDelete(target: DeleteTarget) { deleteTarget = target; deleteError = ""; deleting = false }
@@ -285,7 +305,11 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
                     }
                     posts = patch(posts); savedPosts = patch(savedPosts)
                     loadComments(target.postId)
-                } else { afterId = null; reload++ }
+                } else {
+                    // A deleted post leaves the saved list too (build review, 25 Dec).
+                    savedPosts = savedPosts.filterNot { it.s("id") == target.postId }
+                    afterId = null; reload++
+                }
             }
         }
     }
@@ -295,7 +319,7 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
             bookmarks = repo.loadBookmarkIds()
         }
     }
-    LaunchedEffect(savedMode, savedAfterId, canRead) {
+    LaunchedEffect(savedMode, savedAfterId, savedReload, canRead) {
         if (!savedMode || !canRead) return@LaunchedEffect
         savedLoading = true; savedError = ""
         val page = repo.loadSaved(savedAfterId)
@@ -356,7 +380,7 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
     fun blockUser(uid: String?) {
         if (uid.isNullOrEmpty()) return
         val next = blockedUids + uid
-        blockedUids = next; writeBlocked(services.store, next); reportTarget = null
+        blockedUids = next; writeBlocked(services.store, services.auth.user?.uid, next); reportTarget = null
     }
 
     // Notification deep link: open the target post's thread, fetch the post
@@ -445,7 +469,7 @@ fun communityRelTime(thenMs: Double, nowMs: Double): String {
             val shownLoading = if (savedMode) savedLoading else loading
             val shownError = if (savedMode) savedError else error
             if (shownLoading && shown.isEmpty()) LoadingState(if (savedMode) CommunityGate.LOADING_SAVED else CommunityGate.LOADING_POSTS)
-            if (shownError.isNotEmpty()) ErrorState(shownError, onRetry = { if (savedMode) savedAfterId = null else reload++ })
+            if (shownError.isNotEmpty()) ErrorState(shownError, onRetry = { if (savedMode) { savedAfterId = null; savedReload++ } else reload++ })
             if (!shownLoading && shownError.isEmpty() && shown.isEmpty()) EmptyState(CommunityChrome.tr(if (savedMode) "مفيش مشاركات محفوظة" else "لسه مفيش مشاركات"), null)
             shown.forEach { p ->
                 val id = p.s("id")
