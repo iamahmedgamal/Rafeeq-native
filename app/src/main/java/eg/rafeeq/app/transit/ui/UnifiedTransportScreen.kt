@@ -774,7 +774,9 @@ private fun UnifiedSearchForm(
                     unifiedTr("بدّل القيام والوصول"),
                     // Nothing to swap while both fields are empty (Gemini's 48-shot review, item 12): a lit round
                     // button over two empty fields promises an action that does nothing.
-                    enabled = fromText.isNotBlank() || toText.isNotBlank(),
+                    // Both fields, not either (main, 25 Dec): with one side empty there is nothing to swap, and a
+                    // lit round button over an empty field promises an action that does nothing.
+                    enabled = fromText.isNotBlank() && toText.isNotBlank(),
                 ) {
                     onSwap()
                 }
