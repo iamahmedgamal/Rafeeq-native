@@ -577,8 +577,7 @@ fun MushafReaderScreen(
                 )
                 Spacer(Modifier.height(4.dp))
                 Box(
-                    Modifier.fillMaxWidth().height(3.dp)
-                        .clip(androidx.compose.foundation.shape.RoundedCornerShape(2.dp))
+                    Modifier.fillMaxWidth().height(3.dp).clip(RoundedCornerShape(RafeeqRadius.bar))
                         .background(colors.ink.copy(alpha = 0.15f))
                 ) {
                     Box(
