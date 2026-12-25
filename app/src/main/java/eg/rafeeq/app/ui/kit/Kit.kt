@@ -25,7 +25,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.rotate
@@ -118,10 +117,9 @@ import eg.rafeeq.app.ui.theme.RafeeqRadius
         // Calm press feedback: a 1.5% settle over 120ms, ripple kept.
         // No bounce, no shadow change — premium is quiet.
         val interaction = remember { MutableInteractionSource() }
-        val pressed by interaction.collectIsPressedAsState()
-        val scale by animateFloatAsState(if (pressed) 0.985f else 1f, RafeeqMotion.spec(RafeeqMotion.PRESS), label = "rfcard-press")
+        val scale = pressScale(interaction, pressedAt = 0.985f)
         Surface(onClick = onClick, interactionSource = interaction,
-            modifier = modifier.fillMaxWidth().graphicsLayer { scaleX = scale; scaleY = scale },
+            modifier = modifier.fillMaxWidth().graphicsLayer { scaleX = scale.value; scaleY = scale.value },
             color = rafeeqCard(), border = border, shape = shape) { body() }
     } else {
         Surface(modifier = modifier.fillMaxWidth(), color = rafeeqCard(), border = border, shape = shape) { body() }
@@ -155,14 +153,15 @@ import eg.rafeeq.app.ui.theme.RafeeqRadius
  * off gets the end state and no movement at all.
  */
 @Composable
-private fun pressScale(interaction: androidx.compose.foundation.interaction.MutableInteractionSource, pressedAt: Float = 0.98f): androidx.compose.runtime.State<Float> {
+internal fun pressScale(interaction: androidx.compose.foundation.interaction.MutableInteractionSource, pressedAt: Float = 0.98f): androidx.compose.runtime.State<Float> {
     val pressed by interaction.collectIsPressedAsState()
-    // Reduced motion means no movement at all, not a shorter animation (21 Dec, Claude pass).
-    if (RafeeqMotion.reduced()) return remember { androidx.compose.runtime.mutableStateOf(1f) }
+    // A reduced-motion press stays at rest, not a snap to smaller geometry.
+    val reduced = RafeeqMotion.reduced()
+    if (reduced) return remember { androidx.compose.runtime.mutableStateOf(MotionPolicy.pressTarget(pressed, reduced, pressedAt)) }
     // State, not .value (21 Dec, Claude pass): reading the value here re-composed the button on every
     // animation frame; the scale is read inside graphicsLayer instead, so only the layer updates.
     return animateFloatAsState(
-        targetValue = if (pressed) pressedAt else 1f,
+        targetValue = MotionPolicy.pressTarget(pressed, reduced, pressedAt),
         animationSpec = RafeeqMotion.spec(RafeeqMotion.PRESS),
         label = "rf-press",
     )
@@ -590,23 +589,21 @@ fun ValueChip(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // legacy draws Loader2 with a spin animation; a still frame has no animation, so the glyph is the honest
-            // thing to photograph, and on the phone the spinner is the same icon turning
-            // A real spin (21 Dec, Claude pass): a still loader glyph reads as a broken icon. Reduced
-            // motion freezes it at its start angle instead of animating.
-            val reduceMotion = RafeeqMotion.reduced()
-            val spin = if (reduceMotion) 0f else {
+            // One moving progress cue, only while a request is active. Its layer reads the angle,
+            // so the loading text and surrounding content are not recomposed every frame.
+            val spin = if (RafeeqMotion.reduced()) null else {
                 val t = rememberInfiniteTransition(label = "loader")
                 t.animateFloat(
                     initialValue = 0f,
                     targetValue = 360f,
                     animationSpec = infiniteRepeatable(tween(900, easing = LinearEasing)),
                     label = "loader-angle",
-                ).value
+                )
             }
             Icon(
                 painterResource(R.drawable.rf_loader_2), null, tint = p.brandText,
-                modifier = Modifier.size(16.dp).graphicsLayer { rotationZ = spin },
+                modifier = Modifier.size(16.dp).graphicsLayer { rotationZ = spin?.value ?: 0f }
+                    .semantics { progressBarRangeInfo = ProgressBarRangeInfo.Indeterminate },
             )
             Spacer(Modifier.width(RafeeqSpacing.sm))
             Text(label ?: eg.rafeeq.app.i18n.HomeProfileChrome.tr("جارٍ التحميل..."), fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = p.subtleText)
@@ -621,36 +618,11 @@ fun ValueChip(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, 
     }
 }
 
-/** The shimmer without the animation: the same three stops, so a still frame shows the shape the phone shows. */
+/** Stable placeholders reserve the existing content space. No decorative shimmer competes with progress. */
 @Composable private fun SkeletonBlock(modifier: Modifier) {
     val p = LocalRafeeq.current
-    // On the dark ground the old 6%/12% washes were the same colour as the surface: the loading screen showed a
-    // sentence and nothing where the content would be (Ahmed, 24 Dec, from the 480 recording). The dark ground
-    // takes a heavier wash of the same two tokens — no new colour, just enough to be seen.
-    val darkGround = LocalIsDark.current
-    // A shimmer that actually travels (21 Dec, Claude pass): the gradient was static, so the "skeleton"
-    // was a grey box. The band slides across and freezes under reduced motion.
-    val shift = if (RafeeqMotion.reduced()) 0f else {
-        val t = rememberInfiniteTransition(label = "skeleton")
-        t.animateFloat(
-            initialValue = -1f,
-            targetValue = 2f,
-            animationSpec = infiniteRepeatable(tween(1200, easing = LinearEasing)),
-            label = "skeleton-shift",
-        ).value
-    }
-    Box(
-        modifier.drawWithCache {
-            val brush = Brush.horizontalGradient(
-                0f to p.nile.copy(alpha = if (darkGround) 0.16f else 0.06f),
-                0.5f to p.brand.copy(alpha = if (darkGround) 0.28f else 0.12f),
-                1f to p.nile.copy(alpha = if (darkGround) 0.16f else 0.06f),
-                startX = shift * size.width,
-                endX = (shift + 1f) * size.width,
-            )
-            onDrawBehind { drawRoundRect(brush, cornerRadius = androidx.compose.ui.geometry.CornerRadius(FusionTokens.panelRadius.toPx())) }
-        }
-    )
+    val wash = if (LocalIsDark.current) p.brandLight.copy(alpha = 0.14f) else p.nile.copy(alpha = 0.10f)
+    Box(modifier.background(wash, RoundedCornerShape(FusionTokens.panelRadius)))
 }
 /** Legacy EmptyState (StateViews.jsx:70): a bordered card with the inbox icon, the title, the description, an action. */
 @Composable fun EmptyState(title: String, hint: String? = null, action: (@Composable () -> Unit)? = null) {

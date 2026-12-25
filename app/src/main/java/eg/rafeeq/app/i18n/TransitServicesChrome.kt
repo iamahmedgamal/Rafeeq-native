@@ -696,6 +696,11 @@ object TransitServicesChrome {
         "المقاعد الحية مش متاحة دلوقتي — الحجز من موقع المشغل." to "Live seats aren't available right now — book on the operator's website.",
         "المقاعد دي لحظة القراءة بس — ممكن تتغير. الأخضر فاضي، والرمادي محجوز، والذهبي غير مؤكد." to "These seats are as of the moment they were read only — they may change. Green is free, grey is booked, and gold is unconfirmed.",
         "المقاعد غير مؤكدة — اتأكد وقت الحجز" to "Seats unconfirmed — check when booking",
+        "مفيش مقاعد متاحة مؤكدة" to "No confirmed available seats",
+        "الحجز الرسمي أكد نفاد المقاعد في القطارات المطابقة." to "Official booking confirmed sold-out seats on the matching trains.",
+        "فيه رحلات لكن التوافر مش مؤكد لكل الرحلات. ده مش معناه إن المقاعد نفدت." to "Trips exist, but availability is unconfirmed. This does not mean seats are sold out.",
+        "إلغاء فلتر المتاح بس" to "Clear available-only filter",
+        "العدد للقطار كله، مش لكل درجة." to "The count is for the whole train, not a particular class.",
         "المقاعد ممكن تتغيّر بعد القراءة، فاتأكد وقت الحجز." to "Seats can change after the read, so confirm when booking.",
         // The reading is stamped with its clock (main, 20 Dec): a count with no time reads as a standing fact.
         "معرفناش نقرا التوافر." to "We could not read availability.",

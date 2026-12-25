@@ -34,17 +34,30 @@ object TafsirFetch {
         }
     }
 
-    /**
-     * Join by verse identity, never by array position. Missing surah identity is acceptable only
-     * when same-page metadata uniquely identifies the verse. Reject an incomplete or contradictory
-     * response rather than display commentary for a different ayah.
-     */
-    fun merge(edition: JSONObject?, meta: MushafPage?, page: Int): List<TafsirItem> {
+    /** Require the same page's complete identities. Keep valid old v2 cache entries, but a
+     * partial/stale cache can no longer attach commentary to a different verse or lack its text. */
+    fun validate(items: List<TafsirItem>, meta: MushafPage?, page: Int): List<TafsirItem> {
+        val expected = meta?.takeIf { it.page == page }?.ayahs?.takeIf { it.isNotEmpty() } ?: return emptyList()
+        if (items.size != expected.size ||
+            items.distinctBy { it.sura to it.n }.size != items.size ||
+            expected.distinctBy { it.sura to it.n }.size != expected.size) return emptyList()
+        val byIdentity = items.associateBy { it.sura to it.n }
+        return expected.map { verse ->
+            val item = byIdentity[verse.sura to verse.n] ?: return emptyList()
+            if (item.tafsir.isBlank() || verse.text.isBlank()) return emptyList()
+            item.copy(surahName = verse.surah.ifBlank { item.surahName }, uthmani = verse.text)
+        }
+    }
+
+    /** Join by verse identity, never position. A missing/wrong page metadata record
+     * cannot validate a complete single-page commentary; fail closed. */
+    fun merge(edition: JSONObject?, meta: MushafPage?, page: Int, editionId: String? = null): List<TafsirItem> {
         if (edition == null || edition.optInt("code", 0) != 200) return emptyList()
         val data = edition.optJSONObject("data") ?: return emptyList()
-        if (data.has("number") && data.optInt("number") != page) return emptyList()
+        if (data.optInt("number", 0) != page && (editionId != null || data.has("number"))) return emptyList()
+        if (editionId != null && data.optJSONObject("edition")?.optString("identifier") != editionId) return emptyList()
         val arr = data.optJSONArray("ayahs") ?: return emptyList()
-        val pageMeta = meta?.takeIf { it.page == page }
+        val pageMeta = meta?.takeIf { it.page == page && it.ayahs.isNotEmpty() } ?: return emptyList()
         val out = ArrayList<TafsirItem>(arr.length())
         val seen = mutableSetOf<Pair<Int, Int>>()
         for (i in 0 until arr.length()) {
@@ -56,24 +69,28 @@ object TafsirFetch {
             val explicitSura = surah?.optInt("number", 0)
             if (explicitSura != null && explicitSura !in 1..114) return emptyList()
             val global = ta.optInt("number", 0)
-            val candidate = pageMeta?.ayahs?.filter {
+            val candidate = pageMeta.ayahs.filter {
                 it.n == n && (explicitSura == null || it.sura == explicitSura) &&
                     (global <= 0 || it.globalNum == global)
-            }?.singleOrNull()
-            if (pageMeta != null && candidate == null) return emptyList()
-            val sura = explicitSura ?: candidate?.sura ?: return emptyList()
-            if (!seen.add(sura to n)) return emptyList()
-            val name = surah?.optString("name").orEmpty().ifBlank { candidate?.surah.orEmpty() }
-            out += TafsirItem(n, sura, name, candidate?.text.orEmpty(), text)
+            }.singleOrNull() ?: return emptyList()
+            if (!seen.add(candidate.sura to n)) return emptyList()
+            out += TafsirItem(n, candidate.sura, candidate.surah, candidate.text, text)
         }
-        if (pageMeta != null && out.size != pageMeta.ayahs.size) return emptyList()
-        return out
+        return validate(out, pageMeta, page)
     }
 
     /** Cached first; otherwise fetch and cache. A failed fetch leaves the cache alone and returns empty. */
     suspend fun load(store: WorshipStore?, page: Int, edition: String, meta: MushafPage?, http: suspend (String) -> JSONObject?): List<TafsirItem> {
-        readCache(store, edition, page).let { if (it.isNotEmpty()) return it }
-        val merged = merge(http(url(page, edition)), meta, page)
+        validate(runCatching { readCache(store, edition, page) }.getOrDefault(emptyList()), meta, page)
+            .let { if (it.isNotEmpty()) return it }
+        if (meta == null || meta.page != page || meta.ayahs.isEmpty()) return emptyList()
+        val merged = try {
+            merge(http(url(page, edition)), meta, page, edition)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            emptyList()
+        }
         if (merged.isNotEmpty()) writeCache(store, edition, page, merged)
         return merged
     }

@@ -76,20 +76,27 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
     var confirmDelete by remember { mutableStateOf<GoalsStore.Goal?>(null) }
     val titleFocus = remember { FocusRequester() }
 
-    fun save(next: List<GoalsStore.Goal>) {
+    fun save(next: List<GoalsStore.Goal>): Boolean {
         // The same guard ExpensesScreen carries (main, 24 Dec): a payload that would not parse cannot be written
         // over, or the only copy of the person's goals is replaced by whatever this screen holds. Refuse, and say
         // why on the line that already carries the form's errors.
-        if (goalsUnreadable) {
+        val current = runCatching { GoalsStore.readState(store.get(GoalsStore.KEY), store.get(GoalsStore.DELETED_KEY)) }.getOrNull()
+        if (goalsUnreadable || current == null || current is eg.rafeeq.app.storage.Stored.Broken) {
             dueError = ExpensesChrome.tr("أهدافك المحفوظة على الجهاز مش قابلة للقراءة. ده مش معناه إن مفيش أهداف.")
-            return
+            return false
         }
-        val kept = GoalsStore.withoutDeleted(next, store.get(GoalsStore.DELETED_KEY))
+        val kept = try {
+            val sidecar = store.get(GoalsStore.DELETED_KEY)
+            GoalsStore.withoutDeleted(next, sidecar).also { store.set(GoalsStore.KEY, GoalsStore.write(it, sidecar)) }
+        } catch (e: Exception) {
+            dueError = ExpensesChrome.tr("مقدرتش أحفظ على الجهاز. تأكد إن فيه مساحة فاضية.")
+            return false
+        }
         items = kept
-        store.set(GoalsStore.KEY, GoalsStore.write(kept, store.get(GoalsStore.DELETED_KEY)))
         // One call keeps the alarms equal to the list: a goal switched off, finished or deleted stops ringing, and a
         // goal added with a reminder starts. Same notifier and same re-arm path as the khatma reminder.
         eg.rafeeq.app.goals.GoalReminders.sync(store, kept, services.notifier)
+        return true
     }
 
     fun deleteGoal(doomed: GoalsStore.Goal) {
@@ -97,9 +104,7 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
         // the device refused still left a tombstone behind that deleted the goal on the next load anyway. The
         // tombstone's job is to stop another device resurrecting it, which only matters once this write landed.
         val (next, sidecar) = GoalsStore.delete(items, doomed.id, store.get(GoalsStore.DELETED_KEY), services.clock().toEpochMilli())
-        val before = store.get(GoalsStore.KEY)
-        save(next)
-        if (store.get(GoalsStore.KEY) != before) store.set(GoalsStore.DELETED_KEY, sidecar)
+        if (save(next)) store.set(GoalsStore.DELETED_KEY, sidecar)
     }
 
     // Milestones count everything ever finished; the header counts the list you are looking at. «أنجزت 10» earned
@@ -315,14 +320,14 @@ fun GoalsScreen(services: AppServices, nav: Nav) {
                         reminderError = ExpensesChrome.tr("الساعة مش مفهومة. اكتبها كده: 20:30")
                         return@RfButton
                     }
-                    save(
+                    if (!save(
                         GoalsStore.add(
                             items, title, category, due, services.clock().toEpochMilli(),
                             period = period,
                             reminderEnabled = reminderOn,
                             reminderTime = if (reminderOn) reminderTime else "",
                         )
-                    )
+                    )) return@RfButton
                     title = ""
                     dueText = ""
                     dueError = ""

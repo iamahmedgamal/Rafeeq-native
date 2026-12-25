@@ -1,6 +1,5 @@
 package eg.rafeeq.app.ui.home
 
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.ui.graphics.graphicsLayer
 import eg.rafeeq.app.i18n.HomeProfileChrome
 
@@ -363,16 +362,11 @@ fun ExpensesHomeCard(total: String?, onClick: () -> Unit, onAdd: () -> Unit = on
                 // Same press answer as the kit (21 Dec): the + used to be the only control on the screen that did
                 // not settle under the finger.
                 val addInteraction = androidx.compose.runtime.remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
-                val addPressed by addInteraction.collectIsPressedAsState()
-                val addScale by androidx.compose.animation.core.animateFloatAsState(
-                    targetValue = if (addPressed) 0.96f else 1f,
-                    animationSpec = eg.rafeeq.app.ui.kit.RafeeqMotion.spec(eg.rafeeq.app.ui.kit.RafeeqMotion.PRESS),
-                    label = "home-add-scale",
-                )
+                val addScale = eg.rafeeq.app.ui.kit.pressScale(addInteraction, pressedAt = 0.96f)
                 Box(Modifier.size(48.dp)
                     .clickable(interactionSource = addInteraction, indication = androidx.compose.foundation.LocalIndication.current, onClick = onAdd)
                     .semantics { contentDescription = HomeProfileChrome.tr("سجّل مصروف") }, contentAlignment = Alignment.Center) {
-                    Box(Modifier.size(44.dp).graphicsLayer { scaleX = addScale; scaleY = addScale }.clip(RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.card)).background(p.brand), contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(44.dp).graphicsLayer { scaleX = addScale.value; scaleY = addScale.value }.clip(RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.card)).background(p.brand), contentAlignment = Alignment.Center) {
                         Text("+", fontSize = RafeeqType.title, fontWeight = FontWeight.Bold, color = Color.White)
                     }
                 }

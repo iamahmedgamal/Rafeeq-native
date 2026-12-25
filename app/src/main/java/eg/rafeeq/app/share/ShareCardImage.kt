@@ -3,26 +3,27 @@ package eg.rafeeq.app.share
 import eg.rafeeq.app.ui.theme.RafeeqType
 
 import eg.rafeeq.app.i18n.ExpensesChrome
+import android.content.ClipData
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
-import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.RectF
-import android.graphics.Shader
 import android.graphics.Typeface
 import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextPaint
-import android.text.TextUtils
+import android.text.TextDirectionHeuristics
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -57,32 +58,28 @@ import kotlinx.coroutines.withContext
 import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 /**
- * Renders a [ShareCards.Spec] as the same clean dark card the web draws
- * (1080 wide, Nile gradient, gold download strip with the site host) and hands
+ * Renders a [ShareCards.Spec] using the official deep-teal brand and measured RTL/LTR content
+ * (1080 wide, restrained canonical-site footer) and hands
  * it to the system share sheet as PNG + text carrying the download link.
  * One FileProvider, the one the app already declares; the file lands in the
  * cache/shared folder its paths already expose.
  */
 object ShareCardImage {
-    private const val W = 1080
-    private const val PAD = 72f
-    private val NILE = Color.parseColor("#123F46")
-    private val DEEP = Color.parseColor("#0B2529")
-    private val TEAL = Color.parseColor("#0F766E")
+    private const val W = ShareCardLayout.WIDTH
+    private const val PAD = ShareCardLayout.PAD.toFloat()
+    private val DEEP = Color.parseColor("#123F46")
     private val MINT = Color.parseColor("#BDE5D9")
-    private val SUN = Color.parseColor("#F4B942")
     private val PAPER = Color.parseColor("#F7F8F4")
 
     private fun font(ctx: Context, res: Int, fallbackStyle: Int): Typeface =
         runCatching { ResourcesCompat.getFont(ctx, res) }.getOrNull()
             ?: Typeface.create(Typeface.DEFAULT, fallbackStyle)
 
-    private fun layout(text: String, paint: TextPaint, width: Int, maxLines: Int): StaticLayout =
+    private fun layout(text: String, paint: TextPaint, width: Int, english: Boolean): StaticLayout =
         StaticLayout.Builder.obtain(text, 0, text.length, paint, width)
             .setAlignment(Layout.Alignment.ALIGN_NORMAL)
-            .setLineSpacing(0f, 1.15f)
-            .setMaxLines(maxLines)
-            .setEllipsize(TextUtils.TruncateAt.END)
+            .setTextDirection(if (english) TextDirectionHeuristics.FIRSTSTRONG_LTR else TextDirectionHeuristics.FIRSTSTRONG_RTL)
+            .setLineSpacing(0f, 1.13f)
             .build()
 
     fun render(ctx: Context, spec: ShareCards.Spec): Bitmap? {
@@ -90,174 +87,125 @@ object ShareCardImage {
         val bold = font(ctx, R.font.alexandria_ar_700, Typeface.BOLD)
         val semi = font(ctx, R.font.alexandria_ar_600, Typeface.NORMAL)
         val innerW = (W - PAD * 2).toInt()
-
-        val titlePaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.WHITE; textSize = 52f; typeface = bold
+        fun paint(size: Float, color: Int, face: Typeface) = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
+            this.color = color; textSize = size; typeface = face
         }
-        val title = layout(spec.title, titlePaint, innerW, 2)
-        val subPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = MINT; textSize = 30f; typeface = semi
+        val title = layout(spec.title, paint(51f, PAPER, bold), innerW, spec.english)
+        val subtitle = spec.subtitle.takeIf { it.isNotBlank() }?.let { layout(it, paint(30f, MINT, semi), innerW, spec.english) }
+        val footnote = spec.footnote.takeIf { it.isNotBlank() }?.let { layout(it, paint(27f, MINT, semi), innerW, spec.english) }
+        val trunc = if (spec.truncated) layout(if (spec.english) "More details in Rafeeq" else "والباقي جوه رفيق",
+            paint(26f, MINT, semi), innerW, spec.english) else null
+        val labelPaint = paint(34f, PAPER, semi)
+        val valuePaint = paint(39f, MINT, bold)
+        val numberPaint = paint(31f, MINT, bold)
+        data class MeasuredRow(val columns: ShareCardLayout.Columns, val label: StaticLayout, val value: StaticLayout?, val height: Int)
+        val measured = spec.rows.map { row ->
+            val vp = if (row.numbered) numberPaint else valuePaint
+            val col = ShareCardLayout.columns(vp.measureText(row.value), row.value.isNotBlank(), row.numbered, spec.english)
+            val label = layout(row.label, labelPaint, col.labelWidth, spec.english)
+            val value = row.value.takeIf { it.isNotBlank() }?.let { layout(it, vp, col.valueWidth, spec.english) }
+            MeasuredRow(col, label, value, ShareCardLayout.rowHeight(label.height, value?.height ?: 0))
         }
-        val subtitle = spec.subtitle.takeIf { it.isNotBlank() }?.let { layout(it, subPaint, innerW, 1) }
-        val labelPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = PAPER; textSize = 34f; typeface = bold
-        }
-        val footPaint = TextPaint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = Color.parseColor("#9FC9BC"); textSize = 26f; typeface = semi
-        }
-        val footnote = spec.footnote.takeIf { it.isNotBlank() }?.let { layout(it, footPaint, innerW, 2) }
-
-        // Numbered rows (service papers) wrap; plain rows stay one line each.
-        val rowLayouts = spec.rows.map { row ->
-            if (row.numbered) layout(row.label, labelPaint, innerW - 120, 3) else null
-        }
-        val rowHeights = spec.rows.mapIndexed { i, row ->
-            val l = rowLayouts[i]
-            if (row.numbered && l != null) maxOf(92f, l.height + 44f) else 96f
-        }
-        val headerH = 190f
-        val bodyTop = headerH + title.height + (subtitle?.height?.plus(14) ?: 0) + 28f
-        val afterRows = bodyTop + rowHeights.sum() + 16f * spec.rows.size
-        val afterTrunc = afterRows + if (spec.truncated) 44f else 0f
-        val footTop = afterTrunc + if (footnote != null) 18f else 0f
-        val stripTop = footTop + (footnote?.height ?: 0) + 40f
-        val height = (stripTop + 100f + 44f).toInt()
+        val tag = layout(spec.tag, paint(27f, MINT, semi), innerW / 2 - 20, spec.english)
+        val headerH = maxOf(158f, 52f + tag.height + 36f)
+        val bodyTop = headerH + title.height + (subtitle?.height?.plus(12) ?: 0) + 28f
+        val afterRows = bodyTop + measured.sumOf { it.height + 12 }
+        val footTop = afterRows + (trunc?.height?.plus(14) ?: 0) + 14f
+        val footer = footTop + (footnote?.height ?: 0) + 30f
+        val qr = ShareCardQr.pixels()
+        val height = (footer + maxOf(130f, (qr?.size ?: 0) + 44f)).toInt()
+        if (!ShareCardLayout.renderableHeight(height)) return null
 
         val bmp = Bitmap.createBitmap(W, height, Bitmap.Config.ARGB_8888)
         val c = Canvas(bmp)
-        val gradPaint = Paint().apply {
-            shader = LinearGradient(
-                0f, 0f, W.toFloat(), height.toFloat(),
-                intArrayOf(DEEP, NILE, Color.parseColor("#0F5C52")),
-                floatArrayOf(0f, 0.6f, 1f), Shader.TileMode.CLAMP,
-            )
+        c.drawColor(DEEP)
+        fun draw(l: StaticLayout, x: Float, y: Float) {
+            c.save(); c.translate(x, y); l.draw(c); c.restore()
         }
-        c.drawRect(0f, 0f, W.toFloat(), height.toFloat(), gradPaint)
-
-        // Brand row: R tile + «رفيق» on the RTL start (right), tag pill on the left.
-        drawLogoTile(c, W - PAD - 76f, 60f, 76f, bold)
-        val brandPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = PAPER; textSize = 38f; typeface = bold; textAlign = Paint.Align.RIGHT
+        // Use the actual approved vector, not a typed R approximation.
+        val logo = ResourcesCompat.getDrawable(ctx.resources, R.drawable.ic_rafeeq_logo_dark, ctx.theme)
+        val logoX = if (spec.english) PAD else W - PAD - 76f
+        logo?.let { it.setBounds(logoX.toInt(), 48, (logoX + 76).toInt(), 124); it.draw(c) }
+        val wordmark = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+            color = PAPER; textSize = 38f; typeface = bold
+            textAlign = if (spec.english) Paint.Align.LEFT else Paint.Align.RIGHT
         }
-        c.drawText(if (spec.english) "Rafeeq" else "رفيق", W - PAD - 96f, 112f, brandPaint)
-        if (spec.tag.isNotBlank()) {
-            val tagPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = SUN; textSize = 27f; typeface = bold; textAlign = Paint.Align.CENTER
-            }
-            val tw = tagPaint.measureText(spec.tag) + 52f
-            val pill = RectF(PAD, 66f, PAD + tw, 124f)
-            c.drawRoundRect(pill, 29f, 29f, Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = Color.argb(41, 244, 185, 66)
-            })
-            c.drawRoundRect(pill, 29f, 29f, Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = SUN; style = Paint.Style.STROKE; strokeWidth = 2f
-            })
-            c.drawText(spec.tag, PAD + tw / 2, 106f, tagPaint)
-        }
-
-        c.save(); c.translate(PAD, headerH); title.draw(c); c.restore()
-        if (subtitle != null) {
-            c.save(); c.translate(PAD, headerH + title.height + 14f); subtitle.draw(c); c.restore()
-        }
-
+        c.drawText(if (spec.english) "Rafeeq" else "رفيق", if (spec.english) PAD + 96f else W - PAD - 96f, 100f, wordmark)
+        draw(tag, if (spec.english) W - PAD - (innerW / 2 - 20) else PAD, 58f)
+        draw(title, PAD, headerH)
+        subtitle?.let { draw(it, PAD, headerH + title.height + 12f) }
         var y = bodyTop
-        val rowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.argb(20, 255, 255, 255) }
-        val valuePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = SUN; textSize = 38f; typeface = bold; textAlign = Paint.Align.LEFT
+        val rowPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.argb(17, 255, 255, 255) }
+        measured.forEach { row ->
+            val h = row.height.toFloat()
+            // Section-specific hierarchy arises from contents: numbered papers, paired prayer/transit times,
+            // and product verdicts. No red/green verdict is inferred from text.
+            c.drawRoundRect(RectF(PAD, y, W - PAD, y + h), 18f, 18f, rowPaint)
+            draw(row.label, row.columns.labelX.toFloat(), y + (h - row.label.height) / 2f)
+            row.value?.let { draw(it, row.columns.valueX.toFloat(), y + (h - it.height) / 2f) }
+            y += h + 12f
         }
-        spec.rows.forEachIndexed { i, row ->
-            val h = rowHeights[i]
-            c.drawRoundRect(RectF(PAD, y, W - PAD, y + h), 26f, 26f, rowPaint)
-            if (row.numbered) {
-                val cx = W - PAD - 54f
-                val cy = y + h / 2
-                c.drawCircle(cx, cy, 27f, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = SUN })
-                val numPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                    color = DEEP; textSize = 29f; typeface = bold; textAlign = Paint.Align.CENTER
-                }
-                c.drawText(row.value, cx, cy + 11f, numPaint)
-                val l = rowLayouts[i]
-                if (l != null) {
-                    c.save(); c.translate(PAD, y + (h - l.height) / 2); l.draw(c); c.restore()
-                }
-            } else {
-                val valueW = if (row.value.isNotBlank()) valuePaint.measureText(row.value) + 56f else 0f
-                val labelMax = innerW - 64f - valueW
-                val label = TextUtils.ellipsize(row.label, labelPaint, labelMax, TextUtils.TruncateAt.END).toString()
-                val lp = Paint(labelPaint).apply { textAlign = Paint.Align.RIGHT }
-                c.drawText(label, W - PAD - 32f, y + 62f, lp)
-                if (row.value.isNotBlank()) c.drawText(row.value, PAD + 32f, y + 64f, valuePaint)
-            }
-            y += h + 16f
-        }
-        if (spec.truncated) {
-            val p = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = MINT; textSize = 26f; typeface = semi; textAlign = Paint.Align.RIGHT
-            }
-            c.drawText(if (spec.english) "and the rest is in the app" else "والباقي جوه التطبيق", W - PAD, afterRows + 34f, p)
-        }
-        if (footnote != null) {
-            c.save(); c.translate(PAD, footTop); footnote.draw(c); c.restore()
+        trunc?.let { draw(it, PAD, afterRows) }
+        footnote?.let { draw(it, PAD, footTop) }
+        val rule = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = MINT; alpha = 110; strokeWidth = 2f }
+        c.drawLine(PAD, footer, W-PAD, footer, rule)
+        val qrSize = qr?.size ?: 0
+        val copyW = innerW - if (qr != null) qrSize + 38 else 0
+        val copyX = if (!spec.english && qr != null) PAD + qrSize + 38f else PAD
+        val cta = paint(30f, PAPER, bold)
+        val footerTitle = layout(if (spec.english) "Rafeeq · Google Play" else "رفيق • Google Play", cta, copyW, spec.english)
+        draw(footerTitle, copyX, footer + 20f)
+        val footerNote = layout(if (spec.english) "Check availability" else "تابع التوفر", paint(25f, MINT, semi), copyW, spec.english)
+        draw(footerNote, copyX, footer + 24f + footerTitle.height)
+        val host = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = MINT; textSize = 24f; typeface = semi; textAlign = Paint.Align.LEFT }
+        c.drawText(ShareCards.DOWNLOAD_HOST, copyX, footer + 28f + footerTitle.height + footerNote.height + 24f, host)
+        qr?.let {
+            val qrBitmap = Bitmap.createBitmap(it.argb, it.size, it.size, Bitmap.Config.ARGB_8888)
+            val qrX = if (spec.english) W - PAD - it.size else PAD
+            try { c.drawBitmap(qrBitmap, qrX, footer + 18f, null) } finally { qrBitmap.recycle() }
         }
 
-        // Gold download strip: the link is on the image itself, not only in the text.
-        c.drawRoundRect(RectF(PAD, stripTop, W - PAD, stripTop + 100f), 26f, 26f,
-            Paint(Paint.ANTI_ALIAS_FLAG).apply { color = SUN })
-        drawLogoTile(c, W - PAD - 92f, stripTop + 14f, 72f, bold)
-        val ctaPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = DEEP; textSize = 30f; typeface = bold; textAlign = Paint.Align.RIGHT
-        }
-        c.drawText(if (spec.english) "Download Rafeeq free" else "حمّل رفيق مجانًا", W - PAD - 110f, stripTop + 64f, ctaPaint)
-        val hostPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = DEEP; textSize = 27f; typeface = bold; textAlign = Paint.Align.LEFT
-        }
-        c.drawText(ShareCards.DOWNLOAD_HOST, PAD + 30f, stripTop + 64f, hostPaint)
         return bmp
     }
 
-    /** The official R tile, simplified to what reads at card size: dark tile, white R, mint leg dot. */
-    private fun drawLogoTile(c: Canvas, x: Float, y: Float, size: Float, bold: Typeface) {
-        c.drawRoundRect(RectF(x, y, x + size, y + size), size * 0.22f, size * 0.22f,
-            Paint(Paint.ANTI_ALIAS_FLAG).apply { color = DEEP })
-        c.drawRoundRect(RectF(x, y, x + size, y + size), size * 0.22f, size * 0.22f,
-            Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                color = Color.parseColor("#1E4D54"); style = Paint.Style.STROKE; strokeWidth = 2f
-            })
-        val rPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-            color = PAPER; textSize = size * 0.62f; typeface = bold; textAlign = Paint.Align.CENTER
-        }
-        c.drawText("R", x + size / 2, y + size * 0.72f, rPaint)
-        c.drawCircle(x + size * 0.8f, y + size * 0.8f, size * 0.07f,
-            Paint(Paint.ANTI_ALIAS_FLAG).apply { color = SUN })
-    }
-
     /** Render + open the share sheet. False when there is nothing honest to share. */
-    suspend fun share(ctx: Context, kind: String, spec: ShareCards.Spec): Boolean {
+    suspend fun share(ctx: Context, kind: String, spec: ShareCards.Spec, asImage: Boolean = true): Boolean {
         if (!spec.renderable) return false
-        return withContext(Dispatchers.IO) {
-            runCatching {
-                val bmp = render(ctx, spec) ?: return@runCatching false
-                val bytes = ByteArrayOutputStream().use { out ->
-                    bmp.compress(Bitmap.CompressFormat.PNG, 100, out); out.toByteArray()
-                }
+        return runCatching {
+            val send = if (asImage) withContext(Dispatchers.IO) {
+                val bmp = render(ctx, spec) ?: return@withContext null
+                val bytes = try {
+                    ByteArrayOutputStream().use { out ->
+                        check(bmp.compress(Bitmap.CompressFormat.PNG, 100, out))
+                        out.toByteArray()
+                    }
+                } finally { bmp.recycle() }
                 val dir = File(ctx.cacheDir, "shared").apply { mkdirs() }
-                val file = File(dir, ShareCards.fileName(kind))
+                // Distinct URI per share: a second card cannot replace bytes a recipient has not yet read.
+                val file = File.createTempFile(ShareCards.fileName(kind).removeSuffix(".png") + "-", ".png", dir)
                 file.writeBytes(bytes)
                 val uri = FileProvider.getUriForFile(ctx, "${ctx.packageName}.fileprovider", file)
-                val send = Intent(Intent.ACTION_SEND).apply {
+                Intent(Intent.ACTION_SEND).apply {
                     type = "image/png"
                     putExtra(Intent.EXTRA_STREAM, uri)
                     putExtra(Intent.EXTRA_TITLE, spec.title)
                     putExtra(Intent.EXTRA_TEXT, ShareCards.shareText(spec))
+                    clipData = ClipData.newUri(ctx.contentResolver, spec.title, uri)
                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 }
-                ctx.startActivity(
-                    Intent.createChooser(send, spec.title).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                )
-                true
-            }.getOrDefault(false)
-        }
+            } else Intent(Intent.ACTION_SEND).apply {
+                type = "text/plain"
+                putExtra(Intent.EXTRA_TEXT, ShareCards.textOnly(spec))
+                putExtra(Intent.EXTRA_TITLE, spec.title)
+            }
+            if (send == null) return@runCatching false
+            withContext(Dispatchers.Main) {
+                ctx.startActivity(Intent.createChooser(send, spec.title).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+            }
+            true
+        }.getOrDefault(false)
     }
+
 }
 
 /**
@@ -277,32 +225,32 @@ fun ShareResultButton(
     val scope = rememberCoroutineScope()
     var busy by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
-    Box(
-        modifier
-            .fillMaxWidth()
-            .heightIn(min = 48.dp)
-            .clip(RoundedCornerShape(RafeeqRadius.control))
-            // A 10% brand wash on the dark surface measured 1.09:1 against the card - a button nobody can see
-            // as a button (review, 20 Dec). actionSoft/actionSoftText is the pair the app already uses for a
-            // secondary action (the «الخريطة» button), so the fill comes from the palette, not from a new colour.
-            .background(p.actionSoft)
-            .clickable(enabled = !busy) {
-                if (busy) return@clickable
-                busy = true; failed = false
-                scope.launch {
-                    val ok = ShareCardImage.share(ctx, kind, spec())
-                    busy = false
-                    if (!ok) failed = true
-                }
+    val english = eg.rafeeq.app.i18n.Strings.lang == "en"
+    fun start(asImage: Boolean) {
+        if (busy) return
+        busy = true; failed = false
+        scope.launch {
+            try { failed = !ShareCardImage.share(ctx, kind, spec(), asImage) }
+            finally { busy = false }
+        }
+    }
+    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        listOf((label + if (english) " · image" else " · صورة") to true,
+            (if (english) "Share as text" else "مشاركة كنص") to false).forEach { (text, asImage) ->
+            Box(
+                Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                    .clip(RoundedCornerShape(RafeeqRadius.control))
+                    .background(p.actionSoft)
+                    .clickable(enabled = !busy) { start(asImage) }
+                    .semantics { role = Role.Button; contentDescription = text }
+                    .padding(horizontal = 14.dp, vertical = 10.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text(if (busy && asImage) ExpensesChrome.tr("جارٍ تجهيز الكارت…") else text,
+                    fontSize = RafeeqType.label, lineHeight = RafeeqType.lineHeight(RafeeqType.label),
+                    fontWeight = FontWeight.Bold, color = p.actionSoftText)
             }
-            .semantics { role = Role.Button; contentDescription = label }
-            .padding(horizontal = 14.dp, vertical = 10.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(
-            if (busy) ExpensesChrome.tr("جارٍ تجهيز الكارت…") else label,
-            fontSize = RafeeqType.label, lineHeight = RafeeqType.lineHeight(RafeeqType.label), fontWeight = FontWeight.Bold, color = p.actionSoftText,
-        )
+        }
     }
     if (failed) {
         Text(

@@ -1,26 +1,36 @@
 package eg.rafeeq.app.community.ui
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
-import androidx.compose.material3.Surface
-import androidx.compose.foundation.BorderStroke
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -30,7 +40,6 @@ import androidx.compose.ui.unit.sp
 import eg.rafeeq.app.community.*
 import eg.rafeeq.app.i18n.CommunityChrome
 import eg.rafeeq.app.i18n.HomeProfileChrome
-import androidx.compose.foundation.lazy.rememberLazyListState
 import eg.rafeeq.app.i18n.Strings
 import eg.rafeeq.app.core.AppServices
 import eg.rafeeq.app.core.AuthUser
@@ -497,23 +506,35 @@ private data class CommentRead(
         // ScreenScaffold already pads horizontally (lg) and spaces children (md):
         // no second padding/arrangement here, or the cards sit in a double frame.
         Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.md)) {
-            val roomsState = rememberLazyListState()
-            // One row of filters, not three (main, 23 Dec, from Ahmed's words in the video: «مش مترتبه»). The rooms,
-            // the two sorts, the saved toggle and the refresh action used to sit on two rows of different widths,
-            // and the refresh chip on its own line read as a fourth filter. They scroll together now, so the whole
-            // filter set is one band the eye can follow. Colours are untouched.
-            LazyRow(state = roomsState, modifier = Modifier.fadeHorizontalEdges(roomsState), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                item { CChip(CommunityChrome.tr("الكل"), room == "all") { room = "all" } }
-                items(CommunityData.ROOMS.filter { it.id != "family" }) { r -> CChip(CommunityChrome.tr(r.label), room == r.id) { room = r.id } }
-                item { CChip(CommunityChrome.tr("الأحدث"), sort == "latest") { sort = "latest" } }
-                item { CChip(CommunityChrome.tr("الأكثر فائدة"), sort == "helpful") { sort = "helpful" } }
-                item { CChip(CommunityChrome.tr("المحفوظات"), savedMode) { savedMode = !savedMode; savedAfterId = null; savedAnchor = null } }
-                // Refresh is an action among selection chips; as a chip it read as a fourth filter that is never
-                // chosen. Same small secondary shape, refresh mark, no selected state to lie about.
-                item { RfAction(CommunityChrome.tr("تحديث"), {
-                    if (savedMode) { savedAfterId = null; savedAnchor = null; savedReload++ }
-                    else { afterId = null; feedAnchor = null; reload++ }
-                }, family = RfActionFamily.Secondary, small = true, iconRes = eg.rafeeq.app.R.drawable.rf_refresh_cw) }
+            // The section and sort are distinct selected controls, not a clipped strip of unrelated chips.
+            val roomOptions = listOf("all" to CommunityChrome.tr("الكل")) +
+                CommunityData.ROOMS.filter { it.id != "family" }.map { it.id to CommunityChrome.tr(it.label) }
+            FlowRow(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                FeedFilter(
+                    CommunityChrome.tr("القسم"), room, roomOptions,
+                    onSelect = { room = it },
+                )
+                FeedFilter(
+                    CommunityChrome.tr("الترتيب"), sort,
+                    listOf("latest" to CommunityChrome.tr("الأحدث"), "helpful" to CommunityChrome.tr("الأكثر فائدة")),
+                    onSelect = { sort = it },
+                )
+                FlatFeedControl(
+                    text = CommunityChrome.tr("المحفوظات"), icon = eg.rafeeq.app.R.drawable.rf_community_bookmark,
+                    selected = savedMode,
+                    onClick = { savedMode = !savedMode; savedAfterId = null; savedAnchor = null },
+                )
+                IconButton(
+                    modifier = Modifier.size(48.dp),
+                    onClick = {
+                        if (savedMode) { savedAfterId = null; savedAnchor = null; savedReload++ }
+                        else { afterId = null; feedAnchor = null; reload++ }
+                    },
+                ) { Icon(androidx.compose.ui.res.painterResource(eg.rafeeq.app.R.drawable.rf_refresh_cw), CommunityChrome.tr("تحديث"), tint = LocalRafeeq.current.mutedText) }
             }
             // The ask button is the screen's one action, so it takes the full width instead of half of it.
             RfButton(CommunityChrome.tr(if (showNew) "إلغاء" else "اسأل أو شارك تجربتك..."), { showNew = !showNew }, modifier = Modifier.fillMaxWidth())
@@ -639,24 +660,44 @@ private data class CommentRead(
     val tier = CommunityProfile.tierForPoints(p["authorPoints"] ?: 0.0)
     val official = p["isOfficialRafeeq"] == true
     val tag = CommunityData.POST_TAGS.firstOrNull { it.id == (p.s("tag").ifEmpty { "question" }) } ?: CommunityData.POST_TAGS[0]
-    // A deep-linked post is ringed in brass so the eye lands on it after
-    // the scroll; pinned keeps its ring, everything else the hairline.
-    val border = if (highlighted || p["pinned"] == true) pal.brass else if (dark) pal.nightLine else pal.line
-    RfCard(focusModifier.border(if (highlighted) 2.dp else 1.dp, border, RoundedCornerShape(RafeeqRadius.sheet))) {
-        Row(Modifier.fillMaxWidth().clickable(enabled = CommunityDoc.publicProfileUid(p) != null, role = Role.Button, onClick = onOpenProfile), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+    // A deep-linked post retains its brass focus ring; ordinary cards use the shared kit edge.
+    var overflowOpen by remember { mutableStateOf(false) }
+    val shareCtx = androidx.compose.ui.platform.LocalContext.current
+    val lowResource = remember(shareCtx) {
+        val activity = shareCtx.getSystemService(android.content.Context.ACTIVITY_SERVICE) as? android.app.ActivityManager
+        val power = shareCtx.getSystemService(android.content.Context.POWER_SERVICE) as? android.os.PowerManager
+        activity?.isLowRamDevice == true || power?.isPowerSaveMode == true
+    }
+    // System motion preference (shared kit) plus an inexpensive low-resource path.
+    val quietMotion = RafeeqMotion.reduced() || lowResource
+    fun sharePost() {
+        val shareText = listOf(p.s("title"), p.s("body")).filter { it.isNotBlank() }.joinToString("\n\n") +
+            "\n\n— " + HomeProfileChrome.tr("اسأل مجرب") + " · " + (if (Strings.lang == "en") "Rafeeq" else "رفيق")
+        val intent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
+            type = "text/plain"
+            putExtra(android.content.Intent.EXTRA_TEXT, shareText)
+        }
+        runCatching { shareCtx.startActivity(android.content.Intent.createChooser(intent, CommunityChrome.tr("مشاركة المنشور"))) }
+    }
+    // The shared RfCard already paints its own edge. Only deep-link focus gets an added highlight.
+    RfCard(if (highlighted) focusModifier.border(2.dp, pal.brass, RoundedCornerShape(RafeeqRadius.sheet)) else focusModifier) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.Top) {
+            Row(Modifier.weight(1f).heightIn(min = 48.dp).clickable(enabled = CommunityDoc.publicProfileUid(p) != null, role = Role.Button, onClick = onOpenProfile), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
             AvatarView(p.s("authorAvatar"), p.s("authorFrame"), official, p["authorIsPro"] == true, "sm")
             Column(Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                    Text(p.s("authorName"), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = if (dark) pal.paper else pal.nile, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                Text(p.s("authorName"), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold,
+                    color = if (dark) pal.paper else pal.nile, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                val customTag = (p["authorCustomTag"] as? Map<*, *>)?.get("label")?.toString().orEmpty()
+                if (official || p["authorVerified"] == true || p["authorIsPro"] == true || customTag.isNotEmpty())
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     if (official || p["authorVerified"] == true) {
                         Text("✓", fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.brandText, maxLines = 1, softWrap = false)
                     }
                     if (p["authorIsPro"] == true && !official) {
                         Text("PRO", Modifier.clip(RoundedCornerShape(50)).background(pal.goldSurface).padding(horizontal = 5.dp, vertical = 1.dp), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.goldText, maxLines = 1, softWrap = false)
                     }
-                    val customTag = (p["authorCustomTag"] as? Map<*, *>)?.get("label")?.toString().orEmpty()
                     if (customTag.isNotEmpty()) {
-                        Text(customTag, Modifier.clip(RoundedCornerShape(50)).background(pal.brand.copy(alpha = 0.14f)).padding(horizontal = 6.dp, vertical = 1.dp), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.brandText, maxLines = 1, softWrap = false)
+                        Text(customTag, Modifier.clip(RoundedCornerShape(50)).background(pal.brand.copy(alpha = 0.14f)).padding(horizontal = 6.dp, vertical = 1.dp), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.brandText, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     }
                 }
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -666,24 +707,58 @@ private data class CommentRead(
                     // Points are NOT wrapped in ltr() any more (main, 23 Dec, from Ahmed's video): forcing an LTR
                     // run over «{n} نقطة» put the number on the left and the word on the right, so the line read
                     // «نقطة 0». Left alone, the Arabic paragraph direction puts the number first, «0 نقطة».
-                    if (p.s("authorUsername").isNotEmpty() && "@" !in p.s("authorUsername")) Text("@${p.s("authorUsername")}", fontSize = RafeeqType.caption, color = pal.mutedText, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
-                    if (!official) { RankInsignia(tier.id, 18.dp); Text(CommunityChrome.tr(tier.label) + " · " + CommunityChrome.tr("{n} نقطة", mapOf("n" to CommunityProfile.formatPoints(p["authorPoints"] ?: 0.0))), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = pal.brandText, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis) }
+                    if (Usernames.isStored(p.s("authorUsername"))) Text(ltr("@${p.s("authorUsername")}"), fontSize = RafeeqType.caption, color = pal.mutedText, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+                    if (!official) Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                        RankInsignia(tier.id, 16.dp)
+                        Text(CommunityChrome.tr(tier.label) + " · " + CommunityChrome.tr("{n} نقطة", mapOf("n" to CommunityProfile.formatPoints(p["authorPoints"] ?: 0.0))),
+                            fontSize = RafeeqType.caption, fontWeight = FontWeight.Medium, color = pal.brandText)
+                    }
                 }
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    p["createdAtMs"]?.let { Text(communityRelTime(Js.number(it), now), fontSize = RafeeqType.caption, color = pal.mutedText, maxLines = 1, softWrap = false) }
-                    p["editedAtMs"]?.let { Text(CommunityChrome.tr("اتعدّل {time}", mapOf("time" to communityRelTime(Js.number(it), now))), fontSize = RafeeqType.caption, color = pal.mutedText, maxLines = 1, softWrap = false) }
+                val createdAt = Js.number(p["createdAtMs"])
+                val editedAt = Js.number(p["editedAtMs"])
+                val created = createdAt.takeIf { it.isFinite() && it > 0 }?.let { communityRelTime(it, now) }
+                val edited = editedAt.takeIf { FeedPresentation.meaningfulEdit(createdAt, it) }?.let { communityRelTime(it, now) }
+                val editLabel = edited?.let {
+                    if (it == created) CommunityChrome.tr("اتعدّل") else CommunityChrome.tr("اتعدّل {time}", mapOf("time" to it))
+                }
+                val stamp = listOfNotNull(created, editLabel).joinToString(" · ")
+                if (stamp.isNotBlank()) Text(stamp, fontSize = RafeeqType.caption, color = pal.mutedText)
+            }
+            }
+            Box {
+                IconButton(onClick = { overflowOpen = true }, modifier = Modifier.size(48.dp)) {
+                    Icon(androidx.compose.ui.res.painterResource(eg.rafeeq.app.R.drawable.rf_ui_more),
+                        CommunityChrome.tr("المزيد"), tint = pal.mutedText)
+                }
+                DropdownMenu(expanded = overflowOpen, onDismissRequest = { overflowOpen = false }) {
+                    DropdownMenuItem(text = { Text(CommunityChrome.tr("مشاركة المنشور")) },
+                        onClick = { overflowOpen = false; sharePost() })
+                    if (canEdit) DropdownMenuItem(text = { Text(CommunityChrome.tr("تعديل")) },
+                        onClick = { overflowOpen = false; onStartEdit() })
+                    if (canDelete) DropdownMenuItem(text = { Text(CommunityChrome.tr("حذف"), color = pal.failure) },
+                        onClick = { overflowOpen = false; onDeletePost() })
+                    DropdownMenuItem(text = { Text(CommunityChrome.tr("إبلاغ")) },
+                        onClick = { overflowOpen = false; onReportPost() })
                 }
             }
         }
-        Spacer(Modifier.height(RafeeqSpacing.sm))
         // Tag + one combined status pill on their own row: «مثبت مغلق»
         // squeezed into the author meta line crowded it (video 2026-12-14).
-        Row(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalAlignment = Alignment.CenterVertically) {
-            Text("#" + CommunityChrome.tr(tag.label), Modifier.heightIn(min = 26.dp).clip(RoundedCornerShape(50)).background(pal.brand.copy(alpha = 0.12f)).padding(horizontal = 8.dp, vertical = 2.dp).wrapContentHeight(Alignment.CenterVertically), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = pal.brandText, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            val caution = FeedPresentation.isCautionTag(tag.id)
+            // Only the two cases that change how a person should interpret a post get a warm semantic accent.
+            val tagInk = if (caution) pal.warningInk else pal.brandText
+            val tagFill = if (caution) pal.warningSurface else pal.brand.copy(alpha = 0.10f)
+            Row(Modifier.heightIn(min = 24.dp).clip(RoundedCornerShape(RafeeqRadius.small)).background(tagFill)
+                .padding(horizontal = 8.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                Box(Modifier.size(5.dp).clip(RoundedCornerShape(50)).background(tagInk))
+                Text(CommunityChrome.tr(tag.label), fontSize = RafeeqType.caption,
+                    lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.SemiBold, color = tagInk)
+            }
             val status = listOfNotNull(if (p["pinned"] == true) CommunityChrome.tr("مثبت") else null, if (p["locked"] == true) CommunityChrome.tr("مغلق") else null).joinToString(" · ")
             if (status.isNotEmpty()) Text(status, Modifier.heightIn(min = 26.dp).clip(RoundedCornerShape(50)).background(pal.goldSurface).padding(horizontal = 8.dp, vertical = 2.dp).wrapContentHeight(Alignment.CenterVertically), fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = pal.goldText, maxLines = 1, softWrap = false)
         }
-        Spacer(Modifier.height(RafeeqSpacing.sm))
         if (editing) {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedTextField(editTitle, onEditTitle, Modifier.fillMaxWidth(), singleLine = true, enabled = !editBusy,
@@ -697,61 +772,32 @@ private data class CommentRead(
                 }
             }
         } else {
-            if (p.s("title").isNotEmpty()) Text(p.s("title"), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = if (dark) pal.paper else pal.nile, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            if (p.s("title").isNotEmpty()) Text(p.s("title"), fontSize = RafeeqType.title, fontWeight = FontWeight.SemiBold, color = if (dark) pal.paper else pal.nile, lineHeight = RafeeqType.lineHeight(RafeeqType.title))
             val parts = Usernames.mentions(p.s("body")).parts
             Text(buildAnnotatedString { parts.forEach { part -> if (part.handle != null) withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = pal.brandText, background = pal.brand.copy(alpha = 0.15f))) { append(part.text) } else append(part.text) } },
-                fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), color = if (dark) pal.subtleText else pal.mutedText)
+                fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), color = if (dark) pal.paper else pal.ink)
         }
-        Spacer(Modifier.height(RafeeqSpacing.sm))
-        // One compact action line (video 2026-12-14: the old FlowRow wrapped
-        // and left «إبلاغ» alone on a second line). The comments count IS the
-        // toggle label — no second «التعليقات» word beside it — and spacing
-        // is tight, so likes/comments/save/report share one line. Still a
-        // FlowRow so at large font scales actions wrap instead of squeezing
-        // each label into vertical letters. The counts are not bidi-isolated: an LTR run over «{n} إعجاب» read as
-        // «إعجاب 0», and the Arabic paragraph direction already orders a leading number correctly.
-        // A rule between the post and its actions: the action row used to sit on the card as bare text with
-        // nothing marking where the post ends (main, 23 Dec: «مش مترتبه»).
-        androidx.compose.material3.HorizontalDivider(color = pal.line, thickness = 1.dp)
-        // Each action carries its mark (main, 23 Dec): the row was six bare words with nothing to aim at. Same
-        // colours, same 48dp targets, same order - only the icon is new.
-        @Composable fun actionLabel(icon: Int, text: String, color: androidx.compose.ui.graphics.Color, enabled: Boolean = true, onClick: () -> Unit) {
-            // A button, not a word (main, 23 Dec, from Ahmed's words: «الزراير اللي عليه تحس إنها كلام مكتوب ومش
-            // شكل زراير»). A pill of the card's own surface with one hairline round it, an icon and the label
-            // inside: the shape every action in the app already has, and it still wraps at large font scales.
-            val pill = androidx.compose.foundation.shape.RoundedCornerShape(50)
-            Row(
-                Modifier.heightIn(min = 48.dp).clip(pill).background(pal.card)
-                    .border(1.dp, pal.line, pill)
-                    .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
-                    .padding(horizontal = 10.dp, vertical = 6.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                androidx.compose.material3.Icon(
-                    androidx.compose.ui.res.painterResource(icon), null,
-                    Modifier.size(16.dp), tint = color,
-                )
-                Text(text, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption), fontWeight = FontWeight.Bold, color = color, maxLines = 1, softWrap = false)
-            }
-        }
-        val shareCtx = androidx.compose.ui.platform.LocalContext.current
-        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.xs)) {
-            val likedByMe = p["likedByMe"] == true
-            actionLabel(eg.rafeeq.app.R.drawable.rf_community_thumbs_up, CommunityChrome.tr("{n} إعجاب", mapOf("n" to p.n("likesCount").toInt())) + if (likedByMe) " ✓" else "", if (likedByMe) pal.brandText else pal.mutedText, enabled = !likePending && !CommunityDoc.isMine(p, myUid), onClick = onToggleLike)
-            actionLabel(eg.rafeeq.app.R.drawable.rf_community_message_square, if (expanded) CommunityChrome.tr("إخفاء التعليقات") else CommunityChrome.tr("{n} تعليق", mapOf("n" to p.n("commentsCount").toInt())), pal.brandText, onClick = onToggleComments)
-            actionLabel(eg.rafeeq.app.R.drawable.rf_community_bookmark, CommunityChrome.tr(if (bookmarked) "محفوظة" else "احفظ"), if (bookmarked) pal.brandText else pal.mutedText, enabled = !bookmarkPending, onClick = onToggleBookmark)
-            actionLabel(eg.rafeeq.app.R.drawable.rf_share_2, CommunityChrome.tr("مشاركة"), pal.mutedText) {
-                val shareText = listOf(p.s("title"), p.s("body")).filter { it.isNotBlank() }.joinToString("\n\n") + "\n\n— اسأل مجرب · رفيق"
-                val intent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
-                    type = "text/plain"
-                    putExtra(android.content.Intent.EXTRA_TEXT, shareText)
-                }
-                runCatching { shareCtx.startActivity(android.content.Intent.createChooser(intent, CommunityChrome.tr("مشاركة"))) }
-            }
-            if (canEdit) actionLabel(eg.rafeeq.app.R.drawable.rf_pencil, CommunityChrome.tr("تعديل"), pal.brandText, onClick = onStartEdit)
-            if (canDelete) actionLabel(eg.rafeeq.app.R.drawable.rf_trash_2, CommunityChrome.tr("حذف"), pal.failure, onClick = onDeletePost)
-            actionLabel(eg.rafeeq.app.R.drawable.rf_community_flag, CommunityChrome.tr("إبلاغ"), pal.mutedText, onClick = onReportPost)
+        androidx.compose.material3.HorizontalDivider(color = if (dark) pal.nightLine else pal.line, thickness = 1.dp)
+        // Three equal core touch zones, no six-pill frame. Labels may grow at large font scales.
+        val liked = p["likedByMe"] == true
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            PostCoreAction(
+                eg.rafeeq.app.R.drawable.rf_feed_heart, eg.rafeeq.app.R.drawable.rf_feed_heart_active,
+                CommunityChrome.tr("{n} إعجاب", mapOf("n" to p.n("likesCount").toInt().coerceAtLeast(0))),
+                selected = liked, quietMotion = quietMotion, enabled = !likePending && !CommunityDoc.isMine(p, myUid),
+                modifier = Modifier.weight(1f), onClick = onToggleLike,
+            )
+            PostCoreAction(
+                eg.rafeeq.app.R.drawable.rf_feed_comment, eg.rafeeq.app.R.drawable.rf_feed_comment_active,
+                if (expanded) CommunityChrome.tr("إخفاء التعليقات") else CommunityChrome.tr("{n} تعليق", mapOf("n" to p.n("commentsCount").toInt().coerceAtLeast(0))),
+                selected = expanded, quietMotion = quietMotion, modifier = Modifier.weight(1f), onClick = onToggleComments,
+            )
+            PostCoreAction(
+                eg.rafeeq.app.R.drawable.rf_feed_bookmark, eg.rafeeq.app.R.drawable.rf_feed_bookmark_active,
+                CommunityChrome.tr(if (bookmarked) "محفوظة" else "احفظ"),
+                selected = bookmarked, quietMotion = quietMotion, enabled = !bookmarkPending,
+                modifier = Modifier.weight(1f), onClick = onToggleBookmark,
+            )
         }
         if (expanded) {
             Spacer(Modifier.height(RafeeqSpacing.sm))
@@ -781,7 +827,84 @@ private data class CommentRead(
 }
 
 
-/** Single-line pill chip (kit RfChip wraps in tight rows). */
-@Composable private fun CChip(text: String, selected: Boolean, onClick: () -> Unit) =
-    // No pill, no 50 radius, no unfloored height: a chip is RfAction's selected state (Muse, 22 Dec).
-    eg.rafeeq.app.ui.kit.RfAction(text, onClick, family = eg.rafeeq.app.ui.kit.RfActionFamily.Secondary, small = true, chip = true, selected = selected)
+/** Real press feedback, confirmed selected state, 48dp touch zone; no idle animation. */
+@Composable private fun PostCoreAction(icon: Int, iconActive: Int, text: String, selected: Boolean,
+    quietMotion: Boolean, modifier: Modifier = Modifier, enabled: Boolean = true, onClick: () -> Unit) {
+    val pal = LocalRafeeq.current
+    val isSelected = selected
+    val interaction = remember { MutableInteractionSource() }
+    val pressed by interaction.collectIsPressedAsState()
+    val sharedColor = RafeeqMotion.smoothSpec<Color>(160)
+    val sharedScale = RafeeqMotion.smoothSpec<Float>(120)
+    val color by animateColorAsState(
+        if (selected) pal.brandText else pal.mutedText,
+        animationSpec = if (quietMotion) snap() else sharedColor, label = "community-action-ink",
+    )
+    val wash by animateColorAsState(
+        if (selected) pal.brand.copy(alpha = 0.14f) else Color.Transparent,
+        animationSpec = if (quietMotion) snap() else sharedColor, label = "community-action-wash",
+    )
+    val markScale by animateFloatAsState(
+        FeedPresentation.pressScale(pressed, enabled, quietMotion),
+        animationSpec = if (quietMotion) snap() else sharedScale, label = "community-action-press",
+    )
+    val density = LocalDensity.current
+    BoxWithConstraints(
+        modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(RafeeqRadius.control))
+            .semantics { this.selected = isSelected }
+            .clickable(enabled = enabled, role = Role.Button, interactionSource = interaction,
+                indication = androidx.compose.foundation.LocalIndication.current, onClick = onClick)
+            .padding(horizontal = 4.dp, vertical = 4.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        val stacked = maxWidth < 78.dp || density.fontScale >= 1.3f
+        val mark: @Composable () -> Unit = {
+            Box(Modifier.size(30.dp).clip(RoundedCornerShape(9.dp)).background(wash),
+                contentAlignment = Alignment.Center) {
+                Icon(androidx.compose.ui.res.painterResource(if (selected) iconActive else icon), null,
+                    Modifier.size(21.dp).graphicsLayer { scaleX = markScale; scaleY = markScale }, tint = color)
+            }
+        }
+        val caption: @Composable () -> Unit = {
+            Text(text, fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium, color = color,
+                textAlign = TextAlign.Center)
+        }
+        if (stacked) Column(horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center) { mark(); caption() }
+        else Row(verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(2.dp)) { mark(); caption() }
+    }
+}
+
+@Composable private fun FlatFeedControl(text: String, icon: Int, selected: Boolean, onClick: () -> Unit) {
+    val pal = LocalRafeeq.current
+    val color = if (selected) pal.brandText else pal.mutedText
+    val isSelected = selected
+    Row(
+        Modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(RafeeqRadius.control))
+            .background(if (selected) pal.brand.copy(alpha = 0.12f) else Color.Transparent)
+            .semantics { this.selected = isSelected }.clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = 10.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        Text(text, fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = color)
+        Icon(androidx.compose.ui.res.painterResource(icon), null, Modifier.size(16.dp), tint = color)
+    }
+}
+
+@Composable private fun FeedFilter(label: String, selected: String, options: List<Pair<String, String>>, onSelect: (String) -> Unit) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        FlatFeedControl(
+            text = label + ": " + (options.firstOrNull { it.first == selected }?.second ?: options.first().second),
+            icon = eg.rafeeq.app.R.drawable.rf_chevron_down, selected = true, onClick = { open = true },
+        )
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            options.forEach { (id, text) ->
+                DropdownMenuItem(text = { Text(text, fontWeight = if (id == selected) FontWeight.Bold else FontWeight.Normal) },
+                    onClick = { open = false; onSelect(id) })
+            }
+        }
+    }
+}

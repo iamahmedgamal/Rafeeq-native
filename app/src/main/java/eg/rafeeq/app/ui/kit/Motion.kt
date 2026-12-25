@@ -1,14 +1,56 @@
 package eg.rafeeq.app.ui.kit
 
 import android.provider.Settings
+import android.database.ContentObserver
+import android.os.Handler
+import android.os.Looper
 import androidx.compose.animation.core.CubicBezierEasing
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
+
+
+/** One observed setting per RafeeqTheme, rather than a cached read in every button. */
+internal val LocalRafeeqReducedMotion = compositionLocalOf<Boolean?> { null }
+
+@Composable
+internal fun rememberSystemReducedMotion(): Boolean {
+    val resolver = LocalContext.current.contentResolver
+    fun read(): Boolean = MotionPolicy.reduced(runCatching {
+        Settings.Global.getFloat(resolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f)
+    }.getOrDefault(1f))
+    val value = remember(resolver) { mutableStateOf(read()) }
+    DisposableEffect(resolver) {
+        // Layoutlib/standalone previews may not have a real main looper or settings observer.
+        val observer = runCatching {
+            Looper.getMainLooper()?.let { main ->
+                object : ContentObserver(Handler(main)) {
+                    override fun onChange(selfChange: Boolean) {
+                        value.value = read()
+                    }
+                }
+            }
+        }.getOrNull()
+        val registered = observer != null && runCatching {
+            resolver.registerContentObserver(
+                Settings.Global.getUriFor(Settings.Global.ANIMATOR_DURATION_SCALE), false, observer,
+            )
+        }.isSuccess
+        // Read again after registration so a change between the first read and registration is not lost.
+        value.value = read()
+        onDispose {
+            if (registered && observer != null) runCatching { resolver.unregisterContentObserver(observer) }
+        }
+    }
+    return value.value
+}
 
 /**
  * Motion tokens (Muse review, 19 Dec): every state change animates between 160 and 240ms, a press
@@ -25,12 +67,8 @@ object RafeeqMotion {
     /** True when the phone's animator duration scale is off (reduce motion). */
     @Composable
     fun reduced(): Boolean {
-        val context = LocalContext.current
-        return remember(context) {
-            runCatching {
-                Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
-            }.getOrDefault(false)
-        }
+        // The host theme supplies one reactive value. Standalone kit previews remain usable.
+        return LocalRafeeqReducedMotion.current ?: rememberSystemReducedMotion()
     }
 
     @Composable

@@ -141,14 +141,24 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
             val place = resolvePlace()
             val source = if (place.byCoords) eg.rafeeq.app.worship.ui.HttpPrayerTimesSource(services.http, true, place.latitude, place.longitude, place.method, eg.rafeeq.app.worship.AsrSchool.read(services.store), eg.rafeeq.app.worship.HighLatitudeRule.read(services.store))
                 else eg.rafeeq.app.worship.ui.HttpPrayerTimesSource(services.http, asrSchool = eg.rafeeq.app.worship.AsrSchool.read(services.store), hlRule = eg.rafeeq.app.worship.HighLatitudeRule.read(services.store))
-            val window = eg.rafeeq.app.worship.PrayerMonthWindow.start(cairoDate)
+            // A country/GPS pick's date is not necessarily Cairo's date. Reuse only a zone
+            // that was validated for this exact selected request, not the previous city's cache.
+            val requestKey = listOf(place.city, place.latitude, place.longitude, place.method,
+                eg.rafeeq.app.worship.AsrSchool.read(services.store),
+                eg.rafeeq.app.worship.HighLatitudeRule.read(services.store)).joinToString("|")
+            val cachedZone = prayerSnapshot?.timezone?.takeIf {
+                services.store.get("rafeeq_prayer_cached_request") == requestKey
+            }
+            val placeDate = eg.rafeeq.app.worship.PrayerToday.today(now, place, cachedZone)
+            val window = eg.rafeeq.app.worship.PrayerMonthWindow.start(placeDate)
             val days = try {
                 source.month(place.city, window.year, window.monthValue)
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Exception) { null }
-            if (days.isNullOrEmpty() && prayerState.next == null) prayerFetchFailed = true
-            if (!days.isNullOrEmpty()) {
+            val currentDay = days?.let { eg.rafeeq.app.worship.PrayerCalendarCoverage.currentDay(it, now) }
+            if ((days.isNullOrEmpty() || currentDay == null) && prayerState.next == null) prayerFetchFailed = true
+            if (!days.isNullOrEmpty() && currentDay != null) {
                 fetchedDays = days
                 // Name the place these days are actually for. label(place.city) is "" for a GPS
                 // fix (city is null), so the card and widget used to fall back to the stale
@@ -162,8 +172,7 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
                     eg.rafeeq.app.worship.ui.WorshipCache.cityPreference(eg.rafeeq.app.lanes.KvWorship(services.store)),
                     fromDevice = false,
                 )
-                val snapshot = (days.firstOrNull { it.dateKey == cairoDate.toString() } ?: days.firstOrNull())
-                    ?.copy(gov = fetchedPlaceLabel.ifBlank { prayerPlace })
+                val snapshot = currentDay.copy(gov = fetchedPlaceLabel.ifBlank { prayerPlace })
                 fetchedSnapshot = snapshot
                 eg.rafeeq.app.worship.ui.WorshipCache.saveDays(services.store, days, snapshot) { fresh, snap ->
                     eg.rafeeq.app.widget.PrayerWidgetPush.save(
@@ -173,6 +182,7 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
                         dhikr = eg.rafeeq.app.worship.WorshipData.ADHKAR.map { it.text },
                     )
                 }
+                services.store.set("rafeeq_prayer_cached_request", requestKey)
                 // The month that just landed is what the prayer alarms should be built from. Home is the screen the
                 // app opens on, and it saved fresh days without ever rebuilding the alarm window: the launch pass
                 // ran before this fetch, from whatever was cached, so a stale cache meant a week with no alarms

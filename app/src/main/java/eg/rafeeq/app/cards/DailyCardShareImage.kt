@@ -43,7 +43,7 @@ object DailyCardShareImage {
     private const val MINT = 0xFFBDE5D9.toInt()
 
     private const val HOST = "rafeeq-eg.pages.dev"
-    private const val BRAND = "رفيق | Rafeeq"
+    private const val BRAND = "رفيق • Google Play"
     private const val MARGIN = 96f
 
     fun fileName(card: DailyCard, format: Format): String =
@@ -68,20 +68,28 @@ object DailyCardShareImage {
 
         val textWidth = (w - 2 * MARGIN).toInt()
         // Story safe area: keep text clear of the top profile row and bottom reply box.
-        val top = if (format == Format.STORY) 300f else 150f
-        val bottom = if (format == Format.STORY) h - 340f else h - 190f
+        val top = if (format == Format.STORY) 270f else 84f
+        // Entire footer is within the story safe area as well (not hidden by reply controls).
+        val footerY = if (format == Format.STORY) h - 346f else h - 72f
+        val bottom = footerY - 104f
 
         var y = top
         y += drawCentered(canvas, DailyCardLabel.kindLabel(card), 40f, MINT, typeface, bold = true, width = textWidth, y = y)
-        y += 36f
+        y += 24f
         y += drawCenteredFitted(canvas, card.title, 62f, 186f, INK, typeface, textWidth, y)
-        y += 44f
+        y += 28f
 
         // Body at the largest size that fits the space the attribution + footer leave.
         val attribution = DailyCardLabel.attribution(card)
         val attributionLayout = layout(attribution, 34f, typeface, MINT, textWidth, bold = false)
-        val bodyArea = (bottom - y - attributionLayout.height - 48f).coerceAtLeast(120f)
+        val bodyArea = bottom - y - attributionLayout.height - 36f
+        // Never force a minimum area larger than the remaining space. If a square cannot fit
+        // the complete text legibly, the caller can share the Story format instead.
         val body = bodyLayout(card.body, typeface, textWidth, bodyArea)
+        if (body == null) {
+            bmp.recycle()
+            throw IllegalArgumentException("Daily card does not fit this format without clipping")
+        }
         canvas.save()
         canvas.translate(MARGIN, y + maxOf(0f, (bodyArea - body.height) / 2f))
         body.draw(canvas)
@@ -96,18 +104,17 @@ object DailyCardShareImage {
         val rule = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = MINT; alpha = (0.45f * 255).toInt(); strokeWidth = 2f
         }
-        val footerY = h - if (format == Format.STORY) 150f else 110f
-        canvas.drawLine(MARGIN, footerY - 44f, w - MARGIN, footerY - 44f, rule)
+        canvas.drawLine(MARGIN, footerY - 70f, w - MARGIN, footerY - 70f, rule)
         val brand = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = INK; textSize = 30f; textAlign = Paint.Align.RIGHT
             this.typeface = Typeface.create(typeface, Typeface.BOLD)
         }
-        canvas.drawText(BRAND, w - MARGIN, footerY, brand)
+        canvas.drawText(BRAND, w - MARGIN, footerY - 18f, brand)
         val host = Paint(Paint.ANTI_ALIAS_FLAG).apply {
             color = MINT; textSize = 26f; textAlign = Paint.Align.LEFT
             this.typeface = Typeface.create(typeface, Typeface.NORMAL)
         }
-        canvas.drawText(HOST, MARGIN, footerY, host)
+        canvas.drawText(HOST, MARGIN, footerY - 18f, host)
 
         val out = ByteArrayOutputStream()
         return try {
@@ -162,20 +169,15 @@ object DailyCardShareImage {
     }
 
     /** Largest body size whose wrapped block fits [area]; long duas shrink, never truncate. */
-    private fun bodyLayout(text: String, typeface: Typeface, width: Int, area: Float): StaticLayout {
+    private fun bodyLayout(text: String, typeface: Typeface, width: Int, area: Float): StaticLayout? {
+        if (area <= 0f) return null
         var size = 72f
-        while (size > 18f) {
+        while (size >= 24f) {
             val l = layout(text, size, typeface, INK, width, bold = true)
             if (l.height <= area) return l
             size -= 2f
         }
-        val smallest = layout(text, 18f, typeface, INK, width, bold = true)
-        if (smallest.height <= area) return smallest
-        // A published body can be 700 chars: at the old 30f floor it overflowed
-        // into the attribution. Scale by the measured overflow so the whole
-        // text stays inside its area instead of overlapping what follows.
-        val fitted = (18f * area / smallest.height).coerceIn(10f, 18f)
-        return layout(text, fitted, typeface, INK, width, bold = true)
+        return null
     }
 
     /**

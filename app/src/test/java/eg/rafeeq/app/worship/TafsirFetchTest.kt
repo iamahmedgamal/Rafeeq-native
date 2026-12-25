@@ -43,7 +43,7 @@ class TafsirFetchTest {
     @Test fun reversedRowsMatchByIdentityAndBadRowsNeverShiftCommentary() {
         val a = """{"numberInSurah":1,"text":"one","surah":{"number":2}}"""
         val b = """{"numberInSurah":2,"text":"two","surah":{"number":2}}"""
-        assertEquals(meta.ayahs[1].text, TafsirFetch.merge(edition("$b,$a"), meta, 2)[0].uthmani)
+        assertEquals(meta.ayahs[0].text, TafsirFetch.merge(edition("$b,$a"), meta, 2)[0].uthmani)
         assertTrue(TafsirFetch.merge(edition("$a,{},$b"), meta, 2).isEmpty())
         assertTrue(TafsirFetch.merge(edition("$a,$a"), meta, 2).isEmpty())
         assertTrue(TafsirFetch.merge(edition("""{"numberInSurah":1,"text":"unknown"}"""), null, 2).isEmpty())
@@ -74,16 +74,26 @@ class TafsirFetchTest {
         assertEquals(0, TafsirFetch.readCache(store, "ar.muyassar", 10).size)
     }
 
+    @Test fun wrongEditionAndIncompleteRowsAreRejected() {
+        val response = JSONObject("""{"code":200,"data":{"number":2,"edition":{"identifier":"ar.jalalayn"},"ayahs":[{"numberInSurah":1,"text":"one","surah":{"number":2}},{"numberInSurah":2,"text":"two","surah":{"number":2}}]}}""")
+        assertTrue(TafsirFetch.merge(response, meta, 2, "ar.muyassar").isEmpty())
+        assertEquals(2, TafsirFetch.merge(response, meta, 2, "ar.jalalayn").size)
+        assertTrue(TafsirFetch.merge(response, meta.copy(page = 3), 3, "ar.jalalayn").isEmpty())
+        assertTrue(TafsirFetch.validate(listOf(TafsirItem(1, 2, "", "", "one")), meta, 2).isEmpty())
+    }
+
     @Test fun loadPrefersTheCacheAndWritesOnSuccess() = kotlinx.coroutines.runBlocking {
         val store = Mem()
-        TafsirFetch.writeCache(store, "ar.muyassar", 2, listOf(TafsirItem(1, 2, "البقرة", "الم", "من الكاش")))
+        TafsirFetch.writeCache(store, "ar.muyassar", 2, listOf(TafsirItem(1, 2, "البقرة", "الم", "من الكاش"), TafsirItem(2, 2, "البقرة", "ذَٰلِكَ ٱلْكِتَٰبُ", "second")))
         var called = false
         val hit = TafsirFetch.load(store, 2, "ar.muyassar", meta) { called = true; null }
         assertEquals("من الكاش", hit[0].tafsir)
         assertTrue(!called)
 
-        val miss = TafsirFetch.load(store, 3, "ar.jalalayn", meta) {
-            edition("""{"numberInSurah":1,"text":"جلالين","surah":{"number":2}}""")
+        val wrong = TafsirFetch.load(store, 3, "ar.jalalayn", meta) { error("must not fetch wrong metadata") }
+        assertTrue(wrong.isEmpty())
+        val miss = TafsirFetch.load(store, 3, "ar.jalalayn", meta.copy(page = 3)) {
+            JSONObject("""{"code":200,"data":{"number":3,"edition":{"identifier":"ar.jalalayn"},"ayahs":[{"numberInSurah":1,"text":"جلالين","surah":{"number":2}},{"numberInSurah":2,"text":"second","surah":{"number":2}}]}}""")
         }
         assertEquals("جلالين", miss[0].tafsir)
         assertTrue(store.map.containsKey("rafeeq_tafsir_v2_ar.jalalayn_p_3"))

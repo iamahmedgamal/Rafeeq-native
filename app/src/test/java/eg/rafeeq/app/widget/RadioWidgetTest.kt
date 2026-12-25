@@ -87,6 +87,19 @@ class RadioWidgetTest {
         assertEquals(250, frame.progress)
     }
 
+    @Test fun pausedRecitationRemainsTheSameAndCanResume() {
+        val frame = RadioWidgetLogic.frame(RadioWidgetState(paused = true, liveTitle = "الكهف", positionMs = 60000, durationMs = 240000))
+        assertEquals(RadioWidgetAction.RESUME, frame.action)
+        assertEquals("الكهف", frame.name)
+        assertEquals(250, frame.progress)
+        val radio = RadioWidgetLogic.frame(RadioWidgetState(paused = true, radio = true))
+        assertEquals(RadioWidgetAction.RESUME, radio.action)
+        assertEquals(RadioWidgetIndicator.NONE, radio.indicator)
+        val pending = RadioWidgetLogic.frame(RadioWidgetState(loading = true, liveTitle = "الكهف"))
+        assertEquals("الكهف", pending.name)
+        assertEquals(RadioWidgetAction.CANCEL, pending.action)
+    }
+
     @Test fun aSurahWithNoKnownLengthShowsNoBarYet() {
         val frame = RadioWidgetLogic.frame(RadioWidgetState(live = true, liveTitle = "الكهف"))
         assertEquals(RadioWidgetIndicator.NONE, frame.indicator)

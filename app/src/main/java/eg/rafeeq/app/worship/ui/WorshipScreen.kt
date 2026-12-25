@@ -357,13 +357,12 @@ fun PrayersScreen(services: AppServices, source: PrayerTimesSource? = null, onOp
             throw e
         } catch (e: Exception) { null }
         refreshing = false
-        if (days.isNullOrEmpty()) {
+        val currentDay = days?.let { PrayerCalendarCoverage.currentDay(it, now) }
+        if (days.isNullOrEmpty() || currentDay == null) {
             failed = true
         } else {
             calendar = days
-            snapshot = (days.firstOrNull { it.dateKey == today.toString() } ?: days.firstOrNull())?.let { day ->
-                day.copy(gov = selectedPlace)
-            }
+            snapshot = currentDay.copy(gov = selectedPlace)
             WorshipCache.saveDays(kv, days, snapshot) { fresh, snap -> pushWidget(fresh, snap) }
             kv.set(cacheLocationKey, locationKey)
             cachedLocation = locationKey

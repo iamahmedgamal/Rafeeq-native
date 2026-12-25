@@ -76,7 +76,9 @@ internal class EnrSeatMapClient(private val http: EnrHttp = UrlConnectionEnrHttp
             EnrCoachMap(id, name, clazz, seats)
         }
         if (coaches.map { it.id }.distinct().size != coaches.size) return null
-        val total = nonNegativeInt(matched.opt("availableSeats"))
+        val rawTotal = matched.opt("availableSeats")?.takeUnless { it == JSONObject.NULL }
+        val total = nonNegativeInt(rawTotal)
+        if (rawTotal != null && total == null) return null
         val free = coaches.sumOf { it.seats.count { p -> p.state == EnrPlaceState.AVAILABLE } }
         if (total != null && total != free) return null
         if (matched.optBoolean("noSeats", false) && free > 0) return null

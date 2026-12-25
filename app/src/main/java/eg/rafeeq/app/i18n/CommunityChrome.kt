@@ -11,6 +11,9 @@ package eg.rafeeq.app.i18n
  */
 object CommunityChrome {
     val en: Map<String, String> = mapOf(
+        "مشاركة المنشور" to "Share post",
+        "اتعدّل" to "Edited",
+        "الترتيب" to "Sort",
         "النص اتحفظ للمراجعة ومش منشور دلوقتي." to "Your text was saved for review and is not published yet.",
         "النص اتحفظ للمراجعة بسبب تشابه لفظي محتمل، ومش منشور دلوقتي. مفيش مخالفة مؤكدة أو حظر تلقائي. تجنّب توجيه الإهانة." to "Your text was saved for review because of a possible wording match and is not published yet. No violation or automatic ban has been established. Avoid personal insults.",
         "التعليق من حرفين لـ1000 حرف." to "Comments must be 2–1,000 characters.",

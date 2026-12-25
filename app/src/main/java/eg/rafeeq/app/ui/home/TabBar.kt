@@ -223,14 +223,11 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
                     // below rest and about 9% below the lifted state it starts from when the tab is already chosen.
                     val pressedInteraction = remember { MutableInteractionSource() }
                     val pressed by pressedInteraction.collectIsPressedAsState()
-                    val iconScale by animateFloatAsState(
-                        targetValue = when {
-                            pressed -> 0.96f
-                            active -> 1.06f
-                            else -> 1f
-                        },
-                        // Ahmed (23 Dec): the mark grows on the spring; the press itself stays a short tween.
-                        animationSpec = RafeeqMotion.springSpec(),
+                    val motionReduced = RafeeqMotion.reduced()
+                    val iconScale = animateFloatAsState(
+                        targetValue = eg.rafeeq.app.ui.kit.MotionPolicy.tabTarget(active, pressed, motionReduced),
+                        // Ahmed (23 Dec): keep the approved selected-state spring; a press itself is a short tween.
+                        animationSpec = if (pressed) RafeeqMotion.spec(RafeeqMotion.PRESS) else RafeeqMotion.springSpec(),
                         label = "tab-icon",
                     )
                     // Role + selected state for TalkBack: without them the
@@ -298,7 +295,7 @@ fun RafeeqTabBar(tabs: List<Tab>, selected: String, onSelect: (String) -> Unit =
                                 rememberVectorPainter(vector),
                                 null,
                                 tint = tint,
-                                modifier = Modifier.size(20.dp).graphicsLayer { scaleX = iconScale; scaleY = iconScale },
+                                modifier = Modifier.size(20.dp).graphicsLayer { scaleX = iconScale.value; scaleY = iconScale.value },
                             )
                         }
                         Spacer(Modifier.height(4.dp))

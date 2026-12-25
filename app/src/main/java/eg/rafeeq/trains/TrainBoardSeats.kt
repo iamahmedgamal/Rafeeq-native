@@ -39,3 +39,22 @@ internal fun matchesBoardAvailability(train: Train, selectedClass: String, avail
     if (selectedClass.isNotEmpty() && classesForFilter(train.classes, selectedClass).isEmpty()) return false
     return !availableOnly || boardSeats(train, selectedClass, availabilityKnown).kind == TrainBoardSeatKind.AVAILABLE
 }
+
+/** A zero-result availability filter is not evidence that the trains or their seats do not exist. */
+internal enum class AvailabilityFilterEmpty { NO_MATCHING_TRIPS, UNCONFIRMED, EXPLICITLY_SOLD_OUT, HAS_AVAILABLE }
+
+internal fun availabilityFilterResult(
+    candidates: List<Train>, selectedClass: String, availabilityKnown: Boolean,
+): AvailabilityFilterEmpty {
+    val applicable = candidates.filter { train ->
+        // An unknown breakdown/timetable row cannot tell us a class is unavailable.
+        selectedClass.isEmpty() || train.classes.isEmpty() || classesForFilter(train.classes, selectedClass).isNotEmpty()
+    }
+    if (applicable.isEmpty()) return AvailabilityFilterEmpty.NO_MATCHING_TRIPS
+    val kinds = applicable.map { boardSeats(it, selectedClass, availabilityKnown).kind }
+    return when {
+        TrainBoardSeatKind.AVAILABLE in kinds -> AvailabilityFilterEmpty.HAS_AVAILABLE
+        kinds.all { it == TrainBoardSeatKind.SOLD_OUT } -> AvailabilityFilterEmpty.EXPLICITLY_SOLD_OUT
+        else -> AvailabilityFilterEmpty.UNCONFIRMED
+    }
+}

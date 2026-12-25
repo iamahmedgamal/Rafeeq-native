@@ -25,11 +25,12 @@ data class RadioWidgetState(
     /** The last attempt failed, with the line the player reported. */
     val failed: String = "",
     val positionMs: Long = 0L,
-    val durationMs: Long = 0L
+    val durationMs: Long = 0L,
+    val paused: Boolean = false
 )
 
 /** What a tap on the round button does in this frame. */
-enum class RadioWidgetAction { PLAY, STOP, CANCEL }
+enum class RadioWidgetAction { PLAY, STOP, CANCEL, RESUME }
 
 /** The bar under the text: a recitation's position, and nothing else. */
 enum class RadioWidgetIndicator { NONE, PROGRESS }
@@ -78,9 +79,18 @@ object RadioWidgetLogic {
                 indicator = if (state.durationMs > 0L) RadioWidgetIndicator.PROGRESS else RadioWidgetIndicator.NONE,
                 progress = progressOf(state)
             )
+            state.paused -> RadioWidgetFrame(
+                title = title,
+                name = state.liveTitle.ifBlank { if (state.radio) radioName else WorshipChrome.tr("تلاوة") },
+                sub = WorshipChrome.tr("متوقف مؤقتًا · اضغط للاستكمال"),
+                glyph = GLYPH_PLAY,
+                action = RadioWidgetAction.RESUME,
+                indicator = if (!state.radio && state.durationMs > 0L) RadioWidgetIndicator.PROGRESS else RadioWidgetIndicator.NONE,
+                progress = if (state.radio) 0 else progressOf(state)
+            )
             state.loading -> RadioWidgetFrame(
                 title = title,
-                name = radioName,
+                name = state.liveTitle.ifBlank { radioName },
                 sub = WorshipChrome.tr("جارٍ التشغيل… اضغط للإلغاء"),
                 glyph = GLYPH_CANCEL,
                 action = RadioWidgetAction.CANCEL,

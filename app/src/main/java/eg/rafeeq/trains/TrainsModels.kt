@@ -172,6 +172,14 @@ sealed interface SeatAvailability {
         val source: SourceAttribution,
     ) : SeatAvailability
 
+    /** An independent official route/date total, without a verified per-class breakdown. */
+    data class Aggregate(
+        val totalSeats: Int?,
+        val soldOut: Boolean,
+        val readAt: Instant,
+        val source: SourceAttribution,
+    ) : SeatAvailability
+
     /**
      * The API answered, but this train is not in it for this sector/date.
      * This IS the Uncertain state: NOT "sold out", NOT "no trains". The UI
@@ -253,8 +261,10 @@ fun Train.availabilityState(): AvailabilityState {
  */
 fun SeatAvailability.toAvailabilityState(): AvailabilityState = when (this) {
     is SeatAvailability.Known ->
-        if (classes.all { it.availability() == ClassAvailability.SOLD_OUT }) AvailabilityState.SoldOut
-        else AvailabilityState.Available(classes)
+        if (classes.isNotEmpty() && classes.all { it.availability() == ClassAvailability.SOLD_OUT }) AvailabilityState.SoldOut
+        else if (classes.isNotEmpty()) AvailabilityState.Available(classes)
+        else AvailabilityState.Uncertain
+    is SeatAvailability.Aggregate -> if (soldOut) AvailabilityState.SoldOut else AvailabilityState.Uncertain
     else -> AvailabilityState.Uncertain
 }
 

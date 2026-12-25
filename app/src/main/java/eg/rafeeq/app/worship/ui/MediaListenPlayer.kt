@@ -43,6 +43,12 @@ class MediaListenPlayer(context: Context? = null) : ListenPlayer {
         private set
 
     private var prepared = false
+    val paused: Boolean get() = prepared && !playing && player != null
+    val preparing: Boolean get() = timeout != null && !prepared
+    var requestedTitle: String = ""
+        private set
+    var requestedRadio: Boolean = false
+        private set
     private var unseekable = false
     var buffering: Boolean = false
         private set
@@ -76,6 +82,8 @@ class MediaListenPlayer(context: Context? = null) : ListenPlayer {
         stop()
         val gen = ++generation
         val radio = url.contains("radiojar")
+        requestedTitle = title
+        requestedRadio = radio
         currentOnError = onError
         // A stream that neither prepares nor errors used to leave the button
         // on «جارٍ التشغيل…» forever; the timeout copy existed but was never
@@ -189,6 +197,7 @@ class MediaListenPlayer(context: Context? = null) : ListenPlayer {
 
     /** Continue a paused track. False when there is nothing to resume: the player was released or the stream ended. */
     fun resume(): Boolean {
+        if (!prepared) return false
         val mp = player ?: return false
         return runCatching {
             if (!mp.isPlaying) mp.start()
@@ -211,6 +220,8 @@ class MediaListenPlayer(context: Context? = null) : ListenPlayer {
     }
 
     override fun stop() {
+        requestedTitle = ""
+        requestedRadio = false
         generation++
         playing = false
         prepared = false

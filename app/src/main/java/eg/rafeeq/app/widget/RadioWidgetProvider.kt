@@ -85,9 +85,6 @@ class RadioWidgetProvider : AppWidgetProvider() {
         private const val REQUEST_OPEN = 9915
         private const val REQUEST_TICK = 9916
 
-        /** A start that has not produced audio in this long is not "loading" any more. */
-        private const val PENDING_WINDOW_MS = 25_000L
-
         /** How often the position bar is redrawn while a surah plays; a live sweep needs no wake-ups. */
         private const val TICK_MS = 15_000L
 
@@ -108,25 +105,27 @@ class RadioWidgetProvider : AppWidgetProvider() {
             for (id in ids) render(context, manager, id)
         }
 
-        private fun render(context: Context, manager: AppWidgetManager, widgetId: Int) {
-            applySavedLang(context)
+        private fun widgetState(context: Context): RadioWidgetState {
             val prefs = prefs(context)
             val player = ListenPlayback.player
             val live = ListenPlayback.playing
-            val radio = live && ListenPlayback.isRadio
-            val pendingAt = prefs.getLong(KEY_PENDING_AT, 0L)
-            // A persisted timestamp must use wall time rather than an uptime that resets on reboot.
-            // The renderer and the tap both use the same bounded predicate.
-            val loading = !live && RadioWidgetLogic.pendingAt(System.currentTimeMillis(), pendingAt, PENDING_WINDOW_MS)
-            val state = RadioWidgetState(
-                live = live,
-                radio = radio,
-                liveTitle = ListenPlayback.title,
-                loading = loading,
-                failed = prefs.getString(KEY_FAILED, "").orEmpty(),
-                positionMs = if (live && !radio) player?.positionMs ?: 0L else 0L,
-                durationMs = if (live && !radio) player?.durationMs ?: 0L else 0L
+            val paused = player?.paused == true && ListenPlayback.title.isNotBlank()
+            val loading = !live && !paused && player?.preparing == true
+            val radio = if (live || paused) ListenPlayback.isRadio else loading && player?.requestedRadio == true
+            // A wall-clock marker alone does not mean a player exists (process may have died).
+            if (!loading && prefs.getLong(KEY_PENDING_AT, 0L) != 0L) prefs.putLong(KEY_PENDING_AT, 0L)
+            return RadioWidgetState(
+                live = live, radio = radio, paused = paused,
+                liveTitle = if (loading) player?.requestedTitle.orEmpty() else ListenPlayback.title,
+                loading = loading, failed = prefs.getString(KEY_FAILED, "").orEmpty(),
+                positionMs = if ((live || paused) && !radio) player?.positionMs ?: 0L else 0L,
+                durationMs = if ((live || paused) && !radio) player?.durationMs ?: 0L else 0L,
             )
+        }
+
+        private fun render(context: Context, manager: AppWidgetManager, widgetId: Int) {
+            applySavedLang(context)
+            val state = widgetState(context)
             val frame = RadioWidgetLogic.frame(state)
             val views = if (Build.VERSION.SDK_INT >= 31) {
                 RemoteViews(mapOf(
@@ -136,7 +135,7 @@ class RadioWidgetProvider : AppWidgetProvider() {
             } else buildViews(context, frame, compactWidgetForLegacy(context, manager, widgetId))
             manager.updateAppWidget(widgetId, views)
             // There is no periodic launcher refresh; repaint a pending start until it resolves or expires.
-            scheduleTick(context, loading || (live && !radio))
+            scheduleTick(context, state.loading || (state.live && !state.radio))
         }
 
         private fun buildViews(context: Context, frame: RadioWidgetFrame, compact: Boolean): RemoteViews {
@@ -195,26 +194,26 @@ class RadioWidgetProvider : AppWidgetProvider() {
             RadioWidgetAction.STOP -> WorshipChrome.tr("إيقاف")
             RadioWidgetAction.CANCEL -> WorshipChrome.tr("إلغاء")
             RadioWidgetAction.PLAY -> WorshipChrome.tr("تشغيل")
+            RadioWidgetAction.RESUME -> WorshipChrome.tr("استكمال")
         }
 
         private fun toggle(context: Context) {
-            val prefs = prefs(context)
-            if (ListenPlayback.playing) {
-                stop(context)
-                return
+            when (RadioWidgetLogic.frame(widgetState(context)).action) {
+                RadioWidgetAction.STOP, RadioWidgetAction.CANCEL -> stop(context)
+                RadioWidgetAction.PLAY -> play(context)
+                RadioWidgetAction.RESUME -> {
+                    val player = ListenPlayback.player
+                    val title = ListenPlayback.title
+                    if (player?.paused == true && title.isNotBlank() && player.resume()) {
+                        prefs(context).putString(KEY_FAILED, "")
+                        ListenPlaybackService.start(context, title)
+                        refreshAll(context)
+                    } else {
+                        // Never replace an interrupted recitation with radio without a new tap.
+                        stop(context)
+                    }
+                }
             }
-            val pendingAt = prefs.getLong(KEY_PENDING_AT, 0L)
-            val connecting = RadioWidgetLogic.pendingAt(System.currentTimeMillis(), pendingAt, PENDING_WINDOW_MS)
-            if (connecting) {
-                // The tap that cancels a start still in flight, exactly as the screen's own button does.
-                prefs.putLong(KEY_PENDING_AT, 0L)
-                ListenPlayback.player?.stop()
-                ListenPlayback.clear()
-                ListenPlaybackService.stop(context)
-                refreshAll(context)
-                return
-            }
-            play(context)
         }
 
         /**

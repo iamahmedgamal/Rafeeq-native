@@ -13,7 +13,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
-import android.content.Intent
 import android.graphics.BitmapFactory
 import android.os.Handler
 import android.os.Looper
@@ -1147,13 +1146,31 @@ fun MushafReaderScreen(
                     }
                 }
                 OutlinedButton(
-                    onClick = { shareAyahs(context, ayahs, selectionRange) },
+                    onClick = { MushafShare.text(context, selectionShareText(ayahs, selectionRange)) },
                     colors = outlinedColors,
                     shape = RoundedCornerShape(FusionTokens.actionRadius),
                     border = androidx.compose.foundation.BorderStroke(1.dp, colors.accentText.copy(alpha = 0.55f)),
                     modifier = Modifier.heightIn(min = FusionTokens.minTarget),
                 ) {
                     Text(WorshipChrome.tr("مشاركة"), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.SemiBold)
+                }
+                var sharingImage by remember { mutableStateOf(false) }
+                OutlinedButton(
+                    enabled = !sharingImage,
+                    onClick = {
+                        val selected = selectionRange.filter { it in ayahs.indices }.map { ayahs[it] }
+                        sharingImage = true
+                        dragScope.launch {
+                            try { MushafShare.image(context, selected) }
+                            finally { sharingImage = false }
+                        }
+                    },
+                    colors = outlinedColors,
+                    shape = RoundedCornerShape(FusionTokens.actionRadius),
+                    border = androidx.compose.foundation.BorderStroke(1.dp, colors.accentText.copy(alpha = 0.55f)),
+                    modifier = Modifier.heightIn(min = FusionTokens.minTarget),
+                ) {
+                    Text(WorshipChrome.tr("مشاركة كصورة"), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.SemiBold)
                 }
                 OutlinedButton(
                     onClick = { copyAyahs(context, ayahs, selectionRange) },
@@ -1445,7 +1462,7 @@ private fun TafsirSheet(
     DisposableEffect(tafsir) {
         val listener = object : MushafTafsirRepository.Listener {
             override fun onTafsirChanged(s: MushafTafsirRepository.State) {
-                mainHandler.post { tafsirState = s }
+                mainHandler.post { if (s.generation == tafsir.snapshot().generation) tafsirState = s }
             }
         }
         tafsir.addListener(listener)
@@ -1454,18 +1471,19 @@ private fun TafsirSheet(
     LaunchedEffect(state.page) {
         tafsir.load(state.page)
     }
-    val entries = (tafsirState as? MushafTafsirRepository.State.Ready)?.entries.orEmpty()
+    val currentTafsir = tafsirState.forRequest(state.page, tafsir.edition.id, tafsir.snapshot().generation)
+    val entries = (currentTafsir as? MushafTafsirRepository.State.Ready)?.entries.orEmpty()
     // The target is a page-ayah index; the sheet's list is the edition's entries (Claude's review, item 8). The two
     // only line up while every ayah on the page has a tafsir entry, and an edition that skips one shifts every row
     // after it - so the sheet scrolls to the entry that IS that verse, and falls back to the index only when the
     // verse is not in the list at all.
     val targetAyah = state.meta?.ayahs?.getOrNull(targetIndex)
-    LaunchedEffect(entries, targetIndex) {
+    LaunchedEffect(entries, targetIndex, targetAyah) {
         if (entries.isEmpty()) return@LaunchedEffect
         val matched = targetAyah?.let { a ->
             entries.indexOfFirst { it.sura == a.sura && it.numberInSurah == a.numberInSurah }
         } ?: -1
-        val row = if (matched >= 0) matched else targetIndex.takeIf { it in entries.indices } ?: return@LaunchedEffect
+        val row = if (matched >= 0) matched else if (targetAyah == null && targetIndex in entries.indices) targetIndex else return@LaunchedEffect
         listState.scrollToItem(row)
     }
     ModalBottomSheet(
@@ -1558,15 +1576,15 @@ private fun TafsirSheet(
                     }
                 }
             }
-            when (val s = tafsirState) {
-                MushafTafsirRepository.State.Loading -> {
+            when (currentTafsir) {
+                is MushafTafsirRepository.State.Loading -> {
                     Text(
                         text = WorshipChrome.tr("جارٍ تحميل تفسير الصفحة {page}...", mapOf("page" to (state.page))),
                         modifier = Modifier.padding(vertical = 32.dp),
                         fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body)
                     )
                 }
-                MushafTafsirRepository.State.Error -> {
+                is MushafTafsirRepository.State.Error -> {
                     Text(
                         text = WorshipChrome.tr("مقدرناش نجيب التفسير دلوقتي. اتصل بالنت مرة واحدة وهنحفظه تلقائي."),
                         modifier = Modifier.padding(top = 24.dp),
@@ -1895,53 +1913,6 @@ private fun hitTestPageImage(
     val hit = reader.tapImageAt(xDb, yDb, expectedPage) ?: return null
     return ayahs.indexOfFirst { it.sura == hit.sura && it.numberInSurah == hit.ayah }
         .takeIf { it >= 0 }
-}
-
-/**
- * Text shared/copied for a selection: the ayah text(s), each followed by
- * its surah + ayah number (the per-ayah surahNameAr comes from the page
- * meta, so a range spanning two surahs still cites each ayah right).
- * A range joins its ayahs with newlines. No link is appended — the
- * Quran app's "share link" needs a quran.com-style URL the native app
- * does not have, and inventing one would be worse than omitting it.
- */
-private fun selectionShareText(
-    ayahs: List<MushafAyahinfo.PageAyah>,
-    range: IntRange
-): String {
-    return range
-        .filter { it in ayahs.indices }
-        .joinToString("\n") { i ->
-            val ayah = ayahs[i]
-            val surah = ayah.surahNameAr.removePrefix("سورة ").trim()
-            val citation = WorshipChrome.tr(
-                "(سورة {surah}، آية {n})",
-                mapOf("surah" to surah, "n" to ayah.numberInSurah),
-            )
-            "${ayah.text}\n$citation"
-        }
-}
-
-/** Share the selected ayah(s) as plain text (ACTION_SEND chooser). */
-private fun shareAyahs(
-    context: Context,
-    ayahs: List<MushafAyahinfo.PageAyah>,
-    range: IntRange
-) {
-    val text = selectionShareText(ayahs, range)
-    if (text.isEmpty()) return
-    val sendIntent = Intent(Intent.ACTION_SEND).apply {
-        type = "text/plain"
-        putExtra(Intent.EXTRA_TEXT, text)
-    }
-    // No share target on the device is a dead button, not a crash - and now not a silent one either (Claude's
-    // review, item 7): the failure used to be swallowed, so the press looked like it had done nothing.
-    val opened = runCatching { context.startActivity(Intent.createChooser(sendIntent, WorshipChrome.tr("مشاركة الآية"))) }
-    if (opened.isFailure) Toast.makeText(
-        context,
-        WorshipChrome.tr("مفيش تطبيق على الجهاز ده يقدر يشارك"),
-        Toast.LENGTH_LONG,
-    ).show()
 }
 
 /** Copy the selected ayah(s) as plain text to the clipboard. */

@@ -208,6 +208,8 @@ class WhiteBusLiveSeatsSource(
 
     private data class Entry(val trips: List<LiveTrip>, val at: Instant)
     private val selfCache = HashMap<String, Entry>()
+    override fun dataReadAt(fromId: String, toId: String, date: LocalDate): Instant? =
+        selfCache["$fromId>$toId@$date"]?.at
 
     override suspend fun fetch(fromId: String, toId: String, date: LocalDate): List<LiveTrip>? {
         if (fromId.isEmpty() || toId.isEmpty()) return null

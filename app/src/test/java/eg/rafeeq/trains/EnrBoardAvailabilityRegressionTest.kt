@@ -77,4 +77,72 @@ class EnrBoardAvailabilityRegressionTest {
         assertEquals(135, result.trains.single().aggregateSeats)
         assertNull(api.readTrain(route(null,135),from,to,date.plusDays(1),read))
     }
+
+    private fun check(vararg replies: JSONObject): SeatAvailability =
+        EnrApi().parseSeats(JSONArray(replies.toList()).toString(), "1", from, to, date, read,
+            SourceAttribution("official", null, read))
+
+    @Test fun manualCheckUsesExactRouteEvenWhenItIsNotFirst() {
+        val different = route(listOf(coach("AC 1",0)), 0)
+        different.getJSONArray("steps").getJSONObject(0).getJSONObject("train").put("name","2")
+        val actual = route(listOf(coach("AC 1",17)),17)
+        val answer = check(different, actual) as SeatAvailability.Known
+        assertEquals(17, answer.totalSeats)
+        assertTrue(check(actual, actual) is SeatAvailability.Unknown)
+    }
+
+    @Test fun manualCheckCannotClaimPartialConflictingOrMalformedCounts() {
+        val missingClass = JSONObject().put("params", JSONObject().put("seatCount",20))
+        val partial = check(route(listOf(coach("AC 1",0), missingClass), 20))
+        assertEquals(20, (partial as SeatAvailability.Aggregate).totalSeats)
+        assertTrue(check(route(listOf(coach("AC 1",5)),6)) is SeatAvailability.Unknown)
+        assertTrue(check(route(listOf(coach("AC 1",5)),5,true)) is SeatAvailability.Unknown)
+        assertTrue(check(route(listOf(coach("AC 1",5)),0.5)) is SeatAvailability.Unknown)
+        assertEquals(TrainBoardSeatKind.UNKNOWN, boardSeats(readRow(listOf(coach("AC 1",5)),0.5),"",true).kind)
+    }
+
+    @Test fun manualCheckKeepsAggregatePositiveZeroAndSoldoutDistinct() {
+        val positive = check(route(null,135)) as SeatAvailability.Aggregate
+        val zero = check(route(null,0)) as SeatAvailability.Aggregate
+        val sold = check(route(null,0,true)) as SeatAvailability.Aggregate
+        assertEquals(135, positive.totalSeats)
+        assertFalse(positive.soldOut)
+        assertEquals(0, zero.totalSeats)
+        assertFalse(zero.soldOut)
+        assertTrue(sold.soldOut)
+        assertTrue(check(route(null,null)) is SeatAvailability.Unknown)
+    }
+
+    @Test fun emptyAvailabilityFilterDoesNotInventSoldoutOrNoTrains() {
+        val zero = readRow(null,0)
+        val sold = readRow(null,0,true)
+        val positive = readRow(null,135)
+        val timetable = zero.copy(onSale = false, aggregateSeats = null)
+        assertEquals(AvailabilityFilterEmpty.UNCONFIRMED, availabilityFilterResult(listOf(zero,timetable),"",true))
+        assertEquals(AvailabilityFilterEmpty.UNCONFIRMED, availabilityFilterResult(listOf(sold,timetable),"",true))
+        assertEquals(AvailabilityFilterEmpty.EXPLICITLY_SOLD_OUT, availabilityFilterResult(listOf(sold),"",true))
+        assertEquals(AvailabilityFilterEmpty.UNCONFIRMED, availabilityFilterResult(listOf(sold),"",false))
+        assertEquals(AvailabilityFilterEmpty.HAS_AVAILABLE, availabilityFilterResult(listOf(positive),"",true))
+        assertEquals(AvailabilityFilterEmpty.UNCONFIRMED, availabilityFilterResult(listOf(positive),"AC 1",true))
+        assertEquals(AvailabilityFilterEmpty.NO_MATCHING_TRIPS, availabilityFilterResult(emptyList(),"",true))
+    }
+
+    @Test fun everyRequestedDateHasIndependentSeatReading() = runBlocking {
+        for (offset in 0L..2L) {
+            val requested = date.plusDays(offset)
+            var url = ""
+            val row = route(listOf(coach("AC 1", (offset+1).toInt())), (offset+1).toInt())
+            row.getJSONArray("steps").getJSONObject(0)
+                .put("fromDate", "${requested}T08:00:00+02:00")
+                .put("finishDate", "${requested}T10:30:00+02:00")
+            val api = EnrApi(object : EnrHttp {
+                override suspend fun get(urlIn: String): String { url = urlIn; return JSONArray().put(row).toString() }
+            })
+            val answer = api.fetchSeats(from,to,"1",requested) as SeatAvailability.Known
+            assertTrue(url.contains("departureDate=$requested"))
+            assertEquals((offset+1).toInt(),answer.totalSeats)
+            assertTrue(api.parseSeats(JSONArray().put(row).toString(),"1",from,to,requested.plusDays(1),read,
+                SourceAttribution("official",null,read)) is SeatAvailability.Unknown)
+        }
+    }
 }

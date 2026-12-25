@@ -134,7 +134,9 @@ object DistribusionNormalizers {
                 ?: durationSec?.let { if (it % 60 == 0) it / 60 else null }
             val priceMinor = safeLong(attrs["cheapest_total_adult_price"])?.takeIf { it > 0 }
             val fareCode = jsText(attrs["cheapest_fare_class_code"]).takeIf { it.isNotEmpty() }
-            val bookedOut = attrs["booked_out"] == true
+            // Missing or malformed status is not the operator explicitly reporting availability.
+            val bookedOut = attrs["booked_out"] as? Boolean
+            val seats = if (useTotalSeats) seatsOrNull(attrs["total_seats_left"]) else null
             val depStationId = relId(conn, "departure_station")
             val arrStationId = relId(conn, "arrival_station")
             val depStation = stations[depStationId]
@@ -151,9 +153,9 @@ object DistribusionNormalizers {
                 toName = arrStation?.name?.takeIf { it.isNotEmpty() } ?: arrStationId.ifEmpty { "؟" },
                 fareEgp = priceMinor?.let { it / 100.0 },
                 fareRoundTripEgp = null, // the search sells one-way; no round-trip price is published here
-                seatsLeft = if (useTotalSeats) seatsOrNull(attrs["total_seats_left"]) else null,
+                seatsLeft = seats,
                 seatsTotal = null, // neither operator publishes a bus total on the connection
-                bookable = !bookedOut,
+                bookable = bookedOut != true && (seats?.let { it > 0 } ?: (bookedOut == false)),
                 bookedOut = bookedOut,
                 fareClassCode = fareCode,
                 // The operator's own station record: coordinates/address

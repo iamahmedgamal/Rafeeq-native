@@ -74,7 +74,8 @@ class MushafOffline(context: Context, private val services: AppServices) : Musha
         dir.listFiles()?.forEach { it.delete() }
     }
 
-    override fun items(page: Int, edition: String): List<TafsirItem> = TafsirFetch.readCache(store, edition, page)
+    override fun items(page: Int, edition: String): List<TafsirItem> =
+        TafsirFetch.validate(TafsirFetch.readCache(store, edition, page), texts.page(page), page)
 
     /**
      * The page as the reader needs it: the raster if it is missing, then the text. Both are cache-first, so a
@@ -90,8 +91,7 @@ class MushafOffline(context: Context, private val services: AppServices) : Musha
 
     /** The tafsir of one page in one edition, fetched only when it is not already cached for that edition. */
     suspend fun ensureTafsir(page: Int, edition: String) {
-        if (TafsirFetch.readCache(store, edition, page).isNotEmpty()) return
-        TafsirFetch.load(store, page, edition, MushafPageFetch.readCache(store, page)) { url -> json(url) }
+        TafsirFetch.load(store, page, edition, texts.page(page)) { url -> json(url) }
     }
 
     private suspend fun json(url: String): JSONObject? = try { services.http.getJson(url) } catch (e: Exception) { null }

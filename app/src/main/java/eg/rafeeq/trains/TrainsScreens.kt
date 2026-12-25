@@ -595,6 +595,10 @@ fun TrainsScreen(
     // person read a time above and its opposite below.
     val shownUpcoming = shown.filter { !hasDeparted(it) }
     val timetableUpcoming = timetableShown.filter { !hasDeparted(it) }
+    val availabilityFilterEmpty = if (availableOnly && board != null) availabilityFilterResult(
+        filterByDayPart(filterByDepartAfter(board.onSale + board.timetableOnly, afterMinutes), dayPart)
+            .filter { !hasDeparted(it) }, selectedClass, availabilityKnown,
+    ) else AvailabilityFilterEmpty.NO_MATCHING_TRIPS
 
     Column(Modifier.fillMaxSize()) {
         TrainsTopBar(TransitServicesChrome.tr("القطارات"), onBack)
@@ -675,13 +679,24 @@ fun TrainsScreen(
                             )
                         }
                     }
-                    if (shown.isEmpty() && timetableShown.isEmpty() && (s.board.onSale.isNotEmpty() || s.board.timetableOnly.isNotEmpty())) {
+                    if (upcoming.isEmpty() && availableOnly &&
+                        availabilityFilterEmpty in setOf(AvailabilityFilterEmpty.UNCONFIRMED, AvailabilityFilterEmpty.EXPLICITLY_SOLD_OUT)) {
+                        item {
+                            EmptyState(
+                                title = TransitServicesChrome.tr(if (availabilityFilterEmpty == AvailabilityFilterEmpty.EXPLICITLY_SOLD_OUT)
+                                    "نفدت المقاعد" else "مفيش مقاعد متاحة مؤكدة"),
+                                hint = TransitServicesChrome.tr(if (availabilityFilterEmpty == AvailabilityFilterEmpty.EXPLICITLY_SOLD_OUT)
+                                    "الحجز الرسمي أكد نفاد المقاعد في القطارات المطابقة."
+                                    else "فيه رحلات لكن التوافر مش مؤكد لكل الرحلات. ده مش معناه إن المقاعد نفدت."),
+                                action = { RfAction(text = TransitServicesChrome.tr("إلغاء فلتر المتاح بس"),
+                                    onClick = { viewModel.setAvailableOnly(false) }, modifier = Modifier.fillMaxWidth()) },
+                            )
+                        }
+                    } else if (shown.isEmpty() && timetableShown.isEmpty() && (s.board.onSale.isNotEmpty() || s.board.timetableOnly.isNotEmpty())) {
                         item {
                             EmptyState(
                                 title = TransitServicesChrome.tr("مفيش قطار بالاختيارات دي"),
-                                hint = if (availableOnly && !availabilityKnown) {
-                                    TransitServicesChrome.tr("المقاعد غير مؤكدة — اتأكد وقت الحجز")
-                                } else if (afterMinutes != null) {
+                                hint = if (afterMinutes != null) {
                                     TransitServicesChrome.tr("مفيش قيام بعد {time} بالاختيارات دي — جرّب وقت بدري أو شيل الفلتر.", mapOf("time" to ltr(formatMinutesOfDay(afterMinutes))))
                                 } else {
                                     TransitServicesChrome.tr("جرّب تشيل الفلتر أو تغيّر اليوم.")
@@ -690,7 +705,8 @@ fun TrainsScreen(
                         }
                     }
                     // Every train on the day has left: say so in the body too, not only in the header line.
-                    if (shownUpcoming.isEmpty() && timetableUpcoming.isEmpty() && (shown.isNotEmpty() || timetableShown.isNotEmpty())) {
+                    if (shownUpcoming.isEmpty() && timetableUpcoming.isEmpty() && (shown.isNotEmpty() || timetableShown.isNotEmpty()) &&
+                        availabilityFilterEmpty !in setOf(AvailabilityFilterEmpty.UNCONFIRMED, AvailabilityFilterEmpty.EXPLICITLY_SOLD_OUT)) {
                         item {
                             EmptyState(
                                 title = TransitServicesChrome.tr("مفيش قيام باقي في اليوم ده"),
@@ -1710,6 +1726,7 @@ fun TrainCard(train: Train, viewModel: TrainsViewModel, selectedClass: String = 
                         // class in the reply there is nothing to say about this filter, so the screen says nothing
                         // instead of printing an unconfirmed verdict over the list.
 
+                        if (matching.isEmpty()) MutedText(TransitServicesChrome.tr("المقاعد غير مؤكدة — اتأكد وقت الحجز"))
                         if (matching.isNotEmpty() && matching.all { it.availability() == ClassAvailability.SOLD_OUT }) {
                             Text(
                                 TransitServicesChrome.tr("نفدت — مفيش مقاعد في الدرجات دي للقطار ده على الخط والتاريخ ده."),
@@ -1747,6 +1764,26 @@ fun TrainCard(train: Train, viewModel: TrainsViewModel, selectedClass: String = 
                                 mapOf("time" to ltr(TrainClock.of(answer.readAt.atZone(TrainClock.CAIRO), english = Strings.lang == "en"))),
                             ),
                             fontSize = RafeeqType.caption, lineHeight = RafeeqType.lineHeight(RafeeqType.caption),
+                        )
+                    }
+                    is SeatAvailability.Aggregate -> Column {
+                        val total = answer.totalSeats
+                        Text(
+                            if (selectedClass.isNotEmpty()) TransitServicesChrome.tr("المقاعد غير مؤكدة — اتأكد وقت الحجز")
+                            else if (answer.soldOut) TransitServicesChrome.tr("نفدت المقاعد")
+                            else if (total != null && total > 0) TransitServicesChrome.tr("{count} مقعد متاح", mapOf("count" to ltr(total.toString())))
+                            else if (total == 0) TransitServicesChrome.tr("العداد رجع صفر — اتأكد في الحجز")
+                            else TransitServicesChrome.tr("المقاعد غير مؤكدة — اتأكد وقت الحجز"),
+                            fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold,
+                        )
+                        MutedText(TransitServicesChrome.tr("العدد للقطار كله، مش لكل درجة."))
+                        Text(
+                            TransitServicesChrome.tr(
+                                if (SeatReading.isStale(answer.readAt, Instant.now()))
+                                    "قراءة الساعة {time} — مش لحظي · المقاعد ممكن تكون اتغيّرت، فاتأكد وقت الحجز."
+                                else "قراءة الساعة {time} · المقاعد ممكن تتغيّر بعدها، فاتأكد وقت الحجز.",
+                                mapOf("time" to ltr(TrainClock.of(answer.readAt.atZone(TrainClock.CAIRO), english = Strings.lang == "en"))),
+                            ), fontSize = RafeeqType.caption,
                         )
                     }
                     is SeatAvailability.NotFound -> Text(

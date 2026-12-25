@@ -10,6 +10,9 @@ import org.junit.Before
 import org.junit.Test
 import java.io.File
 import java.nio.file.Files
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 
 /**
  * The on-disk snapshot store: the pointer that names the live snapshot, the rollback that goes back to the last
@@ -112,5 +115,51 @@ class TransportPriceDiskTest {
         assertFalse(disk.install("0123456789abcdef", first))
         assertFalse(disk.install("not-a-key", first))
         assertNull(disk.currentKey())
+    }
+
+    @Test fun concurrentInstallsCannotLoseEitherNewSnapshot() {
+        val workers = Executors.newFixedThreadPool(2)
+        try {
+            repeat(20) { i ->
+                val a = """{"previous":$i}"""
+                val b = """{"left":$i}"""
+                val c = """{"right":$i}"""
+                val keys = setOf(TransportPriceBatch.key(b), TransportPriceBatch.key(c))
+                assertTrue(disk.install(TransportPriceBatch.key(a), a))
+                val start = CountDownLatch(1)
+                val left = workers.submit<Boolean> { start.await(); disk.install(TransportPriceBatch.key(b), b) }
+                val right = workers.submit<Boolean> { start.await(); disk.install(TransportPriceBatch.key(c), c) }
+                start.countDown()
+                assertTrue("left install at $i", left.get(10, TimeUnit.SECONDS))
+                assertTrue("right install at $i", right.get(10, TimeUnit.SECONDS))
+                assertEquals("both new batches must survive, irrespective of ordering", keys,
+                    setOf(disk.currentKey(), disk.previousKey()))
+                assertEquals(b, disk.indexText(TransportPriceBatch.key(b)))
+                assertEquals(c, disk.indexText(TransportPriceBatch.key(c)))
+            }
+        } finally {
+            workers.shutdownNow()
+        }
+    }
+
+    @Test fun failedRollbackKeepsLiveAndPreviousUntilPointerCanMove() {
+        val a = TransportPriceBatch.key(first)
+        val b = TransportPriceBatch.key(second)
+        assertTrue(disk.install(a, first))
+        assertTrue(disk.install(b, second))
+        val obstruction = File(root, "current.tmp")
+        assertTrue(obstruction.mkdir())
+        try {
+            assertEquals("rollback could not move the pointer", b, disk.rollback(b))
+            assertEquals(b, disk.currentKey())
+            assertEquals(a, disk.previousKey())
+            assertEquals(second, disk.indexText(b))
+            assertEquals(first, disk.indexText(a))
+        } finally {
+            obstruction.delete()
+        }
+        assertEquals(a, disk.rollback(b))
+        assertEquals(a, disk.currentKey())
+        assertNull(disk.indexText(b))
     }
 }

@@ -1067,9 +1067,9 @@ private fun LiveBusTripCard(trip: BusTrip, bookUrl: String, companyNameAr: Strin
                 horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
                 verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm),
             ) {
-                if (trip.bookable && !isSnapshot && fresh) {
+                if (trip.bookable && !isSnapshot && fresh && trip.availability() is BusAvailability.Available) {
                     RfButton(text = TransitServicesChrome.tr("احجز أونلاين ↗"), onClick = { runCatching { uri.openUri(bookUrl) } })
-                } else if (isSnapshot || trip.bookable) {
+                } else if (isSnapshot || trip.bookable || trip.availability() is BusAvailability.Uncertain) {
                     RfButtonSecondary(text = TransitServicesChrome.tr("راجع الحجز الرسمي ↗"), onClick = { runCatching { uri.openUri(bookUrl) } })
                 }
                 if (trip.operator == BusOperatorIds.GOBUS && trip.tripDataId != null) {
