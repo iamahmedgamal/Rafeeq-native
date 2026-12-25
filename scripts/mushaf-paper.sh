@@ -135,6 +135,9 @@ capture 221-mushaf-paper-day-page4
 # الورق من جوّه القارئ** — زرار أعلى القارئ بيكتب مودّه الحالي وبيقلّب بالضغط (MushafReaderScreen.kt:362).
 open_reader 3 day light
 set_paper night
+# (main، ٢٥ ديسمبر) الشريط اللي بيظهر عشان نوصل لزرار الورق بياخد مساحة من الصفحة (رن 51797613480:
+# مستطيل 0.95×0.70 بدل 1.0×0.955) — بنخفيه تاني بضغطة على نص الصفحة عشان الفريم يبقى قابل للمقارنة مع ٢٢٠.
+adb shell input tap $((PX / 2)) $((H * 46 / 100)) >/dev/null 2>&1; sleep 3; dump
 capture 222-mushaf-paper-night-page3
 
 log "done"

@@ -2755,17 +2755,23 @@ products_sheet() { # products_sheet <name> <query> <badge-regex> [<title-to-tap>
       restart_home; sleep 8; clear_overlays || true; dump
     fi
   fi
-  # (main، ٢٥ ديسمبر) التطبيق بيرجع على **آخر تاب مفتوح**، مش على الرئيسية: رن 51793770521 كان
-  # على «Transit | Log the cost» بعد restart_home، فماكانش فيه «دليل المنتجات» أصلًا. بنروح
-  # للرئيسية بالاسم (navtab بيتحقق من selected="true") قبل أي تنقّل.
-  navtab home >/dev/null 2>&1 || log "products_sheet $1: تاب الرئيسية ما اتحددش — بنكمل زي ما إحنا"
+  # (main، ٢٥ ديسمبر) التطبيق بيرجع على آخر تاب مفتوح بعد كل force-stop (رن 51796160584:
+  # الشجرة «Transit | Place to place» تاني بعد إعادة الفتح) — فالرئيسية بتتطلب في كل محاولة.
+  navtab home >/dev/null 2>&1 || true
   tapscroll "Products directory" "دليل المنتجات" >/dev/null 2>&1 || true
-  sleep 14; clear_overlays || true
+  # (main، ٢٥ ديسمبر) ١٤ ثانية مش كفاية دايمًا: كتالوج المنتجات بيتحمّل (6669 منتج) والخانة بتظهر
+  # بعد ما الشاشة تجهز. بنستنى لحد ٣٠ ثانية بدل النومة الثابتة، وبنطلع أول ما الخانة تبان.
+  local w=0
+  while [ "$w" -lt 6 ]; do sleep 5; dump; grep -q 'EditText' /tmp/ui.xml 2>/dev/null && break; w=$((w + 1)); done
+  clear_overlays || true
   # في رن 50302914067 (92) الشجرة كانت الرئيسية والخانة focused=false، فالكتابة راحت في الهوا
   # والبروب قال «الخانة فاضية» — وده كان بيتحسب عيب تطبيق وهو مش عيب تطبيق.
   local nav=0
   while [ $nav -lt 2 ]; do
     dump
+    # (main، ٢٥ ديسمبر) كل محاولة بتقول الشاشة اللي وقفت عليها — الفشل القديم كان بيقول «مفيش خانة»
+    # من غير نص، وأول ما طبعنا النص بان إن التطبيق كان على تاب المواصلات.
+    log "products_sheet $1: محاولة $((nav+1)) — الشاشة: $(grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | head -8 | tr '\n' ' ')"
     # (main، ٢٥ ديسمبر) شيت المصادر بيفضل مفتوح فوق الدليل، فخانة البحث مش في الشجرة والمرحلة تفشل:
     # رن 51772176991 — HARD FAIL 92-sheet-en-notboycotted والشاشة «All sources | Close».
     if grep -qE 'All sources|كل المصادر' /tmp/ui.xml 2>/dev/null; then
@@ -2784,6 +2790,9 @@ products_sheet() { # products_sheet <name> <query> <badge-regex> [<title-to-tap>
     # وفوقها مفيش شيت مصادر.
     if ! grep -qE 'All sources|كل المصادر' /tmp/ui.xml 2>/dev/null && grep -q 'EditText' /tmp/ui.xml; then break; fi
     log "products_sheet $1: مش على دليل المنتجات — بنعيد التنقّل ($((nav+1))/2)"
+    # (main، ٢٥ ديسمبر) التطبيق بيرجع على آخر تاب مفتوح بعد كل force-stop (رن 51796160584:
+    # الشجرة «Transit | Place to place» تاني بعد إعادة الفتح) — فالرئيسية بتتطلب في كل محاولة.
+    navtab home >/dev/null 2>&1 || true
     tapscroll "Products directory" "دليل المنتجات" >/dev/null 2>&1 || true
     sleep 10; clear_overlays || true
     nav=$((nav+1))
@@ -2810,11 +2819,17 @@ products_sheet() { # products_sheet <name> <query> <badge-regex> [<title-to-tap>
     # ١٢ ثانية مكانوش كفاية بعد force-stop (رن 50623751567: مفيش خانة بحث بعد الفتح) — بننتظر أطول
     # وبنجرب الوصول للدليل مرتين قبل ما نفشل.
     sleep 20; clear_overlays || true
+    # (main، ٢٥ ديسمبر) التطبيق بيرجع على آخر تاب مفتوح بعد كل force-stop (رن 51796160584:
+    # الشجرة «Transit | Place to place» تاني بعد إعادة الفتح) — فالرئيسية بتتطلب في كل محاولة.
+    navtab home >/dev/null 2>&1 || true
     tapscroll "Products directory" "دليل المنتجات" >/dev/null 2>&1 || true
     sleep 14; clear_overlays || true
     dump
     if ! grep -q 'EditText' /tmp/ui.xml; then
       log "products_sheet $1: لسه مفيش خانة — محاولة تانية للوصول للدليل"
+      # (main، ٢٥ ديسمبر) التطبيق بيرجع على آخر تاب مفتوح بعد كل force-stop (رن 51796160584:
+      # الشجرة «Transit | Place to place» تاني بعد إعادة الفتح) — فالرئيسية بتتطلب في كل محاولة.
+      navtab home >/dev/null 2>&1 || true
       tapscroll "Products directory" "دليل المنتجات" >/dev/null 2>&1 || true
       sleep 12; clear_overlays || true
       dump
