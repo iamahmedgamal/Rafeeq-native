@@ -5517,6 +5517,13 @@ album_phase() { # الألبوم كله، بالترتيب
   WP_WIDTH_DP=390 bottoms_phase dark
   album_fontscale_phase
   album_mushaf_theme_phase
+  # (main، ٢٥ ديسمبر) تلات شاشات كانت بتغيب عن الألبوم ويرجع «أخضر» وهي ما اتشافتش:
+  # الإنجليزي (91..96-en)، المصحف في مصفوفتي الأوضاع (94-mushaf-light/dark)، وقائمة الضغطة
+  # المطولة (170/171/172). كلها مراحل موجودة، فبتتنادى هنا بدل ما تتشغّل في رن تاني.
+  english_phase
+  mat_phase light light
+  mat_phase dark dark
+  mushafpress_phase
   log "album: done"
 }
 
