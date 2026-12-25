@@ -113,10 +113,21 @@ object VaultCrypto {
         return linkedMapOf("id" to doc["id"], "createdAt" to doc["createdAt"], "enc" to box.toMap())
     }
 
+    /**
+     * A document that carries `enc` and cannot be opened.
+     *
+     * It used to be answered with the row itself, so a caller could not tell an unreadable document from a readable
+     * one: the list drew it as a document, the editor opened it and saved over the original ciphertext, and recovery
+     * resealed it and reported success. A failure is now a failure, and every caller already catches it (main,
+     * 25 Dec, from the independent review).
+     */
+    class UnreadableDocumentException(message: String) : IllegalStateException(message)
+
     fun unsealDoc(key: SecretKey, doc: Map<String, Any?>): Map<String, Any?> {
         val enc = doc["enc"] ?: return doc
-        val box = VaultBox.from(enc) ?: return doc
-        val secret = Json.asObject(Json.parse(decryptText(key, box))) ?: emptyMap()
+        val box = VaultBox.from(enc) ?: throw UnreadableDocumentException("box")
+        val secret = Json.asObject(Json.parse(decryptText(key, box)))
+            ?: throw UnreadableDocumentException("payload")
         val out = linkedMapOf<String, Any?>("id" to doc["id"], "createdAt" to doc["createdAt"])
         out.putAll(secret)
         return out

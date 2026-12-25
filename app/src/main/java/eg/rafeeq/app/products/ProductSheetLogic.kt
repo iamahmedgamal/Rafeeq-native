@@ -277,7 +277,7 @@ object ProductSheetLogic {
      * keyed by the SHA-256 of a string nobody can scan again (main, 25 Dec, from the independent review).
      */
     fun codeReportTarget(code: String, name: String = ""): ReportTarget? {
-        val clean = code.filter(Char::isDigit)
+        val clean = BarcodeLogic.clean(code)
         if (clean.length !in 8..14) return null
         return ReportTarget(clean, reportName(name))
     }

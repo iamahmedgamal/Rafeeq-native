@@ -86,4 +86,38 @@ class VaultFailureWritesNothingTest {
         assertNull("no new lock was written", VaultLock(store).meta())
         assertNull("and no recovery wrap was replaced", VaultRecoveryFlow.readWrap(store))
     }
+
+    @Test
+    fun `a row whose box or payload will not open is unreadable, not a success`() {
+        val (key, _) = VaultCrypto.createVaultMeta("1234")
+        // Two shapes the old unsealDoc answered with the row itself: a box that is not a box, and a box that opens
+        // to something that is not a JSON object. Both were drawn as documents and both could be edited over.
+        val badBox = linkedMapOf<String, Any?>(
+            "id" to "d2", "createdAt" to 2L,
+            "enc" to linkedMapOf<String, Any?>("iv" to "!!!", "ct" to "!!!"),
+        )
+        val notJson = linkedMapOf<String, Any?>(
+            "id" to "d3", "createdAt" to 3L,
+            "enc" to VaultCrypto.encryptText(key, "not json").toMap(),
+        )
+        val encBefore = badBox["enc"]
+
+        val shown = VaultRows.forList(key, listOf(badBox, notJson))
+
+        assertEquals("a malformed box is marked, not drawn as a document", true, shown[0][VaultRows.UNREADABLE])
+        assertEquals("a payload that is not a document is marked too", true, shown[1][VaultRows.UNREADABLE])
+        assertEquals("and the malformed box is untouched", encBefore, shown[0]["enc"])
+
+        // Recovery must refuse it instead of resealing it and reporting success.
+        val docs = MemoryVaultDocuments()
+        docs.put(badBox)
+        val salt = VaultRecoveryKey.newSaltB64()
+        val wrap = VaultRecoveryKey.wrap(
+            key, VaultRecoveryKey.kekForAccount(uid, salt), VaultRecoveryKey.SOURCE_ACCOUNT, salt,
+        )
+        val outcome = VaultRecoveryFlow.recover(MemoryStore(), docs, wrap, uid, "987654")
+
+        assertEquals("recovery refuses the row it cannot open", VaultRecoveryFlow.Outcome.UnreadableDoc("d2"), outcome)
+        assertEquals("and the stored row is exactly what it was", listOf(badBox), docs.list())
+    }
 }
