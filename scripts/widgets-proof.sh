@@ -5375,8 +5375,11 @@ album_phase() { # الألبوم كله، بالترتيب
   log "album: start"
   designitems_phase light
   designitems_phase dark
-  bottoms_phase light
-  bottoms_phase dark
+  # bottoms_phase بتاخد عرض واحد من WP_WIDTH_DP، والألبوم عايز الاتنين — فبتتنادى مرتين.
+  WP_WIDTH_DP=320 bottoms_phase light
+  WP_WIDTH_DP=320 bottoms_phase dark
+  WP_WIDTH_DP=390 bottoms_phase light
+  WP_WIDTH_DP=390 bottoms_phase dark
   album_fontscale_phase
   album_mushaf_theme_phase
   log "album: done"
