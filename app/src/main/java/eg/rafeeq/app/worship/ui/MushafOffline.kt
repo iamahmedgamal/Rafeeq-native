@@ -49,15 +49,19 @@ class MushafOffline(context: Context, private val services: AppServices) : Musha
         if (isCached(page)) return@withContext true
         val bytes = fetch(MushafIndex.mushafPngUrl(page)) ?: return@withContext false
         if (bytes.isEmpty()) return@withContext false
+        // The temp file is named outside the try so the failure path can remove it (build review, 25 Dec): a
+        // write that threw - full disk, a bad stream - left the ".part" file behind for good, and the folder kept
+        // growing with pages that never arrived.
+        val part = File(dir, fileName(page) + ".part")
         try {
             dir.mkdirs()
-            val part = File(dir, fileName(page) + ".part")
             part.writeBytes(bytes)
             if (!part.renameTo(file(page))) {
                 part.delete()
                 return@withContext false
             }
         } catch (e: Exception) {
+            part.delete()
             return@withContext false
         }
         isCached(page)
