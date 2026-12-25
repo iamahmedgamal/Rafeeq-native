@@ -5495,6 +5495,40 @@ PYT
     *) log "tap_into: النص «$1» مش في الشجرة"; return 1 ;;
   esac
 }
+# (main، ٢٥ ديسمبر ١١:٥٢) الدوس على حاجة عن طريق الـcontent-desc (زي سهم الشهر) — الأب القابل للدوس أو مركزها.
+tap_desc() { # tap_desc <desc substring>
+  local out
+  out=$(python3 - /tmp/ui.xml "$1" <<'PYD'
+import re, sys, xml.etree.ElementTree as ET
+root = ET.parse(sys.argv[1]).getroot()
+want = sys.argv[2]
+parent = {c: p for p in root.iter('node') for c in p}
+def bd(n):
+    m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
+    return tuple(map(int, m.groups())) if m else None
+hit = None
+for n in root.iter('node'):
+    if want in (n.get('content-desc') or ''):
+        hit = n; break
+if hit is None:
+    print('NODESC'); raise SystemExit
+cur = hit; best = None
+while cur is not None:
+    if (cur.get('clickable') or '') == 'true' and bd(cur):
+        best = bd(cur); break
+    cur = parent.get(cur)
+b = best or bd(hit)
+if not b:
+    print('NOBOUNDS'); raise SystemExit
+x1, y1, x2, y2 = b
+print('OK %d %d %d %d %d %d' % (x1, y1, x2, y2, (x1 + x2) // 2, (y1 + y2) // 2))
+PYD
+)
+  case "$out" in
+    OK*) set -- $out; log "tap_desc: [$2,$3][$4,$5] tap=($6,$7)"; adb shell input tap "$6" "$7" ;;
+    *) log "tap_desc: «$1» مش في الشجرة ($out)"; return 1 ;;
+  esac
+}
 dates2_phase() {
   adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
   adb shell wm density 480 >/dev/null 2>&1
@@ -5577,6 +5611,56 @@ cities3_phase() {
   log "cities3: القايمة — $(texts 2>/dev/null | head -60 | tr '\n' ' ')"
   { echo "--- قايمة المحطات ---"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g' | head -140; } > "$OUT/cities3-list.txt" 2>&1 || true
   log "cities3: done"
+}
+# (main، ٢٥ ديسمبر ١١:٥٢) منتقي التاريخ: نسحب الشيت لفوق عشان الشبكة تبان، والسهم بالـdesc، وإنجليزي من حالة نضيفة.
+dates3_phase() {
+  adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
+  adb shell wm density 480 >/dev/null 2>&1
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  set_lang light ar
+  restart_home; sleep 5; clear_overlays || true
+  navtab transit >/dev/null 2>&1 || true; sleep 4; clear_overlays || true; dump
+  tap "القطارات" >/dev/null 2>&1 || log "dates3(ar): تاب القطارات مش في الشجرة"
+  sleep 4; clear_overlays || true; dump
+  tap "26 ديسمبر" >/dev/null 2>&1 || log "dates3(ar): مفيش خانة تاريخ"
+  sleep 4; clear_overlays || true; dump
+  raw_shot "dates3-ar-top"
+  adb shell input swipe 585 2300 585 1400 400 >/dev/null 2>&1; sleep 3; clear_overlays || true; dump
+  raw_shot "dates3-ar-grid"
+  cp /tmp/ui.xml "$OUT/dates3-ar-grid.xml" 2>/dev/null || true
+  { echo "--- شبكة ar ---"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g' | head -160; } > "$OUT/dates3-ar-grid.txt" 2>&1 || true
+  log "dates3(ar): الشبكة — $(texts 2>/dev/null | head -50 | tr '\n' ' ')"
+  tap_desc "الشهر اللي جاي" || log "dates3(ar): مفيش سهم الشهر الجاي"
+  sleep 3; clear_overlays || true; dump
+  raw_shot "dates3-ar-next"
+  { echo "--- بعد سهم ar ---"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g' | head -40; } > "$OUT/dates3-ar-next.txt" 2>&1 || true
+  log "dates3(ar): بعد السهم — $(texts 2>/dev/null | head -20 | tr '\n' ' ')"
+  adb shell input keyevent 4 >/dev/null 2>&1; sleep 2
+  set_lang light en
+  restart_home; sleep 5; clear_overlays || true
+  navtab transit >/dev/null 2>&1 || true; sleep 4; clear_overlays || true; dump
+  if texts 2>/dev/null | grep -q 'Adly Mansour'; then log "dates3(en): قايمة محطات مفتوحة — بنرجع"; adb shell input keyevent 4 >/dev/null 2>&1; sleep 2; dump; fi
+  tap "Trains" >/dev/null 2>&1 || log "dates3(en): تاب Trains مش في الشجرة"
+  sleep 4; clear_overlays || true; dump
+  log "dates3(en): الفورم — $(texts 2>/dev/null | head -14 | tr '\n' ' ')"
+  local opened=0 t
+  for t in "26 December" "December" "26"; do
+    if tap "$t" >/dev/null 2>&1; then opened=1; log "dates3(en): دوسنا «$t»"; break; fi
+  done
+  [ "$opened" = 0 ] && log "dates3(en): مفيش خانة تاريخ"
+  sleep 4; clear_overlays || true; dump
+  raw_shot "dates3-en-top"
+  adb shell input swipe 585 2300 585 1400 400 >/dev/null 2>&1; sleep 3; clear_overlays || true; dump
+  raw_shot "dates3-en-grid"
+  { echo "--- شبكة en ---"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g' | head -160; } > "$OUT/dates3-en-grid.txt" 2>&1 || true
+  log "dates3(en): الشبكة — $(texts 2>/dev/null | head -50 | tr '\n' ' ')"
+  tap_desc "Next month" || tap_desc "الشهر اللي جاي" || log "dates3(en): مفيش سهم الشهر الجاي"
+  sleep 3; clear_overlays || true; dump
+  raw_shot "dates3-en-next"
+  { echo "--- بعد سهم en ---"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g' | head -40; } > "$OUT/dates3-en-next.txt" 2>&1 || true
+  log "dates3(en): بعد السهم — $(texts 2>/dev/null | head -20 | tr '\n' ' ')"
+  adb shell input keyevent 4 >/dev/null 2>&1
+  log "dates3: done"
 }
 cities2_phase() {
   adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
@@ -6994,6 +7078,7 @@ case "${PHASE:-all}" in
   dates2) dates2_phase ;;
   cities2) cities2_phase ;;
   cities3) cities3_phase ;;
+  dates3) dates3_phase ;;
   adbkb) adbkb_phase ;;
   ms-b) mushaf_state_phase b ;;
   ms-c) mushaf_state_phase c ;;
