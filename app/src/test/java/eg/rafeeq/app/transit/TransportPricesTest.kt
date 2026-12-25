@@ -145,7 +145,10 @@ class TransportPricesTest {
         // they disagreed with the app by one day and went red on their own - the picker was right, the test's
         // clock was in another zone. Every date here is the day the user lives in.
         val today = java.time.LocalDate.now(java.time.ZoneId.of("Africa/Cairo")).toString()
-        val defaultDay = index.busSets.firstOrNull { it.date == today }
+        // Today's own set only when the publisher has not said it is incomplete (main, 25 Dec): a day published
+        // with complete = false is a partial day, and the index opens on the last complete one instead. This mirrors
+        // openDayFor rather than restating it with the old rule, which is what went red on 51689913049.
+        val defaultDay = index.busSets.firstOrNull { it.date == today && it.complete != false }
             ?: index.busSets.filter { it.complete == true }.maxByOrNull { it.travelDate }!!
         assertEquals(defaultDay.travelDate, index.travelDate)
         assertEquals(defaultDay.fetchedAt, index.fetchedAt)
