@@ -111,7 +111,14 @@ fun ScanResultScreen(
         // The report, on the screen the person is actually standing on (main, 25 Dec): it used to exist only on
         // the card they reached by going back to the list, so a scan that ended in «مش في الكتالوج» offered no way
         // to say so. Same reporter, same target and same states as the card - the mapping lives in one file.
-        if (reporter != null && !ScanResultLogic.showsVerdict(view)) {
+        // Only a real barcode the catalogue does not know - NOT an unreadable one. `showsVerdict` is false for
+        // INVALID as well, and a misread would have taken one of the person's five daily reports and filed a
+        // document keyed by the SHA-256 of a string nobody can scan again (main, 25 Dec). The code goes through
+        // the same 8-14 digit rule the change-report path uses.
+        val reportTarget = if (reporter != null && view.tone == ScanTone.NOT_IN_CATALOGUE) {
+            ProductSheetLogic.codeReportTarget(facts.code)
+        } else null
+        if (reporter != null && reportTarget != null) {
             var reportState by rememberSaveable(facts.code) { mutableStateOf("") }
             val scope = rememberCoroutineScope()
             RfButtonSecondary(
@@ -120,11 +127,7 @@ fun ScanResultScreen(
                     // One report per tap, not one per double-tap - the card's own guard.
                     if (reportState != "sending") {
                         reportState = "sending"
-                        scope.launch {
-                            reportState = barcodeReportState(
-                                reporter.report(ProductSheetLogic.ReportTarget(facts.code, ProductSheetLogic.reportName("")))
-                            )
-                        }
+                        scope.launch { reportState = barcodeReportState(reporter.report(reportTarget)) }
                     }
                 },
                 modifier = Modifier.fillMaxWidth(),

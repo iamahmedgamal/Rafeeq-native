@@ -404,4 +404,16 @@ class ProductSheetLogicTest {
         assertNull(ProductSheetLogic.sourceLabel(english = true, listOf("Coca-Cola", null)))
         assertNull(ProductSheetLogic.sourceLabel(english = true, emptyList()))
     }
+
+    @Test fun aMisreadIsNotABarcodeToReport() {
+        // The scan result offers the report on a barcode the catalogue does not know. A misread reaches the same
+        // screen with no verdict, so the code itself has to pass the rule the change-report path uses: digits only,
+        // 8 to 14. Anything else gets no target, which is what keeps the button off the screen (main, 25 Dec).
+        assertEquals("6221001234567", ProductSheetLogic.codeReportTarget("6221001234567")?.code)
+        assertEquals("digits are taken from a scanned line", "6221001234567", ProductSheetLogic.codeReportTarget("6221 0012 34567")?.code)
+        assertNull("a six-digit fragment is not a barcode", ProductSheetLogic.codeReportTarget("123456"))
+        assertNull("fifteen digits is not a barcode", ProductSheetLogic.codeReportTarget("123456789012345"))
+        assertNull("letters alone are not a barcode", ProductSheetLogic.codeReportTarget("abcdefgh"))
+        assertNull("nothing is not a barcode", ProductSheetLogic.codeReportTarget(""))
+    }
 }

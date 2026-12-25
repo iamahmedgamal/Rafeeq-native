@@ -269,6 +269,19 @@ object ProductSheetLogic {
         return if (code.length in 8..14) code else ""
     }
 
+    /**
+     * The same rule for a bare code: digits only, 8 to 14 of them, or no target at all.
+     *
+     * The scan result offers the report on a barcode the catalogue does not know, and a misread is not a barcode:
+     * a six-digit fragment would take one of the person's five daily reports and write a `barcodeMisses` document
+     * keyed by the SHA-256 of a string nobody can scan again (main, 25 Dec, from the independent review).
+     */
+    fun codeReportTarget(code: String): ReportTarget? {
+        val clean = code.filter(Char::isDigit)
+        if (clean.length !in 8..14) return null
+        return ReportTarget(clean, reportName(""))
+    }
+
     data class ReportTarget(val code: String, val name: String)
 
     /** No usable barcode → no target → the sheet shows no report button. */
