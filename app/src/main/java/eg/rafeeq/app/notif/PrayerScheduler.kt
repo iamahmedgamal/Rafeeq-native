@@ -206,4 +206,6 @@ object PrayerScheduler {
  * as-is: an English sentence inside an Arabic line. The message here is the sentence the screen shows.
  */
 class PrayerAlarmsNotScheduled(val failed: Int) :
-    IllegalStateException("مقدرناش نضبط $failed منبه من منبهات الصلاة.")
+    // The message is a fixed sentence so the English-coverage gate can find it in the dictionary; the exact
+    // count is added where the sentence is shown, by ReplanSteps.displayReason.
+    IllegalStateException("مقدرناش نضبط منبهات الصلاة.")
