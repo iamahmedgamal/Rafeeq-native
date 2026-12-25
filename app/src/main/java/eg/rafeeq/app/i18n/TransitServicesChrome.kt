@@ -74,7 +74,9 @@ object TransitServicesChrome {
         "ذكّرني بتاريخ" to "Remind me on a date",
         "تعديل التذكير" to "Edit the reminder",
         "تذكير في {date}" to "Reminder on {date}",
-        "اختار" to "Pick",
+        // «Choose», the web's value (main, 25 Dec): the same word is «Choose» in ExpensesChrome, and one Arabic
+        // key must not carry two English words.
+        "اختار" to "Choose",
         "إلغاء" to "Cancel",
         "مفيش قطارات على المسار ده في اليوم ده" to "No trains on this route on this day",
         "مفيش قيام باقي في اليوم ده" to "No departures left on this day",
