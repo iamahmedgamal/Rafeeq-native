@@ -5171,6 +5171,38 @@ filtercmp_phase() { # filtercmp_phase <before|after>
   log "filter-$tag: مفيش عنصر ترتيب/فلتر في الشجرة — الشاشة: $(texts 2>/dev/null | head -16 | tr '\n' ' ')"
   return 0
 }
+# (main، ٢٥ ديسمبر) مقارنة كتالوج الأتوبيس قبل/بعد — كله دوس بالاسم، مفيش كتابة عربي.
+# المطلوب إثباته: سقف الـ٨ اتشال. بنصوّر أول الكتالوج وآخره (بعد تمرير) على نفس المحافظة،
+# ونسجّل نص الشجرة في كل خطوة عشان الفشل يقول سببه بدل لقطة مضلّلة.
+buscmp_phase() { # buscmp_phase <before|after>
+  local tag=${1:-before}
+  adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
+  adb shell wm density 480 >/dev/null 2>&1
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  set_lang light ar
+  restart_home; sleep 5; clear_overlays || true
+  navtab transit >/dev/null 2>&1 || true; sleep 4; clear_overlays || true; dump
+  log "bus-$tag: المواصلات — $(texts 2>/dev/null | head -10 | tr '\n' ' ')"
+  # الكتالوج جوّه تاب «سوبر جيت» (TransitCatalogScreens.kt) — أو «النقل العام» على لوحة المقاعد
+  tap "سوبر جيت" >/dev/null 2>&1 || tap "النقل العام" >/dev/null 2>&1 || tap "الأتوبيس" >/dev/null 2>&1 || true
+  sleep 6; clear_overlays || true; dump
+  log "bus-$tag: بعد تاب الأتوبيس — $(texts 2>/dev/null | head -14 | tr '\n' ' ')"
+  # شرائح المحافظات: «كل المحافظات» الأول، وبعدها القاهرة
+  tap "كل المحافظات" >/dev/null 2>&1 || true; sleep 4; clear_overlays || true; dump
+  log "bus-$tag: بعد «كل المحافظات» — $(texts 2>/dev/null | head -16 | tr '\n' ' ')"
+  tap "القاهرة" >/dev/null 2>&1 || true; sleep 5; clear_overlays || true; dump
+  log "bus-$tag: بعد «القاهرة» — $(texts 2>/dev/null | head -16 | tr '\n' ' ')"
+  raw_shot "bus-$tag-top"
+  # آخر القايمة: تمرير لحد ما الشجرة تثبت (٨ مرات)
+  local i
+  for i in 1 2 3 4 5 6 7 8; do
+    adb shell input swipe 585 1900 585 700 300 >/dev/null 2>&1 || true; sleep 2; dump
+  done
+  clear_overlays || true
+  log "bus-$tag: آخر القايمة — $(texts 2>/dev/null | tail -12 | tr '\n' ' ')"
+  raw_shot "bus-$tag-end"
+  log "bus-$tag: done"
+}
 mushafpress_phase() {
   set_lang light ar
   # Run 51390510477 proved the first draft wrong: in airplane mode the reader cannot open at all (the page image is
@@ -6088,6 +6120,8 @@ case "${PHASE:-all}" in
   p1fix) p1fix_phase ;;
   reach48) reach48_phase ;;
   mushafpress) mushafpress_phase ;;
+  buscmp) buscmp_phase before ;;
+  buscmp2) buscmp_phase after ;;
   filtercmp) filtercmp_phase before ;;
   filtercmp2) filtercmp_phase after ;;
   ms-a) mushaf_state_phase a ;;
