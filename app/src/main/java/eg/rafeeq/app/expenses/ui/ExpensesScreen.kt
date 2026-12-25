@@ -124,9 +124,11 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
             .toInt().coerceAtLeast(1)
     } ?: 1
     val dailyAverage = sum.spent / elapsedDays
-    // Same stored monthly limit the budget panel below edits: one budget, shown in the header too.
-    val budgetLimit = BudgetTotals.parseAmount(kv.get("rfq_monthly_budget_limit")?.trim('"'))
-        .let { if (it.isNaN() || it <= 0) null else it }
+    // Same stored monthly limit the budget panel below edits: one budget, shown in the header too. Collected, not
+    // read in the composition (review item, 25 Dec): the panel writes through a text field, and a plain `kv.get`
+    // left the header on the old number until something else happened to recompose it.
+    val budgetLimit by MonthlyBudgetLimit.value.collectAsState()
+    LaunchedEffect(Unit) { MonthlyBudgetLimit.read(kv) }
 
     fun persist(next: List<ExpensesLog.Expense>): Boolean {
         // The stored log would not parse: writing the in-memory list over it would

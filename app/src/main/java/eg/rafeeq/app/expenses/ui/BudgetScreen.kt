@@ -40,7 +40,8 @@ import eg.rafeeq.app.ui.theme.RafeeqType
 import eg.rafeeq.app.ui.theme.RafeeqRadius
 
 /** Legacy storage keys, all from BudgetPanel.jsx. */
-private const val LIMIT_KEY = "rfq_monthly_budget_limit"
+// One definition of the key, shared with the header that shows the same number (MonthlyBudgetLimit.KEY).
+private const val LIMIT_KEY = MonthlyBudgetLimit.KEY
 private const val NET_KEY = "rfq_net_bill"
 private const val MOB_KEY = "rfq_mob_bill"
 private const val HISTORY_KEY = "rfq_household_budget_history"
@@ -239,6 +240,8 @@ fun BudgetPanel(
                 }.take(12)
                 limitText = cleaned
                 kv.set(LIMIT_KEY, cleaned)
+                // The header above this panel shows the same number; publishing is what makes it move.
+                MonthlyBudgetLimit.publish(cleaned)
             },
             modifier = Modifier.fillMaxWidth(),
             singleLine = true,

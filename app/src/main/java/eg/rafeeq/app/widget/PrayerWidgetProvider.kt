@@ -258,10 +258,26 @@ class PrayerWidgetProvider : AppWidgetProvider() {
          * is never a blank panel. A pushed file is decoded small enough for RemoteViews' binder
          * limit, and a file that will not decode falls back to the default rather than a hole.
          */
-        /** The selected picture itself (dashboard file, else the default preset), decoded small. */
+        // The picture was decoded, cropped and scaled on every render, and the widget re-renders every minute
+        // (review item, 25 Dec). One entry is enough: the key is the stored choice, and a pushed file's
+        // lastModified is part of it so a re-upload is never served from the previous bytes.
+        @Volatile private var bgKey: String? = null
+        @Volatile private var bgBitmap: Bitmap? = null
+
+        /** The selected picture itself (dashboard file, else the default preset), decoded small, remembered. */
         private fun backgroundBitmap(context: Context): Bitmap? {
             val raw = eg.rafeeq.app.storage.SealedPrefs.of(context, PREFS)
                 .getString(KEY_BG, "").orEmpty().trim()
+            val file = if (raw.startsWith("file:")) raw.removePrefix("file:") else ""
+            val key = raw + "|" + if (file.isEmpty()) "" else java.io.File(file).lastModified().toString()
+            bgBitmap?.let { if (bgKey == key) return it }
+            val decoded = decodeBackground(context, raw, file)
+            bgKey = key
+            bgBitmap = decoded
+            return decoded
+        }
+
+        private fun decodeBackground(context: Context, raw: String, file: String): Bitmap? {
             val presetRes = PrayerCardBackground.presetDrawable(raw)
             if (presetRes != null) {
                 return try {
@@ -273,7 +289,6 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                     )
                 } catch (_: Exception) { null }
             }
-            val file = if (raw.startsWith("file:")) raw.removePrefix("file:") else ""
             if (file.isNotEmpty()) {
                 val bitmap = try {
                     val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
