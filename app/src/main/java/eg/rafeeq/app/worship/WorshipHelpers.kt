@@ -126,10 +126,16 @@ object WorshipHelpers {
     fun getNextPrayer(
         timings: Map<String, String>?,
         now: Instant,
-        tomorrowTimings: Map<String, String>? = timings
+        tomorrowTimings: Map<String, String>? = timings,
+        /**
+         * The clock the day's timings are written in - the site's zone, not the phone's (main, 25 Dec). A traveller
+         * whose phone is on Cairo and whose timings are Riyadh's was being told the next prayer an hour late. Null
+         * means the caller has no site, and the device zone is the only honest answer left.
+         */
+        zone: ZoneId? = null,
     ): NextPrayer? {
         if (timings == null) return null
-        val local = ZonedDateTime.ofInstant(now, ZoneId.systemDefault())
+        val local = ZonedDateTime.ofInstant(now, zone ?: ZoneId.systemDefault())
         val cur = local.hour * 60 + local.minute
         for ((key, label) in PrayerCalendar.PRAYER_LIST) {
             val at = parseMins(timings[key])
@@ -144,8 +150,9 @@ object WorshipHelpers {
         return null
     }
 
-    fun formatDateKey(now: Instant): String =
-        LocalDate.ofInstant(now, ZoneId.systemDefault()).toString()
+    /** The site's date for [now]; null [zone] falls back to the device zone, as [getNextPrayer] does. */
+    fun formatDateKey(now: Instant, zone: ZoneId? = null): String =
+        LocalDate.ofInstant(now, zone ?: ZoneId.systemDefault()).toString()
 
     data class MonthCell(val day: Int, val key: String, val done: Int, val total: Int = 5)
     data class MonthCalendar(val startWeekday: Int, val cells: List<MonthCell>)
@@ -184,10 +191,12 @@ object WorshipHelpers {
     fun getPrayerIntervalProgress(
         timings: Map<String, String>?,
         now: Instant,
-        tomorrowTimings: Map<String, String>? = timings
+        tomorrowTimings: Map<String, String>? = timings,
+        /** The site's clock; null falls back to the device zone, as [getNextPrayer] does. */
+        zone: ZoneId? = null,
     ): IntervalProgress? {
         if (timings == null) return null
-        val local = ZonedDateTime.ofInstant(now, ZoneId.systemDefault())
+        val local = ZonedDateTime.ofInstant(now, zone ?: ZoneId.systemDefault())
         val cur = local.hour * 60 + local.minute
         val mins = PrayerCalendar.PRAYER_LIST.mapNotNull { (k, label) ->
             parseMins(timings[k])?.let { Triple(k, label, it) }
