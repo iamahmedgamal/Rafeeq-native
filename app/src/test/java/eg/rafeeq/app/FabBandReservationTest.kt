@@ -129,9 +129,17 @@ class FabBandReservationTest {
             eg.rafeeq.app.ui.EdgeClearance.FAB_BAND_DP.dp,
             eg.rafeeq.app.ui.kit.contentBottomReserve(imeOpen = false, bottomClearance = true),
         )
+        // The rule, not the spelling (main, 25 Dec): home pads its scroll by the pill's band THROUGH fabBandFor,
+        // so the padding follows whether this screen carries the pill. Both halves are asserted, because either one
+        // alone passes on a screen that got the rule wrong: fabBandFor present but the constant still hard-coded
+        // next to it, or the constant gone and no band at all.
         assertTrue(
-            "home pads its own scroll by the same band",
-            home.contains("bottom = eg.rafeeq.app.ui.EdgeClearance.FAB_BAND_DP.dp"),
+            "home takes its band from fabBandFor, so the padding follows the pill",
+            home.contains("EdgeClearance.fabBandFor("),
+        )
+        assertFalse(
+            "home must not reserve the fixed band directly - that is the 80dp this test exists to keep out",
+            home.contains("EdgeClearance.FAB_BAND_DP.dp"),
         )
     }
 }
