@@ -502,6 +502,7 @@ fun TrainsScreen(
                         onPickTo = null,
                     )
                 }
+                item { TrainCrowdPanel(openTrain) }
                 item { StationsTimeline(stops = stops, loading = stops == null) }
                 item {
                     TrainListNote(
@@ -649,7 +650,7 @@ fun TrainsScreen(
                     if (s.cachedNote != null) item {
                         ErrorState(
                             message = TransitServicesChrome.tr("مش عارف دلوقتي"),
-                            description = TransitServicesChrome.tr(s.cachedNote),
+                            description = TransitServicesChrome.tr(s.cachedNote.orEmpty()),
                             onRetry = { viewModel.loadBoard() },
                             retryLabel = TransitServicesChrome.tr("جرّب تاني"),
                         )
@@ -679,6 +680,25 @@ fun TrainsScreen(
                     // timetable-only train that leaves first sat below every on-sale card, so the line named a train
                     // the person could not find. Both kinds now render in the order the header reads, so the first
                     // card is the train that line names.
+                    if (eg.rafeeq.app.BuildConfig.TRAIN_CROWD_PILOT && !eg.rafeeq.app.BuildConfig.PLAY_BUILD) {
+                        item { ActiveTrainCrowdStrip() }
+                        val ongoingRides = (s.board.onSale + s.board.timetableOnly).filter {
+                            hasDeparted(it) && CrowdRide.from(it)?.activeAt(clockNow.toInstant()) == true
+                        }.distinctBy { "${it.number}|${it.departIso}" }
+                        if (ongoingRides.isNotEmpty()) {
+                            item { TrainListNote(TransitServicesChrome.tr("قطارات بدأت رحلتها — لتقارير الركاب فقط")) }
+                            items(ongoingRides,key = { "crowd|${it.number}|${it.departIso}" }) { rideTrain ->
+                                eg.rafeeq.app.ui.kit.RfButtonSecondary(
+                                    TransitServicesChrome.tr("تقارير ركاب قطار {number}", mapOf("number" to rideTrain.number)),
+                                    onClick = {
+                                        viewModel.loadStops(rideTrain)
+                                        stationsKey = "${rideTrain.number}|${rideTrain.departIso}"
+                                    },
+                                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                                )
+                            }
+                        }
+                    }
                     val orderedUpcoming = sortTrains(shownUpcoming + timetableUpcoming, sortMode, selectedClass)
                     items(orderedUpcoming, key = { "${it.number}|${it.departIso}" }) { train ->
                         val key = "${train.number}|${train.departIso}"

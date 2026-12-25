@@ -132,7 +132,7 @@ class RadioWidgetProvider : AppWidgetProvider() {
             val frame = RadioWidgetLogic.frame(state)
             val views = if (Build.VERSION.SDK_INT >= 31) {
                 RemoteViews(mapOf(
-                    SizeF(180f, 80f) to buildViews(context, frame, compact = true),
+                    SizeF(180f, 60f) to buildViews(context, frame, compact = true),
                     SizeF(250f, 110f) to buildViews(context, frame, compact = false),
                 ))
             } else buildViews(context, frame, compactWidgetForLegacy(context, manager, widgetId))
@@ -141,15 +141,19 @@ class RadioWidgetProvider : AppWidgetProvider() {
         }
 
         private fun buildViews(context: Context, frame: RadioWidgetFrame, compact: Boolean): RemoteViews {
-            val views = RemoteViews(context.packageName, R.layout.rafeeq_widget_radio)
-            views.setInt(R.id.widget_radio_root, "setLayoutDirection", widgetLayoutDirection())
             val short = compact || context.resources.configuration.fontScale >= 1.5f
-            // Keep playback/error text at every size; the heading duplicates the name.
-            views.setViewVisibility(R.id.widget_radio_title, if (short) View.GONE else View.VISIBLE)
+            val layout = if (short) R.layout.rafeeq_widget_radio else R.layout.rafeeq_widget_radio_tall
+            val views = RemoteViews(context.packageName, layout)
+            views.setInt(R.id.widget_radio_root, "setLayoutDirection", widgetLayoutDirection())
+            val cairoRadio = frame.name == WorshipChrome.tr(RadioWidgetLogic.RADIO_NAME)
+            val main = if (cairoRadio) frame.title else frame.name
+            val sub = if (cairoRadio && !short) listOf(WorshipChrome.tr("من القاهرة"), frame.sub)
+                .filter { it.isNotBlank() }.joinToString(" · ") else frame.sub
+            views.setViewVisibility(R.id.widget_radio_title, if (short || cairoRadio) View.GONE else View.VISIBLE)
             views.setTextViewText(R.id.widget_radio_title, frame.title)
-            views.setTextViewText(R.id.widget_radio_main, frame.name)
-            views.setTextViewText(R.id.widget_radio_sub, frame.sub)
-            views.setViewVisibility(R.id.widget_radio_sub, if (frame.sub.isEmpty()) View.GONE else View.VISIBLE)
+            views.setTextViewText(R.id.widget_radio_main, main)
+            views.setTextViewText(R.id.widget_radio_sub, sub)
+            views.setViewVisibility(R.id.widget_radio_sub, if (sub.isEmpty()) View.GONE else View.VISIBLE)
             views.setTextViewText(R.id.widget_radio_btn, frame.glyph)
             views.setContentDescription(R.id.widget_radio_btn, actionLabel(frame.action))
             views.setContentDescription(

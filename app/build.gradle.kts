@@ -153,11 +153,15 @@ android {
       // and Android refuses a lower number), and neither number repeats a file already handed over.
       versionCode = rafeeqVersionCodeOverride ?: 485
       buildConfigField("boolean", "PLAY_BUILD", "false")
+      val crowdPilot = providers.gradleProperty("trainCrowdPilot").orNull == "true"
+      buildConfigField("boolean", "TRAIN_CROWD_PILOT", crowdPilot.toString())
+      manifestPlaceholders["trainCrowdPilotEnabled"] = crowdPilot.toString()
     }
     create("play") {
       dimension = "channel"
       versionCode = rafeeqVersionCodeOverride ?: playVersionCode
       buildConfigField("boolean", "PLAY_BUILD", "true")
+      buildConfigField("boolean", "TRAIN_CROWD_PILOT", "false")
     }
   }
   buildTypes {

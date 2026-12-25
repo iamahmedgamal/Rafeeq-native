@@ -287,9 +287,7 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                     // Sample 4 (1200px -> 300px): RemoteViews bitmaps cross a binder
                     // transaction; a 600px ARGB frame risks TransactionTooLargeException
                     // when several widgets update together.
-                    cropToBuilding(
-                        BitmapFactory.decodeResource(context.resources, presetRes, BitmapFactory.Options().apply { inSampleSize = 4 })
-                    )
+                    BitmapFactory.decodeResource(context.resources, presetRes, BitmapFactory.Options().apply { inSampleSize = 4 })
                 } catch (_: Exception) { null }
             }
             if (file.isNotEmpty()) {
@@ -305,11 +303,9 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                 if (bitmap != null) return bitmap
             }
             return try {
-                cropToBuilding(
-                    BitmapFactory.decodeResource(
-                        context.resources, DEFAULT_BG,
-                        BitmapFactory.Options().apply { inSampleSize = 4 }
-                    )
+                BitmapFactory.decodeResource(
+                    context.resources, DEFAULT_BG,
+                    BitmapFactory.Options().apply { inSampleSize = 4 }
                 )
             } catch (_: Exception) {
                 null
@@ -497,8 +493,13 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                 else applyIdentityGradient(context, views, R.id.widget_gradient_bg)
                 views.setViewVisibility(R.id.widget_hero, if (largeText) View.GONE else View.VISIBLE)
             } else if (bgBitmap != null) {
-                views.setInt(R.id.widget_content, "setBackgroundResource", R.drawable.rafeeq_widget_photo_scrim)
-                applyBackground(context, views, R.id.widget_bg, bgBitmap)
+                val stored = PrayerCardBackground.stored(context)
+                val isKnownDarkPreset = stored == "preset:al-azhar-night"
+                val narrow = size == WidgetSize.TINY || size == WidgetSize.SMALL
+                val photo = if (isKnownDarkPreset && narrow) cropToBuilding(bgBitmap) else bgBitmap
+                views.setInt(R.id.widget_content, "setBackgroundResource",
+                    if (isKnownDarkPreset) R.drawable.rafeeq_widget_photo_scrim_night else R.drawable.rafeeq_widget_photo_scrim)
+                applyBackground(context, views, R.id.widget_bg, photo)
             } else {
                 views.setInt(R.id.widget_content, "setBackgroundResource", R.drawable.rafeeq_widget_scrim)
                 applyIdentityGradient(context, views, R.id.widget_bg)

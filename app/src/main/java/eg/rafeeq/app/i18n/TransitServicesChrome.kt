@@ -15,6 +15,26 @@ package eg.rafeeq.app.i18n
  */
 object TransitServicesChrome {
     val en: Map<String, String> = mapOf(
+        "آخر محطة من تقارير الركاب" to "Last stop from rider reports",
+        "حوالي {time} — أكتر من راكب، مش بيانات الهيئة" to "Around {time} — multiple riders, not official rail data",
+        "متأخر حوالي {minutes} دقيقة حسب تقارير الركاب" to "About {minutes} min late according to rider reports",
+        "مفيش تحديث موثوق حديث من الركاب. المواعيد حسب الجدول." to "No recent corroborated rider update. Times are scheduled.",
+        "بنراجع تقارير الركاب…" to "Checking rider reports…",
+        "حدّث تقارير الركاب" to "Refresh rider reports",
+        "سجّل الدخول بحسابك عشان تستخدم تقارير الركاب." to "Sign in to use rider reports.",
+        "مش قادرين نحدّث تقارير الركاب دلوقتي." to "Rider reports cannot be refreshed right now.",
+        "المشاركة شغالة للرحلة دي فقط." to "Sharing is active for this ride only.",
+        "فيه رحلة تانية بتشارك فيها دلوقتي." to "You are currently sharing another ride.",
+        "إيقاف المشاركة" to "Stop sharing",
+        "أنا راكب القطار — شارك آخر محطة" to "I am on board — share the last stop",
+        "المشاركة وقفت؛ الخدمة مش متاحة دلوقتي." to "Sharing stopped; the service is not available right now.",
+        "المشاركة ما بدأتش. اتأكد من إذن الموقع والإشعارات وتسجيل الدخول." to "Sharing did not start. Check location and notification permission and sign-in.",
+        "تأكيد مشاركة آخر محطة" to "Confirm last-stop sharing",
+        "رفيق هيستخدم موقع الموبايل أثناء الرحلة عشان يطابق المحطات. اللي بيطلع من الجهاز هو رقم المحطة ووقت تقريبي، مش إحداثياتك أو اسمك. بنتحقق من حسابك لمنع تكرار البلاغات، لكن حسابك مش بيظهر للركاب. المشاركة بتفضل واضحة في إشعار وتقدر توقفها في أي وقت، وبتقف لو خرجت من الحساب أو انتهت الرحلة." to "Rafeeq uses this phone's location during the ride to match stations. Only the station ID and approximate time leave this device, not your coordinates or name. We authenticate your account to prevent repeated reports, but it is never shown to riders. A persistent notification keeps sharing visible, and you can stop any time. Sharing ends on sign-out or at trip end.",
+        "موافق على المشاركة" to "Agree to share",
+        "مشاركة رحلة قطار شغالة — تقدر توقفها." to "Train ride sharing is active — you can stop it.",
+        "قطارات بدأت رحلتها — لتقارير الركاب فقط" to "Trains already departed — rider reports only",
+        "تقارير ركاب قطار {number}" to "Rider reports for train {number}",
         "اتسجلت ✓" to "Logged ✓",
         // Native mirror of the web dictionary (main, 23 Dec): 23 lookups the web build carries and this file did not.
         // «Retry», the word the web's dictionary carries (main, 25 Dec): the two sides are pinned to the same

@@ -10,8 +10,8 @@
     android:orientation="horizontal"
     android:paddingStart="12dp"
     android:paddingEnd="12dp"
-    android:paddingTop="8dp"
-    android:paddingBottom="8dp">
+    android:paddingTop="6dp"
+    android:paddingBottom="6dp">
 
     <LinearLayout
         android:layout_width="0dp"
@@ -26,6 +26,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:includeFontPadding="false"
+            android:gravity="start|center_vertical"
             android:textColor="#BDE5D9"
             android:textSize="13sp" />
 
@@ -35,6 +36,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:includeFontPadding="false"
+            android:gravity="start|center_vertical"
             android:textColor="#F4F7F6"
             android:textSize="20sp"
             android:autoSizeTextType="uniform"
@@ -51,6 +53,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:includeFontPadding="false"
+            android:gravity="start|center_vertical"
             android:textColor="#BDE5D9"
             android:textSize="12sp"
             android:maxLines="1"
@@ -62,6 +65,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:includeFontPadding="false"
+            android:gravity="start|center_vertical"
             android:textColor="#F4B942"
             android:textSize="12sp"
             android:maxLines="1"
@@ -76,6 +80,7 @@
         android:background="@drawable/rafeeq_widget_add_bg"
         android:contentDescription="@string/widget_expenses_add"
         android:gravity="center"
+        android:includeFontPadding="false"
         android:text="+"
         android:textColor="#F4F7F6"
         android:textSize="26sp"

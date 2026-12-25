@@ -62,7 +62,7 @@ class ExpensesWidgetProvider : AppWidgetProvider() {
             }
             val views = if (Build.VERSION.SDK_INT >= 31) {
                 RemoteViews(mapOf(
-                    SizeF(180f, 80f) to buildViews(context, data, compact = true),
+                    SizeF(180f, 60f) to buildViews(context, data, compact = true),
                     SizeF(250f, 110f) to buildViews(context, data, compact = false),
                 ))
             } else buildViews(context, data, compactWidgetForLegacy(context, manager, widgetId))
@@ -70,21 +70,34 @@ class ExpensesWidgetProvider : AppWidgetProvider() {
         }
 
         private fun buildViews(context: Context, data: Map<String, String>, compact: Boolean): RemoteViews {
-            val views = RemoteViews(context.packageName, R.layout.rafeeq_widget_expenses)
-            views.setInt(R.id.widget_exp_root, "setLayoutDirection", widgetLayoutDirection())
             val short = compact || context.resources.configuration.fontScale >= 1.5f
+            val layout = if (short) R.layout.rafeeq_widget_expenses else R.layout.rafeeq_widget_expenses_tall
+            val views = RemoteViews(context.packageName, layout)
+            views.setInt(R.id.widget_exp_root, "setLayoutDirection", widgetLayoutDirection())
             views.setTextViewText(R.id.widget_exp_title, NotificationsChrome.trIn(context, "مصروفاتك"))
-            views.setTextViewText(R.id.widget_exp_main, data["expMain"] ?: NotificationsChrome.trIn(context, "افتح رفيق عشان تبدأ"))
             val sub = data["expSub"].orEmpty()
             val today = data["expToday"].orEmpty()
-            views.setTextViewText(R.id.widget_exp_sub, sub)
-            views.setViewVisibility(R.id.widget_exp_sub, if (short || sub.isEmpty()) View.GONE else View.VISIBLE)
+            // Use the expense model's explicit no-records message; a legitimate net-zero period
+            // must still show the real total and today, not be mistaken for an empty account.
+            val empty = data["expPeriodStart"]?.let { date ->
+                sub == eg.rafeeq.app.i18n.ExpensesChrome.tr("من {start} · لسه مفيش مصروفات", mapOf("start" to ExpensesLog.fmtDay(date)))
+            } == true
+            val main = if (empty) eg.rafeeq.app.i18n.HomeProfileChrome.tr("لسه مفيش مصروفات")
+                else data["expMain"] ?: NotificationsChrome.trIn(context, "افتح رفيق عشان تبدأ")
+            views.setTextViewText(R.id.widget_exp_main, main)
+            views.setViewVisibility(R.id.widget_exp_title, if (short && empty) View.GONE else View.VISIBLE)
+            val detail = if (empty) {
+                if (eg.rafeeq.app.i18n.Strings.lang == "en") "Tap + to add an expense" else "اضغط + وسجّل أول مصروف"
+            } else sub
+            views.setTextViewText(R.id.widget_exp_sub, detail)
+            views.setViewVisibility(R.id.widget_exp_sub, if (short || detail.isEmpty()) View.GONE else View.VISIBLE)
             views.setContentDescription(
                 R.id.widget_exp_root,
-                listOfNotNull(NotificationsChrome.trIn(context, "مصروفاتك"), data["expMain"], sub, today).filter { it.isNotBlank() }.joinToString("، ")
+                listOfNotNull(NotificationsChrome.trIn(context, "مصروفاتك"), main, detail, today.takeUnless { empty })
+                    .filter { it.isNotBlank() }.joinToString("، ")
             )
             views.setTextViewText(R.id.widget_exp_today, today)
-            views.setViewVisibility(R.id.widget_exp_today, if (short || today.isEmpty()) View.GONE else View.VISIBLE)
+            views.setViewVisibility(R.id.widget_exp_today, if (short || empty || today.isEmpty()) View.GONE else View.VISIBLE)
 
             val addIntent = Intent(context, ExpenseQuickAddActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)

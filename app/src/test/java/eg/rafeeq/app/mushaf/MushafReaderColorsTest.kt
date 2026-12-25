@@ -85,18 +85,13 @@ class MushafReaderColorsTest {
 
     @Test
     fun transportTilesKeepBreathingPadding() {
-        // 84dp, not 72 (main, 22 Dec, list item 6): the shot on 63c50341 showed «مواقف وميكروب..» - the tile draws a
-        // 24dp icon, a 4dp gap and two caption lines at 20dp each inside 8dp of padding, which is 84dp, so in a
-        // 72dp box the label was squeezed into one line and then ellipsized. The 8dp sides and the two-line label
-        // only answer the complaint when the tile is tall enough to hold the two lines.
-        // P3, 22 Dec: the picker is fixed 3/2/3 rows at
-        // uniform width (the middle row's empty third slot is a spacer of the
-        // same weight, never a stretched tile), with a divider between the
-        // main five and the secondary three. The squeezed-label complaint
-        // («الخط زنق في البلاطة») is answered by the tile's 8dp sides and the
-        // two-line label, not by a chip of its own.
+        // Compact navigation must retain the touch target and the whole label, while growing
+        // for long names/large fonts. A fixed 84dp navigation card was consuming the viewport.
         val screen = source("eg/rafeeq/app/transit/ui/TransitScreen.kt")
-        assertTrue("picker tiles must reserve room for two caption lines (84dp)", screen.contains("heightIn(min = 84.dp)"))
+        assertTrue("compact choices preserve 48dp/64dp minimum without a hard maximum",
+            screen.contains("heightIn(min = if (compactRow) 48.dp else 64.dp)"))
+        assertTrue("names wrap fully with responsive icon placement",
+            screen.contains("labelMaxLines = Int.MAX_VALUE") && screen.contains("stacked = !compactRow"))
         // Two rows of four, one grid (main, 23 Dec, final): the 3/2/3 layout left a short middle row and a rule
         // between the two groups, and the screen read as unsymmetric. Eight sections chunked by four is the shape
         // that ships, and the divider that cut the grid in two is gone with it.

@@ -1098,7 +1098,7 @@ fun MushafReaderScreen(
                         border = androidx.compose.foundation.BorderStroke(1.dp, colors.accentText.copy(alpha = 0.55f)),
                         modifier = Modifier.heightIn(min = FusionTokens.minTarget),
                     ) {
-                        Text(WorshipChrome.tr("تفسير"))
+                        Text(WorshipChrome.tr("تفسير"), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.SemiBold)
                     }
                 }
                 OutlinedButton(
@@ -1108,7 +1108,7 @@ fun MushafReaderScreen(
                     border = androidx.compose.foundation.BorderStroke(1.dp, colors.accentText.copy(alpha = 0.55f)),
                     modifier = Modifier.heightIn(min = FusionTokens.minTarget),
                 ) {
-                    Text(WorshipChrome.tr("مشاركة"))
+                    Text(WorshipChrome.tr("مشاركة"), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.SemiBold)
                 }
                 OutlinedButton(
                     onClick = { copyAyahs(context, ayahs, selectionRange) },
@@ -1117,10 +1117,10 @@ fun MushafReaderScreen(
                     border = androidx.compose.foundation.BorderStroke(1.dp, colors.accentText.copy(alpha = 0.55f)),
                     modifier = Modifier.heightIn(min = FusionTokens.minTarget),
                 ) {
-                    Text(WorshipChrome.tr("نسخ"))
+                    Text(WorshipChrome.tr("نسخ"), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.SemiBold)
                 }
                 TextButton(onClick = { selection = null }, colors = ButtonDefaults.textButtonColors(contentColor = colors.accentText), shape = RoundedCornerShape(FusionTokens.actionRadius), modifier = Modifier.heightIn(min = FusionTokens.minTarget)) {
-                    Text(WorshipChrome.tr("إلغاء التحديد"))
+                    Text(WorshipChrome.tr("إلغاء التحديد"), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.SemiBold)
                 }
             }
         }
@@ -1444,7 +1444,7 @@ private fun TafsirSheet(
                         if (tafsir.edition.id == ed.id) {
                             // Selected edition: pressing re-reads it (a
                             // refresh), never a dead button.
-                            Button(onClick = { tafsir.load(state.page) }, shape = RoundedCornerShape(percent = 50), colors = colors.primaryButtonColors(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp), modifier = Modifier.heightIn(min = FusionTokens.minTarget)) {
+                            Button(onClick = { tafsir.load(state.page) }, shape = RoundedCornerShape(FusionTokens.actionRadius), colors = colors.primaryButtonColors(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp), modifier = Modifier.heightIn(min = FusionTokens.minTarget)) {
                                 Text(ed.nameAr, fontSize = RafeeqType.label, lineHeight = RafeeqType.lineHeight(RafeeqType.label), fontWeight = FontWeight.ExtraBold)
                             }
                         } else {
@@ -1541,7 +1541,7 @@ private fun TafsirSheet(
                                             border = androidx.compose.foundation.BorderStroke(1.dp, colors.accentText.copy(alpha = 0.55f)),
                                             modifier = Modifier.heightIn(min = FusionTokens.minTarget),
                                         ) {
-                                            Text(WorshipChrome.tr("استمع للآية"))
+                                            Text(WorshipChrome.tr("استمع للآية"), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.SemiBold)
                                         }
                                     }
                                 }

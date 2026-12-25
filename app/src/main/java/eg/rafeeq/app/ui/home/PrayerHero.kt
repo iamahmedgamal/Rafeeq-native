@@ -124,114 +124,38 @@ fun PrayerHero(state: WorshipHelpers.DatedState?, place: String?, fastingTitle: 
           }
       }
       val bgBitmap = bgBitmapState.value
-      // A large text size does not fit beside the photograph (main, 25 Dec, measured on 320dp at 2.0x): the text
-      // column is 108dp wide there, and «الظهر» broke into «الظه» / «ر», the counter split its unit onto its own
-      // line and the date row ran past the card's edge. Past 1.3x the card becomes a vertical stack - the
-      // photograph across the top, the text under it at the card's full width - so nothing is squeezed into a
-      // column the size of a thumbnail. Below it the strip stays exactly where it is.
-      val stacked = androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.3f
-      Box(
-          Modifier.matchParentSize().background(
-              Brush.verticalGradient(
-                  // 0.30 -> 0.56, not 0.56 -> 0.77 (main, 23 Dec, from Ahmed's own words in the video: «بجانب
-                  // الخلفيه غامقه قوي بتاعه الازهر دي»). The old pair buried the Al-Azhar photograph under two
-                  // thirds of ink; the text on the card is white and gold on a dark scrim either way, so the card
-                  // keeps its contrast and the picture comes back. This is separate from the band clip fixed in
-                  // a5f7371c — both were real, and the clip stays exactly as it is.
-                  listOf(
-                      Color(0xFF041C22).copy(alpha = 0.30f),
-                      Color(0xFF041C22).copy(alpha = 0.56f),
-                  )
-              )
-          )
-      )
-      // The photograph is a strip on the card's END edge now, not a full-bleed background (Muse, 24 Dec):
-      // 96 solid + 48 of fade = 144, so no text ever stands on the picture or on its fade, and the card keeps the
-      // minaret without the gold label fighting it. The numbers are hers: 96 | 48 | 16 | 182 | 16 = 358.
-      // matchParentSize, not fillMaxHeight: this Box's height comes from the text column beside it, so the strip
-      // has to be measured against the parent that the column has already sized.
-      Box(Modifier.matchParentSize()) {
-      // 144 x 110, anchored to the card's top (main, 25 Dec, after measuring the source): the photograph is
-      // 1200 x 498 - 2.4:1 - and cropping it into a 144-wide strip the card's full height took a tall sliver of a
-      // wide picture, so the window held sky and the minaret fell outside it. 144 x 110 is 1.3:1, a window the
-      // source can actually fill with its subject.
-      // clipToBounds because the photograph is zoomed below (main, 25 Dec): the scale grows the picture past this
-      // window, and an unclipped one would paint over the card.
-      Box(
-          if (stacked) Modifier.align(Alignment.TopStart).fillMaxWidth().height(110.dp).clipToBounds()
-          else Modifier.align(Alignment.TopEnd).width(144.dp).height(110.dp).clipToBounds()
-      ) {
-      // A lift applied to the painter, not to the file (main, 25 Dec): the photograph's own luma sat at 18.9-20.2
-      // with p95 at 25-32 - the mosque wall, the lamp and the sky were all there, four times too dark to see. A
-      // scale of 2.0 with a +30/255 offset raises the dark threefold and clamps the bright end instead of burning
-      // it, and because it is a filter on whatever the dashboard hands us it works for any image, not just this
-      // one. Target on the strip: luma 55-75, never above 85.
-      val photoLift = androidx.compose.ui.graphics.ColorFilter.colorMatrix(
-          androidx.compose.ui.graphics.ColorMatrix().apply {
-              setToScale(2f, 2f, 2f, 1f)
-              this[0, 4] = 30f
-              this[1, 4] = 30f
-              this[2, 4] = 30f
-          }
-      )
-      // The minarets ARE in the photograph (main, 25 Dec, after opening the 1200 x 498 original): the twin minarets
-      // of the Muhammad Ali mosque rise from x ~0.08..0.28, y ~0.12..0.80 of it. The strip shows the whole height,
-      // so the window is 144 / (110/498) = 652 of the 1200 pixels across - 0.543 of the width, not the 265 this
-      // comment claimed - and the only question is which 652.
-      // BiasAlignment reads START/END, and this layout is RTL: -0.85f went to the END of the photograph (x 0.45..
-      // 0.99), which is sky, and the minarets sat outside the frame. The window is pinned to absolute LEFT instead
-      // by composing the images under an LTR direction (the same trick AskFab uses), so the framing does not flip
-      // with the language: offset = (1 - 0.543) x 0.075 = 0.034, i.e. x 0.03..0.58 of the source.
-      androidx.compose.runtime.CompositionLocalProvider(
-          androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr
-      ) {
-      if (bgBitmap != null) {
-          Image(
-              bitmap = bgBitmap,
-              contentDescription = null,
-              contentScale = ContentScale.Crop,
-              // Left, in absolute terms (the direction is pinned above): -0.85 of a 0.543-wide window leaves the
-              // window starting at x 0.03, which holds the minarets at 0.08..0.28.
-              alignment = androidx.compose.ui.BiasAlignment(-0.85f, 0f),
-              colorFilter = photoLift,
-              modifier = Modifier.matchParentSize(),
-          )
-      } else Image(
-          painter = painterResource(bgPreset ?: R.drawable.al_azhar_night),
-          contentDescription = null,
-          // Same bias for the packaged preset, which is the same 1200 x 498 shape with the subject on the left.
-          contentScale = ContentScale.Crop,
-          alignment = androidx.compose.ui.BiasAlignment(-0.85f, 0f),
-          colorFilter = photoLift,
-          modifier = Modifier.matchParentSize(),
-      )
-      }
-      // The 12% white veil that used to sit here is gone (main, 25 Dec): it lifted a flat area into a purple
-      // sheen instead of revealing the photograph. The framing above is the fix; brightness was never the problem.
-      // Solid for the outer 96, then a 48 fade into the card's own colour. Geometric (left to right), so it does
-      // not flip with the layout direction: left is the outer edge, right is the side the text lives on.
-      // Stacked, the fade runs downwards into the card (the text sits below the photograph); beside the text it
-      // keeps running sideways into the text column.
-      Box(Modifier.matchParentSize().background(
-          if (stacked) Brush.verticalGradient(0f to Color.Transparent, 0.55f to Color.Transparent, 1f to p.night)
-          else Brush.horizontalGradient(0f to Color.Transparent, (96f / 144f) to Color.Transparent, 1f to p.night)
-      ))
-      }
-      }
       Column(Modifier.fillMaxWidth()) {
-      if (showPrayer) // 20dp horizontal inset (was 16): the live fasting line sat stuck to
-        // the card image's edge over the lit minaret (sweep 01-home).
-        // One target only: when the retry button is showing it is the
-        // target, and the whole-card tap steps aside instead of nesting
-        // a second button with the same action inside the first.
-        // start 16 (the card's own padding) and end 160 = 96 + 48 + 16, the strip plus its fade plus the safety
-        // gap Muse set; the text column is what is left, 182 on a 358 card.
-        // The content inset stays the 20dp the sweep guard pins (SweepDefectsGuardTest, 01-home: the fasting line
-        // sat stuck to the image edge), and the strip's own reserve is added on top of it: 20 + 140 = 160 from the
-        // image side, so the text column never reaches the photograph or its 48dp fade. Muse's 16 at the start edge
-        // is 20 here because the guard owns that number and a test change is refused.
-        Column(Modifier.fillMaxWidth().heightIn(min = 140.dp).clickable(enabled = !noTimesFailed, onClick = onClick).padding(horizontal = 20.dp)
-            .then(if (stacked) Modifier.padding(top = 110.dp) else Modifier.padding(end = 140.dp))) {
+      if (showPrayer) {
+          // A single panorama, not a fixed-width sliver on an arbitrary reading edge. The
+          // packaged image is 1200x498; Fit preserves all its architecture in both RTL/LTR.
+          // Uploaded images and other presets are never hard-cropped or forcibly brightened.
+          Box(Modifier.fillMaxWidth().aspectRatio(1200f / 498f).background(cardBase)) {
+              val isDefaultPhoto = bgBitmap == null && (bgPreset == null || bgPreset == R.drawable.al_azhar_night)
+              val photoLift = if (isDefaultPhoto) androidx.compose.ui.graphics.ColorFilter.colorMatrix(
+                  androidx.compose.ui.graphics.ColorMatrix().apply {
+                      setToScale(1.65f, 1.65f, 1.65f, 1f)
+                      this[0, 4] = 18f
+                      this[1, 4] = 18f
+                      this[2, 4] = 18f
+                  }
+              ) else null
+              if (bgBitmap != null) {
+                  Image(bitmap = bgBitmap, contentDescription = null, contentScale = ContentScale.Fit,
+                      alignment = Alignment.Center, modifier = Modifier.matchParentSize())
+              } else {
+                  Image(painter = painterResource(bgPreset ?: R.drawable.al_azhar_night),
+                      contentDescription = null, contentScale = ContentScale.Fit,
+                      alignment = Alignment.Center, colorFilter = photoLift, modifier = Modifier.matchParentSize())
+              }
+              // A short vertical fade joins the photo to the exact surface carrying the text;
+              // no side-dependent gradients and no bright photo behind readable text.
+              Box(Modifier.align(Alignment.BottomCenter).fillMaxWidth().height(18.dp).background(
+                  Brush.verticalGradient(listOf(Color.Transparent, cardBase))
+              ))
+          }
+      }
+      if (showPrayer) // Photo above; text and actions keep the card's full usable width.
+        Column(Modifier.fillMaxWidth().heightIn(min = 140.dp).clickable(enabled = !noTimesFailed, onClick = onClick).padding(horizontal = 20.dp)) {
         Spacer(Modifier.height(16.dp))
         if (next != null) {
             val nowMs = homeClock(1000L) { System.currentTimeMillis() }
