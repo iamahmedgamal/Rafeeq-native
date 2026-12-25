@@ -61,7 +61,7 @@ object VaultChrome {
         "الحساب ده فيه خزنة بالفعل. استعيد قفلها وافتحها بالرقم السري اللي استخدمته قبل كده — القفل الجديد هنا هيسيب المستندات دي مقفولة للأبد." to "This account already has a vault. Restore its lock and open it with the PIN you used before — a new lock here would leave those documents locked for good.",
         "ما قدرتش أتأكد إذا كان فيه خزنة على حسابك. جرّب تاني بعد لحظة، أو ابدأ قفل جديد لو دي أول مرة بجد." to "Could not check this account for an existing vault. Try again in a moment, or start a new lock only if this really is the first one.",
         "ابدأ قفل جديد" to "Start a new lock",
-        "المستندات المحفوظة في حسابك هتفضل مشفّرة بالقفل اللي اتخزنت بيه. مفيش رقم سري هيفتحها تاني، والدعم ما يقدرش يسترجعها. تعمل قفل جديد رغم كده؟" to "The documents already saved in this account stay encrypted under the lock they were saved with. No PIN will open them again, and support cannot recover them. Start a new lock anyway?",
+        "المستندات المحفوظة في حسابك هتفضل مشفّرة بالقفل اللي اتخزنت بيه. القفل الجديد مش هيفتحها، والدعم مش بيقدر يفتحها بنفسه — الاسترجاع بالحساب هو الطريق الوحيد لو كان مفعّل. تعمل قفل جديد رغم كده؟" to "The documents already saved in this account stay encrypted under the lock they were saved with. The new lock will not open them, and support cannot open them itself - account recovery is the only way back, if it is turned on. Start a new lock anyway?",
         "افتح الخزنة الأول" to "Unlock Vault first",
         "إلغاء القفل هيفك تشفير مستنداتك على الجهاز. متأكد؟" to "Remove lock? This will decrypt your documents on this device. Are you sure?",
         "إلغاء القفل" to "Remove lock",
