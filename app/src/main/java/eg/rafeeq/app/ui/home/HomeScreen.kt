@@ -332,9 +332,14 @@ fun ExpensesHomeCard(total: String?, onClick: () -> Unit, onAdd: () -> Unit = on
         .padding(horizontal = RafeeqSpacing.lg, vertical = RafeeqSpacing.sm),
         verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
         Column(Modifier.weight(1f)) {
-            // A narrow viewport gets the full-width variant above.
-            Text(HomeProfileChrome.tr("مصروفات"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Medium, color = p.mutedText)
             val figure = total?.takeIf { it.isNotBlank() }?.takeUnless { t -> Regex("[0-9]+(?:\\.[0-9]+)?").find(t.map { c -> when { c in '٠'..'٩' -> '0' + (c - '٠'); c == '٫' -> '.'; else -> c } }.joinToString(""))?.value?.toDoubleOrNull() == 0.0 }
+            // The caption is the number's title; with no figure there is nothing to title, and the empty line
+            // already says «لسه مفيش مصروفات» (independent review, 25 Dec, item 11 - main's call: drop the caption in
+            // the empty state only). 86dp -> 64dp, and the + keeps its 48dp target. The card's own accessibility
+            // name is unchanged: the contentDescription on this card's Row still names المصروفات.
+            if (figure != null) {
+                Text(HomeProfileChrome.tr("مصروفات"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Medium, color = p.mutedText)
+            }
             // The + sits on the figure's own line (P3 item 3, 22 Dec), not centred across both lines:
             // the figure takes the remaining width and ellipsises, the + never leaves the card.
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
