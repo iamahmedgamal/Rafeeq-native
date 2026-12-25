@@ -5758,6 +5758,81 @@ filter2_phase() {
   adb shell input keyevent 4 >/dev/null 2>&1
   log "filter2: done"
 }
+# (main، ٢٦ ديسمبر ١:٤٠) دوس على العنصر القابل للدوس رقم N تحت y معيّن.
+tap_row_index() { # tap_row_index <index> [minY]
+  local out
+  out=$(python3 - /tmp/ui.xml "$1" "${2:-700}" <<'PYI'
+import re, sys, xml.etree.ElementTree as ET
+root = ET.parse(sys.argv[1]).getroot()
+idx = int(sys.argv[2]); miny = int(sys.argv[3])
+rows = []
+for n in root.iter('node'):
+    if (n.get('clickable') or '') != 'true':
+        continue
+    m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
+    if not m:
+        continue
+    x1, y1, x2, y2 = map(int, m.groups())
+    if y1 < miny:
+        continue
+    rows.append((y1, x1, x2, y2, (n.get('text') or n.get('content-desc') or '')[:40]))
+rows.sort()
+if idx >= len(rows):
+    print('NOIDX %d of %d' % (idx, len(rows))); raise SystemExit
+y1, x1, x2, y2, label = rows[idx]
+print('OK %d %d %s' % ((x1 + x2) // 2, (y1 + y2) // 2, label.replace(' ', '_') or '-'))
+PYI
+)
+  case "$out" in
+    OK*) set -- $out; log "tap_row_index[$1]: ($2,$3) «$4»"; adb shell input tap "$2" "$3" ;;
+    *) log "tap_row_index: $out"; return 1 ;;
+  esac
+}
+# (main، ٢٦ ديسمبر ١:٤٠) إصلاحات فيديو أحمد: العنوان، دليل الشركات، الكيبورد، والسحب جوه قايمة المحطات.
+bus1_phase() {
+  adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
+  adb shell wm density 480 >/dev/null 2>&1
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  set_lang light ar
+  restart_home; sleep 5; clear_overlays || true
+  navtab transit >/dev/null 2>&1 || true; sleep 4; clear_overlays || true; dump
+  tap "سوبر جيت" >/dev/null 2>&1 || log "bus1: كارت سوبر جيت مش في الشجرة"
+  sleep 5; clear_overlays || true; dump
+  raw_shot "bus1-hub"
+  { echo "--- hub بلا فلتر ---"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g'; } > "$OUT/bus1-hub.txt" 2>&1 || true
+  log "bus1: hub — $(texts 2>/dev/null | head -26 | tr '\n' ' ')"
+  # دليل الشركات
+  { echo "--- دليل الشركات؟ ---"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g' | grep -n 'دليل\|أسعار\|مسجّلة\|مسجلة' ; } >> "$OUT/bus1-hub.txt" 2>&1 || true
+  # شيت الشركة
+  tap_into "الشركة: كل الشركات" || tap "كل الشركات" || log "bus1: صف الشركة مش في الشجرة"
+  sleep 4; clear_overlays || true; dump
+  raw_shot "bus1-company-sheet"
+  { echo "--- شيت الشركات ---"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g'; } > "$OUT/bus1-company-sheet.txt" 2>&1 || true
+  log "bus1: شيت الشركات — $(texts 2>/dev/null | head -20 | tr '\n' ' ')"
+  tap_row_index 1 700 || log "bus1: مفيش شركة تانية في الشيت"
+  sleep 4; clear_overlays || true; dump
+  raw_shot "bus1-company"
+  { echo "--- بعد اختيار شركة ---"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g' | head -30; } > "$OUT/bus1-company.txt" 2>&1 || true
+  log "bus1: بعد الشركة — $(texts 2>/dev/null | head -20 | tr '\n' ' ')"
+  # منتقي المحطة + الكيبورد
+  tap_into "اختار محطة" || log "bus1: صف اختار محطة مش في الشجرة"
+  sleep 4; clear_overlays || true; dump
+  tap "اكتب اسم المحطة أو المدينة..." >/dev/null 2>&1 || tap_into "اكتب اسم المحطة أو المدينة..." || log "bus1: خانة البحث مش في الشجرة"
+  sleep 3; clear_overlays || true; dump
+  raw_shot "bus1-keyboard"
+  log "bus1: الكيبورد — $(adb shell dumpsys input_method 2>/dev/null | grep -o 'mInputShown=[a-z]*' | head -1) · $(adb shell dumpsys window 2>/dev/null | grep -o 'mImeLayeringTarget[^ ]*' | head -1)"
+  { echo "--- مع الكيبورد ---"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g' | head -40; } > "$OUT/bus1-keyboard.txt" 2>&1 || true
+  # سحب حقيقي جوه القايمة (مش على الشرائح)
+  local i
+  for i in 1 2 3; do
+    adb shell input swipe 585 2300 585 1200 500 >/dev/null 2>&1
+    sleep 2; clear_overlays || true; dump
+    { echo "--- بعد سحب $i ---"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g' | head -40; } >> "$OUT/bus1-scroll.txt" 2>&1 || true
+    log "bus1: سحب $i — $(texts 2>/dev/null | head -18 | tr '\n' ' ')"
+  done
+  raw_shot "bus1-scroll"
+  log "bus1: done"
+}
 cities2_phase() {
   adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
   adb shell wm density 480 >/dev/null 2>&1
@@ -7177,6 +7252,7 @@ case "${PHASE:-all}" in
   cities4) cities4_phase ;;
   cities5) cities5_phase ;;
   filter2) filter2_phase ;;
+  bus1) bus1_phase ;;
   dates3) dates3_phase ;;
   adbkb) adbkb_phase ;;
   ms-b) mushaf_state_phase b ;;
