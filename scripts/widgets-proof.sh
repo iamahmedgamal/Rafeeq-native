@@ -5019,6 +5019,84 @@ PY
   log "scanvault: done"
 }
 
+# (main، ٢٥ ديسمبر ٢٥) حالات المصحف الثلاث على هيد الريليز، كل واحدة فاز لوحده:
+#   a = قاعدة الآيات موجودة + شبكة مقطوعة (حالة المستخدم الحقيقي بعد التحديث)
+#   b = القاعدة ناقصة + شبكة مقطوعة
+#   c = القاعدة ناقصة + شبكة شغالة
+# الحكم على الصورة مش على اللوج: بعد الضغطة بنصوّر الشاشة ونسجّل نص الشجرة، وبنثبت إننا على القارئ
+# («صفحة N من المصحف») **قبل** الضغط — الضغطة على شاشة القسم مش اختبار.
+netstate() { echo "airplane=$(adb shell settings get global airplane_mode_on 2>/dev/null | tr -d '\r') wifi=$(adb shell dumpsys wifi 2>/dev/null | grep -m1 -o 'Wi-Fi is [a-z]*')"; }
+net_off() { adb shell cmd connectivity airplane-mode enable >/dev/null 2>&1; adb shell svc wifi disable >/dev/null 2>&1; adb shell svc data disable >/dev/null 2>&1; sleep 3; }
+net_on() { adb shell cmd connectivity airplane-mode disable >/dev/null 2>&1; adb shell svc wifi enable >/dev/null 2>&1; adb shell svc data enable >/dev/null 2>&1; sleep 3; }
+open_mushaf_reader() {
+  local i=0
+  tap "صلاتك" >/dev/null 2>&1 || true; sleep 3; dump
+  tapx "المصحف" >/dev/null 2>&1 || tap "المصحف" >/dev/null 2>&1 || true; sleep 6
+  while [ "$i" -lt 6 ]; do
+    dump
+    grep -qE 'صفحة [0-9٠-٩]+ من المصحف' /tmp/ui.xml 2>/dev/null && { log "reader: $(grep -o 'صفحة [0-9]* من المصحف' /tmp/ui.xml | head -1)"; return 0; }
+    grep -qF 'Viewing full screen' /tmp/ui.xml 2>/dev/null && { log "reader: full screen"; return 0; }
+    tap "كمّل من هنا" >/dev/null 2>&1 || tapx "المصحف" >/dev/null 2>&1 || true
+    sleep 4; i=$((i + 1))
+  done
+  log "reader: مش اتفتح — الشاشة: $(texts 2>/dev/null | head -8 | tr '\n' ' ')"
+  return 1
+}
+press_and_shot() { # press_and_shot <tag>
+  local tag=$1
+  exit_full_screen || log "$tag: ملء الشاشة ما خرجش"
+  dump
+  if grep -qE 'صفحة [0-9٠-٩]+ من المصحف' /tmp/ui.xml 2>/dev/null; then
+    log "$tag: على القارئ قبل الضغط ✓ ($(grep -o 'صفحة [0-9]* من المصحف' /tmp/ui.xml | head -1))"
+  else
+    log "$tag: مش على القارئ قبل الضغط — الضغطة مش اختبار"
+  fi
+  adb shell input swipe 585 1250 585 1250 900 >/dev/null 2>&1
+  sleep 5; clear_overlays || true; dump
+  raw_shot "$tag-press"
+  cp /tmp/ui.xml "$OUT/$tag-press.xml" 2>/dev/null || true
+  log "$tag: بعد الضغط — $(texts 2>/dev/null | head -12 | tr '\n' ' ')"
+}
+mushaf_state_phase() { # mushaf_state_phase <a|b|c>
+  local st=$1
+  set_lang light ar
+  net_on
+  restart_home; sleep 5; clear_overlays || true
+  log "ms-$st: بداية — $(netstate) ayahinfo=$(ayahinfo_bytes)"
+  open_mushaf_reader || log "ms-$st: القارئ مش اتفتح في التجهيز"
+  ayahinfo_wait 12 5 || log "ms-$st: قاعدة الآيات ماوصلتش في التجهيز ($(ayahinfo_bytes))"
+  exit_full_screen || true
+  case "$st" in
+    a)
+      net_off
+      log "ms-a: قاعدة موجودة=$(ayahinfo_bytes) · $(netstate)"
+      adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+      restart_home; sleep 4; clear_overlays || true
+      open_mushaf_reader || log "ms-a: القارئ مش اتفتح بعد قطع الشبكة"
+      press_and_shot ms-a
+      ;;
+    b)
+      adb shell run-as "$PKG" rm -f files/mushaf/ayahinfo/ayahinfo_1280.db files/mushaf/ayahinfo/ayahinfo_1280.db.tmp >/dev/null 2>&1
+      adb shell run-as "$PKG" chmod 500 files/mushaf/ayahinfo >/dev/null 2>&1 || true
+      net_off
+      log "ms-b: قاعدة=$(ayahinfo_bytes) · $(netstate)"
+      adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+      restart_home; sleep 4; clear_overlays || true
+      open_mushaf_reader || log "ms-b: القارئ مش اتفتح"
+      press_and_shot ms-b
+      ;;
+    c)
+      adb shell run-as "$PKG" rm -f files/mushaf/ayahinfo/ayahinfo_1280.db files/mushaf/ayahinfo/ayahinfo_1280.db.tmp >/dev/null 2>&1
+      net_on
+      log "ms-c: قاعدة=$(ayahinfo_bytes) · $(netstate)"
+      adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+      restart_home; sleep 4; clear_overlays || true
+      open_mushaf_reader || log "ms-c: القارئ مش اتفتح"
+      press_and_shot ms-c
+      ;;
+  esac
+  log "ms-$st: done"
+}
 mushafpress_phase() {
   set_lang light ar
   # Run 51390510477 proved the first draft wrong: in airplane mode the reader cannot open at all (the page image is
@@ -5936,6 +6014,9 @@ case "${PHASE:-all}" in
   p1fix) p1fix_phase ;;
   reach48) reach48_phase ;;
   mushafpress) mushafpress_phase ;;
+  ms-a) mushaf_state_phase a ;;
+  ms-b) mushaf_state_phase b ;;
+  ms-c) mushaf_state_phase c ;;
   azanproof) azanproof_phase ;;
   wardproof) wardproof_phase ;;
   mushafend) mushafend_phase ;;
