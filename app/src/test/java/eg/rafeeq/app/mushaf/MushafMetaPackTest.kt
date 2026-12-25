@@ -36,6 +36,20 @@ class MushafMetaPackTest {
 
     private fun pack(): Map<Int, MushafAyahinfo.PageMeta> = MushafMetaPack.parse(json())
 
+    /** The name's letters only: no diacritics, no Quranic annotation marks, alef wasla read as an alef. */
+    private fun letters(name: String): String = buildString {
+        for (ch in name) {
+            when {
+                ch in '\u064B'..'\u065F' -> Unit
+                ch in '\u06D6'..'\u06ED' -> Unit
+                ch == '\u0640' || ch == '\u0670' -> Unit
+                ch == '\u0671' -> append('\u0627')
+                ch in '\u0621'..'\u064A' -> append(ch)
+                else -> Unit
+            }
+        }
+    }
+
     @Test fun theBundledPackCarriesAll604PagesAndEveryAyah() {
         val pack = pack()
         assertEquals("the Mushaf is 604 pages", 604, pack.size)
@@ -66,7 +80,9 @@ class MushafMetaPackTest {
         val first = pack.getValue(1)
         assertEquals("page 1 is al-Fatiha", 1, first.firstSurah)
         assertEquals("page 1 carries the seven ayahs of al-Fatiha", 7, first.ayahs.size)
-        assertTrue("page 1 names al-Fatiha", first.firstSurahNameAr.contains("الفاتحة"))
+        // The API's own name carries its diacritics and the Quranic marks («سُورَةُ ٱلۡفَاتِحَةِ»), so the check is on
+        // the letters, not on a spelling: strip everything that is not a letter and the alef wasla becomes an alef.
+        assertTrue("page 1 names al-Fatiha: ${first.firstSurahNameAr}", letters(first.firstSurahNameAr).contains("فاتحة"))
         assertEquals("page 2 opens al-Baqara", 2, pack.getValue(2).firstSurah)
         val last = pack.getValue(604)
         assertEquals("page 604 opens al-Ikhlas", 112, last.firstSurah)
