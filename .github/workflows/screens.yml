@@ -323,6 +323,8 @@ jobs:
             # album (main، ٢٥ ديسمبر): بقى ليه قايمة متوقعة حقيقية — ٨٧ اسم من رن 51743890372.
             # القايمة الفاضية كانت بتخلّي «العدد زي البروفة» كلام؛ دلوقتي الناقص بيتقال باسمه.
             album) LIST=scripts/expected-album.txt ;;
+            # fontscale (main، ٢٥ ديسمبر): ١٢ لقطة مقاسات الخط لوحدها — قايمتها الخاصة.
+            fontscale) LIST=scripts/expected-fontscale.txt ;;
             adhkar1) LIST=scripts/expected-adhkar1.txt ;;
             v478) LIST=scripts/expected-v478.txt ;;
           esac

@@ -5393,6 +5393,12 @@ album_mushaf_theme_phase() { # المصحف في فاتح/غامق/أسود — 
   log "album: mushaf themes done"
 }
 
+fontscale_phase() { # مقاسات الخط لوحدها (main، ٢٥ ديسمبر): ١٢ لقطة على ٣٢٠ — الرئيسية + شريط الجو
+# نفس اللقطات اللي جوه الألبوم بالحرف، بس من غير الـ٨٧ التانية: عيب القص في كارت الصلاة بيتقاس
+# على ١٢ فريم في ١٢ دقيقة، مش على ألبوم ٨٤ دقيقة على هيد هيتغيّر.
+  album_fontscale_phase
+}
+
 album_phase() { # الألبوم كله، بالترتيب
   log "album: start"
   designitems_phase light
@@ -5434,6 +5440,7 @@ case "${PHASE:-all}" in
   designitems-dark) designitems_phase dark ;;
   cardonly-light) cardonly_phase light ;;
   album) album_phase ;;
+  fontscale) fontscale_phase ;;
   cardonly-dark) cardonly_phase dark ;;
   bottoms-light) bottoms_phase light ;;
   bottoms-dark) bottoms_phase dark ;;
