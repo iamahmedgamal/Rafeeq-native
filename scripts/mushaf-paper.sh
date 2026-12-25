@@ -64,7 +64,12 @@ PY
 open_reader() {
   local pg=$1 mode=$2 theme=$3
   adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
-  printf '%s' '<?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><string name="rfq_perms_done">1</string><string name="theme">'"$theme"'</string><string name="rfq_lang">ar</string><string name="rafeeq_last_mushaf_page">'"$pg"'</string><string name="rafeeq_mushaf_mode">'"$mode"'</string></map>' > /tmp/rafeeq_local.xml
+  # (main، ٢٥ ديسمبر) القارئ بيفضّل سجل «كمّل وردك» (rfq_wird_last_read) على rafeeq_last_mushaf_page:
+  # MushafReader.kt:66 `settings.resumePage().takeIf { it != 0 } ?: settings.lastPageFallback()`.
+  # رن 51790743529: الفريم 222 اسمه page3 وطلع **صفحة ١٥١** (الأعراف) لأن السجل كان مكتوب من قراءة
+  # سابقة. بنكتب السجلين مع بعض فالواحد يغلب التاني على نفس الصفحة.
+  local now_ms; now_ms=$(($(date +%s) * 1000))
+  printf '%s' '<?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><string name="rfq_perms_done">1</string><string name="theme">'"$theme"'</string><string name="rfq_lang">ar</string><string name="rafeeq_last_mushaf_page">'"$pg"'</string><string name="rafeeq_mushaf_mode">'"$mode"'</string><string name="rfq_wird_last_read">{"page":'"$pg"',"surahNum":0,"surahName":"","at":'"$now_ms"'}</string></map>' > /tmp/rafeeq_local.xml
   adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null 2>&1
   adb shell run-as "$PKG" mkdir -p shared_prefs
   adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml

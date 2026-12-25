@@ -2742,6 +2742,19 @@ products_sheet() { # products_sheet <name> <query> <badge-regex> [<title-to-tap>
     up=$((up+1))
   done
   app_up || log "products_sheet $1: التطبيق لسه مش في المقدمة — اللقطة دي مش هتتحسب"
+  # (main، ٢٥ ديسمبر) شاشة الترحيب/الأذونات بتقعد فوق التطبيق بعد أول تشغيل، وساعتها مفيش «دليل المنتجات»
+  # ولا خانة بحث — رن 51790652893 فشل من أول لقطة بالشجرة اللي فيها «أهلًا بيك في رفيق | تخطّي | ظبط الأذونات»
+  # ومحاولتين تنقّل وforce-stop ما وصلوش للدليل. بنقفلها بالاسم (تخطّي/Skip) قبل أي تنقّل.
+  dump
+  if grep -qE 'أهلًا بيك في رفيق|Welcome to Rafeeq' /tmp/ui.xml 2>/dev/null; then
+    log "products_sheet $1: شاشة الترحيب مفتوحة — بنضغط تخطّي"
+    tap "تخطّي" "Skip" >/dev/null 2>&1 || true
+    sleep 4; clear_overlays || true; dump
+    if grep -qE 'أهلًا بيك في رفيق|Welcome to Rafeeq' /tmp/ui.xml 2>/dev/null; then
+      log "products_sheet $1: شاشة الترحيب لسه — إعادة فتح بحفظ التفضيلات"
+      restart_home; sleep 8; clear_overlays || true; dump
+    fi
+  fi
   tapscroll "Products directory" "دليل المنتجات" >/dev/null 2>&1 || true
   sleep 14; clear_overlays || true
   # في رن 50302914067 (92) الشجرة كانت الرئيسية والخانة focused=false، فالكتابة راحت في الهوا
@@ -2803,8 +2816,12 @@ products_sheet() { # products_sheet <name> <query> <badge-regex> [<title-to-tap>
       dump
     fi
   fi
-  grep -q 'EditText' /tmp/ui.xml \
-    || hard_fail "$1" "مش على دليل المنتجات — مفيش خانة بحث في الشجرة بعد إعادة الفتح"
+  if ! grep -q 'EditText' /tmp/ui.xml; then
+    # (main، ٢٥ ديسمبر) الفشل لازم يقول الشاشة اللي كان عليها — رن 51790652893 قال «مفيش خانة بحث»
+    # من غير نص الشجرة، فماكانش فيه طريقة نعرف إن الترحيب هو اللي واقف في الطريق.
+    log "products_sheet $1: نص الشجرة عند الفشل: $(grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | head -14 | tr '\n' ' ')"
+    hard_fail "$1" "مش على دليل المنتجات — مفيش خانة بحث في الشجرة بعد إعادة الفتح"
+  fi
   type_text "$2" 2 || log "products_sheet $1: الكتابة ما ثبتتش"
   sleep 5
   dump
