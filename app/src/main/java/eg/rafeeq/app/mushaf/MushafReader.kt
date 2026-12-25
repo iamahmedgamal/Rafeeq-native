@@ -199,8 +199,14 @@ class MushafReader(
 
     /** Count once per completed load/explicit optional-data refresh, never per emission. */
     private fun refreshCachedCount(generation: Int) {
+        // TEMP DIAG (removed once the offline-open test is green): where the count refresh stops.
+        println("MUSHAF_COUNT enter gen=$generation loadGen=$loadGeneration disk=$diskCachedCount")
         if (generation != loadGeneration) return
-        val count = runCatching { cache.countCachedPages() }.getOrDefault(diskCachedCount)
+        val count = runCatching { cache.countCachedPages() }.getOrElse {
+            println("MUSHAF_COUNT count threw ${it.javaClass.simpleName}: ${it.message}")
+            return
+        }
+        println("MUSHAF_COUNT counted=$count disk=$diskCachedCount")
         if (generation == loadGeneration && diskCachedCount != count) {
             diskCachedCount = count
             emit()
@@ -302,6 +308,7 @@ class MushafReader(
             // A real cached page is READY before optional DB verification.
             // No network probe or directory scan is needed to paint it.
             refreshHighlightsAvailability(generation)
+            println("MUSHAF_COUNT db check returned gen=$generation loadGen=$loadGeneration")
             if (generation != loadGeneration) return@Thread
             if (result.file != null) {
                 // A page that loaded is not by itself where the user stopped (main, 25 Dec): writing the resume on
@@ -408,6 +415,7 @@ class MushafReader(
                     }
                 }
             }
+            println("MUSHAF_COUNT worker at the end gen=$generation loadGen=$loadGeneration")
             refreshCachedCount(generation)
         }.start()
     }
