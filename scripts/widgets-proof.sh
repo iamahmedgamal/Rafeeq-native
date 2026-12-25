@@ -37,6 +37,24 @@ crash_check() { # crash_check <where>
 }
 log() { echo "[wproof] $*"; [ -n "${OUT:-}" ] && printf '%s\n' "[wproof] $*" >> "$OUT/run.log" 2>/dev/null; true; }
 
+# (main، ٢٥ ديسمبر) قاعدة بيانات الآيات: التعريفات دي في أول الملف، مش في نص السكربت.
+# كانت متعرّفة جوه بلوك في نص السكربت، ومرحلة زي mushaf-highlight بتوصل للـdispatcher قبل ما البلوك
+# ده يتنفّذ — فـdb_size مكانت موجودة أصلًا والحجم كان بيطلع فاضي/صفر والحكم على التنزيل كان بيتبني
+# على قياس مش شغال (رن 51772481370: ayahinfo bytes before= فاضية).
+db_size() { adb exec-out run-as "$PKG" stat -c %s files/mushaf/ayahinfo/ayahinfo_1280.db < /dev/null 2>/dev/null | tr -d '\r'; }
+ayahinfo_bytes() { local s; s=$(db_size 2>/dev/null); case "$s" in ''|*[!0-9]*) s=0 ;; esac; echo "$s"; }
+ayahinfo_wait() { # ayahinfo_wait <tries> <sleep> — النتيجة في AYAHINFO_BYTES
+  local n=$1 sl=$2 k
+  AYAHINFO_BYTES=$(ayahinfo_bytes)
+  for ((k=1;k<=n;k++)); do
+    log "ayahinfo wait $k/$n: bytes=$AYAHINFO_BYTES"
+    [ "$AYAHINFO_BYTES" -gt 100000 ] && return 0
+    sleep "$sl"
+    AYAHINFO_BYTES=$(ayahinfo_bytes)
+  done
+  return 1
+}
+
 restart_home() {
   adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
   # monkey returned without launching anything on 19 Dec (the logcat never mentioned eg.rafeeq at all and the
@@ -5566,7 +5584,8 @@ mushaf_highlight_phase() { # ٣ لقطات للتظليل: ١×، بعد تكب�
   # ونشغّله من الشاشة نفسها، وبنسجّل حجم الملف على الجهاز قبل ما نلمس حاجة.
   adb logcat -c >/dev/null 2>&1 || true
   local dbsz _SW _SH
-  dbsz=$(ayahinfo_bytes)
+  dbsz=$(ayahinfo_bytes 2>/dev/null)
+  case "$dbsz" in ''|*[!0-9]*) dbsz=0 ;; esac
   log "mushaf-highlight: ayahinfo bytes before=${dbsz}"
   if [ "$dbsz" -le 100000 ]; then
     # الشريط اللي فيه «نزّلها» بيترسم تحت الكروم بس (MushafReaderScreen: effectiveChromeVisible)،
