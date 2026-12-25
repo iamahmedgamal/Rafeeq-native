@@ -611,7 +611,6 @@ private fun BusPlacePickerRow(
         buildGovernorateIndex(options, governorateTables.cityTable, governorateTables.highJetStops)
     }
     var governorate by rememberSaveable { mutableStateOf<String?>(null) }
-    val unlinkedKeys = remember(governorateIndex) { governorateIndex.unlinked.flatMap { it.placeKeys }.toSet() }
     val matches = remember(query, options, governorateIndex, governorate) {
         searchBusPickerPlaces(options, governorateIndex, query, governorate)
     }
@@ -733,10 +732,6 @@ private fun BusPlacePickerRow(
                     // A company's own station is a detail of its city, not a rival row: indented, with the
                     // city named on its caption line. Cities keep the full-width, unindented row.
                     val station = !candidate.isCity
-                    if (!unlinkedHeaderDrawn && governorate == null && candidate.key in unlinkedKeys) {
-                        unlinkedHeaderDrawn = true
-                        BusMuted(TransitServicesChrome.tr("أماكن مش مربوطة بمحافظة — بتظهر هنا عشان تلاقيها، مش مخفية."))
-                    }
                     Column(
                         Modifier.fillMaxWidth()
                             .then(if (station) Modifier.padding(start = RafeeqSpacing.lg) else Modifier)

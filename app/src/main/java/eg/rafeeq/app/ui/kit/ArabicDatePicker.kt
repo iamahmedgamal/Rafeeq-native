@@ -31,7 +31,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import eg.rafeeq.app.i18n.Strings
-import java.time.DayOfWeek
+import eg.rafeeq.app.ui.theme.LocalRafeeq
+import eg.rafeeq.app.ui.theme.RafeeqRadius
+import eg.rafeeq.app.ui.theme.RafeeqSpacing
+import eg.rafeeq.app.ui.theme.RafeeqType
 import java.time.Instant
 import java.time.LocalDate
 import java.time.YearMonth
@@ -154,7 +157,7 @@ fun ArabicDatePicker(state: DatePickerState, modifier: Modifier = Modifier) {
                                 .padding(2.dp)
                                 .clip(RoundedCornerShape(RafeeqRadius.small))
                                 .background(if (isSelected) p.selectedFill else androidx.compose.ui.graphics.Color.Transparent)
-                                .clickable(enabled = enabled, role = Role.Button) {
+                                .clickable(enabled = enabled) {
                                     state.selectedDateMillis = date.atStartOfDay(zone).toInstant().toEpochMilli()
                                 }
                                 .semantics {
