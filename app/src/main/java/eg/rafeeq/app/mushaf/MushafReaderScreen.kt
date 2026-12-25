@@ -892,9 +892,11 @@ fun MushafReaderScreen(
                                 }
                             }
                         }
-                        if (svgText != null) {
+                        // One local read: svgText is a delegated property (produceState), so it cannot be smart-cast.
+                        val svg = svgText
+                        if (svg != null) {
                             SvgPageImage(
-                                svgText = svgText,
+                                svgText = svg,
                                 settings = settings,
                                 brightness = brightness.toInt(),
                                 // The tap that toggles the chrome belongs to the page AREA now, so
