@@ -281,6 +281,15 @@ fun MushafReaderScreen(
     // Read once for the page-turn direction: an Arabic book turns the other way from an English one.
     val rtlLayout = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl
     val context = LocalContext.current
+    // A press that cannot start sound says why (Claude's review, item 3): playAyahAt now returns whether it
+    // started, and a silent no-op on a live button is the same defect as the silent «استماع» it came from.
+    val sayIfNoSound: (Boolean) -> Unit = { started ->
+        if (!started) Toast.makeText(
+            context,
+            WorshipChrome.tr("مش قادرين نشغّل التلاوة — القارئ اللي مختاره مالوش ملفات صوت للآية دي، أو مفيش نت."),
+            Toast.LENGTH_LONG,
+        ).show()
+    }
     var brightness by remember(state.page) {
         mutableStateOf(settings.brightness.toFloat())
     }
@@ -719,7 +728,7 @@ fun MushafReaderScreen(
                                 // only way to stop the audio was the system Back. The audio is not cut by a stray
                                 // tap - the strip with «إيقاف» comes in and the person decides.
                                 state.isPlaying -> {
-                                    if (hitIndex != null) reader.playAyahAt(hitIndex) else chromeVisible = !chromeVisible
+                                    if (hitIndex != null) sayIfNoSound(reader.playAyahAt(hitIndex)) else chromeVisible = !chromeVisible
                                 }
                                 // Otherwise the tap toggles the chrome, on the page or off it.
                                 else -> chromeVisible = !chromeVisible
@@ -963,7 +972,7 @@ fun MushafReaderScreen(
                     .padding(horizontal = 12.dp, vertical = 6.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                Button(onClick = { reader.playAyahAt(first) }, shape = RoundedCornerShape(FusionTokens.actionRadius), colors = colors.primaryButtonColors(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp), modifier = Modifier.heightIn(min = FusionTokens.actionHeight)) {
+                Button(onClick = { sayIfNoSound(reader.playAyahAt(first)) }, shape = RoundedCornerShape(FusionTokens.actionRadius), colors = colors.primaryButtonColors(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 0.dp), modifier = Modifier.heightIn(min = FusionTokens.actionHeight)) {
                     Text(WorshipChrome.tr("استمع من هنا"), fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.SemiBold, maxLines = 1, softWrap = false)
                 }
                 if (tafsir != null) {
@@ -1394,7 +1403,7 @@ private fun TafsirSheet(
                                     } ?: -1
                                     if (ayahIndex >= 0) {
                                         OutlinedButton(
-                                            onClick = { reader.playAyahAt(ayahIndex) },
+                                            onClick = { sayIfNoSound(reader.playAyahAt(ayahIndex)) },
                                             colors = ButtonDefaults.outlinedButtonColors(contentColor = colors.accentText, disabledContentColor = colors.ink.copy(alpha = 0.38f)),
                                             shape = RoundedCornerShape(FusionTokens.actionRadius),
                                             border = androidx.compose.foundation.BorderStroke(1.dp, colors.accentText.copy(alpha = 0.55f)),

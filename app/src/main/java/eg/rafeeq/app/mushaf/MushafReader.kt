@@ -300,14 +300,18 @@ class MushafReader(
      * row («استمع من هنا»), the tafsir sheet («استمع للآية»), the control
      * strip, and the tap-to-seek path while playing. This is the ONLY entry
      * point that starts sound from the reader.
+     *
+     * Returns whether sound actually started (Claude's review, item 3): it used to return nothing, so a page
+     * whose meta never loaded, an index outside the page, or a reciter with no ayah files were all a silent
+     * press on a live button. The caller turns a false into a sentence; nothing else about the path changes.
      */
-    fun playAyahAt(index: Int) {
-        val ayahs = meta?.ayahs ?: return
-        if (index !in ayahs.indices) return
+    fun playAyahAt(index: Int): Boolean {
+        val ayahs = meta?.ayahs ?: return false
+        if (index !in ayahs.indices) return false
         activeAyahIndex = index
         val ayah = ayahs[index]
         settings.markRead(page, ayah.sura, ayah.surahNameAr, ayah.numberInSurah)
-        playback.playFromAyah(
+        val started = playback.playFromAyah(
             // Read fresh from the store on every play: the reciter select
             // lives in the Mushaf section and may have changed after this
             // reader was built (2026-12-15 — it previously never reached
@@ -318,6 +322,7 @@ class MushafReader(
             startIndex = index
         )
         emit()
+        return started
     }
 
     /**

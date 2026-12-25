@@ -57,6 +57,7 @@ object WorshipChrome {
         "إعادة المحاولة" to "Retry",
         "جرّب تاني" to "Try again",
         "حاول تاني" to "Try again",
+        "مش قادرين نشغّل التلاوة — القارئ اللي مختاره مالوش ملفات صوت للآية دي، أو مفيش نت." to "Cannot start the recitation — the chosen reciter has no audio for this verse, or there is no connection.",
         "المزيد" to "More",
         "أقل" to "Less",
         "التالي" to "Next",
