@@ -5653,7 +5653,10 @@ mushaf_highlight_facts "ayahinfo_bytes=${dbsz:-0}"
     if grep -qE 'نسخ|تفسير|استمع من هنا|مشاركة' /tmp/ui.xml 2>/dev/null; then sel="yes"; cy_used=$cy; break; fi
     log "mushaf-highlight: مفيش صف إجراءات عند ${cx},${cy} (${ypct}%)"
   done
-  cy=${cy_used:-$(( 2532 * 46 / 100 ))}
+  # (main، ٢٥ ديسمبر) cy_used=0 معناها «مفيش صف إجراءات»، و${cy_used:-...} بتاخد الصفر لأنه مش فاضي —
+  # فالضغطة كانت بتقع على y=0 (برّه الصفحة) والتكبير كمان مركزه 0. ده سبب «مفيش تظليل» في رن 51775174250:
+  # السطر نفسه كان بيقول point=585,0 وأنا ماشوفتهاش.
+  if [ "${cy_used:-0}" -gt 0 ]; then cy=$cy_used; else cy=$(( 2532 * 46 / 100 )); fi
   if [ "$sel" = "no" ]; then
     log "mushaf-highlight: التحديد ماحصلش — نص الشاشة: $(tr -d '\n' < /tmp/ui.xml 2>/dev/null | sed 's/<[^>]*>/ /g' | tr -s ' ' | cut -c1-160)"
   fi
@@ -5664,6 +5667,10 @@ mushaf_highlight_facts "ayahinfo_bytes=${dbsz:-0}"
   if [ -s /tmp/hl_pre.png ] && [ -s /tmp/hl_post.png ] && [ "$(sha256sum /tmp/hl_pre.png | cut -d' ' -f1)" != "$(sha256sum /tmp/hl_post.png | cut -d' ' -f1)" ]; then changed="yes"; fi
   log "mushaf-highlight: selected=$sel screen_changed_after_press=$changed at ${cx},${cy}"
   mushaf_highlight_facts "press_screen_changed=$changed"
+  if [ "$changed" = "no" ]; then
+    log "mushaf-highlight: FAIL — الضغطة على ${cx},${cy} ماغيّرتش ولا بكسل، فمفيش دليل على تحديد"
+    mushaf_highlight_facts "press_changed_nothing=yes point=${cx},${cy}"
+  fi
   # (main، ٢٥ ديسمبر) التوست بيختفي بعد ~٣.٥ ثانية والتظليل بيفضل، فصورة تانية بعد ٥ ثواني بتفرّق
   # الاتنين: pre ≠ late يبقى فيه تغيير دايم على الصفحة، ولو الاتنين اتساووا يبقى اللي شفناه كان توست.
   sleep 5
