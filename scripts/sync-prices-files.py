@@ -11,6 +11,8 @@ shapes of the same file means offline and online disagree - which is how a bug h
 
 Usage: python3 scripts/sync-prices-files.py [--url URL] [--from FILE] [--check]
   --check  exit 1 if the bundled file would change, without writing it
+Exit codes: 0 matched, 1 really differs, 3 could not verify (the index or a chunk could not be read - nothing was
+compared, and that is not a disagreement).
 """
 import hashlib, json, re, sys, urllib.request, pathlib
 
@@ -20,6 +22,11 @@ BUS_URL = "https://rafeeq-eg.pages.dev/data/transportPrices/bus/"
 BUS_DIR = pathlib.Path("app/src/main/assets/data/transportPrices/bus")
 TRAIN_URL = "https://rafeeq-eg.pages.dev/data/transportPrices/train/"
 TRAIN_DIR = pathlib.Path("app/src/main/assets/data/transportPrices/train")
+
+# 25 Dec 2026: a download that failed is not a bundle that disagrees. The two used to reach the same list and the
+# same exit code, so a network wobble printed "MISMATCH <file>: download failed" and failed the gate as if the bytes
+# on disk were wrong. A problem line carrying this marker means "could not verify": nothing was compared for it.
+UNVERIFIED = "could not be verified"
 
 
 def refresh_notes(local: dict) -> list[str]:
@@ -102,8 +109,8 @@ def fetch_train_chunk(name: str, rows: int, sha: str, check: bool) -> str:
     try:
         with urllib.request.urlopen(req, timeout=120) as r:
             data = r.read()
-    except Exception as e:  # noqa: BLE001
-        return f"{name}: download failed ({e})"
+    except Exception as e:  # noqa: BLE001 - a timeout, a DNS failure or a TLS error compared nothing at all
+        return f"{UNVERIFIED} - {name}: download failed ({e})"
     if sha and hashlib.sha256(data).hexdigest().lower() != sha.lower():
         return f"{name}: the host file does not match the published digest"
     try:
@@ -149,8 +156,8 @@ def fetch_chunk(name: str, rows: int, sha: str, check: bool) -> str:
     try:
         with urllib.request.urlopen(req, timeout=60) as r:
             data = r.read()
-    except Exception as e:  # noqa: BLE001
-        return f"{name}: download failed ({e})"
+    except Exception as e:  # noqa: BLE001 - a timeout, a DNS failure or a TLS error compared nothing at all
+        return f"{UNVERIFIED} - {name}: download failed ({e})"
     if sha and hashlib.sha256(data).hexdigest().lower() != sha.lower():
         return f"{name}: the host file does not match the published digest"
     try:
@@ -470,12 +477,20 @@ def main() -> int:
     for name in refresh_notes(local):
         changed.append(name)
 
-    for p in problems:
+    unverified = [p for p in problems if UNVERIFIED in p]
+    differing = [p for p in problems if UNVERIFIED not in p]
+    for p in differing:
         print("sync: MISMATCH", p)
+    for p in unverified:
+        print("sync: COULD NOT VERIFY", p)
     for n in notes:
         print("sync: NOTE", n)
-    if problems:
+    if differing:
         return 1
+    if unverified:
+        # Nothing that could be compared disagreed, and something could not be read. 3 says so out loud, so the gate
+        # above it can stay red only for a real difference.
+        return 3
     if not changed:
         print("sync: bundled index already carries the live files[] for", len(live_sets), "train days")
         return 0

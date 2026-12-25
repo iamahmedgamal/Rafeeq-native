@@ -84,7 +84,7 @@ jobs:
           python3 scripts/sync-prices-files.py --check
           status=$?
           if [ "$status" -eq 3 ]; then
-            echo "price gate: the published index could not be read - nothing compared, not a failure"
+            echo "price gate: the published index or a chunk could not be read - nothing compared, not a failure"
             exit 0
           fi
           if [ "$status" -eq 0 ]; then
@@ -95,7 +95,7 @@ jobs:
           python3 scripts/sync-prices-files.py
           status=$?
           if [ "$status" -eq 3 ]; then
-            echo "price gate: the published index could not be read during the catch-up - nothing compared, not a failure"
+            echo "price gate: the published index or a chunk could not be read during the catch-up - nothing compared, not a failure"
             exit 0
           fi
           if [ "$status" -ne 0 ]; then
@@ -109,7 +109,7 @@ jobs:
           python3 scripts/sync-prices-files.py --check
           status=$?
           if [ "$status" -eq 3 ]; then
-            echo "price gate: the published index could not be read after the catch-up - nothing compared, not a failure"
+            echo "price gate: the published index or a chunk could not be read after the catch-up - nothing compared, not a failure"
             exit 0
           fi
           if [ "$status" -ne 0 ]; then
