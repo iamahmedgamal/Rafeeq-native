@@ -1,5 +1,6 @@
 package eg.rafeeq.app.expenses.ui
 
+import eg.rafeeq.app.expenses.BudgetTotals
 import eg.rafeeq.app.storage.KeyValueStore
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow

@@ -127,8 +127,11 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
     // Same stored monthly limit the budget panel below edits: one budget, shown in the header too. Collected, not
     // read in the composition (review item, 25 Dec): the panel writes through a text field, and a plain `kv.get`
     // left the header on the old number until something else happened to recompose it.
+    // Read once, synchronously, then follow the panel's writes (main, 25 Dec): publishing from a LaunchedEffect
+    // meant the header said «مفيش حد شهري» for the frame before it ran, and a kv read is a preference lookup, not
+    // work worth deferring. The effect only keeps the shared value in step with what is on disk.
+    remember(kv) { MonthlyBudgetLimit.read(kv) }
     val budgetLimit by MonthlyBudgetLimit.value.collectAsState()
-    LaunchedEffect(Unit) { MonthlyBudgetLimit.read(kv) }
 
     fun persist(next: List<ExpensesLog.Expense>): Boolean {
         // The stored log would not parse: writing the in-memory list over it would
@@ -255,13 +258,15 @@ fun ExpensesScreen(services: AppServices, nav: Nav, startAdd: Boolean = false) {
                 }
             }
             }
-            if (budgetLimit != null) {
-                val remaining = budgetLimit - sum.spent
-                val pct = ((sum.spent / budgetLimit) * 100).toInt().coerceIn(0, 100)
+            // One local read: budgetLimit is a delegated property, so it cannot be smart-cast.
+            val limit = budgetLimit
+            if (limit != null) {
+                val remaining = limit - sum.spent
+                val pct = ((sum.spent / limit) * 100).toInt().coerceIn(0, 100)
                 Spacer(Modifier.height(8.dp))
                 MutedText(
-                    if (remaining >= 0) ExpensesChrome.tr("الميزانية {limit} · فاضل {remaining} ج.م", mapOf("limit" to "\u2066${ExpensesLog.fmtMoney(budgetLimit)}\u2069", "remaining" to "\u2066${ExpensesLog.fmtMoney(remaining)}\u2069"))
-                    else ExpensesChrome.tr("الميزانية {limit} · عدّيتها بـ{over} ج.م", mapOf("limit" to "\u2066${ExpensesLog.fmtMoney(budgetLimit)}\u2069", "over" to "\u2066${ExpensesLog.fmtMoney(-remaining)}\u2069"))
+                    if (remaining >= 0) ExpensesChrome.tr("الميزانية {limit} · فاضل {remaining} ج.م", mapOf("limit" to "\u2066${ExpensesLog.fmtMoney(limit)}\u2069", "remaining" to "\u2066${ExpensesLog.fmtMoney(remaining)}\u2069"))
+                    else ExpensesChrome.tr("الميزانية {limit} · عدّيتها بـ{over} ج.م", mapOf("limit" to "\u2066${ExpensesLog.fmtMoney(limit)}\u2069", "over" to "\u2066${ExpensesLog.fmtMoney(-remaining)}\u2069"))
                 )
                 Spacer(Modifier.height(4.dp))
                 Box(Modifier.fillMaxWidth().height(6.dp).clip(RoundedCornerShape(RafeeqRadius.bar)).background(if (dark) p.night else p.mintWash)) {

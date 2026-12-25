@@ -261,8 +261,10 @@ class PrayerWidgetProvider : AppWidgetProvider() {
         // The picture was decoded, cropped and scaled on every render, and the widget re-renders every minute
         // (review item, 25 Dec). One entry is enough: the key is the stored choice, and a pushed file's
         // lastModified is part of it so a re-upload is never served from the previous bytes.
-        @Volatile private var bgKey: String? = null
-        @Volatile private var bgBitmap: Bitmap? = null
+        // One field, not two (main, 25 Dec - the third time this pattern came up tonight): the key and the bitmap
+        // were separate volatiles written one after the other, so a reader on another thread could pair the new key
+        // with the old picture and hand the widget the previous background.
+        @Volatile private var bg: Pair<String, Bitmap?>? = null
 
         /** The selected picture itself (dashboard file, else the default preset), decoded small, remembered. */
         private fun backgroundBitmap(context: Context): Bitmap? {
@@ -270,10 +272,9 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                 .getString(KEY_BG, "").orEmpty().trim()
             val file = if (raw.startsWith("file:")) raw.removePrefix("file:") else ""
             val key = raw + "|" + if (file.isEmpty()) "" else java.io.File(file).lastModified().toString()
-            bgBitmap?.let { if (bgKey == key) return it }
+            bg?.let { (cachedKey, bitmap) -> if (cachedKey == key) return bitmap }
             val decoded = decodeBackground(context, raw, file)
-            bgKey = key
-            bgBitmap = decoded
+            bg = key to decoded
             return decoded
         }
 
