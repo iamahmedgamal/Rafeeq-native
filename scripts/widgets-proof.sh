@@ -5075,7 +5075,11 @@ press_and_shot() { # press_and_shot <tag>
   # (٢٠٠٠ سطر) في الأرتيفاكت، ونفلتر بعد الرن مش قبله، ونسجّل الـpid وعدّاد كل ماركر.
   local apid; apid=$(adb shell pidof "$PKG" 2>/dev/null | tr -d '\r')
   echo "pid=$apid" > "$OUT/$tag-markers.txt"
-  adb logcat -d -t 2000 2>/dev/null > "$OUT/$tag-rawlog.txt" || true
+  # (main، ٢٥ ديسمبر) `adb logcat -d -t 2000` رجّع ملف فاضي على الـemulator ده (رن 51821864570)،
+  # فالفلاتر كانت بتشتغل على لوج مش موجود أصلًا. بنستخدم `-d` لوحده وبعدين tail.
+  adb logcat -d > "$OUT/$tag-rawlog.txt" 2>"$OUT/$tag-rawlog.err" || true
+  if [ ! -s "$OUT/$tag-rawlog.txt" ]; then adb shell logcat -d > "$OUT/$tag-rawlog.txt" 2>>"$OUT/$tag-rawlog.err" || true; fi
+  tail -2000 "$OUT/$tag-rawlog.txt" > "$OUT/$tag-rawlog.tail" 2>/dev/null && mv "$OUT/$tag-rawlog.tail" "$OUT/$tag-rawlog.txt" || true
   { echo "-- MushafDiag --"; grep -i 'MushafDiag' "$OUT/$tag-rawlog.txt" 2>/dev/null | tail -100;
     echo "-- markers --"; grep -E 'openPage called|readerPage set to|host drawing|host mounted' "$OUT/$tag-rawlog.txt" 2>/dev/null | tail -100;
     echo "-- app pid lines --"; [ -n "$apid" ] && grep -E "^[0-9-]+ [0-9:.]+ +($apid) " "$OUT/$tag-rawlog.txt" 2>/dev/null | tail -200 || echo none; } >> "$OUT/$tag-markers.txt" 2>&1 || true
@@ -5086,14 +5090,95 @@ press_and_shot() { # press_and_shot <tag>
   cp /tmp/ui.xml "$OUT/$tag-press.xml" 2>/dev/null || true
   log "$tag: بعد الضغط — $(texts 2>/dev/null | head -12 | tr '\n' ' ')"
 }
+# (main، ٢٥ ديسمبر) ADBKeyboard: الطريق الوحيد لكتابة عربي من غير `input text` (ASCII بس).
+# الرن ده بيحاول **مرة واحدة**: ينزّل الـAPK الرسمي، يفعّله كـIME، يبعت «القاهرة» على خانة المكان،
+# ويوري إن النص دخل فعلًا من الشجرة. لو فشل، بيتكتب الفشل بسببه ومش بيكمّل.
+adbkb_phase() {
+  adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
+  adb shell wm density 480 >/dev/null 2>&1
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  set_lang light ar
+  restart_home; sleep 5; clear_overlays || true
+  navtab transit >/dev/null 2>&1 || true; sleep 4; clear_overlays || true; dump
+  log "adbkb: المواصلات — $(texts 2>/dev/null | head -8 | tr '\n' ' ')"
+  tap "من مكان لمكان" >/dev/null 2>&1 || tap "اقترح خط مواصلات" >/dev/null 2>&1 || true
+  sleep 4; clear_overlays || true; dump
+  log "adbkb: بعد فتح البحث — $(texts 2>/dev/null | head -10 | tr '\n' ' ')"
+  # (١) نازل الـAPK الرسمي على الـrunner
+  if curl -sSL -o /tmp/ADBKeyboard.apk https://raw.githubusercontent.com/senzhk/ADBKeyBoard/master/ADBKeyboard.apk; then
+    log "adbkb: الـAPK نزل — $(stat -c %s /tmp/ADBKeyboard.apk) بايت · sha256=$(sha256sum /tmp/ADBKeyboard.apk | cut -d' ' -f1)"
+  else
+    log "adbkb: تنزيل الـAPK فشل — مش هكمّل"; LAST_EXPECT_OK=0; return 1
+  fi
+  adb install -r -t /tmp/ADBKeyboard.apk > "$OUT/adbkb-install.txt" 2>&1 || true
+  log "adbkb: install — $(tail -1 "$OUT/adbkb-install.txt" 2>/dev/null)"
+  adb shell ime enable com.android.adbkeyboard/.AdbIME > "$OUT/adbkb-ime.txt" 2>&1 || true
+  adb shell ime set com.android.adbkeyboard/.AdbIME >> "$OUT/adbkb-ime.txt" 2>&1 || true
+  log "adbkb: ime — $(tr '\n' ' ' < "$OUT/adbkb-ime.txt" 2>/dev/null | head -c 200)"
+  # (٢) دوسة على خانة المكان، والتأكد إن المؤشر جواها
+  tapclass EditText >/dev/null 2>&1 || log "adbkb: مفيش EditText في الشجرة"
+  sleep 3; dump
+  log "adbkb: بعد دوسة الخانة — focus=$(grep -o 'focused="true"[^>]*class="[^"]*"' /tmp/ui.xml 2>/dev/null | head -1)"
+  # (٣) الكتابة بالبث
+  adb shell am broadcast -a ADB_INPUT_TEXT --es msg 'القاهرة' > "$OUT/adbkb-broadcast.txt" 2>&1 || true
+  log "adbkb: broadcast — $(tr '\n' ' ' < "$OUT/adbkb-broadcast.txt" 2>/dev/null | head -c 200)"
+  sleep 4; dump
+  cp /tmp/ui.xml "$OUT/adbkb-typed.xml" 2>/dev/null || true
+  if grep -qF 'القاهرة' /tmp/ui.xml 2>/dev/null; then
+    log "adbkb: النص دخل ✓ — الشجرة فيها «القاهرة»"
+  else
+    log "adbkb: النص ما دخلش — الشجرة: $(texts 2>/dev/null | head -14 | tr '\n' ' ')"
+  fi
+  raw_shot "adbkb-typed"
+  # (٤) اقتراحات؟ دوس أول واحد واقرأ النتايج
+  local sug
+  for sug in "القاهرة" "القاهره" "محافظة القاهرة"; do
+    if tap "$sug" >/dev/null 2>&1; then log "adbkb: اتختار «$sug»"; sleep 4; break; fi
+  done
+  local w=0
+  while [ "$w" -lt 6 ]; do
+    dump
+    grep -qE 'رحلة|رحلات|خطوط|نتائج|الأسرع|الأرخص' /tmp/ui.xml 2>/dev/null && break
+    sleep 5; w=$((w + 1))
+  done
+  log "adbkb: بعد الاختيار — $(texts 2>/dev/null | head -16 | tr '\n' ' ')"
+  raw_shot "adbkb-results"
+  log "adbkb: done"
+}
 mushaf_state_phase() { # mushaf_state_phase <a|b|c>
   local st=$1
   set_lang light ar
   net_on
+  # (main، ٢٥ ديسمبر) رن 51821864570: القارئ ما فتحش في التجهيز أصلًا (ayahinfo=0 بعد ٦٠ ثانية، وصفر
+  # صفحات)، فالدوسة اللي بعده وقعت على الرئيسية وما كانتش اختبار خالص. التجهيز بقى بيكتب صفحة الاستئناف
+  # زي الفلو القديم اللي اشتغل (wproof-mushaf-first)، وبيدوس «كمّل تحميل المصحف» لو ظهر، وبعدين يستنى
+  # القاعدة تنزل فعلًا قبل ما يقطع الشبكة.
+  printf '%s' '<?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><string name="rfq_perms_done">1</string><string name="rafeeq_last_mushaf_page">604</string></map>' > /tmp/rafeeq_local.xml
+  adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null 2>&1
+  adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml >/dev/null 2>&1
   restart_home; sleep 5; clear_overlays || true
   log "ms-$st: بداية — $(netstate) ayahinfo=$(ayahinfo_bytes)"
-  open_mushaf_reader || log "ms-$st: القارئ مش اتفتح في التجهيز"
-  ayahinfo_wait 12 5 || log "ms-$st: قاعدة الآيات ماوصلتش في التجهيز ($(ayahinfo_bytes))"
+  # (main، ٢٥ ديسمبر) «متدوسش كمّل من هنا غير وإنت متأكد إنك على شاشة المصحف». بنتأكد الأول إن
+  # كارت «المصحف كامل» في الشجرة؛ لو إحنا على الرئيسية بنكتب wrong screen ونقف، والرن مايتحسبش.
+  navtab prayer >/dev/null 2>&1 || tap "صلاتك" >/dev/null 2>&1 || true; sleep 4
+  scroll_top >/dev/null 2>&1 || true; sleep 2; dump
+  if ! grep -qF 'المصحف كامل' /tmp/ui.xml 2>/dev/null; then
+    tapx "المصحف" >/dev/null 2>&1 || tap "المصحف" >/dev/null 2>&1 || true; sleep 6; dump
+  fi
+  if ! grep -qF 'المصحف كامل' /tmp/ui.xml 2>/dev/null; then
+    log "ms-$st: wrong screen — كارت المصحف مش في الشجرة: $(texts 2>/dev/null | head -12 | tr '\n' ' ')"
+    raw_shot "ms-$st-wrongscreen" || true
+    LAST_EXPECT_OK=0
+    return 1
+  fi
+  log "ms-$st: على شيب المصحف ✓"
+  # (main، ٢٥ ديسمبر) التنزيل: ١٠ دقايق، مش ٣ — والقارئ يتفتح الأول وبعدين نستنى الصفحات والقاعدة.
+  tap "كمّل تحميل المصحف" >/dev/null 2>&1 && log "ms-$st: دوسنا «كمّل تحميل المصحف»" || log "ms-$st: زرار التحميل مش في الشجرة"
+  sleep 8; dump
+  open_mushaf_reader || log "ms-$st: القارئ مش اتفتح بعد بدء التحميل (مش هنعدّه كاختبار)"
+  ayahinfo_wait 120 5 || log "ms-$st: قاعدة الآيات ماوصلتش في ١٠ دقايق ($(ayahinfo_bytes))"
+  { echo "--- ayahinfo bytes: $(ayahinfo_bytes) ---"; adb shell run-as "$PKG" ls -laR files cache databases shared_prefs 2>&1; } > "$OUT/ms-$st-datatree.txt" 2>&1 || true
+  log "ms-$st: شجرة الداتا — $(wc -l < "$OUT/ms-$st-datatree.txt" 2>/dev/null || echo 0) سطر · ayahinfo=$(ayahinfo_bytes)"
   exit_full_screen || true
   case "$st" in
     a)
@@ -5192,6 +5277,14 @@ buscmp_phase() { # buscmp_phase <before|after>
   log "bus-$tag: بعد «كل المحافظات» — $(texts 2>/dev/null | head -16 | tr '\n' ' ')"
   tap "القاهرة" >/dev/null 2>&1 || true; sleep 5; clear_overlays || true; dump
   log "bus-$tag: بعد «القاهرة» — $(texts 2>/dev/null | head -16 | tr '\n' ' ')"
+  # (main، ٢٥ ديسمبر) رن 51823543948: الكتالوج طلع **مطوي** — «أسعار أتوبيسات جو باص وسوبر جيت ليوم
+  # 26/12/2026 (عينة)» وبس، فالـ٨-cap ما اتقاسش خالص. بنفتح الأكورديون بالاسم، وبعدها نعدّ الشركات
+  # من الشجرة نفسها ونسجّل نصها في ملف جانب اللقطة.
+  tap_scrolling "أسعار أتوبيسات" >/dev/null 2>&1 || tap "أسعار أتوبيسات" >/dev/null 2>&1 || true
+  sleep 4; clear_overlays || true; dump
+  log "bus-$tag: بعد فتح الكتالوج — $(texts 2>/dev/null | head -30 | tr '\n' ' ')"
+  { echo "--- كتالوج $tag — نص الشجرة ---"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g'; } > "$OUT/bus-$tag-catalog.txt" 2>&1 || true
+  raw_shot "bus-$tag-catalog"
   raw_shot "bus-$tag-top"
   # آخر القايمة: تمرير لحد ما الشجرة تثبت (٨ مرات)
   local i
@@ -6125,6 +6218,7 @@ case "${PHASE:-all}" in
   filtercmp) filtercmp_phase before ;;
   filtercmp2) filtercmp_phase after ;;
   ms-a) mushaf_state_phase a ;;
+  adbkb) adbkb_phase ;;
   ms-b) mushaf_state_phase b ;;
   ms-c) mushaf_state_phase c ;;
   azanproof) azanproof_phase ;;
