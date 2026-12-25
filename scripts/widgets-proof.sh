@@ -5192,8 +5192,8 @@ designitems_phase() { # designitems_phase <light|dark>
 }
 
 bottoms_phase() { # bottoms_phase <light|dark> — آخر كل شاشة (main، ٢٥ ديسمبر): آخر كارت مقطوع تحت الشريط/الـFAB؟
-  local th=${1:-light} w=390
-  adb shell wm size 1170x2532 >/dev/null 2>&1
+  local th=${1:-light} w=${WP_WIDTH_DP:-390}
+  adb shell wm size $((w * 3))x2532 >/dev/null 2>&1
   adb shell wm density 480 >/dev/null 2>&1
   adb shell settings put system font_scale 1.0 >/dev/null 2>&1
   set_lang "$th" ar
@@ -5201,7 +5201,7 @@ bottoms_phase() { # bottoms_phase <light|dark> — آخر كل شاشة (main، 
   # (١) الرئيسية: سحب ثابت بنص الشاشة — «الخزنة» باينة من أول شاشة، فـscroll_until كان بيسيب الصفحة زي ما هي
   navtab home >/dev/null 2>&1 || true; sleep 3; scroll_top || true; sleep 2; clear_overlays || true
   raw_shot "D4-07-home-top-$w-$th"
-  adb shell input swipe 585 1900 585 800 400; sleep 3; clear_overlays || true
+  adb shell input swipe $((w*3/2)) $((w*487/100)) $((w*3/2)) $((w*205/100)) 400; sleep 3; clear_overlays || true
   raw_shot "D4-05-home-mid-$w-$th"
   scroll_to_end 8 >/dev/null 2>&1 || true; sleep 2; clear_overlays || true
   raw_shot "B-home-end-$w-$th"
@@ -5213,6 +5213,10 @@ bottoms_phase() { # bottoms_phase <light|dark> — آخر كل شاشة (main، 
   navtab account >/dev/null 2>&1 || true; sleep 3; clear_overlays || true
   scroll_to_end 8 >/dev/null 2>&1 || true; sleep 2; clear_overlays || true
   raw_shot "B-account-end-$w-$th"
+  # (3b) transit end (main, 25 Dec): floating R over the route card?
+  navtab transit >/dev/null 2>&1 || true; sleep 3; clear_overlays || true
+  scroll_to_end 8 >/dev/null 2>&1 || true; sleep 2; clear_overlays || true
+  raw_shot "B-transit-end-$w-$th"
   # (٤) المواقيت جوه صلاتك
   navtab prayer >/dev/null 2>&1 || true; sleep 3; clear_overlays || true
   scroll_to_end 8 >/dev/null 2>&1 || true; sleep 2; clear_overlays || true
