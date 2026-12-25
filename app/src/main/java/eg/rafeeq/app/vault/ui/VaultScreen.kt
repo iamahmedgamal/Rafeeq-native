@@ -205,6 +205,41 @@ fun VaultScreen(
                 MutedText(
                     VaultChrome.tr(VaultChrome.tr("الملف المحفوظ على الجهاز تالف أو مش بالشكل المتوقع، فمش هنعتبر الخزنة فاضية. مفيش حاجة اتمسحت ومفيش حاجة اتكتبت فوق الملف. احتفظ بنسختك الاحتياطية أو نسخة درايف، ومتحاولش تضيف أو تستورد مستندات لحد ما الملف يتراجع."))
                 )
+                // Not a dead end (Claude's review, item 24): the branch was a wall of text with nothing to press,
+                // while every way out of it - restore, wipe, retry - sat in the other branch that this state never
+                // reaches. Two doors here, both the person's own act: the Drive copy replaces the file, or a re-read
+                // takes the vault back once the file is sound again.
+                Spacer(Modifier.height(8.dp))
+                if (drive != null) RfButton(VaultChrome.tr("استرجاع من درايف"), {
+                    if (driveBusy) return@RfButton
+                    scope.launch {
+                        driveBusy = true
+                        driveMsg = when (val r = eg.rafeeq.app.vault.drive.VaultDriveBackup.restore(drive, services.store, docs)) {
+                            is eg.rafeeq.app.vault.drive.VaultDriveBackup.Restore.Done -> {
+                                meta = lock.meta()
+                                docsUnreadable = false
+                                refreshRows()
+                                VaultChrome.tr(VaultChrome.tr("اترجع {count} مستند من درايفك. افتح الخزنة برقمك السري."), mapOf("count" to r.docs))
+                            }
+                            eg.rafeeq.app.vault.drive.VaultDriveBackup.Restore.NoBackup -> VaultChrome.tr("مفيش نسخة في حسابك على درايف.")
+                            else -> VaultChrome.tr("ما قدرناش نقرا النسخة. جرّب تاني.")
+                        }
+                        driveBusy = false
+                    }
+                }, enabled = !driveBusy)
+                RfButton(VaultChrome.tr("حاول تاني"), {
+                    if (driveBusy) return@RfButton
+                    if (refreshRows()) {
+                        docsUnreadable = false
+                        driveMsg = ""
+                    } else {
+                        driveMsg = VaultChrome.tr("الملف لسه مش قابل للقراءة.")
+                    }
+                }, enabled = !driveBusy)
+                if (driveMsg.isNotEmpty()) {
+                    Spacer(Modifier.height(8.dp))
+                    Text(driveMsg, fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = LocalRafeeq.current.mutedText)
+                }
             }
         } else if (!unlocked) {
             val current = meta
