@@ -140,7 +140,11 @@ class RafeeqAdhanService : Service() {
             }
             mp.setOnCompletionListener { if (player === mp) onEnd() }
             mp.setOnErrorListener { _, _, _ ->
-                if (player === mp) finish()
+                // A recording that will not play is still a prayer that has come in (main, 25 Dec): this callback
+                // used to end the service with nothing posted, so a corrupt or unsupported file meant no sound AND no
+                // notification - the one outcome nobody can read. Same fallback as the exception path below, and the
+                // same notification id, so a second post replaces rather than duplicates.
+                if (player === mp) startIntent?.let { postPlainAndFinish(it) } ?: finish()
                 true
             }
             mp.prepare()

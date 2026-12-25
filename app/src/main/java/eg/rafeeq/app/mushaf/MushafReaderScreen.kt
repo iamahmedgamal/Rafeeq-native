@@ -253,6 +253,18 @@ internal fun readerColors(mode: MushafSettings.ReaderMode): ReaderColors = when 
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
+/**
+ * Keeps a magnified page over its own paper: at [zoom] the bitmap is wider and taller than the visible area by
+ * `(zoom - 1) * size`, so half of that is how far the page may move on each axis before an edge shows through.
+ * A zero-sized area (before the first layout) clamps to nothing rather than to a guess.
+ */
+private fun clampZoomPan(offset: Offset, zoom: Float, area: IntSize): Offset {
+    if (area.width <= 0 || area.height <= 0) return Offset.Zero
+    val maxX = (zoom - 1f) * area.width / 2f
+    val maxY = (zoom - 1f) * area.height / 2f
+    return Offset(offset.x.coerceIn(-maxX, maxX), offset.y.coerceIn(-maxY, maxY))
+}
+
 fun MushafReaderScreen(
     reader: MushafReader,
     settings: MushafSettings,
@@ -629,8 +641,13 @@ fun MushafReaderScreen(
                 // handler below, and only a pinch (or a drag while already magnified) is consumed here.
                 .transformable(
                     state = rememberTransformableState { zoomChange, panChange, _ ->
-                        zoom = (zoom * zoomChange).coerceIn(1f, MAX_ZOOM)
-                        zoomPan = if (zoom <= 1.01f) Offset.Zero else zoomPan + panChange
+                        val nextZoom = (zoom * zoomChange).coerceIn(1f, MAX_ZOOM)
+                        zoom = nextZoom
+                        // Clamped, not free (review item, 25 Dec): the pan was only reset at 1x, so a magnified
+                        // page could be dragged past its own edge and left with empty paper around it. The limit is
+                        // what the zoomed bitmap extends beyond the visible area on each axis.
+                        zoomPan = if (nextZoom <= 1.01f) Offset.Zero
+                        else clampZoomPan(zoomPan + panChange, nextZoom, pageAreaSize)
                     },
                     canPan = { zoom > 1.01f },
                 )
@@ -863,11 +880,16 @@ fun MushafReaderScreen(
                         // unverified (different source from the PNG).
                         // SVG users keep the ayah list (long-press a row
                         // to select, then the actions row).
-                        val svgText = remember(file) {
-                            try {
-                                file.readText(Charsets.UTF_8)
-                            } catch (_: Exception) {
-                                null
+                        // Off the composition (review item, 25 Dec): the SVG was read with file.readText inside
+                        // remember{}, so the first frame of every page read a file on the main thread. produceState
+                        // reads it on the IO dispatcher and the page appears when the text is there.
+                        val svgText by androidx.compose.runtime.produceState<String?>(null, file) {
+                            value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                                try {
+                                    file.readText(Charsets.UTF_8)
+                                } catch (_: Exception) {
+                                    null
+                                }
                             }
                         }
                         if (svgText != null) {
