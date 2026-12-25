@@ -5315,7 +5315,12 @@ album_set_theme() { # album_set_theme <light|dark|amoled> [<day|sepia|night>] �
   adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml >/dev/null 2>&1
   adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
   clear_overlays || true
-  echo "album theme=$1 reader_mode=${2:-unset} stored_theme=$(adb shell run-as "$PKG" cat shared_prefs/rafeeq_local.xml 2>/dev/null | tr -d '\r' | grep -o '<string name="theme">[a-z]*' | sed 's/.*>//' | head -1) stored_mode=$(adb shell run-as "$PKG" cat shared_prefs/rafeeq_local.xml 2>/dev/null | tr -d '\r' | grep -o '<string name="rafeeq_mushaf_mode">[a-z]*' | sed 's/.*>//' | head -1)" >> "$OUT/theme-proof.txt"
+  # (main، ٢٥ ديسمبر) السطر ده كان بيطبع rfq بدل الوضع: الأنماط كانت جوه echo بعلامات تنصيص مزدوجة،
+  # فـ"theme" نفسها قفلت النص وgrep شاف حاجة تانية. القيم بتتقرا في متغيّرات الأول وبعدين تتطبع.
+  local st sm
+  st=$(adb shell run-as "$PKG" cat shared_prefs/rafeeq_local.xml 2>/dev/null | tr -d '\r' | grep -o 'name="theme">[a-z]*' | sed 's/.*>//' | head -1)
+  sm=$(adb shell run-as "$PKG" cat shared_prefs/rafeeq_local.xml 2>/dev/null | tr -d '\r' | grep -o 'name="rafeeq_mushaf_mode">[a-z]*' | sed 's/.*>//' | head -1)
+  echo "album theme=$1 reader_mode=${2:-unset} stored_theme=$st stored_mode=$sm" >> "$OUT/theme-proof.txt"
 }
 
 album_fontscale_phase() { # ١٫٣ و١٫٥ و٢٫٠ على ٣٢٠dp، فاتح وغامق: الرئيسية + حسابي
