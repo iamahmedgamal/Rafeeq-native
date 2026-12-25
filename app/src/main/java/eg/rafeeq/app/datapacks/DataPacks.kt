@@ -149,7 +149,8 @@ object DataPacks {
         // Unknown id: never build a path from it (dir() mkdirs what it is given).
         val bundled = pack(id)?.bundledVersion ?: return 0
         val installed = runCatching { pointer(context, id).readText().trim().toInt() }.getOrNull() ?: 0
-        return maxOf(bundled, installed)
+        if (installed <= bundled) return bundled
+        return if (readInstalledText(context, id) != null) installed else bundled
     }
 
     fun installedVersions(context: Context): Map<String, Int> =
@@ -228,6 +229,14 @@ object DataPacks {
         // is a hash by definition, never an int version.
         return runCatching { pointer(context, id).readText().trim() }.getOrNull()
             ?.takeIf { isDocumentHash(it) } ?: ""
+    }
+
+    /** A matching pointer alone is not an installation: the referenced document must exist and validate. */
+    fun hasUsableDocument(context: Context, id: String, hash: String): Boolean {
+        if (!isDocumentHash(hash) || installedHash(context, id) != hash) return false
+        val text = readInstalledText(context, id) ?: return false
+        val json = runCatching { JSONObject(text) }.getOrNull() ?: return false
+        return documentEnvelopeOk(id, hash, json) && PackValidators.isValid(id, json)
     }
 
     /** Installed diff text for [id] when present and parseable, else null (no bundled fallback). */

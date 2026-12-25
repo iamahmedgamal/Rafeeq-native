@@ -116,7 +116,7 @@ class SyncEngine(
         // an account switch mid-pass aborts instead of writing across accounts.
         val uid = backend.currentUid
         if (uid == null) {
-            val report = SyncReport(SyncDocs.ALL.associateWith { SyncAction.UNAVAILABLE })
+            val report = SyncReport(SyncDocs.ALL.associateWith { SyncAction.UNAVAILABLE }, syncConfigured = backend !== NoSyncBackend)
             onEvent?.invoke(SyncEvent(report))
             publishStatus(report, signedIn = false)
             return@withLock report
@@ -225,13 +225,16 @@ class SyncEngine(
         // with the version that was read, not with a local guess - and one that could not be read is not stamped at
         // all, because a stamp for it would hide its next change from every other device (item 4).
         if (remote != null) stamps[docId] = maxOf(stamps[docId] ?: 0L, remote.updatedAt)
-        if (readFailed) stamps.remove(docId)
+        if (readFailed) {
+            stamps.remove(docId)
+            return SyncAction.FAILED
+        }
 
         val state = SyncMeta.load(store)[docId] ?: DocSyncState()
         val localPayload = try {
             SyncPayloads.build(docId, store, vaultDocs)
         } catch (e: Exception) {
-            null
+            return SyncAction.FAILED
         }
 
         if (localPayload == null) {
@@ -249,7 +252,7 @@ class SyncEngine(
         // A document too large to upload can still be RECEIVED. Returning here for good left a person at the size
         // limit never receiving another change for the rest of the install (item 9); only "nothing newer to take"
         // stops here now.
-        if (localPayload.length > SyncDocs.MAX_PAYLOAD_CHARS) {
+        if (SyncDocs.payloadTooLarge(localPayload)) {
             SyncMeta.update(store, docId) { it.copy(tooLarge = true) }
             if (remote == null || remote.updatedAt <= state.lastDownloadedAt) {
                 SyncMeta.update(store, docId) { it.copy(firstSyncDone = true) }
@@ -273,18 +276,24 @@ class SyncEngine(
                 // newer keys reach a document this build can never upload. Refusing to write kept the local edit but
                 // silently dropped the account's, which is the same loss in the other direction.
                 return if (applyRemote(docId, SyncEnvelope(updatedAt = remote.updatedAt, payload = mergedTooLarge.payload))) {
-                    markApplied(docId, remote.updatedAt)
-                    SyncAction.DOWNLOADED
+                    if (!mergedTooLarge.changedRemote && !SyncDocs.payloadTooLarge(mergedTooLarge.payload)) {
+                        // Remote data fully covers the merged local keys, and the new payload actually fits.
+                        markApplied(docId, remote.updatedAt)
+                        SyncAction.DOWNLOADED
+                    } else {
+                        // A local merge with unsent data is not a cloud backup.
+                        SyncMeta.update(store, docId) {
+                            it.copy(lastDownloadedAt = remote.updatedAt, firstSyncDone = true, tooLarge = true)
+                        }
+                        SyncAction.SKIPPED_TOO_LARGE
+                    }
                 } else {
                     SyncAction.FAILED
                 }
             }
-            return if (applyRemote(docId, remote)) {
-                markApplied(docId, remote.updatedAt)
-                SyncAction.DOWNLOADED
-            } else {
-                SyncAction.FAILED
-            }
+            // Whole-list / incompatible documents cannot be merged safely. Keep the local bytes intact and let
+            // the user resolve the size problem; never silently replace an unbacked-up local copy.
+            return SyncAction.SKIPPED_TOO_LARGE
         }
         // Key/value groups merge per key/row (SyncMerge) instead of whole-doc LWW,
         // once the first-sync rule has run. Local sidecars come from meta stamps.
@@ -299,7 +308,7 @@ class SyncEngine(
             )
             if (merged != null) {
                 passConflicts.addAll(merged.conflicts)
-                if (merged.payload.length > SyncDocs.MAX_PAYLOAD_CHARS) {
+                if (SyncDocs.payloadTooLarge(merged.payload)) {
                     SyncMeta.update(store, docId) { it.copy(tooLarge = true) }
                     return SyncAction.SKIPPED_TOO_LARGE
                 }
@@ -453,7 +462,7 @@ class SyncEngine(
             remote.updatedAt,
             state.lastDownloadedAt
         ) ?: return localPayload
-        return if (merged.payload.length > SyncDocs.MAX_PAYLOAD_CHARS) null else merged.payload
+        return if (SyncDocs.payloadTooLarge(merged.payload)) null else merged.payload
     }
 
     private suspend fun upload(
@@ -568,7 +577,8 @@ enum class SyncAction {
 
 data class SyncReport(
     val outcomes: Map<String, SyncAction>,
-    val conflicts: List<SyncMerge.Conflict> = emptyList()
+    val conflicts: List<SyncMerge.Conflict> = emptyList(),
+    val syncConfigured: Boolean = true
 ) {
     val uploaded get() = outcomes.count { it.value == SyncAction.UPLOADED }
     val downloaded get() = outcomes.count { it.value == SyncAction.DOWNLOADED }

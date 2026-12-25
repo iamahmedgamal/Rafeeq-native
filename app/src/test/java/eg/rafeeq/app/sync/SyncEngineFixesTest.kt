@@ -422,10 +422,29 @@ class SyncEngineFixesTest {
 
         val report = engine(store, backend).syncNow()
 
-        assertEquals(SyncAction.DOWNLOADED, report.outcomes[SyncDocs.EXPENSES])
+        assertEquals(SyncAction.SKIPPED_TOO_LARGE, report.outcomes[SyncDocs.EXPENSES])
+        assertTrue("the size warning remains until a safe upload", SyncMeta.load(store)[SyncDocs.EXPENSES]?.tooLarge == true)
         assertEquals("the edit made on this phone survives the download", big, store.get(LIMIT))
         assertEquals("and the account's other key still arrives", "[]", store.get(CATEGORIES))
         assertEquals("nothing is uploaded from the over-limit branch", 0, backend.writes)
+    }
+
+    @Test
+    fun `an oversized chat list is never replaced by another device's newer list`() = runBlocking {
+        val store = Store()
+        val mine = "[{\"id\":\"mine\",\"updatedAt\":5,\"content\":\"" + "x".repeat(SyncDocs.MAX_PAYLOAD_BYTES + 10) + "\"}]"
+        val theirs = "[{\"id\":\"theirs\",\"updatedAt\":6}]"
+        store.set("rfq_ai_chats_v1", mine)
+        SyncMeta.update(store, SyncDocs.CHATS) { it.copy(lastDownloadedAt = 1_000L, firstSyncDone = true) }
+        val backend = FakeBackend(
+            stored = SyncEnvelope(updatedAt = 5_000L, payload = theirs),
+            metaStamps = mapOf(SyncDocs.CHATS to 5_000L),
+            docUnderTest = SyncDocs.CHATS,
+        )
+        val report = engine(store, backend).syncNow()
+        assertEquals(SyncAction.SKIPPED_TOO_LARGE, report.outcomes[SyncDocs.CHATS])
+        assertEquals(mine, store.get("rfq_ai_chats_v1"))
+        assertEquals(0, backend.writes)
     }
 
     private companion object {

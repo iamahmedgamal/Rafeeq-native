@@ -165,15 +165,15 @@ object ProfileLane : LaneEntry {
         val finishSignOut: suspend () -> Unit = {
             // The result is read, not dropped (21 Dec, Muse): a failed sign-out used to be reported as done.
             val closed = services.auth.signOut()
-            // The session's data goes with the session: assistant conversations, tickets, family records, expenses,
-            // goals, budget. The vault stays, because its documents are sealed with a PIN only their owner knows and
-            // cannot be recovered if the meta is deleted.
-            eg.rafeeq.app.core.SessionWipe.signOut(services.store)
             au = services.auth.user
             signOutWarn = false
-            // The device is wiped either way - that is what the person asked for - but the sentence says which
-            // of the two actually happened instead of claiming a closed session.
-            gErr = if (closed) "" else LanesChrome.tr("اتمسحت بيانات رفيق من الجهاز، بس الجلسة ما اتقفلتش. اقفل التطبيق وافتحه وجرّب تاني.")
+            if (closed && au == null) {
+                // Wipe only after the account actually closed; a failed logout must preserve the local copy.
+                eg.rafeeq.app.core.SessionWipe.signOut(services.store)
+                gErr = ""
+            } else {
+                gErr = LanesChrome.tr("الجلسة ما اتقفلتش. اقفل التطبيق وافتحه وجرّب تاني.")
+            }
         }
         val profileActions = object : ProfileActions {
             override fun openUrl(url: String) { urlOpener.open(url) }
@@ -219,7 +219,7 @@ object ProfileLane : LaneEntry {
                     // person's decision, never ours to refuse.
                     val engine = eg.rafeeq.app.sync.SyncBootstrap.current()
                     val answer = if (engine == null) {
-                        eg.rafeeq.app.sync.SignOutGate.Answer.PROCEED
+                        eg.rafeeq.app.sync.SignOutGate.Answer.WARN
                     } else {
                         val report = try { engine.syncNow() } catch (e: Exception) { null }
                         eg.rafeeq.app.sync.SignOutGate.answer(report)

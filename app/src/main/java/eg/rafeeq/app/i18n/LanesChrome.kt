@@ -10,7 +10,7 @@ package eg.rafeeq.app.i18n
  */
 object LanesChrome {
     val en: Map<String, String> = mapOf(
-        "اتمسحت بيانات رفيق من الجهاز، بس الجلسة ما اتقفلتش. اقفل التطبيق وافتحه وجرّب تاني." to "Rafeeq data was cleared from this device, but your session stayed open. Close the app, reopen it, and try again.",
+        "الجلسة ما اتقفلتش. اقفل التطبيق وافتحه وجرّب تاني." to "Your session stayed open. Close the app, reopen it, and try again.",
         // The sign-out warning from ProfileLane (guard, 20 Dec): the Arabic shipped without its entry.
         "فيه تعديلات على الموبايل لسه ما اترفعتش لحسابك. لو خرجت دلوقتي هتتمسح." to "There are changes on your phone that have not been uploaded to your account. If you sign out now, they will be deleted.",
         // The upload-failure line from ProfileLane (guard, 20 Dec): the Arabic string shipped without its entry,

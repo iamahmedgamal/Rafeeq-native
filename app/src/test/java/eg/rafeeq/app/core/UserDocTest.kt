@@ -42,14 +42,17 @@ class UserDocTest {
     }
 
     @Test
-    fun firstSeenIsOnlyWrittenWhenThereIsNone() {
+    fun firstSeenIsOnlyWrittenWhenCreatingANewRecord() {
+        val iso = "2026-12-25T10:00:00Z"
+        assertEquals(iso, UserDoc.firstSeenForWrite(false, iso))
+        assertEquals(null, UserDoc.firstSeenForWrite(true, iso))
         assertEquals(
             "a returning account keeps the date it was first seen",
             "2026-01-01",
             fields(firstSeen = "2026-01-01")["firstSeen"],
         )
         assertFalse(
-            "a first sign-in leaves the field out instead of inventing a date",
+            "an existing row with unknown date leaves the field out instead of inventing history",
             fields().containsKey("firstSeen"),
         )
     }
