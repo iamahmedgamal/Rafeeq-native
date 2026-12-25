@@ -194,7 +194,11 @@ object ProductCatalog {
             val skipped = ArrayList<String>()
             for (i in 0 until items.length()) {
                 val row = items.optJSONObject(i) ?: continue
-                val rawGtin = row.str("gtin")?.let(::latinDigits)
+                // BarcodeLogic.clean, not latinDigits (build review, 25 Dec): clean also drops the spaces and
+                // dashes a published row can carry, so the key this map is built with is the same key the catalogue
+                // row produces below. latinDigits alone left "6221 0301 23456" as its own key, matched nothing, and
+                // the verdict vanished in silence.
+                val rawGtin = row.str("gtin")?.let(eg.rafeeq.app.products.BarcodeLogic::clean)?.takeIf { it.isNotEmpty() }
                 if (rawGtin == null) { skipped += "row $i: no gtin"; continue }
                 if (rawGtin.length < MIN_GTIN_DIGITS || rawGtin.any { !it.isDigit() }) {
                     skipped += "$rawGtin: not a barcode (${rawGtin.length} chars)"; continue
@@ -253,7 +257,9 @@ object ProductCatalog {
                         id = row.str("id"),
                         name = latinDigits(name),
                         nameEn = row.str("nameEn")?.let(::latinDigits),
-                        gtin = row.str("gtin"),
+                        // Stored cleaned, for the same reason the pack's key is: applyVerdicts and unmatchedGtins
+                        // compare this against the pack's keys, and a raw row never met a cleaned key.
+                        gtin = row.str("gtin")?.let(eg.rafeeq.app.products.BarcodeLogic::clean)?.takeIf { it.isNotEmpty() },
                         brand = row.str("brand")?.let(::latinDigits),
                         parent = row.str("parent")?.let(::latinDigits),
                         origin = row.str("origin")?.let(::latinDigits),
@@ -330,14 +336,14 @@ object ProductLogic {
     /** The gtins a pack names that no catalogue row carries — published, applied to nothing, so reported. */
     fun unmatchedGtins(rows: List<Product>, patches: Map<String, VerdictPatch>): List<String> {
         if (patches.isEmpty()) return emptyList()
-        val present = rows.mapNotNull { it.gtin?.trim()?.takeIf { g -> g.isNotEmpty() } }.toSet()
+        val present = rows.mapNotNull { row -> eg.rafeeq.app.products.BarcodeLogic.clean(row.gtin).takeIf { g -> g.isNotEmpty() } }.toSet()
         return patches.keys.filter { it !in present }
     }
 
     fun applyVerdicts(rows: List<Product>, patches: Map<String, VerdictPatch>): List<Product> {
         if (patches.isEmpty()) return rows
         return rows.map { row ->
-            val key = row.gtin?.trim()?.takeIf { it.isNotEmpty() } ?: return@map row
+            val key = eg.rafeeq.app.products.BarcodeLogic.clean(row.gtin).takeIf { it.isNotEmpty() } ?: return@map row
             val patch = patches[key] ?: return@map row
             // A verdict moves its own class with it: the pack carries the verdict, and a row left `listed` while its
             // verdict says `no` would sit in the boycott list it was just cleared from. An explicit classification
