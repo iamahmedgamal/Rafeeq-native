@@ -82,13 +82,13 @@ fun ProfileScreen(
      * no header of its own; a non-null Nav puts the screen in the shared [ScreenScaffold] frame — title
      * «حسابي», home logo, back when it can go back — like every other screen. */
     nav: Nav? = null, lang: String = "ar", onLang: (String) -> Unit = {},
-) {
+, isPro: Boolean = false) {
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
     // The body is one lambda so both frames render exactly the same content.
     val body: @Composable ColumnScope.() -> Unit = {
         // pf-account
         Box(Modifier.padding(bottom = 20.dp)) {
-            if (user != null) SignedInCard(user, tierPoints, referralInvitee, referralInviter, shareMessage, shareUrl, actions, message, rewardsLive, onEdit = { onOpenSheet("edit") })
+            if (user != null) SignedInCard(user, tierPoints, referralInvitee, referralInviter, shareMessage, shareUrl, actions, message, rewardsLive, isPro = isPro, onEdit = { onOpenSheet("edit") })
             else SignedOutCard(actions, gBusy, signInError, message)
         }
         // Packages entry near the top of the account, reachable without
@@ -353,7 +353,7 @@ private fun GoogleG() {
 }
 
 @Composable
-private fun SignedInCard(u: ProfileUser, points: Int, invitee: Int, inviter: Int, shareMessage: String?, shareUrl: String, actions: ProfileActions, message: String, rewardsLive: Boolean, onEdit: () -> Unit) {
+private fun SignedInCard(u: ProfileUser, points: Int, invitee: Int, inviter: Int, shareMessage: String?, shareUrl: String, actions: ProfileActions, message: String, rewardsLive: Boolean, isPro: Boolean, onEdit: () -> Unit) {
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
     val tier = ProfileLogic.tier(points)
     val code = u.referralCode.ifEmpty { ProfileLogic.referralCodeForUid(u.uid) }
@@ -370,7 +370,7 @@ private fun SignedInCard(u: ProfileUser, points: Int, invitee: Int, inviter: Int
                     contentScale = androidx.compose.ui.layout.ContentScale.Crop,
                 )
                 Row(Modifier.padding(start = RafeeqSpacing.lg, end = RafeeqSpacing.lg, top = 20.dp, bottom = RafeeqSpacing.lg), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                    Box(Modifier.clip(CircleShape).background(p.paper.copy(alpha = 0.15f)).padding(RafeeqSpacing.xs)) { AvatarView(u.avatarId, u.frameId, isPro = false) }
+                    Box(Modifier.clip(CircleShape).background(p.paper.copy(alpha = 0.15f)).padding(RafeeqSpacing.xs)) { AvatarView(u.avatarId, u.frameId, isPro = isPro) }
                     Column(Modifier.weight(1f)) {
                         Text(ProfileLogic.headerName(u), fontSize = RafeeqType.heading, fontWeight = FontWeight.Bold, color = p.paper, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         if (u.username.isNotEmpty()) Text("@${u.username}", fontSize = RafeeqType.caption, fontWeight = FontWeight.SemiBold, color = p.mint, maxLines = 1, overflow = TextOverflow.Ellipsis, style = TextStyle(textDirection = TextDirection.Ltr), modifier = Modifier.fillMaxWidth(), textAlign = TextAlign.Start)
