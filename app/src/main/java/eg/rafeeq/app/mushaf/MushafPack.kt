@@ -99,4 +99,23 @@ object MushafPackLogic {
     ): Boolean =
         !complete &&
             (downloading || effectiveCachedPages(snapshotCached, statePages, totalPages) < totalPages)
+    /** Local validation is the source of truth. Unknown and verified zero differ;
+     * no historical terminal or progress value may hide recovery or promise
+     * all 604 pages. During a run the progress block still renders separately. */
+    data class VerifiedCard(
+        val cachedPages: Int?,
+        val missingPages: Int?,
+        val showDownloadCard: Boolean,
+    )
+
+    fun verifiedCard(
+        diskCount: Int?,
+        downloading: Boolean,
+        totalPages: Int = MushafConfig.TOTAL_PAGES,
+    ): VerifiedCard {
+        val verified = diskCount?.coerceIn(0, totalPages)
+        return VerifiedCard(verified, verified?.let { totalPages - it },
+            downloading || verified == null || verified < totalPages)
+    }
+
 }

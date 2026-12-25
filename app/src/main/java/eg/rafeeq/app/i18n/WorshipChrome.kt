@@ -292,6 +292,7 @@ object WorshipChrome {
         "كمّل من هنا" to "Continue from here",
         "المصحف كامل، أوفلاين بعد أول تحميل" to "The complete Mushaf, offline after the first download",
         "المصحف ناقص {n} صفحة من {total}" to "The Mushaf is missing {n} of {total} pages",
+        "عدد الصفحات المحفوظة لسه مش متحقق منه" to "The number of saved pages has not been verified yet.",
         "مقدرناش نضبط {n} منبه من منبهات الصلاة." to "Could not set {n} of the prayer alarms.",
         "مقدرناش نضبط منبهات الصلاة." to "Could not set the prayer alarms.",
         "الصفحة دي مش متحمّلة — نزّلها." to "This page is not downloaded yet - download it.",

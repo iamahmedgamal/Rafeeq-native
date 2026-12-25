@@ -17,6 +17,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import eg.rafeeq.app.core.AppServices
@@ -101,7 +102,7 @@ fun MushafScreen(
     var dlStart by rememberSaveable { mutableStateOf(1) }
     var dlTotal by remember { mutableStateOf(startDownload?.second ?: 0) }
     // Cache validity checks open page files. Never do a 604-file scan while composing.
-    var cached by remember(cache) { mutableStateOf(0) }
+    var cached by remember(cache) { mutableStateOf<Int?>(null) }
     // حالة التلاوة المسموعة (mp3quran v4): القائمة بتتحمّل مرة واحدة عند فتح الإعدادات.
     val scope = rememberCoroutineScope()
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -139,7 +140,7 @@ fun MushafScreen(
             val available = withContext(Dispatchers.IO) { cache.isCached(pg) || cache.download(pg) }
             if (available) done += 1 else failed += 1
         }
-        cached = withContext(Dispatchers.IO) { cache.cachedPages() }
+        cached = withContext(Dispatchers.IO) { runCatching { cache.cachedPages() }.getOrNull() }
         busy = false
     }
 
@@ -165,39 +166,24 @@ fun MushafScreen(
     val packDownloading = packState as? eg.rafeeq.app.mushaf.MushafPackDownloader.State.Downloading
     val packIncomplete = packState as? eg.rafeeq.app.mushaf.MushafPackDownloader.State.Incomplete
     val packComplete = packState as? eg.rafeeq.app.mushaf.MushafPackDownloader.State.Complete
-    // The disk is the truth (main, 25 Dec, from the review): a terminal pack state can carry the count of an
-    // earlier run, and taking its number as the answer let a stale Complete claim a complete Mushaf over 570
-    // stored pages and hide the card that would have finished the download. The count is taken on IO, never in
-    // composition, and retaken whenever a pack run starts or ends - not on every progress tick, which would
-    // validate 604 files per tick.
+    // Verified disk count is authoritative, even when zero. A stale terminal pack
+    // Complete(604) must not hide the recovery card for 570 or 0 stored pages.
     val packRunActive = packDownloading != null
     LaunchedEffect(cache, packComplete, packIncomplete, packRunActive) {
-        cached = withContext(Dispatchers.IO) { cache.cachedPages() }
+        // A failed revalidation cannot certify a previous Complete, nor count as zero.
+        cached = withContext(Dispatchers.IO) { runCatching { cache.cachedPages() }.getOrNull() }
     }
-    val packStatePages = packDownloading?.done ?: packComplete?.cachedPages ?: packIncomplete?.cachedPages
-    // Once a count has been taken it is the reference; MushafPackLogic's max() only stands in before the first
-    // count (it exists so a running download's own progress is not hidden by a stale snapshot).
-    val effectiveCached = if (cached > 0) cached
-        else eg.rafeeq.app.mushaf.MushafPackLogic.effectiveCachedPages(cached, packStatePages)
-    // A Complete state is only believed when the stored pages agree with it: a state left from an earlier full
-    // run must not hide the card that offers to finish the pack.
-    val packCompleteAgreesWithDisk = packComplete != null &&
-        packComplete.cachedPages >= Khatma.TOTAL_PAGES &&
-        (cached == 0 || cached >= Khatma.TOTAL_PAGES)
-    if (eg.rafeeq.app.mushaf.MushafPackLogic.showDownloadCard(
-            snapshotCached = cached,
-            statePages = packStatePages,
-            downloading = packDownloading != null,
-            complete = packCompleteAgreesWithDisk
-        )
-    ) {
+    val cardState = eg.rafeeq.app.mushaf.MushafPackLogic.verifiedCard(cached, packRunActive)
+    val effectiveCached = cardState.cachedPages
+    if (cardState.showDownloadCard) {
         RfCard {
             // The title states what is actually on disk (main, 25 Dec, from a real frame on 09c70b60): it said
             // «المصحف كامل» over a line that said «المحفوظ عندك 529», so the card promised a complete Mushaf with
             // 75 pages missing. The promise belongs to the complete state only; before that the title names the gap.
-            val missing = (Khatma.TOTAL_PAGES - effectiveCached).coerceAtLeast(0)
+            val missing = cardState.missingPages
             Text(
-                if (missing == 0) WorshipChrome.tr("المصحف كامل، أوفلاين بعد أول تحميل")
+                if (missing == null) WorshipChrome.tr("المصحف")
+                else if (missing == 0) WorshipChrome.tr("المصحف كامل، أوفلاين بعد أول تحميل")
                 else WorshipChrome.tr(
                     "المصحف ناقص {n} صفحة من {total}",
                     mapOf("n" to ltr("$missing"), "total" to ltr("${Khatma.TOTAL_PAGES}")),
@@ -226,7 +212,9 @@ fun MushafScreen(
                 // Same compaction on the idle card. The size belongs to the before-first-download state only
                 // (main, 25 Dec): once pages are on disk, what matters is how many are saved, not how big the pack is.
                 MutedText(
-                    if (effectiveCached > 0) {
+                    if (effectiveCached == null) {
+                        WorshipChrome.tr("عدد الصفحات المحفوظة لسه مش متحقق منه")
+                    } else if (effectiveCached > 0) {
                         WorshipChrome.tr(
                             "{total} صفحة أوفلاين · المحفوظ عندك {saved}",
                             mapOf("total" to ltr("604"), "saved" to ltr("$effectiveCached"))
@@ -240,7 +228,8 @@ fun MushafScreen(
                 )
                 Spacer(Modifier.height(RafeeqSpacing.sm))
                 RfButton(
-                    if (packIncomplete != null || effectiveCached > 0) WorshipChrome.tr("كمّل تحميل المصحف") else WorshipChrome.tr("تحميل المصحف كاملاً"),
+                    if (effectiveCached == null || effectiveCached > 0) WorshipChrome.tr("كمّل تحميل المصحف") else WorshipChrome.tr("تحميل المصحف كاملاً"),
+                    enabled = true,
                     onClick = { eg.rafeeq.app.mushaf.MushafPackDownloader.retry(packContext) }
                 )
             }
@@ -272,7 +261,9 @@ fun MushafScreen(
             ?: fallbackSurah
         Text(WorshipChrome.tr("{surah} · صفحة {page}", mapOf("surah" to WorshipChrome.tr(surahLabel), "page" to ltr("$page"))), fontSize = RafeeqType.body, fontWeight = FontWeight.Bold, color = p.onCardText)
         Spacer(Modifier.height(RafeeqSpacing.xs))
-        MutedText(if (effectiveCached > 0) WorshipChrome.tr("{n} صفحة محفوظة أوفلاين", mapOf("n" to ltr("$effectiveCached"))) else WorshipChrome.tr("حمّل جزءاً للقراءة بدون إنترنت"))
+        MutedText(if (effectiveCached == null) WorshipChrome.tr("عدد الصفحات المحفوظة لسه مش متحقق منه")
+            else if (effectiveCached > 0) WorshipChrome.tr("{n} صفحة محفوظة أوفلاين", mapOf("n" to ltr("$effectiveCached")))
+            else WorshipChrome.tr("حمّل جزءاً للقراءة بدون إنترنت"))
         Spacer(Modifier.height(RafeeqSpacing.sm))
         // Worship.jsx:1134-1136 - the secondary settings action is above the full-width primary action.
         FlowRow(horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm), verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
@@ -294,7 +285,7 @@ fun MushafScreen(
         // phone it read as a stray chip under two secondary buttons instead of the one thing the card is for.
         // The secondary settings action stays above; this one is not a chip and never wraps.
         Spacer(Modifier.height(RafeeqSpacing.sm))
-        RfButton(WorshipChrome.tr("كمّل من هنا"), onClick = { openPage(goPage) }, modifier = Modifier.fillMaxWidth())
+        RfButton(WorshipChrome.tr("كمّل من هنا"), onClick = { openPage(goPage) }, modifier = Modifier.fillMaxWidth().testTag("mushaf_continue"))
         // Item 13 (2026-12-09): the source line lived inside this card; sources live only in
         // «مصادر المعلومات» in «حسابي» now.
         // Worship.jsx:1140-1147 - reciter select, page field and «فتح», only with the settings open.
@@ -330,7 +321,9 @@ fun MushafScreen(
         RfCard {
             Text(WorshipChrome.tr("التحميل مرة واحدة للقراءة بدون إنترنت — لو اتقطع يكمّل من حيث وقف"), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.onCardText)
             Spacer(Modifier.height(RafeeqSpacing.xs))
-            Text(WorshipChrome.tr("{cached} / {total} صفحة محفوظة", mapOf("cached" to ltr("$effectiveCached"), "total" to ltr("604"))), fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brandText)
+            Text(if (effectiveCached == null) WorshipChrome.tr("عدد الصفحات المحفوظة لسه مش متحقق منه")
+                else WorshipChrome.tr("{cached} / {total} صفحة محفوظة", mapOf("cached" to ltr("$effectiveCached"), "total" to ltr("604"))),
+                fontSize = RafeeqType.caption, fontWeight = FontWeight.Bold, color = p.brandText)
             Spacer(Modifier.height(RafeeqSpacing.sm))
             // One column, full width (P3 item 13): the wrapping row made the
             // juz select and the two download buttons compete for one line
@@ -342,17 +335,14 @@ fun MushafScreen(
                     items = (1..30).map { WorshipChrome.tr("الجزء {n}", mapOf("n" to (it))) },
                     modifier = Modifier.fillMaxWidth()
                 ) { i -> juz = i + 1 }
-                RfButton(WorshipChrome.tr("تحميل الجزء"), modifier = Modifier.fillMaxWidth(), enabled = !busy, onClick = {
+                RfButton(WorshipChrome.tr("تحميل الجزء"), modifier = Modifier.fillMaxWidth(), enabled = !busy && !packRunActive, onClick = {
                     val start = MushafTables.JUZ_START_PAGES[juz - 1]
                     val end = if (juz < 30) MushafTables.JUZ_START_PAGES[juz] - 1 else Khatma.TOTAL_PAGES
                     dlStart = start; dlTotal = end - start + 1; done = 0; failed = 0
                     busy = true
                 })
-                RfButton(WorshipChrome.tr("تحميل المصحف كاملاً"), modifier = Modifier.fillMaxWidth(), enabled = !busy, onClick = { dlStart = 1; dlTotal = Khatma.TOTAL_PAGES; done = 0; failed = 0; busy = true })
+                RfButton(WorshipChrome.tr("تحميل المصحف كاملاً"), modifier = Modifier.fillMaxWidth(), enabled = !busy && !packRunActive, onClick = { dlStart = 1; dlTotal = Khatma.TOTAL_PAGES; done = 0; failed = 0; busy = true })
                 if (busy) RfButtonSecondary(WorshipChrome.tr("إيقاف"), modifier = Modifier.fillMaxWidth(), onClick = { busy = false })
-                if (cached > 0 && !busy) {
-                    eg.rafeeq.app.ui.kit.RfAction(text = WorshipChrome.tr("مسح الكاش"), onClick = { cache.clear(); cached = 0 }, modifier = Modifier.fillMaxWidth(), family = eg.rafeeq.app.ui.kit.RfActionFamily.Danger, small = true, iconRes = eg.rafeeq.app.R.drawable.rf_trash_2)
-                }
             }
             if (dlTotal > 0) {
                 Spacer(Modifier.height(8.dp))

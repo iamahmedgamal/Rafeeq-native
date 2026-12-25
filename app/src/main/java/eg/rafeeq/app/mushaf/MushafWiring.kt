@@ -19,6 +19,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.draw.drawWithContent
 import eg.rafeeq.app.core.AppServices
 import eg.rafeeq.app.i18n.WorshipChrome
@@ -517,7 +518,7 @@ fun MushafReaderHost(module: MushafModule, startPage: Int, onClose: () -> Unit) 
         onClose()
     }
     val current = state
-    val firstDrawProbe = Modifier.drawWithContent {
+    val firstDrawProbe = Modifier.testTag("mushaf_reader").drawWithContent {
         drawContent()
         if (painted.compareAndSet(false, true)) {
             android.util.Log.i("MushafOpen", "first-draw page=$startPage state=" + (current?.pageState ?: "HOST_LOADING"))
