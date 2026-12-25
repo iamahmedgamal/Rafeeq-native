@@ -1,0 +1,170 @@
+[
+ {
+  "id": "superjet-own-129-3-5stars-2026-12-26",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "جرجا",
+  "destination": "رمسيس",
+  "originAr": "جرجا",
+  "destinationAr": "رمسيس",
+  "stopsAr": [
+   "جرجا",
+   "رمسيس"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "00:10",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T03:54:18.545Z",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=129&station_to_id=3&date=2026-12-26",
+  "startFrom": 425,
+  "departureCount": 8,
+  "seatsAvailable": 49
+ },
+ {
+  "id": "superjet-own-129-3-VIP-2026-12-26",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "جرجا",
+  "destination": "رمسيس",
+  "originAr": "جرجا",
+  "destinationAr": "رمسيس",
+  "stopsAr": [
+   "جرجا",
+   "رمسيس"
+  ],
+  "serviceClass": "vip",
+  "earliestDeparture": "13:30",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T03:54:18.545Z",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=129&station_to_id=3&date=2026-12-26",
+  "startFrom": 490,
+  "departureCount": 2,
+  "seatsAvailable": 22
+ },
+ {
+  "id": "superjet-own-129-6-5stars-2026-12-26",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "جرجا",
+  "destination": "الجيزة",
+  "originAr": "جرجا",
+  "destinationAr": "الجيزة",
+  "stopsAr": [
+   "جرجا",
+   "الجيزة"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "00:10",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T03:54:18.545Z",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=129&station_to_id=6&date=2026-12-26",
+  "startFrom": 425,
+  "departureCount": 8,
+  "seatsAvailable": 49
+ },
+ {
+  "id": "superjet-own-129-6-VIP-2026-12-26",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "جرجا",
+  "destination": "الجيزة",
+  "originAr": "جرجا",
+  "destinationAr": "الجيزة",
+  "stopsAr": [
+   "جرجا",
+   "الجيزة"
+  ],
+  "serviceClass": "vip",
+  "earliestDeparture": "13:30",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T03:54:18.545Z",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=129&station_to_id=6&date=2026-12-26",
+  "startFrom": 490,
+  "departureCount": 2,
+  "seatsAvailable": 22
+ },
+ {
+  "id": "superjet-own-129-144-5stars-2026-12-26",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "جرجا",
+  "destination": "نادي السكة",
+  "originAr": "جرجا",
+  "destinationAr": "نادي السكة",
+  "stopsAr": [
+   "جرجا",
+   "نادي السكة"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "00:10",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T03:54:18.545Z",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=129&station_to_id=144&date=2026-12-26",
+  "startFrom": 425,
+  "departureCount": 7,
+  "seatsAvailable": 49
+ },
+ {
+  "id": "superjet-own-129-144-VIP-2026-12-26",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "جرجا",
+  "destination": "نادي السكة",
+  "originAr": "جرجا",
+  "destinationAr": "نادي السكة",
+  "stopsAr": [
+   "جرجا",
+   "نادي السكة"
+  ],
+  "serviceClass": "vip",
+  "earliestDeparture": "13:30",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T03:54:18.545Z",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=129&station_to_id=144&date=2026-12-26",
+  "startFrom": 490,
+  "departureCount": 2,
+  "seatsAvailable": 22
+ },
+ {
+  "id": "superjet-own-129-188-5stars-2026-12-26",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "جرجا",
+  "destination": "عدلي منصور",
+  "originAr": "جرجا",
+  "destinationAr": "عدلي منصور",
+  "stopsAr": [
+   "جرجا",
+   "عدلي منصور"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "00:10",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T03:54:18.545Z",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=129&station_to_id=188&date=2026-12-26",
+  "startFrom": 425,
+  "departureCount": 8,
+  "seatsAvailable": 49
+ },
+ {
+  "id": "superjet-own-129-188-VIP-2026-12-26",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "جرجا",
+  "destination": "عدلي منصور",
+  "originAr": "جرجا",
+  "destinationAr": "عدلي منصور",
+  "stopsAr": [
+   "جرجا",
+   "عدلي منصور"
+  ],
+  "serviceClass": "vip",
+  "earliestDeparture": "13:30",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T03:54:18.545Z",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=129&station_to_id=188&date=2026-12-26",
+  "startFrom": 490,
+  "departureCount": 2,
+  "seatsAvailable": 22
+ }
+]

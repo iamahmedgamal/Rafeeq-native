@@ -1,0 +1,23 @@
+[
+ {
+  "id": "gobus-43-1-2026-12-26-GoMini",
+  "operator": "Go Bus",
+  "origin": "مدينتي",
+  "destination": "الغردقة",
+  "originAr": "مدينتي",
+  "destinationAr": "الغردقة",
+  "stopsAr": [
+   "مدينتي",
+   "الغردقة"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "00:10",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T03:54:18.545Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=43&to=1&tripDate=26/12/2026",
+  "startFrom": 770,
+  "departureCount": 7,
+  "seatsAvailable": 8
+ }
+]

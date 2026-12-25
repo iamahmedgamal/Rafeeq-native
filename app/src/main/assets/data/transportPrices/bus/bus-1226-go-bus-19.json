@@ -1,0 +1,23 @@
+[
+ {
+  "id": "gobus-197-43-2026-12-26-GoMini-Tawfeer",
+  "operator": "Go Bus",
+  "origin": "مطارما باي_ راس سدر",
+  "destination": "مدينتي",
+  "originAr": "مطارما باي_ راس سدر",
+  "destinationAr": "مدينتي",
+  "stopsAr": [
+   "مطارما باي_ راس سدر",
+   "مدينتي"
+  ],
+  "serviceClass": "gomini-tawfeer",
+  "earliestDeparture": "13:25",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T08:59:43.046Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=197&to=43&tripDate=26/12/2026",
+  "startFrom": 455,
+  "departureCount": 1,
+  "seatsAvailable": 11
+ }
+]

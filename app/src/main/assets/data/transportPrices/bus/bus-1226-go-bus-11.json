@@ -1,0 +1,212 @@
+[
+ {
+  "id": "gobus-1-9-2026-12-26-GoMini",
+  "operator": "Go Bus",
+  "origin": "الغردقة",
+  "destination": "مكتب نادي السكة",
+  "originAr": "الغردقة",
+  "destinationAr": "مكتب نادي السكة",
+  "stopsAr": [
+   "الغردقة",
+   "مكتب نادي السكة"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "10:00",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T08:59:43.046Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=1&to=9&tripDate=26/12/2026",
+  "startFrom": 770,
+  "departureCount": 5,
+  "seatsAvailable": 9
+ },
+ {
+  "id": "gobus-1-42-2026-12-26-GoMini",
+  "operator": "Go Bus",
+  "origin": "الغردقة",
+  "destination": "مدينة الرحاب",
+  "originAr": "الغردقة",
+  "destinationAr": "مدينة الرحاب",
+  "stopsAr": [
+   "الغردقة",
+   "مدينة الرحاب"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "10:00",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T08:59:43.046Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=1&to=42&tripDate=26/12/2026",
+  "startFrom": 770,
+  "departureCount": 5,
+  "seatsAvailable": 9
+ },
+ {
+  "id": "gobus-1-43-2026-12-26-GoMini",
+  "operator": "Go Bus",
+  "origin": "الغردقة",
+  "destination": "مدينتي",
+  "originAr": "الغردقة",
+  "destinationAr": "مدينتي",
+  "stopsAr": [
+   "الغردقة",
+   "مدينتي"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "05:00",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T08:59:43.046Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=1&to=43&tripDate=26/12/2026",
+  "startFrom": 770,
+  "departureCount": 7,
+  "seatsAvailable": 9
+ },
+ {
+  "id": "gobus-1-98-2026-12-26-EliteBusinessClassM",
+  "operator": "Go Bus",
+  "origin": "الغردقة",
+  "destination": "السادس من اكتوبر",
+  "originAr": "الغردقة",
+  "destinationAr": "السادس من اكتوبر",
+  "stopsAr": [
+   "الغردقة",
+   "السادس من اكتوبر"
+  ],
+  "serviceClass": "elitebusinessclassm",
+  "earliestDeparture": "01:05",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T08:59:43.046Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=1&to=98&tripDate=26/12/2026",
+  "startFrom": 850,
+  "departureCount": 2,
+  "seatsAvailable": 8
+ },
+ {
+  "id": "gobus-1-98-2026-12-26-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "الغردقة",
+  "destination": "السادس من اكتوبر",
+  "originAr": "الغردقة",
+  "destinationAr": "السادس من اكتوبر",
+  "stopsAr": [
+   "الغردقة",
+   "السادس من اكتوبر"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "14:35",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T08:59:43.046Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=1&to=98&tripDate=26/12/2026",
+  "startFrom": 600,
+  "departureCount": 1,
+  "seatsAvailable": 45
+ },
+ {
+  "id": "gobus-1-64-2026-12-26-GoMini",
+  "operator": "Go Bus",
+  "origin": "الغردقة",
+  "destination": "سيدي جابر _ سموحة",
+  "originAr": "الغردقة",
+  "destinationAr": "سيدي جابر _ سموحة",
+  "stopsAr": [
+   "الغردقة",
+   "سيدي جابر _ سموحة"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "11:59",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T08:59:43.046Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=1&to=64&tripDate=26/12/2026",
+  "startFrom": 830,
+  "departureCount": 1,
+  "seatsAvailable": 12
+ },
+ {
+  "id": "gobus-1-18-2026-12-26-GoMini",
+  "operator": "Go Bus",
+  "origin": "الغردقة",
+  "destination": "محرم بك",
+  "originAr": "الغردقة",
+  "destinationAr": "محرم بك",
+  "stopsAr": [
+   "الغردقة",
+   "محرم بك"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "11:59",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T08:59:43.046Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=1&to=18&tripDate=26/12/2026",
+  "startFrom": 830,
+  "departureCount": 1,
+  "seatsAvailable": 12
+ },
+ {
+  "id": "gobus-1-18-2026-12-26-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "الغردقة",
+  "destination": "محرم بك",
+  "originAr": "الغردقة",
+  "destinationAr": "محرم بك",
+  "stopsAr": [
+   "الغردقة",
+   "محرم بك"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "13:00",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T08:59:43.046Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=1&to=18&tripDate=26/12/2026",
+  "startFrom": 750,
+  "departureCount": 2,
+  "seatsAvailable": 56
+ },
+ {
+  "id": "gobus-1-635-2026-12-26-GoMini",
+  "operator": "Go Bus",
+  "origin": "الغردقة",
+  "destination": "الكيلو 21",
+  "originAr": "الغردقة",
+  "destinationAr": "الكيلو 21",
+  "stopsAr": [
+   "الغردقة",
+   "الكيلو 21"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "11:59",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T08:59:43.046Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=1&to=635&tripDate=26/12/2026",
+  "startFrom": 830,
+  "departureCount": 1,
+  "seatsAvailable": 12
+ },
+ {
+  "id": "gobus-1-145-2026-12-26-GoMini",
+  "operator": "Go Bus",
+  "origin": "الغردقة",
+  "destination": "ميامى",
+  "originAr": "الغردقة",
+  "destinationAr": "ميامى",
+  "stopsAr": [
+   "الغردقة",
+   "ميامى"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "11:59",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T08:59:43.046Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=1&to=145&tripDate=26/12/2026",
+  "startFrom": 830,
+  "departureCount": 1,
+  "seatsAvailable": 12
+ }
+]

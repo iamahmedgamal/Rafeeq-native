@@ -1,0 +1,170 @@
+[
+ {
+  "id": "gobus-15-1-2026-12-26-BusinessClassDD",
+  "operator": "Go Bus",
+  "origin": "الجيزة",
+  "destination": "الغردقة",
+  "originAr": "الجيزة",
+  "destinationAr": "الغردقة",
+  "stopsAr": [
+   "الجيزة",
+   "الغردقة"
+  ],
+  "serviceClass": "businessclassdd",
+  "earliestDeparture": "00:45",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T08:59:43.046Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=15&to=1&tripDate=26/12/2026",
+  "startFrom": 700,
+  "departureCount": 3,
+  "seatsAvailable": 42
+ },
+ {
+  "id": "gobus-15-1-2026-12-26-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "الجيزة",
+  "destination": "الغردقة",
+  "originAr": "الجيزة",
+  "destinationAr": "الغردقة",
+  "stopsAr": [
+   "الجيزة",
+   "الغردقة"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "03:00",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T08:59:43.046Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=15&to=1&tripDate=26/12/2026",
+  "startFrom": 600,
+  "departureCount": 4,
+  "seatsAvailable": 29
+ },
+ {
+  "id": "gobus-15-1-2026-12-26-EliteBusinessClassM",
+  "operator": "Go Bus",
+  "origin": "الجيزة",
+  "destination": "الغردقة",
+  "originAr": "الجيزة",
+  "destinationAr": "الغردقة",
+  "stopsAr": [
+   "الجيزة",
+   "الغردقة"
+  ],
+  "serviceClass": "elitebusinessclassm",
+  "earliestDeparture": "22:30",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T08:59:43.046Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=15&to=1&tripDate=26/12/2026",
+  "startFrom": 850,
+  "departureCount": 1,
+  "seatsAvailable": 20
+ },
+ {
+  "id": "gobus-15-606-2026-12-26-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "الجيزة",
+  "destination": "مكتب الأحياء",
+  "originAr": "الجيزة",
+  "destinationAr": "مكتب الأحياء",
+  "stopsAr": [
+   "الجيزة",
+   "مكتب الأحياء"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "23:29",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T08:59:43.046Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=15&to=606&tripDate=26/12/2026",
+  "startFrom": 600,
+  "departureCount": 1,
+  "seatsAvailable": 37
+ },
+ {
+  "id": "gobus-15-378-2026-12-26-GoMini",
+  "operator": "Go Bus",
+  "origin": "الجيزة",
+  "destination": "بورسعيد وسط البلد",
+  "originAr": "الجيزة",
+  "destinationAr": "بورسعيد وسط البلد",
+  "stopsAr": [
+   "الجيزة",
+   "بورسعيد وسط البلد"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "07:30",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T08:59:43.046Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=15&to=378&tripDate=26/12/2026",
+  "startFrom": 360,
+  "departureCount": 2,
+  "seatsAvailable": 12
+ },
+ {
+  "id": "gobus-15-7-2026-12-26-BusinessClassDD",
+  "operator": "Go Bus",
+  "origin": "الجيزة",
+  "destination": "قرية الجونة",
+  "originAr": "الجيزة",
+  "destinationAr": "قرية الجونة",
+  "stopsAr": [
+   "الجيزة",
+   "قرية الجونة"
+  ],
+  "serviceClass": "businessclassdd",
+  "earliestDeparture": "00:45",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T08:59:43.046Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=15&to=7&tripDate=26/12/2026",
+  "startFrom": 700,
+  "departureCount": 3,
+  "seatsAvailable": 42
+ },
+ {
+  "id": "gobus-15-7-2026-12-26-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "الجيزة",
+  "destination": "قرية الجونة",
+  "originAr": "الجيزة",
+  "destinationAr": "قرية الجونة",
+  "stopsAr": [
+   "الجيزة",
+   "قرية الجونة"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "03:00",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T08:59:43.046Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=15&to=7&tripDate=26/12/2026",
+  "startFrom": 600,
+  "departureCount": 3,
+  "seatsAvailable": 29
+ },
+ {
+  "id": "gobus-15-7-2026-12-26-EliteBusinessClassM",
+  "operator": "Go Bus",
+  "origin": "الجيزة",
+  "destination": "قرية الجونة",
+  "originAr": "الجيزة",
+  "destinationAr": "قرية الجونة",
+  "stopsAr": [
+   "الجيزة",
+   "قرية الجونة"
+  ],
+  "serviceClass": "elitebusinessclassm",
+  "earliestDeparture": "22:30",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T08:59:43.046Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=15&to=7&tripDate=26/12/2026",
+  "startFrom": 850,
+  "departureCount": 1,
+  "seatsAvailable": 20
+ }
+]

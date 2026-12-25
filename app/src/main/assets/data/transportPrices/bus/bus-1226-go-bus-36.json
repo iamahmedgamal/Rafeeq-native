@@ -1,0 +1,65 @@
+[
+ {
+  "id": "gobus-10-57-2026-12-26-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "سفاجا",
+  "destination": "الاقصر",
+  "originAr": "سفاجا",
+  "destinationAr": "الاقصر",
+  "stopsAr": [
+   "سفاجا",
+   "الاقصر"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "09:05",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T03:54:18.545Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=10&to=57&tripDate=26/12/2026",
+  "startFrom": 385,
+  "departureCount": 4,
+  "seatsAvailable": 25
+ },
+ {
+  "id": "gobus-10-36-2026-12-26-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "سفاجا",
+  "destination": "اسيوط المعلمين",
+  "originAr": "سفاجا",
+  "destinationAr": "اسيوط المعلمين",
+  "stopsAr": [
+   "سفاجا",
+   "اسيوط المعلمين"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "14:02",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T03:54:18.545Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=10&to=36&tripDate=26/12/2026",
+  "startFrom": 385,
+  "departureCount": 1,
+  "seatsAvailable": 42
+ },
+ {
+  "id": "gobus-10-146-2026-12-26-GoMini",
+  "operator": "Go Bus",
+  "origin": "سفاجا",
+  "destination": "اسيوط الهلالي",
+  "originAr": "سفاجا",
+  "destinationAr": "اسيوط الهلالي",
+  "stopsAr": [
+   "سفاجا",
+   "اسيوط الهلالي"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "00:10",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T03:54:18.545Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=10&to=146&tripDate=26/12/2026",
+  "startFrom": 550,
+  "departureCount": 6,
+  "seatsAvailable": 9
+ }
+]

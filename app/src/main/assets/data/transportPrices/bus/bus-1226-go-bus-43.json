@@ -1,0 +1,128 @@
+[
+ {
+  "id": "gobus-378-98-2026-12-26-GoMini",
+  "operator": "Go Bus",
+  "origin": "بورسعيد وسط البلد",
+  "destination": "السادس من اكتوبر",
+  "originAr": "بورسعيد وسط البلد",
+  "destinationAr": "السادس من اكتوبر",
+  "stopsAr": [
+   "بورسعيد وسط البلد",
+   "السادس من اكتوبر"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "05:15",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T03:54:18.545Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=378&to=98&tripDate=26/12/2026",
+  "startFrom": 300,
+  "departureCount": 11,
+  "seatsAvailable": 9
+ },
+ {
+  "id": "gobus-378-1-2026-12-26-GoMini",
+  "operator": "Go Bus",
+  "origin": "بورسعيد وسط البلد",
+  "destination": "الغردقة",
+  "originAr": "بورسعيد وسط البلد",
+  "destinationAr": "الغردقة",
+  "stopsAr": [
+   "بورسعيد وسط البلد",
+   "الغردقة"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "02:00",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T03:54:18.545Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=378&to=1&tripDate=26/12/2026",
+  "startFrom": 830,
+  "departureCount": 1,
+  "seatsAvailable": 12
+ },
+ {
+  "id": "gobus-378-51-2026-12-26-GoMini",
+  "operator": "Go Bus",
+  "origin": "بورسعيد وسط البلد",
+  "destination": "محطة جوباص شرم",
+  "originAr": "بورسعيد وسط البلد",
+  "destinationAr": "محطة جوباص شرم",
+  "stopsAr": [
+   "بورسعيد وسط البلد",
+   "محطة جوباص شرم"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "01:45",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T03:54:18.545Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=378&to=51&tripDate=26/12/2026",
+  "startFrom": 830,
+  "departureCount": 1,
+  "seatsAvailable": 10
+ },
+ {
+  "id": "gobus-378-59-2026-12-26-GoMini",
+  "operator": "Go Bus",
+  "origin": "بورسعيد وسط البلد",
+  "destination": "عرب سات - نبق",
+  "originAr": "بورسعيد وسط البلد",
+  "destinationAr": "عرب سات - نبق",
+  "stopsAr": [
+   "بورسعيد وسط البلد",
+   "عرب سات - نبق"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "01:45",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T03:54:18.545Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=378&to=59&tripDate=26/12/2026",
+  "startFrom": 830,
+  "departureCount": 1,
+  "seatsAvailable": 10
+ },
+ {
+  "id": "gobus-378-64-2026-12-26-GoMini",
+  "operator": "Go Bus",
+  "origin": "بورسعيد وسط البلد",
+  "destination": "سيدي جابر _ سموحة",
+  "originAr": "بورسعيد وسط البلد",
+  "destinationAr": "سيدي جابر _ سموحة",
+  "stopsAr": [
+   "بورسعيد وسط البلد",
+   "سيدي جابر _ سموحة"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "06:00",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T03:54:18.545Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=378&to=64&tripDate=26/12/2026",
+  "startFrom": 330,
+  "departureCount": 3,
+  "seatsAvailable": 7
+ },
+ {
+  "id": "gobus-378-145-2026-12-26-GoMini",
+  "operator": "Go Bus",
+  "origin": "بورسعيد وسط البلد",
+  "destination": "ميامى",
+  "originAr": "بورسعيد وسط البلد",
+  "destinationAr": "ميامى",
+  "stopsAr": [
+   "بورسعيد وسط البلد",
+   "ميامى"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "06:00",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T03:54:18.545Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=378&to=145&tripDate=26/12/2026",
+  "startFrom": 330,
+  "departureCount": 3,
+  "seatsAvailable": 7
+ }
+]

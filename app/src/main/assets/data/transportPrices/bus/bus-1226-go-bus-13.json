@@ -1,0 +1,380 @@
+[
+ {
+  "id": "gobus-3-8-2026-12-26-GoMini",
+  "operator": "Go Bus",
+  "origin": "الرويسات",
+  "destination": "عبد المنعم رياض",
+  "originAr": "الرويسات",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "الرويسات",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "01:35",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T08:59:43.046Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=3&to=8&tripDate=26/12/2026",
+  "startFrom": 720,
+  "departureCount": 13,
+  "seatsAvailable": 7
+ },
+ {
+  "id": "gobus-3-8-2026-12-26-Royal",
+  "operator": "Go Bus",
+  "origin": "الرويسات",
+  "destination": "عبد المنعم رياض",
+  "originAr": "الرويسات",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "الرويسات",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "royal",
+  "earliestDeparture": "11:00",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T08:59:43.046Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=3&to=8&tripDate=26/12/2026",
+  "startFrom": 1000,
+  "departureCount": 1,
+  "seatsAvailable": 30
+ },
+ {
+  "id": "gobus-3-8-2026-12-26-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "الرويسات",
+  "destination": "عبد المنعم رياض",
+  "originAr": "الرويسات",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "الرويسات",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "11:36",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T08:59:43.046Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=3&to=8&tripDate=26/12/2026",
+  "startFrom": 550,
+  "departureCount": 4,
+  "seatsAvailable": 51
+ },
+ {
+  "id": "gobus-3-8-2026-12-26-EliteBusinessClassV",
+  "operator": "Go Bus",
+  "origin": "الرويسات",
+  "destination": "عبد المنعم رياض",
+  "originAr": "الرويسات",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "الرويسات",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "elitebusinessclassv",
+  "earliestDeparture": "13:46",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T08:59:43.046Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=3&to=8&tripDate=26/12/2026",
+  "startFrom": 900,
+  "departureCount": 1,
+  "seatsAvailable": 37
+ },
+ {
+  "id": "gobus-3-8-2026-12-26-AeroFirstClass",
+  "operator": "Go Bus",
+  "origin": "الرويسات",
+  "destination": "عبد المنعم رياض",
+  "originAr": "الرويسات",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "الرويسات",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "aerofirstclass",
+  "earliestDeparture": "16:15",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T08:59:43.046Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=3&to=8&tripDate=26/12/2026",
+  "startFrom": 1000,
+  "departureCount": 1,
+  "seatsAvailable": 19
+ },
+ {
+  "id": "gobus-3-15-2026-12-26-GoMini",
+  "operator": "Go Bus",
+  "origin": "الرويسات",
+  "destination": "الجيزة",
+  "originAr": "الرويسات",
+  "destinationAr": "الجيزة",
+  "stopsAr": [
+   "الرويسات",
+   "الجيزة"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "06:50",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T08:59:43.046Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=3&to=15&tripDate=26/12/2026",
+  "startFrom": 720,
+  "departureCount": 5,
+  "seatsAvailable": 11
+ },
+ {
+  "id": "gobus-3-15-2026-12-26-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "الرويسات",
+  "destination": "الجيزة",
+  "originAr": "الرويسات",
+  "destinationAr": "الجيزة",
+  "stopsAr": [
+   "الرويسات",
+   "الجيزة"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "11:36",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T08:59:43.046Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=3&to=15&tripDate=26/12/2026",
+  "startFrom": 550,
+  "departureCount": 1,
+  "seatsAvailable": 54
+ },
+ {
+  "id": "gobus-3-87-2026-12-26-Royal",
+  "operator": "Go Bus",
+  "origin": "الرويسات",
+  "destination": "التجمع الخامس",
+  "originAr": "الرويسات",
+  "destinationAr": "التجمع الخامس",
+  "stopsAr": [
+   "الرويسات",
+   "التجمع الخامس"
+  ],
+  "serviceClass": "royal",
+  "earliestDeparture": "11:00",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T08:59:43.046Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=3&to=87&tripDate=26/12/2026",
+  "startFrom": 1000,
+  "departureCount": 1,
+  "seatsAvailable": 30
+ },
+ {
+  "id": "gobus-3-87-2026-12-26-AeroFirstClass",
+  "operator": "Go Bus",
+  "origin": "الرويسات",
+  "destination": "التجمع الخامس",
+  "originAr": "الرويسات",
+  "destinationAr": "التجمع الخامس",
+  "stopsAr": [
+   "الرويسات",
+   "التجمع الخامس"
+  ],
+  "serviceClass": "aerofirstclass",
+  "earliestDeparture": "16:15",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T08:59:43.046Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=3&to=87&tripDate=26/12/2026",
+  "startFrom": 1000,
+  "departureCount": 1,
+  "seatsAvailable": 19
+ },
+ {
+  "id": "gobus-3-87-2026-12-26-GoMini",
+  "operator": "Go Bus",
+  "origin": "الرويسات",
+  "destination": "التجمع الخامس",
+  "originAr": "الرويسات",
+  "destinationAr": "التجمع الخامس",
+  "stopsAr": [
+   "الرويسات",
+   "التجمع الخامس"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "16:20",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T08:59:43.046Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=3&to=87&tripDate=26/12/2026",
+  "startFrom": 720,
+  "departureCount": 2,
+  "seatsAvailable": 13
+ },
+ {
+  "id": "gobus-3-87-2026-12-26-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "الرويسات",
+  "destination": "التجمع الخامس",
+  "originAr": "الرويسات",
+  "destinationAr": "التجمع الخامس",
+  "stopsAr": [
+   "الرويسات",
+   "التجمع الخامس"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "21:01",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T08:59:43.046Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=3&to=87&tripDate=26/12/2026",
+  "startFrom": 550,
+  "departureCount": 2,
+  "seatsAvailable": 51
+ },
+ {
+  "id": "gobus-3-27-2026-12-26-Royal",
+  "operator": "Go Bus",
+  "origin": "الرويسات",
+  "destination": "محطة مدينه نصر",
+  "originAr": "الرويسات",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "الرويسات",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "royal",
+  "earliestDeparture": "11:00",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T08:59:43.046Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=3&to=27&tripDate=26/12/2026",
+  "startFrom": 1000,
+  "departureCount": 1,
+  "seatsAvailable": 30
+ },
+ {
+  "id": "gobus-3-27-2026-12-26-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "الرويسات",
+  "destination": "محطة مدينه نصر",
+  "originAr": "الرويسات",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "الرويسات",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "11:36",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T08:59:43.046Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=3&to=27&tripDate=26/12/2026",
+  "startFrom": 550,
+  "departureCount": 4,
+  "seatsAvailable": 51
+ },
+ {
+  "id": "gobus-3-27-2026-12-26-EliteBusinessClassV",
+  "operator": "Go Bus",
+  "origin": "الرويسات",
+  "destination": "محطة مدينه نصر",
+  "originAr": "الرويسات",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "الرويسات",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "elitebusinessclassv",
+  "earliestDeparture": "13:46",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T08:59:43.046Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=3&to=27&tripDate=26/12/2026",
+  "startFrom": 900,
+  "departureCount": 1,
+  "seatsAvailable": 37
+ },
+ {
+  "id": "gobus-3-27-2026-12-26-AeroFirstClass",
+  "operator": "Go Bus",
+  "origin": "الرويسات",
+  "destination": "محطة مدينه نصر",
+  "originAr": "الرويسات",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "الرويسات",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "aerofirstclass",
+  "earliestDeparture": "16:15",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T08:59:43.046Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=3&to=27&tripDate=26/12/2026",
+  "startFrom": 1000,
+  "departureCount": 1,
+  "seatsAvailable": 19
+ },
+ {
+  "id": "gobus-3-27-2026-12-26-GoMini",
+  "operator": "Go Bus",
+  "origin": "الرويسات",
+  "destination": "محطة مدينه نصر",
+  "originAr": "الرويسات",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "الرويسات",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "16:20",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T08:59:43.046Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=3&to=27&tripDate=26/12/2026",
+  "startFrom": 720,
+  "departureCount": 2,
+  "seatsAvailable": 13
+ },
+ {
+  "id": "gobus-3-670-2026-12-26-GoMini",
+  "operator": "Go Bus",
+  "origin": "الرويسات",
+  "destination": "ستودا",
+  "originAr": "الرويسات",
+  "destinationAr": "ستودا",
+  "stopsAr": [
+   "الرويسات",
+   "ستودا"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "12:20",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T08:59:43.046Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=3&to=670&tripDate=26/12/2026",
+  "startFrom": 720,
+  "departureCount": 1,
+  "seatsAvailable": 12
+ },
+ {
+  "id": "gobus-3-47-2026-12-26-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "الرويسات",
+  "destination": "راس سدر",
+  "originAr": "الرويسات",
+  "destinationAr": "راس سدر",
+  "stopsAr": [
+   "الرويسات",
+   "راس سدر"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "11:36",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T08:59:43.046Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=3&to=47&tripDate=26/12/2026",
+  "startFrom": 350,
+  "departureCount": 4,
+  "seatsAvailable": 49
+ }
+]

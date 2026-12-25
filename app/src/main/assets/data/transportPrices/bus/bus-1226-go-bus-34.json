@@ -1,0 +1,296 @@
+[
+ {
+  "id": "gobus-18-8-2026-12-26-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "محرم بك",
+  "destination": "عبد المنعم رياض",
+  "originAr": "محرم بك",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "محرم بك",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "04:30",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T03:54:18.545Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=18&to=8&tripDate=26/12/2026",
+  "startFrom": 250,
+  "departureCount": 5,
+  "seatsAvailable": 36
+ },
+ {
+  "id": "gobus-18-8-2026-12-26-EliteBusinessClassM",
+  "operator": "Go Bus",
+  "origin": "محرم بك",
+  "destination": "عبد المنعم رياض",
+  "originAr": "محرم بك",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "محرم بك",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "elitebusinessclassm",
+  "earliestDeparture": "07:00",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T03:54:18.545Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=18&to=8&tripDate=26/12/2026",
+  "startFrom": 375,
+  "departureCount": 2,
+  "seatsAvailable": 15
+ },
+ {
+  "id": "gobus-18-8-2026-12-26-BusinessClassDD",
+  "operator": "Go Bus",
+  "origin": "محرم بك",
+  "destination": "عبد المنعم رياض",
+  "originAr": "محرم بك",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "محرم بك",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "businessclassdd",
+  "earliestDeparture": "13:30",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T03:54:18.545Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=18&to=8&tripDate=26/12/2026",
+  "startFrom": 350,
+  "departureCount": 2,
+  "seatsAvailable": 46
+ },
+ {
+  "id": "gobus-18-15-2026-12-26-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "محرم بك",
+  "destination": "الجيزة",
+  "originAr": "محرم بك",
+  "destinationAr": "الجيزة",
+  "stopsAr": [
+   "محرم بك",
+   "الجيزة"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "15:00",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T03:54:18.545Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=18&to=15&tripDate=26/12/2026",
+  "startFrom": 250,
+  "departureCount": 2,
+  "seatsAvailable": 36
+ },
+ {
+  "id": "gobus-18-87-2026-12-26-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "محرم بك",
+  "destination": "التجمع الخامس",
+  "originAr": "محرم بك",
+  "destinationAr": "التجمع الخامس",
+  "stopsAr": [
+   "محرم بك",
+   "التجمع الخامس"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "04:30",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T03:54:18.545Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=18&to=87&tripDate=26/12/2026",
+  "startFrom": 250,
+  "departureCount": 3,
+  "seatsAvailable": 42
+ },
+ {
+  "id": "gobus-18-87-2026-12-26-EliteBusinessClassM",
+  "operator": "Go Bus",
+  "origin": "محرم بك",
+  "destination": "التجمع الخامس",
+  "originAr": "محرم بك",
+  "destinationAr": "التجمع الخامس",
+  "stopsAr": [
+   "محرم بك",
+   "التجمع الخامس"
+  ],
+  "serviceClass": "elitebusinessclassm",
+  "earliestDeparture": "07:00",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T03:54:18.545Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=18&to=87&tripDate=26/12/2026",
+  "startFrom": 375,
+  "departureCount": 2,
+  "seatsAvailable": 15
+ },
+ {
+  "id": "gobus-18-87-2026-12-26-BusinessClassDD",
+  "operator": "Go Bus",
+  "origin": "محرم بك",
+  "destination": "التجمع الخامس",
+  "originAr": "محرم بك",
+  "destinationAr": "التجمع الخامس",
+  "stopsAr": [
+   "محرم بك",
+   "التجمع الخامس"
+  ],
+  "serviceClass": "businessclassdd",
+  "earliestDeparture": "13:30",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T03:54:18.545Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=18&to=87&tripDate=26/12/2026",
+  "startFrom": 350,
+  "departureCount": 1,
+  "seatsAvailable": 46
+ },
+ {
+  "id": "gobus-18-27-2026-12-26-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "محرم بك",
+  "destination": "محطة مدينه نصر",
+  "originAr": "محرم بك",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "محرم بك",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "01:00",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T03:54:18.545Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=18&to=27&tripDate=26/12/2026",
+  "startFrom": 310,
+  "departureCount": 1,
+  "seatsAvailable": 42
+ },
+ {
+  "id": "gobus-18-27-2026-12-26-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "محرم بك",
+  "destination": "محطة مدينه نصر",
+  "originAr": "محرم بك",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "محرم بك",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "04:30",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T03:54:18.545Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=18&to=27&tripDate=26/12/2026",
+  "startFrom": 250,
+  "departureCount": 5,
+  "seatsAvailable": 36
+ },
+ {
+  "id": "gobus-18-27-2026-12-26-EliteBusinessClassM",
+  "operator": "Go Bus",
+  "origin": "محرم بك",
+  "destination": "محطة مدينه نصر",
+  "originAr": "محرم بك",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "محرم بك",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "elitebusinessclassm",
+  "earliestDeparture": "07:00",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T03:54:18.545Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=18&to=27&tripDate=26/12/2026",
+  "startFrom": 375,
+  "departureCount": 3,
+  "seatsAvailable": 15
+ },
+ {
+  "id": "gobus-18-27-2026-12-26-BusinessClassDD",
+  "operator": "Go Bus",
+  "origin": "محرم بك",
+  "destination": "محطة مدينه نصر",
+  "originAr": "محرم بك",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "محرم بك",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "businessclassdd",
+  "earliestDeparture": "13:30",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T03:54:18.545Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=18&to=27&tripDate=26/12/2026",
+  "startFrom": 350,
+  "departureCount": 1,
+  "seatsAvailable": 46
+ },
+ {
+  "id": "gobus-18-98-2026-12-26-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "محرم بك",
+  "destination": "السادس من اكتوبر",
+  "originAr": "محرم بك",
+  "destinationAr": "السادس من اكتوبر",
+  "stopsAr": [
+   "محرم بك",
+   "السادس من اكتوبر"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "10:35",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T03:54:18.545Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=18&to=98&tripDate=26/12/2026",
+  "startFrom": 310,
+  "departureCount": 1,
+  "seatsAvailable": 48
+ },
+ {
+  "id": "gobus-18-1-2026-12-26-GoMini",
+  "operator": "Go Bus",
+  "origin": "محرم بك",
+  "destination": "الغردقة",
+  "originAr": "محرم بك",
+  "destinationAr": "الغردقة",
+  "stopsAr": [
+   "محرم بك",
+   "الغردقة"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "02:00",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T03:54:18.545Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=18&to=1&tripDate=26/12/2026",
+  "startFrom": 830,
+  "departureCount": 1,
+  "seatsAvailable": 7
+ },
+ {
+  "id": "gobus-18-1-2026-12-26-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "محرم بك",
+  "destination": "الغردقة",
+  "originAr": "محرم بك",
+  "destinationAr": "الغردقة",
+  "stopsAr": [
+   "محرم بك",
+   "الغردقة"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "08:00",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T03:54:18.545Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=18&to=1&tripDate=26/12/2026",
+  "startFrom": 750,
+  "departureCount": 2,
+  "seatsAvailable": 51
+ }
+]

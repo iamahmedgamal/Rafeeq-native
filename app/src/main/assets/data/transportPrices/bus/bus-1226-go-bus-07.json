@@ -1,0 +1,380 @@
+[
+ {
+  "id": "gobus-27-47-2026-12-26-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "محطة مدينه نصر",
+  "destination": "راس سدر",
+  "originAr": "محطة مدينه نصر",
+  "destinationAr": "راس سدر",
+  "stopsAr": [
+   "محطة مدينه نصر",
+   "راس سدر"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "00:15",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T08:59:43.046Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=27&to=47&tripDate=26/12/2026",
+  "startFrom": 400,
+  "departureCount": 5,
+  "seatsAvailable": 39
+ },
+ {
+  "id": "gobus-27-40-2026-12-26-EliteBusinessClassM",
+  "operator": "Go Bus",
+  "origin": "محطة مدينه نصر",
+  "destination": "دهب",
+  "originAr": "محطة مدينه نصر",
+  "destinationAr": "دهب",
+  "stopsAr": [
+   "محطة مدينه نصر",
+   "دهب"
+  ],
+  "serviceClass": "elitebusinessclassm",
+  "earliestDeparture": "01:05",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T08:59:43.046Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=27&to=40&tripDate=26/12/2026",
+  "startFrom": 1100,
+  "departureCount": 3,
+  "seatsAvailable": 3
+ },
+ {
+  "id": "gobus-27-40-2026-12-26-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "محطة مدينه نصر",
+  "destination": "دهب",
+  "originAr": "محطة مدينه نصر",
+  "destinationAr": "دهب",
+  "stopsAr": [
+   "محطة مدينه نصر",
+   "دهب"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "03:35",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T08:59:43.046Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=27&to=40&tripDate=26/12/2026",
+  "startFrom": 650,
+  "departureCount": 4,
+  "seatsAvailable": 40
+ },
+ {
+  "id": "gobus-27-40-2026-12-26-BusinessClassDD",
+  "operator": "Go Bus",
+  "origin": "محطة مدينه نصر",
+  "destination": "دهب",
+  "originAr": "محطة مدينه نصر",
+  "destinationAr": "دهب",
+  "stopsAr": [
+   "محطة مدينه نصر",
+   "دهب"
+  ],
+  "serviceClass": "businessclassdd",
+  "earliestDeparture": "13:30",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T08:59:43.046Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=27&to=40&tripDate=26/12/2026",
+  "startFrom": 1050,
+  "departureCount": 2,
+  "seatsAvailable": 45
+ },
+ {
+  "id": "gobus-27-106-2026-12-26-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "محطة مدينه نصر",
+  "destination": "نويبع",
+  "originAr": "محطة مدينه نصر",
+  "destinationAr": "نويبع",
+  "stopsAr": [
+   "محطة مدينه نصر",
+   "نويبع"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "21:00",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T08:59:43.046Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=27&to=106&tripDate=26/12/2026",
+  "startFrom": 850,
+  "departureCount": 1,
+  "seatsAvailable": 48
+ },
+ {
+  "id": "gobus-27-104-2026-12-26-EliteBusinessClassM",
+  "operator": "Go Bus",
+  "origin": "محطة مدينه نصر",
+  "destination": "المنيا",
+  "originAr": "محطة مدينه نصر",
+  "destinationAr": "المنيا",
+  "stopsAr": [
+   "محطة مدينه نصر",
+   "المنيا"
+  ],
+  "serviceClass": "elitebusinessclassm",
+  "earliestDeparture": "04:00",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T08:59:43.046Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=27&to=104&tripDate=26/12/2026",
+  "startFrom": 350,
+  "departureCount": 2,
+  "seatsAvailable": 30
+ },
+ {
+  "id": "gobus-27-104-2026-12-26-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "محطة مدينه نصر",
+  "destination": "المنيا",
+  "originAr": "محطة مدينه نصر",
+  "destinationAr": "المنيا",
+  "stopsAr": [
+   "محطة مدينه نصر",
+   "المنيا"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "12:05",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T08:59:43.046Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=27&to=104&tripDate=26/12/2026",
+  "startFrom": 300,
+  "departureCount": 2,
+  "seatsAvailable": 48
+ },
+ {
+  "id": "gobus-27-129-2026-12-26-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "محطة مدينه نصر",
+  "destination": "طابا هايتس",
+  "originAr": "محطة مدينه نصر",
+  "destinationAr": "طابا هايتس",
+  "stopsAr": [
+   "محطة مدينه نصر",
+   "طابا هايتس"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "21:00",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T08:59:43.046Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=27&to=129&tripDate=26/12/2026",
+  "startFrom": 900,
+  "departureCount": 1,
+  "seatsAvailable": 48
+ },
+ {
+  "id": "gobus-27-22-2026-12-26-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "محطة مدينه نصر",
+  "destination": "سهل حشيش",
+  "originAr": "محطة مدينه نصر",
+  "destinationAr": "سهل حشيش",
+  "stopsAr": [
+   "محطة مدينه نصر",
+   "سهل حشيش"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "02:30",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T08:59:43.046Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=27&to=22&tripDate=26/12/2026",
+  "startFrom": 550,
+  "departureCount": 1,
+  "seatsAvailable": 42
+ },
+ {
+  "id": "gobus-27-22-2026-12-26-GoMini",
+  "operator": "Go Bus",
+  "origin": "محطة مدينه نصر",
+  "destination": "سهل حشيش",
+  "originAr": "محطة مدينه نصر",
+  "destinationAr": "سهل حشيش",
+  "stopsAr": [
+   "محطة مدينه نصر",
+   "سهل حشيش"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "04:30",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T08:59:43.046Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=27&to=22&tripDate=26/12/2026",
+  "startFrom": 770,
+  "departureCount": 1,
+  "seatsAvailable": 8
+ },
+ {
+  "id": "gobus-27-105-2026-12-26-EliteBusinessClassM",
+  "operator": "Go Bus",
+  "origin": "محطة مدينه نصر",
+  "destination": "ملوي",
+  "originAr": "محطة مدينه نصر",
+  "destinationAr": "ملوي",
+  "stopsAr": [
+   "محطة مدينه نصر",
+   "ملوي"
+  ],
+  "serviceClass": "elitebusinessclassm",
+  "earliestDeparture": "04:00",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T08:59:43.046Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=27&to=105&tripDate=26/12/2026",
+  "startFrom": 350,
+  "departureCount": 2,
+  "seatsAvailable": 30
+ },
+ {
+  "id": "gobus-27-105-2026-12-26-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "محطة مدينه نصر",
+  "destination": "ملوي",
+  "originAr": "محطة مدينه نصر",
+  "destinationAr": "ملوي",
+  "stopsAr": [
+   "محطة مدينه نصر",
+   "ملوي"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "12:05",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T08:59:43.046Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=27&to=105&tripDate=26/12/2026",
+  "startFrom": 325,
+  "departureCount": 2,
+  "seatsAvailable": 48
+ },
+ {
+  "id": "gobus-27-24-2026-12-26-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "محطة مدينه نصر",
+  "destination": "القصير",
+  "originAr": "محطة مدينه نصر",
+  "destinationAr": "القصير",
+  "stopsAr": [
+   "محطة مدينه نصر",
+   "القصير"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "00:29",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T08:59:43.046Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=27&to=24&tripDate=26/12/2026",
+  "startFrom": 710,
+  "departureCount": 1,
+  "seatsAvailable": 33
+ },
+ {
+  "id": "gobus-27-24-2026-12-26-EliteBusinessClassM",
+  "operator": "Go Bus",
+  "origin": "محطة مدينه نصر",
+  "destination": "القصير",
+  "originAr": "محطة مدينه نصر",
+  "destinationAr": "القصير",
+  "stopsAr": [
+   "محطة مدينه نصر",
+   "القصير"
+  ],
+  "serviceClass": "elitebusinessclassm",
+  "earliestDeparture": "02:15",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T08:59:43.046Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=27&to=24&tripDate=26/12/2026",
+  "startFrom": 785,
+  "departureCount": 1,
+  "seatsAvailable": 5
+ },
+ {
+  "id": "gobus-27-202-2026-12-26-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "محطة مدينه نصر",
+  "destination": "سوما باي",
+  "originAr": "محطة مدينه نصر",
+  "destinationAr": "سوما باي",
+  "stopsAr": [
+   "محطة مدينه نصر",
+   "سوما باي"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "02:30",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T08:59:43.046Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=27&to=202&tripDate=26/12/2026",
+  "startFrom": 800,
+  "departureCount": 1,
+  "seatsAvailable": 42
+ },
+ {
+  "id": "gobus-27-202-2026-12-26-GoMini",
+  "operator": "Go Bus",
+  "origin": "محطة مدينه نصر",
+  "destination": "سوما باي",
+  "originAr": "محطة مدينه نصر",
+  "destinationAr": "سوما باي",
+  "stopsAr": [
+   "محطة مدينه نصر",
+   "سوما باي"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "04:30",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T08:59:43.046Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=27&to=202&tripDate=26/12/2026",
+  "startFrom": 780,
+  "departureCount": 1,
+  "seatsAvailable": 8
+ },
+ {
+  "id": "gobus-27-30-2026-12-26-GoMini",
+  "operator": "Go Bus",
+  "origin": "محطة مدينه نصر",
+  "destination": "المنصورة",
+  "originAr": "محطة مدينه نصر",
+  "destinationAr": "المنصورة",
+  "stopsAr": [
+   "محطة مدينه نصر",
+   "المنصورة"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "06:35",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T08:59:43.046Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=27&to=30&tripDate=26/12/2026",
+  "startFrom": 300,
+  "departureCount": 2,
+  "seatsAvailable": 9
+ },
+ {
+  "id": "gobus-27-30-2026-12-26-GoMini-Tawfeer",
+  "operator": "Go Bus",
+  "origin": "محطة مدينه نصر",
+  "destination": "المنصورة",
+  "originAr": "محطة مدينه نصر",
+  "destinationAr": "المنصورة",
+  "stopsAr": [
+   "محطة مدينه نصر",
+   "المنصورة"
+  ],
+  "serviceClass": "gomini-tawfeer",
+  "earliestDeparture": "10:15",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T08:59:43.046Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=27&to=30&tripDate=26/12/2026",
+  "startFrom": 290,
+  "departureCount": 7,
+  "seatsAvailable": 11
+ }
+]

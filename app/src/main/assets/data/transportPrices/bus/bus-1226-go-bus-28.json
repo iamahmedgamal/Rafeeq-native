@@ -1,0 +1,44 @@
+[
+ {
+  "id": "gobus-670-63-2026-12-26-EliteBusinessClassV",
+  "operator": "Go Bus",
+  "origin": "ستودا",
+  "destination": "قنا",
+  "originAr": "ستودا",
+  "destinationAr": "قنا",
+  "stopsAr": [
+   "ستودا",
+   "قنا"
+  ],
+  "serviceClass": "elitebusinessclassv",
+  "earliestDeparture": "19:00",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T03:54:18.545Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=670&to=63&tripDate=26/12/2026",
+  "startFrom": 920,
+  "departureCount": 1,
+  "seatsAvailable": 29
+ },
+ {
+  "id": "gobus-670-57-2026-12-26-EliteBusinessClassV",
+  "operator": "Go Bus",
+  "origin": "ستودا",
+  "destination": "الاقصر",
+  "originAr": "ستودا",
+  "destinationAr": "الاقصر",
+  "stopsAr": [
+   "ستودا",
+   "الاقصر"
+  ],
+  "serviceClass": "elitebusinessclassv",
+  "earliestDeparture": "19:00",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T03:54:18.545Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=670&to=57&tripDate=26/12/2026",
+  "startFrom": 1100,
+  "departureCount": 1,
+  "seatsAvailable": 29
+ }
+]

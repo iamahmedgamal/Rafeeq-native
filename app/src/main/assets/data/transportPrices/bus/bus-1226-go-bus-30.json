@@ -1,0 +1,44 @@
+[
+ {
+  "id": "gobus-42-7-2026-12-26-GoMini",
+  "operator": "Go Bus",
+  "origin": "مدينة الرحاب",
+  "destination": "قرية الجونة",
+  "originAr": "مدينة الرحاب",
+  "destinationAr": "قرية الجونة",
+  "stopsAr": [
+   "مدينة الرحاب",
+   "قرية الجونة"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "01:55",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T03:54:18.545Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=42&to=7&tripDate=26/12/2026",
+  "startFrom": 770,
+  "departureCount": 4,
+  "seatsAvailable": 8
+ },
+ {
+  "id": "gobus-42-7-2026-12-26-GoMini",
+  "operator": "Go Bus",
+  "origin": "مدينة الرحاب",
+  "destination": "قرية الجونة",
+  "originAr": "مدينة الرحاب",
+  "destinationAr": "قرية الجونة",
+  "stopsAr": [
+   "مدينة الرحاب",
+   "قرية الجونة"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "07:00",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T03:54:18.545Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=42&to=7&tripDate=26/12/2026",
+  "startFrom": 790,
+  "departureCount": 1,
+  "seatsAvailable": 13
+ }
+]

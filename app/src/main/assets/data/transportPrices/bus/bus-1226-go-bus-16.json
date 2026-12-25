@@ -1,0 +1,44 @@
+[
+ {
+  "id": "gobus-26-1-2026-12-26-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "بورتو السخنة",
+  "destination": "الغردقة",
+  "originAr": "بورتو السخنة",
+  "destinationAr": "الغردقة",
+  "stopsAr": [
+   "بورتو السخنة",
+   "الغردقة"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "12:25",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T08:59:43.046Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=26&to=1&tripDate=26/12/2026",
+  "startFrom": 360,
+  "departureCount": 2,
+  "seatsAvailable": 44
+ },
+ {
+  "id": "gobus-26-18-2026-12-26-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "بورتو السخنة",
+  "destination": "محرم بك",
+  "originAr": "بورتو السخنة",
+  "destinationAr": "محرم بك",
+  "stopsAr": [
+   "بورتو السخنة",
+   "محرم بك"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "17:20",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T08:59:43.046Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=26&to=18&tripDate=26/12/2026",
+  "startFrom": 385,
+  "departureCount": 1,
+  "seatsAvailable": 58
+ }
+]
