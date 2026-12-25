@@ -5534,7 +5534,7 @@ filter1_phase() {
   for c in "الإسكندرية" "الجيزة" "طنطا" "القاهرة"; do tap "$c" >/dev/null 2>&1 && break; done
   sleep 2; dump
   log "filter1: الفورم — $(texts 2>/dev/null | head -12 | tr '\n' ' ')"
-  tap "اعرض الرحلات" >/dev/null 2>&1 || log "filter1: زرار اعرض الرحلات مش في الشجرة"
+  tap "اعرض القطارات" >/dev/null 2>&1 || tap "اعرض الرحلات" >/dev/null 2>&1 || tap "Show trains" >/dev/null 2>&1 || log "filter1: زرار اعرض الرحلات مش في الشجرة"
   local w=0
   while [ "$w" -lt 8 ]; do
     dump; grep -qE 'رحلة|رحلات|الأسعار|الترتيب|فلتر' /tmp/ui.xml 2>/dev/null && break; sleep 4; w=$((w + 1))
@@ -5542,7 +5542,7 @@ filter1_phase() {
   clear_overlays || true; dump
   log "filter1: النتايج — $(texts 2>/dev/null | head -18 | tr '\n' ' ')"
   local f
-  for f in "فلتر" "الفلتر" "ترتيب" "الترتيب" "فرز"; do
+  for f in "فلتر" "الفلتر" "تصفية" "ترتيب" "الترتيب" "فرز" "الأقرب مغادرة" "القيام: أي وقت"; do
     if tap "$f" >/dev/null 2>&1; then log "filter1: دوسنا «$f»"; break; fi
   done
   sleep 4; clear_overlays || true; dump
@@ -5589,7 +5589,7 @@ trans4_phase() {
   log "trans4: الوصول = «${picked2:-مفيش}»"
   sleep 3; clear_overlays || true; dump
   # (١) النتايج
-  tap "اعرض الرحلات" >/dev/null 2>&1 || log "trans4: زرار اعرض الرحلات مش في الشجرة"
+  tap "اعرض القطارات" >/dev/null 2>&1 || tap "اعرض الرحلات" >/dev/null 2>&1 || tap "Show trains" >/dev/null 2>&1 || log "trans4: زرار اعرض الرحلات مش في الشجرة"
   local w=0
   while [ "$w" -lt 8 ]; do
     dump
@@ -5602,7 +5602,7 @@ trans4_phase() {
   log "trans4: النتايج — $(texts 2>/dev/null | head -22 | tr '\n' ' ')"
   # (٢) شيت الفلترة
   local f opened=0
-  for f in "فلتر" "الفلتر" "ترتيب" "الترتيب" "فرز"; do
+  for f in "فلتر" "الفلتر" "تصفية" "ترتيب" "الترتيب" "فرز" "الأقرب مغادرة" "القيام: أي وقت"; do
     if tap "$f" >/dev/null 2>&1; then opened=1; log "trans4: دوسنا «$f»"; break; fi
   done
   [ "$opened" = 0 ] && log "trans4: مفيش عنصر فلتر/ترتيب في الشجرة"
