@@ -5726,6 +5726,34 @@ cities5_phase() {
   adb shell input keyevent 4 >/dev/null 2>&1
   log "cities5: done"
 }
+# (main، ٢٦ ديسمبر ١٢:١١) شاشة النقل/الفلتر: بنوصل لنتايج القطارات وبعدين نفتح شيت الفلتر.
+filter2_phase() {
+  adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
+  adb shell wm density 480 >/dev/null 2>&1
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  set_lang light ar
+  restart_home; sleep 5; clear_overlays || true
+  navtab transit >/dev/null 2>&1 || true; sleep 4; clear_overlays || true; dump
+  tap "القطارات" >/dev/null 2>&1 || log "filter2: تاب القطارات مش في الشجرة"
+  sleep 4; clear_overlays || true; dump
+  tap "اعرض القطارات" >/dev/null 2>&1 || tap "اعرض الرحلات" >/dev/null 2>&1 || log "filter2: زرار اعرض القطارات مش في الشجرة"
+  sleep 6; clear_overlays || true; dump
+  raw_shot "filter2-results"
+  { echo "--- نتايج القطارات ---"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g' | head -80; } > "$OUT/filter2-results.txt" 2>&1 || true
+  log "filter2: النتايج — $(texts 2>/dev/null | head -30 | tr '\n' ' ')"
+  local opened=0 f
+  for f in "القيام: أي وقت" "الأقرب مغادرة" "فلتر" "ترتيب" "أي وقت"; do
+    if tap_into "$f"; then opened=1; log "filter2: دوسنا «$f»"; break; fi
+  done
+  [ "$opened" = 0 ] && log "filter2: مفيش صف فلتر"
+  sleep 4; clear_overlays || true; dump
+  raw_shot "filter2-sheet"
+  cp /tmp/ui.xml "$OUT/filter2-sheet.xml" 2>/dev/null || true
+  { echo "--- شيت الفلتر ---"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g' | head -120; } > "$OUT/filter2-sheet.txt" 2>&1 || true
+  log "filter2: الشيت — $(texts 2>/dev/null | head -40 | tr '\n' ' ')"
+  adb shell input keyevent 4 >/dev/null 2>&1
+  log "filter2: done"
+}
 cities2_phase() {
   adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
   adb shell wm density 480 >/dev/null 2>&1
@@ -7144,6 +7172,7 @@ case "${PHASE:-all}" in
   cities3) cities3_phase ;;
   cities4) cities4_phase ;;
   cities5) cities5_phase ;;
+  filter2) filter2_phase ;;
   dates3) dates3_phase ;;
   adbkb) adbkb_phase ;;
   ms-b) mushaf_state_phase b ;;
