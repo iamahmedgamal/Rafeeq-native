@@ -155,10 +155,12 @@ object ShareCardImage {
         val cta = paint(30f, PAPER, bold)
         val footerTitle = layout(if (spec.english) "Rafeeq · Google Play" else "رفيق • Google Play", cta, copyW, spec.english)
         draw(footerTitle, copyX, footer + 20f)
-        val footerNote = layout(if (spec.english) "Check availability" else "تابع التوفر", paint(25f, MINT, semi), copyW, spec.english)
-        draw(footerNote, copyX, footer + 24f + footerTitle.height)
+        // A prayer-time card carries no availability, so it must not promise any.
+        val footerNote = if (spec.followAvailability)
+            layout(if (spec.english) "Check availability" else "تابع التوفر", paint(25f, MINT, semi), copyW, spec.english) else null
+        footerNote?.let { draw(it, copyX, footer + 24f + footerTitle.height) }
         val host = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = MINT; textSize = 24f; typeface = semi; textAlign = Paint.Align.LEFT }
-        c.drawText(ShareCards.DOWNLOAD_HOST, copyX, footer + 28f + footerTitle.height + footerNote.height + 24f, host)
+        c.drawText(ShareCards.DOWNLOAD_HOST, copyX, footer + 28f + footerTitle.height + (footerNote?.height ?: 0) + 24f, host)
         qr?.let {
             val qrBitmap = Bitmap.createBitmap(it.argb, it.size, it.size, Bitmap.Config.ARGB_8888)
             val qrX = if (spec.english) W - PAD - it.size else PAD

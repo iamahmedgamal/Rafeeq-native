@@ -25,6 +25,8 @@ object ShareCards {
         val footnote: String = "",
         val truncated: Boolean = false,
         val english: Boolean = false,
+        // Only a card that carries availability promises it: prayer times and papers never do.
+        val followAvailability: Boolean = false,
         // Explicit text-only share can retain every source row while image keeps its bounded layout.
         val textRows: List<Row> = rows,
         val textTitle: String = title,
@@ -42,7 +44,7 @@ object ShareCards {
         return if (text.length <= max) text else text.take(max - 1).trimEnd() + "…"
     }
 
-    private fun spec(tag: String, title: String, subtitle: String, rows: List<Row>, footnote: String, english: Boolean = false): Spec {
+    private fun spec(tag: String, title: String, subtitle: String, rows: List<Row>, footnote: String, english: Boolean = false, followAvailability: Boolean = false): Spec {
         val kept = rows.map { Row(clean(it.label, 220), clean(it.value, 60), it.numbered) }
             .filter { it.label.isNotBlank() }
         return Spec(
@@ -55,6 +57,7 @@ object ShareCards {
                 normalized(subtitle).length > 140 || normalized(footnote).length > 200 ||
                 rows.any { normalized(it.label).length > 220 || normalized(it.value).length > 60 },
             english = english,
+            followAvailability = followAvailability,
             textRows = rows.map { Row(normalized(it.label), normalized(it.value), it.numbered) }.filter { it.label.isNotBlank() },
             textTitle = normalized(title), textSubtitle = normalized(subtitle), textFootnote = normalized(footnote),
         )
@@ -106,6 +109,7 @@ object ShareCards {
             rows = rows,
             footnote = if (english) "Seats and prices can change, confirm on the Egyptian Railways site when you book." else "المقاعد والأسعار ممكن تتغير، اتأكد وقت الحجز من موقع سكك حديد مصر.",
             english = english,
+            followAvailability = true,
         )
     }
 

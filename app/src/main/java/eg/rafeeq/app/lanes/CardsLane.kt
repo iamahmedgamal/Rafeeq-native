@@ -78,8 +78,12 @@ object CardsLane : LaneEntry {
                     val bytes = withContext(Dispatchers.Default) {
                         DailyCardShareImage.render(card, format)
                     }
-                    services.exportIo.share(
+                    // A card whose complete text cannot be set legibly still shares: the words go instead.
+                    if (bytes != null) services.exportIo.share(
                         DailyCardShareImage.fileName(card, format), "image/png", bytes,
+                    ) else services.exportIo.share(
+                        DailyCardShareImage.fileName(card, format).removeSuffix(".png") + ".txt",
+                        "text/plain", DailyCardShareImage.textFor(card).toByteArray(),
                     )
                 }.getOrDefault(false)
                 busy = false
@@ -162,6 +166,7 @@ object CardsLane : LaneEntry {
                                 val bitmap = remember(card.id) {
                                     runCatching {
                                         val bytes = DailyCardShareImage.render(card, DailyCardShareImage.Format.STORY)
+                                            ?: return@runCatching null
                                         android.graphics.BitmapFactory.decodeByteArray(bytes, 0, bytes.size).asImageBitmap()
                                     }.getOrNull()
                                 }

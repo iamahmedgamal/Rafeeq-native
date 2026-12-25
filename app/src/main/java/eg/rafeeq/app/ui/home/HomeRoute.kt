@@ -320,9 +320,13 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
                     val bytes = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
                         eg.rafeeq.app.cards.DailyCardShareImage.render(card, eg.rafeeq.app.cards.DailyCardShareImage.Format.STORY)
                     }
-                    services.exportIo.share(
+                    // No room for the whole text as a picture: share the words rather than fail.
+                    if (bytes != null) services.exportIo.share(
                         eg.rafeeq.app.cards.DailyCardShareImage.fileName(card, eg.rafeeq.app.cards.DailyCardShareImage.Format.STORY),
                         "image/png", bytes,
+                    ) else services.exportIo.share(
+                        eg.rafeeq.app.cards.DailyCardShareImage.fileName(card, eg.rafeeq.app.cards.DailyCardShareImage.Format.STORY).removeSuffix(".png") + ".txt",
+                        "text/plain", eg.rafeeq.app.cards.DailyCardShareImage.textFor(card).toByteArray(),
                     )
                 }
             }

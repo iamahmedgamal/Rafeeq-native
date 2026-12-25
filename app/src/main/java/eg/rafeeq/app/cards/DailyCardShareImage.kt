@@ -49,7 +49,12 @@ object DailyCardShareImage {
     fun fileName(card: DailyCard, format: Format): String =
         "rafeeq-card-${card.id.replace(Regex("[^A-Za-z0-9-]"), "-")}-${format.suffix}.png"
 
-    fun render(card: DailyCard, format: Format, typeface: Typeface = Typeface.SANS_SERIF): ByteArray {
+    /** The card as words, for a share that has no room for a picture. */
+    fun textFor(card: DailyCard): String =
+        listOf(card.title, card.body, DailyCardLabel.attribution(card), HOST).joinToString("\n\n")
+
+    /** Null when the complete text cannot be set legibly in this format; the caller shares the words instead. */
+    fun render(card: DailyCard, format: Format, typeface: Typeface = Typeface.SANS_SERIF): ByteArray? {
         val w = format.width
         val h = format.height
         val bmp = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
@@ -87,8 +92,9 @@ object DailyCardShareImage {
         // the complete text legibly, the caller can share the Story format instead.
         val body = bodyLayout(card.body, typeface, textWidth, bodyArea)
         if (body == null) {
+            // Clipping scripture is never an option, and neither is a dead end: the caller shares the text.
             bmp.recycle()
-            throw IllegalArgumentException("Daily card does not fit this format without clipping")
+            return null
         }
         canvas.save()
         canvas.translate(MARGIN, y + maxOf(0f, (bodyArea - body.height) / 2f))
@@ -190,7 +196,7 @@ object DailyCardShareImage {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return false
         return withContext(Dispatchers.IO) {
             runCatching {
-                val bytes = render(card, format)
+                val bytes = render(card, format) ?: return@runCatching false
                 val values = ContentValues().apply {
                     put(MediaStore.Images.Media.DISPLAY_NAME, fileName(card, format))
                     put(MediaStore.Images.Media.MIME_TYPE, "image/png")
