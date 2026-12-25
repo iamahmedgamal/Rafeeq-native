@@ -60,7 +60,13 @@ class MushafReader(
          * Bumped when the recitation could not continue into the next page by itself (Claude's review, item 11). The
          * screen watches it and says so once; the manual presses report their own failure at the press instead.
          */
-        val playFailureToken: Int = 0
+        val playFailureToken: Int = 0,
+        /**
+         * True when this page's ayah meta was FETCHED AND FAILED, as opposed to simply not being here yet. The two
+         * states read the same to a finger on the page - a long press does nothing - so the screen says which one
+         * it is instead of leaving the reader dead (main, 25 Dec).
+         */
+        val metaFailed: Boolean = false
     )
 
     interface Listener {
@@ -75,6 +81,8 @@ class MushafReader(
     private var pageFile: File? = null
     private var format: MushafPageFormat? = null
     private var meta: MushafAyahinfo.PageMeta? = null
+    /** Set by [loadPage] when the meta fetch failed for the page on screen. */
+    private var metaFetchFailed: Boolean = false
     private var activeAyahIndex: Int = 0
     private var playFailureToken: Int = 0
     // Copy-on-write, not a plain set (Claude's review, item 12): a listener is added and removed on the main thread
@@ -151,6 +159,7 @@ class MushafReader(
         meta = meta,
         activeAyahIndex = activeAyahIndex,
         highlightsAvailable = ayahinfo.isAvailable(),
+        metaFailed = metaFetchFailed,
         cachedCount = cache.countCachedPages(),
         isPlaying = playback.isPlaying,
         playFailureToken = playFailureToken
@@ -229,12 +238,26 @@ class MushafReader(
             // fetch; waiting for it kept the loading line on screen long
             // after the page file itself was ready (Ahmed's video).
             emit()
-            val fetchedMeta = try {
-                fetchPageMeta(p)
-            } catch (_: Exception) {
-                null
+            // One retry before giving up (main, 25 Dec): a single failed read used to leave the page with no ayah
+            // meta for as long as it stayed open, and every long press on it answered with nothing.
+            var fetchedMeta: MushafAyahinfo.PageMeta? = null
+            for (attempt in 1..2) {
+                fetchedMeta = try {
+                    fetchPageMeta(p)
+                } catch (e: Exception) {
+                    android.util.Log.w("MushafReader", "page $p meta attempt $attempt threw ${e.javaClass.simpleName}", e)
+                    null
+                }
+                if (fetchedMeta != null) break
             }
             if (generation != loadGeneration) return@Thread
+            metaFetchFailed = fetchedMeta == null
+            if (fetchedMeta == null) {
+                android.util.Log.w(
+                    "MushafReader",
+                    "page $p: no ayah meta after 2 attempts - long-press selection cannot map a hit to an ayah",
+                )
+            }
             meta = fetchedMeta
             // Only a page that actually loaded may be recorded as read (build review, 25 Dec): this block runs
             // after the failure branch too, so a page whose file never arrived still saved itself as the last
@@ -365,7 +388,14 @@ class MushafReader(
 
     fun tapImageAt(xPx: Float, yPx: Float): MushafAyahinfo.AyahHit? {
         if (!ayahinfo.isAvailable()) return null
-        val hit = ayahinfo.hitTest(page, xPx, yPx) ?: return null
+        val hit = ayahinfo.hitTest(page, xPx, yPx) ?: run {
+            android.util.Log.w("MushafReader", "page $page: no glyph at ($xPx, $yPx)")
+            return null
+        }
+        if (meta == null) {
+            android.util.Log.w("MushafReader", "page $page: hit ${hit.sura}:${hit.ayah} cannot be mapped - no ayah meta")
+            return null
+        }
         val idx = meta?.ayahs?.indexOfFirst {
             it.sura == hit.sura && it.numberInSurah == hit.ayah
         } ?: -1

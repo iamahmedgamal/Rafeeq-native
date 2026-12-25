@@ -242,6 +242,7 @@ object WorshipChrome {
         "صلاتك" to "Your prayer",
         "تحديد الآية محتاج بيانات الآيات — بننزّلها دلوقتي، وبعدها الضغطة هتشتغل." to "Selecting a verse needs the verse data - downloading it now, and the press will work after that.",
         "تحديد الآية محتاج بيانات الآيات، ومش قادرين ننزّلها دلوقتي." to "Selecting a verse needs the verse data, and it cannot be downloaded right now.",
+        "بيانات آيات الصفحة مش وصلت، فمش قادرين نحدد. افتح الصفحة تاني أو جرّب بعد شوية." to "This page's verse data did not arrive, so a verse cannot be selected. Reopen the page or try again shortly.",
         "الفجر عند منتصف الليل اللي انتهى بشروق النهارده، والعشاء عند منتصف الليل اللي بيبدأ بعد مغرب النهارده." to "Fajr falls at the midnight that ended with today's sunrise, and Isha at the midnight that begins after today's sunset.",
         "الأُسبع" to "One-seventh of the night",
         "الليل يتقسم سبع أجزاء: الفجر قبل الشروق بجزء، والعشاء بعد المغرب بجزء." to "The night is divided into seven parts: Fajr is one part before sunrise, and Isha is one part after Maghrib.",

@@ -822,6 +822,13 @@ fun MushafReaderScreen(
                                     WorshipChrome.tr("تحديد الآية محتاج بيانات الآيات، ومش قادرين ننزّلها دلوقتي.")
                                 Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
                                 onRetryAyahinfo?.invoke()
+                            } else {
+                                // The DB is here and the press still selected nothing: the finger was between
+                                // verses, or this page's ayah meta never arrived. Both used to be silence (main,
+                                // 25 Dec); now the person is told which one it is.
+                                eg.rafeeq.app.mushaf.MushafPressFeedback
+                                    .forMiss(state.highlightsAvailable, state.metaFailed)
+                                    ?.let { Toast.makeText(context, it, Toast.LENGTH_SHORT).show() }
                             }
                             // A press that lands on the page's blank paper with the DB present stays a
                             // miss: there is no ayah there to answer for.

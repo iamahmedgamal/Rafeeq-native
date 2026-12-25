@@ -471,13 +471,27 @@ object MushafAyahinfo {
     )
 
     fun fetchPageMeta(http: MushafHttp, page: Int): PageMeta? {
+        // This used to answer null for every failure with no line anywhere (main, 25 Dec): a page whose meta never
+        // arrived looked exactly like a page with no ayahs, and the long press went dead in silence. The reason is
+        // now named in the log, and the reader carries the failure to the screen.
         return try {
             val res = http.get(MushafConfig.quranPageApiUrl(page), timeoutMs = 15_000)
-            if (res.status !in 200..299) return null
+            if (res.status !in 200..299) {
+                android.util.Log.w("MushafAyahinfo", "page $page meta: HTTP ${res.status}")
+                return null
+            }
             val body = res.stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }
-                ?: return null
-            parsePageAyahs(page, body)
-        } catch (_: Exception) {
+            if (body == null) {
+                android.util.Log.w("MushafAyahinfo", "page $page meta: empty body")
+                return null
+            }
+            val parsed = parsePageAyahs(page, body)
+            if (parsed == null) {
+                android.util.Log.w("MushafAyahinfo", "page $page meta: body did not parse (${body.length} chars)")
+            }
+            parsed
+        } catch (e: Exception) {
+            android.util.Log.w("MushafAyahinfo", "page $page meta: ${e.javaClass.simpleName}", e)
             null
         }
     }
