@@ -358,7 +358,11 @@ class MushafModule private constructor(
             val pageStore = eg.rafeeq.app.lanes.KvWorship(services.store)
             fun pageMeta(page: Int): MushafAyahinfo.PageMeta? {
                 val fetch = eg.rafeeq.app.worship.MushafPageFetch
+                // The store cache first (a corrected page can be carried without a rebuild), then the bundled pack,
+                // which carries all 604 pages and needs no network (main, 25 Dec). The API is the last fallback for
+                // a page neither of them has, so the reader's "no text" state stays reachable.
                 fetch.readCache(pageStore, page)?.let { return MushafAyahinfo.fromTextPage(it) }
+                eg.rafeeq.app.worship.MushafMetaPack.page(appContext, page)?.let { return MushafAyahinfo.fromTextPage(it) }
                 val fresh = MushafAyahinfo.fetchPageMeta(http, page) ?: return null
                 fetch.writeCache(pageStore, page, MushafAyahinfo.toTextPage(fresh))
                 return fresh

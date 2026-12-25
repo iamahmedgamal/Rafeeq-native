@@ -809,17 +809,16 @@ fun MushafReaderScreen(
                                     val anchor = current.first
                                     minOf(anchor, hitIndex)..maxOf(anchor, hitIndex)
                                 } ?: (hitIndex..hitIndex)
-                            } else if (!state.highlightsAvailable) {
+                            } else if (!state.highlightsAvailable || state.metaFailed) {
                                 // Ahmed, 23 Dec on build 479: «الضغطة المطولة على الآية مابتعملش حاجة خالص».
                                 // The hit test needs the ayahinfo coordinate DB, and without it ayahAt is
                                 // null for every press - so the finger got nothing: no selection, no actions
                                 // row, no word. This is the same silent-path family as «استماع». The press now
                                 // says what is missing and starts the one-time fetch itself, instead of
                                 // waiting for the person to find the banner under the chrome.
-                                val msg = if (onRetryAyahinfo != null)
-                                    WorshipChrome.tr("تحديد الآية محتاج بيانات الآيات — بننزّلها دلوقتي، وبعدها الضغطة هتشتغل.")
-                                else
-                                    WorshipChrome.tr("تحديد الآية محتاج بيانات الآيات، ومش قادرين ننزّلها دلوقتي.")
+                                val msg = MushafPressFeedback.forMiss(
+                                    state.highlightsAvailable, state.metaFailed,
+                                ) ?: WorshipChrome.tr("تحديد الآية محتاج بيانات الآيات، ومش قادرين ننزّلها دلوقتي.")
                                 Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
                                 onRetryAyahinfo?.invoke()
                             }
