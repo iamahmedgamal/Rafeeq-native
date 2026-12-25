@@ -5287,6 +5287,21 @@ mushafmargins_phase() {
   log "mushafmargins: done"
 }
 
+# mushafpaper (main، ٢٥ ديسمبر): ورق القارئ. القارئ عنده ورق خاص بيه (day/sepia/night) ومش بيتبع ثيم
+# التطبيق — ده تصميم صح لقرآن، مش عيب. اللي بيتصوّر هنا: ورق النهار على صفحتين كاملتين في الوضع
+# الفاتح، وورق ليلي على نفس الصفحة في الوضع الغامق للمقارنة. العرض بييجي من WP_WIDTH_DP فالفريمات
+# دي بتتصوّر على ٣٢٠ و٣٩٠ في رنين منفصلين.
+mushafpaper_phase() {
+  set_lang light ar
+  restart_home; sleep 5; clear_overlays || true
+  OUT="$OUT" WP_WIDTH_DP="${WP_WIDTH_DP:-390}" bash scripts/mushaf-paper.sh || log "mushafpaper: mushaf-paper.sh رجع بمشكلة"
+  local f
+  for f in "$OUT"/22[0-2]-mushaf-paper-*.png; do
+    [ -s "$f" ] && stamp "$f"
+  done
+  log "mushafpaper: done"
+}
+
 # designitems (main، ٢٤ ديسمبر): بنود جيميناي اللي محتاجة فريم «قبل» — على ٣٢٠ والعرض العادي، والهيد جوّه الصورة.
 # كل فريم اسمه بيقول البند الأساسي + الشاشة + المقاس + الثيم؛ والبنود اللي بتتقاسم شاشة بتتغطى بفريم واحد
 designitems_phase() { # designitems_phase <light|dark>
@@ -5845,6 +5860,7 @@ case "${PHASE:-all}" in
   wardproof) wardproof_phase ;;
   mushafend) mushafend_phase ;;
   mushafmargins) mushafmargins_phase ;;
+  mushafpaper) mushafpaper_phase ;;
   designitems-light) designitems_phase light ;;
   designitems-dark) designitems_phase dark ;;
   cardonly-light) cardonly_phase light ;;
