@@ -37,20 +37,28 @@ internal fun TrainCrowdPanel(train: Train) {
     val status by TrainCrowdService.status.collectAsState()
     var now by remember { mutableStateOf(Instant.now()) }
     val at = now.toEpochMilli()
-    if (!status.running && (ride.departMs > at + 24*60*60_000L || ride.arriveMs + 6*60*60_000L < at)) return
+    if (!status.running && (ride.departMs > at + 24*60*60_000L || ride.departMs + 24*60*60_000L < at)) return
     var consentOpen by remember(ride){mutableStateOf(false)}
+    var pendingGrant by remember(ride){mutableStateOf<CrowdConsentGrant?>(null)}
+    var dialogUid by remember(ride){mutableStateOf<String?>(null)}
     var message by remember(ride){mutableStateOf<String?>(null)}
     var loading by remember(ride){mutableStateOf(false)}
     var nextReadMs by remember(ride){mutableStateOf(0L)}
     var result by remember(ride){mutableStateOf<org.json.JSONObject?>(null)}
     LaunchedEffect(Unit){while(true){delay(15_000);now=Instant.now()}}
-    fun start(){
+    fun start(grant: CrowdConsentGrant?){
+        if(grant?.permits(ride,TrainCrowdApi.signedInUid())!=true){
+            message="المشاركة محتاجة موافقة من جديد للرحلة والحساب الحاليين."
+            return
+        }
         if(!TrainCrowdService.start(context,ride,consent=true))
             message="المشاركة ما بدأتش. اتأكد من إذن الموقع والإشعارات وتسجيل الدخول."
     }
     val permissions=rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()){
         // The person tapped and accepted the per-trip explanation immediately before this permission request.
-        if(TrainCrowdService.permitted(context))start()
+        val grant=pendingGrant
+        pendingGrant=null
+        if(TrainCrowdService.permitted(context))start(grant)
         else message="المشاركة ما بدأتش. اتأكد من إذن الموقع والإشعارات وتسجيل الدخول."
     }
     val observed=result?.optLong("observedMinute",-1L)?:-1
@@ -81,14 +89,17 @@ internal fun TrainCrowdPanel(train: Train) {
                     }
                 },modifier=Modifier.fillMaxWidth(),enabled=!loading&&now.toEpochMilli()>=nextReadMs)
             if(status.running){
-                if(active) MutedText(TransitServicesChrome.tr("المشاركة شغالة للرحلة دي فقط."))
+                if(active) MutedText(TransitServicesChrome.tr(
+                    if(status.routeConfirmed) "المشاركة شغالة للرحلة دي فقط."
+                    else "بنأكد إنك على المسار — محتاجين تحقق من محطتين قبل إرسال تقرير."
+                ))
                 else MutedText(TransitServicesChrome.tr("فيه رحلة تانية بتشارك فيها دلوقتي."))
                 RfButtonSecondary(TransitServicesChrome.tr("إيقاف المشاركة"), {TrainCrowdService.stop(context)},Modifier.fillMaxWidth())
             } else if(ride.activeAt(now)) RfButton(
                 TransitServicesChrome.tr("أنا راكب القطار — شارك آخر محطة"),
                 {
                     if(TrainCrowdApi.signedInUid()==null)message="سجّل الدخول بحسابك عشان تستخدم تقارير الركاب."
-                    else consentOpen=true
+                    else { dialogUid=TrainCrowdApi.signedInUid(); consentOpen=true }
                 }, Modifier.fillMaxWidth()
             )
             if(status.ride==ride&&status.failed) MutedText(TransitServicesChrome.tr("المشاركة وقفت؛ الخدمة مش متاحة دلوقتي."))
@@ -98,14 +109,21 @@ internal fun TrainCrowdPanel(train: Train) {
     if(consentOpen){
         AlertDialog(onDismissRequest={consentOpen=false},
             title={Text(TransitServicesChrome.tr("تأكيد مشاركة آخر محطة"))},
-            text={Text(TransitServicesChrome.tr("رفيق هيستخدم موقع الموبايل أثناء الرحلة عشان يطابق المحطات. اللي بيطلع من الجهاز هو رقم المحطة ووقت تقريبي، مش إحداثياتك أو اسمك. بنتحقق من حسابك لمنع تكرار البلاغات، لكن حسابك مش بيظهر للركاب. المشاركة بتفضل واضحة في إشعار وتقدر توقفها في أي وقت، وبتقف لو خرجت من الحساب أو انتهت الرحلة."))},
+            text={Text(TransitServicesChrome.tr("رفيق هيستخدم موقع الموبايل أثناء الرحلة عشان يطابق المحطات. اللي بيطلع من الجهاز هو رقمي محطتين ووقت تقريبي لكل واحدة للتحقق من اتجاه الرحلة، مش إحداثياتك أو اسمك. بنتحقق من حسابك لمنع تكرار البلاغات، لكن حسابك مش بيظهر للركاب. المشاركة بتفضل واضحة في إشعار وتقدر توقفها في أي وقت، وبتقف لو خرجت من الحساب أو انتهت الرحلة."))},
             confirmButton={TextButton(onClick={
                 consentOpen=false
-                if(TrainCrowdService.permitted(context))start()
-                else permissions.launch(buildList{
+                val uid=dialogUid
+                dialogUid=null
+                val grant=uid?.let { CrowdConsentGrant(ride,it) }
+                if(grant?.permits(ride,TrainCrowdApi.signedInUid())!=true){
+                    message="المشاركة محتاجة موافقة من جديد للرحلة والحساب الحاليين."
+                    return@TextButton
+                }
+                if(TrainCrowdService.permitted(context))start(grant)
+                else { pendingGrant=grant; permissions.launch(buildList{
                     add(Manifest.permission.ACCESS_FINE_LOCATION);add(Manifest.permission.ACCESS_COARSE_LOCATION)
                     if(Build.VERSION.SDK_INT>=33)add(Manifest.permission.POST_NOTIFICATIONS)
-                }.toTypedArray())
+                }.toTypedArray()) }
             }){Text(TransitServicesChrome.tr("موافق على المشاركة"))}},
             dismissButton={TextButton(onClick={consentOpen=false}){Text(TransitServicesChrome.tr("إلغاء"))}})
     }

@@ -32,7 +32,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 
 /** One explicitly consented, website pilot session. No restart, no persisted GPS, no queued report. */
 class TrainCrowdService : Service() {
-    data class Status(val ride: CrowdRide? = null, val running: Boolean = false, val failed: Boolean = false)
+    data class Status(val ride: CrowdRide? = null, val running: Boolean = false, val failed: Boolean = false, val routeConfirmed: Boolean = false)
 
     companion object {
         private const val CHANNEL = "train-rider-sharing"
@@ -200,6 +200,7 @@ class TrainCrowdService : Service() {
             finish(false);return
         }
         val signal=gate.accept(result.position,fix,now)?:return
+        if (gate.routeConfirmed && mayContinue()) state.value=Status(r,true,routeConfirmed=true)
         if(reporting||!mayContinue())return
         reporting=true
         scope.launch {

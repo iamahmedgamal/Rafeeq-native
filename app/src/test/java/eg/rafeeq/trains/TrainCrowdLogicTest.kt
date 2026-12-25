@@ -16,7 +16,8 @@ class TrainCrowdLogicTest {
     private val stop=TrainStop(mid.id,mid,1,null,null,1000,2)
     private fun pos(at:Instant=now, station:TrainStop=stop, distance:Int?=10, kind:LivePosition.Kind=LivePosition.Kind.GPS)=
         LivePosition(kind,train.number,train.date,station,distance,null,null,at)
-    private fun fix(at:Instant,accuracy:Float=20f)=GpsFix(mid.latitude!!,mid.longitude!!,at,accuracy)
+    private val origin=TrainStop(from.id,from,0,null,null,0,2)
+    private fun fix(at:Instant,accuracy:Float=20f,station:EnrStation=mid)=GpsFix(station.latitude!!,station.longitude!!,at,accuracy)
 
     @Test fun explicitRideIdentityAndWindow(){
         val r=CrowdRide.from(train)!!
@@ -30,13 +31,20 @@ class TrainCrowdLogicTest {
 
     @Test fun twoIndependentFreshFixesRequiredAndNoDuplicateStation(){
         val gate=CrowdStationGate()
-        assertNull(gate.accept(pos(),fix(now),now))
-        assertNull(gate.accept(pos(),fix(now),now))
-        val later=now.plusSeconds(20)
-        val signal=gate.accept(pos(later),fix(later),later)!!
+        assertNull(gate.accept(pos(station=origin),fix(now,station=from),now))
+        val first=now.plusSeconds(20)
+        assertNull(gate.accept(pos(first,origin),fix(first,station=from),first))
+        assertFalse(gate.routeConfirmed)
+        val later=now.plusSeconds(3*3600)
+        assertNull(gate.accept(pos(later),fix(later),later))
+        val confirmed=later.plusSeconds(20)
+        val signal=gate.accept(pos(confirmed),fix(confirmed),confirmed)!!
         assertEquals(mid.id,signal.stationId)
-        assertEquals(later.toEpochMilli()/60_000,signal.observedMinute)
-        assertNull(gate.accept(pos(later.plusSeconds(70)),fix(later.plusSeconds(70)),later.plusSeconds(70)))
+        assertEquals(from.id,signal.previousStationId)
+        assertEquals(first.toEpochMilli()/60_000,signal.previousObservedMinute)
+        assertEquals(confirmed.toEpochMilli()/60_000,signal.observedMinute)
+        assertTrue(gate.routeConfirmed)
+        assertNull(gate.accept(pos(confirmed.plusSeconds(70)),fix(confirmed.plusSeconds(70)),confirmed.plusSeconds(70)))
     }
 
     @Test fun staleInvalidEstimateAndImpreciseCannotReport(){
@@ -48,5 +56,28 @@ class TrainCrowdLogicTest {
         assertNull(gate.accept(pos(later,distance=280),fix(later,30f),later))
         val oldFix=later.plusSeconds(10)
         assertNull(gate.accept(pos(oldFix),fix(oldFix),oldFix.plusSeconds(100)))
+    }
+
+    @Test fun noTeleportAndLateRideAndConsentScope(){
+        val gate=CrowdStationGate()
+        assertNull(gate.accept(pos(station=origin),fix(now,station=from),now))
+        val first=now.plusSeconds(20)
+        assertNull(gate.accept(pos(first,origin),fix(first,station=from),first))
+        val jump=now.plusSeconds(60)
+        assertNull(gate.accept(pos(jump),fix(jump),jump))
+        val jump2=jump.plusSeconds(20)
+        assertNull(gate.accept(pos(jump2),fix(jump2),jump2))
+        assertFalse(gate.routeConfirmed)
+        val late=now.plusSeconds(12*3600)
+        assertNull(gate.accept(pos(late),fix(late),late))
+        val late2=late.plusSeconds(20)
+        assertNotNull(gate.accept(pos(late2),fix(late2),late2))
+        val ride=CrowdRide.from(train)!!
+        assertTrue(ride.activeAt(late))
+        val grant=CrowdConsentGrant(ride,"account-fixture")
+        assertTrue(grant.permits(ride,"account-fixture"))
+        assertFalse(grant.permits(ride,"another-fixture"))
+        assertFalse(grant.permits(ride,null))
+        assertFalse(grant.permits(ride.copy(number="2001"),"account-fixture"))
     }
 }

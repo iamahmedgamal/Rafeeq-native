@@ -26,6 +26,7 @@ internal object TrainCrowdApi {
             .put("action",action).put("trainNumber",ride.number).put("fromId",ride.fromId).put("toId",ride.toId)
             .put("departMs",ride.departMs).put("arriveMs",ride.arriveMs)
         if (signal != null) body.put("stationId",signal.stationId).put("observedMinute",signal.observedMinute)
+            .put("previousStationId",signal.previousStationId).put("previousObservedMinute",signal.previousObservedMinute)
         return withContext(Dispatchers.IO) {
             if (!stillConsented() || signedInUid() != expectedUid) return@withContext null
             val c = URL("https://rafeeq-eg.pages.dev/api/transit").openConnection() as HttpURLConnection
