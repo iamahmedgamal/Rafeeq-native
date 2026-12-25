@@ -54,7 +54,27 @@ class WorshipParityTest {
     fun everyLegacyCaseIsCompared() {
         val legacy = legacy()
         val actual = buildResults()
-        assertEquals("case count drifted from the legacy fixture", caseKeys(legacy).size, actual.size)
+        // The retired families' cases are counted out explicitly, not dropped: their names come from
+        // RETIRED_FAMILIES, so the number below is "the legacy cases minus the ones whose Kotlin function no longer
+        // exists", and any other family that stops being compared still changes the count.
+        val retired = caseKeys(legacy).filter { it.substringBefore('#') in RETIRED_FAMILIES }
+        assertEquals("case count drifted from the legacy fixture", caseKeys(legacy).size - retired.size, actual.size)
+    }
+
+    /**
+     * The gate's own guard on the retirement list: what the port stopped comparing must be exactly what the list
+     * says, no more and no less. A family that silently stops emitting fails here; a retired family that starts
+     * emitting again fails here too.
+     */
+    @Test
+    fun onlyTheRetiredFamiliesAreMissing() {
+        val legacyFamilies = caseKeys(legacy()).map { it.substringBefore('#') }.toSet()
+        val actualFamilies = buildResults().keys.map { it.substringBefore('#') }.toSet()
+        assertEquals(
+            "the set of families the port no longer compares must be exactly RETIRED_FAMILIES",
+            RETIRED_FAMILIES.sorted(),
+            (legacyFamilies - actualFamilies).sorted(),
+        )
     }
 
     @Test
@@ -66,6 +86,9 @@ class WorshipParityTest {
         // type that carried it; the two mean the same thing here and the app is not asked to change.
         fun norm(v: String) = if (v == "null") "" else v
         for (key in caseKeys(legacy)) {
+            // Retired families are not compared - their Kotlin function was deleted - and onlyTheRetiredFamiliesAre
+            // Missing holds that list to account. Every other key is compared, always.
+            if (key.substringBefore('#') in RETIRED_FAMILIES) continue
             val expected = legacy.optString(key)
             val got = actual[key] ?: "<missing>"
             if (norm(got) != norm(expected)) mismatches += "$key\n  legacy: $expected\n  kotlin: $got"
