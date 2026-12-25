@@ -82,7 +82,9 @@ fun ProfileScreen(
      * no header of its own; a non-null Nav puts the screen in the shared [ScreenScaffold] frame — title
      * «حسابي», home logo, back when it can go back — like every other screen. */
     nav: Nav? = null, lang: String = "ar", onLang: (String) -> Unit = {},
-, isPro: Boolean = false) {
+    /** The Pro entitlement, so the header avatar draws the frame its owner actually has (build review, 25 Dec). */
+    isPro: Boolean = false,
+) {
     val p = LocalRafeeq.current; val dark = LocalIsDark.current
     // The body is one lambda so both frames render exactly the same content.
     val body: @Composable ColumnScope.() -> Unit = {
