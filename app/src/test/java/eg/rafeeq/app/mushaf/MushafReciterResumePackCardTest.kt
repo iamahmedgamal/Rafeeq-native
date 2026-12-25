@@ -346,8 +346,7 @@ class MushafReciterResumePackCardTest {
             // the wait is wide and the failure names what it saw plus the reader's own counters.
             await(
                 "exact valid cache count published before the optional DB finishes " +
-                    "(last published cachedCount=${latest.get()?.cachedCount}, pageState=${latest.get()?.pageState}, " +
-                    reader.countDiagnostics() + ")",
+                    "(last published cachedCount=${latest.get()?.cachedCount}, pageState=${latest.get()?.pageState})",
                 20_000,
             ) { latest.get()?.cachedCount == 529 }
             assertTrue("next cached page was checked without a probe", warmCacheChecked.await(5, TimeUnit.SECONDS))

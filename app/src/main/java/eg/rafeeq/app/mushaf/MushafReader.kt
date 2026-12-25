@@ -102,19 +102,6 @@ class MushafReader(
     // to two different pages at once. Only the latest generation writes.
     @Volatile private var loadGeneration: Int = 0
 
-    // DIAG (temporary, with the offline-open fix): counts that make one line answer why the stored-page count
-    // did not publish. No behaviour depends on them.
-    private val snapshotCount = java.util.concurrent.atomic.AtomicInteger()
-    private val emitCount = java.util.concurrent.atomic.AtomicInteger()
-    private val countComputes = java.util.concurrent.atomic.AtomicInteger()
-    private val countErrors = java.util.concurrent.atomic.AtomicInteger()
-    @Volatile private var lastCountError: String = "none"
-
-    /** DIAG: printed by the test thread when the count does not arrive, so it is never the stuck worker printing. */
-    internal fun countDiagnostics(): String =
-        "generation=$loadGeneration field=$diskCachedCount snapshotCount=${snapshotCount.get()} " +
-            "emits=${emitCount.get()} listeners=${listeners.size} computes=${countComputes.get()} " +
-            "countErrors=${countErrors.get()} lastCountError=$lastCountError"
 
     private val playbackListener = object : MushafPlaybackController.Listener {
         override fun onPlaybackChanged(
@@ -187,10 +174,7 @@ class MushafReader(
     )
 
     // The initial subscriber and subsequent emissions use the same fallback.
-    private fun safeSnapshot(): ReaderState = runCatching {
-        snapshotCount.incrementAndGet()
-        snapshot()
-    }.getOrElse {
+    private fun safeSnapshot(): ReaderState = runCatching { snapshot() }.getOrElse {
         logW("snapshot failed on page $page: ${it.javaClass.simpleName}", it)
         ReaderState(
             page = page, pageState = pageState, pageFile = pageFile, format = format, meta = null,
@@ -200,7 +184,6 @@ class MushafReader(
     }
 
     private fun emit() {
-        emitCount.incrementAndGet()
         val s = safeSnapshot()
         listeners.forEach { try { it.onReaderChanged(s) } catch (_: Exception) { } }
     }
@@ -223,10 +206,7 @@ class MushafReader(
      * changes, never per emission.
      */
     private fun refreshCachedCount() {
-        countComputes.incrementAndGet()
         val count = runCatching { cache.countCachedPages() }.getOrElse {
-            countErrors.incrementAndGet()
-            lastCountError = "${it.javaClass.simpleName}: ${it.message}"
             logW("cached page count failed: ${it.javaClass.simpleName}", it)
             return
         }
