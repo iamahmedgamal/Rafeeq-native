@@ -386,7 +386,11 @@ fun TrainsScreen(
     }
     if (datePickerOpen) {
         val pickerState = rememberDatePickerState(
-            initialSelectedDateMillis = date.atStartOfDay(CAIRO_ZONE).toInstant().toEpochMilli(),
+            // The DatePicker calendar is UTC midnight (build review, 25 Dec): seeding it from Cairo start of day
+            // - 22:00 UTC the evening before - opened the picker on the previous day, so a person who pressed
+            // «اختار» without moving anything searched a day that had already gone. Same line as
+            // transit/ui/BusScreens.kt and UnifiedTransportScreen.kt.
+            initialSelectedDateMillis = date.atStartOfDay(java.time.ZoneOffset.UTC).toInstant().toEpochMilli(),
             selectableDates = object : SelectableDates {
                 override fun isSelectableDate(utcTimeMillis: Long): Boolean {
                     val d = Instant.ofEpochMilli(utcTimeMillis).atZone(CAIRO_ZONE).toLocalDate()
@@ -908,7 +912,11 @@ fun TrainsSearchCard(
     if (showDatePicker) {
         val today = LocalDate.now(CAIRO_ZONE)
         val pickerState = rememberDatePickerState(
-            initialSelectedDateMillis = date.atStartOfDay(CAIRO_ZONE).toInstant().toEpochMilli(),
+            // The DatePicker calendar is UTC midnight (build review, 25 Dec): seeding it from Cairo start of day
+            // - 22:00 UTC the evening before - opened the picker on the previous day, so a person who pressed
+            // «اختار» without moving anything searched a day that had already gone. Same line as
+            // transit/ui/BusScreens.kt and UnifiedTransportScreen.kt.
+            initialSelectedDateMillis = date.atStartOfDay(java.time.ZoneOffset.UTC).toInstant().toEpochMilli(),
             selectableDates = object : SelectableDates {
                 override fun isSelectableDate(utcTimeMillis: Long): Boolean {
                     val d = Instant.ofEpochMilli(utcTimeMillis).atZone(CAIRO_ZONE).toLocalDate()
