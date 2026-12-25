@@ -320,8 +320,10 @@ object MushafSvgParser {
                     (0xFF shl 24) or v
                 }
                 8 -> {
+                    // #rrggbbaa is RGBA; the int the renderer wants is ARGB (build review, 25 Dec). Read as one
+                    // long it put the alpha where red belongs, so #ff000080 - half-transparent red - came out blue.
                     val v = hex.toLongOrNull(16) ?: return null
-                    v.toInt() // #rrggbbaa
+                    (((v and 0xFF) shl 24) or ((v shr 8) and 0xFFFFFF)).toInt()
                 }
                 else -> null
             }
