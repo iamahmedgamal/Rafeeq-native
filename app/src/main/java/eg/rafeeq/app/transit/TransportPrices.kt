@@ -134,6 +134,12 @@ object TransportPrices {
         /** One set per train travel date, in the index's own order; empty on an index that predates the sets. */
         val trainSets: List<TrainSet> = emptyList(),
         /**
+         * The newest bus day the file carries when it is published and NOT complete, and the day the section
+         * actually opens on. Null when the newest day is whole or unknown. The screens use it to say which day
+         * they are showing instead of letting a partial day pass for a whole one (main, 25 Dec).
+         */
+        val partialNewestBus: Pair<String, String>? = null,
+        /**
          * The day the index was built for, when a caller stated one. Null in the app, where the answer is always
          * Cairo today; a test passes a date so the day it asserts does not depend on when the suite runs.
          */
@@ -384,6 +390,12 @@ object TransportPrices {
             // and absent or unparseable is null rather than a guess.
             val readFinishedAt = parseInstant(T.strOr(meta["readFinishedAt"]))
             if (travelDate.isEmpty() || fetchedAt.isEmpty()) return null
+            // The newest bus day the file carries, when the publisher says it is not complete and the section
+            // opens on an earlier one (main, 25 Dec). The screens say so in words; nothing is silently dropped.
+            val newestBus = busSets.maxByOrNull { it.date }
+            val partialNewestBus = newestBus
+                ?.takeIf { it.complete == false && firstBus != null && it.date > firstBus.date }
+                ?.let { it.date to firstBus!!.date }
             return Index(
                 travelDate, fetchedAt, trainOrigins, firstBus?.origins ?: emptyList(), busSets, trainsDates, busesDates,
                 (busesObj["total"] as? Double)?.toInt() ?: 0,
@@ -391,6 +403,7 @@ object TransportPrices {
                 trainSets,
                 todayOverride,
                 readFinishedAt,
+                partialNewestBus,
             )
         }
         // Legacy single-set shape: one scalar pair for both kinds and a flat origins list on each side.
