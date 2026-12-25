@@ -5157,10 +5157,10 @@ mstrace_phase() {
   restart_home; sleep 5; clear_overlays || true
   navtab prayer >/dev/null 2>&1 || tap "صلاتك" >/dev/null 2>&1 || true; sleep 4
   scroll_top >/dev/null 2>&1 || true; sleep 2; dump
-  if ! grep -qF 'المصحف كامل' /tmp/ui.xml 2>/dev/null; then
+  if ! grep -qE 'المصحف كامل|كمّل من هنا|صفحة محفوظة أوفلاين|استكمال القراءة' /tmp/ui.xml 2>/dev/null; then
     tapx "المصحف" >/dev/null 2>&1 || tap "المصحف" >/dev/null 2>&1 || true; sleep 6; dump
   fi
-  if ! grep -qF 'المصحف كامل' /tmp/ui.xml 2>/dev/null; then
+  if ! grep -qE 'المصحف كامل|كمّل من هنا|صفحة محفوظة أوفلاين|استكمال القراءة' /tmp/ui.xml 2>/dev/null; then
     log "mstrace: wrong screen — كارت المصحف مش في الشجرة: $(texts 2>/dev/null | head -12 | tr '\n' ' ')"
     raw_shot "mstrace-wrongscreen" || true; LAST_EXPECT_OK=0; return 1
   fi
@@ -5177,10 +5177,10 @@ mstrace_phase() {
   restart_home; sleep 4; clear_overlays || true
   navtab prayer >/dev/null 2>&1 || tap "صلاتك" >/dev/null 2>&1 || true; sleep 4
   scroll_top >/dev/null 2>&1 || true; sleep 2; dump
-  if ! grep -qF 'المصحف كامل' /tmp/ui.xml 2>/dev/null; then
+  if ! grep -qE 'المصحف كامل|كمّل من هنا|صفحة محفوظة أوفلاين|استكمال القراءة' /tmp/ui.xml 2>/dev/null; then
     tapx "المصحف" >/dev/null 2>&1 || true; sleep 6; dump
   fi
-  if ! grep -qF 'المصحف كامل' /tmp/ui.xml 2>/dev/null; then
+  if ! grep -qE 'المصحف كامل|كمّل من هنا|صفحة محفوظة أوفلاين|استكمال القراءة' /tmp/ui.xml 2>/dev/null; then
     log "mstrace: wrong screen بعد قطع الشبكة — مش هندوس: $(texts 2>/dev/null | head -12 | tr '\n' ' ')"
     raw_shot "mstrace-wrongscreen" || true; LAST_EXPECT_OK=0; return 1
   fi
@@ -5213,10 +5213,10 @@ ms570_phase() {
   restart_home; sleep 5; clear_overlays || true
   navtab prayer >/dev/null 2>&1 || tap "صلاتك" >/dev/null 2>&1 || true; sleep 4
   scroll_top >/dev/null 2>&1 || true; sleep 2; dump
-  if ! grep -qF 'المصحف كامل' /tmp/ui.xml 2>/dev/null; then
+  if ! grep -qE 'المصحف كامل|كمّل من هنا|صفحة محفوظة أوفلاين|استكمال القراءة' /tmp/ui.xml 2>/dev/null; then
     tapx "المصحف" >/dev/null 2>&1 || tap "المصحف" >/dev/null 2>&1 || true; sleep 6; dump
   fi
-  if ! grep -qF 'المصحف كامل' /tmp/ui.xml 2>/dev/null; then
+  if ! grep -qE 'المصحف كامل|كمّل من هنا|صفحة محفوظة أوفلاين|استكمال القراءة' /tmp/ui.xml 2>/dev/null; then
     log "ms570: wrong screen — كارت المصحف مش في الشجرة: $(texts 2>/dev/null | head -12 | tr '\n' ' ')"
     raw_shot "ms570-wrongscreen" || true; LAST_EXPECT_OK=0; return 1
   fi
@@ -5239,7 +5239,7 @@ ms570_phase() {
   navtab prayer >/dev/null 2>&1 || true; sleep 4; scroll_top >/dev/null 2>&1 || true; sleep 2; dump
   log "ms570: الشاشة بعد الحذف — $(texts 2>/dev/null | head -14 | tr '\n' ' ')"
   grep -oE '[0-9]+ ?/ ?604|604 صفحة|صفحة [0-9]+ من المصحف' /tmp/ui.xml 2>/dev/null | head -3 | tee "$OUT/ms570-card.txt" || true
-  if ! grep -qF 'المصحف كامل' /tmp/ui.xml 2>/dev/null; then
+  if ! grep -qE 'المصحف كامل|كمّل من هنا|صفحة محفوظة أوفلاين|استكمال القراءة' /tmp/ui.xml 2>/dev/null; then
     tapx "المصحف" >/dev/null 2>&1 || true; sleep 6; dump
   fi
   # (٣) قطع الشبكة وإعادة تشغيل وبوابة
@@ -5247,10 +5247,10 @@ ms570_phase() {
   adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
   restart_home; sleep 4; clear_overlays || true
   navtab prayer >/dev/null 2>&1 || true; sleep 4; scroll_top >/dev/null 2>&1 || true; sleep 2; dump
-  if ! grep -qF 'المصحف كامل' /tmp/ui.xml 2>/dev/null; then
+  if ! grep -qE 'المصحف كامل|كمّل من هنا|صفحة محفوظة أوفلاين|استكمال القراءة' /tmp/ui.xml 2>/dev/null; then
     tapx "المصحف" >/dev/null 2>&1 || true; sleep 6; dump
   fi
-  if ! grep -qF 'المصحف كامل' /tmp/ui.xml 2>/dev/null; then
+  if ! grep -qE 'المصحف كامل|كمّل من هنا|صفحة محفوظة أوفلاين|استكمال القراءة' /tmp/ui.xml 2>/dev/null; then
     log "ms570: wrong screen بعد قطع الشبكة — مش هندوس: $(texts 2>/dev/null | head -12 | tr '\n' ' ')"
     raw_shot "ms570-wrongscreen" || true; LAST_EXPECT_OK=0; return 1
   fi
