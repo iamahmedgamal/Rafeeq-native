@@ -6896,6 +6896,28 @@ PYR
 }
 # (main، ٢٦ ديسمبر ١:٤٣) pinwidgets: الودجتس على اللانشر من غير أي سحب —
 # شاشة الـdebug بتنادي requestPinAppWidget، واللانشر بيحط الودجت بعد موافقة حوار. الضغطات كلها تابات.
+tap_on_screen() { # tap_on_screen <label> — يضغط الليبل بس لو مركزه جوه الشاشة، وإلا بيسحب ويحاول تاني.
+  # في شاشة المعرض التلات أزرار تحت بعض؛ اللي برّه الشاشة بيرجع إحداثيات سالبة أو أكبر من الطول،
+  # والضغط بيروح على أول زرار — وده اللي خلّى «الصلاة» تتثبت مرتين في رن 51948520436.
+  local label=$1 i h
+  h=$(adb shell wm size 2>/dev/null | tr -d '\r' | sed -n 's/.*Override size: [0-9]*x\([0-9]*\).*/\1/p' | head -1); h=${h:-2532}
+  for i in 1 2 3 4; do
+    dump
+    local xy y
+    xy=$(python3 scripts/tap-label.py /tmp/ui.xml "$label" 2>/dev/null || true)
+    if [ -n "$xy" ]; then
+      y=$(echo "$xy" | awk '{print $2}')
+      if [ "$y" -gt 200 ] && [ "$y" -lt $((h - 300)) ]; then
+        set -- $xy; adb shell input tap "$1" "$2"; log "tap_on_screen: «$label» عند ($1,$2)"; return 0
+      fi
+      log "tap_on_screen: «$label» مركزه y=$y برّه المدى — بنسحب"
+    else
+      log "tap_on_screen: «$label» مش في الشجرة — بنسحب"
+    fi
+    adb shell input swipe 585 1900 585 1100 500 >/dev/null 2>&1; sleep 2
+  done
+  return 1
+}
 pinwidgets_phase() {
   adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
   adb shell wm density 480 >/dev/null 2>&1
@@ -6918,7 +6940,7 @@ pinwidgets_phase() {
   local b n=0
   # (main، ٢٦ ديسمبر ١:٤٨) أسماء أزرار التثبيت في الهيد الجديد: «تثبيت ودجت … على الهوم».
   for b in "تثبيت ودجت الصلاة" "تثبيت ودجت التلاوة" "تثبيت ودجت المصروفات" "ودجت الصلاة ٤×٢" "ودجت التلاوة ٤×٢" "ودجت المصروفات ٤×٢"; do
-    if tap "$b" >/dev/null 2>&1; then
+    if tap_on_screen "$b" >/dev/null 2>&1; then
       n=$((n+1))
       sleep 4; clear_overlays || true; dump
       raw_shot "pin-dialog-$n"
@@ -6936,8 +6958,10 @@ pinwidgets_phase() {
       raw_shot "pin-home-$n"
       log "pin: الهوم بعد $n — $(texts 2>/dev/null | head -26 | tr '\n' ' ')"
       { echo "--- الهوم بعد $n ---"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g'; } > "$OUT/pin-home-$n.txt" 2>&1 || true
-      # رجوع لشاشة المعرض للزر اللي بعده
-      adb shell am start -n "$PKG/eg.rafeeq.app.debug.WidgetGalleryActivity" >/dev/null 2>&1; sleep 4; dump
+      # رجوع لشاشة المعرض من أولها (force-stop عشان السكرول مايفضلش منزّل)
+      adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+      adb shell am start -n "$PKG/eg.rafeeq.app.debug.WidgetGalleryActivity" >/dev/null 2>&1; sleep 5; dump
+      log "pin: المعرض رجع — $(texts 2>/dev/null | head -12 | tr '\n' ' ')"
     fi
   done
   adb shell input keyevent 3 >/dev/null 2>&1; sleep 2
