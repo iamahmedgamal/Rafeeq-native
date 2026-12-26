@@ -33,6 +33,15 @@
              seven facts on a 4x2 read as noise, not information. The clock
              view stays in the layout, gone, so the provider's shared fill
              code needs no size branch for its text. -->
+        <!-- The app's own mark, as the approved design draws it: a small R at the start of the
+             header line, before the place. -->
+        <ImageView
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:layout_marginEnd="6dp"
+            android:contentDescription="@null"
+            android:src="@drawable/ic_rafeeq_logo_dark" />
+
         <TextView
             style="@style/RafeeqWidgetTextBold"
             android:id="@+id/widget_clock"
