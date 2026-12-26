@@ -5,7 +5,7 @@
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:description="@string/widget_radio_description"
     android:initialLayout="@layout/rafeeq_widget_radio"
-    android:previewLayout="@layout/rafeeq_widget_radio"
+    android:previewLayout="@layout/rafeeq_widget_radio_preview"
     android:maxResizeWidth="420dp"
     android:maxResizeHeight="220dp"
     android:minWidth="250dp"
