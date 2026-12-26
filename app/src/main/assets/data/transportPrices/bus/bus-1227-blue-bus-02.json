@@ -1,0 +1,112 @@
+[
+ {
+  "id": "bluebus-EGALE-EGCAI-2026-12-27-FARE-5",
+  "operator": "Blue Bus",
+  "origin": "الإسكندرية",
+  "destination": "القاهرة",
+  "originAr": "الإسكندرية",
+  "destinationAr": "القاهرة",
+  "stopsAr": [
+   "الإسكندرية",
+   "القاهرة"
+  ],
+  "serviceClass": "fare-5",
+  "earliestDeparture": "00:30",
+  "priceTravelDate": "2026-12-27",
+  "priceFetchedAt": "2026-12-26",
+  "priceFetchedAtIso": "2026-12-26T04:08:54.659Z",
+  "sourceUrl": "https://booking.bluebus.com.eg/guides/blue-bus-timetable",
+  "dataSource": "https://book.api.distribusion.com/api/connections?departureCity=EGALE&arrivalCity=EGCAI&departureDate=2026-12-27&pax=1&locale=en&currency=EGP",
+  "startFrom": 282,
+  "departureCount": 9,
+  "seatsAvailable": null
+ },
+ {
+  "id": "bluebus-EGALE-EGCAI-2026-12-27-FARE-2",
+  "operator": "Blue Bus",
+  "origin": "الإسكندرية",
+  "destination": "القاهرة",
+  "originAr": "الإسكندرية",
+  "destinationAr": "القاهرة",
+  "stopsAr": [
+   "الإسكندرية",
+   "القاهرة"
+  ],
+  "serviceClass": "fare-2",
+  "earliestDeparture": "01:30",
+  "priceTravelDate": "2026-12-27",
+  "priceFetchedAt": "2026-12-26",
+  "priceFetchedAtIso": "2026-12-26T04:08:54.659Z",
+  "sourceUrl": "https://booking.bluebus.com.eg/guides/blue-bus-timetable",
+  "dataSource": "https://book.api.distribusion.com/api/connections?departureCity=EGALE&arrivalCity=EGCAI&departureDate=2026-12-27&pax=1&locale=en&currency=EGP",
+  "startFrom": 407,
+  "departureCount": 1,
+  "seatsAvailable": null
+ },
+ {
+  "id": "bluebus-EGALE-EGCAI-2026-12-27-FARE-4",
+  "operator": "Blue Bus",
+  "origin": "الإسكندرية",
+  "destination": "القاهرة",
+  "originAr": "الإسكندرية",
+  "destinationAr": "القاهرة",
+  "stopsAr": [
+   "الإسكندرية",
+   "القاهرة"
+  ],
+  "serviceClass": "fare-4",
+  "earliestDeparture": "22:00",
+  "priceTravelDate": "2026-12-27",
+  "priceFetchedAt": "2026-12-26",
+  "priceFetchedAtIso": "2026-12-26T04:08:54.659Z",
+  "sourceUrl": "https://booking.bluebus.com.eg/guides/blue-bus-timetable",
+  "dataSource": "https://book.api.distribusion.com/api/connections?departureCity=EGALE&arrivalCity=EGCAI&departureDate=2026-12-27&pax=1&locale=en&currency=EGP",
+  "startFrom": 326,
+  "departureCount": 3,
+  "seatsAvailable": null
+ },
+ {
+  "id": "bluebus-EGALE-EGHRG-2026-12-27-FARE-5",
+  "operator": "Blue Bus",
+  "origin": "الإسكندرية",
+  "destination": "الغردقة",
+  "originAr": "الإسكندرية",
+  "destinationAr": "الغردقة",
+  "stopsAr": [
+   "الإسكندرية",
+   "الغردقة"
+  ],
+  "serviceClass": "fare-5",
+  "earliestDeparture": "00:30",
+  "priceTravelDate": "2026-12-27",
+  "priceFetchedAt": "2026-12-26",
+  "priceFetchedAtIso": "2026-12-26T04:08:54.659Z",
+  "sourceUrl": "https://booking.bluebus.com.eg/guides/blue-bus-timetable",
+  "dataSource": "https://book.api.distribusion.com/api/connections?departureCity=EGALE&arrivalCity=EGHRG&departureDate=2026-12-27&pax=1&locale=en&currency=EGP",
+  "startFrom": 825,
+  "departureCount": 4,
+  "seatsAvailable": null
+ },
+ {
+  "id": "bluebus-EGALE-EGHRG-2026-12-27-FARE-2",
+  "operator": "Blue Bus",
+  "origin": "الإسكندرية",
+  "destination": "الغردقة",
+  "originAr": "الإسكندرية",
+  "destinationAr": "الغردقة",
+  "stopsAr": [
+   "الإسكندرية",
+   "الغردقة"
+  ],
+  "serviceClass": "fare-2",
+  "earliestDeparture": "01:30",
+  "priceTravelDate": "2026-12-27",
+  "priceFetchedAt": "2026-12-26",
+  "priceFetchedAtIso": "2026-12-26T04:08:54.659Z",
+  "sourceUrl": "https://booking.bluebus.com.eg/guides/blue-bus-timetable",
+  "dataSource": "https://book.api.distribusion.com/api/connections?departureCity=EGALE&arrivalCity=EGHRG&departureDate=2026-12-27&pax=1&locale=en&currency=EGP",
+  "startFrom": 1014,
+  "departureCount": 3,
+  "seatsAvailable": null
+ }
+]

@@ -1,0 +1,170 @@
+[
+ {
+  "id": "gobus-68-15-2026-12-27-GoMini",
+  "operator": "Go Bus",
+  "origin": "مرسى مطروح",
+  "destination": "الجيزة",
+  "originAr": "مرسى مطروح",
+  "destinationAr": "الجيزة",
+  "stopsAr": [
+   "مرسى مطروح",
+   "الجيزة"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "10:00",
+  "priceTravelDate": "2026-12-27",
+  "priceFetchedAt": "2026-12-26",
+  "priceFetchedAtIso": "2026-12-26T04:08:54.659Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=68&to=15&tripDate=27/12/2026",
+  "startFrom": 550,
+  "departureCount": 1,
+  "seatsAvailable": 13
+ },
+ {
+  "id": "gobus-68-27-2026-12-27-GoMini-Tawfeer",
+  "operator": "Go Bus",
+  "origin": "مرسى مطروح",
+  "destination": "محطة مدينه نصر",
+  "originAr": "مرسى مطروح",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "مرسى مطروح",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "gomini-tawfeer",
+  "earliestDeparture": "02:00",
+  "priceTravelDate": "2026-12-27",
+  "priceFetchedAt": "2026-12-26",
+  "priceFetchedAtIso": "2026-12-26T04:08:54.659Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=68&to=27&tripDate=27/12/2026",
+  "startFrom": 540,
+  "departureCount": 1,
+  "seatsAvailable": 14
+ },
+ {
+  "id": "gobus-68-27-2026-12-27-GoMini",
+  "operator": "Go Bus",
+  "origin": "مرسى مطروح",
+  "destination": "محطة مدينه نصر",
+  "originAr": "مرسى مطروح",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "مرسى مطروح",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "03:30",
+  "priceTravelDate": "2026-12-27",
+  "priceFetchedAt": "2026-12-26",
+  "priceFetchedAtIso": "2026-12-26T04:08:54.659Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=68&to=27&tripDate=27/12/2026",
+  "startFrom": 550,
+  "departureCount": 8,
+  "seatsAvailable": 11
+ },
+ {
+  "id": "gobus-68-27-2026-12-27-GoMiniPlus",
+  "operator": "Go Bus",
+  "origin": "مرسى مطروح",
+  "destination": "محطة مدينه نصر",
+  "originAr": "مرسى مطروح",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "مرسى مطروح",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "gominiplus",
+  "earliestDeparture": "12:00",
+  "priceTravelDate": "2026-12-27",
+  "priceFetchedAt": "2026-12-26",
+  "priceFetchedAtIso": "2026-12-26T04:08:54.659Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=68&to=27&tripDate=27/12/2026",
+  "startFrom": 540,
+  "departureCount": 2,
+  "seatsAvailable": 13
+ },
+ {
+  "id": "gobus-68-626-2026-12-27-GoMini",
+  "operator": "Go Bus",
+  "origin": "مرسى مطروح",
+  "destination": "جسر السويس",
+  "originAr": "مرسى مطروح",
+  "destinationAr": "جسر السويس",
+  "stopsAr": [
+   "مرسى مطروح",
+   "جسر السويس"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "13:00",
+  "priceTravelDate": "2026-12-27",
+  "priceFetchedAt": "2026-12-26",
+  "priceFetchedAtIso": "2026-12-26T04:08:54.659Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=68&to=626&tripDate=27/12/2026",
+  "startFrom": 550,
+  "departureCount": 1,
+  "seatsAvailable": 13
+ },
+ {
+  "id": "gobus-68-9-2026-12-27-GoMini-Tawfeer",
+  "operator": "Go Bus",
+  "origin": "مرسى مطروح",
+  "destination": "مكتب نادي السكة",
+  "originAr": "مرسى مطروح",
+  "destinationAr": "مكتب نادي السكة",
+  "stopsAr": [
+   "مرسى مطروح",
+   "مكتب نادي السكة"
+  ],
+  "serviceClass": "gomini-tawfeer",
+  "earliestDeparture": "02:00",
+  "priceTravelDate": "2026-12-27",
+  "priceFetchedAt": "2026-12-26",
+  "priceFetchedAtIso": "2026-12-26T04:08:54.659Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=68&to=9&tripDate=27/12/2026",
+  "startFrom": 540,
+  "departureCount": 1,
+  "seatsAvailable": 14
+ },
+ {
+  "id": "gobus-68-9-2026-12-27-GoMini",
+  "operator": "Go Bus",
+  "origin": "مرسى مطروح",
+  "destination": "مكتب نادي السكة",
+  "originAr": "مرسى مطروح",
+  "destinationAr": "مكتب نادي السكة",
+  "stopsAr": [
+   "مرسى مطروح",
+   "مكتب نادي السكة"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "03:30",
+  "priceTravelDate": "2026-12-27",
+  "priceFetchedAt": "2026-12-26",
+  "priceFetchedAtIso": "2026-12-26T04:08:54.659Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=68&to=9&tripDate=27/12/2026",
+  "startFrom": 550,
+  "departureCount": 9,
+  "seatsAvailable": 11
+ },
+ {
+  "id": "gobus-68-9-2026-12-27-GoMiniPlus",
+  "operator": "Go Bus",
+  "origin": "مرسى مطروح",
+  "destination": "مكتب نادي السكة",
+  "originAr": "مرسى مطروح",
+  "destinationAr": "مكتب نادي السكة",
+  "stopsAr": [
+   "مرسى مطروح",
+   "مكتب نادي السكة"
+  ],
+  "serviceClass": "gominiplus",
+  "earliestDeparture": "12:00",
+  "priceTravelDate": "2026-12-27",
+  "priceFetchedAt": "2026-12-26",
+  "priceFetchedAtIso": "2026-12-26T04:08:54.659Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=68&to=9&tripDate=27/12/2026",
+  "startFrom": 540,
+  "departureCount": 2,
+  "seatsAvailable": 13
+ }
+]

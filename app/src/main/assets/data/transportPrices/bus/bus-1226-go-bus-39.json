@@ -1,44 +1,44 @@
 [
  {
-  "id": "gobus-63-18-2026-12-26-BusinessClassDD",
+  "id": "gobus-42-7-2026-12-26-GoMini",
   "operator": "Go Bus",
-  "origin": "قنا",
-  "destination": "محرم بك",
-  "originAr": "قنا",
-  "destinationAr": "محرم بك",
+  "origin": "مدينة الرحاب",
+  "destination": "قرية الجونة",
+  "originAr": "مدينة الرحاب",
+  "destinationAr": "قرية الجونة",
   "stopsAr": [
-   "قنا",
-   "محرم بك"
+   "مدينة الرحاب",
+   "قرية الجونة"
   ],
-  "serviceClass": "businessclassdd",
-  "earliestDeparture": "20:30",
+  "serviceClass": "gomini",
+  "earliestDeparture": "01:55",
   "priceTravelDate": "2026-12-26",
   "priceFetchedAt": "2026-12-25",
   "priceFetchedAtIso": "2026-12-25T03:54:18.545Z",
-  "sourceUrl": "https://go-bus.com/api/getTrips?from=63&to=18&tripDate=26/12/2026",
-  "startFrom": 1090,
-  "departureCount": 1,
-  "seatsAvailable": 33
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=42&to=7&tripDate=26/12/2026",
+  "startFrom": 770,
+  "departureCount": 4,
+  "seatsAvailable": 8
  },
  {
-  "id": "gobus-63-10-2026-12-26-SuperGoD",
+  "id": "gobus-42-7-2026-12-26-GoMini",
   "operator": "Go Bus",
-  "origin": "قنا",
-  "destination": "سفاجا",
-  "originAr": "قنا",
-  "destinationAr": "سفاجا",
+  "origin": "مدينة الرحاب",
+  "destination": "قرية الجونة",
+  "originAr": "مدينة الرحاب",
+  "destinationAr": "قرية الجونة",
   "stopsAr": [
-   "قنا",
-   "سفاجا"
+   "مدينة الرحاب",
+   "قرية الجونة"
   ],
-  "serviceClass": "supergod",
-  "earliestDeparture": "09:30",
+  "serviceClass": "gomini",
+  "earliestDeparture": "07:00",
   "priceTravelDate": "2026-12-26",
   "priceFetchedAt": "2026-12-25",
   "priceFetchedAtIso": "2026-12-25T03:54:18.545Z",
-  "sourceUrl": "https://go-bus.com/api/getTrips?from=63&to=10&tripDate=26/12/2026",
-  "startFrom": 330,
-  "departureCount": 4,
-  "seatsAvailable": 28
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=42&to=7&tripDate=26/12/2026",
+  "startFrom": 790,
+  "departureCount": 1,
+  "seatsAvailable": 13
  }
 ]

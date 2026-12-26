@@ -1,0 +1,23 @@
+[
+ {
+  "id": "gobus-106-51-2026-12-26-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "نويبع",
+  "destination": "محطة جوباص شرم",
+  "originAr": "نويبع",
+  "destinationAr": "محطة جوباص شرم",
+  "stopsAr": [
+   "نويبع",
+   "محطة جوباص شرم"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "17:00",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T03:54:18.545Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=106&to=51&tripDate=26/12/2026",
+  "startFrom": 320,
+  "departureCount": 1,
+  "seatsAvailable": 48
+ }
+]

@@ -1,65 +1,149 @@
 [
  {
-  "id": "gobus-1164-27-2026-12-26-GoMini",
+  "id": "gobus-626-40-2026-12-26-BusinessClassDD",
   "operator": "Go Bus",
-  "origin": "ماونتن فيو 1 (دايره كامب)",
-  "destination": "محطة مدينه نصر",
-  "originAr": "ماونتن فيو 1 (دايره كامب)",
-  "destinationAr": "محطة مدينه نصر",
+  "origin": "جسر السويس",
+  "destination": "دهب",
+  "originAr": "جسر السويس",
+  "destinationAr": "دهب",
   "stopsAr": [
-   "ماونتن فيو 1 (دايره كامب)",
-   "محطة مدينه نصر"
+   "جسر السويس",
+   "دهب"
   ],
-  "serviceClass": "gomini",
-  "earliestDeparture": "12:15",
+  "serviceClass": "businessclassdd",
+  "earliestDeparture": "00:30",
   "priceTravelDate": "2026-12-26",
   "priceFetchedAt": "2026-12-25",
   "priceFetchedAtIso": "2026-12-25T03:54:18.545Z",
-  "sourceUrl": "https://go-bus.com/api/getTrips?from=1164&to=27&tripDate=26/12/2026",
-  "startFrom": 450,
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=626&to=40&tripDate=26/12/2026",
+  "startFrom": 1050,
   "departureCount": 1,
-  "seatsAvailable": 12
+  "seatsAvailable": 40
  },
  {
-  "id": "gobus-1164-27-2026-12-26-SuperGoD",
+  "id": "gobus-626-40-2026-12-26-SuperGoD",
   "operator": "Go Bus",
-  "origin": "ماونتن فيو 1 (دايره كامب)",
-  "destination": "محطة مدينه نصر",
-  "originAr": "ماونتن فيو 1 (دايره كامب)",
-  "destinationAr": "محطة مدينه نصر",
+  "origin": "جسر السويس",
+  "destination": "دهب",
+  "originAr": "جسر السويس",
+  "destinationAr": "دهب",
   "stopsAr": [
-   "ماونتن فيو 1 (دايره كامب)",
-   "محطة مدينه نصر"
+   "جسر السويس",
+   "دهب"
   ],
   "serviceClass": "supergod",
-  "earliestDeparture": "13:00",
+  "earliestDeparture": "21:45",
   "priceTravelDate": "2026-12-26",
   "priceFetchedAt": "2026-12-25",
   "priceFetchedAtIso": "2026-12-25T03:54:18.545Z",
-  "sourceUrl": "https://go-bus.com/api/getTrips?from=1164&to=27&tripDate=26/12/2026",
-  "startFrom": 385,
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=626&to=40&tripDate=26/12/2026",
+  "startFrom": 650,
   "departureCount": 1,
-  "seatsAvailable": 43
+  "seatsAvailable": 38
  },
  {
-  "id": "gobus-1164-9-2026-12-26-GoMini",
+  "id": "gobus-626-106-2026-12-26-SuperGoD",
   "operator": "Go Bus",
-  "origin": "ماونتن فيو 1 (دايره كامب)",
-  "destination": "مكتب نادي السكة",
-  "originAr": "ماونتن فيو 1 (دايره كامب)",
-  "destinationAr": "مكتب نادي السكة",
+  "origin": "جسر السويس",
+  "destination": "نويبع",
+  "originAr": "جسر السويس",
+  "destinationAr": "نويبع",
   "stopsAr": [
-   "ماونتن فيو 1 (دايره كامب)",
-   "مكتب نادي السكة"
+   "جسر السويس",
+   "نويبع"
   ],
-  "serviceClass": "gomini",
-  "earliestDeparture": "12:15",
+  "serviceClass": "supergod",
+  "earliestDeparture": "21:45",
   "priceTravelDate": "2026-12-26",
   "priceFetchedAt": "2026-12-25",
   "priceFetchedAtIso": "2026-12-25T03:54:18.545Z",
-  "sourceUrl": "https://go-bus.com/api/getTrips?from=1164&to=9&tripDate=26/12/2026",
-  "startFrom": 450,
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=626&to=106&tripDate=26/12/2026",
+  "startFrom": 850,
   "departureCount": 1,
+  "seatsAvailable": 37
+ },
+ {
+  "id": "gobus-626-104-2026-12-26-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "جسر السويس",
+  "destination": "المنيا",
+  "originAr": "جسر السويس",
+  "destinationAr": "المنيا",
+  "stopsAr": [
+   "جسر السويس",
+   "المنيا"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "11:30",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T03:54:18.545Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=626&to=104&tripDate=26/12/2026",
+  "startFrom": 300,
+  "departureCount": 1,
+  "seatsAvailable": 49
+ },
+ {
+  "id": "gobus-626-129-2026-12-26-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "جسر السويس",
+  "destination": "طابا هايتس",
+  "originAr": "جسر السويس",
+  "destinationAr": "طابا هايتس",
+  "stopsAr": [
+   "جسر السويس",
+   "طابا هايتس"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "21:45",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T03:54:18.545Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=626&to=129&tripDate=26/12/2026",
+  "startFrom": 900,
+  "departureCount": 1,
+  "seatsAvailable": 37
+ },
+ {
+  "id": "gobus-626-105-2026-12-26-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "جسر السويس",
+  "destination": "ملوي",
+  "originAr": "جسر السويس",
+  "destinationAr": "ملوي",
+  "stopsAr": [
+   "جسر السويس",
+   "ملوي"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "11:30",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T03:54:18.545Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=626&to=105&tripDate=26/12/2026",
+  "startFrom": 325,
+  "departureCount": 1,
+  "seatsAvailable": 49
+ },
+ {
+  "id": "gobus-626-378-2026-12-26-GoMini",
+  "operator": "Go Bus",
+  "origin": "جسر السويس",
+  "destination": "بورسعيد وسط البلد",
+  "originAr": "جسر السويس",
+  "destinationAr": "بورسعيد وسط البلد",
+  "stopsAr": [
+   "جسر السويس",
+   "بورسعيد وسط البلد"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "09:00",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T03:54:18.545Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=626&to=378&tripDate=26/12/2026",
+  "startFrom": 360,
+  "departureCount": 2,
   "seatsAvailable": 12
  }
 ]

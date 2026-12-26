@@ -1,0 +1,128 @@
+[
+ {
+  "id": "gobus-202-8-2026-12-26-GoMini",
+  "operator": "Go Bus",
+  "origin": "سوما باي",
+  "destination": "عبد المنعم رياض",
+  "originAr": "سوما باي",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "سوما باي",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "13:30",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T03:54:18.545Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=202&to=8&tripDate=26/12/2026",
+  "startFrom": 770,
+  "departureCount": 1,
+  "seatsAvailable": 11
+ },
+ {
+  "id": "gobus-202-8-2026-12-26-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "سوما باي",
+  "destination": "عبد المنعم رياض",
+  "originAr": "سوما باي",
+  "destinationAr": "عبد المنعم رياض",
+  "stopsAr": [
+   "سوما باي",
+   "عبد المنعم رياض"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "14:00",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T03:54:18.545Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=202&to=8&tripDate=26/12/2026",
+  "startFrom": 800,
+  "departureCount": 1,
+  "seatsAvailable": 44
+ },
+ {
+  "id": "gobus-202-87-2026-12-26-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "سوما باي",
+  "destination": "التجمع الخامس",
+  "originAr": "سوما باي",
+  "destinationAr": "التجمع الخامس",
+  "stopsAr": [
+   "سوما باي",
+   "التجمع الخامس"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "14:00",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T03:54:18.545Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=202&to=87&tripDate=26/12/2026",
+  "startFrom": 800,
+  "departureCount": 1,
+  "seatsAvailable": 44
+ },
+ {
+  "id": "gobus-202-27-2026-12-26-GoMini",
+  "operator": "Go Bus",
+  "origin": "سوما باي",
+  "destination": "محطة مدينه نصر",
+  "originAr": "سوما باي",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "سوما باي",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "13:30",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T03:54:18.545Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=202&to=27&tripDate=26/12/2026",
+  "startFrom": 770,
+  "departureCount": 1,
+  "seatsAvailable": 11
+ },
+ {
+  "id": "gobus-202-27-2026-12-26-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "سوما باي",
+  "destination": "محطة مدينه نصر",
+  "originAr": "سوما باي",
+  "destinationAr": "محطة مدينه نصر",
+  "stopsAr": [
+   "سوما باي",
+   "محطة مدينه نصر"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "14:00",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T03:54:18.545Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=202&to=27&tripDate=26/12/2026",
+  "startFrom": 800,
+  "departureCount": 1,
+  "seatsAvailable": 44
+ },
+ {
+  "id": "gobus-202-43-2026-12-26-GoMini",
+  "operator": "Go Bus",
+  "origin": "سوما باي",
+  "destination": "مدينتي",
+  "originAr": "سوما باي",
+  "destinationAr": "مدينتي",
+  "stopsAr": [
+   "سوما باي",
+   "مدينتي"
+  ],
+  "serviceClass": "gomini",
+  "earliestDeparture": "13:30",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T03:54:18.545Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=202&to=43&tripDate=26/12/2026",
+  "startFrom": 770,
+  "departureCount": 1,
+  "seatsAvailable": 11
+ }
+]

@@ -1,0 +1,23 @@
+[
+ {
+  "id": "gobus-57-10-2026-12-27-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "الاقصر",
+  "destination": "سفاجا",
+  "originAr": "الاقصر",
+  "destinationAr": "سفاجا",
+  "stopsAr": [
+   "الاقصر",
+   "سفاجا"
+  ],
+  "serviceClass": "supergod",
+  "earliestDeparture": "08:00",
+  "priceTravelDate": "2026-12-27",
+  "priceFetchedAt": "2026-12-26",
+  "priceFetchedAtIso": "2026-12-26T04:08:54.659Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=57&to=10&tripDate=27/12/2026",
+  "startFrom": 385,
+  "departureCount": 4,
+  "seatsAvailable": 1
+ }
+]

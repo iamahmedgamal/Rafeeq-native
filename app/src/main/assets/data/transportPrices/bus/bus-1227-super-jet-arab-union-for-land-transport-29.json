@@ -1,0 +1,107 @@
+[
+ {
+  "id": "superjet-own-265-3-5stars-2026-12-27",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "جيهنه",
+  "destination": "رمسيس",
+  "originAr": "جيهنه",
+  "destinationAr": "رمسيس",
+  "stopsAr": [
+   "جيهنه",
+   "رمسيس"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "22:00",
+  "priceTravelDate": "2026-12-27",
+  "priceFetchedAt": "2026-12-26",
+  "priceFetchedAtIso": "2026-12-26T04:08:54.659Z",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=265&station_to_id=3&date=2026-12-27",
+  "startFrom": 400,
+  "departureCount": 1,
+  "seatsAvailable": 46
+ },
+ {
+  "id": "superjet-own-265-6-5stars-2026-12-27",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "جيهنه",
+  "destination": "الجيزة",
+  "originAr": "جيهنه",
+  "destinationAr": "الجيزة",
+  "stopsAr": [
+   "جيهنه",
+   "الجيزة"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "22:00",
+  "priceTravelDate": "2026-12-27",
+  "priceFetchedAt": "2026-12-26",
+  "priceFetchedAtIso": "2026-12-26T04:08:54.659Z",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=265&station_to_id=6&date=2026-12-27",
+  "startFrom": 400,
+  "departureCount": 1,
+  "seatsAvailable": 46
+ },
+ {
+  "id": "superjet-own-265-144-5stars-2026-12-27",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "جيهنه",
+  "destination": "نادي السكة",
+  "originAr": "جيهنه",
+  "destinationAr": "نادي السكة",
+  "stopsAr": [
+   "جيهنه",
+   "نادي السكة"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "22:00",
+  "priceTravelDate": "2026-12-27",
+  "priceFetchedAt": "2026-12-26",
+  "priceFetchedAtIso": "2026-12-26T04:08:54.659Z",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=265&station_to_id=144&date=2026-12-27",
+  "startFrom": 400,
+  "departureCount": 1,
+  "seatsAvailable": 46
+ },
+ {
+  "id": "superjet-own-265-188-5stars-2026-12-27",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "جيهنه",
+  "destination": "عدلي منصور",
+  "originAr": "جيهنه",
+  "destinationAr": "عدلي منصور",
+  "stopsAr": [
+   "جيهنه",
+   "عدلي منصور"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "22:00",
+  "priceTravelDate": "2026-12-27",
+  "priceFetchedAt": "2026-12-26",
+  "priceFetchedAtIso": "2026-12-26T04:08:54.659Z",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=265&station_to_id=188&date=2026-12-27",
+  "startFrom": 400,
+  "departureCount": 1,
+  "seatsAvailable": 46
+ },
+ {
+  "id": "superjet-own-265-7-5stars-2026-12-27",
+  "operator": "Super Jet (Arab Union for Land Transport)",
+  "origin": "جيهنه",
+  "destination": "محرم بك",
+  "originAr": "جيهنه",
+  "destinationAr": "محرم بك",
+  "stopsAr": [
+   "جيهنه",
+   "محرم بك"
+  ],
+  "serviceClass": "5stars",
+  "earliestDeparture": "19:00",
+  "priceTravelDate": "2026-12-27",
+  "priceFetchedAt": "2026-12-26",
+  "priceFetchedAtIso": "2026-12-26T04:08:54.659Z",
+  "sourceUrl": "https://superjet-eg.com/api/booking/search-trips?station_from_id=265&station_to_id=7&date=2026-12-27",
+  "startFrom": 530,
+  "departureCount": 1,
+  "seatsAvailable": 44
+ }
+]

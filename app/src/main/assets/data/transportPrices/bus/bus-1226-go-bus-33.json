@@ -1,128 +1,107 @@
 [
  {
-  "id": "gobus-51-40-2026-12-26-SuperGoD",
+  "id": "gobus-105-27-2026-12-26-EliteBusinessClassM",
   "operator": "Go Bus",
-  "origin": "محطة جوباص شرم",
-  "destination": "دهب",
-  "originAr": "محطة جوباص شرم",
-  "destinationAr": "دهب",
+  "origin": "ملوي",
+  "destination": "محطة مدينه نصر",
+  "originAr": "ملوي",
+  "destinationAr": "محطة مدينه نصر",
   "stopsAr": [
-   "محطة جوباص شرم",
-   "دهب"
-  ],
-  "serviceClass": "supergod",
-  "earliestDeparture": "00:00",
-  "priceTravelDate": "2026-12-26",
-  "priceFetchedAt": "2026-12-25",
-  "priceFetchedAtIso": "2026-12-25T03:54:18.545Z",
-  "sourceUrl": "https://go-bus.com/api/getTrips?from=51&to=40&tripDate=26/12/2026",
-  "startFrom": 200,
-  "departureCount": 4,
-  "seatsAvailable": 47
- },
- {
-  "id": "gobus-51-40-2026-12-26-BusinessClassDD",
-  "operator": "Go Bus",
-  "origin": "محطة جوباص شرم",
-  "destination": "دهب",
-  "originAr": "محطة جوباص شرم",
-  "destinationAr": "دهب",
-  "stopsAr": [
-   "محطة جوباص شرم",
-   "دهب"
-  ],
-  "serviceClass": "businessclassdd",
-  "earliestDeparture": "07:15",
-  "priceTravelDate": "2026-12-26",
-  "priceFetchedAt": "2026-12-25",
-  "priceFetchedAtIso": "2026-12-25T03:54:18.545Z",
-  "sourceUrl": "https://go-bus.com/api/getTrips?from=51&to=40&tripDate=26/12/2026",
-  "startFrom": 330,
-  "departureCount": 2,
-  "seatsAvailable": 53
- },
- {
-  "id": "gobus-51-40-2026-12-26-EliteBusinessClassM",
-  "operator": "Go Bus",
-  "origin": "محطة جوباص شرم",
-  "destination": "دهب",
-  "originAr": "محطة جوباص شرم",
-  "destinationAr": "دهب",
-  "stopsAr": [
-   "محطة جوباص شرم",
-   "دهب"
+   "ملوي",
+   "محطة مدينه نصر"
   ],
   "serviceClass": "elitebusinessclassm",
-  "earliestDeparture": "08:05",
+  "earliestDeparture": "04:30",
   "priceTravelDate": "2026-12-26",
   "priceFetchedAt": "2026-12-25",
-  "priceFetchedAtIso": "2026-12-25T03:54:18.545Z",
-  "sourceUrl": "https://go-bus.com/api/getTrips?from=51&to=40&tripDate=26/12/2026",
-  "startFrom": 330,
-  "departureCount": 3,
-  "seatsAvailable": 22
+  "priceFetchedAtIso": "2026-12-25T08:59:43.046Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=105&to=27&tripDate=26/12/2026",
+  "startFrom": 375,
+  "departureCount": 2,
+  "seatsAvailable": 24
  },
  {
-  "id": "gobus-51-106-2026-12-26-SuperGoD",
+  "id": "gobus-105-27-2026-12-26-SuperGoD",
   "operator": "Go Bus",
-  "origin": "محطة جوباص شرم",
-  "destination": "نويبع",
-  "originAr": "محطة جوباص شرم",
-  "destinationAr": "نويبع",
+  "origin": "ملوي",
+  "destination": "محطة مدينه نصر",
+  "originAr": "ملوي",
+  "destinationAr": "محطة مدينه نصر",
   "stopsAr": [
-   "محطة جوباص شرم",
-   "نويبع"
+   "ملوي",
+   "محطة مدينه نصر"
   ],
   "serviceClass": "supergod",
-  "earliestDeparture": "04:45",
+  "earliestDeparture": "10:30",
   "priceTravelDate": "2026-12-26",
   "priceFetchedAt": "2026-12-25",
-  "priceFetchedAtIso": "2026-12-25T03:54:18.545Z",
-  "sourceUrl": "https://go-bus.com/api/getTrips?from=51&to=106&tripDate=26/12/2026",
-  "startFrom": 320,
-  "departureCount": 1,
-  "seatsAvailable": 57
+  "priceFetchedAtIso": "2026-12-25T08:59:43.046Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=105&to=27&tripDate=26/12/2026",
+  "startFrom": 325,
+  "departureCount": 2,
+  "seatsAvailable": 44
  },
  {
-  "id": "gobus-51-129-2026-12-26-SuperGoD",
+  "id": "gobus-105-626-2026-12-26-EliteBusinessClassM",
   "operator": "Go Bus",
-  "origin": "محطة جوباص شرم",
-  "destination": "طابا هايتس",
-  "originAr": "محطة جوباص شرم",
-  "destinationAr": "طابا هايتس",
+  "origin": "ملوي",
+  "destination": "جسر السويس",
+  "originAr": "ملوي",
+  "destinationAr": "جسر السويس",
   "stopsAr": [
-   "محطة جوباص شرم",
-   "طابا هايتس"
+   "ملوي",
+   "جسر السويس"
+  ],
+  "serviceClass": "elitebusinessclassm",
+  "earliestDeparture": "04:30",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T08:59:43.046Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=105&to=626&tripDate=26/12/2026",
+  "startFrom": 375,
+  "departureCount": 1,
+  "seatsAvailable": 34
+ },
+ {
+  "id": "gobus-105-98-2026-12-26-EliteBusinessClassM",
+  "operator": "Go Bus",
+  "origin": "ملوي",
+  "destination": "السادس من اكتوبر",
+  "originAr": "ملوي",
+  "destinationAr": "السادس من اكتوبر",
+  "stopsAr": [
+   "ملوي",
+   "السادس من اكتوبر"
+  ],
+  "serviceClass": "elitebusinessclassm",
+  "earliestDeparture": "04:30",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T08:59:43.046Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=105&to=98&tripDate=26/12/2026",
+  "startFrom": 375,
+  "departureCount": 2,
+  "seatsAvailable": 24
+ },
+ {
+  "id": "gobus-105-98-2026-12-26-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "ملوي",
+  "destination": "السادس من اكتوبر",
+  "originAr": "ملوي",
+  "destinationAr": "السادس من اكتوبر",
+  "stopsAr": [
+   "ملوي",
+   "السادس من اكتوبر"
   ],
   "serviceClass": "supergod",
-  "earliestDeparture": "04:45",
+  "earliestDeparture": "10:30",
   "priceTravelDate": "2026-12-26",
   "priceFetchedAt": "2026-12-25",
-  "priceFetchedAtIso": "2026-12-25T03:54:18.545Z",
-  "sourceUrl": "https://go-bus.com/api/getTrips?from=51&to=129&tripDate=26/12/2026",
-  "startFrom": 310,
-  "departureCount": 1,
-  "seatsAvailable": 57
- },
- {
-  "id": "gobus-51-378-2026-12-26-GoMini",
-  "operator": "Go Bus",
-  "origin": "محطة جوباص شرم",
-  "destination": "بورسعيد وسط البلد",
-  "originAr": "محطة جوباص شرم",
-  "destinationAr": "بورسعيد وسط البلد",
-  "stopsAr": [
-   "محطة جوباص شرم",
-   "بورسعيد وسط البلد"
-  ],
-  "serviceClass": "gomini",
-  "earliestDeparture": "15:00",
-  "priceTravelDate": "2026-12-26",
-  "priceFetchedAt": "2026-12-25",
-  "priceFetchedAtIso": "2026-12-25T03:54:18.545Z",
-  "sourceUrl": "https://go-bus.com/api/getTrips?from=51&to=378&tripDate=26/12/2026",
-  "startFrom": 770,
-  "departureCount": 1,
-  "seatsAvailable": 12
+  "priceFetchedAtIso": "2026-12-25T08:59:43.046Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=105&to=98&tripDate=26/12/2026",
+  "startFrom": 325,
+  "departureCount": 2,
+  "seatsAvailable": 44
  }
 ]

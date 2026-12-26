@@ -1,128 +1,65 @@
 [
  {
-  "id": "gobus-164-15-2026-12-26-GoMini",
+  "id": "gobus-85-146-2026-12-26-GoMini",
   "operator": "Go Bus",
-  "origin": "كانكون",
-  "destination": "الجيزة",
-  "originAr": "كانكون",
-  "destinationAr": "الجيزة",
+  "origin": "رمسيس",
+  "destination": "اسيوط الهلالي",
+  "originAr": "رمسيس",
+  "destinationAr": "اسيوط الهلالي",
   "stopsAr": [
-   "كانكون",
-   "الجيزة"
+   "رمسيس",
+   "اسيوط الهلالي"
   ],
   "serviceClass": "gomini",
-  "earliestDeparture": "13:25",
+  "earliestDeparture": "00:15",
   "priceTravelDate": "2026-12-26",
   "priceFetchedAt": "2026-12-25",
   "priceFetchedAtIso": "2026-12-25T08:59:43.046Z",
-  "sourceUrl": "https://go-bus.com/api/getTrips?from=164&to=15&tripDate=26/12/2026",
-  "startFrom": 440,
-  "departureCount": 1,
-  "seatsAvailable": 12
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=85&to=146&tripDate=26/12/2026",
+  "startFrom": 390,
+  "departureCount": 2,
+  "seatsAvailable": 8
  },
  {
-  "id": "gobus-164-87-2026-12-26-GoMini",
+  "id": "gobus-85-146-2026-12-26-GoMini",
   "operator": "Go Bus",
-  "origin": "كانكون",
-  "destination": "التجمع الخامس",
-  "originAr": "كانكون",
-  "destinationAr": "التجمع الخامس",
+  "origin": "رمسيس",
+  "destination": "اسيوط الهلالي",
+  "originAr": "رمسيس",
+  "destinationAr": "اسيوط الهلالي",
   "stopsAr": [
-   "كانكون",
-   "التجمع الخامس"
+   "رمسيس",
+   "اسيوط الهلالي"
   ],
   "serviceClass": "gomini",
-  "earliestDeparture": "12:40",
+  "earliestDeparture": "01:15",
   "priceTravelDate": "2026-12-26",
   "priceFetchedAt": "2026-12-25",
   "priceFetchedAtIso": "2026-12-25T08:59:43.046Z",
-  "sourceUrl": "https://go-bus.com/api/getTrips?from=164&to=87&tripDate=26/12/2026",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=85&to=146&tripDate=26/12/2026",
+  "startFrom": 440,
+  "departureCount": 5,
+  "seatsAvailable": 11
+ },
+ {
+  "id": "gobus-85-146-2026-12-26-GoMini-Tawfeer",
+  "operator": "Go Bus",
+  "origin": "رمسيس",
+  "destination": "اسيوط الهلالي",
+  "originAr": "رمسيس",
+  "destinationAr": "اسيوط الهلالي",
+  "stopsAr": [
+   "رمسيس",
+   "اسيوط الهلالي"
+  ],
+  "serviceClass": "gomini-tawfeer",
+  "earliestDeparture": "09:00",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T08:59:43.046Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=85&to=146&tripDate=26/12/2026",
   "startFrom": 440,
   "departureCount": 1,
-  "seatsAvailable": 12
- },
- {
-  "id": "gobus-164-87-2026-12-26-SuperGoD",
-  "operator": "Go Bus",
-  "origin": "كانكون",
-  "destination": "التجمع الخامس",
-  "originAr": "كانكون",
-  "destinationAr": "التجمع الخامس",
-  "stopsAr": [
-   "كانكون",
-   "التجمع الخامس"
-  ],
-  "serviceClass": "supergod",
-  "earliestDeparture": "13:15",
-  "priceTravelDate": "2026-12-26",
-  "priceFetchedAt": "2026-12-25",
-  "priceFetchedAtIso": "2026-12-25T08:59:43.046Z",
-  "sourceUrl": "https://go-bus.com/api/getTrips?from=164&to=87&tripDate=26/12/2026",
-  "startFrom": 385,
-  "departureCount": 1,
-  "seatsAvailable": 43
- },
- {
-  "id": "gobus-164-27-2026-12-26-GoMini",
-  "operator": "Go Bus",
-  "origin": "كانكون",
-  "destination": "محطة مدينه نصر",
-  "originAr": "كانكون",
-  "destinationAr": "محطة مدينه نصر",
-  "stopsAr": [
-   "كانكون",
-   "محطة مدينه نصر"
-  ],
-  "serviceClass": "gomini",
-  "earliestDeparture": "12:40",
-  "priceTravelDate": "2026-12-26",
-  "priceFetchedAt": "2026-12-25",
-  "priceFetchedAtIso": "2026-12-25T08:59:43.046Z",
-  "sourceUrl": "https://go-bus.com/api/getTrips?from=164&to=27&tripDate=26/12/2026",
-  "startFrom": 440,
-  "departureCount": 1,
-  "seatsAvailable": 12
- },
- {
-  "id": "gobus-164-27-2026-12-26-SuperGoD",
-  "operator": "Go Bus",
-  "origin": "كانكون",
-  "destination": "محطة مدينه نصر",
-  "originAr": "كانكون",
-  "destinationAr": "محطة مدينه نصر",
-  "stopsAr": [
-   "كانكون",
-   "محطة مدينه نصر"
-  ],
-  "serviceClass": "supergod",
-  "earliestDeparture": "13:15",
-  "priceTravelDate": "2026-12-26",
-  "priceFetchedAt": "2026-12-25",
-  "priceFetchedAtIso": "2026-12-25T08:59:43.046Z",
-  "sourceUrl": "https://go-bus.com/api/getTrips?from=164&to=27&tripDate=26/12/2026",
-  "startFrom": 385,
-  "departureCount": 1,
-  "seatsAvailable": 43
- },
- {
-  "id": "gobus-164-9-2026-12-26-GoMini",
-  "operator": "Go Bus",
-  "origin": "كانكون",
-  "destination": "مكتب نادي السكة",
-  "originAr": "كانكون",
-  "destinationAr": "مكتب نادي السكة",
-  "stopsAr": [
-   "كانكون",
-   "مكتب نادي السكة"
-  ],
-  "serviceClass": "gomini",
-  "earliestDeparture": "12:40",
-  "priceTravelDate": "2026-12-26",
-  "priceFetchedAt": "2026-12-25",
-  "priceFetchedAtIso": "2026-12-25T08:59:43.046Z",
-  "sourceUrl": "https://go-bus.com/api/getTrips?from=164&to=9&tripDate=26/12/2026",
-  "startFrom": 440,
-  "departureCount": 1,
-  "seatsAvailable": 12
+  "seatsAvailable": 11
  }
 ]

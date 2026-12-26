@@ -1,128 +1,128 @@
 [
  {
-  "id": "gobus-202-8-2026-12-26-GoMini",
+  "id": "gobus-51-40-2026-12-26-SuperGoD",
   "operator": "Go Bus",
-  "origin": "سوما باي",
-  "destination": "عبد المنعم رياض",
-  "originAr": "سوما باي",
-  "destinationAr": "عبد المنعم رياض",
+  "origin": "محطة جوباص شرم",
+  "destination": "دهب",
+  "originAr": "محطة جوباص شرم",
+  "destinationAr": "دهب",
   "stopsAr": [
-   "سوما باي",
-   "عبد المنعم رياض"
-  ],
-  "serviceClass": "gomini",
-  "earliestDeparture": "13:30",
-  "priceTravelDate": "2026-12-26",
-  "priceFetchedAt": "2026-12-25",
-  "priceFetchedAtIso": "2026-12-25T03:54:18.545Z",
-  "sourceUrl": "https://go-bus.com/api/getTrips?from=202&to=8&tripDate=26/12/2026",
-  "startFrom": 770,
-  "departureCount": 1,
-  "seatsAvailable": 11
- },
- {
-  "id": "gobus-202-8-2026-12-26-SuperGoD",
-  "operator": "Go Bus",
-  "origin": "سوما باي",
-  "destination": "عبد المنعم رياض",
-  "originAr": "سوما باي",
-  "destinationAr": "عبد المنعم رياض",
-  "stopsAr": [
-   "سوما باي",
-   "عبد المنعم رياض"
+   "محطة جوباص شرم",
+   "دهب"
   ],
   "serviceClass": "supergod",
-  "earliestDeparture": "14:00",
+  "earliestDeparture": "00:00",
   "priceTravelDate": "2026-12-26",
   "priceFetchedAt": "2026-12-25",
   "priceFetchedAtIso": "2026-12-25T03:54:18.545Z",
-  "sourceUrl": "https://go-bus.com/api/getTrips?from=202&to=8&tripDate=26/12/2026",
-  "startFrom": 800,
-  "departureCount": 1,
-  "seatsAvailable": 44
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=51&to=40&tripDate=26/12/2026",
+  "startFrom": 200,
+  "departureCount": 4,
+  "seatsAvailable": 47
  },
  {
-  "id": "gobus-202-87-2026-12-26-SuperGoD",
+  "id": "gobus-51-40-2026-12-26-BusinessClassDD",
   "operator": "Go Bus",
-  "origin": "سوما باي",
-  "destination": "التجمع الخامس",
-  "originAr": "سوما باي",
-  "destinationAr": "التجمع الخامس",
+  "origin": "محطة جوباص شرم",
+  "destination": "دهب",
+  "originAr": "محطة جوباص شرم",
+  "destinationAr": "دهب",
   "stopsAr": [
-   "سوما باي",
-   "التجمع الخامس"
+   "محطة جوباص شرم",
+   "دهب"
+  ],
+  "serviceClass": "businessclassdd",
+  "earliestDeparture": "07:15",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T03:54:18.545Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=51&to=40&tripDate=26/12/2026",
+  "startFrom": 330,
+  "departureCount": 2,
+  "seatsAvailable": 53
+ },
+ {
+  "id": "gobus-51-40-2026-12-26-EliteBusinessClassM",
+  "operator": "Go Bus",
+  "origin": "محطة جوباص شرم",
+  "destination": "دهب",
+  "originAr": "محطة جوباص شرم",
+  "destinationAr": "دهب",
+  "stopsAr": [
+   "محطة جوباص شرم",
+   "دهب"
+  ],
+  "serviceClass": "elitebusinessclassm",
+  "earliestDeparture": "08:05",
+  "priceTravelDate": "2026-12-26",
+  "priceFetchedAt": "2026-12-25",
+  "priceFetchedAtIso": "2026-12-25T03:54:18.545Z",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=51&to=40&tripDate=26/12/2026",
+  "startFrom": 330,
+  "departureCount": 3,
+  "seatsAvailable": 22
+ },
+ {
+  "id": "gobus-51-106-2026-12-26-SuperGoD",
+  "operator": "Go Bus",
+  "origin": "محطة جوباص شرم",
+  "destination": "نويبع",
+  "originAr": "محطة جوباص شرم",
+  "destinationAr": "نويبع",
+  "stopsAr": [
+   "محطة جوباص شرم",
+   "نويبع"
   ],
   "serviceClass": "supergod",
-  "earliestDeparture": "14:00",
+  "earliestDeparture": "04:45",
   "priceTravelDate": "2026-12-26",
   "priceFetchedAt": "2026-12-25",
   "priceFetchedAtIso": "2026-12-25T03:54:18.545Z",
-  "sourceUrl": "https://go-bus.com/api/getTrips?from=202&to=87&tripDate=26/12/2026",
-  "startFrom": 800,
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=51&to=106&tripDate=26/12/2026",
+  "startFrom": 320,
   "departureCount": 1,
-  "seatsAvailable": 44
+  "seatsAvailable": 57
  },
  {
-  "id": "gobus-202-27-2026-12-26-GoMini",
+  "id": "gobus-51-129-2026-12-26-SuperGoD",
   "operator": "Go Bus",
-  "origin": "سوما باي",
-  "destination": "محطة مدينه نصر",
-  "originAr": "سوما باي",
-  "destinationAr": "محطة مدينه نصر",
+  "origin": "محطة جوباص شرم",
+  "destination": "طابا هايتس",
+  "originAr": "محطة جوباص شرم",
+  "destinationAr": "طابا هايتس",
   "stopsAr": [
-   "سوما باي",
-   "محطة مدينه نصر"
-  ],
-  "serviceClass": "gomini",
-  "earliestDeparture": "13:30",
-  "priceTravelDate": "2026-12-26",
-  "priceFetchedAt": "2026-12-25",
-  "priceFetchedAtIso": "2026-12-25T03:54:18.545Z",
-  "sourceUrl": "https://go-bus.com/api/getTrips?from=202&to=27&tripDate=26/12/2026",
-  "startFrom": 770,
-  "departureCount": 1,
-  "seatsAvailable": 11
- },
- {
-  "id": "gobus-202-27-2026-12-26-SuperGoD",
-  "operator": "Go Bus",
-  "origin": "سوما باي",
-  "destination": "محطة مدينه نصر",
-  "originAr": "سوما باي",
-  "destinationAr": "محطة مدينه نصر",
-  "stopsAr": [
-   "سوما باي",
-   "محطة مدينه نصر"
+   "محطة جوباص شرم",
+   "طابا هايتس"
   ],
   "serviceClass": "supergod",
-  "earliestDeparture": "14:00",
+  "earliestDeparture": "04:45",
   "priceTravelDate": "2026-12-26",
   "priceFetchedAt": "2026-12-25",
   "priceFetchedAtIso": "2026-12-25T03:54:18.545Z",
-  "sourceUrl": "https://go-bus.com/api/getTrips?from=202&to=27&tripDate=26/12/2026",
-  "startFrom": 800,
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=51&to=129&tripDate=26/12/2026",
+  "startFrom": 310,
   "departureCount": 1,
-  "seatsAvailable": 44
+  "seatsAvailable": 57
  },
  {
-  "id": "gobus-202-43-2026-12-26-GoMini",
+  "id": "gobus-51-378-2026-12-26-GoMini",
   "operator": "Go Bus",
-  "origin": "سوما باي",
-  "destination": "مدينتي",
-  "originAr": "سوما باي",
-  "destinationAr": "مدينتي",
+  "origin": "محطة جوباص شرم",
+  "destination": "بورسعيد وسط البلد",
+  "originAr": "محطة جوباص شرم",
+  "destinationAr": "بورسعيد وسط البلد",
   "stopsAr": [
-   "سوما باي",
-   "مدينتي"
+   "محطة جوباص شرم",
+   "بورسعيد وسط البلد"
   ],
   "serviceClass": "gomini",
-  "earliestDeparture": "13:30",
+  "earliestDeparture": "15:00",
   "priceTravelDate": "2026-12-26",
   "priceFetchedAt": "2026-12-25",
   "priceFetchedAtIso": "2026-12-25T03:54:18.545Z",
-  "sourceUrl": "https://go-bus.com/api/getTrips?from=202&to=43&tripDate=26/12/2026",
+  "sourceUrl": "https://go-bus.com/api/getTrips?from=51&to=378&tripDate=26/12/2026",
   "startFrom": 770,
   "departureCount": 1,
-  "seatsAvailable": 11
+  "seatsAvailable": 12
  }
 ]
