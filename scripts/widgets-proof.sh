@@ -7196,7 +7196,10 @@ pinsys_phase() {
   esac
   dump; raw_shot "sys-home-before"
   local w n=0
-  for w in "مواقيت الصلاة" "إذاعة القرآن" "مصروفاتك"; do
+  # (main، ٢٦ ديسمبر ٧:٤٥) البحث باسم العنوان مش بيشتغل مع التلاوة والمصروفات: شجرة المنتقي بتحط
+  # وصف المعاينة في content-desc مش العنوان (رن 51982610741: «إذاعة القرآن: NOT-IN-TREE»). بنبحث
+  # بالوصف اللي فعلاً في الشجرة.
+  for w in "الصلاة الجاية والعدّاد" "تشغيل وإيقاف التلاوة" "مصروفاتك وإضافة سريعة"; do
     n=$((n + 1))
     if pinsys_place "$w"; then
       sleep 2; dump; cp /tmp/ui.xml "$OUT/sys-home-$n.xml" 2>/dev/null || true
