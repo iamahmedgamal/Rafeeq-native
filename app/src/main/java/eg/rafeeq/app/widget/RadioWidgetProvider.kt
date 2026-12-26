@@ -174,10 +174,11 @@ class RadioWidgetProvider : AppWidgetProvider() {
             palette.ink(views, R.color.widget_text_secondary, R.id.widget_radio_title, R.id.widget_radio_sub)
             palette.ink(views, R.color.widget_accent, R.id.widget_radio_live_label)
             palette.ink(views, R.color.widget_action_ink, R.id.widget_radio_btn)
-            palette.progress(views, R.id.widget_radio_progress)
+            palette.radioProgress(views, R.id.widget_radio_progress)
             views.setInt(R.id.widget_radio_root, "setLayoutDirection", widgetLayoutDirection())
             val cairoRadio = frame.name == WorshipChrome.tr(RadioWidgetLogic.RADIO_NAME)
-            val main = if (cairoRadio) frame.title else frame.name
+            val english = eg.rafeeq.app.i18n.Strings.lang == "en"
+            val main = if (!cairoRadio) frame.name else if (english) "Holy Quran" else "القرآن الكريم"
             val sub = if (cairoRadio && !short) listOf(WorshipChrome.tr("من القاهرة"), frame.sub)
                 .filter { it.isNotBlank() }.joinToString(" · ") else frame.sub
             views.setViewVisibility(R.id.widget_radio_title, if (short || cairoRadio || fontScale >= 1.5f) View.GONE else View.VISIBLE)
@@ -194,13 +195,17 @@ class RadioWidgetProvider : AppWidgetProvider() {
                 else -> ""
             }
             val subText = when {
+                // Board: one quiet line under the title while the broadcast runs.
+                liveBroadcast && cairoRadio -> WorshipChrome.tr("من القاهرة")
                 reciterName.isNotBlank() -> reciterName
                 frame.idle -> WorshipChrome.tr("اختار قارئ")
                 else -> sub
             }
             views.setTextViewText(R.id.widget_radio_sub, subText)
             views.setViewVisibility(R.id.widget_radio_sub, if (subText.isEmpty() || shallow) View.GONE else View.VISIBLE)
-            views.setTextViewText(R.id.widget_radio_btn, frame.glyph)
+            views.setTextViewText(R.id.widget_radio_btn, if (liveBroadcast) "" else frame.glyph)
+            if (liveBroadcast) views.setInt(R.id.widget_radio_btn, "setBackgroundResource",
+                if (palette.dark) R.drawable.rafeeq_widget_pause_dark else R.drawable.rafeeq_widget_pause_light)
             views.setContentDescription(R.id.widget_radio_btn, actionLabel(frame.action))
             views.setContentDescription(
                 R.id.widget_radio_root,
@@ -219,6 +224,13 @@ class RadioWidgetProvider : AppWidgetProvider() {
                     views.setViewVisibility(R.id.widget_radio_progress, if (shallow) View.GONE else View.VISIBLE)
                     views.setProgressBar(R.id.widget_radio_progress, RadioWidgetLogic.BAR_MAX, frame.progress, false)
                 }
+            }
+
+            // Board: a sound line beside the button while live. It is a fixed "on air" mark, not a
+            // position (a live stream has none); the frame's indicator stays NONE.
+            if (liveBroadcast && !shallow) {
+                views.setViewVisibility(R.id.widget_radio_progress, View.VISIBLE)
+                views.setProgressBar(R.id.widget_radio_progress, RadioWidgetLogic.BAR_MAX, 220, false)
             }
 
             val toggle = PendingIntent.getBroadcast(

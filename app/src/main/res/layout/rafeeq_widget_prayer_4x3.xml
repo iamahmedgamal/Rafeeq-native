@@ -189,7 +189,8 @@
                 android:layout_height="3dp"
                 android:layout_marginTop="2dp"
                 android:max="1000"
-                android:progressDrawable="@drawable/rafeeq_widget_progress" />
+                android:mirrorForRtl="true"
+            android:progressDrawable="@drawable/rafeeq_widget_progress" />
 
             <LinearLayout
                 android:id="@+id/widget_row_0"

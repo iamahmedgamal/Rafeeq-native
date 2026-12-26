@@ -4,7 +4,9 @@
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:layoutDirection="locale">
+    android:layoutDirection="locale"
+    android:background="@drawable/rafeeq_widget_outline"
+    android:clipToOutline="true">
 
     <ImageView
         android:id="@+id/widget_bg"
@@ -33,22 +35,12 @@
             android:gravity="center_vertical">
 
             <ImageView
+                android:id="@+id/widget_logo"
                 android:layout_width="14dp"
                 android:layout_height="14dp"
                 android:layout_marginEnd="4dp"
                 android:contentDescription="@null"
                 android:src="@drawable/ic_rafeeq_logo_dark" />
-
-            <TextView
-                style="@style/RafeeqWidgetTextBold"
-                android:id="@+id/widget_clock"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:includeFontPadding="false"
-                android:maxLines="1"
-                android:textColor="@color/widget_text_primary"
-                android:textSize="11sp"
-                android:textDirection="ltr" />
 
             <TextView
                 style="@style/RafeeqWidgetTextBold"
@@ -61,7 +53,18 @@
                 android:textSize="11sp"
                 android:layout_weight="1"
                 android:layout_marginStart="6dp"
-                android:gravity="end" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8dp" android:autoSizeMaxTextSize="11sp" android:autoSizeStepGranularity="1sp" />
+                android:gravity="start" android:autoSizeTextType="uniform" android:autoSizeMinTextSize="8dp" android:autoSizeMaxTextSize="11sp" android:autoSizeStepGranularity="1sp" />
+
+            <TextView
+                style="@style/RafeeqWidgetTextBold"
+                android:id="@+id/widget_clock"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:includeFontPadding="false"
+                android:maxLines="1"
+                android:textColor="@color/widget_text_primary"
+                android:textSize="11sp"
+                android:textDirection="ltr" />
 
         </LinearLayout>
 
@@ -186,6 +189,7 @@
             android:layout_height="3dp"
             android:layout_marginTop="2dp"
             android:max="1000"
+            android:mirrorForRtl="true"
             android:progressDrawable="@drawable/rafeeq_widget_progress" />
 
         <LinearLayout

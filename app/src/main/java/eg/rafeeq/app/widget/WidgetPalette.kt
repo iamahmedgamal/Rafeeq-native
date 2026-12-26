@@ -39,6 +39,15 @@ internal class WidgetPalette private constructor(private val colorContext: Conte
         }
     }
 
+    fun radioProgress(views: RemoteViews, id: Int) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            views.setColorStateList(id, "setProgressTintList", ColorStateList.valueOf(
+                if (dark) 0xFFBDE5D9.toInt() else 0xFF0F766E.toInt()))
+            views.setColorStateList(id, "setProgressBackgroundTintList", ColorStateList.valueOf(
+                if (dark) 0xFF3D6167.toInt() else 0xFFCFE2DF.toInt()))
+        }
+    }
+
     companion object {
         fun of(context: Context): WidgetPalette {
             val mode = runCatching { PrefsStore(context.applicationContext).get("theme") }.getOrNull()

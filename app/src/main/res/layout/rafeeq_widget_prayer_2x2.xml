@@ -15,7 +15,9 @@
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:layoutDirection="locale">
+    android:layoutDirection="locale"
+    android:background="@drawable/rafeeq_widget_outline"
+    android:clipToOutline="true">
 
     <ImageView
         android:id="@+id/widget_bg"
@@ -135,6 +137,7 @@
             android:layout_width="match_parent"
             android:layout_height="3dp"
             android:max="1000"
+            android:mirrorForRtl="true"
             android:progressDrawable="@drawable/rafeeq_widget_progress" />
 
         <TextView
