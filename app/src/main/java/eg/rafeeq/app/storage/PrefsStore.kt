@@ -29,6 +29,7 @@ class PrefsStore(context: Context, name: String = "rafeeq_local") : KeyValueStor
     override fun set(key: String, value: String) = sealed.set(key, value)
     override fun remove(key: String) = sealed.remove(key)
     override fun keys(): Set<String> = sealed.keys()
+    override fun writeDurably(changes: Map<String, String?>): Boolean = sealed.writeDurably(changes)
 
     /** Values this process found sealed and could not open. Zero on a healthy device. */
     val unreadable: Int get() = sealed.unreadable
@@ -49,4 +50,9 @@ class RawPrefsStore(private val p: SharedPreferences) : KeyValueStore {
     override fun set(key: String, value: String) { p.edit().putString(key, value).apply() }
     override fun remove(key: String) { p.edit().remove(key).apply() }
     override fun keys(): Set<String> = p.all.keys.toSet()
+    override fun writeDurably(changes: Map<String, String?>): Boolean {
+        val editor = p.edit()
+        for ((key, value) in changes) if (value == null) editor.remove(key) else editor.putString(key, value)
+        return editor.commit()
+    }
 }
