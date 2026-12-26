@@ -83,6 +83,8 @@ android {
   namespace = "eg.rafeeq.app"
   compileSdk = 36
   defaultConfig {
+    // Debug-only tooling: the widget gallery and the UiAutomator test are instrumented, never shipped.
+    testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     // Single version source: versionName here + playVersionCode above; read from BuildConfig everywhere shown.
     // 2.12.0 (main, 20 Dec): the number a person reads in «عن التطبيق» still said 2.11.1, so someone who
     // installed the new APK had no way to see they had an update. This build carries the adhan audio inside the
@@ -266,6 +268,9 @@ dependencies {
   testImplementation("androidx.compose.ui:ui-tooling-preview")
   debugImplementation("androidx.compose.ui:ui-tooling")
   testImplementation("junit:junit:4.13.2")
+  androidTestImplementation("androidx.test.ext:junit:1.2.1")
+  androidTestImplementation("androidx.test:runner:1.6.2")
+  androidTestImplementation("androidx.test.uiautomator:uiautomator:2.3.0")
   testImplementation("org.json:json:20240303")
   implementation(platform("androidx.compose:compose-bom:2024.06.00"))
   implementation("androidx.compose.material3:material3")
