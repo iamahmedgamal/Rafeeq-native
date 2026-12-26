@@ -56,6 +56,12 @@ on:
         description: "لينك APK جاهز (اختياري) — لو موجود، البناء بيتخطّى والملف ده هو اللي بيتثبّت"
         required: false
         default: ""
+      # (main، ٢٦ ديسمبر ٩:٤٥) APK الإصدار نفسه: بننزّل أرتفاكت «rafeeq-release-apk» من رن البناء
+      # ونثبّته، فالفريم بيبقى على النسخة اللي أحمد بيستلمها بالحرف مش على debug مبني هنا.
+      apk_run_id:
+        description: "رقم رن «Android release build» اللي فيه الـAPK الموقّع (اختياري)"
+        required: false
+        default: ""
 
 concurrency:
   # بالمرحلة مش بالفرع: الرنات المتوازية على نفس الهاش (إنجليزي/إنجليزي فاتح/شيتات/مصحف/دلتا/ليلي)
@@ -67,6 +73,11 @@ concurrency:
   # العرض والمظهر والمقياس جزء من المجموعة، والرنات بتصطف بدل ما تتقتل.
   group: screens-${{ github.ref }}-${{ inputs.shots || 'push' }}-${{ inputs.width_dp || '390' }}-${{ inputs.theme || 'stage' }}-${{ inputs.font_scale || '1.0' }}
   cancel-in-progress: false
+
+# (main، ٢٦ ديسمبر ٩:٤٥) قراءة أرتفاكت رن البناء: التوكن لازم actions:read عشان ينزّل الـAPK الموقّع.
+permissions:
+  actions: read
+  contents: read
 
 jobs:
   muse-guard:
@@ -189,6 +200,8 @@ jobs:
           # هاش كود التطبيق آخر كوميت لمس app/ أو src/ — كوميتات الهارنس ما بتحرّكهوش (ميوز، ١٨ ديسمبر).
           APP_SHA: ${{ inputs.app_sha }}
           APK_URL: ${{ inputs.apk_url }}
+          APK_RUN_ID: ${{ inputs.apk_run_id }}
+          GH_TOKEN: ${{ github.token }}
           # المظهر بيتحكم من النظام: cmd uimode night + theme=system. الفريم بيثبت إن التطبيق بيتبع النظام.
           THEME_INPUT: ${{ inputs.theme }}
         with:
@@ -208,7 +221,16 @@ jobs:
             echo "font_scale=${{ inputs.font_scale || '1.0' }}" | tee -a shots/size.txt
             adb shell wm size | tee shots/size.txt
             adb shell wm density | tee -a shots/size.txt
-            if [ -n "${APK_URL:-}" ]; then curl -sSL -o /tmp/prebuilt.apk "$APK_URL"; else cp app/build/outputs/apk/*/debug/*.apk /tmp/prebuilt.apk; fi
+            if [ -n "${APK_RUN_ID:-}" ]; then
+              echo "release APK from run ${APK_RUN_ID}" | tee shots/apk-source.txt
+              AURL=$(curl -s -H "Authorization: Bearer ${GH_TOKEN}" "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/runs/${APK_RUN_ID}/artifacts" | jq -r '.artifacts[] | select(.name=="rafeeq-release-apk") | .archive_download_url' | head -1)
+              if [ -z "$AURL" ] || [ "$AURL" = "null" ]; then echo "no rafeeq-release-apk artifact on run ${APK_RUN_ID}"; exit 1; fi
+              curl -sL -H "Authorization: Bearer ${GH_TOKEN}" "$AURL" -o /tmp/relapk.zip
+              rm -rf /tmp/relapk && mkdir -p /tmp/relapk && unzip -o -q /tmp/relapk.zip -d /tmp/relapk
+              REL=$(find /tmp/relapk -name '*.apk' | head -1)
+              echo "release apk file: $REL" | tee -a shots/apk-source.txt
+              cp "$REL" /tmp/prebuilt.apk
+            elif [ -n "${APK_URL:-}" ]; then curl -sSL -o /tmp/prebuilt.apk "$APK_URL"; else cp app/build/outputs/apk/*/debug/*.apk /tmp/prebuilt.apk; fi
             sha256sum /tmp/prebuilt.apk | tee shots/installed-apk-sha256.txt
             # تثبيت نضيف مش فوق القديم (main، ٢٦ ديسمبر ٥:٤١): اللانشر بيكاش معاينات الودجت على مستوى الـpackage،
             # و«install -r» فوق نسخة قديمة خلّى كروت المنتقي تطلع بمحتوى متزحزح عن عنوانه. بنمسح الباكدج الأول.
