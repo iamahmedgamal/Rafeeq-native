@@ -67,8 +67,8 @@ class WidgetPinDragTest {
             Intent().setClassName("eg.rafeeq.app", "eg.rafeeq.app.debug.WidgetGalleryActivity")
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         )
-        device.wait(Until.hasObject(By.textContains("ودجت الصلاة")), 5_000)
-        device.findObject(By.textContains("ودجت الصلاة"))?.click()
+        device.wait(Until.hasObject(By.textContains("تثبيت ودجت الصلاة")), 5_000)
+        device.findObject(By.textContains("تثبيت ودجت الصلاة"))?.click()
         // The launcher asks for confirmation; its wording differs per launcher, so accept the first affirmative.
         device.wait(Until.hasObject(By.textContains("إضافة")), 3_000) ||
             device.wait(Until.hasObject(By.textContains("Add")), 1_000)

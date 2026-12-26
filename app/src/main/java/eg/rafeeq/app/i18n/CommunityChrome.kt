@@ -325,7 +325,6 @@ object CommunityChrome {
         "مساهم" to "Guide",
         "مستخدم رفيق" to "Rafeeq user",
         "حساب رفيق الرسمي" to "Official Rafeeq account",
-        "حساب موثّق" to "Verified account",
         "مستكشف" to "Explorer",
         // «Member», not «Active» (main, 25 Dec): «نشط» is the active one, and the two read as the same word in
         // English - the web's own test pins the pair, and the native side has to say the same thing.
