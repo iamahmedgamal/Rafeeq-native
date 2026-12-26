@@ -129,6 +129,7 @@ jobs:
       - name: fetch the release APK from the build run
         env:
           APK_RUN_ID: ${{ inputs.apk_run_id }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -uo pipefail
           RID="${APK_RUN_ID:-}"
