@@ -27,7 +27,7 @@ plugins { id("com.android.application"); id("org.jetbrains.kotlin.android"); id(
 // takes 483.
 // 484 (main, 24 Dec): 483 exists as an artifact from run #136 with a different signature, so the big build takes
 // the next number - two files with one number is a build nobody can tell apart.
-val playVersionCode = 524
+val playVersionCode = 526
 
 // A rebuild can take a higher number without editing the file: -PrafeeqVersionCode=479 or RAFEEQ_VERSION_CODE=479.
 // The literal above stays the floor and stays greppable for the workflow's guard.
@@ -172,7 +172,9 @@ android {
       // Site 521, Play flavour 522 (playVersionCode 522).
       // 523 (27 Dec): the picker previews and the 4x3/2x2 shapes join the design pass.
       // Site 523, Play flavour 524 (playVersionCode 524).
-      versionCode = rafeeqVersionCodeOverride ?: 523
+      // 525 (27 Dec): the last design build before the frame matrix - every shape on the drawn card.
+      // Site 525, Play flavour 526 (playVersionCode 526).
+      versionCode = rafeeqVersionCodeOverride ?: 525
       buildConfigField("boolean", "PLAY_BUILD", "false")
       val crowdPilot = providers.gradleProperty("trainCrowdPilot").orNull == "true"
       buildConfigField("boolean", "TRAIN_CROWD_PILOT", crowdPilot.toString())
