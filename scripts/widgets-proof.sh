@@ -6821,7 +6821,11 @@ hostshot_phase() {
     fi
     restart_home; sleep 5; clear_overlays || true; dump
     tap "تخطّي" >/dev/null 2>&1 || true; sleep 2
-    dump
+    # (main، ٢٦ ديسمبر ١:٤٥) الشاشة بتتفتح بالـcomponent مباشرة: أضمن من الدخول من الدرج.
+    adb shell am start -n "$PKG/eg.rafeeq.app.debug.WidgetGalleryActivity" >/dev/null 2>&1
+    sleep 5; clear_overlays || true; dump
+    raw_shot "host-$th-0"
+    log "hostshot($th): المعرض — $(texts 2>/dev/null | head -24 | tr '\n' ' ')"
     local opened=0
     for t in "الودجتس" "ودجتس" "معاينة الودجت" "AppWidgetHost" "Widgets"; do
       if tap "$t" >/dev/null 2>&1; then opened=1; log "hostshot($th): دوسنا «$t»"; break; fi
@@ -6832,7 +6836,7 @@ hostshot_phase() {
     cp /tmp/ui.xml "$OUT/host-$th-1.xml" 2>/dev/null || true
     log "hostshot($th): الشاشة — $(texts 2>/dev/null | head -30 | tr '\n' ' ')"
     local sz
-    for sz in "٤ × ٢" "4 × 2" "٢ × ٢" "2 × 2" "٤ × ١" "4 × 1"; do
+    for sz in "٤ × ٢" "٤×٢" "4 × 2" "4x2" "٢ × ٢" "٢×٢" "2 × 2" "2x2" "٤ × ١" "٤×١" "4 × 1" "4x1"; do
       if tap "$sz" >/dev/null 2>&1; then
         sleep 2; dump
         raw_shot "host-$th-$(echo "$sz" | tr -d ' ×')"
