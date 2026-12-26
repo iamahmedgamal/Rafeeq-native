@@ -6705,21 +6705,31 @@ touch_dev() { # touch_dev — جهاز اللمس: بنقرا getevent -pl لك�
   echo ""
   return 1
 }
-drag_ev() { # drag_ev <x1> <y1> <x2> <y2> — سحب بـsendevent: الأحداث بتيجي من نفس العملية بالتايمستامب بتاع الكيرنل،
-  # فالإيماءة واحدة. input motionevent بيفتح عملية لكل حدث وبيقطع الإيماءة، وinput swipe مش بيعمل ضغط مطوّل.
+drag_ev() { # drag_ev <x1> <y1> <x2> <y2> — أحداث لمتعددة اللمس كاملة + تحويل الإحداثيات لمدى الجهاز.
+  # جهاز اللمس في الإيموليتور مداه ٠..١٠٧٩ (العرض الفيزيائي) بينما الشاشة معرّفة ١١٧٠، فمن غير التحويل
+  # اللمسة بتقع في مكان تاني خالص — وده اللي خلّى اللانشر مايبدأش السحب في الرن اللي فات.
   local d x1=$1 y1=$2 x2=$3 y2=$4 i nx ny
   d=$(touch_dev)
   if [ -z "$d" ]; then log "drag_ev: مفيش جهاز لمس"; return 1; fi
-  adb shell "sendevent $d 3 57 1; sendevent $d 3 53 $x1; sendevent $d 3 54 $y1; sendevent $d 1 330 1; sendevent $d 0 0 0" >/dev/null 2>&1
+  local mx my sw sh
+  mx=$(adb shell "getevent -pl $d" 2>/dev/null | tr -d '\r' | sed -n 's/.*ABS_MT_POSITION_X.*max \([0-9]*\).*/\1/p' | head -1)
+  my=$(adb shell "getevent -pl $d" 2>/dev/null | tr -d '\r' | sed -n 's/.*ABS_MT_POSITION_Y.*max \([0-9]*\).*/\1/p' | head -1)
+  sw=$(adb shell wm size 2>/dev/null | tr -d '\r' | sed -n 's/.*Override size: \([0-9]*\)x\([0-9]*\).*/\1/p' | head -1)
+  sh=$(adb shell wm size 2>/dev/null | tr -d '\r' | sed -n 's/.*Override size: \([0-9]*\)x\([0-9]*\).*/\2/p' | head -1)
+  mx=${mx:-1080}; my=${my:-2400}; sw=${sw:-1170}; sh=${sh:-2532}
+  local sx1 sy1 sx2 sy2
+  sx1=$(( x1 * mx / sw )); sy1=$(( y1 * my / sh ))
+  sx2=$(( x2 * mx / sw )); sy2=$(( y2 * my / sh ))
+  log "drag_ev: جهاز $d مدى ${mx}x${my} شاشة ${sw}x${sh} — (${x1},${y1})->(${sx1},${sy1}) ثم (${x2},${y2})->(${sx2},${sy2})"
+  adb shell "sendevent $d 3 47 0; sendevent $d 3 57 1; sendevent $d 3 53 $sx1; sendevent $d 3 54 $sy1; sendevent $d 3 48 6; sendevent $d 3 58 50; sendevent $d 1 330 1; sendevent $d 0 0 0" >/dev/null 2>&1
   sleep 1
-  for i in 1 2 3 4 5 6 7 8; do
-    nx=$(( x1 + (x2 - x1) * i / 8 )); ny=$(( y1 + (y2 - y1) * i / 8 ))
+  for i in 1 2 3 4 5 6 7 8 9 10; do
+    nx=$(( sx1 + (sx2 - sx1) * i / 10 )); ny=$(( sy1 + (sy2 - sy1) * i / 10 ))
     adb shell "sendevent $d 3 53 $nx; sendevent $d 3 54 $ny; sendevent $d 0 0 0" >/dev/null 2>&1
-    sleep 0.1
+    sleep 0.08
   done
-  sleep 0.4
-  adb shell "sendevent $d 1 330 0; sendevent $d 3 57 -1; sendevent $d 0 0 0" >/dev/null 2>&1
-  log "drag_ev: ($x1,$y1) -> ($x2,$y2) على $d"
+  sleep 0.5
+  adb shell "sendevent $d 3 57 -1; sendevent $d 1 330 0; sendevent $d 0 0 0" >/dev/null 2>&1
   return 0
 }
 drag_hold() { # drag_hold <x1> <y1> <x2> <y2> — ضغط مطوّل حقيقي ثم سحب بخطوات، لأن input swipe مش بيمسك
