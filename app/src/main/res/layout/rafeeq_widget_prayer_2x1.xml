@@ -6,7 +6,6 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:layoutDirection="locale"
-    android:background="@drawable/rafeeq_widget_outline"
     android:clipToOutline="true">
     <LinearLayout
         android:id="@+id/widget_content"
@@ -18,7 +17,7 @@
         android:paddingEnd="6dp"
         android:paddingTop="4dp"
         android:paddingBottom="4dp"
-        android:background="@drawable/rafeeq_widget_scrim">
+        >
         <TextView
             style="@style/RafeeqWidgetTextBold"
             android:id="@+id/widget_next_label"
