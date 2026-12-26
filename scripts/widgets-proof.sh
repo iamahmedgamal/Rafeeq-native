@@ -7128,12 +7128,21 @@ pinsys_phase() {
   # (main، ٢٦ ديسمبر ٦:٤٢) restart_home بيسيب **التطبيق** في المقدمة، فالضغط المطوّل كان بيقع على شاشة
   # رفيق نفسها مش على الهوم — رن 51975799748 فتح «اسأل مجرب» وجلسة «سجّل دخولك» بدل قايمة اللانشر.
   # بنروح للهوم ونتأكد إن اللانشر هو اللي في المقدمة قبل أي ضغط مطوّل.
-  adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 4
-  local fg0
-  fg0=$(adb shell dumpsys activity activities 2>/dev/null | grep -iE 'topResumedActivity|mResumedActivity' | head -1 | tr -d '\r')
+  # (main، ٢٦ ديسمبر ٦:٤٣) تلات محاولات، وكل واحدة **بقراءة** الـactivity اللي في المقدمة. لو لسه
+  # مش لانشر بعد التلاتة، بنقف ونكتب الاسم — ممنوع نضغط مطوّل على شاشة مش عارفينها.
+  local fg0 try
+  for try in 1 2 3; do
+    adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 4
+    fg0=$(adb shell dumpsys activity activities 2>/dev/null | grep -iE 'topResumedActivity|mResumedActivity' | head -1 | tr -d '\r')
+    case "$fg0" in *launcher*) log "pinsys: اللانشر في المقدمة (محاولة $try)"; break ;; esac
+    log "pinsys: محاولة $try — اللي في المقدمة: ${fg0:-unknown}"
+  done
   case "$fg0" in
-    *launcher*) log "pinsys: اللانشر في المقدمة" ;;
-    *) log "pinsys: اللانشر مش في المقدمة ($fg0) — بنضغط هوم تاني"; adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 4 ;;
+    *launcher*) : ;;
+    *)
+      log "pinsys: وقفنا — بعد ٣ محاولات اللي في المقدمة: ${fg0:-unknown}"
+      { echo "STOPPED: foreground is not the launcher after 3 HOME presses: ${fg0:-unknown}"; } >> "$OUT/pinsys.txt"
+      return 0 ;;
   esac
   dump; raw_shot "sys-home-before"
   {
@@ -7190,7 +7199,25 @@ PYA
       sleep 6
       adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
       adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 3
-      dump; raw_shot "sys-home-placed"
+      dump
+      # (main، ٢٦ ديسمبر ٦:٤٣) الفريم مايتسمّاش «هوم» غير لو اللانشر في المقدمة والودجت في الشجرة.
+      local fg1 box1
+      fg1=$(adb shell dumpsys activity activities 2>/dev/null | grep -iE 'topResumedActivity|mResumedActivity' | head -1 | tr -d '\r')
+      box1=$(widget_box)
+      case "$fg1" in *launcher*) : ;; *)
+        log "pinsys: مش فريم هوم — اللي في المقدمة: ${fg1:-unknown}"
+        { echo "NOT A HOME FRAME: foreground=${fg1:-unknown}"; } >> "$OUT/pinsys.txt"
+        raw_shot "sys-home-placed-WRONG-SCREEN"
+        return 0 ;;
+      esac
+      if [ -z "${box1:-}" ]; then
+        log "pinsys: اللانشر في المقدمة بس مفيش صندوق ودجت في الشجرة"
+        { echo "NOT A HOME FRAME: launcher foreground but no widget box"; } >> "$OUT/pinsys.txt"
+        raw_shot "sys-home-placed-WRONG-SCREEN"
+        return 0
+      fi
+      { echo "home frame ok: widget box $box1"; } >> "$OUT/pinsys.txt"
+      raw_shot "sys-home-placed"
       { echo "== الهوم بعد السحب"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g'; } >> "$OUT/pinsys.txt" 2>&1 || true
       local BOX; BOX=$(widget_box)
       { echo "widget box on home: ${BOX:-none}"; } >> "$OUT/pinsys.txt"
