@@ -221,6 +221,13 @@ jobs:
             echo "font_scale=${{ inputs.font_scale || '1.0' }}" | tee -a shots/size.txt
             adb shell wm size | tee shots/size.txt
             adb shell wm density | tee -a shots/size.txt
+            # (main، ٢٦ ديسمبر ١٠:٢٠) رقم رن الإصدار ممكن ييجي من ملف في الفرع كمان: مُدخل الـdispatch
+            # مش مضمون إنه يوصل، والملف مضمون ومقروء من نفس الشجرة.
+            if [ -z "${APK_RUN_ID:-}" ] && [ -s scripts/apk_run_id.txt ]; then
+              APK_RUN_ID=$(tr -d '\r\n ' < scripts/apk_run_id.txt)
+              export APK_RUN_ID
+              echo "apk_run_id from scripts/apk_run_id.txt: ${APK_RUN_ID}"
+            fi
             if [ -n "${APK_RUN_ID:-}" ]; then
               echo "release APK from run ${APK_RUN_ID}" | tee shots/apk-source.txt
               # أي أرتفاكت فيه APK: «rafeeq-release-apk» من رن الإصدار، أو «debug-apk» من رن البناء.
