@@ -6770,7 +6770,7 @@ root = ET.parse(sys.argv[1]).getroot()
 best = None
 for n in root.iter('node'):
     t = (n.get('text') or '') + ' ' + (n.get('content-desc') or '')
-    if not any(k in t for k in ('باقي على', 'الفجر', 'المغرب', '4:19')):
+    if not any(k in t for k in ('مصروفات اليوم', 'من ميزانية', 'لسه مفيش مصروفات')):
         continue
     m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
     if not m:
@@ -6786,7 +6786,7 @@ PYW
 )
   if [ -n "$wb" ]; then
     set -- $wb
-    log "home3: ودجت الصلاة عند ($1,$2) وقاعه $3 — بنضغط مطوّل للـresize"
+    log "home3: ودجت المصروفات عند ($1,$2) وقاعه $3 — بنضغط مطوّل للـresize"
     adb shell input swipe "$1" "$2" "$1" "$2" 1500 >/dev/null 2>&1
     sleep 3; clear_overlays || true; dump
     raw_shot "home3-resize-handles"
@@ -6795,10 +6795,10 @@ PYW
     local hy=$(( $3 - 8 ))
     drag_hold "$1" "$hy" "$1" $(( hy - 260 ))
     sleep 3; clear_overlays || true; dump
-    raw_shot "home3-resized-1"
+    raw_shot "home3-expenses-4x1"
     log "home3: بعد التحجيم — $(texts 2>/dev/null | head -30 | tr '\n' ' ')"
   else
-    log "home3: مفيش ودجت صلاة على الهوم للتحجيم"
+    log "home3: مفيش ودجت مصروفات على الهوم للتحجيم"
   fi
   log "home3: done"
 }
