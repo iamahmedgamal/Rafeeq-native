@@ -6224,6 +6224,28 @@ PYW
   else
     log "widget1: مفيش معاينة ودجت في الشجرة"
   fi
+  # رحلة حقيقية: القاهرة → الإسكندرية، عشان صف وقت الوصول يبان
+  adb shell am start -n eg.rafeeq.app/.MainActivity >/dev/null 2>&1; sleep 6; clear_overlays || true
+  navtab transit >/dev/null 2>&1 || true; sleep 4; clear_overlays || true; dump
+  tap "سوبر جيت" >/dev/null 2>&1 || log "widget1: كارت سوبر جيت مش في الشجرة (للرحلة)"
+  sleep 5; clear_overlays || true; dump
+  tap_into "اختار محطة" || log "widget1: صف اختار محطة مش في الشجرة"
+  sleep 4; clear_overlays || true; dump
+  tap "القاهرة" >/dev/null 2>&1 || log "widget1: شريحة القاهرة مش في الشجرة"
+  sleep 3; clear_overlays || true; dump
+  tap_row_index 0 1200 || log "widget1: مفيش محطة قاهرة"
+  sleep 3; clear_overlays || true; dump
+  tap_into "إلى" || log "widget1: صف إلى مش في الشجرة"
+  sleep 3; clear_overlays || true; dump
+  tap "الإسكندرية" >/dev/null 2>&1 || log "widget1: شريحة الإسكندرية مش في الشجرة"
+  sleep 3; clear_overlays || true; dump
+  tap_row_index 0 1200 || log "widget1: مفيش محطة إسكندرية"
+  sleep 3; clear_overlays || true; dump
+  tap "اعرض الرحلات" >/dev/null 2>&1 || log "widget1: زرار اعرض الرحلات مش في الشجرة"
+  sleep 8; clear_overlays || true; dump
+  raw_shot "widget1-trips"
+  { echo "--- رحلات القاهرة-الإسكندرية ---"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g'; } > "$OUT/widget1-trips.txt" 2>&1 || true
+  log "widget1: الرحلات — $(texts 2>/dev/null | head -34 | tr '\n' ' ')"
   log "widget1: done"
 }
 cities2_phase() {
