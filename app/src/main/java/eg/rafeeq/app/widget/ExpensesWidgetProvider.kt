@@ -100,6 +100,12 @@ class ExpensesWidgetProvider : AppWidgetProvider() {
                 else -> R.layout.rafeeq_widget_expenses_tall
             }
             val views = RemoteViews(context.packageName, layout)
+            val palette = WidgetPalette.of(context)
+            views.setInt(R.id.widget_exp_root, "setBackgroundResource", palette.expensesSurface)
+            views.setInt(R.id.widget_exp_add, "setBackgroundResource", palette.action)
+            palette.ink(views, R.color.widget_text_primary, R.id.widget_exp_main)
+            palette.ink(views, R.color.widget_text_secondary, R.id.widget_exp_title, R.id.widget_exp_sub, R.id.widget_exp_today)
+            palette.ink(views, R.color.widget_action_ink, R.id.widget_exp_add)
             views.setInt(R.id.widget_exp_root, "setLayoutDirection", widgetLayoutDirection())
             val title = if (eg.rafeeq.app.i18n.Strings.lang == "en") "Today's expenses" else "مصروفات اليوم"
             views.setTextViewText(R.id.widget_exp_title, title)

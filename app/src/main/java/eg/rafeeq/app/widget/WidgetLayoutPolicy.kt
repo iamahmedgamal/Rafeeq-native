@@ -14,6 +14,15 @@ internal object WidgetLayoutPolicy {
     fun prayerAccessibleGrid(bounds: WidgetBounds, fontScale: Float): Boolean =
         fontScale >= 1.3f && bounds.widthDp >= 280 && bounds.heightDp >= 220 && bounds.heightDp < 250
 
+    /** Compact 110–144dp or other non-grid short card at enlarged text. Preserve time with bounded hero. */
+    fun prayerAccessibleCompact(bounds: WidgetBounds, fontScale: Float): Boolean =
+        fontScale >= 1.5f && bounds.widthDp >= 250 && bounds.heightDp in 110..144
+
+    /** A physically shallow stress footprint cannot reliably show both times at enlarged font.
+     * The next prayer's clock time wins over the optional elapsed countdown. */
+    fun prayerTimeOnly(bounds: WidgetBounds, fontScale: Float): Boolean =
+        fontScale >= 1.5f && bounds.heightDp < 110
+
     /** Tall headline stack is only safe at normal text scale; enlarged text takes wide horizontal layout. */
     fun expensesTall(bounds: WidgetBounds, fontScale: Float): Boolean =
         !bounds.narrow && bounds.heightDp >= 220 && fontScale < 1.3f

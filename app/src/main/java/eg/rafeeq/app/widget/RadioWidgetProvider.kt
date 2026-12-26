@@ -165,6 +165,16 @@ class RadioWidgetProvider : AppWidgetProvider() {
                 else -> R.layout.rafeeq_widget_radio_tall
             }
             val views = RemoteViews(context.packageName, layout)
+            val palette = WidgetPalette.of(context)
+            views.setInt(R.id.widget_radio_root, "setBackgroundResource", palette.radioSurface)
+            views.setInt(R.id.widget_radio_btn, "setBackgroundResource", palette.action)
+            views.setInt(R.id.widget_radio_live, "setBackgroundResource", palette.livePill)
+            views.setImageViewResource(R.id.widget_radio_live_dot, palette.liveDot)
+            palette.ink(views, R.color.widget_text_primary, R.id.widget_radio_main)
+            palette.ink(views, R.color.widget_text_secondary, R.id.widget_radio_title, R.id.widget_radio_sub)
+            palette.ink(views, R.color.widget_accent, R.id.widget_radio_live_label)
+            palette.ink(views, R.color.widget_action_ink, R.id.widget_radio_btn)
+            palette.progress(views, R.id.widget_radio_progress)
             views.setInt(R.id.widget_radio_root, "setLayoutDirection", widgetLayoutDirection())
             val cairoRadio = frame.name == WorshipChrome.tr(RadioWidgetLogic.RADIO_NAME)
             val main = if (cairoRadio) frame.title else frame.name

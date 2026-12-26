@@ -284,6 +284,11 @@ class MainActivity : ComponentActivity() {
           }
         }
       }
+      androidx.compose.runtime.LaunchedEffect(st.mode) {
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+          eg.rafeeq.app.widget.WidgetPalette.refreshAll(applicationContext)
+        }
+      }
       RafeeqTheme(theme = st.effectiveTheme(unlocked), mode = st.mode, lang = st.lang) {
         // first run shows the permissions screen before the app, once (rfq_perms_done)
         // The first frame of a first launch is the brand, not a permission dialog (Muse, 24 Dec): symbol over
