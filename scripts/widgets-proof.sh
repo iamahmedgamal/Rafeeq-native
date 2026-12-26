@@ -6683,6 +6683,125 @@ arr1_phase() {
   log "arr1: صف وقت الوصول — $(cat "$OUT/arr1-arrival.txt" 2>/dev/null | tr '\n' ' ')"
   log "arr1: done"
 }
+# (main، ٢٦ ديسمبر ٩:٤٥) home3: الودجتس التلاتة على الهوم سكرين نفسه، مش معاينات —
+# عدّاد بيتحرك، اسم قارئ، سطر الميزانية، وبعدها مقاس ٤×١ بالسحب من المقبض.
+drag_hold() { # drag_hold <x1> <y1> <x2> <y2> — ضغط مطوّل حقيقي ثم سحب بخطوات، لأن input swipe مش بيمسك
+  adb shell input motionevent DOWN "$1" "$2" >/dev/null 2>&1
+  sleep 1
+  local i nx ny
+  for i in 1 2 3 4 5 6 7 8; do
+    nx=$(( $1 + ($3 - $1) * i / 8 )); ny=$(( $2 + ($4 - $2) * i / 8 ))
+    adb shell input motionevent MOVE "$nx" "$ny" >/dev/null 2>&1
+    sleep 0.15
+  done
+  sleep 0.4
+  adb shell input motionevent UP "$3" "$4" >/dev/null 2>&1
+}
+open_widgets_picker() {
+  adb shell input keyevent 3 >/dev/null 2>&1; sleep 3; clear_overlays || true; dump
+  adb shell input swipe 585 1750 585 1750 1500 >/dev/null 2>&1; sleep 3; dump
+  tap "Widgets" >/dev/null 2>&1 || tap "الودجات" >/dev/null 2>&1 || log "home3: Widgets مش في الشجرة"
+  sleep 4; clear_overlays || true; dump
+  if ! texts 2>/dev/null | grep -qE 'رفيق|Rafeeq'; then
+    adb shell input swipe 585 2000 585 1000 500 >/dev/null 2>&1; sleep 2; dump
+  fi
+  tap "رفيق" >/dev/null 2>&1 || tap "Rafeeq" >/dev/null 2>&1 || log "home3: رفيق مش في القايمة"
+  sleep 4; clear_overlays || true; dump
+}
+widget_center() { # widget_center <label> — أطول عقدة بتحمل اسم الودجت هي كارت المعاينة
+  python3 - /tmp/ui.xml "$1" <<'PYC'
+import re, sys, xml.etree.ElementTree as ET
+root = ET.parse(sys.argv[1]).getroot()
+label = sys.argv[2]
+best = None
+for n in root.iter('node'):
+    d = (n.get('content-desc') or '').strip(); t = (n.get('text') or '').strip()
+    if label not in d and label not in t:
+        continue
+    m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
+    if not m:
+        continue
+    x1, y1, x2, y2 = map(int, m.groups())
+    if (y2 - y1) < 300:
+        continue
+    if best is None or (y2 - y1) > best[0]:
+        best = ((y2 - y1), x1, y1, x2, y2)
+if best:
+    print((best[1] + best[3]) // 2, (best[2] + best[4]) // 2)
+PYC
+}
+home3_phase() {
+  adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
+  adb shell wm density 480 >/dev/null 2>&1
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  set_lang light ar
+  restart_home; sleep 5; clear_overlays || true
+  local n=0 label c drop
+  for label in "مواقيت الصلاة" "إذاعة القرآن" "مصروفاتك"; do
+    n=$((n+1))
+    open_widgets_picker
+    c=$(widget_center "$label")
+    if [ -z "$c" ]; then
+      adb shell input swipe 585 1900 585 900 600 >/dev/null 2>&1; sleep 2; dump
+      c=$(widget_center "$label")
+    fi
+    if [ -z "$c" ]; then log "home3: كارت «$label» مش في الشجرة"; raw_shot "home3-miss-$n"; continue; fi
+    set -- $c
+    case "$n" in 1) drop=700 ;; 2) drop=1450 ;; *) drop=2150 ;; esac
+    log "home3: بنسحب «$label» من ($1,$2) لـ(585,$drop)"
+    drag_hold "$1" "$2" 585 "$drop"
+    sleep 5; clear_overlays || true; dump
+    raw_shot "home3-after-$n"
+    { echo "--- الهوم بعد $n ---"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g'; } > "$OUT/home3-after-$n.txt" 2>&1 || true
+    log "home3: الهوم بعد $n — $(texts 2>/dev/null | head -30 | tr '\n' ' ')"
+  done
+  adb shell input keyevent 3 >/dev/null 2>&1; sleep 2; clear_overlays || true
+  raw_shot "home3-all-1"
+  sleep 4
+  raw_shot "home3-all-2"
+  dump
+  { echo "--- الهوم التلاتة ---"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g'; } > "$OUT/home3-home.txt" 2>&1 || true
+  log "home3: الهوم — $(texts 2>/dev/null | head -44 | tr '\n' ' ')"
+  # مقاس ٤×١: ضغط مطوّل على ودجت الصلاة، وبعدين سحب المقبض السفلي لفوق.
+  local wb
+  wb=$(python3 - /tmp/ui.xml <<'PYW'
+import re, sys, xml.etree.ElementTree as ET
+root = ET.parse(sys.argv[1]).getroot()
+best = None
+for n in root.iter('node'):
+    t = (n.get('text') or '') + ' ' + (n.get('content-desc') or '')
+    if not any(k in t for k in ('باقي على', 'الفجر', 'المغرب', '4:19')):
+        continue
+    m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
+    if not m:
+        continue
+    x1, y1, x2, y2 = map(int, m.groups())
+    if best is None:
+        best = [x1, y1, x2, y2]
+    else:
+        best = [min(best[0], x1), min(best[1], y1), max(best[2], x2), max(best[3], y2)]
+if best:
+    print((best[0] + best[2]) // 2, (best[1] + best[3]) // 2, best[3])
+PYW
+)
+  if [ -n "$wb" ]; then
+    set -- $wb
+    log "home3: ودجت الصلاة عند ($1,$2) وقاعه $3 — بنضغط مطوّل للـresize"
+    adb shell input swipe "$1" "$2" "$1" "$2" 1500 >/dev/null 2>&1
+    sleep 3; clear_overlays || true; dump
+    raw_shot "home3-resize-handles"
+    { echo "--- مقابض التحجيم ---"; grep -o 'content-desc="[^"]*"[^>]*bounds="[^"]*"' /tmp/ui.xml | head -20; } > "$OUT/home3-resize-handles.txt" 2>&1 || true
+    log "home3: بعد الضغط المطوّل — $(texts 2>/dev/null | head -20 | tr '\n' ' ')"
+    local hy=$(( $3 - 8 ))
+    drag_hold "$1" "$hy" "$1" $(( hy - 260 ))
+    sleep 3; clear_overlays || true; dump
+    raw_shot "home3-resized-1"
+    log "home3: بعد التحجيم — $(texts 2>/dev/null | head -30 | tr '\n' ' ')"
+  else
+    log "home3: مفيش ودجت صلاة على الهوم للتحجيم"
+  fi
+  log "home3: done"
+}
 widget8_phase() {
   adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
   adb shell wm density 480 >/dev/null 2>&1
@@ -8126,6 +8245,7 @@ case "${PHASE:-all}" in
   widget6) widget6_phase ;;
   widget7) widget7_phase ;;
   widget8) widget8_phase ;;
+  home3) home3_phase ;;
   arr1) arr1_phase ;;
   dates3) dates3_phase ;;
   adbkb) adbkb_phase ;;
