@@ -7147,7 +7147,12 @@ print(" ".join(map(str,best)) if best else "")
 PYA
 )
   { echo "preview $want: ${PT:-NOT-IN-TREE}"; } >> "$OUT/pinsys.txt"
-  [ -z "${PT:-}" ] && { log "pinsys: معاينة «$want» مش في الشجرة"; return 1; }
+  if [ -z "${PT:-}" ]; then
+    log "pinsys: معاينة «$want» مش في الشجرة — بنكتب شجرة المنتقي كلها"
+    { echo "== picker tree, looking for «$want»"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g';
+      grep -o 'content-desc="[^"]*"' /tmp/ui.xml | sed 's/content-desc=//;s/"//g'; } >> "$OUT/pinsys.txt" 2>&1 || true
+    return 1
+  fi
   set -- $PT
   local PCX=$(( ($1+$3)/2 )) PCY=$(( ($2+$4)/2 ))
   log "pinsys: سحب «$want» من ($PCX,$PCY)"
@@ -7196,10 +7201,9 @@ pinsys_phase() {
   esac
   dump; raw_shot "sys-home-before"
   local w n=0
-  # (main، ٢٦ ديسمبر ٧:٤٥) البحث باسم العنوان مش بيشتغل مع التلاوة والمصروفات: شجرة المنتقي بتحط
-  # وصف المعاينة في content-desc مش العنوان (رن 51982610741: «إذاعة القرآن: NOT-IN-TREE»). بنبحث
-  # بالوصف اللي فعلاً في الشجرة.
-  for w in "الصلاة الجاية والعدّاد" "تشغيل وإيقاف التلاوة" "مصروفاتك وإضافة سريعة"; do
+  # (main، ٢٦ ديسمبر ٨:٠٣) البحث بالعنوان: content-desc بتاع المعاينة فيه «<العنوان> widget» (رن
+  # 51982610741 لقى «مواقيت الصلاة» كده). الوصف عقدة نصية صغيرة منفصلة، والبحث بيه فشل في 51984730612.
+  for w in "مواقيت الصلاة" "إذاعة القرآن" "مصروفاتك"; do
     n=$((n + 1))
     if pinsys_place "$w"; then
       sleep 2; dump; cp /tmp/ui.xml "$OUT/sys-home-$n.xml" 2>/dev/null || true
@@ -7223,6 +7227,22 @@ pinsys_phase() {
   raw_shot "sys-home-placed"
   sleep 2; dump
   cp /tmp/ui.xml "$OUT/sys-home-placed.xml" 2>/dev/null || true
+  # (main، ٢٦ ديسمبر ٨:٠٣) سطوع الكارت مالوش معنى من غير حالة ثيم الجهاز وقت التصوير.
+  {
+    echo "== حالة الثيم وقت التصوير (light pass)"
+    echo "uimode: $(adb shell cmd uimode night 2>/dev/null | tr -d '\r')"
+    echo "stored theme: $(adb shell run-as "$PKG" cat shared_prefs/rafeeq_local.xml 2>/dev/null | tr -d '\r' | grep -o '<string name="theme">[a-z]*' | sed 's/.*>//' | head -1)"
+  } >> "$OUT/pinsys.txt" 2>&1
+  # ونفس التلاتة في الغامق: بنقلب الثيم وبنسيب الودجتس تعيد الرسم.
+  set_lang dark ar
+  sleep 10; dump
+  {
+    echo "== حالة الثيم وقت التصوير (dark pass)"
+    echo "uimode: $(adb shell cmd uimode night 2>/dev/null | tr -d '\r')"
+    echo "stored theme: $(adb shell run-as "$PKG" cat shared_prefs/rafeeq_local.xml 2>/dev/null | tr -d '\r' | grep -o '<string name="theme">[a-z]*' | sed 's/.*>//' | head -1)"
+  } >> "$OUT/pinsys.txt" 2>&1
+  raw_shot "sys-home-dark"
+  cp /tmp/ui.xml "$OUT/sys-home-dark.xml" 2>/dev/null || true
   { echo "== الهوم النهائي"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g'; } > "$OUT/sys-home-final.txt" 2>&1 || true
   { echo "== dumpsys appwidget"; adb shell dumpsys appwidget 2>/dev/null | grep -E 'eg.rafeeq|bound' | head -20; } >> "$OUT/pinsys.txt" 2>&1 || true
   log "pinsys: done — $hosts widget host(s)"
