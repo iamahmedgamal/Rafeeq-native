@@ -233,6 +233,26 @@ class PrayerWidgetProvider : AppWidgetProvider() {
         // equal to the box never matches: a 250x40 card could not fit the 250x40 key, fell back to the smallest
         // area key, and drew the 2x1 layout squeezed into 40dp - long label cut to letter edges, capsule sliced
         // at the edge (26 Dec). The 30dp keys give every 40dp card a key that actually fits.
+        /** Layouts that carry the temporary probe strip, set in buildViews. */
+        private val PROBED_LAYOUTS = setOf(
+            R.layout.rafeeq_widget_prayer_4x1, R.layout.rafeeq_widget_prayer_2x1,
+            R.layout.rafeeq_widget_prayer_4x2, R.layout.rafeeq_widget_prayer_4x2_compact,
+            R.layout.rafeeq_widget_prayer_4x2_accessible
+        )
+
+        /**
+         * What the host actually reported, for the probe strip: the placed dp sizes the provider is drawing for,
+         * and the raw min/max options. Empty placed means the host sent resize bounds only.
+         */
+        private fun probeLabel(options: android.os.Bundle?, placed: List<WidgetBounds>): String {
+            val sizes = if (placed.isEmpty()) "none" else placed.joinToString(",") { it.widthDp.toString() + "x" + it.heightDp }
+            val minW = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH) ?: -1
+            val minH = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT) ?: -1
+            val maxW = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH) ?: -1
+            val maxH = options?.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT) ?: -1
+            return "p=" + sizes + " m=" + minW + "x" + minH + " M=" + maxW + "x" + maxH
+        }
+
         private val fallbackBounds = listOf(
             WidgetBounds(110, 30), WidgetBounds(250, 30),
             WidgetBounds(110, 40), WidgetBounds(250, 40), WidgetBounds(110, 110),
@@ -442,8 +462,9 @@ class PrayerWidgetProvider : AppWidgetProvider() {
             val configured = prefs.getStringOrNull(KEY_BG).orEmpty().isNotBlank()
             val bgBitmap = if (configured) backgroundBitmap(context) else null
             val placed = placedSizeDp(context, options)
+            val probe = probeLabel(options, placed)
             val views = responsiveWidgetViews(placed, fallbackBounds, WidgetBounds(110, 40)) { bounds ->
-                buildViews(context, sizeOf(bounds.widthDp, bounds.heightDp), bounds, snapshot, state, now, bgBitmap)
+                buildViews(context, sizeOf(bounds.widthDp, bounds.heightDp), bounds, snapshot, state, now, bgBitmap, probe)
             }
             manager.updateAppWidget(widgetId, views)
             scheduleNext(context, snapshot, state, now)
@@ -457,12 +478,17 @@ class PrayerWidgetProvider : AppWidgetProvider() {
             snapshot: WidgetSnapshot,
             state: WidgetState,
             now: Long,
-            bgBitmap: Bitmap?
+            bgBitmap: Bitmap?,
+            probe: String
         ): RemoteViews {
             val fontScale = context.resources.configuration.fontScale
             val accessibleGrid = size == WidgetSize.DEFAULT && WidgetLayoutPolicy.prayerAccessibleGrid(bounds, fontScale)
             val views = RemoteViews(context.packageName, if (accessibleGrid) R.layout.rafeeq_widget_prayer_4x2_accessible else layoutOf(size))
             views.setInt(R.id.widget_root, "setLayoutDirection", widgetLayoutDirection())
+            // TEMPORARY PROBE (26 Dec diagnostic). Every layout a wide cell can pick carries a loud strip that
+            // prints its own name, the dp size the host handed the provider, and the raw min/max options, so a
+            // photo of the card answers which layout inflates and at what size. Removed before any other build.
+            if (views.getLayoutId() in PROBED_LAYOUTS) views.setTextViewText(R.id.widget_probe, probe + " " + size.name)
             val largeText = fontScale >= 1.5f
             val omitCompactStrip = size == WidgetSize.COMPACT && fontScale >= 1.3f
 
