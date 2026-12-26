@@ -1568,6 +1568,24 @@ print(" ".join(map(str,best)) if best else "")
 PY
 }
 
+host_boxes() { # حدود كل LauncherAppWidgetHostView، سطر لكل ودجت (بيتستخدم للعدّ وللتأكد إن التحجيم غيّر الصندوق)
+  python3 - /tmp/ui.xml <<'PYH'
+import sys, re, xml.etree.ElementTree as ET
+t=ET.parse(sys.argv[1])
+for n in t.iter('node'):
+    if 'LauncherAppWidgetHostView' not in (n.get('class') or ''): continue
+    m=re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
+    if m: print(" ".join(m.groups()))
+PYH
+}
+
+on_launcher_home() { # 0 = فيه ودجت مرسوم على الهوم دلوقتي (يعني اللانشر في المقدمة)، 1 = لأ
+  # (main، ٢٦ ديسمبر ١٠:٠٤) dumpsys activity قال «launcher» في 51999005237 والفريم كان شاشة التطبيق.
+  # الحكم من الشجرة: وجود LauncherAppWidgetHostView هو الدليل إن الهوم هو اللي على الشاشة.
+  dump
+  grep -q 'LauncherAppWidgetHostView' /tmp/ui.xml 2>/dev/null
+}
+
 adb wait-for-device
 # العرض بالـdp مش بالبكسل (main, 20 Dec): القص بيبان على ٣٢٠ و٣٦٠ أكتر من ٣٩٠، فالهارنس
 # بياخد WP_WIDTH_DP (افتراضي 390) ويحوّله بكسل على نفس الكثافة 480 (×3)، فالارتفاع ثابت.
@@ -7174,14 +7192,17 @@ PYA
   local PCX=$(( ($1+$3)/2 )) PCY=$(( ($2+$4)/2 ))
   # (main، ٢٦ ديسمبر ٨:٣٠) قبل السحب بنعدّ الودجتس على الهوم، وبعدين بنتأكد إن واحد جديد ظهر
   # ووصفه فيه العلامة المتوقعة — عشان ما نعدّش سحب صلاة بدل مصروفات كدليل.
-  dump; nb=$(grep -c 'LauncherAppWidgetHostView' /tmp/ui.xml 2>/dev/null || echo 0)
+  # (main، ٢٦ ديسمبر ١٠:٠٤) العدّ كان من شجرة المنتقي، والمعاينات نفسها LauncherAppWidgetHostView،
+  # فـ nb طلع ١ والودجت الحقيقي ١ كمان والفرق اتدفن (رن 51999005237: hosts 1 → 1). العدّ من الهوم والمنتقي مقفول.
+  adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 3
+  nb=$(host_boxes | wc -l)
   log "pinsys: سحب «$want» من ($PCX,$PCY) — على الهوم $nb ودجت"
   adb shell input draganddrop "$PCX" "$PCY" 585 900 1800 >/dev/null 2>&1
   sleep 6
   adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
   adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 3
   dump
-  na=$(grep -c 'LauncherAppWidgetHostView' /tmp/ui.xml 2>/dev/null || echo 0)
+  na=$(host_boxes | wc -l)
   local got=0
   if [ "${na:-0}" -gt "${nb:-0}" ] && grep -q "$marker" /tmp/ui.xml 2>/dev/null; then got=1; fi
   { echo "placed $want -> hosts $nb -> $na, marker «$marker» found: $got"; } >> "$OUT/pinsys.txt"
@@ -7308,56 +7329,46 @@ pinsys_phase() {
   raw_shot "sys-home-placed"
   sleep 2; dump
   cp /tmp/ui.xml "$OUT/sys-home-placed.xml" 2>/dev/null || true
-  # (main، ٢٦ ديسمبر ٩:١٦) أصغر خانة حقيقية: بنمسك الودجت الأول، ونسحب مقبض التحجيم تحت-يمين لفوق
-  # صف واحد. وبنسجّل الصندوق اللي اللانشر بيديه فعلًا + النص اللي جوه الودجت (شريط التشخيص في بناء probe).
-  local bx
-  bx=$(widget_box)
-  { echo "== before resize: widget box ${bx:-none}"; } >> "$OUT/pinsys.txt"
-  if [ -n "${bx:-}" ]; then
-    set -- $bx
-    local cx=$(( ($1+$3)/2 )) cy=$(( ($2+$4)/2 ))
+  # (main، ٢٦ ديسمبر ١٠:٠٤) لكل ودجت على الهوم: فريم بالخانة اللي اللانشر ديهاله، وبعدين محاولة تصغير
+  # خطوة واحدة. الفريم مايتسماش «أصغر خانة» إلا لو صندوق الودجت اتغيّر فعلًا. رن 51999005237: الصندوق
+  # طلع نفسه بالحرف قبل/بعد (155,1423→1015,2169) والإصبع مامسكش المقبض، والفريم كان بيبان نتيجة وهو مش كده.
+  local i b0 b1
+  local -a HB
+  mapfile -t HB < <(host_boxes)
+  { echo "== عدد الودجتس على الهوم (host views): ${#HB[@]}"; } >> "$OUT/pinsys.txt"
+  if [ "${#HB[@]}" -eq 0 ]; then
+    { echo "NO HOME WIDGET: لا يوجد LauncherAppWidgetHostView على الشاشة — مفيش فريم ودجت"; } >> "$OUT/pinsys.txt"
+    log "pinsys: مفيش ودجت على الهوم — مفيش فريم ودجت"
+  fi
+  for i in "${!HB[@]}"; do
+    b0="${HB[$i]}"
+    set -- ${HB[$i]}
+    if ! on_launcher_home; then
+      { echo "W$((i+1)) SKIPPED: launcher home not on screen"; } >> "$OUT/pinsys.txt"
+      continue
+    fi
+    raw_shot "sys-home-w$((i+1))-big"
+    cp /tmp/ui.xml "$OUT/sys-home-w$((i+1))-big.xml" 2>/dev/null || true
+    { echo "== w$((i+1)) before: $b0"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g'; } >> "$OUT/pinsys.txt" 2>&1 || true
+    local cx=$(( ($1 + $3) / 2 )) cy=$(( ($2 + $4) / 2 ))
     adb shell input swipe "$cx" "$cy" "$cx" "$cy" 900; sleep 2; dump
     adb shell input swipe "$3" "$4" "$3" $(( $2 + 30 )) 1400; sleep 3
     adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
+    adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 3
     dump
-    { echo "== after resize: widget box $(widget_box)"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g'; } >> "$OUT/pinsys.txt" 2>&1
-    # (main، ٢٦ ديسمبر ١٠:٠٣) رن 51999005237: الصندوق طلع نفسه بالحرف قبل/بعد التصغير (155,1423→1015,2169)
-    # والإصبع مامسكش المقبض. الفريم مايتسماش «4x1-real» إلا لو الصندوق اتغيّر فعلًا.
-    local bx1
-    bx1=$(widget_box)
-    if [ "${bx1:-none}" = "${bx:-none}" ]; then
-      { echo "RESIZE DID NOT HAPPEN: box unchanged ${bx1:-none}"; } >> "$OUT/pinsys.txt"
-      log "pinsys: التصغير ماحصلش — الصندوق زي ما هو ${bx1:-none}"
-      raw_shot "sys-home-resize-FAILED"
-      cp /tmp/ui.xml "$OUT/sys-home-resize-FAILED.xml" 2>/dev/null || true
+    b1=$(host_boxes | sed -n "$((i+1))p")
+    { echo "== w$((i+1)) after shrink attempt: ${b1:-none}"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g'; } >> "$OUT/pinsys.txt" 2>&1 || true
+    if [ -n "${b1:-}" ] && [ "${b1:-}" != "$b0" ]; then
+      raw_shot "sys-home-w$((i+1))-small"
+      cp /tmp/ui.xml "$OUT/sys-home-w$((i+1))-small.xml" 2>/dev/null || true
+      log "pinsys: w$((i+1)) اتغيّر $b0 → $b1"
+      adb shell input swipe "$3" "$4" "$3" $(( $4 + 200 )) 1400 >/dev/null 2>&1; sleep 2
     else
-      raw_shot "sys-home-4x1-real"
-      cp /tmp/ui.xml "$OUT/sys-home-4x1-real.xml" 2>/dev/null || true
+      { echo "RESIZE DID NOT HAPPEN: w$((i+1)) box ${b1:-none} = ${b0}"; } >> "$OUT/pinsys.txt"
+      log "pinsys: w$((i+1)) التحجيم ماحصلش — ${b1:-none}"
+      raw_shot "sys-home-w$((i+1))-resize-FAILED"
     fi
-    log "pinsys: بعد التصغير — ${bx1:-none}"
-    # (main، ٢٦ ديسمبر ٩:٤٠) نرجّعه ٤×٢ تاني: المقارنة بين التلات حالات (٤×٢ → أصغر خانة → ٤×٢)
-    # هي اللي بتقول هل التحجيم أصلًا مسموح ولا اللانشر بيرفضه.
-    bx=$(widget_box)
-    if [ -n "${bx:-}" ]; then
-      set -- $bx
-      cx=$(( ($1+$3)/2 )); cy=$(( ($2+$4)/2 ))
-      adb shell input swipe "$cx" "$cy" "$cx" "$cy" 900; sleep 2; dump
-      adb shell input swipe "$3" "$4" "$3" $(( $4 + 200 )) 1400; sleep 3
-      adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
-      dump
-      local bx2
-      bx2=$(widget_box)
-      { echo "== after grow back: widget box ${bx2:-none}"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g'; } >> "$OUT/pinsys.txt" 2>&1
-      if [ "${bx2:-none}" = "${bx:-none}" ]; then
-        { echo "GROW BACK DID NOT HAPPEN: box unchanged ${bx2:-none}"; } >> "$OUT/pinsys.txt"
-        log "pinsys: الرجوع ماحصلش — الصندوق زي ما هو ${bx2:-none}"
-        raw_shot "sys-home-growback-FAILED"
-      else
-        raw_shot "sys-home-4x2-back"
-      fi
-      log "pinsys: بعد الرجوع — ${bx2:-none}"
-    fi
-  fi
+  done
   # (main، ٢٦ ديسمبر ٨:٠٣) سطوع الكارت مالوش معنى من غير حالة ثيم الجهاز وقت التصوير.
   {
     echo "== حالة الثيم وقت التصوير (light pass)"
@@ -7369,10 +7380,17 @@ pinsys_phase() {
   local fs
   for fs in 1.3 1.5 2.0; do
     adb shell settings put system font_scale $fs >/dev/null 2>&1
-    sleep 8; dump
-    { echo "== font_scale $fs"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g'; } >> "$OUT/pinsys.txt" 2>&1 || true
-    raw_shot "sys-home-font-$fs"
-    log "pinsys: font_scale $fs — $(texts 2>/dev/null | head -c 140)"
+    sleep 8
+    # (main، ٢٦ ديسمبر ١٠:٠٤) نفس شرط الغامق: الفريم لازم يكون من الهوم اللي فيه ودجت، مش من التطبيق.
+    if ! on_launcher_home; then adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 4; fi
+    if on_launcher_home; then
+      { echo "== font_scale $fs"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g'; } >> "$OUT/pinsys.txt" 2>&1 || true
+      raw_shot "sys-home-font-$fs"
+      log "pinsys: font_scale $fs — $(texts 2>/dev/null | head -c 140)"
+    else
+      { echo "FONT $fs SKIPPED: launcher home (widget host) not on screen"; } >> "$OUT/pinsys.txt"
+      log "pinsys: font $fs اتخطّى — مش الهوم"
+    fi
   done
   adb shell settings put system font_scale 1.0 >/dev/null 2>&1
   sleep 6; dump
@@ -7382,18 +7400,20 @@ pinsys_phase() {
   set_lang dark ar
   adb shell cmd uimode night yes >/dev/null 2>&1 || true
   sleep 8
-  local fgd tryd
+  # (main، ٢٦ ديسمبر ١٠:٠٤) الحكم من الشجرة: لازم LauncherAppWidgetHostView ظاهر. رن 51999005237 كتب
+  # «launcher» من dumpsys وصوّر شاشة التطبيق — الشرط القديم ماكانش بيمسك الحالة دي.
+  local tryd ok=0
   for tryd in 1 2 3; do
     adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 4
-    fgd=$(adb shell dumpsys activity activities 2>/dev/null | grep -iE 'topResumedActivity|mResumedActivity' | head -1 | tr -d '\r')
-    case "$fgd" in *launcher*) break ;; esac
-    log "pinsys: باس غامق — محاولة $tryd، اللي في المقدمة: ${fgd:-unknown}"
+    if on_launcher_home; then ok=1; break; fi
+    log "pinsys: باس غامق — محاولة $tryd: الودجت مش على الشاشة"
   done
-  case "$fgd" in *launcher*) : ;; *)
-    log "pinsys: باس غامق وقف — اللي في المقدمة: ${fgd:-unknown}"
-    { echo "DARK PASS SKIPPED: foreground is not the launcher: ${fgd:-unknown}"; } >> "$OUT/pinsys.txt"
-    return 0 ;;
-  esac
+  if [ "$ok" != 1 ]; then
+    log "pinsys: باس غامق وقف — الهوم مش على الشاشة"
+    { echo "DARK PASS SKIPPED: launcher home with a widget host is not on screen after 3 HOME presses"; } >> "$OUT/pinsys.txt"
+    adb shell cmd uimode night no >/dev/null 2>&1 || true
+    return 0
+  fi
   dump
   {
     echo "== حالة الثيم وقت التصوير (dark pass)"
