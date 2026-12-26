@@ -1,0 +1,13 @@
+pin-gallery
+pin-dialog-1
+pin-dialog-2
+pin-dialog-3
+pin-home-1
+pin-home-2
+pin-home-3
+pin-box-2×2
+pin-box-4×2
+pin-box-4×1
+pin-box-4×3
+pin-home-all-1
+pin-home-all-2
