@@ -243,6 +243,16 @@ class WidgetGalleryActivity : Activity() {
         val installed = manager.installedProviders.map { it.provider }
         status.text = names.joinToString("\n") { provider ->
             val info = manager.installedProviders.firstOrNull { it.provider == provider }
+            // The launcher's own numbers for a widget it placed: this is what decides which layout the size map
+            // hands back, so a review can read the real box instead of guessing it from a screenshot.
+            val placed = manager.getAppWidgetIds(provider).joinToString(", ") { id ->
+                val o = manager.getAppWidgetOptions(id)
+                val minW = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)
+                val maxW = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH)
+                val minH = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT)
+                val maxH = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT)
+                "#$id ${minW}×${minH}..${maxW}×${maxH}dp"
+            }.ifEmpty { "not placed" }
             val cell = when {
                 info == null -> "not installed"
                 // targetCell* arrived in API 31; reading it unguarded would throw on an older phone.
@@ -250,7 +260,7 @@ class WidgetGalleryActivity : Activity() {
                     "${info.minWidth}×${info.minHeight}dp, target ${info.targetCellWidth}×${info.targetCellHeight}"
                 else -> "${info.minWidth}×${info.minHeight}dp"
             }
-            "${provider.className.substringAfterLast('.')}: ${if (provider in installed) "installed" else "missing"} ($cell)"
+            "${provider.className.substringAfterLast('.')}: ${if (provider in installed) "installed" else "missing"} ($cell) — $placed"
         }
     }
 

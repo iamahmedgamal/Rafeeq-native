@@ -9,6 +9,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
 import android.os.Build
+import android.os.SystemClock
 import android.util.SizeF
 import android.view.View
 import android.widget.RemoteViews
@@ -107,6 +108,22 @@ class PrayerWidgetProvider : AppWidgetProvider() {
         /** Shuruq is a time of day, not a prayer: always neutral, never the next-prayer gold. */
         private val EVENT_ROW_COLOR = 0xFFA9C6BD.toInt()
         private const val THIN_SPACE = "\u2009"
+
+        /**
+         * The header's place, as the approved design shows it: the city alone («القاهرة»), not the app's
+         * «مصر · القاهرة». Only the Egypt prefix is dropped - a foreign label keeps its country, because
+         * «السعودية · الرياض» is what tells a reader whose times these are.
+         */
+        private fun widgetPlace(raw: String): String {
+            val place = raw.trim()
+            for (prefix in listOf("مصر · ", "Egypt · ")) {
+                if (place.startsWith(prefix)) {
+                    val city = place.removePrefix(prefix).trim()
+                    if (city.isNotEmpty()) return city
+                }
+            }
+            return place
+        }
 
         /**
          * The row's time with its meridiem set apart: bold, in the card's accent colour and behind a thin
@@ -448,7 +465,11 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                         SizeF(250f, 60f) to buildViews(context, WidgetSize.ROW, snapshot, state, now, bgBitmap),
                         SizeF(110f, 110f) to buildViews(context, WidgetSize.SMALL, snapshot, state, now, bgBitmap),
                         SizeF(250f, 110f) to buildViews(context, WidgetSize.DEFAULT, snapshot, state, now, bgBitmap),
-                        SizeF(250f, 230f) to buildViews(context, WidgetSize.TALL, snapshot, state, now, bgBitmap)
+                        // 320, not 230: the system takes the largest layout that fits inside the placed box, and a
+                        // real 4x2 box on a phone is ~240dp tall - so a 230 key fit inside a 4x2 and the 4x3 layout
+                        // won on area, which is why a placed 4x2 drew six stacked rows instead of the approved
+                        // strip (26 Dec). A real 4x3 box is ~350dp, so 320 still only fits a 4x3.
+                        SizeF(250f, 320f) to buildViews(context, WidgetSize.TALL, snapshot, state, now, bgBitmap)
                     )
                 )
                 manager.updateAppWidget(widgetId, sized)
@@ -533,7 +554,7 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                     hideSecondary(views, size)
                 }
                 is WidgetState.NoTimes -> {
-                    views.setTextViewText(R.id.widget_place, state.place)
+                    views.setTextViewText(R.id.widget_place, widgetPlace(state.place))
                     views.setTextViewText(R.id.widget_next_label, WorshipChrome.tr("افتح رفيق لتحديث المواقيت"))
                     views.setViewVisibility(R.id.widget_next_time, View.GONE)
                     views.setViewVisibility(R.id.widget_countdown, View.GONE)
@@ -544,7 +565,7 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                 }
                 is WidgetState.Ready -> {
                     val nextLabel = if (state.nextIsTomorrow) WorshipChrome.tr("{label} بكرة", mapOf("label" to (state.nextLabel))) else state.nextLabel
-                    views.setTextViewText(R.id.widget_place, state.place)
+                    views.setTextViewText(R.id.widget_place, widgetPlace(state.place))
                     views.setTextViewText(
                         R.id.widget_next_label,
                         WorshipChrome.tr("باقي على {label}", mapOf("label" to nextLabel))
@@ -597,9 +618,24 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                     // has passed its base counts into negatives («- 00:05»), which is the bug Ahmed saw.
                     // A delayed inexact alarm can leave Chronometer running below zero. The
                     // static minute-granularity label is truthful until the next scheduled refresh.
-                    views.setViewVisibility(R.id.widget_countdown_tick, View.GONE)
-                    views.setViewVisibility(R.id.widget_countdown, View.VISIBLE)
-                    views.setTextViewText(R.id.widget_countdown, PrayerCountdown.label(remaining))
+                    val heroTicks = size == WidgetSize.DEFAULT && remaining > 60_000L
+                    views.setViewVisibility(R.id.widget_countdown_tick, if (heroTicks) View.VISIBLE else View.GONE)
+                    views.setViewVisibility(R.id.widget_countdown, if (heroTicks) View.GONE else View.VISIBLE)
+                    if (heroTicks) {
+                        // A Chronometer counts inside the launcher with no wake-up from the app, so the seconds
+                        // move: base is the prayer moment on the elapsedRealtime clock, and countDown makes it
+                        // run towards it. It is hidden below a minute because a late alarm would let it pass its
+                        // base and read «- 00:05», which is the bug Ahmed saw on 19 Dec.
+                        views.setChronometer(
+                            R.id.widget_countdown_tick,
+                            SystemClock.elapsedRealtime() + remaining,
+                            null,
+                            true
+                        )
+                        views.setChronometerCountDown(R.id.widget_countdown_tick, true)
+                    } else {
+                        views.setTextViewText(R.id.widget_countdown, PrayerCountdown.label(remaining))
+                    }
                     val fraction = PrayerWidgetLogic.progressFraction(state.previousAtMillis, state.nextAtMillis, now)
                     views.setViewVisibility(R.id.widget_progress, View.VISIBLE)
                     views.setProgressBar(R.id.widget_progress, 1000, (fraction * 1000f).toInt(), false)
