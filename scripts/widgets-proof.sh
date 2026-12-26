@@ -7068,6 +7068,21 @@ pinwidgets_phase() {
       log "pin: المعرض رجع — $(texts 2>/dev/null | head -12 | tr '\n' ' ')"
     fi
   done
+  # (main، ٢٦ ديسمبر ٣:٤٤) أرقام صندوق كل مقاس: نرجع للمعرض وندوس كل مقاس ونسجّل السطر اللي فيه dp.
+  adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+  adb shell am start -n "$PKG/eg.rafeeq.app.debug.WidgetGalleryActivity" >/dev/null 2>&1
+  sleep 6; clear_overlays || true; dump
+  allow_widget_host >/dev/null 2>&1 || true
+  local sz
+  for sz in "2×2" "4×2" "4×1" "4×3"; do
+    if tap_on_screen "$sz" >/dev/null 2>&1; then
+      sleep 3; dump
+      { echo "--- مقاس $sz ---"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g' | grep -E 'dp|#'; } >> "$OUT/pin-boxes.txt" 2>&1
+      log "pin: $sz — $(grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g' | grep -E 'dp|#' | head -2 | tr '\n' ' ')"
+      raw_shot "pin-box-$sz"
+    fi
+  done
+  { echo "=== dumpsys options ==="; adb shell dumpsys appwidget 2>/dev/null | grep -A12 'eg.rafeeq' | grep -E 'minWidth|minHeight|maxWidth|maxHeight|options|provider' | head -30; } >> "$OUT/pin-boxes.txt" 2>&1 || true
   adb shell input keyevent 3 >/dev/null 2>&1; sleep 2
   raw_shot "pin-home-all-1"
   sleep 1
