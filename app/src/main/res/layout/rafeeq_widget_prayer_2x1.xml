@@ -66,4 +66,19 @@
         <ProgressBar android:id="@+id/widget_progress" android:layout_width="wrap_content" android:layout_height="wrap_content" android:visibility="gone" />
         <TextView android:id="@+id/widget_note" android:layout_width="wrap_content" android:layout_height="wrap_content" android:visibility="gone" />
     </LinearLayout>
+
+    <!-- TEMPORARY PROBE (26 Dec diagnostic): loud strip that prints this layout's name and the dp size that
+         reached the provider. Removed before any build that is not this diagnostic. -->
+    <TextView
+        android:id="@+id/widget_probe"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom|start"
+        android:background="#FFD400"
+        android:textColor="#000000"
+        android:textSize="8sp"
+        android:includeFontPadding="false"
+        android:paddingStart="2dp"
+        android:paddingEnd="2dp"
+        android:maxLines="1" />
 </FrameLayout>
