@@ -229,7 +229,7 @@ class WidgetGalleryActivity : Activity() {
 
     override fun onDestroy() {
         slots.forEach { if (it.widgetId != AppWidgetManager.INVALID_APPWIDGET_ID) host.deleteAppWidgetId(it.widgetId) }
-        host.deleteAppWidgetIds()
+        host.deleteAllWidgets()
         super.onDestroy()
     }
 
