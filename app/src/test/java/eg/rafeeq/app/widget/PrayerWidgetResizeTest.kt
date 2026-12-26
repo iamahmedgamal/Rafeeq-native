@@ -27,6 +27,28 @@ class PrayerWidgetResizeTest {
         assertEquals("TALL", PrayerWidgetProvider.sizeOf(250, 320).name)
         assertEquals("SMALL", PrayerWidgetProvider.sizeOf(249, 320).name)
         assertEquals("ROW", PrayerWidgetProvider.sizeOf(287, 109).name)
+        assertEquals("ROW", PrayerWidgetProvider.sizeOf(250, 40).name)
+        assertEquals("COMPACT", PrayerWidgetProvider.sizeOf(250, 110).name)
+        assertEquals("TALL_COMPACT", PrayerWidgetProvider.sizeOf(250, 180).name)
+    }
+
+    @Test
+    fun legacyPixelsAreNormalizedTogetherAndDpIsNotRescaled() {
+        assertEquals(WidgetBounds(250, 110), WidgetLayoutPolicy.legacy(750, 330, 3f, 411, 914))
+        assertEquals(WidgetBounds(250, 40), WidgetLayoutPolicy.legacy(750, 120, 3f, 411, 914))
+        assertEquals(WidgetBounds(250, 180), WidgetLayoutPolicy.legacy(750, 540, 3f, 411, 914))
+        assertEquals(WidgetBounds(287, 249), WidgetLayoutPolicy.legacy(287, 249, 2.625f, 411, 914))
+        assertTrue(WidgetLayoutPolicy.resizeBoundsOnly(110, 480, 60, 380, 3f))
+        assertTrue(WidgetLayoutPolicy.resizeBoundsOnly(330, 1440, 180, 1140, 3f))
+        assertTrue(WidgetLayoutPolicy.resizeBoundsOnly(146, 420, 60, 220, 3f))
+        assertEquals(null, WidgetLayoutPolicy.legacy(0, 0, 3f, 411, 914))
+    }
+
+    @Test
+    fun numericCountdownIsMinuteRoundedAndNeverNegative() {
+        assertEquals("01:01", PrayerCountdown.numericLabel(3_600_001L))
+        assertEquals("00:01", PrayerCountdown.numericLabel(1L))
+        assertEquals("", PrayerCountdown.numericLabel(0L))
     }
 
     @Test

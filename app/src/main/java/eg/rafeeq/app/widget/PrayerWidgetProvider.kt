@@ -8,9 +8,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
-import android.os.Build
 import android.os.SystemClock
-import android.util.SizeF
 import android.view.View
 import android.widget.RemoteViews
 import android.graphics.Bitmap
@@ -198,74 +196,43 @@ class PrayerWidgetProvider : AppWidgetProvider() {
             )
         }
 
-        /** The four shapes the widget answers to. One widget, resized, not four providers. */
-        enum class WidgetSize { TINY, ROW, DEFAULT, SMALL, TALL }
+        /** The same provider adapts to the physical footprint, not presumed launcher grid labels. */
+        enum class WidgetSize { TINY, ROW, COMPACT, DEFAULT, SMALL, TALL_COMPACT, TALL }
 
-        /**
-         * Thresholds on the placed size in the current orientation (see render),
-         * on every launcher with trustworthy placed dimensions; the size map is the fallback.
-         *
-         * The old TALL threshold (180dp) sat inside a real 4x2's height range
-         * (two launcher rows measure roughly 160-200dp), so a placed 4x2 drew
-         * the 4x3 hero-plus-rows layout and a placed 4x3 drew the same layout
-         * stretched: the two sizes were visually identical, with none of the
-         * 4x2 six-time strip (Ahmed, 2026-12-18 screenshots). Three rows
-         * must be distinguished from the measured 287x249dp 4x2; TALL starts at 250dp. A narrow widget
-         * is SMALL however tall it is stretched: the old height>=240 rule put
-         * the wide 4x3 layout into a 2-column bound, where the next-time
-         * capsule was squeezed into a tall empty yellow bar, the Ramadan line
-         * clipped at the edge and no prayer time stayed readable.
-         */
+        private fun WidgetSize.isTall() = this == WidgetSize.TALL || this == WidgetSize.TALL_COMPACT
+        private fun WidgetSize.isStrip() = this == WidgetSize.DEFAULT || this == WidgetSize.COMPACT
+
+        // Confirmed launcher footprints: 287×249 is the six-time strip; 250×180 needs the compact six-row
+        // layout; 250×110 is a compact strip, and 250×40 must fit a single horizontal line. A narrow and
+        // relatively tall box below 280dp chooses stacked rows, even if its physical height is below 250dp.
         internal fun sizeOf(widthDp: Int, heightDp: Int): WidgetSize = when {
-            widthDp <= 0 || heightDp <= 0 -> WidgetSize.DEFAULT
+            widthDp <= 0 || heightDp <= 0 -> WidgetSize.TINY
             heightDp < 110 && widthDp < 250 -> WidgetSize.TINY
             heightDp < 110 -> WidgetSize.ROW
             widthDp < 250 -> WidgetSize.SMALL
             heightDp >= 250 -> WidgetSize.TALL
+            widthDp < 280 && heightDp >= 160 -> WidgetSize.TALL_COMPACT
+            heightDp < 145 -> WidgetSize.COMPACT
             else -> WidgetSize.DEFAULT
         }
 
-        /**
-         * The placed box in dp, or null when the launcher's numbers cannot be trusted.
-         *
-         * Two things arrive in this bundle that are not dp: some launchers answer in pixels (a 250x110dp 4x2
-         * arrives as 750x330 on a 3x screen - that is exactly the pair the debug gallery printed on 26 Dec and
-         * read as 330dp tall), and some launchers copy the provider info's resize bounds instead of the placed
-         * size. Pixels are divided by the density; the bounds pair (which spans the whole 60..380dp range) is
-         * rejected so the size map decides instead.
-         */
-        private fun placedSizeDp(context: Context, options: android.os.Bundle?): Pair<Int, Int>? {
-            if (options == null) return null
-            val landscape = context.resources.configuration.orientation ==
-                Configuration.ORIENTATION_LANDSCAPE
-            val rawWidth = options.getInt(
-                if (landscape) AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH
-                else AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0
-            )
-            val rawHeight = options.getInt(
-                if (landscape) AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT
-                else AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0
-            )
-            if (rawWidth <= 0 || rawHeight <= 0) return null
-            val density = context.resources.displayMetrics.density.takeIf { it > 0f } ?: 1f
-            // No home-screen widget is wider than 600dp; past that the number is pixels.
-            fun toDp(raw: Int): Int = if (raw > 600) Math.round(raw / density) else raw
-            val width = toDp(rawWidth)
-            val height = toDp(rawHeight)
-            if (width < 60 || height < 40) return null
-            // The provider info's own bounds: minWidth 250dp .. maxResizeWidth 480dp, minHeight 110dp ..
-            // maxResizeHeight 380dp. A launcher that answers with that pair has not reported the placed box.
-            if (width == 110 && height == 380) return null
-            return width to height
-        }
+        private fun placedSizeDp(context: Context, options: android.os.Bundle?) = widgetPlacedBounds(context, options)
 
         private fun layoutOf(size: WidgetSize): Int = when (size) {
             WidgetSize.TINY -> R.layout.rafeeq_widget_prayer_2x1
             WidgetSize.ROW -> R.layout.rafeeq_widget_prayer_4x1
+            WidgetSize.COMPACT -> R.layout.rafeeq_widget_prayer_4x2_compact
             WidgetSize.DEFAULT -> R.layout.rafeeq_widget_prayer_4x2
             WidgetSize.SMALL -> R.layout.rafeeq_widget_prayer_2x2
-            WidgetSize.TALL -> R.layout.rafeeq_widget_prayer_4x3
+            WidgetSize.TALL_COMPACT, WidgetSize.TALL -> R.layout.rafeeq_widget_prayer_4x3
         }
+
+        // When the host sends only resize bounds, the system chooses the largest fitting key. The 280×145
+        // strip key has slightly more area than 250×160, so 287×249 selects the strip, not the stacked layout.
+        private val fallbackBounds = listOf(
+            WidgetBounds(110, 40), WidgetBounds(250, 40), WidgetBounds(110, 110),
+            WidgetBounds(250, 110), WidgetBounds(250, 145), WidgetBounds(280, 145), WidgetBounds(250, 160), WidgetBounds(250, 250),
+        )
 
         private const val TALL_ROWS = 6
         private val TALL_ROW_IDS = intArrayOf(
@@ -467,67 +434,13 @@ class PrayerWidgetProvider : AppWidgetProvider() {
             val state = PrayerWidgetLogic.state(snapshot, now, TimeZone.getDefault().id)
 
             val options = manager.getAppWidgetOptions(widgetId)
-            // The options bundle carries both orientations: portrait is
-            // (MIN_WIDTH, MAX_HEIGHT), landscape is (MAX_WIDTH, MIN_HEIGHT).
-            // Reading MIN_HEIGHT in portrait gave the compressed landscape
-            // height, so a placed 4x3 measured under the TALL threshold and
-            // drew the 4x2 hero stretched over a void, with none of the six
-            // rows the 4x3 layout exists for (Ahmed, 2026-12-18).
-            val landscape = context.resources.configuration.orientation ==
-                Configuration.ORIENTATION_LANDSCAPE
-            val widthDp = if (options == null) 0 else options.getInt(
-                if (landscape) AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH
-                else AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0
-            )
-            val heightDp = if (options == null) 0 else options.getInt(
-                if (landscape) AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT
-                else AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0
-            )
-            // One decode shared by every size variant below: the picture is the
-            // same, only the layout around it changes.
-            // Keep the standard brand gradient when no background was explicitly configured.
             val configured = prefs.getStringOrNull(KEY_BG).orEmpty().isNotBlank()
             val bgBitmap = if (configured) backgroundBitmap(context) else null
             val placed = placedSizeDp(context, options)
-            if (placed != null) {
-                // The launcher's own numbers, normalised, decide the shape. The size map is only the fallback
-                // now: it hands back the largest layout that fits inside the placed box, which is a guess about
-                // what the box means, and this is the box itself.
-                manager.updateAppWidget(
-                    widgetId,
-                    buildViews(context, sizeOf(placed.first, placed.second), snapshot, state, now, bgBitmap)
-                )
-            } else if (Build.VERSION.SDK_INT >= 31) {
-                // Android 12+: hand the system one RemoteViews per shape and let
-                // it pick by the widget's real placed size, on placement and on
-                // every resize. The options bundle alone is not trustworthy for
-                // this: some launchers report the resize bounds from the
-                // provider info (110x60 .. 480x380) instead of the placed size,
-                // which measured every shape as TALL - 4x2 and 4x3 identical,
-                // and the 4x3 layout squeezed into a 2x2 bound (Ahmed,
-                // 2026-12-18 screenshots). Keys are the smallest size each
-                // shape answers to; the system takes the largest that fits.
-                val sized = RemoteViews(
-                    mapOf(
-                        SizeF(110f, 60f) to buildViews(context, WidgetSize.TINY, snapshot, state, now, bgBitmap),
-                        SizeF(250f, 60f) to buildViews(context, WidgetSize.ROW, snapshot, state, now, bgBitmap),
-                        SizeF(110f, 110f) to buildViews(context, WidgetSize.SMALL, snapshot, state, now, bgBitmap),
-                        SizeF(250f, 110f) to buildViews(context, WidgetSize.DEFAULT, snapshot, state, now, bgBitmap),
-                        // 320, not 230: the system takes the largest layout that fits inside the placed box, and a
-                        // real 4x2 box on a phone is ~240dp tall - so a 230 key fit inside a 4x2 and the 4x3 layout
-                        // won on area, which is why a placed 4x2 drew six stacked rows instead of the approved
-                        // strip (26 Dec). A real 4x3 box is ~350dp, so 320 still only fits a 4x3.
-                        SizeF(250f, 320f) to buildViews(context, WidgetSize.TALL, snapshot, state, now, bgBitmap)
-                    )
-                )
-                manager.updateAppWidget(widgetId, sized)
-            } else {
-                val size = sizeOf(widthDp, heightDp)
-                manager.updateAppWidget(
-                    widgetId,
-                    buildViews(context, size, snapshot, state, now, bgBitmap)
-                )
+            val views = responsiveWidgetViews(placed, fallbackBounds, WidgetBounds(110, 40)) { bounds ->
+                buildViews(context, sizeOf(bounds.widthDp, bounds.heightDp), snapshot, state, now, bgBitmap)
             }
+            manager.updateAppWidget(widgetId, views)
             scheduleNext(context, snapshot, state, now)
         }
 
@@ -544,38 +457,21 @@ class PrayerWidgetProvider : AppWidgetProvider() {
             views.setInt(R.id.widget_root, "setLayoutDirection", widgetLayoutDirection())
             val largeText = context.resources.configuration.fontScale >= 1.5f
 
-            val zone = zoneOf(snapshot)
             // The clock is the user's own wall clock (device zone), matching the
             // status bar; prayer times keep the place's zone. A Cairo widget on a
             // UTC device read 2:12 under a 12:12 status bar (Instinct screenshot).
             views.setTextViewText(R.id.widget_clock, rowTimeText(clockText(now, TimeZone.getDefault()), context.getColor(R.color.widget_text_secondary)))
-            // Lane C (22 Dec): the 4x2 carried seven competing facts - clock,
-            // place, Hijri, next prayer, countdown, six-time strip, progress
-            // and a Gregorian date. The clock duplicates the status bar and
-            // the Gregorian line duplicates the Hijri one, so both stepped
-            // aside there and on the 2x2. The same duplication was still live
-            // on the other two shapes - the 4x1, the smallest card, carried
-            // clock + Gregorian + Hijri + place + countdown around one prayer,
-            // and the 4x3 repeated both beside its six rows - so the rule is
-            // now every size: no wall clock, no second date. Each shape keeps
-            // what its area earns (hero alone on 2x2/4x1, hero + strip on
-            // 4x2, hero + six rows on 4x3) and nothing twice.
-            // Ahmed's approved design (26 Dec) puts the wall clock and the Gregorian day back on the
-            // 4x2 header, beside the place and under the Hijri line. Lane C's rule (no fact twice)
-            // still holds on every other size, where both stay gone.
-            val headerClock = size == WidgetSize.DEFAULT
+            // Measured strip and tall cards retain both dates. The 40dp row has only one prayer line.
+            val headerClock = size.isStrip()
             views.setViewVisibility(R.id.widget_clock, if (headerClock) View.VISIBLE else View.GONE)
-            // The Gregorian day rides on the same line as the Hijri one on the 4x2 (the approved design's
-            // «15 رجب 1448 · 24 ديسمبر 2026»), so the separate view stays gone everywhere and the line is
-            // allowed two rows instead of being cut with an ellipsis.
             views.setViewVisibility(R.id.widget_gregorian, View.GONE)
             // Default stays the approved brand gradient. An explicit dashboard picture is shared
             // with the home card; text remains behind the dark widget scrim/gradient.
-            if (size == WidgetSize.TALL) {
+            if (size.isTall()) {
                 applyBackground(context, views, R.id.widget_hero, bgBitmap)
                 if (bgBitmap != null) applyTallGradient(context, views, bgBitmap)
                 else applyIdentityGradient(context, views, R.id.widget_gradient_bg)
-                views.setViewVisibility(R.id.widget_hero, if (largeText) View.GONE else View.VISIBLE)
+                views.setViewVisibility(R.id.widget_hero, if (largeText || size == WidgetSize.TALL_COMPACT) View.GONE else View.VISIBLE)
             } else if (bgBitmap != null) {
                 val stored = PrayerCardBackground.stored(context)
                 val isKnownDarkPreset = stored == "preset:al-azhar-night"
@@ -616,23 +512,19 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                     views.setTextViewText(R.id.widget_place, widgetPlace(state.place))
                     views.setTextViewText(
                         R.id.widget_next_label,
-                        WorshipChrome.tr("باقي على {label}", mapOf("label" to nextLabel))
+                        if (size == WidgetSize.ROW) nextLabel else WorshipChrome.tr("باقي على {label}", mapOf("label" to nextLabel))
                     )
                     // The approved 4x2 carries the next prayer twice on purpose: the hero's label beside the
                     // countdown and the gold capsule. Hiding the capsule on DEFAULT because the strip repeats
                     // that time dropped an element the design draws, so it stays - the design is the spec.
                     views.setViewVisibility(R.id.widget_next_time, if (largeText) View.GONE else View.VISIBLE)
                     views.setTextViewText(R.id.widget_next_time, rowTimeText(state.nextTime, context.getColor(R.color.widget_capsule_text)))
-                    // No Gregorian line on any size (see the clock note above):
-                    // the Hijri/Ramadan line is the widget's one date, so the
-                    // 4x3 row that used to overflow in Ramadan season now holds
-                    // countdown + that line only.
-
-                    if (size == WidgetSize.TALL) {
+                    // Reserve separate date boxes on both wider layouts, never a long concatenated label.
+                    if (size.isTall()) {
                         renderRows(context, views, state, TALL_ROW_IDS, TALL_ROW_LABEL_IDS, TALL_ROW_TIME_IDS)
                         if (largeText) TALL_ROW_IDS.forEach { views.setViewVisibility(it, View.GONE) }
                     } else {
-                        if (size == WidgetSize.DEFAULT) {
+                        if (size.isStrip()) {
                             renderRows(context, views, state, STRIP_IDS, STRIP_LABEL_IDS, STRIP_TIME_IDS)
                             if (largeText) STRIP_IDS.forEach { views.setViewVisibility(it, View.GONE) }
                         }
@@ -640,20 +532,18 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                         // 9 رجب 1448» ellipsised there. It carries the Ramadan
                         // countdown alone in season, the Hijri date alone out of
                         // it - never a truncated line (Ahmed, 2026-12-18).
-                        val dateLine = if (size == WidgetSize.SMALL) {
-                            ramadanLabel() ?: state.hijri
-                        } else if (headerClock) {
-                            listOf(hijriWithRamadan(state.hijri), state.gregorian)
-                                .filter { it.isNotBlank() }.joinToString(" · ")
-                        } else {
-                            hijriWithRamadan(state.hijri)
+                        val dateLine = when (size) {
+                            WidgetSize.SMALL -> ramadanLabel() ?: state.hijri
+                            WidgetSize.COMPACT, WidgetSize.DEFAULT -> state.hijri
+                            WidgetSize.ROW -> ""
+                            else -> hijriWithRamadan(state.hijri)
                         }
-                        if (dateLine.isEmpty()) {
-                            views.setViewVisibility(R.id.widget_hijri, View.GONE)
-                        } else {
-                            views.setViewVisibility(R.id.widget_hijri, View.VISIBLE)
-                            views.setTextViewText(R.id.widget_hijri, dateLine)
-                        }
+                        views.setViewVisibility(R.id.widget_hijri, if (dateLine.isEmpty()) View.GONE else View.VISIBLE)
+                        views.setTextViewText(R.id.widget_hijri, dateLine)
+                    }
+                    if (size.isStrip() || size.isTall()) {
+                        views.setTextViewText(R.id.widget_gregorian, state.gregorian)
+                        views.setViewVisibility(R.id.widget_gregorian, if (state.gregorian.isBlank()) View.GONE else View.VISIBLE)
                     }
                     val remaining = state.nextAtMillis - now
                     // One label, never a Chronometer. Android's count-down Chronometer prefixes the
@@ -688,7 +578,7 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                         )
                         views.setChronometerCountDown(R.id.widget_countdown_tick, true)
                     } else {
-                        views.setTextViewText(R.id.widget_countdown, PrayerCountdown.label(remaining))
+                        views.setTextViewText(R.id.widget_countdown, if (size == WidgetSize.ROW || size.isStrip() || size.isTall()) PrayerCountdown.numericLabel(remaining) else PrayerCountdown.label(remaining))
                     }
                     val fraction = PrayerWidgetLogic.progressFraction(state.previousAtMillis, state.nextAtMillis, now)
                     views.setViewVisibility(R.id.widget_progress, View.VISIBLE)
@@ -697,21 +587,27 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                         views.setViewVisibility(R.id.widget_note, View.VISIBLE)
                         views.setTextViewText(R.id.widget_note, WorshipChrome.tr("الشمس مش بتشرق ولا بتغيب النهارده"))
                     } else {
-                        views.setViewVisibility(R.id.widget_note, View.GONE)
+                        val seasonal = if (size == WidgetSize.DEFAULT || size == WidgetSize.TALL) ramadanLabel().orEmpty() else ""
+                        views.setTextViewText(R.id.widget_note, seasonal)
+                        views.setViewVisibility(R.id.widget_note, if (seasonal.isBlank()) View.GONE else View.VISIBLE)
                     }
-                    if (size == WidgetSize.TALL) {
-                        if (state.hijri.isEmpty() && ramadanLabel() == null) {
-                            views.setViewVisibility(R.id.widget_hijri, View.GONE)
-                        } else {
-                            views.setViewVisibility(R.id.widget_hijri, View.VISIBLE)
-                            views.setTextViewText(R.id.widget_hijri, hijriWithRamadan(state.hijri))
-                        }
+                    if (size.isTall()) {
+                        val dateLine = state.hijri
+                        views.setViewVisibility(R.id.widget_hijri, if (dateLine.isBlank()) View.GONE else View.VISIBLE)
+                        views.setTextViewText(R.id.widget_hijri, dateLine)
                     }
                 }
             }
 
             // The smallest widget cannot hold a complete ticker and date without cutting the prayer time.
             // A full spoken description remains available, and tapping opens the complete prayer screen.
+            if (size == WidgetSize.ROW) {
+                views.setViewVisibility(R.id.widget_place, View.GONE)
+                views.setViewVisibility(R.id.widget_hijri, View.GONE)
+                views.setViewVisibility(R.id.widget_gregorian, View.GONE)
+                views.setViewVisibility(R.id.widget_progress, View.GONE)
+                views.setViewVisibility(R.id.widget_note, View.GONE)
+            }
             if (size == WidgetSize.TINY) {
                 views.setViewVisibility(R.id.widget_place, View.GONE)
                 views.setViewVisibility(R.id.widget_hijri, View.GONE)
@@ -727,8 +623,9 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                     state.place,
                     if (state.nextIsTomorrow) WorshipChrome.tr("{label} بكرة", mapOf("label" to state.nextLabel)) else state.nextLabel,
                     state.nextTime, PrayerCountdown.label(state.nextAtMillis - now),
+                    state.hijri, state.gregorian, ramadanLabel().orEmpty(),
                     if (state.polar) WorshipChrome.tr("الشمس مش بتشرق ولا بتغيب النهارده") else "",
-                    if (size == WidgetSize.DEFAULT || size == WidgetSize.TALL) state.allRows.joinToString(" · ") { "${it.label} ${it.time}" } else ""
+                    if (size.isStrip() || size.isTall()) state.allRows.joinToString(" · ") { "${it.label} ${it.time}" } else ""
                 ).filter { it.isNotBlank() }.joinToString(" · ")
             }
             views.setContentDescription(R.id.widget_root, summary)
@@ -801,10 +698,10 @@ class PrayerWidgetProvider : AppWidgetProvider() {
         }
 
         private fun hideSecondary(views: RemoteViews, size: WidgetSize) {
-            if (size == WidgetSize.TALL) {
+            if (size.isTall()) {
                 for (id in TALL_ROW_IDS) views.setViewVisibility(id, View.GONE)
             }
-            if (size == WidgetSize.DEFAULT) {
+            if (size.isStrip()) {
                 for (id in STRIP_IDS) views.setViewVisibility(id, View.GONE)
             }
             views.setViewVisibility(R.id.widget_hijri, View.GONE)
@@ -822,8 +719,7 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                 context, REQUEST_REFRESH, intent,
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
-            val zone = zoneOf(snapshot)
-            val midnight = nextMidnight(zone, now)
+            val midnight = nextMidnight(zoneOf(snapshot), now)
             val at = when (state) {
                 // Minute boundary: the static countdown label changes once a minute.
                 is WidgetState.Ready -> minOf(

@@ -10,6 +10,10 @@ import android.content.Intent
 import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
+import android.util.SizeF
+import android.util.Log
+import android.view.View
+import android.graphics.Rect
 import android.view.Gravity
 import android.view.ViewGroup
 import android.widget.Button
@@ -48,6 +52,7 @@ class WidgetGalleryActivity : Activity() {
     private lateinit var status: TextView
     private val slots = mutableListOf<Slot>()
     private var pendingBind: Triple<Slot, WidgetSize, Int>? = null
+    private var qaMatrix = false
 
     private class Slot(
         val key: String,
@@ -60,16 +65,22 @@ class WidgetGalleryActivity : Activity() {
         var size: WidgetSize? = null
     }
 
-    private data class WidgetSize(val cols: Int, val rows: Int) {
+    private data class WidgetSize(val cols: Int, val rows: Int, val explicitWidth: Int? = null, val explicitHeight: Int? = null) {
         val label: String get() = "$cols×$rows"
-        val widthDp: Int get() = (70 * cols - 30).coerceAtLeast(40)
-        val heightDp: Int get() = (70 * rows - 30).coerceAtLeast(40)
+        val widthDp: Int get() = explicitWidth ?: (70 * cols - 30).coerceAtLeast(40)
+        val heightDp: Int get() = explicitHeight ?: (70 * rows - 30).coerceAtLeast(40)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         manager = AppWidgetManager.getInstance(this)
         host = AppWidgetHost(this, HOST_ID)
+        val qaWidth = intent.getIntExtra("qa_width_dp", 0)
+        val qaHeight = intent.getIntExtra("qa_height_dp", 0)
+        if (qaWidth in 60..480 && qaHeight in 40..380) {
+            showQaMatrix(qaWidth, qaHeight)
+            return
+        }
 
         val column = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -110,6 +121,62 @@ class WidgetGalleryActivity : Activity() {
 
         setContentView(ScrollView(this).apply { addView(column) })
         report()
+    }
+
+    /** Exact measured bounds on each of the three real providers, in one resource/theme session.
+     * Debug-only screenshot harness, no launcher proof or mocked RemoteViews. Grant host binding on isolated AVD only. */
+    private fun showQaMatrix(widthDp: Int, heightDp: Int) {
+        qaMatrix = true
+        actionBar?.hide()
+        val size = WidgetSize(4, 2, widthDp, heightDp)
+        val column = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(0, 32.dp(), 0, 2.dp())
+            setBackgroundColor(Color.rgb(238, 241, 240))
+        }
+        status = TextView(this).apply {
+            textSize = 11f
+            setTextColor(Color.BLACK)
+            text = "QA AppWidgetHost • ${widthDp}×${heightDp}dp • font ${resources.configuration.fontScale} • uiMode ${resources.configuration.uiMode}"
+            gravity = Gravity.CENTER
+        }
+        column.addView(status)
+        val selected = intent.getStringExtra("qa_provider") ?: "all"
+        for ((key, title, provider) in listOf(
+            Triple("prayer", "الصلاة", PrayerWidgetProvider::class.java),
+            Triple("radio", "التلاوة", RadioWidgetProvider::class.java),
+            Triple("expenses", "المصروفات", ExpensesWidgetProvider::class.java),
+        )) {
+            if (selected != "all" && selected != key) continue
+            column.addView(TextView(this).apply {
+                text = "$title · ${widthDp}×${heightDp}dp"
+                textSize = 11f; setTextColor(Color.BLACK)
+                gravity = Gravity.CENTER
+            })
+            val container = FrameLayout(this)
+            column.addView(container, LinearLayout.LayoutParams(widthDp.dp(), heightDp.dp()).apply { bottomMargin = 3.dp() })
+            slots += Slot(key, title, provider, container, listOf(size))
+        }
+        setContentView(ScrollView(this).apply { addView(column) })
+        column.post { slots.forEach { slot -> show(slot, size) } }
+    }
+
+    private fun logQaGeometry(slot: Slot, view: View, size: WidgetSize) {
+        val density = resources.displayMetrics.density
+        Log.i("RafeeqWidgetQA", "${slot.key} expected=${size.widthDp}x${size.heightDp}dp actual=${view.width / density}x${view.height / density}dp uiMode=${resources.configuration.uiMode} font=${resources.configuration.fontScale}")
+        fun walk(child: View) {
+            if (child.visibility != View.VISIBLE) return
+            if (child is TextView && child.id != View.NO_ID && child.text.isNotBlank()) {
+                val visible = Rect()
+                val drawn = child.getGlobalVisibleRect(visible)
+                val ellipsis = child.layout?.let { l -> (0 until l.lineCount).sumOf { l.getEllipsisCount(it) } } ?: -1
+                val name = runCatching { resources.getResourceEntryName(child.id) }.getOrDefault("unknown")
+                Log.i("RafeeqWidgetQA", "${slot.key} $name text=${child.text} sizeDp=${child.textSize / density} lines=${child.lineCount} ellipsis=$ellipsis measured=${child.width / density}x${child.height / density} visible=${if (drawn) "${visible.width() / density}x${visible.height() / density}" else "none"}")
+            }
+            if (child is ViewGroup) for (i in 0 until child.childCount) walk(child.getChildAt(i))
+        }
+        walk(view)
     }
 
     private fun addSection(parent: LinearLayout, key: String, title: String, provider: Class<*>, sizes: List<WidgetSize>) {
@@ -178,9 +245,23 @@ class WidgetGalleryActivity : Activity() {
         // The footprint the provider is told about, and the same footprint on screen: the widget lays itself out
         // from the first, and the frame around it must agree or a screenshot measures the wrong thing.
         view.updateAppWidgetSize(null, size.widthDp, size.heightDp, size.widthDp, size.heightDp)
+        if (qaMatrix) {
+            // Remove host default inset so the measured RemoteViews content box really is the requested size.
+            view.setPadding(0, 0, 0, 0)
+            val exact = Bundle().apply {
+                putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, size.widthDp)
+                putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, size.widthDp)
+                putInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, size.heightDp)
+                putInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, size.heightDp)
+                if (Build.VERSION.SDK_INT >= 31) putParcelableArrayList(AppWidgetManager.OPTION_APPWIDGET_SIZES,
+                    arrayListOf(SizeF(size.widthDp.toFloat(), size.heightDp.toFloat())))
+            }
+            manager.updateAppWidgetOptions(slot.widgetId, exact)
+            view.postDelayed({ logQaGeometry(slot, view, size) }, 1800)
+        }
         slot.container.addView(view, FrameLayout.LayoutParams(size.widthDp.dp(), size.heightDp.dp()))
         slot.size = size
-        status.text = slots.joinToString("\n") { s ->
+        if (!qaMatrix) status.text = slots.joinToString("\n") { s ->
             "${s.title}: ${s.size?.label ?: "—"} (${s.size?.let { "${it.widthDp}×${it.heightDp}dp" } ?: "not shown"})"
         }
     }
