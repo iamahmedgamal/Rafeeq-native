@@ -437,8 +437,10 @@ class PrayerWidgetProvider : AppWidgetProvider() {
             val state = PrayerWidgetLogic.state(snapshot, now, TimeZone.getDefault().id)
 
             val options = manager.getAppWidgetOptions(widgetId)
-            // Unset means the bundled Azhar picture, as in the approved board.
-            val bgBitmap = backgroundBitmap(context)
+            // Main's decision (27 Dec): unset keeps the approved brand gradient (19 Dec) instead of a
+            // bundled photo. The board's Azhar picture is what a chosen preset draws, as before.
+            val configured = prefs.getStringOrNull(KEY_BG).orEmpty().isNotBlank()
+            val bgBitmap = if (configured) backgroundBitmap(context) else null
             val placed = placedSizeDp(context, options)
             val views = responsiveWidgetViews(placed, fallbackBounds, WidgetBounds(110, 40)) { bounds ->
                 buildViews(context, sizeOf(bounds.widthDp, bounds.heightDp), bounds, snapshot, state, now, bgBitmap)
@@ -516,8 +518,8 @@ class PrayerWidgetProvider : AppWidgetProvider() {
             } else if (bgBitmap != null) {
                 views.setViewVisibility(R.id.widget_bg, View.VISIBLE)
                 val stored = PrayerCardBackground.stored(context)
-                val isKnownDarkPreset = stored.isEmpty() || stored == "preset:al-azhar-night"
-                val bundled = stored.isEmpty() || PrayerCardBackground.presetDrawable(stored) != null
+                val isKnownDarkPreset = stored == "preset:al-azhar-night"
+                val bundled = PrayerCardBackground.presetDrawable(stored) != null
                 val narrow = size == WidgetSize.TINY || size == WidgetSize.SMALL
                 val squarish = bounds.widthDp < bounds.heightDp * 1.8f
                 val photo = if (isKnownDarkPreset && (narrow || squarish)) cropToBuilding(bgBitmap) else bgBitmap
@@ -569,7 +571,9 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                     // that time dropped an element the design draws, so it stays - the design is the spec.
                     // Board: the next prayer and its time appear once, in the strip. The capsule
                     // remains wherever there is no strip.
-                    val stripShown = size.isStrip() && !omitCompactStrip && (!largeText || accessibleGrid)
+                    val stripShown = WidgetLayoutPolicy.prayerTimeInStripOnly(
+                        size.isStrip(), omitCompactStrip, largeText, accessibleGrid
+                    )
                     views.setViewVisibility(R.id.widget_next_time, if (stripShown) View.GONE else View.VISIBLE)
                     views.setTextViewText(R.id.widget_next_time, rowTimeText(state.nextTime, palette.color(R.color.widget_capsule_text)))
                     // Reserve separate date boxes on both wider layouts, never a long concatenated label.

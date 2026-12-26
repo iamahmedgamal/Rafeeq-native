@@ -23,6 +23,11 @@ internal object WidgetLayoutPolicy {
     fun prayerTimeOnly(bounds: WidgetBounds, fontScale: Float): Boolean =
         fontScale >= 1.5f && bounds.heightDp < 110
 
+    /** The next prayer and its time are drawn once: in the strip when the strip shows, else in the capsule.
+     * A large font hides the strip, so the capsule must carry the time there - the two are never both off. */
+    fun prayerTimeInStripOnly(strip: Boolean, omitStrip: Boolean, largeText: Boolean, accessibleGrid: Boolean): Boolean =
+        strip && !omitStrip && (!largeText || accessibleGrid)
+
     /** Tall headline stack is only safe at normal text scale; enlarged text takes wide horizontal layout. */
     fun expensesTall(bounds: WidgetBounds, fontScale: Float): Boolean =
         !bounds.narrow && bounds.heightDp >= 220 && fontScale < 1.3f

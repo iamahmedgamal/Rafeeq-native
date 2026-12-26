@@ -18,11 +18,19 @@ class WidgetNextTimeThemeTest {
             assertEquals(font>=1.5f,WidgetLayoutPolicy.prayerTimeOnly(WidgetBounds(250,40),font))
         }
     }
-    @Test fun readyStateNeverSuppressesNextPrayerTimeForFontScale() {
-        val provider=File(root(),"java/eg/rafeeq/app/widget/PrayerWidgetProvider.kt").readText()
-        val ready=provider.substringAfter("is WidgetState.Ready -> {").substringBefore("val summary =")
-        assertTrue(ready.contains("setViewVisibility(R.id.widget_next_time, View.VISIBLE)"))
-        assertFalse(ready.contains("setViewVisibility(R.id.widget_next_time, View.GONE)"))
+    @Test fun nextPrayerTimeIsDrawnExactlyOnceNeverSuppressed() {
+        // The board draws the next prayer and its time once: in the strip when the strip shows, otherwise in
+        // the capsule. The rule lives in WidgetLayoutPolicy so the truth table is exercised, not just grepped.
+        for (largeText in listOf(false, true)) for (grid in listOf(false, true)) for (omit in listOf(false, true)) {
+            val stripOnly = WidgetLayoutPolicy.prayerTimeInStripOnly(true, omit, largeText, grid)
+            assertEquals(!omit && (!largeText || grid), stripOnly)
+            if (largeText && !grid) assertFalse("large text hides the strip, so the capsule carries the time", stripOnly)
+            assertFalse("not a strip, so the capsule always carries it", WidgetLayoutPolicy.prayerTimeInStripOnly(false, omit, largeText, grid))
+        }
+        val provider = File(root(), "java/eg/rafeeq/app/widget/PrayerWidgetProvider.kt").readText()
+        val ready = provider.substringAfter("is WidgetState.Ready -> {").substringBefore("val summary =")
+        assertTrue(ready.contains("WidgetLayoutPolicy.prayerTimeInStripOnly("))
+        assertTrue(ready.contains("setViewVisibility(R.id.widget_next_time, if (stripShown) View.GONE else View.VISIBLE)"))
         assertFalse(ready.contains("fontScale >= 1.8f"))
     }
     @Test fun accessibleHeroUsesFiniteWeightedTimeBoxAndSameIds() {

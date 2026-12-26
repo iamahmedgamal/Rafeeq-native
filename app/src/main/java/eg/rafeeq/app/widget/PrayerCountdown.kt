@@ -21,11 +21,12 @@ object PrayerCountdown {
         return WorshipChrome.tr("بعد {hours}{minutes} د", mapOf("hours" to (hoursPart), "minutes" to (minutes)))
     }
 
-    /** Compact numeric hero, same rounded-up minute truth as [label]. The next-prayer label supplies context. */
+    /** Compact numeric hero, same rounded-up minute truth as [label]. The next-prayer label supplies context.
+     * Western digits, no leading zero on the hour: «1:18», never «01:18» and never Arabic-Indic (Ahmed's law). */
     fun numericLabel(millisRemaining: Long): String {
         if (millisRemaining <= 0L) return ""
         val minutes = (millisRemaining + 59_999L) / 60_000L
-        return java.lang.String.format(java.util.Locale.US, "%02d:%02d", minutes / 60, minutes % 60)
+        return java.lang.String.format(java.util.Locale.US, "%d:%02d", minutes / 60, minutes % 60)
     }
 
     /** Next wall-clock minute boundary strictly after [nowMillis], for widget refresh alarms. */
