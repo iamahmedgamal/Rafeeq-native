@@ -6791,6 +6791,11 @@ install_release_apk() { # install_release_apk — يثبّت الـAPK المو�
       adb install "${RELAPK_PATH}" 2>&1 | tail -3
       adb shell pm clear "$PKG" >/dev/null 2>&1 || true
       adb shell pm list packages | grep -c "$PKG"
+      # الأذونات: السكربت اللي في الـworkflow بيموت قبلها، فشاشة «خطوتين سريعين» بتفضل فوق كل شاشة.
+      for perm in android.permission.ACCESS_FINE_LOCATION android.permission.ACCESS_COARSE_LOCATION android.permission.POST_NOTIFICATIONS; do
+        adb shell pm grant "$PKG" "$perm" >/dev/null 2>&1 || true
+      done
+      adb shell appops set "$PKG" REQUEST_INSTALL_PACKAGES ignore >/dev/null 2>&1 || true
     } >> "$OUT/progress.txt" 2>&1
     sha256sum "${RELAPK_PATH}" | tee "$OUT/installed-apk-sha256.txt"
     echo "mark=phase-install-done" >> "$OUT/progress.txt"
@@ -6806,6 +6811,9 @@ sweep495_phase() {
   adb shell settings put system font_scale 1.0 >/dev/null 2>&1
   set_lang light ar
   restart_home; sleep 6; clear_overlays || true; dump
+  # شاشة أول تشغيل: «تخطّي» مش في قايمة clear_overlays (بتدوّر على «تخطى دلوقتي»).
+  tap "تخطّي" >/dev/null 2>&1 || tap "تخطى" >/dev/null 2>&1 || log "sweep: شاشة أول تشغيل مش ظاهرة"
+  sleep 3; clear_overlays || true; dump
   raw_shot "sw1-home"
   log "sweep: الرئيسية — $(texts 2>/dev/null | head -30 | tr '\n' ' ')"
   # المصروفات من كارت الرئيسية
