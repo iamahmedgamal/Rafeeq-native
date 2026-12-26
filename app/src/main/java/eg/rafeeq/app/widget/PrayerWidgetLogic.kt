@@ -8,6 +8,7 @@ import java.util.Locale
 import java.util.TimeZone
 import eg.rafeeq.app.i18n.Strings
 import eg.rafeeq.app.i18n.WorshipChrome
+import eg.rafeeq.app.worship.HijriEgypt
 import eg.rafeeq.app.worship.PrayerCityTables
 import eg.rafeeq.app.worship.PrayerSolar
 import eg.rafeeq.app.worship.WorshipDateFormat
@@ -422,8 +423,13 @@ object PrayerWidgetLogic {
             if (total !in 0..1439) return ""
             return String.format(Locale.US, "%02d:%02d", total / 60, total % 60)
         }
+        // The Hijri date has to be computed here too, not left blank: with no stored day the widget draws
+        // today's times from this function, and an empty hijri hid the date line entirely - the card showed
+        // times with no date at all. Same Egyptian calendar the home screen reads (HijriEgypt, Dar al-Ifta).
+        val hijri = HijriEgypt.dayFor(dateKey)?.let { "${it.year}-${it.month}-${it.day}" } ?: ""
         return WidgetDay(
             dateKey = dateKey,
+            hijri = hijri,
             fajr = fmt(sun.timeAtAngle(-19.5, false)),
             sunrise = fmt(sun.sunrise),
             dhuhr = fmt(sun.transit),

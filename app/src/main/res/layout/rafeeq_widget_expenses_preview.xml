@@ -71,7 +71,6 @@
         <TextView
             style="@style/RafeeqWidgetText"
             android:id="@+id/widget_exp_today"
-            android:text="لسه مفيش مصروفات النهاردة"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:includeFontPadding="false"
