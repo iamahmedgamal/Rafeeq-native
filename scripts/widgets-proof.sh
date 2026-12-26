@@ -6873,7 +6873,9 @@ hostshot_phase() {
     cp /tmp/ui.xml "$OUT/host-$th-1.xml" 2>/dev/null || true
     log "hostshot($th): الشاشة — $(texts 2>/dev/null | head -30 | tr '\n' ' ')"
     local sz
-    for sz in "٤ × ٢" "٤×٢" "4 × 2" "4x2" "٢ × ٢" "٢×٢" "2 × 2" "2x2" "٤ × ١" "٤×١" "4 × 1" "4x1"; do
+    # (main، ٢٦ ديسمبر ٥:٣٥) أزرار المعرض بأرقام لاتينية («2×2» «4×2») زي ما شفناها في رن 51956386746؛
+    # القايمة القديمة كانت عربية-هندية بس، فكانت ممكن تلف على صفر مقاس.
+    for sz in "2×2" "4×2" "4×1" "4×3" "٤ × ٢" "٤×٢" "4 × 2" "4x2" "٢ × ٢" "٢×٢" "2 × 2" "2x2" "٤ × ١" "٤×١" "4 × 1" "4x1"; do
       if tap "$sz" >/dev/null 2>&1; then
         sleep 2; dump
         allow_widget_host >/dev/null 2>&1 || true
