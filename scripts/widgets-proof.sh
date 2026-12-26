@@ -6645,6 +6645,44 @@ for n in root.iter('node'):
 PYW
   log "widget8($th): وسط — $(texts 2>/dev/null | head -26 | tr '\n' ' ')"
 }
+# (main، ٢٦ ديسمبر ٥:٢٥) arr1: صف «وقت الوصول» على رحلة حقيقية القاهرة → الإسكندرية.
+arr1_phase() {
+  adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
+  adb shell wm density 480 >/dev/null 2>&1
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  set_lang light ar
+  restart_home; sleep 5; clear_overlays || true
+  navtab transit >/dev/null 2>&1 || log "arr1: تاب المواصلات مش اتفتح"
+  sleep 4; clear_overlays || true; dump
+  tap "سوبر جيت" >/dev/null 2>&1 || log "arr1: كارت سوبر جيت مش في الشجرة"
+  sleep 5; clear_overlays || true; dump
+  raw_shot "arr1-company"
+  log "arr1: صفحة الشركة — $(texts 2>/dev/null | head -24 | tr '\n' ' ')"
+  tap_into "اختار محطة" || log "arr1: صف اختار محطة مش في الشجرة"
+  sleep 4; clear_overlays || true; dump
+  raw_shot "arr1-picker"
+  tap "القاهرة" >/dev/null 2>&1 || log "arr1: شريحة القاهرة مش في الشجرة"
+  sleep 3; clear_overlays || true; dump
+  tap_row_index 0 1200 || log "arr1: مفيش صف محطة قاهرة"
+  sleep 3; clear_overlays || true; dump
+  tap_into "إلى" || log "arr1: صف إلى مش في الشجرة"
+  sleep 3; clear_overlays || true; dump
+  tap "الإسكندرية" >/dev/null 2>&1 || log "arr1: شريحة الإسكندرية مش في الشجرة"
+  sleep 3; clear_overlays || true; dump
+  tap_row_index 0 1200 || log "arr1: مفيش صف محطة إسكندرية"
+  sleep 3; clear_overlays || true; dump
+  raw_shot "arr1-both"
+  log "arr1: المحطتين — $(texts 2>/dev/null | head -30 | tr '\n' ' ')"
+  tap "اعرض الرحلات" >/dev/null 2>&1 || log "arr1: زرار اعرض الرحلات مش في الشجرة"
+  sleep 8; clear_overlays || true; dump
+  raw_shot "arr1-results"
+  cp /tmp/ui.xml "$OUT/arr1-results.xml" 2>/dev/null || true
+  { echo "--- نتايج الرحلات ---"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g'; } > "$OUT/arr1-results.txt" 2>&1 || true
+  grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | grep -n 'وقت الوصول' > "$OUT/arr1-arrival.txt" 2>&1 || true
+  log "arr1: الرحلات — $(texts 2>/dev/null | head -40 | tr '\n' ' ')"
+  log "arr1: صف وقت الوصول — $(cat "$OUT/arr1-arrival.txt" 2>/dev/null | tr '\n' ' ')"
+  log "arr1: done"
+}
 widget8_phase() {
   adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
   adb shell wm density 480 >/dev/null 2>&1
@@ -8088,6 +8126,7 @@ case "${PHASE:-all}" in
   widget6) widget6_phase ;;
   widget7) widget7_phase ;;
   widget8) widget8_phase ;;
+  arr1) arr1_phase ;;
   dates3) dates3_phase ;;
   adbkb) adbkb_phase ;;
   ms-b) mushaf_state_phase b ;;
