@@ -27,7 +27,7 @@
         <TextView
             style="@style/RafeeqWidgetText"
             android:id="@+id/widget_exp_title"
-            android:text="مصروفات اليوم"
+            android:text="مصروفاتك"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:includeFontPadding="false"
@@ -38,7 +38,7 @@
         <TextView
             style="@style/RafeeqWidgetTextBold"
             android:id="@+id/widget_exp_main"
-            android:text="0 ج.م"
+            android:text="0.00 ج.م"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:includeFontPadding="false"
@@ -69,7 +69,7 @@
         <TextView
             style="@style/RafeeqWidgetText"
             android:id="@+id/widget_exp_today"
-            android:text="لسه مفيش مصروفات النهاردة"
+            android:text="لسه مفيش مصروفات"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:includeFontPadding="false"

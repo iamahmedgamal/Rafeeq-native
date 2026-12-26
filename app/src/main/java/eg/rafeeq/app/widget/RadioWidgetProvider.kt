@@ -170,14 +170,23 @@ class RadioWidgetProvider : AppWidgetProvider() {
             views.setTextViewText(R.id.widget_radio_main, main)
             // A playing surah names its reciter under the surah (the approved design's second line).
             // Read from the same store the Listen screen writes, so the card can never invent a name.
-            val reciterName = if (frame.action == RadioWidgetAction.STOP &&
-                frame.indicator == RadioWidgetIndicator.PROGRESS
-            ) listenReciterName(context) else ""
-            views.setTextViewText(
-                R.id.widget_radio_sub,
-                reciterName.ifBlank { sub }
-            )
-            views.setViewVisibility(R.id.widget_radio_sub, if (sub.isEmpty()) View.GONE else View.VISIBLE)
+            // The card names the reciter that will actually play: while a surah plays (the sub line under the
+            // surah name) and while it is idle (the line that used to say only «اضغط تشغّل البث»). With no reciter
+            // chosen the line asks for one instead of inventing a name.
+            val idle = frame.action == RadioWidgetAction.PLAY && frame.indicator == RadioWidgetIndicator.NONE &&
+                frame.sub == WorshipChrome.tr("اضغط تشغّل البث")
+            val reciterName = when {
+                frame.action == RadioWidgetAction.STOP && frame.indicator == RadioWidgetIndicator.PROGRESS -> listenReciterName(context)
+                idle -> listenReciterName(context)
+                else -> ""
+            }
+            val subText = when {
+                reciterName.isNotBlank() -> reciterName
+                idle -> WorshipChrome.tr("اختار قارئ")
+                else -> sub
+            }
+            views.setTextViewText(R.id.widget_radio_sub, subText)
+            views.setViewVisibility(R.id.widget_radio_sub, if (subText.isEmpty()) View.GONE else View.VISIBLE)
             views.setTextViewText(R.id.widget_radio_btn, frame.glyph)
             views.setContentDescription(R.id.widget_radio_btn, actionLabel(frame.action))
             views.setContentDescription(

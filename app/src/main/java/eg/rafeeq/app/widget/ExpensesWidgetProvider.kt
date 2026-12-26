@@ -71,14 +71,17 @@ class ExpensesWidgetProvider : AppWidgetProvider() {
                 val limit = eg.rafeeq.app.expenses.BudgetTotals
                     .parseAmount(kv.get("rfq_monthly_budget_limit")?.trim('"'))
                     .takeIf { !it.isNaN() && it > 0 }
-                ExpensesLog.expensesWidgetData(kv, Instant.now()) + (
-                    if (limit != null) mapOf(
-                        "expBudget" to eg.rafeeq.app.i18n.ExpensesChrome.tr(
-                            "من ميزانية الشهر {limit} ج.م",
-                            mapOf("limit" to ExpensesLog.fmtMoney(limit))
-                        )
-                    ) else emptyMap()
-                )
+                // The line is always there: with a budget it names it, without one it asks for it. Hiding the
+                // line left the card with no budget at all and made the picker's preview a promise (main, 26 Dec).
+                val budgetLine = if (limit != null) {
+                    eg.rafeeq.app.i18n.ExpensesChrome.tr(
+                        "من ميزانية الشهر {limit} ج.م",
+                        mapOf("limit" to ExpensesLog.fmtMoney(limit)),
+                    )
+                } else {
+                    eg.rafeeq.app.i18n.ExpensesChrome.tr("مفيش ميزانية محددة")
+                }
+                ExpensesLog.expensesWidgetData(kv, Instant.now()) + mapOf("expBudget" to budgetLine)
             } catch (error: Exception) {
                 mapOf("expMain" to NotificationsChrome.trIn(context, "تعذر قراءة المصروفات"))
             }
