@@ -227,14 +227,15 @@ class PrayerWidgetProvider : AppWidgetProvider() {
             WidgetSize.TALL_COMPACT, WidgetSize.TALL -> R.layout.rafeeq_widget_prayer_4x3
         }
 
-        // When the host sends only resize bounds, the system chooses the largest fitting key. The 280×145
-        // strip key has slightly more area than 250×160, so 287×249 selects the strip, not the stacked layout.
-        // A key only wins a placed box if it fits STRICTLY inside it (the host keeps a 1dp margin), so a key
-        // equal to the box never matches: a 250x40 card could not fit the 250x40 key, fell back to the smallest
-        // area key, and drew the 2x1 layout squeezed into 40dp - long label cut to letter edges, capsule sliced
-        // at the edge (26 Dec). The 30dp keys give every 40dp card a key that actually fits.
+        // When the host sends only resize bounds these keys are the map it chooses from. The AOSP rule
+        // (RemoteViews.fitsIn / findBestFitLayout, read 26 Dec) is: a key fits when ceil(widgetW)+1 > keyW and
+        // ceil(widgetH)+1 > keyH - so a key EQUAL to the box does fit - and among the keys that fit the host
+        // takes the nearest by squared distance, not the largest area; the smallest-area key is only the
+        // fallback when none fit. The two 30dp keys that sat here were removed the same day: they were added on
+        // a wrong "strictly inside" reading, and nothing can reach them anyway - WidgetLayoutPolicy.valid
+        // refuses a height below 40 and the widget's own minResizeHeight is 60dp. 250x40 stays, as the debug
+        // gallery's synthetic one-line target.
         private val fallbackBounds = listOf(
-            WidgetBounds(110, 30), WidgetBounds(250, 30),
             WidgetBounds(110, 40), WidgetBounds(250, 40), WidgetBounds(110, 110),
             WidgetBounds(250, 110), WidgetBounds(250, 145), WidgetBounds(280, 145), WidgetBounds(250, 160), WidgetBounds(250, 250),
         )
