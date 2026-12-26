@@ -4,6 +4,22 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class MotionPolicyTest {
+    @Test fun haloOnlyOnVisibleUntouchedUnsuppressedEntry() {
+        for (shown in listOf(true, false)) for (played in listOf(true, false))
+            for (interacted in listOf(true, false)) for (suppressed in listOf(true, false))
+                assertEquals(
+                    shown && !played && !interacted && !suppressed,
+                    MotionPolicy.attentionAllowed(shown, played, interacted, suppressed),
+                )
+    }
+
+    @Test fun timerSettlesOnlyOnVisibleMinuteChangeAndNotWhenSuppressed() {
+        assertFalse(MotionPolicy.timeIndicatorChanged("5 س 56 د", "5 س 56 د", false))
+        assertTrue(MotionPolicy.timeIndicatorChanged("5 س 56 د", "5 س 55 د", false))
+        assertFalse(MotionPolicy.timeIndicatorChanged("5 س 56 د", "5 س 55 د", true))
+        assertFalse(MotionPolicy.timeIndicatorChanged("5 س 56 د", "5 س 56 د", true))
+    }
+
     @Test fun disabledAnimatorScaleAndInvalidValuesAreReduced() {
         for (scale in listOf(0f, -1f, Float.NaN, Float.POSITIVE_INFINITY))
             assertTrue(MotionPolicy.reduced(scale))

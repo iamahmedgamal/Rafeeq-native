@@ -45,13 +45,17 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
     // are written back through WorshipCache.saveDays, the one writer the worship screen also uses.
     var fetchedDays by remember { mutableStateOf<List<eg.rafeeq.app.worship.PrayerDay>>(emptyList()) }
     var fetchedSnapshot by remember { mutableStateOf<eg.rafeeq.app.worship.PrayerDay?>(null) }
-    var prayerFetchFailed by remember { mutableStateOf(false) }
+    var prayerLoadFinished by remember { mutableStateOf(false) }
     var prayerRetry by remember { mutableIntStateOf(0) }
     // The fresh snapshot wins over the cached one: getDatedPrayerState lets the
     // snapshot overwrite today's calendar day, so a stale cached snapshot (another
     // city, another fetch) used to pin the home card a minute away from worship.
     val prayerState = remember(prayerSnapshot, prayerCalendar, fetchedDays, fetchedSnapshot, now.epochSecond / 60) {
-        eg.rafeeq.app.worship.WorshipHelpers.getDatedPrayerState(fetchedSnapshot ?: prayerSnapshot, prayerCalendar + fetchedDays, now)
+        // A fresh location's partial response must not borrow missing days from the old location.
+        // WorshipCache.saveDays also replaces the calendar instead of merging different requests.
+        eg.rafeeq.app.worship.WorshipHelpers.getDatedPrayerState(
+            fetchedSnapshot ?: prayerSnapshot, fetchedDays.takeIf { it.isNotEmpty() } ?: prayerCalendar, now,
+        )
     }
     val hijri = prayerCalendar.orEmpty().firstOrNull { it.dateKey == cairoDate.toString() && it.hijri.isNotBlank() }?.hijri
         ?: prayerSnapshot?.takeIf { it.dateKey == cairoDate.toString() && it.hijri.isNotBlank() }?.hijri
@@ -106,6 +110,30 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
     // only in explicit «حسب موقعي» (auto) mode and only with permission already
     // granted — no permission is ever asked from home — else the picked country /
     // governorate, Cairo when nothing was picked.
+    // The same request identity as WorshipScreen. Manual/country picks can be
+    // compared synchronously; auto mode waits for the already existing location check.
+    fun requestKeyFor(place: eg.rafeeq.app.worship.PrayerPlace): String =
+        listOf(place.city, place.latitude, place.longitude, place.method,
+            eg.rafeeq.app.worship.AsrSchool.read(services.store),
+            eg.rafeeq.app.worship.HighLatitudeRule.read(services.store)).joinToString("|")
+    val isAutoWithPermission = services.store.get(eg.rafeeq.app.worship.ui.WorshipCache.CITY_MODE_KEY) == "auto" &&
+        services.location.permitted
+    val explicitPlace = eg.rafeeq.app.worship.PrayerPicker.resolve(
+        services.store.get(eg.rafeeq.app.worship.PrayerPicker.COUNTRY_KEY).orEmpty(),
+        services.store.get(eg.rafeeq.app.worship.PrayerPicker.COUNTRY_CITY_KEY).orEmpty(),
+        eg.rafeeq.app.worship.ui.WorshipCache.cityPreference(eg.rafeeq.app.lanes.KvWorship(services.store)), null,
+    )
+    var resolvedRequestKey by remember { mutableStateOf<String?>(null) }
+    val expectedRequestKey = if (isAutoWithPermission) resolvedRequestKey else requestKeyFor(explicitPlace)
+    val cachedRequestKey = services.store.get("rafeeq_prayer_cached_request")
+    val prayerCacheWarning = if (HomeRules.cachedPrayerPlaceUnconfirmed(
+            prayerState.next != null, cachedRequestKey, expectedRequestKey,
+        )) {
+        val cachedPlace = (fetchedSnapshot ?: prayerSnapshot)?.gov?.takeIf { it.isNotBlank() }
+        if (cachedPlace != null)
+            HomeProfileChrome.tr("مواقيت محفوظة لـ {place}، مش مؤكدة للمكان أو الإعدادات المختارة.", mapOf("place" to cachedPlace))
+        else HomeProfileChrome.tr("المواقيت المحفوظة مش مؤكدة للمكان أو الإعدادات المختارة.")
+    } else null
     suspend fun resolvePlace(): eg.rafeeq.app.worship.PrayerPlace {
         val autoMode = services.store.get(eg.rafeeq.app.worship.ui.WorshipCache.CITY_MODE_KEY) == "auto"
         val fix = if (autoMode && services.location.permitted) services.location.current() else null
@@ -122,8 +150,11 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
     // cache stays on screen while the fetch runs; a failed fetch keeps it
     // (on a first run with no cache the card stays on its preparing line
     // and the next launch retries — report39).
-    LaunchedEffect(prayerRetry) {
-        prayerFetchFailed = false
+    // Key on the stable Home date rather than the fetched state timezone: a
+    // foreign response must not cancel its own cache update.
+    LaunchedEffect(prayerRetry, cairoDate) {
+        prayerLoadFinished = false
+        if (isAutoWithPermission) resolvedRequestKey = null
         run {
             // Muse, 16 Dec: the widget must never say «افتح رفيق عشان نعرف مكانك» while the app
             // itself is already showing a place from cache. Seed it from the cached calendar first;
@@ -143,9 +174,8 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
                 else eg.rafeeq.app.worship.ui.HttpPrayerTimesSource(services.http, asrSchool = eg.rafeeq.app.worship.AsrSchool.read(services.store), hlRule = eg.rafeeq.app.worship.HighLatitudeRule.read(services.store))
             // A country/GPS pick's date is not necessarily Cairo's date. Reuse only a zone
             // that was validated for this exact selected request, not the previous city's cache.
-            val requestKey = listOf(place.city, place.latitude, place.longitude, place.method,
-                eg.rafeeq.app.worship.AsrSchool.read(services.store),
-                eg.rafeeq.app.worship.HighLatitudeRule.read(services.store)).joinToString("|")
+            val requestKey = requestKeyFor(place)
+            resolvedRequestKey = requestKey
             val cachedZone = prayerSnapshot?.timezone?.takeIf {
                 services.store.get("rafeeq_prayer_cached_request") == requestKey
             }
@@ -157,9 +187,7 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
                 throw e
             } catch (e: Exception) { null }
             val currentDay = days?.let { eg.rafeeq.app.worship.PrayerCalendarCoverage.currentDay(it, now) }
-            if ((days.isNullOrEmpty() || currentDay == null) && prayerState.next == null) prayerFetchFailed = true
             if (!days.isNullOrEmpty() && currentDay != null) {
-                fetchedDays = days
                 // Name the place these days are actually for. label(place.city) is "" for a GPS
                 // fix (city is null), so the card and widget used to fall back to the stale
                 // prayerPlace — «القاهرة» over another city's times. GPS reverse-geocodes like
@@ -173,6 +201,7 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
                     fromDevice = false,
                 )
                 val snapshot = currentDay.copy(gov = fetchedPlaceLabel.ifBlank { prayerPlace })
+                fetchedDays = days
                 fetchedSnapshot = snapshot
                 eg.rafeeq.app.worship.ui.WorshipCache.saveDays(services.store, days, snapshot) { fresh, snap ->
                     eg.rafeeq.app.widget.PrayerWidgetPush.save(
@@ -201,6 +230,9 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
                     }
                 }.start()
             }
+            // Even a successful but partial calendar can lack the next prayer.
+            // A completed request must not leave an indefinite first-load message.
+            prayerLoadFinished = true
         }
     }
     // Remote control pack (local read): disabled tiles hidden, title overrides
@@ -222,26 +254,6 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
     // apart, and on the second the card states no total at all rather than a false one.
     val expenses = if (ExpensesLog.loadExpensesState(KvExpenses(services.store), now) is eg.rafeeq.app.storage.Stored.Broken) null
     else ExpensesLog.expensesWidgetData(KvExpenses(services.store), now)["expToday"]?.removePrefix("النهارده ")
-    // Delay reading and parsing bundled directories until the assistant is requested.
-    var askOpen by remember { mutableStateOf(false) }
-    // The pill is drawn by the shell, so its tap arrives here rather than calling a lambda: same sheet, same state.
-    LaunchedEffect(eg.rafeeq.app.ui.home.AskPill.tap) {
-        if (eg.rafeeq.app.ui.home.AskPill.tap != 0L) askOpen = true
-    }
-    var cachedGuide by remember(ctx) { mutableStateOf<eg.rafeeq.app.assistant.AssistantData?>(null) }
-    LaunchedEffect(askOpen, ctx) {
-        if (askOpen && cachedGuide == null) {
-            cachedGuide = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                fun asset(path: String) = try { ctx.assets.open(path).bufferedReader().use { it.readText() } } catch (_: java.io.IOException) { null }
-                fun raw(id: Int) = try { ctx.resources.openRawResource(id).bufferedReader().use { it.readText() } } catch (_: java.io.IOException) { null }
-                eg.rafeeq.app.assistant.AssistantDataLoader.build(
-                    servicesJson = asset("data/services.json"),
-                    schoolsJson = asset("data/schools.json"),
-                    transitJson = raw(eg.rafeeq.app.R.raw.transit_data)
-                )
-            }
-        }
-    }
     val account = services.auth.user?.uid
     val entitlement = services.entitlements
     var showPro by remember(account, entitlement) { mutableStateOf(entitlement.resolved && entitlement.pro) }
@@ -286,7 +298,13 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
     // The dollar is its own effect: a slow/failed weather fetch can never
     // hold it back, and a guest asks with no token (idToken() is null
     // signed out, so no Authorization header is sent).
-    LaunchedEffect(Unit) {
+    val abroadActive = remote.isEnabled("abroad", health)
+    LaunchedEffect(abroadActive) {
+        if (!abroadActive) {
+            usdLoading = false
+            return@LaunchedEffect
+        }
+        usdLoading = true
         val fx = eg.rafeeq.app.fx.FxLoader.load(System.currentTimeMillis(),
             cache = eg.rafeeq.app.fx.FxWiring.cache(services.store),
             backend = eg.rafeeq.app.fx.FxWiring.backend(services.http, services.auth)
@@ -302,10 +320,11 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
         orderHintSeen = hintSeen, onOrderHintSeen = { hintSeen = true; HomeHintStore.mark(services.store) },
         liveBanner = eg.rafeeq.app.config.LiveControlBridge.banner(remote.live, english),
         disabledTabs = remote.disabledIds(health),
-        abroadActive = remote.isEnabled("abroad", health),
+        abroadActive = abroadActive,
         worshipActive = remote.isEnabled("worship", health),
-        expensesToday = expenses, weather = weather, usdRate = usdRate, usdStale = usdStale, usdUpdatedAt = usdUpdatedAt, usdLoading = usdLoading, prayerNoTimesFailed = prayerFetchFailed,
-        onPrayerRetry = { prayerFetchFailed = false; prayerRetry++ },
+        expensesToday = expenses, weather = weather, usdRate = usdRate, usdStale = usdStale, usdUpdatedAt = usdUpdatedAt, usdLoading = usdLoading, prayerNoTimesFailed = HomeRules.prayerUnavailable(prayerLoadFinished, prayerState.next != null),
+        onPrayerRetry = { prayerLoadFinished = false; prayerRetry++ },
+        prayerCacheWarning = prayerCacheWarning,
         now = java.util.Date.from(now),
         isNewUser = firstSession && !eg.rafeeq.app.tutorial.TourData.done(services.store),
         isPro = showPro && entitlement.pro,
@@ -313,7 +332,7 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
         unreadInbox = eg.rafeeq.app.inbox.InboxStore.unread(eg.rafeeq.app.inbox.InboxStore.load(services.store), eg.rafeeq.app.inbox.InboxStore.seen(services.store)),
         onSaveOrder = { order = it; HomeOrderStore.save(services.store, it) },
         updateBanner = { eg.rafeeq.app.profile.UpdateBanner(services) },
-        onOpen = onOpen, onTab = onTab, onAsk = { askOpen = true }, onSearch = { searchOpen = true }, onTour = { tourStep = 0 }, onBell = { onOpen("inbox") }, onSupport = { onOpen("community") },
+        onOpen = onOpen, onTab = onTab, onAsk = { AskPill.request() }, onSearch = { searchOpen = true }, onTour = { tourStep = 0 }, onBell = { onOpen("inbox") }, onSupport = { onOpen("community") },
         onShareCard = { card ->
             if (services.exportIo.available()) shareScope.launch {
                 runCatching {
@@ -337,10 +356,6 @@ fun HomeRoute(services: AppServices, onOpen: (String) -> Unit, onTab: (String) -
         context = ctx, disabled = remote.disabledIds(health), onOpen = { target -> searchOpen = false; onOpen(target) }, onClose = { searchOpen = false }
     )
     if (tourStep >= 0) eg.rafeeq.app.tutorial.TourDialog(tourStep, { tourStep = it }, { eg.rafeeq.app.tutorial.TourData.markDone(services.store); tourStep = -1 })
-    // A real bottom sheet (AskFab.kt), not a transparent Dialog: anchored,
-    // scrimmed, swipe-to-dismiss. The live client inside it talks to /api/ai
-    // with the signed-in user's ID token, or the hashed-IP guest key when
-    // signed out; a failed ask answers from the guide instead.
-    if (askOpen) AskRafeeqModalSheet(services, cachedGuide, health) { askOpen = false }
+
 }
 

@@ -407,11 +407,12 @@ object ProductLogic {
         "baby" to "أطفال",
         "water" to "مياه",
         "canned" to "معلبات",
+        "other" to "تصنيف غير محدد",
     )
 
     fun categoryLabel(key: String): String =
-        CATEGORIES.firstOrNull { it.first == key }?.second
-            ?: key.trim().ifEmpty { "أخرى" }
+        CATEGORIES.firstOrNull { it.first == normaliseCategory(key) }?.second
+            ?: key.trim()
 
     /** Site host the bundled pack's relative `logo` paths (`/product-logos/…`) live on. */
     const val IMAGE_HOST = "https://rafeeq-eg.pages.dev"
@@ -458,7 +459,13 @@ object ProductLogic {
                 brand != null &&
                 name.equals(brand, ignoreCase = true)
             ) {
-                brand
+                if (product.identity != "brand") latinName(product)?.takeIf { candidate ->
+                    val candidateKey = searchKey(candidate)
+                    // The catalog sometimes puts only the brand in name, but publishes a
+                    // multi-word SKU in nameEn. Show that actual name, never invent a translation.
+                    candidateKey.startsWith(searchKey(brand) + " ") ||
+                        (candidateKey.split(" ").size >= 2 && product.aliases.none { searchKey(it) == candidateKey })
+                } ?: brand else brand
             } else {
                 name
             }
@@ -600,6 +607,7 @@ object ProductLogic {
         "سناكس" -> "snacks"
         "معلبات" -> "canned"
         "personal care" -> "personal"
+        "", "other", "Other", "أخرى", "اخري", "أخري" -> "other"
         else -> raw.trim()
     }
 
@@ -677,14 +685,14 @@ object ProductLogic {
     ): List<Product> {
         val matched = products.filter { product ->
             matchesClassification(product, classification) &&
-                (category == CATEGORY_ALL || product.category == category) &&
+                (category == CATEGORY_ALL || normaliseCategory(product.category) == normaliseCategory(category)) &&
                 matchesQuery(product, query)
         }
         val key = searchKey(query)
         fun verdictRank(product: Product) =
             if (product.classification == CLASS_LISTED) 0 else 1
         fun categoryRank(product: Product): Int {
-            val index = CATEGORIES.indexOfFirst { it.first == product.category }
+            val index = CATEGORIES.indexOfFirst { it.first == normaliseCategory(product.category) }
             return if (index >= 0) index else CATEGORIES.size
         }
         fun relevanceRank(product: Product): Int {
@@ -724,7 +732,7 @@ object ProductLogic {
 
     /** Categories actually present, in display order, with counts. */
     fun categoryCounts(products: List<Product>): List<Pair<String, Int>> {
-        val counts = products.groupingBy { it.category }.eachCount()
+        val counts = products.groupingBy { normaliseCategory(it.category) }.eachCount()
         val known = CATEGORIES.mapNotNull { (key, _) -> counts[key]?.let { key to it } }
         val unknown = counts.keys.filter { key -> CATEGORIES.none { it.first == key } }
             .sorted().map { it to (counts[it] ?: 0) }

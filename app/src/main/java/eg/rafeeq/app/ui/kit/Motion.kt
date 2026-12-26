@@ -10,6 +10,8 @@ import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.mutableStateOf
@@ -115,4 +117,58 @@ object RafeeqMotion {
             if (reduce) snap() else spring(dampingRatio = dampingRatio, stiffness = stiffness)
         }
     }
+}
+
+
+/** Optional, quiet motion must stop when the app is backgrounded, battery saver
+ * is active or touch exploration is enabled. Observe changes only while composed. */
+internal data class MotionEnvironment(val resumed: Boolean, val powerSave: Boolean, val touchExploration: Boolean)
+
+@Composable
+internal fun rememberMotionEnvironment(): MotionEnvironment {
+    val localContext = LocalContext.current
+    val context = localContext.applicationContext ?: localContext
+    val lifecycle = androidx.compose.ui.platform.LocalLifecycleOwner.current.lifecycle
+    val power = remember(context) {
+        context.getSystemService(android.content.Context.POWER_SERVICE) as? android.os.PowerManager
+    }
+    val access = remember(context) {
+        context.getSystemService(android.content.Context.ACCESSIBILITY_SERVICE) as? android.view.accessibility.AccessibilityManager
+    }
+    fun readResumed() = lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)
+    var resumed by remember(lifecycle) { mutableStateOf(readResumed()) }
+    var powerSave by remember(power) { mutableStateOf(power?.isPowerSaveMode == true) }
+    var touchExploration by remember(access) { mutableStateOf(access?.isTouchExplorationEnabled == true) }
+    DisposableEffect(context, lifecycle, power, access) {
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, _ ->
+            resumed = readResumed()
+            powerSave = power?.isPowerSaveMode == true
+            touchExploration = access?.isTouchExplorationEnabled == true
+        }
+        val receiver = object : android.content.BroadcastReceiver() {
+            override fun onReceive(ctx: android.content.Context?, intent: android.content.Intent?) {
+                powerSave = power?.isPowerSaveMode == true
+            }
+        }
+        val touch = android.view.accessibility.AccessibilityManager.TouchExplorationStateChangeListener { enabled ->
+            touchExploration = enabled
+        }
+        lifecycle.addObserver(observer)
+        val registered = runCatching {
+            androidx.core.content.ContextCompat.registerReceiver(
+                context, receiver, android.content.IntentFilter(android.os.PowerManager.ACTION_POWER_SAVE_MODE_CHANGED),
+                androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED,
+            )
+        }.isSuccess
+        val touchRegistered = runCatching { access?.addTouchExplorationStateChangeListener(touch) == true }.getOrDefault(false)
+        resumed = readResumed()
+        powerSave = power?.isPowerSaveMode == true
+        touchExploration = access?.isTouchExplorationEnabled == true
+        onDispose {
+            lifecycle.removeObserver(observer)
+            if (registered) runCatching { context.unregisterReceiver(receiver) }
+            if (touchRegistered) runCatching { access?.removeTouchExplorationStateChangeListener(touch) }
+        }
+    }
+    return MotionEnvironment(resumed, powerSave, touchExploration)
 }

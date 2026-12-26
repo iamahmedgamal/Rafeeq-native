@@ -17,6 +17,15 @@ import java.io.File
  * stream, which has no position to show.
  */
 class RadioWidgetTest {
+    @Test fun oneRadioTapCannotRestartTheWholeBudgetOnFallback() {
+        val start = 1_000L
+        assertEquals(25_000L, RadioWidgetLogic.remainingStartBudget(start, start))
+        assertEquals(5_000L, RadioWidgetLogic.remainingStartBudget(start, start + 20_000L))
+        assertEquals(0L, RadioWidgetLogic.remainingStartBudget(start, start + 25_000L))
+        assertEquals(0L, RadioWidgetLogic.remainingStartBudget(start, start + 60_000L))
+        assertEquals(0L, RadioWidgetLogic.remainingStartBudget(start, start - 1L))
+    }
+
 
     @Before
     fun arabic() {

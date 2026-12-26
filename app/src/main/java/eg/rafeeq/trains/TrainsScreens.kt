@@ -267,7 +267,7 @@ private fun TrainsTopBar(title: String, onBack: (() -> Unit)?) {
 /** «احجز أونلاين»: the railway page for a normal train, the operator's own app for a sleeper. */
 private fun bookTrain(context: Context, train: Train) {
     when (TrainsDesignLogic.bookTarget(train)) {
-        BookTarget.RAILWAY -> openUrl(context, TrainsDesignLogic.RAILWAY_BOOKING)
+        BookTarget.RAILWAY -> openUrl(context, EnrEndpoints.bookingLink(train.from, train.to, train.date))
         BookTarget.SLEEPER_APP -> {
             val market = Intent(Intent.ACTION_VIEW, Uri.parse(TrainsDesignLogic.SLEEPER_MARKET))
             if (runCatching { context.startActivity(market) }.isFailure) openUrl(context, TrainsDesignLogic.SLEEPER_STORE)
@@ -306,6 +306,7 @@ fun TrainsScreen(
     val selectedClass = if (cachedSchedule) "" else selectedClassChoice
     val availableOnly = availableOnlyChoice
     val stopsMap by viewModel.stops.collectAsState()
+    val stopsBusy by viewModel.stopsBusy.collectAsState()
     val context = LocalContext.current
     // Refresh only while the screen is resumed, once at the minute boundary; no background polling or network.
     // Both the day label and departures use this clock so a train that has left cannot reappear after midnight.
@@ -475,12 +476,12 @@ fun TrainsScreen(
     }
 
     val openTrain = liveBoard?.let { b ->
-        (b.onSale + b.timetableOnly).firstOrNull { "${it.number}|${it.departIso}" == stationsKey }
+        (b.onSale + b.timetableOnly).firstOrNull { trainRequestKey(it) == stationsKey }
     }
 
     // ── The stops of one train (design s2) ────────────────────────────────────
     if (openTrain != null) {
-        val key = "${openTrain.number}|${openTrain.departIso}"
+        val key = trainRequestKey(openTrain)
         val stops = stopsMap[key]
         val countText = TrainsDesignLogic.stationsCountText(stops)
         Column(Modifier.fillMaxSize()) {
@@ -506,7 +507,15 @@ fun TrainsScreen(
                 }
                 item { TrainPersonalTrackingPanel(openTrain, stops) }
                 item { TrainCrowdPanel(openTrain) }
-                item { StationsTimeline(stops = stops, loading = stops == null) }
+                item { StationsTimeline(stops = stops, loading = key in stopsBusy) }
+                if (stops.isNullOrEmpty() && key !in stopsBusy) {
+                    item {
+                        eg.rafeeq.app.ui.kit.RfButtonSecondary(
+                            TransitServicesChrome.tr("جرّب تاني"), onClick = { viewModel.loadStops(openTrain) },
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                        )
+                    }
+                }
                 item {
                     TrainListNote(
                         TransitServicesChrome.tr("المواعيد من جدول السكة الحديد الرسمي — اتأكد قبل السفر."),
@@ -720,26 +729,28 @@ fun TrainsScreen(
                     // card is the train that line names.
                     if (eg.rafeeq.app.BuildConfig.TRAIN_CROWD_PILOT && !eg.rafeeq.app.BuildConfig.PLAY_BUILD) {
                         item { ActiveTrainCrowdStrip() }
-                        val ongoingRides = (s.board.onSale + s.board.timetableOnly).filter {
-                            hasDeparted(it) && CrowdRide.from(it)?.activeAt(clockNow.toInstant()) == true
-                        }.distinctBy { "${it.number}|${it.departIso}" }
-                        if (ongoingRides.isNotEmpty()) {
-                            item { TrainListNote(TransitServicesChrome.tr("قطارات بدأت رحلتها — لتقارير الركاب فقط")) }
-                            items(ongoingRides,key = { "crowd|${it.number}|${it.departIso}" }) { rideTrain ->
-                                eg.rafeeq.app.ui.kit.RfButtonSecondary(
-                                    TransitServicesChrome.tr("تقارير ركاب قطار {number}", mapOf("number" to rideTrain.number)),
-                                    onClick = {
-                                        viewModel.loadStops(rideTrain)
-                                        stationsKey = "${rideTrain.number}|${rideTrain.departIso}"
-                                    },
-                                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-                                )
-                            }
+                    }
+                    // Private phone tracking is independent of the crowd pilot, including Play.
+                    // This is an entry for departed scheduled trains, never a claim the train is currently running.
+                    val departedRides = (s.board.onSale + s.board.timetableOnly).filter {
+                        CrowdRide.from(it)?.eligibleForDepartedEntry(clockNow.toInstant()) == true
+                    }.distinctBy { trainRequestKey(it) }
+                    if (departedRides.isNotEmpty()) {
+                        item { TrainListNote(TransitServicesChrome.tr("قطارات فات موعد قيامها حسب الجدول — متابعة رحلتي")) }
+                        items(departedRides,key = { "tracking|${trainRequestKey(it)}" }) { rideTrain ->
+                            eg.rafeeq.app.ui.kit.RfButtonSecondary(
+                                TransitServicesChrome.tr("متابعة رحلتي في قطار {number}", mapOf("number" to rideTrain.number)),
+                                onClick = {
+                                    viewModel.loadStops(rideTrain)
+                                    stationsKey = trainRequestKey(rideTrain)
+                                },
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                            )
                         }
                     }
                     val orderedUpcoming = sortTrains(shownUpcoming + timetableUpcoming, sortMode, selectedClass)
-                    items(orderedUpcoming, key = { "${it.number}|${it.departIso}" }) { train ->
-                        val key = "${train.number}|${train.departIso}"
+                    items(orderedUpcoming, key = { trainRequestKey(it) }) { train ->
+                        val key = trainRequestKey(train)
                         // «61 محطة» is part of the card, so the stops are fetched as the card comes into view
                         // instead of waiting for a tap on «عرض المحطات» (main, 21 Dec 2026).
                         androidx.compose.runtime.LaunchedEffect(key) { viewModel.loadStops(train) }
@@ -1633,7 +1644,8 @@ fun TrainCard(train: Train, viewModel: TrainsViewModel, selectedClass: String = 
     val seatChecks by viewModel.seatChecks.collectAsState()
     val seatBusy by viewModel.seatCheckBusy.collectAsState()
     val stopsMap by viewModel.stops.collectAsState()
-    val key = "${train.number}|${train.departIso}"
+    val stopsBusy by viewModel.stopsBusy.collectAsState()
+    val key = trainRequestKey(train)
     var stopsOpen by rememberSaveable(key) { mutableStateOf(false) }
 
     RfCard {
@@ -1823,8 +1835,8 @@ fun TrainCard(train: Train, viewModel: TrainsViewModel, selectedClass: String = 
             ) {
                 val stops = stopsMap[key]
                 when {
-                    stops == null -> Text(TransitServicesChrome.tr("بنجيب مواعيد المحطات من الجدول الرسمي…"), fontSize = RafeeqType.caption)
-                    stops.isEmpty() -> Text(
+                    key in stopsBusy -> Text(TransitServicesChrome.tr("بنجيب مواعيد المحطات من الجدول الرسمي…"), fontSize = RafeeqType.caption)
+                    stops.isNullOrEmpty() -> Text(
                         TransitServicesChrome.tr("مش لاقيين مواعيد محطات القطار ده في جدول اليوم الرسمي، فمش بنعرضها."),
                         fontSize = RafeeqType.caption,
                         lineHeight = RafeeqType.lineHeight(RafeeqType.caption),

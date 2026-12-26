@@ -153,9 +153,9 @@ fun ProfileScreen(
             )
             PfPermRow(
                 icon = R.drawable.rf_battery_charging,
-                label = HomeProfileChrome.tr("توفير البطارية"),
-                reason = if (perms.third) HomeProfileChrome.tr("بطارية رفيق من غير قيود — تنبيه الصلاة والتنبيهات هتوصل في معادها.")
-                else HomeProfileChrome.tr("هيفتحلك إعدادات التطبيق: ادخل على «البطارية» وخلّيها «بدون قيود» عشان تنبيه الصلاة والتنبيهات ما تتأخرش."),
+                label = HomeProfileChrome.tr("بطارية بدون قيود"),
+                reason = if (perms.third) HomeProfileChrome.tr("قيود البطارية مرفوعة؛ ده بيقلّل تأخير التنبيهات.")
+                else HomeProfileChrome.tr("من إعدادات التطبيق، اختار البطارية ثم بدون قيود."),
                 granted = perms.third,
                 onOpen = onOpenPermissions,
                 last = true,

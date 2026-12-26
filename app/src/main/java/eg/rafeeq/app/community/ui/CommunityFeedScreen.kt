@@ -152,7 +152,8 @@ private data class CommentRead(
     // Read once per composition: the official identity and the moderation tools belong to the verified admin account
     // (main, 23 Dec). The interface follows this flag; firestore.rules is what enforces it.
     val adminNow = eg.rafeeq.app.community.CommunityAdmin.isAdmin(account)
-    var signInBusy by rememberSaveable { mutableStateOf(false) }
+    // The sign-in coroutine belongs to this composition, not its saved instance state.
+    var signInBusy by remember { mutableStateOf(false) }
     var posts by remember { mutableStateOf<List<JMap>>(emptyList()) }
     var loading by rememberSaveable { mutableStateOf(false) }; var more by rememberSaveable { mutableStateOf(false) }; var error by rememberSaveable { mutableStateOf("") }
     var room by rememberSaveable { mutableStateOf("all") }; var sort by rememberSaveable { mutableStateOf("latest") }
@@ -224,7 +225,8 @@ private data class CommentRead(
     var editBody by rememberSaveable { mutableStateOf("") }
     var expectedTitle by rememberSaveable { mutableStateOf("") }
     var expectedBody by rememberSaveable { mutableStateOf("") }
-    var editBusy by rememberSaveable { mutableStateOf(false) }
+    // Preserve the edit draft, but never restore the disposed coroutine's busy flag.
+    var editBusy by remember { mutableStateOf(false) }
     var editError by rememberSaveable { mutableStateOf("") }
     // remember, not rememberSaveable (21 Dec, Muse): DeleteTarget is not Parcelable, so saving it threw on rotation.
     var deleteTarget by remember { mutableStateOf<DeleteTarget?>(null) }

@@ -121,7 +121,7 @@ fun PfPermRow(icon: Int, label: String, reason: String, granted: Boolean, onOpen
             ) { Icon(painterResource(icon), null, Modifier.size(20.dp), tint = if (dark) p.brandLight else p.brand) }
             Column(Modifier.weight(1f)) {
                 Text(label, fontSize = RafeeqType.body, lineHeight = RafeeqType.lineHeight(RafeeqType.body), fontWeight = FontWeight.SemiBold, color = pfInk(), maxLines = 2, overflow = TextOverflow.Ellipsis)
-                Text(reason, fontSize = RafeeqType.label, lineHeight = RafeeqType.lineHeight(RafeeqType.label), color = pfMuted(), maxLines = 3, overflow = TextOverflow.Ellipsis)
+                Text(reason, fontSize = RafeeqType.label, lineHeight = RafeeqType.lineHeight(RafeeqType.label), color = pfMuted())
             }
             // The switch carries the permission's name for TalkBack: the
             // row's texts are separate nodes, so without it the switch

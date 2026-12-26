@@ -148,9 +148,17 @@ fun SuggestionSheet(
     var text by rememberSaveable { mutableStateOf("") }
     var productName by rememberSaveable { mutableStateOf("") }
     var gtin by rememberSaveable { mutableStateOf("") }
-    var state by rememberSaveable { mutableStateOf("") }
+    var state by remember { mutableStateOf("") }
+    var productIntent by rememberSaveable { mutableStateOf("unsure") }
+    var alternativeTo by rememberSaveable { mutableStateOf("") }
+    var targetKind by rememberSaveable { mutableStateOf("app") }
+    var targetLabel by rememberSaveable { mutableStateOf("") }
+    var evidence by rememberSaveable { mutableStateOf("") }
     val scope = rememberCoroutineScope()
     val isProduct = type == "product"
+    val isCorrection = type == "edit" || type == "error"
+    val needsTarget = isCorrection && target.id.isBlank()
+    val targetFor = if (needsTarget) SuggestionQueue.manualTarget(targetKind, targetLabel) else target
     val subject = target.label.trim()
 
     Column(verticalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
@@ -170,7 +178,45 @@ fun SuggestionSheet(
                 }
             }
         }
+        if (needsTarget) {
+            MutedText(SuggestionsChrome.tr("حدّد الاقتراح عن إيه"))
+            for (pair in SuggestionQueue.TARGET_KINDS.chunked(2)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
+                    pair.forEach { kind ->
+                        Row(Modifier.weight(1f)) {
+                            RfChip(SuggestionsChrome.tr(SuggestionQueue.TARGET_KIND_LABELS.getValue(kind)), selected = targetKind == kind) {
+                                targetKind = kind; state = ""
+                            }
+                        }
+                    }
+                }
+            }
+            OutlinedTextField(
+                value = targetLabel, onValueChange = { targetLabel = it.take(SuggestionQueue.Limits.TARGET_LABEL_MAX) },
+                modifier = Modifier.fillMaxWidth(), singleLine = true,
+                label = { Text(SuggestionsChrome.tr("اسم الخدمة أو الخط أو الحاجة اللي بتتكلم عنها"), fontSize = RafeeqType.caption) },
+                shape = RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.control),
+                colors = eg.rafeeq.app.ui.kit.rfFieldColors(),
+            )
+        }
         if (isProduct) {
+            MutedText(SuggestionsChrome.tr("نوع طلب المراجعة"))
+            for (pair in eg.rafeeq.app.products.ProductReviewIntent.labels.entries.toList().chunked(2)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(RafeeqSpacing.sm)) {
+                    pair.forEach { (key, label) ->
+                        Row(Modifier.weight(1f)) {
+                            RfChip(SuggestionsChrome.tr(label), selected = productIntent == key) { productIntent = key; state = "" }
+                        }
+                    }
+                }
+            }
+            if (productIntent == "alternative") OutlinedTextField(
+                value = alternativeTo, onValueChange = { alternativeTo = it.take(eg.rafeeq.app.products.ProductReviewIntent.ALTERNATIVE_MAX) },
+                modifier = Modifier.fillMaxWidth(), singleLine = true,
+                label = { Text(SuggestionsChrome.tr("بديل عن أي منتج؟"), fontSize = RafeeqType.caption) },
+                shape = RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.control),
+                colors = eg.rafeeq.app.ui.kit.rfFieldColors(),
+            )
             OutlinedTextField(
                 value = productName,
                 onValueChange = { productName = it.take(SuggestionQueue.Limits.PAYLOAD_VALUE_MAX) },
@@ -196,16 +242,26 @@ fun SuggestionSheet(
             placeholder = {
                 Text(
                     if (isProduct) SuggestionsChrome.tr("إيه المنتج اللي ناقص؟ ولو تعرف البديل اكتبه.")
+                    else if (isCorrection) SuggestionsChrome.tr("إيه المعلومة الغلط؟ والصحيح إيه؟")
                     else SuggestionsChrome.tr("اكتب الاقتراح بالتفصيل"),
                     fontSize = RafeeqType.body,
                 )
             },
             shape = RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.control),colors = eg.rafeeq.app.ui.kit.rfFieldColors())
+        if (isCorrection || isProduct) OutlinedTextField(
+            value = evidence, onValueChange = { evidence = it.take(SuggestionQueue.Limits.SOURCE_MAX) },
+            modifier = Modifier.fillMaxWidth(), minLines = 2, maxLines = 4,
+            label = { Text(SuggestionsChrome.tr("مصدر أو تاريخ ومكان التجربة (اختياري)"), fontSize = RafeeqType.caption) },
+            shape = RoundedCornerShape(eg.rafeeq.app.ui.theme.RafeeqRadius.control),
+            colors = eg.rafeeq.app.ui.kit.rfFieldColors(),
+        )
+        if (isCorrection || isProduct) MutedText(SuggestionsChrome.tr("ماتكتبش رقم قومي أو تليفون أو أي بيانات شخصية."))
         val message = when {
             state.startsWith("problem:") -> state.removePrefix("problem:")
             state == "signin" -> SuggestionsChrome.tr("سجّل دخولك بحساب Google الأول عشان الاقتراح يتحسب لصاحب حساب.")
             state == "already" -> SuggestionsChrome.tr("الاقتراح ده وصلنا قبل كده النهاردة.")
             state == "failed" -> SuggestionsChrome.tr("الاقتراح ما وصلش للسيرفر. اللي كتبته لسه عندك، جرّب تاني.")
+            state == "pending" -> SuggestionsChrome.tr("لسه ماجاش تأكيد من السيرفر. ممكن الاقتراح يوصل لما النت يرجع؛ اللي كتبته لسه هنا.")
             state == "unavailable" -> unavailableLine
             else -> null
         }
@@ -231,10 +287,31 @@ fun SuggestionSheet(
                         state = "unavailable"
                         return@RfButton
                     }
+                    if (isCorrection && SuggestionQueue.collapse(text).length < SuggestionQueue.Limits.TEXT_MIN) {
+                        state = "problem:" + SuggestionsChrome.tr("اكتب الاقتراح في سطر واضح")
+                        return@RfButton
+                    }
+                    if (isProduct && productName.isBlank() && gtin.isBlank()) {
+                        state = "problem:" + SuggestionsChrome.tr("اكتب اسم المنتج أو الباركود")
+                        return@RfButton
+                    }
+                    if (isProduct) {
+                        val problem = eg.rafeeq.app.products.ProductReviewIntent.problem(productIntent, alternativeTo)
+                        if (problem != null) { state = "problem:" + SuggestionsChrome.tr(problem); return@RfButton }
+                        if (SuggestionQueue.collapse(text).length < SuggestionQueue.Limits.TEXT_MIN) {
+                            state = "problem:" + SuggestionsChrome.tr("اكتب الاقتراح في سطر واضح")
+                            return@RfButton
+                        }
+                    }
+                    val body = when {
+                        isProduct -> eg.rafeeq.app.products.ProductReviewIntent.note(productIntent, alternativeTo) + " — " + SuggestionQueue.correctionText(text, evidence)
+                        isCorrection -> SuggestionQueue.correctionText(text, evidence)
+                        else -> text
+                    }
                     val draft = SuggestionQueue.draft(
                         type = type,
-                        text = text,
-                        target = target,
+                        text = body,
+                        target = targetFor,
                         productName = productName,
                         gtin = gtin,
                     )
@@ -251,6 +328,7 @@ fun SuggestionSheet(
                             SuggestionSender.Outcome.SignIn -> "signin"
                             SuggestionSender.Outcome.Invalid -> "failed"
                             SuggestionSender.Outcome.Failed -> "failed"
+                            SuggestionSender.Outcome.Pending -> "pending"
                         }
                         if (state == "sent") onSent()
                     }

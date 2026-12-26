@@ -78,7 +78,11 @@ class MediaListenPlayer(context: Context? = null) : ListenPlayer {
         }.getOrDefault(false)
     }
 
-    override fun play(url: String, title: String, onError: (String) -> Unit, onPrepared: () -> Unit) {
+    override fun play(url: String, title: String, onError: (String) -> Unit, onPrepared: () -> Unit) =
+        playWithin(url, title, PREPARE_TIMEOUT_MS, onError, onPrepared)
+
+    /** A caller with a shared retry budget can shorten this attempt, never extend the existing timeout. */
+    fun playWithin(url: String, title: String, maxPrepareMs: Long, onError: (String) -> Unit, onPrepared: () -> Unit) {
         stop()
         val gen = ++generation
         val radio = url.contains("radiojar")
@@ -94,7 +98,7 @@ class MediaListenPlayer(context: Context? = null) : ListenPlayer {
             onError(if (radio) ListenCopy.RADIO_TIMEOUT else ListenCopy.SURAH_CHECK_CONNECTION)
         }
         timeout = giveUp
-        main.postDelayed(giveUp, PREPARE_TIMEOUT_MS)
+        main.postDelayed(giveUp, maxPrepareMs.coerceIn(1L, PREPARE_TIMEOUT_MS))
         if (radio) {
             Thread {
                 val resolved = resolveRadioUrl(url)

@@ -106,33 +106,25 @@ fun AppHost(
     // While the first-visit guide is open the Ask pill hides: it floats over the
     // Scaffold content, and the guide's «فهمت» row is exactly where it sits.
     var tutorialOpen by remember { mutableStateOf(false) }
-    // The button is ALWAYS visible (Muse, 20 Dec, overriding the earlier
-    // scroll rule): AskFabRule.onScroll/onDelta both set visible = true, and
-    // the bottom clearance is what keeps the last row clear of it. This
-    // comment used to describe a hide-on-scroll rule the code no longer had.
-    // The shell still observes nested-scroll deltas without consuming any,
-    // so a screen's own scroller drives the same single button. There is NO timed
-    // auto-return: the old 600ms return re-covered the exact text the
-    // user had stopped to read (4bba0ded review: subscription upload
-    // paragraph, LRT fare, account permissions card, products card).
-    var askScrollVisible by remember { mutableStateOf(true) }
-    val askFabRule = remember { eg.rafeeq.app.ui.home.AskFabRule.State() }
+    // One route-scoped scroll policy drives the single R button on every tab.
+    var askScrollVisible by remember(cur.tab, cur.route) { mutableStateOf(true) }
+    var askScrollPulse by remember(cur.tab, cur.route) { mutableIntStateOf(0) }
+    val askFabRule = remember(cur.tab, cur.route) { eg.rafeeq.app.ui.home.AskFabRule.State() }
     val fabDensity = androidx.compose.ui.platform.LocalDensity.current.density
-    val askScrollConnection = remember(fabDensity) {
+    val askScrollConnection = remember(fabDensity, cur.tab, cur.route) {
         object : NestedScrollConnection {
             override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset {
-                // consumed.y < 0 is scrolling down through the content;
-                // the rule's delta is positive in that direction.
-                val atTop = eg.rafeeq.app.ui.home.FabScroll.known.value &&
+                // One interaction mark per route, not a recomposition per scroll frame.
+                if (consumed.y != 0f && askScrollPulse == 0) askScrollPulse = 1
+                val atTop = if (cur.tab == "home") {
+                    eg.rafeeq.app.ui.home.AskPill.scrollPx <= eg.rafeeq.app.ui.home.AskFabRule.NEAR_TOP_DP * fabDensity
+                } else eg.rafeeq.app.ui.home.FabScroll.known.value &&
                     eg.rafeeq.app.ui.home.FabScroll.px.value <= eg.rafeeq.app.ui.home.AskFabRule.NEAR_TOP_DP * fabDensity
-                askScrollVisible = askFabRule.onDelta(-consumed.y / fabDensity, atTop = atTop)
+                askScrollVisible = askFabRule.onDelta(-consumed.y / fabDensity, atTop = consumed.y > 0f && atTop)
                 return Offset.Zero
             }
         }
     }
-    // Every arrival starts visible, tab or pushed route alike: the rule is a
-    // scroll rule, not an arrival rule, and there is no timed auto-return.
-    LaunchedEffect(cur.tab, cur.route) { askFabRule.reset(); askScrollVisible = true }
     BackHandler(enabled = nav.canGoBack) { nav.back() }
     // legacy mounts the offline banner in the shell, above every tab (App.jsx:1392), and it hides itself online
     // The crash report needs to know where the person was; the shell is the one place that always knows.
@@ -187,36 +179,23 @@ fun AppHost(
         Scaffold(containerColor = MaterialTheme.colorScheme.background, bottomBar = {
             if (!mushafReaderOpen && !eg.rafeeq.app.pro.ui.ProCheckoutVisibility.open) RafeeqTabBar(legacyTabs(disabledIds), selected = if (cur.tab in NavState.TABS) cur.tab else nav.stack.firstOrNull { it.tab in NavState.TABS && it.tab != "home" }?.tab ?: "home", onSelect = { nav.open(it) })
         }) { pad ->
-            // The floating «اسأل رفيق» button reserves its band once, here, and only where it is composed
-            // (Ahmed, 22 Dec: «الحجز يبقى على مستوى الـAppHost مش على كل شاشة لوحدها»). Its top edge sits
-            // FAB_BOTTOM_OFFSET + FAB_TOUCH - TAB_BAR above the tab bar, so the content viewport ends there and
-            // no scroller can carry a row under the button. Per-screen reserves stay as they are; this is the
-            // guarantee that holds even on a screen nobody remembered to pad — and it is a guarantee about the
-            // pill, so a screen without the pill does not pay for it.
-            // The shell reserves no band at all now (main, 23 Dec): the strip under the content was one of the six
-            // things Ahmed filmed, and his own rule is that the floating pill sits over the content rather than
-            // pushing it up. The clearance is each scroller's own bottom padding (ScreenScaffold and HomeScreen).
-            // `askPillHere` still decides where the pill is drawn: home draws its own, the permissions intro has
-            // none, the Mushaf reader is a full-screen page the pill must not shrink, a dashboard-disabled «ask»
-            // section has nothing to float, and the first-visit guide covers it.
+            // All routes use the same Scaffold content bounds (already excluding
+            // the tab bar + system insets). Never recompute the bar height for R.
             val askPillHere = eg.rafeeq.app.ui.EdgeClearance.fabBandReserved(
-                tab = cur.tab,
-                mushafReaderOpen = mushafReaderOpen,
-                askEnabled = remote.isEnabled("ask", health),
-                tutorialOpen = tutorialOpen,
-            ) && WindowInsets.ime.getBottom(androidx.compose.ui.platform.LocalDensity.current) == 0
-            // The pill is drawn here, in the shell, and not inside home's content (22 Dec). Home composed it and
-            // pushed it into the band with `offset(y = FAB_BAND_DP)`; the band below is drawn AFTER the content, so
-            // the pill was painted over by it — the tree had it at [978,2016][1122,2160] and the frame showed the
-            // band's colour. Nothing inside the content can be drawn above a sibling of the content, so the pill is
-            // a sibling: same numbers, same bounds, one place that draws it and nothing drawing over it.
+                tab = cur.tab, mushafReaderOpen = mushafReaderOpen,
+                askEnabled = remote.isEnabled("ask", health), tutorialOpen = tutorialOpen,
+            ) && !eg.rafeeq.app.pro.ui.ProCheckoutVisibility.open &&
+                (cur.tab != "home" || eg.rafeeq.app.ui.home.AskPill.shown)
+            val askVisible = if (cur.tab == "home")
+                eg.rafeeq.app.ui.home.AskPill.forceVisible ?: askScrollVisible else askScrollVisible
+            val imeOpen = WindowInsets.ime.getBottom(androidx.compose.ui.platform.LocalDensity.current) > 0
             // testTagsAsResourceId exposes Modifier.testTag as a resource-id in the accessibility tree, so the
             // harness can find a named element (the version line first). It adds nothing for a person using the
             // screen - TalkBack reads the text, not the tag.
             Box(Modifier.padding(pad).fillMaxSize().semantics { testTagsAsResourceId = true }) {
             androidx.compose.runtime.CompositionLocalProvider(
                 eg.rafeeq.app.ui.LocalFabContentClearance provides
-                    (askPillHere && askScrollVisible && !eg.rafeeq.app.pro.ui.ProCheckoutVisibility.open)
+                    (askPillHere && askVisible && !imeOpen)
             ) {
             Column(Modifier.fillMaxSize()) {
                 Box(Modifier.weight(1f).fillMaxWidth().nestedScroll(askScrollConnection).background(MaterialTheme.colorScheme.background)) {
@@ -227,7 +206,7 @@ fun AppHost(
                     // disposed on every switch, so coming back to a tab landed at the top of a list the person had
                     // already scrolled. Keyed by tab, so each tab keeps its own.
                     val tabStates = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
-                    androidx.compose.animation.Crossfade(targetState = cur.tab, animationSpec = eg.rafeeq.app.ui.kit.RafeeqMotion.spec(eg.rafeeq.app.ui.kit.RafeeqMotion.BASE), label = "tab-fade") { tab ->
+                    androidx.compose.animation.Crossfade(targetState = cur.tab, animationSpec = eg.rafeeq.app.ui.kit.RafeeqMotion.smoothSpec(eg.rafeeq.app.ui.kit.RafeeqMotion.BASE), label = "tab-fade") { tab ->
                         tabStates.SaveableStateProvider(tab) {
                         if (tab == "home") {
                             // A home target can carry a route: «expenses:add» means the expenses lane with the
@@ -260,8 +239,8 @@ fun AppHost(
                             val routeOffsetPx = with(androidx.compose.ui.platform.LocalDensity.current) { 12.dp.roundToPx() }
                             val routeDirection = if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl) -1 else 1
                             // spec() is @Composable, so it is called here and the lambdas below only read the result.
-                            val fadeSpec = eg.rafeeq.app.ui.kit.RafeeqMotion.spec<Float>(eg.rafeeq.app.ui.kit.RafeeqMotion.BASE)
-                            val offsetSpec = eg.rafeeq.app.ui.kit.RafeeqMotion.spec<androidx.compose.ui.unit.IntOffset>(eg.rafeeq.app.ui.kit.RafeeqMotion.BASE)
+                            val fadeSpec = eg.rafeeq.app.ui.kit.RafeeqMotion.smoothSpec<Float>(eg.rafeeq.app.ui.kit.RafeeqMotion.BASE)
+                            val offsetSpec = eg.rafeeq.app.ui.kit.RafeeqMotion.smoothSpec<androidx.compose.ui.unit.IntOffset>(eg.rafeeq.app.ui.kit.RafeeqMotion.BASE)
                             androidx.compose.animation.AnimatedContent(
                                 targetState = routeKey,
                                 transitionSpec = {
@@ -292,18 +271,15 @@ fun AppHost(
                 // rule is that the pill floats over it: «الـR العائم ده عادي وثابت». The clearance moved into each
                 // scroller's own bottom padding instead, so the last row can still reach the top of the bar.
             }
-            // Home publishes whether the pill belongs on screen and where its content has scrolled to; the shell
-            // only draws it. The pill keeps FAB_GAP_DP above the tab bar here exactly as it does on every other
-            // screen (muse, 23 Dec: no special case for home), and the band above is FAB_TOUCH_DP + FAB_GAP_DP.
-            if (askPillHere && cur.tab == "home" && eg.rafeeq.app.ui.home.AskPill.shown) {
-                eg.rafeeq.app.ui.home.AskFab(
-                    scrollPx = eg.rafeeq.app.ui.home.AskPill.scrollPx.toInt(),
-                    onClick = { eg.rafeeq.app.ui.home.AskPill.request() },
-                    forceVisible = eg.rafeeq.app.ui.home.AskPill.forceVisible,
-                    scrollable = eg.rafeeq.app.ui.home.AskPill.scrollable,
-                    modifier = Modifier.padding(end = 16.dp, bottom = eg.rafeeq.app.ui.EdgeClearance.FAB_GAP_DP.dp),
-                )
-            }
+            // One host, one sheet, one shared 16dp physical-right / 24dp bottom
+            // anchor inside this padded Box, independent of the selected tab.
+            AskFabHost(
+                services = services,
+                hidden = !askPillHere,
+                scrollVisible = askVisible,
+                scrollPulse = askScrollPulse,
+                entryKey = cur,
+            )
             }
             }
             // Bounded to the Scaffold content padding: the guide overlay stops
@@ -315,26 +291,6 @@ fun AppHost(
                 onOpenChange = { tutorialOpen = it },
             )
         }
-        // Ask Rafeeq pill on every non-home screen; home keeps its own
-        // scroll-aware pill, so the host pill must stay hidden there or
-        // two pills stack in the same corner and the host's always-visible
-        // one defeats home's hide-on-scroll. Not composed at all on the
-        // permissions intro or while the Mushaf reader is open (video2 —
-        // it covered the page and its slider); hidden while the
-        // first-visit guide is open (report39 — it floats over the
-        // guide's «فهمت» row); the host itself hides it while the
-        // assistant sheet or keyboard is open. Worship and emergency keep
-        // the pill, matching web. A dashboard-disabled «ask» section hides
-        // its entry too, the same rule the web shell applies; the toggle
-        // must not leave a working assistant behind.
-        // The assistant button goes with the tab bar (Gemini review, 24 Dec): the Pro checkout already drops the
-        // bar, and a floating button over a payment screen is one more way out of a flow that is meant to be one
-        // straight line.
-        if (cur.tab != "perms" && !mushafReaderOpen && !eg.rafeeq.app.pro.ui.ProCheckoutVisibility.open) AskFabHost(
-            services,
-            hidden = tutorialOpen || !remote.isEnabled("ask", health) || cur.tab == "home",
-            scrollVisible = askScrollVisible,
-        )
     }
     }
 }

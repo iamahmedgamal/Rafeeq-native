@@ -29,6 +29,17 @@ class TrainCrowdLogicTest {
         assertNull(CrowdRide.from(train.copy(departIso="not a date")))
     }
 
+    @Test fun departedPrivateTrackingEntryIsNotACrowdPilotFeature(){
+        val ride=CrowdRide.from(train)!!
+        val dep=Instant.ofEpochMilli(ride.departMs)
+        assertFalse(ride.eligibleForDepartedEntry(dep.minusSeconds(1)))
+        assertTrue(ride.eligibleForDepartedEntry(dep))
+        assertTrue(ride.eligibleForDepartedEntry(now))
+        assertTrue(ride.eligibleForDepartedEntry(dep.plusSeconds(24*3600L)))
+        assertFalse(ride.eligibleForDepartedEntry(dep.plusSeconds(24*3600L+1)))
+        assertFalse(ride.copy(fromId=ride.toId).eligibleForDepartedEntry(now))
+    }
+
     @Test fun twoIndependentFreshFixesRequiredAndNoDuplicateStation(){
         val gate=CrowdStationGate()
         assertNull(gate.accept(pos(station=origin),fix(now,station=from),now))

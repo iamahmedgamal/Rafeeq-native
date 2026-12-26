@@ -316,9 +316,8 @@ private const val RECENT_KEY = "rfq_metro_recent"
                     SmallButton(TransitServicesChrome.tr("حذف"), { saved = saved.filter { x -> x["id"] != t["id"] }; store.set(SAVED_KEY, MiniJson.write(saved)) })
                 } } }
         }
-        // 96dp bottom clearance: last result rows scroll clear of the
-        // floating R and the tab bar instead of ending under them.
-        Spacer(Modifier.height(96.dp))
+        // TransitScreen uses ScreenScaffold: let that single scroll owner reserve FAB clearance.
+        // A second unconditional spacer here added 96dp before the footer.
         // Polish (2026-12-10): the «التحقق والتفاصيل» disclosure lived here — sources live
         // only in «مصادر المعلومات» in «حسابي», where the metro fares and subscription guide
         // are listed. The freshness warning stays on the transit screen's own footer.
