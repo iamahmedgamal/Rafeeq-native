@@ -38,10 +38,13 @@
             android:paddingBottom="2dp"
             android:visibility="gone">
 
-            <View
+            <!-- An ImageView, not a bare View: RemoteViews only inflates a known set of views, and a plain
+                 View made the whole preview fail to load ("Can't load widget"). -->
+            <ImageView
                 android:layout_width="6dp"
                 android:layout_height="6dp"
-                android:background="@drawable/rafeeq_widget_live_dot" />
+                android:contentDescription="@null"
+                android:src="@drawable/rafeeq_widget_live_dot" />
 
             <TextView
                 style="@style/RafeeqWidgetTextBold"
