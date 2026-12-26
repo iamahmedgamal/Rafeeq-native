@@ -664,7 +664,10 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                     // has passed its base counts into negatives («- 00:05»), which is the bug Ahmed saw.
                     // A delayed inexact alarm can leave Chronometer running below zero. The
                     // static minute-granularity label is truthful until the next scheduled refresh.
-                    val heroTicks = size == WidgetSize.DEFAULT && remaining > 60_000L
+                    // A Chronometer cannot autosize, so at a large font scale it would clip the hero: the text
+                    // label takes over there and shrinks into the box instead (Ahmed's rule: no text is cut at
+                    // any font size).
+                    val heroTicks = size == WidgetSize.DEFAULT && remaining > 60_000L && !largeText
                     views.setViewVisibility(R.id.widget_countdown_tick, if (heroTicks) View.VISIBLE else View.GONE)
                     views.setViewVisibility(R.id.widget_countdown, if (heroTicks) View.GONE else View.VISIBLE)
                     if (heroTicks) {
