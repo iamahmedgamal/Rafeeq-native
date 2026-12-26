@@ -27,7 +27,7 @@ plugins { id("com.android.application"); id("org.jetbrains.kotlin.android"); id(
 // takes 483.
 // 484 (main, 24 Dec): 483 exists as an artifact from run #136 with a different signature, so the big build takes
 // the next number - two files with one number is a build nobody can tell apart.
-val playVersionCode = 518
+val playVersionCode = 520
 
 // A rebuild can take a higher number without editing the file: -PrafeeqVersionCode=479 or RAFEEQ_VERSION_CODE=479.
 // The literal above stays the floor and stays greppable for the workflow's guard.
@@ -166,7 +166,9 @@ android {
       // dead-key cleanup take the next numbers. Site 515, Play flavour 516 (playVersionCode 516).
       // 517 (26 Dec): 515/516 were handed over, so the widget palette/theme work and the four vault
       // data-loss fixes take the next numbers. Site 517, Play flavour 518 (playVersionCode 518).
-      versionCode = rafeeqVersionCodeOverride ?: 517
+      // 519 (27 Dec): the widget design pass is a different build from the 517 that was handed over,
+      // so it takes the next free numbers. Site 519, Play flavour 520 (playVersionCode 520).
+      versionCode = rafeeqVersionCodeOverride ?: 519
       buildConfigField("boolean", "PLAY_BUILD", "false")
       val crowdPilot = providers.gradleProperty("trainCrowdPilot").orNull == "true"
       buildConfigField("boolean", "TRAIN_CROWD_PILOT", crowdPilot.toString())

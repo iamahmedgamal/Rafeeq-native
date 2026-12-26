@@ -138,9 +138,7 @@ class ExpensesWidgetProvider : AppWidgetProvider() {
                 android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
             views.setTextViewText(R.id.widget_exp_main, styled)
             views.setViewVisibility(R.id.widget_exp_title, if (shallow) View.GONE else View.VISIBLE)
-            // Main's decision (27 Dec): a divider, no budget figures, until he signs the widget's own
-            // expenses data off. The line is still read above; only its display is switched off here.
-            val budgetLine = ""
+            val budgetLine = data["expBudget"].orEmpty()
             val detail = when {
                 dailyAmount == null -> ""
                 budgetLine.isNotEmpty() -> budgetLine
