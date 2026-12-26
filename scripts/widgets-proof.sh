@@ -2504,6 +2504,16 @@ night_phase() {
 # وقيمه light / dark / amoled / system (NightModes.kt). الافتراضي أول تشغيل dark.
 # عشان نثبت إنه ليلي فعلًا مش «غامق افتراضي»: بنصوّر الرئيسية في light كشاهد، وبعدها بنكتب
 # dark من جديد ونصوّر الخمسة — فالشاهد بيثبت إن نفس الشاشة بتتقلب بالإعداد ده بعينه.
+set_lang_theme() { # set_lang_theme <lang> <theme> — اللغة والثيم في كتابة واحدة، لأن set_theme بيسقط rfq_lang
+  adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
+  printf '<?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><string name="rfq_perms_done">1</string><string name="theme">%s</string><string name="rfq_lang">%s</string></map>' "$2" "$1" > /tmp/rafeeq_local.xml
+  adb push /tmp/rafeeq_local.xml /data/local/tmp/rafeeq_local.xml >/dev/null 2>&1
+  adb shell run-as "$PKG" cp /data/local/tmp/rafeeq_local.xml shared_prefs/rafeeq_local.xml >/dev/null 2>&1
+  adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 10
+  clear_overlays || true
+  echo "lang=$1 theme=$2 stored=$(adb shell run-as "$PKG" cat shared_prefs/rafeeq_local.xml 2>/dev/null | tr -d '\r' | grep -o '<string name="theme">[a-z]*' | sed 's/.*>//' | head -1)" >> "$OUT/theme-proof.txt"
+  log "set_lang_theme: lang=$1 theme=$2"
+}
 set_theme() { # set_theme <light|dark|amoled|system>
   adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 1
   printf '%s' "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\" ?><map><string name=\"rfq_perms_done\">1</string><string name=\"theme\">$1</string></map>" > /tmp/rafeeq_local.xml
@@ -6814,11 +6824,8 @@ hostshot_phase() {
   adb shell settings put system font_scale 1.0 >/dev/null 2>&1
   local th t
   for th in light dark amoled; do
-    if [ "$th" = amoled ]; then
-      set_theme amoled
-    else
-      set_lang "$th" ar
-    fi
+    # الثيم هنا من إعداد التطبيق نفسه (light/dark/amoled)، مش من وضع النظام، عشان الرن الواحد يغطي التلاتة.
+    set_lang_theme ar "$th"
     restart_home; sleep 5; clear_overlays || true; dump
     tap "تخطّي" >/dev/null 2>&1 || true; sleep 2
     # (main، ٢٦ ديسمبر ١:٤٥) الشاشة بتتفتح بالـcomponent مباشرة: أضمن من الدخول من الدرج.
@@ -6917,7 +6924,9 @@ pinwidgets_phase() {
       raw_shot "pin-dialog-$n"
       log "pin: بعد «$b» — $(texts 2>/dev/null | head -14 | tr '\n' ' ')"
       # حوار اللانشر: «إضافة» / «إضافة تلقائية» / Add
-      if tap "إضافة" || tap "إضافة تلقائية" || tap "Add" || tap "إضافة إلى الشاشة الرئيسية"; then
+      # (main، ٢٦ ديسمبر ٢:٠٠) حوار اللانشر على الإيموليتور إنجليزي كبير: ADD TO HOME SCREEN / CANCEL.
+      # المطابقة حساسة لحالة الحرف، فـ«Add» مش بتلاقي «ADD TO HOME SCREEN».
+      if tap "ADD TO HOME SCREEN" || tap "ADD" || tap "Add to Home" || tap "إضافة إلى الشاشة الرئيسية" || tap "إضافة"; then
         log "pin: وافقنا على الحوار"
       else
         log "pin: مفيش حوار موافقة في الشجرة"
