@@ -6804,6 +6804,125 @@ install_release_apk() { # install_release_apk — يثبّت الـAPK المو�
   fi
 }
 
+# (main، ٢٦ ديسمبر ١:٣٦) uatest: يشغّل connectedAndroidTest (تيست UiAutomator بتاع السحب والتحجيم)
+# ويسحب كل صورة كتبها التيست على الجهاز، وكمان نتيجة التيست نفسها.
+# (main، ٢٦ ديسمبر ١:٣٦) hostshot: شاشة الـAppWidgetHost في الـdebug — كل مقاس في كل ثيم.
+# أسماء المقاسات/الثيمات مش معروفة قبل ما الشاشة تتعمل، فالمرحلة بتطبع الشجرة كاملة وبتصوّر كل ضغطة.
+hostshot_phase() {
+  adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
+  adb shell wm density 480 >/dev/null 2>&1
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  local th t
+  for th in light dark amoled; do
+    if [ "$th" = amoled ]; then
+      set_theme amoled
+    else
+      set_lang "$th" ar
+    fi
+    restart_home; sleep 5; clear_overlays || true; dump
+    tap "تخطّي" >/dev/null 2>&1 || true; sleep 2
+    dump
+    local opened=0
+    for t in "الودجتس" "ودجتس" "معاينة الودجت" "AppWidgetHost" "Widgets"; do
+      if tap "$t" >/dev/null 2>&1; then opened=1; log "hostshot($th): دوسنا «$t»"; break; fi
+    done
+    [ "$opened" = 0 ] && log "hostshot($th): مفيش مدخل للشاشة في الشجرة"
+    sleep 3; clear_overlays || true; dump
+    raw_shot "host-$th-1"
+    cp /tmp/ui.xml "$OUT/host-$th-1.xml" 2>/dev/null || true
+    log "hostshot($th): الشاشة — $(texts 2>/dev/null | head -30 | tr '\n' ' ')"
+    local sz
+    for sz in "٤ × ٢" "4 × 2" "٢ × ٢" "2 × 2" "٤ × ١" "4 × 1"; do
+      if tap "$sz" >/dev/null 2>&1; then
+        sleep 2; dump
+        raw_shot "host-$th-$(echo "$sz" | tr -d ' ×')"
+        log "hostshot($th): مقاس «$sz» — $(texts 2>/dev/null | head -16 | tr '\n' ' ')"
+      fi
+    done
+    if tap "تغيير الخلفية" >/dev/null 2>&1 || tap "الخلفية" >/dev/null 2>&1; then
+      sleep 2; dump; raw_shot "host-$th-bg"
+      log "hostshot($th): الخلفية — $(texts 2>/dev/null | head -20 | tr '\n' ' ')"
+    fi
+  done
+  log "hostshot: done"
+}
+# (main، ٢٦ ديسمبر ١:٣٦) relexclude: يتأكد إن التيست وشاشة الـdebug مش في الـAPK الموقّع اللي بيتوزّع.
+relexclude_phase() {
+  install_release_apk
+  {
+    echo "== instrumentation على الجهاز"
+    adb shell pm list instrumentation 2>&1 | head -10
+    echo "== حزم التيست"
+    adb shell pm list packages 2>&1 | grep -i "$PKG" || true
+  } > "$OUT/relexclude.txt" 2>&1
+  set_lang light ar
+  restart_home; sleep 6; clear_overlays || true; dump
+  tap "تخطّي" >/dev/null 2>&1 || true; sleep 2; dump
+  raw_shot "rel-home"
+  local hits
+  hits=$(grep -oiE 'AppWidgetHost|معاينة الودجت|WidgetPreview|hostpreview' /tmp/ui.xml 2>/dev/null | sort -u | tr '\n' ' ')
+  { echo "== نص الشاشة فيه أثر للشاشة الـdebug؟"; echo "hits: ${hits:-لا شيء}"; } >> "$OUT/relexclude.txt" 2>&1
+  log "relexclude: أثر الشاشة الـdebug في الـUI — ${hits:-لا شيء}"
+  if [ -n "${RELAPK_PATH:-}" ] && [ -f "$RELAPK_PATH" ]; then
+    python3 - "$RELAPK_PATH" >> "$OUT/relexclude.txt" 2>&1 <<'PYR'
+import sys, zipfile
+p = sys.argv[1]
+z = zipfile.ZipFile(p)
+needles = [b'AppWidgetHost', b'androidTest', b'AndroidJUnitRunner']
+print("apk:", p)
+for n in z.namelist():
+    if not n.endswith('.dex'):
+        continue
+    b = z.read(n)
+    for needle in needles:
+        if needle in b:
+            print("FOUND", needle.decode(), "in", n)
+print("dex scan done")
+PYR
+  fi
+  { echo "== كراشات"; adb logcat -d 2>/dev/null | grep -iE 'FATAL|AndroidRuntime.*eg.rafeeq' | tail -20; } >> "$OUT/relexclude.txt" 2>&1 || true
+  log "relexclude: done — $(tail -3 "$OUT/relexclude.txt" 2>/dev/null | tr '\n' ' ')"
+}
+uatest_phase() {
+  adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
+  adb shell wm density 480 >/dev/null 2>&1
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  adb shell settings put global window_animation_scale 0 >/dev/null 2>&1 || true
+  adb shell settings put global transition_animation_scale 0 >/dev/null 2>&1 || true
+  adb shell settings put global animator_duration_scale 0 >/dev/null 2>&1 || true
+  adb root >/dev/null 2>&1 || true; sleep 2
+  {
+    echo "mark=uatest-start $(date +%T)"
+    echo "== instrumentation قبل التيست"; adb shell pm list instrumentation 2>&1 | head -5
+  } >> "$OUT/progress.txt" 2>&1
+  # التيست بيتبني ويتشغّل على الجهاز الجاهز؛ gradle موجود في الـjob.
+  gradle :app:connectedWebsiteDebugAndroidTest --stacktrace -PrequireGoogleServices=true > /tmp/uatest.log 2>&1
+  local rc=$?
+  { echo "mark=uatest-gradle-exit=$rc"; tail -60 /tmp/uatest.log; } >> "$OUT/progress.txt" 2>&1
+  cp /tmp/uatest.log "$OUT/uatest-gradle.log" 2>/dev/null || true
+  # نتايج التيست (XML) لو اتحفظت على الـrunner
+  mkdir -p "$OUT/uatest-results"
+  find app/build/outputs/androidTest-results -type f \( -name '*.xml' -o -name '*.txt' \) -exec cp {} "$OUT/uatest-results/" \; 2>/dev/null || true
+  # كل صورة كتبها التيست على الجهاز
+  local f
+  for d in /sdcard/Android/data/$PKG/files /sdcard/Pictures /sdcard/Download /data/data/$PKG/files; do
+    adb shell "ls $d" >/dev/null 2>&1 || continue
+    adb pull "$d" "/tmp/uatest-pull/$(basename $d)" >/dev/null 2>&1 || true
+  done
+  find /tmp/uatest-pull -name '*.png' -o -name '*.jpg' 2>/dev/null | while read -r f; do
+    cp "$f" "$OUT/uatest-$(basename "$f")" 2>/dev/null || true
+  done
+  {
+    echo "== صور التيست على الجهاز"
+    adb shell 'find /sdcard -name "*.png" -newermt "-30 minutes" 2>/dev/null' | tr -d '\r' | head -40
+  } >> "$OUT/progress.txt" 2>&1
+  adb shell 'find /sdcard -name "*.png" 2>/dev/null' | tr -d '\r' | while read -r f; do
+    adb pull "$f" "$OUT/uatest-$(echo "$f" | tr '/' '_')" >/dev/null 2>&1 || true
+  done
+  { echo "== كراشات"; adb logcat -d 2>/dev/null | grep -iE 'FATAL|AndroidRuntime.*eg.rafeeq' | tail -30; } > "$OUT/uatest-crash.txt" 2>&1 || true
+  log "uatest: gradle=$rc — $(ls "$OUT" | grep -c '^uatest-') ملف من التيست"
+  log "uatest: done"
+}
 sweep495_phase() {
   install_release_apk
   adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
@@ -8382,6 +8501,9 @@ case "${PHASE:-all}" in
   widget8) widget8_phase ;;
   home3) home3_phase ;;
   sweep495) sweep495_phase ;;
+  uatest) uatest_phase ;;
+  hostshot) hostshot_phase ;;
+  relexclude) relexclude_phase ;;
   arr1) arr1_phase ;;
   dates3) dates3_phase ;;
   adbkb) adbkb_phase ;;
