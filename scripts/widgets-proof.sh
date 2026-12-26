@@ -6248,6 +6248,71 @@ PYW
   log "widget1: الرحلات — $(texts 2>/dev/null | head -34 | tr '\n' ' ')"
   log "widget1: done"
 }
+# (main، ٢٦ ديسمبر ٣:٢٣) ودجت ٢: بنمرّر قايمة الودجات لحد «رفيق» وبعدين نسحب المعاينة.
+widget2_phase() {
+  adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
+  adb shell wm density 480 >/dev/null 2>&1
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  set_lang light ar
+  restart_home; sleep 5; clear_overlays || true
+  adb shell input keyevent 3 >/dev/null 2>&1; sleep 3; clear_overlays || true; dump
+  adb shell input swipe 585 1750 585 1750 1500 >/dev/null 2>&1; sleep 3; dump
+  tap "Widgets" >/dev/null 2>&1 || tap "الودجات" >/dev/null 2>&1 || log "widget2: Widgets مش في الشجرة"
+  sleep 4; clear_overlays || true; dump
+  raw_shot "widget2-list0"
+  log "widget2: القايمة ٠ — $(texts 2>/dev/null | head -24 | tr '\n' ' ')"
+  local i found=0
+  for i in 1 2 3 4; do
+    adb shell input swipe 585 2000 585 1000 500 >/dev/null 2>&1
+    sleep 2; clear_overlays || true; dump
+    raw_shot "widget2-list$i"
+    log "widget2: القايمة $i — $(texts 2>/dev/null | head -24 | tr '\n' ' ')"
+    if texts 2>/dev/null | grep -qE 'رفيق|Rafeeq'; then found=1; log "widget2: رفيق ظهر في القايمة عند تمرير $i"; break; fi
+  done
+  { echo "--- قايمة الودجات بعد التمرير ---"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g'; } > "$OUT/widget2-list.txt" 2>&1 || true
+  if [ "$found" = 1 ]; then
+    tap "رفيق" >/dev/null 2>&1 || tap "Rafeeq" >/dev/null 2>&1 || log "widget2: تاب رفيق مش في الشجرة"
+    sleep 4; clear_overlays || true; dump
+    raw_shot "widget2-app"
+    log "widget2: ودجات رفيق — $(texts 2>/dev/null | head -26 | tr '\n' ' ')"
+    { echo "--- ودجات رفيق ---"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g'; } > "$OUT/widget2-app.txt" 2>&1 || true
+    local py
+    py=$(python3 - /tmp/ui.xml <<'PYW'
+import re, sys, xml.etree.ElementTree as ET
+root = ET.parse(sys.argv[1]).getroot()
+best = None
+for n in root.iter('node'):
+    m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
+    if not m:
+        continue
+    x1, y1, x2, y2 = map(int, m.groups())
+    if y1 > 700 and (x2 - x1) > 300 and (y2 - y1) > 200:
+        if best is None or y1 < best[0]:
+            best = (y1, x1, x2, y2)
+if best:
+    print((best[1] + best[2]) // 2, (best[0] + best[3]) // 2)
+PYW
+)
+    if [ -n "${py:-}" ]; then
+      set -- $py
+      log "widget2: معاينة عند ($1,$2) — ضغط مطوّل وسحب للهوم"
+      adb shell input swipe "$1" "$2" "$1" "$2" 1200 >/dev/null 2>&1
+      sleep 2
+      adb shell input swipe "$1" "$2" 585 800 1500 >/dev/null 2>&1
+      sleep 3; clear_overlays || true; dump
+      raw_shot "widget2-drag"
+      adb shell input keyevent 3 >/dev/null 2>&1; sleep 4; clear_overlays || true; dump
+      raw_shot "widget2-home"
+      log "widget2: الهوم — $(texts 2>/dev/null | head -30 | tr '\n' ' ')"
+      { echo "--- الهوم ---"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g'; } > "$OUT/widget2-home.txt" 2>&1 || true
+    else
+      log "widget2: مفيش معاينة في الشجرة"
+    fi
+  else
+    log "widget2: رفيق مش في قايمة الودجات بعد ٤ تمريرات"
+  fi
+  log "widget2: done"
+}
 cities2_phase() {
   adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
   adb shell wm density 480 >/dev/null 2>&1
@@ -7676,6 +7741,7 @@ case "${PHASE:-all}" in
   bus7) bus7_phase ;;
   bus8) bus8_phase ;;
   widget1) widget1_phase ;;
+  widget2) widget2_phase ;;
   dates3) dates3_phase ;;
   adbkb) adbkb_phase ;;
   ms-b) mushaf_state_phase b ;;
