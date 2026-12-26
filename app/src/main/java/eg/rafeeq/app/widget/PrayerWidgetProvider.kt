@@ -226,6 +226,40 @@ class PrayerWidgetProvider : AppWidgetProvider() {
             else -> WidgetSize.DEFAULT
         }
 
+        /**
+         * The placed box in dp, or null when the launcher's numbers cannot be trusted.
+         *
+         * Two things arrive in this bundle that are not dp: some launchers answer in pixels (a 250x110dp 4x2
+         * arrives as 750x330 on a 3x screen - that is exactly the pair the debug gallery printed on 26 Dec and
+         * read as 330dp tall), and some launchers copy the provider info's resize bounds instead of the placed
+         * size. Pixels are divided by the density; the bounds pair (which spans the whole 60..380dp range) is
+         * rejected so the size map decides instead.
+         */
+        private fun placedSizeDp(context: Context, options: Bundle?): Pair<Int, Int>? {
+            if (options == null) return null
+            val landscape = context.resources.configuration.orientation ==
+                Configuration.ORIENTATION_LANDSCAPE
+            val rawWidth = options.getInt(
+                if (landscape) AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH
+                else AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0
+            )
+            val rawHeight = options.getInt(
+                if (landscape) AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT
+                else AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0
+            )
+            if (rawWidth <= 0 || rawHeight <= 0) return null
+            val density = context.resources.displayMetrics.density.takeIf { it > 0f } ?: 1f
+            // No home-screen widget is wider than 600dp; past that the number is pixels.
+            fun toDp(raw: Int): Int = if (raw > 600) Math.round(raw / density) else raw
+            val width = toDp(rawWidth)
+            val height = toDp(rawHeight)
+            if (width < 60 || height < 40) return null
+            // The provider info's own bounds: minWidth 250dp .. maxResizeWidth 480dp, minHeight 110dp ..
+            // maxResizeHeight 380dp. A launcher that answers with that pair has not reported the placed box.
+            if (width == 110 && height == 380) return null
+            return width to height
+        }
+
         private fun layoutOf(size: WidgetSize): Int = when (size) {
             WidgetSize.TINY -> R.layout.rafeeq_widget_prayer_2x1
             WidgetSize.ROW -> R.layout.rafeeq_widget_prayer_4x1
@@ -449,7 +483,16 @@ class PrayerWidgetProvider : AppWidgetProvider() {
             // Keep the standard brand gradient when no background was explicitly configured.
             val configured = prefs.getStringOrNull(KEY_BG).orEmpty().isNotBlank()
             val bgBitmap = if (configured) backgroundBitmap(context) else null
-            if (Build.VERSION.SDK_INT >= 31) {
+            val placed = placedSizeDp(context, options)
+            if (placed != null) {
+                // The launcher's own numbers, normalised, decide the shape. The size map is only the fallback
+                // now: it hands back the largest layout that fits inside the placed box, which is a guess about
+                // what the box means, and this is the box itself.
+                manager.updateAppWidget(
+                    widgetId,
+                    buildViews(context, sizeOf(placed.first, placed.second), snapshot, state, now, bgBitmap)
+                )
+            } else if (Build.VERSION.SDK_INT >= 31) {
                 // Android 12+: hand the system one RemoteViews per shape and let
                 // it pick by the widget's real placed size, on placement and on
                 // every resize. The options bundle alone is not trustworthy for

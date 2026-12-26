@@ -245,20 +245,24 @@ class WidgetGalleryActivity : Activity() {
             val info = manager.installedProviders.firstOrNull { it.provider == provider }
             // The launcher's own numbers for a widget it placed: this is what decides which layout the size map
             // hands back, so a review can read the real box instead of guessing it from a screenshot.
+            val density = resources.displayMetrics.density.takeIf { it > 0f } ?: 1f
+            fun dp(raw: Int) = Math.round(raw / density)
             val placed = manager.getAppWidgetIds(provider).joinToString(", ") { id ->
                 val o = manager.getAppWidgetOptions(id)
                 val minW = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)
                 val maxW = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH)
                 val minH = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT)
                 val maxH = o.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT)
-                "#$id ${minW}×${minH}..${maxW}×${maxH}dp"
+                // Raw and dp both, because the bundle's units differ by launcher: a 250x110dp 4x2 arrives as
+                // 750x330 on a 3x screen, and printing only one of the two numbers is how that was misread.
+                "#$id raw ${minW}x${maxW} × ${minH}x${maxH} = ${dp(minW)}×${dp(maxH)}dp @${density}x"
             }.ifEmpty { "not placed" }
             val cell = when {
                 info == null -> "not installed"
                 // targetCell* arrived in API 31; reading it unguarded would throw on an older phone.
                 Build.VERSION.SDK_INT >= Build.VERSION_CODES.S ->
-                    "${info.minWidth}×${info.minHeight}dp, target ${info.targetCellWidth}×${info.targetCellHeight}"
-                else -> "${info.minWidth}×${info.minHeight}dp"
+                    "declared ${dp(info.minWidth)}×${dp(info.minHeight)}dp, target ${info.targetCellWidth}×${info.targetCellHeight}"
+                else -> "declared ${dp(info.minWidth)}×${dp(info.minHeight)}dp"
             }
             "${provider.className.substringAfterLast('.')}: ${if (provider in installed) "installed" else "missing"} ($cell) — $placed"
         }
