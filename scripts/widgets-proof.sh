@@ -7242,6 +7242,25 @@ qamatrix_phase() {
     adb shell pm grant "$PKG" "$perm" >/dev/null 2>&1 || true
   done
   set_lang light ar
+  # (main، ٢٦ ديسمبر ١٠:٤٤) أول ربط في عمر العملية بيتلغي مهما دوّسنا CREATE: رن 52004896483 طلع برضه
+  # «الربط اتلغى لـالمصروفات» وصفر سطور على ١١٠×١١٠، وباقي المقاسات اشتغلت (١٣/٣٣/٣٢ سطر). بنعمل ربط
+  # تجريبي ونقفله الأول، فبعدها علم «Always allow» بيبقى محفوظ وكل مقاس بيربط من أول مرة.
+  adb shell am force-stop "$PKG" >/dev/null 2>&1 || true
+  adb shell am start -n "$PKG/eg.rafeeq.app.debug.WidgetGalleryActivity" --ei qa_width_dp 250 --ei qa_height_dp 110 >/dev/null 2>&1
+  local wi
+  for wi in 1 2 3; do
+    sleep 5; dump
+    if grep -q 'Create widget and allow access' /tmp/ui.xml 2>/dev/null; then
+      tap "Always allow" >/dev/null 2>&1 || true
+      tap "CREATE" >/dev/null 2>&1 || true
+      sleep 3
+    else
+      break
+    fi
+  done
+  adb shell am force-stop "$PKG" >/dev/null 2>&1 || true
+  sleep 2
+  log "qamatrix: ربط تجريبي اتاخد وقفلناه (warm-up) قبل قياس المقاسات"
   local s w h
   for s in "110 110" "250 110" "250 40" "250 180"; do
     set -- $s; w=$1; h=$2
