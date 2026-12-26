@@ -166,7 +166,7 @@ class RadioWidgetProvider : AppWidgetProvider() {
             }
             val views = RemoteViews(context.packageName, layout)
             val palette = WidgetPalette.of(context)
-            views.setInt(R.id.widget_radio_root, "setBackgroundResource", palette.radioSurface)
+            views.setInt(R.id.widget_radio_root, "setBackgroundResource", palette.card("radio", bounds.short))
             views.setInt(R.id.widget_radio_btn, "setBackgroundResource", palette.action)
             views.setInt(R.id.widget_radio_live, "setBackgroundResource", palette.livePill)
             views.setImageViewResource(R.id.widget_radio_live_dot, palette.liveDot)

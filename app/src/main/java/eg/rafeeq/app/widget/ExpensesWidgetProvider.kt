@@ -101,7 +101,7 @@ class ExpensesWidgetProvider : AppWidgetProvider() {
             }
             val views = RemoteViews(context.packageName, layout)
             val palette = WidgetPalette.of(context)
-            views.setInt(R.id.widget_exp_root, "setBackgroundResource", palette.expensesSurface)
+            views.setInt(R.id.widget_exp_root, "setBackgroundResource", palette.card("expenses", bounds.short))
             views.setInt(R.id.widget_exp_add, "setBackgroundResource", palette.action)
             palette.ink(views, R.color.widget_text_primary, R.id.widget_exp_main)
             palette.ink(views, R.color.widget_text_secondary, R.id.widget_exp_title, R.id.widget_exp_sub, R.id.widget_exp_today)

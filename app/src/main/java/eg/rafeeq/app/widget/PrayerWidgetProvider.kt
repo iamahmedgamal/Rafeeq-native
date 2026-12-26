@@ -501,20 +501,22 @@ class PrayerWidgetProvider : AppWidgetProvider() {
             val headerClock = size.isStrip() && !accessibleCompact
             views.setViewVisibility(R.id.widget_clock, if (headerClock) View.VISIBLE else View.GONE)
             views.setViewVisibility(R.id.widget_gregorian, View.GONE)
-            // Default stays the approved brand gradient. An explicit dashboard picture is shared
-            // with the home card; text remains behind the dark widget scrim/gradient.
-            if (size.isTall()) {
-                views.setInt(R.id.widget_root, "setBackgroundResource", palette.prayerScrim)
-                views.setViewVisibility(R.id.widget_gradient_bg, if (palette.amoled) View.GONE else View.VISIBLE)
-                views.setViewVisibility(R.id.widget_hero, if (palette.amoled || largeText || size == WidgetSize.TALL_COMPACT) View.GONE else View.VISIBLE)
-                if (!palette.amoled) {
-                    applyBackground(context, views, R.id.widget_hero, bgBitmap)
-                    if (bgBitmap != null) applyTallGradient(palette.dark, views, bgBitmap)
-                    else applyIdentityGradient(palette.dark, views, R.id.widget_gradient_bg)
-                }
-            } else if (palette.amoled) {
+            // The default card is drawn, not photographed: a calm gradient with the mihrab line art, as
+            // vectors (no bitmap decode, no blur). A picture chosen in the dashboard still wins, and AMOLED
+            // always takes the black vector so the panel stays truly off.
+            if (bgBitmap == null || palette.amoled) {
                 views.setViewVisibility(R.id.widget_bg, View.GONE)
-                views.setInt(R.id.widget_content, "setBackgroundResource", palette.prayerScrim)
+                views.setViewVisibility(R.id.widget_gradient_bg, View.GONE)
+                views.setViewVisibility(R.id.widget_hero, View.GONE)
+                views.setInt(R.id.widget_content, "setBackgroundResource", 0)
+                views.setInt(R.id.widget_root, "setBackgroundResource", palette.card("prayer", bounds.heightDp < 100))
+            } else if (size.isTall()) {
+                views.setInt(R.id.widget_root, "setBackgroundResource", palette.prayerScrim)
+                views.setViewVisibility(R.id.widget_gradient_bg, View.VISIBLE)
+                views.setViewVisibility(R.id.widget_hero, if (largeText || size == WidgetSize.TALL_COMPACT) View.GONE else View.VISIBLE)
+                applyBackground(context, views, R.id.widget_hero, bgBitmap)
+                if (bgBitmap != null) applyTallGradient(palette.dark, views, bgBitmap)
+                else applyIdentityGradient(palette.dark, views, R.id.widget_gradient_bg)
             } else if (bgBitmap != null) {
                 views.setViewVisibility(R.id.widget_bg, View.VISIBLE)
                 val stored = PrayerCardBackground.stored(context)
@@ -532,10 +534,6 @@ class PrayerWidgetProvider : AppWidgetProvider() {
                     else -> palette.prayerScrim
                 })
                 applyBackground(context, views, R.id.widget_bg, photo)
-            } else {
-                views.setViewVisibility(R.id.widget_bg, View.VISIBLE)
-                views.setInt(R.id.widget_content, "setBackgroundResource", palette.prayerScrim)
-                applyIdentityGradient(palette.dark, views, R.id.widget_bg)
             }
 
             when (state) {
