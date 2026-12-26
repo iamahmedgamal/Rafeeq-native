@@ -7215,9 +7215,29 @@ qamatrix_phase() {
     adb shell am force-stop "$PKG" >/dev/null 2>&1 || true
     adb logcat -c >/dev/null 2>&1 || true
     adb shell am start -n "$PKG/eg.rafeeq.app.debug.WidgetGalleryActivity" --ei qa_width_dp "$w" --ei qa_height_dp "$h" >/dev/null 2>&1
-    sleep 12; clear_overlays || true; dump
-    raw_shot "qa-${w}x${h}"
-    { echo "== RafeeqWidgetQA ${w}x${h}"; adb logcat -d -s RafeeqWidgetQA 2>/dev/null | tr -d '\r';
+    # (main، ٢٦ ديسمبر ١٠:٠٣) رن 51998947146: الأربع فريمات طلعوا حوار النظام «Create widget and allow access?»
+    # ومفيش ولا سطر RafeeqWidgetQA — يعني المعرض مارسمش أصلًا. الحوار بيتنادى مع كل محاولة ربط، فبندوّر
+    # عليه في لوب قبل الفريم. وبعدها بنشترط سطر من التطبيق نفسه؛ لو مفيش، الفريم يتسمى INVALID مش قياس.
+    local tries dlg=0
+    for tries in 1 2 3 4 5; do
+      sleep 6; dump
+      if grep -q 'Create widget and allow access' /tmp/ui.xml 2>/dev/null; then
+        tap "Always allow" >/dev/null 2>&1 || true
+        tap "CREATE" >/dev/null 2>&1 || true
+        dlg=$((dlg + 1)); sleep 3
+      else
+        break
+      fi
+    done
+    sleep 4; clear_overlays || true; dump
+    local qan qtag=""
+    qan=$(adb logcat -d -s RafeeqWidgetQA 2>/dev/null | grep -c 'RafeeqWidgetQA' || true)
+    if [ "${qan:-0}" -eq 0 ]; then
+      qtag="-INVALID"
+      log "qamatrix ${w}x${h}: صفر سطر من التطبيق (الحوار اتشال $dlg مرة) — الفريم ده مش قياس"
+    fi
+    raw_shot "qa-${w}x${h}${qtag}"
+    { echo "== RafeeqWidgetQA ${w}x${h}  (app lines: ${qan:-0}, dialogs dismissed: $dlg, frame: qa-${w}x${h}${qtag})"; adb logcat -d -s RafeeqWidgetQA 2>/dev/null | tr -d '\r';
       echo "== الشجرة (النص الظاهر، ومنها شريط التشخيص)";
       grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g';
       echo "== content-desc"; grep -o 'content-desc="[^"]*"' /tmp/ui.xml | sed 's/content-desc=//;s/"//g'; } > "$OUT/qa-${w}x${h}.txt" 2>&1
@@ -7301,9 +7321,20 @@ pinsys_phase() {
     adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
     dump
     { echo "== after resize: widget box $(widget_box)"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g'; } >> "$OUT/pinsys.txt" 2>&1
-    raw_shot "sys-home-4x1-real"
-    cp /tmp/ui.xml "$OUT/sys-home-4x1-real.xml" 2>/dev/null || true
-    log "pinsys: بعد التصغير — $(widget_box)"
+    # (main، ٢٦ ديسمبر ١٠:٠٣) رن 51999005237: الصندوق طلع نفسه بالحرف قبل/بعد التصغير (155,1423→1015,2169)
+    # والإصبع مامسكش المقبض. الفريم مايتسماش «4x1-real» إلا لو الصندوق اتغيّر فعلًا.
+    local bx1
+    bx1=$(widget_box)
+    if [ "${bx1:-none}" = "${bx:-none}" ]; then
+      { echo "RESIZE DID NOT HAPPEN: box unchanged ${bx1:-none}"; } >> "$OUT/pinsys.txt"
+      log "pinsys: التصغير ماحصلش — الصندوق زي ما هو ${bx1:-none}"
+      raw_shot "sys-home-resize-FAILED"
+      cp /tmp/ui.xml "$OUT/sys-home-resize-FAILED.xml" 2>/dev/null || true
+    else
+      raw_shot "sys-home-4x1-real"
+      cp /tmp/ui.xml "$OUT/sys-home-4x1-real.xml" 2>/dev/null || true
+    fi
+    log "pinsys: بعد التصغير — ${bx1:-none}"
     # (main، ٢٦ ديسمبر ٩:٤٠) نرجّعه ٤×٢ تاني: المقارنة بين التلات حالات (٤×٢ → أصغر خانة → ٤×٢)
     # هي اللي بتقول هل التحجيم أصلًا مسموح ولا اللانشر بيرفضه.
     bx=$(widget_box)
@@ -7314,9 +7345,17 @@ pinsys_phase() {
       adb shell input swipe "$3" "$4" "$3" $(( $4 + 200 )) 1400; sleep 3
       adb shell input keyevent KEYCODE_BACK >/dev/null 2>&1; sleep 2
       dump
-      { echo "== after grow back: widget box $(widget_box)"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g'; } >> "$OUT/pinsys.txt" 2>&1
-      raw_shot "sys-home-4x2-back"
-      log "pinsys: بعد الرجوع — $(widget_box)"
+      local bx2
+      bx2=$(widget_box)
+      { echo "== after grow back: widget box ${bx2:-none}"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g'; } >> "$OUT/pinsys.txt" 2>&1
+      if [ "${bx2:-none}" = "${bx:-none}" ]; then
+        { echo "GROW BACK DID NOT HAPPEN: box unchanged ${bx2:-none}"; } >> "$OUT/pinsys.txt"
+        log "pinsys: الرجوع ماحصلش — الصندوق زي ما هو ${bx2:-none}"
+        raw_shot "sys-home-growback-FAILED"
+      else
+        raw_shot "sys-home-4x2-back"
+      fi
+      log "pinsys: بعد الرجوع — ${bx2:-none}"
     fi
   fi
   # (main، ٢٦ ديسمبر ٨:٠٣) سطوع الكارت مالوش معنى من غير حالة ثيم الجهاز وقت التصوير.
