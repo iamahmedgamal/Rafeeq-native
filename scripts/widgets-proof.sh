@@ -6757,7 +6757,7 @@ home3_phase() {
   done
   adb shell input keyevent 3 >/dev/null 2>&1; sleep 2; clear_overlays || true
   raw_shot "home3-all-1"
-  sleep 4
+  sleep 1
   raw_shot "home3-all-2"
   dump
   { echo "--- الهوم التلاتة ---"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g'; } > "$OUT/home3-home.txt" 2>&1 || true
