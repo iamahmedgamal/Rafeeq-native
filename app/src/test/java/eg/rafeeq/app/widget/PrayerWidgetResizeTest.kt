@@ -94,8 +94,9 @@ class PrayerWidgetResizeTest {
 
     @Test
     fun numericCountdownIsMinuteRoundedAndNeverNegative() {
-        assertEquals("01:01", PrayerCountdown.numericLabel(3_600_001L))
-        assertEquals("00:01", PrayerCountdown.numericLabel(1L))
+        // Ahmed's law (27 Dec): Western digits, and no leading zero on the hour — «1:01», never «01:01».
+        assertEquals("1:01", PrayerCountdown.numericLabel(3_600_001L))
+        assertEquals("0:01", PrayerCountdown.numericLabel(1L))
         assertEquals("", PrayerCountdown.numericLabel(0L))
     }
 

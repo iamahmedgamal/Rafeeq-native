@@ -13,6 +13,6 @@
   </LinearLayout>
   <LinearLayout android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginTop="4dp" android:gravity="center_vertical" android:orientation="horizontal">
     <TextView style="@style/RafeeqWidgetTextBold" android:id="@+id/widget_radio_btn" android:layout_width="48dp" android:layout_height="48dp" android:background="@drawable/rafeeq_widget_action_circle" android:contentDescription="@string/widget_radio_play" android:gravity="center" android:includeFontPadding="false" android:text="▶" android:textColor="@color/widget_action_ink" android:textSize="18dp"/>
-    <ProgressBar android:id="@+id/widget_radio_progress" style="@android:style/Widget.ProgressBar.Horizontal" android:layout_width="0dp" android:layout_height="4dp" android:layout_weight="1" android:layout_marginStart="12dp" android:max="1000" android:mirrorForRtl="true" android:progressDrawable="@drawable/rafeeq_widget_radio_progress"/>
+    <ProgressBar android:id="@+id/widget_radio_progress" style="@android:style/Widget.ProgressBar.Horizontal" android:layout_width="0dp" android:layout_height="4dp" android:layout_weight="1" android:layout_marginStart="12dp" android:max="1000" android:mirrorForRtl="true" android:progressDrawable="@drawable/rafeeq_widget_progress"/>
   </LinearLayout>
 </LinearLayout>
