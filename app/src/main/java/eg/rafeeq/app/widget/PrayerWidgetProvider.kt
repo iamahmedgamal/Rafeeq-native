@@ -229,7 +229,12 @@ class PrayerWidgetProvider : AppWidgetProvider() {
 
         // When the host sends only resize bounds, the system chooses the largest fitting key. The 280×145
         // strip key has slightly more area than 250×160, so 287×249 selects the strip, not the stacked layout.
+        // A key only wins a placed box if it fits STRICTLY inside it (the host keeps a 1dp margin), so a key
+        // equal to the box never matches: a 250x40 card could not fit the 250x40 key, fell back to the smallest
+        // area key, and drew the 2x1 layout squeezed into 40dp - long label cut to letter edges, capsule sliced
+        // at the edge (26 Dec). The 30dp keys give every 40dp card a key that actually fits.
         private val fallbackBounds = listOf(
+            WidgetBounds(110, 30), WidgetBounds(250, 30),
             WidgetBounds(110, 40), WidgetBounds(250, 40), WidgetBounds(110, 110),
             WidgetBounds(250, 110), WidgetBounds(250, 145), WidgetBounds(280, 145), WidgetBounds(250, 160), WidgetBounds(250, 250),
         )
