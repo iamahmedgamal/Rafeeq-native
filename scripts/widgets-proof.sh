@@ -6105,6 +6105,64 @@ PYC
   log "bus7: النتايج — $(texts 2>/dev/null | head -30 | tr '\n' ' ')"
   log "bus7: done"
 }
+# (main، ٢٦ ديسمبر ٢:٤٨) باص ٨: كارت الأسعار بالعنوان الجديد + وقت الوصول + سحب القايمة، على الهيد النهائي.
+bus8_phase() {
+  adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
+  adb shell wm density 480 >/dev/null 2>&1
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  set_lang light ar
+  restart_home; sleep 5; clear_overlays || true
+  navtab transit >/dev/null 2>&1 || true; sleep 4; clear_overlays || true; dump
+  tap "سوبر جيت" >/dev/null 2>&1 || log "bus8: كارت سوبر جيت مش في الشجرة"
+  sleep 5; clear_overlays || true; dump
+  adb shell input swipe 585 1900 585 1150 600 >/dev/null 2>&1; sleep 2; clear_overlays || true; dump
+  raw_shot "bus8-fare-card"
+  { echo "--- كارت الأسعار ---"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g'; } > "$OUT/bus8-fare.txt" 2>&1 || true
+  log "bus8: كارت الأسعار — $(texts 2>/dev/null | head -30 | tr '\n' ' ')"
+  adb shell input swipe 585 1150 585 1900 600 >/dev/null 2>&1; sleep 2; clear_overlays || true; dump
+  tap_into "اختار محطة" || log "bus8: صف اختار محطة مش في الشجرة"
+  sleep 4; clear_overlays || true; dump
+  raw_shot "bus8-picker"
+  local sy top bottom before after i
+  sy=$(python3 - /tmp/ui.xml <<'PYC'
+import re, sys, xml.etree.ElementTree as ET
+root = ET.parse(sys.argv[1]).getroot()
+for n in root.iter('node'):
+    if 'اكتب اسم المحطة' in (n.get('text') or ''):
+        m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
+        if m:
+            x1, y1, x2, y2 = map(int, m.groups())
+            print((y1 + y2) // 2); break
+PYC
+)
+  log "bus8: خانة البحث عند y=${sy:-؟}"
+  if [ -n "${sy:-}" ]; then top=$(( sy + 620 )); bottom=$(( sy + 120 )); else top=2250; bottom=1800; fi
+  [ "$top" -gt 2400 ] && top=2400
+  log "bus8: سحب جوه القايمة من y=$top لـ$bottom"
+  before=$(grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g' | tr '\n' '|')
+  { echo "--- قبل السحب ---"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g'; } > "$OUT/bus8-list.txt" 2>&1 || true
+  for i in 1 2 3; do
+    adb shell input swipe 585 "$top" 585 "$bottom" 600 >/dev/null 2>&1
+    sleep 2; clear_overlays || true; dump
+    { echo "--- بعد سحب $i ---"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g'; } >> "$OUT/bus8-list.txt" 2>&1 || true
+    log "bus8: سحب $i — $(texts 2>/dev/null | head -24 | tr '\n' ' ')"
+  done
+  after=$(grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g' | tr '\n' '|')
+  if [ "$before" = "$after" ]; then log "bus8: قايمة المحطات مااتحركتش (سحب من $top لـ$bottom)"; else log "bus8: قايمة المحطات اتحركت"; fi
+  raw_shot "bus8-list-end"
+  tap_row_index 0 1500 || log "bus8: مفيش صف محطة للقيام"
+  sleep 3; clear_overlays || true; dump
+  tap_into "إلى" || log "bus8: صف إلى مش في الشجرة"
+  sleep 3; clear_overlays || true; dump
+  tap_row_index 1 1500 || log "bus8: مفيش صف محطة للوصول"
+  sleep 3; clear_overlays || true; dump
+  tap "اعرض الرحلات" >/dev/null 2>&1 || log "bus8: زرار اعرض الرحلات مش في الشجرة"
+  sleep 8; clear_overlays || true; dump
+  raw_shot "bus8-results"
+  { echo "--- نتايج ---"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g'; } > "$OUT/bus8-results.txt" 2>&1 || true
+  log "bus8: النتايج — $(texts 2>/dev/null | head -34 | tr '\n' ' ')"
+  log "bus8: done"
+}
 cities2_phase() {
   adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
   adb shell wm density 480 >/dev/null 2>&1
@@ -7531,6 +7589,7 @@ case "${PHASE:-all}" in
   bus5) bus5_phase ;;
   bus6) bus6_phase ;;
   bus7) bus7_phase ;;
+  bus8) bus8_phase ;;
   dates3) dates3_phase ;;
   adbkb) adbkb_phase ;;
   ms-b) mushaf_state_phase b ;;
