@@ -6595,6 +6595,64 @@ PYW
   log "widget7: بعد التمرير — $(texts 2>/dev/null | head -24 | tr '\n' ' ')"
   log "widget7: done"
 }
+# (main، ٢٦ ديسمبر ٤:٥٠) ودجت ٨: معاينات الودجات في الثيمين، مع تمرير لفوق عشان التلاوة تبان كاملة.
+shoot_widget_previews() { # shoot_widget_previews <theme>
+  local th=$1
+  set_lang $th ar
+  restart_home; sleep 5; clear_overlays || true
+  adb shell input keyevent 3 >/dev/null 2>&1; sleep 3; dump
+  adb shell input swipe 585 1750 585 1750 1500 >/dev/null 2>&1; sleep 3; dump
+  tap "Widgets" >/dev/null 2>&1 || tap "الودجات" >/dev/null 2>&1 || log "widget8($th): Widgets مش في الشجرة"
+  sleep 4; clear_overlays || true; dump
+  if ! texts 2>/dev/null | grep -qE 'رفيق|Rafeeq'; then
+    adb shell input swipe 585 2000 585 1000 500 >/dev/null 2>&1; sleep 2; dump
+  fi
+  tap "رفيق" >/dev/null 2>&1 || tap "Rafeeq" >/dev/null 2>&1 || log "widget8($th): رفيق مش في القايمة"
+  sleep 4; clear_overlays || true
+  adb shell input swipe 585 900 585 2100 600 >/dev/null 2>&1; sleep 2; dump
+  raw_shot "widget8-$th-top"
+  cp /tmp/ui.xml "$OUT/widget8-$th-top.xml" 2>/dev/null || true
+  python3 - /tmp/ui.xml > "$OUT/widget8-$th-bounds.txt" 2>&1 <<'PYW'
+import re, sys, xml.etree.ElementTree as ET
+root = ET.parse(sys.argv[1]).getroot()
+for n in root.iter('node'):
+    t = (n.get('text') or '').strip(); d = (n.get('content-desc') or '').strip()
+    if not (t or d):
+        continue
+    m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
+    if not m:
+        continue
+    x1, y1, x2, y2 = map(int, m.groups())
+    print("%d %d %d %d | %s | %s" % (x1, y1, x2, y2, t[:60], d[:60]))
+PYW
+  log "widget8($th): فوق — $(texts 2>/dev/null | head -26 | tr '\n' ' ')"
+  adb shell input swipe 585 2000 585 1100 600 >/dev/null 2>&1; sleep 2; dump
+  raw_shot "widget8-$th-mid"
+  cp /tmp/ui.xml "$OUT/widget8-$th-mid.xml" 2>/dev/null || true
+  python3 - /tmp/ui.xml >> "$OUT/widget8-$th-bounds.txt" 2>&1 <<'PYW'
+import re, sys, xml.etree.ElementTree as ET
+root = ET.parse(sys.argv[1]).getroot()
+print('--- mid ---')
+for n in root.iter('node'):
+    t = (n.get('text') or '').strip()
+    if not t:
+        continue
+    m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
+    if not m:
+        continue
+    x1, y1, x2, y2 = map(int, m.groups())
+    print("%d %d %d %d | %s" % (x1, y1, x2, y2, t[:60]))
+PYW
+  log "widget8($th): وسط — $(texts 2>/dev/null | head -26 | tr '\n' ' ')"
+}
+widget8_phase() {
+  adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
+  adb shell wm density 480 >/dev/null 2>&1
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  shoot_widget_previews dark
+  shoot_widget_previews light
+  log "widget8: done"
+}
 cities2_phase() {
   adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
   adb shell wm density 480 >/dev/null 2>&1
@@ -8029,6 +8087,7 @@ case "${PHASE:-all}" in
   widget5) widget5_phase ;;
   widget6) widget6_phase ;;
   widget7) widget7_phase ;;
+  widget8) widget8_phase ;;
   dates3) dates3_phase ;;
   adbkb) adbkb_phase ;;
   ms-b) mushaf_state_phase b ;;
