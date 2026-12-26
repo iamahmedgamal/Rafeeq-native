@@ -6685,7 +6685,32 @@ arr1_phase() {
 }
 # (main، ٢٦ ديسمبر ٩:٤٥) home3: الودجتس التلاتة على الهوم سكرين نفسه، مش معاينات —
 # عدّاد بيتحرك، اسم قارئ، سطر الميزانية، وبعدها مقاس ٤×١ بالسحب من المقبض.
+touch_dev() { # touch_dev — جهاز اللمس الحقيقي (اللي فيه ABS_MT_POSITION_X) لكتابة evdev مباشرة
+  if [ -s /tmp/touchdev ]; then cat /tmp/touchdev; return 0; fi
+  local d
+  d=$(adb shell 'for f in /dev/input/event*; do n=$(getevent -p $f 2>/dev/null | grep -c ABS_MT_POSITION_X); [ "$n" -gt 0 ] && { echo $f; break; }; done' 2>/dev/null | tr -d '\r' | head -1)
+  [ -n "$d" ] && echo "$d" > /tmp/touchdev
+  echo "$d"
+}
+drag_ev() { # drag_ev <x1> <y1> <x2> <y2> — سحب بـsendevent: الأحداث بتيجي من نفس العملية بالتايمستامب بتاع الكيرنل،
+  # فالإيماءة واحدة. input motionevent بيفتح عملية لكل حدث وبيقطع الإيماءة، وinput swipe مش بيعمل ضغط مطوّل.
+  local d x1=$1 y1=$2 x2=$3 y2=$4 i nx ny
+  d=$(touch_dev)
+  if [ -z "$d" ]; then log "drag_ev: مفيش جهاز لمس"; return 1; fi
+  adb shell "sendevent $d 3 57 1; sendevent $d 3 53 $x1; sendevent $d 3 54 $y1; sendevent $d 1 330 1; sendevent $d 0 0 0" >/dev/null 2>&1
+  sleep 1
+  for i in 1 2 3 4 5 6 7 8; do
+    nx=$(( x1 + (x2 - x1) * i / 8 )); ny=$(( y1 + (y2 - y1) * i / 8 ))
+    adb shell "sendevent $d 3 53 $nx; sendevent $d 3 54 $ny; sendevent $d 0 0 0" >/dev/null 2>&1
+    sleep 0.1
+  done
+  sleep 0.4
+  adb shell "sendevent $d 1 330 0; sendevent $d 3 57 -1; sendevent $d 0 0 0" >/dev/null 2>&1
+  log "drag_ev: ($x1,$y1) -> ($x2,$y2) على $d"
+  return 0
+}
 drag_hold() { # drag_hold <x1> <y1> <x2> <y2> — ضغط مطوّل حقيقي ثم سحب بخطوات، لأن input swipe مش بيمسك
+  if drag_ev "$1" "$2" "$3" "$4"; then return 0; fi
   adb shell input motionevent DOWN "$1" "$2" >/dev/null 2>&1
   sleep 1
   local i nx ny
