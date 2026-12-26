@@ -140,7 +140,7 @@ jobs:
         with:
           gradle-version: "8.9"
       - name: assemble ${{ inputs.flavor || 'website' }} debug
-        if: inputs.apk_url == ''
+        if: inputs.apk_url == '' && inputs.apk_run_id == ''
         env:
           FLAVOR: ${{ inputs.flavor || 'website' }}
         run: gradle ":app:assemble${FLAVOR^}Debug" --stacktrace -PrequireGoogleServices=true
@@ -148,7 +148,7 @@ jobs:
       # how many tests passed. They never block the screenshots (continue-on-error),
       # because a red test is reported, not hidden by a missing artifact.
       - name: unit tests
-        if: inputs.apk_url == ''
+        if: inputs.apk_url == '' && inputs.apk_run_id == ''
         continue-on-error: true
         run: |
           set +e
@@ -169,7 +169,7 @@ jobs:
                       print(f"FAILED {tc.get('classname')}.{tc.get('name')}")
           EOF
       - name: apk path and size
-        if: inputs.apk_url == ''
+        if: inputs.apk_url == '' && inputs.apk_run_id == ''
         run: |
           ls -l app/build/outputs/apk/*/debug/*.apk | tee apk-info.txt
           sha256sum app/build/outputs/apk/*/debug/*.apk | tee -a apk-info.txt
