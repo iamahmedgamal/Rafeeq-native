@@ -7130,8 +7130,13 @@ pinsys_place() { # pinsys_place <preview-label> — يفتح قايمة ودجا
   sleep 3; dump
   for i in 1 2 3 4 5 6; do dump; grep -q "رفيق" /tmp/ui.xml && break; adb shell input swipe 585 1900 585 900 300; sleep 2; done
   tap "رفيق" >/dev/null 2>&1 || true
-  for i in 1 2 3 4 5 6; do sleep 2; dump; grep -q "$want" /tmp/ui.xml && break; done
-  PT=$(python3 - /tmp/ui.xml "$want" <<'PYA'
+  sleep 2; dump
+  # (main، ٢٦ ديسمبر ٨:٣٠) المعاينات بتبقى تحت الشاشة: في رن 51988105123 البحث بدون scroll لقى
+  # معاينة الصلاة تاني فسحب صلاة بدل المصروفات. بنلف على الشيت ونستنى الرسم في كل خطوة.
+  local PT=""
+  for i in 1 2 3 4 5 6 7 8; do
+    sleep 2; dump
+    PT=$(python3 - /tmp/ui.xml "$want" <<'PYA'
 import sys, re, xml.etree.ElementTree as ET
 tree, want = sys.argv[1], sys.argv[2]
 t=ET.parse(tree); best=None
@@ -7146,6 +7151,9 @@ for n in t.iter('node'):
 print(" ".join(map(str,best)) if best else "")
 PYA
 )
+    [ -n "${PT:-}" ] && break
+    adb shell input swipe 585 1900 585 1100 400 >/dev/null 2>&1
+  done
   { echo "preview $want: ${PT:-NOT-IN-TREE}"; } >> "$OUT/pinsys.txt"
   if [ -z "${PT:-}" ]; then
     log "pinsys: معاينة «$want» مش في الشجرة — بنكتب شجرة المنتقي كلها"
@@ -7234,8 +7242,23 @@ pinsys_phase() {
     echo "stored theme: $(adb shell run-as "$PKG" cat shared_prefs/rafeeq_local.xml 2>/dev/null | tr -d '\r' | grep -o '<string name="theme">[a-z]*' | sed 's/.*>//' | head -1)"
   } >> "$OUT/pinsys.txt" 2>&1
   # ونفس التلاتة في الغامق: بنقلب الثيم وبنسيب الودجتس تعيد الرسم.
+  # (main، ٢٦ ديسمبر ٨:٣٠) set_lang بيرجّع التطبيق للمقدمة، فبعدها لازم هوم متحقّق منه، وإلا
+  # «باس الغامق» بيصوّر شاشة التطبيق (رن 51988105123).
   set_lang dark ar
-  sleep 10; dump
+  sleep 8
+  local fgd tryd
+  for tryd in 1 2 3; do
+    adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 4
+    fgd=$(adb shell dumpsys activity activities 2>/dev/null | grep -iE 'topResumedActivity|mResumedActivity' | head -1 | tr -d '\r')
+    case "$fgd" in *launcher*) break ;; esac
+    log "pinsys: باس غامق — محاولة $tryd، اللي في المقدمة: ${fgd:-unknown}"
+  done
+  case "$fgd" in *launcher*) : ;; *)
+    log "pinsys: باس غامق وقف — اللي في المقدمة: ${fgd:-unknown}"
+    { echo "DARK PASS SKIPPED: foreground is not the launcher: ${fgd:-unknown}"; } >> "$OUT/pinsys.txt"
+    return 0 ;;
+  esac
+  dump
   {
     echo "== حالة الثيم وقت التصوير (dark pass)"
     echo "uimode: $(adb shell cmd uimode night 2>/dev/null | tr -d '\r')"
