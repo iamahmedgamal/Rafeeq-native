@@ -7117,8 +7117,8 @@ pinwidgets_phase() {
 # شاشة المعرض اللي بنستخدمها في pinwidgets موجودة في الـdebug source set بس، فالفريم كان من بناء
 # debug لنفس الشجرة. المرحلة دي بتثبّت الـrelease وبتسحب الودجت من قايمة اللانشر بـdraganddrop —
 # نفس اللي المستخدم بيعمله — عشان الفريم يبقى من الملف اللي هيتنشر بالظبط.
-pinsys_place() { # pinsys_place <preview-match> <expected-widget-desc> — يسحب معاينة ويتأكد إن اللي اتحط هو المطلوب
-  local want=$1 marker=$2 opened=0 pt PT i nb na
+pinsys_place() { # pinsys_place <match1|match2|...> <expected-widget-desc> — يسحب معاينة ويتأكد إن اللي اتحط هو المطلوب
+  local cands=$1 marker=$2 opened=0 pt PT i nb na want
   for pt in "585 1500" "585 1750" "585 400" "200 2200"; do
     set -- $pt
     adb shell input swipe "$1" "$2" "$1" "$2" 1400; sleep 3
@@ -7133,10 +7133,15 @@ pinsys_place() { # pinsys_place <preview-match> <expected-widget-desc> — يس�
   sleep 2; dump
   # (main، ٢٦ ديسمبر ٨:٣٠) المعاينات بتبقى تحت الشاشة: في رن 51988105123 البحث بدون scroll لقى
   # معاينة الصلاة تاني فسحب صلاة بدل المصروفات. بنلف على الشيت ونستنى الرسم في كل خطوة.
-  local PT=""
-  for i in 1 2 3 4 5 6 7 8; do
-    sleep 2; dump
-    PT=$(python3 - /tmp/ui.xml "$want" <<'PYA'
+  # (main، ٢٦ ديسمبر ٨:٣٤) التلاوة اسمها في المنتقي «التلاوة» (strings_widget.xml، 0x7f0f0090)،
+  # مش «إذاعة القرآن» ومش الوصف. بنجرّب مرشّحين بالترتيب بدل ما نعتمد على واحد.
+  local PT="" cand
+  while IFS= read -r cand; do
+    [ -z "$cand" ] && continue
+    want="$cand"
+    for i in 1 2 3 4 5 6 7 8; do
+      sleep 2; dump
+      PT=$(python3 - /tmp/ui.xml "$want" <<'PYA'
 import sys, re, xml.etree.ElementTree as ET
 tree, want = sys.argv[1], sys.argv[2]
 t=ET.parse(tree); best=None
@@ -7151,10 +7156,12 @@ for n in t.iter('node'):
 print(" ".join(map(str,best)) if best else "")
 PYA
 )
+      [ -n "${PT:-}" ] && break
+      adb shell input swipe 585 1900 585 1100 400 >/dev/null 2>&1
+    done
     [ -n "${PT:-}" ] && break
-    adb shell input swipe 585 1900 585 1100 400 >/dev/null 2>&1
-  done
-  { echo "preview $want: ${PT:-NOT-IN-TREE}"; } >> "$OUT/pinsys.txt"
+  done < <(printf '%s' "$cands" | tr '|' '\n')
+  { echo "preview for «$cands»: ${PT:-NOT-IN-TREE} (matched: ${want:-none})"; } >> "$OUT/pinsys.txt"
   if [ -z "${PT:-}" ]; then
     log "pinsys: معاينة «$want» مش في الشجرة — بنكتب شجرة المنتقي كلها"
     { echo "== picker tree, looking for «$want»"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g';
@@ -7224,7 +7231,7 @@ pinsys_phase() {
   # 51982610741 لقى «مواقيت الصلاة» كده). الوصف عقدة نصية صغيرة منفصلة، والبحث بيه فشل في 51984730612.
   # (main، ٢٦ ديسمبر ٨:٣٠) التلاوة مالهاش عنوان في شجرة المنتقي — الوصف هو اللي موجود
   # («تشغيل وإيقاف التلاوة»). الصلاة والمصروفات عناوينهم موجودة.
-  for w in "مواقيت الصلاة|مواقيت الصلاة" "تشغيل وإيقاف التلاوة|إذاعة القرآن" "مصروفاتك|مصروفات"; do
+  for w in "مواقيت الصلاة" "التلاوة|إذاعة القرآن|تشغيل وإيقاف التلاوة" "مصروفاتك|مصروفات"; do
     n=$((n + 1))
     if pinsys_place "${w%%|*}" "${w##*|}"; then
       sleep 2; dump; cp /tmp/ui.xml "$OUT/sys-home-$n.xml" 2>/dev/null || true
@@ -7254,6 +7261,18 @@ pinsys_phase() {
     echo "uimode: $(adb shell cmd uimode night 2>/dev/null | tr -d '\r')"
     echo "stored theme: $(adb shell run-as "$PKG" cat shared_prefs/rafeeq_local.xml 2>/dev/null | tr -d '\r' | grep -o '<string name="theme">[a-z]*' | sed 's/.*>//' | head -1)"
   } >> "$OUT/pinsys.txt" 2>&1
+  # (main، ٢٦ ديسمبر ٨:٣٤) مقاسات الخط: الودجتس بتتقاس بـsp، فتغيير font_scale بيورينا القص
+  # اللي المستخدم بيشوفه لو كبّر خط الجهاز. ١٫٠ اتاخد فوق؛ بنضيف ١٫٣ و١٫٥ و٢٫٠.
+  local fs
+  for fs in 1.3 1.5 2.0; do
+    adb shell settings put system font_scale $fs >/dev/null 2>&1
+    sleep 8; dump
+    { echo "== font_scale $fs"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g'; } >> "$OUT/pinsys.txt" 2>&1 || true
+    raw_shot "sys-home-font-$fs"
+    log "pinsys: font_scale $fs — $(texts 2>/dev/null | head -c 140)"
+  done
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  sleep 6; dump
   # ونفس التلاتة في الغامق: بنقلب الثيم وبنسيب الودجتس تعيد الرسم.
   # (main، ٢٦ ديسمبر ٨:٣٠) set_lang بيرجّع التطبيق للمقدمة، فبعدها لازم هوم متحقّق منه، وإلا
   # «باس الغامق» بيصوّر شاشة التطبيق (رن 51988105123).
