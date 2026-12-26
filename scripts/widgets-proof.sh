@@ -7125,7 +7125,17 @@ pinsys_phase() {
   set_lang light ar
   restart_home; sleep 6; clear_overlays || true; dump
   tap "تخطّي" >/dev/null 2>&1 || true; sleep 2; dump
-  raw_shot "sys-home-before"
+  # (main، ٢٦ ديسمبر ٦:٤٢) restart_home بيسيب **التطبيق** في المقدمة، فالضغط المطوّل كان بيقع على شاشة
+  # رفيق نفسها مش على الهوم — رن 51975799748 فتح «اسأل مجرب» وجلسة «سجّل دخولك» بدل قايمة اللانشر.
+  # بنروح للهوم ونتأكد إن اللانشر هو اللي في المقدمة قبل أي ضغط مطوّل.
+  adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 4
+  local fg0
+  fg0=$(adb shell dumpsys activity activities 2>/dev/null | grep -iE 'topResumedActivity|mResumedActivity' | head -1 | tr -d '\r')
+  case "$fg0" in
+    *launcher*) log "pinsys: اللانشر في المقدمة" ;;
+    *) log "pinsys: اللانشر مش في المقدمة ($fg0) — بنضغط هوم تاني"; adb shell input keyevent KEYCODE_HOME >/dev/null 2>&1; sleep 4 ;;
+  esac
+  dump; raw_shot "sys-home-before"
   {
     echo "== الحزمة المثبتة"
     adb shell dumpsys package "$PKG" 2>/dev/null | grep -E 'versionName|codePath|firstInstallTime|lastUpdateTime' | head -6
