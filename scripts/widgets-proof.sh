@@ -5949,6 +5949,54 @@ bus4_phase() {
   grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | grep -n 'وقت الوصول' > "$OUT/bus4-arrival.txt" 2>&1 || true
   log "bus4: done"
 }
+# (main، ٢٦ ديسمبر ٢:١٣) باص ٥: سكرول هَب المواصلات للكتالوج، سحب الشرائح على صفها الصح، وسحب القايمة من غير كيبورد.
+bus5_phase() {
+  adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
+  adb shell wm density 480 >/dev/null 2>&1
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  set_lang light ar
+  restart_home; sleep 5; clear_overlays || true
+  navtab transit >/dev/null 2>&1 || true; sleep 4; clear_overlays || true; dump
+  local i
+  for i in 1 2 3; do
+    adb shell input swipe 585 2150 585 850 600 >/dev/null 2>&1
+    sleep 2; clear_overlays || true; dump
+    raw_shot "bus5-hub$i"
+    log "bus5: هَب سكرول $i — $(texts 2>/dev/null | head -26 | tr '\n' ' ')"
+    grep -q 'دليل الشركات' /tmp/ui.xml 2>/dev/null && { log "bus5: الكتالوج ظهر في الهَب عند سكرول $i"; break; }
+  done
+  grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | grep -n 'دليل الشركات' > "$OUT/bus5-catalog.txt" 2>&1 || true
+  tap "سوبر جيت" >/dev/null 2>&1 || log "bus5: كارت سوبر جيت مش في الشجرة"
+  sleep 5; clear_overlays || true; dump
+  tap_into "الشركة: كل الشركات" || tap "كل الشركات" || log "bus5: صف الشركة مش في الشجرة"
+  sleep 3; clear_overlays || true; dump
+  raw_shot "bus5-chips-0"
+  adb shell input swipe 900 1390 120 1390 600 >/dev/null 2>&1; sleep 2; clear_overlays || true; dump
+  raw_shot "bus5-chips-1"
+  { echo "--- شرائح بعد سحب ١ ---"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g' | head -24; } > "$OUT/bus5-chips.txt" 2>&1 || true
+  log "bus5: شرائح ١ — $(texts 2>/dev/null | head -16 | tr '\n' ' ')"
+  adb shell input swipe 120 1390 900 1390 600 >/dev/null 2>&1; sleep 2; clear_overlays || true; dump
+  raw_shot "bus5-chips-2"
+  { echo "--- شرائح بعد سحب ٢ ---"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g' | head -24; } >> "$OUT/bus5-chips.txt" 2>&1 || true
+  log "bus5: شرائح ٢ — $(texts 2>/dev/null | head -16 | tr '\n' ' ')"
+  tap_into "اختار محطة" || log "bus5: صف اختار محطة مش في الشجرة"
+  sleep 4; clear_overlays || true
+  adb shell input keyevent 111 >/dev/null 2>&1; sleep 2; dump
+  raw_shot "bus5-list-0"
+  local before after
+  before=$(grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g' | tr '\n' '|')
+  { echo "--- قبل السحب (من غير كيبورد) ---"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g'; } > "$OUT/bus5-list.txt" 2>&1 || true
+  for i in 1 2 3; do
+    adb shell input swipe 585 1900 585 800 600 >/dev/null 2>&1
+    sleep 2; clear_overlays || true; dump
+    { echo "--- بعد سحب $i ---"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g'; } >> "$OUT/bus5-list.txt" 2>&1 || true
+    log "bus5: قايمة سحب $i — $(texts 2>/dev/null | head -24 | tr '\n' ' ')"
+  done
+  after=$(grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g' | tr '\n' '|')
+  if [ "$before" = "$after" ]; then log "bus5: القايمة مااتحركتش — نفس النص قبل وبعد ٣ سحبات من غير كيبورد"; else log "bus5: القايمة اتحركت — النص اتغيّر"; fi
+  raw_shot "bus5-list-end"
+  log "bus5: done"
+}
 cities2_phase() {
   adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
   adb shell wm density 480 >/dev/null 2>&1
@@ -7372,6 +7420,7 @@ case "${PHASE:-all}" in
   bus2) bus2_phase ;;
   bus3) bus3_phase ;;
   bus4) bus4_phase ;;
+  bus5) bus5_phase ;;
   dates3) dates3_phase ;;
   adbkb) adbkb_phase ;;
   ms-b) mushaf_state_phase b ;;
