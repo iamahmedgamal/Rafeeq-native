@@ -7311,6 +7311,58 @@ qamatrix_phase() {
   done
   log "qamatrix: done"
 }
+# (main، ٢٧ ديسمبر ١:٥٢) storemushaf: لقطة متجر خام واحدة — المصحف على الفاتحة، ١٠٨٠×٢٤٠٠،
+# ثيم فاتح، ضيف (من غير حساب)، من غير ختم الهارنس ومن غير أدوات على الشاشة.
+storemushaf_phase() {
+  adb shell wm size 1080x2400 >/dev/null 2>&1
+  adb shell wm density 440 >/dev/null 2>&1
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  adb shell settings put global sysui_demo_allowed 1 >/dev/null 2>&1 || true
+  adb shell am broadcast -a com.android.systemui.demo -e command enter >/dev/null 2>&1 || true
+  adb shell am broadcast -a com.android.systemui.demo -e command clock -e hhmm 1200 >/dev/null 2>&1 || true
+  adb shell am broadcast -a com.android.systemui.demo -e command battery -e level 100 -e plugged false >/dev/null 2>&1 || true
+  adb shell am broadcast -a com.android.systemui.demo -e command network -e wifi show -e level 4 >/dev/null 2>&1 || true
+  adb shell am broadcast -a com.android.systemui.demo -e command notifications -e visible false >/dev/null 2>&1 || true
+  install_release_apk
+  { echo "== storemushaf"; echo "wm size: $(adb shell wm size 2>/dev/null | tr -d '\r')"; echo "wm density: $(adb shell wm density 2>/dev/null | tr -d '\r')"; } > "$OUT/storemushaf.txt" 2>&1
+  # ضيف + فاتح + عربي + الصفحة ١ (الفاتحة). الصفحة بتتقرأ من الـprefs فمفيش داعي نلف في الفهرس.
+  printf '%s' '<?xml version="1.0" encoding="utf-8" standalone="yes" ?><map><string name="rfq_perms_done">1</string><string name="theme">light</string><string name="rfq_lang">ar</string><string name="rafeeq_last_mushaf_page">1</string></map>' > /tmp/store_prefs.xml
+  adb push /tmp/store_prefs.xml /data/local/tmp/store_prefs.xml >/dev/null 2>&1
+  adb shell run-as "$PKG" mkdir -p shared_prefs >/dev/null 2>&1 || true
+  adb shell run-as "$PKG" cp /data/local/tmp/store_prefs.xml shared_prefs/rafeeq_local.xml >/dev/null 2>&1
+  echo "prefs: $(adb shell run-as "$PKG" cat shared_prefs/rafeeq_local.xml 2>/dev/null | tr -d '\r')" >> "$OUT/storemushaf.txt"
+  adb shell am force-stop "$PKG" >/dev/null 2>&1; sleep 2
+  adb shell am start -n "$PKG/.MainActivity" >/dev/null 2>&1; sleep 12
+  clear_overlays || true; dump
+  tap "تخطّي" >/dev/null 2>&1 || true; sleep 2; clear_overlays || true
+  navtab prayer >/dev/null 2>&1 || true; sleep 4; clear_overlays || true; dump
+  tap "المصحف" >/dev/null 2>&1 || true; sleep 8; clear_overlays || true; dump
+  tap "كمّل من هنا" >/dev/null 2>&1 || true; sleep 10; clear_overlays || true; dump
+  local i onpage=0
+  for i in 1 2 3 4 5 6; do
+    dump
+    if grep -q 'صفحة 1 من المصحف' /tmp/ui.xml; then onpage=1; break; fi
+    tap "صلاتك" >/dev/null 2>&1 || true; sleep 3
+    tap "المصحف" >/dev/null 2>&1 || true; sleep 6
+    tap "كمّل من هنا" >/dev/null 2>&1 || true; sleep 6
+  done
+  { echo "on page 1: $onpage"; grep -o 'صفحة [0-9]* من المصحف' /tmp/ui.xml 2>/dev/null | head -2;
+    echo "-- سطور فيها الفاتحة/البسملة:"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | grep -E 'الفاتحة|بسم الله|الحمد|رب العالمين' | head -6;
+    echo "-- علامات تحميل:"; grep -o 'text="[^"]*"' /tmp/ui.xml 2>/dev/null | sed 's/text=//;s/"//g' | grep -E 'جارٍ|تحميل|بننزل|كمّل من هنا' | head -4; } >> "$OUT/storemushaf.txt" 2>&1
+  if [ "$onpage" != 1 ]; then
+    { echo "STOPPED: reader did not open on page 1"; } >> "$OUT/storemushaf.txt"
+    log "storemushaf: القارئ مافتحش على صفحة ١ — مفيش لقطة"
+    return 0
+  fi
+  # إخفاء الأدوات: لمسة في نص الصفحة بتقلب الشريط، وبعدها لازم عنوان «صفحة ١ من المصحف» يختفي.
+  local cx=540 cy=1200
+  adb shell input tap "$cx" "$cy"; sleep 3; dump
+  { echo "== after chrome tap"; grep -o 'صفحة [0-9]* من المصحف' /tmp/ui.xml 2>/dev/null | head -1; } >> "$OUT/storemushaf.txt" 2>&1
+  clean_shot "store-04-mushaf-raw"
+  { echo "shot: store-04-mushaf-raw.png $(stat -c %s "$OUT/store-04-mushaf-raw.png" 2>/dev/null || echo missing)"; } >> "$OUT/storemushaf.txt"
+  adb shell am broadcast -a com.android.systemui.demo -e command exit >/dev/null 2>&1 || true
+  log "storemushaf: done"
+}
 pinsys_phase() {
   install_release_apk
   adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
@@ -9151,6 +9203,7 @@ case "${PHASE:-all}" in
   pinwidgets) pinwidgets_phase ;;
   pinsys) pinsys_phase ;;
   qamatrix15) QA_FONT=1.5 qamatrix_phase ;;
+  storemushaf) storemushaf_phase ;;
   qamatrix) qamatrix_phase ;;
   boxread) boxread_phase ;;
   playshots) playshots_phase ;;
