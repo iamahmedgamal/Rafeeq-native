@@ -121,6 +121,8 @@ fun VaultScreen(
     val proNow = eg.rafeeq.app.ui.kit.rememberPro(services)
     val lock = remember { VaultLock(services.store) }
     val p = LocalRafeeq.current
+    // Resolve any interrupted rekey before reading the verifier or displaying documents.
+    val initialReady = remember { eg.rafeeq.app.sync.VaultSync.ready(services.store, docs) }
     var meta by remember { mutableStateOf(lock.meta()) }
     var pin by remember { mutableStateOf("") }
     // The security question and its answer (Ahmed, 24 Dec): the vault's second key is what the person answers,
@@ -137,8 +139,7 @@ fun VaultScreen(
     // blocks every add/import/backup/restore path below.
     val initialDocs = remember {
         try {
-            // A restore killed mid-write left its journal behind: put the vault back before it is read.
-            eg.rafeeq.app.sync.VaultSync.recoverInterruptedRestore(services.store, docs)
+            if (!initialReady) throw VaultDocumentsUnreadableException()
             docs.list() to false
         } catch (_: VaultDocumentsUnreadableException) {
             emptyList<Map<String, Any?>>() to true
@@ -148,7 +149,7 @@ fun VaultScreen(
     var docsUnreadable by remember { mutableStateOf(initialDocs.second) }
     var adding by remember { mutableStateOf(startAdding) }
     var editId by remember { mutableStateOf("") }
-    var editCreated by remember { mutableStateOf<Long?>(null) }
+    var editHasLegacyImages by remember { mutableStateOf(false) }
     var cat by remember { mutableStateOf(VAULT_CATS.first()) }
     var catOpen by remember { mutableStateOf(startCategoryOpen) }
     var title by remember { mutableStateOf("") }
@@ -181,6 +182,13 @@ fun VaultScreen(
     // or the account changes: a wrap left behind by another account on this phone is not offered, because the
     // reset it promises would end in «الكود صح بس النسخة مش بتاعتك».
     fun refreshRows(): Boolean = try {
+        val pending = eg.rafeeq.app.sync.VaultSync.hasPendingJournal(services.store)
+        if (!eg.rafeeq.app.sync.VaultSync.ready(services.store, docs)) throw VaultDocumentsUnreadableException()
+        if (pending) {
+            meta = lock.meta()
+            key = null
+            unlocked = false
+        }
         rows = docs.list()
         true
     } catch (_: VaultDocumentsUnreadableException) {
@@ -445,7 +453,7 @@ fun VaultScreen(
                     onSignIn?.invoke()
                 } else {
                     adding = !adding
-                    if (!adding) { editId = ""; title = ""; expiry = ""; images = emptyList() }
+                    if (!adding) { editId = ""; editHasLegacyImages = false; title = ""; expiry = ""; images = emptyList() }
                     error = ""
                 }
             }
@@ -577,7 +585,7 @@ fun VaultScreen(
                     Spacer(Modifier.height(8.dp))
                     RfButton(VaultChrome.tr("حفظ في الخزنة"), onClick = {
                         val name = title.trim()
-                        if (images.isEmpty()) {
+                        if (images.isEmpty() && !editHasLegacyImages) {
                             error = VaultChrome.tr("أضف صورة واحدة على الأقل")
                         } else if (expiry.isNotBlank() && WorshipDateFormat.dmyToIso(expiry).isBlank()) {
                             error = VaultChrome.tr("اكتب تاريخ الانتهاء بالشكل ده: يوم/شهر/سنة، أو سيبه فاضي.")
@@ -589,18 +597,29 @@ fun VaultScreen(
                                 if (active == null) {
                                     error = VaultChrome.tr("عيّن رقم سري للخزنة عشان الصور تتحفظ مشفّرة")
                                 } else {
-                                    val plain = linkedMapOf<String, Any?>(
-                                        "id" to if (editId.isEmpty()) "doc_" + nowMs().toString(36) else editId,
-                                        "createdAt" to (editCreated ?: nowMs()),
-                                        "cat" to cat,
-                                        "title" to name,
-                                        "expiry" to WorshipDateFormat.dmyToIso(expiry).ifBlank { null },
-                                        "images" to images
-                                    )
-                                    docs.put(VaultCrypto.sealDoc(active, plain))
+                                    synchronized(eg.rafeeq.app.sync.VaultSync) {
+                                        // Refuse to edit a half-rekeyed vault or a deleted/replaced row.
+                                        if (eg.rafeeq.app.sync.VaultSync.hasPendingJournal(services.store))
+                                            throw VaultDocumentsUnreadableException()
+                                        val activeMeta = lock.meta() ?: throw IllegalStateException("Vault lock missing")
+                                        if (!VaultCrypto.checkKey(active, activeMeta))
+                                            throw IllegalStateException("Vault changed; reopen it")
+                                        val original = if (editId.isEmpty()) linkedMapOf<String, Any?>(
+                                            "id" to ("doc_" + nowMs().toString(36)), "createdAt" to nowMs()
+                                        ) else {
+                                            val stored = docs.list().firstOrNull { Json.string(it["id"]) == editId }
+                                                ?: throw IllegalStateException("Document no longer exists")
+                                            VaultCrypto.unsealDoc(active, stored)
+                                        }
+                                        val plain = VaultCrypto.editedDoc(
+                                            original, cat, name, WorshipDateFormat.dmyToIso(expiry).ifBlank { null }, images
+                                        )
+                                        docs.put(VaultCrypto.sealDoc(active, plain))
+                                    }
                                     refreshRows()
                                     adding = false
                                     editId = ""
+                                    editHasLegacyImages = false
                                     title = ""
                                     expiry = ""
                                     images = emptyList()
@@ -871,7 +890,7 @@ fun VaultScreen(
                     val openExpiry = (open["expiry"] as? String)?.let { WorshipDateFormat.isoToDmy(it) }
                     if (!openExpiry.isNullOrBlank()) MutedText(VaultChrome.tr(VaultChrome.tr("تاريخ الانتهاء: {date}"), mapOf("date" to openExpiry)))
                     Spacer(Modifier.height(8.dp))
-                    val pages = Json.asArray(open["images"]).orEmpty().mapNotNull { it as? String }
+                    val pages = VaultCrypto.documentImages(open)
                     for (page in pages) {
                         val bitmap = dataUrlBitmap(page)
                         if (bitmap != null) {
@@ -927,7 +946,7 @@ fun VaultScreen(
                     for (row in shownDocs) {
                         val docTitle = (row["title"] as? String)?.ifBlank { null } ?: VaultChrome.tr((row["cat"] as? String).orEmpty())
                         val docCat = (row["cat"] as? String).orEmpty()
-                        val count = Json.asArray(row["images"])?.size ?: 0
+                        val count = VaultCrypto.documentImages(row).size
                         val expiryText = (row["expiry"] as? String)?.let { WorshipDateFormat.isoToDmy(it) }
                         Text(docTitle, fontSize = RafeeqType.body, fontWeight = FontWeight.SemiBold, color = onInk())
                         MutedText(VaultChrome.tr(VaultChrome.tr("{cat} · {count} صورة"), mapOf("cat" to VaultChrome.tr(docCat), "count" to count)) + if (!expiryText.isNullOrBlank()) VaultChrome.tr(VaultChrome.tr(" · ينتهي {date}"), mapOf("date" to expiryText)) else "")
@@ -947,7 +966,7 @@ fun VaultScreen(
                                 color = onAccent(),
                                 modifier = Modifier.widthIn(min = FusionTokens.minTarget).heightIn(min = FusionTokens.minTarget).clickable {
                                     editId = (row["id"] as? String).orEmpty()
-                                    editCreated = (row["createdAt"] as? Number)?.toLong()
+                                    editHasLegacyImages = listOf("front", "back").any { (row[it] as? String)?.isNotBlank() == true }
                                     cat = (row["cat"] as? String)?.takeIf { it in VAULT_CATS } ?: VAULT_CATS.last()
                                     title = (row["title"] as? String).orEmpty()
                                     expiry = (row["expiry"] as? String)?.let { WorshipDateFormat.isoToDmy(it) }.orEmpty()
@@ -961,7 +980,11 @@ fun VaultScreen(
                                 if (id != null) {
                                     if (confirmDelete == id) {
                                         try {
-                                            docs.delete(id)
+                                            synchronized(eg.rafeeq.app.sync.VaultSync) {
+                                                if (eg.rafeeq.app.sync.VaultSync.hasPendingJournal(services.store))
+                                                    throw VaultDocumentsUnreadableException()
+                                                docs.delete(id)
+                                            }
                                             refreshRows()
                                         } catch (_: VaultDocumentsUnreadableException) {
                                             rows = emptyList()

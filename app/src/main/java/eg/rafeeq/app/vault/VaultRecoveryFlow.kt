@@ -2,6 +2,7 @@ package eg.rafeeq.app.vault
 
 import eg.rafeeq.app.expenses.Json
 import eg.rafeeq.app.storage.KeyValueStore
+import eg.rafeeq.app.sync.VaultSync
 import javax.crypto.SecretKey
 
 /**
@@ -230,7 +231,8 @@ object VaultRecoveryFlow {
         secret: String,
         newPin: String,
         nowMs: Long = System.currentTimeMillis()
-    ): Outcome {
+    ): Outcome = synchronized(VaultSync) {
+        if (!VaultSync.ready(store, docs)) return Outcome.Refused("restore_incomplete")
         if (newPin.trim().length < MIN_PIN_LENGTH) return Outcome.Refused("pin_too_short")
         val kek = VaultRecoveryKey.kekFor(wrap, secret)
         val oldKey = VaultRecoveryKey.unwrap(wrap, kek) ?: return Outcome.WrongKey
@@ -241,8 +243,10 @@ object VaultRecoveryFlow {
         }
         val (newKey, meta) = VaultCrypto.createVaultMeta(newPin)
         val resealed = ArrayList<Map<String, Any?>>(rows.size)
+        val ids = HashSet<String>()
         for (row in rows) {
-            val id = Json.string(row["id"]) ?: return Outcome.Refused("doc_without_id")
+            val id = Json.string(row["id"])?.takeIf { it.isNotBlank() && ids.add(it) }
+                ?: return Outcome.Refused("doc_without_id")
             val plain = try {
                 if (row["enc"] != null) VaultCrypto.unsealDoc(oldKey, row) else row
             } catch (e: Exception) {
@@ -250,15 +254,19 @@ object VaultRecoveryFlow {
             }
             resealed.add(VaultCrypto.sealDoc(newKey, plain))
         }
-        // Everything opened: only now is anything written.
-        for (row in resealed) docs.put(row)
-        val lock = VaultLock(store)
-        lock.saveMeta(meta)
-        lock.saveLegacyHash(null)
-        lock.saveAttempts(0, 0)
-        saveWrap(store, VaultRecoveryKey.wrap(newKey, kek, wrap.source, wrap.salt, nowMs))
-        return Outcome.Done(resealed.size)
+        // Everything opened: the journal must reach disk before any row changes.
+        val nextWrap = VaultRecoveryKey.wrap(newKey, kek, wrap.source, wrap.salt, nowMs)
+        val applied = VaultSync.journaledReplace(store, docs, rows, resealed, rekeyState(meta, nextWrap))
+        return if (applied.ok) Outcome.Done(resealed.size) else Outcome.Refused(applied.error ?: "restore_failed")
     }
+
+    private fun rekeyState(meta: VaultMeta, wrap: RecoveryWrap): Map<String, String?> = linkedMapOf(
+        VaultCrypto.VAULT_META_KEY to Json.write(meta.toMap()),
+        VaultCrypto.LEGACY_PIN_KEY to null,
+        VaultCrypto.ATTEMPTS_KEY to Json.write(linkedMapOf("fails" to 0, "lastFail" to 0L)),
+        KEY_WRAP to Json.write(wrap.toMap()),
+        KEY_ON to "1"
+    )
 
     sealed interface AdoptOutcome {
         data class Done(val docs: Int) : AdoptOutcome
@@ -285,7 +293,8 @@ object VaultRecoveryFlow {
         secret: String,
         newPin: String,
         nowMs: Long = System.currentTimeMillis()
-    ): AdoptOutcome {
+    ): AdoptOutcome = synchronized(VaultSync) {
+        if (!VaultSync.ready(store, docs)) return AdoptOutcome.Refused("restore_incomplete")
         if (newPin.trim().length < MIN_PIN_LENGTH) return AdoptOutcome.Refused("pin_too_short")
         val kek = VaultRecoveryKey.kekFor(wrap, secret)
         val oldKey = VaultRecoveryKey.unwrap(wrap, kek) ?: return AdoptOutcome.WrongKey
@@ -295,9 +304,11 @@ object VaultRecoveryFlow {
         val rawDocs = Json.asArray(root["docs"]) ?: return AdoptOutcome.NotABackup
         val (newKey, meta) = VaultCrypto.createVaultMeta(newPin)
         val resealed = ArrayList<Map<String, Any?>>(rawDocs.size)
+        val ids = HashSet<String>()
         for (raw in rawDocs) {
             val row = Json.asObject(raw) ?: return AdoptOutcome.NotABackup
-            val id = Json.string(row["id"]) ?: return AdoptOutcome.NotABackup
+            val id = Json.string(row["id"])?.takeIf { it.isNotBlank() && ids.add(it) }
+                ?: return AdoptOutcome.NotABackup
             if (Json.number(row["createdAt"]) == null) return AdoptOutcome.NotABackup
             val plain = try {
                 if (row["enc"] != null) VaultCrypto.unsealDoc(oldKey, row) else row
@@ -312,12 +323,8 @@ object VaultRecoveryFlow {
             return AdoptOutcome.UnreadableDocuments
         }
         if (existing.isNotEmpty()) return AdoptOutcome.Refused("vault_not_empty")
-        for (row in resealed) docs.put(row)
-        val lock = VaultLock(store)
-        lock.saveMeta(meta)
-        lock.saveLegacyHash(null)
-        lock.saveAttempts(0, 0)
-        saveWrap(store, VaultRecoveryKey.wrap(newKey, kek, wrap.source, wrap.salt, nowMs))
-        return AdoptOutcome.Done(resealed.size)
+        val nextWrap = VaultRecoveryKey.wrap(newKey, kek, wrap.source, wrap.salt, nowMs)
+        val applied = VaultSync.journaledReplace(store, docs, existing, resealed, rekeyState(meta, nextWrap))
+        return if (applied.ok) AdoptOutcome.Done(resealed.size) else AdoptOutcome.Refused(applied.error ?: "restore_failed")
     }
 }

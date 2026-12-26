@@ -180,4 +180,31 @@ class VaultDriveBackupTest {
         )
         assertArrayEquals("the corrupt original is untouched", before, file.readBytes())
     }
+    @Test
+    fun partialOrUnsealedVaultCannotOverwriteLastGoodDriveBackup() = runBlocking {
+        val (store, docs) = sealedVault()
+        val drive = FakeDrive()
+        assertTrue(VaultDriveBackup.backup(drive, store, docs) is VaultDriveBackup.Backup.Done)
+        val before = drive.stored
+        docs.put(mapOf("id" to "plain", "createdAt" to 2L, "title" to "Synthetic"))
+        assertTrue(VaultDriveBackup.backup(drive, store, docs) is VaultDriveBackup.Backup.Failed)
+        assertEquals(1, drive.uploads); assertEquals(before, drive.stored)
+        docs.delete("d1") // only plaintext with valid lock: used to upload docs:[]
+        assertTrue(VaultDriveBackup.backup(drive, store, docs) is VaultDriveBackup.Backup.Failed)
+        assertEquals(1, drive.uploads); assertEquals(before, drive.stored)
+        docs.clear()
+        assertTrue(VaultDriveBackup.backup(drive, store, docs) is VaultDriveBackup.Backup.Done) // genuine empty vault
+        assertEquals(2, drive.uploads)
+    }
+
+    @Test
+    fun pendingJournalPreventsDriveUpload() = runBlocking {
+        val (store, docs) = sealedVault()
+        val drive = FakeDrive()
+        VaultDriveBackup.backup(drive, store, docs)
+        val before = drive.stored
+        store.set(VaultSync.JOURNAL_KEY, """{"v":1,"docs":[]}""")
+        assertTrue(VaultDriveBackup.backup(drive, store, docs) is VaultDriveBackup.Backup.Failed)
+        assertEquals(1, drive.uploads); assertEquals(before, drive.stored)
+    }
 }
