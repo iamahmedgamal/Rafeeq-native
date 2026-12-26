@@ -6369,6 +6369,70 @@ PYW
   fi
   log "widget3: done"
 }
+# (main، ٢٦ ديسمبر ٣:٥٧) ودجت ٤: نزّل التلاتة من غير أي سحب مقابض، وفريم هوم بعد كل واحد.
+place_widget() { # place_widget <label> <shot>
+  local label=$1 shot=$2 py
+  py=$(python3 - /tmp/ui.xml "$label" <<'PYW'
+import re, sys, xml.etree.ElementTree as ET
+root = ET.parse(sys.argv[1]).getroot()
+want = sys.argv[2]
+best = None
+for n in root.iter('node'):
+    if want in (n.get('text') or ''):
+        m = re.match(r'\[(\d+),(\d+)\]\[(\d+),(\d+)\]', n.get('bounds') or '')
+        if m:
+            x1, y1, x2, y2 = map(int, m.groups())
+            best = ((x1 + x2) // 2, (y1 + y2) // 2); break
+if best: print(*best)
+PYW
+)
+  if [ -z "${py:-}" ]; then log "place_widget: «$label» مش في الشجرة"; return 1; fi
+  set -- $py
+  log "place_widget: «$label» عند ($1,$2)"
+  adb shell input swipe "$1" "$2" "$1" "$2" 1200 >/dev/null 2>&1; sleep 2
+  adb shell input swipe "$1" "$2" 585 620 1500 >/dev/null 2>&1; sleep 4
+  adb shell input keyevent 3 >/dev/null 2>&1; sleep 3; clear_overlays || true; dump
+  raw_shot "$shot"
+  log "place_widget: الهوم بعد «$label» — $(texts 2>/dev/null | head -24 | tr '\n' ' ')"
+  { echo "--- الهوم بعد $label ---"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g'; } > "$OUT/$shot.txt" 2>&1 || true
+}
+widget4_phase() {
+  adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
+  adb shell wm density 480 >/dev/null 2>&1
+  adb shell settings put system font_scale 1.0 >/dev/null 2>&1
+  set_lang light ar
+  restart_home; sleep 5; clear_overlays || true
+  adb shell input keyevent 3 >/dev/null 2>&1; sleep 3; dump
+  adb shell input swipe 585 1750 585 1750 1500 >/dev/null 2>&1; sleep 3; dump
+  tap "Widgets" >/dev/null 2>&1 || tap "الودجات" >/dev/null 2>&1 || log "widget4: Widgets مش في الشجرة"
+  sleep 4; clear_overlays || true; dump
+  if ! texts 2>/dev/null | grep -qE 'رفيق|Rafeeq'; then
+    adb shell input swipe 585 2000 585 1000 500 >/dev/null 2>&1; sleep 2; dump
+  fi
+  tap "رفيق" >/dev/null 2>&1 || tap "Rafeeq" >/dev/null 2>&1 || log "widget4: رفيق مش في القايمة"
+  sleep 4; clear_overlays || true; dump
+  raw_shot "widget4-app"
+  { echo "--- ودجات رفيق ---"; grep -o 'text="[^"]*"' /tmp/ui.xml | sed 's/text=//;s/"//g'; } > "$OUT/widget4-app.txt" 2>&1 || true
+  log "widget4: ودجات رفيق — $(texts 2>/dev/null | head -26 | tr '\n' ' ')"
+  place_widget "مواقيت الصلاة" "widget4-prayer"
+  adb shell input swipe 585 1750 585 1750 1500 >/dev/null 2>&1; sleep 3; dump
+  tap "Widgets" >/dev/null 2>&1 || tap "الودجات" >/dev/null 2>&1 || true
+  sleep 3; clear_overlays || true; dump
+  if ! texts 2>/dev/null | grep -qE 'رفيق|Rafeeq'; then
+    adb shell input swipe 585 2000 585 1000 500 >/dev/null 2>&1; sleep 2; dump
+  fi
+  tap "رفيق" >/dev/null 2>&1 || true; sleep 3; dump
+  place_widget "4 × 2" "widget4-recitation"
+  adb shell input swipe 585 1750 585 1750 1500 >/dev/null 2>&1; sleep 3; dump
+  tap "Widgets" >/dev/null 2>&1 || tap "الودجات" >/dev/null 2>&1 || true
+  sleep 3; clear_overlays || true; dump
+  if ! texts 2>/dev/null | grep -qE 'رفيق|Rafeeq'; then
+    adb shell input swipe 585 2000 585 1000 500 >/dev/null 2>&1; sleep 2; dump
+  fi
+  tap "رفيق" >/dev/null 2>&1 || true; sleep 3; dump
+  place_widget "مصروفاتك" "widget4-expenses"
+  log "widget4: done"
+}
 cities2_phase() {
   adb shell wm size $((WP_WIDTH_DP * 3))x2532 >/dev/null 2>&1
   adb shell wm density 480 >/dev/null 2>&1
@@ -7799,6 +7863,7 @@ case "${PHASE:-all}" in
   widget1) widget1_phase ;;
   widget2) widget2_phase ;;
   widget3) widget3_phase ;;
+  widget4) widget4_phase ;;
   dates3) dates3_phase ;;
   adbkb) adbkb_phase ;;
   ms-b) mushaf_state_phase b ;;
